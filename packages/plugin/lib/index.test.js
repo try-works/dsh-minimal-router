@@ -110,7 +110,7 @@ test("host plugin: status selects before turn/start and pre-step writes one appl
   const preStep = hooks.find((hook) => hook.event === "agent/pre-step")
 
   status.handler({ agent, status: "running" })
-  assert.deepEqual(agent.calls, [{ provider: "omlx", model: "local-a" }], "agent/status selects before turn/start")
+  assert.deepEqual(agent.calls, [{ provider: "engine", model: "local-a" }], "agent/status selects before turn/start")
 
   sessionEvent.handler(
     { id: "session-1" },
@@ -139,7 +139,7 @@ test("host plugin: status selects before turn/start and pre-step writes one appl
   assert.equal(listed.rows[0].decision, "local")
   assert.equal(listed.rows[0].model, "local-a")
   assert.equal(listed.rows[0].selectedModel, "local-a")
-  assert.equal(listed.rows[0].provider, "omlx")
+  assert.equal(listed.rows[0].provider, "engine")
   assert.equal(listed.rows[0].applied, true)
   assert.equal(listed.rows[0].appliedBy, "agent/status")
   assert.equal(listed.rows[0].surface, "agent/status")
