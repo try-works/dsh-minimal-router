@@ -4,3 +4,10 @@
       config:
         remoteProvider: deepseek-official
         remoteModel: deepseek-v4-pro
+        remoteModels:
+          - provider: deepseek-official
+            model: deepseek-v4-pro
+            role: main
+          - provider: deepseek-official
+            model: deepseek-flash
+            role: advisory
