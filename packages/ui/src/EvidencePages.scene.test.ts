@@ -65,8 +65,8 @@ test("scene: routing shows the current decision, gate order, bands and escapes",
     s.expect(Locator.text("Decision order")).toExist()
     s.expect(Locator.text("Residency")).toExist()
     s.expect(Locator.text("Context bands")).toExist()
-    s.expect(Locator.text("4/5 admitted")).toExist()
-    s.expect(Locator.text("2 of 5 calls left · 40%")).toExist()
+    s.expect(Locator.text("4 concurrent")).toExist()
+    s.expect(Locator.text("Escapes · 2 of 5 · 40%")).toExist()
   })))
 })
 

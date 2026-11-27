@@ -1329,7 +1329,8 @@
     "Erik design review FAIL (4 comments): remove page titles; make rows interactive; Models empty live. Design gate reopened.",
     "Design review findings repaired: titles removed (Paper+code), remote-policy guard added (Models shows remote without OMLX key), rows interactive, client rebuilt (184/184).",
     "Engine page redesigned per Erik comment c-ll5jol (read-only, health top, full-width adapter); SC-05-01 resolved.",
-    "Remote models now derive from configured remoteModels config; advisory fixture GPT 6.1 Sol removed (a189b4b)."
+    "Remote models now derive from configured remoteModels config; advisory fixture GPT 6.1 Sol removed (a189b4b).",
+    "Erik approved layout pattern A (two-pane split) for all four pages; boards R7f A. Implementation to match."
   ],
   "stateMachines": [
     {
@@ -1418,7 +1419,7 @@
       ]
     },
     "designReview": {
-      "status": "repaired",
+      "status": "approved",
       "reviewer": "Erik",
       "findings": [
         "no page titles anywhere (nav bar indicates page)",
@@ -1434,7 +1435,19 @@
         "Engine IA: health top, adapter full width, Save/Reset removed"
       ],
       "commit": "97bb8c2",
-      "reReview": "pending"
+      "reReview": "pending",
+      "note": "Version A (two-pane split) approved for all four pages."
+    },
+    "approvedPattern": "A (two-pane split)",
+    "boards": {
+      "models": "IYI-0",
+      "routing": "IYO-0",
+      "activity": "IYU-0",
+      "engine": "IZ0-0",
+      "models390": "IYJ-0",
+      "routing390": "IYP-0",
+      "activity390": "IYV-0",
+      "engine390": "IZ1-0"
     }
   },
   "blockers": [

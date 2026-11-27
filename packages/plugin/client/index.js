@@ -46691,6 +46691,35 @@ var PageCss = `
 @media (prefers-reduced-motion: reduce) {
   .router-button, .router-chip, .router-filter, .router-segment-button, .router-model-button, .router-pager-button { transition: none; }
 }
+
+/* === R7f A two-pane split (main 760 / rail 328) === */
+.router-body { display: flex; gap: 24px; min-height: 0; min-width: 0; align-items: flex-start; }
+.router-main { flex: 0 0 760px; width: 760px; min-width: 0; }
+.router-rail { flex: 0 0 328px; width: 328px; min-width: 0; }
+.router-table { flex: 0 0 760px; width: 760px; }
+.router-detail { flex: 0 0 328px; width: 328px; background: ${PANEL}; border: 1px solid ${CARD}; }
+.router-panel { flex: 0 0 328px; width: 328px; }
+.router-card { background: #FFFFFF; border: 1px solid ${CARD}; border-radius: 8px; padding: 18px; gap: 12px; }
+.router-kpi-value { font-size: 20px; line-height: 24px; font-feature-settings: "tnum"; }
+.router-kpi-label { font-size: 13px; line-height: 18px; color: #666666; }
+.router-kpi-sub { font-size: 12px; line-height: 16px; color: #666666; }
+.router-thead, .router-activity-head { height: 36px; }
+.router-th { font-size: 12px; line-height: 16px; color: #777777; text-transform: none; letter-spacing: 0; }
+.router-row, .router-activity-row { min-height: 44px; }
+.router-model-name { font-size: 14px; line-height: 20px; font-weight: 500; }
+.router-model-sub { display: block; font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: #666666; }
+.router-mobile-sub { display: none; }
+.router-state-cell { font-size: 13px; line-height: 18px; }
+.router-num-cell, .router-context-cell, .router-role-cell { font-size: 12px; line-height: 16px; }
+.router-kv-key { font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${FAINT}; }
+.router-kv-value { font-size: 13px; line-height: 18px; }
+.router-engine-grid { display: flex; flex-direction: column; gap: 28px; }
+@media (max-width: 760px) {
+  .router-body { flex-direction: column; align-items: stretch; }
+  .router-main, .router-rail, .router-table, .router-detail, .router-panel { flex: 1 1 auto; width: auto; }
+  .router-model-sub { display: none; }
+  .router-mobile-sub { display: block; }
+}
 `;
 var Styles = (h3) => h3.el("style").children(PageCss);
 var Kpis = (h3, items) => h3.div.class("router-kpis").children(
@@ -46936,6 +46965,7 @@ var ModelsPage = Html_exports.component({
               h3.div.class("router-cell router-model-cell").children(
                 h3.button.class("router-model-button").attr("type", "button").on("click", ModelsPageMessage.PickedModelRow({ id: row.id })).children(
                   h3.div.class("router-model-name").children(row.id),
+                  h3.div.class("router-model-sub").children(row.role),
                   h3.div.class("router-mobile-sub").children(
                     row.local ? `${row.role} \xB7 ${row.tps === "\u2014" ? "tps \u2014" : `${row.tps} tps`} \xB7 KV ${row.kv} \xB7 ${row.context}` : `${row.role} \xB7 no local metrics`
                   )
@@ -47038,8 +47068,13 @@ var RoutingPage = Html_exports.component({
     const max6 = snapshot2?.activity.memoryMaxBytes ?? 0;
     return h3.section.class("router-page").children(
       Styles(h3),
-      h3.div.class("router-rule").children(),
-      h3.div.class("router-decision").children(
+      h3.div.class("router-card").children(
+        h3.div.class("router-card-head").children(
+          h3.span.class("router-card-label").children("Current decision"),
+          h3.span.class("router-card-meta").children(
+            current === null ? "\u2014" : `policy r${policy.rev} \xB7 ${shortDecision(current.id)}`
+          )
+        ),
         h3.div.class("router-decision-head").children(
           h3.div.class("router-decision-left").children(
             h3.div.class("router-decision-title").children(current?.requestId ?? "No current decision"),
@@ -47050,9 +47085,6 @@ var RoutingPage = Html_exports.component({
           h3.div.class("router-decision-right").children(
             h3.span.class(current?.applied === true ? "router-applied" : "router-deferred").children(
               current === null ? "no decision" : current.applied === true ? "APPLIED" : "DEFERRED"
-            ),
-            h3.span.class("router-decision-id").children(
-              current === null ? "\u2014" : `decision ${shortDecision(current.id)}`
             )
           )
         ),
@@ -47068,52 +47100,23 @@ var RoutingPage = Html_exports.component({
         )
       ),
       h3.div.class("router-body").children(
-        h3.div.class("router-gates").children(
-          h3.div.class("router-gates-head").children("Decision order"),
-          ...GATE_ORDER.map((gate, index2) => {
-            const copy4 = GATE_COPY[gate] ?? { name: gate, meaning: "", source: "router" };
-            return h3.div.class("router-gate").attr("data-current", String(index2 === currentIndex)).children(
-              h3.div.class("router-gate-index").children(String(index2 + 1)),
-              h3.div.class("router-gate-name").children(copy4.name),
-              h3.div.class("router-gate-meaning").children(
-                gate === "floor" ? `predicted tps at or above ${policy.floorTps}` : copy4.meaning
-              ),
-              h3.div.class("router-gate-source").children(copy4.source)
-            );
-          })
-        ),
-        h3.div.class("router-panel").children(
-          h3.div.children(
-            h3.div.class("router-panel-label").children("Context bands"),
-            ...bands.map(
-              (band2) => h3.div.class("router-panel-row").children(
-                h3.span.children(band2.label),
-                h3.span.class("router-panel-value").children(
-                  band2.total === 0 ? "\u2014" : `${band2.admitted}/${band2.total} admitted`
-                )
-              )
-            )
-          ),
-          h3.div.children(
-            h3.div.class("router-panel-label").children("Concurrency ceiling"),
-            h3.div.class("router-ceiling").children(
-              h3.span.class("router-ceiling-value").children(snapshot2 === null ? "\u2014" : String(active2)),
-              h3.span.class("router-ceiling-unit").children(snapshot2 === null ? "not captured" : "active \xB7 limit \u2014")
-            ),
-            h3.div.class("router-bar").children(
-              h3.div.class("router-bar-fill").style({
-                width: snapshot2 === null ? "0%" : `${Math.min(100, Math.round(active2 / Math.max(1, active2 + waiting) * 100))}%`
-              }).children()
-            ),
-            h3.div.class("router-note").children(
-              `${policy.floorTps} tps floor \xB7 memory guard \u2014 \xB7 ${gb(used)} / ${gb(max6)} GB used`
-            )
+        h3.div.class("router-main").children(
+          h3.div.class("router-gates").children(
+            h3.div.class("router-gates-head").children("Decision order"),
+            ...GATE_ORDER.map((gate, index2) => {
+              const copy4 = GATE_COPY[gate] ?? { name: gate, meaning: "", source: "router" };
+              return h3.div.class("router-gate").attr("data-current", String(index2 === currentIndex)).children(
+                h3.div.class("router-gate-index").children(String(index2 + 1)),
+                h3.div.class("router-gate-name").children(copy4.name),
+                h3.div.class("router-gate-meaning").children(
+                  gate === "floor" ? `predicted tps at or above ${policy.floorTps}` : copy4.meaning
+                ),
+                h3.div.class("router-gate-source").children(copy4.source)
+              );
+            })
           ),
           h3.div.class("router-escapes").children(
-            h3.div.class("router-panel-row").children(
-              h3.span.children(`${remote} of ${rows.length} calls left \xB7 ${percent(remote, rows.length)}`),
-              h3.span.class("router-panel-value").children("last 24 h")
-            ),
+            h3.div.class("router-gates-head").children(`Escapes \xB7 ${remote} of ${rows.length} \xB7 ${percent(remote, rows.length)}`),
             ...escapes.map(
               ([name3, count3]) => h3.div.class("router-escape").children(
                 h3.span.class("router-escape-name").children(name3),
@@ -47122,6 +47125,38 @@ var RoutingPage = Html_exports.component({
                   h3.div.class("router-escape-fill").style({ width: `${count3 / maxCount * 100}%` }).children()
                 )
               )
+            )
+          )
+        ),
+        h3.div.class("router-rail").children(
+          h3.div.class("router-card").children(
+            h3.div.class("router-card-head").children(
+              h3.span.class("router-card-label").children("Ceiling"),
+              h3.span.class("router-card-meta").children(
+                snapshot2 === null ? "\u2014" : `${snapshot2.preferredModel ?? "pool"} \xB7 0\u2013${Math.round((snapshot2.observedTps ?? 0) * 1.6)} tps`
+              )
+            ),
+            h3.div.class("router-panel-label").children("Context bands"),
+            ...bands.map(
+              (band2) => h3.div.class("router-panel-row").children(
+                h3.span.children(band2.label),
+                h3.span.class("router-panel-value").children(
+                  band2.total === 0 ? "\u2014" : `${band2.admitted} concurrent`
+                )
+              )
+            ),
+            h3.div.class("router-panel-label").children("Concurrency ceiling"),
+            h3.div.class("router-ceiling").children(
+              h3.span.class("router-ceiling-value").children(snapshot2 === null ? "\u2014" : String(active2)),
+              h3.span.class("router-ceiling-unit").children(snapshot2 === null ? "active" : "active \xB7 limit \u2014")
+            ),
+            h3.div.class("router-bar").children(
+              h3.div.class("router-bar-fill").style({
+                width: snapshot2 === null ? "0%" : `${Math.min(100, Math.round(active2 / Math.max(1, active2 + waiting) * 100))}%`
+              }).children()
+            ),
+            h3.div.class("router-note").children(
+              `${policy.floorTps} tps floor \xB7 memory guard \u2014 \xB7 ${gb(used)} / ${gb(max6)} GB used`
             )
           )
         )
@@ -47210,14 +47245,6 @@ var ActivityPage = Html_exports.component({
     const gateLabel = model.gate === null ? "All gates" : GATE_COPY[model.gate]?.name ?? model.gate;
     return h3.section.class("router-page").children(
       Styles(h3),
-      Kpis(h3, [
-        { label: "Requests", value: String(kpis.total), sub: windowLabel },
-        { label: "Local", value: percent(kpis.local, kpis.total), sub: `${kpis.local} calls` },
-        { label: "Remote", value: percent(kpis.remote, kpis.total), sub: `${kpis.remote} calls` },
-        { label: "P50 decode", value: "\u2014", sub: "not captured" },
-        { label: "Tokens", value: compact2(kpis.contextTokens), sub: "context reported" },
-        { label: "Evictions", value: "\u2014", sub: "not captured" }
-      ]),
       h3.div.class("router-filters").children(
         FilterChip(h3, model.window === "24h" ? "Last 24 h" : "All time", model.window === "24h", ActivityPageMessage.PickedActivityWindow({ window: model.window === "24h" ? "all" : "24h" })),
         FilterChip(h3, decisionLabel, model.decision !== "all", ActivityPageMessage.PickedActivityDecision({ decision: nextDecision(model.decision) })),
@@ -47227,57 +47254,71 @@ var ActivityPage = Html_exports.component({
           h3.button.class("router-export").attr("type", "button").attr("disabled", "").children("csv")
         )
       ),
-      h3.div.class("router-table").children(
-        h3.div.class("router-activity-head").children(
-          h3.div.class("router-th router-time").children("Time"),
-          h3.div.class("router-th router-request").children("Request"),
-          h3.div.class("router-th router-activity-model").children("Model"),
-          h3.div.class("router-th router-activity-gate").children("Gate"),
-          h3.div.class("router-th router-activity-policy").children("Policy"),
-          h3.div.class("router-th router-activity-outcome").children("Outcome"),
-          h3.div.class("router-th router-activity-decision").children("Decision")
-        ),
-        ...visible.length === 0 ? [
-          h3.div.class("router-empty-row").children(
-            payload.evidence.ledger.rows.length === 0 ? "No decisions in the ledger yet." : "No rows match these filters."
-          )
-        ] : visible.map(
-          (row) => h3.div.class("router-activity-row").attr("data-selected", String(selected?.id === row.id)).children(
-            h3.div.class("router-time").children(clock(row.at)),
-            h3.div.class("router-request").children(
-              h3.button.class("router-model-button").attr("type", "button").on("click", ActivityPageMessage.PickedActivityRow({ id: row.id })).children(
-                h3.div.class("router-request-title").children(row.requestId),
-                h3.div.class("router-request-sub").children(
-                  `${row.model} \xB7 gate ${row.gate ?? "\u2014"} \xB7 r${row.policyRev ?? "\u2014"} \xB7 ${shortDecision(row.id)}`
-                )
+      Kpis(h3, [
+        { label: "Requests", value: String(kpis.total), sub: windowLabel },
+        { label: "Ran locally", value: percent(kpis.local, kpis.total), sub: `${kpis.local} of ${kpis.total}` },
+        { label: "Remote", value: percent(kpis.remote, kpis.total), sub: `${kpis.remote} of ${kpis.total}` },
+        { label: "Tokens", value: compact2(kpis.contextTokens), sub: "context reported" },
+        { label: "P50 decode", value: "\u2014", sub: "not captured" },
+        { label: "Evictions", value: "\u2014", sub: "not captured" }
+      ]),
+      h3.div.class("router-body").children(
+        h3.div.class("router-main").children(
+          h3.div.class("router-table").children(
+            h3.div.class("router-activity-head").children(
+              h3.div.class("router-th router-time").children("Time"),
+              h3.div.class("router-th router-request").children("Request"),
+              h3.div.class("router-th router-activity-model").children("Model"),
+              h3.div.class("router-th router-activity-gate").children("Gate"),
+              h3.div.class("router-th router-activity-policy").children("Policy"),
+              h3.div.class("router-th router-activity-outcome").children("Outcome"),
+              h3.div.class("router-th router-activity-decision").children("Decision")
+            ),
+            ...visible.length === 0 ? [
+              h3.div.class("router-empty-row").children(
+                payload.evidence.ledger.rows.length === 0 ? "No decisions in the ledger yet." : "No rows match these filters."
               )
-            ),
-            h3.div.class("router-activity-model").children(row.model),
-            h3.div.class("router-activity-gate").children(row.gate ?? "\u2014"),
-            h3.div.class("router-activity-policy").children(`r${row.policyRev ?? "\u2014"}`),
-            h3.div.class("router-activity-outcome").attr("data-deferred", String(row.applied !== true)).children(
-              row.applied === true ? "applied" : "deferred"
-            ),
-            h3.div.class("router-activity-decision").children(shortDecision(row.id))
-          )
-        )
-      ),
-      h3.div.class("router-record").children(
-        h3.div.class("router-record-head").children(
-          h3.span.children(
-            selected === null ? "Joined record \xB7 no row selected" : `Joined record \xB7 ${clock(selected.at)} \xB7 ${selected.requestId}`
+            ] : visible.map(
+              (row) => h3.div.class("router-activity-row").attr("data-selected", String(selected?.id === row.id)).children(
+                h3.div.class("router-time").children(clock(row.at)),
+                h3.div.class("router-request").children(
+                  h3.button.class("router-model-button").attr("type", "button").on("click", ActivityPageMessage.PickedActivityRow({ id: row.id })).children(
+                    h3.div.class("router-request-title").children(row.requestId),
+                    h3.div.class("router-request-sub").children(
+                      `${row.model} \xB7 gate ${row.gate ?? "\u2014"} \xB7 r${row.policyRev ?? "\u2014"} \xB7 ${shortDecision(row.id)}`
+                    )
+                  )
+                ),
+                h3.div.class("router-activity-model").children(row.model),
+                h3.div.class("router-activity-gate").children(row.gate ?? "\u2014"),
+                h3.div.class("router-activity-policy").children(`r${row.policyRev ?? "\u2014"}`),
+                h3.div.class("router-activity-outcome").attr("data-deferred", String(row.applied !== true)).children(
+                  row.applied === true ? "applied" : "deferred"
+                ),
+                h3.div.class("router-activity-decision").children(shortDecision(row.id))
+              )
+            )
           ),
-          h3.span.children("open decision \u2192")
+          h3.div.class("router-pager").children(
+            h3.span.class("router-pager-text").children(`${rows.length} rows \xB7 page ${page} of ${pageCount}`),
+            h3.div.class("router-pager-buttons").children(
+              h3.button.class("router-pager-button").attr("type", "button").attr("disabled", page <= 1 ? "" : void 0).on("click", ActivityPageMessage.RequestedActivityPage({ page: page - 1 })).children("\u2190 Previous"),
+              h3.button.class("router-pager-button").attr("type", "button").attr("disabled", page >= pageCount ? "" : void 0).on("click", ActivityPageMessage.RequestedActivityPage({ page: page + 1 })).children("Next \u2192")
+            )
+          )
         ),
-        h3.div.class("router-record-body").children(
-          selected === null ? "No recorded decision to join." : `policy r${selected.policyRev ?? "\u2014"} \xB7 decision ${shortDecision(selected.id)} \xB7 gate ${selected.gate ?? "\u2014"} \xB7 ${selected.applied === true ? "applied" : "deferred"} \xB7 latency ${Math.round(selected.latencyMs)} ms \xB7 context ${selected.contextTokens > 0 ? compact2(selected.contextTokens) : "not captured"}`
-        )
-      ),
-      h3.div.class("router-pager").children(
-        h3.span.class("router-pager-text").children(`${rows.length} rows \xB7 page ${page} of ${pageCount}`),
-        h3.div.class("router-pager-buttons").children(
-          h3.button.class("router-pager-button").attr("type", "button").attr("disabled", page <= 1 ? "" : void 0).on("click", ActivityPageMessage.RequestedActivityPage({ page: page - 1 })).children("\u2190 Previous"),
-          h3.button.class("router-pager-button").attr("type", "button").attr("disabled", page >= pageCount ? "" : void 0).on("click", ActivityPageMessage.RequestedActivityPage({ page: page + 1 })).children("Next \u2192")
+        h3.div.class("router-rail").children(
+          h3.div.class("router-record").children(
+            h3.div.class("router-record-head").children(
+              h3.span.children(
+                selected === null ? "Joined record \xB7 no row selected" : `Joined record \xB7 ${clock(selected.at)} \xB7 ${selected.requestId}`
+              ),
+              h3.span.children("open decision \u2192")
+            ),
+            h3.div.class("router-record-body").children(
+              selected === null ? "No recorded decision to join." : `policy r${selected.policyRev ?? "\u2014"} \xB7 decision ${shortDecision(selected.id)} \xB7 gate ${selected.gate ?? "\u2014"} \xB7 ${selected.applied === true ? "applied" : "deferred"} \xB7 latency ${Math.round(selected.latencyMs)} ms \xB7 context ${selected.contextTokens > 0 ? compact2(selected.contextTokens) : "not captured"}`
+            )
+          )
         )
       ),
       Footer(
@@ -47328,39 +47369,43 @@ var EnginePage = Html_exports.component({
             `admin API ${payload.health.httpStatus === null ? "\u2014" : payload.health.httpStatus} \xB7 ${payload.discovery.discovered} of ${payload.discovery.resident} models \xB7 last test ${tested} \xB7 ${payload.connection.source}`
           )
         ),
-        h3.div.class("router-engine-columns").children(
-          h3.div.class("router-card").children(
-            h3.div.class("router-card-head").children(
-              h3.span.class("router-card-label").children("Connection"),
-              h3.span.class("router-card-meta").children(
-                `${payload.connection.authKind === "bearer" ? "bearer auth" : "no auth"} \xB7 ${payload.connection.source}`
-              )
-            ),
-            h3.label.class("router-field").children(
-              h3.span.class("router-field-label").children("Admin endpoint"),
-              h3.input.class("router-input").attr("aria-label", "Admin endpoint").attr("readonly", "").value(payload.connection.endpoint)
-            ),
-            h3.label.class("router-field").children(
-              h3.span.class("router-field-label").children("API key"),
-              h3.input.class("router-input").attr("type", "password").attr("aria-label", "API key").attr("readonly", "").value(payload.connection.keyHint)
-            ),
-            h3.div.class("router-test-row").children(
-              h3.button.class("router-button").attr("type", "button").attr("data-router-probe", "").on("click", EnginePageMessage.RequestedProbe()).children("Test connection"),
-              h3.span.class("router-test-result").children(
-                healthy ? `200 \xB7 ${tested}` : payload.health.status === "unreachable" ? `failed \xB7 ${payload.health.message ?? "unreachable"}` : "not tested"
+        h3.div.class("router-body").children(
+          h3.div.class("router-main").children(
+            h3.div.class("router-card").children(
+              h3.div.class("router-card-head").children(
+                h3.span.class("router-card-label").children("Models"),
+                h3.span.class("router-card-meta").children(`${payload.discovery.resident} resident`)
+              ),
+              ...payload.models.length === 0 ? [h3.p.class("router-note").children("No adapter models discovered.")] : payload.models.map(
+                (entry) => h3.div.class("router-engine-model").children(
+                  h3.span.children(entry.id),
+                  h3.span.class("router-engine-model-state").children(
+                    entry.default ? "default \xB7 loaded" : entry.loaded ? "loaded" : "resident"
+                  )
+                )
               )
             )
           ),
-          h3.div.class("router-card").children(
-            h3.div.class("router-card-head").children(
-              h3.span.class("router-card-label").children("Models"),
-              h3.span.class("router-card-meta").children(`${payload.discovery.resident} resident`)
-            ),
-            ...payload.models.length === 0 ? [h3.p.class("router-note").children("No adapter models discovered.")] : payload.models.map(
-              (entry) => h3.div.class("router-engine-model").children(
-                h3.span.children(entry.id),
-                h3.span.class("router-engine-model-state").children(
-                  entry.default ? "default \xB7 loaded" : entry.loaded ? "loaded" : "resident"
+          h3.div.class("router-rail").children(
+            h3.div.class("router-card").children(
+              h3.div.class("router-card-head").children(
+                h3.span.class("router-card-label").children("Connection"),
+                h3.span.class("router-card-meta").children(
+                  `${payload.connection.authKind === "bearer" ? "bearer auth" : "no auth"} \xB7 ${payload.connection.source}`
+                )
+              ),
+              h3.label.class("router-field").children(
+                h3.span.class("router-field-label").children("Admin endpoint"),
+                h3.input.class("router-input").attr("aria-label", "Admin endpoint").attr("readonly", "").value(payload.connection.endpoint)
+              ),
+              h3.label.class("router-field").children(
+                h3.span.class("router-field-label").children("API key"),
+                h3.input.class("router-input").attr("type", "password").attr("aria-label", "API key").attr("readonly", "").value(payload.connection.keyHint)
+              ),
+              h3.div.class("router-test-row").children(
+                h3.button.class("router-button").attr("type", "button").attr("data-router-probe", "").on("click", EnginePageMessage.RequestedProbe()).children("Test connection"),
+                h3.span.class("router-test-result").children(
+                  healthy ? `200 \xB7 ${tested}` : payload.health.status === "unreachable" ? `failed \xB7 ${payload.health.message ?? "unreachable"}` : "not tested"
                 )
               )
             )

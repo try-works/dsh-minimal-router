@@ -294,6 +294,35 @@ const PageCss = `
 @media (prefers-reduced-motion: reduce) {
   .router-button, .router-chip, .router-filter, .router-segment-button, .router-model-button, .router-pager-button { transition: none; }
 }
+
+/* === R7f A two-pane split (main 760 / rail 328) === */
+.router-body { display: flex; gap: 24px; min-height: 0; min-width: 0; align-items: flex-start; }
+.router-main { flex: 0 0 760px; width: 760px; min-width: 0; }
+.router-rail { flex: 0 0 328px; width: 328px; min-width: 0; }
+.router-table { flex: 0 0 760px; width: 760px; }
+.router-detail { flex: 0 0 328px; width: 328px; background: ${PANEL}; border: 1px solid ${CARD}; }
+.router-panel { flex: 0 0 328px; width: 328px; }
+.router-card { background: #FFFFFF; border: 1px solid ${CARD}; border-radius: 8px; padding: 18px; gap: 12px; }
+.router-kpi-value { font-size: 20px; line-height: 24px; font-feature-settings: "tnum"; }
+.router-kpi-label { font-size: 13px; line-height: 18px; color: #666666; }
+.router-kpi-sub { font-size: 12px; line-height: 16px; color: #666666; }
+.router-thead, .router-activity-head { height: 36px; }
+.router-th { font-size: 12px; line-height: 16px; color: #777777; text-transform: none; letter-spacing: 0; }
+.router-row, .router-activity-row { min-height: 44px; }
+.router-model-name { font-size: 14px; line-height: 20px; font-weight: 500; }
+.router-model-sub { display: block; font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: #666666; }
+.router-mobile-sub { display: none; }
+.router-state-cell { font-size: 13px; line-height: 18px; }
+.router-num-cell, .router-context-cell, .router-role-cell { font-size: 12px; line-height: 16px; }
+.router-kv-key { font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${FAINT}; }
+.router-kv-value { font-size: 13px; line-height: 18px; }
+.router-engine-grid { display: flex; flex-direction: column; gap: 28px; }
+@media (max-width: 760px) {
+  .router-body { flex-direction: column; align-items: stretch; }
+  .router-main, .router-rail, .router-table, .router-detail, .router-panel { flex: 1 1 auto; width: auto; }
+  .router-model-sub { display: none; }
+  .router-mobile-sub { display: block; }
+}
 `
 
 const Styles = <Msg>(h: Html.H<Msg>) => h.el("style").children(PageCss)
@@ -626,6 +655,7 @@ export const ModelsPage = Html.component({
                       .on("click", ModelsPageMessage.PickedModelRow({ id: row.id }))
                       .children(
                         h.div.class("router-model-name").children(row.id),
+                        h.div.class("router-model-sub").children(row.role),
                         h.div.class("router-mobile-sub").children(
                           row.local
                             ? `${row.role} · ${row.tps === "—" ? "tps —" : `${row.tps} tps`} · KV ${row.kv} · ${row.context}`
@@ -743,8 +773,13 @@ export const RoutingPage = Html.component({
     const max = snapshot?.activity.memoryMaxBytes ?? 0
     return h.section.class("router-page").children(
       Styles(h),
-      h.div.class("router-rule").children(),
-      h.div.class("router-decision").children(
+      h.div.class("router-card").children(
+        h.div.class("router-card-head").children(
+          h.span.class("router-card-label").children("Current decision"),
+          h.span.class("router-card-meta").children(
+            current === null ? "—" : `policy r${policy.rev} · ${shortDecision(current.id)}`
+          )
+        ),
         h.div.class("router-decision-head").children(
           h.div.class("router-decision-left").children(
             h.div.class("router-decision-title").children(current?.requestId ?? "No current decision"),
@@ -757,9 +792,6 @@ export const RoutingPage = Html.component({
           h.div.class("router-decision-right").children(
             h.span.class(current?.applied === true ? "router-applied" : "router-deferred").children(
               current === null ? "no decision" : current.applied === true ? "APPLIED" : "DEFERRED"
-            ),
-            h.span.class("router-decision-id").children(
-              current === null ? "—" : `decision ${shortDecision(current.id)}`
             )
           )
         ),
@@ -775,52 +807,23 @@ export const RoutingPage = Html.component({
         )
       ),
       h.div.class("router-body").children(
-        h.div.class("router-gates").children(
-          h.div.class("router-gates-head").children("Decision order"),
-          ...GATE_ORDER.map((gate, index) => {
-            const copy = GATE_COPY[gate] ?? { name: gate, meaning: "", source: "router" }
-            return h.div.class("router-gate").attr("data-current", String(index === currentIndex)).children(
-              h.div.class("router-gate-index").children(String(index + 1)),
-              h.div.class("router-gate-name").children(copy.name),
-              h.div.class("router-gate-meaning").children(
-                gate === "floor" ? `predicted tps at or above ${policy.floorTps}` : copy.meaning
-              ),
-              h.div.class("router-gate-source").children(copy.source)
-            )
-          })
-        ),
-        h.div.class("router-panel").children(
-          h.div.children(
-            h.div.class("router-panel-label").children("Context bands"),
-            ...bands.map((band) =>
-              h.div.class("router-panel-row").children(
-                h.span.children(band.label),
-                h.span.class("router-panel-value").children(
-                  band.total === 0 ? "—" : `${band.admitted}/${band.total} admitted`
-                )
+        h.div.class("router-main").children(
+          h.div.class("router-gates").children(
+            h.div.class("router-gates-head").children("Decision order"),
+            ...GATE_ORDER.map((gate, index) => {
+              const copy = GATE_COPY[gate] ?? { name: gate, meaning: "", source: "router" }
+              return h.div.class("router-gate").attr("data-current", String(index === currentIndex)).children(
+                h.div.class("router-gate-index").children(String(index + 1)),
+                h.div.class("router-gate-name").children(copy.name),
+                h.div.class("router-gate-meaning").children(
+                  gate === "floor" ? `predicted tps at or above ${policy.floorTps}` : copy.meaning
+                ),
+                h.div.class("router-gate-source").children(copy.source)
               )
-            )
-          ),
-          h.div.children(
-            h.div.class("router-panel-label").children("Concurrency ceiling"),
-            h.div.class("router-ceiling").children(
-              h.span.class("router-ceiling-value").children(snapshot === null ? "—" : String(active)),
-              h.span.class("router-ceiling-unit").children(snapshot === null ? "not captured" : "active · limit —")
-            ),
-            h.div.class("router-bar").children(
-              h.div.class("router-bar-fill").style({
-                width: snapshot === null ? "0%" : `${Math.min(100, Math.round((active / Math.max(1, active + waiting)) * 100))}%`
-              }).children()
-            ),
-            h.div.class("router-note").children(
-              `${policy.floorTps} tps floor · memory guard — · ${gb(used)} / ${gb(max)} GB used`
-            )
+            })
           ),
           h.div.class("router-escapes").children(
-            h.div.class("router-panel-row").children(
-              h.span.children(`${remote} of ${rows.length} calls left · ${percent(remote, rows.length)}`),
-              h.span.class("router-panel-value").children("last 24 h")
-            ),
+            h.div.class("router-gates-head").children(`Escapes · ${remote} of ${rows.length} · ${percent(remote, rows.length)}`),
             ...escapes.map(([name, count]) =>
               h.div.class("router-escape").children(
                 h.span.class("router-escape-name").children(name),
@@ -829,6 +832,38 @@ export const RoutingPage = Html.component({
                   h.div.class("router-escape-fill").style({ width: `${(count / maxCount) * 100}%` }).children()
                 )
               )
+            )
+          )
+        ),
+        h.div.class("router-rail").children(
+          h.div.class("router-card").children(
+            h.div.class("router-card-head").children(
+              h.span.class("router-card-label").children("Ceiling"),
+              h.span.class("router-card-meta").children(
+                snapshot === null ? "—" : `${snapshot.preferredModel ?? "pool"} · 0–${Math.round((snapshot.observedTps ?? 0) * 1.6)} tps`
+              )
+            ),
+            h.div.class("router-panel-label").children("Context bands"),
+            ...bands.map((band) =>
+              h.div.class("router-panel-row").children(
+                h.span.children(band.label),
+                h.span.class("router-panel-value").children(
+                  band.total === 0 ? "—" : `${band.admitted} concurrent`
+                )
+              )
+            ),
+            h.div.class("router-panel-label").children("Concurrency ceiling"),
+            h.div.class("router-ceiling").children(
+              h.span.class("router-ceiling-value").children(snapshot === null ? "—" : String(active)),
+              h.span.class("router-ceiling-unit").children(snapshot === null ? "active" : "active · limit —")
+            ),
+            h.div.class("router-bar").children(
+              h.div.class("router-bar-fill").style({
+                width: snapshot === null ? "0%" : `${Math.min(100, Math.round((active / Math.max(1, active + waiting)) * 100))}%`
+              }).children()
+            ),
+            h.div.class("router-note").children(
+              `${policy.floorTps} tps floor · memory guard — · ${gb(used)} / ${gb(max)} GB used`
             )
           )
         )
@@ -939,15 +974,6 @@ export const ActivityPage = Html.component({
     const gateLabel = model.gate === null ? "All gates" : GATE_COPY[model.gate]?.name ?? model.gate
     return h.section.class("router-page").children(
       Styles(h),
-
-      Kpis(h, [
-        { label: "Requests", value: String(kpis.total), sub: windowLabel },
-        { label: "Local", value: percent(kpis.local, kpis.total), sub: `${kpis.local} calls` },
-        { label: "Remote", value: percent(kpis.remote, kpis.total), sub: `${kpis.remote} calls` },
-        { label: "P50 decode", value: "—", sub: "not captured" },
-        { label: "Tokens", value: compact(kpis.contextTokens), sub: "context reported" },
-        { label: "Evictions", value: "—", sub: "not captured" }
-      ]),
       h.div.class("router-filters").children(
         FilterChip(h, model.window === "24h" ? "Last 24 h" : "All time", model.window === "24h", ActivityPageMessage.PickedActivityWindow({ window: model.window === "24h" ? "all" : "24h" })),
         FilterChip(h, decisionLabel, model.decision !== "all", ActivityPageMessage.PickedActivityDecision({ decision: nextDecision(model.decision) })),
@@ -957,79 +983,93 @@ export const ActivityPage = Html.component({
           h.button.class("router-export").attr("type", "button").attr("disabled", "").children("csv")
         )
       ),
-      h.div.class("router-table").children(
-        h.div.class("router-activity-head").children(
-          h.div.class("router-th router-time").children("Time"),
-          h.div.class("router-th router-request").children("Request"),
-          h.div.class("router-th router-activity-model").children("Model"),
-          h.div.class("router-th router-activity-gate").children("Gate"),
-          h.div.class("router-th router-activity-policy").children("Policy"),
-          h.div.class("router-th router-activity-outcome").children("Outcome"),
-          h.div.class("router-th router-activity-decision").children("Decision")
-        ),
-        ...(visible.length === 0
-          ? [
-              h.div.class("router-empty-row").children(
-                payload.evidence.ledger.rows.length === 0
-                  ? "No decisions in the ledger yet."
-                  : "No rows match these filters."
-              )
-            ]
-          : visible.map((row) =>
-              h.div.class("router-activity-row").attr("data-selected", String(selected?.id === row.id)).children(
-                h.div.class("router-time").children(clock(row.at)),
-                h.div.class("router-request").children(
-                  h.button
-                    .class("router-model-button")
-                    .attr("type", "button")
-                    .on("click", ActivityPageMessage.PickedActivityRow({ id: row.id }))
-                    .children(
-                      h.div.class("router-request-title").children(row.requestId),
-                      h.div.class("router-request-sub").children(
-                        `${row.model} · gate ${row.gate ?? "—"} · r${row.policyRev ?? "—"} · ${shortDecision(row.id)}`
-                      )
-                    )
-                ),
-                h.div.class("router-activity-model").children(row.model),
-                h.div.class("router-activity-gate").children(row.gate ?? "—"),
-                h.div.class("router-activity-policy").children(`r${row.policyRev ?? "—"}`),
-                h.div.class("router-activity-outcome").attr("data-deferred", String(row.applied !== true)).children(
-                  row.applied === true ? "applied" : "deferred"
-                ),
-                h.div.class("router-activity-decision").children(shortDecision(row.id))
-              )
-            ))
-      ),
-      h.div.class("router-record").children(
-        h.div.class("router-record-head").children(
-          h.span.children(
-            selected === null
-              ? "Joined record · no row selected"
-              : `Joined record · ${clock(selected.at)} · ${selected.requestId}`
+      Kpis(h, [
+        { label: "Requests", value: String(kpis.total), sub: windowLabel },
+        { label: "Ran locally", value: percent(kpis.local, kpis.total), sub: `${kpis.local} of ${kpis.total}` },
+        { label: "Remote", value: percent(kpis.remote, kpis.total), sub: `${kpis.remote} of ${kpis.total}` },
+        { label: "Tokens", value: compact(kpis.contextTokens), sub: "context reported" },
+        { label: "P50 decode", value: "—", sub: "not captured" },
+        { label: "Evictions", value: "—", sub: "not captured" }
+      ]),
+      h.div.class("router-body").children(
+        h.div.class("router-main").children(
+          h.div.class("router-table").children(
+            h.div.class("router-activity-head").children(
+              h.div.class("router-th router-time").children("Time"),
+              h.div.class("router-th router-request").children("Request"),
+              h.div.class("router-th router-activity-model").children("Model"),
+              h.div.class("router-th router-activity-gate").children("Gate"),
+              h.div.class("router-th router-activity-policy").children("Policy"),
+              h.div.class("router-th router-activity-outcome").children("Outcome"),
+              h.div.class("router-th router-activity-decision").children("Decision")
+            ),
+            ...(visible.length === 0
+              ? [
+                  h.div.class("router-empty-row").children(
+                    payload.evidence.ledger.rows.length === 0
+                      ? "No decisions in the ledger yet."
+                      : "No rows match these filters."
+                  )
+                ]
+              : visible.map((row) =>
+                  h.div.class("router-activity-row").attr("data-selected", String(selected?.id === row.id)).children(
+                    h.div.class("router-time").children(clock(row.at)),
+                    h.div.class("router-request").children(
+                      h.button
+                        .class("router-model-button")
+                        .attr("type", "button")
+                        .on("click", ActivityPageMessage.PickedActivityRow({ id: row.id }))
+                        .children(
+                          h.div.class("router-request-title").children(row.requestId),
+                          h.div.class("router-request-sub").children(
+                            `${row.model} · gate ${row.gate ?? "—"} · r${row.policyRev ?? "—"} · ${shortDecision(row.id)}`
+                          )
+                        )
+                    ),
+                    h.div.class("router-activity-model").children(row.model),
+                    h.div.class("router-activity-gate").children(row.gate ?? "—"),
+                    h.div.class("router-activity-policy").children(`r${row.policyRev ?? "—"}`),
+                    h.div.class("router-activity-outcome").attr("data-deferred", String(row.applied !== true)).children(
+                      row.applied === true ? "applied" : "deferred"
+                    ),
+                    h.div.class("router-activity-decision").children(shortDecision(row.id))
+                  )
+                ))
           ),
-          h.span.children("open decision →")
+          h.div.class("router-pager").children(
+            h.span.class("router-pager-text").children(`${rows.length} rows · page ${page} of ${pageCount}`),
+            h.div.class("router-pager-buttons").children(
+              h.button
+                .class("router-pager-button")
+                .attr("type", "button")
+                .attr("disabled", page <= 1 ? "" : undefined)
+                .on("click", ActivityPageMessage.RequestedActivityPage({ page: page - 1 }))
+                .children("← Previous"),
+              h.button
+                .class("router-pager-button")
+                .attr("type", "button")
+                .attr("disabled", page >= pageCount ? "" : undefined)
+                .on("click", ActivityPageMessage.RequestedActivityPage({ page: page + 1 }))
+                .children("Next →")
+            )
+          )
         ),
-        h.div.class("router-record-body").children(
-          selected === null
-            ? "No recorded decision to join."
-            : `policy r${selected.policyRev ?? "—"} · decision ${shortDecision(selected.id)} · gate ${selected.gate ?? "—"} · ${selected.applied === true ? "applied" : "deferred"} · latency ${Math.round(selected.latencyMs)} ms · context ${selected.contextTokens > 0 ? compact(selected.contextTokens) : "not captured"}`
-        )
-      ),
-      h.div.class("router-pager").children(
-        h.span.class("router-pager-text").children(`${rows.length} rows · page ${page} of ${pageCount}`),
-        h.div.class("router-pager-buttons").children(
-          h.button
-            .class("router-pager-button")
-            .attr("type", "button")
-            .attr("disabled", page <= 1 ? "" : undefined)
-            .on("click", ActivityPageMessage.RequestedActivityPage({ page: page - 1 }))
-            .children("← Previous"),
-          h.button
-            .class("router-pager-button")
-            .attr("type", "button")
-            .attr("disabled", page >= pageCount ? "" : undefined)
-            .on("click", ActivityPageMessage.RequestedActivityPage({ page: page + 1 }))
-            .children("Next →")
+        h.div.class("router-rail").children(
+          h.div.class("router-record").children(
+            h.div.class("router-record-head").children(
+              h.span.children(
+                selected === null
+                  ? "Joined record · no row selected"
+                  : `Joined record · ${clock(selected.at)} · ${selected.requestId}`
+              ),
+              h.span.children("open decision →")
+            ),
+            h.div.class("router-record-body").children(
+              selected === null
+                ? "No recorded decision to join."
+                : `policy r${selected.policyRev ?? "—"} · decision ${shortDecision(selected.id)} · gate ${selected.gate ?? "—"} · ${selected.applied === true ? "applied" : "deferred"} · latency ${Math.round(selected.latencyMs)} ms · context ${selected.contextTokens > 0 ? compact(selected.contextTokens) : "not captured"}`
+            )
+          )
         )
       ),
       Footer(
@@ -1092,62 +1132,66 @@ export const EnginePage = Html.component({
             `admin API ${payload.health.httpStatus === null ? "—" : payload.health.httpStatus} · ${payload.discovery.discovered} of ${payload.discovery.resident} models · last test ${tested} · ${payload.connection.source}`
           )
         ),
-        h.div.class("router-engine-columns").children(
-          h.div.class("router-card").children(
-            h.div.class("router-card-head").children(
-              h.span.class("router-card-label").children("Connection"),
-              h.span.class("router-card-meta").children(
-                `${payload.connection.authKind === "bearer" ? "bearer auth" : "no auth"} · ${payload.connection.source}`
-              )
-            ),
-            h.label.class("router-field").children(
-              h.span.class("router-field-label").children("Admin endpoint"),
-              h.input
-                .class("router-input")
-                .attr("aria-label", "Admin endpoint")
-                .attr("readonly", "")
-                .value(payload.connection.endpoint)
-            ),
-            h.label.class("router-field").children(
-              h.span.class("router-field-label").children("API key"),
-              h.input
-                .class("router-input")
-                .attr("type", "password")
-                .attr("aria-label", "API key")
-                .attr("readonly", "")
-                .value(payload.connection.keyHint)
-            ),
-            h.div.class("router-test-row").children(
-              h.button
-                .class("router-button")
-                .attr("type", "button")
-                .attr("data-router-probe", "")
-                .on("click", EnginePageMessage.RequestedProbe())
-                .children("Test connection"),
-              h.span.class("router-test-result").children(
-                healthy
-                  ? `200 · ${tested}`
-                  : payload.health.status === "unreachable"
-                    ? `failed · ${payload.health.message ?? "unreachable"}`
-                    : "not tested"
-              )
+        h.div.class("router-body").children(
+          h.div.class("router-main").children(
+            h.div.class("router-card").children(
+              h.div.class("router-card-head").children(
+                h.span.class("router-card-label").children("Models"),
+                h.span.class("router-card-meta").children(`${payload.discovery.resident} resident`)
+              ),
+              ...(payload.models.length === 0
+                ? [h.p.class("router-note").children("No adapter models discovered.")]
+                : payload.models.map((entry) =>
+                    h.div.class("router-engine-model").children(
+                      h.span.children(entry.id),
+                      h.span.class("router-engine-model-state").children(
+                        entry.default ? "default · loaded" : entry.loaded ? "loaded" : "resident"
+                      )
+                    )
+                  ))
             )
           ),
-          h.div.class("router-card").children(
-            h.div.class("router-card-head").children(
-              h.span.class("router-card-label").children("Models"),
-              h.span.class("router-card-meta").children(`${payload.discovery.resident} resident`)
-            ),
-            ...(payload.models.length === 0
-              ? [h.p.class("router-note").children("No adapter models discovered.")]
-              : payload.models.map((entry) =>
-                  h.div.class("router-engine-model").children(
-                    h.span.children(entry.id),
-                    h.span.class("router-engine-model-state").children(
-                      entry.default ? "default · loaded" : entry.loaded ? "loaded" : "resident"
-                    )
-                  )
-                ))
+          h.div.class("router-rail").children(
+            h.div.class("router-card").children(
+              h.div.class("router-card-head").children(
+                h.span.class("router-card-label").children("Connection"),
+                h.span.class("router-card-meta").children(
+                  `${payload.connection.authKind === "bearer" ? "bearer auth" : "no auth"} · ${payload.connection.source}`
+                )
+              ),
+              h.label.class("router-field").children(
+                h.span.class("router-field-label").children("Admin endpoint"),
+                h.input
+                  .class("router-input")
+                  .attr("aria-label", "Admin endpoint")
+                  .attr("readonly", "")
+                  .value(payload.connection.endpoint)
+              ),
+              h.label.class("router-field").children(
+                h.span.class("router-field-label").children("API key"),
+                h.input
+                  .class("router-input")
+                  .attr("type", "password")
+                  .attr("aria-label", "API key")
+                  .attr("readonly", "")
+                  .value(payload.connection.keyHint)
+              ),
+              h.div.class("router-test-row").children(
+                h.button
+                  .class("router-button")
+                  .attr("type", "button")
+                  .attr("data-router-probe", "")
+                  .on("click", EnginePageMessage.RequestedProbe())
+                  .children("Test connection"),
+                h.span.class("router-test-result").children(
+                  healthy
+                    ? `200 · ${tested}`
+                    : payload.health.status === "unreachable"
+                      ? `failed · ${payload.health.message ?? "unreachable"}`
+                      : "not tested"
+                )
+              )
+            )
           )
         )
       ),
