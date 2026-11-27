@@ -457,7 +457,23 @@ These are mandatory. Each came from a real failure or gap:
 12. **Agent teams are the workflow.** Do not use anonymous one-off work for
     implement/verify/review. Each stage has a named owner, model route and evidence.
 
-## 21. Adoption state
+## 21. Closeout checklist
+
+Run this after Erik explicitly approves, before saying "closed":
+
+1. Record `review.userApproval: "approved"`, `approvedAt`, `approvedBy` in run.json.
+2. Set run page and T1 card to **DONE**; move the T1 card to Done; review count 0.
+3. Update R0/R0b coverage, R6b final verdict and Erik approval, R8 agent statuses,
+   R2c summary, verification result and the implementation commit.
+4. Replace every stale "pending"/old test count; cite real commit IDs.
+5. Set `status: "done"`, S1–S7 done, `closeout.status: "done"` with commit,
+   frozenAt and receipt; run `node scripts/run-state.mjs runs/<run>/run.json`.
+6. Commit the state/Paper evidence. Freeze accepted captures; no silent edits after.
+7. Confirm no "REVIEW"/"approved pending" marker remains on the run or T1.
+
+A status badge alone is not a closeout. The checklist is the closeout.
+
+## 22. Adoption state
 
 - Runs **01–03** have exercised live UI, traceability, TDD plans, implementation
   summaries, separate-instance verification and model-routed agents.
