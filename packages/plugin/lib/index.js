@@ -130,8 +130,11 @@ export function apply(ctx, config = {}) {
   const enumerateRemoteModels = async () => {
     try {
       const llm = ctx.llm ?? (typeof ctx.get === "function" ? ctx.get("llm") : undefined)
-      if (llm === undefined || typeof llm.listProviders !== "function") return
-      const providers = llm.listProviders()
+      if (llm === undefined || typeof llm.listProviders !== "function") {
+        ctx.logger?.info?.("[router] llm service unavailable for remote enumeration")
+        return
+      }
+      const providers = await llm.listProviders()
       const discovered = []
       for (const provider of providers) {
         if (provider === null || typeof provider !== "object") continue
@@ -152,12 +155,22 @@ export function apply(ctx, config = {}) {
           })
         }
       }
-      if (discovered.length > 0) remoteModels = discovered
+      if (discovered.length > 0) {
+        remoteModels = discovered
+        ctx.logger?.info?.("[router] remote models enumerated: " + discovered.map((m) => m.provider + "/" + m.model).join(", "))
+      }
     } catch {
       // Enumeration is best-effort; config.remoteModels (if set) remains the fallback.
     }
   }
   void enumerateRemoteModels()
+  if (config.poll !== false) {
+    const enumInterval = setInterval(() => void enumerateRemoteModels(), 10_000)
+    enumInterval.unref?.()
+    if (typeof ctx.effect === "function") {
+      ctx.effect(() => () => clearInterval(enumInterval), "router.remoteEnumeration()")
+    }
+  }
   const evidenceAdapter = createEvidenceAdapter({
     runtime,
     backend: { kind: typeof backend.kind === "string" ? backend.kind : "unknown", baseUrl: omlxBaseUrl },
