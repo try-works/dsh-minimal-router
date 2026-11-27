@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { Cause, Effect, Exit, Fiber } from "effect"
 import { test } from "node:test"
 import { Window } from "happy-dom"
 import { mountRouter } from "./mount.ts"
@@ -22,4 +23,7 @@ test("mounts the Overview and disposes it", async () => {
   await mounted.dispose()
   await new Promise((resolve) => setTimeout(resolve, 20))
   assert.equal(container.childElementCount, 0)
+  const exit = await Effect.runPromise(Fiber.await(mounted.fiber as never))
+  assert.equal(Exit.isFailure(exit), true)
+  assert.equal(Cause.hasInterrupts(exit.cause), true)
 })

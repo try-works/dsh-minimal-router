@@ -143,10 +143,10 @@
         if (!Object.prototype.propertyIsEnumerable.call(obj, key5)) keys3.delete(key5);
       }
     }
-    let current = proto;
-    while (current !== null && current !== Object.prototype) {
-      for (const key5 of ownKeys(current)) keys3.add(key5);
-      current = Object.getPrototypeOf(current);
+    let current2 = proto;
+    while (current2 !== null && current2 !== Object.prototype) {
+      for (const key5 of ownKeys(current2)) keys3.add(key5);
+      current2 = Object.getPrototypeOf(current2);
     }
     if (typeof obj.constructor === "function" && proto === obj.constructor.prototype) {
       keys3.delete("constructor");
@@ -705,7 +705,7 @@ ${ind(d)}}`;
       if (typeof redacted !== "object" || redacted === null) {
         return redacted;
       }
-      const current = redacted instanceof Error && !hasProperty(redacted, "toJSON") ? {
+      const current2 = redacted instanceof Error && !hasProperty(redacted, "toJSON") ? {
         ...redacted,
         name: redacted.name,
         message: redacted.message
@@ -717,14 +717,14 @@ ${ind(d)}}`;
         return void 0;
       }
       ancestors.push(redacted);
-      if (current !== redacted) {
-        ancestors.push(current);
+      if (current2 !== redacted) {
+        ancestors.push(current2);
       }
-      if (!hasGetter(current) || isJsonPrimitiveWrapper(current)) {
-        return current;
+      if (!hasGetter(current2) || isJsonPrimitiveWrapper(current2)) {
+        return current2;
       }
-      const view = redactingView(current);
-      sources.set(view, current);
+      const view = redactingView(current2);
+      sources.set(view, current2);
       ancestors.push(view);
       return view;
     }, options?.space) ?? "null";
@@ -2995,43 +2995,43 @@ ${ind(d)}}`;
     return annotations ? addStackAnnotations(out.join("\n"), annotations) : out.join("\n");
   };
   var addStackAnnotations = (stack, annotations) => {
-    const frame = annotations?.get(StackTraceKey.key);
-    if (frame) {
+    const frame2 = annotations?.get(StackTraceKey.key);
+    if (frame2) {
       stack = `${stack}
-${currentStackTrace(frame)}`;
+${currentStackTrace(frame2)}`;
     }
     return stack;
   };
   var interruptCauseStack = (error, interrupts) => {
     const out = [`${error.name}: ${error.message}`];
-    for (const current of interrupts) {
-      const fiberId3 = current.fiberId !== void 0 ? `#${current.fiberId}` : "unknown";
-      const frame = current.annotations.get(InterruptorStackTrace.key);
+    for (const current2 of interrupts) {
+      const fiberId3 = current2.fiberId !== void 0 ? `#${current2.fiberId}` : "unknown";
+      const frame2 = current2.annotations.get(InterruptorStackTrace.key);
       out.push(`    at fiber (${fiberId3})`);
-      if (frame) out.push(currentStackTrace(frame));
+      if (frame2) out.push(currentStackTrace(frame2));
     }
     return out.join("\n");
   };
-  var currentStackTrace = (frame) => {
+  var currentStackTrace = (frame2) => {
     const out = [];
-    let current = frame;
+    let current2 = frame2;
     let i = 0;
-    while (current && i < 10) {
-      const stack = current.stack();
+    while (current2 && i < 10) {
+      const stack = current2.stack();
       if (stack) {
         const locationMatchAll = stack.matchAll(locationRegExp);
         let match7 = false;
         for (const [, location] of locationMatchAll) {
           match7 = true;
-          out.push(`    at ${current.name} (${location})`);
+          out.push(`    at ${current2.name} (${location})`);
         }
         if (!match7) {
-          out.push(`    at ${current.name} (${stack.replace(/^at /, "")})`);
+          out.push(`    at ${current2.name} (${stack.replace(/^at /, "")})`);
         }
       } else {
-        out.push(`    at ${current.name}`);
+        out.push(`    at ${current2.name}`);
       }
-      current = current.parent;
+      current2 = current2.parent;
       i++;
     }
     return out.join("\n");
@@ -3200,25 +3200,25 @@ ${prefix}}`;
       let yielding = false;
       let resuming = this._autoYielded;
       this._autoYielded = false;
-      let current = effect2;
+      let current2 = effect2;
       this.currentOpCount = resuming ? 1 : 0;
       try {
         while (true) {
           try {
             if (this._deferredInterrupt) {
               this._deferredInterrupt = false;
-              current = failCause(this._interruptedCause);
+              current2 = failCause(this._interruptedCause);
             }
             this.currentOpCount++;
             const cache3 = this.cache;
             if (!resuming && !yielding && !cache3.preventYield && cache3.scheduler.shouldYield(this)) {
               yielding = true;
-              current = this.yieldNow(current, 0, true);
+              current2 = this.yieldNow(current2, 0, true);
             } else {
               resuming = false;
-              current = cache3.tracerContext ? cache3.tracerContext(current, this) : current[evaluate](this);
+              current2 = cache3.tracerContext ? cache3.tracerContext(current2, this) : current2[evaluate](this);
             }
-            if (current === Yield) {
+            if (current2 === Yield) {
               const yielded = this._yielded;
               if (ExitTypeId in yielded) {
                 this._deferredInterrupt = false;
@@ -3232,10 +3232,10 @@ ${prefix}}`;
               return Yield;
             }
           } catch (error) {
-            if (!hasProperty(current, evaluate)) {
-              return exitDie(`Fiber.runLoop: Not a valid effect: ${String(current)}`);
+            if (!hasProperty(current2, evaluate)) {
+              return exitDie(`Fiber.runLoop: Not a valid effect: ${String(current2)}`);
             }
-            current = exitDie(error);
+            current2 = exitDie(error);
           }
         }
       } finally {
@@ -3948,13 +3948,13 @@ ${prefix}}`;
     return scopeAddFinalizerExit(getUnsafe(fiber3.context, scopeTag), (_) => {
       const currentOption = getOption(fiber3.context, service3);
       if (isNone2(currentOption)) return void_;
-      const current = currentOption.value;
+      const current2 = currentOption.value;
       let next2;
       if (options?.reset === void 0) {
-        if (current !== updated) return void_;
+        if (current2 !== updated) return void_;
         next2 = original;
       } else {
-        next2 = options.reset(original, updated, current);
+        next2 = options.reset(original, updated, current2);
       }
       fiber3.setContext(add(fiber3.context, service3, next2));
       return void_;
@@ -4095,10 +4095,10 @@ ${prefix}}`;
     if (state.done) {
       return die(new Error("Received an empty collection of effects"));
     }
-    function loop(current) {
+    function loop(current2) {
       const next2 = iterator.next();
-      if (next2.done) return current.value;
-      return catch_(current.value, (_) => loop(next2));
+      if (next2.done) return current2.value;
+      return catch_(current2.value, (_) => loop(next2));
     }
     return loop(state);
   });
@@ -4242,8 +4242,8 @@ ${prefix}}`;
   });
   var timeoutOption = /* @__PURE__ */ dual(2, (self, duration) => raceFirst(asSome(self), as(sleep(duration), none2())));
   var timed = (self) => clockWith((clock) => {
-    const start3 = clock.monotonicTimeNanosUnsafe();
-    return map5(self, (a) => [nanos(clock.monotonicTimeNanosUnsafe() - start3), a]);
+    const start4 = clock.monotonicTimeNanosUnsafe();
+    return map5(self, (a) => [nanos(clock.monotonicTimeNanosUnsafe() - start4), a]);
   });
   var ScopeTypeId = "~effect/Scope";
   var ScopeCloseableTypeId = "~effect/Scope/Closeable";
@@ -4460,44 +4460,44 @@ ${prefix}}`;
   var makeCachedUnsafe = (self, ttlMillis) => {
     let expiresAt = 0;
     let exit3;
-    let current;
-    const join2 = (fiber3, run6) => {
-      run6.awaiters++;
+    let current2;
+    const join2 = (fiber3, run7) => {
+      run7.awaiters++;
       onExitUnsafe(fiber3, () => {
-        if (--run6.awaiters > 0 || run6.done) return;
-        if (current === run6) current = void 0;
-        return fiberInterrupt(run6.fiber);
+        if (--run7.awaiters > 0 || run7.done) return;
+        if (current2 === run7) current2 = void 0;
+        return fiberInterrupt(run7.fiber);
       });
-      return fiberJoin(run6.fiber);
+      return fiberJoin(run7.fiber);
     };
     return [withFiber((fiber3) => {
-      if (current !== void 0) {
-        return fiber3 === current.fiber ? fiberJoin(current.fiber) : join2(fiber3, current);
+      if (current2 !== void 0) {
+        return fiber3 === current2.fiber ? fiberJoin(current2.fiber) : join2(fiber3, current2);
       }
       if (exit3 !== void 0 && (expiresAt === Infinity || fiber3.getRef(ClockRef).currentTimeMillisUnsafe() < expiresAt)) {
         return exit3;
       }
       exit3 = void 0;
       const clock = fiber3.getRef(ClockRef);
-      const run6 = {
+      const run7 = {
         fiber: new FiberImpl(fiber3.context),
         awaiters: 0,
         done: false
       };
-      current = run6;
-      const joined = join2(fiber3, run6);
-      run6.fiber.evaluate(onExitPrimitive(self, (exit_) => {
-        run6.done = true;
-        if (current !== run6) return;
-        current = void 0;
+      current2 = run7;
+      const joined = join2(fiber3, run7);
+      run7.fiber.evaluate(onExitPrimitive(self, (exit_) => {
+        run7.done = true;
+        if (current2 !== run7) return;
+        current2 = void 0;
         if (exitHasInterrupts(exit_)) return;
         const duration = ttlMillis(exit_);
         expiresAt = duration === Infinity ? Infinity : clock.currentTimeMillisUnsafe() + duration;
         exit3 = exit_;
       }));
-      return run6.fiber._exit ?? joined;
+      return run7.fiber._exit ?? joined;
     }), sync(() => {
-      current = void 0;
+      current2 = void 0;
       exit3 = void 0;
     })];
   };
@@ -4898,7 +4898,7 @@ ${prefix}}`;
       return isInterruptible ? interruptible(awaitChildren) : awaitChildren;
     });
   });
-  var fiberScopeFinalizer = (fiber3) => () => withFiber((current) => current === fiber3 ? void_ : fiberInterrupt(fiber3));
+  var fiberScopeFinalizer = (fiber3) => () => withFiber((current2) => current2 === fiber3 ? void_ : fiberInterrupt(fiber3));
   var forkIn = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, scope3, options) => withFiber((parent) => {
     const fiber3 = scope3.state._tag === "Closed" ? new FiberImpl(parent.context) : forkUnsafe(parent, self, options?.startImmediately, true, options?.uninterruptible);
     if (!fiber3._exit) {
@@ -5106,7 +5106,7 @@ ${prefix}}`;
       span: span3,
       attributes: attributes2
     }));
-    return updateService(self, TracerSpanLinks, (current) => [...current, ...links]);
+    return updateService(self, TracerSpanLinks, (current2) => [...current2, ...links]);
   });
   var endSpan = (span2, exit3, clock, timingEnabled) => sync(() => {
     if (span2.status._tag === "Ended") return;
@@ -5223,9 +5223,9 @@ ${prefix}}`;
     }
     let previous = /* @__PURE__ */ BigInt(0);
     return () => {
-      const current = BigInt(Date.now()) * nanosPerMilli;
-      if (current > previous) {
-        previous = current;
+      const current2 = BigInt(Date.now()) * nanosPerMilli;
+      if (current2 > previous) {
+        previous = current2;
       }
       return previous;
     };
@@ -5343,13 +5343,13 @@ ${prefix}}`;
       }
       fiber3.setContext(add(fiber3.context, CurrentLogAnnotations, next2));
       return scopeAddFinalizerExit(getUnsafe(fiber3.context, scopeTag), (_) => {
-        const current = fiber3.getRef(CurrentLogAnnotations);
+        const current2 = fiber3.getRef(CurrentLogAnnotations);
         const next3 = {
-          ...current
+          ...current2
         };
         for (let i = 0; i < entries3.length; i++) {
           const [key5, value3] = entries3[i];
-          if (current[key5] !== value3 && !Object.is(current[key5], value3)) continue;
+          if (current2[key5] !== value3 && !Object.is(current2[key5], value3)) continue;
           if (Object.hasOwn(prev, key5)) {
             assignProperty(next3, key5, prev[key5]);
           } else {
@@ -5519,6 +5519,7 @@ ${prefix}}`;
   var makeFailReason = (error) => new Fail(error);
   var makeDieReason = (defect) => new Die(defect);
   var makeInterruptReason2 = makeInterruptReason;
+  var hasInterruptsOnly2 = hasInterruptsOnly;
   var map6 = causeMap;
   var hasFails2 = hasFails;
   var findErrorOption2 = findErrorOption;
@@ -5963,8 +5964,8 @@ ${prefix}}`;
   var forkMemoMap = (parent) => sync(() => forkMemoMapUnsafe(parent));
   var CurrentMemoMap = class _CurrentMemoMap extends (/* @__PURE__ */ Service()("effect/Layer/CurrentMemoMap")) {
     static forkOrCreate(self) {
-      const current = getOrUndefined2(self, _CurrentMemoMap);
-      return current ? forkMemoMapUnsafe(current) : makeMemoMapUnsafe();
+      const current2 = getOrUndefined2(self, _CurrentMemoMap);
+      return current2 ? forkMemoMapUnsafe(current2) : makeMemoMapUnsafe();
     }
   };
   var buildWithMemoMap = /* @__PURE__ */ dual(3, (self, memoMap, scope3) => provideService(map5(suspend(() => self.build(memoMap, scope3)), add(CurrentMemoMap, memoMap)), CurrentMemoMap, memoMap));
@@ -6666,16 +6667,16 @@ ${prefix}}`;
   var metadataFn = () => {
     let n = 0;
     let previous;
-    let start3;
+    let start4;
     return (now4, input) => {
-      if (start3 === void 0) start3 = now4;
-      const elapsed = now4 - start3;
+      if (start4 === void 0) start4 = now4;
+      const elapsed = now4 - start4;
       const elapsedSincePrevious = previous === void 0 ? 0 : now4 - previous;
       previous = now4;
       return {
         input,
         attempt: ++n,
-        start: start3,
+        start: start4,
         now: now4,
         elapsed,
         elapsedSincePrevious
@@ -7556,7 +7557,7 @@ ${prefix}}`;
     };
     let result3;
     return uninterruptibleMask2((restore2) => {
-      const run6 = restore2(effect2).pipe(
+      const run7 = restore2(effect2).pipe(
         provideService2(Transaction, mutable3),
         tapCause3((cause) => {
           if (!mutable3.retry) return void_3;
@@ -7573,7 +7574,7 @@ ${prefix}}`;
           if (mutable3.attempt > 1) {
             stampTransaction(mutable3, clock.currentTimeMillisUnsafe());
           }
-          return run6;
+          return run7;
         },
         step(exit3) {
           if (mutable3.retry || !isTransactionConsistent(mutable3)) {
@@ -9634,7 +9635,7 @@ ${prefix}}`;
       };
       return run("Aead", method, key5.algorithm.name, crypto, async (subtle) => new Uint8Array(await subtle[method](params2, await cryptoKeyFor(subtle, key5), data)), (cause) => webCryptoError("Aead", method, key5.algorithm.name, cause, method === "decrypt" ? () => new DecryptionFailed() : void 0));
     };
-    const run6 = (method) => (key5, data, options2) => suspend3(() => {
+    const run7 = (method) => (key5, data, options2) => suspend3(() => {
       const failure3 = checkArguments(method, key5, data, options2);
       if (failure3 !== void 0) return failure3;
       const implementation = implementationFor(key5);
@@ -9642,8 +9643,8 @@ ${prefix}}`;
     });
     return Aead.of({
       generateKey: (algorithm) => map7(random3.randomBytes(algorithm.keyLength), (bytes2) => makeBytes(KeyProto, algorithm, bytes2)),
-      encrypt: run6("encrypt"),
-      decrypt: run6("decrypt")
+      encrypt: run7("encrypt"),
+      decrypt: run7("decrypt")
     });
   }));
   var layerWebCrypto = /* @__PURE__ */ layerWebCryptoWith({});
@@ -9710,7 +9711,7 @@ ${prefix}}`;
     const random3 = yield* SecureRandom;
     const crypto = yield* WebCrypto;
     const cryptoKeyFor = makeCache((subtle, bytes2, algorithm) => subtle.importKey("raw", bytes2, algorithm.mode, false, ["encrypt", "decrypt"]));
-    const run6 = (method) => (key5, data, options) => suspend3(() => {
+    const run7 = (method) => (key5, data, options) => suspend3(() => {
       if (options.iv.length !== blockLength) {
         return fail8(method, new InvalidArgument({
           description: "IVs must contain exactly 16 bytes"
@@ -9724,8 +9725,8 @@ ${prefix}}`;
     });
     return Cipher.of({
       generateKey: (algorithm) => map7(random3.randomBytes(algorithm.keyLength), (bytes2) => makeBytes(KeyProto2, algorithm, bytes2)),
-      encrypt: run6("encrypt"),
-      decrypt: run6("decrypt")
+      encrypt: run7("encrypt"),
+      decrypt: run7("decrypt")
     });
   }));
   var key2 = (algorithm, bytes2) => fromBytes("Cipher", "key", KeyProto2, algorithm, bytes2, checkKeyLength(algorithm));
@@ -10136,19 +10137,19 @@ ${prefix}}`;
     if (offset + 2 > end2) return void 0;
     const tag2 = bytes2[offset];
     const first2 = bytes2[offset + 1];
-    let start3 = offset + 2;
+    let start4 = offset + 2;
     let length2 = first2;
     if (first2 >= 128) {
       const size6 = first2 & 127;
-      if (size6 === 0 || size6 > 3 || start3 + size6 > end2) return void 0;
+      if (size6 === 0 || size6 > 3 || start4 + size6 > end2) return void 0;
       length2 = 0;
-      for (let i = 0; i < size6; i++) length2 = length2 * 256 + bytes2[start3++];
+      for (let i = 0; i < size6; i++) length2 = length2 * 256 + bytes2[start4++];
     }
-    return start3 + length2 > end2 ? void 0 : {
+    return start4 + length2 > end2 ? void 0 : {
       tag: tag2,
       offset,
-      start: start3,
-      end: start3 + length2
+      start: start4,
+      end: start4 + length2
     };
   };
   var readOnly = (bytes2, tag2) => {
@@ -10625,11 +10626,11 @@ ${lines.join("\n")}
     const spec = family4.specOf(algorithm);
     let input;
     if (format10._tag === "jwk") {
-      const checked = checkJwk(data, algorithm, role);
-      if (typeof checked === "string") return invalidKey2(method, checked);
+      const checked2 = checkJwk(data, algorithm, role);
+      if (typeof checked2 === "string") return invalidKey2(method, checked2);
       input = {
         format: "jwk",
-        data: checked
+        data: checked2
       };
     } else {
       let der;
@@ -10674,9 +10675,9 @@ ${lines.join("\n")}
   var decodePrivate = (format10, algorithm, data) => decodeAsymmetric("decodePrivate", "private", format10, algorithm, data);
   var decodeSecret = (format10, algorithm, data) => suspend3(() => {
     if (format10._tag !== "jwk") return invalidKey2("decodeSecret", "Secret keys are only read from JWK");
-    const checked = checkJwk(data, algorithm, "secret");
-    if (typeof checked === "string") return invalidKey2("decodeSecret", checked);
-    const bytes2 = decode2(checked.k);
+    const checked2 = checkJwk(data, algorithm, "secret");
+    if (typeof checked2 === "string") return invalidKey2("decodeSecret", checked2);
+    const bytes2 = decode2(checked2.k);
     if (isFailure2(bytes2)) return invalidKey2("decodeSecret", "The JWK k member is not valid base64url");
     return secretFamily(algorithm).key(algorithm, bytes2.success).pipe(catch_3(rehome("KeyFormat", "decodeSecret")));
   });
@@ -12188,11 +12189,11 @@ ${lines.join("\n")}
       if (!Object.hasOwn(out, k)) {
         assignProperty(out, k, value3);
       } else {
-        const current = out[k];
-        if (typeof current === "string") {
-          assignProperty(out, k, [current, value3]);
+        const current2 = out[k];
+        if (typeof current2 === "string") {
+          assignProperty(out, k, [current2, value3]);
         } else {
-          current.push(value3);
+          current2.push(value3);
         }
       }
     }
@@ -12913,8 +12914,8 @@ ${lines.join("\n")}
     }
     const replaced2 = bracketPath.replace(/\[([^\]\r\n\u2028\u2029]*)(\])?/g, (match7, content, closing) => closing ? `.${content}` : match7);
     const parts2 = replaced2.split(".");
-    const start3 = replaced2.startsWith(".") ? 1 : 0;
-    return parts2.slice(start3).map((part) => isCanonicalArrayIndex(part) ? globalThis.Number(part) : part);
+    const start4 = replaced2.startsWith(".") ? 1 : 0;
+    return parts2.slice(start4).map((part) => isCanonicalArrayIndex(part) ? globalThis.Number(part) : part);
   }
   var MAX_ARRAY_HOLES = 20;
   function makeTreeRecord(bracketPathEntries) {
@@ -12932,15 +12933,15 @@ ${lines.join("\n")}
           state.length = Math.max(state.length, token + 1);
         }
         const hasOwn = Object.hasOwn(cur, token);
-        const current = hasOwn ? cur[token] : void 0;
+        const current2 = hasOwn ? cur[token] : void 0;
         if (i === tokens.length - 1) {
-          const currentState = indexed.get(current);
+          const currentState = indexed.get(current2);
           if (currentState !== void 0) {
-            assignProperty(current, currentState.length++, value3);
-          } else if (duplicates.has(current)) {
-            current.push(value3);
+            assignProperty(current2, currentState.length++, value3);
+          } else if (duplicates.has(current2)) {
+            current2.push(value3);
           } else if (hasOwn) {
-            const values3 = [current, value3];
+            const values3 = [current2, value3];
             duplicates.add(values3);
             assignProperty(cur, token, values3);
           } else {
@@ -12949,8 +12950,8 @@ ${lines.join("\n")}
         } else {
           const next2 = tokens[i + 1];
           const shouldBeArray = typeof next2 === "number" || next2 === "";
-          if (containers.has(current) && indexed.has(current) === shouldBeArray) {
-            cur = current;
+          if (containers.has(current2) && indexed.has(current2) === shouldBeArray) {
+            cur = current2;
           } else {
             const container2 = {};
             containers.add(container2);
@@ -13277,29 +13278,29 @@ ${lines.join("\n")}
      * differently when encoding. `undefined` reuses `run`.
      */
     encodingRun;
-    constructor(typeParameters, run6, annotations, checks, encoding, context3, encodingChecks, encodingRun) {
+    constructor(typeParameters, run7, annotations, checks, encoding, context3, encodingChecks, encodingRun) {
       super(annotations, checks, encoding, context3);
       this.typeParameters = typeParameters;
-      this.run = run6;
+      this.run = run7;
       this.encodingChecks = encodingChecks;
       this.encodingRun = encodingRun;
     }
     /** @internal */
     getParser() {
-      let run6;
+      let run7;
       return (input, options) => {
         if (input === missing) return missingExit;
-        run6 ??= this.run(this.typeParameters);
+        run7 ??= this.run(this.typeParameters);
         try {
-          return run6(input, this, options);
+          return run7(input, this, options);
         } catch (error) {
           return die3(error);
         }
       };
     }
-    _rebuild(recur2, checks, encodingChecks, run6, encodingRun) {
+    _rebuild(recur2, checks, encodingChecks, run7, encodingRun) {
       const tps = mapOrSame(this.typeParameters, recur2);
-      return tps === this.typeParameters && checks === this.checks && encodingChecks === this.encodingChecks && run6 === this.run && encodingRun === this.encodingRun ? this : new Declaration(tps, run6, this.annotations, checks, void 0, this.context, encodingChecks, encodingRun);
+      return tps === this.typeParameters && checks === this.checks && encodingChecks === this.encodingChecks && run7 === this.run && encodingRun === this.encodingRun ? this : new Declaration(tps, run7, this.annotations, checks, void 0, this.context, encodingChecks, encodingRun);
     }
     /** @internal */
     recur(recur2) {
@@ -14723,9 +14724,9 @@ ${lines.join("\n")}
      * Whether the parsing process should be aborted after this check has failed.
      */
     aborted;
-    constructor(run6, annotations = void 0, aborted = false) {
+    constructor(run7, annotations = void 0, aborted = false) {
       super();
-      this.run = run6;
+      this.run = run7;
       this.annotations = annotations;
       this.aborted = aborted;
     }
@@ -15315,18 +15316,18 @@ ${lines.join("\n")}
         }
       }
       while (stack.length > 0) {
-        const frame = stack[stack.length - 1];
-        const keys3 = frame.keys;
+        const frame2 = stack[stack.length - 1];
+        const keys3 = frame2.keys;
         if (typeof keys3 === "number") {
-          if (frame.index < keys3) {
-            u = frame.value[frame.index++];
+          if (frame2.index < keys3) {
+            u = frame2.value[frame2.index++];
             continue outer;
           }
-        } else if (frame.index < keys3.length) {
-          u = frame.value[keys3[frame.index++]];
+        } else if (frame2.index < keys3.length) {
+          u = frame2.value[keys3[frame2.index++]];
           continue outer;
         }
-        cache3.set(frame.value, true);
+        cache3.set(frame2.value, true);
         stack.pop();
       }
       return true;
@@ -15362,12 +15363,12 @@ ${lines.join("\n")}
   var unknownToStringTree = /* @__PURE__ */ new Link(StringTree, /* @__PURE__ */ passthrough3());
 
   // vendor/effect/dist/internal/schema/interpreter.js
-  var flatMapTransformation = (result3, current, f) => isSameExit(result3) ? f(current) : flatMapEager2(result3, f);
+  var flatMapTransformation = (result3, current2, f) => isSameExit(result3) ? f(current2) : flatMapEager2(result3, f);
   function compileTransformation(transformation) {
     const apply2 = compileTransformationUnsafe(transformation);
-    return (result3, current, options) => {
+    return (result3, current2, options) => {
       try {
-        return apply2(result3, current, options);
+        return apply2(result3, current2, options);
       } catch (error) {
         return die3(error);
       }
@@ -15375,27 +15376,27 @@ ${lines.join("\n")}
   }
   function compileTransformationUnsafe(transformation) {
     if (transformation._tag === "Middleware") {
-      return (result3, current, options) => {
-        const transformed = isSameExit(result3) ? transformation.decode(succeed7(toOption2(current)), options) : transformation.decode(mapEager2(result3, toOption2), options);
+      return (result3, current2, options) => {
+        const transformed = isSameExit(result3) ? transformation.decode(succeed7(toOption2(current2)), options) : transformation.decode(mapEager2(result3, toOption2), options);
         return fromOptionalEffect(transformed);
       };
     }
     const getter = transformation.decode;
     switch (getter._tag) {
       case "Passthrough":
-        return (result3, current) => isSameExit(result3) ? succeed7(current) : result3;
+        return (result3, current2) => isSameExit(result3) ? succeed7(current2) : result3;
       case "Transform": {
         const transform3 = (value3) => value3 === missing ? missingExit : succeed7(getter.transform(value3));
-        return (result3, current) => flatMapTransformation(result3, current, transform3);
+        return (result3, current2) => flatMapTransformation(result3, current2, transform3);
       }
       case "TransformOptional": {
         const transform3 = (value3) => fromOptionExit(getter.transform(toOption2(value3)));
-        return (result3, current) => flatMapTransformation(result3, current, transform3);
+        return (result3, current2) => flatMapTransformation(result3, current2, transform3);
       }
       case "TransformEffect":
-        return (result3, current, options) => flatMapTransformation(result3, current, (value3) => value3 === missing ? missingExit : getter.transform(value3, options));
+        return (result3, current2, options) => flatMapTransformation(result3, current2, (value3) => value3 === missing ? missingExit : getter.transform(value3, options));
       case "TransformOptionalEffect":
-        return (result3, current, options) => flatMapTransformation(result3, current, (value3) => fromOptionalEffect(getter.transform(toOption2(value3), options)));
+        return (result3, current2, options) => flatMapTransformation(result3, current2, (value3) => fromOptionalEffect(getter.transform(toOption2(value3), options)));
     }
   }
   var fromOptionalEffect = (effect2) => flatMapEager2(effect2, fromOptionExit);
@@ -15502,15 +15503,15 @@ ${lines.join("\n")}
     }
     return (input, options) => {
       const parsers = encodingParsers ??= links.map((link2) => compile2(link2.to));
-      let current = input;
+      let current2 = input;
       let result3 = parsers[parsers.length - 1](input, options);
       for (let i = links.length - 1; i >= 0; i--) {
-        result3 = transformations[i](result3, current, options);
+        result3 = transformations[i](result3, current2, options);
         if (i !== 0) {
           const next2 = parsers[i - 1];
           if (result3._tag === "Success") {
-            current = result3[args];
-            result3 = next2(current, options);
+            current2 = result3[args];
+            result3 = next2(current2, options);
           } else {
             result3 = flatMapEager2(result3, (value3) => {
               const nextResult = next2(value3, options);
@@ -15818,13 +15819,13 @@ ${lines.join("\n")}
     };
   }
   function makeSync(ast, options) {
-    let run6;
-    return (input, overrideOptions) => (run6 ??= makeSyncEntry(resolve2(ast), options))(input, overrideOptions);
+    let run7;
+    return (input, overrideOptions) => (run7 ??= makeSyncEntry(resolve2(ast), options))(input, overrideOptions);
   }
   function makeSyncEntry(entry, options) {
     const decode5 = entry.decode;
     let detailed;
-    const run6 = decode5 === void 0 ? (input, parseOptions = defaultParseOptions) => (detailed ??= makeDetailedSync(entry))(input, parseOptions) : (input, parseOptions = defaultParseOptions) => {
+    const run7 = decode5 === void 0 ? (input, parseOptions = defaultParseOptions) => (detailed ??= makeDetailedSync(entry))(input, parseOptions) : (input, parseOptions = defaultParseOptions) => {
       if (input === missing) {
         return (detailed ??= makeDetailedSync(entry))(input, parseOptions);
       }
@@ -15838,7 +15839,7 @@ ${lines.join("\n")}
       if (output !== invalid3) return output;
       return (detailed ??= makeDetailedSync(entry))(input, parseOptions);
     };
-    return options === void 0 ? run6 : (input, overrideOptions) => run6(input, mergeParseOptions(options, overrideOptions));
+    return options === void 0 ? run7 : (input, overrideOptions) => run7(input, mergeParseOptions(options, overrideOptions));
   }
   function makeDetailedSync(entry) {
     return asSync(runWithCompiler(() => entry.decodeEffect, entry.ast));
@@ -15883,11 +15884,11 @@ ${lines.join("\n")}
     } : {
       disableChecks: true
     } : options?.parseOptions ?? defaultParseOptions;
-    const make30 = entry.make;
-    if (make30 !== void 0 && input !== missing) {
+    const make31 = entry.make;
+    if (make31 !== void 0 && input !== missing) {
       let output;
       try {
-        output = make30(input, parseOptions);
+        output = make31(input, parseOptions);
       } catch (error) {
         throwConstructorDefect(error);
       }
@@ -18578,14 +18579,14 @@ ${lines.join("\n")}
       };
       this.set = (a, s) => {
         const out = cloneShallow(s);
-        let current = out;
+        let current2 = out;
         let i = 0;
         for (; i < path.length - 1; i++) {
           const key5 = path[i];
-          assignProperty(current, key5, cloneShallow(current[key5]));
-          current = current[key5];
+          assignProperty(current2, key5, cloneShallow(current2[key5]));
+          current2 = current2[key5];
         }
-        assignProperty(current, path[i], a);
+        assignProperty(current2, path[i], a);
         return out;
       };
     }
@@ -19158,16 +19159,16 @@ ${lines.join("\n")}
     }
     let bestStart = -1;
     let bestLength = 0;
-    let start3 = -1;
+    let start4 = -1;
     for (let index2 = 0; index2 <= 8; index2++) {
       if (index2 < 8 && segments[index2] === 0) {
-        if (start3 === -1) start3 = index2;
-      } else if (start3 !== -1) {
-        if (index2 - start3 > bestLength) {
-          bestStart = start3;
-          bestLength = index2 - start3;
+        if (start4 === -1) start4 = index2;
+      } else if (start4 !== -1) {
+        if (index2 - start4 > bestLength) {
+          bestStart = start4;
+          bestLength = index2 - start4;
         }
-        start3 = -1;
+        start4 = -1;
       }
     }
     if (bestLength < 2) return segments.map((segment2) => segment2.toString(16)).join(":");
@@ -20047,8 +20048,8 @@ ${lines.join("\n")}
   // vendor/effect/dist/Schema.js
   var TypeId36 = TypeId28;
   function declareConstructor() {
-    return (typeParameters, run6, annotations) => {
-      return make23(new Declaration(typeParameters.map(getAST), (typeParameters2) => run6(typeParameters2.map((ast) => make23(ast))), annotations));
+    return (typeParameters, run7, annotations) => {
+      return make23(new Declaration(typeParameters.map(getAST), (typeParameters2) => run7(typeParameters2.map((ast) => make23(ast))), annotations));
     };
   }
   function declare(is4, annotations) {
@@ -23803,7 +23804,15 @@ ${lines.join("\n")}
       return pipeArguments(this, arguments);
     }
   };
+  var fromTransform = (transform3) => {
+    const self = Object.create(ChannelProto);
+    self.transform = (upstream, scope3) => catchCause3(transform3(upstream, scope3), (cause) => succeed6(failCause3(cause)));
+    return self;
+  };
+  var fromPull = (effect2) => fromTransform((_, __) => effect2);
   var toTransform = (channel) => channel.transform;
+  var suspend5 = (evaluate2) => fromTransform((upstream, scope3) => suspend3(() => toTransform(evaluate2())(upstream, scope3)));
+  var never4 = /* @__PURE__ */ fromPull(/* @__PURE__ */ succeed6(never2));
   var runWith = (self, f, onHalt) => suspend3(() => {
     const scope3 = makeUnsafe3();
     const makePull = toTransform(self)(done2(), scope3);
@@ -23813,7 +23822,33 @@ ${lines.join("\n")}
     disableYield: true
   })));
 
+  // vendor/effect/dist/internal/stream.js
+  var TypeId38 = "~effect/Stream";
+  var streamVariance = {
+    _R: identity,
+    _E: identity,
+    _A: identity
+  };
+  var Stream = function(channel) {
+    this.channel = channel;
+  };
+  Stream.prototype = {
+    [TypeId38]: streamVariance,
+    pipe() {
+      return pipeArguments(this, arguments);
+    }
+  };
+  var fromChannel = (channel) => new Stream(channel);
+
   // vendor/effect/dist/Stream.js
+  var fromChannel2 = fromChannel;
+  var suspend6 = (stream) => {
+    const suspended = fromChannel2(suspend5(() => stream().channel));
+    suspendedStreams.set(suspended, stream);
+    return suspended;
+  };
+  var suspendedStreams = /* @__PURE__ */ new WeakMap();
+  var never5 = /* @__PURE__ */ fromChannel2(never4);
   var runForEach2 = /* @__PURE__ */ dual(2, (self, f) => runForEach(self.channel, (arr) => {
     let i = 0;
     return whileLoop2({
@@ -23935,11 +23970,11 @@ ${lines.join("\n")}
   var ignore4 = () => void 0;
 
   // vendor/effect-ui/dist/Feature.js
-  var TypeId38 = "~@effect/ui/Feature";
+  var TypeId39 = "~@effect/ui/Feature";
 
   // vendor/effect-ui/dist/internal/lazy.js
-  var TypeId39 = "~@effect/ui/Component/Lazy";
-  var isLazy = (u) => hasProperty(u, TypeId39);
+  var TypeId40 = "~@effect/ui/Component/Lazy";
+  var isLazy = (u) => hasProperty(u, TypeId40);
   var stateOf = (lazy) => lazy.state;
   var componentOf = (component2) => {
     if (!isLazy(component2)) return component2;
@@ -23956,7 +23991,7 @@ ${lines.join("\n")}
   var childName = (component2) => {
     const definition = component2.definition;
     if (definition !== void 0) return definition.name;
-    return (TypeId38 in component2 ? component2[TypeId38] : component2[TypeId39]).name;
+    return (TypeId39 in component2 ? component2[TypeId39] : component2[TypeId40]).name;
   };
   var segment = (view) => segmentOf(view.component, view.key);
   var segmentOf = (component2, key5) => escapeName(childName(component2)) + "[" + escapeKey(key5) + "]";
@@ -24162,10 +24197,10 @@ ${lines.join("\n")}
   };
 
   // vendor/effect/dist/reactivity/AsyncResult.js
-  var TypeId40 = "~effect/reactivity/AsyncResult";
-  var isAsyncResult = (u) => hasProperty(u, TypeId40);
+  var TypeId41 = "~effect/reactivity/AsyncResult";
+  var isAsyncResult = (u) => hasProperty(u, TypeId41);
   var ResultProto = {
-    [TypeId40]: {
+    [TypeId41]: {
       E: identity,
       A: identity
     },
@@ -24379,8 +24414,8 @@ ${lines.join("\n")}
     }
     return out ?? attrs;
   };
-  var joinTokens = (current, added) => {
-    const tokens = current === void 0 ? [] : current.split(/\s+/).filter((token) => token !== "");
+  var joinTokens = (current2, added) => {
+    const tokens = current2 === void 0 ? [] : current2.split(/\s+/).filter((token) => token !== "");
     for (const token of added.split(/\s+/)) {
       if (token !== "" && !tokens.includes(token)) tokens.push(token);
     }
@@ -24721,7 +24756,7 @@ ${lines.join("\n")}
         return out2 ?? copyBuilder(this);
       }
       const out = copyBuilder(this);
-      const current = this.elementAttrs;
+      const current2 = this.elementAttrs;
       let removals;
       let next2;
       for (const name2 in attributes2) {
@@ -24732,15 +24767,15 @@ ${lines.join("\n")}
             removals ??= this.removals.slice();
             removals.push(name2);
           }
-          if (current !== noFields && Object.hasOwn(next2 ?? current, name2)) {
+          if (current2 !== noFields && Object.hasOwn(next2 ?? current2, name2)) {
             next2 ??= {
-              ...current
+              ...current2
             };
             delete next2[name2];
           }
         } else {
-          next2 ??= current === noFields ? {} : {
-            ...current
+          next2 ??= current2 === noFields ? {} : {
+            ...current2
           };
           if (Object.hasOwn(next2, name2)) delete next2[name2];
           put(next2, name2, value3);
@@ -24775,9 +24810,9 @@ ${lines.join("\n")}
       });
     }
     onMount(mount3) {
-      const current = ownFields(this).mount;
-      if (current !== void 0) {
-        throw new Error(`onMount(${mount3.name}): this element already has the mount ${current.name}, and an element takes one`);
+      const current2 = ownFields(this).mount;
+      if (current2 !== void 0) {
+        throw new Error(`onMount(${mount3.name}): this element already has the mount ${current2.name}, and an element takes one`);
       }
       return withOwnFields(this, {
         mount: mount3
@@ -25614,7 +25649,7 @@ ${lines.join("\n")}
     if (lazy) component2 = component2["~load"](owner, rec, at) ?? component2;
     if (lazy && component2 === view.component) {
       held2 = loadingIn(owner, view, component2["~cause"](), (fallback) => create(owner, fallback));
-    } else if (TypeId38 in component2) {
+    } else if (TypeId39 in component2) {
       const ctx = env.ctx;
       if (ctx === void 0) {
         if (dev) checkFallback(owner.path, view);
@@ -25651,7 +25686,7 @@ ${lines.join("\n")}
     const outer = slot;
     slot = at;
     try {
-      if (owner.env.ctx === void 0 && TypeId38 in rec.v.component) {
+      if (owner.env.ctx === void 0 && TypeId39 in rec.v.component) {
         rec.kids[0] = inFallback(owner, () => patch(owner, old, fallbackOf(owner, rec.v, owner.env.cause)));
         return;
       }
@@ -26017,56 +26052,56 @@ ${lines.join("\n")}
   var keyOf = (view) => view._tag === "Element" ? view.elementKey : view._tag === "Child" ? view.key === "" ? view.component : view.key : void 0;
   var patchList = (inst, parent, olds, views, after, whole) => {
     const host = inst.tree.host;
-    let start3 = 0;
+    let start4 = 0;
     let oldEnd = olds.length - 1;
     let end2 = views.length - 1;
     let out = oldEnd === end2 ? olds : new Array(views.length);
-    while (start3 <= oldEnd && start3 <= end2 && pairs2(olds[start3].v, views[start3])) {
-      out[start3] = patch(inst, olds[start3], views[start3]);
-      start3++;
+    while (start4 <= oldEnd && start4 <= end2 && pairs2(olds[start4].v, views[start4])) {
+      out[start4] = patch(inst, olds[start4], views[start4]);
+      start4++;
     }
     if (out === olds) {
-      if (start3 > end2) return out;
+      if (start4 > end2) return out;
       out = new Array(views.length);
-      for (let index2 = 0; index2 < start3; index2++) out[index2] = olds[index2];
+      for (let index2 = 0; index2 < start4; index2++) out[index2] = olds[index2];
     }
-    while (start3 <= oldEnd && start3 <= end2 && pairs2(olds[oldEnd].v, views[end2])) {
+    while (start4 <= oldEnd && start4 <= end2 && pairs2(olds[oldEnd].v, views[end2])) {
       oldEnd--;
       end2--;
     }
-    const count2 = end2 - start3 + 1;
-    const sources = count2 > 0 && start3 <= oldEnd ? new Int32Array(count2) : void 0;
+    const count2 = end2 - start4 + 1;
+    const sources = count2 > 0 && start4 <= oldEnd ? new Int32Array(count2) : void 0;
     let byKey;
     let same;
-    for (let index2 = sources === void 0 ? -1 : end2; index2 >= start3; index2--) {
+    for (let index2 = sources === void 0 ? -1 : end2; index2 >= start4; index2--) {
       const key5 = keyOf(views[index2]);
       if (key5 === void 0) continue;
       const next2 = (byKey ??= /* @__PURE__ */ new Map()).get(key5);
       if (next2 !== void 0) {
         ;
-        (same ??= new Int32Array(count2))[index2 - start3] = next2 + 1;
+        (same ??= new Int32Array(count2))[index2 - start4] = next2 + 1;
       }
       byKey.set(key5, index2);
     }
     let moved = false;
     let last = 0;
     let gone;
-    for (let index2 = start3; index2 <= oldEnd; index2++) {
+    for (let index2 = start4; index2 <= oldEnd; index2++) {
       const old = olds[index2];
       const key5 = keyOf(old.v);
       let to = key5 !== void 0 ? byKey?.get(key5) : index2 <= end2 ? index2 : void 0;
-      while (to !== void 0 && (sources[to - start3] !== 0 || !pairs2(old.v, views[to]))) {
-        const next2 = key5 === void 0 || same === void 0 ? 0 : same[to - start3];
+      while (to !== void 0 && (sources[to - start4] !== 0 || !pairs2(old.v, views[to]))) {
+        const next2 = key5 === void 0 || same === void 0 ? 0 : same[to - start4];
         to = next2 === 0 ? void 0 : next2 - 1;
       }
       if (to !== void 0) {
-        sources[to - start3] = index2 + 1;
+        sources[to - start4] = index2 + 1;
         if (to < last) moved = true;
         else last = to;
       } else (gone ??= []).push(old);
     }
-    for (let index2 = start3; index2 <= end2; index2++) {
-      const source = sources === void 0 ? 0 : sources[index2 - start3];
+    for (let index2 = start4; index2 <= end2; index2++) {
+      const source = sources === void 0 ? 0 : sources[index2 - start4];
       out[index2] = source === 0 ? create(inst, views[index2]) : patch(inst, olds[source - 1], views[index2]);
     }
     if (gone !== void 0) {
@@ -26081,8 +26116,8 @@ ${lines.join("\n")}
       out[index2] = patch(inst, olds[index2 + olds.length - views.length], views[index2]);
     }
     if (!moved) {
-      for (let index2 = start3, from = start3; index2 <= end2 + 1; index2++) {
-        if (index2 > end2 || sources !== void 0 && sources[index2 - start3] !== 0) {
+      for (let index2 = start4, from = start4; index2 <= end2 + 1; index2++) {
+        if (index2 > end2 || sources !== void 0 && sources[index2 - start4] !== 0) {
           const ref4 = index2 < views.length ? nodeOf(out[index2]) : after;
           while (from < index2) place2(host, parent, out[from++], ref4);
           from = index2 + 1;
@@ -26094,7 +26129,7 @@ ${lines.join("\n")}
     let at = stay.length - 1;
     let ref3 = end2 + 1 < views.length ? nodeOf(out[end2 + 1]) : after;
     for (let offset = count2 - 1; offset >= 0; offset--) {
-      const index2 = start3 + offset;
+      const index2 = start4 + offset;
       if (sources[offset] !== 0 && at >= 0 && stay[at] === offset) at--;
       else place2(host, parent, out[index2], ref3);
       ref3 = nodeOf(out[index2]);
@@ -26103,25 +26138,25 @@ ${lines.join("\n")}
   };
   var increasing = (sources) => {
     const before = new Int32Array(sources.length);
-    const run6 = [];
+    const run7 = [];
     for (let index2 = 0; index2 < sources.length; index2++) {
       const value3 = sources[index2];
       if (value3 === 0) continue;
       let low = 0;
-      let high = run6.length;
+      let high = run7.length;
       while (low < high) {
         const mid = low + high >> 1;
-        if (sources[run6[mid]] < value3) low = mid + 1;
+        if (sources[run7[mid]] < value3) low = mid + 1;
         else high = mid;
       }
-      before[index2] = low > 0 ? run6[low - 1] : -1;
-      run6[low] = index2;
+      before[index2] = low > 0 ? run7[low - 1] : -1;
+      run7[low] = index2;
     }
-    for (let index2 = run6.length - 1, at = run6[index2]; index2 >= 0; index2--) {
-      run6[index2] = at;
+    for (let index2 = run7.length - 1, at = run7[index2]; index2 >= 0; index2--) {
+      run7[index2] = at;
       at = before[at];
     }
-    return run6;
+    return run7;
   };
   var initOf = (inst) => inst.component.init(inst.props);
   var mount = (component2, props, container2, host, options) => {
@@ -26177,17 +26212,17 @@ ${lines.join("\n")}
         return true;
       };
     }
-    const run6 = follow(tree);
-    due2.push(() => run6(f));
+    const run7 = follow(tree);
+    due2.push(() => run7(f));
     wake(tree);
   };
 
   // vendor/effect-ui/dist/internal/noop.js
-  var TypeId41 = "~@effect/ui/Component/Noop";
+  var TypeId42 = "~@effect/ui/Component/Noop";
   var noop = /* @__PURE__ */ Object.freeze({
-    [TypeId41]: TypeId41
+    [TypeId42]: TypeId42
   });
-  var isNoop = (u) => hasProperty(u, TypeId41) && u[TypeId41] === TypeId41;
+  var isNoop = (u) => hasProperty(u, TypeId42) && u[TypeId42] === TypeId42;
 
   // vendor/effect-ui/dist/internal/queryCore.js
   var loaded;
@@ -26195,22 +26230,22 @@ ${lines.join("\n")}
   var CacheTypeId = "~@effect/ui/Query/Cache";
   var CacheCellTypeId = "~@effect/ui/Query/CacheCell";
   var CacheKey = /* @__PURE__ */ Service("@effect/ui/Query/Cache");
-  var addListener = (listeners, listener) => {
-    listeners.add(listener);
+  var addListener = (listeners, listener2) => {
+    listeners.add(listener2);
     return () => {
-      listeners.delete(listener);
+      listeners.delete(listener2);
     };
   };
   var makeSignal = (initial2 = true) => {
-    let current = initial2;
+    let current2 = initial2;
     const listeners = /* @__PURE__ */ new Set();
     return {
-      get: () => current,
-      subscribe: (listener) => addListener(listeners, listener),
+      get: () => current2,
+      subscribe: (listener2) => addListener(listeners, listener2),
       set: (value3) => {
-        if (value3 === current) return;
-        current = value3;
-        for (const listener of Array.from(listeners)) listener(value3);
+        if (value3 === current2) return;
+        current2 = value3;
+        for (const listener2 of Array.from(listeners)) listener2(value3);
       }
     };
   };
@@ -26312,8 +26347,8 @@ ${lines.join("\n")}
         };
     }
   };
-  var next = (inFlight, run6) => {
-    const group = inFlight.filter((entry) => sameGroup2(entry, run6.name, run6.key));
+  var next = (inFlight, run7) => {
+    const group = inFlight.filter((entry) => sameGroup2(entry, run7.name, run7.key));
     if (group.some(holds2)) return void 0;
     return group.find((entry) => entry.status === "queued");
   };
@@ -26325,10 +26360,13 @@ ${lines.join("\n")}
   // vendor/effect-ui/dist/internal/services.js
   var Renderer = /* @__PURE__ */ Service("@effect/ui/Renderer");
   var Refs = /* @__PURE__ */ Service("@effect/ui/Renderer/Refs");
+  var prefetch = /* @__PURE__ */ Symbol.for("@effect/ui/Router/prefetch");
   var RootHooks = /* @__PURE__ */ Service("@effect/ui/internal/RootHooks");
   var CurrentRoot = /* @__PURE__ */ Reference("@effect/ui/internal/CurrentRoot", {
     defaultValue: () => () => void 0
   });
+  var onServer = /* @__PURE__ */ Symbol.for("@effect/ui/Subscription/onServer");
+  var direct = /* @__PURE__ */ Symbol.for("@effect/ui/Subscription/direct");
   var isNavigation = (command) => command.service !== void 0 && command.name.startsWith("@effect/ui/Router/");
 
   // vendor/effect-ui/dist/internal/commandRun.js
@@ -26348,52 +26386,52 @@ ${lines.join("\n")}
       loaded?.run.closing(inst);
       this.left = follow(inst.tree);
       const waits = heldBy(inst);
-      const stopAll = () => {
-        for (const run6 of this.list.slice()) this.stop(run6, "unmount");
+      const stopAll2 = () => {
+        for (const run7 of this.list.slice()) this.stop(run7, "unmount");
       };
-      if (waits.length === 0) stopAll();
+      if (waits.length === 0) stopAll2();
       else {
         let left = waits.length;
         for (const fiber3 of waits) {
-          fiber3.addObserver(() => --left === 0 && follow(inst.tree)(stopAll));
+          fiber3.addObserver(() => --left === 0 && follow(inst.tree)(stopAll2));
         }
       }
-      for (const run6 of this.list) {
-        if (run6.fiber !== void 0 && going(run6.fiber)) waits.push(run6.fiber);
+      for (const run7 of this.list) {
+        if (run7.fiber !== void 0 && going(run7.fiber)) waits.push(run7.fiber);
       }
       hold(inst, waits);
     }
     swap(waits) {
-      const stopped = this.list.filter((run6) => !run6.gated);
-      for (const run6 of stopped) if (run6.status !== "running") this.drop(run6);
-      for (const run6 of stopped) if (!run6.done) this.drop(run6);
-      for (const run6 of this.list) {
-        if (run6.status === "stopping") waits.push(run6.fiber);
+      const stopped = this.list.filter((run7) => !run7.gated);
+      for (const run7 of stopped) if (run7.status !== "running") this.drop(run7);
+      for (const run7 of stopped) if (!run7.done) this.drop(run7);
+      for (const run7 of this.list) {
+        if (run7.status === "stopping") waits.push(run7.fiber);
       }
     }
-    drop(run6) {
-      if (run6.held === void 0) return this.stop(run6, "layer");
-      run6.held = void 0;
-      this.remove(run6);
-      ended(this.inst, run6);
+    drop(run7) {
+      if (run7.held === void 0) return this.stop(run7, "layer");
+      run7.held = void 0;
+      this.remove(run7);
+      ended(this.inst, run7);
       redraw(this.inst);
     }
-    running = (name2, groupKey) => this.list.some((run6) => run6.command.name === name2 && (groupKey === void 0 || run6.command.groupKey === groupKey));
+    running = (name2, groupKey) => this.list.some((run7) => run7.command.name === name2 && (groupKey === void 0 || run7.command.groupKey === groupKey));
     pending() {
-      return this.list.map((run6) => ({
-        name: run6.command.name,
-        status: run6.status
+      return this.list.map((run7) => ({
+        name: run7.command.name,
+        status: run7.status
       }));
     }
-    remove(run6) {
-      run6.done = true;
-      early.get(this.inst.tree)?.delete(run6);
-      const index2 = this.list.indexOf(run6);
+    remove(run7) {
+      run7.done = true;
+      early.get(this.inst.tree)?.delete(run7);
+      const index2 = this.list.indexOf(run7);
       if (index2 >= 0) this.list.splice(index2, 1);
     }
-    promote(run6) {
+    promote(run7) {
       for (; ; ) {
-        const next2 = next(entriesOf(this), entryOf(run6));
+        const next2 = next(entriesOf(this), entryOf(run7));
         if (next2 === void 0) return;
         if (this.inst.closed) {
           this.stop(next2.value, "unmount");
@@ -26404,69 +26442,69 @@ ${lines.join("\n")}
         return;
       }
     }
-    stop(run6, reason) {
-      if (run6.done) return;
+    stop(run7, reason) {
+      if (run7.done) return;
       const inst = this.inst;
-      if (run6.held !== void 0) {
+      if (run7.held !== void 0) {
         const closed = inst.closed || inst.tree.closed;
-        endWait(run6, closed ? "closed" : reason === "switch" ? reason : "interrupt");
+        endWait(run7, closed ? "closed" : reason === "switch" ? reason : "interrupt");
         if (closed) {
-          run6.held = void 0;
-          this.remove(run6);
-          ended(inst, run6);
-        } else this.deliver(run6);
+          run7.held = void 0;
+          this.remove(run7);
+          ended(inst, run7);
+        } else this.deliver(run7);
         return;
       }
-      const fiber3 = run6.fiber;
+      const fiber3 = run7.fiber;
       if (fiber3 !== void 0 && fiber3.pollUnsafe() === void 0) {
-        run6.done = true;
-        run6.status = "stopping";
-        run6.cut = follow(inst.tree);
-        run6.reason = reason;
+        run7.done = true;
+        run7.status = "stopping";
+        run7.cut = follow(inst.tree);
+        run7.reason = reason;
         fiber3.interruptUnsafe();
         return;
       }
-      this.remove(run6);
-      if (fiber3 === void 0) run6.handle?.finish({
+      this.remove(run7);
+      if (fiber3 === void 0) run7.handle?.finish({
         _tag: "Stopped"
       });
-      interrupted(inst, run6, reason);
+      interrupted(inst, run7, reason);
       redraw(inst);
-      this.promote(run6);
+      this.promote(run7);
     }
-    start(run6) {
+    start(run7) {
       const inst = this.inst;
-      if (run6.done) return;
+      if (run7.done) return;
       if (inst.hold?.(() => {
-        run6.gated = false;
-        this.start(run6);
+        run7.gated = false;
+        this.start(run7);
       })) {
-        run6.gated = true;
+        run7.gated = true;
         return;
       }
       const env = inst.env;
       let ctx = env.ctx;
       if (ctx === void 0) {
         if (env.cause === void 0) {
-          env.waiting.push(() => env.cause === void 0 ? this.start(run6) : this.stop(run6, "layer"));
+          env.waiting.push(() => env.cause === void 0 ? this.start(run7) : this.stop(run7, "layer"));
           return;
         }
         ctx = servicesOf(env);
       }
-      const command = run6.command;
+      const command = run7.command;
       const tree = inst.tree;
       const scope3 = makeUnsafe3("sequential");
       let source = {
         _tag: "Command",
         name: command.name,
-        issued: run6.issued,
+        issued: run7.issued,
         spanId: void 0,
         traceId: void 0
       };
       const send3 = (message) => {
-        if (run6.done) return;
+        if (run7.done) return;
         const silent4 = isNoop(message);
-        run6.silent = silent4 && run6.silent !== false;
+        run7.silent = silent4 && run7.silent !== false;
         if (!silent4) follow(tree)(() => send(inst, message, source));
       };
       const program = useSpan2(command.name, {
@@ -26475,15 +26513,15 @@ ${lines.join("\n")}
           mode: command.mode
         }
       }, (span2) => {
-        if (run6.done || inst.closed) return interrupt2;
-        run6.spanId = span2.spanId;
-        run6.traceId = span2.traceId;
+        if (run7.done || inst.closed) return interrupt2;
+        run7.spanId = span2.spanId;
+        run7.traceId = span2.traceId;
         const log2 = tree.log;
         if (log2 !== void 0) {
           begun(() => log2(inst, {
             _tag: "CommandStarted",
             name: command.name,
-            issued: run6.issued,
+            issued: run7.issued,
             spanId: span2.spanId,
             traceId: span2.traceId
           }));
@@ -26491,21 +26529,21 @@ ${lines.join("\n")}
         source = {
           _tag: "Command",
           name: command.name,
-          issued: run6.issued,
+          issued: run7.issued,
           spanId: span2.spanId,
           traceId: span2.traceId
         };
         const work = command._tag === "Effect" ? command.work : runForEach2(command.work, (element) => sync3(() => send3(command.resolve(element))));
         const writes = command.writes;
-        if (run6.handle !== void 0) return run6.handle.run(work, writes);
+        if (run7.handle !== void 0) return run7.handle.run(work, writes);
         if (writes === void 0) return work;
         return uninterruptibleMask2((restore2) => flatMap5(exit2(restore2(work)), (exit3) => {
           let sets;
-          if (run6.handle === void 0 && exit3._tag === "Success") {
+          if (run7.handle === void 0 && exit3._tag === "Success") {
             try {
               sets = writes(exit3.value);
             } catch (error) {
-              early.get(tree)?.delete(run6);
+              early.get(tree)?.delete(run7);
               return die3(error);
             }
             if (sets.length > 0) {
@@ -26513,107 +26551,107 @@ ${lines.join("\n")}
               beginEarly(tree);
             }
           }
-          const handle2 = run6.handle;
+          const handle2 = run7.handle;
           const made = sets;
           if (handle2 !== void 0) {
             return handle2.run(exit3, made === void 0 ? writes : () => made);
           }
-          early.get(tree)?.delete(run6);
+          early.get(tree)?.delete(run7);
           return exit3;
         }));
       });
       let begun = now2;
       const go = (now4) => {
-        if (run6.done || inst.closed) return;
+        if (run7.done || inst.closed) return;
         begun = follow(tree, true);
         const context3 = add(add(ctx, Scope, scope3), Refs, refsOf(inst));
         const fiber3 = fork2(tree, now4 ? add(context3, PreventSchedulerYield, true) : context3, onExit2(program, (exit3) => close(scope3, exit3)), now4);
-        run6.fiber = fiber3;
+        run7.fiber = fiber3;
         fiber3.addObserver((exit3) => {
-          follow(tree)(() => this.exited(run6, exit3, source));
+          follow(tree)(() => this.exited(run7, exit3, source));
         });
       };
       if (routed.has(tree) && isNavigation(command)) defer(tree, () => go(true));
       else go();
     }
-    exited(run6, exit3, source) {
+    exited(run7, exit3, source) {
       const inst = this.inst;
-      const command = run6.command;
-      run6.handle?.finish({
+      const command = run7.command;
+      run7.handle?.finish({
         _tag: "Stopped"
       });
-      if (run6.status === "stopping") {
-        this.remove(run6);
-        run6.cut(() => interrupted(inst, run6, run6.reason));
+      if (run7.status === "stopping") {
+        this.remove(run7);
+        run7.cut(() => interrupted(inst, run7, run7.reason));
         if (isFailure4(exit3) && hasDies2(exit3.cause)) {
           report(inst.env.ctx ?? empty(), this.cleanupFailed(inst.path, command.name, exit3.cause));
         }
         redraw(inst);
-        this.promote(run6);
+        this.promote(run7);
         return;
       }
-      if (run6.done) return;
+      if (run7.done) return;
       const stopped = isFailure4(exit3) && !hasDies2(exit3.cause) && !hasFails2(exit3.cause);
       const waits = command._tag === "Effect" && command.afterRefetch !== void 0 && isSuccess4(exit3);
       if (inst.closed || stopped) {
-        this.remove(run6);
+        this.remove(run7);
         if (stopped) {
-          if (!inst.closed || run6.spanId !== void 0) {
-            interrupted(inst, run6, "self");
-          } else (this.left ?? now2)(() => interrupted(inst, run6, "unmount"));
+          if (!inst.closed || run7.spanId !== void 0) {
+            interrupted(inst, run7, "self");
+          } else (this.left ?? now2)(() => interrupted(inst, run7, "unmount"));
         } else {
           if (isFailure4(exit3)) {
             fork2(inst.tree, inst.env.ctx, logError(`${inst.path} is gone, and its Command ${command.name} failed`, exit3.cause));
           }
           if (waits) {
-            run6.waited = {
+            run7.waited = {
               waitEnded: "closed",
-              outstanding: run6.handle?.outstanding() ?? []
+              outstanding: run7.handle?.outstanding() ?? []
             };
           }
-          ended(inst, run6);
+          ended(inst, run7);
         }
         redraw(inst);
-        this.promote(run6);
+        this.promote(run7);
         return;
       }
       const reject = command.reject;
       if (isFailure4(exit3) && (hasDies2(exit3.cause) || reject === void 0)) {
-        this.remove(run6);
-        fail11(inst, "command", exit3.cause, void 0, void 0, command.name, run6.issued);
+        this.remove(run7);
+        fail11(inst, "command", exit3.cause, void 0, void 0, command.name, run7.issued);
         return;
       }
       if (isSuccess4(exit3) && command._tag === "Stream") {
-        this.remove(run6);
-        ended(inst, run6);
+        this.remove(run7);
+        ended(inst, run7);
         redraw(inst);
-        this.promote(run6);
+        this.promote(run7);
         return;
       }
       let message;
       try {
         message = isFailure4(exit3) ? reject(getOrUndefined(findErrorOption2(exit3.cause))) : command.resolve(exit3.value);
       } catch (error) {
-        this.remove(run6);
-        fail11(inst, "command", die2(error), void 0, void 0, command.name, run6.issued);
+        this.remove(run7);
+        fail11(inst, "command", die2(error), void 0, void 0, command.name, run7.issued);
         return;
       }
-      run6.silent = isNoop(message) && run6.silent !== false;
-      run6.status = "awaiting";
-      run6.held = {
+      run7.silent = isNoop(message) && run7.silent !== false;
+      run7.status = "awaiting";
+      run7.held = {
         message,
         source
       };
-      this.promote(run6);
-      if (waits) this.wait(run6);
-      this.release(run6);
+      this.promote(run7);
+      if (waits) this.wait(run7);
+      this.release(run7);
     }
-    wait(run6) {
+    wait(run7) {
       const inst = this.inst;
-      const handle2 = run6.handle;
+      const handle2 = run7.handle;
       const awaited = handle2?.awaited() ?? [];
       if (handle2 === void 0 || awaited.length === 0) {
-        run6.waited = {
+        run7.waited = {
           waitEnded: "nothing",
           outstanding: []
         };
@@ -26621,31 +26659,31 @@ ${lines.join("\n")}
       }
       inst.tree.log?.(inst, {
         _tag: "CommandAwaiting",
-        name: run6.command.name,
-        issued: run6.issued,
+        name: run7.command.name,
+        issued: run7.issued,
         entries: awaited
       });
-      run6.waiting = true;
-      if (handle2.outstanding().length === 0) return endWait(run6, "settled");
-      const budget = run6.command.afterRefetch;
+      run7.waiting = true;
+      if (handle2.outstanding().length === 0) return endWait(run7, "settled");
+      const budget = run7.command.afterRefetch;
       const remaining = isFinite(budget) ? Math.max(0, toMillis(budget) - handle2.sinceApplied()) : Infinity;
-      if (remaining === 0) return endWait(run6, "budget");
+      if (remaining === 0) return endWait(run7, "budget");
       const resume = follow(inst.tree);
       const end2 = (by) => resume(() => {
-        endWait(run6, by);
-        defer(inst.tree, () => this.release(run6));
+        endWait(run7, by);
+        defer(inst.tree, () => this.release(run7));
       });
       const off2 = handle2.onRefetched(() => end2("settled"));
       const timer = Number.isFinite(remaining) ? fork2(inst.tree, inst.env.ctx ?? empty(), andThen2(sleep2(millis(remaining)), sync3(() => end2("budget")))) : void 0;
-      run6.cancelWait = () => {
+      run7.cancelWait = () => {
         off2();
         timer?.interruptUnsafe();
       };
     }
-    release(run6) {
+    release(run7) {
       for (; ; ) {
-        if (run6.command.mode !== "queue" && run6.done) return;
-        const next2 = deliverable(entriesOf(this), entryOf(run6), (other) => !other.waiting);
+        if (run7.command.mode !== "queue" && run7.done) return;
+        const next2 = deliverable(entriesOf(this), entryOf(run7), (other) => !other.waiting);
         if (next2 === void 0) return;
         if (this.inst.closed || this.inst.tree.closed) {
           return this.stop(next2.value, "unmount");
@@ -26653,39 +26691,39 @@ ${lines.join("\n")}
         this.deliver(next2.value);
       }
     }
-    deliver(run6) {
+    deliver(run7) {
       const inst = this.inst;
-      const held2 = run6.held;
-      run6.held = void 0;
+      const held2 = run7.held;
+      run7.held = void 0;
       if (!isNoop(held2.message)) {
         send(inst, held2.message, held2.source);
       }
-      if (run6.done) return;
-      this.remove(run6);
-      ended(inst, run6);
+      if (run7.done) return;
+      this.remove(run7);
+      ended(inst, run7);
       redraw(inst);
     }
   };
-  var endWait = (run6, by) => {
-    if (!run6.waiting) return;
-    run6.waiting = false;
-    run6.waited = {
+  var endWait = (run7, by) => {
+    if (!run7.waiting) return;
+    run7.waiting = false;
+    run7.waited = {
       waitEnded: by,
-      outstanding: by === "settled" ? [] : run6.handle.outstanding()
+      outstanding: by === "settled" ? [] : run7.handle.outstanding()
     };
-    const cancel = run6.cancelWait;
-    run6.cancelWait = void 0;
+    const cancel = run7.cancelWait;
+    run7.cancelWait = void 0;
     cancel?.();
   };
   var redraw = (inst) => {
     if (!inst.closed) markDirty(inst);
   };
-  var entryOf = (run6) => ({
-    name: run6.command.name,
-    key: run6.command.groupKey,
-    mode: run6.command.mode,
-    status: run6.status,
-    value: run6
+  var entryOf = (run7) => ({
+    name: run7.command.name,
+    key: run7.command.groupKey,
+    mode: run7.command.mode,
+    status: run7.status,
+    value: run7
   });
   var entriesOf = (runs) => runs.list.map(entryOf);
   var early = /* @__PURE__ */ new WeakMap();
@@ -26700,9 +26738,9 @@ ${lines.join("\n")}
     if (runs === void 0) return;
     early.delete(tree);
     tree.cached = void 0;
-    for (const [run6, at] of runs) {
-      run6.handle = begin(at, run6.command);
-      if (run6.spanId !== void 0) run6.handle.start();
+    for (const [run7, at] of runs) {
+      run7.handle = begin(at, run7.command);
+      if (run7.spanId !== void 0) run7.handle.start();
     }
   };
   var issue = (inst, command, issued, cleanupFailed2) => {
@@ -26727,7 +26765,7 @@ ${lines.join("\n")}
       }
     }
     for (const entry of decision.interrupt) runs.stop(entry.value, "switch");
-    const run6 = {
+    const run7 = {
       command,
       issued,
       status: decision.action === "start" ? "running" : "queued",
@@ -26745,7 +26783,7 @@ ${lines.join("\n")}
       waited: void 0,
       cancelWait: void 0
     };
-    runs.list.push(run6);
+    runs.list.push(run7);
     if (handle2 === void 0 && command.service !== void 0 && command.writes !== void 0) {
       let waiting = early.get(inst.tree);
       if (waiting === void 0) {
@@ -26753,36 +26791,36 @@ ${lines.join("\n")}
         early.set(tree, waiting = /* @__PURE__ */ new Map());
         tree.cached = () => beginEarly(tree);
       }
-      waiting.set(run6, inst);
+      waiting.set(run7, inst);
     }
-    if (run6.status === "running") runs.start(run6);
-    else runs.promote(run6);
+    if (run7.status === "running") runs.start(run7);
+    else runs.promote(run7);
     redraw(inst);
   };
-  var ended = (inst, run6) => {
+  var ended = (inst, run7) => {
     inst.tree.log?.(inst, {
       _tag: "CommandEnded",
-      name: run6.command.name,
-      issued: run6.issued,
-      spanId: run6.spanId,
-      traceId: run6.traceId,
-      silent: run6.silent === true,
-      ...run6.waited
+      name: run7.command.name,
+      issued: run7.issued,
+      spanId: run7.spanId,
+      traceId: run7.traceId,
+      silent: run7.silent === true,
+      ...run7.waited
     });
   };
-  var interrupted = (inst, run6, reason) => {
+  var interrupted = (inst, run7, reason) => {
     inst.tree.log?.(inst, {
       _tag: "CommandInterrupted",
-      name: run6.command.name,
-      issued: run6.issued,
-      spanId: run6.spanId,
-      traceId: run6.traceId,
+      name: run7.command.name,
+      issued: run7.issued,
+      spanId: run7.spanId,
+      traceId: run7.traceId,
       reason
     });
   };
 
   // vendor/effect-ui/dist/Command.js
-  var TypeId42 = "~@effect/ui/Command";
+  var TypeId43 = "~@effect/ui/Command";
   var UnmatchedTypeId = "~@effect/ui/Command/Unmatched";
   var variance = {
     _Msg: (_) => _,
@@ -26799,12 +26837,12 @@ ${lines.join("\n")}
     }, cleanupFailed);
   }
   var Proto8 = {
-    [TypeId42]: variance,
+    [TypeId43]: variance,
     pipe: pipe2,
     "~run": run3
   };
   var UnmatchedProto = {
-    [TypeId42]: variance,
+    [TypeId43]: variance,
     pipe: pipe2,
     "~run": run3,
     [UnmatchedTypeId]: {
@@ -27016,12 +27054,12 @@ ${lines.join("\n")}
     const at = entry.loading;
     const named = segment(at.v);
     if (entry.rec !== void 0 || entry.parked || author.closed || author.kept.kids.get(named) !== entry) return;
-    const make30 = tree.host.createContainer;
-    if (make30 === void 0) {
+    const make31 = tree.host.createContainer;
+    if (make31 === void 0) {
       return failLater(author, new Error(author.path + "/" + named + " is kept, and this host has no createContainer"));
     }
     const fallback = at.kids[0];
-    place2(tree.host, make30(), fallback, null);
+    place2(tree.host, make31(), fallback, null);
     entry.parked = true;
     toggle(fallback, false);
   };
@@ -27033,12 +27071,12 @@ ${lines.join("\n")}
       }
       const child = entry.inst;
       if (entry.rec !== void 0 || child.closed || off.has(child)) continue;
-      const make30 = tree.host.createContainer;
-      if (make30 === void 0) {
+      const make31 = tree.host.createContainer;
+      if (make31 === void 0) {
         failLater(child.parent, new Error(child.path + " is kept, and this host has no createContainer"));
         continue;
       }
-      place2(tree.host, make30(), child.rendered, null);
+      place2(tree.host, make31(), child.rendered, null);
       off.add(child);
       toggle(child.rendered, false);
       tree.drawn?.(child, false);
@@ -27791,6 +27829,13 @@ ${lines.join("\n")}
 
   // vendor/effect-ui/dist/internal/subscriptions.js
   var loaded3;
+  var load = (sync7) => {
+    loaded3 = sync7;
+  };
+  var duplicateKey = (path, key5) => new Error(`${path}: two Subscriptions share the key ${key5}. A key runs one Stream, so give each its own name or deps.`);
+  var encodeDep = (dep) => typeof dep === "string" ? JSON.stringify(dep) : Object.is(dep, -0) ? "-0" : String(dep);
+  var encodeName = (name2) => name2.replaceAll(":", "::");
+  var keyOf2 = (name2, deps) => deps === void 0 ? encodeName(name2) : `${encodeName(name2)}:${(Array.isArray(deps) ? deps : [deps]).map(encodeDep).join(",")}`;
 
   // vendor/effect-ui/dist/UiStruct.js
   var applyFields = (self, fields) => {
@@ -27811,7 +27856,7 @@ ${lines.join("\n")}
   var evolve = /* @__PURE__ */ dual(2, applyFields);
 
   // vendor/effect-ui/dist/Component.js
-  var TypeId43 = "~@effect/ui/Component";
+  var TypeId44 = "~@effect/ui/Component";
   var StepTypeId = "~@effect/ui/Component/Step";
   var StepProto = {
     [StepTypeId]: StepTypeId,
@@ -27937,9 +27982,9 @@ ${lines.join("\n")}
     events: noEffects
   };
   var HeadlessTypeId = "~@effect/ui/Component/Headless";
-  var isComponent = (u) => hasProperty(u, TypeId43);
+  var isComponent = (u) => hasProperty(u, TypeId44);
   var Proto9 = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Object.create(Function.prototype), {
-    [TypeId43]: {
+    [TypeId44]: {
       _Props: (_) => _,
       _Events: (_) => _,
       _R: (_) => _,
@@ -28525,15 +28570,15 @@ ${lines.join("\n")}
         taken.set(path, [found, decoded]);
         return false;
       }
-      const current = own ?? entry();
+      const current2 = own ?? entry();
       const saved = {
         [path]: found.state
       };
-      for (const key5 in current) {
-        if (key5.startsWith(path + "/")) saved[key5] = current[key5];
+      for (const key5 in current2) {
+        if (key5.startsWith(path + "/")) saved[key5] = current2[key5];
       }
       saved["~reported"] = {
-        ...current?.["~reported"],
+        ...current2?.["~reported"],
         [path]: found.reported
       };
       const kept = own === void 0 ? popped : own["~kept"];
@@ -28731,8 +28776,8 @@ ${lines.join("\n")}
     view.requestAnimationFrame(() => view.scrollTo(scroll.x, scroll.y));
   };
   var interruptedIn = (inst, out = []) => {
-    for (const run6 of inst.runs?.pending() ?? []) {
-      out.push(`${inst.path} (${run6.name})`);
+    for (const run7 of inst.runs?.pending() ?? []) {
+      out.push(`${inst.path} (${run7.name})`);
     }
     for (const child of childrenOf2(inst.rendered)) {
       interruptedIn(child, out);
@@ -28951,9 +28996,9 @@ ${lines.join("\n")}
     holding = false;
     starting = false;
     waiting = [];
-    constructor(tree, start3) {
+    constructor(tree, start4) {
       this.tree = tree;
-      this.start = start3;
+      this.start = start4;
     }
     request(types) {
       if (this.holding) return;
@@ -28996,7 +29041,7 @@ ${lines.join("\n")}
       if (!this.starting) flush(tree);
     }
   };
-  var make26 = (start3) => (tree) => new Running(tree, start3);
+  var make26 = (start4) => (tree) => new Running(tree, start4);
 
   // vendor/effect-ui/dist/internal/runtime.js
   var noCommands = [];
@@ -29237,12 +29282,12 @@ ${lines.join("\n")}
       log: record2,
       onEmit: options?.onEmit,
       schedule: (task) => {
-        const run6 = recording.follow();
+        const run7 = recording.follow();
         executor.schedule(() => {
           flushes++;
           inFlush = true;
           try {
-            run6(task);
+            run7(task);
           } finally {
             inFlush = false;
           }
@@ -29628,8 +29673,8 @@ ${lines.join("\n")}
      *
      * @since 0.1.0
      */
-    checked(checked) {
-      return this.prop("checked", checked);
+    checked(checked2) {
+      return this.prop("checked", checked2);
     }
     /**
      * The controlled `selected` state of an `option`.
@@ -29990,13 +30035,13 @@ ${lines.join("\n")}
     makeDispatcher() {
       return this;
     }
-    scheduleTask(run6, priority) {
+    scheduleTask(run7, priority) {
       if (this.keep !== void 0) {
         priority = this.keep;
         this.keep = void 0;
       }
       bucketAt(this.queue, priority).tasks.push({
-        run: run6,
+        run: run7,
         priority,
         fiber: getCurrent()?.id
       });
@@ -30113,7 +30158,7 @@ ${lines.join("\n")}
     const original = first2 !== null && first2.hasAttribute(marker) ? "" : document2.title;
     let synced = false;
     let owned3 = false;
-    const sync6 = (head3) => {
+    const sync7 = (head3) => {
       const title = head3.title;
       if (!synced) {
         synced = true;
@@ -30131,9 +30176,9 @@ ${lines.join("\n")}
       }
     };
     return {
-      sync: sync6,
+      sync: sync7,
       restore: () => {
-        if (synced) sync6({
+        if (synced) sync7({
           title: void 0
         });
       }
@@ -30149,17 +30194,17 @@ ${lines.join("\n")}
       };
       shared.set(document2, entry);
     }
-    const current = entry;
-    current.hosts++;
+    const current2 = entry;
+    current2.hosts++;
     let released2 = false;
     return {
-      sync: current.sync,
+      sync: current2.sync,
       release: () => {
         if (released2) return;
         released2 = true;
-        if (--current.hosts > 0) return;
+        if (--current2.hosts > 0) return;
         shared.delete(document2);
-        current.restore();
+        current2.restore();
       }
     };
   };
@@ -30182,6 +30227,8 @@ ${lines.join("\n")}
     listen: () => () => {
     }
   };
+  var frame = /* @__PURE__ */ Symbol.for("@effect/ui/html/HtmlSubscription/animationFrame");
+  var handlerOf = (subscription) => subscription[frame];
 
   // vendor/effect-ui/dist/html/internal/globalEvents.js
   var GlobalEvents = /* @__PURE__ */ Reference("@effect/ui/html/HtmlSubscription/GlobalEvents", {
@@ -30190,6 +30237,20 @@ ${lines.join("\n")}
   var silent2 = {
     listen: () => () => {
     }
+  };
+  var listener = /* @__PURE__ */ Symbol.for("@effect/ui/html/HtmlSubscription/listener");
+  var listenerOf = (subscription) => subscription[listener];
+  var current;
+  var run6 = (declared, payload, preventDefault, onMessage) => {
+    if (current !== void 0) current.heard ??= true;
+    if (declared.preventDefault === "always") preventDefault();
+    const message = handle(declared.handler, payload);
+    if (message !== void 0) {
+      if (current !== void 0) current.handled = true;
+      onMessage(message, declared.preventDefault === true ? preventDefault : noop3);
+    }
+  };
+  var noop3 = () => {
   };
 
   // vendor/effect-ui/dist/html/internal/images.js
@@ -30210,6 +30271,8 @@ ${lines.join("\n")}
     listen: () => () => {
     }
   };
+  var mediaQuery = /* @__PURE__ */ Symbol.for("@effect/ui/html/HtmlSubscription/mediaQuery");
+  var listenerOf2 = (subscription) => subscription[mediaQuery];
 
   // vendor/effect-ui/dist/html/internal/editable.js
   var nonTextInputTypes = /* @__PURE__ */ new Set(["button", "checkbox", "color", "file", "image", "radio", "range", "reset", "submit"]);
@@ -30295,10 +30358,10 @@ ${lines.join("\n")}
     const tag2 = field?.localName;
     if (tag2 !== "input" && tag2 !== "textarea") return noSelection;
     try {
-      const start3 = field.selectionStart;
+      const start4 = field.selectionStart;
       const end2 = field.selectionEnd;
-      return typeof start3 === "number" && typeof end2 === "number" ? {
-        selectionStart: start3,
+      return typeof start4 === "number" && typeof end2 === "number" ? {
+        selectionStart: start4,
         selectionEnd: end2
       } : noSelection;
     } catch {
@@ -30445,14 +30508,14 @@ ${lines.join("\n")}
       direction: field.selectionDirection ?? "none"
     };
   };
-  var offsetIn = (current, next2, offset) => {
-    const max6 = Math.min(current.length, next2.length);
+  var offsetIn = (current2, next2, offset) => {
+    const max6 = Math.min(current2.length, next2.length);
     let prefix = 0;
-    while (prefix < max6 && current.charCodeAt(prefix) === next2.charCodeAt(prefix)) prefix++;
+    while (prefix < max6 && current2.charCodeAt(prefix) === next2.charCodeAt(prefix)) prefix++;
     if (offset <= prefix) return offset;
     let suffix = 0;
-    while (suffix < max6 - prefix && current.charCodeAt(current.length - 1 - suffix) === next2.charCodeAt(next2.length - 1 - suffix)) suffix++;
-    const fromEnd = current.length - offset;
+    while (suffix < max6 - prefix && current2.charCodeAt(current2.length - 1 - suffix) === next2.charCodeAt(next2.length - 1 - suffix)) suffix++;
+    const fromEnd = current2.length - offset;
     return fromEnd <= suffix ? next2.length - fromEnd : Math.min(offset, next2.length - suffix);
   };
 
@@ -30482,12 +30545,12 @@ ${lines.join("\n")}
     listen: (target, name2, {
       capture,
       custom
-    }, listener) => {
+    }, listener2) => {
       const on = target === "document" ? document2 : document2.defaultView;
       if (on === null) return () => {
       };
       const view = document2.defaultView;
-      const f = (event) => view !== null && held2() && isInput(event, view) ? void 0 : listener({
+      const f = (event) => view !== null && held2() && isInput(event, view) ? void 0 : listener2({
         ...custom === true ? {
           detail: event.detail ?? null
         } : payloadOf(name2, event, event.target, document2.documentElement, void 0),
@@ -30505,16 +30568,16 @@ ${lines.join("\n")}
     const view = document2.defaultView;
     return {
       now: () => view?.performance.now() ?? 0,
-      listen: (listener) => {
+      listen: (listener2) => {
         if (view === null || typeof view.requestAnimationFrame !== "function") {
           return () => {
           };
         }
-        const frame = (time) => {
-          id2 = view.requestAnimationFrame(frame);
-          listener(time);
+        const frame2 = (time) => {
+          id2 = view.requestAnimationFrame(frame2);
+          listener2(time);
         };
-        let id2 = view.requestAnimationFrame(frame);
+        let id2 = view.requestAnimationFrame(frame2);
         return () => view.cancelAnimationFrame(id2);
       }
     };
@@ -30526,9 +30589,9 @@ ${lines.join("\n")}
     }
     return {
       matches: (query) => view.matchMedia(query).matches,
-      listen: (query, listener) => {
+      listen: (query, listener2) => {
         const list = view.matchMedia(query);
-        const onChange = (event) => listener(event.matches);
+        const onChange = (event) => listener2(event.matches);
         list.addEventListener("change", onChange);
         return () => list.removeEventListener("change", onChange);
       }
@@ -30642,8 +30705,8 @@ ${lines.join("\n")}
       if (before !== void 0) {
         element.setSelectionRange(before.start, before.end, before.direction);
       } else if (state.start !== state.end || state.end !== state.value.length) {
-        const start4 = offsetIn(state.value, shown3, state.start);
-        element.setSelectionRange(start4, state.end === state.start ? start4 : offsetIn(state.value, shown3, state.end), state.direction);
+        const start5 = offsetIn(state.value, shown3, state.start);
+        element.setSelectionRange(start5, state.end === state.start ? start5 : offsetIn(state.value, shown3, state.end), state.direction);
       } else return;
       element.scrollLeft = scrollLeft;
       element.scrollTop = scrollTop;
@@ -30687,9 +30750,9 @@ ${lines.join("\n")}
       modals.delete(dialog);
       adoptShowing(dialog);
       shown2.delete(dialog);
-      const current = showingsOf(dialog).at(-1);
-      current.closed = true;
-      current.byHost = byHost;
+      const current2 = showingsOf(dialog).at(-1);
+      current2.closed = true;
+      current2.byHost = byHost;
       dialog.close();
     };
     const closeShownIn = (node, self) => {
@@ -30701,10 +30764,10 @@ ${lines.join("\n")}
     };
     const showDialog = (dialog, want) => {
       adoptShowing(dialog);
-      const current = !dialog.open ? false : modals.has(dialog) && (modalPseudo !== true || matches(dialog, ":modal")) ? "modal" : true;
-      if (current === want) return;
+      const current2 = !dialog.open ? false : modals.has(dialog) && (modalPseudo !== true || matches(dialog, ":modal")) ? "modal" : true;
+      if (current2 === want) return;
       if (want === false) return closeDialog(dialog, false);
-      if (current !== false) closeDialog(dialog, true);
+      if (current2 !== false) closeDialog(dialog, true);
       if (want === "modal") {
         keepingScroll(() => dialog.showModal());
         modals.add(dialog);
@@ -30932,7 +30995,7 @@ ${lines.join("\n")}
       }
       return false;
     };
-    const listener = (event) => {
+    const listener2 = (event) => {
       const name2 = event.type;
       const path = event.composedPath();
       const custom = view !== null && event instanceof view.CustomEvent;
@@ -31009,7 +31072,7 @@ ${lines.join("\n")}
     const listen = (name2) => {
       if (listening.has(name2)) return;
       listening.add(name2);
-      container2.addEventListener(name2, listener, true);
+      container2.addEventListener(name2, listener2, true);
       if (name2 === "click") listen("pointerdown");
       else if (name2 === "dragend") listen("dragstart");
       else if (name2 === "drop") {
@@ -31021,19 +31084,19 @@ ${lines.join("\n")}
       forms.add(node);
       listen("submit");
     };
-    const sync6 = options.head ? make28(document2, options.warn) : void 0;
-    const start3 = (update2, types) => {
+    const sync7 = options.head ? make28(document2, options.warn) : void 0;
+    const start4 = (update2, types) => {
       if (typeof document2.startViewTransition !== "function" || view?.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true) return update2();
       let ran = false;
-      const run6 = () => {
+      const run7 = () => {
         ran = true;
         update2();
       };
       try {
         transition = document2.startViewTransition(types.length > 0 && "types" in (view?.ViewTransition?.prototype ?? {}) ? {
-          update: run6,
+          update: run7,
           types: [...types]
-        } : run6);
+        } : run7);
       } catch (error) {
         if (ran) throw error;
         return update2();
@@ -31221,17 +31284,17 @@ ${lines.join("\n")}
           holdNode(element);
         }
       },
-      head: sync6 === void 0 ? void 0 : (head3) => sync6.sync(head3),
-      transitions: make26(start3),
+      head: sync7 === void 0 ? void 0 : (head3) => sync7.sync(head3),
+      transitions: make26(start4),
       dispose() {
         transition?.skipTransition();
         transition = void 0;
-        sync6?.release();
+        sync7?.release();
         for (const node of container2.querySelectorAll("*")) {
           delete node.$r;
         }
         for (const name2 of listening) {
-          container2.removeEventListener(name2, listener, true);
+          container2.removeEventListener(name2, listener2, true);
         }
         listening.clear();
         endTargets();
@@ -31258,27 +31321,27 @@ ${lines.join("\n")}
     const warn2 = options?.warn ?? ((message) => console.warn(message));
     const mounted = /* @__PURE__ */ new Map();
     let held2 = 0;
-    let sync6;
+    let sync7;
     let bare;
-    const direct = () => bare ??= makeHost(document2.documentElement, {
+    const direct2 = () => bare ??= makeHost(document2.documentElement, {
       warn: warn2
     });
     const host = {
-      createElement: (tag2) => direct().createElement(tag2),
+      createElement: (tag2) => direct2().createElement(tag2),
       createText: (text3) => document2.createTextNode(text3),
       createContainer: () => document2.createDocumentFragment(),
-      setText: (node, text3) => direct().setText(node, text3),
-      normalizeAttrs: (node, attrs) => direct().normalizeAttrs(node, attrs),
-      setAttr: (node, name2, value3, previous) => direct().setAttr(node, name2, value3, previous),
-      setProp: (node, name2, value3) => direct().setProp(node, name2, value3),
-      insertBefore: (parent, node, ref3) => direct().insert(parent, node, ref3 ?? null),
+      setText: (node, text3) => direct2().setText(node, text3),
+      normalizeAttrs: (node, attrs) => direct2().normalizeAttrs(node, attrs),
+      setAttr: (node, name2, value3, previous) => direct2().setAttr(node, name2, value3, previous),
+      setProp: (node, name2, value3) => direct2().setProp(node, name2, value3),
+      insertBefore: (parent, node, ref3) => direct2().insert(parent, node, ref3 ?? null),
       remove: (node) => {
         const parent = node.parentNode;
-        if (parent !== null) direct().remove(parent, node);
+        if (parent !== null) direct2().remove(parent, node);
       },
       parentOf: (node) => node.parentNode ?? void 0,
       nextOf: (node) => node.nextSibling ?? void 0,
-      setEvents: (node, handlers, dispatch, options2) => direct().setEvents(node, {
+      setEvents: (node, handlers, dispatch, options2) => direct2().setEvents(node, {
         v: {
           handlers: fired(handlers, dispatch, options2),
           eventOptions: options2
@@ -31289,10 +31352,10 @@ ${lines.join("\n")}
       controlled,
       runsMounts: true,
       commit: () => bare?.commit?.(),
-      head: (head3) => (sync6 ??= make28(document2, warn2)).sync(head3),
+      head: (head3) => (sync7 ??= make28(document2, warn2)).sync(head3),
       dispose: () => {
-        sync6?.release();
-        sync6 = void 0;
+        sync7?.release();
+        sync7 = void 0;
         bare?.dispose();
         bare = void 0;
       }
@@ -31301,7 +31364,7 @@ ${lines.join("\n")}
       ...options2,
       warn: warn2
     });
-    const make30 = (container2, options2) => {
+    const make31 = (container2, options2) => {
       const element = container2;
       const made = raw(element, options2);
       mounted.set(element, made);
@@ -31314,12 +31377,12 @@ ${lines.join("\n")}
       };
     };
     doms.set(host, {
-      make: (container2, options2) => container2.nodeType === void 0 ? void 0 : make30(container2, options2)
+      make: (container2, options2) => container2.nodeType === void 0 ? void 0 : make31(container2, options2)
     });
     return {
       host,
       raw,
-      make: make30,
+      make: make31,
       held: () => held2 > 0,
       hold: (container2, on) => {
         held2 += on ? 1 : -1;
@@ -31387,7 +31450,7 @@ ${lines.join("\n")}
     const {
       host,
       raw,
-      make: make30,
+      make: make31,
       held: held2,
       hold: hold2
     } = build2(container2.ownerDocument);
@@ -31403,7 +31466,7 @@ ${lines.join("\n")}
     const scheduler = getOrUndefined2(outer, Scheduler) === void 0 ? defaultScheduler ??= makeDefault() : void 0;
     const scheduled = scheduler === void 0 ? context3 : add(context3, Scheduler, scheduler);
     const mountContext = attached !== void 0 && get(outer, MessageLog) === noop2 ? add(context3, MessageLog, attached.messageLog) : context3;
-    const root = yield* provideContext2(mountDom(component2, props, container2, make30, [name], {
+    const root = yield* provideContext2(mountDom(component2, props, container2, make31, [name], {
       ...options,
       hydrate: hydrating,
       hot: hotSession,
@@ -31499,6 +31562,190 @@ ${lines.join("\n")}
     };
   };
 
+  // vendor/effect-ui/dist/internal/subscriptionRun.js
+  var runningOf = /* @__PURE__ */ new WeakMap();
+  var stop = (running2) => {
+    running2.detach?.();
+    running2.fiber?.interruptUnsafe(getCurrent()?.id);
+  };
+  var sync6 = (inst) => {
+    if (inst.closed || inst.tree.host.inert) return;
+    const server = inst.tree.host.server;
+    if (server !== void 0 && (inst.parent !== void 0 || checked.has(inst.tree))) return;
+    let wanted;
+    try {
+      wanted = inst.component.subscriptions(inst.model, inst.props, inst.results);
+    } catch (error) {
+      if (server !== void 0) throw error;
+      return fail11(inst, "subscription", die2(error));
+    }
+    const byKey = /* @__PURE__ */ new Map();
+    let declaration;
+    for (const subscription of wanted) {
+      const declared = subscription[prefetch];
+      if (declared !== void 0) {
+        if (declaration !== void 0) {
+          return fail11(inst, "subscription", die2(new Error(`${inst.path}: subscriptions returned Router.prefetch twice. An instance declares its routes' reads in one map.`)), void 0, void 0, "@effect/ui/Router/prefetch");
+        }
+        declaration = declared;
+        continue;
+      }
+      if (byKey.has(subscription.key)) {
+        return fail11(inst, "subscription", die2(duplicateKey(inst.path, subscription.key)), void 0, void 0, subscription.key);
+      }
+      byKey.set(subscription.key, subscription);
+    }
+    if (server !== void 0) return checkOnServer(inst, server, byKey);
+    get(servicesOf(inst.env), CurrentRoot)()?.declare?.(inst, declaration);
+    let subscriptions = runningOf.get(inst);
+    if (subscriptions === void 0) {
+      if (byKey.size === 0) return;
+      const made = subscriptions = /* @__PURE__ */ new Map();
+      runningOf.set(inst, made);
+      (inst.closers ??= []).push(() => {
+        const waits = [];
+        stopAll(made, waits);
+        hold(inst, waits);
+      });
+      (inst.swaps ??= []).push((waits) => {
+        for (const [key5, running2] of made) {
+          inst.tree.log?.(inst, {
+            _tag: "SubscriptionStopped",
+            key: key5,
+            name: running2.name,
+            deps: running2.deps
+          });
+        }
+        stopAll(made, waits);
+      });
+    }
+    const log2 = inst.tree.log;
+    for (const [key5, running2] of subscriptions) {
+      if (byKey.has(key5)) continue;
+      subscriptions.delete(key5);
+      log2?.(inst, {
+        _tag: "SubscriptionStopped",
+        key: key5,
+        name: running2.name,
+        deps: running2.deps
+      });
+      stop(running2);
+      if (running2.fiber !== void 0 && going(running2.fiber)) {
+        hold(inst, [running2.fiber]);
+      }
+    }
+    for (const [key5, subscription] of byKey) {
+      const existing = subscriptions.get(key5);
+      if (existing !== void 0) {
+        existing.latest = subscription;
+        continue;
+      }
+      const {
+        deps,
+        name: name2
+      } = subscription;
+      const running2 = {
+        name: name2,
+        deps,
+        latest: subscription,
+        fiber: void 0,
+        detach: void 0
+      };
+      subscriptions.set(key5, running2);
+      log2?.(inst, {
+        _tag: "SubscriptionStarted",
+        key: key5,
+        name: name2,
+        deps
+      });
+      start3(inst, subscriptions, key5, running2);
+    }
+  };
+  var checked = /* @__PURE__ */ new WeakSet();
+  var checkOnServer = (inst, server, byKey) => {
+    checked.add(inst.tree);
+    for (const subscription of byKey.values()) {
+      const hook = subscription[onServer];
+      if (hook === void 0) continue;
+      const env = inst.env;
+      const run7 = () => env.ctx !== void 0 && hook(env.ctx, server.report);
+      if (env.cause === void 0 && env.ctx === void 0) env.waiting.push(run7);
+      else run7();
+    }
+  };
+  var stopAll = (made, waits) => {
+    for (const running2 of made.values()) {
+      stop(running2);
+      if (running2.fiber !== void 0 && going(running2.fiber)) {
+        waits.push(running2.fiber);
+      }
+    }
+    made.clear();
+  };
+  var start3 = (inst, subscriptions, key5, running2) => {
+    const current2 = () => !inst.closed && subscriptions.get(key5) === running2;
+    const again = () => start3(inst, subscriptions, key5, running2);
+    if (!current2() || inst.hold?.(again)) return;
+    const env = inst.env;
+    let ctx = env.ctx;
+    if (ctx === void 0) {
+      if (env.cause === void 0) {
+        env.waiting.push(() => env.ctx !== void 0 && again());
+        return;
+      }
+      ctx = inst.hold === void 0 ? servicesOf(env) : void 0;
+      if (ctx === void 0) return;
+    }
+    const tree = inst.tree;
+    const subscription = running2.latest;
+    const source = {
+      _tag: "Subscription",
+      key: key5,
+      name: running2.name,
+      deps: running2.deps
+    };
+    const scope3 = makeUnsafe3("sequential");
+    const context3 = add(ctx, Scope, scope3);
+    const enter = (f) => follow(tree)(() => {
+      renderAbove(inst);
+      if (current2()) f(running2.latest);
+    });
+    const deliver = (message, accepted) => enter(() => {
+      accepted?.();
+      send(inst, message, source);
+    });
+    const failed2 = (cause) => follow(tree)(() => fail11(inst, "subscription", cause, void 0, void 0, key5));
+    const attached = subscription[direct]?.(context3, (message, accepted) => {
+      if (current2()) deliver(message, accepted);
+    }, (cause) => {
+      if (current2()) failed2(cause);
+    }, enter);
+    running2.detach = attached?.close;
+    const fiber3 = fork2(tree, context3, onExit2(attached !== void 0 ? attached.initial : runForEach2(subscription.stream, (message) => sync3(() => deliver(message))), (exit3) => close(scope3, exit3)));
+    running2.fiber = fiber3;
+    fiber3.addObserver((exit3) => {
+      if (isFailure4(exit3) && !hasInterruptsOnly2(exit3.cause) && current2()) failed2(exit3.cause);
+    });
+  };
+
+  // vendor/effect-ui/dist/Subscription.js
+  load(sync6);
+  var TypeId45 = "~@effect/ui/Subscription";
+  var keyOf3 = keyOf2;
+  var make30 = (name2, depsOrStream, build3) => build3 === void 0 ? {
+    [TypeId45]: TypeId45,
+    key: keyOf3(name2),
+    name: name2,
+    deps: void 0,
+    stream: depsOrStream
+  } : {
+    [TypeId45]: TypeId45,
+    key: keyOf3(name2, depsOrStream),
+    name: name2,
+    deps: Array.isArray(depsOrStream) ? depsOrStream : [depsOrStream],
+    stream: suspend6(() => build3(depsOrStream))
+  };
+
   // vendor/effect-ui/dist/UiSchema.js
   var UiSchema_exports = {};
   __export(UiSchema_exports, {
@@ -31539,7 +31786,138 @@ ${lines.join("\n")}
   };
   var is3 = (tag2) => (u) => isTagged(u, tag2);
 
+  // vendor/effect-ui/dist/html/HtmlKeyboard.js
+  var shortcuts = (table) => (payload) => {
+    if ("defaultPrevented" in payload && payload.defaultPrevented || payload.composing) return void 0;
+    for (const shortcut of table) {
+      if (shortcut.key === payload.key && (shortcut.mod === true ? payload.ctrl !== payload.meta : payload.ctrl === (shortcut.ctrl ?? false) && payload.meta === (shortcut.meta ?? false)) && payload.alt === (shortcut.alt ?? false) && (shortcut.shift === void 0 || payload.shift === shortcut.shift) && (!payload.editable || shortcut.whileTyping === true) && (!payload.repeat || shortcut.repeat === true)) {
+        return shortcut.message;
+      }
+    }
+    return void 0;
+  };
+
+  // vendor/effect-ui/dist/html/HtmlSubscription.js
+  var HtmlSubscription_exports = {};
+  __export(HtmlSubscription_exports, {
+    AnimationFrames: () => AnimationFrames2,
+    GlobalEvents: () => GlobalEvents2,
+    MediaQueries: () => MediaQueries2,
+    onAnimationFrame: () => onAnimationFrame,
+    onCustomEvent: () => onCustomEvent,
+    onDocument: () => onDocument,
+    onMediaQuery: () => onMediaQuery,
+    onWindow: () => onWindow,
+    shortcuts: () => shortcuts2
+  });
+  var GlobalEvents2 = GlobalEvents;
+  var listenFor = (target, event, handler, options, custom = false) => {
+    const capture = options?.capture === true;
+    const declared = {
+      target,
+      event,
+      capture,
+      handler,
+      preventDefault: options?.preventDefault
+    };
+    const direct2 = (context3, emit, fail13, enter) => {
+      const source = get(context3, GlobalEvents2);
+      return {
+        initial: void_3,
+        close: source.listen(target, event, {
+          capture,
+          custom
+        }, (payload, preventDefault) => enter((latest) => {
+          try {
+            run6(listenerOf(latest) ?? declared, payload, preventDefault, emit);
+          } catch (error) {
+            fail13(die2(error));
+          }
+        }))
+      };
+    };
+    return Object.assign(make30(`@effect/ui/html/${target}`, capture ? [event, "capture"] : [event], () => never5), {
+      [listener]: declared,
+      [direct]: direct2
+    });
+  };
+  var onDocument = (event, handler, options) => listenFor("document", event, handler, options);
+  var shortcuts2 = (table, options) => onDocument("keydown", shortcuts(table), {
+    ...options,
+    preventDefault: options?.preventDefault ?? true
+  });
+  var onWindow = (event, handler, options) => listenFor("window", event, handler, options);
+  var onCustomEvent = (event, handler, options) => listenFor("document", event, handler, options, true);
+  var AnimationFrames2 = AnimationFrames;
+  var onAnimationFrame = (handler) => Object.assign(make30("@effect/ui/html/animationFrame", never5), {
+    [frame]: handler,
+    [direct]: attachFrames
+  });
+  var sendLatest = (emit, fail13, enter, handlerOf2) => (value3) => enter((latest) => {
+    try {
+      const message = handle(handlerOf2(latest), value3);
+      if (message !== void 0) emit(message, noop4);
+    } catch (error) {
+      fail13(die2(error));
+    }
+  });
+  var attachFrames = (context3, emit, fail13, enter) => {
+    const source = get(context3, AnimationFrames2);
+    const send3 = sendLatest(emit, fail13, enter, handlerOf);
+    let last = source.now();
+    return {
+      initial: void_3,
+      close: source.listen((time) => {
+        const delta = Math.max(0, time - last);
+        last = time;
+        send3(delta);
+      })
+    };
+  };
+  var noop4 = () => {
+  };
+  var MediaQueries2 = MediaQueries;
+  var onMediaQuery = (query, handler) => {
+    const declared = {
+      query,
+      handler
+    };
+    const direct2 = (context3, emit, fail13, enter) => {
+      const source = get(context3, MediaQueries2);
+      const send3 = sendLatest(emit, fail13, enter, (latest) => (listenerOf2(latest) ?? declared).handler);
+      let queue;
+      const deliver = (values3) => {
+        if (queue !== void 0) return void queue.push(...values3);
+        queue = values3;
+        for (let i = 0; i < queue.length; i++) send3(queue[i]);
+        queue = void 0;
+      };
+      let first2 = source.matches(query);
+      const takeFirst = () => {
+        const initial2 = first2;
+        first2 = void 0;
+        return initial2 === void 0 ? [] : [initial2];
+      };
+      return {
+        initial: sync3(() => deliver(takeFirst())),
+        close: source.listen(query, (matches2) => deliver([...takeFirst(), matches2]))
+      };
+    };
+    return Object.assign(make30("@effect/ui/html/mediaQuery", query, () => never5), {
+      [mediaQuery]: declared,
+      [direct]: direct2
+    });
+  };
+
   // packages/domain/src/policy.ts
+  var PolicySchema = Schema_exports.Struct({
+    subagentScope: Schema_exports.Literals(["localAndRemote", "localOnly", "remoteOnly"]),
+    mainScope: Schema_exports.Literals(["localAndRemote", "remoteOnly"]),
+    floorTps: Schema_exports.Number,
+    mainModel: Schema_exports.String,
+    advisoryModel: Schema_exports.NullOr(Schema_exports.String),
+    rev: Schema_exports.Number
+  });
   var fixturePolicy = {
     subagentScope: "localAndRemote",
     mainScope: "remoteOnly",
@@ -31584,17 +31962,10 @@ ${lines.join("\n")}
   };
 
   // packages/ui/src/Overview.ts
-  var PolicySchema = Schema_exports.Struct({
-    subagentScope: Schema_exports.String,
-    mainScope: Schema_exports.String,
-    floorTps: Schema_exports.Number,
-    mainModel: Schema_exports.String,
-    advisoryModel: Schema_exports.NullOr(Schema_exports.String),
-    rev: Schema_exports.Number
-  });
+  var ScopeSchema = Schema_exports.Literals(["localAndRemote", "localOnly", "remoteOnly"]);
   var OverviewMessage = UiSchema_exports.TaggedEnum({
     ClickedScope: {},
-    ChangedScope: { scope: Schema_exports.String },
+    ChangedScope: { scope: ScopeSchema },
     ClickedSave: {},
     Dismissed: {}
   });
@@ -31604,7 +31975,7 @@ ${lines.join("\n")}
     model: Schema_exports.Struct({
       policy: PolicySchema,
       open: Schema_exports.Boolean,
-      draft: Schema_exports.String
+      draft: ScopeSchema
     }),
     message: OverviewMessage
   });
@@ -31614,6 +31985,12 @@ ${lines.join("\n")}
       open: false,
       draft: props.initialPolicy.subagentScope
     }),
+    subscriptions: ({ model }) => [
+      model.open && HtmlSubscription_exports.onDocument(
+        "keydown",
+        (event) => event.key === "Escape" ? OverviewMessage.Dismissed() : void 0
+      )
+    ],
     update: {
       ClickedScope: ($) => $.evolve({ open: true, draft: $.model.policy.subagentScope }),
       ChangedScope: ($, { scope: scope3 }) => $.evolve({ draft: scope3 }),
@@ -31624,12 +32001,11 @@ ${lines.join("\n")}
       Dismissed: ($) => $.evolve({ open: false, draft: $.model.policy.subagentScope })
     },
     view: (h, model) => {
-      const policy = model.policy;
-      const fragments = project(policy, { editableKeys: ["subagentScope"] });
+      const fragments = project(model.policy, { editableKeys: ["subagentScope"] });
       const statements = /* @__PURE__ */ new Map();
       for (const fragment of fragments) {
-        const current = statements.get(fragment.statement) ?? [];
-        statements.set(fragment.statement, [...current, fragment]);
+        const current2 = statements.get(fragment.statement) ?? [];
+        statements.set(fragment.statement, [...current2, fragment]);
       }
       return h.div.class("router-overview").children(
         h.h1("Router"),
@@ -31641,6 +32017,7 @@ ${lines.join("\n")}
             )
           )
         ),
+        model.open && h.div.class("router-overlay").attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),
         model.open && h.div.attr("role", "dialog").attr("aria-label", "Edit subagent scope").children(
           h.p("Subagent scope"),
           h.button.attr("type", "button").on("click", OverviewMessage.ChangedScope({ scope: "localAndRemote" })).children("Use local and remote models"),
