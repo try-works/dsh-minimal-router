@@ -21,7 +21,8 @@
       "R0": "FRO-0",
       "R8": "FRP-0",
       "R7c": "FRQ-0",
-      "R2d": "FUL-0"
+      "R2d": "FUL-0",
+      "R1b": "FY8-0"
     }
   },
   "acceptance": [
@@ -45,9 +46,12 @@
         "Partial/invalid response is a typed TelemetryError",
         "Timeout/retry is bounded; no routing decision is made"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "R-02 policy/API baseline"
+      ],
       "outOfScope": [
-        "Routing logic"
+        "UI changes",
+        "routing decisions"
       ],
       "risks": [
         "Telemetry/API shape drift; mitigate with schema + fixture tests",
@@ -166,11 +170,15 @@
         "node --test telemetry.test.ts",
         "tests + separate DSH instance probe"
       ],
-      "implementation": [],
+      "implementation": [
+        "packages/plugin/host/telemetry.ts"
+      ],
       "implementationSummary": [],
-      "tests": [],
+      "tests": [
+        "telemetry.test.ts — 18 tests"
+      ],
       "reviews": [],
-      "status": "pending"
+      "status": "partial"
     },
     {
       "id": "R-04-02",
@@ -184,9 +192,12 @@
         "Remote-only scope always selects remote",
         "Floor/headroom/fallback order is deterministic"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "R-02 policy/API baseline"
+      ],
       "outOfScope": [
-        "Telemetry IO"
+        "UI changes",
+        "telemetry IO"
       ],
       "risks": [
         "Telemetry/API shape drift; mitigate with schema + fixture tests",
@@ -305,11 +316,15 @@
         "node --test decision.test.ts",
         "tests + typecheck"
       ],
-      "implementation": [],
+      "implementation": [
+        "packages/domain/src/routing.ts"
+      ],
       "implementationSummary": [],
-      "tests": [],
+      "tests": [
+        "routing.test.ts — 26 tests"
+      ],
       "reviews": [],
-      "status": "pending"
+      "status": "partial"
     },
     {
       "id": "R-04-03",
@@ -323,9 +338,14 @@
         "Policy/telemetry read once per step",
         "No UI/client change"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "R-04-01",
+        "R-04-02",
+        "R-04-04"
+      ],
       "outOfScope": [
-        "UI changes"
+        "UI changes",
+        "policy write semantics beyond API"
       ],
       "risks": [
         "Telemetry/API shape drift; mitigate with schema + fixture tests",
@@ -463,9 +483,12 @@
         "Includes requestId/omlxRequestId/model/reason/policyRev",
         "Ledger failure does not silently drop the decision"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "R-04-02"
+      ],
       "outOfScope": [
-        "UI changes"
+        "UI changes",
+        "policy write semantics beyond API"
       ],
       "risks": [
         "Telemetry/API shape drift; mitigate with schema + fixture tests",
@@ -602,9 +625,14 @@
         "Policy error → documented fallback",
         "Fallback reason is in ledger"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "R-04-01",
+        "R-04-02",
+        "R-04-04"
+      ],
       "outOfScope": [
-        "UI changes"
+        "UI changes",
+        "policy write semantics beyond API"
       ],
       "risks": [
         "Telemetry/API shape drift; mitigate with schema + fixture tests",
@@ -754,32 +782,32 @@
       ]
     },
     "S2": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2-1",
           "text": "Confirm DSH pre-step hook contract and telemetry field mapping",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S2-2",
           "text": "Confirm ledger fields and join-key source",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S3-1",
           "text": "Implement telemetry client",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S3-2",
           "text": "Implement decision engine",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S3-3",
@@ -847,7 +875,10 @@
       "model": "deepseek-v4-pro",
       "stage": "S1 specs",
       "continuable": true,
-      "status": "running"
+      "status": "finished",
+      "evidence": [
+        "S1 re-audit PASS"
+      ]
     },
     {
       "name": "run4-implementer",
@@ -856,7 +887,11 @@
       "model": "deepseek-flash",
       "stage": "S3",
       "continuable": true,
-      "status": "planned"
+      "status": "inactive",
+      "evidence": [
+        "commit b946b7f",
+        "44 focused tests"
+      ]
     },
     {
       "name": "run4-verifier",
@@ -904,11 +939,33 @@
       "stage": "S1",
       "author": "lead",
       "auditor": "run4-planner",
+      "verdict": "pass",
+      "findings": [],
+      "repairRound": 2,
+      "commit": "paper-only",
+      "status": "closed",
+      "note": "Re-audit PASS after filling FKY, addenda, FJO cleanup, R1b."
+    },
+    {
+      "stage": "S2",
+      "author": "lead",
+      "auditor": "run4-planner",
       "verdict": "pending",
       "findings": [],
-      "repairRound": 1,
+      "repairRound": 0,
       "status": "open",
-      "note": "Audit requirement specs before S2."
+      "note": "Hook/telemetry mapping review pending."
+    },
+    {
+      "stage": "S3",
+      "author": "run4-implementer",
+      "auditor": "lead",
+      "verdict": "pass",
+      "findings": [],
+      "repairRound": 0,
+      "commit": "b946b7f",
+      "status": "closed",
+      "note": "Lead audit: typecheck + 44 focused tests pass; routing/telemetry match R-04-01/02."
     }
   ]
 }
