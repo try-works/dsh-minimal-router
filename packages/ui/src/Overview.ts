@@ -1,4 +1,5 @@
 import { Html } from "@effect/ui/html"
+import { HtmlSubscription } from "@effect/ui/html"
 import { UiSchema } from "@effect/ui"
 import { Schema } from "effect"
 import { fixturePolicy, project, sentence, type Policy, type Scope } from "../../domain/src/policy.ts"
@@ -36,6 +37,12 @@ export const Overview = OverviewDef.make({
     open: false,
     draft: props.initialPolicy.subagentScope
   }),
+  subscriptions: ({ model }) => [
+    model.open &&
+      HtmlSubscription.onDocument("keydown", (event) =>
+        event.key === "Escape" ? OverviewMessage.Dismissed() : undefined
+      )
+  ],
   update: {
     ClickedScope: ($) => $.evolve({ open: true, draft: $.model.policy.subagentScope }),
     ChangedScope: ($, { scope }) => $.evolve({ draft: scope }),

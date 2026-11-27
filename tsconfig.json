@@ -29,7 +29,10 @@
   "include": [
     "packages/domain/src/**/*.ts",
     "packages/ui/src/**/*.ts",
-    "packages/plugin/client/mount.ts"
+    "packages/plugin/client/mount.ts",
+    "packages/plugin/client/index.ts",
+    "packages/plugin/client/RouterPage.ts",
+    "types/react.d.ts"
   ],
   "exclude": [
     "**/*.test.ts",
