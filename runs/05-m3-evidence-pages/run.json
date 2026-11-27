@@ -31,7 +31,8 @@
         "engine390": "HIS-0",
         "states": "HMQ-0"
       },
-      "R2c": "IT8-0"
+      "R2c": "IT8-0",
+      "R7c": "IUI-0"
     },
     "t1Card": "GHS-0"
   },
@@ -210,7 +211,7 @@
       ],
       "reviews": [],
       "status": "partial",
-      "note": "UI implemented; host per-model metrics missing -> shown as not captured."
+      "note": "UI implemented; host per-model metrics missing -> shown as not captured. KV/quantization not captured by admin API; contextLength/sizeBytes/tps now shown."
     },
     {
       "id": "R-05-02",
@@ -830,7 +831,7 @@
       ],
       "reviews": [],
       "status": "partial",
-      "note": "Engine Save disabled; host writes out of scope."
+      "note": "Engine Save disabled; host writes out of scope. Engine Save disabled: no host write path; scope cut pending Erik approval."
     }
   ],
   "analysis": {
@@ -979,7 +980,8 @@
         {
           "id": "S6-1",
           "text": "Separate DSH verification",
-          "status": "pending"
+          "status": "in_progress",
+          "note": "Route-mapper live re-test in separate instance pending; visual review approved but host behavior not separately verified."
         }
       ]
     },
@@ -1050,6 +1052,30 @@
       "stage": "S7",
       "continuable": true,
       "status": "planned"
+    },
+    {
+      "name": "run5-ui-visual",
+      "role": "ui-reviewer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "stage": "S4-live",
+      "continuable": true,
+      "status": "finished",
+      "evidence": [
+        "visual APPROVE ui-v2 captures"
+      ]
+    },
+    {
+      "name": "run5-reviewer",
+      "role": "reviewer",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "stage": "S7",
+      "continuable": true,
+      "status": "finished",
+      "evidence": [
+        "REV-01 code REVISE"
+      ]
     }
   ],
   "stageAudits": [
@@ -1165,9 +1191,46 @@
       "repairRound": 2,
       "status": "closed",
       "note": "Visual review APPROVE after fix 0a326b5; two non-blocking copy/footer items."
+    },
+    {
+      "stage": "S6-verify",
+      "author": "run5-ui-visual",
+      "auditor": "lead",
+      "verdict": "revise",
+      "findings": [
+        "route-mapper live re-test pending",
+        "desktop profile not re-enabled"
+      ],
+      "repairRound": 0,
+      "status": "open",
+      "note": "Visual UI approved; host routing fix needs separate-instance behavior verification."
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "REV-01",
+      "reviewer": "run5-reviewer",
+      "scope": "Run 05 independent code/record review",
+      "verdict": "revise",
+      "commit": "cb599f7",
+      "findings": [
+        "B1 S6 verification unfinished; route-mapper live re-test pending",
+        "B2 run.json omits route-mapper fix/e6b84fc/182",
+        "F1 R7c empty",
+        "F2 scope-cut approver missing",
+        "F3 validator req.text/title drift",
+        "F4 roster missing run5-ui-visual",
+        "F5 verification.commands empty"
+      ],
+      "repairs": [
+        "R7c filled",
+        "validator title fixed",
+        "scope cuts recorded",
+        "roster/commands recorded",
+        "route-mapper fix recorded"
+      ]
+    }
+  ],
   "review": {
     "reviewer": "",
     "reviewerVerdict": "pending",
@@ -1177,8 +1240,12 @@
   "verification": {
     "subagent": "run5-ui-reviewer",
     "instance": "separate dsh web",
-    "commands": [],
-    "result": "approved_visual",
+    "commands": [
+      "dsh --profile router-test --no-open --port 52152 (env OMLX_API_KEY, DSH_ROUTER_OMLX_URL=8000)",
+      "Chrome CDP headless 9224 → Router → tabs → 1440/390 captures",
+      "curl /api/router/{models,routing,activity,engine}"
+    ],
+    "result": "revise",
     "evidence": [
       "docs/assets/runs/05-m3-evidence-pages/ui-v2/*-1440.png",
       "docs/assets/runs/05-m3-evidence-pages/ui-v2/*-390.png"
@@ -1187,7 +1254,7 @@
       "empty-state headline copy drift vs HMQ-0",
       "390 footer below fold on 6-model live view"
     ],
-    "reviewer": "run5-ui-visual"
+    "reviewer": "run5-ui-visual (visual APPROVE); run5-reviewer (code REVISE)"
   },
   "closeout": {
     "status": "pending"
@@ -1206,7 +1273,9 @@
     "UI design APPROVE (repair 3) at run-page boards; implementation allowed, Erik approval still separate.",
     "UI implementation 4b04097 (180/180); deviations recorded; S4 evidence/live review pending.",
     "Live UI review REVISE; Models metrics/Refresh/Engine footer/390/Routing-Activity captures outstanding.",
-    "Live UI visual review APPROVE (run5-ui-visual); two non-blocking copy/footer items recorded."
+    "Live UI visual review APPROVE (run5-ui-visual); two non-blocking copy/footer items recorded.",
+    "Independent code review REV-01 REVISE: B1/B2 verification completeness; repairs recorded; S6 still open.",
+    "route-mapper fix e6b84fc recorded; desktop profile re-enable + live re-test pending."
   ],
   "stateMachines": [
     {
@@ -1353,5 +1422,34 @@
       "status": "accepted_without_restore",
       "note": "Erik cannot restore Paper history; restore step waived 2026-11-27. Canonical remains frozen/contaminated; run-page designs are the implementation source until a later approved canonical replacement."
     }
-  ]
+  ],
+  "scopeCuts": [
+    {
+      "id": "SC-05-01",
+      "requirement": "R-05-05",
+      "item": "Engine Save writes",
+      "reason": "No engine config write API; evidence route is read-only.",
+      "approver": "pending Erik",
+      "status": "deferred"
+    },
+    {
+      "id": "SC-05-02",
+      "requirement": "R-05-01",
+      "item": "per-model KV/quantization",
+      "reason": "oMLX admin API does not expose KV/quantization.",
+      "approver": "pending Erik",
+      "status": "deferred"
+    }
+  ],
+  "routeMapperFix": {
+    "commit": "e6b84fc",
+    "issue": "docs/ISSUE-route-mapper-pins-local-provider.md",
+    "summary": "Local-provider set (omlx/mtplx/mtplx-inkling/lamq) + pinned remote deepseek-official/deepseek-v4-pro; non-omlx locals never treated as remote.",
+    "tests": [
+      "route-application.test.js 2 regressions"
+    ],
+    "suite": "182/182",
+    "desktopProfile": "not re-enabled; backup package.json.bak-2026-11-27T14-57-01-390Z",
+    "liveReTest": "pending separate-instance verification"
+  }
 }

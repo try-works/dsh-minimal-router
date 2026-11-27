@@ -52,7 +52,7 @@ if (run.specVersion === 2) {
 
 if (Array.isArray(run.requirements)) {
   for (const req of run.requirements) {
-    if (!req.id || !req.text) errors.push("requirement id/text required")
+    if (!req.id || !(req.text || req.title)) errors.push("requirement id/text required")
     if (!["covered", "partial", "uncovered"].includes(req.status)) errors.push((req.id ?? "requirement") + ": invalid coverage")
     for (const key of ["implementation", "tests", "reviews"]) {
       if (!Array.isArray(req[key]) || req[key].length === 0) errors.push((req.id ?? "requirement") + ": " + key + " required")
