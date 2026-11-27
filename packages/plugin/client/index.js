@@ -47882,26 +47882,26 @@ var AutoRoutingItem = (props) => {
         "aria-hidden": "true",
         style: {
           flex: "0 0 auto",
-          width: "28px",
-          height: "16px",
+          width: "44px",
+          height: "24px",
           borderRadius: "999px",
-          border: "1px solid currentColor",
-          background: enabled ? "currentColor" : "transparent",
-          opacity: enabled ? 0.85 : 0.45,
+          background: enabled ? "#ffffff" : "rgba(127, 127, 127, 0.35)",
           position: "relative",
-          boxSizing: "border-box"
+          boxSizing: "border-box",
+          transition: "background 160ms ease"
         }
       },
       (0, import_react3.createElement)("span", {
         style: {
           position: "absolute",
-          top: "2px",
-          left: enabled ? "14px" : "2px",
-          width: "10px",
-          height: "10px",
+          top: "3px",
+          left: enabled ? "23px" : "3px",
+          width: "18px",
+          height: "18px",
           borderRadius: "50%",
-          background: enabled ? "var(--color-bg-primary, #ffffff)" : "currentColor",
-          transition: "left 140ms ease"
+          background: enabled ? "#111111" : "#ffffff",
+          boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
+          transition: "left 160ms ease, background 160ms ease"
         }
       })
     )
