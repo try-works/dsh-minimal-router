@@ -146,9 +146,6 @@ const PageCss = `
 .router-empty-row { font-family: ${INTER}; font-size: 11px; line-height: 16px; color: #777777; padding: 18px 10px; }
 
 /* Engine */
-.router-engine-grid { display: flex; gap: 20px; align-items: flex-start; }
-.router-engine-left { flex: 0 0 620px; width: 620px; display: flex; flex-direction: column; gap: 16px; }
-.router-engine-right { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .router-card { display: flex; flex-direction: column; gap: 14px; padding: 18px; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 8px; box-sizing: border-box; }
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-card-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
@@ -316,7 +313,8 @@ const PageCss = `
 .router-num-cell, .router-context-cell, .router-role-cell { font-size: 12px; line-height: 16px; }
 .router-kv-key { font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${FAINT}; }
 .router-kv-value { font-size: 13px; line-height: 18px; }
-.router-engine-grid { display: flex; flex-direction: column; gap: 28px; }
+.router-engine-grid { display: flex; flex-direction: column; gap: 28px; align-items: stretch; width: 100%; }
+.router-engine-grid > .router-card { width: 100%; }
 @media (max-width: 760px) {
   .router-body { flex-direction: column; align-items: stretch; }
   .router-main, .router-rail, .router-table, .router-detail, .router-panel { flex: 1 1 auto; width: auto; }
