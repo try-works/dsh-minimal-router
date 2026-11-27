@@ -25,5 +25,5 @@ test("mounts the Overview and disposes it", async () => {
   assert.equal(container.childElementCount, 0)
   const exit = await Effect.runPromise(Fiber.await(mounted.fiber as never))
   assert.equal(Exit.isFailure(exit), true)
-  assert.equal(Cause.hasInterrupts(exit.cause), true)
+  if (Exit.isFailure(exit)) assert.equal(Cause.hasInterrupts(exit.cause), true)
 })
