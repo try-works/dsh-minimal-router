@@ -24,7 +24,7 @@ const snapshot = {
 }
 
 const makeAgent = () => {
-  let current = { provider: "deepseek-official", model: "deepseek-v4-pro" }
+  let current = { provider: "router", model: "auto" }
   const calls = []
   return {
     id: "session-1",

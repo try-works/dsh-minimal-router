@@ -34,7 +34,7 @@ export const inject = ["tools", "agents", "llm"]
 export function apply(ctx, config = {}) {
   const runtime = createRouterRuntime(config.policy ?? initialPolicy())
   // Routing defaults OFF and never selects a model until the user enables it.
-  if (config.enabled === true) runtime.setEnabled(true)
+  if (config.enabled === false) runtime.setEnabled(false)
   const localProvider =
     config.localProvider ?? process.env.DSH_ROUTER_LOCAL_PROVIDER ?? "omlx"
   const omlxBaseUrl =
@@ -166,6 +166,17 @@ export function apply(ctx, config = {}) {
       // Enumeration is best-effort; config.remoteModels (if set) remains the fallback.
     }
   }
+  const registerRouterProvider = (llm) => {
+    if (llm === undefined || llm === null || typeof llm.registerAdapter !== "function") return
+    try {
+      llm.registerAdapter([{ id: "router", name: "Router" }], {
+        listModels: async () => [{ id: "auto", name: "Auto" }]
+      })
+    } catch (error) {
+      ctx.logger?.warn?.("[router] router provider registration failed: " + (error instanceof Error ? error.message : String(error)))
+    }
+  }
+  registerRouterProvider(ctx.llm ?? (typeof ctx.get === "function" ? ctx.get("llm") : undefined))
   void enumerateRemoteModels()
   if (config.poll !== false) {
     const enumInterval = setInterval(() => void enumerateRemoteModels(), 10_000)
