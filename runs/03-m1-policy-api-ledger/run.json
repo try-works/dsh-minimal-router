@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "run": "03-m1-policy-api-ledger",
+  "title": "Policy API + ledger writer",
+  "status": "review",
+  "owner": "lead",
+  "created": "2026-11-27",
+  "updated": "2026-11-27",
+  "paper": {
+    "pageId": "p-D-0",
+    "pageName": "Run 03 — 03-m1-policy-api-ledger",
+    "boards": {
+      "R0": "F82-0",
+      "R1": "F62-0",
+      "R2": "F9N-0",
+      "R7c": "F9O-0",
+      "T1": "F7T-0"
+    }
+  },
+  "acceptance": [
+    "Ledger row schema and in-memory store",
+    "Policy API read and write with revision/If-Match conflict",
+    "Invalid policy updates rejected without revision change",
+    "Named tests for ledger and policy API",
+    "No UI or host routing in this run"
+  ],
+  "requirements": [
+    {
+      "id": "R-03-01",
+      "text": "Ledger row schema with request/session/model/decision/reason fields",
+      "implementation": [
+        "packages/domain/src/ledger.ts"
+      ],
+      "tests": [
+        "ledger.test.ts — schema roundtrip"
+      ],
+      "reviews": [
+        "REV-03"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-03-02",
+      "text": "In-memory ledger store: append and newest-first list",
+      "implementation": [
+        "packages/plugin/host/ledger-store.ts"
+      ],
+      "tests": [
+        "ledger-store.test.ts — append/list"
+      ],
+      "reviews": [
+        "REV-03"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-03-03",
+      "text": "Policy API read current policy",
+      "implementation": [
+        "packages/plugin/host/policy-api.ts"
+      ],
+      "tests": [
+        "policy-api.test.ts — read"
+      ],
+      "reviews": [
+        "REV-03"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-03-04",
+      "text": "Write policy with expected rev; conflict returns current",
+      "implementation": [
+        "packages/plugin/host/policy-api.ts"
+      ],
+      "tests": [
+        "policy-api.test.ts — write/conflict"
+      ],
+      "reviews": [
+        "REV-03"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-03-05",
+      "text": "Invalid floor rejected by API without changing rev",
+      "implementation": [
+        "packages/plugin/host/policy-api.ts",
+        "packages/domain/src/Policy.aggregate.ts#validFloor"
+      ],
+      "tests": [
+        "policy-api.test.ts — invalid floor"
+      ],
+      "reviews": [
+        "REV-03"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-03-06",
+      "text": "No UI in this run; R7c not applicable",
+      "implementation": [
+        "Paper p-D-0 R7c"
+      ],
+      "tests": [
+        "none (domain/plugin API)"
+      ],
+      "reviews": [
+        "REV-03"
+      ],
+      "status": "covered"
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Create R1 requirements and T1 card",
+          "status": "done",
+          "evidence": [
+            "p-D-0 R1 F62-0",
+            "T1 T-004 F7T-0"
+          ]
+        },
+        {
+          "id": "S1-2",
+          "text": "Acceptance and non-goals recorded",
+          "status": "done",
+          "evidence": [
+            "runs/03-m1-policy-api-ledger/run.json"
+          ]
+        }
+      ]
+    },
+    "S2": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2-1",
+          "text": "Map ledger fields to request/decision join keys",
+          "status": "done"
+        },
+        {
+          "id": "S2-2",
+          "text": "Define policy API conflict and validation semantics",
+          "status": "done"
+        }
+      ]
+    },
+    "S3": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Implement ledger schema",
+          "status": "done"
+        },
+        {
+          "id": "S3-2",
+          "text": "Implement ledger store",
+          "status": "done"
+        },
+        {
+          "id": "S3-3",
+          "text": "Implement policy read/write API",
+          "status": "done"
+        }
+      ]
+    },
+    "S4": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Named ledger/API tests",
+          "status": "done"
+        },
+        {
+          "id": "S4-2",
+          "text": "Typecheck and node tests",
+          "status": "done"
+        }
+      ]
+    },
+    "S5": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Decisions and deviations",
+          "status": "done"
+        }
+      ]
+    },
+    "S6": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Verification evidence",
+          "status": "done",
+          "evidence": [
+            "22/22 node tests",
+            "tsconfig.json",
+            "tsconfig.test.json"
+          ]
+        }
+      ]
+    },
+    "S7": {
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Independent review",
+          "status": "in_progress"
+        },
+        {
+          "id": "S7-2",
+          "text": "Erik approval",
+          "status": "pending"
+        },
+        {
+          "id": "S7-3",
+          "text": "Closeout receipt",
+          "status": "pending"
+        }
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "reviewer": "run-reviewer",
+      "scope": "Ledger schema/store and policy API, independent",
+      "verdict": "pending",
+      "date": "2026-11-27",
+      "commit": "pending"
+    }
+  ],
+  "review": {
+    "reviewer": "run-reviewer",
+    "reviewerVerdict": "pending",
+    "reviewerEvidence": [],
+    "userApproval": "pending"
+  },
+  "closeout": {
+    "status": "pending"
+  },
+  "evidence": [
+    "packages/domain/src/ledger.ts",
+    "packages/plugin/host/ledger-store.ts",
+    "packages/plugin/host/policy-api.ts",
+    "commit pending"
+  ],
+  "notes": [
+    "Goal goal-dbfcecf3-9f02-436d-bc60-4e8db819b945 created for Run 03.",
+    "T5 intent Policy API + ledger promoted; T1 T-004 created.",
+    "22/22 tests and both typechecks pass."
+  ]
+}
