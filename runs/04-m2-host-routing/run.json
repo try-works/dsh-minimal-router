@@ -482,7 +482,7 @@
       ],
       "reviews": [],
       "status": "partial",
-      "note": "B route mapping applies selection; verifier pending."
+      "note": "Remote/main selection verified live; local selection unverified."
     },
     {
       "id": "R-04-04",
@@ -956,10 +956,26 @@
   },
   "verification": {
     "subagent": "run4-verifier",
-    "instance": "separate DSH profile/port",
-    "commands": [],
-    "result": "pending",
-    "evidence": []
+    "instance": "separate headless profile router-verify",
+    "session": "session-5d62c0fe-6ddf-476b-9752-ad832f12310d",
+    "commands": [
+      "dsh --profile router-verify --json (5 tool calls)"
+    ],
+    "result": "partial",
+    "evidence": [
+      "model/selection before turn/start and step/start",
+      "request/header deepseek-official/deepseek-flash",
+      "turn row applied:true appliedBy:agent/status",
+      "mainScope remoteOnly remote",
+      "3 rows for 6 steps+2 route calls",
+      "telemetry fallback explicit"
+    ],
+    "gaps": [
+      "local-selected path not verified: no omlx provider in verify profile and oMLX down",
+      "valid telemetry snapshot not verified",
+      "F2 mixed reason on cache-error scope row",
+      "F3 policy mainModel display label not resolved to route"
+    ]
   },
   "closeout": {
     "status": "pending"
@@ -968,7 +984,8 @@
   "notes": [
     "Goal goal-d89d7663-958a-4042-8022-e3fe4a258361 created for Run 04.",
     "SpecVersion 3 requirements with architecture/UI/stack and phases/tasks/TDD.",
-    "R-04-03 blocked by DSH model-selection gap; implemented partial pre-step recording only."
+    "R-04-03 blocked by DSH model-selection gap; implemented partial pre-step recording only.",
+    "Verifier confirmed B remote/main selection live; local path remains unverified (F4)."
   ],
   "stageAudits": [
     {
@@ -1001,7 +1018,7 @@
       "repairRound": 2,
       "commit": "f107fa0",
       "status": "closed",
-      "note": "Lead audit: 121/121 tests, typecheck, scope fix."
+      "note": "Lead audit + verifier remote/main evidence; local path open."
     }
   ],
   "stateMachines": [
@@ -1115,6 +1132,14 @@
       "screenshot": "docs/assets/runs/04-m2-host-routing/decisions/open-decisions.png",
       "status": "resolved",
       "resolution": "B implemented at f107fa0; verifier rerun."
+    },
+    {
+      "id": "B-04-02",
+      "requirement": "R-04-03",
+      "summary": "Local route not verifiable: router-verify profile has no omlx provider and oMLX is down.",
+      "paperBoard": "G33-0",
+      "status": "open",
+      "needed": "Register/verify a local provider and a healthy telemetry endpoint, or explicitly scope local selection to a follow-up."
     }
   ],
   "decisions": [
@@ -1134,6 +1159,23 @@
       "selected": "B",
       "selectedAt": "2026-11-27",
       "status": "implemented"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F2",
+      "severity": "minor",
+      "summary": "Cache-error path overrides scope reason on automatic turn row; target correct."
+    },
+    {
+      "id": "F3",
+      "severity": "minor",
+      "summary": "Policy mainModel is a display label; remote maps to captured DSH baseline. Documented as intentional."
+    },
+    {
+      "id": "F4",
+      "severity": "blocking",
+      "summary": "Local selection unverified; no omlx provider registered in verify profile."
     }
   ]
 }
