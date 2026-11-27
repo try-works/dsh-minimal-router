@@ -101,7 +101,12 @@ export function apply(ctx, config = {}) {
     newId: config.newId,
     logger: ctx.logger,
     cacheMaxAgeMs: config.cacheMaxAgeMs,
-    isRouted: (sessionId) => sessionRouting.get(sessionId)?.enabled === true
+    isRouted: (sessionId, agent) => {
+      if (sessionRouting.get(sessionId)?.enabled === true) return true
+      // A subagent inherits its parent session's routing choice.
+      const parent = agent?.session?.header?.parentSession
+      return typeof parent === "string" && sessionRouting.get(parent)?.enabled === true
+    }
   })
   if (config.telemetrySnapshot !== undefined) {
     application.primeTelemetry(config.telemetrySnapshot)

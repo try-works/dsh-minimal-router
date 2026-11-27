@@ -181,6 +181,23 @@ test("route application: a session with routing disabled is passed through", asy
   assert.equal(runtime.list().rows.length, 0)
 })
 
+test("route application: isRouted receives the agent so subagents can inherit the parent session", async () => {
+  const { agent } = makeAgent(
+    { provider: "deepseek-official", model: "deepseek-flash" },
+    { sessionId: "child-1", header: { origin: "subagent", parentSession: "parent-1" } }
+  )
+  let seenAgent = null
+  const { app } = makeApp({
+    resolveAgent: () => agent,
+    isRouted: (_sessionId, routedAgent) => {
+      seenAgent = routedAgent
+      return routedAgent?.session?.header?.parentSession === "parent-1"
+    }
+  })
+  app.handleStatus({ agent, status: "running" })
+  assert.equal(seenAgent, agent)
+})
+
 test("route application: default isRouted is false, so routing is off per session", async () => {
   const runtime = createRouterRuntime(initialPolicy())
   const { agent, calls } = makeAgent()

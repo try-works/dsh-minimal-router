@@ -438,7 +438,7 @@ export const createRouteApplication = (options = {}) => {
     const agent = payload.agent
     const sessionId = sessionIdOfAgent(agent)
     if (sessionId === null) return null
-    if (!isRouted(sessionId)) return null
+    if (!isRouted(sessionId, agent)) return null
     const state = stateFor(sessionId)
     captureRemote(agent, state)
     const result = decisionForCache(agent)
@@ -522,7 +522,7 @@ export const createRouteApplication = (options = {}) => {
     const turn = payload.turn
     const sessionId = sessionIdOfAgent(agent)
     if (sessionId === null) return null
-    if (!isRouted(sessionId)) return null
+    if (!isRouted(sessionId, agent)) return null
     const state = stateFor(sessionId)
     let pending = state.pending
     if (pending === null || (pending.turn !== null && pending.turn !== turn)) {
@@ -571,7 +571,7 @@ export const createRouteApplication = (options = {}) => {
     const agent = payload.agent
     const sessionId = sessionIdOfAgent(agent)
     if (sessionId === null) return stepDecision
-    if (!isRouted(sessionId)) return stepDecision
+    if (!isRouted(sessionId, agent)) return stepDecision
     const turn = payload.turn
     const step = payload.step
     const state = stateFor(sessionId)
