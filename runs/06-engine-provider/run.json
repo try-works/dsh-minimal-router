@@ -290,8 +290,9 @@
           "text": "Evidence and Paper sync",
           "status": "in_progress",
           "evidence": [
-            "210/210 tests",
-            "live engine adapter verification"
+            "211/211 tests",
+            "live engine verification",
+            "host registration test"
           ]
         }
       ]
@@ -363,6 +364,11 @@
       "id": "E-06-03",
       "kind": "live",
       "value": "adapter against live oMLX 127.0.0.1:8000: listModels returns 7 served models incl Inkling-2-Mini-oQ4e-mtp; q4 stream yields reasoning+text (\"ok\"), usage, finish stop"
+    },
+    {
+      "id": "E-06-04",
+      "kind": "tests",
+      "value": "host registration test: apply registers [engine] with the full adapter surface; 211/211 node tests"
     }
   ],
   "notes": [],
