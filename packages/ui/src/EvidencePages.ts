@@ -158,6 +158,8 @@ const PageCss = `
 .router-field-label { font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${MUTED}; }
 .router-input { height: 38px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #E3E3E1; border-radius: 6px; background: #FFFFFF; font-family: ${MONO}; font-size: 11px; color: ${INK}; }
 .router-test-row { display: flex; align-items: center; gap: 12px; }
+.router-engine-columns { display: flex; gap: 16px; }
+.router-engine-columns > .router-field { flex: 1 1 0%; min-width: 0; }
 .router-button { font-family: ${INTER}; font-size: 11px; line-height: 14px; padding: 7px 12px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: ${INK}; cursor: pointer; }
 .router-button[data-variant="primary"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
 .router-button:disabled, .router-button[aria-disabled="true"] { color: #AAAAAA; cursor: not-allowed; background: #F2F2F0; border-color: #E3E3E1; }
@@ -308,6 +310,7 @@ const PageCss = `
 .router-engine-grid > .router-card { width: 100%; }
 @media (max-width: 760px) {
   .router-body { flex-direction: column; align-items: stretch; }
+  .router-engine-columns { flex-direction: column; }
   .router-main, .router-rail, .router-table, .router-detail, .router-panel { flex: 1 1 auto; width: auto; }
   .router-model-sub { display: none; }
   .router-mobile-sub { display: block; }
@@ -1135,74 +1138,70 @@ export const EnginePage = Html.component({
             `admin API ${payload.health.httpStatus === null ? "—" : payload.health.httpStatus} · ${payload.discovery.discovered} of ${payload.discovery.resident} models · last test ${tested} · ${payload.connection.source}`
           )
         ),
-        h.div.class("router-body").children(
-          h.div.class("router-main").children(
-            h.div.class("router-card").children(
-              h.div.class("router-card-head").children(
-                h.span.class("router-card-label").children("Models"),
-                h.span.class("router-card-meta").children(`${payload.discovery.resident} resident`)
-              ),
-              ...(payload.models.length === 0
-                ? [h.p.class("router-note").children("No adapter models discovered.")]
-                : payload.models.map((entry) =>
-                    h.div.class("router-engine-model").children(
-                      h.span.children(entry.id),
-                      h.span.class("router-engine-model-state").children(
-                        entry.default ? "default · loaded" : entry.loaded ? "loaded" : "resident"
-                      )
-                    )
-                  ))
+        h.div.class("router-card").children(
+          h.div.class("router-card-head").children(
+            h.span.class("router-card-label").children("Connection"),
+            h.span.class("router-card-meta").children(
+              `${payload.connection.authKind === "bearer" ? "bearer auth" : "no auth"} · ${payload.connection.source}`
             )
           ),
-          h.div.class("router-rail").children(
-            h.div.class("router-card").children(
-              h.div.class("router-card-head").children(
-                h.span.class("router-card-label").children("Connection"),
-                h.span.class("router-card-meta").children(
-                  `${payload.connection.authKind === "bearer" ? "bearer auth" : "no auth"} · ${payload.connection.source}`
-                )
-              ),
-              h.label.class("router-field").children(
-                h.span.class("router-field-label").children("Admin endpoint"),
-                h.input
-                  .class("router-input")
-                  .attr("aria-label", "Admin endpoint")
-                  .value(model.endpointDraft)
-                  .on("input", ({ value }) => EnginePageMessage.UpdatedEndpoint({ endpoint: value }))
-              ),
-              h.label.class("router-field").children(
-                h.span.class("router-field-label").children("API key"),
-                h.input
-                  .class("router-input")
-                  .attr("type", "password")
-                  .attr("aria-label", "API key")
-                  .value(model.keyDraft)
-                  .on("input", ({ value }) => EnginePageMessage.UpdatedKey({ key: value }))
-              ),
-              h.div.class("router-test-row").children(
-                h.button
-                  .class("router-button")
-                  .attr("type", "button")
-                  .attr("data-router-probe", "")
-                  .on("click", EnginePageMessage.RequestedProbe())
-                  .children("Test connection"),
-                h.button
-                  .class("router-button")
-                  .attr("type", "button")
-                  .attr("data-variant", "primary")
-                  .attr("data-router-save", "")
-                  .on("click", EnginePageMessage.RequestedSave())
-                  .children(model.saved ? "Saving…" : "Save"),
-                h.span.class("router-test-result").children(
-                  healthy
-                    ? `200 · ${tested}`
-                    : payload.health.status === "unreachable"
-                      ? `failed · ${payload.health.message ?? "unreachable"}`
-                      : "not tested"
-                )
-              )
+          h.div.class("router-engine-columns").children(
+            h.label.class("router-field").children(
+              h.span.class("router-field-label").children("Admin endpoint"),
+              h.input
+                .class("router-input")
+                .attr("aria-label", "Admin endpoint")
+                .value(model.endpointDraft)
+                .on("input", ({ value }) => EnginePageMessage.UpdatedEndpoint({ endpoint: value }))
+            ),
+            h.label.class("router-field").children(
+              h.span.class("router-field-label").children("API key"),
+              h.input
+                .class("router-input")
+                .attr("type", "password")
+                .attr("aria-label", "API key")
+                .value(model.keyDraft)
+                .on("input", ({ value }) => EnginePageMessage.UpdatedKey({ key: value }))
+            )
+          ),
+          h.div.class("router-test-row").children(
+            h.button
+              .class("router-button")
+              .attr("type", "button")
+              .attr("data-router-probe", "")
+              .on("click", EnginePageMessage.RequestedProbe())
+              .children("Test connection"),
+            h.button
+              .class("router-button")
+              .attr("type", "button")
+              .attr("data-variant", "primary")
+              .attr("data-router-save", "")
+              .on("click", EnginePageMessage.RequestedSave())
+              .children(model.saved ? "Saving…" : "Save"),
+            h.span.class("router-test-result").children(
+              healthy
+                ? `200 · ${tested}`
+                : payload.health.status === "unreachable"
+                  ? `failed · ${payload.health.message ?? "unreachable"}`
+                  : "not tested"
             )
           )
+        ),
+        h.div.class("router-card").children(
+          h.div.class("router-card-head").children(
+            h.span.class("router-card-label").children("Models"),
+            h.span.class("router-card-meta").children(`${payload.discovery.resident} resident`)
+          ),
+          ...(payload.models.length === 0
+            ? [h.p.class("router-note").children("No adapter models discovered.")]
+            : payload.models.map((entry) =>
+                h.div.class("router-engine-model").children(
+                  h.span.children(entry.id),
+                  h.span.class("router-engine-model-state").children(
+                    entry.default ? "default · loaded" : entry.loaded ? "loaded" : "resident"
+                  )
+                )
+              ))
         )
       ),
       Footer(
