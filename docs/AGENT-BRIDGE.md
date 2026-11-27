@@ -52,9 +52,11 @@ The lead does this explicitly; no CLI and no plugin required.
 
 1. Read `team_task_list` with no filters and `list_agents`.
 2. Match each shared task to its owner and each child to its current task.
-3. Update R8 rows via the Paper MCP helper
-   (`.agents/skills/architecture-blueprint/scripts/paper-mcp.mjs`) or the Paper
-   UI. Keep the source/revision/at fields.
+3. Update R8 rows via the Paper MCP tools exposed by the profile
+   (`mcp__paper__*`) or the Paper UI. Keep the source/revision/at fields.
+   The stdio helper (`.agents/skills/architecture-blueprint/scripts/paper-mcp.mjs`)
+   is a bootstrap/diagnostic script only; it is not the workflow bridge.
+   Root and subagents must verify `mcp__paper__get_basic_info` at run start.
 4. At closeout, reconcile every row and freeze.
 
 This is a **snapshot**. Do not imply live state. A stale row is honest.

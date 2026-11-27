@@ -17,6 +17,7 @@ editor. Every other page is evidence for that sentence.
 - [Process 04 — run template](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-A-0) — the template: R1, S1–S7 artifacts, R8, run and per-subagent scratch; copy per run
 - [Workflow](docs/WORKFLOW.md) — approved task-first, seven-stage, R1–R8 run contract
 - [Agent bridge](docs/AGENT-BRIDGE.md) — DSH teams/subagents/shared tasks → Paper R8
+- [Paper MCP](docs/PAPER-MCP.md) — required profile bridge, verification and P0 runbook
 - [Story UX](docs/STORY-UX.md)
 - [Vendoring](docs/VENDORING.md) — Effect, Effect UI, Alchemy Domain and UI SDK are pinned
   under `vendor/` (`pnpm vendor`, `pnpm vendor:verify`, `pnpm smoke`)

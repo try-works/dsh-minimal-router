@@ -115,6 +115,9 @@ setup pages are **Process 01–04** (archived reference, not runs).
 - **Run goal:** every run starts a DSH goal naming the task, run and completion
   condition. Continue until Review with evidence or record a real blocker. Never
   end after announcing the next step; announcing is not doing.
+- **Paper MCP:** the desktop profile exposes the Paper Desktop MCP server as
+  `paper` (`mcp__paper__*`). Root and subagents verify it before Paper work.
+  Missing tools are P0: fix the profile entry/restart, never a temp script.
 - **One card per bounded run.** A new intent goes to T5; it becomes a card only
   when its run page exists. A rejected run reopens the same card as the next run.
   Runs are global `NN-slug` from `01` and each gets its own Paper page
