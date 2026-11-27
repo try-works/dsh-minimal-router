@@ -54,8 +54,6 @@ export const Overview = OverviewDef.make({
       statements.set(fragment.statement, [...current, fragment])
     }
     return h.div.class("router-overview").children(
-      h.h1("Router"),
-      h.p.class("router-lede").children("Routes agent and subagent work between the local oMLX pool and remote models."),
       ...[...statements.values()].map((parts) =>
         h.p.class("router-statement").children(
           ...parts.map((fragment) =>
@@ -64,6 +62,8 @@ export const Overview = OverviewDef.make({
               : h.button
                   .attr("type", "button")
                   .attr("aria-label", `Subagent scope: ${fragment.text}`)
+                  .attr("aria-haspopup", "menu")
+                  .attr("aria-controls", "router-scope-menu")
                   .attr("aria-expanded", model.open ? "true" : "false")
                   .on("click", OverviewMessage.ClickedScope())
                   .children(fragment.text)
@@ -73,13 +73,14 @@ export const Overview = OverviewDef.make({
       model.open &&
         h.div.class("router-overlay").attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),
       model.open &&
-        h.div.attr("role", "dialog").attr("aria-label", "Edit subagent scope").children(
-          h.p("Subagent scope"),
-          h.button.attr("type", "button").on("click", OverviewMessage.ChangedScope({ scope: "localAndRemote" })).children("Use local and remote models"),
-          h.button.attr("type", "button").on("click", OverviewMessage.ChangedScope({ scope: "localOnly" })).children("Use local models only"),
-          h.button.attr("type", "button").on("click", OverviewMessage.ChangedScope({ scope: "remoteOnly" })).children("Use remote models only"),
-          h.button.attr("type", "button").on("click", OverviewMessage.ClickedSave()).children("Save scope"),
-          h.button.attr("type", "button").on("click", OverviewMessage.Dismissed()).children("Cancel")
+        h.div.class("router-menu").attr("id", "router-scope-menu").attr("role", "menu").attr("aria-label", "Subagent scope").children(
+          h.button.attr("type", "button").attr("role", "menuitemradio").attr("aria-checked", model.draft === "localAndRemote" ? "true" : "false").on("click", OverviewMessage.ChangedScope({ scope: "localAndRemote" })).children("Local and remote models"),
+          h.button.attr("type", "button").attr("role", "menuitemradio").attr("aria-checked", model.draft === "localOnly" ? "true" : "false").on("click", OverviewMessage.ChangedScope({ scope: "localOnly" })).children("Local models only"),
+          h.button.attr("type", "button").attr("role", "menuitemradio").attr("aria-checked", model.draft === "remoteOnly" ? "true" : "false").on("click", OverviewMessage.ChangedScope({ scope: "remoteOnly" })).children("Remote models only"),
+          h.div.class("router-menu-footer").children(
+            h.button.attr("type", "button").on("click", OverviewMessage.ClickedSave()).children("Save scope"),
+            h.button.attr("type", "button").on("click", OverviewMessage.Dismissed()).children("Cancel")
+          )
         )
     )
   }
