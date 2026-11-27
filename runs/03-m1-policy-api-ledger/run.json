@@ -2,7 +2,7 @@
   "version": 1,
   "run": "03-m1-policy-api-ledger",
   "title": "Policy API + ledger writer",
-  "status": "review",
+  "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
@@ -16,7 +16,9 @@
       "R2b": "FB1-0",
       "R6b": "FAD-0",
       "R7c": "F9O-0",
-      "T1": "F7T-0"
+      "T1": "F7T-0",
+      "R1b": "FBN-0",
+      "R2c": "FBO-0"
     }
   },
   "acceptance": [
@@ -40,7 +42,21 @@
         "REV-03",
         "REV-04"
       ],
-      "status": "covered"
+      "status": "covered",
+      "plan": {
+        "red": [
+          "ledger.test.ts — schema roundtrip rejects bad decision/latency"
+        ],
+        "green": [
+          "domain/src/ledger.ts — LedgerRowSchema, decodeLedgerRow"
+        ],
+        "refactor": [
+          "extract field types"
+        ],
+        "verification": [
+          "node --test packages/domain/src/ledger.test.ts"
+        ]
+      }
     },
     {
       "id": "R-03-02",
@@ -55,7 +71,21 @@
         "REV-03",
         "REV-04"
       ],
-      "status": "covered"
+      "status": "covered",
+      "plan": {
+        "red": [
+          "ledger-store.test.ts — newest-first list"
+        ],
+        "green": [
+          "plugin/host/ledger-store.ts — createLedgerStore"
+        ],
+        "refactor": [
+          "LedgerStore interface; atomic Ref.update"
+        ],
+        "verification": [
+          "node --test packages/plugin/host/ledger-store.test.ts"
+        ]
+      }
     },
     {
       "id": "R-03-03",
@@ -70,7 +100,21 @@
         "REV-03",
         "REV-04"
       ],
-      "status": "covered"
+      "status": "covered",
+      "plan": {
+        "red": [
+          "policy-api.test.ts — read initial policy"
+        ],
+        "green": [
+          "policy-api.ts — get"
+        ],
+        "refactor": [
+          "PolicyApi interface"
+        ],
+        "verification": [
+          "node --test packages/plugin/host/policy-api.test.ts"
+        ]
+      }
     },
     {
       "id": "R-03-04",
@@ -85,7 +129,21 @@
         "REV-03",
         "REV-04"
       ],
-      "status": "covered"
+      "status": "covered",
+      "plan": {
+        "red": [
+          "policy-api.test.ts — write rev+1; stale conflict returns current"
+        ],
+        "green": [
+          "policy-api.ts — write + PolicyConflict"
+        ],
+        "refactor": [
+          "extract next-policy builder"
+        ],
+        "verification": [
+          "node --test packages/plugin/host/policy-api.test.ts"
+        ]
+      }
     },
     {
       "id": "R-03-05",
@@ -101,7 +159,21 @@
         "REV-03",
         "REV-04"
       ],
-      "status": "covered"
+      "status": "covered",
+      "plan": {
+        "red": [
+          "policy-api.test.ts — invalid floor/fields/unknown rejected, rev unchanged"
+        ],
+        "green": [
+          "PolicyPatchSchema + validFloor + PolicyInvalid"
+        ],
+        "refactor": [
+          "single validFloor import"
+        ],
+        "verification": [
+          "node --test packages/plugin/host/policy-api.test.ts"
+        ]
+      }
     },
     {
       "id": "R-03-06",
@@ -116,7 +188,21 @@
         "REV-03",
         "REV-04"
       ],
-      "status": "covered"
+      "status": "covered",
+      "plan": {
+        "red": [
+          "none — no UI in this run"
+        ],
+        "green": [
+          "Paper R7c"
+        ],
+        "refactor": [
+          "n/a"
+        ],
+        "verification": [
+          "confirm no UI scope"
+        ]
+      }
     }
   ],
   "stages": {
@@ -215,12 +301,13 @@
         {
           "id": "S6-1",
           "text": "Verification evidence",
-          "status": "done",
+          "status": "blocked",
           "evidence": [
             "22/22 node tests",
             "tsconfig.json",
             "tsconfig.test.json"
-          ]
+          ],
+          "note": "Verifier failed: API/ledger not mounted in DSH host."
         }
       ]
     },
@@ -231,7 +318,7 @@
           "id": "S7-1",
           "text": "Independent review",
           "status": "done",
-          "note": "Independent re-review APPROVE at 8cf350e."
+          "note": "Independent review APPROVE at 8cf350e; verification failed separately."
         },
         {
           "id": "S7-2",
@@ -304,6 +391,26 @@
   "notes": [
     "Goal goal-dbfcecf3-9f02-436d-bc60-4e8db819b945 created for Run 03.",
     "T5 intent Policy API + ledger promoted; T1 T-004 created.",
-    "25/25 tests and both typechecks pass; re-review APPROVE at 8cf350e; Erik approval pending."
-  ]
+    "Verification FAIL at separate DSH 51294: API/ledger not mounted; run returned to in_progress."
+  ],
+  "verification": {
+    "subagent": "run-verifier",
+    "instance": "dsh --profile router-test --no-open --port 0 → 127.0.0.1:51294",
+    "commands": [
+      "dsh --profile router-test --no-open --port 0",
+      "dsh plugin --profile router-test list",
+      "import @dsh-local-router/plugin",
+      "probe /api/router/policy /api/router/ledger",
+      "import policy-api.ts / ledger-store.ts from profile"
+    ],
+    "result": "fail",
+    "evidence": [
+      "Host entry lib/index.js is a no-op: name, inject=[], apply(){}",
+      "Package exports only lib and client; host modules not exported",
+      "No host/client import of policy-api.ts or ledger-store.ts",
+      "HTTP probes 404",
+      "Module-level read/write/list works; unit tests 25/25"
+    ],
+    "note": "API/ledger module is not mounted in the DSH host; verification cannot pass until a host tool/service exposes it."
+  }
 }

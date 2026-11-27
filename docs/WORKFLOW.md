@@ -358,7 +358,40 @@ reviewed it. A high-level “implemented” line is not traceability.
 requirement is mapped and that Review/Done has a registered verdict. The latest
 verdict and Erik approval are separate gates.
 
-## 18. Run 01 workflow learnings
+## 18. Requirement plans, implementation summaries and verification
+
+Every requirement has a plan **before** implementation and a summary **after** it.
+
+### Requirement plan (R1b)
+
+For each `R-NN-xx`, record:
+
+1. **Red** — the exact test name and assertion that must fail first.
+2. **Green** — the smallest implementation that makes it pass (file + symbol).
+3. **Refactor** — what is cleaned up without changing behavior.
+4. **Verification** — the commands/actions that prove it, and the expected result.
+
+Put one row per requirement on **R1b · Requirement implementation plans**. A
+requirement without a plan is not Ready for implementation.
+
+### Implementation summary (R2c)
+
+After implementation, **R2c · Implementation summary** records per requirement:
+files/symbols shipped, named tests and results, commands, commit, deviations and
+remaining work. R0 maps requirement → plan → code → test → review.
+
+### Verification is a separate DSH instance, by a subagent
+
+Verification is owned by a dedicated verifier subagent, not the author:
+
+- Boot a separate DSH instance/profile/port with the plugin installed.
+- Exercise the actual plugin behavior there; run the named commands/actions.
+- Capture logs/screenshots/JSON results.
+- Record verifier name, instance, commands, result, evidence and failures in R6b/R2c.
+- Unit tests alone are not verification. A verifier that cannot reach the plugin
+  surface reports that as a failed verification; the run stays in Review.
+
+## 19. Run 01 workflow learnings
 
 These are now mandatory and came from Run 01:
 

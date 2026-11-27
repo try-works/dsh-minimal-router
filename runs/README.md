@@ -25,3 +25,10 @@ Every new run records:
 R0 and R6b on the Paper run page mirror these arrays. A requirement is covered only
 with code + named test + review. The validator checks the shape and that Review/Done
 has a registered verdict.
+## Plans, summaries, verification
+
+Each requirement also carries `plan: { red, green, refactor, verification }`; the
+run page mirrors it on R1b. `verification` records the dedicated subagent, the
+separate DSH instance, commands, result and evidence; R2c is the implementation
+summary. A run is not Reviewable without plans/summary, and not Done without a
+passing separate-instance verification.

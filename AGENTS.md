@@ -122,6 +122,14 @@ setup pages are **Process 01–04** (archived reference, not runs).
   implementation, named tests and review IDs; R6b records every verdict (reviewer,
   scope, verdict, commit, findings, repairs). A requirement is covered only when
   code + named test + review all exist. A run without R0/R6b is not reviewable.
+- **Plans/summary:** every requirement has a TDD plan (red test, green code,
+  refactor, verification) on **R1b** before implementation, and an implementation
+  summary (files, tests/results, commands, commit) on **R2c** after. No plan = not
+  Ready; no summary = not Reviewable.
+- **Verification:** a dedicated subagent verifies the plugin in a separate DSH
+  instance/profile/port, exercises the real behavior and records commands/evidence.
+  The author's unit tests are not verification; if the verifier cannot reach the
+  surface, verification fails and the run stays in Review.
 - **Paper MCP:** the desktop profile exposes the Paper Desktop MCP server as
   `paper` (`mcp__paper__*`). Root and subagents verify it before Paper work.
   Missing tools are P0: fix the profile entry/restart, never a temp script.
