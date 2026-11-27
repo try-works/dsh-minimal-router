@@ -3,7 +3,7 @@
   "specVersion": 3,
   "run": "05-m3-evidence-pages",
   "title": "M3 evidence pages — Models, Routing, Activity",
-  "status": "blocked",
+  "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
@@ -26,7 +26,8 @@
         "activity390": "HFT-0",
         "engine390": "HIS-0",
         "engineTab": "HKR-0",
-        "states": "HMQ-0"
+        "states": "HMQ-0",
+        "routingDesktop": "I03-0"
       }
     },
     "t1Card": "GHS-0"
@@ -932,7 +933,7 @@
       ]
     },
     "S3": {
-      "status": "blocked",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S3-1",
@@ -947,7 +948,7 @@
         {
           "id": "S3-2",
           "text": "Implement Models/Routing/Activity UI pages",
-          "status": "blocked",
+          "status": "in_progress",
           "note": "Blocked by canonical p-2-0 contamination (INC-05-01); UI code remains reverted."
         }
       ]
@@ -1154,7 +1155,9 @@
     "S2A analysis required before R1b/implementation.",
     "Evidence routes mounted at /api/router/{health,models,routing,activity}; exact route auth limitation recorded.",
     "UI design gate caught 13 issues; premature UI code reverted to /tmp spike; no implementation until design APPROVE.",
-    "INC-05-01: canonical p-2-0 contaminated by design subagent; UI code reverted; restore required."
+    "INC-05-01: canonical p-2-0 contaminated by design subagent; UI code reverted; restore required.",
+    "Erik waived canonical restore; canonical frozen; run-page designs become implementation source.",
+    "Routing v3 redefined from S3: current decision + gate table + escapes + ceiling + limits + provenance. Pending UI review."
   ],
   "stateMachines": [
     {
@@ -1182,7 +1185,7 @@
     }
   ],
   "uiDesign": {
-    "status": "blocked",
+    "status": "repair",
     "board": "GV2-0",
     "reviewer": "run5-ui-reviewer",
     "verdict": "revise",
@@ -1214,7 +1217,16 @@
     ],
     "note": "Canonical p-2-0 is read-only; run-page designs only; unauthorized canonical edits frozen.",
     "canonicalContaminated": true,
-    "incident": "INC-05-01"
+    "incident": "INC-05-01",
+    "source": "run-page boards only",
+    "routingV3": "I03-0",
+    "routingSpec": "S3 4BP-0",
+    "routingSources": [
+      "policy",
+      "ledger 24h",
+      "adapter snapshot",
+      "router constant"
+    ]
   },
   "blockers": [
     {
@@ -1223,7 +1235,8 @@
       "summary": "Canonical p-2-0 was edited by a design subagent; deleted nodes cannot be restored via MCP.",
       "needed": "Erik restores p-2-0 from Paper version history/backup, then reviews the run-page designs. No UI code until restored.",
       "paperBoard": "GV2-0",
-      "status": "open"
+      "status": "accepted_without_restore",
+      "resolution": "Erik waived restore; canonical frozen; proceed on run-page designs."
     }
   ],
   "incidents": [
@@ -1270,7 +1283,8 @@
       ],
       "cleanupDone": "Created nodes listed above deleted; run design boards moved to p-F-0.",
       "restoreNeeded": "Paper version history/backup for modified and deleted canonical nodes. MCP has no restore API.",
-      "status": "blocked_pending_user_restore"
+      "status": "accepted_without_restore",
+      "note": "Erik cannot restore Paper history; restore step waived 2026-11-27. Canonical remains frozen/contaminated; run-page designs are the implementation source until a later approved canonical replacement."
     }
   ]
 }

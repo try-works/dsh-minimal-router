@@ -206,6 +206,10 @@ Each change is `U-NN-nn`:
 - **Do not reconstruct deleted canonical nodes by guessing.** Restore from Paper
   history/backup or the last approved capture; if neither exists, record the
   incident and ask Erik.
+- If restore is impossible, Erik may **freeze the contaminated canonical page** and
+  authorize the run-page boards as the temporary implementation source. Record that
+  decision in the incident; replace the canonical page from the approved run boards
+  in a later reviewed step.
 - A run whose canonical pages were touched is blocked until the canonical state is
   restored/reviewed and the incident is recorded in R7d/run.json.
 
