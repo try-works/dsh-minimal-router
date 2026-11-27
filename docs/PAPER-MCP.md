@@ -14,17 +14,19 @@ children had `mcp__paper__*` tools. A child could not inherit the root's
 ## Profile entry
 
 The desktop profile (`~/.dsh/profiles/desktop/cordis.patch.yml`) registers the
-Paper Desktop MCP server:
+Paper Desktop MCP server. The row must be inside an insert list; a top-level
+row is treated as an override for an existing id and is silently ignored:
 
 ```yaml
-- id: mcp-paper
-  name: "@deepseek-ai/dsh-mcp-client"
-  config:
-    serverName: paper
-    transport: stdio
-    command: /Users/erik/DEV/dsh-local-router/scripts/paper-mcp-server.sh
-    startupTimeoutMs: 30000
-    toolCallTimeoutMs: 90000
+- insert:
+    - id: mcp-paper
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: paper
+        transport: stdio
+        command: /Users/erik/DEV/dsh-local-router/scripts/paper-mcp-server.sh
+        startupTimeoutMs: 30000
+        toolCallTimeoutMs: 90000
 ```
 
 All agents in the profile use the same `paper` namespace. The wrapper writes only
