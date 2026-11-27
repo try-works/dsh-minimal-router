@@ -68,7 +68,7 @@ const devicePayload = {
   owner_hash: "owner-hash"
 }
 
-const paths = ["/api/stats", "/api/activity", "/api/models", "/api/device-info"]
+const paths = ["/admin/api/stats", "/admin/api/activity", "/admin/api/models", "/admin/api/device-info"]
 
 const pathOf = (url) => {
   const path = paths.find((candidate) => url.endsWith(candidate))
@@ -79,10 +79,10 @@ const pathOf = (url) => {
 const jsonResponse = (value) => ({ status: 200, text: JSON.stringify(value) })
 
 const fixtureRoutes = (overrides = {}) => ({
-  "/api/stats": jsonResponse(overrides.stats ?? statsPayload),
-  "/api/activity": jsonResponse(overrides.activity ?? activityPayload),
-  "/api/models": jsonResponse(overrides.models ?? modelsPayload),
-  "/api/device-info": jsonResponse(overrides.device ?? devicePayload)
+  "/admin/api/stats": jsonResponse(overrides.stats ?? statsPayload),
+  "/admin/api/activity": jsonResponse(overrides.activity ?? activityPayload),
+  "/admin/api/models": jsonResponse(overrides.models ?? modelsPayload),
+  "/admin/api/device-info": jsonResponse(overrides.device ?? devicePayload)
 })
 
 const makeRequest = (responder) => {
@@ -113,10 +113,10 @@ test("telemetry host: valid fixtures normalize into the same snapshot shape", as
   })
 
   assert.deepEqual(probe.calls, [
-    BASE + "/api/stats",
-    BASE + "/api/activity",
-    BASE + "/api/models",
-    BASE + "/api/device-info"
+    BASE + "/admin/api/stats",
+    BASE + "/admin/api/activity",
+    BASE + "/admin/api/models",
+    BASE + "/admin/api/device-info"
   ])
   assert.equal(snapshot.fetchedAt, FETCHED_AT.toISOString())
   assert.equal(snapshot.source, BASE)
@@ -159,7 +159,7 @@ test("telemetry host: missing stats field is a typed validation error", async ()
   await assert.rejects(readTelemetry({}), (error) => {
     assert.ok(error instanceof TelemetryReadError)
     assert.equal(error.kind, "validation")
-    assert.ok(error.endpoint.endsWith("/api/stats"))
+    assert.ok(error.endpoint.endsWith("/admin/api/stats"))
     assert.equal(error.attempts, 1)
     assert.equal(error.retryable, false)
     return true
@@ -169,7 +169,7 @@ test("telemetry host: missing stats field is a typed validation error", async ()
 
 test("telemetry host: HTTP 503 is retried within the bound and then fails typed", async () => {
   const probe = makeRequest((url) =>
-    pathOf(url) === "/api/stats" ? { status: 503, text: "" } : fixtureRoutes()[pathOf(url)]
+    pathOf(url) === "/admin/api/stats" ? { status: 503, text: "" } : fixtureRoutes()[pathOf(url)]
   )
   const readTelemetry = createOmlxTelemetry({
     baseUrl: BASE,

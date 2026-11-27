@@ -6,10 +6,10 @@ import { PressureLevelSchema } from "../../domain/src/routing.ts"
  *
  * Reads four oMLX 0.8.3 admin endpoints and normalizes them into one snapshot:
  *
- *   GET /api/stats        serving totals and averages
- *   GET /api/activity     live requests, memory pressure and live decode rates
- *   GET /api/models       residency, default model and visibility flags
- *   GET /api/device-info  chip, memory and GPU facts
+ *   GET /admin/api/stats        serving totals and averages
+ *   GET /admin/api/activity     live requests, memory pressure and live decode rates
+ *   GET /admin/api/models       residency, default model and visibility flags
+ *   GET /admin/api/device-info  chip, memory and GPU facts
  *
  * Transport is injectable (`request`), so fixtures can exercise the client with
  * no network. Every failure is a typed `TelemetryError`; a partial snapshot is
@@ -523,10 +523,10 @@ export const readTelemetry = (
 ): Effect.Effect<TelemetrySnapshot, TelemetryError> => {
   const settings = normalizeOptions(options)
   return Effect.gen(function*() {
-    const stats = yield* readDecoded(settings, "/api/stats", StatsPayloadSchema)
-    const activity = yield* readDecoded(settings, "/api/activity", ActivityPayloadSchema)
-    const models = yield* readDecoded(settings, "/api/models", ModelsPayloadSchema)
-    const device = yield* readDecoded(settings, "/api/device-info", DevicePayloadSchema)
+    const stats = yield* readDecoded(settings, "/admin/api/stats", StatsPayloadSchema)
+    const activity = yield* readDecoded(settings, "/admin/api/activity", ActivityPayloadSchema)
+    const models = yield* readDecoded(settings, "/admin/api/models", ModelsPayloadSchema)
+    const device = yield* readDecoded(settings, "/admin/api/device-info", DevicePayloadSchema)
 
     return yield* Effect.try({
       try: () =>

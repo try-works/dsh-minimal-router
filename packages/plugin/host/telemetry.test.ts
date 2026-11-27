@@ -17,7 +17,7 @@ const BASE = "http://127.0.0.1:8000"
 const GB = 1024 ** 3
 const FETCHED_AT = new Date("2026-11-27T08:00:00.000Z")
 
-const paths = ["/api/stats", "/api/activity", "/api/models", "/api/device-info"] as const
+const paths = ["/admin/api/stats", "/admin/api/activity", "/admin/api/models", "/admin/api/device-info"] as const
 type Path = (typeof paths)[number]
 
 const pathOf = (url: string): Path => {
@@ -146,10 +146,10 @@ interface FixtureOverrides {
 const fixtureRoutes = (
   overrides: FixtureOverrides = {}
 ): Record<Path, TelemetryHttpResponse> => ({
-  "/api/stats": jsonResponse(overrides.stats ?? statsPayload),
-  "/api/activity": jsonResponse(overrides.activity ?? activityPayload),
-  "/api/models": jsonResponse(overrides.models ?? modelsPayload),
-  "/api/device-info": jsonResponse(overrides.device ?? devicePayload)
+  "/admin/api/stats": jsonResponse(overrides.stats ?? statsPayload),
+  "/admin/api/activity": jsonResponse(overrides.activity ?? activityPayload),
+  "/admin/api/models": jsonResponse(overrides.models ?? modelsPayload),
+  "/admin/api/device-info": jsonResponse(overrides.device ?? devicePayload)
 })
 
 type Responder = (
@@ -209,10 +209,10 @@ test("telemetry: valid oMLX fixtures normalize into a typed snapshot", async () 
   })
 
   assert.deepEqual(probe.calls, [
-    BASE + "/api/stats",
-    BASE + "/api/activity",
-    BASE + "/api/models",
-    BASE + "/api/device-info"
+    BASE + "/admin/api/stats",
+    BASE + "/admin/api/activity",
+    BASE + "/admin/api/models",
+    BASE + "/admin/api/device-info"
   ])
   assert.equal(snapshot.fetchedAt, FETCHED_AT.toISOString())
   assert.equal(snapshot.source, BASE)
@@ -268,7 +268,7 @@ test("telemetry: stats payload missing a field is a typed validation error", asy
   )
 
   assert.equal(error.kind, "validation")
-  assert.ok(error.endpoint.endsWith("/api/stats"))
+  assert.ok(error.endpoint.endsWith("/admin/api/stats"))
   assert.equal(error.attempts, 1)
   assert.equal(error.retryable, false)
   assert.equal(probe.calls.length, 1)
@@ -283,14 +283,14 @@ test("telemetry: partial activity payload fails the whole snapshot", async () =>
   )
 
   assert.equal(error.kind, "validation")
-  assert.ok(error.endpoint.endsWith("/api/activity"))
+  assert.ok(error.endpoint.endsWith("/admin/api/activity"))
   assert.equal(error.attempts, 1)
   assert.equal(probe.calls.length, 2)
 })
 
 test("telemetry: non-JSON response is a typed parse error and is not retried", async () => {
   const probe = makeRequest((url) =>
-    pathOf(url) === "/api/stats"
+    pathOf(url) === "/admin/api/stats"
       ? { status: 200, text: "<html>not json</html>" }
       : fixtureRoutes()[pathOf(url)]
   )
@@ -299,7 +299,7 @@ test("telemetry: non-JSON response is a typed parse error and is not retried", a
   )
 
   assert.equal(error.kind, "parse")
-  assert.ok(error.endpoint.endsWith("/api/stats"))
+  assert.ok(error.endpoint.endsWith("/admin/api/stats"))
   assert.equal(error.attempts, 1)
   assert.equal(error.retryable, false)
   assert.equal(probe.calls.length, 1)
@@ -307,7 +307,7 @@ test("telemetry: non-JSON response is a typed parse error and is not retried", a
 
 test("telemetry: HTTP 503 is retried within the bound and then fails typed", async () => {
   const probe = makeRequest((url) =>
-    pathOf(url) === "/api/stats"
+    pathOf(url) === "/admin/api/stats"
       ? { status: 503, text: "" }
       : fixtureRoutes()[pathOf(url)]
   )
@@ -324,7 +324,7 @@ test("telemetry: HTTP 503 is retried within the bound and then fails typed", asy
 
 test("telemetry: the retry count is capped, not caller-unbounded", async () => {
   const probe = makeRequest((url) =>
-    pathOf(url) === "/api/stats"
+    pathOf(url) === "/admin/api/stats"
       ? { status: 503, text: "" }
       : fixtureRoutes()[pathOf(url)]
   )
@@ -339,7 +339,7 @@ test("telemetry: the retry count is capped, not caller-unbounded", async () => {
 
 test("telemetry: HTTP 401 is not retried", async () => {
   const probe = makeRequest((url) =>
-    pathOf(url) === "/api/stats"
+    pathOf(url) === "/admin/api/stats"
       ? { status: 401, text: "" }
       : fixtureRoutes()[pathOf(url)]
   )
@@ -357,7 +357,7 @@ test("telemetry: HTTP 401 is not retried", async () => {
 test("telemetry: network failure is retried within the bound and then fails typed", async () => {
   let attempts = 0
   const probe = makeRequest((url) => {
-    if (pathOf(url) === "/api/stats") {
+    if (pathOf(url) === "/admin/api/stats") {
       attempts += 1
       throw new Error("connect ECONNREFUSED 127.0.0.1:8000")
     }
@@ -398,11 +398,11 @@ test("telemetry: timeout is bounded and typed", async () => {
 test("telemetry: a retry after a transient failure succeeds", async () => {
   let statsAttempts = 0
   const probe = makeRequest((url) => {
-    if (pathOf(url) === "/api/stats") {
+    if (pathOf(url) === "/admin/api/stats") {
       statsAttempts += 1
       return statsAttempts === 1
         ? { status: 503, text: "" }
-        : fixtureRoutes()["/api/stats"]
+        : fixtureRoutes()["/admin/api/stats"]
     }
     return fixtureRoutes()[pathOf(url)]
   })
@@ -414,7 +414,7 @@ test("telemetry: a retry after a transient failure succeeds", async () => {
 
   assert.equal(snapshot.stats.totalRequests, 10)
   assert.equal(statsAttempts, 2)
-  assert.equal(probe.calls.filter((url) => url.endsWith("/api/stats")).length, 2)
+  assert.equal(probe.calls.filter((url) => url.endsWith("/admin/api/stats")).length, 2)
 })
 
 test("telemetry: API key adds a bearer header, absence sends none", async () => {
@@ -531,7 +531,7 @@ test("telemetry: a snapshot is structurally usable by the routing engine", async
 
 test("telemetry: failed reads yield no snapshot to route on", async () => {
   const probe = makeRequest((url) =>
-    pathOf(url) === "/api/stats"
+    pathOf(url) === "/admin/api/stats"
       ? { status: 500, text: "" }
       : fixtureRoutes()[pathOf(url)]
   )

@@ -5,10 +5,10 @@
 // package, so this file is a faithful transport/schema/normalization port for
 // the host process. It reads the same four oMLX 0.8.3 admin endpoints:
 //
-//   GET /api/stats        serving totals and averages
-//   GET /api/activity     live requests, memory pressure and live decode rates
-//   GET /api/models       residency, default model and visibility flags
-//   GET /api/device-info  chip, memory and GPU facts
+//   GET /admin/api/stats        serving totals and averages
+//   GET /admin/api/activity     live requests, memory pressure and live decode rates
+//   GET /admin/api/models       residency, default model and visibility flags
+//   GET /admin/api/device-info  chip, memory and GPU facts
 //
 // Failures are typed TelemetryReadError values with a kind, endpoint, status,
 // attempts and retryable flag. A partial snapshot is never returned.
@@ -335,10 +335,10 @@ export const createOmlxTelemetry = (options = {}) => {
   }
 
   return async ({ signal } = {}) => {
-    const stats = await readPath("/api/stats", validateStats, signal)
-    const activity = await readPath("/api/activity", validateActivity, signal)
-    const models = await readPath("/api/models", validateModels, signal)
-    const device = await readPath("/api/device-info", validateDevice, signal)
+    const stats = await readPath("/admin/api/stats", validateStats, signal)
+    const activity = await readPath("/admin/api/activity", validateActivity, signal)
+    const models = await readPath("/admin/api/models", validateModels, signal)
+    const device = await readPath("/admin/api/device-info", validateDevice, signal)
     return buildSnapshot(source, now().toISOString(), stats, activity, models, device)
   }
 }
