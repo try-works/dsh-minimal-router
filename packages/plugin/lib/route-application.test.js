@@ -40,7 +40,7 @@ const remoteSnapshot = {
   preferredModel: null
 }
 
-const makeAgent = (initial = { provider: "router", model: "auto" }, options = {}) => {
+const makeAgent = (initial = { provider: "deepseek-official", model: "deepseek-v4-pro" }, options = {}) => {
   const sessionId = options.sessionId ?? "session-1"
   const header = options.header ?? { origin: "subagent" }
   let current = { ...initial }
@@ -85,7 +85,8 @@ const makeApp = (options = {}) => {
     resolveAgent: options.resolveAgent,
     now: options.now ?? fixedNow,
     newId: options.newId ?? (() => "row-" + ++rowSequence),
-    logger: { warn: (message) => warnings.push(message) }
+    logger: { warn: (message) => warnings.push(message) },
+    isRouted: options.isRouted ?? (() => true)
   })
   const prime = options.prime === undefined ? options.snapshot ?? snapshot : options.prime
   if (prime !== null) app.primeTelemetry(prime)
@@ -165,18 +166,38 @@ test("route mapping: a session's own remote selection is preserved over the conf
   )
 })
 
-test("route application: a session on a non-router local provider is not routed", async () => {
+test("route application: a session with routing disabled is passed through", async () => {
   const { agent, calls } = makeAgent(
     { provider: "mtplx-inkling", model: "mtplx-inkling-2-mini-optimized-quality" },
     { sessionId: "main-local", header: {} }
   )
-  const { app, runtime } = makeApp({ resolveAgent: () => agent })
+  const { app, runtime } = makeApp({ resolveAgent: () => agent, isRouted: () => false })
 
   app.handleStatus({ agent, status: "running" })
   app.handleTurnStart(...turnStart(1, "main-local"))
   await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
 
-  assert.deepEqual(calls, [], "a concrete local selection is passed through, never re-selected")
+  assert.deepEqual(calls, [], "routing off never selects")
+  assert.equal(runtime.list().rows.length, 0)
+})
+
+test("route application: default isRouted is false, so routing is off per session", async () => {
+  const runtime = createRouterRuntime(initialPolicy())
+  const { agent, calls } = makeAgent()
+  const app = createRouteApplication({
+    runtime,
+    readTelemetry: async () => snapshot,
+    resolveAgent: () => agent,
+    now: fixedNow,
+    newId: () => "row-default-off"
+  })
+  app.primeTelemetry(snapshot)
+
+  app.handleStatus({ agent, status: "running" })
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  assert.deepEqual(calls, [], "routing is off until a session is enabled")
   assert.equal(runtime.list().rows.length, 0)
 })
 
@@ -276,12 +297,12 @@ test("route application: turn/start resolves the agent, claimed selects before p
   assert.equal(rows[0].requestId, "session-1:2")
 })
 
-test("route application: a Router/Auto session selects at pre-step when the agent was unresolved at turn/start", async () => {
+test("route application: an enabled session selects at pre-step when the agent was unresolved at turn/start", async () => {
   const { agent, calls } = makeAgent()
-  const { app, runtime, reads } = makeApp({ resolveAgent: () => undefined })
+  const { app, runtime } = makeApp({ resolveAgent: () => undefined })
 
   const pending = app.handleTurnStart(...turnStart(1))
-  assert.equal(pending, null, "no routing before the Router/Auto agent is resolvable")
+  assert.notEqual(pending, null, "an enabled session routes before the agent resolves")
   assert.deepEqual(calls, [])
 
   await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
@@ -375,8 +396,8 @@ test("route application: after a local turn, remote uses the captured baseline (
   assert.equal(rows[0].selectedModel, "deepseek-v4-pro")
 })
 
-test("route application: a Router/Auto session resolves remote decisions to the configured remote route", async () => {
-  const { agent, calls } = makeAgent()
+test("route application: a routed remote session preserves its own selection over the configured pin", async () => {
+  const { agent, calls } = makeAgent({ provider: "deepseek-official", model: "deepseek-flash" })
   const { app, runtime } = makeApp({
     snapshot: remoteSnapshot,
     resolveAgent: () => agent,
@@ -385,26 +406,27 @@ test("route application: a Router/Auto session resolves remote decisions to the 
   })
 
   app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "remote-provider", model: "remote-model" }])
+  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
   app.handleTurnStart(...turnStart(1))
   await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
 
   const row = runtime.list().rows[0]
-  assert.equal(row.provider, "remote-provider")
-  assert.equal(row.selectedModel, "remote-model")
+  assert.equal(row.provider, "deepseek-official")
+  assert.equal(row.selectedModel, "deepseek-flash")
 })
 
-test("route application: a concrete remote selection is passed through, never overridden", async () => {
+test("route application: routing disabled preserves a concrete remote selection", async () => {
   const { agent, calls } = makeAgent({ provider: "deepseek-official", model: "deepseek-flash" })
   const { app, runtime } = makeApp({
     snapshot: remoteSnapshot,
     resolveAgent: () => agent,
     remoteProvider: "deepseek-official",
-    remoteModel: "deepseek-v4-pro"
+    remoteModel: "deepseek-v4-pro",
+    isRouted: () => false
   })
 
   app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [], "a concrete selection is not routed")
+  assert.deepEqual(calls, [], "routing off never selects")
   app.handleTurnStart(...turnStart(1))
   await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
 

@@ -20,6 +20,7 @@ import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } fr
 import { createLocalBackend } from "./backend.js"
 import { DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
 import {
+  AUTH_HEADER,
   createEvidenceAdapter,
   createRouterRoutes,
   EVIDENCE_ROUTES,
@@ -55,6 +56,17 @@ export function apply(ctx, config = {}) {
     endpoint: normalizeEndpoint(omlxBaseUrl),
     apiKey: typeof omlxApiKey === "string" ? omlxApiKey : ""
   }
+  // Per-session auto-routing: sessionId -> { enabled, mainModel }. Routing is
+  // OFF for every session until the user enables it in that session. A profile
+  // may pre-enable a session list for tests/CI via config.routedSessions.
+  const sessionRouting = new Map()
+  if (Array.isArray(config.routedSessions)) {
+    for (const sessionId of config.routedSessions) {
+      if (typeof sessionId === "string" && sessionId.length > 0) {
+        sessionRouting.set(sessionId, { enabled: true, mainModel: null })
+      }
+    }
+  }
   // A masked hint (••••) is never a real secret; treat it as absent.
   const effectiveApiKey = () =>
     connection.apiKey.length > 0 && !/^•+$/u.test(connection.apiKey) ? connection.apiKey : ""
@@ -89,7 +101,7 @@ export function apply(ctx, config = {}) {
     newId: config.newId,
     logger: ctx.logger,
     cacheMaxAgeMs: config.cacheMaxAgeMs,
-    enabled: () => runtime.isEnabled()
+    isRouted: (sessionId) => sessionRouting.get(sessionId)?.enabled === true
   })
   if (config.telemetrySnapshot !== undefined) {
     application.primeTelemetry(config.telemetrySnapshot)
@@ -181,38 +193,6 @@ export function apply(ctx, config = {}) {
       // Enumeration is best-effort; config.remoteModels (if set) remains the fallback.
     }
   }
-  // Register a first-class "Router" provider so the model picker can offer
-  // Router/Auto per session. registerAdapter only validates providerInfo and
-  // providerRetryPolicy (no instanceof), so a duck-typed adapter is enough; the
-  // router substitutes a real model before dispatch, so stream is never called.
-  const registerRouterProvider = () => {
-    const mount = (llmCtx) => {
-      const llm = llmCtx.llm ?? (typeof llmCtx.get === "function" ? llmCtx.get("llm") : undefined)
-      if (llm === undefined || typeof llm.registerAdapter !== "function") return
-      const sentinel = () => {
-        throw new Error("Router/Auto is a routing sentinel; select a concrete model to run inference")
-      }
-      try {
-        llm.registerAdapter(["router"], {
-          providerInfo: (provider) => ({ id: provider, name: "Router" }),
-          providerRetryPolicy: () => undefined,
-          imageRequestPricing: () => undefined,
-          imageRequestTarget: () => sentinel(),
-          listModels: async () => [{ provider: "router", id: "auto", name: "Auto" }],
-          resolveModel: async (provider, model) => ({ provider, id: model, name: "Auto" }),
-          prepareCall: async () => sentinel(),
-          stream: async function* () {
-            sentinel()
-          }
-        })
-        ctx.logger?.info?.("[router] Router/Auto adapter registered")
-      } catch (error) {
-        ctx.logger?.warn?.("[router] Router/Auto registration failed: " + (error instanceof Error ? error.message : String(error)))
-      }
-    }
-    mount(ctx)
-  }
-  registerRouterProvider()
   void enumerateRemoteModels()
   if (config.poll !== false) {
     const enumInterval = setInterval(() => void enumerateRemoteModels(), 10_000)
@@ -312,6 +292,94 @@ export function apply(ctx, config = {}) {
       } else {
         webCtx.webServer.register(route)
       }
+    }
+
+    const respondJson = (res, status, value) => {
+      const body = JSON.stringify(value)
+      res.writeHead(status, {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "content-length": String(Buffer.byteLength(body)),
+        [AUTH_HEADER]: authLabel()
+      })
+      res.end(body)
+    }
+    const readSessionJson = (req) => {
+      if (req.body !== undefined && typeof req.body === "object" && req.body !== null) {
+        return Promise.resolve(req.body)
+      }
+      return new Promise((resolve, reject) => {
+        const chunks = []
+        let total = 0
+        req.on("data", (chunk) => {
+          total += chunk.length
+          if (total > 16_384) reject(new Error("request body too large"))
+          else chunks.push(chunk)
+        })
+        req.on("end", () => {
+          try {
+            resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"))
+          } catch (error) {
+            reject(error)
+          }
+        })
+        req.on("error", reject)
+      })
+    }
+    const sessionRoutingHandler = async (req, res) => {
+      if (authorize(req) === 401 || authorize(req) === 403) {
+        const rejection = authorize(req)
+        res.writeHead(rejection, { "content-type": "text/plain; charset=utf-8", [AUTH_HEADER]: authLabel() })
+        res.end(rejection === 401 ? "unauthorized" : "forbidden")
+        return
+      }
+      const url = new URL(req.url ?? "/", "http://router.local")
+      if (req.method === "GET") {
+        const sessionId = url.searchParams.get("sessionId")
+        const entry = typeof sessionId === "string" && sessionId.length > 0 ? sessionRouting.get(sessionId) : undefined
+        respondJson(res, 200, { enabled: entry?.enabled === true, mainModel: entry?.mainModel ?? null })
+        return
+      }
+      if (req.method === "POST") {
+        let body
+        try {
+          body = await readSessionJson(req)
+        } catch {
+          respondJson(res, 400, { ok: false, error: { field: "body", message: "invalid JSON body" } })
+          return
+        }
+        const sessionId = body !== null && typeof body === "object" ? body.sessionId : undefined
+        const enabled = body !== null && typeof body === "object" ? body.enabled : undefined
+        if (typeof sessionId !== "string" || sessionId.length === 0) {
+          respondJson(res, 400, { ok: false, error: { field: "sessionId", message: "sessionId is required" } })
+          return
+        }
+        if (typeof enabled !== "boolean") {
+          respondJson(res, 400, { ok: false, error: { field: "enabled", message: "enabled must be a boolean" } })
+          return
+        }
+        let mainModel = null
+        if (enabled) {
+          try {
+            const agent = ctx.agents?.get(sessionId)
+            const current = typeof agent?.model?.current === "function" ? agent.model.current() : null
+            mainModel = current !== null && typeof current.model === "string" ? current.model : null
+          } catch {
+            mainModel = null
+          }
+        }
+        sessionRouting.set(sessionId, { enabled, mainModel })
+        respondJson(res, 200, { sessionId, enabled, mainModel })
+        return
+      }
+      res.writeHead(405, { "content-type": "text/plain; charset=utf-8", allow: "GET, POST", [AUTH_HEADER]: authLabel() })
+      res.end()
+    }
+    const sessionRoutingRoute = { kind: "exact", path: "/api/router/session-routing", handler: sessionRoutingHandler }
+    if (typeof webCtx.effect === "function") {
+      webCtx.effect(() => webCtx.webServer.register(sessionRoutingRoute), "router: /api/router/session-routing")
+    } else {
+      webCtx.webServer.register(sessionRoutingRoute)
     }
   }
   if (typeof ctx.inject === "function") {

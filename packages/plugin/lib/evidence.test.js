@@ -463,7 +463,7 @@ test("evidence routes: a throwing payload builder answers 500 JSON", async () =>
   })
 })
 
-const toolContext = () => {
+const toolContext = (agents = new Map()) => {
   const tools = []
   const injected = []
   const warnings = []
@@ -473,7 +473,7 @@ const toolContext = () => {
         tools.push(definition)
       }
     },
-    agents: { get: () => undefined },
+    agents: { get: (sessionId) => agents.get(sessionId) },
     on: () => {},
     effect: () => {},
     logger: { warn: (message) => warnings.push(message) },
@@ -482,7 +482,7 @@ const toolContext = () => {
       return { then: () => undefined, dispose: () => undefined }
     }
   }
-  return { ctx, tools, injected, warnings }
+  return { ctx, tools, injected, warnings, agents }
 }
 
 const webContext = (routes, connection) => {
@@ -506,7 +506,7 @@ const webContext = (routes, connection) => {
   return { webCtx, labels }
 }
 
-test("host plugin: injects webServer and mounts the five exact evidence routes", async () => {
+test("host plugin: injects webServer and mounts the six exact routes", async () => {
   const { ctx, injected } = toolContext()
   apply(ctx, {
     telemetry: async () => snapshot(),
@@ -538,7 +538,8 @@ test("host plugin: injects webServer and mounts the five exact evidence routes",
       ["exact", "/api/router/models"],
       ["exact", "/api/router/routing"],
       ["exact", "/api/router/activity"],
-      ["exact", "/api/router/engine"]
+      ["exact", "/api/router/engine"],
+      ["exact", "/api/router/session-routing"]
     ]
   )
   assert.deepEqual(labels, [
@@ -546,7 +547,8 @@ test("host plugin: injects webServer and mounts the five exact evidence routes",
     "router: /api/router/models",
     "router: /api/router/routing",
     "router: /api/router/activity",
-    "router: /api/router/engine"
+    "router: /api/router/engine",
+    "router: /api/router/session-routing"
   ])
 
   const models = routes.find((route) => route.path === EVIDENCE_ROUTES.models)
@@ -558,6 +560,51 @@ test("host plugin: injects webServer and mounts the five exact evidence routes",
   const rejected = await invoke(models, { method: "GET", headers: { "x-test-reject": "401" } })
   assert.equal(rejected.statusCode, 401)
   assert.equal(rejected.body, "unauthorized")
+})
+
+test("host plugin: GET /api/router/session-routing reports off by default", async () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const route = routes.find((candidate) => candidate.path === "/api/router/session-routing")
+
+  const res = await invoke(route, { method: "GET", headers: {}, url: "/api/router/session-routing?sessionId=sess-1" })
+  assert.equal(res.statusCode, 200)
+  assert.deepEqual(JSON.parse(res.body), { enabled: false, mainModel: null })
+})
+
+test("host plugin: POST /api/router/session-routing enables a session and captures its main model", async () => {
+  const agents = new Map()
+  agents.set("sess-1", { model: { current: () => ({ provider: "deepseek-official", model: "deepseek-flash" }) } })
+  const { ctx, injected } = toolContext(agents)
+  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const route = routes.find((candidate) => candidate.path === "/api/router/session-routing")
+
+  const res = await invoke(route, { method: "POST", headers: {}, body: { sessionId: "sess-1", enabled: true } })
+  assert.equal(res.statusCode, 200)
+  assert.deepEqual(JSON.parse(res.body), { sessionId: "sess-1", enabled: true, mainModel: "deepseek-flash" })
+
+  const readBack = await invoke(route, { method: "GET", headers: {}, url: "/api/router/session-routing?sessionId=sess-1" })
+  assert.deepEqual(JSON.parse(readBack.body), { enabled: true, mainModel: "deepseek-flash" })
+})
+
+test("host plugin: POST /api/router/session-routing validates sessionId and enabled", async () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const route = routes.find((candidate) => candidate.path === "/api/router/session-routing")
+
+  const noSession = await invoke(route, { method: "POST", headers: {}, body: { enabled: true } })
+  assert.equal(noSession.statusCode, 400)
+  assert.equal(JSON.parse(noSession.body).error.field, "sessionId")
+
+  const badEnabled = await invoke(route, { method: "POST", headers: {}, body: { sessionId: "sess-1", enabled: "yes" } })
+  assert.equal(badEnabled.statusCode, 400)
+  assert.equal(JSON.parse(badEnabled.body).error.field, "enabled")
 })
 
 test("host plugin: POST /api/router/engine updates the connection and never echoes the key", async () => {

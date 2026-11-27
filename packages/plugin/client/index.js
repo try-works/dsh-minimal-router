@@ -14253,6 +14253,9 @@ function readOptions(el) {
 // vendor/ui-sdk-web/dist/entries/select.js
 defineSelectElements();
 
+// packages/plugin/client/index.ts
+var import_react3 = require("react");
+
 // packages/plugin/client/RouterIcon.ts
 var import_react = require("react");
 var RouterIcon = () => (0, import_react.createElement)(
@@ -47802,6 +47805,63 @@ var RouterPage = () => {
 var name2 = "router";
 var inject = ["slots"];
 var SettingsStub = () => null;
+var AutoRoutingItem = (props) => {
+  const sessionId = props.sessionId ?? props.session?.id ?? null;
+  const [enabled, setEnabled] = (0, import_react3.useState)(false);
+  const [ready, setReady] = (0, import_react3.useState)(false);
+  (0, import_react3.useEffect)(() => {
+    if (sessionId === null || sessionId === void 0 || sessionId.length === 0) return;
+    let cancelled = false;
+    fetch(`/api/router/session-routing?sessionId=${encodeURIComponent(sessionId)}`, {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { accept: "application/json" }
+    }).then((response) => response.json()).then((data) => {
+      if (!cancelled) {
+        setEnabled(data.enabled === true);
+        setReady(true);
+      }
+    }).catch(() => {
+      if (!cancelled) setReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId]);
+  const toggle2 = () => {
+    if (sessionId === null || sessionId === void 0 || !ready) return;
+    const next3 = !enabled;
+    setEnabled(next3);
+    fetch("/api/router/session-routing", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ sessionId, enabled: next3 })
+    }).catch(() => setEnabled(!next3));
+  };
+  return (0, import_react3.createElement)(
+    "button",
+    {
+      type: "button",
+      role: "switch",
+      "aria-checked": enabled ? "true" : "false",
+      "data-router-auto-routing": "",
+      onClick: toggle2,
+      style: {
+        fontFamily: "Geist Mono, ui-monospace, monospace",
+        fontSize: "12px",
+        lineHeight: "18px",
+        color: "#111111",
+        background: "transparent",
+        border: "1px solid #DFDFDD",
+        borderRadius: "6px",
+        padding: "5px 10px",
+        cursor: "pointer"
+      }
+    },
+    enabled ? "Auto routing: On" : "Auto routing: Off"
+  );
+};
 function apply2(ctx) {
   const slots = ctx.slots;
   if (slots === void 0) return;
@@ -47827,6 +47887,20 @@ function apply2(ctx) {
     () => slots.register(
       { name: "settings.section", id: "router", order: 70, label: "Router" },
       SettingsStub
+    )
+  );
+  tryInject(
+    "conversation.input.model.options",
+    () => slots.register(
+      {
+        name: "conversation.input.model.options",
+        id: "router-auto-routing",
+        order: 0,
+        kind: "list",
+        scope: "session",
+        label: "Auto routing"
+      },
+      AutoRoutingItem
     )
   );
 }

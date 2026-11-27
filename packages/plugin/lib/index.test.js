@@ -24,7 +24,7 @@ const snapshot = {
 }
 
 const makeAgent = () => {
-  let current = { provider: "router", model: "auto" }
+  let current = { provider: "deepseek-official", model: "deepseek-v4-pro" }
   const calls = []
   return {
     id: "session-1",
@@ -93,7 +93,7 @@ test("host plugin: localProvider config maps the local decision to that provider
   const { ctx, hooks, agents } = createContext()
   const agent = makeAgent()
   agents.set("session-1", agent)
-  applyPlugin(ctx, { localProvider: "custom-local", enabled: true })
+  applyPlugin(ctx, { localProvider: "custom-local", routedSessions: ["session-1"] })
 
   hooks.find((hook) => hook.event === "agent/status").handler({ agent, status: "running" })
   assert.deepEqual(agent.calls, [{ provider: "custom-local", model: "local-a" }])
@@ -103,7 +103,7 @@ test("host plugin: status selects before turn/start and pre-step writes one appl
   const { ctx, tools, hooks, agents } = createContext()
   const agent = makeAgent()
   agents.set("session-1", agent)
-  applyPlugin(ctx, { enabled: true })
+  applyPlugin(ctx, { routedSessions: ["session-1"] })
 
   const status = hooks.find((hook) => hook.event === "agent/status")
   const sessionEvent = hooks.find((hook) => hook.event === "session/event")
