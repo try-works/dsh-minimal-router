@@ -34,7 +34,7 @@ export const inject = ["tools", "agents", "llm"]
 export function apply(ctx, config = {}) {
   const runtime = createRouterRuntime(config.policy ?? initialPolicy())
   // Routing defaults OFF and never selects a model until the user enables it.
-  if (config.enabled === false) runtime.setEnabled(false)
+  if (config.enabled === true) runtime.setEnabled(true)
   const localProvider =
     config.localProvider ?? process.env.DSH_ROUTER_LOCAL_PROVIDER ?? "omlx"
   const omlxBaseUrl =
@@ -180,34 +180,6 @@ export function apply(ctx, config = {}) {
       // Enumeration is best-effort; config.remoteModels (if set) remains the fallback.
     }
   }
-  const registerRouterProvider = (llm) => {
-    if (llm === undefined || llm === null || typeof llm.registerAdapter !== "function") {
-      ctx.logger?.warn?.("[router] llm.registerAdapter unavailable; Router/Auto not registered")
-      return
-    }
-    const sentinel = () => {
-      throw new Error("Router/Auto is a routing sentinel; the router selects a real model before dispatch")
-    }
-    const adapter = {
-      providerInfo: (provider) => ({ id: provider, name: "Router" }),
-      providerRetryPolicy: () => undefined,
-      imageRequestPricing: () => undefined,
-      imageRequestTarget: sentinel,
-      listModels: async () => [{ provider: "router", id: "auto", name: "Auto" }],
-      resolveModel: async (provider, model) => ({ provider, id: model, name: "Auto" }),
-      prepareCall: async () => sentinel(),
-      stream: async function* () {
-        sentinel()
-      }
-    }
-    try {
-      llm.registerAdapter([{ id: "router", name: "Router" }], adapter)
-      ctx.logger?.info?.("[router] Router/Auto provider registered")
-    } catch (error) {
-      ctx.logger?.warn?.("[router] router provider registration failed: " + (error instanceof Error ? error.message : String(error)))
-    }
-  }
-  registerRouterProvider(ctx.llm ?? (typeof ctx.get === "function" ? ctx.get("llm") : undefined))
   void enumerateRemoteModels()
   if (config.poll !== false) {
     const enumInterval = setInterval(() => void enumerateRemoteModels(), 10_000)

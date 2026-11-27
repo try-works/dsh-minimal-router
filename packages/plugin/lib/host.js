@@ -44,7 +44,7 @@ export function createRouterRuntime(initial = initialPolicy()) {
   }
   let rows = []
   // Routing is opt-in: it never selects a model until the user enables it.
-  let enabled = true
+  let enabled = false
 
   const get = () => policy
   const isEnabled = () => enabled

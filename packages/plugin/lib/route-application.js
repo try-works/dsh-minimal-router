@@ -199,11 +199,10 @@ export const createRouteMapper = (options = {}) => {
     const current = input.currentSelection ?? null
     // Preserve the session's own remote selection first — the user may have
     // deliberately picked flash (or another remote model), and the router must
-    // not override it with the configured remote pin. The synthetic "router"
-    // provider (Router/Auto) is not a real route, so fall through to the pin.
-    if (current !== null && current.provider !== "router" && !isLocalProvider(current.provider)) return current
-    // No (or a local / synthetic) current selection: use the configured remote pin,
-    // then the remote baseline captured before the first router selection.
+    // not override it with the configured remote pin.
+    if (current !== null && !isLocalProvider(current.provider)) return current
+    // No (or a local) current selection: use the configured remote pin, then the
+    // remote baseline captured before the first router selection.
     if (remoteFixed !== null) return remoteFixed
     return input.remoteSelection ?? null
   }
@@ -247,33 +246,10 @@ export const createRouteApplication = (options = {}) => {
   const stateFor = (sessionId) => {
     let state = states.get(sessionId)
     if (state === undefined) {
-      state = { sessionId, remoteSelection: null, pending: null, lastTurn: null, managed: false, lastRoute: null }
+      state = { sessionId, remoteSelection: null, pending: null, lastTurn: null }
       states.set(sessionId, state)
     }
     return state
-  }
-
-  const isRouterAuto = (selection) =>
-    selection !== null && selection.provider === "router" && selection.model === "auto"
-
-  const enabledFor = (agent, state) => {
-    if (!masterEnabled()) return false
-    const selection = agent === undefined || agent === null ? null : currentSelection(agent)
-    if (selection === null) return state.managed === true
-    if (isRouterAuto(selection)) return true
-    if (state.managed === true) {
-      if (sameSelection(selection, state.lastRoute)) return true
-      // The user picked a concrete model on a managed session: pass through.
-      state.managed = false
-      state.lastRoute = null
-    }
-    return false
-  }
-
-  const markManaged = (state, route) => {
-    if (route === null) return
-    state.managed = true
-    state.lastRoute = { provider: route.provider, model: route.model }
   }
 
   const isSubagent = (agent) => agent?.session?.header?.origin === "subagent"
@@ -385,9 +361,9 @@ export const createRouteApplication = (options = {}) => {
       return state.remoteSelection
     }
     const current = currentSelection(agent)
-    // Never capture the synthetic Router/Auto selection or any local selection
-    // (the routed local provider or any other local provider) as the remote baseline.
-    if (current !== null && current.provider !== "router" && !mapper.isLocalProvider(current.provider)) {
+    // Never capture any local selection (the routed local provider or any other
+    // local provider) as the remote baseline.
+    if (current !== null && !mapper.isLocalProvider(current.provider)) {
       state.remoteSelection = current
     }
     return state.remoteSelection
@@ -458,12 +434,12 @@ export const createRouteApplication = (options = {}) => {
   })
 
   const handleStatus = (payload = {}) => {
+    if (!masterEnabled()) return null
     if (payload.status !== "running") return null
     const agent = payload.agent
     const sessionId = sessionIdOfAgent(agent)
     if (sessionId === null) return null
     const state = stateFor(sessionId)
-    if (!enabledFor(agent, state)) return null
     captureRemote(agent, state)
     const result = decisionForCache(agent)
     const route = routeFor(result.decision, agent, state)
@@ -477,9 +453,7 @@ export const createRouteApplication = (options = {}) => {
       telemetryError: result.telemetryError,
       surface: "agent/status"
     })
-    const statusSelection = attemptSelect(agent, route)
-    if (statusSelection.applied) markManaged(state, route)
-    applySelection(pending, statusSelection, "agent/status")
+    applySelection(pending, attemptSelect(agent, route), "agent/status")
     state.pending = pending
     return pending
   }
@@ -497,16 +471,15 @@ export const createRouteApplication = (options = {}) => {
     }
     const sessionId = sessionIdOfSession(session)
     if (sessionId === null) return null
+    if (!masterEnabled()) return null
     const turn = event.data?.turn
     const state = stateFor(sessionId)
-    if (!masterEnabled()) return null
     let agent
     try {
       agent = resolveAgent?.(sessionId)
     } catch {
       agent = undefined
     }
-    if (!enabledFor(agent, state)) return null
     if (agent !== undefined && agent !== null) captureRemote(agent, state)
 
     let pending = state.pending
@@ -545,12 +518,12 @@ export const createRouteApplication = (options = {}) => {
   }
 
   const handleClaimed = (payload = {}) => {
+    if (!masterEnabled()) return null
     const agent = payload.agent
     const turn = payload.turn
     const sessionId = sessionIdOfAgent(agent)
     if (sessionId === null) return null
     const state = stateFor(sessionId)
-    if (!enabledFor(agent, state)) return null
     let pending = state.pending
     if (pending === null || (pending.turn !== null && pending.turn !== turn)) {
       const result = decisionForCache(agent)
@@ -587,15 +560,14 @@ export const createRouteApplication = (options = {}) => {
     pending.surface = pending.surface === "agent/status" || pending.surface === "turn/start"
       ? "agent/inbox/claimed"
       : pending.surface
-    const claimedSelection = attemptSelect(agent, pending.route)
-    if (claimedSelection.applied) markManaged(state, pending.route)
-    applySelection(pending, claimedSelection, "agent/inbox/claimed")
+    applySelection(pending, attemptSelect(agent, pending.route), "agent/inbox/claimed")
     return pending
   }
 
   const handlePreStep = async (payload = {}, next) => {
     const stepDecision = await next()
     if (stepDecision?.kind === "reject" || payload.signal?.aborted === true) return stepDecision
+    if (!masterEnabled()) return stepDecision
 
     const agent = payload.agent
     const sessionId = sessionIdOfAgent(agent)
@@ -603,7 +575,6 @@ export const createRouteApplication = (options = {}) => {
     const turn = payload.turn
     const step = payload.step
     const state = stateFor(sessionId)
-    if (!enabledFor(agent, state)) return stepDecision
     let pending = state.pending
     let usedFreshTelemetry = false
 
@@ -653,7 +624,6 @@ export const createRouteApplication = (options = {}) => {
       if (pending.route !== null && agent?.model !== undefined && typeof agent.model.select === "function") {
         const selection = attemptSelect(agent, pending.route)
         if (selection.applied) {
-          markManaged(state, pending.route)
           pending.appliedBy = "agent/pre-step"
           pending.deferredTo = "next-step"
           pending.limitation =
