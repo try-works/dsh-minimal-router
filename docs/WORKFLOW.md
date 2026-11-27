@@ -189,7 +189,11 @@ Each change is `U-NN-nn`:
 - screen/tab, D3 component, route, viewport, theme, state
 - before/after captures; build; test evidence; verdict
 
-Capture at baseline, before Review, after every repair, and at closeout. Cover:
+Capture at baseline, before Review, after every repair, and at closeout. Acceptance
+captures must be from the running DSH host; preview-harness/Playwright captures
+are design aids only and must be labelled not-acceptance — never review evidence.
+
+Cover:
 
 - default, hover, focus, open, disabled
 - chips/editors: reading, editing, saving, conflict (409), error

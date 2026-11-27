@@ -46277,11 +46277,54 @@ var Overview = OverviewDef.make({
       statements.set(fragment.statement, [...current2, fragment]);
     }
     return h3.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
+      h3.div.style({ display: "flex", alignItems: "center", gap: "24px", borderBottom: "1px solid #E3E3E1", paddingBottom: "10px", marginBottom: "26px", maxWidth: "920px" }).children(
+        h3.span.style({ fontSize: "13px", color: "#111111", borderBottom: "2px solid #111111", paddingBottom: "9px", marginBottom: "-11px" }).children("Overview"),
+        h3.span.style({ fontSize: "13px", color: "#777777" }).children("Models"),
+        h3.span.style({ fontSize: "13px", color: "#777777" }).children("Routing"),
+        h3.span.style({ fontSize: "13px", color: "#777777" }).children("Activity"),
+        h3.span.style({ marginLeft: "auto", fontSize: "10px", color: "#888888" }).children("\u25CF healthy    Refresh    \u2699")
+      ),
       ...[...statements.values()].map(
         (parts2) => h3.p.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111" }).children(
-          ...parts2.map(
-            (fragment) => fragment.kind === "text" || !fragment.editable ? h3.span(fragment.text) : h3.button.style({ font: "inherit", color: "inherit", background: "#FFFFFF", border: "1px solid #111111", borderRadius: "4px", padding: "1px 7px", cursor: "pointer" }).attr("type", "button").attr("aria-label", `Subagent scope: ${fragment.text}`).attr("aria-haspopup", "menu").attr("aria-controls", "router-scope-menu").attr("aria-expanded", model.open ? "true" : "false").on("click", OverviewMessage.ClickedScope()).children(fragment.text)
-          )
+          ...parts2.map((fragment) => {
+            if (fragment.kind === "text") return h3.span(fragment.text);
+            const content = fragment.editable ? h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer" }).attr("type", "button").attr("aria-label", `Subagent scope: ${fragment.text}`).attr("aria-haspopup", "menu").attr("aria-controls", "router-scope-menu").attr("aria-expanded", model.open ? "true" : "false").on("click", OverviewMessage.ClickedScope()).children(fragment.text) : fragment.text;
+            return h3.span.style({ background: "#F5F5F3", border: "1px solid #DDDDD9", borderRadius: "5px", padding: "1px 7px" }).children(content);
+          })
+        )
+      ),
+      h3.div.style({ borderTop: "1px solid #E3E3E1", margin: "28px 0 18px" }).children(),
+      h3.p.style({ fontSize: "13px", lineHeight: "21px", color: "#555555", margin: "0 0 22px", maxWidth: "760px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
+      h3.div.style({ display: "flex", alignItems: "center", gap: "16px", margin: "0 0 8px" }).children(
+        h3.span.style({ fontSize: "11px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children("0"),
+        h3.div.style({ flex: "1", position: "relative", height: "18px" }).children(
+          h3.div.style({ position: "absolute", left: "0", right: "0", top: "8px", height: "1px", background: "#111111" }).children(),
+          h3.div.style({ position: "absolute", left: "50%", top: "4px", width: "9px", height: "9px", borderRadius: "50%", background: "#111111" }).children()
+        ),
+        h3.span.style({ fontSize: "11px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children("100 tps")
+      ),
+      h3.div.style({ display: "flex", justifyContent: "space-between", fontSize: "10px", color: "#888888", margin: "0 0 2px" }).children(
+        h3.span.children("above 50 tps requests stay local \u2014 anything slower escalates to remote"),
+        h3.span.style({ fontFamily: "Geist Mono, monospace" }).children("50 TPS FLOOR")
+      ),
+      h3.div.style({ margin: "0 0 24px", fontFamily: "Geist Mono, monospace", fontSize: "10px", color: "#888888" }).children("at 50 tps \xB7 a longer context lowers the ceiling to 2"),
+      h3.div.style({ display: "flex", alignItems: "center", gap: "14px", margin: "0 0 10px" }).children(
+        ...[1, 2, 3].map(
+          (n) => h3.div.style({ width: "30px", height: "4px", borderRadius: "1px", background: n === 3 ? "#E3E3E1" : "#111111" }).children()
+        ),
+        h3.span.style({ fontSize: "12px", color: "#555555" }).children("2 of 3 slots open \xB7 one more subagent stays local at this context")
+      ),
+      h3.div.style({ borderTop: "1px solid #E3E3E1", margin: "20px 0 0" }).children(),
+      ...[
+        ["14:32", "Refactor auth tests", "local \xB7 62 tps"],
+        ["14:31", "Summarise incident 2481", "remote \xB7 deepseek 4.1 flash"],
+        ["14:29", "Pricing comparison draft", "remote \xB7 escalated at 33 tps"],
+        ["14:27", "Advisory: schema review", "advisory \xB7 gpt 6.1 sol"]
+      ].map(
+        ([time, task, result3]) => h3.div.style({ display: "flex", alignItems: "center", gap: "12px", borderTop: "1px solid #F0F0EE", padding: "8px 0", fontSize: "12px" }).children(
+          h3.span.style({ width: "44px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children(time),
+          h3.span.style({ flex: "1", color: "#111111" }).children(task),
+          h3.span.style({ color: "#888888", fontFamily: "Geist Mono, monospace" }).children(result3)
         )
       ),
       model.open && h3.div.class("router-overlay").attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),

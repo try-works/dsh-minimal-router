@@ -144,7 +144,9 @@ setup pages are **Process 01–04** (archived reference, not runs).
   frozen. Children edit only their own scratch; the lead promotes findings into
   S1–S7/R6. Archive with the run; never cite scratch as acceptance evidence.
 - **UI changes:** U-NN-nn with states, viewports, before/after, node IDs and run
-  ID; capture baseline, pre-review, post-repair, closeout.
+  ID; capture baseline, pre-review, post-repair, closeout. Acceptance captures
+  must be from the running DSH host; preview-harness captures are design aids,
+  labelled not-acceptance, never review evidence.
 - **Sync:** every change names its p-2-0 screen, p-3-0 A row, p-4-0 D row and
   docs/AGENTS impact on R5. Done requires zero linked rows; no visual delta is
   explained, not assumed.
