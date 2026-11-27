@@ -3,7 +3,7 @@
   "specVersion": 3,
   "run": "04-m2-host-routing",
   "title": "Host pre-step routing with real oMLX telemetry",
-  "status": "review",
+  "status": "done",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
@@ -912,7 +912,7 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
@@ -922,12 +922,19 @@
         {
           "id": "S7-2",
           "text": "Erik approval",
-          "status": "in_progress"
+          "status": "done",
+          "evidence": [
+            "Erik approved 2026-11-27"
+          ]
         },
         {
           "id": "S7-3",
           "text": "Closeout receipt",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "closeout receipt 2026-11-27",
+            "freeze efb432a"
+          ]
         }
       ]
     }
@@ -1048,7 +1055,9 @@
       "REV-04 APPROVE efb432a",
       "125/125 + real oMLX"
     ],
-    "userApproval": "pending"
+    "userApproval": "approved",
+    "approvedAt": "2026-11-27",
+    "approvedBy": "Erik"
   },
   "verification": {
     "subagent": "run4-verifier",
@@ -1072,7 +1081,10 @@
     "gaps": []
   },
   "closeout": {
-    "status": "pending"
+    "status": "done",
+    "commit": "efb432a",
+    "frozenAt": "2026-11-27",
+    "receipt": "Erik approved 2026-11-27; R-04-01..05 covered; real oMLX + local mtplx selection verified; 125/125 tests; REV-04 APPROVE; T-005 Done."
   },
   "evidence": [],
   "notes": [
@@ -1084,7 +1096,8 @@
     "B local mtplx and remote/main selection verified; R-04-01 real endpoint gap.",
     "REV-02 APPROVE at 7c53eed; awaiting Erik approval.",
     "REV-03 APPROVE backend-agnostic boundary at 96d1829; 125/125.",
-    "Real oMLX /admin/api snapshot verified session e9a45100; cold first-turn fallback noted."
+    "Real oMLX /admin/api snapshot verified session e9a45100; cold first-turn fallback noted.",
+    "Erik approved 2026-11-27; closeout complete."
   ],
   "stageAudits": [
     {
@@ -1143,8 +1156,8 @@
       ],
       "repairRound": 2,
       "commit": "efb432a",
-      "status": "open",
-      "note": "REV-02/03/04 APPROVE; Erik approval pending."
+      "status": "closed",
+      "note": "REV-04 APPROVE; Erik approved 2026-11-27."
     }
   ],
   "stateMachines": [
@@ -1305,7 +1318,9 @@
     "verdicts": 4,
     "latest": "approve",
     "reviewer": "run4-reviewer",
-    "commit": "efb432a"
+    "commit": "efb432a",
+    "erikApproval": "approved",
+    "approvedAt": "2026-11-27"
   },
   "analysis": {
     "status": "accepted",

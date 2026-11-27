@@ -15,7 +15,8 @@ editor. Every other page is evidence for that sentence.
 - [Process 02 — workflow adaptation](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-7-0) — archived process record
 - [Process 03 — agent bridge](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-8-0) — archived process record
 - [Process 04 — run template](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-A-0) — the template: R1, S1–S7 artifacts, R8, run and per-subagent scratch; copy per run
-- [Workflow](docs/WORKFLOW.md) — approved task-first, seven-stage, R1–R8 run contract
+- [Run 04 — 04-m2-host-routing](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-E-0) — M2 host routing with real oMLX telemetry, backend-agnostic LocalBackend and DSH model selection
+- [Workflow](docs/WORKFLOW.md) — approved task-first, eight-gate, R1–R8 run contract
 - [Agent bridge](docs/AGENT-BRIDGE.md) — DSH teams/subagents/shared tasks → Paper R8
 - [Paper MCP](docs/PAPER-MCP.md) — required profile bridge, verification and P0 runbook
 - [Story UX](docs/STORY-UX.md)
@@ -33,6 +34,7 @@ editor. Every other page is evidence for that sentence.
   44 docs pages, 43-module API reference). All four are installed in the desktop and
   headless DSH profiles and inject a brief prompt overview with progressive disclosure.
 
-Status: design + pre-implementation. Repository scaffold, no code yet. The plugin name is
-not decided; `dsh-local-router` is the working name. The four documentation plugins are
+Status: M0/M1/M2 implemented. Run 04 delivered backend-agnostic host routing, real
+oMLX telemetry and DSH model selection (approved 2026-11-27). Next: M3 evidence pages.
+`dsh-local-router` is the working name. The four documentation plugins are
 installed and readable by agents (desktop + headless DSH profiles, prompt overview hooks).
