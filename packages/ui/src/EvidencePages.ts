@@ -232,6 +232,20 @@ const PageCss = `
 
 const Styles = <Msg>(h: Html.H<Msg>) => h.el("style").children(PageCss)
 
+const TitleRow = <Msg>(
+  h: Html.H<Msg>,
+  title: string,
+  meta: string,
+  note: string
+) =>
+  h.div.class("router-title-row").children(
+    h.div.class("router-title-left").children(
+      h.div.class("router-title").children(title),
+      h.div.class("router-title-meta").children(meta)
+    ),
+    h.div.class("router-title-note").children(note)
+  )
+
 const Kpis = <Msg>(
   h: Html.H<Msg>,
   items: ReadonlyArray<{ readonly label: string; readonly value: string; readonly sub: string }>
@@ -538,6 +552,12 @@ export const ModelsPage = Html.component({
     const waiting = snapshot?.activity.waitingRequests ?? 0
     return h.section.class("router-page").children(
       Styles(h),
+      TitleRow(
+        h,
+        "Models",
+        `${localCount} resident · ${remoteCount} remote`,
+        "read-only"
+      ),
       Kpis(h, [
         {
           label: "Pool",

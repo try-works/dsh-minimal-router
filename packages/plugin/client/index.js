@@ -46345,7 +46345,10 @@ var decodeEvidencePayload2 = (tab, value3) => {
 var classifyEvidence = (tab, payload, nowMs) => {
   const evidence = payload.evidence;
   if (tab === "models" && payload.kind === "models") {
-    if (payload.view.residents.length === 0 && evidence.telemetry.snapshot === null) return "empty";
+    const hasRemotePolicy = evidence.policy.mainModel.length > 0 || evidence.policy.advisoryModel !== null;
+    if (payload.view.residents.length === 0 && evidence.telemetry.snapshot === null) {
+      return hasRemotePolicy ? "partial" : "empty";
+    }
     if (evidence.telemetry.snapshot === null) return "partial";
   }
   if (tab === "routing" && payload.kind === "routing") {
@@ -46426,11 +46429,6 @@ var ROW_LINE = "#F0F0F0";
 var PANEL = "#FAFAF9";
 var PageCss = `
 .router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 40px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; max-width: 100%; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
-.router-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
-.router-title-left { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
-.router-title { font-size: 26px; line-height: 30px; letter-spacing: -0.02em; font-weight: 400; color: ${INK}; white-space: pre-wrap; }
-.router-title-meta { font-family: ${MONO}; font-size: 10px; line-height: 12px; color: ${MUTED}; white-space: nowrap; }
-.router-title-note { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${FOOT}; white-space: nowrap; }
 .router-kpis { display: flex; flex-wrap: wrap; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 14px; }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 4px; padding-inline: 18px; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
@@ -46582,8 +46580,6 @@ var PageCss = `
 
 @media (max-width: 760px) {
   .router-page { padding: 18px 20px 0; min-height: calc(100vh - 52px); gap: 14px; }
-  .router-title { font-size: 24px; line-height: 28px; }
-  .router-title-meta { font-size: 9px; }
   .router-kpis { flex-wrap: wrap; padding-block: 12px; }
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
   .router-kpi:nth-child(odd) { padding-right: 12px; }
@@ -46707,7 +46703,6 @@ var EvidenceStatus = Html_exports.component({
     const detail = message.length > 0 ? message : state === "loading" ? "The page keeps its filters and controls while the host answers." : state === "empty" ? "Nothing is invented; the empty state says what to do next." : "The last read failed. The recovery action is on this card.";
     return h3.section.class("router-page").attr("data-evidence-state", state).children(
       Styles(h3),
-      TitleRow(h3, TAB_LABEL[tab], "read-only", "evidence \xB7 " + state),
       h3.div.class("router-state").children(
         state === "loading" ? h3.div.class("router-skeleton").children(
           h3.div.class("router-skeleton-line").style({ width: "62%" }).children(),
@@ -47001,12 +46996,6 @@ var RoutingPage = Html_exports.component({
     const max6 = snapshot2?.activity.memoryMaxBytes ?? 0;
     return h3.section.class("router-page").children(
       Styles(h3),
-      TitleRow(
-        h3,
-        "Routing",
-        `read-only \xB7 policy r${policy.rev}`,
-        `latest of ${rows.length} calls`
-      ),
       h3.div.class("router-rule").children(),
       h3.div.class("router-decision").children(
         h3.div.class("router-decision-head").children(
@@ -47179,7 +47168,6 @@ var ActivityPage = Html_exports.component({
     const gateLabel = model.gate === null ? "All gates" : GATE_COPY[model.gate]?.name ?? model.gate;
     return h3.section.class("router-page").children(
       Styles(h3),
-      TitleRow(h3, "Activity", `${windowLabel} \xB7 read-only`, `${rows.length === 0 ? 0 : start3 + 1}\u2013${Math.min(start3 + ACTIVITY_PAGE_SIZE, rows.length)} of ${rows.length}`),
       h3.div.class("router-filters").children(
         FilterChip(h3, model.window === "24h" ? "Last 24 h" : "All time", model.window === "24h", ActivityPageMessage.PickedActivityWindow({ window: model.window === "24h" ? "all" : "24h" })),
         FilterChip(h3, decisionLabel, model.decision !== "all", ActivityPageMessage.PickedActivityDecision({ decision: nextDecision(model.decision) })),

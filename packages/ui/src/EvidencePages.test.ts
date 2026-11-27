@@ -19,6 +19,7 @@ import {
 } from "./EvidencePages.ts"
 import {
   fixtureActivityPayload,
+  fixtureEmptyModelsPayload,
   fixtureEnginePayload,
   fixtureModelsPayload,
   fixtureRoutingPayload
@@ -53,6 +54,16 @@ test("models catalog: local residents plus the policy remote main and advisory m
       ["Llama 3.3 70B", "54", "262k", "38.6 GB"],
       ["Qwen3.6 Plus", "48", "131k", "22.4 GB"],
       ["Qwen3.7 Max", "41", "131k", "31 GB"]
+    ]
+  )
+})
+
+test("models catalog: remote policy rows render when telemetry is empty", () => {
+  assert.deepEqual(
+    modelCatalog(fixtureEmptyModelsPayload()).map((row) => [row.id, row.state, row.role, row.local]),
+    [
+      ["DeepSeek 4.1 Flash", "remote", "main · remote", false],
+      ["GPT 6.1 Sol", "remote", "advisory · remote", false]
     ]
   )
 })
