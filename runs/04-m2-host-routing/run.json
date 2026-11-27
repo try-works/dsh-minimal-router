@@ -172,11 +172,13 @@
         "tests + separate DSH instance probe"
       ],
       "implementation": [
-        "packages/plugin/host/telemetry.ts"
+        "packages/plugin/host/telemetry.ts",
+        "packages/plugin/lib/telemetry.js"
       ],
       "implementationSummary": [],
       "tests": [
-        "telemetry.test.ts — 18 tests"
+        "telemetry.test.ts",
+        "lib/telemetry.test.js"
       ],
       "reviews": [],
       "status": "partial"
@@ -318,11 +320,13 @@
         "tests + typecheck"
       ],
       "implementation": [
-        "packages/domain/src/routing.ts"
+        "packages/domain/src/routing.ts",
+        "packages/plugin/lib/routing.js"
       ],
       "implementationSummary": [],
       "tests": [
-        "routing.test.ts — 26 tests"
+        "routing.test.ts",
+        "lib/routing.test.js"
       ],
       "reviews": [],
       "status": "partial"
@@ -466,11 +470,18 @@
         "tests + separate DSH instance",
         "separate DSH instance / verify"
       ],
-      "implementation": [],
+      "implementation": [
+        "packages/plugin/lib/index.js",
+        "packages/plugin/lib/routing.js"
+      ],
       "implementationSummary": [],
-      "tests": [],
+      "tests": [
+        "lib/index.test.js",
+        "lib/routing.test.js"
+      ],
       "reviews": [],
-      "status": "pending"
+      "status": "blocked",
+      "note": "Pre-step records decision; DSH PreStepDecision has no model field and selection is captured before hook. R-04-03 acceptance not met."
     },
     {
       "id": "R-04-04",
@@ -608,11 +619,18 @@
         "node --test ledger-writer.test.ts",
         "tests + separate instance"
       ],
-      "implementation": [],
+      "implementation": [
+        "packages/plugin/lib/routing.js",
+        "packages/plugin/lib/host.js",
+        "packages/domain/src/ledger.ts"
+      ],
       "implementationSummary": [],
-      "tests": [],
+      "tests": [
+        "lib/routing.test.js",
+        "lib/host.test.js"
+      ],
       "reviews": [],
-      "status": "pending"
+      "status": "partial"
     },
     {
       "id": "R-04-05",
@@ -751,11 +769,15 @@
         "node --test fallback.test.ts",
         "separate DSH instance"
       ],
-      "implementation": [],
+      "implementation": [
+        "packages/plugin/lib/routing.js"
+      ],
       "implementationSummary": [],
-      "tests": [],
+      "tests": [
+        "lib/routing.test.js"
+      ],
       "reviews": [],
-      "status": "pending"
+      "status": "partial"
     }
   ],
   "stages": {
@@ -798,7 +820,7 @@
       ]
     },
     "S3": {
-      "status": "in_progress",
+      "status": "blocked",
       "todos": [
         {
           "id": "S3-1",
@@ -813,27 +835,36 @@
         {
           "id": "S3-3",
           "text": "Implement host hook, ledger writer and fallback",
-          "status": "pending"
+          "status": "done",
+          "note": "Host pre-step computes/records but cannot apply selection; R-04-03 acceptance unmet due DSH PreStepDecision gap."
         }
       ]
     },
     "S4": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S4-1",
           "text": "Named tests and typechecks",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "pnpm test 105/105",
+            "typecheck pass"
+          ]
         }
       ]
     },
     "S5": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S5-1",
           "text": "Decisions/deviations",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "D-04-01",
+            "Paper R2d S3 note"
+          ]
         }
       ]
     },
@@ -890,8 +921,9 @@
       "continuable": true,
       "status": "inactive",
       "evidence": [
-        "commit b946b7f",
-        "44 focused tests"
+        "b946b7f",
+        "e664195",
+        "105/105"
       ]
     },
     {
@@ -933,7 +965,8 @@
   "evidence": [],
   "notes": [
     "Goal goal-d89d7663-958a-4042-8022-e3fe4a258361 created for Run 04.",
-    "SpecVersion 3 requirements with architecture/UI/stack and phases/tasks/TDD."
+    "SpecVersion 3 requirements with architecture/UI/stack and phases/tasks/TDD.",
+    "R-04-03 blocked by DSH model-selection gap; implemented partial pre-step recording only."
   ],
   "stageAudits": [
     {
@@ -961,12 +994,15 @@
       "stage": "S3",
       "author": "run4-implementer",
       "auditor": "lead",
-      "verdict": "pass",
-      "findings": [],
-      "repairRound": 0,
-      "commit": "b946b7f",
-      "status": "closed",
-      "note": "Lead audit: typecheck + 44 focused tests pass; routing/telemetry match R-04-01/02."
+      "verdict": "revise",
+      "findings": [
+        "R-04-03: host pre-step can record but cannot apply model selection; DSH PreStepDecision only reject/enter",
+        "R-04-04/05 implemented and tested"
+      ],
+      "repairRound": 1,
+      "commit": "e664195",
+      "status": "open",
+      "note": "Lead audit: 105/105 tests + typecheck. Blocked by DSH model-selection gap, not repair."
     }
   ],
   "stateMachines": [
@@ -1068,6 +1104,28 @@
       "notes": [
         "R-04-03/04 will add host pre-step and ledger-write states; update R1s when they land."
       ]
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B-04-01",
+      "requirement": "R-04-03",
+      "summary": "DSH 0.2.2-rc.5 agent/pre-step cannot change provider/model; selection captured before hook; PreStepDecision has no model field.",
+      "needed": "DSH model-selection hook/API or policy→DSH route mapping before step preparation; Erik decision on waiver/redesign."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-04-01",
+      "decision": "Do not fake model selection in agent/pre-step; record decision with applied:false and raise B-04-01.",
+      "context": "DSH 0.2.2-rc.5 captures modelSelection before the hook; PreStepDecision is only reject/enter.",
+      "alternatives": [
+        "Patch DSH",
+        "Select before step preparation via a new hook",
+        "Waive R-04-03 acceptance",
+        "Policy→DSH route mapping"
+      ],
+      "consequences": "R-04-03 remains unmet; R-04-01/02/04/05 can be verified independently."
     }
   ]
 }
