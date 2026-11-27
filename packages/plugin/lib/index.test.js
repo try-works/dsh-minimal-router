@@ -46,14 +46,20 @@ const createContext = () => {
   const warnings = []
   const agents = new Map()
   const effects = []
+  const adapters = []
   const ctx = {
     tools: { register: (definition) => tools.push(definition) },
     agents: { get: (sessionId) => agents.get(sessionId) },
     on: (event, handler) => hooks.push({ event, handler }),
     effect: (callback, label) => effects.push({ callback, label }),
-    logger: { warn: (message) => warnings.push(message) }
+    logger: { warn: (message) => warnings.push(message) },
+    llm: {
+      registerAdapter: (providers, adapter) => adapters.push({ providers, adapter }),
+      listProviders: async () => [],
+      listModels: async () => []
+    }
   }
-  return { ctx, tools, hooks, warnings, agents, effects }
+  return { ctx, tools, hooks, warnings, agents, effects, adapters }
 }
 
 const applyPlugin = (ctx, options = {}) =>
@@ -97,6 +103,21 @@ test("host plugin: localProvider config maps the local decision to that provider
 
   hooks.find((hook) => hook.event === "agent/status").handler({ agent, status: "running" })
   assert.deepEqual(agent.calls, [{ provider: "custom-local", model: "local-a" }])
+})
+
+test("host plugin: registers the engine provider adapter", () => {
+  const { ctx, adapters } = createContext()
+  applyPlugin(ctx, {})
+
+  assert.equal(adapters.length, 1)
+  assert.deepEqual(adapters[0].providers, ["engine"])
+  const adapter = adapters[0].adapter
+  assert.deepEqual(adapter.providerInfo("engine"), { id: "engine", name: "Engine" })
+  assert.equal(typeof adapter.listModels, "function")
+  assert.equal(typeof adapter.resolveModel, "function")
+  assert.equal(typeof adapter.prepareCall, "function")
+  assert.equal(typeof adapter.imageRequestPricing, "function")
+  assert.equal(typeof adapter.imageRequestTarget, "function")
 })
 
 test("host plugin: status selects before turn/start and pre-step writes one applied row", async () => {
