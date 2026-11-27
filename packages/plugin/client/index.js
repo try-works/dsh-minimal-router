@@ -47800,7 +47800,125 @@ try {
 } catch {
   PrimitiveSwitch = null;
 }
-var SettingsStub = () => null;
+var SettingsStub = () => {
+  const [policy, setPolicy] = (0, import_react3.useState)(null);
+  const [remote, setRemote] = (0, import_react3.useState)([]);
+  const [floor, setFloor] = (0, import_react3.useState)("");
+  const [mainModel, setMainModel] = (0, import_react3.useState)("");
+  const [status, setStatus] = (0, import_react3.useState)(null);
+  (0, import_react3.useEffect)(() => {
+    fetch("/api/router/policy", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } }).then((response) => response.json()).then((data) => {
+      if (data.policy !== void 0) {
+        setPolicy(data.policy);
+        setFloor(String(data.policy.floorTps));
+        setMainModel(data.policy.mainModel);
+      }
+    }).catch(() => {
+    });
+    fetch("/api/router/models", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } }).then((response) => response.json()).then((data) => {
+      if (Array.isArray(data.remoteModels)) setRemote(data.remoteModels);
+    }).catch(() => {
+    });
+  }, []);
+  const save = () => {
+    if (policy === null) return;
+    const nextFloor = Number(floor);
+    if (!Number.isFinite(nextFloor)) {
+      setStatus("Floor must be a number");
+      return;
+    }
+    fetch("/api/router/policy", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ expectedRev: policy.rev, patch: { floorTps: nextFloor, mainModel } })
+    }).then((response) => response.json()).then((data) => {
+      if (data.ok === true && data.policy !== void 0 && data.policy !== null) {
+        setPolicy(data.policy);
+        setFloor(String(data.policy.floorTps));
+        setMainModel(data.policy.mainModel);
+        setStatus("Saved");
+      } else if (data.conflict === true) {
+        setStatus("Policy changed elsewhere \u2014 reopen to retry");
+      } else {
+        setStatus(data.error?.message ?? "Save failed");
+      }
+    }).catch(() => setStatus("Save failed"));
+  };
+  const label = (text3) => (0, import_react3.createElement)("span", { style: { fontSize: "13px", lineHeight: "20px", color: "inherit", minWidth: "120px" } }, text3);
+  const inputStyle = {
+    flex: "1 1 auto",
+    padding: "6px 10px",
+    borderRadius: "6px",
+    border: "1px solid rgba(127,127,127,0.35)",
+    background: "transparent",
+    color: "inherit",
+    font: "inherit",
+    fontSize: "13px"
+  };
+  if (policy === null) {
+    return (0, import_react3.createElement)("div", { style: { padding: "16px", fontSize: "13px", opacity: 0.7 } }, "Loading router policy\u2026");
+  }
+  const options = [...remote];
+  if (!options.some((entry) => entry.model === mainModel) && mainModel.length > 0) {
+    options.unshift({ provider: "policy", model: mainModel });
+  }
+  return (0, import_react3.createElement)(
+    "div",
+    { style: { display: "flex", flexDirection: "column", gap: "14px", padding: "8px 0", maxWidth: "560px" } },
+    (0, import_react3.createElement)(
+      "div",
+      { style: { display: "flex", alignItems: "center", gap: "12px" } },
+      label("Floor (tps)"),
+      (0, import_react3.createElement)("input", {
+        type: "number",
+        min: 0,
+        max: 100,
+        value: floor,
+        "aria-label": "Floor TPS",
+        onChange: (event) => setFloor(event.target.value),
+        style: inputStyle
+      })
+    ),
+    (0, import_react3.createElement)(
+      "div",
+      { style: { display: "flex", alignItems: "center", gap: "12px" } },
+      label("Main model"),
+      (0, import_react3.createElement)(
+        "select",
+        {
+          value: mainModel,
+          "aria-label": "Main model",
+          onChange: (event) => setMainModel(event.target.value),
+          style: inputStyle
+        },
+        ...options.map(
+          (entry) => (0, import_react3.createElement)("option", { key: entry.provider + ":" + entry.model, value: entry.model }, entry.model)
+        )
+      )
+    ),
+    (0, import_react3.createElement)(
+      "div",
+      { style: { display: "flex", alignItems: "center", gap: "12px" } },
+      (0, import_react3.createElement)("button", {
+        type: "button",
+        "data-router-policy-save": "",
+        onClick: save,
+        style: {
+          padding: "6px 14px",
+          borderRadius: "6px",
+          border: "1px solid rgba(127,127,127,0.35)",
+          background: "transparent",
+          color: "inherit",
+          font: "inherit",
+          fontSize: "13px",
+          cursor: "pointer"
+        }
+      }, "Save"),
+      status === null ? null : (0, import_react3.createElement)("span", { style: { fontSize: "12px", opacity: 0.7 } }, status)
+    )
+  );
+};
 var AutoRoutingItem = (props) => {
   const sessionId = props.sessionId ?? props.session?.id ?? null;
   const [enabled, setEnabled] = (0, import_react3.useState)(false);

@@ -539,7 +539,8 @@ test("host plugin: injects webServer and mounts the six exact routes", async () 
       ["exact", "/api/router/routing"],
       ["exact", "/api/router/activity"],
       ["exact", "/api/router/engine"],
-      ["exact", "/api/router/session-routing"]
+      ["exact", "/api/router/session-routing"],
+      ["exact", "/api/router/policy"]
     ]
   )
   assert.deepEqual(labels, [
@@ -548,7 +549,8 @@ test("host plugin: injects webServer and mounts the six exact routes", async () 
     "router: /api/router/routing",
     "router: /api/router/activity",
     "router: /api/router/engine",
-    "router: /api/router/session-routing"
+    "router: /api/router/session-routing",
+    "router: /api/router/policy"
   ])
 
   const models = routes.find((route) => route.path === EVIDENCE_ROUTES.models)
@@ -560,6 +562,54 @@ test("host plugin: injects webServer and mounts the six exact routes", async () 
   const rejected = await invoke(models, { method: "GET", headers: { "x-test-reject": "401" } })
   assert.equal(rejected.statusCode, 401)
   assert.equal(rejected.body, "unauthorized")
+})
+
+test("host plugin: GET /api/router/policy returns the current policy", async () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const route = routes.find((candidate) => candidate.path === "/api/router/policy")
+
+  const res = await invoke(route, { method: "GET", headers: {} })
+  assert.equal(res.statusCode, 200)
+  const body = JSON.parse(res.body)
+  assert.equal(body.policy.floorTps, 50)
+  assert.equal(body.policy.rev, 1)
+})
+
+test("host plugin: POST /api/router/policy updates floor and main model", async () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const route = routes.find((candidate) => candidate.path === "/api/router/policy")
+  const before = JSON.parse((await invoke(route, { method: "GET", headers: {} })).body).policy
+
+  const res = await invoke(route, {
+    method: "POST",
+    headers: {},
+    body: { expectedRev: before.rev, patch: { floorTps: 30, mainModel: "deepseek-flash" } }
+  })
+  assert.equal(res.statusCode, 200)
+  const body = JSON.parse(res.body)
+  assert.equal(body.policy.floorTps, 30)
+  assert.equal(body.policy.mainModel, "deepseek-flash")
+  assert.equal(body.policy.rev, before.rev + 1)
+})
+
+test("host plugin: POST /api/router/policy rejects a stale revision", async () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const route = routes.find((candidate) => candidate.path === "/api/router/policy")
+
+  const res = await invoke(route, { method: "POST", headers: {}, body: { expectedRev: 999, patch: { floorTps: 20 } } })
+  assert.equal(res.statusCode, 409)
+  const body = JSON.parse(res.body)
+  assert.equal(body.conflict, true)
+  assert.equal(body.policy.floorTps, 50)
 })
 
 test("host plugin: GET /api/router/session-routing reports off by default", async () => {

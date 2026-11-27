@@ -16,7 +16,139 @@ try {
   PrimitiveSwitch = null
 }
 
-const SettingsStub = () => null
+const SettingsStub = () => {
+  const [policy, setPolicy] = useState<{ floorTps: number; mainModel: string; rev: number } | null>(null)
+  const [remote, setRemote] = useState<{ provider: string; model: string }[]>([])
+  const [floor, setFloor] = useState("")
+  const [mainModel, setMainModel] = useState("")
+  const [status, setStatus] = useState<string | null>(null)
+
+  useEffect(() => {
+    fetch("/api/router/policy", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } })
+      .then((response) => response.json())
+      .then((data: { policy?: { floorTps: number; mainModel: string; rev: number } }) => {
+        if (data.policy !== undefined) {
+          setPolicy(data.policy)
+          setFloor(String(data.policy.floorTps))
+          setMainModel(data.policy.mainModel)
+        }
+      })
+      .catch(() => {})
+    fetch("/api/router/models", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } })
+      .then((response) => response.json())
+      .then((data: { remoteModels?: { provider: string; model: string }[] }) => {
+        if (Array.isArray(data.remoteModels)) setRemote(data.remoteModels)
+      })
+      .catch(() => {})
+  }, [])
+
+  const save = () => {
+    if (policy === null) return
+    const nextFloor = Number(floor)
+    if (!Number.isFinite(nextFloor)) {
+      setStatus("Floor must be a number")
+      return
+    }
+    fetch("/api/router/policy", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ expectedRev: policy.rev, patch: { floorTps: nextFloor, mainModel } })
+    })
+      .then((response) => response.json())
+      .then((data: { ok?: boolean; policy?: typeof policy; conflict?: boolean; error?: { message: string } }) => {
+        if (data.ok === true && data.policy !== undefined && data.policy !== null) {
+          setPolicy(data.policy)
+          setFloor(String(data.policy.floorTps))
+          setMainModel(data.policy.mainModel)
+          setStatus("Saved")
+        } else if (data.conflict === true) {
+          setStatus("Policy changed elsewhere — reopen to retry")
+        } else {
+          setStatus(data.error?.message ?? "Save failed")
+        }
+      })
+      .catch(() => setStatus("Save failed"))
+  }
+
+  const label = (text: string) =>
+    createElement("span", { style: { fontSize: "13px", lineHeight: "20px", color: "inherit", minWidth: "120px" } }, text)
+  const inputStyle = {
+    flex: "1 1 auto",
+    padding: "6px 10px",
+    borderRadius: "6px",
+    border: "1px solid rgba(127,127,127,0.35)",
+    background: "transparent",
+    color: "inherit",
+    font: "inherit",
+    fontSize: "13px"
+  }
+
+  if (policy === null) {
+    return createElement("div", { style: { padding: "16px", fontSize: "13px", opacity: 0.7 } }, "Loading router policy…")
+  }
+
+  const options = [...remote]
+  if (!options.some((entry) => entry.model === mainModel) && mainModel.length > 0) {
+    options.unshift({ provider: "policy", model: mainModel })
+  }
+
+  return createElement(
+    "div",
+    { style: { display: "flex", flexDirection: "column", gap: "14px", padding: "8px 0", maxWidth: "560px" } },
+    createElement(
+      "div",
+      { style: { display: "flex", alignItems: "center", gap: "12px" } },
+      label("Floor (tps)"),
+      createElement("input", {
+        type: "number",
+        min: 0,
+        max: 100,
+        value: floor,
+        "aria-label": "Floor TPS",
+        onChange: (event: { target: { value: string } }) => setFloor(event.target.value),
+        style: inputStyle
+      })
+    ),
+    createElement(
+      "div",
+      { style: { display: "flex", alignItems: "center", gap: "12px" } },
+      label("Main model"),
+      createElement(
+        "select",
+        {
+          value: mainModel,
+          "aria-label": "Main model",
+          onChange: (event: { target: { value: string } }) => setMainModel(event.target.value),
+          style: inputStyle
+        },
+        ...options.map((entry) =>
+          createElement("option", { key: entry.provider + ":" + entry.model, value: entry.model }, entry.model)
+        )
+      )
+    ),
+    createElement(
+      "div",
+      { style: { display: "flex", alignItems: "center", gap: "12px" } },
+      createElement("button", {
+        type: "button",
+        "data-router-policy-save": "",
+        onClick: save,
+        style: {
+          padding: "6px 14px",
+          borderRadius: "6px",
+          border: "1px solid rgba(127,127,127,0.35)",
+          background: "transparent",
+          color: "inherit",
+          font: "inherit",
+          fontSize: "13px",
+          cursor: "pointer"
+        }
+      }, "Save"),
+      status === null ? null : createElement("span", { style: { fontSize: "12px", opacity: 0.7 } }, status)
+    )
+  )
+}
 
 const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } }) => {
   const sessionId = props.sessionId ?? props.session?.id ?? null

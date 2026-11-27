@@ -397,6 +397,52 @@ export function apply(ctx, config = {}) {
     } else {
       webCtx.webServer.register(sessionRoutingRoute)
     }
+
+    const policyHandler = async (req, res) => {
+      const rejection = authorize(req)
+      if (rejection === 401 || rejection === 403) {
+        res.writeHead(rejection, { "content-type": "text/plain; charset=utf-8", [AUTH_HEADER]: authLabel() })
+        res.end(rejection === 401 ? "unauthorized" : "forbidden")
+        return
+      }
+      if (req.method === "GET") {
+        respondJson(res, 200, { policy: runtime.get() })
+        return
+      }
+      if (req.method === "POST") {
+        let body
+        try {
+          body = await readSessionJson(req)
+        } catch {
+          respondJson(res, 400, { ok: false, error: { field: "body", message: "invalid JSON body" } })
+          return
+        }
+        const source = body !== null && typeof body === "object" ? body : {}
+        if (!Number.isInteger(source.expectedRev)) {
+          respondJson(res, 400, { ok: false, error: { field: "expectedRev", message: "expectedRev must be an integer" } })
+          return
+        }
+        const result = runtime.write(source.patch !== null && typeof source.patch === "object" ? source.patch : {}, source.expectedRev)
+        if (result.conflict === true) {
+          respondJson(res, 409, { ok: false, conflict: true, policy: result.current })
+          return
+        }
+        if (result.invalid === true) {
+          respondJson(res, 400, { ok: false, error: { field: result.field ?? "patch", message: "invalid policy value" } })
+          return
+        }
+        respondJson(res, 200, { ok: true, policy: result.policy })
+        return
+      }
+      res.writeHead(405, { "content-type": "text/plain; charset=utf-8", allow: "GET, POST", [AUTH_HEADER]: authLabel() })
+      res.end()
+    }
+    const policyRoute = { kind: "exact", path: "/api/router/policy", handler: policyHandler }
+    if (typeof webCtx.effect === "function") {
+      webCtx.effect(() => webCtx.webServer.register(policyRoute), "router: /api/router/policy")
+    } else {
+      webCtx.webServer.register(policyRoute)
+    }
   }
   if (typeof ctx.inject === "function") {
     ctx.inject(["webServer"], (webCtx) => mountEvidenceRoutes(webCtx))
