@@ -14253,8 +14253,17 @@ function readOptions(el) {
 // vendor/ui-sdk-web/dist/entries/select.js
 defineSelectElements();
 
-// packages/plugin/client/RouterPage.ts
+// packages/plugin/client/RouterIcon.ts
 var import_react = require("react");
+var RouterIcon = () => (0, import_react.createElement)(
+  "svg",
+  { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
+  (0, import_react.createElement)("rect", { x: 1.5, y: 1.5, width: 13, height: 13, rx: 3, stroke: "currentColor", strokeWidth: 1.2 }),
+  (0, import_react.createElement)("path", { d: "M4.5 5.5h7M4.5 8h7M4.5 10.5h4", stroke: "currentColor", strokeWidth: 1.2, strokeLinecap: "round" })
+);
+
+// packages/plugin/client/RouterPage.ts
+var import_react2 = require("react");
 
 // vendor/effect/dist/Pipeable.js
 var pipeArguments = (self, args2) => {
@@ -14542,97 +14551,97 @@ var hash = (self) => {
         }
         visitedObjects.add(self);
         const seen2 = backEdges;
-        let h2;
+        let h3;
         try {
           if (isHash(self)) {
-            h2 = self[symbol]();
+            h3 = self[symbol]();
           } else if (typeof self === "function") {
-            h2 = random(self);
+            h3 = random(self);
           } else if (kind >= 7) {
             const bytes2 = toBytes(self, kind);
-            h2 = bytes2 === void 0 ? random(self) : hashIndexed(bytes2);
+            h3 = bytes2 === void 0 ? random(self) : hashIndexed(bytes2);
           } else if (kind >= 5) {
-            h2 = hashIndexed(self);
+            h3 = hashIndexed(self);
           } else if (kind === 3) {
-            h2 = hashMap(self);
+            h3 = hashMap(self);
           } else if (kind === 4) {
-            h2 = hashSet(self);
+            h3 = hashSet(self);
           } else {
-            h2 = structure(self);
+            h3 = structure(self);
           }
         } finally {
           visitedObjects.delete(self);
         }
         if (seen2 === backEdges) {
-          hashCache.set(self, h2);
+          hashCache.set(self, h3);
         }
-        return h2;
+        return h3;
       }
     }
   }
   return optimize(mix(string(String(self))));
 };
 var random = (self) => {
-  let h2 = randomHashCache.get(self);
-  if (h2 === void 0) {
-    randomHashCache.set(self, h2 = optimize(Math.random() * 4294967296 | 0));
+  let h3 = randomHashCache.get(self);
+  if (h3 === void 0) {
+    randomHashCache.set(self, h3 = optimize(Math.random() * 4294967296 | 0));
   }
-  return h2;
+  return h3;
 };
-var mix = (h2) => {
-  h2 ^= h2 >>> 16;
-  h2 = Math.imul(h2, 2246822507);
-  h2 ^= h2 >>> 13;
-  h2 = Math.imul(h2, 3266489909);
-  return h2 ^ h2 >>> 16;
+var mix = (h3) => {
+  h3 ^= h3 >>> 16;
+  h3 = Math.imul(h3, 2246822507);
+  h3 ^= h3 >>> 13;
+  h3 = Math.imul(h3, 3266489909);
+  return h3 ^ h3 >>> 16;
 };
 var combine = /* @__PURE__ */ dual(2, (self, b) => mix(Math.imul(self, 2654435761) + Math.imul(b, 2246822507)));
 var optimize = (n) => n & 3221225471 | n >>> 1 & 1073741824;
 var isHash = (u) => hasProperty(u, symbol) && typeof u[symbol] === "function";
 var float64 = /* @__PURE__ */ new DataView(/* @__PURE__ */ new ArrayBuffer(8));
 var number = (n) => {
-  const h2 = n | 0;
-  if (h2 === n) {
-    return optimize(h2);
+  const h3 = n | 0;
+  if (h3 === n) {
+    return optimize(h3);
   }
   float64.setFloat64(0, n !== n ? NaN : n);
   return optimize(combine(float64.getInt32(0), float64.getInt32(4)));
 };
 var string = (str) => {
-  let h2 = 5381, i = str.length;
+  let h3 = 5381, i = str.length;
   while (i) {
-    h2 = h2 * 33 ^ str.charCodeAt(--i);
+    h3 = h3 * 33 ^ str.charCodeAt(--i);
   }
-  return optimize(h2);
+  return optimize(h3);
 };
 var structureKeys = (o, keys3) => {
-  let h2 = 12289;
+  let h3 = 12289;
   for (const key5 of keys3) {
-    h2 ^= combine(hash(key5), hash(o[key5]));
+    h3 ^= combine(hash(key5), hash(o[key5]));
   }
-  return optimize(h2);
+  return optimize(h3);
 };
 var structure = (o) => structureKeys(o, getAllObjectKeys(o));
 var unordered = (seed, f) => (iter) => {
-  let h2 = seed;
+  let h3 = seed;
   for (const element2 of iter) {
-    h2 ^= f(element2);
+    h3 ^= f(element2);
   }
-  return optimize(h2);
+  return optimize(h3);
 };
 var array = (arr) => {
-  let h2 = 6151;
+  let h3 = 6151;
   for (const element2 of arr) {
-    h2 = combine(h2, hash(element2));
+    h3 = combine(h3, hash(element2));
   }
-  return optimize(h2);
+  return optimize(h3);
 };
 var hashIndexed = (arr) => {
-  let h2 = 6151;
+  let h3 = 6151;
   for (let i = 0; i < arr.length; i++) {
-    h2 = combine(h2, hash(arr[i]));
+    h3 = combine(h3, hash(arr[i]));
   }
-  return optimize(h2);
+  return optimize(h3);
 };
 var hashMap = /* @__PURE__ */ unordered(/* @__PURE__ */ string("Map"), ([k, v]) => combine(hash(k), hash(v)));
 var setSeed = /* @__PURE__ */ string("Set");
@@ -14787,10 +14796,10 @@ function compareHashed(self, that, hashOf, equivalent) {
   const groups = /* @__PURE__ */ new Map();
   let remaining2 = 0;
   for (const item of that) {
-    const h2 = hashOf(item);
-    const group = groups.get(h2);
+    const h3 = hashOf(item);
+    const group = groups.get(h3);
     if (group) group.push(item);
-    else groups.set(h2, [item]);
+    else groups.set(h3, [item]);
     remaining2++;
   }
   outer: for (const item of self) {
@@ -16629,11 +16638,11 @@ var fromIso = (input) => {
   if (match7 === null) {
     return none5();
   }
-  const [, sign2, w, d, h2, hf, m, mf, s, sf] = match7;
+  const [, sign2, w, d, h3, hf, m, mf, s, sf] = match7;
   if (hf !== void 0 && (m !== void 0 || s !== void 0) || mf !== void 0 && s !== void 0) {
     return none5();
   }
-  const total = parseIsoComponent(w, void 0, bigintNanosPerWeek) + parseIsoComponent(d, void 0, bigintNanosPerDay) + parseIsoComponent(h2, hf, bigintNanosPerHour) + parseIsoComponent(m, mf, bigintNanosPerMinute) + parseIsoComponent(s, sf, bigint1e9);
+  const total = parseIsoComponent(w, void 0, bigintNanosPerWeek) + parseIsoComponent(d, void 0, bigintNanosPerDay) + parseIsoComponent(h3, hf, bigintNanosPerHour) + parseIsoComponent(m, mf, bigintNanosPerMinute) + parseIsoComponent(s, sf, bigint1e9);
   const signed = sign2 === "-" ? -total : total;
   const ms = Number(signed / bigint1e6);
   return some2(signed % bigint1e6 === bigint0 && Number.isSafeInteger(ms) ? millis(ms) : nanos(signed));
@@ -23243,7 +23252,7 @@ var Poly1305 = class {
   process(data, offset, isLast = false) {
     const hibit = isLast ? 0 : 1 << 11;
     const {
-      h: h2,
+      h: h3,
       r
     } = this;
     const r0 = r[0];
@@ -23264,72 +23273,72 @@ var Poly1305 = class {
     const t5 = u8to16(data, offset + 10);
     const t6 = u8to16(data, offset + 12);
     const t7 = u8to16(data, offset + 14);
-    let h0 = h2[0] + (t0 & 8191);
-    let h1 = h2[1] + ((t0 >>> 13 | t1 << 3) & 8191);
-    let h22 = h2[2] + ((t1 >>> 10 | t2 << 6) & 8191);
-    let h3 = h2[3] + ((t2 >>> 7 | t3 << 9) & 8191);
-    let h4 = h2[4] + ((t3 >>> 4 | t4 << 12) & 8191);
-    let h5 = h2[5] + (t4 >>> 1 & 8191);
-    let h6 = h2[6] + ((t4 >>> 14 | t5 << 2) & 8191);
-    let h7 = h2[7] + ((t5 >>> 11 | t6 << 5) & 8191);
-    let h8 = h2[8] + ((t6 >>> 8 | t7 << 8) & 8191);
-    let h9 = h2[9] + (t7 >>> 5 | hibit);
+    let h0 = h3[0] + (t0 & 8191);
+    let h1 = h3[1] + ((t0 >>> 13 | t1 << 3) & 8191);
+    let h22 = h3[2] + ((t1 >>> 10 | t2 << 6) & 8191);
+    let h32 = h3[3] + ((t2 >>> 7 | t3 << 9) & 8191);
+    let h4 = h3[4] + ((t3 >>> 4 | t4 << 12) & 8191);
+    let h5 = h3[5] + (t4 >>> 1 & 8191);
+    let h6 = h3[6] + ((t4 >>> 14 | t5 << 2) & 8191);
+    let h7 = h3[7] + ((t5 >>> 11 | t6 << 5) & 8191);
+    let h8 = h3[8] + ((t6 >>> 8 | t7 << 8) & 8191);
+    let h9 = h3[9] + (t7 >>> 5 | hibit);
     let c = 0;
-    let d0 = c + h0 * r0 + h1 * (5 * r9) + h22 * (5 * r8) + h3 * (5 * r7) + h4 * (5 * r6);
+    let d0 = c + h0 * r0 + h1 * (5 * r9) + h22 * (5 * r8) + h32 * (5 * r7) + h4 * (5 * r6);
     c = d0 >>> 13;
     d0 &= 8191;
     d0 += h5 * (5 * r5) + h6 * (5 * r4) + h7 * (5 * r3) + h8 * (5 * r2) + h9 * (5 * r1);
     c += d0 >>> 13;
     d0 &= 8191;
-    let d1 = c + h0 * r1 + h1 * r0 + h22 * (5 * r9) + h3 * (5 * r8) + h4 * (5 * r7);
+    let d1 = c + h0 * r1 + h1 * r0 + h22 * (5 * r9) + h32 * (5 * r8) + h4 * (5 * r7);
     c = d1 >>> 13;
     d1 &= 8191;
     d1 += h5 * (5 * r6) + h6 * (5 * r5) + h7 * (5 * r4) + h8 * (5 * r3) + h9 * (5 * r2);
     c += d1 >>> 13;
     d1 &= 8191;
-    let d2 = c + h0 * r2 + h1 * r1 + h22 * r0 + h3 * (5 * r9) + h4 * (5 * r8);
+    let d2 = c + h0 * r2 + h1 * r1 + h22 * r0 + h32 * (5 * r9) + h4 * (5 * r8);
     c = d2 >>> 13;
     d2 &= 8191;
     d2 += h5 * (5 * r7) + h6 * (5 * r6) + h7 * (5 * r5) + h8 * (5 * r4) + h9 * (5 * r3);
     c += d2 >>> 13;
     d2 &= 8191;
-    let d3 = c + h0 * r3 + h1 * r2 + h22 * r1 + h3 * r0 + h4 * (5 * r9);
+    let d3 = c + h0 * r3 + h1 * r2 + h22 * r1 + h32 * r0 + h4 * (5 * r9);
     c = d3 >>> 13;
     d3 &= 8191;
     d3 += h5 * (5 * r8) + h6 * (5 * r7) + h7 * (5 * r6) + h8 * (5 * r5) + h9 * (5 * r4);
     c += d3 >>> 13;
     d3 &= 8191;
-    let d4 = c + h0 * r4 + h1 * r3 + h22 * r2 + h3 * r1 + h4 * r0;
+    let d4 = c + h0 * r4 + h1 * r3 + h22 * r2 + h32 * r1 + h4 * r0;
     c = d4 >>> 13;
     d4 &= 8191;
     d4 += h5 * (5 * r9) + h6 * (5 * r8) + h7 * (5 * r7) + h8 * (5 * r6) + h9 * (5 * r5);
     c += d4 >>> 13;
     d4 &= 8191;
-    let d5 = c + h0 * r5 + h1 * r4 + h22 * r3 + h3 * r2 + h4 * r1;
+    let d5 = c + h0 * r5 + h1 * r4 + h22 * r3 + h32 * r2 + h4 * r1;
     c = d5 >>> 13;
     d5 &= 8191;
     d5 += h5 * r0 + h6 * (5 * r9) + h7 * (5 * r8) + h8 * (5 * r7) + h9 * (5 * r6);
     c += d5 >>> 13;
     d5 &= 8191;
-    let d6 = c + h0 * r6 + h1 * r5 + h22 * r4 + h3 * r3 + h4 * r2;
+    let d6 = c + h0 * r6 + h1 * r5 + h22 * r4 + h32 * r3 + h4 * r2;
     c = d6 >>> 13;
     d6 &= 8191;
     d6 += h5 * r1 + h6 * r0 + h7 * (5 * r9) + h8 * (5 * r8) + h9 * (5 * r7);
     c += d6 >>> 13;
     d6 &= 8191;
-    let d7 = c + h0 * r7 + h1 * r6 + h22 * r5 + h3 * r4 + h4 * r3;
+    let d7 = c + h0 * r7 + h1 * r6 + h22 * r5 + h32 * r4 + h4 * r3;
     c = d7 >>> 13;
     d7 &= 8191;
     d7 += h5 * r2 + h6 * r1 + h7 * r0 + h8 * (5 * r9) + h9 * (5 * r8);
     c += d7 >>> 13;
     d7 &= 8191;
-    let d8 = c + h0 * r8 + h1 * r7 + h22 * r6 + h3 * r5 + h4 * r4;
+    let d8 = c + h0 * r8 + h1 * r7 + h22 * r6 + h32 * r5 + h4 * r4;
     c = d8 >>> 13;
     d8 &= 8191;
     d8 += h5 * r3 + h6 * r2 + h7 * r1 + h8 * r0 + h9 * (5 * r9);
     c += d8 >>> 13;
     d8 &= 8191;
-    let d9 = c + h0 * r9 + h1 * r8 + h22 * r7 + h3 * r6 + h4 * r5;
+    let d9 = c + h0 * r9 + h1 * r8 + h22 * r7 + h32 * r6 + h4 * r5;
     c = d9 >>> 13;
     d9 &= 8191;
     d9 += h5 * r4 + h6 * r3 + h7 * r2 + h8 * r1 + h9 * r0;
@@ -23340,42 +23349,42 @@ var Poly1305 = class {
     d0 = c & 8191;
     c = c >>> 13;
     d1 += c;
-    h2[0] = d0;
-    h2[1] = d1;
-    h2[2] = d2;
-    h2[3] = d3;
-    h2[4] = d4;
-    h2[5] = d5;
-    h2[6] = d6;
-    h2[7] = d7;
-    h2[8] = d8;
-    h2[9] = d9;
+    h3[0] = d0;
+    h3[1] = d1;
+    h3[2] = d2;
+    h3[3] = d3;
+    h3[4] = d4;
+    h3[5] = d5;
+    h3[6] = d6;
+    h3[7] = d7;
+    h3[8] = d8;
+    h3[9] = d9;
   }
   finalize() {
     const {
-      h: h2,
+      h: h3,
       pad
     } = this;
     const g = new Uint16Array(10);
-    let c = h2[1] >>> 13;
-    h2[1] &= 8191;
+    let c = h3[1] >>> 13;
+    h3[1] &= 8191;
     for (let i = 2; i < 10; i++) {
-      h2[i] += c;
-      c = h2[i] >>> 13;
-      h2[i] &= 8191;
+      h3[i] += c;
+      c = h3[i] >>> 13;
+      h3[i] &= 8191;
     }
-    h2[0] += c * 5;
-    c = h2[0] >>> 13;
-    h2[0] &= 8191;
-    h2[1] += c;
-    c = h2[1] >>> 13;
-    h2[1] &= 8191;
-    h2[2] += c;
-    g[0] = h2[0] + 5;
+    h3[0] += c * 5;
+    c = h3[0] >>> 13;
+    h3[0] &= 8191;
+    h3[1] += c;
+    c = h3[1] >>> 13;
+    h3[1] &= 8191;
+    h3[2] += c;
+    g[0] = h3[0] + 5;
     c = g[0] >>> 13;
     g[0] &= 8191;
     for (let i = 1; i < 10; i++) {
-      g[i] = h2[i] + c;
+      g[i] = h3[i] + c;
       c = g[i] >>> 13;
       g[i] &= 8191;
     }
@@ -23383,20 +23392,20 @@ var Poly1305 = class {
     let mask2 = (c ^ 1) - 1;
     for (let i = 0; i < 10; i++) g[i] &= mask2;
     mask2 = ~mask2;
-    for (let i = 0; i < 10; i++) h2[i] = h2[i] & mask2 | g[i];
-    h2[0] = (h2[0] | h2[1] << 13) & 65535;
-    h2[1] = (h2[1] >>> 3 | h2[2] << 10) & 65535;
-    h2[2] = (h2[2] >>> 6 | h2[3] << 7) & 65535;
-    h2[3] = (h2[3] >>> 9 | h2[4] << 4) & 65535;
-    h2[4] = (h2[4] >>> 12 | h2[5] << 1 | h2[6] << 14) & 65535;
-    h2[5] = (h2[6] >>> 2 | h2[7] << 11) & 65535;
-    h2[6] = (h2[7] >>> 5 | h2[8] << 8) & 65535;
-    h2[7] = (h2[8] >>> 8 | h2[9] << 5) & 65535;
-    let f = h2[0] + pad[0];
-    h2[0] = f & 65535;
+    for (let i = 0; i < 10; i++) h3[i] = h3[i] & mask2 | g[i];
+    h3[0] = (h3[0] | h3[1] << 13) & 65535;
+    h3[1] = (h3[1] >>> 3 | h3[2] << 10) & 65535;
+    h3[2] = (h3[2] >>> 6 | h3[3] << 7) & 65535;
+    h3[3] = (h3[3] >>> 9 | h3[4] << 4) & 65535;
+    h3[4] = (h3[4] >>> 12 | h3[5] << 1 | h3[6] << 14) & 65535;
+    h3[5] = (h3[6] >>> 2 | h3[7] << 11) & 65535;
+    h3[6] = (h3[7] >>> 5 | h3[8] << 8) & 65535;
+    h3[7] = (h3[8] >>> 8 | h3[9] << 5) & 65535;
+    let f = h3[0] + pad[0];
+    h3[0] = f & 65535;
     for (let i = 1; i < 8; i++) {
-      f = (h2[i] + pad[i] | 0) + (f >>> 16) | 0;
-      h2[i] = f & 65535;
+      f = (h3[i] + pad[i] | 0) + (f >>> 16) | 0;
+      h3[i] = f & 65535;
     }
     clean(g);
   }
@@ -23435,7 +23444,7 @@ var Poly1305 = class {
     this.finished = true;
     const {
       buffer: buffer2,
-      h: h2
+      h: h3
     } = this;
     let {
       pos
@@ -23448,8 +23457,8 @@ var Poly1305 = class {
     this.finalize();
     let opos = 0;
     for (let i = 0; i < 8; i++) {
-      out[opos++] = h2[i] >>> 0;
-      out[opos++] = h2[i] >>> 8;
+      out[opos++] = h3[i] >>> 0;
+      out[opos++] = h3[i] >>> 8;
     }
   }
   digest() {
@@ -23581,21 +23590,21 @@ var xchacha20 = /* @__PURE__ */ createCipher(chachaCore, {
   allowShortKeys: false
 });
 var ZEROS16 = /* @__PURE__ */ new Uint8Array(16);
-var updatePadded = (h2, msg) => {
-  h2.update(msg);
+var updatePadded = (h3, msg) => {
+  h3.update(msg);
   const leftover = msg.length % 16;
-  if (leftover) h2.update(ZEROS16.subarray(leftover));
+  if (leftover) h3.update(ZEROS16.subarray(leftover));
 };
 var ZEROS32 = /* @__PURE__ */ new Uint8Array(32);
 function computeTag(fn3, key5, nonce, ciphertext, AAD) {
   if (AAD !== void 0) abytes(AAD, void 0, "AAD");
   const authKey = fn3(key5, nonce, ZEROS32);
   const lengths = u64Lengths(ciphertext.length, AAD ? AAD.length : 0, true);
-  const h2 = new Poly1305(authKey);
-  if (AAD) updatePadded(h2, AAD);
-  updatePadded(h2, ciphertext);
-  h2.update(lengths);
-  const res = h2.digest();
+  const h3 = new Poly1305(authKey);
+  if (AAD) updatePadded(h3, AAD);
+  updatePadded(h3, ciphertext);
+  h3.update(lengths);
+  const res = h3.digest();
   clean(authKey, lengths);
   return res;
 }
@@ -25020,27 +25029,27 @@ function mergeLeaves(edit, shift, hash1, node1, hash2, node2) {
 var hashMapSeed = /* @__PURE__ */ string("HashMap");
 var entryHash2 = (key5, value3) => combine(hash(key5), hash(value3));
 var childrenHash = (children3) => {
-  let h2 = 0;
+  let h3 = 0;
   for (let i = 0; i < children3.length; i++) {
     const child = children3[i];
-    if (child) h2 ^= child.subtreeHash();
+    if (child) h3 ^= child.subtreeHash();
   }
-  return h2;
+  return h3;
 };
 var Node2 = class {
   canEdit(edit) {
     return this.edit === edit;
   }
   subtreeHash() {
-    let h2 = this._hash;
-    if (h2 === void 0) {
+    let h3 = this._hash;
+    if (h3 === void 0) {
       const seen2 = backEdges;
-      h2 = this.computeHash();
+      h3 = this.computeHash();
       if (seen2 === backEdges) {
-        this._hash = h2;
+        this._hash = h3;
       }
     }
-    return h2;
+    return h3;
   }
 };
 var EmptyNode = class extends Node2 {
@@ -25219,12 +25228,12 @@ var CollisionNode = class _CollisionNode extends Node2 {
     return new _CollisionNode(edit, this.hash, newEntries);
   }
   computeHash() {
-    let h2 = 0;
+    let h3 = 0;
     const entries3 = this.entries;
     for (let i = 0; i < entries3.length; i++) {
-      h2 ^= entryHash2(entries3[i][0], entries3[i][1]);
+      h3 ^= entryHash2(entries3[i][0], entries3[i][1]);
     }
-    return h2;
+    return h3;
   }
 };
 var IndexedNode = class _IndexedNode extends Node2 {
@@ -33216,10 +33225,10 @@ var Ipv6Proto = {
   },
   [symbol]() {
     const self = ipv6Words(this);
-    let h2 = combine(ipv6HashSeed, self.w0 | 0);
-    h2 = combine(h2, self.w1 | 0);
-    h2 = combine(h2, self.w2 | 0);
-    return optimize(combine(h2, self.w3 | 0));
+    let h3 = combine(ipv6HashSeed, self.w0 | 0);
+    h3 = combine(h3, self.w1 | 0);
+    h3 = combine(h3, self.w2 | 0);
+    return optimize(combine(h3, self.w3 | 0));
   },
   toString() {
     return formatIp(this);
@@ -42295,7 +42304,7 @@ var HeadlessProto = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Object.create(
 });
 var makeComponent = (proto, fields2) => {
   const keeps = proto === Proto9;
-  const component2 = (h2, options) => make24(component2, options, keeps ? h2["~alive"] : void 0);
+  const component2 = (h3, options) => make24(component2, options, keeps ? h3["~alive"] : void 0);
   Object.setPrototypeOf(component2, proto);
   for (const key5 of Object.keys(fields2)) {
     Object.defineProperty(component2, key5, {
@@ -42390,21 +42399,21 @@ var finish = (definition, options) => {
     init: (props) => toNext(options.init(makeInit(props))),
     update: (model, msg, props, results2, shared3) => toNext(updateFn(makeUpdate(model, props, open3(model, props, results2), shared3 === void 0 ? unsupplied2 : typeof shared3 === "function" ? values2(definition.name, reads2, shared3) : shared3, msg, component2), msg)),
     view: view2 === void 0 ? void 0 : readsPathLazily((model, props, running2, results2, path, shared3, lazy) => {
-      const h2 = makeHelper(props, elements2, running2, path ?? "/" + definition.name, lazy);
-      if (definition.slots.length > 0) h2.slots = outlets;
+      const h3 = makeHelper(props, elements2, running2, path ?? "/" + definition.name, lazy);
+      if (definition.slots.length > 0) h3.slots = outlets;
       if (bound !== void 0) {
         const context4 = bound.context(model, props, results2);
-        h2.queries = context4.queries;
-        h2.previous = context4.previous;
-        h2.patched = context4.patched;
+        h3.queries = context4.queries;
+        h3.previous = context4.previous;
+        h3.patched = context4.patched;
       }
       if (reads2.length > 0) {
-        h2.reads = values2(definition.name, reads2, shared3);
+        h3.reads = values2(definition.name, reads2, shared3);
       }
       const lazies = lazy?.lazy;
       lazies?.begin();
       try {
-        const node = toNode(view2(h2, model));
+        const node = toNode(view2(h3, model));
         lazies?.end();
         return node;
       } catch (error) {
@@ -46260,24 +46269,24 @@ var Overview = OverviewDef.make({
     }),
     Dismissed: ($) => $.evolve({ open: false, draft: $.model.policy.subagentScope })
   },
-  view: (h2, model) => {
+  view: (h3, model) => {
     const fragments = project(model.policy, { editableKeys: ["subagentScope"] });
     const statements = /* @__PURE__ */ new Map();
     for (const fragment of fragments) {
       const current2 = statements.get(fragment.statement) ?? [];
       statements.set(fragment.statement, [...current2, fragment]);
     }
-    return h2.div.class("router-overview").style({ background: "#FFFFFF", color: "#111111", minHeight: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
+    return h3.div.class("router-overview").style({ background: "#FFFFFF", color: "#111111", minHeight: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
       ...[...statements.values()].map(
-        (parts2) => h2.p.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111" }).children(
+        (parts2) => h3.p.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111" }).children(
           ...parts2.map(
-            (fragment) => fragment.kind === "text" || !fragment.editable ? h2.span(fragment.text) : h2.button.style({ font: "inherit", color: "inherit", background: "#FFFFFF", border: "1px solid #111111", borderRadius: "4px", padding: "1px 7px", cursor: "pointer" }).attr("type", "button").attr("aria-label", `Subagent scope: ${fragment.text}`).attr("aria-haspopup", "menu").attr("aria-controls", "router-scope-menu").attr("aria-expanded", model.open ? "true" : "false").on("click", OverviewMessage.ClickedScope()).children(fragment.text)
+            (fragment) => fragment.kind === "text" || !fragment.editable ? h3.span(fragment.text) : h3.button.style({ font: "inherit", color: "inherit", background: "#FFFFFF", border: "1px solid #111111", borderRadius: "4px", padding: "1px 7px", cursor: "pointer" }).attr("type", "button").attr("aria-label", `Subagent scope: ${fragment.text}`).attr("aria-haspopup", "menu").attr("aria-controls", "router-scope-menu").attr("aria-expanded", model.open ? "true" : "false").on("click", OverviewMessage.ClickedScope()).children(fragment.text)
           )
         )
       ),
-      model.open && h2.div.class("router-overlay").attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),
-      model.open && h2.div.class("router-menu").style({ position: "absolute", top: "220px", left: "0", zIndex: "10", width: "360px", background: "#FFFFFF", color: "#111111", border: "1px solid #111111", borderRadius: "8px", padding: "6px", boxShadow: "0 14px 34px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.05)" }).attr("id", "router-scope-menu").children(
-        ScopeSelect(h2).attr("aria-label", "Subagent scope").style({ display: "block", width: "100%" }).items([
+      model.open && h3.div.class("router-overlay").attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),
+      model.open && h3.div.class("router-menu").style({ position: "absolute", top: "220px", left: "0", zIndex: "10", width: "360px", background: "#FFFFFF", color: "#111111", border: "1px solid #111111", borderRadius: "8px", padding: "6px", boxShadow: "0 14px 34px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.05)" }).attr("id", "router-scope-menu").children(
+        ScopeSelect(h3).attr("aria-label", "Subagent scope").style({ display: "block", width: "100%" }).items([
           { value: "localAndRemote", label: "Local and remote models" },
           { value: "localOnly", label: "Local models only" },
           { value: "remoteOnly", label: "Remote models only" }
@@ -46285,14 +46294,14 @@ var Overview = OverviewDef.make({
           "valuechange",
           ({ value: value3 }) => OverviewMessage.ChangedScope({ scope: value3 ?? model.policy.subagentScope })
         ).children(
-          h2.el("ui-select-trigger").children(
-            h2.el("button").attr("type", "button").attr("aria-label", "Subagent scope").children(h2.el("ui-select-value"))
+          h3.el("ui-select-trigger").children(
+            h3.el("button").attr("type", "button").attr("aria-label", "Subagent scope").children(h3.el("ui-select-value"))
           ),
-          h2.el("ui-select-content").children(h2.el("ui-select-list"))
+          h3.el("ui-select-content").children(h3.el("ui-select-list"))
         ),
-        h2.div.class("router-menu-footer").style({ display: "flex", gap: "6px", borderTop: "1px solid #EAEAE8", marginTop: "4px", paddingTop: "6px" }).children(
-          h2.button.attr("type", "button").on("click", OverviewMessage.ClickedSave()).children("Save scope"),
-          h2.button.attr("type", "button").on("click", OverviewMessage.Dismissed()).children("Cancel")
+        h3.div.class("router-menu-footer").style({ display: "flex", gap: "6px", borderTop: "1px solid #EAEAE8", marginTop: "4px", paddingTop: "6px" }).children(
+          h3.button.attr("type", "button").on("click", OverviewMessage.ClickedSave()).children("Save scope"),
+          h3.button.attr("type", "button").on("click", OverviewMessage.Dismissed()).children("Cancel")
         )
       )
     );
@@ -46319,8 +46328,8 @@ var mountRouter = (container) => {
 
 // packages/plugin/client/RouterPage.ts
 var RouterPage = () => {
-  const host = (0, import_react.useRef)(null);
-  (0, import_react.useEffect)(() => {
+  const host = (0, import_react2.useRef)(null);
+  (0, import_react2.useEffect)(() => {
     const element2 = host.current;
     if (element2 === null) return;
     const mounted = mountRouter(element2);
@@ -46329,7 +46338,7 @@ var RouterPage = () => {
       element2.replaceChildren();
     };
   }, []);
-  return (0, import_react.createElement)("div", { ref: host, "data-router-root": "" });
+  return (0, import_react2.createElement)("div", { ref: host, "data-router-root": "" });
 };
 
 // packages/plugin/client/index.ts
@@ -46349,7 +46358,7 @@ function apply2(ctx) {
     "sidebar.panellist",
     () => slots.register(
       { name: "sidebar.panellist", id: "router", order: 20, label: "Router" },
-      RouterPage
+      RouterIcon
     )
   );
   tryInject(

@@ -1,4 +1,5 @@
 import "@ui-sdk/web/select"
+import { RouterIcon } from "./RouterIcon.ts"
 import { RouterPage } from "./RouterPage.ts"
 
 export const name = "router"
@@ -19,7 +20,7 @@ export function apply(ctx: any) {
   tryInject("sidebar.panellist", () =>
     slots.register(
       { name: "sidebar.panellist", id: "router", order: 20, label: "Router" },
-      RouterPage
+      RouterIcon
     )
   )
   tryInject("main", () =>
