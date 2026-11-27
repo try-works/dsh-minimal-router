@@ -32,7 +32,8 @@
         "states": "HMQ-0"
       },
       "R2c": "IT8-0",
-      "R7c": "IUI-0"
+      "R7c": "IUI-0",
+      "R6b": "IXP-0"
     },
     "t1Card": "GHS-0"
   },
@@ -1505,5 +1506,12 @@
     "fix": "desktop cordis.patch.yml llm-deepseek streamIdleTimeoutMs 1800000 + restored agent-default-model deepseek-official/deepseek-v4-pro",
     "status": "applied; pending DSH restart verification",
     "note": "Effective value was 300000; profile override added last. Root cause (compaction) left alone."
+  },
+  "reviewRegister": {
+    "board": "IXP-0",
+    "verdicts": 2,
+    "latest": "approve",
+    "reviewer": "run5-reviewer",
+    "commit": "13e524b"
   }
 }
