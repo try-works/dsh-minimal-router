@@ -314,13 +314,18 @@ export const createRouteApplication = (options = {}) => {
   }
 
   const decisionForCache = (agent) => {
+    const { policy, error } = policyInput()
+    const scoped = policyForAgent(policy, agent)
+    if (error !== null) {
+      return { decision: policyFailureDecision(scoped, error), policy, policyError: error, telemetry: null, telemetryError: null }
+    }
+    // Scope is the first gate, even when telemetry failed. Otherwise a
+    // remoteOnly main agent records a telemetry reason and a scope gate.
+    if (scoped.subagentScope === "remoteOnly") {
+      return { decision: decide(scoped, null), policy, policyError: null, telemetry: null, telemetryError: null }
+    }
     const telemetry = cache.peek()
     if (telemetry === null && cache.error() !== null) {
-      const { policy, error } = policyInput()
-      const scoped = policyForAgent(policy, agent)
-      if (error !== null) {
-        return { decision: policyFailureDecision(scoped, error), policy, policyError: error, telemetry: null, telemetryError: null }
-      }
       return {
         decision: telemetryFailureDecision(scoped, cache.error()),
         policy,

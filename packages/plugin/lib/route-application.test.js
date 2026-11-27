@@ -390,6 +390,32 @@ test("route application: cached telemetry failure falls back remote with the fai
   assert.equal(row.applied, true)
 })
 
+test("route application: remoteOnly scope reason wins over cached telemetry failure (F2)", async () => {
+  const { agent, calls } = makeAgent(undefined, { header: {} })
+  const { app, runtime } = makeApp({
+    prime: null,
+    resolveAgent: () => agent,
+    policy: { ...initialPolicy(), mainScope: "remoteOnly" },
+    readTelemetry: async () => {
+      const error = new Error("connection refused")
+      error.kind = "network"
+      throw error
+    }
+  })
+  await app.refreshTelemetry()
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-v4-pro" }])
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.decision, "remote")
+  assert.equal(row.gate, "scope")
+  assert.equal(row.scope, "remoteOnly")
+  assert.match(row.reason, /remoteOnly scope only permits remote/)
+})
+
 test("route application: a throwing model.select is recorded as not applied, not faked", async () => {
   const { agent } = makeAgent(undefined, { throwOnSelect: true })
   const { app, runtime, warnings } = makeApp({ resolveAgent: () => agent })
