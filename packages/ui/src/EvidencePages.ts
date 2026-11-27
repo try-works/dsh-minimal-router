@@ -38,11 +38,6 @@ const PANEL = "#FAFAF9"
 
 const PageCss = `
 .router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 40px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; max-width: 100%; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
-.router-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
-.router-title-left { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
-.router-title { font-size: 26px; line-height: 30px; letter-spacing: -0.02em; font-weight: 400; color: ${INK}; white-space: pre-wrap; }
-.router-title-meta { font-family: ${MONO}; font-size: 10px; line-height: 12px; color: ${MUTED}; white-space: nowrap; }
-.router-title-note { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${FOOT}; white-space: nowrap; }
 .router-kpis { display: flex; flex-wrap: wrap; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 14px; }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 4px; padding-inline: 18px; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
@@ -194,8 +189,6 @@ const PageCss = `
 
 @media (max-width: 760px) {
   .router-page { padding: 18px 20px 0; min-height: calc(100vh - 52px); gap: 14px; }
-  .router-title { font-size: 24px; line-height: 28px; }
-  .router-title-meta { font-size: 9px; }
   .router-kpis { flex-wrap: wrap; padding-block: 12px; }
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
   .router-kpi:nth-child(odd) { padding-right: 12px; }
@@ -238,20 +231,6 @@ const PageCss = `
 `
 
 const Styles = <Msg>(h: Html.H<Msg>) => h.el("style").children(PageCss)
-
-const TitleRow = <Msg>(
-  h: Html.H<Msg>,
-  title: string,
-  meta: string,
-  note: string
-) =>
-  h.div.class("router-title-row").children(
-    h.div.class("router-title-left").children(
-      h.div.class("router-title").children(title),
-      h.div.class("router-title-meta").children(meta)
-    ),
-    h.div.class("router-title-note").children(note)
-  )
 
 const Kpis = <Msg>(
   h: Html.H<Msg>,
@@ -369,7 +348,7 @@ export const EvidenceStatus = Html.component({
             : "The last read failed. The recovery action is on this card."
     return h.section.class("router-page").attr("data-evidence-state", state).children(
       Styles(h),
-      TitleRow(h, TAB_LABEL[tab], "read-only", "evidence · " + state),
+
       h.div.class("router-state").children(
         state === "loading"
           ? h.div.class("router-skeleton").children(
@@ -559,12 +538,6 @@ export const ModelsPage = Html.component({
     const waiting = snapshot?.activity.waitingRequests ?? 0
     return h.section.class("router-page").children(
       Styles(h),
-      TitleRow(
-        h,
-        "Models",
-        `${localCount} resident · ${remoteCount} remote`,
-        "read-only"
-      ),
       Kpis(h, [
         {
           label: "Pool",
@@ -721,12 +694,6 @@ export const RoutingPage = Html.component({
     const max = snapshot?.activity.memoryMaxBytes ?? 0
     return h.section.class("router-page").children(
       Styles(h),
-      TitleRow(
-        h,
-        "Routing",
-        `read-only · policy r${policy.rev}`,
-        `latest of ${rows.length} calls`
-      ),
       h.div.class("router-rule").children(),
       h.div.class("router-decision").children(
         h.div.class("router-decision-head").children(
@@ -923,7 +890,7 @@ export const ActivityPage = Html.component({
     const gateLabel = model.gate === null ? "All gates" : GATE_COPY[model.gate]?.name ?? model.gate
     return h.section.class("router-page").children(
       Styles(h),
-      TitleRow(h, "Activity", `${windowLabel} · read-only`, `${rows.length === 0 ? 0 : start + 1}–${Math.min(start + ACTIVITY_PAGE_SIZE, rows.length)} of ${rows.length}`),
+
       h.div.class("router-filters").children(
         FilterChip(h, model.window === "24h" ? "Last 24 h" : "All time", model.window === "24h", ActivityPageMessage.PickedActivityWindow({ window: model.window === "24h" ? "all" : "24h" })),
         FilterChip(h, decisionLabel, model.decision !== "all", ActivityPageMessage.PickedActivityDecision({ decision: nextDecision(model.decision) })),

@@ -3,7 +3,7 @@
   "specVersion": 3,
   "run": "05-m3-evidence-pages",
   "title": "M3 evidence pages — Models, Routing, Activity",
-  "status": "review",
+  "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
@@ -1272,7 +1272,7 @@
   ],
   "review": {
     "reviewer": "run5-reviewer",
-    "reviewerVerdict": "approve",
+    "reviewerVerdict": "revise",
     "reviewerEvidence": [
       "REV-01 revise",
       "REV-02 approve",
@@ -1324,7 +1324,8 @@
     "route-mapper fix e6b84fc recorded; desktop profile re-enable + live re-test pending.",
     "Second cause (stream idle timeout) patched in desktop profile; route-mapper live verified. S6 closed.",
     "REV-02 APPROVE; record cleanups N1/N2/N3 applied. Run 05 in Review awaiting Erik approval.",
-    "S5 summary done; S7 independent review APPROVE; awaiting Erik approval."
+    "S5 summary done; S7 independent review APPROVE; awaiting Erik approval.",
+    "Erik design review FAIL (4 comments): remove page titles; make rows interactive; Models empty live. Design gate reopened."
   ],
   "stateMachines": [
     {
@@ -1411,6 +1412,16 @@
         "empty-state headline copy drift vs HMQ-0",
         "390 footer below fold on 6-model live view"
       ]
+    },
+    "designReview": {
+      "status": "revise",
+      "reviewer": "Erik",
+      "findings": [
+        "no page titles anywhere (nav bar indicates page)",
+        "models rows must be interactive/clickable to verify",
+        "current Models page is empty (no local, no remote)"
+      ],
+      "at": "2026-11-28"
     }
   },
   "blockers": [

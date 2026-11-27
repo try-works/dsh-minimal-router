@@ -32,8 +32,6 @@ Object.assign(globalThis, {
 test("scene: models shows the local+remote catalog and the selected-model card", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(ModelsPage, { payload: fixtureModelsPayload() })
-    s.expect(Locator.text("Models")).toExist()
-    s.expect(Locator.text("3 resident · 2 remote")).toExist()
     s.expect(Locator.text("3 of 5")).toExist()
     s.expect(Locator.text("92 / 128")).toExist()
     s.expect(Locator.text("Llama 3.3 70B")).toExist()
@@ -48,8 +46,6 @@ test("scene: models shows the local+remote catalog and the selected-model card",
 test("scene: routing shows the current decision, gate order, bands and escapes", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(RoutingPage, { payload: fixtureRoutingPayload() })
-    s.expect(Locator.text("Routing")).toExist()
-    s.expect(Locator.text("read-only · policy r7")).toExist()
     s.expect(Locator.text("Refactor auth tests")).toExist()
     s.expect(Locator.text("Local · Llama 3.3 70B · 54 tps")).toExist()
     s.expect(Locator.text("APPLIED")).toExist()
@@ -64,8 +60,6 @@ test("scene: routing shows the current decision, gate order, bands and escapes",
 test("scene: activity filters the ledger, pages and joins the selected record", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(ActivityPage, { payload: fixtureActivityPayload() })
-    s.expect(Locator.text("Activity")).toExist()
-    s.expect(Locator.text("last 24 h · read-only")).toExist()
     s.expect(Locator.text("Requests")).toExist()
     s.expect(Locator.text("5 rows · page 1 of 1")).toExist()
     s.click(HtmlLocator.role("button", { name: /Search index backfill/ }))
