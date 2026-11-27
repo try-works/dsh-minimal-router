@@ -284,14 +284,7 @@ export function apply(ctx, config = {}) {
       await application.refreshTelemetry()
       return { ok: true, payload: evidenceAdapter.engine() }
     }
-    const onToggle = (body) => {
-      const source = body !== null && typeof body === "object" ? body : {}
-      if (typeof source.enabled !== "boolean") {
-        return { ok: false, status: 400, error: { field: "enabled", message: "enabled must be a boolean" } }
-      }
-      return { ok: true, payload: runtime.setEnabled(source.enabled) }
-    }
-    for (const route of createRouterRoutes(evidenceAdapter, { authorize, authLabel, onSave, onToggle })) {
+    for (const route of createRouterRoutes(evidenceAdapter, { authorize, authLabel, onSave })) {
       if (typeof webCtx.effect === "function") {
         webCtx.effect(() => webCtx.webServer.register(route), `router: ${route.path}`)
       } else {
@@ -416,7 +409,6 @@ export function apply(ctx, config = {}) {
   ctx.tools.register(definitions.router_policy)
   ctx.tools.register(definitions.router_ledger)
   ctx.tools.register(definitions.router_route)
-  ctx.tools.register(definitions.router_routing)
   ctx.on("agent/status", application.handleStatus)
   ctx.on("session/event", application.handleTurnStart)
   ctx.on("session/disposed", application.handleSessionDisposed)

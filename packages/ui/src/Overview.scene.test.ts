@@ -19,7 +19,7 @@ Object.assign(globalThis, {
 
 test("scene: opens the scope select list and commits a choice", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, enabled: false })
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy })
     s.expect(Locator.tag("ui-select")).toExist()
       .fireElement(ScopeSelect, Locator.tag("ui-select"), "valuechange", { value: "remoteOnly" })
     assert.ok(s)
@@ -28,7 +28,7 @@ test("scene: opens the scope select list and commits a choice", async () => {
 
 test("scene: the chip is a labelled select trigger", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, enabled: false })
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy })
     s.expect(Locator.tag("ui-select")).toExist()
   })))
 })
