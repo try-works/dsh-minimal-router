@@ -141,7 +141,7 @@ test("story: engine edits endpoint/key drafts, saves and requests a probe", asyn
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(EnginePage, { payload: fixtureEnginePayload() })
     assert.equal(s.model.endpointDraft, "127.0.0.1:8000/admin/api")
-    assert.equal(s.model.keyDraft, "••••••••••")
+    assert.equal(s.model.keyDraft, "")
     assert.equal(s.model.saved, false)
     s.send(EnginePageMessage.UpdatedEndpoint({ endpoint: "127.0.0.1:9000/admin/api" }))
     assert.equal(s.model.endpointDraft, "127.0.0.1:9000/admin/api")
