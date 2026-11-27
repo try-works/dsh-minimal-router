@@ -3,7 +3,7 @@
   "specVersion": 3,
   "run": "05-m3-evidence-pages",
   "title": "M3 evidence pages — Models, Routing, Activity",
-  "status": "in_progress",
+  "status": "review",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
@@ -209,7 +209,9 @@
         "EvidencePages.scene.test.ts",
         "evidence-client.test.ts"
       ],
-      "reviews": [],
+      "reviews": [
+        "REV-02"
+      ],
       "status": "partial",
       "note": "UI implemented; host per-model metrics missing -> shown as not captured. KV/quantization not captured by admin API; contextLength/sizeBytes/tps now shown."
     },
@@ -372,7 +374,9 @@
       "tests": [
         "scene routing"
       ],
-      "reviews": [],
+      "reviews": [
+        "REV-02"
+      ],
       "status": "partial",
       "note": "S3 page implemented; live visual verification pending."
     },
@@ -532,7 +536,9 @@
       "tests": [
         "scene activity"
       ],
-      "reviews": [],
+      "reviews": [
+        "REV-02"
+      ],
       "status": "partial",
       "note": "Filters/rows/record implemented; no live capture."
     },
@@ -693,7 +699,9 @@
         "evidence tests",
         "client tests"
       ],
-      "reviews": [],
+      "reviews": [
+        "REV-02"
+      ],
       "status": "partial",
       "note": "Shared contract implemented."
     },
@@ -829,7 +837,9 @@
       "tests": [
         "engine tests"
       ],
-      "reviews": [],
+      "reviews": [
+        "REV-02"
+      ],
       "status": "partial",
       "note": "Engine Save disabled; host writes out of scope. Engine Save disabled: no host write path; scope cut pending Erik approval."
     }
@@ -981,7 +991,7 @@
           "id": "S6-1",
           "text": "Separate DSH verification",
           "status": "done",
-          "note": "Route-mapper live re-test in separate instance pending; visual review approved but host behavior not separately verified.",
+          "note": "S6 closed; route-mapper live verified; stream idle timeout patched (pending DSH restart).",
           "evidence": [
             "route-mapper fix live in desktop session",
             "stream idle timeout patched",
@@ -1230,14 +1240,39 @@
         "scope cuts recorded",
         "roster/commands recorded",
         "route-mapper fix recorded"
+      ],
+      "date": "2026-11-28"
+    },
+    {
+      "id": "REV-02",
+      "reviewer": "run5-reviewer",
+      "scope": "Run 05 re-review after S6 closure",
+      "verdict": "approve",
+      "date": "2026-11-28",
+      "commit": "13e524b",
+      "findings": [
+        "N1 stale desktopProfile",
+        "N2 stale S6-1 note",
+        "N3 missing review date/register"
+      ],
+      "repairs": [
+        "N1/N2/N3 fixed in this commit"
       ]
     }
   ],
   "review": {
-    "reviewer": "",
-    "reviewerVerdict": "pending",
-    "reviewerEvidence": [],
-    "userApproval": "pending"
+    "reviewer": "run5-reviewer",
+    "reviewerVerdict": "approve",
+    "reviewerEvidence": [
+      "REV-01 revise",
+      "REV-02 approve",
+      "182/182",
+      "route-mapper live verified"
+    ],
+    "userApproval": "pending",
+    "reviewerScope": "Run 05 independent review",
+    "reviewerDate": "2026-11-28",
+    "reviewerCommit": "13e524b"
   },
   "verification": {
     "subagent": "run5-ui-reviewer",
@@ -1277,7 +1312,8 @@
     "Live UI visual review APPROVE (run5-ui-visual); two non-blocking copy/footer items recorded.",
     "Independent code review REV-01 REVISE: B1/B2 verification completeness; repairs recorded; S6 still open.",
     "route-mapper fix e6b84fc recorded; desktop profile re-enable + live re-test pending.",
-    "Second cause (stream idle timeout) patched in desktop profile; route-mapper live verified. S6 closed."
+    "Second cause (stream idle timeout) patched in desktop profile; route-mapper live verified. S6 closed.",
+    "REV-02 APPROVE; record cleanups N1/N2/N3 applied. Run 05 in Review awaiting Erik approval."
   ],
   "stateMachines": [
     {
@@ -1451,7 +1487,7 @@
       "route-application.test.js 2 regressions"
     ],
     "suite": "182/182",
-    "desktopProfile": "not re-enabled; backup package.json.bak-2026-11-27T14-57-01-390Z",
+    "desktopProfile": "re-enabled and verified (package.json bundles + package.json.bak-readd backup)",
     "liveReTest": "verified in desktop session by other agent 2026-11-28: ledger shows deepseek-official/deepseek-v4-pro; mtplx TRANSPORT gone."
   },
   "streamTimeoutFix": {
