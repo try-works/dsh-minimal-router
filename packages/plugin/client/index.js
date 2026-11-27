@@ -46433,6 +46433,9 @@ var FOOT = "#767676";
 var HAIRLINE = "#EAEAEA";
 var ROW_LINE = "#F0F0F0";
 var PANEL = "#FAFAF9";
+var CARD = "#DFDFDD";
+var DISABLED = "#D6D6D3";
+var DANGER = "#B42318";
 var PageCss = `
 .router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 40px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; max-width: 100%; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
 .router-kpis { display: flex; flex-wrap: wrap; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 14px; }
@@ -46625,6 +46628,68 @@ var PageCss = `
   .router-health { flex-direction: column; }
   .router-health-item { border-left: 0; padding: 8px 0; border-top: 1px solid ${ROW_LINE}; }
   .router-health-item:first-child { border-top: 0; padding-top: 0; }
+}
+
+/* === Canonical design system overrides (docs/DSH-UI-CANONICAL.md \xA71-\xA79) === */
+.router-page { padding: 32px; gap: 28px; max-width: 1180px; margin: 0 auto; min-height: calc(100vh - 44px); }
+.router-kpis { gap: 24px; padding-block: 20px; }
+.router-kpi { padding-inline: 0; gap: 6px; }
+.router-kpi:first-child { padding-left: 0; }
+.router-kpi-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: #555555; }
+.router-kpi-value { font-family: ${SANS}; font-size: 18px; line-height: 22px; font-variant-numeric: tabular-nums; color: ${INK}; }
+.router-kpi-sub { font-family: ${INTER}; font-size: 10.5px; line-height: 14px; color: #666666; }
+.router-th { font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${FAINT}; }
+.router-thead, .router-activity-head { height: 44px; }
+.router-row, .router-activity-row { min-height: 44px; }
+.router-model-name { font-size: 12.5px; line-height: 16px; font-weight: 500; }
+.router-state-cell, .router-role-cell, .router-num-cell, .router-context-cell { font-size: 10.5px; line-height: 14px; }
+.router-detail { flex: 0 0 264px; width: 264px; padding: 18px; border: 1px solid ${CARD}; background: ${PANEL}; }
+.router-detail-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: #555555; }
+.router-detail-title { font-size: 17px; line-height: 22px; font-weight: 500; }
+.router-kv-key { font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${FAINT}; }
+.router-kv-value { font-size: 12px; line-height: 16px; }
+.router-card { border: 1px solid ${CARD}; }
+.router-card-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
+.router-card-meta { font-family: ${MONO}; font-size: 12px; line-height: 16px; text-transform: none; letter-spacing: 0; color: ${MUTED}; }
+.router-field-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; color: ${MUTED}; }
+.router-input { border-color: ${CARD}; }
+.router-gates-head, .router-panel-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
+.router-gate-name { font-size: 12.5px; line-height: 16px; font-weight: 500; }
+.router-gate-meaning { font-size: 10.5px; line-height: 14px; }
+.router-gate-source { font-size: 12px; text-transform: none; letter-spacing: 0; color: #666666; }
+.router-state-title { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; }
+.router-state-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; text-transform: none; letter-spacing: 0; color: ${MUTED}; }
+.router-state-label[data-tone="error"] { color: ${DANGER}; }
+.router-state-message { font-size: 13px; line-height: 18px; }
+.router-footer-text { font-size: 10px; line-height: 13px; color: ${FOOT}; }
+.router-panel { flex: 0 0 340px; width: 340px; }
+.router-engine-grid { display: flex; flex-direction: column; gap: 16px; }
+.router-engine-columns { display: flex; gap: 24px; }
+.router-engine-columns > .router-card { flex: 1 1 0%; min-width: 0; }
+.router-segment-button { border-radius: 6px; }
+.router-segment-button[aria-disabled="true"] { border: 1px dashed ${DISABLED}; background: ${PANEL}; color: #767676; }
+.router-chip, .router-filter { border-radius: 4px; }
+.router-chip[aria-pressed="true"], .router-filter[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
+.router-button, .router-chip, .router-filter, .router-segment-button, .router-model-button, .router-pager-button { transition: opacity 120ms ease-out, transform 120ms ease-out; }
+.router-button:focus-visible, .router-chip:focus-visible, .router-filter:focus-visible, .router-segment-button:focus-visible, .router-model-button:focus-visible, .router-pager-button:focus-visible { outline: 2px solid ${INK}; outline-offset: 2px; }
+.router-applied { background: ${INK}; color: #FFFFFF; }
+.router-deferred { color: ${DANGER}; border-color: ${HAIRLINE}; }
+.router-activity-outcome[data-deferred="true"] { color: ${DANGER}; }
+.router-notice-tag { text-transform: none; letter-spacing: 0; }
+.router-engine-status { font-size: 12px; line-height: 16px; color: ${MUTED}; }
+.router-skeleton-line { background: ${HAIRLINE}; }
+.router-record { border-color: ${CARD}; }
+.router-export { border-color: ${CARD}; }
+.router-filter-count { color: ${MUTED}; }
+.router-test-result { color: ${MUTED}; }
+@media (max-width: 760px) {
+  .router-page { padding: 20px; gap: 20px; }
+  .router-engine-columns { flex-direction: column; gap: 16px; }
+  .router-panel { flex: 1 1 auto; width: auto; }
+  .router-detail { flex: 1 1 auto; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .router-button, .router-chip, .router-filter, .router-segment-button, .router-model-button, .router-pager-button { transition: none; }
 }
 `;
 var Styles = (h3) => h3.el("style").children(PageCss);
@@ -47246,24 +47311,24 @@ var EnginePage = Html_exports.component({
     return h3.section.class("router-page").children(
       Styles(h3),
       h3.div.class("router-engine-grid").children(
-        h3.div.class("router-engine-left").children(
-          h3.div.class("router-card").children(
-            h3.div.class("router-card-head").children(
-              h3.span.class("router-card-label").children("Adapter"),
-              h3.span.class("router-card-meta").children(`current \xB7 ${payload.adapter.label} ${payload.adapter.version}`)
-            ),
-            h3.div.class("router-segment").children(
-              ...payload.adapter.adapters.map(
-                (entry) => h3.button.class("router-segment-button").attr("type", "button").attr("data-current", String(entry.current)).attr("aria-disabled", entry.enabled ? void 0 : "true").children(`${entry.label} \xB7 ${entry.current ? "current" : "later"}`)
-              )
-            ),
-            h3.p.class("router-note").children(
-              `${payload.adapter.label} ${payload.adapter.version} \xB7 admin API \xB7 local backend \xB7 future adapters are aria-disabled`
-            ),
-            h3.div.class("router-engine-status").children(
-              `${payload.health.httpStatus === null ? "\u2014" : payload.health.httpStatus} \xB7 last test ${tested} \xB7 ${payload.discovery.discovered} discovered \xB7 ${payload.discovery.resident} resident \xB7 ${payload.connection.source}`
+        h3.div.class("router-card").children(
+          h3.div.class("router-card-head").children(
+            h3.span.class("router-card-label").children("Adapter"),
+            h3.span.class("router-card-meta").children(`CURRENT \xB7 ${payload.adapter.label} ${payload.adapter.version}`)
+          ),
+          h3.div.class("router-segment").children(
+            ...payload.adapter.adapters.map(
+              (entry) => h3.button.class("router-segment-button").attr("type", "button").attr("data-current", String(entry.current)).attr("aria-disabled", entry.enabled ? void 0 : "true").children(`${entry.label} \xB7 ${entry.current ? "current" : "later"}`)
             )
           ),
+          h3.p.class("router-note").children(
+            `${payload.adapter.label} ${payload.adapter.version} \xB7 admin API \xB7 local backend \xB7 future adapters are aria-disabled`
+          ),
+          h3.div.class("router-engine-status").children(
+            `admin API ${payload.health.httpStatus === null ? "\u2014" : payload.health.httpStatus} \xB7 ${payload.discovery.discovered} of ${payload.discovery.resident} models \xB7 last test ${tested} \xB7 ${payload.connection.source}`
+          )
+        ),
+        h3.div.class("router-engine-columns").children(
           h3.div.class("router-card").children(
             h3.div.class("router-card-head").children(
               h3.span.class("router-card-label").children("Connection"),
@@ -47285,15 +47350,11 @@ var EnginePage = Html_exports.component({
                 healthy ? `200 \xB7 ${tested}` : payload.health.status === "unreachable" ? `failed \xB7 ${payload.health.message ?? "unreachable"}` : "not tested"
               )
             )
-          )
-        ),
-        h3.div.class("router-engine-right").children(
+          ),
           h3.div.class("router-card").children(
             h3.div.class("router-card-head").children(
-              h3.span.class("router-card-label").children(
-                `Models \xB7 ${payload.discovery.resident} resident`
-              ),
-              h3.span.class("router-card-meta").children("ID / STATE")
+              h3.span.class("router-card-label").children("Models"),
+              h3.span.class("router-card-meta").children(`${payload.discovery.resident} resident`)
             ),
             ...payload.models.length === 0 ? [h3.p.class("router-note").children("No adapter models discovered.")] : payload.models.map(
               (entry) => h3.div.class("router-engine-model").children(
@@ -47377,30 +47438,32 @@ var pageFor = (tab, payload) => {
 };
 var ShellCss = `
 [data-router-shell] { min-height: 100vh; background: #FFFFFF; color: #111111; font-family: Geist, Inter, system-ui, sans-serif; }
-[data-router-shell] .router-shell-tabbar { display: flex; align-items: end; gap: 24px; height: 42px; padding: 28px 40px 0; box-sizing: border-box; border-bottom: 1px solid #EAEAEA; }
-[data-router-shell] .router-shell-tab { font-family: Inter, system-ui, sans-serif; font-size: 12.5px; line-height: 16px; color: #555555; background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 10px; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+[data-router-shell] .router-shell-tabbar { display: flex; align-items: end; gap: 24px; height: 44px; padding: 0 32px; box-sizing: border-box; border-bottom: 1px solid #EAEAEA; }
+[data-router-shell] .router-shell-tab { font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 16px; color: #555555; background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 11px; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
 [data-router-shell] .router-shell-tab[data-active="true"] { color: #111111; font-weight: 500; border-bottom-color: #111111; }
-[data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; line-height: 12px; color: #767676; padding-bottom: 10px; white-space: nowrap; }
-[data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 10px; padding-bottom: 9px; margin-left: 4px; }
-[data-router-shell] .router-shell-action { font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 14px; color: #555555; background: transparent; border: 1px solid #E6E6E6; border-radius: 4px; padding: 3px 8px; cursor: pointer; white-space: nowrap; }
+[data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; line-height: 12px; color: #767676; padding-bottom: 11px; white-space: nowrap; }
+[data-router-shell] .router-shell-status[data-health="degraded"] { color: #B42318; }
+[data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 6px; margin-left: 4px; }
+[data-router-shell] .router-shell-action { font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 16px; color: #555555; background: transparent; border: 1px solid #DFDFDD; border-radius: 6px; padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
 [data-router-shell] .router-shell-action:hover { color: #111111; border-color: #CFCFCF; }
-[data-router-shell] .router-shell-action:focus-visible { outline: 2px solid #111111; outline-offset: 1px; }
-[data-router-shell] .router-shell-gear { font-size: 12px; line-height: 14px; padding: 2px 8px; }
-[data-router-shell] .router-shell-settings { position: absolute; right: 40px; top: 64px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.04); }
-[data-router-shell] .router-shell-settings-title { font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 16px; font-weight: 500; color: #111111; }
-[data-router-shell] .router-shell-settings-text { font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 16px; color: #666666; }
-[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 14px; color: #111111; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 4px; padding: 4px 9px; cursor: pointer; }
-[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: 50%; background: #1D9A5B; }
-[data-router-shell] .router-shell-status[data-health="degraded"] .router-shell-dot { background: #B42318; }
-[data-router-shell] .router-shell-status[data-health="reading"] .router-shell-dot { background: #8A6A00; }
+[data-router-shell] .router-shell-action:focus-visible, [data-router-shell] .router-shell-tab:focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+[data-router-shell] .router-shell-gear { font-size: 14px; line-height: 14px; padding: 2px 8px; min-width: 28px; }
+[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #DFDFDD; border-radius: 10px; box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
+[data-router-shell] .router-shell-settings-title { font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 18px; font-weight: 500; color: #111111; }
+[data-router-shell] .router-shell-settings-text { font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 18px; color: #666666; }
+[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 18px; color: #111111; background: #FFFFFF; border: 1px solid #DFDFDD; border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: 50%; background: #111111; }
 [data-router-shell] [data-router-content] { min-height: 60vh; }
 @media (max-width: 760px) {
-  [data-router-shell] .router-shell-tabbar { height: auto; min-height: 52px; padding: 14px 20px 0; gap: 11px; flex-wrap: wrap; }
-  [data-router-shell] .router-shell-tab { font-size: 11px; line-height: 15px; padding-bottom: 10px; }
-  [data-router-shell] .router-shell-status { font-size: 9px; padding-bottom: 11px; }
-  [data-router-shell] .router-shell-actions { padding-bottom: 8px; gap: 6px; }
-  [data-router-shell] .router-shell-action { font-size: 10px; padding: 2px 6px; }
-  [data-router-shell] .router-shell-settings { right: 20px; top: 92px; width: calc(100vw - 40px); max-width: 300px; }
+  [data-router-shell] .router-shell-tabbar { height: auto; min-height: 44px; padding: 0 20px; gap: 14px; flex-wrap: wrap; }
+  [data-router-shell] .router-shell-tab { font-size: 13px; line-height: 16px; padding-bottom: 8px; }
+  [data-router-shell] .router-shell-status { font-size: 10px; padding-bottom: 9px; }
+  [data-router-shell] .router-shell-actions { padding-bottom: 4px; gap: 6px; }
+  [data-router-shell] .router-shell-action { font-size: 12px; padding: 3px 6px; }
+  [data-router-shell] .router-shell-settings { right: 20px; top: 60px; width: calc(100vw - 40px); max-width: 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-router-shell] .router-shell-action { transition: none; }
 }
 `;
 var healthFor = (view2, tab) => {

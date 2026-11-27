@@ -35,6 +35,9 @@ const FOOT = "#767676"
 const HAIRLINE = "#EAEAEA"
 const ROW_LINE = "#F0F0F0"
 const PANEL = "#FAFAF9"
+const CARD = "#DFDFDD"
+const DISABLED = "#D6D6D3"
+const DANGER = "#B42318"
 
 const PageCss = `
 .router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 40px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; max-width: 100%; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
@@ -228,6 +231,68 @@ const PageCss = `
   .router-health { flex-direction: column; }
   .router-health-item { border-left: 0; padding: 8px 0; border-top: 1px solid ${ROW_LINE}; }
   .router-health-item:first-child { border-top: 0; padding-top: 0; }
+}
+
+/* === Canonical design system overrides (docs/DSH-UI-CANONICAL.md §1-§9) === */
+.router-page { padding: 32px; gap: 28px; max-width: 1180px; margin: 0 auto; min-height: calc(100vh - 44px); }
+.router-kpis { gap: 24px; padding-block: 20px; }
+.router-kpi { padding-inline: 0; gap: 6px; }
+.router-kpi:first-child { padding-left: 0; }
+.router-kpi-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: #555555; }
+.router-kpi-value { font-family: ${SANS}; font-size: 18px; line-height: 22px; font-variant-numeric: tabular-nums; color: ${INK}; }
+.router-kpi-sub { font-family: ${INTER}; font-size: 10.5px; line-height: 14px; color: #666666; }
+.router-th { font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${FAINT}; }
+.router-thead, .router-activity-head { height: 44px; }
+.router-row, .router-activity-row { min-height: 44px; }
+.router-model-name { font-size: 12.5px; line-height: 16px; font-weight: 500; }
+.router-state-cell, .router-role-cell, .router-num-cell, .router-context-cell { font-size: 10.5px; line-height: 14px; }
+.router-detail { flex: 0 0 264px; width: 264px; padding: 18px; border: 1px solid ${CARD}; background: ${PANEL}; }
+.router-detail-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: #555555; }
+.router-detail-title { font-size: 17px; line-height: 22px; font-weight: 500; }
+.router-kv-key { font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${FAINT}; }
+.router-kv-value { font-size: 12px; line-height: 16px; }
+.router-card { border: 1px solid ${CARD}; }
+.router-card-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
+.router-card-meta { font-family: ${MONO}; font-size: 12px; line-height: 16px; text-transform: none; letter-spacing: 0; color: ${MUTED}; }
+.router-field-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; color: ${MUTED}; }
+.router-input { border-color: ${CARD}; }
+.router-gates-head, .router-panel-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
+.router-gate-name { font-size: 12.5px; line-height: 16px; font-weight: 500; }
+.router-gate-meaning { font-size: 10.5px; line-height: 14px; }
+.router-gate-source { font-size: 12px; text-transform: none; letter-spacing: 0; color: #666666; }
+.router-state-title { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; }
+.router-state-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; text-transform: none; letter-spacing: 0; color: ${MUTED}; }
+.router-state-label[data-tone="error"] { color: ${DANGER}; }
+.router-state-message { font-size: 13px; line-height: 18px; }
+.router-footer-text { font-size: 10px; line-height: 13px; color: ${FOOT}; }
+.router-panel { flex: 0 0 340px; width: 340px; }
+.router-engine-grid { display: flex; flex-direction: column; gap: 16px; }
+.router-engine-columns { display: flex; gap: 24px; }
+.router-engine-columns > .router-card { flex: 1 1 0%; min-width: 0; }
+.router-segment-button { border-radius: 6px; }
+.router-segment-button[aria-disabled="true"] { border: 1px dashed ${DISABLED}; background: ${PANEL}; color: #767676; }
+.router-chip, .router-filter { border-radius: 4px; }
+.router-chip[aria-pressed="true"], .router-filter[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
+.router-button, .router-chip, .router-filter, .router-segment-button, .router-model-button, .router-pager-button { transition: opacity 120ms ease-out, transform 120ms ease-out; }
+.router-button:focus-visible, .router-chip:focus-visible, .router-filter:focus-visible, .router-segment-button:focus-visible, .router-model-button:focus-visible, .router-pager-button:focus-visible { outline: 2px solid ${INK}; outline-offset: 2px; }
+.router-applied { background: ${INK}; color: #FFFFFF; }
+.router-deferred { color: ${DANGER}; border-color: ${HAIRLINE}; }
+.router-activity-outcome[data-deferred="true"] { color: ${DANGER}; }
+.router-notice-tag { text-transform: none; letter-spacing: 0; }
+.router-engine-status { font-size: 12px; line-height: 16px; color: ${MUTED}; }
+.router-skeleton-line { background: ${HAIRLINE}; }
+.router-record { border-color: ${CARD}; }
+.router-export { border-color: ${CARD}; }
+.router-filter-count { color: ${MUTED}; }
+.router-test-result { color: ${MUTED}; }
+@media (max-width: 760px) {
+  .router-page { padding: 20px; gap: 20px; }
+  .router-engine-columns { flex-direction: column; gap: 16px; }
+  .router-panel { flex: 1 1 auto; width: auto; }
+  .router-detail { flex: 1 1 auto; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .router-button, .router-chip, .router-filter, .router-segment-button, .router-model-button, .router-pager-button { transition: none; }
 }
 `
 
@@ -1005,29 +1070,29 @@ export const EnginePage = Html.component({
     return h.section.class("router-page").children(
       Styles(h),
       h.div.class("router-engine-grid").children(
-        h.div.class("router-engine-left").children(
-          h.div.class("router-card").children(
-            h.div.class("router-card-head").children(
-              h.span.class("router-card-label").children("Adapter"),
-              h.span.class("router-card-meta").children(`current · ${payload.adapter.label} ${payload.adapter.version}`)
-            ),
-            h.div.class("router-segment").children(
-              ...payload.adapter.adapters.map((entry) =>
-                h.button
-                  .class("router-segment-button")
-                  .attr("type", "button")
-                  .attr("data-current", String(entry.current))
-                  .attr("aria-disabled", entry.enabled ? undefined : "true")
-                  .children(`${entry.label} · ${entry.current ? "current" : "later"}`)
-              )
-            ),
-            h.p.class("router-note").children(
-              `${payload.adapter.label} ${payload.adapter.version} · admin API · local backend · future adapters are aria-disabled`
-            ),
-            h.div.class("router-engine-status").children(
-              `${payload.health.httpStatus === null ? "—" : payload.health.httpStatus} · last test ${tested} · ${payload.discovery.discovered} discovered · ${payload.discovery.resident} resident · ${payload.connection.source}`
+        h.div.class("router-card").children(
+          h.div.class("router-card-head").children(
+            h.span.class("router-card-label").children("Adapter"),
+            h.span.class("router-card-meta").children(`CURRENT · ${payload.adapter.label} ${payload.adapter.version}`)
+          ),
+          h.div.class("router-segment").children(
+            ...payload.adapter.adapters.map((entry) =>
+              h.button
+                .class("router-segment-button")
+                .attr("type", "button")
+                .attr("data-current", String(entry.current))
+                .attr("aria-disabled", entry.enabled ? undefined : "true")
+                .children(`${entry.label} · ${entry.current ? "current" : "later"}`)
             )
           ),
+          h.p.class("router-note").children(
+            `${payload.adapter.label} ${payload.adapter.version} · admin API · local backend · future adapters are aria-disabled`
+          ),
+          h.div.class("router-engine-status").children(
+            `admin API ${payload.health.httpStatus === null ? "—" : payload.health.httpStatus} · ${payload.discovery.discovered} of ${payload.discovery.resident} models · last test ${tested} · ${payload.connection.source}`
+          )
+        ),
+        h.div.class("router-engine-columns").children(
           h.div.class("router-card").children(
             h.div.class("router-card-head").children(
               h.span.class("router-card-label").children("Connection"),
@@ -1067,15 +1132,11 @@ export const EnginePage = Html.component({
                     : "not tested"
               )
             )
-          )
-        ),
-        h.div.class("router-engine-right").children(
+          ),
           h.div.class("router-card").children(
             h.div.class("router-card-head").children(
-              h.span.class("router-card-label").children(
-                `Models · ${payload.discovery.resident} resident`
-              ),
-              h.span.class("router-card-meta").children("ID / STATE")
+              h.span.class("router-card-label").children("Models"),
+              h.span.class("router-card-meta").children(`${payload.discovery.resident} resident`)
             ),
             ...(payload.models.length === 0
               ? [h.p.class("router-note").children("No adapter models discovered.")]

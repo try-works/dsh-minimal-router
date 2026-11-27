@@ -109,30 +109,32 @@ const pageFor = (tab: EvidenceTab, payload: EvidencePagePayload) => {
 
 const ShellCss = `
 [data-router-shell] { min-height: 100vh; background: #FFFFFF; color: #111111; font-family: Geist, Inter, system-ui, sans-serif; }
-[data-router-shell] .router-shell-tabbar { display: flex; align-items: end; gap: 24px; height: 42px; padding: 28px 40px 0; box-sizing: border-box; border-bottom: 1px solid #EAEAEA; }
-[data-router-shell] .router-shell-tab { font-family: Inter, system-ui, sans-serif; font-size: 12.5px; line-height: 16px; color: #555555; background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 10px; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+[data-router-shell] .router-shell-tabbar { display: flex; align-items: end; gap: 24px; height: 44px; padding: 0 32px; box-sizing: border-box; border-bottom: 1px solid #EAEAEA; }
+[data-router-shell] .router-shell-tab { font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 16px; color: #555555; background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 11px; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
 [data-router-shell] .router-shell-tab[data-active="true"] { color: #111111; font-weight: 500; border-bottom-color: #111111; }
-[data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; line-height: 12px; color: #767676; padding-bottom: 10px; white-space: nowrap; }
-[data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 10px; padding-bottom: 9px; margin-left: 4px; }
-[data-router-shell] .router-shell-action { font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 14px; color: #555555; background: transparent; border: 1px solid #E6E6E6; border-radius: 4px; padding: 3px 8px; cursor: pointer; white-space: nowrap; }
+[data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; line-height: 12px; color: #767676; padding-bottom: 11px; white-space: nowrap; }
+[data-router-shell] .router-shell-status[data-health="degraded"] { color: #B42318; }
+[data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 6px; margin-left: 4px; }
+[data-router-shell] .router-shell-action { font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 16px; color: #555555; background: transparent; border: 1px solid #DFDFDD; border-radius: 6px; padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
 [data-router-shell] .router-shell-action:hover { color: #111111; border-color: #CFCFCF; }
-[data-router-shell] .router-shell-action:focus-visible { outline: 2px solid #111111; outline-offset: 1px; }
-[data-router-shell] .router-shell-gear { font-size: 12px; line-height: 14px; padding: 2px 8px; }
-[data-router-shell] .router-shell-settings { position: absolute; right: 40px; top: 64px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.04); }
-[data-router-shell] .router-shell-settings-title { font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 16px; font-weight: 500; color: #111111; }
-[data-router-shell] .router-shell-settings-text { font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 16px; color: #666666; }
-[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 14px; color: #111111; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 4px; padding: 4px 9px; cursor: pointer; }
-[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: 50%; background: #1D9A5B; }
-[data-router-shell] .router-shell-status[data-health="degraded"] .router-shell-dot { background: #B42318; }
-[data-router-shell] .router-shell-status[data-health="reading"] .router-shell-dot { background: #8A6A00; }
+[data-router-shell] .router-shell-action:focus-visible, [data-router-shell] .router-shell-tab:focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+[data-router-shell] .router-shell-gear { font-size: 14px; line-height: 14px; padding: 2px 8px; min-width: 28px; }
+[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #DFDFDD; border-radius: 10px; box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
+[data-router-shell] .router-shell-settings-title { font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 18px; font-weight: 500; color: #111111; }
+[data-router-shell] .router-shell-settings-text { font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 18px; color: #666666; }
+[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 18px; color: #111111; background: #FFFFFF; border: 1px solid #DFDFDD; border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: 50%; background: #111111; }
 [data-router-shell] [data-router-content] { min-height: 60vh; }
 @media (max-width: 760px) {
-  [data-router-shell] .router-shell-tabbar { height: auto; min-height: 52px; padding: 14px 20px 0; gap: 11px; flex-wrap: wrap; }
-  [data-router-shell] .router-shell-tab { font-size: 11px; line-height: 15px; padding-bottom: 10px; }
-  [data-router-shell] .router-shell-status { font-size: 9px; padding-bottom: 11px; }
-  [data-router-shell] .router-shell-actions { padding-bottom: 8px; gap: 6px; }
-  [data-router-shell] .router-shell-action { font-size: 10px; padding: 2px 6px; }
-  [data-router-shell] .router-shell-settings { right: 20px; top: 92px; width: calc(100vw - 40px); max-width: 300px; }
+  [data-router-shell] .router-shell-tabbar { height: auto; min-height: 44px; padding: 0 20px; gap: 14px; flex-wrap: wrap; }
+  [data-router-shell] .router-shell-tab { font-size: 13px; line-height: 16px; padding-bottom: 8px; }
+  [data-router-shell] .router-shell-status { font-size: 10px; padding-bottom: 9px; }
+  [data-router-shell] .router-shell-actions { padding-bottom: 4px; gap: 6px; }
+  [data-router-shell] .router-shell-action { font-size: 12px; padding: 3px 6px; }
+  [data-router-shell] .router-shell-settings { right: 20px; top: 60px; width: calc(100vw - 40px); max-width: 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-router-shell] .router-shell-action { transition: none; }
 }
 `
 
