@@ -1,0 +1,39 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "effect": [
+        "./vendor/effect"
+      ],
+      "effect/*": [
+        "./vendor/effect/dist/*"
+      ]
+    }
+  },
+  "include": [
+    "packages/domain/src/**/*.ts",
+    "packages/ui/src/**/*.ts",
+    "packages/plugin/client/mount.ts"
+  ],
+  "exclude": [
+    "**/*.test.ts",
+    "node_modules",
+    "vendor"
+  ]
+}
