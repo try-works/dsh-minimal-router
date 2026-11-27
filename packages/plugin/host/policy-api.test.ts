@@ -60,3 +60,10 @@ test("policy api: invalid scope/model fields are rejected without changing rev",
   assert.equal(current.subagentScope, "localAndRemote")
   assert.equal(current.advisoryModel, "GPT 6.1 Sol")
 })
+
+test("policy api: unknown fields are rejected, not silently dropped", async () => {
+  const api = await Effect.runPromise(createPolicyApi(fixturePolicy))
+  const error = await Effect.runPromise(Effect.flip(api.write({ floorTPs: 90 } as never, 1)))
+  assert.ok(error instanceof PolicyInvalid)
+  assert.equal((await Effect.runPromise(api.get)).rev, 1)
+})

@@ -30,6 +30,8 @@ export const PolicyPatchSchema = Schema.Struct({
   advisoryModel: Schema.optional(Schema.NullOr(Schema.String))
 })
 
+const PATCH_KEYS = new Set(["subagentScope", "mainScope", "floorTps", "mainModel", "advisoryModel"])
+
 export type PolicyPatch = typeof PolicyPatchSchema.Type
 
 export interface PolicyApi {
@@ -46,6 +48,8 @@ export const createPolicyApi = (initial: Policy): Effect.Effect<PolicyApi> =>
         Effect.gen(function*() {
           const current = yield* Ref.get(state)
           if (current.rev !== expectedRev) return yield* Effect.fail(new PolicyConflict(current))
+          const unknown = Object.keys(patch).find((key) => !PATCH_KEYS.has(key))
+          if (unknown !== undefined) return yield* Effect.fail(new PolicyInvalid(unknown, patch[unknown as keyof PolicyPatch]))
           let decoded: PolicyPatch
           try {
             decoded = Schema.decodeUnknownSync(PolicyPatchSchema)(patch)
