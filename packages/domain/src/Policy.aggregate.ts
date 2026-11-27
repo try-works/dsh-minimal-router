@@ -1,12 +1,21 @@
 import * as Domain from "@alchemy.run/domain"
 import { Schema } from "effect"
-import { PolicySchema } from "./policy.ts"
+import { PolicySchema, scopes, type Policy as PolicyState } from "./policy.ts"
 
 export const PolicyId = Schema.String.pipe(Schema.brand("PolicyId"))
 export type PolicyId = typeof PolicyId.Type
 
-export const ScopeSchema = Schema.Literals(["localAndRemote", "localOnly", "remoteOnly"])
+export const ScopeSchema = Schema.Literals(scopes)
 export const MainScopeSchema = Schema.Literals(["localAndRemote", "remoteOnly"])
+
+const initialPolicy: PolicyState = {
+  subagentScope: "localAndRemote",
+  mainScope: "remoteOnly",
+  floorTps: 50,
+  mainModel: "DeepSeek 4.1 Flash",
+  advisoryModel: "GPT 6.1 Sol",
+  rev: 1
+}
 
 export class SubagentScopeChanged extends Domain.Event("SubagentScopeChanged", {
   scope: ScopeSchema
@@ -60,17 +69,33 @@ export class SetModels extends Domain.Command("SetModels", {
   rejects: []
 }) {}
 
+type PolicyEvent = SubagentScopeChanged | MainScopeChanged | FloorChanged | ModelsChanged
+
+const apply = (policy: PolicyState, event: PolicyEvent): PolicyState => {
+  switch (event._tag) {
+    case "SubagentScopeChanged":
+      return { ...policy, subagentScope: event.scope, rev: policy.rev + 1 }
+    case "MainScopeChanged":
+      return { ...policy, mainScope: event.mainScope, rev: policy.rev + 1 }
+    case "FloorChanged":
+      return { ...policy, floorTps: event.floorTps, rev: policy.rev + 1 }
+    case "ModelsChanged":
+      return {
+        ...policy,
+        mainModel: event.mainModel,
+        advisoryModel: event.advisoryModel,
+        rev: policy.rev + 1
+      }
+  }
+}
+
+const validFloor = (floorTps: number): boolean =>
+  Number.isFinite(floorTps) && Number.isInteger(floorTps) && floorTps >= 0 && floorTps <= 100
+
 export class Policy extends Domain.Aggregate("Policy", {
   id: PolicyId,
   state: PolicySchema,
-  initial: {
-    subagentScope: "localAndRemote",
-    mainScope: "remoteOnly",
-    floorTps: 50,
-    mainModel: "DeepSeek 4.1 Flash",
-    advisoryModel: "GPT 6.1 Sol",
-    rev: 1
-  },
+  initial: initialPolicy,
   commands: [SetSubagentScope, SetMainScope, SetFloorTps, SetModels],
   decide: {
     SetSubagentScope: (policy, cmd) =>
@@ -78,7 +103,7 @@ export class Policy extends Domain.Aggregate("Policy", {
     SetMainScope: (policy, cmd) =>
       policy.mainScope === cmd.mainScope ? [] : [new MainScopeChanged({ mainScope: cmd.mainScope })],
     SetFloorTps: (policy, cmd) =>
-      cmd.floorTps < 0 || cmd.floorTps > 100
+      !validFloor(cmd.floorTps)
         ? new FloorOutOfRange({ floorTps: cmd.floorTps })
         : policy.floorTps === cmd.floorTps
           ? []
@@ -89,27 +114,10 @@ export class Policy extends Domain.Aggregate("Policy", {
         : [new ModelsChanged({ mainModel: cmd.mainModel, advisoryModel: cmd.advisoryModel })]
   },
   evolve: {
-    SubagentScopeChanged: (policy, event) => ({
-      ...policy,
-      subagentScope: event.scope,
-      rev: policy.rev + 1
-    }),
-    MainScopeChanged: (policy, event) => ({
-      ...policy,
-      mainScope: event.mainScope,
-      rev: policy.rev + 1
-    }),
-    FloorChanged: (policy, event) => ({
-      ...policy,
-      floorTps: event.floorTps,
-      rev: policy.rev + 1
-    }),
-    ModelsChanged: (policy, event) => ({
-      ...policy,
-      mainModel: event.mainModel,
-      advisoryModel: event.advisoryModel,
-      rev: policy.rev + 1
-    })
+    SubagentScopeChanged: apply,
+    MainScopeChanged: apply,
+    FloorChanged: apply,
+    ModelsChanged: apply
   }
 }) {}
 
@@ -117,36 +125,12 @@ export class PolicyView extends Domain.View("PolicyView", {
   from: [Policy],
   key: Policy,
   state: PolicySchema,
-  initial: {
-    subagentScope: "localAndRemote",
-    mainScope: "remoteOnly",
-    floorTps: 50,
-    mainModel: "DeepSeek 4.1 Flash",
-    advisoryModel: "GPT 6.1 Sol",
-    rev: 1
-  },
+  initial: initialPolicy,
   evolve: {
-    SubagentScopeChanged: (policy, event) => ({
-      ...policy,
-      subagentScope: event.scope,
-      rev: policy.rev + 1
-    }),
-    MainScopeChanged: (policy, event) => ({
-      ...policy,
-      mainScope: event.mainScope,
-      rev: policy.rev + 1
-    }),
-    FloorChanged: (policy, event) => ({
-      ...policy,
-      floorTps: event.floorTps,
-      rev: policy.rev + 1
-    }),
-    ModelsChanged: (policy, event) => ({
-      ...policy,
-      mainModel: event.mainModel,
-      advisoryModel: event.advisoryModel,
-      rev: policy.rev + 1
-    })
+    SubagentScopeChanged: apply,
+    MainScopeChanged: apply,
+    FloorChanged: apply,
+    ModelsChanged: apply
   }
 }) {}
 

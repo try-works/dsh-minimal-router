@@ -2,7 +2,7 @@
   "version": 1,
   "run": "02-m1-policy-domain",
   "title": "M1 Policy aggregate + commands",
-  "status": "in_progress",
+  "status": "review",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
@@ -11,6 +11,7 @@
     "pageName": "Run 02 — 02-m1-policy-domain",
     "boards": {
       "R1": "EZ0-0",
+      "R2": "EZZ-0",
       "T1": "EYR-0"
     }
   },
@@ -26,8 +27,12 @@
       "todos": [
         {
           "id": "S1-1",
-          "text": "Create R1–R8 scaffold on the Run 02 page",
-          "status": "done"
+          "text": "Create R1/R2 scaffold; add R6/R7 boards at review",
+          "status": "done",
+          "evidence": [
+            "Paper p-C-0 R1 EZ0-0",
+            "Paper p-C-0 R2 EZZ-0"
+          ]
         },
         {
           "id": "S1-2",
@@ -98,32 +103,43 @@
       ]
     },
     "S5": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S5-1",
           "text": "Decisions and deviations",
-          "status": "in_progress"
+          "status": "done",
+          "evidence": [
+            "Floor outside 0-100 rejected; non-finite/non-integer rejected",
+            "Domain-only scope; UI/API/host out of scope",
+            "Observability baseline waived for M1 pure domain aggregate; revisit when hosted"
+          ]
         }
       ]
     },
     "S6": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
           "text": "Verification evidence and review package",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "16/16 node tests",
+            "tsconfig.json",
+            "tsconfig.test.json"
+          ]
         }
       ]
     },
     "S7": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S7-1",
           "text": "Independent review",
-          "status": "pending"
+          "status": "in_progress",
+          "note": "First review returned REVISE; coverage/NaN/records repaired; re-review pending."
         },
         {
           "id": "S7-2",
@@ -139,9 +155,11 @@
     }
   },
   "review": {
-    "reviewer": "",
-    "reviewerVerdict": "pending",
-    "reviewerEvidence": [],
+    "reviewer": "run-reviewer",
+    "reviewerVerdict": "revise",
+    "reviewerEvidence": [
+      "Reviewer found missing branch coverage, NaN floor hole, stale Paper records; repairs landed"
+    ],
     "userApproval": "pending"
   },
   "closeout": {
@@ -157,8 +175,9 @@
   "notes": [
     "Run 02 Paper page p-C-0; R1 EZ0-0; T1 card EYR-0; T5 intent promoted.",
     "Domain aggregate, commands, events, rejections, view and rules implemented.",
-    "12/12 tests and both typechecks pass.",
     "Review and Erik approval are separate; do not mark done without them.",
-    "12/12 tests pass; both typechecks pass."
+    "Architecture blueprint p-3-0 has no Policy/PolicyView row yet; record an A5/A7 delta or explicit no-delta on R5 before Done.",
+    "Observability baseline waived for M1 pure domain aggregate; revisit at host integration (M2).",
+    "16/16 tests pass; both typechecks pass."
   ]
 }
