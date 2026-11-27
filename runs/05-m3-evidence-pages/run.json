@@ -14,7 +14,8 @@
     "boards": {
       "R1": "GGZ-0",
       "R1c": "GD8-0",
-      "R1a": "GI1-0"
+      "R1a": "GI1-0",
+      "R1b": "GIT-0"
     },
     "t1Card": "GHS-0"
   },
@@ -728,22 +729,26 @@
       ]
     },
     "S2B": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
           "text": "R1b TDD plan from R1a",
-          "status": "in_progress"
+          "status": "done",
+          "evidence": [
+            "R1b GIT-0",
+            "cites R1a GI1-0"
+          ]
         }
       ]
     },
     "S3": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S3-1",
           "text": "Implementation",
-          "status": "pending"
+          "status": "in_progress"
         }
       ]
     },
@@ -853,6 +858,18 @@
       "repairRound": 0,
       "status": "closed",
       "note": "Accepted; Option A."
+    },
+    {
+      "stage": "S2B",
+      "author": "lead",
+      "auditor": "run5-planner",
+      "verdict": "pass",
+      "findings": [
+        "P0 mount spike required"
+      ],
+      "repairRound": 0,
+      "status": "closed",
+      "note": "Plan accepted from R1a."
     }
   ],
   "reviews": [],
