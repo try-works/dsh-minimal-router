@@ -139,6 +139,7 @@ export function apply(ctx, config = {}) {
   const localProviderIds = new Set(
     [
       localProvider,
+      "router",
       ...DEFAULT_LOCAL_PROVIDERS,
       ...(Array.isArray(config.localProviders) ? config.localProviders : [])
     ].filter((p) => typeof p === "string" && p.length > 0)
