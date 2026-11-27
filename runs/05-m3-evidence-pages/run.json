@@ -975,12 +975,17 @@
       ]
     },
     "S5": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S5-1",
           "text": "Summary/decisions",
-          "status": "in_progress"
+          "status": "done",
+          "evidence": [
+            "scopeCuts SC-05-01/02 recorded",
+            "deviations recorded on R2c",
+            "stream-timeout follow-up tracked"
+          ]
         }
       ]
     },
@@ -1001,17 +1006,21 @@
       ]
     },
     "S7": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S7-1",
           "text": "Independent review",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "REV-01 revise",
+            "REV-02 approve run5-reviewer"
+          ]
         },
         {
           "id": "S7-2",
           "text": "Erik approval",
-          "status": "pending"
+          "status": "in_progress"
         },
         {
           "id": "S7-3",
@@ -1313,7 +1322,8 @@
     "Independent code review REV-01 REVISE: B1/B2 verification completeness; repairs recorded; S6 still open.",
     "route-mapper fix e6b84fc recorded; desktop profile re-enable + live re-test pending.",
     "Second cause (stream idle timeout) patched in desktop profile; route-mapper live verified. S6 closed.",
-    "REV-02 APPROVE; record cleanups N1/N2/N3 applied. Run 05 in Review awaiting Erik approval."
+    "REV-02 APPROVE; record cleanups N1/N2/N3 applied. Run 05 in Review awaiting Erik approval.",
+    "S5 summary done; S7 independent review APPROVE; awaiting Erik approval."
   ],
   "stateMachines": [
     {
