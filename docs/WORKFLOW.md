@@ -68,23 +68,27 @@ T1 task.
 Definition of Ready is not optional. A card that lacks owner/run page does not
 belong in Ready.
 
-## 4. Seven stages
+## 4. Eight gates
 
 Each template carries this standard order; a template may add checks, never
 remove Review or Verification.
 
 1. **Requirement & acceptance** — outcome, non-goals, acceptance, template, run.
-2. **Analysis & impact** — affected packages/screens, A/D rows, approach, risks,
-   test plan.
-3. **Implementation** — code/design changes inside declared scope; no unrelated edits.
-4. **Evidence & sync** — tests, UI captures, U-IDs, SYNC rows, receipts.
-5. **Summary & decisions** — what changed, deviations, waivers, follow-ups.
-6. **Verification** — typecheck/build, tests, Story/Scene, domain Story, manual,
+2. **Analysis (S2A)** — investigate the actual codebase and stack: files, symbols,
+   DSH APIs, provider configuration, Effect/Effect UI/UI SDK/Alchemy primitives,
+   existing tests, integration points, unknowns and spikes. Produce **R1a**.
+3. **Implementation plan (S2B)** — TDD plan derived from R1a: red/green/refactor,
+   verification, files, symbols, phases. Produce **R1b**. No plan before analysis.
+4. **Implementation** — code/design changes inside declared scope; no unrelated edits.
+5. **Evidence & sync** — tests, UI captures, U-IDs, SYNC rows, receipts.
+6. **Summary & decisions** — what changed, deviations, waivers, follow-ups.
+7. **Verification** — typecheck/build, tests, Story/Scene, domain Story, manual,
    review bundle.
-7. **Review & closeout** — independent review, audit, repair, closeout, freeze.
+8. **Review & closeout** — independent review, audit, repair, closeout, freeze.
 
-Later stages cannot be checked while an earlier stage has no artifact, except a
-recorded waiver.
+Later gates cannot be checked while an earlier gate has no artifact, except a
+recorded waiver. Analysis is mandatory even for a small run; a no-impact analysis
+is still written and says what was checked.
 
 ## 5. Run page: template + R1–R8
 
@@ -93,7 +97,7 @@ Every run page is copied from the **Run template** page
 before the card enters T1 Ready. The template scaffolds:
 
 - R1 identity, acceptance, stage checklist and next action;
-- **S1–S7 artifact sections** with the required fields and evidence prompts;
+- **S1, S2A, S2B and S3–S7 artifact sections** with the required fields and evidence prompts;
 - R8 execution/index/log;
 - optional run scratch and per-subagent scratch boards (not evidence; see §9).
 
@@ -106,13 +110,13 @@ The support boards:
 | Board | Contents |
 |---|---|
 | R1 Run overview | identity, status, owner, reviewer, dates, summary, acceptance, next action |
-| R2 Stage board & receipts | S1–S7: artifact ID, state, receipt, gate, owner, audited yes/no |
+| R2 Stage board & receipts | S1, S2A, S2B, S3–S7: artifact ID, state, receipt, gate, owner, audited yes/no |
 | R3 Artifact index | every artifact: ID, type, location, producer, hash, status |
 | R4 UI changes | U-NN-nn rows: screen, component, state, viewport, before/after, verdict |
 | R5 Sync ledger | change → A row + D row + U-IDs → status, verifier, evidence |
 | R6 Review, audit, repair | tier, brief/reply, five-part audit, repair rounds, waivers, closeout |
 | R7 Run log | timestamps, commands, decisions, failures, parked children, links |
-| S1–S7 Stage artifacts | requirement, analysis, implementation, evidence/sync, summary/decisions, verification, review/closeout |
+| S1, S2A, S2B, S3–S7 Stage artifacts | requirement, analysis (R1a), plan (R1b), implementation, evidence/sync, summary/decisions, verification, review/closeout |
 | R8 Agent execution | subagents and shared tasks snapshot (see docs/AGENT-BRIDGE.md) |
 
 The page links canonical artifacts; it does not copy code, screens or architecture.
@@ -360,7 +364,36 @@ verdict and Erik approval are separate gates.
 
 ## 18. Requirement plans, implementation summaries and verification
 
-Every requirement has a plan **before** implementation and a summary **after** it.
+Every requirement has an analysis (R1a) and a plan (R1b) **before**
+implementation, and a summary **after** it. Analysis comes first; the plan cites it.
+
+### Analysis (R1a) — before the plan
+
+Analysis is mandatory and comes before R1b. It answers: how do we actually
+implement these requirements in this codebase with this stack?
+
+R1a records:
+
+1. **Codebase map** — existing packages, files, entry points, symbols, data flow,
+   tests, config, and the exact places the change will touch.
+2. **Stack/API investigation** — the real DSH APIs and hooks (names, signatures,
+   lifecycle), provider/model configuration, Effect/Effect UI/UI SDK/Alchemy
+   primitives, versions, and any pinned/vendored constraints. Cite file paths,
+   source lines, commands or experiments. Never assume an API; prove it.
+3. **Feasibility** — what works, what does not, alternatives, trade-offs, unknowns
+   and time-boxed spikes. An unresolved API is a blocker, not a plan assumption.
+4. **Design approach** — per requirement: files/symbols, integration points,
+   error/fallback behavior, test seams and verification strategy.
+5. **Impact** — architecture rows, UI screens/U-IDs, package boundaries, migration
+   and compatibility.
+6. **Open questions/decisions** — with a recommended option and cost.
+
+Analysis is read-only except for time-boxed spikes; spikes are recorded and never
+promoted as production code without the normal plan/implementation gates.
+
+R1b may not be written until R1a is reviewed and accepted. Every R1b item cites the
+R1a finding that justifies it. No R1a = not Ready; implementation without R1a/R1b
+is out of process.
 
 ### Requirement plan (R1b)
 

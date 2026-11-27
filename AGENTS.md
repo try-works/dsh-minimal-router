@@ -122,6 +122,10 @@ setup pages are **Process 01–04** (archived reference, not runs).
   implementation, named tests and review IDs; R6b records every verdict (reviewer,
   scope, verdict, commit, findings, repairs). A requirement is covered only when
   code + named test + review all exist. A run without R0/R6b is not reviewable.
+- **Analysis first:** before a plan, produce **R1a · Analysis** by investigating
+  the actual codebase and stack: DSH APIs/hooks, provider/model config, Effect/
+  Effect UI/UI SDK/Alchemy primitives, files, symbols, tests, feasibility, options.
+  Cite evidence; never assume an API. No R1a = not Ready; R1b must cite R1a.
 - **Plans/summary:** every requirement has a TDD plan (red test, green code,
   refactor, verification) on **R1b** before implementation, and an implementation
   summary (files, tests/results, commands, commit) on **R2c** after. No plan = not
@@ -162,13 +166,15 @@ setup pages are **Process 01–04** (archived reference, not runs).
   Runs are global `NN-slug` from `01` and each gets its own Paper page
   `Run NN — NN-slug` with R1–R8.
 - **Gates:** T5 intent → Ready (run page from p-A-0, acceptance, template, links,
-  card on T1) → In progress (owner, analysis, baseline) → Review (S1–S6, brief,
-  reviewer ≠ author) → Done (S7, approved review, sync verified, closeout, R8
-  reconciled). Blocked is a tag. S1–S7 are scaffolded, filled continuously, and
+  card on T1) → In progress (owner, analysis, baseline) → Review (S1, S2A,
+  S2B, S3–S6, brief, reviewer ≠ author) → Done (S7, approved review, sync verified,
+  closeout, R8 reconciled). Blocked is a tag. S1/S2A/S2B/S3–S7 are scaffolded,
+  filled continuously, and
   never empty at Done. A T1 card without a run page/link is invalid.
-- **Stages:** S1 requirement/acceptance · S2 analysis/impact · S3 implementation
-  · S4 evidence/sync · S5 summary/decisions · S6 verification · S7 review/closeout.
-  **Story + Scene tests are always required**, even for a small UI slice.
+- **Stages:** S1 requirements/acceptance · S2A analysis (R1a) · S2B plan
+  (R1b) · S3 implementation · S4 evidence/sync · S5 summary/decisions · S6
+  verification · S7 review/closeout. **Story + Scene tests are always required**,
+  even for a small UI slice.
 - **Review:** native DSH subagent first (`subagent` / `subagent_fork`); named
   `self-audit` + Erik approval only when no independent child is available.
   **No external CLI tier.** A parked child is not approval; fail closed.

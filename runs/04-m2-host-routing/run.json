@@ -26,7 +26,8 @@
       "R9": "G5J-0",
       "R2c": "G49-0",
       "R6b": "G7L-0",
-      "R10": "G8D-0"
+      "R10": "G8D-0",
+      "R1a": "G9J-0"
     },
     "t1Card": "FRF-0"
   },
@@ -1265,5 +1266,48 @@
     "latest": "approve",
     "reviewer": "run4-reviewer",
     "commit": "7c53eed"
+  },
+  "analysis": {
+    "status": "accepted",
+    "board": "G9J-0",
+    "codebase": [
+      "packages/plugin/lib/index.js",
+      "host.js",
+      "routing.js",
+      "route-application.js",
+      "telemetry.js",
+      "packages/domain/src/routing.ts",
+      "ledger.ts"
+    ],
+    "apis": [
+      "ctx.on(agent/status)",
+      "ctx.on(agent/inbox/claimed)",
+      "ctx.on(session/event turn/start)",
+      "ctx.agents.get",
+      "agent.model.current/select",
+      "agent.session.header.origin",
+      "ctx.on(agent/pre-step)"
+    ],
+    "stack": [
+      "plain JS DSH host (no Effect at host load)",
+      "Effect typed domain/host ports",
+      "oMLX admin telemetry",
+      "no UI"
+    ],
+    "feasibility": [
+      "PreStepDecision has no model field",
+      "selection captured before pre-step",
+      "turn/start cannot append selection",
+      "apply at agent/status + inbox/claimed"
+    ],
+    "decisions": [
+      "B policy→DSH route mapping"
+    ],
+    "findings": [
+      "F1 mainScope",
+      "F2 scope reason",
+      "F4 local provider",
+      "F5 real oMLX endpoint"
+    ]
   }
 }

@@ -780,6 +780,62 @@
         },
         "additionalProperties": false
       }
+    },
+    "analysis": {
+      "type": "object",
+      "required": [
+        "status",
+        "board"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "in_progress",
+            "accepted"
+          ]
+        },
+        "board": {
+          "type": "string"
+        },
+        "codebase": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "apis": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stack": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "feasibility": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
