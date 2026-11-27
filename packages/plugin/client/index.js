@@ -46267,17 +46267,17 @@ var Overview = OverviewDef.make({
       const current2 = statements.get(fragment.statement) ?? [];
       statements.set(fragment.statement, [...current2, fragment]);
     }
-    return h2.div.class("router-overview").children(
+    return h2.div.class("router-overview").style({ background: "#FFFFFF", color: "#111111", minHeight: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
       ...[...statements.values()].map(
-        (parts2) => h2.p.class("router-statement").children(
+        (parts2) => h2.p.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111" }).children(
           ...parts2.map(
-            (fragment) => fragment.kind === "text" || !fragment.editable ? h2.span(fragment.text) : h2.button.attr("type", "button").attr("aria-label", `Subagent scope: ${fragment.text}`).attr("aria-haspopup", "menu").attr("aria-controls", "router-scope-menu").attr("aria-expanded", model.open ? "true" : "false").on("click", OverviewMessage.ClickedScope()).children(fragment.text)
+            (fragment) => fragment.kind === "text" || !fragment.editable ? h2.span(fragment.text) : h2.button.style({ font: "inherit", color: "inherit", background: "#FFFFFF", border: "1px solid #111111", borderRadius: "4px", padding: "1px 7px", cursor: "pointer" }).attr("type", "button").attr("aria-label", `Subagent scope: ${fragment.text}`).attr("aria-haspopup", "menu").attr("aria-controls", "router-scope-menu").attr("aria-expanded", model.open ? "true" : "false").on("click", OverviewMessage.ClickedScope()).children(fragment.text)
           )
         )
       ),
       model.open && h2.div.class("router-overlay").attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),
-      model.open && h2.div.class("router-menu").attr("id", "router-scope-menu").children(
-        ScopeSelect(h2).attr("aria-label", "Subagent scope").items([
+      model.open && h2.div.class("router-menu").style({ position: "absolute", top: "220px", left: "0", zIndex: "10", width: "360px", background: "#FFFFFF", color: "#111111", border: "1px solid #111111", borderRadius: "8px", padding: "6px", boxShadow: "0 14px 34px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.05)" }).attr("id", "router-scope-menu").children(
+        ScopeSelect(h2).attr("aria-label", "Subagent scope").style({ display: "block", width: "100%" }).items([
           { value: "localAndRemote", label: "Local and remote models" },
           { value: "localOnly", label: "Local models only" },
           { value: "remoteOnly", label: "Remote models only" }
@@ -46290,7 +46290,7 @@ var Overview = OverviewDef.make({
           ),
           h2.el("ui-select-content").children(h2.el("ui-select-list"))
         ),
-        h2.div.class("router-menu-footer").children(
+        h2.div.class("router-menu-footer").style({ display: "flex", gap: "6px", borderTop: "1px solid #EAEAE8", marginTop: "4px", paddingTop: "6px" }).children(
           h2.button.attr("type", "button").on("click", OverviewMessage.ClickedSave()).children("Save scope"),
           h2.button.attr("type", "button").on("click", OverviewMessage.Dismissed()).children("Cancel")
         )
