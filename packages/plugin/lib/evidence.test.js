@@ -317,7 +317,7 @@ test("evidence adapter: the engine payload decodes and exposes no API key", () =
       ]
     )
     assert.deepEqual(decoded.discovery, { discovered: 2, resident: 2 })
-    assert.equal(decoded.config.writable, false)
+    assert.equal(decoded.config.writable, true)
     assert.equal(JSON.stringify(decoded).includes("sk-"), false)
   })
 
@@ -558,6 +558,67 @@ test("host plugin: injects webServer and mounts the five exact evidence routes",
   const rejected = await invoke(models, { method: "GET", headers: { "x-test-reject": "401" } })
   assert.equal(rejected.statusCode, 401)
   assert.equal(rejected.body, "unauthorized")
+})
+
+test("host plugin: POST /api/router/engine updates the connection and never echoes the key", async () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, {
+    telemetry: async () => snapshot(),
+    telemetrySnapshot: snapshot(),
+    poll: false,
+    now: NOW
+  })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const engine = routes.find((route) => route.path === EVIDENCE_ROUTES.engine)
+
+  const saved = await invoke(engine, {
+    method: "POST",
+    headers: {},
+    body: { endpoint: "http://127.0.0.1:9000", apiKey: "sk-secret-value" }
+  })
+  assert.equal(saved.statusCode, 200)
+  const decoded = decodeEnginePayload(JSON.parse(saved.body))
+  assert.equal(decoded.connection.endpoint, "http://127.0.0.1:9000")
+  assert.equal(decoded.connection.keyPresent, true)
+  assert.equal(decoded.connection.authKind, "bearer")
+  assert.equal(JSON.parse(saved.body).connection.apiKey, undefined)
+  assert.equal(saved.body.includes("sk-secret-value"), false)
+})
+
+test("host plugin: POST /api/router/engine rejects an invalid endpoint and key type", async () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, {
+    telemetry: async () => snapshot(),
+    telemetrySnapshot: snapshot(),
+    poll: false,
+    now: NOW
+  })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const engine = routes.find((route) => route.path === EVIDENCE_ROUTES.engine)
+
+  const badEndpoint = await invoke(engine, {
+    method: "POST",
+    headers: {},
+    body: { endpoint: "not a url", apiKey: "" }
+  })
+  assert.equal(badEndpoint.statusCode, 400)
+  assert.deepEqual(JSON.parse(badEndpoint.body), {
+    ok: false,
+    error: { field: "endpoint", message: "endpoint must be an http(s) URL" }
+  })
+
+  const badKey = await invoke(engine, {
+    method: "POST",
+    headers: {},
+    body: { endpoint: "http://127.0.0.1:9000", apiKey: 42 }
+  })
+  assert.equal(badKey.statusCode, 400)
+  assert.deepEqual(JSON.parse(badKey.body), {
+    ok: false,
+    error: { field: "apiKey", message: "apiKey must be a string" }
+  })
 })
 
 test("host plugin: does not throw when the host has no webServer service", () => {

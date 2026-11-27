@@ -1,6 +1,7 @@
 import {
   decodeActivityPayload,
   decodeEnginePayload,
+  decodeEngineSaveResponse,
   decodeModelsPayload,
   decodeRoutingPayload,
   type ActivityPayload,
@@ -129,6 +130,63 @@ export const fetchEvidence = async (
       }
     }
     return { ok: true, status: response.status, payload }
+  } catch (error) {
+    if (options.signal?.aborted === true) throw error
+    return { ok: false, status: null, message: "Cannot reach the router host." }
+  }
+}
+
+export interface SaveEngineConnectionOptions {
+  readonly fetchImpl?: typeof fetch
+  readonly signal?: AbortSignal
+}
+
+export const saveEngineConnection = async (
+  args: { readonly endpoint: string; readonly apiKey: string },
+  options: SaveEngineConnectionOptions = {}
+): Promise<EvidenceFetchResult> => {
+  const request = options.fetchImpl ?? globalThis.fetch
+  if (typeof request !== "function") {
+    return { ok: false, status: null, message: "No fetch implementation is available." }
+  }
+  try {
+    const response = await request(evidencePath("engine"), {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      body: JSON.stringify(args),
+      ...(options.signal === undefined ? {} : { signal: options.signal })
+    })
+    if (!response.ok) {
+      let message = evidenceStatusMessage(response.status)
+      try {
+        const errorBody = (await response.json()) as unknown
+        if (
+          errorBody !== null &&
+          typeof errorBody === "object" &&
+          "error" in errorBody &&
+          (errorBody as { error?: { message?: unknown } }).error?.message !== undefined &&
+          typeof (errorBody as { error: { message: unknown } }).error.message === "string"
+        ) {
+          message = (errorBody as { error: { message: string } }).error.message
+        }
+      } catch {
+        // fall back to the status message
+      }
+      return { ok: false, status: response.status, message }
+    }
+    let body: unknown
+    try {
+      body = await response.json()
+    } catch {
+      return { ok: false, status: response.status, message: "Evidence response was not JSON." }
+    }
+    const decoded = decodeEngineSaveResponse(body)
+    if ("error" in decoded) {
+      return { ok: false, status: response.status, message: decoded.error.message }
+    }
+    return { ok: true, status: response.status, payload: decoded }
   } catch (error) {
     if (options.signal?.aborted === true) throw error
     return { ok: false, status: null, message: "Cannot reach the router host." }

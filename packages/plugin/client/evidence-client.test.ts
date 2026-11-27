@@ -5,6 +5,7 @@ import {
   evidencePath,
   evidenceStatusMessage,
   fetchEvidence,
+  saveEngineConnection,
   type EvidenceFetchResult
 } from "./evidence-client.ts"
 import {
@@ -166,6 +167,39 @@ test("evidence client: network failure and abort are distinct", async () => {
       }) as unknown as typeof fetch
     })
   )
+})
+
+test("evidence client: saves the engine connection via POST and decodes the engine view", async () => {
+  const calls: Call[] = []
+  const result = await saveEngineConnection(
+    { endpoint: "http://127.0.0.1:9000", apiKey: "sk-secret" },
+    { fetchImpl: fakeFetch(calls, fixtureEnginePayload()) }
+  )
+  assert.equal(calls[0]?.url, "/api/router/engine")
+  assert.equal(calls[0]?.init?.method, "POST")
+  assert.deepEqual(calls[0]?.init?.headers, {
+    "content-type": "application/json",
+    accept: "application/json"
+  })
+  assert.equal(calls[0]?.init?.body, JSON.stringify({ endpoint: "http://127.0.0.1:9000", apiKey: "sk-secret" }))
+  assert.equal(calls[0]?.init?.credentials, "same-origin")
+  assert.equal(ok(result).payload.kind, "engine")
+})
+
+test("evidence client: engine save error decodes to a user message", async () => {
+  const calls: Call[] = []
+  const result = await saveEngineConnection(
+    { endpoint: "http://127.0.0.1:9000", apiKey: "" },
+    {
+      fetchImpl: fakeFetch(
+        calls,
+        { ok: false, error: { field: "endpoint", message: "endpoint must be an http(s) URL" } },
+        400
+      )
+    }
+  )
+  assert.equal(result.ok, false)
+  if (!result.ok) assert.match(result.message, /http\(s\) URL/)
 })
 
 test("evidence client: status messages stay stable", () => {

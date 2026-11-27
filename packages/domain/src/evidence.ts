@@ -284,6 +284,21 @@ export const EnginePayloadSchema = Schema.Struct({
   evidence: EvidenceSchema
 })
 
+export const EngineSavePayloadSchema = Schema.Struct({
+  endpoint: Schema.String,
+  apiKey: Schema.String
+})
+
+export const EngineSaveErrorSchema = Schema.Struct({
+  ok: Schema.Literal(false),
+  error: Schema.Struct({
+    field: Schema.String,
+    message: Schema.String
+  })
+})
+
+export const EngineSaveResponseSchema = Schema.Union([EnginePayloadSchema, EngineSaveErrorSchema])
+
 export const EvidencePayloadSchema = Schema.Union([
   ModelsPayloadSchema,
   RoutingPayloadSchema,
@@ -315,5 +330,6 @@ export const decodeModelsPayload = Schema.decodeUnknownSync(ModelsPayloadSchema)
 export const decodeRoutingPayload = Schema.decodeUnknownSync(RoutingPayloadSchema)
 export const decodeActivityPayload = Schema.decodeUnknownSync(ActivityPayloadSchema)
 export const decodeEnginePayload = Schema.decodeUnknownSync(EnginePayloadSchema)
+export const decodeEngineSaveResponse = Schema.decodeUnknownSync(EngineSaveResponseSchema)
 export const decodeEvidencePayload = Schema.decodeUnknownSync(EvidencePayloadSchema)
 export const decodeHealth = Schema.decodeUnknownSync(HealthSchema)

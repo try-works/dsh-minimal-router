@@ -42,16 +42,23 @@ export function apply(ctx, config = {}) {
     DEFAULT_OMLX_BASE_URL
   const omlxApiKey =
     config.oMLXApiKey ?? process.env.DSH_ROUTER_OMLX_API_KEY ?? process.env.OMLX_API_KEY
+  const backendKind = config.backendKind ?? "omlx"
+  let connection = {
+    endpoint: omlxBaseUrl,
+    apiKey: typeof omlxApiKey === "string" ? omlxApiKey : ""
+  }
+  const buildLocalRead = () =>
+    createLocalBackend({
+      kind: backendKind,
+      baseUrl: connection.endpoint,
+      apiKey: connection.apiKey,
+      timeoutMs: config.timeoutMs,
+      retries: config.retries
+    }).read
   const backend =
     config.backend ??
     config.telemetry ??
-    createLocalBackend({
-      kind: config.backendKind ?? "omlx",
-      baseUrl: omlxBaseUrl,
-      apiKey: omlxApiKey,
-      timeoutMs: config.timeoutMs,
-      retries: config.retries
-    })
+    { kind: backendKind, read: (...args) => buildLocalRead()(...args) }
   const readTelemetry = typeof backend.read === "function" ? backend.read : backend
   const mapper = createRouteMapper({
     localProvider,
@@ -125,14 +132,38 @@ export function apply(ctx, config = {}) {
     engine: {
       kind: typeof backend.kind === "string" ? backend.kind : "omlx",
       label: "oMLX",
-      version: config.backendVersion ?? "0.8.3",
-      endpoint: engineEndpoint,
-      authKind: typeof omlxApiKey === "string" && omlxApiKey.length > 0 ? "bearer" : "none",
-      keyPresent: typeof omlxApiKey === "string" && omlxApiKey.length > 0,
-      source: configuredEndpoint ? "config" : environmentEndpoint ? "environment" : "default"
+      version: config.backendVersion ?? "0.8.3"
     },
+    getConnection: () => ({
+      endpoint: connection.endpoint,
+      authKind: connection.apiKey.length > 0 ? "bearer" : "none",
+      keyPresent: connection.apiKey.length > 0,
+      source: "config"
+    }),
     probe: () => application.refreshTelemetry()
   })
+  const updateEngineConnection = (body) => {
+    const source = body !== null && typeof body === "object" ? body : {}
+    const endpoint = source.endpoint
+    if (typeof endpoint !== "string" || endpoint.trim().length === 0) {
+      return { ok: false, status: 400, error: { field: "endpoint", message: "endpoint is required" } }
+    }
+    let parsed
+    try {
+      parsed = new URL(endpoint)
+    } catch {
+      return { ok: false, status: 400, error: { field: "endpoint", message: "endpoint must be an http(s) URL" } }
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return { ok: false, status: 400, error: { field: "endpoint", message: "endpoint must be an http(s) URL" } }
+    }
+    const apiKey = source.apiKey
+    if (apiKey !== undefined && typeof apiKey !== "string") {
+      return { ok: false, status: 400, error: { field: "apiKey", message: "apiKey must be a string" } }
+    }
+    connection = { endpoint: endpoint.trim(), apiKey: typeof apiKey === "string" ? apiKey : "" }
+    return { ok: true }
+  }
   const readConnection = (webCtx) => {
     if (typeof webCtx.get !== "function") return undefined
     try {
@@ -155,7 +186,13 @@ export function apply(ctx, config = {}) {
         ? "connection"
         : "unauthenticated"
     }
-    for (const route of createRouterRoutes(evidenceAdapter, { authorize, authLabel })) {
+    const onSave = async (body) => {
+      const result = updateEngineConnection(body)
+      if (result.ok !== true) return result
+      await application.refreshTelemetry()
+      return { ok: true, payload: evidenceAdapter.engine() }
+    }
+    for (const route of createRouterRoutes(evidenceAdapter, { authorize, authLabel, onSave })) {
       if (typeof webCtx.effect === "function") {
         webCtx.effect(() => webCtx.webServer.register(route), `router: ${route.path}`)
       } else {

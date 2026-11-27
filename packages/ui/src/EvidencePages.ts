@@ -1075,10 +1075,16 @@ export const ActivityPage = Html.component({
 /* ------------------------------------------------------------------ */
 
 export const EnginePageModel = Schema.Struct({
+  endpointDraft: Schema.String,
+  keyDraft: Schema.String,
+  saved: Schema.Boolean,
   probeRequested: Schema.Boolean
 })
 
 export const EnginePageMessage = UiSchema.TaggedEnum({
+  UpdatedEndpoint: { endpoint: Schema.String },
+  UpdatedKey: { key: Schema.String },
+  RequestedSave: {},
   RequestedProbe: {}
 })
 
@@ -1088,11 +1094,19 @@ export const EnginePage = Html.component({
   model: EnginePageModel,
   message: EnginePageMessage
 }).make({
-  init: () => ({ probeRequested: false }),
+  init: ({ props }) => ({
+    endpointDraft: props.payload.connection.endpoint,
+    keyDraft: props.payload.connection.keyHint,
+    saved: false,
+    probeRequested: false
+  }),
   update: {
+    UpdatedEndpoint: ($, { endpoint }) => $.evolve({ endpointDraft: endpoint, saved: false }),
+    UpdatedKey: ($, { key }) => $.evolve({ keyDraft: key, saved: false }),
+    RequestedSave: ($) => $.evolve({ saved: true }),
     RequestedProbe: ($) => $.evolve({ probeRequested: true })
   },
-  view: (h) => {
+  view: (h, model) => {
     const { payload } = h.props
     const healthy = payload.health.status === "healthy"
     const tested = payload.health.checkedAt === null ? "not tested" : clock(payload.health.checkedAt)
@@ -1153,8 +1167,8 @@ export const EnginePage = Html.component({
                 h.input
                   .class("router-input")
                   .attr("aria-label", "Admin endpoint")
-                  .attr("readonly", "")
-                  .value(payload.connection.endpoint)
+                  .value(model.endpointDraft)
+                  .on("input", ({ value }) => EnginePageMessage.UpdatedEndpoint({ endpoint: value }))
               ),
               h.label.class("router-field").children(
                 h.span.class("router-field-label").children("API key"),
@@ -1162,8 +1176,8 @@ export const EnginePage = Html.component({
                   .class("router-input")
                   .attr("type", "password")
                   .attr("aria-label", "API key")
-                  .attr("readonly", "")
-                  .value(payload.connection.keyHint)
+                  .value(model.keyDraft)
+                  .on("input", ({ value }) => EnginePageMessage.UpdatedKey({ key: value }))
               ),
               h.div.class("router-test-row").children(
                 h.button
@@ -1172,6 +1186,13 @@ export const EnginePage = Html.component({
                   .attr("data-router-probe", "")
                   .on("click", EnginePageMessage.RequestedProbe())
                   .children("Test connection"),
+                h.button
+                  .class("router-button")
+                  .attr("type", "button")
+                  .attr("data-variant", "primary")
+                  .attr("data-router-save", "")
+                  .on("click", EnginePageMessage.RequestedSave())
+                  .children(model.saved ? "Saving…" : "Save"),
                 h.span.class("router-test-result").children(
                   healthy
                     ? `200 · ${tested}`

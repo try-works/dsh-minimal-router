@@ -137,12 +137,20 @@ test("activity kpis: counts, context tokens and median decision latency", () => 
   })
 })
 
-test("story: engine is read-only and only requests a probe", async () => {
+test("story: engine edits endpoint/key drafts, saves and requests a probe", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(EnginePage, { payload: fixtureEnginePayload() })
-    assert.deepEqual(s.model, { probeRequested: false })
+    assert.equal(s.model.endpointDraft, "127.0.0.1:8000/admin/api")
+    assert.equal(s.model.keyDraft, "••••••••••")
+    assert.equal(s.model.saved, false)
+    s.send(EnginePageMessage.UpdatedEndpoint({ endpoint: "127.0.0.1:9000/admin/api" }))
+    assert.equal(s.model.endpointDraft, "127.0.0.1:9000/admin/api")
+    s.send(EnginePageMessage.UpdatedKey({ key: "sk-new" }))
+    assert.equal(s.model.keyDraft, "sk-new")
+    s.send(EnginePageMessage.RequestedSave())
+    assert.equal(s.model.saved, true)
     s.send(EnginePageMessage.RequestedProbe())
-    assert.deepEqual(s.model, { probeRequested: true })
+    assert.equal(s.model.probeRequested, true)
   })))
 })
 

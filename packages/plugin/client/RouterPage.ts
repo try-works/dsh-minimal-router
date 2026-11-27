@@ -3,6 +3,7 @@ import { mountEffectPage, mountRouter } from "./mount.ts"
 import {
   classifyEvidence,
   fetchEvidence,
+  saveEngineConnection,
   type EvidencePagePayload,
   type EvidenceSurfaceState,
   type EvidenceTab
@@ -258,6 +259,24 @@ export const RouterPage = () => {
     if (target.closest("[data-router-probe]") !== null) {
       probeWanted.current = true
       retry()
+      return
+    }
+    if (target.closest("[data-router-save]") !== null) {
+      const element = host.current
+      const endpointInput = element?.querySelector('input[aria-label="Admin endpoint"]') as HTMLInputElement | null
+      const keyInput = element?.querySelector('input[aria-label="API key"]') as HTMLInputElement | null
+      const args = {
+        endpoint: endpointInput?.value ?? "",
+        apiKey: keyInput?.value ?? ""
+      }
+      setView({ status: "loading" })
+      void saveEngineConnection(args)
+        .then((result) => {
+          if (result.ok) retry()
+          else setView({ status: "error", message: result.message })
+        })
+        .catch(() => setView({ status: "error", message: "Cannot reach the router host." }))
+      return
     }
   }
 

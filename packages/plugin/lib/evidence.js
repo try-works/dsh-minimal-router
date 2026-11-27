@@ -84,6 +84,7 @@ export function createEvidenceAdapter(options = {}) {
   const maxAgeMs = finiteNumber(options.cacheMaxAgeMs, defaultCacheMaxAgeMs)
   const baseUrl = typeof backend.baseUrl === "string" ? backend.baseUrl : null
   const engineInfo = isRecord(options.engine) ? options.engine : {}
+  const getConnection = typeof options.getConnection === "function" ? options.getConnection : null
   const probe = typeof options.probe === "function" ? options.probe : null
   const remoteModels = normalizeRemoteModels(options.remoteModels)
 
@@ -325,14 +326,29 @@ export function createEvidenceAdapter(options = {}) {
     ]
   })
 
-  const engineConnection = () => ({
-    endpoint: typeof engineInfo.endpoint === "string" ? engineInfo.endpoint : "",
-    authKind: engineInfo.authKind === "none" ? "none" : "bearer",
-    keyPresent: engineInfo.keyPresent === true,
-    keyHint: engineInfo.keyPresent === true ? "••••••••••" : "",
-    source:
-      engineInfo.source === "config" || engineInfo.source === "environment" ? engineInfo.source : "default"
-  })
+  const engineConnection = () => {
+    if (getConnection !== null) {
+      const live = getConnection()
+      if (isRecord(live)) {
+        const keyPresent = live.keyPresent === true
+        return {
+          endpoint: typeof live.endpoint === "string" ? live.endpoint : "",
+          authKind: live.authKind === "none" ? "none" : "bearer",
+          keyPresent,
+          keyHint: keyPresent ? "••••••••••" : "",
+          source: live.source === "config" || live.source === "environment" ? live.source : "default"
+        }
+      }
+    }
+    return {
+      endpoint: typeof engineInfo.endpoint === "string" ? engineInfo.endpoint : "",
+      authKind: engineInfo.authKind === "none" ? "none" : "bearer",
+      keyPresent: engineInfo.keyPresent === true,
+      keyHint: engineInfo.keyPresent === true ? "••••••••••" : "",
+      source:
+        engineInfo.source === "config" || engineInfo.source === "environment" ? engineInfo.source : "default"
+    }
+  }
 
   const engineHealth = (model) => {
     if (model.telemetry.error !== null) {
@@ -376,8 +392,8 @@ export function createEvidenceAdapter(options = {}) {
       models,
       discovery: { discovered: models.length, resident: models.length },
       config: {
-        writable: false,
-        note: "Adapter configuration is owned by the DSH profile; Run 05 exposes it read-only."
+        writable: true,
+        note: "Connection endpoint and API key can be updated; the adapter kind is fixed by the profile."
       },
       evidence: model
     }
@@ -458,6 +474,36 @@ const wantsProbe = (req) => {
   }
 }
 
+// Read a JSON request body from a node:http IncomingMessage. Tests may pass a
+// pre-parsed object on req.body instead of simulating the stream.
+const readJsonBody = (req, limit = 16_384) => {
+  if (req.body !== undefined && typeof req.body === "object" && req.body !== null) {
+    return Promise.resolve(req.body)
+  }
+  return new Promise((resolve, reject) => {
+    const chunks = []
+    let total = 0
+    req.on("data", (chunk) => {
+      total += chunk.length
+      if (total > limit) {
+        const error = new Error("request body too large")
+        error.code = "PAYLOAD_TOO_LARGE"
+        reject(error)
+        return
+      }
+      chunks.push(chunk)
+    })
+    req.on("end", () => {
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"))
+      } catch (error) {
+        reject(error)
+      }
+    })
+    req.on("error", reject)
+  })
+}
+
 const createHandler = (build, auth) => async (req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     writeText(res, 405, auth, "", { allow: "GET, HEAD" })
@@ -503,20 +549,63 @@ export function createRouterRoutes(adapter, options = {}) {
       ? options.authLabel
       : () => (reject === null ? "unauthenticated" : "connection")
   const auth = { reject, label }
+  const onSave = typeof options.onSave === "function" ? options.onSave : null
+
+  const engineHandler = async (req, res) => {
+    if (req.method === "POST") {
+      if (auth.reject !== null) {
+        let rejection
+        try {
+          rejection = auth.reject(req)
+        } catch {
+          rejection = 403
+        }
+        if (rejection === 401 || rejection === 403) {
+          writeText(res, rejection, auth, rejection === 401 ? "unauthorized" : "forbidden")
+          return
+        }
+      }
+      if (onSave === null) {
+        writeText(res, 405, auth, "", { allow: "GET, HEAD" })
+        return
+      }
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch {
+        writeJson(res, 400, auth, { ok: false, error: { field: "body", message: "invalid JSON body" } })
+        return
+      }
+      let result
+      try {
+        result = await onSave(body)
+      } catch {
+        writeJson(res, 500, auth, { ok: false, error: { field: "engine", message: "could not save connection" } })
+        return
+      }
+      if (result.ok === true) {
+        writeJson(res, 200, auth, result.payload)
+      } else {
+        writeJson(res, result.status ?? 400, auth, { ok: false, error: result.error ?? { field: "engine", message: "invalid connection" } })
+      }
+      return
+    }
+    await createHandler(
+      async (request) => {
+        if (wantsProbe(request) && typeof adapter.probe === "function") {
+          await adapter.probe()
+        }
+        return adapter.engine()
+      },
+      auth
+    )(req, res)
+  }
+
   return [
     { kind: "exact", path: EVIDENCE_ROUTES.health, handler: createHandler(() => adapter.health(), auth) },
     { kind: "exact", path: EVIDENCE_ROUTES.models, handler: createHandler(() => adapter.models(), auth) },
     { kind: "exact", path: EVIDENCE_ROUTES.routing, handler: createHandler(() => adapter.routing(), auth) },
     { kind: "exact", path: EVIDENCE_ROUTES.activity, handler: createHandler(() => adapter.activity(), auth) },
-    {
-      kind: "exact",
-      path: EVIDENCE_ROUTES.engine,
-      handler: createHandler(async (req) => {
-        if (wantsProbe(req) && typeof adapter.probe === "function") {
-          await adapter.probe()
-        }
-        return adapter.engine()
-      }, auth)
-    }
+    { kind: "exact", path: EVIDENCE_ROUTES.engine, handler: engineHandler }
   ]
 }

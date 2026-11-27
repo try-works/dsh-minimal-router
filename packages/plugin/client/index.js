@@ -46310,6 +46310,18 @@ var EnginePayloadSchema = Schema_exports.Struct({
   }),
   evidence: EvidenceSchema
 });
+var EngineSavePayloadSchema = Schema_exports.Struct({
+  endpoint: Schema_exports.String,
+  apiKey: Schema_exports.String
+});
+var EngineSaveErrorSchema = Schema_exports.Struct({
+  ok: Schema_exports.Literal(false),
+  error: Schema_exports.Struct({
+    field: Schema_exports.String,
+    message: Schema_exports.String
+  })
+});
+var EngineSaveResponseSchema = Schema_exports.Union([EnginePayloadSchema, EngineSaveErrorSchema]);
 var EvidencePayloadSchema = Schema_exports.Union([
   ModelsPayloadSchema,
   RoutingPayloadSchema,
@@ -46331,6 +46343,7 @@ var decodeModelsPayload = Schema_exports.decodeUnknownSync(ModelsPayloadSchema);
 var decodeRoutingPayload = Schema_exports.decodeUnknownSync(RoutingPayloadSchema);
 var decodeActivityPayload = Schema_exports.decodeUnknownSync(ActivityPayloadSchema);
 var decodeEnginePayload = Schema_exports.decodeUnknownSync(EnginePayloadSchema);
+var decodeEngineSaveResponse = Schema_exports.decodeUnknownSync(EngineSaveResponseSchema);
 var decodeEvidencePayload = Schema_exports.decodeUnknownSync(EvidencePayloadSchema);
 var decodeHealth = Schema_exports.decodeUnknownSync(HealthSchema);
 
@@ -46416,6 +46429,47 @@ var fetchEvidence = async (tab, options = {}) => {
       };
     }
     return { ok: true, status: response.status, payload };
+  } catch (error) {
+    if (options.signal?.aborted === true) throw error;
+    return { ok: false, status: null, message: "Cannot reach the router host." };
+  }
+};
+var saveEngineConnection = async (args2, options = {}) => {
+  const request3 = options.fetchImpl ?? globalThis.fetch;
+  if (typeof request3 !== "function") {
+    return { ok: false, status: null, message: "No fetch implementation is available." };
+  }
+  try {
+    const response = await request3(evidencePath("engine"), {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      body: JSON.stringify(args2),
+      ...options.signal === void 0 ? {} : { signal: options.signal }
+    });
+    if (!response.ok) {
+      let message = evidenceStatusMessage(response.status);
+      try {
+        const errorBody = await response.json();
+        if (errorBody !== null && typeof errorBody === "object" && "error" in errorBody && errorBody.error?.message !== void 0 && typeof errorBody.error.message === "string") {
+          message = errorBody.error.message;
+        }
+      } catch {
+      }
+      return { ok: false, status: response.status, message };
+    }
+    let body;
+    try {
+      body = await response.json();
+    } catch {
+      return { ok: false, status: response.status, message: "Evidence response was not JSON." };
+    }
+    const decoded = decodeEngineSaveResponse(body);
+    if ("error" in decoded) {
+      return { ok: false, status: response.status, message: decoded.error.message };
+    }
+    return { ok: true, status: response.status, payload: decoded };
   } catch (error) {
     if (options.signal?.aborted === true) throw error;
     return { ok: false, status: null, message: "Cannot reach the router host." };
@@ -47319,9 +47373,15 @@ var ActivityPage = Html_exports.component({
   }
 });
 var EnginePageModel = Schema_exports.Struct({
+  endpointDraft: Schema_exports.String,
+  keyDraft: Schema_exports.String,
+  saved: Schema_exports.Boolean,
   probeRequested: Schema_exports.Boolean
 });
 var EnginePageMessage = UiSchema_exports.TaggedEnum({
+  UpdatedEndpoint: { endpoint: Schema_exports.String },
+  UpdatedKey: { key: Schema_exports.String },
+  RequestedSave: {},
   RequestedProbe: {}
 });
 var EnginePage = Html_exports.component({
@@ -47330,11 +47390,19 @@ var EnginePage = Html_exports.component({
   model: EnginePageModel,
   message: EnginePageMessage
 }).make({
-  init: () => ({ probeRequested: false }),
+  init: ({ props }) => ({
+    endpointDraft: props.payload.connection.endpoint,
+    keyDraft: props.payload.connection.keyHint,
+    saved: false,
+    probeRequested: false
+  }),
   update: {
+    UpdatedEndpoint: ($, { endpoint }) => $.evolve({ endpointDraft: endpoint, saved: false }),
+    UpdatedKey: ($, { key: key5 }) => $.evolve({ keyDraft: key5, saved: false }),
+    RequestedSave: ($) => $.evolve({ saved: true }),
     RequestedProbe: ($) => $.evolve({ probeRequested: true })
   },
-  view: (h3) => {
+  view: (h3, model) => {
     const { payload } = h3.props;
     const healthy = payload.health.status === "healthy";
     const tested = payload.health.checkedAt === null ? "not tested" : clock(payload.health.checkedAt);
@@ -47385,14 +47453,15 @@ var EnginePage = Html_exports.component({
               ),
               h3.label.class("router-field").children(
                 h3.span.class("router-field-label").children("Admin endpoint"),
-                h3.input.class("router-input").attr("aria-label", "Admin endpoint").attr("readonly", "").value(payload.connection.endpoint)
+                h3.input.class("router-input").attr("aria-label", "Admin endpoint").value(model.endpointDraft).on("input", ({ value: value3 }) => EnginePageMessage.UpdatedEndpoint({ endpoint: value3 }))
               ),
               h3.label.class("router-field").children(
                 h3.span.class("router-field-label").children("API key"),
-                h3.input.class("router-input").attr("type", "password").attr("aria-label", "API key").attr("readonly", "").value(payload.connection.keyHint)
+                h3.input.class("router-input").attr("type", "password").attr("aria-label", "API key").value(model.keyDraft).on("input", ({ value: value3 }) => EnginePageMessage.UpdatedKey({ key: value3 }))
               ),
               h3.div.class("router-test-row").children(
                 h3.button.class("router-button").attr("type", "button").attr("data-router-probe", "").on("click", EnginePageMessage.RequestedProbe()).children("Test connection"),
+                h3.button.class("router-button").attr("type", "button").attr("data-variant", "primary").attr("data-router-save", "").on("click", EnginePageMessage.RequestedSave()).children(model.saved ? "Saving\u2026" : "Save"),
                 h3.span.class("router-test-result").children(
                   healthy ? `200 \xB7 ${tested}` : payload.health.status === "unreachable" ? `failed \xB7 ${payload.health.message ?? "unreachable"}` : "not tested"
                 )
@@ -47613,6 +47682,22 @@ var RouterPage = () => {
     if (target.closest("[data-router-probe]") !== null) {
       probeWanted.current = true;
       retry4();
+      return;
+    }
+    if (target.closest("[data-router-save]") !== null) {
+      const element2 = host.current;
+      const endpointInput = element2?.querySelector('input[aria-label="Admin endpoint"]');
+      const keyInput = element2?.querySelector('input[aria-label="API key"]');
+      const args2 = {
+        endpoint: endpointInput?.value ?? "",
+        apiKey: keyInput?.value ?? ""
+      };
+      setView({ status: "loading" });
+      void saveEngineConnection(args2).then((result3) => {
+        if (result3.ok) retry4();
+        else setView({ status: "error", message: result3.message });
+      }).catch(() => setView({ status: "error", message: "Cannot reach the router host." }));
+      return;
     }
   };
   const health = healthFor(view2, tab);
