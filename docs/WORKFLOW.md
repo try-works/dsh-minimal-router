@@ -44,8 +44,9 @@ review starts without a card and its run page.
   condition. The agent continues until Review with evidence, or records a real
   blocker. Do not end after announcing a next step; announcement is not progress.
 - **Paper MCP is mandatory.** The profile exposes the Paper Desktop MCP server as
-  `paper`; every agent verifies `mcp__paper__get_basic_info` (or
-  `mcp__paper__list_resources`) before touching Paper. If the tools are missing,
+  `paper`; every agent verifies `mcp__paper__get_basic_info` before touching
+  Paper. Paper exposes tools, not resources, so resource listing is not the
+  health check. If the tools are missing,
   stop as P0 and fix the MCP entry/restart; do not substitute ad-hoc scripts or
   CLI calls for the task-board workflow.
 
