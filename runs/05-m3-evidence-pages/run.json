@@ -214,7 +214,7 @@
         "REV-02"
       ],
       "status": "partial",
-      "note": "UI implemented; host per-model metrics missing -> shown as not captured. KV/quantization not captured by admin API; contextLength/sizeBytes/tps now shown."
+      "note": "UI implemented; host per-model metrics missing -> shown as not captured. KV/quantization not captured by admin API; contextLength/sizeBytes/tps now shown. Remote rows now reflect configured remoteModels (deepseek-official/deepseek-v4-pro), not policy display-name fixtures; GPT 6.1 Sol removed."
     },
     {
       "id": "R-05-02",
@@ -1328,7 +1328,8 @@
     "S5 summary done; S7 independent review APPROVE; awaiting Erik approval.",
     "Erik design review FAIL (4 comments): remove page titles; make rows interactive; Models empty live. Design gate reopened.",
     "Design review findings repaired: titles removed (Paper+code), remote-policy guard added (Models shows remote without OMLX key), rows interactive, client rebuilt (184/184).",
-    "Engine page redesigned per Erik comment c-ll5jol (read-only, health top, full-width adapter); SC-05-01 resolved."
+    "Engine page redesigned per Erik comment c-ll5jol (read-only, health top, full-width adapter); SC-05-01 resolved.",
+    "Remote models now derive from configured remoteModels config; advisory fixture GPT 6.1 Sol removed (a189b4b)."
   ],
   "stateMachines": [
     {
