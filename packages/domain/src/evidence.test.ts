@@ -137,7 +137,8 @@ const healthPayload = () => ({
   policyRev: 3,
   ledgerRows: 1,
   telemetry: "ok",
-  staleAt: "2026-11-27T09:00:10.000Z"
+  staleAt: "2026-11-27T09:00:10.000Z",
+  routing: { enabled: false }
 })
 
 test("evidence schema: a complete model decodes", () => {

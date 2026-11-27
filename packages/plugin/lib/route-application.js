@@ -230,6 +230,10 @@ export const createRouteApplication = (options = {}) => {
   const logger = options.logger
   const resolveAgent = options.resolveAgent
   const mapper = options.mapper ?? createRouteMapper(options)
+  // Routing defaults off: the host never selects a model unless enabled. The
+  // master switch is the global toggle; individual sessions are additionally
+  // gated by the session model selector (router/auto) or a per-session latch.
+  const masterEnabled = options.enabled ?? (() => true)
   const cache =
     options.cache ??
     createTelemetryCache({
@@ -430,6 +434,7 @@ export const createRouteApplication = (options = {}) => {
   })
 
   const handleStatus = (payload = {}) => {
+    if (!masterEnabled()) return null
     if (payload.status !== "running") return null
     const agent = payload.agent
     const sessionId = sessionIdOfAgent(agent)
@@ -466,6 +471,7 @@ export const createRouteApplication = (options = {}) => {
     }
     const sessionId = sessionIdOfSession(session)
     if (sessionId === null) return null
+    if (!masterEnabled()) return null
     const turn = event.data?.turn
     const state = stateFor(sessionId)
     let agent
@@ -512,6 +518,7 @@ export const createRouteApplication = (options = {}) => {
   }
 
   const handleClaimed = (payload = {}) => {
+    if (!masterEnabled()) return null
     const agent = payload.agent
     const turn = payload.turn
     const sessionId = sessionIdOfAgent(agent)
@@ -560,6 +567,7 @@ export const createRouteApplication = (options = {}) => {
   const handlePreStep = async (payload = {}, next) => {
     const stepDecision = await next()
     if (stepDecision?.kind === "reject" || payload.signal?.aborted === true) return stepDecision
+    if (!masterEnabled()) return stepDecision
 
     const agent = payload.agent
     const sessionId = sessionIdOfAgent(agent)

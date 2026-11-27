@@ -43,8 +43,15 @@ export function createRouterRuntime(initial = initialPolicy()) {
     rev: Number.isInteger(source.rev) ? source.rev : seed.rev
   }
   let rows = []
+  // Routing is opt-in: it never selects a model until the user enables it.
+  let enabled = false
 
   const get = () => policy
+  const isEnabled = () => enabled
+  const setEnabled = (value) => {
+    enabled = value === true
+    return { enabled }
+  }
 
   const write = (patch, expectedRev) => {
     if (policy.rev !== expectedRev) return { conflict: true, current: policy }
@@ -121,7 +128,7 @@ export function createRouterRuntime(initial = initialPolicy()) {
 
   const list = () => ({ rows: rows.slice() })
 
-  return { get, write, record, list }
+  return { get, write, record, list, isEnabled, setEnabled }
 }
 
 const renderJson = (_args, value) => [{ type: "text", text: JSON.stringify(value, null, 2) }]
@@ -383,5 +390,47 @@ export function createToolDefinitions(runtime, options = {}) {
     }
   }
 
-  return { router_policy, router_ledger, router_route }
+  const router_routing = {
+    name: "router_routing",
+    description:
+      "Enable or disable dsh-local-router model routing. Routing defaults OFF: " +
+      "until it is enabled the router never selects a model and leaves the " +
+      "agent's existing model selection untouched. action \"enable\" turns routing on, " +
+      '"disable" turns it off, and "status" reports whether it is on.',
+    parameters: {
+      type: "object",
+      properties: {
+        action: {
+          type: "string",
+          enum: ["enable", "disable", "status"],
+          description: "enable turns routing on, disable turns it off, status reports the current state"
+        }
+      },
+      required: ["action"]
+    },
+    output: { schema: { type: "object" }, render: renderJson },
+    async execute(args) {
+      if (args == null || typeof args !== "object" || Array.isArray(args)) return badArgs(args)
+      if (args.action === "enable") {
+        runtime.setEnabled(true)
+        return { enabled: runtime.isEnabled() }
+      }
+      if (args.action === "disable") {
+        runtime.setEnabled(false)
+        return { enabled: runtime.isEnabled() }
+      }
+      if (args.action === "status") {
+        return { enabled: runtime.isEnabled() }
+      }
+      return {
+        ok: false,
+        invalid: true,
+        field: "action",
+        value: args.action,
+        message: 'action must be "enable", "disable" or "status"'
+      }
+    }
+  }
+
+  return { router_policy, router_ledger, router_route, router_routing }
 }

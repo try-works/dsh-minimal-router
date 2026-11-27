@@ -33,6 +33,8 @@ export const inject = ["tools", "agents", "llm"]
 
 export function apply(ctx, config = {}) {
   const runtime = createRouterRuntime(config.policy ?? initialPolicy())
+  // Routing defaults OFF and never selects a model until the user enables it.
+  if (config.enabled === true) runtime.setEnabled(true)
   const localProvider =
     config.localProvider ?? process.env.DSH_ROUTER_LOCAL_PROVIDER ?? "omlx"
   const omlxBaseUrl =
@@ -77,7 +79,8 @@ export function apply(ctx, config = {}) {
     now: config.now,
     newId: config.newId,
     logger: ctx.logger,
-    cacheMaxAgeMs: config.cacheMaxAgeMs
+    cacheMaxAgeMs: config.cacheMaxAgeMs,
+    enabled: () => runtime.isEnabled()
   })
   if (config.telemetrySnapshot !== undefined) {
     application.primeTelemetry(config.telemetrySnapshot)
@@ -241,7 +244,14 @@ export function apply(ctx, config = {}) {
       await application.refreshTelemetry()
       return { ok: true, payload: evidenceAdapter.engine() }
     }
-    for (const route of createRouterRoutes(evidenceAdapter, { authorize, authLabel, onSave })) {
+    const onToggle = (body) => {
+      const source = body !== null && typeof body === "object" ? body : {}
+      if (typeof source.enabled !== "boolean") {
+        return { ok: false, status: 400, error: { field: "enabled", message: "enabled must be a boolean" } }
+      }
+      return { ok: true, payload: runtime.setEnabled(source.enabled) }
+    }
+    for (const route of createRouterRoutes(evidenceAdapter, { authorize, authLabel, onSave, onToggle })) {
       if (typeof webCtx.effect === "function") {
         webCtx.effect(() => webCtx.webServer.register(route), `router: ${route.path}`)
       } else {
@@ -260,6 +270,7 @@ export function apply(ctx, config = {}) {
   ctx.tools.register(definitions.router_policy)
   ctx.tools.register(definitions.router_ledger)
   ctx.tools.register(definitions.router_route)
+  ctx.tools.register(definitions.router_routing)
   ctx.on("agent/status", application.handleStatus)
   ctx.on("session/event", application.handleTurnStart)
   ctx.on("session/disposed", application.handleSessionDisposed)

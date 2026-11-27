@@ -320,7 +320,10 @@ export const HealthSchema = Schema.Struct({
   policyRev: Schema.Number,
   ledgerRows: Schema.Number,
   telemetry: TelemetryStateNameSchema,
-  staleAt: Schema.NullOr(Schema.String)
+  staleAt: Schema.NullOr(Schema.String),
+  routing: Schema.Struct({
+    enabled: Schema.Boolean
+  })
 })
 
 export type Health = typeof HealthSchema.Type

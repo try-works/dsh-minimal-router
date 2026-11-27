@@ -76,21 +76,23 @@ export const ScopeSelect = Html.customElement({
 })
 
 export const OverviewMessage = UiSchema.TaggedEnum({
-  CommittedScope: { scope: ScopeSchema }
+  CommittedScope: { scope: ScopeSchema },
+  RequestedToggle: {}
 })
 
 const OverviewDef = Html.component({
   name: "Overview",
-  props: Schema.Struct({ initialPolicy: PolicySchema }),
-  model: Schema.Struct({ policy: PolicySchema }),
+  props: Schema.Struct({ initialPolicy: PolicySchema, enabled: Schema.Boolean }),
+  model: Schema.Struct({ policy: PolicySchema, enabled: Schema.Boolean }),
   message: OverviewMessage
 })
 
 export const Overview = OverviewDef.make({
-  init: ({ props }) => ({ policy: props.initialPolicy }),
+  init: ({ props }) => ({ policy: props.initialPolicy, enabled: props.enabled }),
   update: {
     CommittedScope: ($, { scope }) =>
-      $.evolve({ policy: { ...$.model.policy, subagentScope: scope, rev: $.model.policy.rev + 1 } })
+      $.evolve({ policy: { ...$.model.policy, subagentScope: scope, rev: $.model.policy.rev + 1 } }),
+    RequestedToggle: ($) => $.evolve({ enabled: !$.model.enabled })
   },
   view: (h, model) => {
     const fragments = project(model.policy, { editableKeys: ["subagentScope"] })
@@ -101,6 +103,22 @@ export const Overview = OverviewDef.make({
     }
     return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
       h.el("style").children(ScopeStyle),
+      h.div.class("router-routing-toggle").style({ display: "flex", alignItems: "center", gap: "14px", maxWidth: "840px", margin: "0 0 22px", padding: "14px 16px", border: "1px solid #DFDFDD", borderRadius: "8px", background: "#FAFAF9" }).children(
+        h.button
+          .class("router-toggle-button")
+          .attr("type", "button")
+          .attr("role", "switch")
+          .attr("aria-checked", String(model.enabled))
+          .attr("data-router-toggle", "")
+          .on("click", OverviewMessage.RequestedToggle())
+          .style({ fontFamily: "Geist Mono, monospace", fontSize: "12px", lineHeight: "18px", color: "#111111", background: "#111111", border: "0", borderRadius: "4px", padding: "5px 10px", cursor: "pointer" })
+          .children(
+            h.span.style({ color: "#FFFFFF" }).children(model.enabled ? "Routing On" : "Routing Off")
+          ),
+        h.span.class("router-toggle-status").style({ fontSize: "13px", lineHeight: "18px", color: "#555555" }).children(
+          model.enabled ? "Routing decides model selection." : "Routing off — your model selection is untouched."
+        )
+      ),
       ...[...statements.values()].map((parts) =>
         h.div.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
           ...parts.map((fragment) => {

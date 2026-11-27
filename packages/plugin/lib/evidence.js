@@ -412,7 +412,10 @@ export function createEvidenceAdapter(options = {}) {
       policyRev: model.policy.rev,
       ledgerRows: model.ledger.rows.length,
       telemetry: telemetryState(model),
-      staleAt: model.staleAt
+      staleAt: model.staleAt,
+      routing: {
+        enabled: typeof runtime.isEnabled === "function" ? runtime.isEnabled() : false
+      }
     }
   }
 
@@ -552,6 +555,53 @@ export function createRouterRoutes(adapter, options = {}) {
       : () => (reject === null ? "unauthenticated" : "connection")
   const auth = { reject, label }
   const onSave = typeof options.onSave === "function" ? options.onSave : null
+  const onToggle = typeof options.onToggle === "function" ? options.onToggle : null
+
+  const rejectRequest = (req, res) => {
+    if (auth.reject === null) return false
+    let rejection
+    try {
+      rejection = auth.reject(req)
+    } catch {
+      rejection = 403
+    }
+    if (rejection === 401 || rejection === 403) {
+      writeText(res, rejection, auth, rejection === 401 ? "unauthorized" : "forbidden")
+      return true
+    }
+    return false
+  }
+
+  const routingHandler = async (req, res) => {
+    if (req.method === "POST") {
+      if (rejectRequest(req, res)) return
+      if (onToggle === null) {
+        writeText(res, 405, auth, "", { allow: "GET, HEAD" })
+        return
+      }
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch {
+        writeJson(res, 400, auth, { ok: false, error: { field: "body", message: "invalid JSON body" } })
+        return
+      }
+      let result
+      try {
+        result = await onToggle(body)
+      } catch {
+        writeJson(res, 500, auth, { ok: false, error: { field: "routing", message: "could not update routing" } })
+        return
+      }
+      if (result.ok === true) {
+        writeJson(res, 200, auth, result.payload)
+      } else {
+        writeJson(res, result.status ?? 400, auth, { ok: false, error: result.error ?? { field: "routing", message: "invalid routing toggle" } })
+      }
+      return
+    }
+    await createHandler(() => adapter.routing(), auth)(req, res)
+  }
 
   const engineHandler = async (req, res) => {
     if (req.method === "POST") {
@@ -606,7 +656,7 @@ export function createRouterRoutes(adapter, options = {}) {
   return [
     { kind: "exact", path: EVIDENCE_ROUTES.health, handler: createHandler(() => adapter.health(), auth) },
     { kind: "exact", path: EVIDENCE_ROUTES.models, handler: createHandler(() => adapter.models(), auth) },
-    { kind: "exact", path: EVIDENCE_ROUTES.routing, handler: createHandler(() => adapter.routing(), auth) },
+    { kind: "exact", path: EVIDENCE_ROUTES.routing, handler: routingHandler },
     { kind: "exact", path: EVIDENCE_ROUTES.activity, handler: createHandler(() => adapter.activity(), auth) },
     { kind: "exact", path: EVIDENCE_ROUTES.engine, handler: engineHandler }
   ]

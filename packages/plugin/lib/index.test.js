@@ -74,7 +74,7 @@ test("host plugin: registers three tools and the five route-application hooks", 
   assert.deepEqual(inject, ["tools", "agents", "llm"])
   assert.deepEqual(
     tools.map((tool) => tool.name),
-    ["router_policy", "router_ledger", "router_route"]
+    ["router_policy", "router_ledger", "router_route", "router_routing"]
   )
   assert.deepEqual(
     hooks.map((hook) => hook.event),
@@ -93,7 +93,7 @@ test("host plugin: localProvider config maps the local decision to that provider
   const { ctx, hooks, agents } = createContext()
   const agent = makeAgent()
   agents.set("session-1", agent)
-  applyPlugin(ctx, { localProvider: "custom-local" })
+  applyPlugin(ctx, { localProvider: "custom-local", enabled: true })
 
   hooks.find((hook) => hook.event === "agent/status").handler({ agent, status: "running" })
   assert.deepEqual(agent.calls, [{ provider: "custom-local", model: "local-a" }])
@@ -103,7 +103,7 @@ test("host plugin: status selects before turn/start and pre-step writes one appl
   const { ctx, tools, hooks, agents } = createContext()
   const agent = makeAgent()
   agents.set("session-1", agent)
-  applyPlugin(ctx)
+  applyPlugin(ctx, { enabled: true })
 
   const status = hooks.find((hook) => hook.event === "agent/status")
   const sessionEvent = hooks.find((hook) => hook.event === "session/event")

@@ -2,10 +2,12 @@ import {
   decodeActivityPayload,
   decodeEnginePayload,
   decodeEngineSaveResponse,
+  decodeHealth,
   decodeModelsPayload,
   decodeRoutingPayload,
   type ActivityPayload,
   type EnginePayload,
+  type Health,
   type ModelsPayload,
   type RoutingPayload
 } from "../../domain/src/evidence.ts"
@@ -86,6 +88,78 @@ export const evidenceStatusMessage = (status: number): string => {
   if (status === 405) return "The host only accepts GET and HEAD for evidence."
   if (status >= 500) return "The router host could not build this evidence view."
   return `Evidence request failed with HTTP ${status}.`
+}
+
+export interface HealthFetchResult {
+  readonly ok: true
+  readonly status: number
+  readonly health: Health
+}
+
+export const fetchHealth = async (options: FetchEvidenceOptions = {}): Promise<
+  | HealthFetchResult
+  | { readonly ok: false; readonly status: number | null; readonly message: string }
+> => {
+  const request = options.fetchImpl ?? globalThis.fetch
+  if (typeof request !== "function") {
+    return { ok: false, status: null, message: "No fetch implementation is available." }
+  }
+  try {
+    const response = await request("/api/router/health", {
+      method: "GET",
+      headers: { accept: "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      ...(options.signal === undefined ? {} : { signal: options.signal })
+    })
+    if (!response.ok) {
+      return { ok: false, status: response.status, message: evidenceStatusMessage(response.status) }
+    }
+    const body: unknown = await response.json()
+    return { ok: true, status: response.status, health: decodeHealth(body) }
+  } catch (error) {
+    if (options.signal?.aborted === true) throw error
+    return { ok: false, status: null, message: "Cannot reach the router host." }
+  }
+}
+
+export interface ToggleRoutingOptions {
+  readonly fetchImpl?: typeof fetch
+  readonly signal?: AbortSignal
+}
+
+export const toggleRouting = async (
+  enabled: boolean,
+  options: ToggleRoutingOptions = {}
+): Promise<
+  | { readonly ok: true; readonly status: number; readonly enabled: boolean }
+  | { readonly ok: false; readonly status: number | null; readonly message: string }
+> => {
+  const request = options.fetchImpl ?? globalThis.fetch
+  if (typeof request !== "function") {
+    return { ok: false, status: null, message: "No fetch implementation is available." }
+  }
+  try {
+    const response = await request("/api/router/routing", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      body: JSON.stringify({ enabled }),
+      ...(options.signal === undefined ? {} : { signal: options.signal })
+    })
+    if (!response.ok) {
+      return { ok: false, status: response.status, message: evidenceStatusMessage(response.status) }
+    }
+    const body: unknown = await response.json()
+    if (body !== null && typeof body === "object" && "enabled" in body && typeof (body as { enabled: unknown }).enabled === "boolean") {
+      return { ok: true, status: response.status, enabled: (body as { enabled: boolean }).enabled }
+    }
+    return { ok: false, status: response.status, message: "Routing response did not match its schema." }
+  } catch (error) {
+    if (options.signal?.aborted === true) throw error
+    return { ok: false, status: null, message: "Cannot reach the router host." }
+  }
 }
 
 export interface FetchEvidenceOptions {
