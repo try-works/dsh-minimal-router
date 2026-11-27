@@ -19,6 +19,7 @@ for (const [stage, value] of Object.entries(run.stages ?? {})) {
   }
 }
 if (run.specVersion === 3) {
+  if (!Array.isArray(run.stateMachines) || run.stateMachines.length === 0) errors.push("specVersion 3 requires stateMachines[]")
   for (const req of run.requirements ?? []) {
     for (const key of ["architecture","ui","stack"]) {
       if (!req[key]) errors.push((req.id ?? "requirement") + ": " + key + " required")

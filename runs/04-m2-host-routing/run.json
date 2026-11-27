@@ -22,7 +22,8 @@
       "R8": "FRP-0",
       "R7c": "FRQ-0",
       "R2d": "FUL-0",
-      "R1b": "FY8-0"
+      "R1b": "FY8-0",
+      "R1s": "FZM-0"
     }
   },
   "acceptance": [
@@ -966,6 +967,107 @@
       "commit": "b946b7f",
       "status": "closed",
       "note": "Lead audit: typecheck + 44 focused tests pass; routing/telemetry match R-04-01/02."
+    }
+  ],
+  "stateMachines": [
+    {
+      "id": "routing-decision",
+      "name": "Routing decision",
+      "initialState": "requested",
+      "states": [
+        "requested",
+        "scope",
+        "residency",
+        "headroom",
+        "floor",
+        "localSelected",
+        "remoteSelected",
+        "fallback"
+      ],
+      "transitions": [
+        {
+          "from": "requested",
+          "to": "scope",
+          "trigger": "route(policy, telemetry)",
+          "guard": "always",
+          "sideEffect": "read policy scope"
+        },
+        {
+          "from": "scope",
+          "to": "remoteSelected",
+          "trigger": "scope gate",
+          "guard": "subagentScope=remoteOnly",
+          "sideEffect": "no telemetry read"
+        },
+        {
+          "from": "scope",
+          "to": "residency",
+          "trigger": "scope gate",
+          "guard": "scope allows local",
+          "sideEffect": "proceed"
+        },
+        {
+          "from": "residency",
+          "to": "remoteSelected",
+          "trigger": "residency gate",
+          "guard": "no resident model",
+          "sideEffect": "reason=no local resident"
+        },
+        {
+          "from": "residency",
+          "to": "headroom",
+          "trigger": "resident found",
+          "guard": "local model available",
+          "sideEffect": "select preferred/first"
+        },
+        {
+          "from": "headroom",
+          "to": "remoteSelected",
+          "trigger": "headroom gate",
+          "guard": "ratio<0.15 or pressure != ok",
+          "sideEffect": "reason=headroom"
+        },
+        {
+          "from": "headroom",
+          "to": "floor",
+          "trigger": "headroom ok",
+          "guard": "ratio>=0.15 and pressure ok",
+          "sideEffect": "proceed"
+        },
+        {
+          "from": "floor",
+          "to": "remoteSelected",
+          "trigger": "floor gate",
+          "guard": "no sample or tps<floor",
+          "sideEffect": "reason=floor"
+        },
+        {
+          "from": "floor",
+          "to": "localSelected",
+          "trigger": "floor gate",
+          "guard": "tps>=floor",
+          "sideEffect": "model=local resident"
+        },
+        {
+          "from": "requested",
+          "to": "fallback",
+          "trigger": "no telemetry",
+          "guard": "telemetry=null",
+          "sideEffect": "remote mainModel + reason"
+        }
+      ],
+      "source": [
+        "packages/domain/src/routing.ts#decide",
+        "packages/plugin/host/telemetry.ts"
+      ],
+      "tests": [
+        "packages/domain/src/routing.test.ts",
+        "packages/plugin/host/telemetry.test.ts"
+      ],
+      "paperBoard": "FZM-0",
+      "notes": [
+        "R-04-03/04 will add host pre-step and ledger-write states; update R1s when they land."
+      ]
     }
   ]
 }

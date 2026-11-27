@@ -510,7 +510,26 @@ expected results, verifier role and model. Unit tests alone do not close it.
 A run is not Reviewable if any requirement lacks its R1c spec or the equivalent
 JSON fields.
 
-## 22. Closeout checklist
+## 22. State and state-machine boards
+
+Every run documents the states it affects on a Paper board, and updates that board
+when state changes.
+
+- Board: **R1s · States and state machines** (or per-state-machine boards).
+- For each stateful thing, record: states (initial, final, error, retry), transitions
+  (from → to, trigger, guard, side effect), invariants, owner, and the code symbols
+  and tests that enforce them.
+- Draw the state machine: boxes for states, labelled arrows for transitions; pair it
+  with a table of guards/side effects. A table alone is acceptable only if the graph
+  is genuinely trivial.
+- A run with no stateful change gets an explicit R1s board saying what was checked
+  and why no transition changed — not an empty board.
+- Update R1s on every run when a state, transition, guard or retry changes. Stale
+  state diagrams are a review finding.
+- Run state carries `stateMachines[]` mirroring the board.
+- No R1s for a stateful requirement = not Reviewable.
+
+## 23. Closeout checklist
 
 Run this after Erik explicitly approves, before saying "closed":
 
@@ -526,7 +545,7 @@ Run this after Erik explicitly approves, before saying "closed":
 
 A status badge alone is not a closeout. The checklist is the closeout.
 
-## 23. Stage audit-repair loop
+## 24. Stage audit-repair loop
 
 Every stage S1–S7 has an audit-repair loop split between the lead and a subagent.
 No stage closes on the author's claim.
@@ -548,7 +567,7 @@ authored by the reviewer and audited by the lead; Erik approval is still separat
 A stage without a closed audit is not complete; a run without the audit log is not
 Reviewable.
 
-## 24. Adoption state
+## 25. Adoption state
 
 - Runs **01–03** have exercised live UI, traceability, TDD plans, implementation
   summaries, separate-instance verification and model-routed agents.
