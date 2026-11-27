@@ -110,6 +110,18 @@ export function createEvidenceAdapter(options = {}) {
       headroomRatio: finiteNumber(raw.headroomRatio, 0),
       pressureLevel: raw.pressureLevel === "ok" || raw.pressureLevel === "soft" || raw.pressureLevel === "hard" ? raw.pressureLevel : "ok",
       residentModels: Array.isArray(raw.residentModels) ? raw.residentModels.filter((id) => typeof id === "string") : [],
+      models: Array.isArray(raw.models)
+        ? raw.models
+            .filter((model) => isRecord(model) && typeof model.id === "string")
+            .map((model) => ({
+              id: model.id,
+              preferred: model.preferred === true,
+              pinned: model.pinned === true,
+              contextLength: numberOrNull(model.contextLength),
+              sizeBytes: numberOrNull(model.sizeBytes),
+              tps: numberOrNull(model.tps)
+            }))
+        : [],
       preferredModel: stringOrNull(raw.preferredModel),
       stats: {
         avgGenerationTps: finiteNumber(raw.stats.avgGenerationTps, 0),

@@ -51,8 +51,8 @@ const activityPayload = {
 
 const modelsPayload = {
   models: [
-    { id: "local-a", loaded: true, is_loading: false, is_default: true, source_type: "local" },
-    { id: "local-b", loaded: true, is_loading: false, is_default: false, source_type: "local" },
+    { id: "local-a", loaded: true, is_loading: false, is_default: true, source_type: "local", actual_size: 38.6 * GB, model_context_length: 262144 },
+    { id: "local-b", loaded: true, is_loading: false, is_default: false, source_type: "local", pinned: true, estimated_size: 22.4 * GB, model_context_length: 131072 },
     { id: "hidden-helper", loaded: true, is_loading: false, is_hidden: true },
     { id: "draft-helper", loaded: true, is_loading: false, is_helper: true },
     { id: "loading-model", loaded: false, is_loading: true },
@@ -126,6 +126,24 @@ test("telemetry host: valid fixtures normalize into the same snapshot shape", as
   assert.equal(snapshot.pressureLevel, "ok")
   assert.deepEqual(snapshot.residentModels, ["local-a", "local-b"])
   assert.equal(snapshot.preferredModel, "local-a")
+  assert.deepEqual(snapshot.models, [
+    {
+      id: "local-a",
+      preferred: true,
+      pinned: false,
+      contextLength: 262144,
+      sizeBytes: 38.6 * GB,
+      tps: 64.5
+    },
+    {
+      id: "local-b",
+      preferred: false,
+      pinned: true,
+      contextLength: 131072,
+      sizeBytes: 22.4 * GB,
+      tps: null
+    }
+  ])
   assert.deepEqual(snapshot.stats, {
     avgGenerationTps: 42.5,
     avgPrefillTps: 120.5,

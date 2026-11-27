@@ -113,14 +113,26 @@ const ShellCss = `
 [data-router-shell] .router-shell-tab { font-family: Inter, system-ui, sans-serif; font-size: 12.5px; line-height: 16px; color: #555555; background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 10px; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
 [data-router-shell] .router-shell-tab[data-active="true"] { color: #111111; font-weight: 500; border-bottom-color: #111111; }
 [data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; line-height: 12px; color: #767676; padding-bottom: 10px; white-space: nowrap; }
+[data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 10px; padding-bottom: 9px; margin-left: 4px; }
+[data-router-shell] .router-shell-action { font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 14px; color: #555555; background: transparent; border: 1px solid #E6E6E6; border-radius: 4px; padding: 3px 8px; cursor: pointer; white-space: nowrap; }
+[data-router-shell] .router-shell-action:hover { color: #111111; border-color: #CFCFCF; }
+[data-router-shell] .router-shell-action:focus-visible { outline: 2px solid #111111; outline-offset: 1px; }
+[data-router-shell] .router-shell-gear { font-size: 12px; line-height: 14px; padding: 2px 8px; }
+[data-router-shell] .router-shell-settings { position: absolute; right: 40px; top: 64px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.04); }
+[data-router-shell] .router-shell-settings-title { font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 16px; font-weight: 500; color: #111111; }
+[data-router-shell] .router-shell-settings-text { font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 16px; color: #666666; }
+[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 14px; color: #111111; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 4px; padding: 4px 9px; cursor: pointer; }
 [data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: 50%; background: #1D9A5B; }
 [data-router-shell] .router-shell-status[data-health="degraded"] .router-shell-dot { background: #B42318; }
 [data-router-shell] .router-shell-status[data-health="reading"] .router-shell-dot { background: #8A6A00; }
 [data-router-shell] [data-router-content] { min-height: 60vh; }
 @media (max-width: 760px) {
-  [data-router-shell] .router-shell-tabbar { height: 52px; padding: 14px 20px 0; gap: 13px; }
+  [data-router-shell] .router-shell-tabbar { height: auto; min-height: 52px; padding: 14px 20px 0; gap: 11px; flex-wrap: wrap; }
   [data-router-shell] .router-shell-tab { font-size: 11px; line-height: 15px; padding-bottom: 10px; }
   [data-router-shell] .router-shell-status { font-size: 9px; padding-bottom: 11px; }
+  [data-router-shell] .router-shell-actions { padding-bottom: 8px; gap: 6px; }
+  [data-router-shell] .router-shell-action { font-size: 10px; padding: 2px 6px; }
+  [data-router-shell] .router-shell-settings { right: 20px; top: 92px; width: calc(100vw - 40px); max-width: 300px; }
 }
 `
 
@@ -136,6 +148,7 @@ export const RouterPage = () => {
   const [tab, setTab] = useState<ShellTab>("overview")
   const [view, setView] = useState<View>({ status: "loading" })
   const [revision, setRevision] = useState(0)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const host = useRef<HTMLDivElement | null>(null)
   const lastGood = useRef<Partial<Record<EvidenceTab, EvidencePagePayload>>>({})
   const probeWanted = useRef(false)
@@ -212,12 +225,25 @@ export const RouterPage = () => {
       element.replaceChildren()
       for (const entry of mounted) void entry.dispose()
     }
-  }, [tab, view])
+  }, [tab, view, revision])
+
+  useEffect(() => {
+    if (!settingsOpen) return
+    const onKeyDown = (event: { key: string }) => {
+      if (event.key === "Escape") setSettingsOpen(false)
+    }
+    const globalWindow = globalThis.window
+    globalWindow?.addEventListener("keydown", onKeyDown)
+    return () => globalWindow?.removeEventListener("keydown", onKeyDown)
+  }, [settingsOpen])
 
   const retry = () => setRevision((value) => value + 1)
   const onClick = (event: { target: EventTarget | null }) => {
     const target = event.target as HTMLElement | null
     if (target === null) return
+    if (target.closest("[data-router-settings-panel]") === null && target.closest("[data-router-settings-toggle]") === null) {
+      setSettingsOpen(false)
+    }
     if (target.closest("[data-router-retry]") !== null) {
       retry()
       return
@@ -236,7 +262,7 @@ export const RouterPage = () => {
   const health = healthFor(view, tab)
   return h(
     "div",
-    { "data-router-shell": "", style: { minHeight: "100vh" }, onClick },
+    { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
     h("style", null, ShellCss),
     h(
       "nav",
@@ -261,8 +287,62 @@ export const RouterPage = () => {
         { className: "router-shell-status", "data-health": health.health },
         h("span", { className: "router-shell-dot", "aria-hidden": true }),
         health.label
+      ),
+      h(
+        "span",
+        { className: "router-shell-actions" },
+        h(
+          "button",
+          {
+            type: "button",
+            className: "router-shell-action",
+            "aria-label": "Refresh evidence",
+            onClick: retry
+          },
+          "Refresh"
+        ),
+        h(
+          "button",
+          {
+            type: "button",
+            className: "router-shell-action router-shell-gear",
+            "aria-label": "Router settings",
+            "aria-expanded": settingsOpen,
+            "aria-controls": "router-settings-popover",
+            "data-router-settings-toggle": "",
+            onClick: () => setSettingsOpen((open) => !open)
+          },
+          "⚙"
+        )
       )
     ),
+    settingsOpen
+      ? h(
+          "div",
+          {
+            id: "router-settings-popover",
+            className: "router-shell-settings",
+            role: "dialog",
+            "aria-label": "Router settings",
+            "data-router-settings-panel": ""
+          },
+          h("div", { className: "router-shell-settings-title" }, "Router settings"),
+          h(
+            "div",
+            { className: "router-shell-settings-text" },
+            "Policy stays on Overview. Adapter configuration lives on Engine. DSH Settings → Router holds the remaining defaults."
+          ),
+          h(
+            "button",
+            {
+              type: "button",
+              className: "router-shell-settings-action",
+              "data-router-open-engine": ""
+            },
+            "Open Engine"
+          )
+        )
+      : null,
     h("div", { ref: host, role: "tabpanel", "aria-label": tab, "data-router-content": "" })
   )
 }

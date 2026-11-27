@@ -37,7 +37,7 @@ const ROW_LINE = "#F0F0F0"
 const PANEL = "#FAFAF9"
 
 const PageCss = `
-.router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 40px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; min-height: calc(100vh - 70px); font-family: ${SANS}; }
+.router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 40px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; max-width: 100%; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
 .router-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
 .router-title-left { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
 .router-title { font-size: 26px; line-height: 30px; letter-spacing: -0.02em; font-weight: 400; color: ${INK}; white-space: pre-wrap; }
@@ -49,7 +49,7 @@ const PageCss = `
 .router-kpi-label { font-family: ${MONO}; font-size: 9px; line-height: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; white-space: nowrap; }
 .router-kpi-value { font-size: 22px; line-height: 25px; font-weight: 400; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-kpi-sub { font-family: ${INTER}; font-size: 10px; line-height: 12px; color: #666666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-body { display: flex; gap: 24px; min-height: 0; }
+.router-body { display: flex; gap: 24px; min-height: 0; min-width: 0; }
 .router-table { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .router-thead { display: flex; align-items: center; height: 30px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
 .router-th { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
@@ -58,21 +58,22 @@ const PageCss = `
 .router-cell { min-width: 0; }
 .router-model-cell { flex: 1 1 0%; }
 .router-model-button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; max-width: 100%; }
-.router-model-name { font-family: ${INTER}; font-size: 13px; line-height: 16px; font-weight: 500; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-model-sub { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: ${MUTED}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.router-model-name { font-family: ${INTER}; font-size: 13px; line-height: 16px; font-weight: 500; color: ${INK}; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.router-model-sub { display: none; font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: ${MUTED}; white-space: normal; overflow-wrap: anywhere; }
+.router-mobile-sub { display: none; font-family: ${MONO}; font-size: 9.5px; line-height: 13px; color: #777777; white-space: normal; overflow-wrap: anywhere; }
 .router-state-cell { width: 88px; flex-shrink: 0; font-family: ${INTER}; font-size: 11px; line-height: 14px; color: #444444; }
 .router-role-cell { width: 170px; flex-shrink: 0; font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: ${MUTED}; }
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: #333333; }
 .router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: #333333; }
 .router-mobile-only { display: none; }
-.router-detail { flex: 0 0 404px; width: 404px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 18px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
+.router-detail { flex: 0 0 264px; width: 264px; max-width: 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
 .router-detail-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-detail-title { font-family: ${INTER}; font-size: 17px; line-height: 22px; font-weight: 500; color: ${INK}; }
 .router-detail-sub { font-family: ${MONO}; font-size: 9px; line-height: 12px; color: ${MUTED}; }
-.router-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-top: 1px solid ${ROW_LINE}; padding: 6px 0; }
+.router-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; border-top: 1px solid ${ROW_LINE}; padding: 6px 0; min-width: 0; }
 .router-kv-key { font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
-.router-kv-value { font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${INK}; text-align: right; }
+.router-kv-value { font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${INK}; text-align: right; max-width: 100%; overflow-wrap: anywhere; }
 .router-note { font-family: ${MONO}; font-size: 9px; line-height: 14px; color: #777777; margin: 0; }
 .router-rule { border-top: 1px solid ${INK}; }
 .router-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding: 10px 0 28px; border-top: 1px solid ${HAIRLINE}; }
@@ -154,8 +155,8 @@ const PageCss = `
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-card-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-card-meta { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #777777; }
-.router-segment { display: flex; gap: 8px; }
-.router-segment-button { font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: #777777; }
+.router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; }
+.router-segment-button { flex: 1 1 0; min-width: 0; white-space: nowrap; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: #777777; }
 .router-segment-button[data-current="true"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
 .router-segment-button[aria-disabled="true"] { border-style: dashed; color: #AAAAAA; }
 .router-field { display: flex; flex-direction: column; gap: 6px; }
@@ -164,7 +165,7 @@ const PageCss = `
 .router-test-row { display: flex; align-items: center; gap: 12px; }
 .router-button { font-family: ${INTER}; font-size: 11px; line-height: 14px; padding: 7px 12px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: ${INK}; cursor: pointer; }
 .router-button[data-variant="primary"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
-.router-button:disabled { color: #AAAAAA; cursor: default; }
+.router-button:disabled, .router-button[aria-disabled="true"] { color: #AAAAAA; cursor: not-allowed; background: #F2F2F0; border-color: #E3E3E1; }
 .router-test-result { font-family: ${MONO}; font-size: 10px; line-height: 12px; color: ${MUTED}; }
 .router-engine-actions { display: flex; align-items: center; gap: 10px; }
 .router-engine-note { margin-left: auto; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: #777777; }
@@ -204,7 +205,11 @@ const PageCss = `
   .router-row { flex-wrap: wrap; padding: 9px 10px 9px 10px; gap: 2px; }
   .router-mobile-only { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; flex-shrink: 0; }
   .router-mobile-state { font-family: ${INTER}; font-size: 10px; line-height: 13px; color: #444444; }
-  .router-model-sub { text-transform: none; letter-spacing: 0; font-size: 9.5px; }
+  .router-model-sub { display: block; text-transform: none; letter-spacing: 0; font-size: 9.5px; }
+  .router-mobile-sub { display: block; }
+  .router-kv-value { max-width: 100%; }
+  .router-detail { overflow: visible; }
+  .router-segment-button { font-size: 9px; padding: 6px 3px; }
   .router-panel { flex: 1 1 auto; width: auto; padding-left: 0; border-left: 0; border-top: 1px solid ${HAIRLINE}; padding-top: 16px; }
   .router-decision-title { font-size: 18px; line-height: 23px; }
   .router-gate { height: auto; min-height: 44px; padding: 8px 10px; }
@@ -277,6 +282,13 @@ const percent = (value: number, total: number): string =>
   total === 0 ? "—" : `${Math.round((value / total) * 100)}%`
 
 const compact = (value: number): string => {
+  if (value >= 1_000_000) return `${Math.round(value / 100_000) / 10}M`
+  if (value >= 1_000) return `${Math.round(value / 1_000)}k`
+  return String(value)
+}
+
+const formatContext = (value: number | null): string => {
+  if (value === null || !Number.isFinite(value) || value <= 0) return "—"
   if (value >= 1_000_000) return `${Math.round(value / 100_000) / 10}M`
   if (value >= 1_000) return `${Math.round(value / 1_000)}k`
   return String(value)
@@ -436,25 +448,40 @@ interface CatalogRow {
   readonly local: boolean
   readonly preferred: boolean
   readonly selected: boolean
+  readonly pinned: boolean
+  readonly contextLength: number | null
+  readonly sizeBytes: number | null
+  readonly tpsValue: number | null
 }
 
 export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> => {
   const { view, evidence } = payload
   const policy = evidence.policy
   const snapshot = evidence.telemetry.snapshot
-  const observed = view.kpis?.observedTps ?? null
-  const local: CatalogRow[] = view.residents.map((resident) => ({
-    id: resident.id,
-    state: resident.preferred ? "loaded" : "resident",
-    role: resident.preferred ? "default · subagent" : "subagent",
-    tps: resident.id === view.selectedModel && observed !== null ? `${Math.round(observed)}*` : "—",
-    kv: "—",
-    context: "—",
-    memory: "—",
-    local: true,
-    preferred: resident.preferred,
-    selected: resident.id === view.selectedModel
-  }))
+  const details = new Map((snapshot?.models ?? []).map((model) => [model.id, model]))
+  const local: CatalogRow[] = view.residents.map((resident) => {
+    const detail = details.get(resident.id) ?? null
+    const pinned = detail?.pinned === true
+    const tpsValue = detail?.tps ?? null
+    const contextLength = detail?.contextLength ?? null
+    const sizeBytes = detail?.sizeBytes ?? null
+    return {
+      id: resident.id,
+      state: pinned ? "pinned" : resident.preferred ? "loaded" : "resident",
+      role: resident.preferred ? "default · subagent" : pinned ? "subagent · pinned" : "subagent",
+      tps: tpsValue === null ? "—" : String(Math.round(tpsValue)),
+      kv: "—",
+      context: formatContext(contextLength),
+      memory: sizeBytes === null ? "—" : `${gb(sizeBytes)} GB`,
+      local: true,
+      preferred: resident.preferred,
+      selected: resident.id === view.selectedModel,
+      pinned,
+      contextLength,
+      sizeBytes,
+      tpsValue
+    }
+  })
   const remote: CatalogRow[] = []
   const seen = new Set(local.map((row) => row.id))
   if (!seen.has(policy.mainModel)) {
@@ -468,7 +495,11 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
       memory: "—",
       local: false,
       preferred: false,
-      selected: policy.mainModel === view.selectedModel
+      selected: policy.mainModel === view.selectedModel,
+      pinned: false,
+      contextLength: null,
+      sizeBytes: null,
+      tpsValue: null
     })
   }
   if (policy.advisoryModel !== null && !seen.has(policy.advisoryModel)) {
@@ -482,7 +513,11 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
       memory: "—",
       local: false,
       preferred: false,
-      selected: policy.advisoryModel === view.selectedModel
+      selected: policy.advisoryModel === view.selectedModel,
+      pinned: false,
+      contextLength: null,
+      sizeBytes: null,
+      tpsValue: null
     })
   }
   return [...local, ...remote]
@@ -500,12 +535,13 @@ export const ModelsPage = Html.component({
   model: ModelsPageModel,
   message: ModelsPageMessage
 }).make({
-  init: ({ props }) => ({
-    selected:
-      modelCatalog(props.payload).find((row) => row.selected)?.id ??
-      modelCatalog(props.payload)[0]?.id ??
-      null
-  }),
+  init: ({ props }) => {
+    const catalog = modelCatalog(props.payload)
+    const local = catalog.filter((row) => row.local)
+    return {
+      selected: (local.find((row) => row.preferred) ?? local[0] ?? catalog[0])?.id ?? null
+    }
+  },
   update: {
     PickedModelRow: ($, { id }) => $.evolve({ selected: id })
   },
@@ -568,7 +604,7 @@ export const ModelsPage = Html.component({
                       .on("click", ModelsPageMessage.PickedModelRow({ id: row.id }))
                       .children(
                         h.div.class("router-model-name").children(row.id),
-                        h.div.class("router-model-sub").children(
+                        h.div.class("router-mobile-sub").children(
                           row.local
                             ? `${row.role} · ${row.tps === "—" ? "tps —" : `${row.tps} tps`} · KV ${row.kv} · ${row.context}`
                             : `${row.role} · no local metrics`
@@ -601,12 +637,12 @@ export const ModelsPage = Html.component({
             ...([
               ["State", selected?.state ?? "—"],
               ["Role", selected?.role ?? "—"],
-              ["Throughput", selected?.tps === "—" || selected === null ? "—" : `${selected.tps} tps pool`],
+              ["Throughput", selected?.tpsValue === null || selected === null ? "—" : `${Math.round(selected.tpsValue)} tps`],
               ["KV cache", "—"],
               ["Ceiling", "—"],
               ["Quantization", "—"],
-              ["Context", "—"],
-              ["Resident", "—"]
+              ["Context", selected?.contextLength === null || selected === null ? "—" : formatContext(selected.contextLength)],
+              ["Resident", selected?.sizeBytes === null || selected === null ? "—" : `${gb(selected.sizeBytes)} GB`]
             ] as ReadonlyArray<readonly [string, string]>).map(([key, value]) =>
               h.div.class("router-kv").children(
                 h.span.class("router-kv-key").children(key),
@@ -615,7 +651,7 @@ export const ModelsPage = Html.component({
             )
           ),
           h.p.class("router-note").children(
-            "Per-model KV cache, context, quantization and resident memory are not captured by the host evidence contract. * marks the selected model's pool throughput."
+            "Context and resident size come from the oMLX model list; decode rate is live when the model is generating. KV cache and quantization are not exposed by the admin API."
           )
         )
       ),
@@ -1126,7 +1162,7 @@ export const EnginePage = Html.component({
               .attr("type", "button")
               .attr("data-variant", "primary")
               .attr("aria-disabled", "true")
-              .attr("title", "Adapter writes are out of scope for Run 05")
+              .attr("title", "Save is disabled: adapter writes are out of scope for Run 05; configuration is owned by the DSH profile")
               .children("Save"),
             h.button
               .class("router-button")
@@ -1176,7 +1212,7 @@ export const EnginePage = Html.component({
       Footer(
         h,
         `snapshot ${clock(payload.evidence.telemetry.readAt)} · local backend ${payload.adapter.label} ${payload.adapter.version}`,
-        "read-only config · five tabs"
+        "writable config · five tabs"
       )
     )
   }

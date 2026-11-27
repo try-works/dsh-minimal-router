@@ -46119,6 +46119,14 @@ var EvidenceDeviceSchema = Schema_exports.Struct({
   memoryGb: Schema_exports.Number,
   gpuCores: Schema_exports.Number
 });
+var EvidenceModelSchema = Schema_exports.Struct({
+  id: Schema_exports.String,
+  preferred: Schema_exports.Boolean,
+  pinned: Schema_exports.Boolean,
+  contextLength: Schema_exports.NullOr(Schema_exports.Number),
+  sizeBytes: Schema_exports.NullOr(Schema_exports.Number),
+  tps: Schema_exports.NullOr(Schema_exports.Number)
+});
 var EvidenceTelemetrySchema = Schema_exports.Struct({
   fetchedAt: Schema_exports.String,
   observedTps: Schema_exports.NullOr(Schema_exports.Number),
@@ -46126,6 +46134,7 @@ var EvidenceTelemetrySchema = Schema_exports.Struct({
   headroomRatio: Schema_exports.Number,
   pressureLevel: PressureLevelSchema,
   residentModels: Schema_exports.Array(Schema_exports.String),
+  models: Schema_exports.Array(EvidenceModelSchema),
   preferredModel: Schema_exports.NullOr(Schema_exports.String),
   stats: EvidenceStatsSchema,
   activity: EvidenceActivitySchema,
@@ -46416,7 +46425,7 @@ var HAIRLINE = "#EAEAEA";
 var ROW_LINE = "#F0F0F0";
 var PANEL = "#FAFAF9";
 var PageCss = `
-.router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 40px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; min-height: calc(100vh - 70px); font-family: ${SANS}; }
+.router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 40px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; max-width: 100%; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
 .router-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
 .router-title-left { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
 .router-title { font-size: 26px; line-height: 30px; letter-spacing: -0.02em; font-weight: 400; color: ${INK}; white-space: pre-wrap; }
@@ -46428,7 +46437,7 @@ var PageCss = `
 .router-kpi-label { font-family: ${MONO}; font-size: 9px; line-height: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; white-space: nowrap; }
 .router-kpi-value { font-size: 22px; line-height: 25px; font-weight: 400; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-kpi-sub { font-family: ${INTER}; font-size: 10px; line-height: 12px; color: #666666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-body { display: flex; gap: 24px; min-height: 0; }
+.router-body { display: flex; gap: 24px; min-height: 0; min-width: 0; }
 .router-table { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .router-thead { display: flex; align-items: center; height: 30px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
 .router-th { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
@@ -46437,21 +46446,22 @@ var PageCss = `
 .router-cell { min-width: 0; }
 .router-model-cell { flex: 1 1 0%; }
 .router-model-button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; max-width: 100%; }
-.router-model-name { font-family: ${INTER}; font-size: 13px; line-height: 16px; font-weight: 500; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-model-sub { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: ${MUTED}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.router-model-name { font-family: ${INTER}; font-size: 13px; line-height: 16px; font-weight: 500; color: ${INK}; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.router-model-sub { display: none; font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: ${MUTED}; white-space: normal; overflow-wrap: anywhere; }
+.router-mobile-sub { display: none; font-family: ${MONO}; font-size: 9.5px; line-height: 13px; color: #777777; white-space: normal; overflow-wrap: anywhere; }
 .router-state-cell { width: 88px; flex-shrink: 0; font-family: ${INTER}; font-size: 11px; line-height: 14px; color: #444444; }
 .router-role-cell { width: 170px; flex-shrink: 0; font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: ${MUTED}; }
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: #333333; }
 .router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: #333333; }
 .router-mobile-only { display: none; }
-.router-detail { flex: 0 0 404px; width: 404px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 18px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
+.router-detail { flex: 0 0 264px; width: 264px; max-width: 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
 .router-detail-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-detail-title { font-family: ${INTER}; font-size: 17px; line-height: 22px; font-weight: 500; color: ${INK}; }
 .router-detail-sub { font-family: ${MONO}; font-size: 9px; line-height: 12px; color: ${MUTED}; }
-.router-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-top: 1px solid ${ROW_LINE}; padding: 6px 0; }
+.router-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; border-top: 1px solid ${ROW_LINE}; padding: 6px 0; min-width: 0; }
 .router-kv-key { font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
-.router-kv-value { font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${INK}; text-align: right; }
+.router-kv-value { font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${INK}; text-align: right; max-width: 100%; overflow-wrap: anywhere; }
 .router-note { font-family: ${MONO}; font-size: 9px; line-height: 14px; color: #777777; margin: 0; }
 .router-rule { border-top: 1px solid ${INK}; }
 .router-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding: 10px 0 28px; border-top: 1px solid ${HAIRLINE}; }
@@ -46533,8 +46543,8 @@ var PageCss = `
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-card-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-card-meta { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #777777; }
-.router-segment { display: flex; gap: 8px; }
-.router-segment-button { font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 10px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: #777777; }
+.router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; }
+.router-segment-button { flex: 1 1 0; min-width: 0; white-space: nowrap; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: #777777; }
 .router-segment-button[data-current="true"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
 .router-segment-button[aria-disabled="true"] { border-style: dashed; color: #AAAAAA; }
 .router-field { display: flex; flex-direction: column; gap: 6px; }
@@ -46543,7 +46553,7 @@ var PageCss = `
 .router-test-row { display: flex; align-items: center; gap: 12px; }
 .router-button { font-family: ${INTER}; font-size: 11px; line-height: 14px; padding: 7px 12px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: ${INK}; cursor: pointer; }
 .router-button[data-variant="primary"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
-.router-button:disabled { color: #AAAAAA; cursor: default; }
+.router-button:disabled, .router-button[aria-disabled="true"] { color: #AAAAAA; cursor: not-allowed; background: #F2F2F0; border-color: #E3E3E1; }
 .router-test-result { font-family: ${MONO}; font-size: 10px; line-height: 12px; color: ${MUTED}; }
 .router-engine-actions { display: flex; align-items: center; gap: 10px; }
 .router-engine-note { margin-left: auto; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: #777777; }
@@ -46583,7 +46593,11 @@ var PageCss = `
   .router-row { flex-wrap: wrap; padding: 9px 10px 9px 10px; gap: 2px; }
   .router-mobile-only { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; flex-shrink: 0; }
   .router-mobile-state { font-family: ${INTER}; font-size: 10px; line-height: 13px; color: #444444; }
-  .router-model-sub { text-transform: none; letter-spacing: 0; font-size: 9.5px; }
+  .router-model-sub { display: block; text-transform: none; letter-spacing: 0; font-size: 9.5px; }
+  .router-mobile-sub { display: block; }
+  .router-kv-value { max-width: 100%; }
+  .router-detail { overflow: visible; }
+  .router-segment-button { font-size: 9px; padding: 6px 3px; }
   .router-panel { flex: 1 1 auto; width: auto; padding-left: 0; border-left: 0; border-top: 1px solid ${HAIRLINE}; padding-top: 16px; }
   .router-decision-title { font-size: 18px; line-height: 23px; }
   .router-gate { height: auto; min-height: 44px; padding: 8px 10px; }
@@ -46634,6 +46648,12 @@ var Footer = (h3, left, right) => h3.div.class("router-footer").children(
 var gb = (bytes2) => String(Math.round(bytes2 / 1024 ** 3 * 10) / 10);
 var percent = (value3, total) => total === 0 ? "\u2014" : `${Math.round(value3 / total * 100)}%`;
 var compact2 = (value3) => {
+  if (value3 >= 1e6) return `${Math.round(value3 / 1e5) / 10}M`;
+  if (value3 >= 1e3) return `${Math.round(value3 / 1e3)}k`;
+  return String(value3);
+};
+var formatContext = (value3) => {
+  if (value3 === null || !Number.isFinite(value3) || value3 <= 0) return "\u2014";
   if (value3 >= 1e6) return `${Math.round(value3 / 1e5) / 10}M`;
   if (value3 >= 1e3) return `${Math.round(value3 / 1e3)}k`;
   return String(value3);
@@ -46742,19 +46762,30 @@ var modelCatalog = (payload) => {
   const { view: view2, evidence } = payload;
   const policy = evidence.policy;
   const snapshot2 = evidence.telemetry.snapshot;
-  const observed = view2.kpis?.observedTps ?? null;
-  const local = view2.residents.map((resident) => ({
-    id: resident.id,
-    state: resident.preferred ? "loaded" : "resident",
-    role: resident.preferred ? "default \xB7 subagent" : "subagent",
-    tps: resident.id === view2.selectedModel && observed !== null ? `${Math.round(observed)}*` : "\u2014",
-    kv: "\u2014",
-    context: "\u2014",
-    memory: "\u2014",
-    local: true,
-    preferred: resident.preferred,
-    selected: resident.id === view2.selectedModel
-  }));
+  const details = new Map((snapshot2?.models ?? []).map((model) => [model.id, model]));
+  const local = view2.residents.map((resident) => {
+    const detail = details.get(resident.id) ?? null;
+    const pinned = detail?.pinned === true;
+    const tpsValue = detail?.tps ?? null;
+    const contextLength = detail?.contextLength ?? null;
+    const sizeBytes = detail?.sizeBytes ?? null;
+    return {
+      id: resident.id,
+      state: pinned ? "pinned" : resident.preferred ? "loaded" : "resident",
+      role: resident.preferred ? "default \xB7 subagent" : pinned ? "subagent \xB7 pinned" : "subagent",
+      tps: tpsValue === null ? "\u2014" : String(Math.round(tpsValue)),
+      kv: "\u2014",
+      context: formatContext(contextLength),
+      memory: sizeBytes === null ? "\u2014" : `${gb(sizeBytes)} GB`,
+      local: true,
+      preferred: resident.preferred,
+      selected: resident.id === view2.selectedModel,
+      pinned,
+      contextLength,
+      sizeBytes,
+      tpsValue
+    };
+  });
   const remote = [];
   const seen2 = new Set(local.map((row) => row.id));
   if (!seen2.has(policy.mainModel)) {
@@ -46768,7 +46799,11 @@ var modelCatalog = (payload) => {
       memory: "\u2014",
       local: false,
       preferred: false,
-      selected: policy.mainModel === view2.selectedModel
+      selected: policy.mainModel === view2.selectedModel,
+      pinned: false,
+      contextLength: null,
+      sizeBytes: null,
+      tpsValue: null
     });
   }
   if (policy.advisoryModel !== null && !seen2.has(policy.advisoryModel)) {
@@ -46782,7 +46817,11 @@ var modelCatalog = (payload) => {
       memory: "\u2014",
       local: false,
       preferred: false,
-      selected: policy.advisoryModel === view2.selectedModel
+      selected: policy.advisoryModel === view2.selectedModel,
+      pinned: false,
+      contextLength: null,
+      sizeBytes: null,
+      tpsValue: null
     });
   }
   return [...local, ...remote];
@@ -46797,9 +46836,13 @@ var ModelsPage = Html_exports.component({
   model: ModelsPageModel,
   message: ModelsPageMessage
 }).make({
-  init: ({ props }) => ({
-    selected: modelCatalog(props.payload).find((row) => row.selected)?.id ?? modelCatalog(props.payload)[0]?.id ?? null
-  }),
+  init: ({ props }) => {
+    const catalog = modelCatalog(props.payload);
+    const local = catalog.filter((row) => row.local);
+    return {
+      selected: (local.find((row) => row.preferred) ?? local[0] ?? catalog[0])?.id ?? null
+    };
+  },
   update: {
     PickedModelRow: ($, { id: id2 }) => $.evolve({ selected: id2 })
   },
@@ -46856,7 +46899,7 @@ var ModelsPage = Html_exports.component({
               h3.div.class("router-cell router-model-cell").children(
                 h3.button.class("router-model-button").attr("type", "button").on("click", ModelsPageMessage.PickedModelRow({ id: row.id })).children(
                   h3.div.class("router-model-name").children(row.id),
-                  h3.div.class("router-model-sub").children(
+                  h3.div.class("router-mobile-sub").children(
                     row.local ? `${row.role} \xB7 ${row.tps === "\u2014" ? "tps \u2014" : `${row.tps} tps`} \xB7 KV ${row.kv} \xB7 ${row.context}` : `${row.role} \xB7 no local metrics`
                   )
                 )
@@ -46885,12 +46928,12 @@ var ModelsPage = Html_exports.component({
             ...[
               ["State", selected?.state ?? "\u2014"],
               ["Role", selected?.role ?? "\u2014"],
-              ["Throughput", selected?.tps === "\u2014" || selected === null ? "\u2014" : `${selected.tps} tps pool`],
+              ["Throughput", selected?.tpsValue === null || selected === null ? "\u2014" : `${Math.round(selected.tpsValue)} tps`],
               ["KV cache", "\u2014"],
               ["Ceiling", "\u2014"],
               ["Quantization", "\u2014"],
-              ["Context", "\u2014"],
-              ["Resident", "\u2014"]
+              ["Context", selected?.contextLength === null || selected === null ? "\u2014" : formatContext(selected.contextLength)],
+              ["Resident", selected?.sizeBytes === null || selected === null ? "\u2014" : `${gb(selected.sizeBytes)} GB`]
             ].map(
               ([key5, value3]) => h3.div.class("router-kv").children(
                 h3.span.class("router-kv-key").children(key5),
@@ -46899,7 +46942,7 @@ var ModelsPage = Html_exports.component({
             )
           ),
           h3.p.class("router-note").children(
-            "Per-model KV cache, context, quantization and resident memory are not captured by the host evidence contract. * marks the selected model's pool throughput."
+            "Context and resident size come from the oMLX model list; decode rate is live when the model is generating. KV cache and quantization are not exposed by the admin API."
           )
         )
       ),
@@ -47315,7 +47358,7 @@ var EnginePage = Html_exports.component({
             )
           ),
           h3.div.class("router-engine-actions").children(
-            h3.button.class("router-button").attr("type", "button").attr("data-variant", "primary").attr("aria-disabled", "true").attr("title", "Adapter writes are out of scope for Run 05").children("Save"),
+            h3.button.class("router-button").attr("type", "button").attr("data-variant", "primary").attr("aria-disabled", "true").attr("title", "Save is disabled: adapter writes are out of scope for Run 05; configuration is owned by the DSH profile").children("Save"),
             h3.button.class("router-button").attr("type", "button").on("click", EnginePageMessage.RequestedReset()).children("Reset"),
             h3.span.class("router-engine-note").children(
               model.saved ? "saved in this view only \xB7 profile owns adapter config" : "policy stays on Overview"
@@ -47360,7 +47403,7 @@ var EnginePage = Html_exports.component({
       Footer(
         h3,
         `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 local backend ${payload.adapter.label} ${payload.adapter.version}`,
-        "read-only config \xB7 five tabs"
+        "writable config \xB7 five tabs"
       )
     );
   }
@@ -47432,14 +47475,26 @@ var ShellCss = `
 [data-router-shell] .router-shell-tab { font-family: Inter, system-ui, sans-serif; font-size: 12.5px; line-height: 16px; color: #555555; background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 10px; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
 [data-router-shell] .router-shell-tab[data-active="true"] { color: #111111; font-weight: 500; border-bottom-color: #111111; }
 [data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; line-height: 12px; color: #767676; padding-bottom: 10px; white-space: nowrap; }
+[data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 10px; padding-bottom: 9px; margin-left: 4px; }
+[data-router-shell] .router-shell-action { font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 14px; color: #555555; background: transparent; border: 1px solid #E6E6E6; border-radius: 4px; padding: 3px 8px; cursor: pointer; white-space: nowrap; }
+[data-router-shell] .router-shell-action:hover { color: #111111; border-color: #CFCFCF; }
+[data-router-shell] .router-shell-action:focus-visible { outline: 2px solid #111111; outline-offset: 1px; }
+[data-router-shell] .router-shell-gear { font-size: 12px; line-height: 14px; padding: 2px 8px; }
+[data-router-shell] .router-shell-settings { position: absolute; right: 40px; top: 64px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 6px; box-shadow: 0 12px 32px rgba(0,0,0,.10), 0 2px 6px rgba(0,0,0,.04); }
+[data-router-shell] .router-shell-settings-title { font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 16px; font-weight: 500; color: #111111; }
+[data-router-shell] .router-shell-settings-text { font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 16px; color: #666666; }
+[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: Inter, system-ui, sans-serif; font-size: 11px; line-height: 14px; color: #111111; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 4px; padding: 4px 9px; cursor: pointer; }
 [data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: 50%; background: #1D9A5B; }
 [data-router-shell] .router-shell-status[data-health="degraded"] .router-shell-dot { background: #B42318; }
 [data-router-shell] .router-shell-status[data-health="reading"] .router-shell-dot { background: #8A6A00; }
 [data-router-shell] [data-router-content] { min-height: 60vh; }
 @media (max-width: 760px) {
-  [data-router-shell] .router-shell-tabbar { height: 52px; padding: 14px 20px 0; gap: 13px; }
+  [data-router-shell] .router-shell-tabbar { height: auto; min-height: 52px; padding: 14px 20px 0; gap: 11px; flex-wrap: wrap; }
   [data-router-shell] .router-shell-tab { font-size: 11px; line-height: 15px; padding-bottom: 10px; }
   [data-router-shell] .router-shell-status { font-size: 9px; padding-bottom: 11px; }
+  [data-router-shell] .router-shell-actions { padding-bottom: 8px; gap: 6px; }
+  [data-router-shell] .router-shell-action { font-size: 10px; padding: 2px 6px; }
+  [data-router-shell] .router-shell-settings { right: 20px; top: 92px; width: calc(100vw - 40px); max-width: 300px; }
 }
 `;
 var healthFor = (view2, tab) => {
@@ -47453,6 +47508,7 @@ var RouterPage = () => {
   const [tab, setTab] = (0, import_react2.useState)("overview");
   const [view2, setView] = (0, import_react2.useState)({ status: "loading" });
   const [revision, setRevision] = (0, import_react2.useState)(0);
+  const [settingsOpen, setSettingsOpen] = (0, import_react2.useState)(false);
   const host = (0, import_react2.useRef)(null);
   const lastGood = (0, import_react2.useRef)({});
   const probeWanted = (0, import_react2.useRef)(false);
@@ -47525,11 +47581,23 @@ var RouterPage = () => {
       element2.replaceChildren();
       for (const entry of mounted) void entry.dispose();
     };
-  }, [tab, view2]);
+  }, [tab, view2, revision]);
+  (0, import_react2.useEffect)(() => {
+    if (!settingsOpen) return;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setSettingsOpen(false);
+    };
+    const globalWindow = globalThis.window;
+    globalWindow?.addEventListener("keydown", onKeyDown);
+    return () => globalWindow?.removeEventListener("keydown", onKeyDown);
+  }, [settingsOpen]);
   const retry4 = () => setRevision((value3) => value3 + 1);
   const onClick = (event) => {
     const target = event.target;
     if (target === null) return;
+    if (target.closest("[data-router-settings-panel]") === null && target.closest("[data-router-settings-toggle]") === null) {
+      setSettingsOpen(false);
+    }
     if (target.closest("[data-router-retry]") !== null) {
       retry4();
       return;
@@ -47547,7 +47615,7 @@ var RouterPage = () => {
   const health = healthFor(view2, tab);
   return (0, import_react2.createElement)(
     "div",
-    { "data-router-shell": "", style: { minHeight: "100vh" }, onClick },
+    { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
     (0, import_react2.createElement)("style", null, ShellCss),
     (0, import_react2.createElement)(
       "nav",
@@ -47572,8 +47640,60 @@ var RouterPage = () => {
         { className: "router-shell-status", "data-health": health.health },
         (0, import_react2.createElement)("span", { className: "router-shell-dot", "aria-hidden": true }),
         health.label
+      ),
+      (0, import_react2.createElement)(
+        "span",
+        { className: "router-shell-actions" },
+        (0, import_react2.createElement)(
+          "button",
+          {
+            type: "button",
+            className: "router-shell-action",
+            "aria-label": "Refresh evidence",
+            onClick: retry4
+          },
+          "Refresh"
+        ),
+        (0, import_react2.createElement)(
+          "button",
+          {
+            type: "button",
+            className: "router-shell-action router-shell-gear",
+            "aria-label": "Router settings",
+            "aria-expanded": settingsOpen,
+            "aria-controls": "router-settings-popover",
+            "data-router-settings-toggle": "",
+            onClick: () => setSettingsOpen((open3) => !open3)
+          },
+          "\u2699"
+        )
       )
     ),
+    settingsOpen ? (0, import_react2.createElement)(
+      "div",
+      {
+        id: "router-settings-popover",
+        className: "router-shell-settings",
+        role: "dialog",
+        "aria-label": "Router settings",
+        "data-router-settings-panel": ""
+      },
+      (0, import_react2.createElement)("div", { className: "router-shell-settings-title" }, "Router settings"),
+      (0, import_react2.createElement)(
+        "div",
+        { className: "router-shell-settings-text" },
+        "Policy stays on Overview. Adapter configuration lives on Engine. DSH Settings \u2192 Router holds the remaining defaults."
+      ),
+      (0, import_react2.createElement)(
+        "button",
+        {
+          type: "button",
+          className: "router-shell-settings-action",
+          "data-router-open-engine": ""
+        },
+        "Open Engine"
+      )
+    ) : null,
     (0, import_react2.createElement)("div", { ref: host, role: "tabpanel", "aria-label": tab, "data-router-content": "" })
   );
 };

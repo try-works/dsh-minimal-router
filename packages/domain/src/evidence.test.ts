@@ -46,6 +46,9 @@ const snapshot = {
   headroomRatio: 0.6,
   pressureLevel: "ok",
   residentModels: ["local-a"],
+  models: [
+    { id: "local-a", preferred: true, pinned: false, contextLength: 262144, sizeBytes: 38.6 * 1024 ** 3, tps: 54 }
+  ],
   preferredModel: "local-a",
   stats: {
     avgGenerationTps: 42.5,

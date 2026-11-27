@@ -42,6 +42,15 @@ export const EvidenceDeviceSchema = Schema.Struct({
   gpuCores: Schema.Number
 })
 
+export const EvidenceModelSchema = Schema.Struct({
+  id: Schema.String,
+  preferred: Schema.Boolean,
+  pinned: Schema.Boolean,
+  contextLength: Schema.NullOr(Schema.Number),
+  sizeBytes: Schema.NullOr(Schema.Number),
+  tps: Schema.NullOr(Schema.Number)
+})
+
 export const EvidenceTelemetrySchema = Schema.Struct({
   fetchedAt: Schema.String,
   observedTps: Schema.NullOr(Schema.Number),
@@ -49,6 +58,7 @@ export const EvidenceTelemetrySchema = Schema.Struct({
   headroomRatio: Schema.Number,
   pressureLevel: PressureLevelSchema,
   residentModels: Schema.Array(Schema.String),
+  models: Schema.Array(EvidenceModelSchema),
   preferredModel: Schema.NullOr(Schema.String),
   stats: EvidenceStatsSchema,
   activity: EvidenceActivitySchema,

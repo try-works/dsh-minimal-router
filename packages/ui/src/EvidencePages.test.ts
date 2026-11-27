@@ -42,9 +42,17 @@ test("models catalog: local residents plus the policy remote main and advisory m
     [
       ["Llama 3.3 70B", "loaded", "default · subagent", true],
       ["Qwen3.6 Plus", "resident", "subagent", true],
-      ["Qwen3.7 Max", "resident", "subagent", true],
+      ["Qwen3.7 Max", "pinned", "subagent · pinned", true],
       ["DeepSeek 4.1 Flash", "remote", "main · remote", false],
       ["GPT 6.1 Sol", "remote", "advisory · remote", false]
+    ]
+  )
+  assert.deepEqual(
+    catalog.filter((row) => row.local).map((row) => [row.id, row.tps, row.context, row.memory]),
+    [
+      ["Llama 3.3 70B", "54", "262k", "38.6 GB"],
+      ["Qwen3.6 Plus", "48", "131k", "22.4 GB"],
+      ["Qwen3.7 Max", "41", "131k", "31 GB"]
     ]
   )
 })

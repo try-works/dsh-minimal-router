@@ -89,14 +89,19 @@ const modelsPayload = {
       is_default: true,
       is_hidden: false,
       is_helper: false,
-      source_type: "local"
+      source_type: "local",
+      actual_size: 38.6 * GB,
+      model_context_length: 262144
     },
     {
       id: "local-b",
       loaded: true,
       is_loading: false,
       is_default: false,
-      source_type: "local"
+      source_type: "local",
+      pinned: true,
+      estimated_size: 22.4 * GB,
+      model_context_length: 131072
     },
     {
       id: "hidden-model",
@@ -222,6 +227,24 @@ test("telemetry: valid oMLX fixtures normalize into a typed snapshot", async () 
   assert.equal(snapshot.pressureLevel, "ok")
   assert.deepEqual(snapshot.residentModels, ["local-a", "local-b"])
   assert.equal(snapshot.preferredModel, "local-a")
+  assert.deepEqual(snapshot.models, [
+    {
+      id: "local-a",
+      preferred: true,
+      pinned: false,
+      contextLength: 262144,
+      sizeBytes: 38.6 * GB,
+      tps: 64.5
+    },
+    {
+      id: "local-b",
+      preferred: false,
+      pinned: true,
+      contextLength: 131072,
+      sizeBytes: 22.4 * GB,
+      tps: null
+    }
+  ])
   assert.deepEqual(snapshot.stats, {
     avgGenerationTps: 42.5,
     avgPrefillTps: 120.5,

@@ -33,6 +33,11 @@ const telemetry = () => ({
   headroomRatio: 0.28,
   pressureLevel: "ok" as const,
   residentModels: ["Llama 3.3 70B", "Qwen3.6 Plus", "Qwen3.7 Max"],
+  models: [
+    { id: "Llama 3.3 70B", preferred: true, pinned: false, contextLength: 262144, sizeBytes: 38.6 * 1024 ** 3, tps: 54 },
+    { id: "Qwen3.6 Plus", preferred: false, pinned: false, contextLength: 131072, sizeBytes: 22.4 * 1024 ** 3, tps: 48 },
+    { id: "Qwen3.7 Max", preferred: false, pinned: true, contextLength: 131072, sizeBytes: 31.0 * 1024 ** 3, tps: 41 }
+  ],
   preferredModel: "Llama 3.3 70B",
   stats: {
     avgGenerationTps: 51.5,

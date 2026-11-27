@@ -45,6 +45,12 @@ const hasOptionalBooleans = (value, keys) =>
 const hasOptionalString = (value, key) =>
   isRecord(value) && (value[key] === undefined || typeof value[key] === "string")
 
+const hasOptionalNumbers = (value, keys) =>
+  isRecord(value) &&
+  keys.every(
+    (key) => value[key] === undefined || (typeof value[key] === "number" && Number.isFinite(value[key]))
+  )
+
 const validateStats = (body) => {
   if (
     !hasNumbers(body, [
@@ -113,8 +119,9 @@ const validateModels = (body) => {
       typeof model.id !== "string" ||
       typeof model.loaded !== "boolean" ||
       typeof model.is_loading !== "boolean" ||
-      !hasOptionalBooleans(model, ["is_default", "is_hidden", "is_helper"]) ||
-      !hasOptionalString(model, "source_type")
+      !hasOptionalBooleans(model, ["is_default", "is_hidden", "is_helper", "pinned"]) ||
+      !hasOptionalString(model, "source_type") ||
+      !hasOptionalNumbers(model, ["estimated_size", "actual_size", "model_context_length"])
     ) {
       throw new Error("models payload entry is invalid")
     }
@@ -185,6 +192,34 @@ const buildSnapshot = (source, fetchedAt, stats, activity, models, device) => {
       ? clamp01((memoryMaxBytes - memoryUsedBytes) / memoryMaxBytes)
       : 1
 
+  // Per-model evidence the approved Models page needs: resident context window,
+  // resident size and the live decode rate when the model is generating. KV
+  // cache stays unavailable because the admin API does not expose it.
+  const modelDetails = residents.map((id) => {
+    const model = models.models.find((entry) => entry.id === id)
+    const activeModel = active.models.find((entry) => entry.id === id)
+    const modelTps = (activeModel?.generating ?? [])
+      .map((generating) => generating.tokens_per_second)
+      .filter((tps) => Number.isFinite(tps) && tps >= 0)
+    const sizeBytes =
+      typeof model?.actual_size === "number" && model.actual_size > 0
+        ? model.actual_size
+        : typeof model?.estimated_size === "number" && model.estimated_size > 0
+          ? model.estimated_size
+          : null
+    return {
+      id,
+      preferred: id === preferredModel,
+      pinned: model?.pinned === true,
+      contextLength:
+        typeof model?.model_context_length === "number" && model.model_context_length > 0
+          ? model.model_context_length
+          : null,
+      sizeBytes,
+      tps: modelTps.length > 0 ? Math.max(...modelTps) : null
+    }
+  })
+
   return {
     fetchedAt,
     source,
@@ -193,6 +228,7 @@ const buildSnapshot = (source, fetchedAt, stats, activity, models, device) => {
     headroomRatio,
     pressureLevel: active.memory_pressure.pressure_level,
     residentModels: residents,
+    models: modelDetails,
     preferredModel,
     stats: {
       avgGenerationTps: stats.avg_generation_tps,

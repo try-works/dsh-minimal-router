@@ -111,6 +111,15 @@ export const TelemetryDeviceSchema = Schema.Struct({
   gpuCores: Schema.Number
 })
 
+export const TelemetryModelSchema = Schema.Struct({
+  id: Schema.String,
+  preferred: Schema.Boolean,
+  pinned: Schema.Boolean,
+  contextLength: Schema.NullOr(Schema.Number),
+  sizeBytes: Schema.NullOr(Schema.Number),
+  tps: Schema.NullOr(Schema.Number)
+})
+
 export const TelemetrySnapshotSchema = Schema.Struct({
   fetchedAt: Schema.String,
   source: Schema.String,
@@ -119,6 +128,7 @@ export const TelemetrySnapshotSchema = Schema.Struct({
   headroomRatio: Schema.Number,
   pressureLevel: PressureLevelSchema,
   residentModels: Schema.Array(Schema.String),
+  models: Schema.Array(TelemetryModelSchema),
   preferredModel: Schema.NullOr(Schema.String),
   stats: TelemetryStatsSchema,
   activity: TelemetryActivitySchema,
@@ -191,7 +201,11 @@ const ModelPayloadSchema = Schema.Struct({
   is_default: Schema.optional(Schema.Boolean),
   is_hidden: Schema.optional(Schema.Boolean),
   is_helper: Schema.optional(Schema.Boolean),
-  source_type: Schema.optional(Schema.String)
+  pinned: Schema.optional(Schema.Boolean),
+  source_type: Schema.optional(Schema.String),
+  estimated_size: Schema.optional(Schema.Number),
+  actual_size: Schema.optional(Schema.Number),
+  model_context_length: Schema.optional(Schema.Number)
 })
 
 const ModelsPayloadSchema = Schema.Struct({
@@ -275,6 +289,31 @@ const buildSnapshot = (sources: SnapshotSources, meta: SnapshotMeta): TelemetryS
       ? clamp01((memoryMaxBytes - memoryUsedBytes) / memoryMaxBytes)
       : 1
 
+  const modelDetails = residents.map((id) => {
+    const model = models.models.find((entry) => entry.id === id)
+    const activeModel = active.models.find((entry) => entry.id === id)
+    const modelTps = (activeModel?.generating ?? [])
+      .map((generating) => generating.tokens_per_second)
+      .filter((tps) => Number.isFinite(tps) && tps >= 0)
+    const sizeBytes =
+      typeof model?.actual_size === "number" && model.actual_size > 0
+        ? model.actual_size
+        : typeof model?.estimated_size === "number" && model.estimated_size > 0
+          ? model.estimated_size
+          : null
+    return {
+      id,
+      preferred: id === preferredModel,
+      pinned: model?.pinned === true,
+      contextLength:
+        typeof model?.model_context_length === "number" && model.model_context_length > 0
+          ? model.model_context_length
+          : null,
+      sizeBytes,
+      tps: modelTps.length > 0 ? Math.max(...modelTps) : null
+    }
+  })
+
   return decodeTelemetrySnapshot({
     fetchedAt: meta.fetchedAt,
     source: meta.source,
@@ -283,6 +322,7 @@ const buildSnapshot = (sources: SnapshotSources, meta: SnapshotMeta): TelemetryS
     headroomRatio,
     pressureLevel: active.memory_pressure.pressure_level,
     residentModels: residents,
+    models: modelDetails,
     preferredModel,
     stats: {
       avgGenerationTps: stats.avg_generation_tps,
