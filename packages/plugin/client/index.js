@@ -46277,12 +46277,13 @@ var Overview = OverviewDef.make({
       statements.set(fragment.statement, [...current2, fragment]);
     }
     return h3.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
-      h3.div.style({ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px", borderBottom: "1px solid #E3E3E1", paddingBottom: "10px", marginBottom: "26px", maxWidth: "920px" }).children(
-        h3.span.style({ fontSize: "13px", color: "#111111", borderBottom: "2px solid #111111", paddingBottom: "9px", marginBottom: "-11px" }).children("Overview"),
-        h3.span.style({ fontSize: "13px", color: "#777777" }).children("Models"),
-        h3.span.style({ fontSize: "13px", color: "#777777" }).children("Routing"),
-        h3.span.style({ fontSize: "13px", color: "#777777" }).children("Activity"),
-        h3.span.style({ marginLeft: "auto", fontSize: "10px", color: "#888888" }).children("\u25CF healthy    Refresh    \u2699")
+      h3.el("style").children("@media (max-width: 600px) {\n  .router-overview { padding: 18px 20px 32px !important; }\n  .router-tabs { gap: 12px !important; margin-bottom: 18px !important; }\n  .router-tab { font-size: 12px !important; }\n  .router-status { font-size: 9px !important; }\n  .router-statement { font-size: 15px !important; line-height: 28px !important; }\n  .router-menu { left: 16px !important; top: 410px !important; width: calc(100vw - 32px) !important; }\n}"),
+      h3.div.class("router-tabs").style({ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px", borderBottom: "1px solid #E3E3E1", paddingBottom: "10px", marginBottom: "26px", maxWidth: "920px" }).children(
+        h3.span.class("router-tab").style({ fontSize: "13px", color: "#111111", borderBottom: "2px solid #111111", paddingBottom: "9px", marginBottom: "-11px" }).children("Overview"),
+        h3.span.class("router-tab").style({ fontSize: "13px", color: "#777777" }).children("Models"),
+        h3.span.class("router-tab").style({ fontSize: "13px", color: "#777777" }).children("Routing"),
+        h3.span.class("router-tab").style({ fontSize: "13px", color: "#777777" }).children("Activity"),
+        h3.span.class("router-status").style({ marginLeft: "auto", fontSize: "10px", color: "#888888" }).children("\u25CF healthy    Refresh    \u2699")
       ),
       ...[...statements.values()].map(
         (parts2) => h3.p.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111" }).children(
