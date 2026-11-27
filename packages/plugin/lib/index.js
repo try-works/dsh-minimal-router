@@ -181,6 +181,36 @@ export function apply(ctx, config = {}) {
       // Enumeration is best-effort; config.remoteModels (if set) remains the fallback.
     }
   }
+  // Register a first-class "Router" provider so the model picker can offer
+  // Router/Auto per session. registerAdapter only validates providerInfo and
+  // providerRetryPolicy (no instanceof), so a duck-typed adapter is enough; the
+  // router substitutes a real model before dispatch, so stream is never called.
+  const registerRouterProvider = () => {
+    const mount = (llmCtx) => {
+      const llm = llmCtx.llm ?? (typeof llmCtx.get === "function" ? llmCtx.get("llm") : undefined)
+      if (llm === undefined || typeof llm.registerAdapter !== "function") return
+      const sentinel = () => {
+        throw new Error("Router/Auto is a routing sentinel; select a concrete model to run inference")
+      }
+      try {
+        llm.registerAdapter(["router"], {
+          providerInfo: (provider) => ({ id: provider, name: "Router" }),
+          providerRetryPolicy: () => undefined,
+          listModels: async () => [{ provider: "router", id: "auto", name: "Auto" }],
+          resolveModel: async (provider, model) => ({ provider, id: model, name: "Auto" }),
+          prepareCall: async () => sentinel(),
+          stream: async function* () {
+            sentinel()
+          }
+        })
+        ctx.logger?.info?.("[router] Router/Auto adapter registered")
+      } catch (error) {
+        ctx.logger?.warn?.("[router] Router/Auto registration failed: " + (error instanceof Error ? error.message : String(error)))
+      }
+    }
+    mount(ctx)
+  }
+  registerRouterProvider()
   void enumerateRemoteModels()
   if (config.poll !== false) {
     const enumInterval = setInterval(() => void enumerateRemoteModels(), 10_000)
