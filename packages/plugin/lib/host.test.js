@@ -21,6 +21,14 @@ test("host policy: get returns initial policy", () => {
   assert.deepEqual(rt.get(), initialPolicy())
 })
 
+test("host policy: config policy missing rev seeds rev 1", () => {
+  const rt = createRouterRuntime({ mainScope: "localAndRemote", floorTps: 10 })
+  assert.equal(rt.get().rev, 1)
+  assert.equal(rt.get().mainScope, "localAndRemote")
+  assert.equal(rt.get().floorTps, 10)
+  assert.equal(rt.get().subagentScope, "localAndRemote")
+})
+
 test("host policy: write with expected rev increments rev", () => {
   const rt = createRouterRuntime()
   const res = rt.write({ floorTps: 60 }, 1)

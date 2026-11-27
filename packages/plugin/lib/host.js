@@ -33,7 +33,15 @@ const validFloor = (n) => Number.isFinite(n) && Number.isInteger(n) && n >= 0 &&
  * conflict returns the current policy so the caller can retry.
  */
 export function createRouterRuntime(initial = initialPolicy()) {
-  let policy = { ...initial }
+  const seed = initialPolicy()
+  const source = initial != null && typeof initial === "object" && !Array.isArray(initial) ? initial : {}
+  // A profile-provided policy may omit rev; seed defaults rather than treating
+  // the whole policy as invalid and silently routing every decision remote.
+  let policy = {
+    ...seed,
+    ...source,
+    rev: Number.isInteger(source.rev) ? source.rev : seed.rev
+  }
   let rows = []
 
   const get = () => policy
