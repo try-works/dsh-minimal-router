@@ -571,7 +571,7 @@ test("host plugin: GET /api/router/session-routing reports off by default", asyn
 
   const res = await invoke(route, { method: "GET", headers: {}, url: "/api/router/session-routing?sessionId=sess-1" })
   assert.equal(res.statusCode, 200)
-  assert.deepEqual(JSON.parse(res.body), { enabled: false, mainModel: null })
+  assert.deepEqual(JSON.parse(res.body), { enabled: false, mainModel: null, currentProvider: null, currentModel: null })
 })
 
 test("host plugin: POST /api/router/session-routing enables a session and captures its main model", async () => {
@@ -588,7 +588,12 @@ test("host plugin: POST /api/router/session-routing enables a session and captur
   assert.deepEqual(JSON.parse(res.body), { sessionId: "sess-1", enabled: true, mainModel: "deepseek-flash" })
 
   const readBack = await invoke(route, { method: "GET", headers: {}, url: "/api/router/session-routing?sessionId=sess-1" })
-  assert.deepEqual(JSON.parse(readBack.body), { enabled: true, mainModel: "deepseek-flash" })
+  assert.deepEqual(JSON.parse(readBack.body), {
+    enabled: true,
+    mainModel: "deepseek-flash",
+    currentProvider: "deepseek-official",
+    currentModel: "deepseek-flash"
+  })
 })
 
 test("host plugin: POST /api/router/session-routing validates sessionId and enabled", async () => {

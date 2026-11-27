@@ -337,7 +337,25 @@ export function apply(ctx, config = {}) {
       if (req.method === "GET") {
         const sessionId = url.searchParams.get("sessionId")
         const entry = typeof sessionId === "string" && sessionId.length > 0 ? sessionRouting.get(sessionId) : undefined
-        respondJson(res, 200, { enabled: entry?.enabled === true, mainModel: entry?.mainModel ?? null })
+        let currentProvider = null
+        let currentModel = null
+        try {
+          const agent = typeof sessionId === "string" && sessionId.length > 0 ? ctx.agents?.get(sessionId) : undefined
+          const current = typeof agent?.model?.current === "function" ? agent.model.current() : null
+          if (current !== null && typeof current.model === "string") {
+            currentProvider = typeof current.provider === "string" ? current.provider : null
+            currentModel = current.model
+          }
+        } catch {
+          currentProvider = null
+          currentModel = null
+        }
+        respondJson(res, 200, {
+          enabled: entry?.enabled === true,
+          mainModel: entry?.mainModel ?? null,
+          currentProvider,
+          currentModel
+        })
         return
       }
       if (req.method === "POST") {

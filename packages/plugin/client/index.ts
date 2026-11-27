@@ -11,6 +11,7 @@ const SettingsStub = () => null
 const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } }) => {
   const sessionId = props.sessionId ?? props.session?.id ?? null
   const [enabled, setEnabled] = useState(false)
+  const [mainModel, setMainModel] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -22,9 +23,10 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
       headers: { accept: "application/json" }
     })
       .then((response) => response.json())
-      .then((data: { enabled?: boolean }) => {
+      .then((data: { enabled?: boolean; mainModel?: string | null; currentModel?: string | null }) => {
         if (!cancelled) {
           setEnabled(data.enabled === true)
+          setMainModel(data.mainModel ?? data.currentModel ?? null)
           setReady(true)
         }
       })
@@ -45,7 +47,12 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
       credentials: "same-origin",
       headers: { "content-type": "application/json", accept: "application/json" },
       body: JSON.stringify({ sessionId, enabled: next })
-    }).catch(() => setEnabled(!next))
+    })
+      .then((response) => response.json())
+      .then((data: { mainModel?: string | null }) => {
+        if (typeof data.mainModel === "string") setMainModel(data.mainModel)
+      })
+      .catch(() => setEnabled(!next))
   }
 
   return createElement(
@@ -57,18 +64,59 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
       "data-router-auto-routing": "",
       onClick: toggle,
       style: {
-        fontFamily: "Geist Mono, ui-monospace, monospace",
-        fontSize: "12px",
-        lineHeight: "18px",
-        color: "#111111",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "12px",
+        width: "100%",
+        padding: "8px 12px",
         background: "transparent",
-        border: "1px solid #DFDFDD",
-        borderRadius: "6px",
-        padding: "5px 10px",
+        border: "none",
+        color: "inherit",
+        font: "inherit",
+        textAlign: "left",
         cursor: "pointer"
       }
     },
-    enabled ? "Auto routing: On" : "Auto routing: Off"
+    createElement(
+      "span",
+      { style: { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 } },
+      createElement("span", null, "Auto routing"),
+      createElement(
+        "span",
+        { style: { fontSize: "11px", opacity: 0.7, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+        mainModel === null ? "Main model follows the model picker" : "Main model · " + mainModel
+      )
+    ),
+    createElement(
+      "span",
+      {
+        "aria-hidden": "true",
+        style: {
+          flex: "0 0 auto",
+          width: "28px",
+          height: "16px",
+          borderRadius: "999px",
+          border: "1px solid currentColor",
+          background: enabled ? "currentColor" : "transparent",
+          opacity: enabled ? 0.85 : 0.45,
+          position: "relative",
+          boxSizing: "border-box"
+        }
+      },
+      createElement("span", {
+        style: {
+          position: "absolute",
+          top: "2px",
+          left: enabled ? "14px" : "2px",
+          width: "10px",
+          height: "10px",
+          borderRadius: "50%",
+          background: enabled ? "var(--color-bg-primary, #ffffff)" : "currentColor",
+          transition: "left 140ms ease"
+        }
+      })
+    )
   )
 }
 
