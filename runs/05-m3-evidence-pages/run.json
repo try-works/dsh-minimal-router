@@ -709,7 +709,7 @@
     {
       "id": "R-05-05",
       "title": "Engine local backend configuration",
-      "description": "Fifth nav tab for the local engine only: adapter kind, endpoint, auth, model discovery/default, health/test, save/reset. Models tab shows all local and remote models separately.",
+      "description": "Fifth nav tab for the local engine only: adapter kind, endpoint, auth, model discovery/default, health/test, save/reset. Models tab shows all local and remote models separately. Engine is read-only status; no Save/Reset.",
       "rationale": "Engine config is not routing policy and not the all-model catalog.",
       "priority": "must",
       "acceptance": [
@@ -717,7 +717,8 @@
         "local engine only; adapter kind/endpoint/auth/health/test/save",
         "engine models/defaults",
         "no remote catalog rows; no policy fields",
-        "1440/390 + healthy/error states"
+        "1440/390 + healthy/error states",
+        "read-only; health at top; adapter full width"
       ],
       "dependencies": [
         "R-05-04 evidence contract",
@@ -842,7 +843,7 @@
         "REV-02"
       ],
       "status": "partial",
-      "note": "Engine Save disabled; host writes out of scope. Engine Save disabled: no host write path; scope cut pending Erik approval."
+      "note": "Redesigned per Erik comment c-ll5jol: health top, adapter full width, Save/Reset removed."
     }
   ],
   "analysis": {
@@ -1326,7 +1327,8 @@
     "REV-02 APPROVE; record cleanups N1/N2/N3 applied. Run 05 in Review awaiting Erik approval.",
     "S5 summary done; S7 independent review APPROVE; awaiting Erik approval.",
     "Erik design review FAIL (4 comments): remove page titles; make rows interactive; Models empty live. Design gate reopened.",
-    "Design review findings repaired: titles removed (Paper+code), remote-policy guard added (Models shows remote without OMLX key), rows interactive, client rebuilt (184/184)."
+    "Design review findings repaired: titles removed (Paper+code), remote-policy guard added (Models shows remote without OMLX key), rows interactive, client rebuilt (184/184).",
+    "Engine page redesigned per Erik comment c-ll5jol (read-only, health top, full-width adapter); SC-05-01 resolved."
   ],
   "stateMachines": [
     {
@@ -1427,7 +1429,8 @@
         "removed all page titles (code + Paper)",
         "Models-empty guard: remote policy rows render even without telemetry (partial state)",
         "rows are interactive buttons with selection; previously hidden by empty state",
-        "client bundle rebuilt"
+        "client bundle rebuilt",
+        "Engine IA: health top, adapter full width, Save/Reset removed"
       ],
       "commit": "97bb8c2",
       "reReview": "pending"
@@ -1498,8 +1501,9 @@
       "requirement": "R-05-05",
       "item": "Engine Save writes",
       "reason": "No engine config write API; evidence route is read-only.",
-      "approver": "pending Erik",
-      "status": "recorded"
+      "approver": "Erik (design feedback c-ll5jol)",
+      "status": "resolved",
+      "note": "Engine redesigned read-only; Save/Reset removed from design."
     },
     {
       "id": "SC-05-02",
