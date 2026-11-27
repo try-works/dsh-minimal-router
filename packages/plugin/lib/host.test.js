@@ -71,7 +71,7 @@ test("host policy: invalid scope/model fields rejected without changing rev", ()
   }
   assert.equal(rt.get().rev, 1)
   assert.equal(rt.get().subagentScope, "localAndRemote")
-  assert.equal(rt.get().advisoryModel, "GPT 6.1 Sol")
+  assert.equal(rt.get().advisoryModel, null)
 })
 
 test("host policy: unknown fields rejected, not silently dropped", () => {

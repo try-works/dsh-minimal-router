@@ -49,13 +49,13 @@ export const classifyEvidence = (
 ): EvidenceSurfaceState => {
   const evidence = payload.evidence
   if (tab === "models" && payload.kind === "models") {
-    // A policy always names at least a remote main model. The catalog must
-    // render those remote rows even when no local resident was discovered, so
-    // Models never becomes a bare EMPTY while a policy remote model exists.
-    const hasRemotePolicy =
-      evidence.policy.mainModel.length > 0 || evidence.policy.advisoryModel !== null
+    // The remote catalog comes from the configured remote models, not policy
+    // display names. Render those rows even when no local resident was
+    // discovered, so Models never becomes a bare EMPTY while a remote model is
+    // configured.
+    const hasRemote = payload.view.remoteModels.length > 0
     if (payload.view.residents.length === 0 && evidence.telemetry.snapshot === null) {
-      return hasRemotePolicy ? "partial" : "empty"
+      return hasRemote ? "partial" : "empty"
     }
     if (evidence.telemetry.snapshot === null) return "partial"
   }

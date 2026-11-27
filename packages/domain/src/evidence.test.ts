@@ -84,6 +84,7 @@ const modelsPayload = () => ({
     selectedModel: "local-a",
     preferredModel: "local-a",
     residents: [{ id: "local-a", preferred: true, selected: true }],
+    remoteModels: [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" }],
     kpis: {
       observedTps: 64.5,
       observedTpsSource: "live",

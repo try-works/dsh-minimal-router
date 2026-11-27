@@ -111,12 +111,17 @@ export function apply(ctx, config = {}) {
   const configuredEndpoint = config.oMLXBaseUrl !== undefined
   const environmentEndpoint =
     process.env.DSH_ROUTER_OMLX_URL !== undefined || process.env.OMLX_BASE_URL !== undefined
+  const remoteModels =
+    Array.isArray(config.remoteModels) && config.remoteModels.length > 0
+      ? config.remoteModels
+      : [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" }]
   const evidenceAdapter = createEvidenceAdapter({
     runtime,
     backend: { kind: typeof backend.kind === "string" ? backend.kind : "unknown", baseUrl: omlxBaseUrl },
     cache: application.cache,
     now: config.now,
     cacheMaxAgeMs: config.cacheMaxAgeMs,
+    remoteModels,
     engine: {
       kind: typeof backend.kind === "string" ? backend.kind : "omlx",
       label: "oMLX",

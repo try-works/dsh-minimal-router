@@ -150,15 +150,23 @@ export const ModelsResidentSchema = Schema.Struct({
   selected: Schema.Boolean
 })
 
+export const RemoteModelSchema = Schema.Struct({
+  provider: Schema.String,
+  model: Schema.String,
+  role: Schema.Literals(["main", "advisory"])
+})
+
 export const ModelsViewSchema = Schema.Struct({
   status: ModelsStatusSchema,
   selectedModel: Schema.String,
   preferredModel: Schema.NullOr(Schema.String),
   residents: Schema.Array(ModelsResidentSchema),
+  remoteModels: Schema.Array(RemoteModelSchema),
   kpis: Schema.NullOr(ModelsKpisSchema)
 })
 
 export type ModelsView = typeof ModelsViewSchema.Type
+export type RemoteModel = typeof RemoteModelSchema.Type
 
 export const CurrentDecisionSchema = Schema.Struct({
   id: Schema.String,

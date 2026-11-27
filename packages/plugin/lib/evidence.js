@@ -52,6 +52,19 @@ const isoOrNull = (value) => {
   return ms === null ? null : new Date(ms).toISOString()
 }
 
+const DEFAULT_REMOTE_MODELS = [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" }]
+
+const normalizeRemoteModels = (value) => {
+  const list = Array.isArray(value) && value.length > 0 ? value : DEFAULT_REMOTE_MODELS
+  return list
+    .filter((entry) => isRecord(entry) && typeof entry.provider === "string" && typeof entry.model === "string")
+    .map((entry) => ({
+      provider: entry.provider,
+      model: entry.model,
+      role: entry.role === "advisory" ? "advisory" : "main"
+    }))
+}
+
 /**
  * Build one adapter over the host runtime, backend descriptor and telemetry
  * cache. Everything time- or transport-facing is injectable so tests run on
@@ -72,6 +85,7 @@ export function createEvidenceAdapter(options = {}) {
   const baseUrl = typeof backend.baseUrl === "string" ? backend.baseUrl : null
   const engineInfo = isRecord(options.engine) ? options.engine : {}
   const probe = typeof options.probe === "function" ? options.probe : null
+  const remoteModels = normalizeRemoteModels(options.remoteModels)
 
   const at = () => {
     const value = now()
@@ -231,6 +245,7 @@ export function createEvidenceAdapter(options = {}) {
               preferred: id === snapshot.preferredModel,
               selected: id === selectedModel
             })),
+      remoteModels,
       kpis:
         snapshot === null
           ? null

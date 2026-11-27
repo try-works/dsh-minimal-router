@@ -85,16 +85,13 @@ test("evidence client: state classification covers ready, stale, empty and parti
   const models = fixtureModelsPayload()
   assert.equal(classifyEvidence("models", models, Date.parse("2026-11-27T14:32:10.000Z")), "ready")
   assert.equal(classifyEvidence("models", models, Date.parse("2026-11-27T14:40:00.000Z")), "stale")
-  // Remote policy models keep Models out of bare empty: telemetry is empty but
-  // the catalog still renders DeepSeek 4.1 Flash / GPT 6.1 Sol.
+  // Configured remote models keep Models out of bare empty: telemetry is
+  // empty but the catalog still renders the deepseek remote rows.
   assert.equal(classifyEvidence("models", fixtureEmptyModelsPayload(), Date.parse("2026-11-27T14:32:10.000Z")), "partial")
   const empty = fixtureEmptyModelsPayload()
   const noRemote = decodeModelsPayload({
     ...empty,
-    evidence: {
-      ...empty.evidence,
-      policy: { ...empty.evidence.policy, mainModel: "", advisoryModel: null }
-    }
+    view: { ...empty.view, remoteModels: [] }
   })
   assert.equal(classifyEvidence("models", noRemote, Date.parse("2026-11-27T14:32:10.000Z")), "empty")
 

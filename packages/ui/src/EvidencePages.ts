@@ -463,36 +463,19 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
   })
   const remote: CatalogRow[] = []
   const seen = new Set(local.map((row) => row.id))
-  if (!seen.has(policy.mainModel)) {
+  for (const entry of view.remoteModels) {
+    if (seen.has(entry.model)) continue
     remote.push({
-      id: policy.mainModel,
+      id: entry.model,
       state: "remote",
-      role: "main · remote",
+      role: `${entry.role} · remote`,
       tps: "—",
       kv: "—",
       context: "—",
       memory: "—",
       local: false,
       preferred: false,
-      selected: policy.mainModel === view.selectedModel,
-      pinned: false,
-      contextLength: null,
-      sizeBytes: null,
-      tpsValue: null
-    })
-  }
-  if (policy.advisoryModel !== null && !seen.has(policy.advisoryModel)) {
-    remote.push({
-      id: policy.advisoryModel,
-      state: "remote",
-      role: "advisory · remote",
-      tps: "—",
-      kv: "—",
-      context: "—",
-      memory: "—",
-      local: false,
-      preferred: false,
-      selected: policy.advisoryModel === view.selectedModel,
+      selected: entry.model === view.selectedModel,
       pinned: false,
       contextLength: null,
       sizeBytes: null,

@@ -21,8 +21,8 @@ const policy = {
   subagentScope: "localAndRemote" as const,
   mainScope: "remoteOnly" as const,
   floorTps: 50,
-  mainModel: "DeepSeek 4.1 Flash",
-  advisoryModel: "GPT 6.1 Sol",
+  mainModel: "deepseek-v4-pro",
+  advisoryModel: null,
   rev: 7
 }
 
@@ -107,6 +107,10 @@ export const fixtureModelsPayload = (): ModelsPayload =>
         { id: "Llama 3.3 70B", preferred: true, selected: true },
         { id: "Qwen3.6 Plus", preferred: false, selected: false },
         { id: "Qwen3.7 Max", preferred: false, selected: false }
+      ],
+      remoteModels: [
+        { provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" },
+        { provider: "deepseek-official", model: "deepseek-flash", role: "advisory" }
       ],
       kpis: {
         observedTps: 54,
@@ -213,6 +217,7 @@ export const fixtureEmptyModelsPayload = (): ModelsPayload =>
       selectedModel: "Llama 3.3 70B",
       preferredModel: null,
       residents: [],
+      remoteModels: [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" }],
       kpis: null
     }
   })

@@ -338,7 +338,7 @@ test("route application: remote decision selects the agent baseline and records 
   const row = runtime.list().rows[0]
   assert.equal(row.decision, "remote")
   assert.equal(row.gate, "residency")
-  assert.equal(row.model, "DeepSeek 4.1 Flash")
+  assert.equal(row.model, "deepseek-v4-pro")
   assert.equal(row.provider, "deepseek-official")
   assert.equal(row.selectedModel, "deepseek-v4-pro")
   assert.equal(row.applied, true)

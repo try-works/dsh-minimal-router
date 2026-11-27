@@ -44,7 +44,7 @@ test("mounts the approved Models page with local and remote rows", async () => {
   )
   await new Promise((resolve) => setTimeout(resolve, 20))
   assert.match(container.textContent ?? "", /Llama 3\.3 70B/)
-  assert.match(container.textContent ?? "", /DeepSeek 4\.1 Flash/)
+  assert.match(container.textContent ?? "", /deepseek-v4-pro/)
   assert.match(container.textContent ?? "", /3 of 5/)
   await mounted.dispose()
   await new Promise((resolve) => setTimeout(resolve, 20))

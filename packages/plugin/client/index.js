@@ -46202,11 +46202,17 @@ var ModelsResidentSchema = Schema_exports.Struct({
   preferred: Schema_exports.Boolean,
   selected: Schema_exports.Boolean
 });
+var RemoteModelSchema = Schema_exports.Struct({
+  provider: Schema_exports.String,
+  model: Schema_exports.String,
+  role: Schema_exports.Literals(["main", "advisory"])
+});
 var ModelsViewSchema = Schema_exports.Struct({
   status: ModelsStatusSchema,
   selectedModel: Schema_exports.String,
   preferredModel: Schema_exports.NullOr(Schema_exports.String),
   residents: Schema_exports.Array(ModelsResidentSchema),
+  remoteModels: Schema_exports.Array(RemoteModelSchema),
   kpis: Schema_exports.NullOr(ModelsKpisSchema)
 });
 var CurrentDecisionSchema = Schema_exports.Struct({
@@ -46345,9 +46351,9 @@ var decodeEvidencePayload2 = (tab, value3) => {
 var classifyEvidence = (tab, payload, nowMs) => {
   const evidence = payload.evidence;
   if (tab === "models" && payload.kind === "models") {
-    const hasRemotePolicy = evidence.policy.mainModel.length > 0 || evidence.policy.advisoryModel !== null;
+    const hasRemote = payload.view.remoteModels.length > 0;
     if (payload.view.residents.length === 0 && evidence.telemetry.snapshot === null) {
-      return hasRemotePolicy ? "partial" : "empty";
+      return hasRemote ? "partial" : "empty";
     }
     if (evidence.telemetry.snapshot === null) return "partial";
   }
@@ -46776,36 +46782,19 @@ var modelCatalog = (payload) => {
   });
   const remote = [];
   const seen2 = new Set(local.map((row) => row.id));
-  if (!seen2.has(policy.mainModel)) {
+  for (const entry of view2.remoteModels) {
+    if (seen2.has(entry.model)) continue;
     remote.push({
-      id: policy.mainModel,
+      id: entry.model,
       state: "remote",
-      role: "main \xB7 remote",
+      role: `${entry.role} \xB7 remote`,
       tps: "\u2014",
       kv: "\u2014",
       context: "\u2014",
       memory: "\u2014",
       local: false,
       preferred: false,
-      selected: policy.mainModel === view2.selectedModel,
-      pinned: false,
-      contextLength: null,
-      sizeBytes: null,
-      tpsValue: null
-    });
-  }
-  if (policy.advisoryModel !== null && !seen2.has(policy.advisoryModel)) {
-    remote.push({
-      id: policy.advisoryModel,
-      state: "remote",
-      role: "advisory \xB7 remote",
-      tps: "\u2014",
-      kv: "\u2014",
-      context: "\u2014",
-      memory: "\u2014",
-      local: false,
-      preferred: false,
-      selected: policy.advisoryModel === view2.selectedModel,
+      selected: entry.model === view2.selectedModel,
       pinned: false,
       contextLength: null,
       sizeBytes: null,

@@ -44,8 +44,8 @@ test("models catalog: local residents plus the policy remote main and advisory m
       ["Llama 3.3 70B", "loaded", "default · subagent", true],
       ["Qwen3.6 Plus", "resident", "subagent", true],
       ["Qwen3.7 Max", "pinned", "subagent · pinned", true],
-      ["DeepSeek 4.1 Flash", "remote", "main · remote", false],
-      ["GPT 6.1 Sol", "remote", "advisory · remote", false]
+      ["deepseek-v4-pro", "remote", "main · remote", false],
+      ["deepseek-flash", "remote", "advisory · remote", false]
     ]
   )
   assert.deepEqual(
@@ -61,10 +61,7 @@ test("models catalog: local residents plus the policy remote main and advisory m
 test("models catalog: remote policy rows render when telemetry is empty", () => {
   assert.deepEqual(
     modelCatalog(fixtureEmptyModelsPayload()).map((row) => [row.id, row.state, row.role, row.local]),
-    [
-      ["DeepSeek 4.1 Flash", "remote", "main · remote", false],
-      ["GPT 6.1 Sol", "remote", "advisory · remote", false]
-    ]
+    [["deepseek-v4-pro", "remote", "main · remote", false]]
   )
 })
 

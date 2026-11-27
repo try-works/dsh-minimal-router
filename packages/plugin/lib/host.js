@@ -19,8 +19,8 @@ export const initialPolicy = () => ({
   subagentScope: "localAndRemote",
   mainScope: "remoteOnly",
   floorTps: 50,
-  mainModel: "DeepSeek 4.1 Flash",
-  advisoryModel: "GPT 6.1 Sol",
+  mainModel: "deepseek-v4-pro",
+  advisoryModel: null,
   rev: 1
 })
 
