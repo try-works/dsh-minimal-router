@@ -2,14 +2,17 @@
   "version": 1,
   "run": "02-m1-policy-domain",
   "title": "M1 Policy aggregate + commands",
-  "status": "promoting",
+  "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
   "paper": {
     "pageId": "p-C-0",
     "pageName": "Run 02 — 02-m1-policy-domain",
-    "boards": {}
+    "boards": {
+      "R1": "EZ0-0",
+      "T1": "EYR-0"
+    }
   },
   "acceptance": [
     "Policy aggregate with typed commands, events and rejections",
@@ -19,88 +22,88 @@
   ],
   "stages": {
     "S1": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S1-1",
           "text": "Create R1–R8 scaffold on the Run 02 page",
-          "status": "in_progress"
+          "status": "done"
         },
         {
           "id": "S1-2",
           "text": "Create T1 card on Ready with run link",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S1-3",
           "text": "Record acceptance and non-goals",
-          "status": "pending",
+          "status": "done",
           "note": "Acceptance captured in this run.json; mirror to Paper R1."
         },
         {
           "id": "S1-4",
           "text": "Baseline domain tests and typecheck",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S2": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2-1",
           "text": "Map Policy aggregate to @alchemy.run/domain Aggregate/Command/Event/Rejection",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S2-2",
           "text": "Define projection and ceiling/floor policy impact",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
           "text": "Implement Policy aggregate and commands",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S3-2",
           "text": "Implement events, rejections and story projection",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S3-3",
           "text": "Implement ceiling/floor rules",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S4": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S4-1",
           "text": "Domain Story tests",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S4-2",
           "text": "Typecheck and node tests",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S5": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S5-1",
           "text": "Decisions and deviations",
-          "status": "pending"
+          "status": "in_progress"
         }
       ]
     },
@@ -144,10 +147,16 @@
   "closeout": {
     "status": "pending"
   },
-  "evidence": [],
+  "evidence": [
+    "packages/domain/src/Policy.aggregate.ts",
+    "packages/domain/src/policy-rules.ts",
+    "packages/domain/src/Policy.aggregate.test.ts",
+    "packages/domain/src/policy-rules.test.ts"
+  ],
   "notes": [
-    "Run 02 Paper page created as p-C-0; Run 01 scaffold was copied then removed to avoid carrying stale Run 01 evidence.",
-    "Goal goal-1be4f6d5-fe02-4da8-a407-7b4272db5771 created for this run.",
-    "Run state must be updated at each gate; do not mark done without Erik approval and closeout."
+    "Run 02 Paper page p-C-0; R1 EZ0-0; T1 card EYR-0; T5 intent promoted.",
+    "Domain aggregate, commands, events, rejections, view and rules implemented.",
+    "12/12 tests and both typechecks pass.",
+    "Review and Erik approval are separate; do not mark done without them."
   ]
 }

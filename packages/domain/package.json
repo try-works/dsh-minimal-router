@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/policy.ts"
+    ".": "./src/policy.ts",
+    "./aggregate": "./src/Policy.aggregate.ts",
+    "./rules": "./src/policy-rules.ts"
   }
 }
