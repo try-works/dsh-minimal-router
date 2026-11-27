@@ -61,7 +61,7 @@ const PageCss = `
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: #333333; }
 .router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: #333333; }
 .router-mobile-only { display: none; }
-.router-detail { flex: 0 0 264px; width: 264px; max-width: 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
+.router-detail { flex: 0 0 404px; width: 404px; max-width: 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 18px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
 .router-detail-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-detail-title { font-family: ${INTER}; font-size: 17px; line-height: 22px; font-weight: 500; color: ${INK}; }
@@ -164,6 +164,7 @@ const PageCss = `
 .router-test-result { font-family: ${MONO}; font-size: 10px; line-height: 12px; color: ${MUTED}; }
 .router-engine-actions { display: flex; align-items: center; gap: 10px; }
 .router-engine-note { margin-left: auto; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: #777777; }
+.router-engine-status { display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: ${MONO}; font-size: 9.5px; line-height: 14px; color: #555555; }
 .router-engine-model { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid ${ROW_LINE}; font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${INK}; }
 .router-engine-model:first-of-type { border-top: 0; }
 .router-engine-model-state { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${MUTED}; }
@@ -874,6 +875,14 @@ export const ActivityPage = Html.component({
     return h.section.class("router-page").children(
       Styles(h),
 
+      Kpis(h, [
+        { label: "Requests", value: String(kpis.total), sub: windowLabel },
+        { label: "Local", value: percent(kpis.local, kpis.total), sub: `${kpis.local} calls` },
+        { label: "Remote", value: percent(kpis.remote, kpis.total), sub: `${kpis.remote} calls` },
+        { label: "P50 decode", value: "—", sub: "not captured" },
+        { label: "Tokens", value: compact(kpis.contextTokens), sub: "context reported" },
+        { label: "Evictions", value: "—", sub: "not captured" }
+      ]),
       h.div.class("router-filters").children(
         FilterChip(h, model.window === "24h" ? "Last 24 h" : "All time", model.window === "24h", ActivityPageMessage.PickedActivityWindow({ window: model.window === "24h" ? "all" : "24h" })),
         FilterChip(h, decisionLabel, model.decision !== "all", ActivityPageMessage.PickedActivityDecision({ decision: nextDecision(model.decision) })),
@@ -883,14 +892,6 @@ export const ActivityPage = Html.component({
           h.button.class("router-export").attr("type", "button").attr("disabled", "").children("csv")
         )
       ),
-      Kpis(h, [
-        { label: "Requests", value: String(kpis.total), sub: windowLabel },
-        { label: "Local", value: percent(kpis.local, kpis.total), sub: `${kpis.local} calls` },
-        { label: "Remote", value: percent(kpis.remote, kpis.total), sub: `${kpis.remote} calls` },
-        { label: "P50 decode", value: "—", sub: "not captured" },
-        { label: "Tokens", value: compact(kpis.contextTokens), sub: "context reported" },
-        { label: "Evictions", value: "—", sub: "not captured" }
-      ]),
       h.div.class("router-table").children(
         h.div.class("router-activity-head").children(
           h.div.class("router-th router-time").children("Time"),
@@ -1003,40 +1004,6 @@ export const EnginePage = Html.component({
     const tested = payload.health.checkedAt === null ? "not tested" : clock(payload.health.checkedAt)
     return h.section.class("router-page").children(
       Styles(h),
-      h.div.class("router-card").children(
-        h.div.class("router-card-head").children(
-          h.span.class("router-card-label").children("Health"),
-          h.span.class("router-card-meta").children(
-            healthy ? `healthy · last test ${tested}` : payload.health.status
-          )
-        ),
-        h.div.class("router-health").children(
-          h.div.class("router-health-item").children(
-            h.span.class("router-kpi-label").children("Adapter"),
-            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
-              `${payload.adapter.label} ${payload.adapter.version}`
-            )
-          ),
-          h.div.class("router-health-item").children(
-            h.span.class("router-kpi-label").children("Admin API"),
-            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
-              payload.health.httpStatus === null ? "—" : `${payload.health.httpStatus} · ${tested}`
-            )
-          ),
-          h.div.class("router-health-item").children(
-            h.span.class("router-kpi-label").children("Models"),
-            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
-              `${payload.discovery.discovered} discovered · ${payload.discovery.resident} resident`
-            )
-          ),
-          h.div.class("router-health-item").children(
-            h.span.class("router-kpi-label").children("Endpoint"),
-            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
-              payload.connection.source === "default" ? "retained from last save" : payload.connection.source
-            )
-          )
-        )
-      ),
       h.div.class("router-engine-grid").children(
         h.div.class("router-engine-left").children(
           h.div.class("router-card").children(
@@ -1056,13 +1023,16 @@ export const EnginePage = Html.component({
             ),
             h.p.class("router-note").children(
               `${payload.adapter.label} ${payload.adapter.version} · admin API · local backend · future adapters are aria-disabled`
+            ),
+            h.div.class("router-engine-status").children(
+              `${payload.health.httpStatus === null ? "—" : payload.health.httpStatus} · last test ${tested} · ${payload.discovery.discovered} discovered · ${payload.discovery.resident} resident · ${payload.connection.source}`
             )
           ),
           h.div.class("router-card").children(
             h.div.class("router-card-head").children(
               h.span.class("router-card-label").children("Connection"),
               h.span.class("router-card-meta").children(
-                healthy ? `healthy · ${tested}` : payload.health.status
+                `${payload.connection.authKind === "bearer" ? "bearer auth" : "no auth"} · ${payload.connection.source}`
               )
             ),
             h.label.class("router-field").children(
