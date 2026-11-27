@@ -13,6 +13,7 @@
       "R1": "EZ0-0",
       "R2": "EZZ-0",
       "R6": "F0U-0",
+      "R7c": "F1N-0",
       "T1": "EYR-0"
     }
   },
@@ -28,7 +29,7 @@
       "todos": [
         {
           "id": "S1-1",
-          "text": "Create R1/R2/R6 scaffold; R7c not applicable (no UI)",
+          "text": "Create R1/R2/R6/R7c scaffold; R7c records no-UI N/A",
           "status": "done",
           "evidence": [
             "Paper p-C-0 R1 EZ0-0",
@@ -183,6 +184,7 @@
     "Review and Erik approval are separate; do not mark done without them.",
     "Architecture blueprint p-3-0 has no Policy/PolicyView row yet; record an A5/A7 delta or explicit no-delta on R5 before Done.",
     "Observability baseline waived for M1 pure domain aggregate; revisit at host integration (M2).",
-    "Independent reviewer APPROVE at f6be2bf; Erik approval pending."
+    "Independent reviewer APPROVE at f6be2bf; Erik approval pending.",
+    "R7c F1N-0 explicitly records no UI in Run 02; no fake screenshots."
   ]
 }
