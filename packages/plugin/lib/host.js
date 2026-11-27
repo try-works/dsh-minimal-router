@@ -1,0 +1,253 @@
+// @dsh-local-router/plugin — host runtime (plain JS, zero external deps).
+//
+// This module is the single source of truth the DSH host tools reach. It is a
+// faithful port of packages/plugin/host/policy-api.ts and ledger-store.ts,
+// which remain the Effect-typed, unit-tested canonical implementation. Keeping
+// this file dependency-free means the DSH host can load it without a TypeScript
+// build and without `effect` in the profile node_modules.
+
+export const SCOPES = ["localAndRemote", "localOnly", "remoteOnly"]
+export const MAIN_SCOPES = ["localAndRemote", "remoteOnly"]
+export const DECISIONS = ["local", "remote"]
+export const PATCH_KEYS = ["subagentScope", "mainScope", "floorTps", "mainModel", "advisoryModel"]
+
+/** The single writable policy, seeded with the M0 fixture values (rev 1). */
+export const initialPolicy = () => ({
+  subagentScope: "localAndRemote",
+  mainScope: "remoteOnly",
+  floorTps: 50,
+  mainModel: "DeepSeek 4.1 Flash",
+  advisoryModel: "GPT 6.1 Sol",
+  rev: 1
+})
+
+const validFloor = (n) => Number.isFinite(n) && Number.isInteger(n) && n >= 0 && n <= 100
+
+/**
+ * One in-memory policy + ledger runtime. apply() constructs exactly one per
+ * host process; tests construct fresh instances. The policy is the only
+ * writable object: writes are guarded by expectedRev (If-Match) and a
+ * conflict returns the current policy so the caller can retry.
+ */
+export function createRouterRuntime(initial = initialPolicy()) {
+  let policy = { ...initial }
+  let rows = []
+
+  const get = () => policy
+
+  const write = (patch, expectedRev) => {
+    if (policy.rev !== expectedRev) return { conflict: true, current: policy }
+    const source = patch != null && typeof patch === "object" && !Array.isArray(patch) ? patch : {}
+    const unknown = Object.keys(source).find((key) => !PATCH_KEYS.includes(key))
+    if (unknown !== undefined) return { invalid: true, field: unknown, value: source[unknown] }
+    if (source.subagentScope !== undefined && !SCOPES.includes(source.subagentScope)) {
+      return { invalid: true, field: "subagentScope", value: source.subagentScope }
+    }
+    if (source.mainScope !== undefined && !MAIN_SCOPES.includes(source.mainScope)) {
+      return { invalid: true, field: "mainScope", value: source.mainScope }
+    }
+    if (source.floorTps !== undefined && !validFloor(source.floorTps)) {
+      return { invalid: true, field: "floorTps", value: source.floorTps }
+    }
+    if (source.mainModel !== undefined && typeof source.mainModel !== "string") {
+      return { invalid: true, field: "mainModel", value: source.mainModel }
+    }
+    if (source.advisoryModel !== undefined && source.advisoryModel !== null && typeof source.advisoryModel !== "string") {
+      return { invalid: true, field: "advisoryModel", value: source.advisoryModel }
+    }
+    const changed = PATCH_KEYS.some((key) => source[key] !== undefined && source[key] !== policy[key])
+    if (!changed) return { policy }
+    policy = {
+      subagentScope: source.subagentScope ?? policy.subagentScope,
+      mainScope: source.mainScope ?? policy.mainScope,
+      floorTps: source.floorTps ?? policy.floorTps,
+      mainModel: source.mainModel ?? policy.mainModel,
+      advisoryModel: source.advisoryModel === undefined ? policy.advisoryModel : source.advisoryModel,
+      rev: policy.rev + 1
+    }
+    return { policy }
+  }
+
+  const validateRow = (row) => {
+    if (row == null || typeof row !== "object" || Array.isArray(row)) return { field: "row", value: row }
+    for (const key of ["id", "requestId", "model", "reason", "at"]) {
+      if (typeof row[key] !== "string") return { field: key, value: row[key] }
+    }
+    for (const key of ["omlxRequestId", "agentId"]) {
+      if (row[key] !== null && typeof row[key] !== "string") return { field: key, value: row[key] }
+    }
+    if (!DECISIONS.includes(row.decision)) return { field: "decision", value: row.decision }
+    for (const key of ["contextTokens", "floorTps", "latencyMs"]) {
+      if (typeof row[key] !== "number" || !Number.isFinite(row[key])) return { field: key, value: row[key] }
+    }
+    return undefined
+  }
+
+  const record = (row) => {
+    const invalid = validateRow(row)
+    if (invalid !== undefined) return { invalid: true, ...invalid }
+    rows = [row, ...rows]
+    return { row }
+  }
+
+  const list = () => ({ rows: rows.slice() })
+
+  return { get, write, record, list }
+}
+
+const renderJson = (_args, value) => [{ type: "text", text: JSON.stringify(value, null, 2) }]
+
+const badArgs = (value) => ({
+  ok: false,
+  invalid: true,
+  field: "args",
+  value,
+  message: "arguments must be an object"
+})
+
+export function createToolDefinitions(runtime) {
+  const router_policy = {
+    name: "router_policy",
+    description:
+      "Read or write the dsh-local-router routing policy (the single writable object). " +
+      'action "get" returns the current policy. action "write" applies patch atomically guarded ' +
+      "by expectedRev (If-Match): if the policy rev no longer equals expectedRev the write is " +
+      "rejected and the current policy is returned so the caller can retry. patch may set " +
+      "subagentScope (localAndRemote|localOnly|remoteOnly), mainScope (localAndRemote|remoteOnly), " +
+      "floorTps (integer 0..100), mainModel (string), advisoryModel (string|null). Unknown fields are rejected.",
+    parameters: {
+      type: "object",
+      properties: {
+        action: {
+          type: "string",
+          enum: ["get", "write"],
+          description: "get reads the current policy; write applies a patch guarded by expectedRev"
+        },
+        expectedRev: {
+          type: "integer",
+          description: "For write: the rev the patch is based on (If-Match). A mismatch rejects and returns the current policy."
+        },
+        patch: {
+          type: "object",
+          description: "For write: the policy fields to change (unknown fields are rejected).",
+          properties: {
+            subagentScope: { type: "string", enum: ["localAndRemote", "localOnly", "remoteOnly"] },
+            mainScope: { type: "string", enum: ["localAndRemote", "remoteOnly"] },
+            floorTps: { type: "integer", minimum: 0, maximum: 100 },
+            mainModel: { type: "string" },
+            advisoryModel: { type: ["string", "null"] }
+          }
+        }
+      },
+      required: ["action"]
+    },
+    output: { schema: { type: "object" }, render: renderJson },
+    async execute(args) {
+      if (args == null || typeof args !== "object" || Array.isArray(args)) return badArgs(args)
+      if (args.action === "get") return { policy: runtime.get() }
+      if (args.action === "write") {
+        if (typeof args.expectedRev !== "number" || !Number.isInteger(args.expectedRev)) {
+          return {
+            ok: false,
+            invalid: true,
+            field: "expectedRev",
+            value: args.expectedRev,
+            message: "expectedRev is required and must be an integer for write"
+          }
+        }
+        const result = runtime.write(args.patch, args.expectedRev)
+        if (result.conflict === true) {
+          return {
+            ok: false,
+            conflict: true,
+            message: "policy revision changed; retry against the returned current policy",
+            current: result.current
+          }
+        }
+        if (result.invalid === true) {
+          return {
+            ok: false,
+            invalid: true,
+            field: result.field,
+            value: result.value,
+            message: 'invalid policy field "' + result.field + '"'
+          }
+        }
+        return { ok: true, policy: result.policy }
+      }
+      return {
+        ok: false,
+        invalid: true,
+        field: "action",
+        value: args.action,
+        message: 'action must be "get" or "write"'
+      }
+    }
+  }
+
+  const router_ledger = {
+    name: "router_ledger",
+    description:
+      "Record or list routing decisions in the dsh-local-router ledger. action \"record\" prepends " +
+      "one routing decision row (newest first); action \"list\" returns every recorded row newest first. " +
+      "A row requires id, requestId, omlxRequestId (string|null), agentId (string|null), " +
+      "decision (local|remote), model, reason, contextTokens, floorTps, latencyMs (numbers) and " +
+      "at (ISO timestamp string).",
+    parameters: {
+      type: "object",
+      properties: {
+        action: {
+          type: "string",
+          enum: ["record", "list"],
+          description: "record prepends a routing decision; list returns all rows newest first"
+        },
+        row: {
+          type: "object",
+          description: "For record: the routing decision to store.",
+          properties: {
+            id: { type: "string" },
+            requestId: { type: "string" },
+            omlxRequestId: { type: ["string", "null"] },
+            agentId: { type: ["string", "null"] },
+            decision: { type: "string", enum: ["local", "remote"] },
+            model: { type: "string" },
+            reason: { type: "string" },
+            contextTokens: { type: "number" },
+            floorTps: { type: "number" },
+            latencyMs: { type: "number" },
+            at: { type: "string" }
+          },
+          required: ["id", "requestId", "omlxRequestId", "agentId", "decision", "model", "reason", "contextTokens", "floorTps", "latencyMs", "at"]
+        }
+      },
+      required: ["action"]
+    },
+    output: { schema: { type: "object" }, render: renderJson },
+    async execute(args) {
+      if (args == null || typeof args !== "object" || Array.isArray(args)) return badArgs(args)
+      if (args.action === "list") return runtime.list()
+      if (args.action === "record") {
+        const result = runtime.record(args.row)
+        if (result.invalid === true) {
+          return {
+            ok: false,
+            invalid: true,
+            field: result.field,
+            value: result.value,
+            message: 'invalid ledger row field "' + result.field + '"'
+          }
+        }
+        return { ok: true, row: result.row }
+      }
+      return {
+        ok: false,
+        invalid: true,
+        field: "action",
+        value: args.action,
+        message: 'action must be "record" or "list"'
+      }
+    }
+  }
+
+  return { router_policy, router_ledger }
+}

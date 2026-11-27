@@ -1,0 +1,118 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
+
+const row = (id) => ({
+  id,
+  requestId: "r-" + id,
+  omlxRequestId: null,
+  agentId: null,
+  decision: "remote",
+  model: "deepseek-4.1-flash",
+  reason: "escalated",
+  contextTokens: 1000,
+  floorTps: 50,
+  latencyMs: 10,
+  at: "2026-11-27T15:00:00Z"
+})
+
+test("host policy: get returns initial policy", () => {
+  const rt = createRouterRuntime()
+  assert.deepEqual(rt.get(), initialPolicy())
+})
+
+test("host policy: write with expected rev increments rev", () => {
+  const rt = createRouterRuntime()
+  const res = rt.write({ floorTps: 60 }, 1)
+  assert.equal(res.policy.floorTps, 60)
+  assert.equal(res.policy.rev, 2)
+  assert.equal(rt.get().floorTps, 60)
+})
+
+test("host policy: no-op write keeps rev", () => {
+  const rt = createRouterRuntime()
+  const res = rt.write({ floorTps: 50 }, 1)
+  assert.equal(res.policy.rev, 1)
+  assert.equal(rt.get().rev, 1)
+})
+
+test("host policy: stale rev conflicts and returns current", () => {
+  const rt = createRouterRuntime()
+  rt.write({ floorTps: 60 }, 1)
+  const res = rt.write({ floorTps: 70 }, 1)
+  assert.equal(res.conflict, true)
+  assert.equal(res.current.floorTps, 60)
+  assert.equal(res.current.rev, 2)
+})
+
+test("host policy: invalid floor rejected without changing rev", () => {
+  const rt = createRouterRuntime()
+  for (const floorTps of [-1, 101, 50.5, NaN]) {
+    const res = rt.write({ floorTps }, 1)
+    assert.equal(res.invalid, true)
+  }
+  assert.equal(rt.get().floorTps, 50)
+  assert.equal(rt.get().rev, 1)
+})
+
+test("host policy: invalid scope/model fields rejected without changing rev", () => {
+  const rt = createRouterRuntime()
+  for (const patch of [{ subagentScope: "bogus" }, { mainScope: "nope" }, { advisoryModel: 42 }]) {
+    const res = rt.write(patch, 1)
+    assert.equal(res.invalid, true)
+  }
+  assert.equal(rt.get().rev, 1)
+  assert.equal(rt.get().subagentScope, "localAndRemote")
+  assert.equal(rt.get().advisoryModel, "GPT 6.1 Sol")
+})
+
+test("host policy: unknown fields rejected, not silently dropped", () => {
+  const rt = createRouterRuntime()
+  const res = rt.write({ floorTPs: 90 }, 1)
+  assert.equal(res.invalid, true)
+  assert.equal(res.field, "floorTPs")
+  assert.equal(rt.get().rev, 1)
+})
+
+test("host ledger: record and list newest first", () => {
+  const rt = createRouterRuntime()
+  rt.record(row("a"))
+  rt.record(row("b"))
+  assert.deepEqual(rt.list().rows.map((r) => r.id), ["b", "a"])
+})
+
+test("host ledger: invalid row rejected", () => {
+  const rt = createRouterRuntime()
+  const res = rt.record({ id: "x" })
+  assert.equal(res.invalid, true)
+})
+
+test("host tools: definitions register names, execute, and render", async () => {
+  const rt = createRouterRuntime()
+  const defs = createToolDefinitions(rt)
+  assert.equal(defs.router_policy.name, "router_policy")
+  assert.equal(defs.router_ledger.name, "router_ledger")
+  assert.deepEqual(defs.router_policy.parameters.required, ["action"])
+  assert.deepEqual(defs.router_ledger.parameters.required, ["action"])
+
+  const got = await defs.router_policy.execute({ action: "get" })
+  assert.deepEqual(got, { policy: initialPolicy() })
+
+  const written = await defs.router_policy.execute({ action: "write", expectedRev: 1, patch: { floorTps: 70 } })
+  assert.equal(written.ok, true)
+  assert.equal(written.policy.rev, 2)
+
+  const conflict = await defs.router_policy.execute({ action: "write", expectedRev: 1, patch: { floorTps: 80 } })
+  assert.equal(conflict.ok, false)
+  assert.equal(conflict.conflict, true)
+  assert.equal(conflict.current.rev, 2)
+
+  const rec = await defs.router_ledger.execute({ action: "record", row: row("a") })
+  assert.equal(rec.ok, true)
+  const listed = await defs.router_ledger.execute({ action: "list" })
+  assert.deepEqual(listed.rows.map((r) => r.id), ["a"])
+
+  const blocks = defs.router_policy.output.render({}, { policy: initialPolicy() })
+  assert.equal(blocks[0].type, "text")
+  assert.ok(blocks[0].text.includes("floorTps"))
+})
