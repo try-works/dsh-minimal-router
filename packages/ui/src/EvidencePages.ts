@@ -146,10 +146,10 @@ const PageCss = `
 .router-empty-row { font-family: ${INTER}; font-size: 11px; line-height: 16px; color: #777777; padding: 18px 10px; }
 
 /* Engine */
-.router-card { display: flex; flex-direction: column; gap: 14px; padding: 18px; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 8px; box-sizing: border-box; }
+.router-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; background: #FFFFFF; border: 1px solid ${CARD}; border-radius: 8px; box-sizing: border-box; }
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.router-card-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
-.router-card-meta { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #777777; }
+.router-card-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
+.router-card-meta { font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${MUTED}; }
 .router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; width: 100%; }
 .router-segment-button { flex: 1 1 0; min-width: 0; white-space: nowrap; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: #777777; }
 .router-segment-button[data-current="true"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
@@ -222,7 +222,6 @@ const PageCss = `
   .router-record { padding: 10px 12px; }
   .router-kv-value { max-width: 60%; }
   .router-engine-grid { flex-direction: column; gap: 14px; }
-  .router-engine-left, .router-engine-right { flex: 1 1 auto; width: auto; }
   .router-engine-actions { flex-wrap: wrap; }
   .router-engine-note { margin-left: 0; width: 100%; }
   .router-health { flex-direction: column; }
@@ -248,9 +247,6 @@ const PageCss = `
 .router-detail-title { font-size: 17px; line-height: 22px; font-weight: 500; }
 .router-kv-key { font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${FAINT}; }
 .router-kv-value { font-size: 12px; line-height: 16px; }
-.router-card { border: 1px solid ${CARD}; }
-.router-card-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
-.router-card-meta { font-family: ${MONO}; font-size: 12px; line-height: 16px; text-transform: none; letter-spacing: 0; color: ${MUTED}; }
 .router-field-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; color: ${MUTED}; }
 .router-input { border-color: ${CARD}; }
 .router-gates-head, .router-panel-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
@@ -263,9 +259,6 @@ const PageCss = `
 .router-state-message { font-size: 13px; line-height: 18px; }
 .router-footer-text { font-size: 10px; line-height: 13px; color: ${FOOT}; }
 .router-panel { flex: 0 0 340px; width: 340px; }
-.router-engine-grid { display: flex; flex-direction: column; gap: 16px; }
-.router-engine-columns { display: flex; gap: 24px; }
-.router-engine-columns > .router-card { flex: 1 1 0%; min-width: 0; }
 .router-segment-button { border-radius: 6px; }
 .router-segment-button[aria-disabled="true"] { border: 1px dashed ${DISABLED}; background: ${PANEL}; color: #767676; }
 .router-chip, .router-filter { border-radius: 4px; }
@@ -284,7 +277,6 @@ const PageCss = `
 .router-test-result { color: ${MUTED}; }
 @media (max-width: 760px) {
   .router-page { padding: 20px; gap: 20px; }
-  .router-engine-columns { flex-direction: column; gap: 16px; }
   .router-panel { flex: 1 1 auto; width: auto; }
   .router-detail { flex: 1 1 auto; width: auto; }
 }
@@ -299,7 +291,6 @@ const PageCss = `
 .router-table { flex: 0 0 760px; width: 760px; }
 .router-detail { flex: 0 0 328px; width: 328px; background: ${PANEL}; border: 1px solid ${CARD}; }
 .router-panel { flex: 0 0 328px; width: 328px; }
-.router-card { background: #FFFFFF; border: 1px solid ${CARD}; border-radius: 8px; padding: 18px; gap: 12px; }
 .router-kpi-value { font-size: 20px; line-height: 24px; font-feature-settings: "tnum"; }
 .router-kpi-label { font-size: 13px; line-height: 18px; color: #666666; }
 .router-kpi-sub { font-size: 12px; line-height: 16px; color: #666666; }
