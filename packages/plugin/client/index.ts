@@ -26,7 +26,9 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
       .then((data: { enabled?: boolean; mainModel?: string | null; currentModel?: string | null }) => {
         if (!cancelled) {
           setEnabled(data.enabled === true)
-          setMainModel(data.mainModel ?? data.currentModel ?? null)
+          // The session's live model (picker selection) wins over the model
+          // captured when routing was enabled.
+          setMainModel(data.currentModel ?? data.mainModel ?? null)
           setReady(true)
         }
       })
@@ -36,6 +38,24 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
     return () => {
       cancelled = true
     }
+  }, [sessionId])
+
+  // Keep the displayed main model in sync with the picker while the menu is open.
+  useEffect(() => {
+    if (sessionId === null || sessionId === undefined || sessionId.length === 0) return
+    const id = setInterval(() => {
+      fetch(`/api/router/session-routing?sessionId=${encodeURIComponent(sessionId)}`, {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { accept: "application/json" }
+      })
+        .then((response) => response.json())
+        .then((data: { currentModel?: string | null }) => {
+          if (typeof data.currentModel === "string") setMainModel(data.currentModel)
+        })
+        .catch(() => {})
+    }, 1500)
+    return () => clearInterval(id)
   }, [sessionId])
 
   const toggle = () => {

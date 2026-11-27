@@ -47820,7 +47820,7 @@ var AutoRoutingItem = (props) => {
     }).then((response) => response.json()).then((data) => {
       if (!cancelled) {
         setEnabled(data.enabled === true);
-        setMainModel(data.mainModel ?? data.currentModel ?? null);
+        setMainModel(data.currentModel ?? data.mainModel ?? null);
         setReady(true);
       }
     }).catch(() => {
@@ -47829,6 +47829,20 @@ var AutoRoutingItem = (props) => {
     return () => {
       cancelled = true;
     };
+  }, [sessionId]);
+  (0, import_react3.useEffect)(() => {
+    if (sessionId === null || sessionId === void 0 || sessionId.length === 0) return;
+    const id2 = setInterval(() => {
+      fetch(`/api/router/session-routing?sessionId=${encodeURIComponent(sessionId)}`, {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { accept: "application/json" }
+      }).then((response) => response.json()).then((data) => {
+        if (typeof data.currentModel === "string") setMainModel(data.currentModel);
+      }).catch(() => {
+      });
+    }, 1500);
+    return () => clearInterval(id2);
   }, [sessionId]);
   const toggle2 = () => {
     if (sessionId === null || sessionId === void 0 || !ready) return;
