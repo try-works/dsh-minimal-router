@@ -6,6 +6,17 @@ import { PolicySchema, project, sentence, type Policy } from "../../domain/src/p
 
 const ScopeSchema = Schema.Literals(["localAndRemote", "localOnly", "remoteOnly"])
 
+export const ScopeSelect = Html.customElement({
+  tag: "ui-select",
+  properties: {
+    items: Schema.Array(Schema.Struct({ value: ScopeSchema, label: Schema.String })),
+    value: Schema.NullOr(ScopeSchema)
+  },
+  events: {
+    valuechange: Schema.Struct({ value: Schema.NullOr(ScopeSchema) })
+  }
+})
+
 export const OverviewMessage = UiSchema.TaggedEnum({
   ClickedScope: {},
   ChangedScope: { scope: ScopeSchema },
@@ -73,10 +84,27 @@ export const Overview = OverviewDef.make({
       model.open &&
         h.div.class("router-overlay").attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),
       model.open &&
-        h.div.class("router-menu").attr("id", "router-scope-menu").attr("role", "menu").attr("aria-label", "Subagent scope").children(
-          h.button.attr("type", "button").attr("role", "menuitemradio").attr("aria-checked", model.draft === "localAndRemote" ? "true" : "false").on("click", OverviewMessage.ChangedScope({ scope: "localAndRemote" })).children("Local and remote models"),
-          h.button.attr("type", "button").attr("role", "menuitemradio").attr("aria-checked", model.draft === "localOnly" ? "true" : "false").on("click", OverviewMessage.ChangedScope({ scope: "localOnly" })).children("Local models only"),
-          h.button.attr("type", "button").attr("role", "menuitemradio").attr("aria-checked", model.draft === "remoteOnly" ? "true" : "false").on("click", OverviewMessage.ChangedScope({ scope: "remoteOnly" })).children("Remote models only"),
+        h.div.class("router-menu").attr("id", "router-scope-menu").children(
+          ScopeSelect(h)
+            .attr("aria-label", "Subagent scope")
+            .items([
+              { value: "localAndRemote", label: "Local and remote models" },
+              { value: "localOnly", label: "Local models only" },
+              { value: "remoteOnly", label: "Remote models only" }
+            ])
+            .value(model.draft)
+            .on("valuechange", ({ value }) =>
+              OverviewMessage.ChangedScope({ scope: value ?? model.policy.subagentScope })
+            )
+            .children(
+              h.el("ui-select-trigger").children(
+                h.el("button")
+                  .attr("type", "button")
+                  .attr("aria-label", "Subagent scope")
+                  .children(h.el("ui-select-value"))
+              ),
+              h.el("ui-select-content").children(h.el("ui-select-list"))
+            ),
           h.div.class("router-menu-footer").children(
             h.button.attr("type", "button").on("click", OverviewMessage.ClickedSave()).children("Save scope"),
             h.button.attr("type", "button").on("click", OverviewMessage.Dismissed()).children("Cancel")

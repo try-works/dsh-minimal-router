@@ -1,3 +1,4 @@
+import "@ui-sdk/web/select"
 import { RouterPage } from "./RouterPage.ts"
 
 export const name = "router"

@@ -1,0 +1,3 @@
+- insert:
+    - id: router
+      name: "@dsh-local-router/plugin"

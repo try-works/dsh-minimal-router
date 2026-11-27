@@ -1,10 +1,14233 @@
 "use strict";
 (() => {
   var __defProp = Object.defineProperty;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __esm = (fn3, res, err) => function __init() {
+    if (err) throw err[0];
+    try {
+      return fn3 && (res = (0, fn3[__getOwnPropNames(fn3)[0]])(fn3 = 0)), res;
+    } catch (e) {
+      throw err = [e], e;
+    }
+  };
   var __export = (target, all3) => {
     for (var name2 in all3)
       __defProp(target, name2, { get: all3[name2], enumerable: true });
   };
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/events.js
+  function on(target, type, listener2, options) {
+    target.addEventListener(type, listener2, options);
+    return () => target.removeEventListener(type, listener2, options);
+  }
+  function isComposing(event) {
+    const key5 = "nativeEvent" in event ? event.nativeEvent : event;
+    return key5.isComposing === true || key5.keyCode === 229;
+  }
+  var init_events = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/events.js"() {
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/env.js
+  function isIOS() {
+    return isBrowser && (/iP(hone|ad|od)/.test(navigator.platform) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  function isRTL(el) {
+    return !!el && isBrowser && getComputedStyle(el).direction === "rtl";
+  }
+  var isBrowser;
+  var init_env = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/env.js"() {
+      isBrowser = typeof window !== "undefined" && typeof document !== "undefined";
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/style.js
+  function setStyle(el, name2, value3) {
+    const previous = el.style.getPropertyValue(name2);
+    const priority = el.style.getPropertyPriority(name2);
+    el.style.setProperty(name2, value3);
+    const ours = el.style.getPropertyValue(name2);
+    return () => {
+      if (el.style.getPropertyValue(name2) !== ours) {
+        return;
+      }
+      if (previous) {
+        el.style.setProperty(name2, previous, priority);
+      } else {
+        el.style.removeProperty(name2);
+      }
+    };
+  }
+  function registerUninherited(names2) {
+    if (typeof CSS === "undefined" || !CSS.registerProperty) {
+      return;
+    }
+    for (const name2 of names2) {
+      if (registered.has(name2)) {
+        continue;
+      }
+      registered.add(name2);
+      try {
+        CSS.registerProperty({ name: name2, syntax: "*", inherits: false });
+      } catch {
+      }
+    }
+  }
+  function pageNonce(doc) {
+    if (nonces.has(doc)) {
+      return nonces.get(doc);
+    }
+    let meta;
+    for (let at = doc; at && !meta; at = at.defaultView?.frameElement?.ownerDocument) {
+      meta = at.head?.querySelector('meta[property="csp-nonce"]');
+    }
+    const nonce = meta ? meta.nonce || meta.getAttribute("nonce") || "" : null;
+    nonces.set(doc, nonce);
+    return nonce;
+  }
+  function writeStyle(doc, id2, css2) {
+    if (!doc.head) {
+      return;
+    }
+    const view2 = doc.defaultView;
+    if (pageNonce(doc) === "" && view2 && "adoptedStyleSheets" in doc) {
+      adoptStyle(doc, view2, id2, css2);
+    } else {
+      appendStyle(doc, id2, css2);
+    }
+  }
+  function appendStyle(doc, id2, css2) {
+    const existing = doc.getElementById(id2);
+    if (existing) {
+      if (styleText.get(existing) === css2) {
+        return;
+      }
+      if (existing.textContent !== css2) {
+        existing.textContent = css2;
+      }
+      styleText.set(existing, css2);
+      return;
+    }
+    const style = doc.createElement("style");
+    style.id = id2;
+    const nonce = pageNonce(doc);
+    if (nonce) {
+      style.nonce = nonce;
+    }
+    style.textContent = css2;
+    styleText.set(style, css2);
+    const ours = doc.head.querySelectorAll(':scope > style[id^="ui-sdk-"]');
+    if (ours.length) {
+      ours[ours.length - 1].after(style);
+    } else {
+      doc.head.prepend(style);
+    }
+  }
+  function adoptStyle(doc, view2, id2, css2) {
+    let sheets2 = adopted().get(doc);
+    if (!sheets2) {
+      adopted().set(doc, sheets2 = /* @__PURE__ */ new Map());
+    }
+    let entry = sheets2.get(id2);
+    if (!entry) {
+      sheets2.set(id2, entry = { sheet: new view2.CSSStyleSheet(), css: "" });
+    }
+    if (entry.css !== css2) {
+      entry.sheet.replaceSync(css2);
+      entry.css = css2;
+    }
+    if (!doc.adoptedStyleSheets.includes(entry.sheet)) {
+      doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, entry.sheet];
+    }
+  }
+  function enforceHidden(doc) {
+    writeStyle(
+      doc,
+      "ui-sdk-hidden",
+      '@layer ui-sdk { :where([data-slot][hidden]:not([hidden="until-found"])) { display: none !important } }'
+    );
+  }
+  function ahead(work) {
+    if (typeof window === "undefined") {
+      return;
+    }
+    if (!performance.getEntriesByType("paint").length) {
+      work();
+    } else if (queued) {
+      queued.push(work);
+    } else {
+      queued = [work];
+      (window.requestIdleCallback ?? setTimeout)(() => {
+        const jobs = queued;
+        queued = void 0;
+        jobs.forEach((job) => job());
+      });
+    }
+  }
+  function afterPaint(work) {
+    let timer;
+    const frame2 = requestAnimationFrame(() => {
+      timer = setTimeout(work);
+    });
+    return () => {
+      cancelAnimationFrame(frame2);
+      clearTimeout(timer);
+    };
+  }
+  var registered, adopted, nonces, styleText, queued;
+  var init_style = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/style.js"() {
+      registered = /* @__PURE__ */ new Set();
+      adopted = () => globalThis[/* @__PURE__ */ Symbol.for("ui-sdk.styles@1")] ??= /* @__PURE__ */ new WeakMap();
+      nonces = /* @__PURE__ */ new WeakMap();
+      styleText = /* @__PURE__ */ new WeakMap();
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/sides.js
+  function physicalSide(side, rtl = false) {
+    if (side === "start") {
+      return rtl ? "right" : "left";
+    }
+    if (side === "end") {
+      return rtl ? "left" : "right";
+    }
+    return side;
+  }
+  var opposite;
+  var init_sides = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/sides.js"() {
+      opposite = {
+        top: "bottom",
+        bottom: "top",
+        left: "right",
+        right: "left"
+      };
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/announce.js
+  function regionIn(doc, priority) {
+    let found2 = regions.get(doc);
+    if (!found2) {
+      regions.set(doc, found2 = {});
+    }
+    const existing = found2[priority];
+    if (existing?.isConnected) {
+      return existing;
+    }
+    const region = doc.createElement("div");
+    region.setAttribute("role", priority === "assertive" ? "alert" : "status");
+    region.setAttribute("aria-live", priority);
+    region.setAttribute("aria-atomic", "true");
+    region.setAttribute(
+      "data-ui-sdk-announcer",
+      priority === "assertive" ? "assertive" : ""
+    );
+    region.style.cssText = "position:fixed;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
+    doc.body.append(region);
+    found2[priority] = region;
+    return region;
+  }
+  function announce(text3, {
+    priority = "polite",
+    doc = typeof document === "undefined" ? void 0 : document
+  } = {}) {
+    if (!text3) {
+      return;
+    }
+    if (announcer) {
+      return announcer(text3, priority);
+    }
+    if (!doc?.body) {
+      return;
+    }
+    const region = regionIn(doc, priority);
+    region.textContent = "";
+    clearTimeout(pending[priority]);
+    pending[priority] = setTimeout(() => {
+      region.textContent = text3;
+    }, 100);
+  }
+  var regions, announcer, pending;
+  var init_announce = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/announce.js"() {
+      regions = /* @__PURE__ */ new WeakMap();
+      pending = {};
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/handoff.js
+  function handoff(input) {
+    if (!input.towardMore) {
+      return input.scrollAtStart ? "sheet" : "scroll";
+    }
+    return !input.atLargest && input.expandOnScroll ? "sheet" : "scroll";
+  }
+  var init_handoff = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/handoff.js"() {
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/projection.js
+  function projectDistance(velocity, rate) {
+    return velocity * rate / (1 - rate);
+  }
+  function chooseSnapTarget(input) {
+    const { extent, velocity, candidates: candidates2 } = input;
+    if (Math.abs(velocity) < input.minFlingVelocity) {
+      return nearestIndex(candidates2, extent);
+    }
+    const projected = extent + projectDistance(velocity, input.rate);
+    const nextInDirection = firstBeyond(candidates2, extent, Math.sign(velocity));
+    let target = nearestIndex(candidates2, projected);
+    const isBehind = velocity > 0 ? candidates2[target] <= extent + 0.5 : candidates2[target] >= extent - 0.5;
+    if (isBehind && nextInDirection !== -1) {
+      target = nextInDirection;
+    }
+    if (!input.skipSnapPoints && nextInDirection !== -1) {
+      target = velocity > 0 ? Math.min(target, nextInDirection) : Math.max(target, nextInDirection);
+    }
+    return target;
+  }
+  function nearestIndex(candidates2, value3) {
+    let best = 0;
+    for (let index2 = 1; index2 < candidates2.length; index2++) {
+      if (Math.abs(candidates2[index2] - value3) < Math.abs(candidates2[best] - value3)) {
+        best = index2;
+      }
+    }
+    return best;
+  }
+  function firstBeyond(candidates2, extent, direction) {
+    if (direction > 0) {
+      return candidates2.findIndex((candidate) => candidate > extent + 0.5);
+    }
+    for (let index2 = candidates2.length - 1; index2 >= 0; index2--) {
+      if (candidates2[index2] < extent - 0.5) {
+        return index2;
+      }
+    }
+    return -1;
+  }
+  var init_projection = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/projection.js"() {
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/rubber-band.js
+  function rubberBand(overshoot, dimension, coefficient = iosRubberBandCoefficient) {
+    if (overshoot <= 0) {
+      return 0;
+    }
+    return (1 - 1 / (overshoot * coefficient / dimension + 1)) * dimension;
+  }
+  function rubberBandInverse(shown2, dimension, coefficient = iosRubberBandCoefficient) {
+    if (shown2 <= 0) {
+      return 0;
+    }
+    const ratio = Math.min(shown2 / dimension, 0.999999);
+    return (1 / (1 - ratio) - 1) * dimension / coefficient;
+  }
+  function rubberBandSlope(overshoot, dimension, coefficient = iosRubberBandCoefficient) {
+    if (overshoot <= 0) {
+      return 1;
+    }
+    const base = overshoot * coefficient / dimension + 1;
+    return coefficient / (base * base);
+  }
+  var iosRubberBandCoefficient;
+  var init_rubber_band = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/rubber-band.js"() {
+      iosRubberBandCoefficient = 0.55;
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/spring.js
+  function solveSpring(response, dampingRatio, displacement, velocity) {
+    const omega = 2 * Math.PI / (response * 1e3);
+    const zeta = dampingRatio;
+    if (Math.abs(zeta - 1) < 1e-6) {
+      return criticallyDamped(omega, displacement, velocity);
+    }
+    if (zeta < 1) {
+      return underdamped(omega, zeta, displacement, velocity);
+    }
+    return overdamped(omega, zeta, displacement, velocity);
+  }
+  function underdamped(omega, zeta, x0, v0) {
+    const decay = zeta * omega;
+    const damped = omega * Math.sqrt(1 - zeta * zeta);
+    const b = (v0 + decay * x0) / damped;
+    return {
+      position: (t) => Math.exp(-decay * t) * (x0 * Math.cos(damped * t) + b * Math.sin(damped * t)),
+      velocity: (t) => {
+        const cos = Math.cos(damped * t);
+        const sin = Math.sin(damped * t);
+        return Math.exp(-decay * t) * ((b * damped - decay * x0) * cos - (x0 * damped + decay * b) * sin);
+      }
+    };
+  }
+  function criticallyDamped(omega, x0, v0) {
+    const b = v0 + omega * x0;
+    return {
+      position: (t) => Math.exp(-omega * t) * (x0 + b * t),
+      velocity: (t) => Math.exp(-omega * t) * (b - omega * (x0 + b * t))
+    };
+  }
+  function overdamped(omega, zeta, x0, v0) {
+    const root = Math.sqrt(zeta * zeta - 1);
+    const fast = -omega * (zeta + root);
+    const slow = -omega * (zeta - root);
+    const slowWeight = (v0 - fast * x0) / (slow - fast);
+    const fastWeight = x0 - slowWeight;
+    return {
+      position: (t) => slowWeight * Math.exp(slow * t) + fastWeight * Math.exp(fast * t),
+      velocity: (t) => slowWeight * slow * Math.exp(slow * t) + fastWeight * fast * Math.exp(fast * t)
+    };
+  }
+  function settleTime(solver, {
+    positionTolerance = 0.5,
+    velocityTolerance = 0.02,
+    step = 1,
+    limit = 1e4
+  } = {}) {
+    for (let t = 0; t <= limit; t += step) {
+      if (Math.abs(solver.position(t)) <= positionTolerance && Math.abs(solver.velocity(t)) <= velocityTolerance) {
+        return t;
+      }
+    }
+    return limit;
+  }
+  function springLinearEasing(solver, from, to, duration, step = 1e3 / 120) {
+    const distance2 = to - from;
+    if (Math.abs(distance2) < 1e-6) {
+      return "linear";
+    }
+    const stops = [];
+    for (let t = 0; t < duration; t += step) {
+      stops.push(round(1 + solver.position(t) / distance2));
+    }
+    stops.push("1");
+    return `linear(${stops.join(", ")})`;
+  }
+  function round(value3) {
+    return String(Math.round(value3 * 1e4) / 1e4);
+  }
+  var init_spring = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/spring.js"() {
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/machine.js
+  function initialState(extent, restingIndex) {
+    return { phase: "idle", extent, restingIndex };
+  }
+  function next(state, event, config) {
+    switch (event.type) {
+      case "down":
+        return onDown(state, event, config);
+      case "move":
+        return onMove(state, event, config);
+      case "up":
+        return onUp(state, event, config);
+      case "settled":
+        return onSettled(state);
+      case "rest":
+        return onRest(state, event, config);
+      case "snap-to":
+        return onSnapTo(state, event, config);
+      case "nudge":
+        return onNudge(state, event, config);
+      case "close":
+        return settleTo(state, config, {
+          targetIndex: -1,
+          motion: currentMotion(state, event.time),
+          time: event.time,
+          reason: "imperative",
+          outcome: { type: "dismiss", reason: "imperative" }
+        });
+    }
+  }
+  function currentMotion(state, time) {
+    if (state.phase !== "settling") {
+      return { extent: state.extent, velocity: 0 };
+    }
+    const solver = solveSpring(
+      state.response,
+      state.dampingRatio,
+      state.from - state.to,
+      state.velocity
+    );
+    const elapsed = Math.max(0, time - state.startTime);
+    return {
+      extent: state.to + solver.position(elapsed),
+      velocity: solver.velocity(elapsed)
+    };
+  }
+  function onDown(state, event, config) {
+    const slop = event.pointer === "mouse" ? config.physics.mouseSlop : config.physics.touchSlop;
+    if (state.phase === "idle" && state.restingIndex >= 0) {
+      return {
+        state: {
+          ...state,
+          phase: "pending",
+          originX: event.x,
+          originY: event.y,
+          slop
+        },
+        effects: none
+      };
+    }
+    if (state.phase !== "settling") {
+      return { state, effects: none };
+    }
+    const { extent } = currentMotion(state, event.time);
+    const dragging = {
+      phase: "dragging",
+      extent,
+      restingIndex: state.restingIndex,
+      anchorY: event.y,
+      anchorExtent: unconstrainExtent(extent, config),
+      lastY: event.y,
+      isScrollingContent: false
+    };
+    return {
+      state: dragging,
+      effects: [{ type: "move", extent }]
+    };
+  }
+  function onMove(state, event, config) {
+    if (state.phase === "pending") {
+      return leavePending(state, event, config);
+    }
+    if (state.phase === "scrolling" && config.contentScroll) {
+      return config.contentScroll.move(state, event);
+    }
+    if (state.phase === "dragging") {
+      return drag(state, event, config);
+    }
+    return { state, effects: none };
+  }
+  function leavePending(state, event, config) {
+    const dx = event.x - state.originX;
+    const dy = event.y - state.originY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < state.slop) {
+      return { state, effects: none };
+    }
+    if (Math.abs(dx) > Math.abs(dy)) {
+      return {
+        state: initialState(state.extent, state.restingIndex),
+        effects: none
+      };
+    }
+    const scrolling = config.contentScroll?.claim(state, event, dy < 0, config);
+    if (scrolling) {
+      return { state: scrolling, effects: none };
+    }
+    const dragging = {
+      ...startDragging(state, state.originY + Math.sign(dy) * state.slop),
+      lastY: event.y
+    };
+    const extent = constrainExtent(
+      dragging.anchorExtent + (dragging.anchorY - event.y),
+      config
+    );
+    return {
+      state: { ...dragging, extent },
+      effects: [{ type: "move", extent }]
+    };
+  }
+  function startDragging(state, y) {
+    return {
+      phase: "dragging",
+      extent: state.extent,
+      restingIndex: state.restingIndex,
+      anchorY: y,
+      anchorExtent: state.extent,
+      lastY: y,
+      isScrollingContent: false
+    };
+  }
+  function drag(state, event, config) {
+    const delta = state.lastY - event.y;
+    const anchor = state.isScrollingContent ? { anchorY: state.lastY, anchorExtent: state.extent } : state;
+    const fingerExtent = anchor.anchorExtent + (anchor.anchorY - event.y);
+    const scrolled = config.contentScroll?.drag(
+      state,
+      event,
+      delta,
+      fingerExtent,
+      config
+    );
+    if (scrolled) {
+      return scrolled;
+    }
+    const extent = constrainExtent(fingerExtent, config);
+    const dragging = {
+      ...state,
+      anchorY: anchor.anchorY,
+      anchorExtent: anchor.anchorExtent,
+      extent,
+      lastY: event.y,
+      isScrollingContent: false
+    };
+    return {
+      state: dragging,
+      effects: [{ type: "move", extent }]
+    };
+  }
+  function onUp(state, event, config) {
+    if (state.phase === "pending" || state.phase === "scrolling") {
+      return {
+        state: initialState(state.extent, state.restingIndex),
+        effects: none
+      };
+    }
+    if (state.phase !== "dragging") {
+      return { state, effects: none };
+    }
+    const released2 = config.contentScroll?.release(state, event, config);
+    if (released2) {
+      return released2;
+    }
+    const velocity = -event.velocity * bandSlope(state.extent, config);
+    const candidates2 = [0, ...snapExtents(config)];
+    const physics = config.physics;
+    const target = {
+      candidates: candidates2,
+      rate: physics.projectionRate,
+      minFlingVelocity: physics.minFlingVelocity,
+      skipSnapPoints: physics.skipSnapPoints
+    };
+    const candidate = chooseSnapTarget({
+      ...target,
+      extent: state.extent,
+      velocity
+    });
+    const release3 = {
+      motion: { extent: state.extent, velocity },
+      time: event.time,
+      reason: "swipe"
+    };
+    if (config.dismissible) {
+      if (candidate > 0) {
+        return settleTo(state, config, { ...release3, targetIndex: candidate - 1 });
+      }
+      return settleTo(state, config, {
+        ...release3,
+        targetIndex: -1,
+        outcome: { type: "dismiss", reason: "swipe" }
+      });
+    }
+    const fingerExtent = state.anchorExtent + (state.anchorY - state.lastY);
+    const wouldDismiss = chooseSnapTarget({
+      ...target,
+      extent: fingerExtent,
+      velocity: -event.velocity
+    }) === 0;
+    const index2 = Math.max(0, candidate - 1);
+    if (!wouldDismiss) {
+      return settleTo(state, config, { ...release3, targetIndex: index2 });
+    }
+    return settleTo(state, config, {
+      ...release3,
+      targetIndex: 0,
+      outcome: { type: "attempt-dismiss", reason: "swipe" }
+    });
+  }
+  function onSettled(state) {
+    if (state.phase !== "settling") {
+      return { state, effects: none };
+    }
+    return { state: initialState(state.to, state.targetIndex), effects: none };
+  }
+  function onRest(state, event, config) {
+    if (event.extent < 1 && config.dismissible) {
+      return {
+        state: initialState(0, -1),
+        effects: [{ type: "dismiss", reason: "swipe" }]
+      };
+    }
+    const index2 = nearestIndex(snapExtents(config), event.extent);
+    const effects = index2 === state.restingIndex ? [] : [{ type: "snap", id: config.snapPoints[index2].id, reason: "swipe" }];
+    return { state: initialState(event.extent, index2), effects };
+  }
+  function onSnapTo(state, event, config) {
+    const index2 = config.snapPoints.findIndex((point) => point.id === event.id);
+    if (index2 === -1 || state.phase === "dragging") {
+      return { state, effects: none };
+    }
+    return settleTo(state, config, {
+      targetIndex: index2,
+      motion: currentMotion(state, event.time),
+      time: event.time,
+      reason: event.reason
+    });
+  }
+  function onNudge(state, event, config) {
+    if (state.phase !== "idle" || state.restingIndex < 0) {
+      return { state, effects: none };
+    }
+    return settleTo(state, config, {
+      targetIndex: state.restingIndex,
+      motion: { extent: state.extent, velocity: -nudgeVelocity },
+      time: event.time,
+      reason: "imperative"
+    });
+  }
+  function settleTo(state, config, options) {
+    const { targetIndex, motion, time, reason } = options;
+    const physics = config.physics;
+    const to = targetIndex < 0 ? 0 : config.snapPoints[targetIndex].extent;
+    const hasMomentum = Math.abs(motion.velocity) >= physics.minFlingVelocity;
+    const dampingRatio = hasMomentum ? physics.momentumDampingRatio : physics.dampingRatio;
+    const settling = {
+      phase: "settling",
+      extent: motion.extent,
+      restingIndex: state.restingIndex,
+      targetIndex,
+      from: motion.extent,
+      to,
+      velocity: motion.velocity,
+      response: physics.response,
+      dampingRatio,
+      startTime: time
+    };
+    const effects = [
+      {
+        type: "settle",
+        from: motion.extent,
+        to,
+        velocity: motion.velocity,
+        response: physics.response,
+        dampingRatio
+      }
+    ];
+    if (targetIndex >= 0 && targetIndex !== state.restingIndex) {
+      effects.push({
+        type: "snap",
+        id: config.snapPoints[targetIndex].id,
+        reason
+      });
+    }
+    if (options.outcome) {
+      effects.push(options.outcome);
+    }
+    return { state: settling, effects };
+  }
+  function constrainExtent(fingerExtent, config) {
+    const largest = largestExtent(config);
+    const { coefficient, dimension } = band(config);
+    if (fingerExtent > largest) {
+      return largest + rubberBand(fingerExtent - largest, dimension, coefficient);
+    }
+    if (config.dismissible) {
+      return Math.max(0, fingerExtent);
+    }
+    const smallest = config.snapPoints[0].extent;
+    if (fingerExtent < smallest) {
+      return smallest - rubberBand(smallest - fingerExtent, dimension, coefficient);
+    }
+    return fingerExtent;
+  }
+  function unconstrainExtent(extent, config) {
+    const largest = largestExtent(config);
+    const { coefficient, dimension } = band(config);
+    if (extent > largest) {
+      return largest + rubberBandInverse(extent - largest, dimension, coefficient);
+    }
+    const smallest = config.snapPoints[0].extent;
+    if (!config.dismissible && extent < smallest) {
+      return smallest - rubberBandInverse(smallest - extent, dimension, coefficient);
+    }
+    return extent;
+  }
+  function band(config) {
+    return {
+      coefficient: config.physics.rubberBand,
+      dimension: config.physics.rubberBandDimension ?? config.dimension
+    };
+  }
+  function bandSlope(extent, config) {
+    const { coefficient, dimension } = band(config);
+    const largest = largestExtent(config);
+    const smallest = config.snapPoints[0].extent;
+    const overshoot = extent > largest ? extent - largest : !config.dismissible && extent < smallest ? smallest - extent : 0;
+    if (overshoot <= 0) {
+      return 1;
+    }
+    return rubberBandSlope(
+      rubberBandInverse(overshoot, dimension, coefficient),
+      dimension,
+      coefficient
+    );
+  }
+  function largestExtent(config) {
+    return config.snapPoints[config.snapPoints.length - 1].extent;
+  }
+  function snapExtents(config) {
+    return config.snapPoints.map((point) => point.extent);
+  }
+  var none, nudgeVelocity;
+  var init_machine = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/machine.js"() {
+      init_projection();
+      init_rubber_band();
+      init_spring();
+      none = [];
+      nudgeVelocity = 1;
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/content-scroll.js
+  var none2, contentScroll;
+  var init_content_scroll = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/content-scroll.js"() {
+      init_handoff();
+      init_machine();
+      none2 = [];
+      contentScroll = {
+        // Past the slop, whether the scroll area under the finger takes the gesture.
+        // Returns the scrolling state when it does.
+        claim(state, event, towardMore, config) {
+          if (!event.scroll) {
+            return;
+          }
+          const owner2 = handoff({
+            towardMore,
+            scrollAtStart: event.scroll.atStart,
+            atLargest: state.extent >= largestExtent(config) - 0.5,
+            expandOnScroll: config.expandOnScroll
+          });
+          if (owner2 !== "scroll") {
+            return;
+          }
+          return {
+            phase: "scrolling",
+            extent: state.extent,
+            restingIndex: state.restingIndex,
+            lastY: event.y
+          };
+        },
+        // A move while the content scrolls. The content reached its top while the
+        // finger keeps pulling down: the rest of the same gesture moves the sheet.
+        move(state, event) {
+          const isMovingDown = event.y > state.lastY;
+          if (isMovingDown && event.scroll?.atStart) {
+            return { state: startDragging(state, event.y), effects: none2 };
+          }
+          return { state: { ...state, lastY: event.y }, effects: none2 };
+        },
+        // A drag move the content takes, or undefined when the sheet moves.
+        // `delta` is positive when the finger moves up, and `fingerExtent` is where
+        // the finger would put the sheet.
+        drag(state, event, delta, fingerExtent, config) {
+          const scroll = event.scroll;
+          if (!scroll) {
+            return;
+          }
+          if (state.isScrollingContent && (delta > 0 ? !scroll.atEnd : !scroll.atStart)) {
+            const effects2 = [{ type: "scroll", delta }];
+            return { state: { ...state, lastY: event.y }, effects: effects2 };
+          }
+          const largest = largestExtent(config);
+          if (!(delta > 0 && fingerExtent > largest && state.extent <= largest && !scroll.atEnd)) {
+            return;
+          }
+          const effects = [
+            { type: "scroll", delta: fingerExtent - largest }
+          ];
+          if (state.extent !== largest) {
+            effects.unshift({ type: "move", extent: largest });
+          }
+          const scrolling = {
+            ...state,
+            extent: largest,
+            anchorY: event.y,
+            anchorExtent: largest,
+            lastY: event.y,
+            isScrollingContent: true
+          };
+          return { state: scrolling, effects };
+        },
+        // A release while the content scrolls: the sheet reached its largest snap
+        // point on the way, rests there, and the content coasts.
+        release(state, event, config) {
+          if (!state.isScrollingContent) {
+            return;
+          }
+          const largestIndex = config.snapPoints.length - 1;
+          const effects = [
+            { type: "fling-scroll", velocity: -event.velocity }
+          ];
+          if (state.restingIndex !== largestIndex) {
+            effects.push({
+              type: "snap",
+              id: config.snapPoints[largestIndex].id,
+              reason: "swipe"
+            });
+          }
+          return { state: initialState(state.extent, largestIndex), effects };
+        }
+      };
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/physics.js
+  var sheetPhysics;
+  var init_physics = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/physics.js"() {
+      sheetPhysics = {
+        ios: {
+          response: 0.34,
+          dampingRatio: 1,
+          momentumDampingRatio: 0.88,
+          projectionRate: 0.99,
+          minFlingVelocity: 0.5,
+          skipSnapPoints: true,
+          // UIKit's sheet band stops near 23pt: d 24, c 1.9 fit the recording.
+          rubberBand: 1.9,
+          rubberBandDimension: 24,
+          touchSlop: 8,
+          mouseSlop: 4,
+          dim: 0.2,
+          velocityHorizon: 70
+        }
+      };
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/snap-points.js
+  function snapPointId(point) {
+    return String(point);
+  }
+  function snapPointExtent(point, context4) {
+    if (typeof point === "number") {
+      return point <= 1 ? point * context4.container : point;
+    }
+    if (point === "content") {
+      return context4.content;
+    }
+    const amount = parseFloat(point);
+    if (point.endsWith("rem")) {
+      return amount * context4.rootFontSize;
+    }
+    if (point.endsWith("%")) {
+      return amount / 100 * context4.container;
+    }
+    if (point.endsWith("px")) {
+      return amount;
+    }
+    return NaN;
+  }
+  function resolveSnapPoints(points, context4) {
+    const measured2 = points.map((value3, index2) => ({
+      value: value3,
+      index: index2,
+      extent: Math.min(snapPointExtent(value3, context4), context4.content)
+    })).filter((point) => point.extent > 0).sort((a, b) => a.extent - b.extent || a.index - b.index);
+    const resolved = [];
+    for (const point of measured2) {
+      const id2 = snapPointId(point.value);
+      const previous = resolved[resolved.length - 1];
+      if (previous && point.extent - previous.extent < 1) {
+        previous.ids.push(id2);
+        if (point.index > previous.index) {
+          Object.assign(previous, { id: id2, value: point.value, index: point.index });
+        }
+        previous.extent = Math.max(previous.extent, point.extent);
+        continue;
+      }
+      resolved.push({
+        id: id2,
+        value: point.value,
+        extent: Math.round(point.extent * 100) / 100,
+        ids: [id2],
+        index: point.index
+      });
+    }
+    return resolved.map(({ index: index2, ...point }) => point);
+  }
+  function findSnapIndex(resolved, point) {
+    if (point === null || point === void 0) {
+      return -1;
+    }
+    const id2 = String(point);
+    return resolved.findIndex((entry) => entry.ids.includes(id2));
+  }
+  function isAtOrBelow(resolved, point, limit) {
+    const below = findSnapIndex(resolved, limit);
+    const index2 = findSnapIndex(resolved, point);
+    return below >= 0 && index2 >= 0 && index2 <= below;
+  }
+  var init_snap_points = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/snap-points.js"() {
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/keyboard.js
+  function keyboardInset(view2, size6, keyboard) {
+    const covered = Math.max(0, size6.layoutHeight - size6.offsetTop - size6.height);
+    if (Math.abs(size6.height - size6.layoutHeight) <= 1) {
+      pageZoom.set(view2, size6.scale);
+    }
+    if (keyboard > 0) {
+      return Math.round(Math.min(keyboard, covered));
+    }
+    return size6.scale > (pageZoom.get(view2) ?? 1) + 0.01 ? 0 : Math.round(covered);
+  }
+  function trackKeyboard(el, onChange) {
+    const view2 = el.ownerDocument.defaultView;
+    const viewport = view2?.visualViewport;
+    if (!view2 || !viewport) {
+      return () => {
+      };
+    }
+    let current2 = null;
+    const apply2 = (size6) => {
+      const inset = keyboardInset(view2, size6, 0);
+      const changed = current2 !== null && inset !== current2;
+      current2 = inset;
+      if (changed) {
+        onChange?.before();
+      }
+      el.style.setProperty("--keyboard-inset", `${inset}px`);
+      el.style.setProperty(
+        "--visual-viewport-height",
+        `${Math.round(size6.height)}px`
+      );
+      if (inset > 0) {
+        el.setAttribute("data-keyboard", "");
+      } else {
+        el.removeAttribute("data-keyboard");
+      }
+      if (changed) {
+        onChange?.after();
+      }
+    };
+    const measured2 = early2.get(view2);
+    apply2(
+      measured2 && measured2.layoutHeight - measured2.offsetTop - measured2.height <= 1 ? measured2 : measureViewport(view2, viewport)
+    );
+    const stop2 = followViewport(view2, viewport, apply2);
+    return () => {
+      stop2();
+      el.style.removeProperty("--keyboard-inset");
+      el.style.removeProperty("--visual-viewport-height");
+      el.removeAttribute("data-keyboard");
+    };
+  }
+  function measureViewport(view2, viewport) {
+    return {
+      width: viewport.width,
+      layoutHeight: view2.innerHeight,
+      height: viewport.height,
+      offsetTop: viewport.offsetTop,
+      scale: viewport.scale
+    };
+  }
+  function shareViewport(view2, viewport) {
+    const followers = /* @__PURE__ */ new Set();
+    const measure = (event) => {
+      const size6 = measureViewport(view2, viewport);
+      for (const follow2 of followers) {
+        follow2(size6, event);
+      }
+    };
+    viewport.addEventListener("resize", measure);
+    viewport.addEventListener("scroll", measure);
+    const stop2 = () => {
+      viewport.removeEventListener("resize", measure);
+      viewport.removeEventListener("scroll", measure);
+      followersByViewport.delete(viewport);
+    };
+    const shared3 = { followers, stop: stop2 };
+    followersByViewport.set(viewport, shared3);
+    return shared3;
+  }
+  function followViewport(view2, viewport, follower) {
+    const { followers, stop: stop2 } = followersByViewport.get(viewport) ?? shareViewport(view2, viewport);
+    followers.add(follower);
+    return () => {
+      if (followers.delete(follower) && !followers.size) {
+        stop2();
+      }
+    };
+  }
+  var pageZoom, followersByViewport, early2;
+  var init_keyboard = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/keyboard.js"() {
+      pageZoom = /* @__PURE__ */ new WeakMap();
+      followersByViewport = /* @__PURE__ */ new WeakMap();
+      early2 = /* @__PURE__ */ new WeakMap();
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-axis.js
+  function resolveSide(side, el) {
+    return physicalSide(
+      side,
+      side === "start" || side === "end" ? isRTL(el) : false
+    );
+  }
+  function axisPoint(side, clientX, clientY, into) {
+    const vertical = isVertical2(side);
+    into.y = (vertical ? clientY : clientX) * towardEdge(side);
+    into.x = vertical ? clientX : clientY;
+    return into;
+  }
+  function translateValue(side, offset) {
+    const value3 = `${Math.round(offset * towardEdge(side) * 100) / 100}px`;
+    return isVertical2(side) ? `0 ${value3}` : `${value3} 0`;
+  }
+  function sizeAlong(el, side) {
+    return isVertical2(side) ? el.offsetHeight : el.offsetWidth;
+  }
+  function scrollContext(target, sheet, side) {
+    const area = scrollAreaAt(target, sheet, side);
+    if (!area) {
+      return null;
+    }
+    const { start: start4, end: end2 } = scrollEdges(area, side);
+    return { atStart: start4, atEnd: end2, area };
+  }
+  function scrollAreaAt(target, sheet, side) {
+    const view2 = sheet.ownerDocument.defaultView;
+    if (!view2 || !(target instanceof Element) || !sheet.contains(target)) {
+      return null;
+    }
+    const vertical = isVertical2(side);
+    for (let node = target; node && node !== sheet.parentElement; node = node.parentElement) {
+      const scrollable = vertical ? node.scrollHeight > node.clientHeight + 1 : node.scrollWidth > node.clientWidth + 1;
+      if (!scrollable || !(node instanceof HTMLElement)) {
+        continue;
+      }
+      const overflow2 = vertical ? view2.getComputedStyle(node).overflowY : view2.getComputedStyle(node).overflowX;
+      if (/auto|scroll/.test(overflow2)) {
+        return node;
+      }
+    }
+    return null;
+  }
+  function forwardScroll(area, side) {
+    if (isVertical2(side)) {
+      const max22 = area.scrollHeight - area.clientHeight;
+      return {
+        position: side === "bottom" ? area.scrollTop : max22 - area.scrollTop,
+        max: max22
+      };
+    }
+    const max6 = area.scrollWidth - area.clientWidth;
+    const left = Math.abs(area.scrollLeft);
+    const fromLeft = isRTL(area) ? max6 - left : left;
+    return { position: side === "right" ? fromLeft : max6 - fromLeft, max: max6 };
+  }
+  function scrollEdges(area, side) {
+    const { position: position2, max: max6 } = forwardScroll(area, side);
+    return { start: position2 <= 0.5, end: position2 >= max6 - 1 };
+  }
+  function scrollForward(area, side, delta) {
+    if (isVertical2(side)) {
+      area.scrollTop += side === "bottom" ? delta : -delta;
+    } else {
+      const physical = side === "right" ? delta : -delta;
+      area.scrollLeft += isRTL(area) ? -physical : physical;
+    }
+  }
+  var isVertical2, towardEdge;
+  var init_sheet_axis = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-axis.js"() {
+      init_env();
+      init_sides();
+      isVertical2 = (side) => side === "bottom" || side === "top";
+      towardEdge = (side) => side === "bottom" || side === "right" ? 1 : -1;
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-driver.js
+  function afterFirstFrame(view2, start4) {
+    view2.requestAnimationFrame(() => view2.requestAnimationFrame(start4));
+  }
+  function closedExtentFor(side) {
+    return side === "bottom" ? -toolbarBleed : -32;
+  }
+  function sampleTranslate(motion, translate) {
+    const frames = [];
+    for (let elapsed = 0; elapsed < motion.duration; elapsed += 1e3 / 60) {
+      frames.push(translate(motion.extentAt(elapsed)));
+    }
+    frames.push(translate(motion.extentAt(motion.duration)));
+    return frames;
+  }
+  function setStyles(el, styles) {
+    const restores = Object.entries(styles).map(
+      ([name2, value3]) => setStyle(el, name2, value3)
+    );
+    return () => restores.forEach((restore2) => restore2());
+  }
+  var openHold, toolbarBleed, reducedSettle, reducedFade;
+  var init_sheet_driver = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-driver.js"() {
+      init_style();
+      openHold = 1e3;
+      toolbarBleed = 120;
+      reducedSettle = 200;
+      reducedFade = 150;
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/curves.js
+  function dimAmount(extent, snapExtents2, largestUndimmedIndex = -1) {
+    const lower = largestUndimmedIndex < 0 ? 0 : snapExtents2[largestUndimmedIndex];
+    const upper = largestUndimmedIndex < 0 ? snapExtents2[0] : snapExtents2[largestUndimmedIndex + 1];
+    if (upper === void 0 || upper <= lower) {
+      return extent > lower ? 1 : 0;
+    }
+    return clamp01((extent - lower) / (upper - lower));
+  }
+  function expandAmount(extent, snapExtents2) {
+    const largest = snapExtents2[snapExtents2.length - 1];
+    const lower = snapExtents2.length > 1 ? snapExtents2[snapExtents2.length - 2] : 0;
+    if (largest <= lower) {
+      return extent >= largest ? 1 : 0;
+    }
+    return clamp01((extent - lower) / (largest - lower));
+  }
+  function progressAmount(extent, snapExtents2) {
+    const largest = snapExtents2[snapExtents2.length - 1];
+    return largest > 0 ? clamp01(extent / largest) : 0;
+  }
+  var clamp01;
+  var init_curves = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/curves.js"() {
+      clamp01 = (value3) => Math.max(0, Math.min(1, value3));
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-effects.js
+  function registerVariables(doc) {
+    const css2 = doc.defaultView?.CSS;
+    if (registered2.has(doc) || !css2?.registerProperty) {
+      return;
+    }
+    registered2.add(doc);
+    for (const name2 of variables) {
+      try {
+        css2.registerProperty({
+          name: name2,
+          syntax: "<number>",
+          inherits: false,
+          initialValue: "0"
+        });
+      } catch {
+      }
+    }
+  }
+  function prepareVariables() {
+    if (typeof document !== "undefined" && !registered2.has(document)) {
+      ahead(() => registerVariables(document));
+    }
+  }
+  function createSheetEffects(targets) {
+    registerVariables(targets.sheet.ownerDocument);
+    let snapExtents2 = [1];
+    let undimmedIndex = -1;
+    let running2 = [];
+    const seeking = /* @__PURE__ */ new Map();
+    const values3 = { dim: 0, progress: 0, expand: 0 };
+    let dimHold;
+    function configure(next3) {
+      snapExtents2 = next3.snapExtents.length ? next3.snapExtents : [1];
+      undimmedIndex = next3.undimmedIndex;
+    }
+    function compute(extent, into = values3) {
+      into.dim = round2(dimAmount(extent, snapExtents2, undimmedIndex));
+      into.progress = round2(progressAmount(extent, snapExtents2));
+      into.expand = round2(expandAmount(extent, snapExtents2));
+      return into;
+    }
+    let destroyed = false;
+    function apply2(extent, { rest = false } = {}) {
+      if (destroyed) {
+        return;
+      }
+      stopRunning();
+      compute(extent);
+      writeDim(values3.dim);
+      writeVariables(targets.sheet, values3);
+      writeStack(values3.progress);
+      for (const outlet of targets.outlets()) {
+        writeVariables(outlet.el, values3);
+        if (outlet.keyframes) {
+          seekOutlet(outlet, values3.expand, rest);
+        }
+      }
+      if (rest) {
+        targets.themeColor?.(values3.dim);
+      }
+    }
+    function writeDim(dim) {
+      const backdrop = targets.backdrop();
+      if (backdrop) {
+        backdrop.style.opacity = String(dim);
+      }
+      const hold2 = holdDim();
+      if (hold2) {
+        hold2.currentTime = dim * 1e3;
+      }
+    }
+    function holdDim() {
+      if (!targets.dimmed || dimHold) {
+        return dimHold;
+      }
+      dimHold = targets.dimmed.animate(
+        { opacity: [0, 1] },
+        { ...backdropDim, duration: 1e3, fill: "both" }
+      );
+      dimHold.pause();
+      dimHold.currentTime = 0;
+      return dimHold;
+    }
+    function writeStack(progress) {
+      const ancestors = targets.ancestors();
+      for (let depth = 0; depth < ancestors.length; depth++) {
+        ancestors[depth].style.setProperty(
+          "--drawer-stack",
+          String(depth + progress)
+        );
+      }
+    }
+    function writeVariables(el, { dim, progress, expand: expand2 }) {
+      el.style.setProperty("--drawer-progress", String(progress));
+      el.style.setProperty("--drawer-dim", String(dim));
+      el.style.setProperty("--drawer-expand", String(expand2));
+    }
+    function seekOutlet(outlet, amount, rest) {
+      let animation2 = seeking.get(outlet.el);
+      if (!animation2) {
+        animation2 = outlet.el.animate(asKeyframes(outlet.keyframes), {
+          duration: 1e3,
+          fill: "both"
+        });
+        animation2.pause();
+        seeking.set(outlet.el, animation2);
+      }
+      animation2.currentTime = amount * 1e3;
+      if (!rest) {
+        return;
+      }
+      animation2.commitStyles?.();
+      animation2.cancel();
+      seeking.delete(outlet.el);
+    }
+    function play(motion) {
+      if (destroyed) {
+        return;
+      }
+      stopRunning();
+      stopSeeking();
+      if (!supportsLinear()) {
+        return apply2(
+          motion.type === "settle" ? motion.extentAt(motion.duration) : 0,
+          { rest: true }
+        );
+      }
+      const samples = sampleCurves(motion);
+      holdDim();
+      const timing = motion.type === "settle" ? { duration: Math.max(1, motion.duration), fill: "both" } : { timeline: motion.timeline, fill: "both" };
+      const animate = (el, keyframes, curve, pseudo) => {
+        const animation2 = el.animate(keyframes, {
+          ...timing,
+          ...pseudo,
+          easing: easing(curve)
+        });
+        if (motion.type === "settle") {
+          animation2.startTime = motion.startTime;
+        }
+        running2.push(animation2);
+      };
+      const backdrop = targets.backdrop();
+      if (backdrop) {
+        animate(backdrop, { opacity: [0, 1] }, samples.dim);
+      }
+      if (targets.dimmed) {
+        animate(targets.dimmed, { opacity: [0, 1] }, samples.dim, backdropDim);
+      }
+      animateVariables(targets.sheet, samples, animate);
+      targets.ancestors().forEach(
+        (el, depth) => animate(el, { "--drawer-stack": [depth, depth + 1] }, samples.progress)
+      );
+      for (const outlet of targets.outlets()) {
+        animateVariables(outlet.el, samples, animate);
+        if (outlet.keyframes) {
+          animate(outlet.el, asKeyframes(outlet.keyframes), samples.expand);
+        }
+      }
+      if (motion.type !== "settle") {
+        return;
+      }
+      const end2 = motion.extentAt(motion.duration);
+      writeRest(end2);
+      const batch = running2;
+      if (batch[0]) {
+        batch[0].onfinish = () => running2 === batch && stopRunning();
+      }
+    }
+    function animateVariables(el, samples, animate) {
+      animate(el, { "--drawer-progress": [0, 1] }, samples.progress);
+      animate(el, { "--drawer-dim": [0, 1] }, samples.dim);
+      animate(el, { "--drawer-expand": [0, 1] }, samples.expand);
+    }
+    function writeRest(extent) {
+      const end2 = compute(extent, { dim: 0, progress: 0, expand: 0 });
+      writeDim(end2.dim);
+      writeVariables(targets.sheet, end2);
+      writeStack(end2.progress);
+      for (const outlet of targets.outlets()) {
+        writeVariables(outlet.el, end2);
+        if (!outlet.keyframes) {
+          continue;
+        }
+        for (const [property, frames] of Object.entries(outlet.keyframes)) {
+          const value3 = frames[end2.expand >= 0.5 ? frames.length - 1 : 0];
+          outlet.el.style.setProperty(cssName(property), String(value3));
+        }
+      }
+      targets.themeColor?.(end2.dim);
+    }
+    function sampleCurves(motion) {
+      const curves = {
+        dim: [],
+        progress: [],
+        expand: []
+      };
+      const point = { dim: 0, progress: 0, expand: 0 };
+      const count3 = motion.type === "settle" ? Math.max(2, Math.ceil(motion.duration / sampleStep) + 1) : 61;
+      for (let index2 = 0; index2 < count3; index2++) {
+        const at = index2 / (count3 - 1);
+        const extent = motion.type === "settle" ? motion.extentAt(Math.min(motion.duration, index2 * sampleStep)) : motion.extentAt(at);
+        compute(extent, point);
+        curves.dim.push(point.dim);
+        curves.progress.push(point.progress);
+        curves.expand.push(point.expand);
+      }
+      return curves;
+    }
+    function sync7(startTime) {
+      for (const animation2 of running2) {
+        animation2.startTime = startTime;
+      }
+    }
+    function stopRunning() {
+      if (!running2.length) {
+        return;
+      }
+      for (const animation2 of running2) {
+        animation2.cancel();
+      }
+      running2 = [];
+    }
+    function stopSeeking() {
+      for (const animation2 of seeking.values()) {
+        animation2.cancel();
+      }
+      seeking.clear();
+    }
+    function destroy() {
+      destroyed = true;
+      stopRunning();
+      stopSeeking();
+      targets.backdrop()?.style.removeProperty("opacity");
+      dimHold?.cancel();
+      for (const name2 of variables.slice(0, 3)) {
+        targets.sheet.style.removeProperty(name2);
+      }
+      for (const outlet of targets.outlets()) {
+        for (const name2 of variables.slice(0, 3)) {
+          outlet.el.style.removeProperty(name2);
+        }
+        for (const property of Object.keys(outlet.keyframes ?? {})) {
+          outlet.el.style.removeProperty(cssName(property));
+        }
+      }
+    }
+    return {
+      configure,
+      compute,
+      apply: apply2,
+      play,
+      sync: sync7,
+      follow: play,
+      stop: stopRunning,
+      destroy
+    };
+  }
+  function easing(curve) {
+    return `linear(${curve.map(round2).join(", ")})`;
+  }
+  function cssName(property) {
+    return property.startsWith("--") ? property : property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+  }
+  var sampleStep, variables, registered2, supportsLinear, round2, backdropDim, asKeyframes;
+  var init_sheet_effects = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-effects.js"() {
+      init_curves();
+      init_style();
+      sampleStep = 1e3 / 60;
+      variables = [
+        "--drawer-progress",
+        "--drawer-dim",
+        "--drawer-expand",
+        "--drawer-stack"
+      ];
+      registered2 = /* @__PURE__ */ new WeakSet();
+      supportsLinear = () => typeof CSS !== "undefined" && CSS.supports("animation-timing-function", "linear(0, 1)");
+      round2 = (value3) => Math.round(value3 * 1e4) / 1e4;
+      backdropDim = { pseudoElement: "::backdrop" };
+      asKeyframes = (keyframes) => keyframes;
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/velocity.js
+  function leastSquaresVelocity(times, positions, start4 = 0, end2 = times.length) {
+    const count3 = end2 - start4;
+    if (count3 < 2) {
+      return 0;
+    }
+    const newest = times[end2 - 1];
+    if (count3 < 4) {
+      return linearSlope(times, positions, start4, end2);
+    }
+    let s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0;
+    let x0 = 0, x1 = 0, x2 = 0;
+    for (let index2 = start4; index2 < end2; index2++) {
+      const t = times[index2] - newest;
+      const x = positions[index2];
+      const t2 = t * t;
+      s0 += 1;
+      s1 += t;
+      s2 += t2;
+      s3 += t2 * t;
+      s4 += t2 * t2;
+      x0 += x;
+      x1 += x * t;
+      x2 += x * t2;
+    }
+    const determinant = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s3 * s2) + s2 * (s1 * s3 - s2 * s2);
+    if (Math.abs(determinant) < 1e-9) {
+      return linearSlope(times, positions, start4, end2);
+    }
+    const numerator = s0 * (x1 * s4 - s3 * x2) - x0 * (s1 * s4 - s3 * s2) + s2 * (s1 * x2 - x1 * s2);
+    return numerator / determinant;
+  }
+  function linearSlope(times, positions, start4, end2) {
+    let meanTime = 0, meanPosition = 0;
+    const count3 = end2 - start4;
+    for (let index2 = start4; index2 < end2; index2++) {
+      meanTime += times[index2] / count3;
+      meanPosition += positions[index2] / count3;
+    }
+    let covariance = 0, variance2 = 0;
+    for (let index2 = start4; index2 < end2; index2++) {
+      const dt = times[index2] - meanTime;
+      covariance += dt * (positions[index2] - meanPosition);
+      variance2 += dt * dt;
+    }
+    return variance2 > 0 ? covariance / variance2 : 0;
+  }
+  function createVelocityTracker(options = {}) {
+    const { horizon, staleAfter, maxSpeed, capacity } = {
+      ...defaults,
+      ...options
+    };
+    const times = new Float64Array(capacity);
+    const positions = new Float64Array(capacity);
+    const windowTimes = new Float64Array(capacity);
+    const windowPositions = new Float64Array(capacity);
+    let count3 = 0;
+    let newestIndex = -1;
+    function add4(time, position2) {
+      if (count3 > 0 && time <= times[newestIndex]) {
+        return;
+      }
+      newestIndex = (newestIndex + 1) % capacity;
+      times[newestIndex] = time;
+      positions[newestIndex] = position2;
+      count3 = Math.min(count3 + 1, capacity);
+    }
+    function velocity(now4) {
+      if (count3 < 2) {
+        return 0;
+      }
+      const newest = times[newestIndex];
+      if (now4 - newest > staleAfter) {
+        return 0;
+      }
+      let windowCount = 0;
+      for (let age = count3 - 1; age >= 0; age--) {
+        const index2 = (newestIndex - age + capacity) % capacity;
+        if (newest - times[index2] > horizon) {
+          continue;
+        }
+        windowTimes[windowCount] = times[index2];
+        windowPositions[windowCount] = positions[index2];
+        windowCount++;
+      }
+      const fitted = leastSquaresVelocity(
+        windowTimes,
+        windowPositions,
+        0,
+        windowCount
+      );
+      return Math.max(-maxSpeed, Math.min(maxSpeed, fitted));
+    }
+    function reset() {
+      count3 = 0;
+      newestIndex = -1;
+    }
+    return { add: add4, velocity, reset };
+  }
+  var defaults;
+  var init_velocity = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/velocity.js"() {
+      defaults = {
+        /** How far back samples count, in ms before the newest. Defaults to 70. */
+        horizon: 70,
+        /** How old the newest sample can be, in ms, before the pointer counts as stopped and reads 0. Defaults to 40. */
+        staleAfter: 40,
+        /** The fastest the tracker reads, in px/ms either way. Defaults to 8. */
+        maxSpeed: 8,
+        /** How many samples it keeps. Defaults to 20, enough for the horizon at 240 Hz. */
+        capacity: 20
+      };
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/drag-and-drop/pointer.js
+  function swallowNextClick(doc, untilRelease = false, pointerId) {
+    const view2 = doc.defaultView ?? window;
+    const ours = (event) => pointerId === void 0 || !("pointerId" in event) || event.pointerId === pointerId;
+    const swallow = (event) => {
+      if (!ours(event)) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      doc.removeEventListener("click", swallow, true);
+    };
+    const forget = () => {
+      doc.removeEventListener("click", swallow, true);
+      doc.removeEventListener("pointerdown", press2, true);
+      doc.removeEventListener("pointerup", release3, true);
+      doc.removeEventListener("pointercancel", release3, true);
+    };
+    const press2 = (event) => ours(event) && forget();
+    const release3 = (event) => ours(event) && view2.setTimeout(forget);
+    doc.addEventListener("click", swallow, true);
+    doc.addEventListener("pointerdown", press2, true);
+    if (!untilRelease) {
+      return view2.setTimeout(forget);
+    }
+    doc.addEventListener("pointerup", release3, true);
+    doc.addEventListener("pointercancel", release3, true);
+  }
+  var followed, isDragPress;
+  var init_pointer = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/drag-and-drop/pointer.js"() {
+      followed = /* @__PURE__ */ new WeakSet();
+      isDragPress = (event) => followed.has(event);
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-pointer.js
+  function createPointerDriver(options) {
+    const { sheet } = options;
+    const doc = sheet.ownerDocument;
+    const view2 = doc.defaultView ?? window;
+    let state = initialState(0, -1);
+    let shown2 = 0;
+    let pendingExtent = null;
+    let pendingScroll = 0;
+    let frame2 = 0;
+    let animation2 = null;
+    let fade = null;
+    let closing = null;
+    let coast = null;
+    let area = null;
+    let touch2 = null;
+    let pointerId = null;
+    let dragging = false;
+    let mouseDragged = false;
+    let press2 = null;
+    let targetId = null;
+    let caught = null;
+    const point = { x: 0, y: 0 };
+    const tracker = createVelocityTracker({
+      horizon: options.config().physics.velocityHorizon
+    });
+    const offs = [
+      on(doc, "touchstart", onTouchStart, { capture: true, passive: true }),
+      on(doc, "touchmove", onTouchMove, { capture: true, passive: false }),
+      on(doc, "touchend", onTouchEnd, { capture: true, passive: true }),
+      on(doc, "touchcancel", onTouchEnd, { capture: true, passive: true }),
+      on(sheet, "pointerdown", onPointerDown)
+    ];
+    let destroyed = false;
+    function writeTranslate(extent) {
+      if (destroyed) {
+        return;
+      }
+      sheet.style.translate = translateValue(
+        options.side(),
+        options.size() - extent
+      );
+      shown2 = extent;
+    }
+    function dispatch(event, source) {
+      if (destroyed) {
+        return;
+      }
+      const result3 = next(state, event, options.config());
+      state = result3.state;
+      const time = "time" in event ? event.time : performance.now();
+      for (const effect2 of result3.effects) {
+        run7(effect2, time, source);
+      }
+      const isDragging = state.phase === "dragging";
+      if (isDragging === dragging) {
+        return;
+      }
+      dragging = isDragging;
+      options.onDragChange(dragging);
+    }
+    function run7(effect2, time, source) {
+      switch (effect2.type) {
+        case "move":
+          if (animation2) {
+            stopAnimation();
+            writeTranslate(effect2.extent);
+            options.onFrame(effect2.extent);
+          } else {
+            pendingExtent = effect2.extent;
+            schedule4();
+          }
+          return;
+        case "settle":
+          return startSettle(effect2, time);
+        case "scroll":
+          pendingScroll += effect2.delta;
+          return schedule4();
+        case "fling-scroll":
+          if (area) {
+            coast = {
+              velocity: effect2.velocity,
+              startTime: time,
+              startScroll: 0,
+              area
+            };
+          }
+          return schedule4();
+        case "snap":
+          targetId = effect2.id;
+          return options.onSnap(effect2.id, effect2.reason, source);
+        case "dismiss":
+          if (effect2.reason !== "swipe") {
+            return;
+          }
+          closing = "swipe";
+          return options.onDismiss(source);
+        case "attempt-dismiss":
+          return options.onDismissAttempt(source);
+      }
+    }
+    function startSettle(effect2, startTime) {
+      stopAnimation();
+      pendingExtent = null;
+      const closed = options.closedExtent();
+      const from = effect2.from <= 0 ? closed : effect2.from;
+      const to = effect2.to <= 0 ? closed : effect2.to;
+      const isFade = options.reducedMotion() && (from === closed || to === closed);
+      const motion = options.reducedMotion() ? reducedMotion(from, to, isFade) : springMotion(from, to, effect2);
+      writeTranslate(isFade ? Math.max(to, 0) : to);
+      if (Math.abs(to - from) < 0.5 && effect2.velocity === 0 || motion.duration === 0) {
+        return finishSettle();
+      }
+      const size6 = options.size();
+      const side = options.side();
+      animation2 = isFade ? sheet.animate(
+        { opacity: from === closed ? [0, 1] : [1, 0] },
+        { duration: motion.duration, fill: "both" }
+      ) : Math.abs(to - from) < 1 || !supportsLinear() ? sheet.animate(
+        {
+          translate: sampleTranslate(
+            motion,
+            (extent) => translateValue(side, size6 - extent)
+          )
+        },
+        { duration: motion.duration, fill: "backwards" }
+      ) : sheet.animate(
+        {
+          translate: [
+            translateValue(side, size6 - from),
+            translateValue(side, size6 - to)
+          ]
+        },
+        {
+          duration: motion.duration,
+          easing: motion.easing,
+          fill: "backwards"
+        }
+      );
+      if (isFade) {
+        fade = animation2;
+      }
+      const running2 = animation2;
+      animation2.onfinish = () => {
+        if (animation2 === running2) {
+          finishSettle();
+        }
+      };
+      animation2.startTime = startTime;
+      options.onMotion({
+        type: "settle",
+        extentAt: motion.extentAt,
+        startTime,
+        duration: motion.duration
+      });
+    }
+    function springMotion(from, to, effect2) {
+      const solver = solveSpring(
+        effect2.response,
+        effect2.dampingRatio,
+        from - to,
+        effect2.velocity
+      );
+      const duration = settleTime(solver);
+      return {
+        duration,
+        easing: springLinearEasing(solver, from, to, duration),
+        extentAt: (elapsed) => to + solver.position(elapsed)
+      };
+    }
+    function reducedMotion(from, to, isFade) {
+      const duration = isFade ? reducedFade : reducedSettle;
+      const ease = (t) => 1 - (1 - t) ** 3;
+      return {
+        duration,
+        easing: "cubic-bezier(0.33, 1, 0.68, 1)",
+        extentAt: (elapsed) => from + (to - from) * ease(Math.min(1, elapsed / duration))
+      };
+    }
+    function stopAnimation() {
+      animation2?.cancel();
+      animation2 = null;
+      if (fade) {
+        fade.cancel();
+        fade = null;
+      }
+    }
+    function finishSettle() {
+      stopAnimation();
+      dispatch({ type: "settled" });
+      if (state.phase !== "idle") {
+        return;
+      }
+      if (state.restingIndex < 0) {
+        closing = null;
+        targetId = null;
+        return options.onRest(null);
+      }
+      targetId = options.config().snapPoints[state.restingIndex].id;
+      options.onRest(targetId);
+    }
+    function schedule4() {
+      frame2 ||= view2.requestAnimationFrame(flush2);
+    }
+    function flush2(now4) {
+      frame2 = 0;
+      if (pendingScroll && area) {
+        scrollForward(area, options.side(), pendingScroll);
+        pendingScroll = 0;
+      }
+      if (coast) {
+        stepCoast(now4);
+      }
+      if (pendingExtent === null) {
+        return;
+      }
+      writeTranslate(pendingExtent);
+      pendingExtent = null;
+      options.onFrame(shown2);
+    }
+    function stepCoast(now4) {
+      if (!coast) {
+        return;
+      }
+      const elapsed = Math.max(0, now4 - coast.startTime);
+      const travelled = coast.velocity * (contentDecelerationRate ** elapsed - 1) / Math.log(contentDecelerationRate);
+      scrollForward(coast.area, options.side(), travelled - coast.startScroll);
+      coast.startScroll = travelled;
+      if (Math.abs(coast.velocity * contentDecelerationRate ** elapsed) < 0.01) {
+        coast = null;
+      } else {
+        schedule4();
+      }
+    }
+    function isIgnored(target) {
+      return target instanceof Element && target.closest(ignoredTargets) !== null;
+    }
+    function scroll(target) {
+      const context4 = scrollContext(target, sheet, options.side());
+      area = context4?.area ?? null;
+      return context4 && { atStart: context4.atStart, atEnd: context4.atEnd };
+    }
+    function onTouchStart(event) {
+      const taken = press2 !== null && isDragPress(press2);
+      press2 = null;
+      if (touch2 || event.touches.length > 1 || closing || taken) {
+        return;
+      }
+      if (!options.owns(event.target) || isIgnored(event.target)) {
+        return;
+      }
+      const first2 = event.changedTouches[0];
+      touch2 = {
+        id: first2.identifier,
+        originX: first2.clientX,
+        originY: first2.clientY
+      };
+      coast = null;
+      tracker.reset();
+      axisPoint(options.side(), first2.clientX, first2.clientY, point);
+      tracker.add(event.timeStamp, point.y);
+      dispatch(
+        {
+          type: "down",
+          time: event.timeStamp,
+          x: point.x,
+          y: point.y,
+          pointer: "touch"
+        },
+        event
+      );
+    }
+    function onTouchMove(event) {
+      const current2 = findTouch(event.changedTouches);
+      if (!current2) {
+        return;
+      }
+      axisPoint(options.side(), current2.clientX, current2.clientY, point);
+      tracker.add(event.timeStamp, point.y);
+      const wasDragging = state.phase === "dragging";
+      const context4 = scroll(event.target);
+      dispatch(
+        {
+          type: "move",
+          time: event.timeStamp,
+          x: point.x,
+          y: point.y,
+          scroll: context4
+        },
+        event
+      );
+      if (state.phase === "pending") {
+        return claimEarly(event, current2, context4);
+      }
+      if (state.phase !== "dragging") {
+        return;
+      }
+      if (event.cancelable) {
+        event.preventDefault();
+      } else if (!wasDragging && area) {
+        area.style.overscrollBehavior = "none";
+      }
+    }
+    function claimEarly(event, current2, context4) {
+      if (!event.cancelable || !touch2) {
+        return;
+      }
+      const origin = axisPoint(options.side(), touch2.originX, touch2.originY, {
+        x: 0,
+        y: 0
+      });
+      if (Math.abs(point.y - origin.y) < Math.abs(point.x - origin.x)) {
+        return;
+      }
+      const largest = options.config().snapPoints.at(-1)?.extent ?? 0;
+      const owner2 = context4 ? handoff({
+        towardMore: point.y < origin.y,
+        scrollAtStart: context4.atStart,
+        atLargest: shown2 >= largest - 0.5,
+        expandOnScroll: options.config().expandOnScroll
+      }) : "sheet";
+      if (owner2 === "sheet") {
+        event.preventDefault();
+      }
+    }
+    function onTouchEnd(event) {
+      if (!findTouch(event.changedTouches)) {
+        return;
+      }
+      touch2 = null;
+      if (area) {
+        area.style.removeProperty("overscroll-behavior");
+      }
+      const velocity = event.type === "touchcancel" ? 0 : tracker.velocity(event.timeStamp);
+      dispatch({ type: "up", time: event.timeStamp, velocity }, event);
+    }
+    function findTouch(touches) {
+      if (!touch2) {
+        return null;
+      }
+      for (let index2 = 0; index2 < touches.length; index2++) {
+        if (touches[index2].identifier === touch2.id) {
+          return touches[index2];
+        }
+      }
+      return null;
+    }
+    function onPointerDown(event) {
+      press2 = event;
+      if (event.pointerType === "touch" || event.button !== 0 || pointerId !== null || closing) {
+        return;
+      }
+      const target = event.target;
+      if (!options.owns(target) || isIgnored(target) || !(target instanceof Element) || !options.canMouseDrag(target)) {
+        return;
+      }
+      pointerId = event.pointerId;
+      mouseDragged = false;
+      caught = state.phase === "settling" && state.targetIndex >= 0 ? targetId : null;
+      coast = null;
+      tracker.reset();
+      axisPoint(options.side(), event.clientX, event.clientY, point);
+      tracker.add(event.timeStamp, point.y);
+      offPointer = [
+        on(doc, "pointermove", onPointerMove, { capture: true }),
+        on(doc, "pointerup", onPointerUp, { capture: true }),
+        on(doc, "pointercancel", onPointerUp, { capture: true })
+      ];
+      const pointer = event.pointerType === "pen" ? "pen" : "mouse";
+      dispatch(
+        { type: "down", time: event.timeStamp, x: point.x, y: point.y, pointer },
+        event
+      );
+    }
+    let offPointer = [];
+    function onPointerMove(event) {
+      if (event.pointerId !== pointerId) {
+        return;
+      }
+      if (press2 && isDragPress(press2)) {
+        return release3(event, 0, caught);
+      }
+      const coalesced = event.getCoalescedEvents?.();
+      for (const sample of coalesced?.length ? coalesced : [event]) {
+        tracker.add(
+          sample.timeStamp,
+          axisPoint(options.side(), sample.clientX, sample.clientY, point).y
+        );
+      }
+      axisPoint(options.side(), event.clientX, event.clientY, point);
+      dispatch(
+        {
+          type: "move",
+          time: event.timeStamp,
+          x: point.x,
+          y: point.y,
+          scroll: scroll(event.target)
+        },
+        event
+      );
+      if (state.phase !== "dragging" || mouseDragged) {
+        return;
+      }
+      mouseDragged = true;
+      doc.getSelection()?.removeAllRanges();
+      sheet.style.userSelect = "none";
+      try {
+        sheet.setPointerCapture(event.pointerId);
+      } catch {
+      }
+    }
+    function onPointerUp(event) {
+      if (event.pointerId !== pointerId) {
+        return;
+      }
+      if (press2 && isDragPress(press2)) {
+        return release3(event, 0, caught);
+      }
+      release3(
+        event,
+        event.type === "pointercancel" ? 0 : tracker.velocity(event.timeStamp)
+      );
+    }
+    function release3(event, velocity, resume = null) {
+      pointerId = null;
+      press2 = null;
+      offPointer.forEach((off2) => off2());
+      offPointer = [];
+      sheet.style.removeProperty("user-select");
+      const time = event.timeStamp;
+      const index2 = options.config().snapPoints.findIndex((point2) => point2.id === resume);
+      if (resume !== null && index2 >= 0) {
+        state = initialState(state.extent, index2);
+        dispatch({ type: "snap-to", time, id: resume, reason: "imperative" });
+      } else {
+        dispatch({ type: "up", time, velocity }, event);
+      }
+      if (mouseDragged) {
+        swallowNextClick(doc);
+      }
+    }
+    return {
+      open(id2, animate) {
+        closing = null;
+        targetId = id2;
+        stopAnimation();
+        const index2 = options.config().snapPoints.findIndex((point2) => point2.id === id2);
+        if (!animate && index2 >= 0) {
+          state = initialState(options.config().snapPoints[index2].extent, index2);
+          writeTranslate(state.extent);
+          return options.onRest(id2);
+        }
+        state = initialState(0, -1);
+        writeTranslate(options.closedExtent());
+        dispatch({
+          type: "snap-to",
+          time: performance.now() + openHold,
+          id: id2,
+          reason: "imperative"
+        });
+        const opening = animation2;
+        if (!opening) {
+          return;
+        }
+        afterFirstFrame(view2, (frameTime) => {
+          if (animation2 !== opening || state.phase !== "settling") {
+            return;
+          }
+          opening.startTime = frameTime;
+          state = { ...state, startTime: frameTime };
+          options.onMotionStart(frameTime);
+        });
+      },
+      close() {
+        const wasClosing = closing;
+        closing = "close";
+        if (!wasClosing) {
+          dispatch({ type: "close", time: performance.now() });
+        }
+      },
+      snapTo(id2, reason) {
+        if (closing === "close") {
+          return;
+        }
+        closing = null;
+        dispatch({ type: "snap-to", time: performance.now(), id: id2, reason });
+      },
+      nudge() {
+        if (!closing && !options.reducedMotion()) {
+          dispatch({ type: "nudge", time: performance.now() });
+        }
+      },
+      relayout(immediate, fallback) {
+        const points = options.config().snapPoints;
+        if (closing || targetId === null || state.phase === "dragging" || state.phase === "pending") {
+          return writeTranslate(shown2);
+        }
+        const kept = points.findIndex((point2) => point2.id === targetId);
+        const wanted = points.findIndex((point2) => point2.id === fallback);
+        const index2 = kept >= 0 ? kept : wanted >= 0 ? wanted : nearestIndex(
+          points.map((point2) => point2.extent),
+          shown2
+        );
+        const { id: id2, extent } = points[index2];
+        if (state.phase === "idle") {
+          state = initialState(shown2, kept);
+          if (immediate || Math.abs(extent - shown2) < 0.5) {
+            state = initialState(extent, index2);
+            writeTranslate(extent);
+            if (!immediate) {
+              return;
+            }
+            if (id2 !== targetId) {
+              run7(
+                { type: "snap", id: id2, reason: "content-resize" },
+                performance.now()
+              );
+            }
+            return options.onRest(id2);
+          }
+        }
+        dispatch({
+          type: "snap-to",
+          time: performance.now(),
+          id: id2,
+          reason: "content-resize"
+        });
+      },
+      target: () => closing ? null : targetId,
+      isMoving: () => state.phase !== "idle",
+      destroy() {
+        destroyed = true;
+        stopAnimation();
+        if (frame2) {
+          view2.cancelAnimationFrame(frame2);
+        }
+        offs.forEach((off2) => off2());
+        offPointer.forEach((off2) => off2());
+        if (dragging) {
+          options.onDragChange(false);
+        }
+        for (const property of ["translate", "user-select", "opacity"]) {
+          sheet.style.removeProperty(property);
+        }
+      }
+    };
+  }
+  var contentDecelerationRate, ignoredTargets;
+  var init_sheet_pointer = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-pointer.js"() {
+      init_handoff();
+      init_machine();
+      init_projection();
+      init_spring();
+      init_velocity();
+      init_events();
+      init_pointer();
+      init_sheet_axis();
+      init_sheet_driver();
+      init_sheet_effects();
+      contentDecelerationRate = 0.998;
+      ignoredTargets = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-drawer-no-drag]';
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-scroll-snap.js
+  function createScrollSnapDriver(options) {
+    const { sheet, host } = options;
+    const doc = sheet.ownerDocument;
+    const view2 = doc.defaultView ?? window;
+    let state = initialState(0, -1);
+    let extentAtTop = 0;
+    let markers = [];
+    let flip5 = null;
+    let touching = false;
+    let restMissed = false;
+    let dragging = false;
+    let closing = null;
+    let restTimer = 0;
+    let frame2 = 0;
+    let targetId = null;
+    const scrollAreas = /* @__PURE__ */ new Map();
+    let caught = null;
+    const restoreHost = setStyles(host, {
+      inset: `0 0 calc(var(--keyboard-inset, 0px) - ${toolbarBleed}px) 0`,
+      display: "block",
+      "overflow-y": "scroll",
+      "overflow-x": "hidden",
+      "scroll-snap-type": "y mandatory",
+      "scrollbar-width": "none",
+      "overscroll-behavior": "contain",
+      "pointer-events": "auto"
+    });
+    const restoreSheet = setStyles(sheet, {
+      position: "absolute",
+      left: "0",
+      right: "0"
+    });
+    const supportsScrollEnd = "onscrollend" in host;
+    const Timeline = view2.ScrollTimeline;
+    const offs = [
+      on(host, "scroll", onScroll, { passive: true }),
+      ...supportsScrollEnd ? [on(host, "scrollend", onRest2)] : [],
+      on(
+        host,
+        "touchstart",
+        () => {
+          touching = true;
+          restMissed = false;
+          if (flip5 && !closing) {
+            catchFlip();
+          }
+        },
+        { passive: true }
+      ),
+      on(host, "touchend", onTouchEnd, { passive: true }),
+      on(host, "touchcancel", onTouchEnd, { passive: true })
+    ];
+    const hiddenBelow = isIOS() ? 1 : toolbarBleed + 1;
+    const visibility = new IntersectionObserver(onVisibility, {
+      root: host,
+      rootMargin: `0px 0px -${hiddenBelow}px 0px`,
+      threshold: 0
+    });
+    visibility.observe(sheet);
+    const container2 = () => options.config().dimension;
+    const largestExtent2 = () => options.config().snapPoints.at(-1)?.extent ?? 0;
+    const maxScroll = () => largestExtent2() + overscrollRoom - extentAtTop;
+    const scrollExtent = () => Math.min(host.scrollTop + extentAtTop, largestExtent2());
+    function layout() {
+      const config = options.config();
+      extentAtTop = config.dismissible ? -toolbarBleed : config.snapPoints[0].extent;
+      sheet.style.top = `${container2() - extentAtTop}px`;
+      for (const marker22 of markers) {
+        marker22.remove();
+      }
+      const extents = config.snapPoints.map((point) => point.extent);
+      const targets = config.dismissible ? [extentAtTop, ...extents] : extents;
+      markers = targets.map((extent) => marker2(extent - extentAtTop, "start"));
+      markers.push(marker2(maxScroll() + host.clientHeight - 1, "none"));
+      host.append(...markers);
+      for (const area of scrollAreas.keys()) {
+        if (!sheet.contains(area)) {
+          scrollAreas.delete(area);
+        }
+      }
+      for (const area of findScrollAreas(sheet)) {
+        if (!scrollAreas.has(area)) {
+          scrollAreas.set(area, [
+            area.style.getPropertyValue("overflow-y"),
+            area.style.getPropertyPriority("overflow-y")
+          ]);
+        }
+      }
+    }
+    function marker2(top, align) {
+      const el = doc.createElement("div");
+      el.setAttribute("aria-hidden", "true");
+      el.style.cssText = `position:absolute;left:0;width:1px;height:1px;top:${top}px;scroll-snap-align:${align};pointer-events:none`;
+      return el;
+    }
+    function onScroll() {
+      if (flip5 || closing) {
+        return;
+      }
+      if (caught && touching && Math.abs(host.scrollTop - caught.offsetTop) > 1) {
+        releaseCatch();
+      }
+      if (touching && !dragging) {
+        setDragging(true);
+      }
+      if (!Timeline) {
+        frame2 ||= view2.requestAnimationFrame(followScroll);
+      }
+      view2.clearTimeout(restTimer);
+      if (!supportsScrollEnd && !touching) {
+        restTimer = view2.setTimeout(onRest2, restTimeout);
+      }
+    }
+    function followScroll() {
+      frame2 = 0;
+      options.onFrame(scrollExtent());
+    }
+    function onTouchEnd() {
+      touching = false;
+      setDragging(false);
+      if (caught) {
+        releaseCatch();
+        const points = options.config().snapPoints;
+        const index2 = nearestIndex(
+          points.map((point) => point.extent),
+          scrollExtent()
+        );
+        return moveTo(points[index2].id, "swipe");
+      }
+      if (!options.config().dismissible && host.scrollTop < -2) {
+        options.onDismissAttempt();
+      }
+      if (restMissed || !supportsScrollEnd) {
+        restTimer = view2.setTimeout(onRest2, restTimeout);
+      }
+      restMissed = false;
+    }
+    function setDragging(value3) {
+      if (dragging === value3) {
+        return;
+      }
+      dragging = value3;
+      options.onDragChange(value3);
+    }
+    function onRest2() {
+      if (touching) {
+        restMissed = true;
+        return;
+      }
+      if (flip5 || closing) {
+        return;
+      }
+      const config = options.config();
+      const result3 = next(state, { type: "rest", extent: scrollExtent() }, config);
+      state = result3.state;
+      for (const effect2 of result3.effects) {
+        if (effect2.type === "snap") {
+          targetId = effect2.id;
+          options.onSnap(effect2.id, effect2.reason);
+        }
+      }
+      if (state.restingIndex >= 0) {
+        settle2(config.snapPoints[state.restingIndex].id);
+      }
+    }
+    function onVisibility(entries3) {
+      const entry = entries3[entries3.length - 1];
+      if (entry.isIntersecting || flip5 || closing || targetId === null || !options.config().dismissible) {
+        return;
+      }
+      closing = "swipe";
+      targetId = null;
+      options.onDismiss();
+    }
+    function catchFlip() {
+      if (!flip5) {
+        return;
+      }
+      const scroll = Math.max(
+        0,
+        flip5.extentAt(performance.now() - flip5.startTime) - extentAtTop
+      );
+      stopFlip();
+      caught = marker2(scroll, "start");
+      host.append(caught);
+      host.scrollTop = scroll;
+      followScroll();
+      trackScroll();
+    }
+    function releaseCatch() {
+      caught?.remove();
+      caught = null;
+    }
+    function animateTo(target, from, startTime, onFinish) {
+      stopFlip();
+      const physics = options.config().physics;
+      const solver = solveSpring(
+        physics.response,
+        physics.dampingRatio,
+        from - target,
+        0
+      );
+      const duration = Math.max(1, settleTime(solver));
+      const scrolled = Math.max(extentAtTop, target);
+      host.scrollTop = scrolled - extentAtTop;
+      const extentAt = (elapsed) => target + solver.position(Math.max(0, elapsed));
+      const still2 = Math.abs(target - from) < 0.5;
+      const sampled = !still2 && !supportsLinear();
+      const animation2 = sheet.animate(
+        {
+          translate: sampled ? sampleTranslate(
+            { duration, extentAt },
+            (extent) => `0 ${scrolled - extent}px`
+          ) : [`0 ${scrolled - from}px`, `0 ${scrolled - target}px`]
+        },
+        {
+          duration,
+          easing: still2 || sampled ? "linear" : springLinearEasing(solver, from, target, duration),
+          fill: "both"
+        }
+      );
+      animation2.startTime = startTime;
+      flip5 = { animation: animation2, to: target, extentAt, startTime };
+      options.onMotion({ type: "settle", extentAt, startTime, duration });
+      animation2.onfinish = () => {
+        if (flip5?.animation !== animation2) {
+          return;
+        }
+        flip5 = null;
+        onFinish();
+        animation2.cancel();
+      };
+    }
+    function stopFlip() {
+      flip5?.animation.cancel();
+      flip5 = null;
+    }
+    function settle2(id2) {
+      const config = options.config();
+      const index2 = config.snapPoints.findIndex((point) => point.id === id2);
+      state = initialState(config.snapPoints[index2].extent, index2);
+      targetId = id2;
+      host.style.pointerEvents = options.isInteractive(id2) ? "none" : "auto";
+      const atLargest = index2 === config.snapPoints.length - 1;
+      for (const [area, [value3, priority]] of scrollAreas) {
+        if (atLargest) {
+          area.style.setProperty("overflow-y", value3, priority);
+        } else {
+          area.style.overflowY = "hidden";
+        }
+      }
+      options.onRest(id2);
+      trackScroll();
+    }
+    function trackScroll() {
+      if (!Timeline) {
+        return;
+      }
+      const max6 = maxScroll();
+      const timeline = new Timeline({ source: host, axis: "block" });
+      options.onMotion({
+        type: "timeline",
+        timeline,
+        extentAt: (progress) => Math.min(largestExtent2(), progress * max6 + extentAtTop)
+      });
+    }
+    function moveTo(id2, reason) {
+      const point = options.config().snapPoints.find((entry) => entry.id === id2);
+      if (!point || closing === "close") {
+        return;
+      }
+      closing = null;
+      if (id2 !== targetId) {
+        targetId = id2;
+        options.onSnap(id2, reason);
+      }
+      const from = flip5 ? flip5.extentAt(performance.now() - flip5.startTime) : scrollExtent();
+      animateTo(point.extent, from, performance.now(), () => settle2(id2));
+    }
+    return {
+      open(id2, animate) {
+        closing = null;
+        targetId = id2;
+        layout();
+        const point = options.config().snapPoints.find((entry) => entry.id === id2);
+        if (!point) {
+          return;
+        }
+        if (!animate) {
+          host.scrollTop = point.extent - extentAtTop;
+          return settle2(id2);
+        }
+        animateTo(
+          point.extent,
+          -toolbarBleed,
+          performance.now() + openHold,
+          () => settle2(id2)
+        );
+        const opening = flip5;
+        afterFirstFrame(view2, (frameTime) => {
+          if (!opening || flip5 !== opening) {
+            return;
+          }
+          opening.animation.startTime = frameTime;
+          opening.startTime = frameTime;
+          options.onMotionStart(frameTime);
+        });
+      },
+      close() {
+        const wasClosing = closing;
+        closing = "close";
+        if (wasClosing) {
+          return;
+        }
+        targetId = null;
+        const from = flip5 ? flip5.extentAt(performance.now() - flip5.startTime) : scrollExtent();
+        animateTo(
+          -toolbarBleed,
+          from,
+          performance.now(),
+          () => options.onRest(null)
+        );
+      },
+      snapTo: moveTo,
+      nudge() {
+        if (closing || options.reducedMotion() || targetId === null) {
+          return;
+        }
+        const point = options.config().snapPoints.find((entry) => entry.id === targetId);
+        if (point) {
+          animateTo(
+            point.extent,
+            point.extent - 20,
+            performance.now(),
+            () => settle2(point.id)
+          );
+        }
+      },
+      relayout(_immediate, fallback) {
+        if (closing || touching) {
+          return;
+        }
+        const points = options.config().snapPoints;
+        const kept = points.findIndex((point2) => point2.id === targetId);
+        const wanted = points.findIndex((point2) => point2.id === fallback);
+        const index2 = kept >= 0 ? kept : wanted >= 0 ? wanted : nearestIndex(
+          points.map((point2) => point2.extent),
+          scrollExtent()
+        );
+        const top = extentAtTop;
+        layout();
+        const point = points[index2];
+        if (point.id !== targetId) {
+          targetId = point.id;
+          options.onSnap(point.id, "content-resize");
+        }
+        if (flip5) {
+          const moving2 = flip5;
+          const now4 = performance.now();
+          if (moving2.to !== point.extent || extentAtTop !== top) {
+            animateTo(
+              point.extent,
+              moving2.extentAt(now4 - moving2.startTime),
+              Math.max(now4, moving2.startTime),
+              () => settle2(point.id)
+            );
+            flip5 = Object.assign(moving2, flip5);
+          }
+          return;
+        }
+        host.scrollTop = point.extent - extentAtTop;
+        settle2(point.id);
+      },
+      target: () => closing ? null : targetId,
+      isMoving: () => !!flip5 || dragging,
+      destroy() {
+        stopFlip();
+        releaseCatch();
+        view2.clearTimeout(restTimer);
+        if (frame2) {
+          view2.cancelAnimationFrame(frame2);
+        }
+        visibility.disconnect();
+        offs.forEach((off2) => off2());
+        for (const marker22 of markers) {
+          marker22.remove();
+        }
+        for (const [area, [value3, priority]] of scrollAreas) {
+          area.style.setProperty("overflow-y", value3, priority);
+        }
+        if (dragging) {
+          options.onDragChange(false);
+        }
+        sheet.style.removeProperty("top");
+        restoreSheet();
+        restoreHost();
+      }
+    };
+  }
+  function findScrollAreas(sheet) {
+    const view2 = sheet.ownerDocument.defaultView ?? window;
+    return Array.from(sheet.querySelectorAll("*")).filter(
+      (el) => /auto|scroll/.test(view2.getComputedStyle(el).overflowY)
+    );
+  }
+  var restTimeout, overscrollRoom;
+  var init_sheet_scroll_snap = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-scroll-snap.js"() {
+      init_machine();
+      init_projection();
+      init_spring();
+      init_events();
+      init_env();
+      init_sheet_driver();
+      init_sheet_effects();
+      restTimeout = 120;
+      overscrollRoom = 24;
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/theme-color.js
+  function channels(color) {
+    const match7 = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(color);
+    return match7 ? [match7[1], match7[2], match7[3]].map(Number) : null;
+  }
+  function dimThemeColor(doc, alpha) {
+    const metas = Array.from(
+      doc.querySelectorAll('meta[name="theme-color"]')
+    );
+    const originals = metas.map((meta) => meta.content);
+    const bases = originals.map((color) => channels(resolveColor(doc, color)));
+    let written2 = -1;
+    function write(dim) {
+      const shade = Math.round(dim * alpha * 100) / 100;
+      if (shade === written2) {
+        return;
+      }
+      written2 = shade;
+      metas.forEach((meta, index2) => {
+        const base = bases[index2];
+        if (!base) {
+          return;
+        }
+        meta.content = shade ? `rgb(${base.map((channel) => Math.round(channel * (1 - shade))).join(" ")})` : originals[index2];
+      });
+    }
+    function restore2() {
+      metas.forEach((meta, index2) => meta.content = originals[index2]);
+      written2 = -1;
+    }
+    return { write, restore: restore2 };
+  }
+  function resolveColor(doc, color) {
+    const probe = doc.createElement("span");
+    probe.style.color = color;
+    probe.style.display = "none";
+    doc.body.append(probe);
+    const resolved = doc.defaultView?.getComputedStyle(probe).color ?? color;
+    probe.remove();
+    return resolved;
+  }
+  var init_theme_color = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/theme-color.js"() {
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet.js
+  function withDefaults(options) {
+    return {
+      side: () => "bottom",
+      // check-code: allow return-type the literal would widen to `string[]`.
+      snapPoints: () => ["content"],
+      snapPoint: () => null,
+      dismissible: () => true,
+      modalAbove: () => void 0,
+      // check-code: allow return-type the literal would widen to string.
+      driver: () => "auto",
+      expandOnScroll: () => true,
+      physics: () => void 0,
+      backdrop: () => void 0,
+      hostBackdrop: false,
+      outlets: () => [],
+      parent: () => void 0,
+      themeColor: () => false,
+      preventEdgeSwipe: () => false,
+      canMouseDrag: isDragSurface,
+      onSnap: none3,
+      onRest: none3,
+      onDismissAttempt: none3,
+      onDragChange: none3,
+      onLayout: none3,
+      ...withoutUndefined(options)
+    };
+  }
+  function withoutUndefined(object) {
+    return Object.fromEntries(
+      Object.entries(object).filter(([, value3]) => value3 !== void 0)
+    );
+  }
+  function parentSheet(layer3) {
+    for (let up = layer3.parent; up; up = up.parent) {
+      const sheet = sheetLayers.get(up);
+      if (sheet) {
+        return sheet;
+      }
+    }
+  }
+  function sheetAt(target) {
+    for (let node = target instanceof Element ? target : null; node; ) {
+      if (sheets.has(node)) {
+        return node;
+      }
+      const root = node.getRootNode();
+      node = node.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+    }
+    return null;
+  }
+  function inNestedLayer(field, sheet) {
+    const layer3 = field.closest("[popover]");
+    return !!layer3 && layer3 !== sheet && sheet.contains(layer3);
+  }
+  function usesScrollSnap(view2, options) {
+    const driver = options.driver();
+    if (driver !== "auto") {
+      return driver === "scroll-snap";
+    }
+    return options.modalAbove() === void 0 && options.expandOnScroll() && !!view2.matchMedia?.("(hover: none) and (pointer: coarse)").matches;
+  }
+  function attachSheet(el, input) {
+    const options = withDefaults(input);
+    const { host } = options;
+    const doc = el.ownerDocument;
+    const view2 = doc.defaultView ?? window;
+    const reducedMotion = view2.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let side = resolveSide(options.side(), el);
+    let resolved = [];
+    let size6 = 0;
+    let physicsSource;
+    let physics = sheetPhysics.ios;
+    let theme;
+    let restoreBackdrop;
+    const config = {
+      snapPoints: [],
+      dimension: 0,
+      dismissible: true,
+      expandOnScroll: true,
+      physics,
+      contentScroll
+    };
+    const scrollSnap = side === "bottom" && usesScrollSnap(view2, options);
+    sheets.add(el);
+    const restoreStyles = [styleHost(host, side, el), styleSheet(el)];
+    let ancestors = [];
+    const effects = createSheetEffects({
+      sheet: el,
+      backdrop: options.backdrop,
+      dimmed: options.hostBackdrop ? host : void 0,
+      outlets: options.outlets,
+      ancestors: () => ancestors,
+      themeColor: (dim) => theme?.write(dim)
+    });
+    function readConfig() {
+      const source = options.physics();
+      if (source !== physicsSource) {
+        physicsSource = source;
+        physics = source ? { ...sheetPhysics.ios, ...source } : sheetPhysics.ios;
+      }
+      config.physics = physics;
+      config.dismissible = options.dismissible();
+      config.expandOnScroll = options.expandOnScroll();
+      return config;
+    }
+    let measured2 = false;
+    function measure() {
+      measured2 = true;
+      const nextSide = resolveSide(options.side(), el);
+      if (nextSide !== side) {
+        side = nextSide;
+        restoreStyles[0]();
+        restoreStyles[0] = styleHost(host, side, el);
+      }
+      const container2 = (isVertical2(side) ? host.clientHeight : host.clientWidth) - (scrollSnap ? toolbarBleed : 0);
+      viewportHeight ??= view2.visualViewport?.height;
+      size6 = sizeAlong(el, side);
+      const rootFontSize = parseFloat(view2.getComputedStyle(doc.documentElement).fontSize) || 16;
+      const next3 = resolveSnapPoints(options.snapPoints(), {
+        container: container2,
+        content: size6,
+        rootFontSize
+      });
+      if (!next3.length) {
+        next3.push({
+          id: "content",
+          value: "content",
+          extent: size6,
+          ids: ["content"]
+        });
+      }
+      const changed = container2 !== config.dimension || next3.length !== resolved.length || next3.some(
+        (point, index2) => point.id !== resolved[index2].id || Math.abs(point.extent - resolved[index2].extent) >= 0.5
+      );
+      resolved = next3;
+      config.dimension = container2;
+      config.snapPoints = resolved.map(({ id: id2, extent }) => ({ id: id2, extent }));
+      effects.configure({
+        snapExtents: config.snapPoints.map((point) => point.extent),
+        undimmedIndex: findSnapIndex(resolved, options.modalAbove())
+      });
+      if (changed) {
+        reportLayout();
+      }
+      return changed;
+    }
+    let destroyed = false;
+    const valueOf = (id2) => id2 === null ? null : resolved.find((point) => point.id === id2)?.value ?? null;
+    const driverOptions = {
+      sheet: el,
+      host,
+      side: () => side,
+      config: readConfig,
+      size: () => size6,
+      closedExtent: () => closedExtentFor(side),
+      reducedMotion: () => !!reducedMotion?.matches,
+      owns: (target) => sheetAt(target) === el,
+      canMouseDrag: options.canMouseDrag,
+      onSnap: (id2, reason, event) => {
+        const value3 = valueOf(id2);
+        if (value3 !== null) {
+          options.onSnap(value3, reason, event);
+        }
+      },
+      onRest(id2) {
+        if (destroyed) {
+          return;
+        }
+        const point = resolved.find((entry) => entry.id === id2);
+        effects.apply(point?.extent ?? closedExtentFor(side), { rest: true });
+        options.onRest(valueOf(id2));
+        if (revealAtRest && id2 !== null) {
+          revealFocused();
+        }
+        revealAtRest = false;
+      },
+      onDismiss: options.onDismiss,
+      onDismissAttempt: options.onDismissAttempt,
+      onDragChange: options.onDragChange,
+      isInteractive: (id2) => sheet.isInteractiveAt(valueOf(id2)),
+      onFrame: (extent) => destroyed || effects.apply(extent),
+      onMotion: (motion) => destroyed || effects.play(motion),
+      onMotionStart: (startTime) => destroyed || effects.sync(startTime)
+    };
+    let attaching = true;
+    function reportLayout() {
+      if (!attaching) {
+        return options.onLayout({ side, snapPoints: resolved });
+      }
+      queueMicrotask(
+        () => destroyed || options.onLayout({ side, snapPoints: resolved })
+      );
+    }
+    readConfig();
+    const driver = scrollSnap ? createScrollSnapDriver(driverOptions) : createPointerDriver(driverOptions);
+    el.setAttribute("data-driver", scrollSnap ? "scroll-snap" : "pointer");
+    attaching = false;
+    const observer = new ResizeObserver(() => {
+      relayout(false);
+    });
+    observer.observe(el);
+    observer.observe(host);
+    let keyboardFrom = 0;
+    let viewportHeight;
+    let keyboardSlide = null;
+    const offKeyboard = trackKeyboard(host, {
+      before: () => keyboardFrom = el.getBoundingClientRect().top,
+      after: followKeyboard
+    });
+    const offs = [
+      offKeyboard,
+      // A listener that can cancel touches makes the browser wait for script
+      // before it scrolls, so it's added only for a sheet that asks for it.
+      ...options.preventEdgeSwipe() ? [
+        on(doc, "touchstart", preventEdgeSwipe, {
+          capture: true,
+          passive: false
+        })
+      ] : [],
+      ...isIOS() ? [
+        on(doc, "touchend", focusWithoutScrolling, {
+          capture: true,
+          passive: false
+        })
+      ] : [],
+      on(el, "focusin", revealWhenStill)
+    ];
+    function followKeyboard() {
+      relayout(true);
+      revealFocused();
+      const height = view2.visualViewport?.height;
+      if (height === viewportHeight) {
+        return;
+      }
+      viewportHeight = height;
+      keyboardSlide?.cancel();
+      keyboardSlide = null;
+      const shift = keyboardFrom - el.getBoundingClientRect().top;
+      if (Math.abs(shift) < 1 || reducedMotion?.matches) {
+        return;
+      }
+      keyboardSlide = host.animate(
+        { translate: [`0 ${shift}px`, "0 0"] },
+        keyboardMotion
+      );
+    }
+    function preventEdgeSwipe(event) {
+      if (!event.cancelable) {
+        return;
+      }
+      const touch2 = event.touches[0];
+      if (!touch2 || touch2.clientX > edgeZone && touch2.clientX < view2.innerWidth - edgeZone) {
+        return;
+      }
+      const target = event.target;
+      if (target && (host.contains(target) || options.backdrop()?.contains(target))) {
+        event.preventDefault();
+      }
+    }
+    function focusWithoutScrolling(event) {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) {
+        return;
+      }
+      if (!el.contains(target) || target === doc.activeElement || driver.isMoving() || !event.cancelable) {
+        return;
+      }
+      event.preventDefault();
+      target.focus({ preventScroll: true });
+    }
+    let revealAtRest = false;
+    function revealWhenStill() {
+      if (driver.isMoving()) {
+        revealAtRest = true;
+      } else {
+        revealFocused();
+      }
+    }
+    function revealFocused() {
+      const field = doc.activeElement;
+      if (!(field instanceof HTMLElement) || !el.contains(field) || field === el || inNestedLayer(field, el)) {
+        return;
+      }
+      const area = scrollAreaAt(field, el, "bottom");
+      if (!area) {
+        return;
+      }
+      const visual = view2.visualViewport;
+      const visibleBottom = Math.min(
+        area.getBoundingClientRect().bottom,
+        visual ? visual.offsetTop + visual.height : view2.innerHeight
+      );
+      const { top, bottom } = field.getBoundingClientRect();
+      const margin = 16;
+      const areaTop = area.getBoundingClientRect().top;
+      const delta = bottom + margin > visibleBottom ? bottom + margin - visibleBottom : top - margin < areaTop ? top - margin - areaTop : 0;
+      if (delta) {
+        area.scrollBy({
+          top: delta,
+          behavior: reducedMotion?.matches ? "instant" : "smooth"
+        });
+      }
+    }
+    function relayout(immediate) {
+      const first2 = !measured2;
+      if (measure() && !first2) {
+        driver.relayout(
+          immediate,
+          resolved[findSnapIndex(resolved, options.snapPoint())]?.id
+        );
+      }
+    }
+    function idOf3(point) {
+      const index2 = findSnapIndex(resolved, point);
+      return resolved[index2 >= 0 ? index2 : 0]?.id;
+    }
+    const sheet = {
+      element: el,
+      parent: options.parent,
+      open(animate) {
+        if (destroyed) {
+          return;
+        }
+        ancestors = [];
+        for (let parent = options.parent(); parent; parent = parent.parent()) {
+          ancestors.push(parent.element);
+        }
+        measure();
+        readConfig();
+        if (options.themeColor()) {
+          theme ??= dimThemeColor(doc, physics.dim);
+        }
+        if (animate) {
+          effects.apply(closedExtentFor(side));
+        }
+        restoreBackdrop?.();
+        const backdrop = options.backdrop();
+        restoreBackdrop = backdrop && setStyles(backdrop, { "will-change": "opacity" });
+        driver.open(idOf3(options.snapPoint()), animate);
+      },
+      close: () => destroyed || driver.close(),
+      snapTo(point, reason) {
+        const index2 = findSnapIndex(resolved, point);
+        if (index2 >= 0 && resolved[index2].id !== driver.target()) {
+          driver.snapTo(resolved[index2].id, reason);
+        }
+      },
+      nudge: () => driver.nudge(),
+      snapPoints: () => resolved,
+      target: () => valueOf(driver.target()),
+      isInteractiveAt: (point) => isAtOrBelow(resolved, point, options.modalAbove()),
+      refresh() {
+        relayout(false);
+      },
+      destroy() {
+        destroyed = true;
+        observer.disconnect();
+        keyboardSlide?.cancel();
+        offs.forEach((off2) => off2());
+        driver.destroy();
+        effects.destroy();
+        restoreBackdrop?.();
+        theme?.restore();
+        restoreStyles.forEach((restore2) => restore2());
+        el.removeAttribute("data-driver");
+        sheets.delete(el);
+      }
+    };
+    return sheet;
+  }
+  function styleHost(host, side, sheet) {
+    const vertical = isVertical2(side);
+    const atEnd = vertical ? side === "bottom" : side === "right" !== (sheet.ownerDocument.defaultView?.getComputedStyle(host).direction === "rtl");
+    return setStyles(host, {
+      position: "fixed",
+      inset: "0 0 var(--keyboard-inset, 0px) 0",
+      width: "auto",
+      height: "auto",
+      "max-width": "none",
+      "max-height": "none",
+      margin: "0",
+      padding: "0",
+      border: "0",
+      background: "transparent",
+      color: "inherit",
+      overflow: "visible",
+      display: "flex",
+      "flex-direction": vertical ? "column" : "row",
+      "justify-content": atEnd ? "flex-end" : "flex-start",
+      "pointer-events": "none"
+    });
+  }
+  function styleSheet(sheet) {
+    return setStyles(sheet, {
+      "pointer-events": "auto",
+      "overscroll-behavior": "contain",
+      "will-change": "translate"
+    });
+  }
+  var controls, isDragSurface, none3, sheets, sheetLayers, edgeZone, keyboardMotion;
+  var init_sheet = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet.js"() {
+      init_content_scroll();
+      init_physics();
+      init_snap_points();
+      init_events();
+      init_keyboard();
+      init_env();
+      init_sheet_axis();
+      init_sheet_driver();
+      init_sheet_effects();
+      init_sheet_pointer();
+      init_sheet_scroll_snap();
+      init_theme_color();
+      controls = 'a[href], button, label, summary, [role="button"], [role="link"], [role="slider"], [tabindex]:not([tabindex="-1"])';
+      isDragSurface = (target) => !target.closest(controls);
+      none3 = () => {
+      };
+      sheets = /* @__PURE__ */ new WeakSet();
+      sheetLayers = /* @__PURE__ */ new WeakMap();
+      edgeZone = 24;
+      keyboardMotion = {
+        duration: 250,
+        easing: "cubic-bezier(0.38, 0.7, 0.125, 1)"
+      };
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-presentation.js
+  var sheet_presentation_exports = {};
+  __export(sheet_presentation_exports, {
+    prepareVariables: () => prepareVariables,
+    presentSheet: () => presentSheet
+  });
+  function styleBackdrop(host) {
+    const slot2 = host.getAttribute("data-slot");
+    if (!slot2) {
+      return;
+    }
+    writeStyle(
+      host.ownerDocument,
+      `ui-sdk-sheet-${slot2}`,
+      `@layer ui-sdk { :where([data-slot="${slot2}"])::backdrop { background: var(--sheet-backdrop, rgb(0 0 0 / 0.2)); pointer-events: auto } }`
+    );
+  }
+  function isolate(container2, keep3) {
+    const restores = [];
+    const walk = (node) => {
+      for (const child of Array.from(node.children)) {
+        if (keep3.includes(child)) {
+          continue;
+        }
+        if (keep3.some((el) => el && child.contains(el))) {
+          walk(child);
+        } else if (child instanceof HTMLElement) {
+          restores.push(setStyle(child, "display", "none"));
+        }
+      }
+    };
+    walk(container2);
+    return () => restores.forEach((restore2) => restore2());
+  }
+  function drillIn(el, popup, config) {
+    let restore2;
+    const unbind = popup.bind(el, {
+      ...config,
+      position: void 0,
+      inline: true,
+      onShow() {
+        const [parent, trigger] = config.drillIn();
+        if (parent) {
+          restore2 = isolate(parent, [el, trigger]);
+        }
+        return () => restore2?.();
+      },
+      onClose() {
+        restore2?.();
+        restore2 = setStyle(el, "display", "none");
+      }
+    });
+    return () => {
+      unbind();
+      restore2?.();
+    };
+  }
+  function presentSheet(el, popup, config) {
+    if (config.drillIn) {
+      return drillIn(el, popup, config);
+    }
+    const host = el.parentElement;
+    if (!host) {
+      return;
+    }
+    styleBackdrop(host);
+    let sheet;
+    return popup.bind(el, {
+      ...config,
+      position: void 0,
+      host: () => host,
+      onShow(layer3) {
+        const shown2 = showSheet(el, host, popup, config, layer3);
+        sheet = shown2.sheet;
+        return () => {
+          shown2.hide();
+          sheet = void 0;
+        };
+      },
+      onClose: () => sheet?.close()
+    });
+  }
+  function showSheet(el, host, popup, config, layer3) {
+    let rest = null;
+    const stackedOn = parentSheet(layer3);
+    const dimsHost = !config.backdrop?.();
+    const sheet = attachSheet(el, {
+      host,
+      snapPoints: () => config.snapPoints ?? ["content"],
+      snapPoint: () => rest,
+      backdrop: config.backdrop,
+      hostBackdrop: dimsHost,
+      dismissible: config.dismissible,
+      onDismissAttempt: config.onDismissAttempt,
+      parent: () => stackedOn?.(),
+      onSnap: (point) => rest = point,
+      onDismiss(event) {
+        popup.requestClose("swipe", event);
+        requestAnimationFrame(() => {
+          const point = rest ?? sheet.snapPoints()[0]?.value;
+          if (layer3.active() && point !== void 0) {
+            sheet.snapTo(point, "imperative");
+          }
+        });
+      }
+    });
+    sheetLayers.set(layer3, () => sheet);
+    config.onSheet?.(sheet);
+    const offGrow = on(el, "focusin", (event) => {
+      const largest = sheet.snapPoints().at(-1);
+      if (largest && sheet.snapPoints().length > 1 && event.target.matches("input, textarea")) {
+        sheet.snapTo(largest.value, "imperative");
+      }
+    });
+    const color = dimsHost ? getComputedStyle(el).getPropertyValue("--sheet-backdrop") : "transparent";
+    if (color) {
+      host.style.setProperty("--sheet-backdrop", color);
+    }
+    if (layer3.active()) {
+      sheet.open(popup.opener() !== "initial");
+    }
+    return {
+      sheet,
+      hide() {
+        offGrow();
+        sheetLayers.delete(layer3);
+        sheet.destroy();
+        config.onSheet?.(void 0);
+        host.style.removeProperty("--sheet-backdrop");
+      }
+    };
+  }
+  var init_sheet_presentation = __esm({
+    "node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-presentation.js"() {
+      init_events();
+      init_style();
+      init_sheet();
+      init_sheet_effects();
+    }
+  });
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/attrs.js
+  function openAttrs(open3) {
+    return {
+      "data-open": open3 ? "" : void 0,
+      "data-closed": open3 ? void 0 : ""
+    };
+  }
+  function checkedAttrs(checked2) {
+    return {
+      "data-checked": checked2 === true ? "" : void 0,
+      "data-unchecked": checked2 === false ? "" : void 0,
+      "data-indeterminate": checked2 === "indeterminate" ? "" : void 0
+    };
+  }
+  function idPart(value3) {
+    return value3.replace(/[\s%]/g, encodeURIComponent);
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/dev-stub.js
+  var dev = false;
+  function emit(_event) {
+  }
+  function warn(_message, _from, _detail) {
+  }
+  function warnMissing(slots, _from) {
+    return slots;
+  }
+  function checkRoles(_slots, _from) {
+  }
+  function checkRole(_definition, _slot, _own, _role, _from, _live) {
+  }
+  function checkFocus(_focus, _slot, _el, _from) {
+  }
+  function expectControlled(_instance, _info, _current) {
+  }
+  function forgetControlled(_instance) {
+  }
+  function heardControlled(_instance, _options) {
+  }
+  function measured(read2) {
+    read2();
+  }
+  var isMeasuring = () => false;
+  function checkEvent(_reason, _event, _from) {
+  }
+  function checkPrevented(_name, _prevented, _details, _from) {
+  }
+  function checkControlled(_from, _keys, _options) {
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/keep.js
+  var lifecycles = /* @__PURE__ */ new WeakMap();
+  var making;
+  var deferring = false;
+  var destroying = 0;
+  function whileDestroying(run7) {
+    destroying++;
+    try {
+      run7();
+    } finally {
+      destroying--;
+    }
+  }
+  function withLifecycle(make31) {
+    const outer = making;
+    const lifecycle = { starts: [] };
+    making = lifecycle;
+    let instance;
+    try {
+      instance = make31();
+    } finally {
+      making = outer;
+    }
+    lifecycles.set(instance, lifecycle);
+    if (outer) {
+      outer.starts.push(() => {
+        keep(instance);
+        return () => release(instance);
+      });
+    } else if (!deferring && typeof document !== "undefined") {
+      keep(instance);
+    }
+    return instance;
+  }
+  function whenKept(start4) {
+    if (making) {
+      making.starts.push(start4);
+    } else if (dev) {
+      warn(
+        "`whenKept` runs only while an instance is made, so this work never starts."
+      );
+    }
+  }
+  function extendLifecycle(instance, run7) {
+    const outer = making;
+    const added = { starts: [] };
+    making = added;
+    try {
+      run7();
+    } finally {
+      making = outer;
+    }
+    const lifecycle = lifecycles.get(instance);
+    if (!lifecycle) {
+      return;
+    }
+    lifecycle.starts.push(...added.starts);
+    for (const start4 of lifecycle.stops ? added.starts : []) {
+      const stop2 = start4();
+      if (stop2) {
+        lifecycle.stops.push(stop2);
+      }
+    }
+  }
+  function keep(instance) {
+    const lifecycle = lifecycles.get(instance);
+    if (!lifecycle || lifecycle.stops) {
+      return;
+    }
+    const stops = lifecycle.stops = [];
+    for (const start4 of lifecycle.starts) {
+      const stop2 = start4();
+      if (stop2) {
+        stops.push(stop2);
+      }
+    }
+  }
+  function release(instance) {
+    const lifecycle = lifecycles.get(instance);
+    const stops = lifecycle?.stops;
+    if (!stops) {
+      return;
+    }
+    lifecycle.stops = void 0;
+    stops.forEach((stop2) => stop2());
+  }
+  function discard(instance) {
+    release(instance);
+    lifecycles.delete(instance);
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/controller.js
+  var attach = /* @__PURE__ */ Symbol.for("ui-sdk.controller.attach");
+  var detach = /* @__PURE__ */ Symbol.for("ui-sdk.controller.detach");
+  function attachController(controller, api) {
+    ;
+    controller?.[attach]?.(api);
+  }
+  function detachController(controller, api) {
+    ;
+    controller?.[detach]?.(api);
+  }
+  function connectController(context4, api) {
+    let current2 = context4.options().controller;
+    let kept = false;
+    whenKept(() => {
+      kept = true;
+      attachController(current2, api);
+      return () => {
+        kept = false;
+        detachController(current2, api);
+      };
+    });
+    context4.onOptions(({ controller }) => {
+      if (controller === current2) {
+        return;
+      }
+      detachController(current2, api);
+      current2 = controller;
+      if (kept) {
+        attachController(controller, api);
+      }
+    });
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/derive.js
+  var derivations = /* @__PURE__ */ new WeakMap();
+  function register(store, derivation) {
+    let list = derivations.get(store);
+    if (!list) {
+      derivations.set(store, list = []);
+    }
+    list.push(derivation);
+  }
+  function deriveFromOptions(context4, keys3, derive) {
+    register(context4.store, {
+      from: "options",
+      keys: keys3,
+      derive
+    });
+  }
+  function deriveState(context4, keys3, derive, { live: live2 = true } = {}) {
+    const { store } = context4;
+    register(store, {
+      from: "state",
+      keys: keys3,
+      derive
+    });
+    store.subscribe((liveOnly) => {
+      if (liveOnly && !live2) {
+        return;
+      }
+      const patch2 = derive(store.get());
+      if (patch2) {
+        store.set(patch2);
+      }
+    });
+  }
+  function withDerived(store, options, synced, state) {
+    const list = derivations.get(store);
+    if (!list) {
+      return synced;
+    }
+    let result3 = synced ?? {};
+    for (const derivation of list) {
+      if (!synced && derivation.from === "state") {
+        continue;
+      }
+      const next3 = { ...state, ...result3 };
+      const derived = derivation.from === "state" ? store.view(next3, () => derivation.derive(next3)) : derivation.derive(result3, state, options);
+      result3 = { ...result3 };
+      for (const key5 of derivation.keys) {
+        if (derived && key5 in derived) {
+          result3[key5] = derived[key5];
+        } else if (derivation.from === "state") {
+          result3[key5] = next3[key5];
+        }
+      }
+    }
+    return synced || Object.keys(result3).length ? result3 : void 0;
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/popup.js
+  init_events();
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/layers.js
+  init_events();
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/platform.js
+  init_env();
+  function supportsTopLayer() {
+    return isBrowser && typeof HTMLElement.prototype.showPopover === "function";
+  }
+  function portalTarget(container2) {
+    if (container2) {
+      return container2;
+    }
+    if (isBrowser && !supportsTopLayer()) {
+      return document.body;
+    }
+    return null;
+  }
+  function activeElement(doc = document) {
+    let active2 = doc.activeElement;
+    while (active2?.shadowRoot?.activeElement) {
+      active2 = active2.shadowRoot.activeElement;
+    }
+    return active2;
+  }
+  function composedHops(node) {
+    const hops = [node];
+    let at = node;
+    while (at) {
+      const next3 = at.assignedSlot ?? at.parentNode ?? at.host;
+      if (next3 && next3 !== at.parentNode) {
+        hops.push(next3);
+      }
+      at = next3;
+    }
+    return hops;
+  }
+  function composedContains(container2, node) {
+    return composedHops(node).some((hop) => container2.contains(hop));
+  }
+  function composedClosest(node, selector) {
+    for (const hop of composedHops(node)) {
+      const found2 = hop.closest?.(selector);
+      if (found2) {
+        return found2;
+      }
+    }
+    return null;
+  }
+  var platformOverride;
+  var apple;
+  function isApple() {
+    if (platformOverride) {
+      return platformOverride === "apple";
+    }
+    return apple ??= isBrowser && /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/scrollbar.js
+  function onScrollbar(point, box) {
+    const { x, y } = point;
+    const { borders } = box;
+    const inBorders = x >= borders.left && x < box.width - borders.right && y >= borders.top && y < box.height - borders.bottom;
+    const inPadding = x >= box.clientLeft && x < box.clientLeft + box.clientWidth && y >= box.clientTop && y < box.clientTop + box.clientHeight;
+    return inBorders && !inPadding;
+  }
+  function pressedScrollbar(event, target) {
+    if (!(target instanceof Element)) {
+      return false;
+    }
+    const doc = target.ownerDocument;
+    if (target === doc.documentElement) {
+      return event.clientX >= target.clientWidth || event.clientY >= target.clientHeight;
+    }
+    if (target.clientWidth === 0 && target.clientHeight === 0) {
+      return false;
+    }
+    const rect = target.getBoundingClientRect();
+    const style = getComputedStyle(target);
+    return onScrollbar(
+      { x: event.clientX - rect.left, y: event.clientY - rect.top },
+      {
+        width: rect.width,
+        height: rect.height,
+        clientLeft: target.clientLeft,
+        clientTop: target.clientTop,
+        clientWidth: target.clientWidth,
+        clientHeight: target.clientHeight,
+        borders: {
+          top: parseFloat(style.borderTopWidth) || 0,
+          right: parseFloat(style.borderRightWidth) || 0,
+          bottom: parseFloat(style.borderBottomWidth) || 0,
+          left: parseFloat(style.borderLeftWidth) || 0
+        }
+      }
+    );
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/layers.js
+  var realm = globalThis[/* @__PURE__ */ Symbol.for("ui-sdk.layers@2")] ??= {
+    stack: [],
+    listening: /* @__PURE__ */ new Map()
+  };
+  function persistent() {
+    return realm.persistent ??= /* @__PURE__ */ new Set();
+  }
+  function inPersistentLayer(target) {
+    for (const el of persistent()) {
+      if (composedContains(el, target)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function persistentLayers() {
+    return [...persistent()].filter((el) => el.isConnected);
+  }
+  function layerCount() {
+    return realm.pushed ?? 0;
+  }
+  function openedSince(order) {
+    return active().some((layer3) => (layer3.order ?? 0) > order);
+  }
+  function active() {
+    return realm.stack.filter((layer3) => layer3.active());
+  }
+  function activeLayers() {
+    return active();
+  }
+  function lastEscape() {
+    return realm.escapeAt ?? -Infinity;
+  }
+  function insideTree(layer3, target, event) {
+    return insideTreeAt(layer3, composedHops(target), event);
+  }
+  function insideTreeAt(layer3, hops, event) {
+    if (hops.some((hop) => layer3.contains(hop, event))) {
+      return true;
+    }
+    return active().some(
+      (other) => other.parent === layer3 && insideTreeAt(other, hops, event)
+    );
+  }
+  function listen(doc, win) {
+    let swallowClick = false;
+    let touch2;
+    let pending5;
+    function plan(event, target, point) {
+      const dismissed = [];
+      let consume = false;
+      if (inPersistentLayer(target)) {
+        return { dismissed, consume };
+      }
+      for (const layer3 of [...realm.stack].reverse()) {
+        if (layer3.active()) {
+          if (insideTree(layer3, target, event)) {
+            break;
+          }
+          if (layer3.modal !== false) {
+            consume = true;
+          }
+          dismissed.push(layer3);
+          if (layer3.shield) {
+            break;
+          }
+        } else if (layer3.exiting?.()) {
+          if (insideTree(layer3, target, event)) {
+            break;
+          }
+          if (layer3.modal === false) {
+            continue;
+          }
+          if (layer3.overBackdrop?.(point.x, point.y)) {
+            consume = true;
+          }
+          break;
+        }
+      }
+      return { dismissed, consume };
+    }
+    function dismiss(event, target, point) {
+      const { dismissed, consume } = plan(event, target, point);
+      for (const layer3 of dismissed) {
+        layer3.onOutsidePress?.(event);
+      }
+      return consume;
+    }
+    const offPointerDown = on(
+      win,
+      "pointerdown",
+      (event) => {
+        swallowClick = false;
+        const target = event.composedPath()[0];
+        if (event.pointerType === "touch") {
+          touch2 = { x: event.clientX, y: event.clientY, target };
+          return;
+        }
+        touch2 = void 0;
+        pending5 = void 0;
+        if (pressedScrollbar(event, target)) {
+          return;
+        }
+        const point = { x: event.clientX, y: event.clientY };
+        const { dismissed, consume } = plan(event, target, point);
+        if (dismissed[0]?.outsidePress === "click") {
+          if (event.button !== 0) {
+            return;
+          }
+          pending5 = { layer: dismissed[0], target, point };
+          if (consume) {
+            event.preventDefault();
+            swallowClick = true;
+          }
+          return;
+        }
+        if (consume) {
+          event.preventDefault();
+          swallowClick = true;
+        }
+        for (const layer3 of dismissed) {
+          layer3.onOutsidePress?.(event);
+        }
+      },
+      { capture: true }
+    );
+    const offPointerUp = on(
+      win,
+      "pointerup",
+      (event) => {
+        const press2 = pending5;
+        pending5 = void 0;
+        if (!press2 || !press2.layer.active()) {
+          return;
+        }
+        if (insideTree(press2.layer, event.composedPath()[0], event)) {
+          return;
+        }
+        dismiss(event, press2.target, press2.point);
+      },
+      { capture: true }
+    );
+    const offClick = on(
+      win,
+      "click",
+      (event) => {
+        if (swallowClick && event.detail) {
+          swallowClick = false;
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        swallowClick = false;
+        if (!touch2) {
+          return;
+        }
+        const press2 = touch2;
+        touch2 = void 0;
+        if (Math.hypot(event.clientX - press2.x, event.clientY - press2.y) > 10) {
+          return;
+        }
+        if (dismiss(event, press2.target, { x: press2.x, y: press2.y })) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      { capture: true }
+    );
+    const offKey = on(doc, "keydown", (event) => escapeTop(doc, event));
+    const offBlur = on(win, "blur", (event) => {
+      for (const layer3 of active().reverse()) {
+        layer3.onBlur?.(event);
+      }
+    });
+    return () => {
+      offPointerDown();
+      offPointerUp();
+      offKey();
+      offBlur();
+      if (!swallowClick) {
+        return offClick();
+      }
+      const off2 = () => (offClick(), offNext(), offSwallowed());
+      const offNext = on(win, "pointerdown", off2, { capture: true });
+      const offSwallowed = on(win, "click", off2, { capture: true });
+    };
+  }
+  function layerContains(layer3, target) {
+    return insideTree(layer3, target);
+  }
+  function findLayer(target) {
+    const hops = composedHops(target);
+    return active().reverse().find((layer3) => hops.some((hop) => layer3.contains(hop)));
+  }
+  function markClosed(target) {
+    realm.closed = target;
+    setTimeout(() => {
+      if (realm.closed === target) {
+        realm.closed = void 0;
+      }
+    });
+  }
+  function lastClosed() {
+    return realm.closed;
+  }
+  function report() {
+    if (!dev) {
+      return;
+    }
+    emit({
+      type: "layers",
+      stack: realm.stack.map((layer3) => ({
+        component: layer3.component ?? "popup",
+        id: layer3.id ?? "",
+        modal: layer3.modal,
+        blocking: !!layer3.blocking,
+        el: layer3.el
+      }))
+    });
+  }
+  function listenIn(doc) {
+    const win = doc.defaultView;
+    if (!win) {
+      return () => {
+      };
+    }
+    let entry = realm.listening.get(doc);
+    if (!entry) {
+      realm.listening.set(doc, entry = { layers: 0, stop: listen(doc, win) });
+    }
+    const current2 = entry;
+    current2.layers++;
+    return () => {
+      if (--current2.layers > 0) {
+        return;
+      }
+      realm.listening.delete(doc);
+      current2.stop();
+    };
+  }
+  function documentOf(layer3) {
+    return layer3.el?.ownerDocument ?? document;
+  }
+  function escapeTop(doc, event, from) {
+    if (event.key !== "Escape" || event.defaultPrevented || isComposing(event)) {
+      return;
+    }
+    const top = active().filter((layer3) => documentOf(layer3) === doc).at(-1);
+    if (!top?.onEscape || from && top !== from) {
+      return;
+    }
+    realm.escapeAt = performance.now();
+    top.onEscape(event);
+  }
+  function escapeLayer(layer3, event) {
+    escapeTop(documentOf(layer3), event, layer3);
+  }
+  function pushLayer(layer3) {
+    realm.pushed = (realm.pushed ?? 0) + 1;
+    layer3.order = realm.pushed;
+    realm.stack.push(layer3);
+    const stopListening = listenIn(documentOf(layer3));
+    report();
+    let popped = false;
+    return () => {
+      if (popped) {
+        return;
+      }
+      popped = true;
+      const index2 = realm.stack.indexOf(layer3);
+      if (index2 !== -1) {
+        realm.stack.splice(index2, 1);
+      }
+      stopListening();
+      report();
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/modal.js
+  init_events();
+  init_env();
+  init_style();
+  var shared = globalThis[/* @__PURE__ */ Symbol.for("ui-sdk.modal@2")] ??= {
+    holders: /* @__PURE__ */ new WeakMap(),
+    thaw: /* @__PURE__ */ new WeakMap(),
+    inert: /* @__PURE__ */ new WeakMap()
+  };
+  function lockScroll(doc = document, modal) {
+    const token = {};
+    let tokens = shared.holders.get(doc);
+    if (!tokens) {
+      shared.holders.set(doc, tokens = /* @__PURE__ */ new Set());
+    }
+    if (!tokens.size) {
+      shared.thaw.set(doc, freezeScroller(doc));
+    }
+    tokens.add(token);
+    const unguard = modal && isIOS() ? guardTouch(modal) : void 0;
+    return () => {
+      if (!tokens.delete(token)) {
+        return;
+      }
+      unguard?.();
+      if (tokens.size) {
+        return;
+      }
+      shared.thaw.get(doc)?.();
+      shared.thaw.delete(doc);
+    };
+  }
+  function scrollLockStyles({
+    scrollbar,
+    gutter,
+    padding: padding2
+  }) {
+    const styles = {
+      overflow: "hidden",
+      // Smooth scrolling would animate when the lock lifts.
+      "scroll-behavior": "auto"
+    };
+    if (scrollbar > 0) {
+      if (gutter) {
+        styles["scrollbar-gutter"] = "stable";
+      } else {
+        styles["padding-right"] = `${padding2 + scrollbar}px`;
+      }
+    }
+    return styles;
+  }
+  function freezeScroller(doc) {
+    const { scroller, gutter, padding: padding2 } = early.get(doc) ?? measureScroller(doc);
+    const styles = scrollLockStyles({
+      scrollbar: gutter,
+      gutter: typeof CSS !== "undefined" && CSS.supports("scrollbar-gutter", "stable"),
+      padding: padding2
+    });
+    const restores = Object.entries(styles).map(
+      ([name2, value3]) => setStyle(scroller, name2, value3)
+    );
+    if (gutter > 0) {
+      restores.push(
+        setStyle(doc.documentElement, "--scrollbar-width", `${gutter}px`)
+      );
+    }
+    return () => restores.forEach((restore2) => restore2());
+  }
+  var early = /* @__PURE__ */ new WeakMap();
+  function measureScroller(doc) {
+    const view2 = doc.defaultView ?? window;
+    const scroller = documentScroller(doc, view2);
+    const computed = view2.getComputedStyle(scroller);
+    return {
+      scroller,
+      gutter: gutterWidth(scroller, doc, view2, computed),
+      padding: parseFloat(computed.paddingRight) || 0
+    };
+  }
+  function documentScroller(doc, view2) {
+    const { body, documentElement: root } = doc;
+    if (!body || view2.getComputedStyle(root).overflowY === "visible") {
+      return root;
+    }
+    return /auto|scroll/.test(view2.getComputedStyle(body).overflowY) ? body : root;
+  }
+  function gutterWidth(scroller, doc, view2, computed) {
+    if (scroller === doc.documentElement) {
+      return view2.innerWidth - scroller.clientWidth;
+    }
+    const borders = (parseFloat(computed.borderLeftWidth) || 0) + (parseFloat(computed.borderRightWidth) || 0);
+    return scroller.offsetWidth - scroller.clientWidth - borders;
+  }
+  function canScroll(el, view2) {
+    const style = view2.getComputedStyle(el);
+    const vertical = /auto|scroll/.test(style.overflowY) && el.scrollHeight > el.clientHeight;
+    const horizontal = /auto|scroll/.test(style.overflowX) && el.scrollWidth > el.clientWidth;
+    return vertical || horizontal;
+  }
+  function insideScroller(el, view2) {
+    const { body, documentElement } = el.ownerDocument;
+    for (let node = el; node && node !== body && node !== documentElement; node = node.parentElement) {
+      if (canScroll(node, view2)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function touchOwner(start4) {
+    if (start4.fingers > 1 || start4.zoomed) {
+      return "browser";
+    }
+    if (start4.scroller || start4.slider || start4.selecting) {
+      return "element";
+    }
+    return "page";
+  }
+  var guardRule = "@layer ui-sdk { [data-scroll-guard], [data-scroll-guard] * { overscroll-behavior: contain } }";
+  function guardTouch(modal) {
+    const doc = modal.ownerDocument;
+    const view2 = doc.defaultView ?? window;
+    writeStyle(doc, "ui-sdk-scroll-guard", guardRule);
+    const marked = !modal.hasAttribute("data-scroll-guard");
+    if (marked) {
+      modal.setAttribute("data-scroll-guard", "");
+    }
+    let owner2 = "browser";
+    const offStart = on(
+      doc,
+      "touchstart",
+      (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        owner2 = touchOwner({
+          fingers: event.touches.length,
+          zoomed: (view2.visualViewport?.scale ?? 1) !== 1,
+          scroller: !!target && insideScroller(target, view2),
+          slider: !!target?.closest('input[type="range"]'),
+          selecting: doc.getSelection()?.type === "Range"
+        });
+      },
+      { capture: true, passive: true }
+    );
+    const offMove = on(
+      doc,
+      "touchmove",
+      (event) => {
+        if (owner2 === "page" && event.cancelable) {
+          event.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+    return () => {
+      offStart();
+      offMove();
+      if (marked) {
+        modal.removeAttribute("data-scroll-guard");
+      }
+    };
+  }
+  var liveRegions = '[aria-live]:not([aria-live="off"]):not([data-slot="carousel-content"]),[role="status"],[role="alert"],[role="log"],output';
+  function parentOf(node) {
+    const parent = node.parentNode;
+    return parent instanceof ShadowRoot ? parent.host : parent;
+  }
+  function applyInert(keep3) {
+    const doc = keep3[0]?.ownerDocument ?? document;
+    const all3 = [
+      ...keep3,
+      ...Array.from(doc.querySelectorAll(liveRegions)),
+      ...persistentLayers()
+    ];
+    const targets = all3.filter(
+      (el) => !all3.some((other) => other !== el && other.contains(el))
+    );
+    const keepSet = /* @__PURE__ */ new Set();
+    for (const el of targets) {
+      for (let node = el; node; node = parentOf(node)) {
+        keepSet.add(node);
+      }
+    }
+    const changed = [];
+    for (const el of targets) {
+      for (let node = el; node && node !== doc.body; node = parentOf(node)) {
+        for (const sibling of Array.from(
+          node.parentNode?.children ?? []
+        )) {
+          if (keepSet.has(sibling) || !(sibling instanceof HTMLElement)) {
+            continue;
+          }
+          const count3 = shared.inert.get(sibling) ?? (sibling.inert ? Infinity : 0);
+          if (count3 === 0) {
+            sibling.inert = true;
+          }
+          if (count3 !== Infinity) {
+            shared.inert.set(sibling, count3 + 1);
+          }
+          changed.push(sibling);
+        }
+      }
+    }
+    return () => {
+      for (const el of changed) {
+        const count3 = shared.inert.get(el);
+        if (count3 === void 0) {
+          continue;
+        }
+        if (count3 <= 1) {
+          el.inert = false;
+          shared.inert.delete(el);
+        } else {
+          shared.inert.set(el, count3 - 1);
+        }
+      }
+    };
+  }
+  function inertOutside(keep3) {
+    let current2 = keep3;
+    let release3 = applyInert(current2);
+    let done3 = false;
+    const swap2 = (next3) => {
+      const previous = release3;
+      current2 = next3;
+      release3 = applyInert(next3);
+      previous();
+    };
+    return Object.assign(
+      () => {
+        if (done3) {
+          return;
+        }
+        done3 = true;
+        release3();
+      },
+      {
+        keep(el) {
+          if (done3) {
+            return () => {
+            };
+          }
+          swap2([...current2, el]);
+          return () => {
+            if (!done3) {
+              swap2(current2.filter((node) => node !== el));
+            }
+          };
+        }
+      }
+    );
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/trusted.js
+  var trusted = (event) => event.isTrusted;
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/modality.js
+  var modality = "pointer";
+  var installed = false;
+  var scheduled = false;
+  var restoring = false;
+  var moving = false;
+  var windowLeft = false;
+  var lastPointer = "mouse";
+  var pointerPressed = false;
+  var forgetPointerPress = () => pointerPressed = false;
+  var keyTarget = null;
+  var forgetKeyTarget = () => keyTarget = null;
+  function noteKey(event) {
+    if (event.key !== "Enter" && event.key !== " ") {
+      return;
+    }
+    keyTarget = event.target;
+    setTimeout(forgetKeyTarget);
+  }
+  function noteKeydown(event) {
+    noteKey(event);
+    windowLeft = false;
+    const modifierOnly = event.metaKey || event.ctrlKey || event.altKey || /^(Meta|Control|Alt|Shift)$/.test(event.key);
+    if (event.key === "Tab" || !modifierOnly) {
+      modality = "keyboard";
+    }
+  }
+  function notePress(event) {
+    modality = "pointer";
+    windowLeft = false;
+    if (!("pointerType" in event)) {
+      if (!pointerPressed) {
+        lastPointer = "touch";
+      }
+      return;
+    }
+    pointerPressed = true;
+    setTimeout(forgetPointerPress);
+    const type = event.pointerType;
+    lastPointer = isSyntheticPointer(event) ? "virtual" : type === "touch" || type === "pen" ? type : "mouse";
+  }
+  function install() {
+    if (installed || typeof document === "undefined") {
+      return;
+    }
+    installed = true;
+    document.addEventListener("keydown", noteKeydown, true);
+    document.addEventListener("keyup", noteKey, true);
+    document.addEventListener("pointerdown", notePress, true);
+    document.addEventListener("touchstart", notePress, {
+      capture: true,
+      passive: true
+    });
+    window.addEventListener("blur", (event) => {
+      if (event.target === window) {
+        windowLeft = true;
+      }
+    });
+  }
+  function trackInput() {
+    if (installed || scheduled) {
+      return;
+    }
+    scheduled = true;
+    queueMicrotask(install);
+  }
+  function isSyntheticPointer(event) {
+    if (event.type === "pointermove") {
+      return false;
+    }
+    if (event.width === 0 && event.height === 0 && event.pressure === 0) {
+      return true;
+    }
+    return event.pointerType === "mouse" && event.width === 1 && event.height === 1 && event.pressure === 0 && event.detail === 0;
+  }
+  function clickSource(event) {
+    if (event.detail > 0) {
+      return lastPointer;
+    }
+    const fromKey = !!keyTarget && keyTarget.contains(event.target);
+    return fromKey ? "keyboard" : "virtual";
+  }
+  var currentSource = () => modality === "keyboard" ? "keyboard" : lastPointer;
+  function sourceOf(event) {
+    install();
+    if (!event) {
+      return currentSource();
+    }
+    if (!trusted(event)) {
+      return "programmatic";
+    }
+    if (event.type.startsWith("key")) {
+      return "keyboard";
+    }
+    if (event.type.startsWith("touch")) {
+      return "touch";
+    }
+    if (event.type === "click") {
+      return clickSource(event);
+    }
+    const pointerType = event.pointerType;
+    if (pointerType === "mouse" || pointerType === "touch" || pointerType === "pen") {
+      return isSyntheticPointer(event) ? "virtual" : pointerType;
+    }
+    if ("button" in event) {
+      return lastPointer;
+    }
+    return currentSource();
+  }
+  function restoreFocus(el) {
+    install();
+    restoring = true;
+    try {
+      el.focus({ preventScroll: true });
+    } finally {
+      restoring = false;
+    }
+  }
+  function moveFocus(el) {
+    install();
+    moving = true;
+    try {
+      el.focus({ preventScroll: true });
+    } finally {
+      moving = false;
+    }
+  }
+  var modalityOf = (opener) => opener === "pointer" || opener === "touch" ? "pointer" : "keyboard";
+  function trackModality(el, initial2, keys3 = () => []) {
+    let current2 = initial2;
+    let last;
+    const write = (next3) => {
+      current2 = next3;
+      if (el.getAttribute("data-modality") !== next3) {
+        el.setAttribute("data-modality", next3);
+      }
+    };
+    write(initial2);
+    const onKey = (event) => {
+      if (event.metaKey || event.ctrlKey || /^(Meta|Control|Alt|Shift)$/.test(event.key)) {
+        return;
+      }
+      write("keyboard");
+    };
+    const onDown2 = () => write("pointer");
+    const onMove2 = (event) => {
+      const point = { x: event.clientX, y: event.clientY };
+      const moved = last && Math.hypot(point.x - last.x, point.y - last.y) > 2;
+      last = point;
+      if (moved && current2 !== "pointer") {
+        write("pointer");
+      }
+    };
+    const targets = [
+      el,
+      ...keys3().filter((target) => !!target)
+    ];
+    for (const target of targets) {
+      target.addEventListener("keydown", onKey, true);
+    }
+    el.addEventListener("pointerdown", onDown2, true);
+    el.addEventListener("pointermove", onMove2, true);
+    return () => {
+      for (const target of targets) {
+        target.removeEventListener("keydown", onKey, true);
+      }
+      el.removeEventListener("pointerdown", onDown2, true);
+      el.removeEventListener("pointermove", onMove2, true);
+      el.removeAttribute("data-modality");
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/order.js
+  var following = 4;
+  var isAfter = (node, later2) => !!(node.compareDocumentPosition(later2) & following);
+  var documentOrder = (a, b) => isAfter(a, b) ? -1 : 1;
+  var walkFrom = 16;
+  var walkPerEntry = 32;
+  function inDocumentOrder(entries3) {
+    let container2 = entries3.length < walkFrom ? null : entries3[0].el.parentNode;
+    while (container2 && !entries3.every(({ el }) => container2.contains(el))) {
+      container2 = container2.parentNode;
+    }
+    if (container2) {
+      const byElement = new Map(
+        entries3.map((entry) => [entry.el, entry])
+      );
+      const sorted = [];
+      const walker = entries3[0].el.ownerDocument.createTreeWalker(container2, 1);
+      let budget = entries3.length * walkPerEntry;
+      for (let node = container2; node && budget--; node = walker.nextNode()) {
+        const entry = byElement.get(node);
+        if (entry && sorted.push(entry) === entries3.length) {
+          return sorted;
+        }
+      }
+    }
+    return entries3.sort((a, b) => documentOrder(a.el, b.el));
+  }
+  function createOrder() {
+    const entries3 = /* @__PURE__ */ new Map();
+    let order;
+    let joined = [];
+    let left = false;
+    let moves2;
+    const watched2 = /* @__PURE__ */ new Set();
+    const current2 = (entry) => entries3.get(entry.key) === entry;
+    function watch(added, list) {
+      moves2 ??= new MutationObserver(() => order = void 0);
+      const last = list[list.length - 1]?.el;
+      for (const { el } of added) {
+        for (let node = el.parentNode; node && !watched2.has(node); node = node.parentNode) {
+          watched2.add(node);
+          moves2.observe(node, { childList: true });
+          if (node.contains(last)) {
+            break;
+          }
+        }
+      }
+    }
+    function sorted() {
+      const all3 = [...entries3.values()];
+      const list = inDocumentOrder(all3.filter((entry) => entry.el.isConnected));
+      if (list.length < all3.length) {
+        return list;
+      }
+      if (typeof MutationObserver !== "undefined") {
+        moves2?.disconnect();
+        watched2.clear();
+        watch(list, list);
+      }
+      return order = list;
+    }
+    function updated(kept) {
+      const added = joined.filter(current2);
+      if (added.some((entry) => !entry.el.isConnected)) {
+        return;
+      }
+      const list = kept.filter(current2);
+      if (added.length * Math.log2(list.length + 2) > list.length) {
+        return;
+      }
+      for (const entry of added) {
+        let low = 0;
+        let high = list.length;
+        while (low < high) {
+          const middle = low + high >> 1;
+          if (isAfter(list[middle].el, entry.el)) {
+            low = middle + 1;
+          } else {
+            high = middle;
+          }
+        }
+        list.splice(low, 0, entry);
+      }
+      if (moves2) {
+        watch(added, list);
+      }
+      return list;
+    }
+    return {
+      /** The entries in the page, in document order. Shared until one is added, removed or moved. */
+      list() {
+        if (moves2?.takeRecords().length) {
+          order = void 0;
+        }
+        if (order && (joined.length || left)) {
+          order = updated(order);
+        }
+        joined = [];
+        left = false;
+        return order ?? sorted();
+      },
+      /** Adds an entry, or replaces the one with its key. Returns its removal. */
+      add(entry) {
+        if (order && entries3.has(entry.key)) {
+          left = true;
+        }
+        entries3.set(entry.key, entry);
+        if (order) {
+          joined.push(entry);
+        }
+        return () => {
+          if (!current2(entry)) {
+            return;
+          }
+          entries3.delete(entry.key);
+          left = true;
+          if (!entries3.size) {
+            moves2?.disconnect();
+            watched2.clear();
+            order = void 0;
+          }
+        };
+      },
+      get: (key5) => entries3.get(key5),
+      size: () => entries3.size
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/popup.js
+  init_env();
+  init_style();
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/popup-behavior.js
+  var plain = {
+    tab: "close",
+    blur: "always",
+    outsidePress: "pointerdown",
+    shield: false,
+    keepTrigger: true,
+    focusOnMount: false,
+    dismissOnFocusLoss: true,
+    closeWatcher: false,
+    blocking: false,
+    movesFocus: true
+  };
+  var trapOrFlow = (modal) => modal.trapFocus ? "trap" : "flow";
+  var popupPresets = {
+    // Tab closes it, like a native menu, and so does the window losing focus.
+    menu: plain,
+    // Like a native select: Tab closes it and focus moves on from the trigger.
+    select: plain,
+    // Focus stays in the input while the list is open, so Tab is the browser's.
+    // The combobox closes the list itself when focus leaves its input.
+    combobox: { ...plain, tab: "native" },
+    // Part of the page's Tab order unless modal, and it stays open while you
+    // switch windows, so work in it can continue.
+    popover: { ...plain, tab: trapOrFlow, blur: "iframe" },
+    // Waits for the user whatever has focus. A modal one shields the layers
+    // beneath, holds focus from the start, keeps its trigger inert, pauses the
+    // page's shortcuts and closes on Android's back. Outside presses count once
+    // released, so a text selection dragged out of a field doesn't close it.
+    dialog: {
+      ...plain,
+      tab: trapOrFlow,
+      blur: "never",
+      outsidePress: "click",
+      shield: true,
+      keepTrigger: false,
+      focusOnMount: true,
+      dismissOnFocusLoss: false,
+      closeWatcher: true,
+      blocking: (modal) => modal.inertAndLock
+    },
+    // Never takes focus and has nothing to Tab to, so the browser moves focus
+    // past it. Escape and an outside press close it, and so does leaving the window.
+    tooltip: { ...plain, tab: "native", movesFocus: false },
+    // Part of the page's Tab order after its trigger, like a non-modal popover,
+    // and focus leaving closes it. It's a passing preview, so leaving the window does too.
+    hoverCard: { ...plain, tab: "flow" },
+    // Site navigation: Tab flows from a trigger into its panel and on to the
+    // next item, focus leaving the navigation closes it, and switching windows
+    // leaves it as it was.
+    navigationMenu: { ...plain, tab: "flow", blur: "never" }
+  };
+  function resolveBehavior(preset, overrides) {
+    const behavior = { ...popupPresets[preset] };
+    for (const key5 of Object.keys(plain)) {
+      const value3 = overrides[key5];
+      if (value3 !== void 0) {
+        Object.assign(behavior, { [key5]: value3 });
+      }
+    }
+    return behavior;
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/popup-elements.js
+  var registry = () => globalThis[/* @__PURE__ */ Symbol.for("ui-sdk.popup-elements@1")] ??= /* @__PURE__ */ new WeakMap();
+  function registerPopupElement(el) {
+    const elements2 = registry();
+    elements2.set(el, (elements2.get(el) ?? 0) + 1);
+    let done3 = false;
+    return () => {
+      if (done3) {
+        return;
+      }
+      done3 = true;
+      const count3 = (elements2.get(el) ?? 1) - 1;
+      if (count3 > 0) {
+        elements2.set(el, count3);
+      } else {
+        elements2.delete(el);
+      }
+    };
+  }
+  function ownsEvent(el, event, same = `[data-slot="${el.getAttribute("data-slot")}"]`) {
+    return event.target.closest(same) === el;
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/frame-guards.js
+  init_events();
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/focus/tabbable.js
+  var candidates = [
+    "a[href]",
+    "area[href]",
+    "button",
+    "input:not([type='hidden'])",
+    "select",
+    "textarea",
+    "iframe",
+    "summary",
+    "audio[controls]",
+    "video[controls]",
+    "[contenteditable]:not([contenteditable='false'])",
+    "[tabindex]"
+  ].join(",");
+  function isTabbable(el) {
+    if (!(el instanceof HTMLElement) || el.tabIndex < 0) {
+      return false;
+    }
+    if (el.matches(":disabled") || el.closest("[inert]")) {
+      return false;
+    }
+    const group = el.checked ? [] : radioGroup(el);
+    if (group.some((radio) => radio.checked && isTabbable(radio))) {
+      return false;
+    }
+    if (typeof el.checkVisibility === "function") {
+      return el.checkVisibility({ visibilityProperty: true });
+    }
+    return el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  }
+  function radioGroup(el) {
+    if (!(el instanceof HTMLInputElement) || el.type !== "radio" || !el.name) {
+      return [];
+    }
+    const scope3 = el.form ? Array.from(el.form.elements) : Array.from(
+      el.getRootNode().querySelectorAll(
+        `input[name="${CSS.escape(el.name)}"]`
+      )
+    );
+    return scope3.filter(
+      (radio) => radio instanceof HTMLInputElement && radio.type === "radio" && radio.name === el.name && radio.form === el.form
+    );
+  }
+  function tabbables(root) {
+    return Array.from(root.querySelectorAll(candidates)).filter(isTabbable);
+  }
+  function composedTabbables(root) {
+    const ordered = (scope3) => [
+      ...scope3.filter((entry) => entry.index > 0).sort((a, b) => a.index - b.index),
+      ...scope3.filter((entry) => entry.index <= 0)
+    ].flatMap((entry) => entry.stops);
+    const walk = (nodes, scope3) => {
+      for (const el of nodes) {
+        const index2 = el.hasAttribute("tabindex") ? el.tabIndex : 0;
+        if (el.hasAttribute("inert") || el.shadowRoot && index2 < 0) {
+          continue;
+        }
+        const stops = el.matches(candidates) && !el.shadowRoot?.delegatesFocus && isTabbable(el) ? [el] : [];
+        const slotted = el instanceof HTMLSlotElement ? el.assignedElements() : [];
+        if (el.shadowRoot || slotted.length) {
+          const inner = [];
+          walk(el.shadowRoot?.children ?? slotted, inner);
+          scope3.push({ index: index2, stops: [...stops, ...ordered(inner)] });
+        } else {
+          scope3.push({ index: index2, stops });
+          walk(el.children, scope3);
+        }
+      }
+    };
+    const top = [];
+    walk(root.children, top);
+    return top.flatMap((entry) => entry.stops);
+  }
+  function positiveTabStops(stops, root) {
+    const slotted = (el) => {
+      for (let node = el; node && node !== root; node = node.parentElement) {
+        if (node.assignedSlot) {
+          return true;
+        }
+      }
+      return false;
+    };
+    return stops.filter((el) => el.tabIndex > 0 && !slotted(el)).sort((a, b) => a.tabIndex - b.tabIndex);
+  }
+  function nextTabbable(node, skip) {
+    const doc = node.ownerDocument ?? document;
+    return tabbables(doc.body).find(
+      (el) => !el.contains(node) && !skip?.contains(el) && isAfter(node, el)
+    );
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/frame-guards.js
+  var hidden = "position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;outline:none";
+  function guardFrames(popup, trapping) {
+    const doc = popup.ownerDocument;
+    let frame2;
+    let guards = [];
+    const remove6 = () => {
+      guards.forEach((guard2) => guard2.remove());
+      guards = [];
+      frame2 = void 0;
+    };
+    const guard = () => {
+      const el = doc.createElement("span");
+      el.tabIndex = 0;
+      el.setAttribute("aria-hidden", "true");
+      el.style.cssText = hidden;
+      return el;
+    };
+    const watch = () => {
+      const active2 = doc.activeElement;
+      if (guards.length || !trapping() || !(active2 instanceof HTMLIFrameElement) || !popup.contains(active2)) {
+        return;
+      }
+      frame2 = active2;
+      guards = [guard(), guard()];
+      active2.before(guards[0]);
+      active2.after(guards[1]);
+    };
+    const later2 = () => {
+      watch();
+      setTimeout(watch);
+    };
+    const offBlur = on(doc.defaultView ?? window, "blur", later2);
+    const offFocusOut = on(doc, "focusout", later2);
+    const offFocus = on(doc, "focusin", (event) => {
+      const side = guards.indexOf(event.target);
+      const from = frame2;
+      remove6();
+      if (side < 0 || !from) {
+        return;
+      }
+      const stops = tabbables(popup);
+      const step = side === 0 ? -1 : 1;
+      const next3 = stops.at((stops.indexOf(from) + step) % stops.length);
+      (next3 ?? popup).focus({ preventScroll: true });
+    });
+    return () => {
+      offBlur();
+      offFocusOut();
+      offFocus();
+      remove6();
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/presence.js
+  var pendingResets = /* @__PURE__ */ new WeakMap();
+  function animateIn(el, done3) {
+    pendingResets.get(el)?.();
+    const running2 = el.getAnimations?.({ subtree: true }).filter(isTransition);
+    const settled = running2?.every((animation2) => targetOf(animation2) !== el);
+    el.setAttribute("data-starting-style", "");
+    if (running2 && settled) {
+      for (const animation2 of el.getAnimations({ subtree: true })) {
+        if (isTransition(animation2) && !running2.some((moving2) => continues(animation2, moving2))) {
+          animation2.finish();
+        }
+      }
+    }
+    let stopWaiting;
+    let timer;
+    const frame2 = requestAnimationFrame(
+      () => timer = setTimeout(() => {
+        el.removeAttribute("data-starting-style");
+        if (done3) {
+          stopWaiting = whenFinished(el, done3);
+        }
+      })
+    );
+    return () => {
+      cancelAnimationFrame(frame2);
+      clearTimeout(timer);
+      stopWaiting?.();
+      el.removeAttribute("data-starting-style");
+    };
+  }
+  var isTransition = (animation2) => "transitionProperty" in animation2;
+  var targetOf = (animation2) => animation2.effect?.target;
+  var continues = (animation2, moving2) => targetOf(animation2) === targetOf(moving2) && animation2.transitionProperty === moving2.transitionProperty;
+  function seconds(value3) {
+    return value3.split(",").map((part) => {
+      const number3 = parseFloat(part) || 0;
+      return part.trim().endsWith("ms") ? number3 / 1e3 : number3;
+    });
+  }
+  function longest(el) {
+    return Math.max(
+      durationOf(getComputedStyle(el)),
+      durationOf(getComputedStyle(el, "::backdrop"))
+    );
+  }
+  function durationOf(style) {
+    const pairs3 = (durations, delays, iterations = "1") => {
+      const d = seconds(durations);
+      const l = seconds(delays);
+      const n = iterations.split(",").map((part) => part.trim() === "infinite" ? 1 : parseFloat(part) || 1);
+      return d.map(
+        (duration, index2) => (duration * (n[index2 % n.length] ?? 1) + (l[index2 % l.length] ?? 0)) * 1e3
+      );
+    };
+    return Math.max(
+      0,
+      ...pairs3(style.transitionDuration, style.transitionDelay),
+      ...pairs3(
+        style.animationDuration,
+        style.animationDelay,
+        style.animationIterationCount
+      )
+    );
+  }
+  function remaining(animations) {
+    let longestLeft = 0;
+    for (const animation2 of animations) {
+      const timing = animation2.effect?.getComputedTiming();
+      const end2 = Number(timing?.endTime);
+      if (!timing || !Number.isFinite(end2)) {
+        continue;
+      }
+      longestLeft = Math.max(longestLeft, end2 - (Number(timing.localTime) || 0));
+    }
+    return longestLeft;
+  }
+  var onClock = (animation2) => !animation2.timeline || !("source" in animation2.timeline);
+  function whenFinished(el, done3) {
+    let finished = false;
+    const animations = el.getAnimations({ subtree: true }).filter(onClock);
+    const finish2 = () => {
+      if (finished) {
+        return;
+      }
+      finished = true;
+      clearTimeout(timer);
+      done3();
+    };
+    const timer = animations.length ? setTimeout(finish2, Math.max(longest(el), remaining(animations)) + 50) : void 0;
+    if (!animations.length) {
+      measured(finish2);
+    } else {
+      Promise.allSettled(animations.map((animation2) => animation2.finished)).then(
+        finish2
+      );
+    }
+    return () => {
+      finished = true;
+      clearTimeout(timer);
+    };
+  }
+  function writeOpen(el, open3) {
+    el.toggleAttribute("data-open", open3);
+    el.toggleAttribute("data-closed", !open3);
+  }
+  function animateOut(el, done3) {
+    pendingResets.get(el)?.();
+    el.removeAttribute("data-starting-style");
+    el.setAttribute("data-ending-style", "");
+    const wasInert = el.hasAttribute("inert");
+    el.setAttribute("inert", "");
+    const Observer = el.ownerDocument?.defaultView?.MutationObserver;
+    let written2 = false;
+    const owner2 = Observer && new Observer(() => written2 = true);
+    owner2?.observe(el, { attributeFilter: ["inert"] });
+    let frame2 = 0;
+    const reset = () => {
+      cancelAnimationFrame(frame2);
+      pendingResets.delete(el);
+      el.removeAttribute("data-ending-style");
+      written2 ||= !!owner2?.takeRecords().length;
+      owner2?.disconnect();
+      if (!written2) {
+        el.toggleAttribute("inert", wasInert);
+      }
+    };
+    let isAnimating = false;
+    const stop2 = whenFinished(el, () => {
+      if (!isAnimating) {
+        reset();
+        return done3();
+      }
+      pendingResets.set(el, reset);
+      frame2 = requestAnimationFrame(() => {
+        frame2 = requestAnimationFrame(reset);
+      });
+      done3();
+    });
+    isAnimating = true;
+    return () => {
+      stop2();
+      reset();
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/popup.js
+  function modalTriple(modal) {
+    return {
+      consumeOutsidePress: modal === true || modal === "pointer",
+      trapFocus: modal === true || modal === "trap-focus",
+      inertAndLock: modal === true
+    };
+  }
+  var openerBySource = {
+    mouse: "pointer",
+    pen: "pointer",
+    touch: "touch",
+    keyboard: "keyboard",
+    virtual: "keyboard",
+    programmatic: "imperative",
+    agent: "imperative"
+  };
+  var openerOf = (event) => event ? openerBySource[sourceOf(event)] : "imperative";
+  function initialFocusPlan(opener) {
+    if (opener === "initial" || opener === "hover") {
+      return "none";
+    }
+    if (opener === "touch") {
+      return "popup";
+    }
+    return "auto";
+  }
+  function outsidePressFocus(press2) {
+    if (press2.focusable && !press2.consumed) {
+      return false;
+    }
+    return press2.type === "pointerdown" ? "later" : true;
+  }
+  var selectableTypes = /* @__PURE__ */ new Set([
+    "text",
+    "search",
+    "url",
+    "tel",
+    "email",
+    "password"
+  ]);
+  function selectFilled(el) {
+    if (el.localName === "input" && selectableTypes.has(el.type) && el.value && el.getAttribute("aria-expanded") !== "true") {
+      ;
+      el.select();
+    }
+  }
+  function firstUsable(candidates2, usable2) {
+    for (const candidate of candidates2) {
+      const value3 = candidate();
+      if (value3 && usable2(value3)) {
+        return value3;
+      }
+    }
+  }
+  function deriveOpen(context4, keys3, derive) {
+    deriveFromOptions(
+      context4,
+      keys3,
+      (synced, state) => "open" in synced && synced.open !== state.open ? derive(!!synced.open, state) : void 0
+    );
+  }
+  function popupContentAttrs(state, id2) {
+    return {
+      id: `${id2}-content`,
+      tabindex: "-1",
+      hidden: state.mounted ? void 0 : "",
+      ...openAttrs(state.open)
+    };
+  }
+  var focusableSelector = "a[href],button,input,select,textarea,summary,[tabindex],[contenteditable]";
+  function resolveTarget(target, root) {
+    if (typeof target === "function") {
+      return target() ?? void 0;
+    }
+    if (typeof target === "string") {
+      return root.querySelector(target) ?? void 0;
+    }
+    return target;
+  }
+  function usable(el) {
+    return el.isConnected && !el.closest("[inert]");
+  }
+  function readCaret(selection) {
+    const range = selection.getRangeAt(0).cloneRange();
+    const backward = !range.collapsed && selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
+    return { range, backward };
+  }
+  function focusIsLost() {
+    const active2 = activeElement();
+    return !active2 || active2 === active2.ownerDocument.body || !usable(active2) || active2.checkVisibility?.() === false;
+  }
+  function outsideBox(point, rect) {
+    return point.x < rect.left || point.x > rect.right || point.y < rect.top || point.y > rect.bottom;
+  }
+  function focusedFrom(el) {
+    return el.getRootNode().activeElement;
+  }
+  function watchClose(close3) {
+    const Watcher = globalThis.CloseWatcher;
+    if (!Watcher || !/Android/.test(navigator.userAgent)) {
+      return;
+    }
+    let watcher;
+    try {
+      watcher = new Watcher();
+    } catch {
+      return;
+    }
+    watcher.addEventListener("close", (event) => {
+      if (performance.now() - lastEscape() < 100) {
+        return;
+      }
+      close3(event);
+    });
+    return () => watcher?.destroy();
+  }
+  var layerParts = /* @__PURE__ */ new WeakMap();
+  var freezing = /* @__PURE__ */ new WeakSet();
+  var showsAgain = /* @__PURE__ */ new WeakMap();
+  function above(layer3, modal) {
+    for (let up = layer3; up; up = up.parent) {
+      if (up === modal || freezing.has(up) && (up.order ?? 0) > (modal.order ?? 0)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function createPopupLayer(options) {
+    const behavior = resolveBehavior(options.preset, options);
+    const tabMode = () => typeof behavior.tab === "function" ? behavior.tab(options.modal()) : behavior.tab;
+    const { store } = options;
+    let bound;
+    let shown2;
+    let layer3;
+    let stopExit;
+    let releaseInert;
+    let releaseWatcher;
+    let opener = store.get().open ? "initial" : "imperative";
+    let focusPending = behavior.focusOnMount && store.get().open;
+    let enterPending = false;
+    let openedOnPress = false;
+    let openedByKey = false;
+    let returnMode = true;
+    let before;
+    let caret;
+    let openedWithoutTrigger = store.get().open;
+    let upstream = () => void 0;
+    let path = [];
+    const returnTrigger = options.returnTrigger ?? options.trigger;
+    let place4;
+    let checkPlacement;
+    let remodal;
+    let observer;
+    const complete = (open3, closed) => options.onOpenChangeComplete?.(open3, closed);
+    const mountedAs = (open3) => open3 || !!shown2?.el && isBrowser;
+    deriveOpen(
+      { store },
+      ["mounted"],
+      (open3) => mountedAs(open3) === open3 ? { mounted: open3 } : void 0
+    );
+    function openedFrom(focused) {
+      before = focused;
+      const selection = focused?.isContentEditable ? focused.ownerDocument.getSelection() : null;
+      caret = selection?.rangeCount && focused.contains(selection.anchorNode) ? readCaret(selection) : void 0;
+      const openerLayer = before && findLayer(before);
+      const openerTarget = openerLayer ? void 0 : lastClosed();
+      upstream = openerLayer?.returnTarget ?? (() => openerTarget);
+    }
+    let wasOpen = store.get().open;
+    store.subscribe(() => {
+      const { open: open3 } = store.get();
+      if (open3 === wasOpen) {
+        return;
+      }
+      wasOpen = open3;
+      if (open3) {
+        observer?.(true);
+        options.onOpenChange?.(true);
+        stopExit?.();
+        stopExit = void 0;
+        if (shown2) {
+          for (const part of [shown2.el, shown2.backdrop]) {
+            if (part) {
+              writeOpen(part, true);
+            }
+          }
+        }
+        focusPending = true;
+        enterPending = true;
+        returnMode = true;
+        const active22 = isBrowser ? activeElement() : null;
+        openedFrom(
+          active22 && active22 !== active22.ownerDocument.body ? active22 : void 0
+        );
+        const trigger2 = returnTrigger();
+        openedWithoutTrigger = opener === "imperative" || openedByKey && !!before && !findLayer(before) && !lastClosed() && !(trigger2 && composedContains(trigger2, before));
+        const exiting2 = !!shown2;
+        store.set({ mounted: true });
+        if (bound) {
+          if (exiting2) {
+            hide();
+          }
+          show();
+        } else if (!isBrowser) {
+          enterPending = false;
+          complete(true);
+        }
+        return;
+      }
+      const mode = behavior.movesFocus && returnMode;
+      returnMode = true;
+      focusPending = false;
+      enterPending = false;
+      opener = "imperative";
+      openedByKey = false;
+      const closed = observer?.(false);
+      const el = shown2?.el;
+      if (layer3) {
+        markClosed(returnTarget());
+      }
+      const from = upstream;
+      const range = caret;
+      caret = void 0;
+      if (!el || !isBrowser) {
+        options.onOpenChange?.(false, closed);
+        store.set({ mounted: false });
+        complete(false, closed);
+        return;
+      }
+      const active2 = activeElement();
+      const trigger = options.trigger();
+      const hadFocus = !active2 || active2 === el.ownerDocument.body || composedContains(el, active2) || !!layer3 && layerContains(layer3, active2) && !(trigger && composedContains(trigger, active2));
+      options.onOpenChange?.(false, closed);
+      bound?.config.onClose?.();
+      const order = layerCount();
+      const exiting = [el, ...shown2?.backdrop ? [shown2.backdrop] : []];
+      let left = exiting.length;
+      const stops = exiting.map((target) => {
+        writeOpen(target, false);
+        return animateOut(target, () => {
+          if (--left > 0) {
+            return;
+          }
+          stopExit = void 0;
+          store.set({ mounted: false });
+          hide();
+          complete(false, closed);
+        });
+      });
+      if (left > 0) {
+        stopExit = () => stops.forEach((stop2) => stop2());
+      }
+      releaseInert?.();
+      releaseInert = void 0;
+      releaseWatcher?.();
+      releaseWatcher = void 0;
+      if (!mode || !hadFocus) {
+        return;
+      }
+      if (mode === true) {
+        returnFocus(el, from, false, range);
+        const target = activeElement();
+        setTimeout(() => {
+          if (target && !target.isConnected && focusIsLost() && !openedSince(order)) {
+            returnFocus(el, from);
+          }
+        });
+        return;
+      }
+      if (mode === "unless-moved") {
+        queueMicrotask(() => {
+          const now4 = activeElement();
+          const moved = !!now4 && now4 !== el.ownerDocument.body && !composedContains(el, now4);
+          if (!moved && !openedSince(order)) {
+            returnFocus(el, from, false, range);
+          }
+        });
+        return;
+      }
+      const settle2 = () => {
+        off2();
+        clearTimeout(fallback);
+        setTimeout(() => {
+          const active22 = activeElement();
+          if (!active22 || active22 === el.ownerDocument.body) {
+            returnFocus(el, from, false, range);
+          }
+        });
+      };
+      const off2 = on(window, "pointerup", settle2, { capture: true });
+      const fallback = setTimeout(settle2, 1e3);
+    });
+    function returnChain(el, take, from = upstream, strict = false) {
+      const inherited = () => from(take, strict);
+      const nearby = () => neighbour(el, strict);
+      return openedWithoutTrigger ? [() => before, inherited, returnTrigger, nearby, options.trigger] : [returnTrigger, () => before, inherited, nearby, options.trigger];
+    }
+    let resolving = false;
+    function returnTarget(take = usable, strict = false) {
+      if (resolving) {
+        return;
+      }
+      resolving = true;
+      try {
+        return firstUsable(returnChain(shown2?.el, take, upstream, strict), take);
+      } finally {
+        resolving = false;
+      }
+    }
+    function neighbour(el, strict = false) {
+      const trigger = path[0]?.node;
+      if (trigger?.isConnected && !el?.contains(trigger)) {
+        for (const node of [
+          ...path.slice(1).map((step2) => step2.node),
+          trigger.ownerDocument.body
+        ]) {
+          const list = tabbables(node).filter(
+            (candidate) => !el?.contains(candidate)
+          );
+          const found2 = list.find(
+            (candidate) => isAfter(trigger, candidate) && !trigger.contains(candidate)
+          ) ?? list.filter((candidate) => isAfter(candidate, trigger)).pop();
+          if (found2) {
+            return found2;
+          }
+        }
+        return;
+      }
+      const index2 = path.findIndex(
+        (step2, i) => !step2.node.isConnected && path[i + 1]?.node.isConnected
+      );
+      if (index2 === -1) {
+        return;
+      }
+      const step = path[index2];
+      const next3 = step.next?.deref();
+      const previous = step.previous?.deref();
+      const parent = path[index2 + 1].node;
+      const inPlace = (sibling) => !!sibling?.isConnected && sibling.parentNode === parent;
+      const closed = inPlace(next3) ? next3.previousElementSibling === (step.previous ? previous : null) : !step.next && (step.previous ? inPlace(previous) && !previous.nextElementSibling : !parent.firstElementChild);
+      if (strict && !closed) {
+        return;
+      }
+      const from = (node, candidate) => node.contains(candidate) || isAfter(node, candidate);
+      const after = inPlace(next3) ? (candidate) => from(next3, candidate) : inPlace(previous) ? (candidate) => isAfter(previous, candidate) && !previous.contains(candidate) : (candidate) => from(parent, candidate);
+      for (const { node } of path.slice(index2 + 1)) {
+        const list = tabbables(node).filter(
+          (candidate) => !el?.contains(candidate)
+        );
+        const prior = inPlace(previous) ? list.filter(
+          (candidate) => !from(previous, candidate) || previous.contains(candidate)
+        ).pop() : void 0;
+        const found2 = list.find(after) ?? prior ?? list[0];
+        if (found2) {
+          return found2;
+        }
+      }
+    }
+    function returnFocus(el, from, strict = false, range, setting = options.finalFocus?.() ?? "trigger") {
+      if (setting === "none") {
+        return;
+      }
+      const take = (target) => {
+        if (!usable(target) || el.contains(target)) {
+          return false;
+        }
+        const selection = target.ownerDocument.getSelection();
+        const kept = range && target === before ? selection?.rangeCount && target.contains(selection.anchorNode) ? readCaret(selection) : range : void 0;
+        restoreFocus(target);
+        if (activeElement() !== target) {
+          return false;
+        }
+        if (kept && target.contains(kept.range.startContainer)) {
+          const { startContainer, startOffset, endContainer, endOffset } = kept.range;
+          if (kept.backward) {
+            selection?.setBaseAndExtent(
+              endContainer,
+              endOffset,
+              startContainer,
+              startOffset
+            );
+          } else {
+            selection?.setBaseAndExtent(
+              startContainer,
+              startOffset,
+              endContainer,
+              endOffset
+            );
+          }
+        }
+        return true;
+      };
+      const chain = returnChain(el, take, from, strict);
+      if (setting !== "trigger") {
+        chain.unshift(() => resolveTarget(setting, el.ownerDocument));
+      }
+      firstUsable(chain, take);
+    }
+    function initialFocus(resolve3) {
+      if (!focusPending || !shown2 || !store.get().open || !behavior.movesFocus) {
+        return;
+      }
+      focusPending = false;
+      const plan = opener === "initial" && behavior.focusOnMount ? "auto" : initialFocusPlan(opener);
+      if (plan === "none") {
+        return;
+      }
+      const run7 = () => {
+        if (!shown2 || !store.get().open) {
+          return;
+        }
+        const target = plan === "popup" ? shown2.el : resolve3?.();
+        if (!target) {
+          return;
+        }
+        moveFocus(target);
+        if (!shown2 || !store.get().open) {
+          return;
+        }
+        const active2 = activeElement();
+        if (!active2 || !composedContains(target, active2) && !composedContains(shown2.el, active2)) {
+          moveFocus(shown2.el);
+          return;
+        }
+        selectFilled(target);
+      };
+      if (openedOnPress) {
+        requestAnimationFrame(() => {
+          const active2 = activeElement();
+          if (!shown2 || !active2 || !composedContains(shown2.el, active2)) {
+            run7();
+          }
+        });
+      } else {
+        run7();
+      }
+    }
+    function attach3(el, config) {
+      const cleanups = [];
+      const trigger = options.trigger();
+      const host = config.host?.() ?? el;
+      if (opener === "initial" && !before) {
+        const active2 = activeElement();
+        openedFrom(
+          active2 && active2 !== active2.ownerDocument.body && !composedContains(el, active2) ? active2 : void 0
+        );
+      }
+      el.removeAttribute("hidden");
+      host.removeAttribute("hidden");
+      const backdrop = shown2?.backdrop;
+      if (backdrop) {
+        const stop2 = showBackdrop(backdrop, config.inline);
+        cleanups.push(() => {
+          stop2();
+          hideBackdrop(backdrop);
+        });
+      }
+      if (!config.inline) {
+        host.setAttribute("popover", "manual");
+        try {
+          host.showPopover();
+        } catch {
+        }
+      }
+      if (config.position && options.position) {
+        const placement2 = options.position(
+          () => config.anchor?.() ?? options.trigger(),
+          el,
+          config.position
+        );
+        place4 = placement2.place;
+        checkPlacement = placement2.follow;
+        cleanups.push(placement2, () => place4 = checkPlacement = void 0);
+        if (config.rendered) {
+          cleanups.push(config.rendered(placement2.follow));
+        }
+      }
+      if (!config.inline && !supportsTopLayer() && !host.style.zIndex) {
+        host.style.zIndex = "2147483000";
+      }
+      cleanups.push(
+        animateIn(
+          el,
+          enterPending ? () => {
+            enterPending = false;
+            complete(true);
+          } : void 0
+        )
+      );
+      trackInput();
+      let modal = options.modal();
+      const blur = behavior.blur;
+      const persistent2 = options.persistent?.() ?? [];
+      const pressedBackdrop = (target, event) => target === el && !!event && "clientX" in event && outsideBox(
+        { x: event.clientX, y: event.clientY },
+        el.getBoundingClientRect()
+      );
+      const returnsTo = returnTrigger() ?? (!trigger && before?.isConnected ? before : void 0);
+      if (returnsTo || !trigger) {
+        path = [];
+      }
+      for (let node = returnsTo ?? null; node && node !== el.ownerDocument.body; node = node.parentElement) {
+        const { nextElementSibling: next3, previousElementSibling: previous } = node;
+        path.push({
+          node,
+          next: next3 && new WeakRef(next3),
+          previous: previous && new WeakRef(previous)
+        });
+      }
+      const own = {
+        parent: options.parent?.() ?? (trigger && findLayer(trigger)),
+        active: () => store.get().open,
+        exiting: () => !store.get().open && store.get().mounted,
+        modal: modal.consumeOutsidePress,
+        blocking: typeof behavior.blocking === "function" ? behavior.blocking(modal) : behavior.blocking,
+        outsidePress: behavior.outsidePress,
+        shield: behavior.shield,
+        component: options.owner?.component,
+        id: options.owner?.id,
+        el,
+        contains: (target, event) => el.contains(target) && !pressedBackdrop(target, event) || persistent2.some((node) => node.contains(target)) || (options.contains ? options.contains(target, event) : !!options.trigger()?.contains(target)),
+        overBackdrop: (x, y) => !!shown2?.backdrop && !outsideBox({ x, y }, shown2.backdrop.getBoundingClientRect()) && outsideBox({ x, y }, el.getBoundingClientRect()),
+        returnTarget,
+        onOutsidePress: (event) => {
+          const target = event.composedPath()[0];
+          options.close("outside-press", {
+            event,
+            focus: outsidePressFocus({
+              type: event.type,
+              focusable: !!target?.closest?.(focusableSelector),
+              consumed: modal.consumeOutsidePress
+            })
+          });
+        },
+        onEscape: (event) => {
+          event.preventDefault();
+          if (options.onEscape) {
+            options.onEscape(event);
+          } else {
+            options.close("escape-key", { event, focus: true });
+          }
+        },
+        onBlur: blur === "never" ? void 0 : blur === "always" ? (event) => options.close("window-blur", { event, focus: false }) : (
+          // A click into an iframe never reaches the page.
+          ((event) => setTimeout(() => {
+            const active2 = focusedFrom(el) ?? el.ownerDocument.activeElement;
+            if (active2?.tagName === "IFRAME" && !el.contains(active2)) {
+              options.close("focus-out", { event, focus: false });
+            }
+          }))
+        )
+      };
+      layer3 = own;
+      layerParts.set(own, [el, ...backdrop ? [backdrop] : []]);
+      cleanups.push(pushLayer(own));
+      showsAgain.set(own, {
+        inside: (outer) => outer.contains(el) || !!trigger && outer.contains(trigger),
+        again: () => {
+          const focused = activeElement();
+          hide();
+          for (const part of [host, backdrop]) {
+            try {
+              part?.hidePopover();
+            } catch {
+            }
+          }
+          show();
+          if (focused && focused !== activeElement()) {
+            ;
+            focused.focus({ preventScroll: true });
+          }
+        }
+      });
+      if (modal.inertAndLock) {
+        freezing.add(own);
+      }
+      for (const onShow of [options.onShow, config.onShow]) {
+        const cleanup = onShow?.(own);
+        if (cleanup) {
+          cleanups.push(cleanup);
+        }
+      }
+      let releaseLock;
+      let releaseOwnInert;
+      let pendingFreeze;
+      const freezePage = () => {
+        const keep3 = [
+          el,
+          ...shown2?.backdrop ? [shown2.backdrop] : [],
+          ...persistent2
+        ];
+        if (trigger && behavior.keepTrigger) {
+          keep3.push(trigger);
+        }
+        for (const layer22 of activeLayers()) {
+          if (layer22 !== own && above(layer22, own)) {
+            keep3.push(...layerParts.get(layer22) ?? []);
+          }
+        }
+        releaseLock = lockScroll(el.ownerDocument, el);
+        const inert = inertOutside(keep3);
+        own.keep = inert.keep;
+        releaseInert = releaseOwnInert = inert;
+      };
+      const thawPage = () => {
+        pendingFreeze?.();
+        releaseOwnInert?.();
+        releaseLock?.();
+        if (releaseInert === releaseOwnInert) {
+          releaseInert = void 0;
+        }
+        releaseOwnInert = releaseLock = own.keep = void 0;
+      };
+      if (modal.inertAndLock) {
+        pendingFreeze = afterPaint(() => {
+          pendingFreeze = void 0;
+          if (!store.get().open) {
+            return;
+          }
+          const focused = activeElement();
+          freezePage();
+          if (tabMode() === "trap" && focused && !usable(focused)) {
+            focusPending = true;
+            initialFocus(config.initialFocus);
+          }
+        });
+      }
+      remodal = () => {
+        const next3 = options.modal();
+        own.modal = next3.consumeOutsidePress;
+        own.blocking = typeof behavior.blocking === "function" ? behavior.blocking(next3) : behavior.blocking;
+        if (next3.inertAndLock) {
+          freezing.add(own);
+        } else {
+          freezing.delete(own);
+        }
+        if (next3.inertAndLock && !modal.inertAndLock && store.get().open) {
+          freezePage();
+        } else if (!next3.inertAndLock && modal.inertAndLock) {
+          thawPage();
+        }
+        modal = next3;
+      };
+      cleanups.push(thawPage, () => remodal = void 0);
+      const beneath = new Set(activeLayers());
+      for (let up = own.parent; up; up = up.parent) {
+        beneath.add(up);
+      }
+      beneath.delete(own);
+      for (const layer22 of beneath) {
+        if (layer22.keep && above(own, layer22)) {
+          for (const part of [el, ...backdrop ? [backdrop] : []]) {
+            cleanups.push(layer22.keep(part));
+          }
+        }
+      }
+      if (tabMode() === "flow" && behavior.dismissOnFocusLoss) {
+        let press2;
+        cleanups.push(
+          on(
+            el.ownerDocument,
+            "mousedown",
+            (event) => {
+              press2 = event;
+              setTimeout(() => {
+                if (press2 === event) {
+                  press2 = void 0;
+                }
+              });
+            },
+            { capture: true }
+          ),
+          on(el.ownerDocument, "focusin", (event) => {
+            const target = focusedFrom(el) ?? event.target;
+            if (!store.get().open || layerContains(own, target)) {
+              return;
+            }
+            if (press2 && own.contains(target, press2)) {
+              return;
+            }
+            options.close("focus-out", { event, focus: false });
+          })
+        );
+      }
+      cleanups.push(guardFrames(el, () => tabMode() === "trap"));
+      if (behavior.closeWatcher) {
+        const stop2 = watchClose(
+          (event) => options.close("back", { event, focus: true })
+        );
+        if (stop2) {
+          releaseWatcher = stop2;
+          cleanups.push(() => {
+            stop2();
+            if (releaseWatcher === stop2) {
+              releaseWatcher = void 0;
+            }
+          });
+        }
+      }
+      const onSubmit = (event) => {
+        const form = event.target;
+        const submitter = event.submitter;
+        const method = submitter?.getAttribute("formmethod") ?? form.getAttribute("method");
+        if (method?.toLowerCase() !== "dialog" || findLayer(form) !== own) {
+          return;
+        }
+        event.preventDefault();
+        options.close("close-press", {
+          event,
+          focus: true,
+          returnValue: submitter?.value || void 0
+        });
+      };
+      el.addEventListener("submit", onSubmit);
+      cleanups.push(() => el.removeEventListener("submit", onSubmit));
+      if (store.get().open && !focusPending && tabMode() === "trap" && focusIsLost()) {
+        focusPending = true;
+      }
+      for (const other of activeLayers()) {
+        const shows = showsAgain.get(other);
+        if (other !== own && shows?.inside(el)) {
+          shows.again();
+        }
+      }
+      queueMicrotask(() => initialFocus(config.initialFocus));
+      return () => {
+        cleanups.forEach((cleanup) => cleanup());
+        if (layer3 === own) {
+          layer3 = void 0;
+        }
+        if (!store.get().mounted && !config.inline) {
+          try {
+            host.hidePopover();
+          } catch {
+          }
+        }
+      };
+    }
+    function show() {
+      if (!bound || shown2) {
+        return;
+      }
+      const { el, config } = bound;
+      shown2 = { el, cleanup: () => {
+      }, backdrop: config.backdrop?.() };
+      shown2.cleanup = attach3(el, config);
+    }
+    function showBackdrop(backdrop, inline = false) {
+      backdrop.removeAttribute("hidden");
+      if (inline) {
+        return animateIn(backdrop);
+      }
+      backdrop.setAttribute("popover", "manual");
+      try {
+        backdrop.showPopover();
+      } catch {
+      }
+      if (!supportsTopLayer() && !backdrop.style.zIndex) {
+        backdrop.style.zIndex = "2147483000";
+      }
+      return animateIn(backdrop);
+    }
+    function hideBackdrop(backdrop) {
+      if (!store.get().mounted) {
+        try {
+          backdrop.hidePopover();
+        } catch {
+        }
+      }
+    }
+    function hide() {
+      if (!shown2) {
+        return;
+      }
+      const { cleanup } = shown2;
+      shown2 = void 0;
+      cleanup();
+    }
+    function keydown(event) {
+      if (event.key === "Escape" && layer3) {
+        return escapeLayer(layer3, event);
+      }
+      const popup = shown2?.el;
+      if (event.key !== "Tab" || !popup) {
+        return;
+      }
+      const mode = tabMode();
+      if (mode === "native") {
+        return;
+      }
+      if (mode === "close") {
+        return options.close("focus-out", { event, focus: false });
+      }
+      const list = tabbables(popup);
+      const stops = composedTabbables(popup);
+      const first2 = stops[0];
+      const last = stops.at(-1);
+      const active2 = activeElement();
+      const atStart = !first2 || active2 === first2 || active2 === popup;
+      const atEnd = !last || active2 === last;
+      const ahead2 = mode === "trap" ? positiveTabStops(list, popup) : [];
+      if (ahead2.length) {
+        const order = [...ahead2, ...list.filter((el) => !ahead2.includes(el))];
+        const index2 = order.indexOf(active2);
+        const next3 = active2 === popup ? order.at(event.shiftKey ? -1 : 0) : order.at((index2 + (event.shiftKey ? -1 : 1)) % order.length);
+        const crossing = ahead2.includes(active2) || !!next3 && ahead2.includes(next3);
+        const shadow = active2?.shadowRoot;
+        const entersShadow = !event.shiftKey && !!shadow && tabbables(shadow).length > 0;
+        if (active2 !== popup && (index2 < 0 || !crossing || entersShadow)) {
+          return;
+        }
+        event.preventDefault();
+        next3?.focus({ preventScroll: true });
+        return;
+      }
+      if (mode === "trap") {
+        if (event.shiftKey ? atStart : atEnd) {
+          event.preventDefault();
+          ((event.shiftKey ? last : first2) ?? popup).focus({
+            preventScroll: true
+          });
+          return;
+        }
+        const index2 = list.indexOf(active2);
+        const next3 = index2 < 0 ? void 0 : list[index2 + (event.shiftKey ? -1 : 1)];
+        const group = next3 && !next3.checked ? radioGroup(next3) : [];
+        if (group.some((radio) => radio.checked) && !group.includes(active2)) {
+          event.preventDefault();
+          next3?.focus({ preventScroll: true });
+          return;
+        }
+        setTimeout(() => {
+          const now4 = activeElement(popup.ownerDocument);
+          if (shown2?.el === popup && !(now4 && (composedContains(popup, now4) || !!layer3 && layerContains(layer3, now4)))) {
+            ;
+            ((event.shiftKey ? last : first2) ?? popup).focus({
+              preventScroll: true
+            });
+          }
+        });
+        return;
+      }
+      const trigger = options.trigger() ?? (before?.isConnected ? before : void 0);
+      if (!trigger) {
+        return;
+      }
+      if (event.shiftKey && atStart) {
+        event.preventDefault();
+        trigger.focus({ preventScroll: true });
+      } else if (!event.shiftKey && atEnd) {
+        const next3 = nextTabbable(trigger, popup);
+        if (!next3) {
+          return;
+        }
+        event.preventDefault();
+        next3.focus();
+      }
+    }
+    return {
+      // Call from the content slot's `bind`. Content kept mounted binds while
+      // closed and shows when the popup opens. Vue sets refs on a client-only
+      // mount before the app is in the document, and a disconnected popup can't
+      // be shown, so it waits for that.
+      bind(el, config = {}) {
+        let cancelled = false;
+        const unregister = registerPopupElement(el);
+        const start4 = () => {
+          bound = { el, config };
+          if (store.get().mounted) {
+            if (shown2 && shown2.el !== el) {
+              hide();
+            }
+            show();
+          }
+        };
+        if (el.isConnected) {
+          start4();
+        } else {
+          queueMicrotask(() => {
+            if (!cancelled && el.isConnected) {
+              start4();
+            }
+          });
+        }
+        return () => {
+          cancelled = true;
+          const setting = options.finalFocus?.() ?? "trigger";
+          unregister();
+          if (bound?.el !== el) {
+            return;
+          }
+          bound = void 0;
+          if (shown2?.el === el) {
+            const active2 = activeElement();
+            const held3 = store.get().open && behavior.movesFocus && (!active2 || active2 === el.ownerDocument.body || composedContains(el, active2));
+            const from = upstream;
+            hide();
+            if (held3) {
+              const range = caret;
+              caret = void 0;
+              queueMicrotask(() => {
+                if (!bound && !el.isConnected && focusIsLost()) {
+                  returnFocus(el, from, true, range, setting);
+                }
+              });
+            }
+          }
+        };
+      },
+      // Call from the content's keydown, for keys from this popup only.
+      keydown,
+      // Call from the trigger's keydown. Tab from the trigger enters an open
+      // flowing popup, even when it renders somewhere else in the document.
+      triggerKeydown(event) {
+        const popup = shown2?.el;
+        if (event.key !== "Tab" || event.shiftKey || !popup || !store.get().open) {
+          return;
+        }
+        if (tabMode() !== "flow") {
+          return;
+        }
+        event.preventDefault();
+        (composedTabbables(popup)[0] ?? popup).focus({ preventScroll: true });
+      },
+      // Call before opening, with how and from what event.
+      opening(by, event) {
+        opener = by;
+        openedOnPress = event?.type === "pointerdown";
+        openedByKey = event?.type === "keydown";
+      },
+      opener: () => opener,
+      // For the popup's control only: hears every open and close first, from any
+      // source, and returns why a close happened. A second call replaces the first.
+      observe(listener2) {
+        observer = listener2;
+      },
+      // Asks the component to close, returning focus, like a sheet swiped away.
+      requestClose: (reason, event) => options.close(reason, { event, focus: true }),
+      // Where focus goes on the next close. Reset after every close, and on open.
+      returnFocus(mode) {
+        returnMode = mode;
+      },
+      // Runs the component's initial focus now, like when a controller asks an open popup.
+      initialFocus,
+      // Places the shown popup again now, without animating, like once its size is known.
+      place: () => place4?.(),
+      // Checks the shown popup's placement without starting it over, like when
+      // its arrow binds late, so an animation it runs goes on.
+      checkPlacement: () => checkPlacement?.(),
+      // Applies `modal` again while shown, after it changed, like a sheet
+      // crossing the snap point above which it's modal. Focus doesn't move.
+      updateModal: () => remodal?.(),
+      layer: () => layer3,
+      element: () => shown2?.el,
+      // For a component whose state the layer reads through a lens, which
+      // derives `mounted` with a controlled `open` itself.
+      mountedAs,
+      // Call from a backdrop's `bind`. A backdrop that binds after its popup
+      // has shown goes into the top layer, and the popup goes back above it.
+      // Returns a cleanup.
+      backdrop(backdrop) {
+        if (!shown2 || shown2.backdrop === backdrop) {
+          return () => {
+          };
+        }
+        const { el } = shown2;
+        const host = bound?.config.host?.() ?? el;
+        const inline = !!bound?.config.inline;
+        shown2.backdrop = backdrop;
+        const stop2 = showBackdrop(backdrop, inline);
+        const active2 = activeElement();
+        if (!inline) {
+          try {
+            host.hidePopover();
+            host.showPopover();
+          } catch {
+          }
+        }
+        if (active2 && active2 !== activeElement()) {
+          active2.focus({ preventScroll: true });
+        }
+        const release3 = layer3?.keep?.(backdrop);
+        return () => {
+          release3?.();
+          stop2();
+          if (shown2?.backdrop === backdrop) {
+            shown2.backdrop = void 0;
+          }
+          hideBackdrop(backdrop);
+        };
+      }
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/modal-attribute.js
+  function pointerModalAttribute(attribute2) {
+    if (attribute2 === null) {
+      return void 0;
+    }
+    if (attribute2 === "false") {
+      return false;
+    }
+    if (attribute2 === "pointer") {
+      return "pointer";
+    }
+    return true;
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/anchoring.js
+  init_sides();
+  var supported;
+  function supportsAnchoring() {
+    supported ??= typeof CSS !== "undefined" && typeof CSS.supports === "function" && [
+      "position-anchor: --a",
+      "position-try-fallbacks: flip-y",
+      "position-visibility: always"
+    ].every((declaration) => CSS.supports(declaration));
+    return supported;
+  }
+  var fillsLayoutViewport = (viewport) => {
+    const root = document.documentElement;
+    return !viewport.x && !viewport.y && Math.abs(viewport.width - root.clientWidth) < 1 && Math.abs(viewport.height - root.clientHeight) < 1;
+  };
+  function anchorable(anchor, shown2, el, style, viewport) {
+    if (!supportsAnchoring() || anchor.getRootNode() !== el.getRootNode() || !(shown2.width || shown2.height) || !fillsLayoutViewport(viewport)) {
+      return false;
+    }
+    const moves2 = (durations) => durations.split(",").some((duration) => parseFloat(duration) > 0);
+    return !moves2(style.transitionDuration) && (style.animationName === "none" || !moves2(style.animationDuration));
+  }
+  function anchorStyles(name2, side, align, options, size6) {
+    const { sideOffset, alignOffset, collisionPadding: padding2 } = options;
+    const vertical = side === "top" || side === "bottom";
+    const [start4, end2] = vertical ? ["left", "right"] : ["top", "bottom"];
+    const length2 = vertical ? size6.width : size6.height;
+    const ideal = align === "start" ? `anchor(${start4}) + ${alignOffset}px` : align === "end" ? `anchor(${end2}) - ${length2 + alignOffset}px` : `anchor(center) - ${length2 / 2 - alignOffset}px`;
+    const facing = opposite[side];
+    return {
+      // Whole pixels, so text inside renders the same each time.
+      [facing]: `round(anchor(${side}), 1px)`,
+      [side]: "auto",
+      [`margin-${facing}`]: `${sideOffset}px`,
+      [`margin-${side}`]: `${padding2}px`,
+      [start4]: `round(min(max(${ideal}, min(${padding2}px, anchor(${end2}))), max(100% - ${length2 + padding2}px, anchor(${start4}) - ${length2}px)), 1px)`,
+      "position-anchor": name2,
+      "position-try-fallbacks": vertical ? "flip-y" : "flip-x",
+      // Its initial value hides a popup whose anchor is scrolled out of view.
+      "position-visibility": "always"
+    };
+  }
+  var names = /* @__PURE__ */ new WeakMap();
+  var named = globalThis[/* @__PURE__ */ Symbol.for("ui-sdk.anchor-names@1")] ??= { count: 0 };
+  function nameAnchor(anchor) {
+    let name2 = names.get(anchor);
+    if (!name2) {
+      name2 = `--ui-anchor-${++named.count}`;
+      names.set(anchor, name2);
+    }
+    const own = anchor.style.getPropertyValue("anchor-name");
+    if (!own.split(",").some((part) => part.trim() === name2)) {
+      const current2 = getComputedStyle(anchor).getPropertyValue("anchor-name");
+      anchor.style.setProperty(
+        "anchor-name",
+        current2 && current2 !== "none" ? `${current2}, ${name2}` : name2
+      );
+    }
+    return name2;
+  }
+  function unnameAnchor(anchor) {
+    const name2 = names.get(anchor);
+    const rest = anchor.style.getPropertyValue("anchor-name").split(",").map((part) => part.trim()).filter((part) => part && part !== name2);
+    if (rest.length) {
+      anchor.style.setProperty("anchor-name", rest.join(", "));
+    } else {
+      anchor.style.removeProperty("anchor-name");
+    }
+    if (!anchor.getAttribute("style")) {
+      anchor.removeAttribute("style");
+    }
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/moves.js
+  var wakers = /* @__PURE__ */ new Map();
+  var idle = () => {
+  };
+  var unlisten = idle;
+  var wakeOutside = (event) => wakers.forEach(
+    (popup, wake2) => event.target instanceof Node && popup?.contains(event.target) || wake2()
+  );
+  var wakeOnChanges = (records) => wakers.forEach(
+    (popup, wake2) => records.some(
+      (record2) => record2.attributeName != "aria-activedescendant" && !popup?.contains(record2.target)
+    ) && wake2()
+  );
+  function listen2() {
+    const listening = new AbortController();
+    const options = { capture: true, passive: true, signal: listening.signal };
+    const targets = [
+      // Pointer moves and focus can change layout through `:hover` and `:focus`
+      // styles, and typing through fields that grow with their text. A
+      // transition starts after its delay.
+      [
+        document,
+        [
+          "scroll",
+          "load",
+          "input",
+          "pointermove",
+          "focusin",
+          "transitionstart",
+          "animationstart"
+        ]
+      ],
+      [window, ["resize"]],
+      // Pinch zoom moves the visual viewport without resizing the window.
+      [window.visualViewport, ["resize", "scroll"]],
+      [document.fonts, ["loadingdone"]]
+    ];
+    for (const [target, types] of targets) {
+      for (const type of types) {
+        target?.addEventListener(type, wakeOutside, options);
+      }
+    }
+    const changes = new MutationObserver(wakeOnChanges);
+    changes.observe(document, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      characterData: true
+    });
+    return () => {
+      listening.abort();
+      changes.disconnect();
+    };
+  }
+  var roots = /* @__PURE__ */ new Map();
+  function listenIn2(root) {
+    const listening = new AbortController();
+    const options = { capture: true, passive: true, signal: listening.signal };
+    for (const type of ["scroll", "load", "transitionstart", "animationstart"]) {
+      root.addEventListener(type, wakeOutside, options);
+    }
+    const changes = new MutationObserver(wakeOnChanges);
+    changes.observe(root, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      characterData: true
+    });
+    return () => {
+      listening.abort();
+      changes.disconnect();
+    };
+  }
+  function shadowRootsAround(node) {
+    const found2 = [];
+    for (let at = node; at; ) {
+      if (at.nodeType === 11 && "host" in at) {
+        found2.push(at);
+        at = at.host;
+      } else {
+        at = at.assignedSlot ?? at.parentNode;
+      }
+    }
+    return found2;
+  }
+  function watchShadowRoots(shadowRoots) {
+    const watched2 = [...shadowRoots];
+    for (const root of watched2) {
+      const entry = roots.get(root) ?? { count: 0, stop: listenIn2(root) };
+      entry.count++;
+      roots.set(root, entry);
+    }
+    return () => {
+      for (const root of watched2.splice(0)) {
+        const entry = roots.get(root);
+        if (--entry.count) {
+          continue;
+        }
+        entry.stop();
+        roots.delete(root);
+      }
+    };
+  }
+  function watchMoves(wake2, popup) {
+    if (!wakers.size) {
+      unlisten = listen2();
+    }
+    const sizes = typeof ResizeObserver == "function" ? new ResizeObserver(wake2) : void 0;
+    if (popup) {
+      sizes?.observe(popup);
+    }
+    wakers.set(wake2, sizes && popup);
+    return () => {
+      sizes?.disconnect();
+      wakers.delete(wake2);
+      if (wakers.size) {
+        return;
+      }
+      unlisten();
+      unlisten = idle;
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/platform/position.js
+  init_sides();
+  init_style();
+  function renderedRect(el) {
+    let rendered3 = el;
+    if (!el.getClientRects().length) {
+      if (getComputedStyle(el).display !== "contents") {
+        return void 0;
+      }
+      rendered3 = el.ownerDocument.createRange();
+      rendered3.selectNodeContents(el);
+      if (!rendered3.getClientRects().length) {
+        return void 0;
+      }
+    }
+    const { x, y, width: width2, height } = rendered3.getBoundingClientRect();
+    return { x, y, width: width2, height };
+  }
+  function anchorRect(anchor) {
+    const rect = "getBoundingClientRect" in anchor ? anchor.getBoundingClientRect() : { width: 0, height: 0, ...anchor };
+    return {
+      x: rect.x,
+      y: rect.y,
+      width: rect.width,
+      height: rect.height,
+      left: rect.x,
+      top: rect.y,
+      right: rect.x + rect.width,
+      bottom: rect.y + rect.height
+    };
+  }
+  var isVertical = (side) => side === "top" || side === "bottom";
+  function place(anchor, size6, side, align, options) {
+    const { sideOffset, alignOffset } = options;
+    const vertical = side === "top" || side === "bottom";
+    let x = 0;
+    let y = 0;
+    if (side === "bottom") {
+      y = anchor.y + anchor.height + sideOffset;
+    }
+    if (side === "top") {
+      y = anchor.y - size6.height - sideOffset;
+    }
+    if (side === "right") {
+      x = anchor.x + anchor.width + sideOffset;
+    }
+    if (side === "left") {
+      x = anchor.x - size6.width - sideOffset;
+    }
+    if (vertical) {
+      if (align === "start") {
+        x = anchor.x + alignOffset;
+      }
+      if (align === "center") {
+        x = anchor.x + anchor.width / 2 - size6.width / 2 + alignOffset;
+      }
+      if (align === "end") {
+        x = anchor.x + anchor.width - size6.width - alignOffset;
+      }
+    } else {
+      if (align === "start") {
+        y = anchor.y + alignOffset;
+      }
+      if (align === "center") {
+        y = anchor.y + anchor.height / 2 - size6.height / 2 + alignOffset;
+      }
+      if (align === "end") {
+        y = anchor.y + anchor.height - size6.height - alignOffset;
+      }
+    }
+    return { x, y };
+  }
+  function overflow(side, point, size6, viewport, padding2) {
+    if (side === "bottom") {
+      return point.y + size6.height - (viewport.y + viewport.height - padding2);
+    }
+    if (side === "top") {
+      return viewport.y + padding2 - point.y;
+    }
+    if (side === "right") {
+      return point.x + size6.width - (viewport.x + viewport.width - padding2);
+    }
+    return viewport.x + padding2 - point.x;
+  }
+  function available(side, anchor, viewport, options) {
+    const { sideOffset, collisionPadding: padding2 } = options;
+    const height = side === "bottom" ? viewport.y + viewport.height - padding2 - (anchor.y + anchor.height + sideOffset) : side === "top" ? anchor.y - sideOffset - padding2 - viewport.y : viewport.height - padding2 * 2;
+    const width2 = side === "right" ? viewport.x + viewport.width - padding2 - (anchor.x + anchor.width + sideOffset) : side === "left" ? anchor.x - sideOffset - padding2 - viewport.x : viewport.width - padding2 * 2;
+    return { width: Math.max(0, width2), height: Math.max(0, height) };
+  }
+  var physicalAlign = (side, align, rtl = false) => rtl && isVertical(side) && align !== "center" ? align === "start" ? "end" : "start" : align;
+  var clamp = (value3, min5, max6) => Math.min(Math.max(value3, min5), Math.max(min5, max6));
+  function computePlacement(anchor, size6, visible, placement2) {
+    const viewport = { x: 0, y: 0, ...visible };
+    const options = {
+      ...placement2,
+      side: physicalSide(placement2.side, placement2.rtl)
+    };
+    const align = physicalAlign(options.side, options.align, options.rtl);
+    let side = options.side;
+    let point = place(anchor, size6, side, align, options);
+    const over = overflow(side, point, size6, viewport, options.collisionPadding);
+    if (over > 0) {
+      const other = opposite[side];
+      const otherPoint = place(anchor, size6, other, align, options);
+      if (overflow(other, otherPoint, size6, viewport, options.collisionPadding) < over) {
+        side = other;
+        point = otherPoint;
+      }
+    }
+    const padding2 = options.collisionPadding;
+    const room = available(side, anchor, viewport, options);
+    let inside = false;
+    if (overflow(side, point, size6, viewport, padding2) > 0) {
+      if ((side === "top" || side === "bottom") && size6.height && (anchor.height >= size6.height || options.inside)) {
+        inside = true;
+        point.y = clamp(
+          clamp(
+            point.y,
+            viewport.y + padding2,
+            viewport.y + viewport.height - size6.height - padding2
+          ),
+          anchor.y,
+          anchor.y + anchor.height - size6.height
+        );
+        room.height = Math.max(0, viewport.height - padding2 * 2);
+      } else if ((side === "left" || side === "right") && size6.width && (anchor.width >= size6.width || options.inside)) {
+        inside = true;
+        point.x = clamp(
+          clamp(
+            point.x,
+            viewport.x + padding2,
+            viewport.x + viewport.width - size6.width - padding2
+          ),
+          anchor.x,
+          anchor.x + anchor.width - size6.width
+        );
+        room.width = Math.max(0, viewport.width - padding2 * 2);
+      }
+    }
+    if (side === "top" || side === "bottom") {
+      const x = clamp(
+        point.x,
+        viewport.x + padding2,
+        viewport.x + viewport.width - size6.width - padding2
+      );
+      point.x = x === point.x ? x : clamp(x, anchor.x - size6.width, anchor.x + anchor.width);
+    } else {
+      const y = clamp(
+        point.y,
+        viewport.y + padding2,
+        viewport.y + viewport.height - size6.height - padding2
+      );
+      point.y = y === point.y ? y : clamp(y, anchor.y - size6.height, anchor.y + anchor.height);
+    }
+    return {
+      ...point,
+      side,
+      align: options.align,
+      available: room,
+      inside
+    };
+  }
+  var stillFrames = 3;
+  var slowCheck = 500;
+  var roomVariables = ["--available-height", "--available-width"];
+  var roomRegistered = false;
+  function preparePosition() {
+    if (roomRegistered) {
+      return;
+    }
+    roomRegistered = true;
+    ahead(() => registerUninherited(roomVariables));
+  }
+  function createWriter(el) {
+    const written2 = /* @__PURE__ */ new Map();
+    const changed = (name2, value3) => {
+      if (written2.get(name2) === value3) {
+        return false;
+      }
+      written2.set(name2, value3);
+      return true;
+    };
+    return {
+      style(name2, value3) {
+        if (changed(`style:${name2}`, value3)) {
+          el.style.setProperty(name2, value3);
+        }
+      },
+      attribute(name2, value3) {
+        if (!changed(name2, value3)) {
+          return;
+        }
+        if (value3 === null) {
+          el.removeAttribute(name2);
+        } else {
+          el.setAttribute(name2, value3);
+        }
+      },
+      reset: () => written2.clear()
+    };
+  }
+  function visibleViewport() {
+    const visual = window.visualViewport;
+    return {
+      x: visual?.offsetLeft ?? 0,
+      y: visual?.offsetTop ?? 0,
+      width: visual?.width ?? document.documentElement.clientWidth,
+      height: visual?.height ?? document.documentElement.clientHeight
+    };
+  }
+  function position(anchorOrGetter, el, optionsOrGetter = {}) {
+    const read2 = () => typeof optionsOrGetter === "function" ? optionsOrGetter() : optionsOrGetter;
+    const anchorOf = () => typeof anchorOrGetter === "function" ? anchorOrGetter() : anchorOrGetter;
+    const resolve3 = (options) => ({
+      side: options.side ?? "bottom",
+      align: options.align ?? "start",
+      sideOffset: Number(options.sideOffset ?? 4),
+      alignOffset: Number(options.alignOffset ?? 0),
+      collisionPadding: Number(options.collisionPadding ?? 8)
+    });
+    registerUninherited(roomVariables);
+    Object.assign(el.style, {
+      position: "fixed",
+      inset: "auto",
+      margin: "0",
+      left: "0",
+      top: "0"
+    });
+    const popup = createWriter(el);
+    const style = getComputedStyle(el);
+    let arrowWriter;
+    let last = "";
+    let insideAt = "";
+    let placed = false;
+    let unwatched = false;
+    let stopped = false;
+    let watchedRoots = [];
+    let unwatchRoots = () => {
+    };
+    let decided = false;
+    let anchoring;
+    let anchoredAt = { left: "0", top: "0" };
+    let lastAnchorBox;
+    const anchoredStyles = /* @__PURE__ */ new Set();
+    function unanchor(at = { left: "0", top: "0" }) {
+      if (anchoring) {
+        unnameAnchor(anchoring.anchor);
+      }
+      anchoring = void 0;
+      for (const name2 of anchoredStyles) {
+        popup.style(name2, "");
+      }
+      anchoredStyles.clear();
+      last = "";
+      popup.style("inset", "auto");
+      popup.style("margin", "0");
+      popup.style("left", at.left);
+      popup.style("top", at.top);
+    }
+    function update2() {
+      if (stopped) {
+        return false;
+      }
+      const options = read2();
+      const resolved = resolve3(options);
+      const arrowPadding = Number(options.arrowPadding ?? 6);
+      const anchor = anchorOf();
+      if (!anchor) {
+        return false;
+      }
+      const node = "nodeType" in anchor ? anchor : void 0;
+      const shown2 = node && renderedRect(node);
+      if (node && placed && (!node.isConnected || !shown2)) {
+        if (anchoring) {
+          unanchor(anchoredAt);
+        }
+        return false;
+      }
+      const around = node ? shadowRootsAround(node) : [];
+      if (around.length !== watchedRoots.length || around.some((root, index2) => root !== watchedRoots[index2])) {
+        unwatchRoots();
+        watchedRoots = around;
+        unwatchRoots = watchShadowRoots(around);
+      }
+      unwatched = !node && "getBoundingClientRect" in anchor;
+      const viewport = visibleViewport();
+      if (anchoring && (node !== anchoring.anchor || !fillsLayoutViewport(viewport))) {
+        unanchor();
+      }
+      if (!decided) {
+        decided = true;
+        if (node && shown2 && anchorable(node, shown2, el, style, viewport)) {
+          anchoring = { anchor: node, name: nameAnchor(node) };
+        } else {
+          for (const name2 of leftoverStyles) {
+            if (el.style.getPropertyValue(name2)) {
+              el.style.removeProperty(name2);
+            }
+          }
+        }
+      } else if (anchoring) {
+        nameAnchor(anchoring.anchor);
+      }
+      const first2 = !placed;
+      const transition = el.style.transition;
+      if (first2) {
+        el.style.transition = "none";
+      }
+      const a = anchorRect(shown2 ?? anchor);
+      const offsets = { width: el.offsetWidth, height: el.offsetHeight };
+      const arrow = arrowOf(options);
+      const arrowSize = arrow ? { width: arrow.offsetWidth, height: arrow.offsetHeight } : void 0;
+      const key5 = [
+        a.x,
+        a.y,
+        a.width,
+        a.height,
+        offsets.width,
+        offsets.height,
+        viewport.x,
+        viewport.y,
+        viewport.width,
+        viewport.height,
+        arrowSize?.width,
+        arrowSize?.height,
+        ...Object.values(resolved),
+        arrowPadding
+      ].join();
+      if (key5 === last && (!arrow || arrow === arrowWriter?.el)) {
+        return false;
+      }
+      last = key5;
+      const inner = {
+        left: el.clientLeft,
+        top: el.clientTop,
+        width: el.clientWidth,
+        height: el.clientHeight
+      };
+      const rtl = style.direction === "rtl";
+      const exact = exactSize(style, offsets);
+      if (anchoring) {
+        const side = physicalSide(resolved.side, rtl);
+        const styles = anchorStyles(
+          anchoring.name,
+          side,
+          physicalAlign(side, resolved.align, rtl),
+          resolved,
+          exact
+        );
+        for (const [name2, value3] of Object.entries(styles)) {
+          anchoredStyles.add(name2);
+          popup.style(name2, value3);
+        }
+      }
+      const box = untransformed(el.getBoundingClientRect(), exact, style);
+      const { scale } = box;
+      const size6 = {
+        width: exact.width * scale.x,
+        height: exact.height * scale.y
+      };
+      const surroundings = [
+        a.x,
+        a.y,
+        a.width,
+        a.height,
+        viewport.x,
+        viewport.y,
+        viewport.width,
+        viewport.height,
+        ...Object.values(resolved)
+      ].join();
+      const placement2 = {
+        ...resolved,
+        inside: insideAt === surroundings,
+        sideOffset: resolved.sideOffset * (isVertical(resolved.side) ? scale.y : scale.x),
+        alignOffset: resolved.alignOffset * (isVertical(resolved.side) ? scale.x : scale.y),
+        rtl
+      };
+      const anchorBox = { x: a.x, y: a.y, width: a.width, height: a.height };
+      const result3 = computePlacement(anchorBox, size6, viewport, placement2);
+      insideAt = result3.inside ? surroundings : "";
+      const previous = lastAnchorBox;
+      lastAnchorBox = anchorBox;
+      const near = (point) => Math.abs(box.x - point.x) <= 1 && Math.abs(box.y - point.y) <= 1;
+      if (anchoring) {
+        const caughtUp = near(result3);
+        const behind = !caughtUp && !!previous && near(computePlacement(previous, size6, viewport, placement2));
+        if (!caughtUp && !behind) {
+          unanchor();
+          el.style.transition = transition;
+          return update2();
+        }
+        if (behind) {
+          last = "";
+        }
+        anchoredAt = {
+          left: `${parseFloat(style.left) + parseFloat(style.marginLeft)}px`,
+          top: `${parseFloat(style.top) + parseFloat(style.marginTop)}px`
+        };
+      } else {
+        const origin = {
+          x: box.x - (parseFloat(style.left) || 0) * scale.x,
+          y: box.y - (parseFloat(style.top) || 0) * scale.y
+        };
+        const ratio = el.ownerDocument.defaultView?.devicePixelRatio || 1;
+        const snap = (value3) => Math.round(value3 * ratio) / ratio;
+        popup.style("left", `${snap((result3.x - origin.x) / scale.x)}px`);
+        popup.style("top", `${snap((result3.y - origin.y) / scale.y)}px`);
+      }
+      const across = isVertical(result3.side) ? scale.x : scale.y;
+      if (first2) {
+        placed = true;
+        void style.left;
+        el.style.transition = transition;
+      }
+      popup.attribute("data-side", result3.side);
+      popup.attribute("data-align", result3.align);
+      popup.style("--available-height", `${result3.available.height / scale.y}px`);
+      popup.style("--available-width", `${result3.available.width / scale.x}px`);
+      popup.style("--anchor-width", `${a.width / scale.x}px`);
+      popup.style("--anchor-height", `${a.height / scale.y}px`);
+      const [originX, originY] = transformOrigin(
+        result3.side,
+        result3.align,
+        rtl,
+        a,
+        size6,
+        result3
+      );
+      popup.style(
+        "--transform-origin",
+        `${Math.round(originX / scale.x)}px ${Math.round(originY / scale.y)}px`
+      );
+      const paddingBox = {
+        x: result3.x + inner.left * scale.x,
+        y: result3.y + inner.top * scale.y,
+        width: inner.width * scale.x,
+        height: inner.height * scale.y
+      };
+      const edge = arrowOffset(a, paddingBox, result3.side, arrowPadding * across);
+      popup.style("--arrow-offset", `${Math.round(edge / across)}px`);
+      if (arrow && arrowSize) {
+        const box2 = { ...paddingBox, ...size6 };
+        const length2 = {
+          width: arrowSize.width * scale.x,
+          height: arrowSize.height * scale.y
+        };
+        const placed2 = computeArrow(
+          a,
+          box2,
+          length2,
+          result3.side,
+          arrowPadding * across
+        );
+        const offset = Math.round(placed2.offset / across);
+        if (arrowWriter?.el !== arrow) {
+          arrowWriter = { el: arrow, write: createWriter(arrow) };
+        }
+        const { write } = arrowWriter;
+        write.style("position", "absolute");
+        write.style("left", isVertical(result3.side) ? `${offset}px` : "");
+        write.style("top", isVertical(result3.side) ? "" : `${offset}px`);
+        write.attribute("data-side", result3.side);
+        write.attribute("data-align", result3.align);
+        write.attribute("data-arrow-clamped", placed2.clamped ? "" : null);
+      }
+      return true;
+    }
+    let frame2 = 0;
+    let still2 = 0;
+    function loop() {
+      frame2 = 0;
+      still2 = update2() ? 0 : still2 + 1;
+      if (still2 < stillFrames || unwatched) {
+        frame2 = requestAnimationFrame(loop);
+      }
+    }
+    function wake2() {
+      still2 = 0;
+      frame2 ||= requestAnimationFrame(loop);
+    }
+    const unwatch2 = watchMoves(wake2, el);
+    const slow = setInterval(() => frame2 || update2() && wake2(), slowCheck);
+    update2();
+    wake2();
+    const stop2 = () => {
+      cancelAnimationFrame(frame2);
+      clearInterval(slow);
+      unwatch2();
+      unwatchRoots();
+      watchedRoots = [];
+      stopped = true;
+    };
+    const initial2 = read2();
+    let asked = optionsKey(initial2);
+    let askedArrow = arrowOf(initial2);
+    function follow2() {
+      const options = read2();
+      const next3 = optionsKey(options);
+      const arrow = arrowOf(options);
+      if (next3 === asked && arrow === askedArrow) {
+        return;
+      }
+      asked = next3;
+      askedArrow = arrow;
+      wake2();
+    }
+    return Object.assign(stop2, {
+      follow: follow2,
+      place() {
+        placed = false;
+        last = "";
+        popup.reset();
+        arrowWriter?.write.reset();
+        update2();
+      }
+    });
+  }
+  var leftoverStyles = [
+    "position-anchor",
+    "position-try-fallbacks",
+    "position-visibility"
+  ];
+  var arrowOf = (options) => typeof options.arrow === "function" ? options.arrow() : options.arrow;
+  var optionsKey = (options) => [
+    options.side,
+    options.align,
+    options.sideOffset,
+    options.alignOffset,
+    options.collisionPadding,
+    options.arrowPadding
+  ].join();
+  function exactSize(style, offsets) {
+    const px = (name2) => parseFloat(style.getPropertyValue(name2)) || 0;
+    const edges = (start4, end2) => style.boxSizing === "border-box" ? 0 : px(`padding-${start4}`) + px(`padding-${end2}`) + px(`border-${start4}-width`) + px(`border-${end2}-width`);
+    const width2 = parseFloat(style.width) + edges("left", "right");
+    const height = parseFloat(style.height) + edges("top", "bottom");
+    const exact = {
+      width: Math.abs(width2 - offsets.width) < 1,
+      height: Math.abs(height - offsets.height) < 1
+    };
+    return {
+      width: exact.width ? width2 : offsets.width,
+      height: exact.height ? height : offsets.height,
+      exact
+    };
+  }
+  var angle = (value3) => {
+    const number3 = parseFloat(value3) || 0;
+    if (value3.endsWith("turn")) {
+      return number3 * 2 * Math.PI;
+    }
+    if (value3.endsWith("grad")) {
+      return number3 * Math.PI / 200;
+    }
+    if (value3.endsWith("rad")) {
+      return number3;
+    }
+    return number3 * Math.PI / 180;
+  };
+  function untransformed(rect, size6, style) {
+    const [originX = 0, originY = 0] = style.transformOrigin.split(" ").map((part) => parseFloat(part) || 0);
+    const length2 = (part, whole) => !part ? 0 : part.endsWith("%") ? parseFloat(part) / 100 * whole : parseFloat(part) || 0;
+    const moves2 = style.translate && style.translate !== "none" ? style.translate.split(" ") : [];
+    const moveX = length2(moves2[0], size6.width);
+    const moveY = length2(moves2[1], size6.height);
+    const turn = style.rotate && style.rotate !== "none" ? style.rotate.split(" ") : [];
+    const named2 = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }[turn[0]];
+    const [kx, ky, kz] = named2 ?? (turn.length === 4 ? turn.slice(0, 3).map(parseFloat) : [0, 0, 1]);
+    const axis = Math.hypot(kx, ky, kz) || 1;
+    const [ux, uy, uz] = [kx / axis, ky / axis, kz / axis];
+    const radians = turn.length ? angle(turn[turn.length - 1]) : 0;
+    const [cos, sin] = [Math.cos(radians), Math.sin(radians)];
+    const r = [
+      cos + (1 - cos) * ux * ux,
+      (1 - cos) * ux * uy - sin * uz,
+      (1 - cos) * ux * uy + sin * uz,
+      cos + (1 - cos) * uy * uy
+    ];
+    const [scaleX = 1, scaleY = scaleX] = style.scale && style.scale !== "none" ? style.scale.split(" ").map(parseFloat) : [];
+    const matrix = /^matrix(3d)?\((.*)\)$/.exec(style.transform ?? "");
+    const m = matrix?.[2].split(",").map(parseFloat) ?? [];
+    const [a, b, c, d, e, f, p, q, w] = !matrix ? [1, 0, 0, 1, 0, 0, 0, 0, 1] : matrix[1] ? [m[0], m[1], m[4], m[5], m[12], m[13], m[3], m[7], m[15]] : [...m, 0, 0, 1];
+    const corner = (x, y) => {
+      const [dx, dy] = [x - originX, y - originY];
+      const depth = p * dx + q * dy + w || 1;
+      const tx2 = scaleX * (a * dx + c * dy + e) / depth;
+      const ty = scaleY * (b * dx + d * dy + f) / depth;
+      return [
+        originX + moveX + r[0] * tx2 + r[1] * ty,
+        originY + moveY + r[2] * tx2 + r[3] * ty
+      ];
+    };
+    const corners = [
+      corner(0, 0),
+      corner(size6.width, 0),
+      corner(0, size6.height),
+      corner(size6.width, size6.height)
+    ];
+    const xs = corners.map(([x]) => x);
+    const ys = corners.map(([, y]) => y);
+    const left = Math.min(...xs);
+    const top = Math.min(...ys);
+    const rest = (shown2, whole, exact = false) => whole > 0.01 && Math.abs(shown2 - whole) >= (exact ? 0.05 : 1) ? shown2 / whole : 1;
+    const scale = {
+      x: rest(rect.width, Math.max(...xs) - left, size6.exact?.width),
+      y: rest(rect.height, Math.max(...ys) - top, size6.exact?.height)
+    };
+    return { x: rect.x - scale.x * left, y: rect.y - scale.y * top, scale };
+  }
+  function computeArrow(anchor, popup, arrow, side, padding2) {
+    const vertical = side === "top" || side === "bottom";
+    const length2 = vertical ? arrow.width : arrow.height;
+    const center = vertical ? anchor.x + anchor.width / 2 - popup.x : anchor.y + anchor.height / 2 - popup.y;
+    const ideal = center - length2 / 2;
+    const max6 = (vertical ? popup.width : popup.height) - length2 - padding2;
+    const offset = Math.max(padding2, Math.min(ideal, max6));
+    return { offset: Math.round(offset), clamped: Math.abs(offset - ideal) > 0.5 };
+  }
+  function arrowOffset(anchor, box, side, padding2) {
+    const vertical = side === "top" || side === "bottom";
+    const center = vertical ? anchor.x + anchor.width / 2 - box.x : anchor.y + anchor.height / 2 - box.y;
+    const length2 = vertical ? box.width : box.height;
+    return Math.round(
+      Math.min(Math.max(center, padding2), Math.max(padding2, length2 - padding2))
+    );
+  }
+  function transformOrigin(side, align, rtl, a, size6, point) {
+    if (side === "top" || side === "bottom") {
+      const start4 = rtl ? a.right - point.x : a.left - point.x;
+      const end2 = rtl ? a.left - point.x : a.right - point.x;
+      const x = align === "center" ? a.left + a.width / 2 - point.x : align === "start" ? start4 : end2;
+      return [x, side === "bottom" ? 0 : size6.height];
+    }
+    const y = align === "center" ? a.top + a.height / 2 - point.y : align === "start" ? a.top - point.y : a.bottom - point.y;
+    return [side === "right" ? 0 : size6.width, y];
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/focus/collection.js
+  function moveIndex(index2, step, count3, loop) {
+    if (step === "first") {
+      return 0;
+    }
+    if (step === "last") {
+      return count3 - 1;
+    }
+    const next3 = index2 + step;
+    if (loop) {
+      return (next3 % count3 + count3) % count3;
+    }
+    return Math.max(0, Math.min(count3 - 1, next3));
+  }
+  function scrollToShow(scroll, viewport, start4, size6, before = 0, after = 0) {
+    if (start4 - before < scroll) {
+      return Math.max(0, start4 - before);
+    }
+    if (start4 + size6 + after > scroll + viewport) {
+      return Math.max(0, start4 + size6 + after - viewport);
+    }
+    return scroll;
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/text/locale.js
+  function toLocale(tag2) {
+    try {
+      return Intl.getCanonicalLocales(
+        tag2 ? tag2.split(/[.@]/)[0].replaceAll("_", "-") : []
+      )[0];
+    } catch {
+    }
+  }
+  function userLocale() {
+    if (typeof navigator === "undefined") {
+      return void 0;
+    }
+    return toLocale(navigator.languages?.[0] ?? navigator.language);
+  }
+  function pageLocale(el) {
+    if (typeof document === "undefined") {
+      return void 0;
+    }
+    const lang = (el ?? document.documentElement).closest("[lang]")?.getAttribute("lang");
+    return toLocale(lang) ?? userLocale();
+  }
+  function bindPageLocale(el, set4) {
+    const read2 = () => set4(pageLocale(el) ?? null);
+    if (el.isConnected) {
+      read2();
+    } else {
+      queueMicrotask(read2);
+    }
+  }
+  var localeOf = (state) => state.locale ?? state.pageLocale ?? "en-US";
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/text/match.js
+  var latinLetters = "abcdefghijklmnopqrstuvwxyz";
+  var diacritics = new RegExp("\\p{Diacritic}", "gu");
+  var latin = new RegExp("\\p{Script=Latin}", "u");
+  var ascii = /^[\u0000-\u007f]*$/;
+  var specialCase = /^(tr|az|lt)\b/i;
+  function createFolder(locale) {
+    const collator = new Intl.Collator(locale, {
+      sensitivity: "base",
+      usage: "search"
+    });
+    const lower = specialCase.test(locale ?? "") ? (text3) => text3.toLocaleLowerCase(locale) : (text3) => text3.toLowerCase();
+    const chars = /* @__PURE__ */ new Map();
+    const texts = /* @__PURE__ */ new Map();
+    function foldChar(char) {
+      let folded = chars.get(char);
+      if (folded !== void 0) {
+        return folded;
+      }
+      const lowered = lower(char);
+      if (char < "\x80") {
+        chars.set(char, lowered);
+        return lowered;
+      }
+      const stripped = lower(char.normalize("NFD").replace(diacritics, ""));
+      if (stripped.length === char.length && stripped !== lowered && collator.compare(char, stripped) === 0) {
+        folded = stripped;
+      } else if (latin.test(char)) {
+        folded = [...latinLetters].find(
+          (letter) => collator.compare(char, letter) === 0
+        );
+      }
+      folded ??= lowered.length === char.length ? lowered : char;
+      chars.set(char, folded);
+      return folded;
+    }
+    function fold(text3) {
+      let folded = texts.get(text3);
+      if (folded !== void 0) {
+        return folded;
+      }
+      if (ascii.test(text3)) {
+        folded = lower(text3);
+      } else {
+        folded = "";
+        for (const char of text3) {
+          folded += foldChar(char);
+        }
+      }
+      if (texts.size > 5e4) {
+        texts.clear();
+      }
+      texts.set(text3, folded);
+      return folded;
+    }
+    return { locale, fold };
+  }
+  var folder;
+  var watching = false;
+  function userFolder() {
+    if (folder) {
+      return folder;
+    }
+    if (!watching && typeof window !== "undefined") {
+      watching = true;
+      window.addEventListener("languagechange", () => folder = void 0);
+    }
+    return folder = createFolder(userLocale());
+  }
+  var foldText = (text3) => userFolder().fold(text3);
+  function leadingSpaces(text3) {
+    let index2 = 0;
+    while (index2 < text3.length && text3.charCodeAt(index2) <= 32) {
+      index2++;
+    }
+    return index2;
+  }
+  var separators = /* @__PURE__ */ new Set([
+    " ",
+    "-",
+    "_",
+    "/",
+    ".",
+    ":",
+    ",",
+    "(",
+    ")",
+    "[",
+    "]",
+    "@",
+    "#"
+  ]);
+  var startsWord = (text3, index2) => index2 === 0 || separators.has(text3[index2 - 1]);
+  function matchRanges(text3, query, mode) {
+    const needle = foldText(query.trim());
+    if (!needle) {
+      return [];
+    }
+    const haystack = foldText(text3);
+    const index2 = haystack.indexOf(needle);
+    if (mode === "startsWith") {
+      const start4 = leadingSpaces(haystack);
+      return haystack.startsWith(needle, start4) ? [{ start: start4, end: start4 + needle.length }] : [];
+    }
+    if (index2 !== -1) {
+      const start4 = mode === "fuzzy" ? wordStart(haystack, needle, index2) : index2;
+      return [{ start: start4, end: start4 + needle.length }];
+    }
+    return mode === "fuzzy" ? letterRanges(haystack, needle) : [];
+  }
+  function wordStart(haystack, needle, first2) {
+    for (let index2 = first2; index2 !== -1; index2 = haystack.indexOf(needle, index2 + 1)) {
+      if (startsWord(haystack, index2)) {
+        return index2;
+      }
+    }
+    return first2;
+  }
+  function letterRanges(haystack, needle) {
+    const ranges = [];
+    let position2 = 0;
+    for (const char of needle) {
+      if (char === " ") {
+        continue;
+      }
+      const found2 = haystack.indexOf(char, position2);
+      if (found2 === -1) {
+        return [];
+      }
+      const last = ranges.at(-1);
+      if (last && last.end === found2) {
+        last.end = found2 + 1;
+      } else {
+        ranges.push({ start: found2, end: found2 + 1 });
+      }
+      position2 = found2 + 1;
+    }
+    return ranges;
+  }
+  function matchSegments(text3, ranges) {
+    if (!ranges.length) {
+      return [{ text: text3, match: false }];
+    }
+    const segments = [];
+    let position2 = 0;
+    for (const { start: start4, end: end2 } of ranges) {
+      if (start4 > position2) {
+        segments.push({ text: text3.slice(position2, start4), match: false });
+      }
+      segments.push({ text: text3.slice(start4, end2), match: true });
+      position2 = end2;
+    }
+    if (position2 < text3.length) {
+      segments.push({ text: text3.slice(position2), match: false });
+    }
+    return segments;
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/text/typeahead.js
+  var normalize = (text3) => foldText(text3).trim();
+  function isTypeaheadKey(event) {
+    return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+  }
+  function textOf(el) {
+    let text3 = "";
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const hidden2 = node.parentElement?.closest('[aria-hidden="true"], [hidden]');
+      if (hidden2 && el.contains(hidden2) && (hidden2 !== el || hidden2.getAttribute("aria-hidden") === "true")) {
+        continue;
+      }
+      text3 += node.textContent;
+    }
+    return text3;
+  }
+  function labelOf(el) {
+    const text3 = textOf(el).replace(/\s+/g, " ").trim();
+    return text3 || (el.getAttribute("aria-label") ?? "");
+  }
+  function searchStart(current2, query) {
+    return query.length === 1 ? current2 + 1 : Math.max(current2, 0);
+  }
+  function createTypeahead(timeout3 = 500) {
+    let query = "";
+    let lastKey = "";
+    let stepping = false;
+    let timer;
+    function reset() {
+      query = "";
+      lastKey = "";
+      stepping = false;
+      clearTimeout(timer);
+    }
+    function scan(labels2, prefix, start4) {
+      const count3 = labels2.length;
+      for (let step = 0; step < count3; step++) {
+        const index2 = ((start4 + step) % count3 + count3) % count3;
+        if (normalize(labels2[index2]).startsWith(prefix)) {
+          return index2;
+        }
+      }
+      return -1;
+    }
+    function search(key5, labels2, current2) {
+      if (key5.length !== 1 || key5 === " " && !query) {
+        return -1;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(reset, timeout3);
+      const char = normalize(key5) || key5;
+      stepping = char === lastKey && (stepping || query.length === 1);
+      lastKey = char;
+      query += char;
+      if (stepping) {
+        const whole = scan(labels2, query, Math.max(current2, 0));
+        return whole !== -1 ? whole : scan(labels2, char, searchStart(current2, char));
+      }
+      return scan(labels2, query, searchStart(current2, query));
+    }
+    return Object.assign(search, { reset, active: () => query.length > 0 });
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/listbox-engine.js
+  function itemKey(value3, itemToValue) {
+    if (value3 === null || value3 === void 0) {
+      return "";
+    }
+    if (itemToValue) {
+      return itemToValue(value3);
+    }
+    if (typeof value3 === "string") {
+      return value3;
+    }
+    if (typeof value3 === "object") {
+      const own = value3.value ?? value3.id;
+      if (own !== void 0 && own !== null && typeof own !== "object") {
+        return String(own);
+      }
+    }
+    return String(value3);
+  }
+  function toListItem(entry) {
+    return typeof entry === "string" ? { value: entry, label: entry } : entry;
+  }
+  var isGroup = (entry) => typeof entry === "object" && "type" in entry && entry.type === "group";
+  var isSeparator = (entry) => typeof entry === "object" && "type" in entry && entry.type === "separator";
+  function flattenData(data, toKey) {
+    const entries3 = [];
+    data.forEach((entry, index2) => {
+      if (isSeparator(entry)) {
+        return;
+      }
+      if (isGroup(entry)) {
+        for (const child of entry.items) {
+          entries3.push(entryOf(toListItem(child), toKey, `group-${index2}`));
+        }
+        return;
+      }
+      entries3.push(entryOf(toListItem(entry), toKey));
+    });
+    return entries3;
+  }
+  function entryOf(item, toKey, group) {
+    return {
+      key: toKey(item.value),
+      value: item.value,
+      label: item.label,
+      keywords: item.keywords,
+      disabled: !!item.disabled,
+      group
+    };
+  }
+  function revealInList(el, stop2) {
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight) {
+        const top = el.getBoundingClientRect().top - node.getBoundingClientRect().top - node.clientTop + node.scrollTop;
+        const before = parseFloat(style.scrollPaddingTop) || 0;
+        const after = parseFloat(style.scrollPaddingBottom) || 0;
+        const shown2 = scrollToShow(
+          node.scrollTop,
+          node.clientHeight,
+          top,
+          el.offsetHeight,
+          before,
+          after
+        );
+        const scrollTop = Math.min(shown2, node.scrollHeight - node.clientHeight);
+        if (scrollTop !== node.scrollTop) {
+          node.scrollTop = scrollTop;
+        }
+        return;
+      }
+      if (node === stop2) {
+        return;
+      }
+    }
+  }
+  function createListboxEngine(config, filtering2) {
+    const { store } = config;
+    const focusMode = typeof config.focus === "function" ? config.focus : () => config.focus;
+    const registry2 = createOrder();
+    const known = /* @__PURE__ */ new Map();
+    const typeahead = createTypeahead();
+    const pinned = /* @__PURE__ */ new Set();
+    let dataMemo;
+    let emptyMemo;
+    let visibleMemo;
+    let composedMemo;
+    let labelsVersion = 0;
+    let mountsVersion = 0;
+    const memoOf = (items, memo) => {
+      if (memo?.data === items) {
+        return memo;
+      }
+      const flat = flattenData(items, config.toKey);
+      return {
+        data: items,
+        flat,
+        byKey: new Map(flat.map((entry) => [entry.key, entry]))
+      };
+    };
+    function data() {
+      const items = config.items();
+      if (!items) {
+        return void 0;
+      }
+      return dataMemo = memoOf(items, dataMemo);
+    }
+    function emptySource() {
+      const items = config.emptyItems?.();
+      return items && (emptyMemo = memoOf(items, emptyMemo));
+    }
+    function emptyData() {
+      if (!config.items() || !(config.showEmpty?.() ?? !config.query().trim())) {
+        return void 0;
+      }
+      return emptySource();
+    }
+    function dataEntry(key5) {
+      return data()?.byKey.get(key5) ?? emptySource()?.byKey.get(key5);
+    }
+    function visibleData() {
+      const source = emptyData() ?? data();
+      if (!source) {
+        return void 0;
+      }
+      const query = config.query();
+      const filter9 = config.filter();
+      const rank = config.rank?.() ?? false;
+      if (visibleMemo?.data !== source.data || visibleMemo.query !== query || visibleMemo.filter !== filter9 || visibleMemo.rank !== rank) {
+        const list = filtering2.data(source.data, query, filter9, { rank });
+        visibleMemo = {
+          data: source.data,
+          query,
+          filter: filter9,
+          rank,
+          list,
+          flat: flattenData(list, config.toKey)
+        };
+      }
+      return visibleMemo;
+    }
+    function warnIfShared(key5, el) {
+      const other = registry2.get(key5)?.el;
+      if (!other || other === el || !other.isConnected) {
+        return;
+      }
+      const slot2 = el.getAttribute("data-slot") ?? "";
+      warn(
+        `Two items have the value "${key5}". Give each item its own value, or arrow keys skip one and choosing it picks the other.`,
+        { component: slot2.replace(/-item$/, "") || "listbox" }
+      );
+    }
+    function liveLabel(key5, registered4) {
+      const meta = registered4.meta();
+      const label = meta.label ?? labelOf(registered4.el);
+      if (meta.pinned) {
+        return label;
+      }
+      const previous = known.get(key5);
+      if (previous?.label !== label) {
+        known.set(key5, { ...previous, label, value: meta.value });
+        labelsVersion++;
+      }
+      return label;
+    }
+    function registeredEntry(key5, registered4) {
+      const meta = registered4.meta();
+      return {
+        key: key5,
+        value: meta.value,
+        label: liveLabel(key5, registered4),
+        keywords: meta.keywords,
+        // Read live, since the list is cached while an item's props change.
+        get disabled() {
+          return !!registered4.meta().disabled;
+        },
+        group: meta.group,
+        pinned: meta.pinned
+      };
+    }
+    const asked = /* @__PURE__ */ new Map();
+    const shows = (key5, meta) => !!data() || composedMatches(key5, meta);
+    function matches3(key5, meta) {
+      asked.set(key5, meta);
+      return shows(key5, meta);
+    }
+    function composedMatches(key5, meta) {
+      const registered4 = registry2.get(key5);
+      const label = meta.label ?? (registered4 ? liveLabel(key5, registered4) : known.get(key5)?.label) ?? (typeof meta.value === "string" ? meta.value : "");
+      return filtering2.matches(
+        { value: meta.value, label, keywords: meta.keywords },
+        config.query(),
+        config.filter()
+      );
+    }
+    function dataEntries(flat) {
+      if (!pinned.size) {
+        return flat;
+      }
+      const first2 = flat.length ? registry2.get(flat[0].key)?.el : void 0;
+      const before = [];
+      const after = [];
+      for (const key5 of pinned) {
+        const registered4 = registry2.get(key5);
+        if (!registered4?.el.isConnected) {
+          continue;
+        }
+        const precedes = !!first2?.isConnected && isAfter(registered4.el, first2);
+        (precedes ? before : after).push(registeredEntry(key5, registered4));
+      }
+      return before.length || after.length ? [...before, ...flat, ...after] : flat;
+    }
+    function composedEntries() {
+      const list = registry2.list();
+      const query = config.query();
+      const filter9 = config.filter();
+      if (composedMemo?.order === list && composedMemo.query === query && composedMemo.filter === filter9 && composedMemo.version === labelsVersion) {
+        return composedMemo.list;
+      }
+      const result3 = list.map((registered4) => registeredEntry(registered4.key, registered4)).filter(
+        (entry, index2) => list[index2].meta().pinned || composedMatches(entry.key, entry)
+      );
+      composedMemo = {
+        order: list,
+        query,
+        filter: filter9,
+        version: labelsVersion,
+        list: result3
+      };
+      return result3;
+    }
+    function entries3() {
+      const visible = visibleData();
+      if (visible) {
+        return dataEntries(visible.flat);
+      }
+      return composedEntries();
+    }
+    const disabled = (entry) => entry.disabled || !!config.blocked?.(entry);
+    function find2(key5) {
+      if (key5 === null) {
+        return void 0;
+      }
+      const fromData = dataEntry(key5);
+      if (fromData) {
+        return fromData;
+      }
+      const registered4 = registry2.get(key5);
+      if (registered4) {
+        return registeredEntry(key5, registered4);
+      }
+      const remembered = known.get(key5);
+      if (remembered) {
+        return {
+          key: key5,
+          value: remembered.value,
+          label: remembered.label,
+          disabled: false
+        };
+      }
+    }
+    function reveal(el, focus) {
+      if (focusMode() === "real" && focus && config.active()) {
+        el.focus({ preventScroll: true });
+      }
+      if (config.keepInView?.() !== false) {
+        revealInList(el, (config.scrollRoot ?? config.container)?.());
+      }
+    }
+    function highlight(key5, { focus = true, event } = {}) {
+      store.set({ highlighted: key5 });
+      const list = entries3();
+      const index2 = key5 === null ? -1 : list.findIndex((entry) => entry.key === key5);
+      config.onHighlight?.(key5, index2, event);
+      let last = list.length - 1;
+      if (config.skipDisabled) {
+        while (last > 0 && list[last].disabled) {
+          last--;
+        }
+      }
+      if (index2 !== -1 && index2 === last) {
+        config.onLastReached?.();
+      }
+      if (key5 === null) {
+        return;
+      }
+      const el = registry2.get(key5)?.el;
+      if (el?.isConnected) {
+        reveal(el, focus);
+      }
+    }
+    function stepKey(step, { loop = config.loop() && Math.abs(Number(step)) === 1 } = {}) {
+      const all3 = entries3();
+      const list = config.skipDisabled ? all3.filter((entry) => !entry.disabled) : all3;
+      if (!list.length) {
+        return void 0;
+      }
+      const current2 = store.get().highlighted;
+      const index2 = list.findIndex((entry) => entry.key === current2);
+      if (index2 !== -1 || typeof step !== "number") {
+        return list[moveIndex(index2, step, list.length, loop)].key;
+      }
+      const skipped = all3.findIndex((entry) => entry.key === current2);
+      if (skipped !== -1) {
+        const before = all3.slice(0, skipped).filter((entry) => !entry.disabled).length;
+        return list[moveIndex(step > 0 ? before - 1 : before, step, list.length, loop)].key;
+      }
+      return list[step > 0 ? 0 : list.length - 1].key;
+    }
+    function move(step, event) {
+      const key5 = stepKey(step);
+      if (key5 !== void 0) {
+        highlight(key5, { event });
+      }
+    }
+    function search(char, from) {
+      const list = entries3().filter((entry) => !entry.pinned);
+      const found2 = typeahead(
+        char,
+        list.map((entry) => disabled(entry) ? "" : entry.label),
+        list.findIndex((entry) => entry.key === from)
+      );
+      return found2 === -1 ? void 0 : list[found2];
+    }
+    function focusLost(el) {
+      const doc = el.ownerDocument;
+      return !doc.activeElement || doc.activeElement === doc.body;
+    }
+    const moves2 = typeof MutationObserver === "undefined" ? void 0 : new MutationObserver(moved);
+    function moved() {
+      const key5 = store.get().highlighted;
+      const el = key5 === null ? void 0 : registry2.get(key5)?.el;
+      if (el?.isConnected && focusLost(el)) {
+        reveal(el, true);
+      }
+    }
+    function focusWhenMounted(key5, el) {
+      const shouldFocus = () => store.get().highlighted === key5 && config.active();
+      if (focusMode() !== "real" || !shouldFocus() || el.ownerDocument.activeElement === el) {
+        return;
+      }
+      queueMicrotask(() => {
+        if (shouldFocus() && el.isConnected) {
+          reveal(el, true);
+        }
+      });
+    }
+    function register2(key5, el, meta) {
+      mountsVersion++;
+      if (dev) {
+        warnIfShared(key5, el);
+      }
+      const entry = { key: key5, el, meta };
+      const remove6 = registry2.add(entry);
+      const current2 = meta();
+      if (current2.pinned) {
+        pinned.add(key5);
+      } else {
+        const previous = known.get(key5);
+        if (current2.label !== void 0 && previous?.label !== current2.label) {
+          labelsVersion++;
+        }
+        known.set(key5, {
+          ...previous,
+          label: current2.label ?? previous?.label ?? "",
+          value: current2.value,
+          keywords: current2.keywords,
+          group: current2.group
+        });
+      }
+      queueMicrotask(() => {
+        if (registry2.get(key5) !== entry || !entry.el.isConnected) {
+          return;
+        }
+        liveLabel(key5, entry);
+        if (entry.el.parentNode) {
+          moves2?.observe(entry.el.parentNode, { childList: true });
+        }
+      });
+      config.onRegister?.(key5);
+      focusWhenMounted(key5, el);
+      return () => {
+        if (registry2.get(key5) !== entry) {
+          return;
+        }
+        remove6();
+        mountsVersion++;
+        pinned.delete(key5);
+        if (!registry2.size()) {
+          moves2?.disconnect();
+        }
+        config.onRegister?.(key5);
+        queueMicrotask(() => left(key5, el));
+      };
+    }
+    function left(key5, el) {
+      if (registry2.get(key5) || dataEntry(key5) || store.get().highlighted !== key5) {
+        return;
+      }
+      store.set({ highlighted: null });
+      config.onHighlight?.(null, -1);
+      if (focusMode() === "real" && config.active() && focusLost(el)) {
+        config.container?.()?.focus({ preventScroll: true });
+      }
+    }
+    return {
+      entries: entries3,
+      visibleData,
+      // Every data item, whatever the query. Undefined for composed items.
+      dataItems: () => data()?.flat,
+      find: find2,
+      disabled,
+      // Whether an item is disabled by itself, which keys and the pointer pass
+      // over. A `blocked` item can't be chosen but stays reachable.
+      isItemDisabled: (key5) => !!find2(key5)?.disabled,
+      highlight,
+      move,
+      stepKey,
+      // The first item that can be chosen, for highlighting the best match.
+      firstEnabled: () => entries3().find((entry) => !entry.pinned && !disabled(entry))?.key,
+      search,
+      register: register2,
+      typing: () => typeahead.active(),
+      resetTyping: () => typeahead.reset(),
+      // The label of an item, from data, a mounted item, or one that was mounted before.
+      labelOf(key5) {
+        const fromData = dataEntry(key5);
+        if (fromData) {
+          return fromData.label;
+        }
+        const registered4 = registry2.get(key5);
+        if (registered4) {
+          return liveLabel(key5, registered4);
+        }
+        return known.get(key5)?.label;
+      },
+      valueOf(key5) {
+        const fromData = dataEntry(key5);
+        if (fromData) {
+          return fromData.value;
+        }
+        return registry2.get(key5)?.meta().value ?? known.get(key5)?.value;
+      },
+      matches: matches3,
+      // What each item shows from the list as a whole, by key, as a short
+      // string: "-" while the query hides it, then the list's size for an item
+      // placed by `index`, then what `more` adds, like "s" while it's selected.
+      // Every item that rendered, mounted or was remembered, and every data
+      // item, has an entry. See listbox-listing.ts.
+      listing(more) {
+        const listing = {};
+        let size6;
+        const filtering22 = !data() && !!config.query().trim();
+        const shown2 = filtering22 ? new Set(composedEntries().map((entry) => entry.key)) : void 0;
+        const add4 = (key5, item, latest) => {
+          if (typeof listing[key5] === "string") {
+            return;
+          }
+          const registered4 = registry2.get(key5);
+          const meta = latest ? item : registered4?.meta() ?? item;
+          const matched = !shown2 || shown2.has(key5) || !registered4?.el.isConnected && composedMatches(key5, meta);
+          let entry = matched ? "" : "-";
+          if (meta.index !== void 0) {
+            entry += size6 ??= entries3().length;
+          }
+          if (more) {
+            entry += more(key5, meta.value);
+          }
+          listing[key5] = entry;
+        };
+        for (const [key5, item] of asked) {
+          add4(key5, item, true);
+        }
+        for (const [key5, item] of known) {
+          add4(key5, item, false);
+        }
+        for (const entry of data()?.flat ?? []) {
+          add4(entry.key, entry, false);
+        }
+        for (const entry of emptySource()?.flat ?? []) {
+          add4(entry.key, entry, false);
+        }
+        return listing;
+      },
+      // Everything the listing depends on besides a component's own state, like
+      // the selected value. The listing changes only when one of these does. A
+      // data list's entries don't depend on which items are mounted or on their
+      // labels, only on its pinned items, which count toward its size. So rows
+      // scrolling into a virtualized list don't make it list every item again.
+      listingInputs: () => [
+        config.items() ? pinned.size : mountsVersion,
+        config.items() ? 0 : labelsVersion,
+        config.query(),
+        config.filter(),
+        config.items(),
+        config.emptyItems?.(),
+        config.showEmpty?.(),
+        config.rank?.()
+      ],
+      // The keys of the items that match and can be chosen, in one group or in
+      // all, leaving out pinned entries. For selecting all of them at once.
+      selectable(group) {
+        const keys3 = [];
+        for (const entry of entries3()) {
+          if (entry.pinned || entry.disabled) {
+            continue;
+          }
+          if (group !== void 0 && (registry2.get(entry.key)?.meta().group ?? entry.group) !== group) {
+            continue;
+          }
+          keys3.push(entry.key);
+        }
+        return keys3;
+      },
+      // How many items match, leaving out pinned entries like a create option.
+      count() {
+        let count3 = 0;
+        for (const entry of entries3()) {
+          if (!entry.pinned) {
+            count3++;
+          }
+        }
+        return count3;
+      },
+      // Whether any item of a composed group matches.
+      groupMatches(group) {
+        if (data() || !config.query().trim()) {
+          return true;
+        }
+        return registry2.list().some(
+          (registered4) => registered4.meta().group === group && composedMatches(registered4.key, registered4.meta())
+        );
+      },
+      element: (key5) => registry2.get(key5)?.el,
+      // Counts every label change, so a part showing a label can re-render.
+      labelsVersion: () => labelsVersion,
+      // Remembers a label, like the one an item had when it was chosen.
+      remember(key5, label, value3, keywords) {
+        const current2 = known.get(key5);
+        const words = current2?.keywords;
+        const sameText = current2?.label === label && (!keywords || words?.length === keywords.length && keywords.every((word, index2) => word === words[index2]));
+        if (current2 && sameText) {
+          if (current2.value !== value3) {
+            known.set(key5, { ...current2, value: value3 });
+          }
+          return;
+        }
+        known.set(key5, {
+          ...current2,
+          label,
+          value: value3,
+          ...keywords && { keywords }
+        });
+        labelsVersion++;
+      }
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/listbox.js
+  function textMatches(text3, query, mode) {
+    const needle = foldText(query.trim());
+    if (!needle) {
+      return true;
+    }
+    const haystack = foldText(text3);
+    return mode === "startsWith" ? haystack.startsWith(needle, leadingSpaces(haystack)) : haystack.includes(needle);
+  }
+  function itemScore(item, query, filter9) {
+    if (filter9 === false || filter9 === void 0 || !query.trim()) {
+      return 1;
+    }
+    if (typeof filter9 === "function") {
+      const result3 = filter9(item, query);
+      return typeof result3 === "number" ? Math.max(0, result3) : result3 ? 1 : 0;
+    }
+    return [item.label, ...item.keywords ?? []].some(
+      (text3) => textMatches(text3, query, filter9)
+    ) ? 1 : 0;
+  }
+  function itemMatches(item, query, filter9) {
+    return itemScore(item, query, filter9) > 0;
+  }
+  function filterData(data, query, filter9, { rank = false } = {}) {
+    if (filter9 === false || filter9 === void 0 || !query.trim()) {
+      return data;
+    }
+    if (rank) {
+      return rankData(data, query, filter9);
+    }
+    const result3 = [];
+    let separator;
+    const keep3 = (entry) => {
+      if (separator && result3.length) {
+        result3.push(separator);
+      }
+      separator = void 0;
+      result3.push(entry);
+    };
+    for (const entry of data) {
+      if (isSeparator(entry)) {
+        separator = entry;
+        continue;
+      }
+      if (isGroup(entry)) {
+        const items = entry.items.filter(
+          (child) => itemMatches(toListItem(child), query, filter9)
+        );
+        if (items.length) {
+          keep3({ ...entry, items });
+        }
+        continue;
+      }
+      if (itemMatches(toListItem(entry), query, filter9)) {
+        keep3(entry);
+      }
+    }
+    return result3;
+  }
+  var byScore = (a, b) => b.score - a.score;
+  function rankData(data, query, filter9) {
+    const ranked = [];
+    let separator;
+    const keep3 = (entry, score) => {
+      ranked.push({
+        entry,
+        score,
+        separator: ranked.length ? separator : void 0
+      });
+      separator = void 0;
+    };
+    for (const entry of data) {
+      if (isSeparator(entry)) {
+        separator = entry;
+        continue;
+      }
+      if (isGroup(entry)) {
+        const items = [];
+        for (const child of entry.items) {
+          const score2 = itemScore(toListItem(child), query, filter9);
+          if (score2 > 0) {
+            items.push({ entry: child, score: score2 });
+          }
+        }
+        if (!items.length) {
+          continue;
+        }
+        items.sort(byScore);
+        keep3(
+          {
+            ...entry,
+            items: items.map((item) => item.entry)
+          },
+          items[0].score
+        );
+        continue;
+      }
+      const score = itemScore(toListItem(entry), query, filter9);
+      if (score > 0) {
+        keep3(entry, score);
+      }
+    }
+    const sorted = [...ranked].sort(byScore);
+    if (sorted.some((item, index2) => item !== ranked[index2])) {
+      return sorted.map((item) => item.entry);
+    }
+    return ranked.flatMap(
+      (item) => item.separator ? [item.separator, item.entry] : [item.entry]
+    );
+  }
+  var filtering = { data: filterData, matches: itemMatches };
+  function createFilteredListbox(config) {
+    return createListboxEngine(config, filtering);
+  }
+  function filterAttribute(modes, fallback) {
+    return (attribute2) => {
+      if (attribute2 === null) {
+        return void 0;
+      }
+      if (attribute2 === "false") {
+        return false;
+      }
+      return modes.includes(attribute2) ? attribute2 : fallback;
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/text/name-check-stub.js
+  function checkName(_el, _part, _from) {
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/item-icon.js
+  init_style();
+  var marks = /* @__PURE__ */ new WeakMap();
+  function mark(el, attribute2) {
+    let counts = marks.get(el);
+    if (!counts) {
+      marks.set(el, counts = {});
+    }
+    counts[attribute2] = (counts[attribute2] ?? 0) + 1;
+    if (counts[attribute2] === 1) {
+      el.setAttribute(attribute2, "");
+    }
+    return () => {
+      counts[attribute2]--;
+      if (counts[attribute2] === 0) {
+        el.removeAttribute(attribute2);
+      }
+    };
+  }
+  function addMirrorRule(doc) {
+    writeStyle(
+      doc,
+      "ui-sdk-mirror",
+      "@layer ui-sdk{:where([data-mirror][aria-hidden]){display:inline-block}:where([data-mirror][aria-hidden]:dir(rtl)){scale:-1 1}}"
+    );
+  }
+  function placeIcon(el, placement2, subscribe2, found2) {
+    let unmarkItem;
+    let unmarkList;
+    let unsubscribe;
+    let active2 = true;
+    const place4 = () => {
+      const item = el.parentElement?.closest(placement2.item);
+      if (!item) {
+        return false;
+      }
+      if (!unmarkItem) {
+        unmarkItem = mark(item, "data-has-icon");
+        found2(item);
+      }
+      if (!placement2.list) {
+        return true;
+      }
+      const list = item.parentElement?.closest(placement2.list);
+      if (list) {
+        unmarkList = mark(list, "data-has-icons");
+      }
+      return !!list;
+    };
+    const placeOnChange = () => {
+      if (!place4()) {
+        return;
+      }
+      unsubscribe?.();
+      unsubscribe = void 0;
+    };
+    if (!place4()) {
+      queueMicrotask(() => {
+        if (active2 && !place4()) {
+          unsubscribe = subscribe2(placeOnChange);
+        }
+      });
+    }
+    return () => {
+      active2 = false;
+      unsubscribe?.();
+      unmarkItem?.();
+      unmarkList?.();
+    };
+  }
+  function itemIconPart(placement2) {
+    return {
+      // An icon's id is made for it, and its item is the one it's inside.
+      props: {
+        mirror: "boolean",
+        id: "id",
+        item: { kind: "string", from: "item.value" }
+      },
+      state: (state, { props }) => ({ mirror: !!props.mirror }),
+      attrs: (state, { props }) => ({
+        "aria-hidden": "true",
+        "data-mirror": props.mirror ? "" : void 0
+      }),
+      bind(el, { api, props, id: id2, store }) {
+        addMirrorRule(el.ownerDocument);
+        const found2 = (item) => dev && queueMicrotask(() => {
+          if (item.isConnected) {
+            checkName(item, "An item with only an icon", {
+              component: placement2.component,
+              id: id2
+            });
+          }
+        });
+        const unplace2 = placeIcon(el, placement2, store.subscribe, found2);
+        const unregister = placement2.register?.(el, { api, props });
+        return () => {
+          unplace2();
+          unregister?.();
+        };
+      }
+    };
+  }
+  function createItemIcons(store) {
+    const icons = /* @__PURE__ */ new Map();
+    let queued3 = false;
+    const changed = () => {
+      if (queued3) {
+        return;
+      }
+      queued3 = true;
+      queueMicrotask(() => {
+        queued3 = false;
+        store.set({ icons: store.get().icons + 1 });
+      });
+    };
+    return {
+      /** The icon element of an item. */
+      get: (key5) => icons.get(key5),
+      /** Remembers an item's icon until another replaces it. `keep` copies it when it leaves. */
+      register(key5, icon, keep3) {
+        icons.set(key5, icon);
+        changed();
+        return () => {
+          if (icons.get(key5) === icon && keep3) {
+            icons.set(key5, keep3(icon));
+          }
+        };
+      }
+    };
+  }
+  function itemIconsFeature(placement2) {
+    return {
+      slots: {
+        "item-icon": itemIconPart(placement2),
+        "value-icon": valueIconPart()
+      },
+      extend(api) {
+        api.internal.hooks.icons = createItemIcons(api.internal.store);
+      }
+    };
+  }
+  var keepCopy = (icon) => icon.cloneNode(true);
+  var optionIcon = { item: '[role="option"]', list: '[role="listbox"]' };
+  function rememberIcon(el, { api, props }) {
+    return props.item === void 0 ? () => {
+    } : api.internal.icons.register(props.item, el, keepCopy);
+  }
+  function selectedIcon(api) {
+    const keys3 = api.internal.selection.keys();
+    return keys3.length === 1 ? api.internal.icons.get(keys3[0]) : void 0;
+  }
+  function copyIcon(icon, into) {
+    into.replaceChildren(
+      ...Array.from(icon?.childNodes ?? [], (node) => node.cloneNode(true))
+    );
+    into.toggleAttribute("data-mirror", !!icon?.hasAttribute("data-mirror"));
+  }
+  function valueIconPart() {
+    return {
+      present: (state, { api }) => selectedIcon(api) !== void 0,
+      attrs: () => ({ "aria-hidden": "true" }),
+      bind(el, { api, store }) {
+        let shown2;
+        const write = () => {
+          const icon = selectedIcon(api);
+          if (icon === shown2) {
+            return;
+          }
+          shown2 = icon;
+          copyIcon(icon, el);
+        };
+        write();
+        return store.subscribe(write);
+      }
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/listbox-search.js
+  init_announce();
+  function describeList(change) {
+    if (change.type === "removed") {
+      return `${change.label} removed`;
+    }
+    if (change.loading) {
+      return "Loading";
+    }
+    if (!change.count) {
+      return "No results";
+    }
+    return change.count === 1 ? "1 result" : `${change.count} results`;
+  }
+  function matchMode(filter9) {
+    return filter9 === "contains" || filter9 === "startsWith" || filter9 === "fuzzy" ? filter9 : void 0;
+  }
+  var unmatched = (text3) => ({
+    segments: [{ text: text3, match: false }],
+    matched: false
+  });
+  function itemTextPart() {
+    const memo = /* @__PURE__ */ new WeakMap();
+    const stateOf3 = (api, key5, text3) => {
+      const { matchQuery, matchMode: mode } = api.internal;
+      const query = mode() ? matchQuery() : "";
+      let cache3 = memo.get(api);
+      if (!cache3) {
+        memo.set(api, cache3 = /* @__PURE__ */ new Map());
+      }
+      const last = cache3.get(key5);
+      if (last && last.text === text3 && last.query === query) {
+        return last.state;
+      }
+      const ranges = query.trim() ? matchRanges(text3, query, mode()) : [];
+      const state = ranges.length ? { segments: matchSegments(text3, ranges), matched: true } : last && !last.state.matched && last.text === text3 ? last.state : unmatched(text3);
+      cache3.set(key5, { text: text3, query, state });
+      return state;
+    };
+    return {
+      // Internal: passed by renderers. Its id is made for it.
+      props: { text: "string", write: "boolean", id: "id" },
+      state: (state, { api, key: key5, props }) => stateOf3(api, key5, props.text),
+      attrs: (state, { api, key: key5, props }) => ({
+        "data-matched": stateOf3(api, key5, props.text).matched ? "" : void 0
+      }),
+      bind(el, { api, key: key5, props, store }) {
+        if (!props.write) {
+          return;
+        }
+        let written2;
+        const write = () => {
+          const next3 = stateOf3(api, key5, props.text);
+          if (next3 === written2) {
+            return;
+          }
+          written2 = next3;
+          el.replaceChildren(
+            ...next3.segments.map(({ text: text3, match: match7 }) => {
+              if (!match7) {
+                return text3;
+              }
+              const mark2 = el.ownerDocument.createElement("mark");
+              mark2.textContent = text3;
+              return mark2;
+            })
+          );
+        };
+        write();
+        const unsubscribe = store.subscribe(write);
+        return () => {
+          unsubscribe();
+          el.textContent = props.text;
+        };
+      }
+    };
+  }
+  var opensIntoList = (event) => !!event && trusted(event) && sourceOf(event) === "virtual";
+  var ANNOUNCE_DELAY = 500;
+  function announceResults({
+    store,
+    query,
+    count: count3,
+    loading: loading2,
+    shown: shown2,
+    silent: silent4,
+    announcement
+  }) {
+    let timer;
+    let previousQuery = query();
+    let previousLoading = loading2();
+    let waiting = false;
+    const say = () => {
+      timer = void 0;
+      if (!shown2() || silent4() || !query().trim()) {
+        return;
+      }
+      const change = {
+        type: "results",
+        count: count3(),
+        query: query(),
+        loading: loading2()
+      };
+      const message = (announcement() ?? describeList)(change);
+      if (message) {
+        announce(message);
+      }
+      waiting = change.loading;
+    };
+    store.subscribe(() => {
+      const next3 = query();
+      const nowLoading = loading2();
+      const typed = next3 !== previousQuery;
+      const arrived = previousLoading && !nowLoading && waiting;
+      previousQuery = next3;
+      previousLoading = nowLoading;
+      if (!typed && !arrived) {
+        return;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(say, ANNOUNCE_DELAY);
+    });
+  }
+  function createLoadMore({
+    count: count3,
+    status,
+    onLoadMore
+  }) {
+    let requestedAt = -1;
+    function reached() {
+      const load3 = onLoadMore();
+      const current2 = status();
+      if (!load3 || current2 === "loading") {
+        return;
+      }
+      if (count3() === requestedAt && current2 !== "error") {
+        return;
+      }
+      requestedAt = count3();
+      load3();
+    }
+    function bind5(el) {
+      const onScroll = (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) {
+          return;
+        }
+        if (target.scrollTop + target.clientHeight >= target.scrollHeight - 40) {
+          reached();
+        }
+      };
+      el.addEventListener("scroll", onScroll, { capture: true, passive: true });
+      return () => el.removeEventListener("scroll", onScroll, { capture: true });
+    }
+    return { reached, bind: bind5 };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/focus/press-keeps-focus.js
+  var fields = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+  function holdFocus(event, { el }) {
+    const field = event.target.closest(fields);
+    if (field && !field.contains(el ?? null)) {
+      return;
+    }
+    event.preventDefault();
+  }
+  var pressKeepsFocus = { pointerdown: holdFocus, mousedown: holdFocus };
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/listbox-keys.js
+  var SELECT_ALL = "\0select-all";
+  var selectAllKey = (group) => group === void 0 ? SELECT_ALL : `${SELECT_ALL}:${group}`;
+  var isSelectAll = (key5) => key5.startsWith(SELECT_ALL);
+  function optionId(id2, key5) {
+    if (!key5.startsWith("\0")) {
+      return `${id2}-option-${idPart(key5)}`;
+    }
+    return `${id2}-${key5.slice(1).replace(/[^\w-]/g, "-")}`;
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/store.js
+  var changedInPlace = /* @__PURE__ */ new WeakSet();
+  function sameValue(a, b) {
+    if (Object.is(a, b)) {
+      return true;
+    }
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+      return false;
+    }
+    if (changedInPlace.has(a) || changedInPlace.has(b)) {
+      return false;
+    }
+    return a.every((item, index2) => Object.is(item, b[index2]));
+  }
+  function createStore(initial2, live2) {
+    let state = initial2;
+    let renders2 = 0;
+    let writes2 = 0;
+    let followed3;
+    let merged;
+    let reading = false;
+    let viewed;
+    const listeners = /* @__PURE__ */ new Set();
+    const skipping = /* @__PURE__ */ new Map();
+    let fanout;
+    const store = {
+      get() {
+        return viewed ?? withFollowed();
+      },
+      // `delivered` marks keys `follow` already delivers, which parts that read
+      // them through the framework skip.
+      set(patch2, delivered = false) {
+        if (followed3 && !delivered && !reading) {
+          const over = withFollowed();
+          if (over !== state) {
+            const rest = { ...over };
+            for (const key5 in patch2) {
+              delete rest[key5];
+            }
+            store.set(rest, true);
+          }
+        }
+        const changed = [];
+        for (const key5 in patch2) {
+          if (!sameValue(state[key5], patch2[key5])) {
+            changed.push(key5);
+          }
+        }
+        if (!changed.length) {
+          return;
+        }
+        const previous = state;
+        state = { ...state, ...patch2 };
+        const liveOnly = changed.every((key5) => live2.includes(key5));
+        notify(changed, previous, liveOnly, delivered);
+      },
+      subscribe(listener2) {
+        listeners.add(listener2);
+        return () => {
+          listeners.delete(listener2);
+        };
+      },
+      // The listeners of parts that select values, which `kernel/selects.ts` installs once.
+      setFanout(next3) {
+        fanout = next3;
+      },
+      // Keys `get()` reads from `read` from now on, ahead of `set`, like a
+      // framework's props it hands over from an effect. `read` gets the state
+      // the store holds.
+      follow(read2) {
+        followed3 = read2;
+      },
+      // Runs `read` with `get()` returning `next`, for state derived from state
+      // the store doesn't hold yet, like what the framework is rendering.
+      view(next3, read2) {
+        const before = viewed;
+        viewed = next3;
+        try {
+          return read2();
+        } finally {
+          viewed = before;
+        }
+      }
+    };
+    function withFollowed() {
+      if (!followed3 || reading) {
+        return state;
+      }
+      reading = true;
+      let over;
+      try {
+        over = followed3(state);
+      } finally {
+        reading = false;
+      }
+      if (!over) {
+        return state;
+      }
+      if (merged?.state === state && merged.over === over) {
+        return merged.result;
+      }
+      let result3 = state;
+      for (const key5 in over) {
+        if (!sameValue(state[key5], over[key5])) {
+          result3 = { ...state, ...over };
+          break;
+        }
+      }
+      merged = { state, over, result: result3 };
+      return result3;
+    }
+    function notify(changed, previous, liveOnly, delivered) {
+      if (!liveOnly) {
+        renders2++;
+      }
+      if (!delivered) {
+        writes2++;
+      }
+      const run7 = (listener2) => listener2(liveOnly, delivered, changed);
+      listeners.forEach(run7);
+      for (const [skip, group] of skipping) {
+        if (!changed.length || changed.some((key5) => !Object.hasOwn(skip, key5))) {
+          group.forEach(run7);
+        }
+      }
+      fanout?.(changed, previous, run7);
+    }
+    held.set(store, {
+      state: () => state,
+      renders: () => renders2,
+      writes: () => writes2,
+      touch: () => notify([], state, false, false),
+      skipping
+    });
+    return store;
+  }
+  var held = /* @__PURE__ */ new WeakMap();
+  function subscribeSkipping(store, skip, listener2) {
+    return join(held.get(store).skipping, skip, listener2);
+  }
+  function join(groups, group, listener2) {
+    let members = groups.get(group);
+    if (!members) {
+      groups.set(group, members = /* @__PURE__ */ new Set());
+    }
+    members.add(listener2);
+    return () => {
+      members.delete(listener2);
+      if (!members.size && groups.get(group) === members) {
+        groups.delete(group);
+      }
+    };
+  }
+  var heldState = (store) => held.get(store).state();
+  var renders = (store) => held.get(store).renders();
+  var standFor = (owner2, store) => {
+    held.set(owner2, held.get(store));
+  };
+  var touch = (store) => held.get(store).touch();
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/listbox-value.js
+  var listFormats = /* @__PURE__ */ new Map();
+  function formatLabels(labels2, {
+    maxLabels,
+    getMoreLabel
+  } = {}, locale = "en-US") {
+    if (maxLabels === void 0) {
+      return labels2.join(", ");
+    }
+    const shown2 = labels2.length > maxLabels ? [
+      ...labels2.slice(0, maxLabels),
+      (getMoreLabel ?? ((count3) => `${count3} more`))(
+        labels2.length - maxLabels
+      )
+    ] : labels2;
+    if (typeof Intl.ListFormat !== "function") {
+      return shown2.join(", ");
+    }
+    const joined = getMoreLabel ? locale : "en-US";
+    let format10 = listFormats.get(joined);
+    if (!format10) {
+      listFormats.set(
+        joined,
+        format10 = new Intl.ListFormat(joined, { type: "conjunction" })
+      );
+    }
+    return format10.format(shown2);
+  }
+  function listOf(value3) {
+    return Array.isArray(value3) ? value3 : value3 === null || value3 === void 0 ? [] : [value3];
+  }
+  var holds = (memo, value3) => Array.isArray(value3) ? sameValue(memo.values, value3) : memo.value === value3;
+  function createValueSelection(config) {
+    const { store, options, listbox, toKey, onDestroy } = config;
+    let keysMemo;
+    let labelsQueued = false;
+    let learned = false;
+    let lastLabels = [];
+    let restoring3;
+    let stopWaiting;
+    let filling = false;
+    onDestroy(stopRestoring);
+    deriveFromOptions(
+      { store },
+      ["value", "initial"],
+      (synced, state, next3) => {
+        if (synced.multiple === void 0 || synced.multiple === state.multiple) {
+          return;
+        }
+        const shaped = (value3) => synced.multiple ? listOf(value3) : Array.isArray(value3) ? value3[0] ?? null : value3;
+        return {
+          initial: shaped(state.initial),
+          ...next3.value === void 0 && { value: shaped(state.value) }
+        };
+      }
+    );
+    function memoFor(value3) {
+      const given = options();
+      const { itemToValue } = given;
+      const waiting = restoring3?.value === value3 ? restoring3 : void 0;
+      const memo = keysMemo?.restoring === waiting ? keysMemo : void 0;
+      if (memo && memo.value === value3 && memo.options === given) {
+        return memo;
+      }
+      if (memo && memo.itemToValue === itemToValue && holds(memo, value3)) {
+        memo.value = value3;
+        memo.options = given;
+        return memo;
+      }
+      const values22 = [...listOf(value3)];
+      const keys22 = values22.map(
+        (item, index2) => waiting?.keys.get(index2) ?? toKey(item)
+      );
+      return keysMemo = {
+        value: value3,
+        options: given,
+        itemToValue,
+        values: values22,
+        keys: keys22,
+        set: new Set(keys22),
+        restoring: waiting
+      };
+    }
+    function stopRestoring() {
+      stopWaiting?.();
+      stopWaiting = restoring3 = void 0;
+    }
+    function fillArrived() {
+      const current2 = restoring3;
+      if (!current2) {
+        return;
+      }
+      if (store.get().value !== current2.value) {
+        return stopRestoring();
+      }
+      const values22 = [...listOf(current2.value)];
+      const keys22 = new Map(current2.keys);
+      for (const [index2, key5] of current2.keys) {
+        const value22 = listbox.valueOf(key5);
+        if (value22 === void 0) {
+          continue;
+        }
+        values22[index2] = value22;
+        keys22.delete(index2);
+      }
+      if (keys22.size === current2.keys.size) {
+        return;
+      }
+      const value3 = Array.isArray(current2.value) ? values22 : values22[0];
+      if (keys22.size) {
+        restoring3 = { value: value3, keys: keys22 };
+      } else {
+        stopRestoring();
+      }
+      filling = true;
+      try {
+        store.set({ value: value3 });
+      } finally {
+        filling = false;
+      }
+    }
+    const values3 = () => memoFor(store.get().value).values;
+    const keys3 = () => memoFor(store.get().value).keys;
+    function isSelected(key5, itemValue) {
+      const equal = options().isItemEqualToValue;
+      if (equal && itemValue !== void 0) {
+        return values3().some((value3) => equal(itemValue, value3));
+      }
+      return memoFor(store.get().value).set.has(key5);
+    }
+    function labelOf2(value3) {
+      const itemToLabel = options().itemToLabel;
+      if (itemToLabel) {
+        return itemToLabel(value3);
+      }
+      const label = listbox.labelOf(toKey(value3));
+      if (label !== void 0) {
+        return label;
+      }
+      return typeof value3 === "string" ? value3 : toKey(value3);
+    }
+    function queueLabels() {
+      if (labelsQueued) {
+        return;
+      }
+      labelsQueued = true;
+      queueMicrotask(() => {
+        labelsQueued = false;
+        store.set({ labels: listbox.labelsVersion() });
+      });
+    }
+    const unlabeled = () => keys3().filter((key5) => listbox.labelOf(key5) === void 0);
+    return {
+      values: values3,
+      keys: keys3,
+      // The keys of a value, for attributes that render from a state snapshot.
+      keysOf: (value3) => memoFor(value3).keys,
+      isSelected,
+      labelOf: labelOf2,
+      // Each value's label, the same list while nothing changed, so a part that reads it doesn't re-render.
+      labels() {
+        const next3 = values3().map(labelOf2);
+        if (next3.length !== lastLabels.length || next3.some((label, index2) => label !== lastLabels[index2])) {
+          lastLabels = next3;
+        }
+        return lastLabels;
+      },
+      queueLabels,
+      // Learns the labels of values whose items aren't mounted, like on the
+      // server or in a closed list, from the items among an adapter's children,
+      // so a label that changes while closed still shows.
+      learn(find2) {
+        if (options().itemToLabel) {
+          return false;
+        }
+        const unmounted = new Set(keys3().filter((key5) => !listbox.element(key5)));
+        if (!unmounted.size) {
+          return false;
+        }
+        const version = listbox.labelsVersion();
+        for (const { value: value3, label } of find2(unmounted)) {
+          listbox.remember(toKey(value3), label, value3);
+        }
+        const changed = listbox.labelsVersion() !== version;
+        if (changed && learned) {
+          queueLabels();
+        }
+        learned = true;
+        return changed;
+      },
+      // Whether a closed list must mount its items hidden for the value: for a
+      // label only its item knows, or for a value icon in the page, which copies
+      // its item's icon. Not for a label the root found among its children.
+      needsItems: (hasValueIcon) => unlabeled().length > 0 || hasValueIcon && keys3().length > 0,
+      // The value with an item added, or removed when it's there, for `multiple`.
+      toggled(key5, itemValue) {
+        if (!isSelected(key5, itemValue)) {
+          return [...values3(), itemValue];
+        }
+        return values3().filter((value3) => toKey(value3) !== key5);
+      },
+      // The value without one item's key, for removing a chip.
+      without: (key5) => values3().filter((value3) => toKey(value3) !== key5),
+      // What selecting nothing is: `null`, or an empty list with `multiple`.
+      empty: () => store.get().multiple ? [] : null,
+      // Sets the value a browser restored, from the keys it saved, through
+      // `write`. Keys whose items haven't arrived hold their place until they
+      // do, unless something sets the value first.
+      restore(saved, write) {
+        stopRestoring();
+        let keys22 = [];
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            keys22 = parsed;
+          }
+        } catch {
+        }
+        const { multiple } = store.get();
+        if (!multiple) {
+          keys22 = keys22.slice(0, 1);
+        }
+        const waiting = /* @__PURE__ */ new Map();
+        const found2 = keys22.map((key5, index2) => {
+          const value22 = listbox.valueOf(key5);
+          if (value22 === void 0) {
+            waiting.set(index2, key5);
+          }
+          return value22 ?? key5;
+        });
+        const value3 = multiple ? found2 : found2[0] ?? null;
+        if (!waiting.size) {
+          return write(value3);
+        }
+        const request3 = { value: value3, keys: waiting };
+        restoring3 = request3;
+        write(value3);
+        if (restoring3 !== request3) {
+          return;
+        }
+        const held3 = store.get().value;
+        if (!sameValue(held3, value3)) {
+          return stopRestoring();
+        }
+        restoring3 = { value: held3, keys: waiting };
+        stopWaiting = store.subscribe(fillArrived);
+      },
+      stopRestoring,
+      // Whether the value changing now is a restore's late items taking their slots.
+      isFilling: () => filling
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/after-bind.js
+  var pending2 = /* @__PURE__ */ new Set();
+  function afterBind(write) {
+    pending2.add(write);
+    queueMicrotask(() => {
+      if (pending2.delete(write)) {
+        write();
+      }
+    });
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/part.js
+  init_style();
+  init_events();
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/selects.js
+  var isReader = (values3) => typeof values3 === "object" && values3 !== null && !Array.isArray(values3);
+  var narrowedStores = /* @__PURE__ */ new WeakMap();
+  function narrowedOf(store) {
+    const found2 = narrowedStores.get(store);
+    if (found2) {
+      return found2;
+    }
+    const narrowed = {
+      selectors: /* @__PURE__ */ new Map(),
+      selecting: /* @__PURE__ */ new Map()
+    };
+    narrowedStores.set(store, narrowed);
+    store.setFanout((changed, previous, run7) => {
+      const state = store.get();
+      for (const key5 of changed) {
+        const movers = narrowed.selecting.get(key5);
+        if (!movers) {
+          continue;
+        }
+        const notify = (value3) => narrowed.selectors.get(`${String(key5)}:${value3}`)?.forEach(run7);
+        const before = previous[key5];
+        for (const [moved, naming] of movers) {
+          if (moved(before, state[key5], notify) === true) {
+            naming.forEach(run7);
+          }
+        }
+      }
+    });
+    return narrowed;
+  }
+  function selects(reads2) {
+    const narrowing = Object.entries(reads2).filter(
+      ([, values3]) => isReader(values3) || typeof values3 === "function" || values3.length > 0
+    );
+    const valuesOf2 = (values3, partView) => isReader(values3) ? values3.values(partView) : typeof values3 === "function" ? values3(partView) : values3;
+    const selected = (part, props) => {
+      const partView = view(part, props);
+      return narrowing.map(
+        ([key5, values3]) => [key5, valuesOf2(values3, partView)]
+      );
+    };
+    return {
+      /**
+       * The values a part reads each key it lists by, an empty list for a key it
+       * never reads. A key it doesn't list, it reads whole.
+       */
+      reading(part, props) {
+        const partView = view(part, props);
+        return new Map(
+          Object.entries(reads2).flatMap(
+            ([key5, values3]) => isReader(values3) ? [] : [[key5, valuesOf2(values3, partView)]]
+          )
+        );
+      },
+      /** The values a part selects on, which it subscribes again for when they change. */
+      selection(part, props) {
+        const values3 = selected(part, props);
+        return values3.length ? JSON.stringify(values3) : "";
+      },
+      /**
+       * Runs `listener` when a change can affect the part: a key it selects on
+       * took or left one of its values, or any other key changed. Every part of
+       * the slot skips the listed keys as one group.
+       */
+      subscribe(part, listener2, props) {
+        const cleanups = [subscribeSkipping(part.store, reads2, listener2)];
+        for (const [key5, values3] of selected(part, props)) {
+          const reader = reads2[key5];
+          const moved = isReader(reader) ? reader.moved : eachMoved;
+          cleanups.push(
+            ...values3.map(
+              (value3) => select(part.store, key5, value3, listener2, moved)
+            )
+          );
+          if (moved !== eachMoved) {
+            cleanups.push(joinMover(part.store, key5, moved, listener2));
+          }
+        }
+        return () => cleanups.forEach((cleanup) => cleanup());
+      }
+    };
+  }
+  function select(store, key5, value3, listener2, moved = eachMoved) {
+    const leaveMover = joinMover(store, key5, moved, () => {
+    });
+    const leave2 = join(
+      narrowedOf(store).selectors,
+      `${String(key5)}:${value3}`,
+      listener2
+    );
+    return () => {
+      leave2();
+      leaveMover();
+    };
+  }
+  function joinMover(store, key5, moved, listener2) {
+    const { selecting } = narrowedOf(store);
+    let movers = selecting.get(key5);
+    if (!movers) {
+      selecting.set(key5, movers = /* @__PURE__ */ new Map());
+    }
+    const leave2 = join(movers, moved, listener2);
+    return () => {
+      leave2();
+      if (!movers.size && selecting.get(key5) === movers) {
+        selecting.delete(key5);
+      }
+    };
+  }
+  function eachMoved(before, after, notify) {
+    if (before == null) {
+      before = emptyLike(after, before);
+    } else if (after == null) {
+      after = emptyLike(before, after);
+    }
+    if (isRecord(before) && isRecord(after)) {
+      for (const name2 in before) {
+        if (!Object.hasOwn(after, name2) || !Object.is(before[name2], after[name2])) {
+          notify(name2);
+        }
+      }
+      for (const name2 in after) {
+        if (!Object.hasOwn(before, name2)) {
+          notify(name2);
+        }
+      }
+      return;
+    }
+    if (!Array.isArray(before) || !Array.isArray(after)) {
+      return [before, after].forEach(notify);
+    }
+    let start4 = 0;
+    let end2 = 0;
+    while (start4 < before.length && before[start4] === after[start4]) {
+      start4++;
+    }
+    while (end2 < before.length - start4 && end2 < after.length - start4 && before[before.length - 1 - end2] === after[after.length - 1 - end2]) {
+      end2++;
+    }
+    for (const values3 of [before, after]) {
+      for (let index2 = start4; index2 < values3.length - end2; index2++) {
+        notify(values3[index2]);
+      }
+    }
+  }
+  var isRecord = (value3) => !!value3 && Object.getPrototypeOf(value3) === Object.prototype;
+  var noItems = [];
+  var noEntries = {};
+  var emptyLike = (other, missing3) => Array.isArray(other) ? noItems : isRecord(other) ? noEntries : missing3;
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/part.js
+  var ownerOf = (part) => part.owner;
+  var definitionOf = (part) => ownerOf(part).slots[part.slot];
+  var view = (part, props) => ({
+    id: part.id,
+    key: part.key,
+    props,
+    api: part.api
+  });
+  var context = (part, props = part.props) => ({
+    el: part.el,
+    id: part.id,
+    key: part.key,
+    props,
+    store: part.store,
+    api: part.api
+  });
+  function lease(part) {
+    const { parts: parts2 } = part.owner;
+    const mapKey = `${part.slot}:${part.key}`;
+    if (!parts2.has(mapKey)) {
+      parts2.set(mapKey, part);
+    }
+    part.leases++;
+    let held22 = true;
+    return () => {
+      if (!held22) {
+        return;
+      }
+      held22 = false;
+      if (--part.leases) {
+        return;
+      }
+      const { owner: owner2 } = part;
+      if (!owner2.released.length) {
+        queueMicrotask(() => sweep(owner2));
+      }
+      owner2.released.push(part);
+    };
+  }
+  function provisional(part) {
+    const { owner: owner2 } = part;
+    if (!owner2.released.length) {
+      queueMicrotask(() => sweep(owner2));
+    }
+    owner2.released.push(part);
+  }
+  function sweep(owner2) {
+    for (const part of owner2.released) {
+      const mapKey = `${part.slot}:${part.key}`;
+      if (!part.leases && owner2.parts.get(mapKey) === part) {
+        owner2.parts.delete(mapKey);
+      }
+    }
+    owner2.released = [];
+  }
+  function attrs(part, props = part.props, state = part.store.get()) {
+    const definition = definitionOf(part);
+    const context22 = view(part, props);
+    const own = definition.attrs?.(state, context22);
+    const declared = definition.role;
+    const role = typeof declared === "function" ? declared(state, context22) : declared;
+    if (dev) {
+      checkRole(
+        definition,
+        part.slot,
+        own,
+        role,
+        { component: ownerOf(part).label, id: part.id },
+        definition.live?.read(state, context22)
+      );
+    }
+    const { name: name2 } = ownerOf(part);
+    const result3 = {
+      "data-slot": part.slot === "root" ? name2 : `${name2}-${part.slot}`,
+      ...declared === void 0 ? void 0 : { role },
+      ...own
+    };
+    if (declared !== void 0) {
+      result3.role = role;
+    }
+    return aliased(part, result3);
+  }
+  var authorOwned = /* @__PURE__ */ new Set([
+    "aria-label",
+    "aria-labelledby",
+    "aria-description",
+    "title",
+    "autocomplete",
+    "autocapitalize",
+    "autocorrect",
+    "spellcheck",
+    "inputmode",
+    "enterkeyhint"
+  ]);
+  var madeLabel = (value3) => typeof value3 === "string" && value3.split(/\s+/).every((id2) => id2.startsWith("ui-sdk-"));
+  function present(part, props = part.props, state = part.store.get()) {
+    return definitionOf(part).present?.(state, view(part, props)) ?? true;
+  }
+  function conditional(part) {
+    return definitionOf(part).present !== void 0;
+  }
+  function liveAttrs(part, props = part.props) {
+    return aliased(
+      part,
+      definitionOf(part).live?.read(part.store.get(), view(part, props)) ?? {}
+    );
+  }
+  var selectedKeys = (part, props = part.props) => definitionOf(part).selects?.selection(part, props) ?? "";
+  var skipNone = {};
+  function subscribe(part, listener2, props = part.props) {
+    const narrowed = definitionOf(part).selects;
+    const cleanups = [
+      lease(part),
+      narrowed ? narrowed.subscribe(part, listener2, props) : subscribeSkipping(part.store, skipNone, listener2)
+    ];
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }
+  function handlers(part) {
+    const { on: events, press: activate } = definitionOf(part);
+    const result3 = {};
+    for (const type in events) {
+      const handler = events[type];
+      result3[type] = (event) => {
+        if (event.defaultPrevented || ignoredKey(event)) {
+          return;
+        }
+        ownerOf(part).sleeping?.wake();
+        handler(event, context(part));
+      };
+    }
+    if (typeof activate === "function" && !result3.click) {
+      result3.click = (event) => {
+        if (!event.defaultPrevented) {
+          ownerOf(part).sleeping?.wake();
+          activate(context(part), event);
+        }
+      };
+    }
+    return result3;
+  }
+  function propsRendered(part) {
+    part.propsListeners?.forEach((listener2) => listener2());
+  }
+  function onProps(part, listener2) {
+    const listeners = part.propsListeners ??= /* @__PURE__ */ new Set();
+    listeners.add(listener2);
+    return () => {
+      listeners.delete(listener2);
+    };
+  }
+  var hidingSlots = /* @__PURE__ */ new WeakMap();
+  function canHide(part) {
+    const definition = definitionOf(part);
+    let hides = hidingSlots.get(definition);
+    if (hides === void 0) {
+      hides = !!definition.attrs && "hidden" in definition.attrs(part.store.get(), view(part, part.props));
+      hidingSlots.set(definition, hides);
+    }
+    return hides;
+  }
+  function bind(part, el, host = { by: "core" }) {
+    const kept = part;
+    const { parts: parts2 } = kept.owner;
+    const mapKey = `${part.slot}:${part.key}`;
+    if (!part.el && (parts2.get(mapKey) ?? kept) === kept) {
+      parts2.delete(mapKey);
+      parts2.set(mapKey, kept);
+    }
+    if (dev) {
+      checkShared(part, part.el, el);
+      const { focus } = definitionOf(part);
+      checkFocus(
+        typeof focus === "function" ? focus(part.store.get(), view(part, part.props)) : focus,
+        part.slot,
+        el,
+        {
+          component: ownerOf(part).label,
+          id: part.id
+        }
+      );
+    }
+    const binding = {};
+    part.el = el;
+    kept.binding = binding;
+    const cleanups = [lease(kept)];
+    if (canHide(part)) {
+      enforceHidden(el.ownerDocument);
+    }
+    for (const [type, handler] of Object.entries(handlers(part))) {
+      if (host.by === "core" || host.attaches !== "all" && !host.attaches.includes(type)) {
+        cleanups.push(on(el, type, handler));
+      }
+    }
+    const definition = definitionOf(part);
+    if (definition.live) {
+      cleanups.push(definition.live.attach(part, el));
+    }
+    if (host.by === "framework" && definition.direct) {
+      cleanups.push(definition.direct.attach(part, el));
+    }
+    const early4 = definition.asleep?.(el, part);
+    if (early4) {
+      cleanups.push(early4);
+    }
+    const late = () => {
+      const cleanup = definition.bind?.(el, part);
+      if (cleanup) {
+        cleanups.push(cleanup);
+      }
+    };
+    const { sleeping } = kept.owner;
+    if (sleeping && definition.bind) {
+      sleeping.binds.add(late);
+      cleanups.push(() => sleeping.binds.delete(late));
+    } else {
+      late();
+    }
+    if (definition.attrs && typeof MutationObserver !== "undefined") {
+      cleanups.push(followId(kept, el));
+    }
+    return () => {
+      cleanups.forEach((cleanup) => cleanup());
+      if (kept.binding !== binding) {
+        return;
+      }
+      part.el = kept.binding = void 0;
+      if (kept.own !== void 0) {
+        readIdLater(kept);
+      }
+    };
+  }
+  function checkShared(part, bound, el) {
+    if (!part.key || !bound || bound === el) {
+      return;
+    }
+    queueMicrotask(() => {
+      if (part.el !== el || !bound.isConnected || !el.isConnected) {
+        return;
+      }
+      const { parts: parts2, label } = ownerOf(part);
+      for (const other of parts2.values()) {
+        if (other.el === bound) {
+          return;
+        }
+      }
+      warn(
+        `two "${part.slot}" parts share the key "${part.key}". Give each an id or a unique value.`,
+        {
+          component: label,
+          id: part.id
+        }
+      );
+    });
+  }
+  var connect = (part, el) => definitionOf(part).connect?.(el) ?? (() => {
+  });
+  var references = [
+    "aria-activedescendant",
+    "aria-controls",
+    "aria-describedby",
+    "aria-details",
+    "aria-errormessage",
+    "aria-flowto",
+    "aria-labelledby",
+    "aria-owns",
+    "for",
+    "headers"
+  ];
+  var madeId = (part) => definitionOf(part).attrs?.(
+    part.store.get(),
+    view(part, { ...part.props, id: void 0 })
+  ).id;
+  function aliased(part, attrs2) {
+    const { owner: owner2 } = part;
+    if (!owner2.named?.size || !references.some((name2) => attrs2[name2])) {
+      return attrs2;
+    }
+    const aliases = aliasesOf(owner2, part.store);
+    if (!aliases.size) {
+      return attrs2;
+    }
+    const result3 = { ...attrs2 };
+    for (const name2 of references) {
+      const ids = result3[name2];
+      if (ids) {
+        result3[name2] = ids.split(" ").map((id2) => aliases.get(id2) ?? id2).join(" ");
+      }
+    }
+    return result3;
+  }
+  function aliasesOf(owner2, store) {
+    const version = renders(store);
+    if (owner2.aliases?.version === version) {
+      return owner2.aliases.map;
+    }
+    const map12 = /* @__PURE__ */ new Map();
+    for (const part of owner2.named) {
+      const made = madeId(part);
+      if (made !== void 0 && made !== part.own) {
+        map12.set(made, part.own);
+      }
+    }
+    owner2.aliases = { version, map: map12 };
+    return map12;
+  }
+  function followId(part, el) {
+    if (el.hasAttribute("id") || part.own !== void 0) {
+      readIdLater(part);
+    }
+    const observer = new MutationObserver(() => readIdLater(part));
+    observer.observe(el, { attributeFilter: ["id"] });
+    return () => observer.disconnect();
+  }
+  function readIdLater(part) {
+    const { owner: owner2 } = part;
+    if (!owner2.unread) {
+      owner2.unread = /* @__PURE__ */ new Set();
+      afterBind(() => readIds(owner2, part.store));
+    }
+    owner2.unread.add(part);
+  }
+  function readIds(owner2, store) {
+    const parts2 = owner2.unread;
+    owner2.unread = void 0;
+    let renamed = owner2.renamed === true;
+    owner2.renamed = void 0;
+    for (const part of parts2) {
+      renamed = rename(part, part.el && idOf(part.el)) || renamed;
+    }
+    if (renamed) {
+      touch(store);
+    }
+  }
+  var idOf = (el) => el.localName === "form" ? el.getAttribute("id") : el.id;
+  function rename(part, id2) {
+    const made = madeId(part);
+    const own = id2 && id2 !== made ? id2 : void 0;
+    if (own === part.own) {
+      return false;
+    }
+    const { owner: owner2 } = part;
+    part.own = own;
+    owner2.named ??= /* @__PURE__ */ new Set();
+    if (own === void 0) {
+      owner2.named.delete(part);
+    } else {
+      owner2.named.add(part);
+    }
+    owner2.aliases = void 0;
+    return made !== void 0;
+  }
+  function ignoredKey(event) {
+    return (event.type === "keydown" || event.type === "keyup") && (typeof event.key !== "string" || isComposing(event));
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/live.js
+  function live(read2) {
+    return {
+      read: read2,
+      /**
+       * Writes the attributes to `el` now and on every change the part hears.
+       * Returns the cleanup, which removes them again.
+       */
+      attach(part, el) {
+        const channel = `live:${part.id}`;
+        const write = () => applyAttrs(el, liveAttrs(part), channel);
+        write();
+        const unsubscribe = subscribe(part, write);
+        return () => {
+          unsubscribe();
+          applyAttrs(el, {}, channel);
+        };
+      }
+    };
+  }
+  function direct(names2) {
+    const written2 = /* @__PURE__ */ new WeakMap();
+    return {
+      names: names2,
+      /** Keeps the attributes current on `el` on every change the part hears. Returns the cleanup. */
+      attach: (part, el) => {
+        let last = attrs(part);
+        const own = written2.get(el) ?? /* @__PURE__ */ new Map();
+        written2.set(el, own);
+        for (const [name2, value3] of own) {
+          if (last[name2] === void 0 && el.getAttribute(name2) === value3) {
+            el.removeAttribute(name2);
+          }
+        }
+        own.clear();
+        const update2 = () => {
+          const values3 = attrs(part);
+          for (const name2 of names2) {
+            const value3 = values3[name2];
+            if (value3 === void 0) {
+              if (last[name2] !== void 0 && el.getAttribute(name2) === last[name2]) {
+                el.removeAttribute(name2);
+              }
+              continue;
+            }
+            const current2 = el.getAttribute(name2);
+            if (current2 === value3) {
+              continue;
+            }
+            if (authorOwned.has(name2) && current2 !== null && current2 !== last[name2]) {
+              continue;
+            }
+            el.setAttribute(name2, value3);
+            own.set(name2, value3);
+          }
+          last = values3;
+        };
+        update2();
+        return subscribe(part, update2);
+      }
+    };
+  }
+  var applied = /* @__PURE__ */ new WeakMap();
+  var found = /* @__PURE__ */ new WeakMap();
+  var writing;
+  function applyAttrs(el, attrs2, channel = "render") {
+    writeAttrs(el, attrs2, channel, false);
+  }
+  function releaseAttrs(el, channel) {
+    writeAttrs(el, {}, channel, true);
+  }
+  function markAuthored(el, name2) {
+    if (el === writing) {
+      return;
+    }
+    for (const written2 of Object.values(applied.get(el) ?? {})) {
+      written2.delete(name2);
+    }
+    for (const values3 of Object.values(found.get(el) ?? {})) {
+      values3.delete(name2);
+    }
+  }
+  function writeAttrs(el, attrs2, channel, release3) {
+    const outer = writing;
+    writing = el;
+    try {
+      writeChannel(el, attrs2, channel, release3);
+    } finally {
+      writing = outer;
+    }
+  }
+  function writeChannel(el, attrs2, channel, release3) {
+    const channels2 = applied.get(el) ?? {};
+    const previous = channels2[channel] ?? /* @__PURE__ */ new Map();
+    const written2 = /* @__PURE__ */ new Map();
+    const styles = attrs2.style === void 0 ? [] : styleDeclarations(attrs2.style);
+    for (const [property, value3] of styles) {
+      written2.set(`style:${property}`, value3);
+    }
+    for (const [name2, value3] of Object.entries(attrs2)) {
+      if (value3 !== void 0 && name2 !== "style") {
+        written2.set(name2, value3);
+      }
+    }
+    const id2 = written2.has("id") || previous.has("id") ? el.getAttribute("id") : null;
+    const keeps = keepsId(id2, channels2, channel);
+    if (keeps) {
+      written2.delete("id");
+    }
+    const authors2 = /* @__PURE__ */ new Set();
+    const read2 = /* @__PURE__ */ new Map();
+    for (const name2 of /* @__PURE__ */ new Set([...written2.keys(), ...previous.keys()])) {
+      if (!authorOwned.has(name2)) {
+        continue;
+      }
+      const current2 = el.getAttribute(name2);
+      read2.set(name2, current2);
+      if (current2 === null || current2 === written2.get(name2) || name2 === "aria-labelledby" && madeLabel(current2)) {
+        continue;
+      }
+      if (!Object.values(channels2).some((wrote) => wrote.get(name2) === current2)) {
+        authors2.add(name2);
+      }
+    }
+    for (const name2 of authors2) {
+      written2.delete(name2);
+    }
+    for (const name2 of previous.keys()) {
+      if (written2.has(name2) || authors2.has(name2) || name2 === "id" && keeps) {
+        continue;
+      }
+      if (name2.startsWith("style:")) {
+        el.style.removeProperty(name2.slice(6));
+        continue;
+      }
+      if (!release3) {
+        el.removeAttribute(name2);
+        keepFound(el, channel, name2, null);
+        continue;
+      }
+      const current2 = el.getAttribute(name2);
+      if (current2 !== previous.get(name2)) {
+        continue;
+      }
+      const original = found.get(el)?.[channel]?.get(name2);
+      if (original === void 0) {
+        el.removeAttribute(name2);
+      } else if (current2 !== original) {
+        el.setAttribute(name2, original);
+      }
+    }
+    for (const [property, value3] of styles) {
+      if (el.style.getPropertyValue(property) !== value3) {
+        el.style.setProperty(property, value3);
+      }
+    }
+    for (const [name2, value3] of Object.entries(attrs2)) {
+      if (value3 === void 0 || !written2.has(name2)) {
+        continue;
+      }
+      const current2 = name2 === "id" ? id2 : read2.has(name2) ? read2.get(name2) : el.getAttribute(name2);
+      if (current2 !== (previous.get(name2) ?? null)) {
+        keepFound(el, channel, name2, current2);
+      }
+      if (current2 === value3) {
+        continue;
+      }
+      if (name2 === "value" && isTextField(el) && el.value !== value3) {
+        el.value = value3;
+      }
+      el.setAttribute(name2, value3);
+    }
+    channels2[channel] = written2;
+    applied.set(el, channels2);
+    if (release3) {
+      delete found.get(el)?.[channel];
+    }
+  }
+  function keepFound(el, channel, name2, value3) {
+    const kept = value3 == null || name2 === "id" ? void 0 : references.includes(name2) ? authoredIds(value3) : value3;
+    if (kept === void 0) {
+      return void found.get(el)?.[channel]?.delete(name2);
+    }
+    let channels2 = found.get(el);
+    if (!channels2) {
+      found.set(el, channels2 = {});
+    }
+    ;
+    (channels2[channel] ??= /* @__PURE__ */ new Map()).set(name2, kept);
+  }
+  var authoredIds = (ids) => ids.split(/\s+/).filter((id2) => id2 && !id2.startsWith("ui-sdk-")).join(" ") || void 0;
+  function keepsId(id2, channels2, channel) {
+    if (id2 === null || id2 === channels2[channel]?.get("id")) {
+      return false;
+    }
+    return !id2.startsWith("ui-sdk-") || Object.values(channels2).some((written2) => written2.get("id") === id2);
+  }
+  var isTextField = (el) => el.localName === "textarea" || el.localName === "input" && el.type !== "file";
+  function styleDeclarations(css2) {
+    const declarations = [];
+    for (const declaration of css2.split(";")) {
+      const index2 = declaration.indexOf(":");
+      if (index2 > 0) {
+        declarations.push([
+          declaration.slice(0, index2).trim(),
+          declaration.slice(index2 + 1).trim()
+        ]);
+      }
+    }
+    return declarations;
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/listbox-select-all.js
+  var groupOf = (key5) => key5 === SELECT_ALL ? void 0 : key5.slice(SELECT_ALL.length + 1);
+  function coverage({ listbox, selection, limit }, key5) {
+    const keys3 = listbox.selectable(groupOf(key5));
+    let selected = 0;
+    for (const item of keys3) {
+      if (selection.isSelected(item)) {
+        selected++;
+      }
+    }
+    const max6 = limit?.();
+    const fits2 = max6 === void 0 || selection.keys().length + keys3.length - selected <= max6;
+    return { keys: keys3, selected, fits: fits2 };
+  }
+  function selectAllState(api, key5, highlighted) {
+    const { keys: keys3, selected, fits: fits2 } = coverage(api.internal, key5);
+    const checked2 = keys3.length > 0 && selected === keys3.length;
+    return {
+      checked: checked2,
+      indeterminate: selected > 0 && !checked2,
+      highlighted: highlighted === key5,
+      disabled: !keys3.length || !checked2 && !fits2
+    };
+  }
+  function toggledAll(api, key5) {
+    const { listbox, selection } = api.internal;
+    const { keys: keys3, selected, fits: fits2 } = coverage(api.internal, key5);
+    if (!keys3.length) {
+      return void 0;
+    }
+    if (selected === keys3.length) {
+      const removed = new Set(keys3);
+      return selection.values().filter((value3) => !removed.has(selection.keysOf([value3])[0]));
+    }
+    if (!fits2) {
+      return void 0;
+    }
+    const added = keys3.filter((item) => !selection.isSelected(item));
+    for (const item of added) {
+      const entry = listbox.find(item);
+      if (entry) {
+        listbox.remember(item, entry.label, entry.value);
+      }
+    }
+    return [...selection.values(), ...added.map((item) => listbox.valueOf(item))];
+  }
+  function selectAllFeature({ focus }) {
+    return {
+      slots: { "select-all": selectAllPart({ focus }) },
+      extend(api) {
+        api.internal.hooks.choose = (key5, event) => {
+          const value3 = toggledAll(api, key5);
+          if (value3) {
+            api.internal.changeValue(value3, { reason: "item-press", event });
+          }
+        };
+      }
+    };
+  }
+  function selectAllPart({ focus }) {
+    return {
+      present: (state) => state.multiple,
+      state: (state, { api, key: key5 }) => selectAllState(api, key5, state.highlighted),
+      role: "option",
+      focus,
+      attrs: (state, { id: id2, api, key: key5 }) => {
+        const { checked: checked2, indeterminate, disabled } = selectAllState(
+          api,
+          key5,
+          state.highlighted
+        );
+        return {
+          id: optionId(id2, key5),
+          tabindex: focus === "roving" || state.focusInList ? "-1" : void 0,
+          "aria-selected": String(checked2),
+          "aria-checked": checked2 ? "true" : indeterminate ? "mixed" : "false",
+          "aria-disabled": disabled ? "true" : void 0,
+          "data-disabled": disabled ? "" : void 0,
+          ...checkedAttrs(indeterminate ? "indeterminate" : checked2)
+        };
+      },
+      live: live((state, { key: key5 }) => ({
+        "data-highlighted": state.highlighted === key5 ? "" : void 0
+      })),
+      on: {
+        ...pressKeepsFocus,
+        pointermove: (event, { api, key: key5 }) => api.internal.hover(key5, event)
+      },
+      press: ({ api, key: key5 }, event) => api.internal.choose(key5, event),
+      bind: (el, { api, key: key5 }) => api.internal.listbox.register(key5, el, () => ({
+        value: key5,
+        label: textOf(el),
+        pinned: true
+      }))
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/details.js
+  var dismissReasons = [
+    "escape-key",
+    "outside-press",
+    "focus-out",
+    "window-blur",
+    "back",
+    "swipe"
+  ];
+  function isDismissal(reason) {
+    return dismissReasons.includes(reason);
+  }
+  var programmaticReasons = /* @__PURE__ */ new Set([
+    "image-load",
+    "image-error",
+    "imperative",
+    "item-removed",
+    "unmount",
+    "reset",
+    "restore",
+    "timeout",
+    "resize",
+    "page-hide"
+  ]);
+  var cause;
+  function resolveSource(reason, eventSource) {
+    if (cause === "agent") {
+      return cause;
+    }
+    if (programmaticReasons.has(reason)) {
+      return "programmatic";
+    }
+    if (eventSource) {
+      const source = eventSource();
+      return source === "programmatic" && cause ? cause : source;
+    }
+    return cause ?? "programmatic";
+  }
+  function withSource(source, run7) {
+    const outer = cause;
+    cause = source;
+    try {
+      return run7();
+    } finally {
+      cause = outer;
+    }
+  }
+  function createDetails(given, source, cancelable = true) {
+    if (!cancelable) {
+      return { ...given, source };
+    }
+    let canceled = false;
+    return {
+      ...given,
+      source,
+      cancel: () => {
+        canceled = true;
+      },
+      get canceled() {
+        return canceled;
+      }
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/watchers.js
+  var watchers = {};
+  var earlier = /* @__PURE__ */ new Set();
+  var watchLater = /* @__PURE__ */ new WeakMap();
+  function watchWhileKept(instance, parts2, definition) {
+    let unwatch2;
+    let waiting;
+    const untrack = () => {
+      unwatch2?.();
+      unwatch2 = void 0;
+      if (waiting) {
+        earlier.delete(waiting);
+      }
+      waiting = void 0;
+    };
+    whenKept(() => {
+      if (watchers.add) {
+        unwatch2 = watchers.add(instance, parts2, definition);
+      } else if (typeof document !== "undefined") {
+        earlier.add(waiting = new WeakRef(instance));
+        watchLater.set(
+          instance,
+          () => unwatch2 = watchers.add?.(instance, parts2, definition)
+        );
+        if (earlier.size % 1e3 === 0) {
+          for (const old of earlier) {
+            if (!old.deref()) {
+              earlier.delete(old);
+            }
+          }
+        }
+      }
+      return untrack;
+    });
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/primitive.js
+  function definePrimitive(definition) {
+    const slots = definition.slots((slot2) => slot2);
+    const name2 = definition.name;
+    const label = definition.label ?? name2;
+    if (dev) {
+      checkRoles(slots, { component: label });
+    }
+    const make31 = (initialOptions) => {
+      let options = initialOptions;
+      const id2 = initialOptions.id;
+      const store = createStore(
+        { ...definition.state(options), ...definition.sync?.(options) },
+        definition.live ?? []
+      );
+      const destroys = [];
+      const optionsListeners = [];
+      const from = { component: label, id: id2 };
+      const controlled2 = dev ? (definition.controlled ?? ["open", "value", "checked"]).filter(
+        (key5) => key5 in store.get()
+      ) : [];
+      if (dev) {
+        checkControlled(from, controlled2, options);
+      }
+      const own = Object.create(
+        dev ? warnMissing(slots, from) : slots
+      );
+      const used = /* @__PURE__ */ new Set();
+      function use(feature) {
+        if (used.has(feature)) {
+          return;
+        }
+        used.add(feature);
+        Object.assign(own, feature.slots);
+        wake2();
+        feature.extend?.(api);
+      }
+      const owner2 = {
+        name: name2,
+        label,
+        slots: own,
+        parts: /* @__PURE__ */ new Map(),
+        released: []
+      };
+      const { parts: parts2 } = owner2;
+      function keyOf4(props = {}) {
+        return props.id ?? (props.value == null ? "" : String(props.value));
+      }
+      let viewedParts;
+      function part(slot2, props = {}, rendering2 = false) {
+        const key5 = keyOf4(props);
+        const mapKey = `${slot2}:${key5}`;
+        let found2 = parts2.get(mapKey);
+        if (!found2) {
+          parts2.set(
+            mapKey,
+            found2 = {
+              slot: slot2,
+              key: key5,
+              id: id2,
+              // Read when used, since an asleep instance builds its api later.
+              get api() {
+                return api;
+              },
+              store,
+              props,
+              el: void 0,
+              owner: owner2,
+              leases: 0
+            }
+          );
+          if (rendering2) {
+            provisional(found2);
+          }
+        } else if (rendering2) {
+          return found2;
+        }
+        found2.props = props;
+        propsRendered(found2);
+        return found2;
+      }
+      function element2(slot2, key5) {
+        if (key5 === void 0) {
+          for (const part2 of parts2.values()) {
+            if (part2.slot === slot2 && part2.el?.isConnected) {
+              return part2.el;
+            }
+          }
+          return;
+        }
+        const el = parts2.get(`${slot2}:${key5}`)?.el;
+        return el?.isConnected ? el : void 0;
+      }
+      const context4 = {
+        id: id2,
+        label,
+        store,
+        options: () => options,
+        onOptions: (listener2) => optionsListeners.push(listener2),
+        onDestroy: (cleanup) => destroys.push(cleanup),
+        parts: () => parts2.values(),
+        element: element2,
+        props: (slot2, key5 = "") => {
+          const shown2 = viewedParts?.[slot2];
+          return shown2 && keyOf4(shown2) === key5 ? shown2 : parts2.get(`${slot2}:${key5}`)?.props;
+        }
+      };
+      let api = void 0;
+      function build3() {
+        api = definition.api(context4);
+        connectController(context4, api);
+        if (dev) {
+          for (const action of definition.agent?.actions ?? []) {
+            if (typeof api[action] !== "function") {
+              warn(
+                `lists \`${action}\` in \`agent.actions\`, but its api has no such method.`,
+                from
+              );
+            }
+          }
+        }
+      }
+      function wake2() {
+        const { sleeping } = owner2;
+        if (!sleeping) {
+          return;
+        }
+        owner2.sleeping = void 0;
+        extendLifecycle(instance, build3);
+        for (const bind5 of [...sleeping.binds]) {
+          bind5();
+        }
+      }
+      if (definition.asleep?.(options)) {
+        owner2.sleeping = { wake: wake2, binds: /* @__PURE__ */ new Set() };
+      } else {
+        build3();
+      }
+      let handing = false;
+      let following2 = false;
+      let destroyed = false;
+      const syncFrom = (options2, state) => withDerived(store, options2, definition.sync?.(options2), state);
+      const instance = {
+        // Type-only. Lets adapters read slot props, state and api types.
+        types: void 0,
+        name: name2,
+        id: id2,
+        get: store.get,
+        subscribe: store.subscribe,
+        get api() {
+          wake2();
+          return api;
+        },
+        part,
+        use,
+        // The state `next` would make, or undefined when it makes none new, so
+        // a framework can render a controlled value before it commits it.
+        preview(next3) {
+          const synced = syncFrom({ ...next3, id: id2 }, store.get());
+          const current2 = store.get();
+          for (const key5 in synced) {
+            if (!sameValue(current2[key5], synced[key5])) {
+              return { ...current2, ...synced };
+            }
+          }
+        },
+        // Runs `read` with `get()` returning `state`, and the api reading the
+        // parts in `around` with the props given there, so a framework that
+        // renders a preview reads the api, like a list's items or a radio
+        // group's value, from it too.
+        view(state, read2, around) {
+          const outer = viewedParts;
+          viewedParts = around;
+          try {
+            return store.view(state, read2);
+          } finally {
+            viewedParts = outer;
+          }
+        },
+        setOptions(next3) {
+          const held3 = heldState(store);
+          const arriving = next3.id === id2 ? next3 : { ...next3, id: id2 };
+          const shown2 = dev && following2 ? syncFrom(arriving, held3) : void 0;
+          options = arriving;
+          if (dev) {
+            checkControlled(from, controlled2, options);
+          }
+          if (owner2.sleeping && !definition.asleep(options)) {
+            wake2();
+          }
+          const synced = syncFrom(options, held3);
+          if (dev && shown2) {
+            const torn = tornKeys(shown2, synced);
+            if (torn.length) {
+              emit({ type: "relay", ...from, keys: torn });
+            }
+          }
+          let source;
+          handing = true;
+          try {
+            for (const listener2 of optionsListeners) {
+              source = listener2(options, synced) ?? source;
+            }
+            const landing = heldState(store) === held3 ? synced : syncFrom(options, heldState(store));
+            if (landing) {
+              withSource(source, () => store.set(landing, true));
+            }
+          } finally {
+            handing = false;
+          }
+        },
+        // The state a new instance with `next` would start at. The web adapter
+        // reads a form reset's defaults from it when properties set before
+        // connecting started an element elsewhere.
+        startState: (next3) => definition.state({ ...next3, id: id2 }),
+        // Reads the keys `sync` makes from `current`, a framework's props, from
+        // now on: state has them the moment the props change, before
+        // `setOptions` hands them over from an effect, and parts the framework
+        // renders read them through it rather than hear the store. Pass the same
+        // object while the props stay the same. Returns a read of what `sync`
+        // makes of them. Given the options an earlier read had as `before`, it
+        // reads what those make of the same state, so a framework tells what
+        // the props changed from what state did.
+        follow(current2) {
+          following2 = true;
+          let last;
+          let synced;
+          const read2 = (state = heldState(store), before) => {
+            if (before) {
+              return syncFrom({ ...before, id: id2 }, state);
+            }
+            if (destroyed) {
+              return synced;
+            }
+            const options2 = current2();
+            if (last?.options !== options2 || last.state !== state) {
+              last = { options: options2, state };
+              synced = syncFrom({ ...options2, id: id2 }, state);
+            }
+            return synced;
+          };
+          store.follow(read2);
+          if (dev) {
+            store.subscribe((_, delivered, keys3) => {
+              if (handing && !delivered && !isMeasuring()) {
+                emit({ type: "relay", ...from, keys: [...keys3] });
+              }
+            });
+          }
+          return read2;
+        },
+        // The instance left the page. Stops what it started outside itself for
+        // good, then runs its `onDestroy` callbacks, which settle what waits on
+        // it, like a popup's pending `open()`. Adapters call it once the
+        // component unmounts, and a second call does nothing.
+        destroy() {
+          if (destroyed) {
+            return;
+          }
+          destroyed = true;
+          discard(instance);
+          whileDestroying(() => destroys.forEach((cleanup) => cleanup()));
+          if (dev) {
+            emit({ type: "instance", action: "destroy", ...from, controlled: controlled2 });
+          }
+        }
+      };
+      standFor(instance, store);
+      watchWhileKept(instance, parts2, definition);
+      if (dev) {
+        emit({ type: "instance", action: "create", ...from, controlled: controlled2 });
+      }
+      return instance;
+    };
+    const create2 = (initialOptions) => withLifecycle(() => make31(initialOptions));
+    Object.defineProperty(create2, "name", { value: name2 });
+    return Object.assign(create2, {
+      options: definition.options,
+      slots
+    });
+  }
+  function tornKeys(shown2, landed) {
+    const before = shown2;
+    const after = landed ?? {};
+    const keys3 = /* @__PURE__ */ new Set([...Object.keys(before), ...Object.keys(after)]);
+    return [...keys3].filter((key5) => !sameValue(before[key5], after[key5]));
+  }
+  var schemas = /* @__PURE__ */ new WeakMap();
+  function schemaOf(primitive) {
+    let schema = schemas.get(primitive);
+    if (!schema) {
+      const { options, slots = {} } = primitive;
+      schema = {
+        options: { debug: "boolean", ...options },
+        slots: Object.fromEntries(
+          Object.entries(slots).map(([slot2, def]) => [
+            slot2,
+            def.props ?? {}
+          ])
+        )
+      };
+      schemas.set(primitive, schema);
+    }
+    return schema;
+  }
+  var renderVersion = (instance) => renders(instance);
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/bound-keys.js
+  var queued2 = /* @__PURE__ */ new WeakMap();
+  function later(store, edit) {
+    const waiting = queued2.get(store);
+    if (waiting) {
+      return void waiting.push(edit);
+    }
+    const edits = [edit];
+    queued2.set(store, edits);
+    afterBind(() => {
+      queued2.delete(store);
+      const draft = {};
+      for (const run7 of edits) {
+        run7(draft);
+      }
+      store.set(draft);
+    });
+  }
+  function keyWhileBound(store, field, key5) {
+    const edit = (change) => later(store, (draft) => {
+      draft[field] = change(
+        draft[field] ?? store.get()[field]
+      );
+    });
+    let bound = true;
+    let added = false;
+    edit((keys3) => {
+      if (!bound) {
+        return keys3;
+      }
+      added = true;
+      return [...keys3, key5];
+    });
+    return () => {
+      bound = false;
+      edit((keys3) => {
+        if (!added) {
+          return keys3;
+        }
+        const index2 = keys3.indexOf(key5);
+        return index2 === -1 ? keys3 : keys3.filter((_, at) => at !== index2);
+      });
+    };
+  }
+  function flagWhileBound(store, key5, { now: now4 = false } = {}) {
+    const flag = (value3) => now4 ? store.set({ [key5]: value3 }) : later(store, (draft) => draft[key5] = value3);
+    flag(true);
+    return () => flag(false);
+  }
+  function settleFlag(store, key5) {
+    later(store, (draft) => {
+      if (draft[key5] === void 0 && store.get()[key5] === null) {
+        draft[key5] = false;
+      }
+    });
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/listbox-parts.js
+  init_env();
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/forms/value.js
+  function prototypeValue(el) {
+    return Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value");
+  }
+  function afterReset(event, run7) {
+    setTimeout(() => {
+      if (!event.defaultPrevented) {
+        run7();
+      }
+    });
+  }
+  var scriptWrites = /* @__PURE__ */ new Set();
+  function writeFromScript(el, write) {
+    if (scriptWrites.has(el)) {
+      return write();
+    }
+    scriptWrites.add(el);
+    try {
+      write();
+    } finally {
+      scriptWrites.delete(el);
+    }
+  }
+  function writingFromScript(el) {
+    for (let node = el; node; node = node.parentElement) {
+      if (scriptWrites.has(node)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function writeValue(el, value3, options) {
+    if (options?.asUser && !writingFromScript(el)) {
+      prototypeValue(el).set.call(el, value3);
+      el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+    } else if (el.value !== value3) {
+      el.value = value3;
+    }
+  }
+  function keepsValueOnReset(value3, defaultValue) {
+    return value3 !== void 0 && defaultValue === void 0;
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/forms/form.js
+  var internalsOf = /* @__PURE__ */ new WeakMap();
+  var focusOf = /* @__PURE__ */ new WeakMap();
+  function focusWith(el, focus) {
+    focusOf.set(el, focus);
+    return () => {
+      if (focusOf.get(el) === focus) {
+        focusOf.delete(el);
+      }
+    };
+  }
+  function focusControl(el) {
+    const focus = focusOf.get(el);
+    if (focus) {
+      focus();
+    } else {
+      el.focus();
+    }
+  }
+  var focusing = /* @__PURE__ */ new WeakSet();
+  function claimInvalidFocus(el, form) {
+    const owner2 = form ?? el.ownerDocument;
+    if (focusing.has(owner2)) {
+      return;
+    }
+    focusing.add(owner2);
+    setTimeout(() => focusing.delete(owner2));
+    focusControl(el);
+  }
+  function attachFormInternals(el, internals, bind5) {
+    internalsOf.set(el, { internals, bind: bind5 });
+  }
+  function formInternals(el) {
+    return el ? internalsOf.get(el)?.internals : void 0;
+  }
+  var messages = /* @__PURE__ */ new Map();
+  function valueMissingMessage(type) {
+    if (typeof document === "undefined") {
+      return "";
+    }
+    if (!messages.has(type)) {
+      const control = type === "select" ? document.createElement("select") : Object.assign(document.createElement("input"), { type });
+      control.name = "message";
+      control.required = true;
+      messages.set(type, control.validationMessage);
+    }
+    return messages.get(type);
+  }
+  var validityListeners = /* @__PURE__ */ new Set();
+  function validityChanged(el) {
+    validityListeners.forEach((listener2) => listener2(el));
+  }
+  function dispatchChange(el, types = ["input", "change"]) {
+    if (!el || writingFromScript(el)) {
+      return;
+    }
+    queueMicrotask(() => {
+      if (!el.isConnected) {
+        return;
+      }
+      if (types.includes("input")) {
+        el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+      }
+      if (types.includes("change")) {
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+  }
+  function fieldsetDisabled(el) {
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      if (!(node instanceof HTMLFieldSetElement) || !node.disabled) {
+        continue;
+      }
+      const legend = node.querySelector(":scope > legend");
+      if (!legend?.contains(el)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  var hiddenInputStyle = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none";
+  function associate(input, options) {
+    const cleanups = [];
+    const onReset = (event) => {
+      if (event.target !== input.form) {
+        return;
+      }
+      afterReset(event, () => {
+        options.reset();
+        options.write();
+      });
+    };
+    input.ownerDocument.addEventListener("reset", onReset, true);
+    cleanups.push(
+      () => input.ownerDocument.removeEventListener("reset", onReset, true)
+    );
+    const onFocus = () => options.focus();
+    input.addEventListener("focus", onFocus);
+    cleanups.push(() => input.removeEventListener("focus", onFocus));
+    cleanups.push(watchFieldsets(input, options.disabled));
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }
+  var moves = /* @__PURE__ */ new WeakMap();
+  function watchFieldsets(el, onChange) {
+    let disabled;
+    let observer;
+    let active2 = true;
+    const check3 = () => {
+      if (observer) {
+        observer.disconnect();
+        for (let node = el.parentElement; node?.closest("fieldset"); node = node.parentElement) {
+          observer.observe(node, {
+            childList: true,
+            attributeFilter: ["disabled"]
+          });
+        }
+      }
+      const now4 = fieldsetDisabled(el);
+      if (now4 !== disabled) {
+        onChange(disabled = now4);
+      }
+    };
+    const watch = () => {
+      if (!active2) {
+        return;
+      }
+      if (typeof MutationObserver !== "undefined") {
+        observer = new MutationObserver(check3);
+      }
+      check3();
+      moves.set(el, check3);
+    };
+    if (el.isConnected) {
+      watch();
+    } else {
+      queueMicrotask(watch);
+    }
+    return () => {
+      active2 = false;
+      observer?.disconnect();
+      moves.delete(el);
+    };
+  }
+  var elementMoved = (el) => moves.get(el)?.();
+  var isDisabled = (state) => state.disabled || state.formDisabled;
+  function bindValueInput(input, options) {
+    const write = () => writeValue(input, options.value());
+    write();
+    const onChange = (event) => {
+      if (!trusted(event) || input.value === options.value()) {
+        return;
+      }
+      options.autofill?.(input.value);
+      write();
+    };
+    input.addEventListener("change", onChange);
+    const cleanups = [
+      options.subscribe(write),
+      associate(input, { ...options, write }),
+      () => input.removeEventListener("change", onChange)
+    ];
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }
+  function bindInternals(el, options) {
+    const attached = internalsOf.get(el);
+    return attached ? attached.bind(el, attached.internals, options) : () => {
+    };
+  }
+  var labelCount = globalThis[/* @__PURE__ */ Symbol.for("ui-sdk.label-ids@1")] ??= { count: 0 };
+  function nameFromLabels(el, target = el) {
+    return formInternals(el) ? labelledBy(target, () => labelsOf(el), el) : () => {
+    };
+  }
+  function labelsOf(el) {
+    const labels2 = [];
+    const around = el.closest("label");
+    if (around?.control === el) {
+      labels2.push(around);
+    }
+    if (el.id) {
+      const root = el.getRootNode();
+      root.querySelectorAll(`label[for="${CSS.escape(el.id)}"]`).forEach((label) => {
+        if (label !== around && label.control === el) {
+          labels2.push(label);
+        }
+      });
+    }
+    return labels2.sort(documentOrder);
+  }
+  function labelledBy(el, findLabels, watch = el) {
+    let written2;
+    const update2 = () => {
+      const current2 = el.getAttribute("aria-labelledby");
+      if (el.hasAttribute("aria-label") || current2 !== null && current2 !== written2) {
+        return;
+      }
+      const labels2 = findLabels();
+      for (const label of labels2) {
+        if (!label.id) {
+          label.id = `ui-sdk-label-${++labelCount.count}`;
+        }
+      }
+      const ids = labels2.map((label) => label.id).join(" ");
+      if (!ids) {
+        if (written2 !== void 0) {
+          el.removeAttribute("aria-labelledby");
+        }
+        written2 = void 0;
+        return;
+      }
+      written2 = ids;
+      if (current2 !== ids) {
+        el.setAttribute("aria-labelledby", ids);
+      }
+    };
+    queueMicrotask(update2);
+    watch.addEventListener("focusin", update2);
+    return () => watch.removeEventListener("focusin", update2);
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/listbox-parts.js
+  var noItems2 = [];
+  var listStepKeys = [
+    "ArrowDown",
+    "ArrowUp",
+    "PageDown",
+    "PageUp",
+    "ctrl+n",
+    "ctrl+p"
+  ];
+  var isLocked = (state) => isDisabled(state) || state.readOnly;
+  var formAttrs = (state) => ({
+    "data-disabled": isDisabled(state) ? "" : void 0,
+    "data-readonly": state.readOnly ? "" : void 0,
+    "data-required": state.required ? "" : void 0
+  });
+  function stashContent(el, shown2, subscribe2) {
+    const stash = el.ownerDocument.createDocumentFragment();
+    const write = () => {
+      if (shown2() && stash.childNodes.length) {
+        el.append(stash);
+      } else if (!shown2() && el.childNodes.length) {
+        stash.append(...Array.from(el.childNodes));
+      }
+    };
+    write();
+    const unsubscribe = subscribe2(write);
+    return () => {
+      unsubscribe();
+      if (stash.childNodes.length) {
+        el.append(stash);
+      }
+    };
+  }
+  function warnIfUnnamed(el, message, from, named2 = () => false) {
+    if (!isBrowser) {
+      return;
+    }
+    setTimeout(() => {
+      if (!el.isConnected || named2() || el.getAttribute("aria-labelledby") || el.getAttribute("aria-label") || labelsOf(el).length) {
+        return;
+      }
+      warn(message, from);
+    }, 300);
+  }
+  function positionAttrs(index2, listbox) {
+    if (index2 === void 0) {
+      return {};
+    }
+    return {
+      "aria-posinset": String(index2 + 1),
+      "aria-setsize": String(listbox.entries().length)
+    };
+  }
+  function registerItem(el, {
+    api,
+    key: key5,
+    props
+  }) {
+    return api.internal.listbox.register(key5, el, () => {
+      const latest = api.internal.itemProps(key5) ?? props;
+      return {
+        value: latest.value,
+        label: latest.label,
+        keywords: latest.keywords,
+        disabled: latest.disabled,
+        group: latest.group,
+        index: latest.index
+      };
+    });
+  }
+  function bindItem(el, { api, key: key5, props }) {
+    const unregister = registerItem(el, { api, key: key5, props });
+    if (api.internal.selection.isSelected(key5, props.value)) {
+      api.internal.selection.queueLabels();
+    }
+    return unregister;
+  }
+  function optionGroupPart() {
+    return {
+      // Its id is made for it, and names the group its items and label are in.
+      props: { id: "id" },
+      role: "group",
+      attrs: (state, { id: id2, key: key5, api }) => ({
+        "aria-labelledby": groupLabelledBy(state, id2, key5),
+        hidden: api.internal.listbox.groupMatches(key5) ? void 0 : ""
+      })
+    };
+  }
+  var groupLabelledBy = (state, id2, group) => state.groupLabels.includes(group) ? `${id2}-group-${idPart(group)}` : void 0;
+  function optionSeparatorPart() {
+    return {
+      role: "none",
+      attrs: (state, { api }) => ({
+        "aria-hidden": "true",
+        hidden: api.internal.filterQuery() && !state.items ? "" : void 0
+      })
+    };
+  }
+  function emptyPart() {
+    const isEmpty3 = (state, api) => api.internal.isEmpty(state);
+    return {
+      // Internal: passed by renderers.
+      props: { stash: "boolean" },
+      state: (state, { api }) => ({
+        loading: state.status === "loading",
+        empty: isEmpty3(state, api),
+        query: state.query
+      }),
+      role: "status",
+      attrs: (state, { api }) => ({
+        "aria-live": "polite",
+        "aria-atomic": "true",
+        "data-empty": isEmpty3(state, api) ? "" : void 0,
+        "data-loading": state.status === "loading" ? "" : void 0
+      }),
+      bind(el, { api, store, props }) {
+        if (props.stash) {
+          return stashContent(
+            el,
+            () => isEmpty3(store.get(), api),
+            store.subscribe
+          );
+        }
+      }
+    };
+  }
+  function statusPart() {
+    return {
+      state: (state, { api }) => ({
+        status: state.status,
+        loading: state.status === "loading",
+        count: api.internal.itemCount()
+      }),
+      role: "status",
+      attrs: (state) => ({
+        "aria-live": "polite",
+        "aria-atomic": "true",
+        "data-loading": state.status === "loading" ? "" : void 0
+      })
+    };
+  }
+  function rootPart({
+    focusOnSelfClick
+  }) {
+    return {
+      attrs: (state) => ({ ...formAttrs(state), ...openAttrs(state.open) }),
+      bind: (el, context4) => bindFormRoot(el, context4, { focusOnSelfClick })
+    };
+  }
+  function bindFormRoot(el, { api, store }, { focusOnSelfClick }) {
+    const { selection } = api.internal;
+    const unbind = bindInternals(el, {
+      value: () => {
+        const keys3 = selection.keys();
+        return store.get().multiple ? keys3 : keys3[0] ?? null;
+      },
+      name: () => store.get().name,
+      state: () => JSON.stringify(selection.keys()),
+      restore: api.internal.restore,
+      valueMissing: () => store.get().required && selection.keys().length === 0,
+      message: () => valueMissingMessage("select"),
+      anchor: api.internal.controlElement,
+      focus: api.focus,
+      reset: api.internal.reset,
+      disabled: api.internal.setFormDisabled,
+      subscribe: store.subscribe
+    });
+    let unname = () => {
+    };
+    queueMicrotask(() => {
+      const control = api.internal.controlElement();
+      if (control) {
+        unname = nameFromLabels(el, control);
+      }
+    });
+    const onClick = (event) => {
+      if (event.target === el) {
+        api.focus();
+      }
+    };
+    if (focusOnSelfClick) {
+      el.addEventListener("click", onClick);
+    }
+    return () => {
+      unbind();
+      unname();
+      el.removeEventListener("click", onClick);
+    };
+  }
+  function hiddenInputPart(slot2) {
+    return {
+      attrs: (state, { id: id2, api }) => {
+        const keys3 = api.internal.selection.keysOf(state.value);
+        return {
+          id: `${id2}-${slot2}`,
+          name: state.multiple ? void 0 : state.name,
+          value: state.multiple ? keys3.join(",") : keys3[0] ?? "",
+          form: state.form,
+          autocomplete: state.autoComplete,
+          required: state.required ? "" : void 0,
+          disabled: state.disabled ? "" : void 0,
+          "aria-hidden": "true",
+          tabindex: "-1",
+          style: hiddenInputStyle
+        };
+      },
+      bind: (el, { api, store }) => bindValueInput(el, {
+        value: () => {
+          const keys3 = api.internal.selection.keys();
+          return store.get().multiple ? keys3.join(",") : keys3[0] ?? "";
+        },
+        subscribe: store.subscribe,
+        focus: api.focus,
+        autofill: api.internal.autofill,
+        reset: api.internal.reset,
+        disabled: api.internal.setFormDisabled
+      })
+    };
+  }
+  function valueInputPart() {
+    return {
+      props: { value: "string" },
+      attrs: (state, { props }) => ({
+        type: "hidden",
+        name: state.name,
+        value: props.value,
+        form: state.form,
+        disabled: isDisabled(state) ? "" : void 0
+      })
+    };
+  }
+  function itemIndicatorPart() {
+    return {
+      // Its id is made for it, and its item is the one it's inside, which every
+      // renderer fills in, so `item` is set by the time it's read.
+      props: {
+        item: { kind: "string", from: "item.value", required: true },
+        keepMounted: "boolean",
+        id: "id"
+      },
+      present: (state, { props, api }) => !!props.keepMounted || api.internal.selection.isSelected(props.item),
+      state: (state, { props, api }) => ({
+        selected: api.internal.selection.isSelected(props.item)
+      }),
+      attrs: (state, { props, api }) => ({
+        "aria-hidden": "true",
+        "data-selected": api.internal.selection.isSelected(props.item) ? "" : void 0
+      }),
+      bind: (el, { api, props }) => api.internal.selection.isSelected(props.item) ? animateIn(el) : void 0
+    };
+  }
+  function groupLabelPart() {
+    return {
+      // Its group is the one it's inside, which every renderer fills in. The
+      // group's id keys it too, so labels of two groups are two parts.
+      props: {
+        id: { kind: "string", from: "group.id", required: true },
+        group: { kind: "string", from: "group.id", required: true }
+      },
+      attrs: (state, { id: id2, props }) => ({
+        id: `${id2}-group-${idPart(props.group)}`
+      }),
+      bind: (el, { store, props }) => keyWhileBound(store, "groupLabels", props.group)
+    };
+  }
+  function arrowPart() {
+    return {
+      state: (state) => ({ open: state.open }),
+      attrs: (state) => ({ "aria-hidden": "true", ...openAttrs(state.open) }),
+      // An arrow that binds after its list was placed points at the trigger at once.
+      bind(_, { api }) {
+        api.internal.popup.checkPlacement();
+      }
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/elements.js
+  function elements(context4, slot2) {
+    const bound = [...context4.parts()].filter(
+      (part) => part.slot === slot2 && !!part.el?.isConnected
+    );
+    return inDocumentOrder(bound).map(({ el, key: key5, props }) => ({
+      el,
+      key: key5,
+      props
+    }));
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/text/accessible-name.js
+  var implicitRoles = [
+    ["button", "button"],
+    ["a[href]", "link"],
+    ["input[type=checkbox][switch]", "switch"],
+    ["input[type=checkbox]", "checkbox"],
+    ["input[type=radio]", "radio"],
+    ["input[type=range]", "slider"],
+    ["dialog", "dialog"],
+    ["h1, h2, h3, h4, h5, h6", "heading"]
+  ];
+  var namedByContent = /* @__PURE__ */ new Set([
+    "button",
+    "cell",
+    "checkbox",
+    "columnheader",
+    "gridcell",
+    "heading",
+    "link",
+    "menuitem",
+    "menuitemcheckbox",
+    "menuitemradio",
+    "option",
+    "radio",
+    "row",
+    "rowheader",
+    "switch",
+    "tab",
+    "treeitem"
+  ]);
+  function roleOf(el) {
+    const explicit = el.getAttribute("role")?.trim().split(/\s+/)[0];
+    if (explicit) {
+      return explicit;
+    }
+    return implicitRoles.find(([selector]) => el.matches(selector))?.[1] ?? "";
+  }
+  function isHidden(el) {
+    if (el.hasAttribute("hidden") || el.getAttribute("aria-hidden") === "true") {
+      return true;
+    }
+    const style = el.ownerDocument.defaultView?.getComputedStyle(el);
+    return style?.display === "none" || style?.visibility === "hidden";
+  }
+  function byId(el, id2) {
+    const root = el.getRootNode();
+    return root.getElementById?.(id2) ?? null;
+  }
+  function labelledByOf(el) {
+    return (el.getAttribute("aria-labelledby") ?? "").split(/\s+/).map((id2) => id2 && byId(el, id2)).filter((label) => !!label).map((label) => label.getAttribute("aria-label") ?? contentOf(label, true)).join(" ");
+  }
+  function embeddedName(el) {
+    if (el.localName === "img") {
+      return el.getAttribute("alt") ?? "";
+    }
+    if (el.localName !== "svg") {
+      return "";
+    }
+    return [...el.children].find((child) => child.localName === "title")?.textContent ?? "";
+  }
+  function nameWithin(el, labelling, hidden2) {
+    if (el.matches("input, select, textarea")) {
+      return "";
+    }
+    const own = !labelling && labelledByOf(el) || el.getAttribute("aria-label")?.trim() || embeddedName(el);
+    if (own) {
+      return ` ${own} `;
+    }
+    if (el.localName === "svg") {
+      return "";
+    }
+    const content = contentOf(el, labelling, hidden2);
+    const title = el.getAttribute("title");
+    return content || (title ? ` ${title} ` : "");
+  }
+  function contentOf(el, labelling = false, hidden2 = isHidden(el)) {
+    let text3 = "";
+    for (const node of el.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        text3 += node.nodeValue;
+      } else if (node.nodeType === Node.ELEMENT_NODE && (hidden2 || !isHidden(node))) {
+        const name2 = nameWithin(node, labelling, hidden2);
+        text3 += apart(node, name2) ? ` ${name2} ` : name2;
+      }
+    }
+    return text3;
+  }
+  function apart(el, name2) {
+    const display2 = el.ownerDocument.defaultView?.getComputedStyle(el).display;
+    return !!display2 && display2 !== "inline" && (!display2.startsWith("inline") || !!name2.trim());
+  }
+  var collapse = (text3) => text3.replace(/\s+/g, " ").trim();
+  var labelsOf2 = (el) => [...el.labels ?? []].map((label) => contentOf(label)).join(" ");
+  var nameSources = [
+    labelledByOf,
+    (el) => el.getAttribute("aria-label") ?? "",
+    labelsOf2,
+    embeddedName,
+    (el) => namedByContent.has(roleOf(el)) ? contentOf(el) : "",
+    (el) => el.getAttribute("title") ?? ""
+  ];
+  var labelsLast = [
+    ...nameSources.filter((source) => source !== labelsOf2),
+    labelsOf2
+  ];
+  function firstName(el, sources) {
+    for (const source of sources) {
+      const name2 = collapse(source(el));
+      if (name2) {
+        return name2;
+      }
+    }
+    return "";
+  }
+  function accessibleName(el) {
+    return firstName(el, nameSources);
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/popup-features.js
+  function contentAnchor(el, setting, fallback) {
+    if (typeof setting !== "string") {
+      return setting ?? fallback();
+    }
+    const root = el.getRootNode();
+    const own = root === el.ownerDocument ? null : root.querySelector(setting);
+    return own ?? el.ownerDocument.querySelector(setting);
+  }
+  function placementOptions(props, defaults2, arrow) {
+    return {
+      side: props.side ?? defaults2.side ?? "bottom",
+      align: props.align ?? defaults2.align,
+      sideOffset: props.sideOffset ?? defaults2.sideOffset ?? 4,
+      alignOffset: props.alignOffset ?? defaults2.alignOffset ?? 0,
+      collisionPadding: props.collisionPadding,
+      arrow,
+      arrowPadding: props.arrowPadding
+    };
+  }
+  var placement = {
+    position,
+    prepare: () => whenKept(preparePosition),
+    anchor: contentAnchor,
+    options: placementOptions
+  };
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/presentation.js
+  init_env();
+  var loading;
+  var load = () => loading ??= Promise.resolve().then(() => (init_sheet_presentation(), sheet_presentation_exports));
+  var matches = (query) => isBrowser && matchMedia(query).matches;
+  function createPresentation(store, layer3, setting, fallback, dismissal) {
+    const resolve3 = () => {
+      const value22 = setting();
+      const phone = value22 === "auto" && matches("(max-width: 640px) and (pointer: coarse)");
+      return value22 === "sheet" || phone ? "sheet" : fallback;
+    };
+    const open3 = () => store.set({ presentation: resolve3() });
+    const value3 = setting();
+    if (value3 === "sheet") {
+      open3();
+    }
+    if (isBrowser && !loading && (value3 === "sheet" || value3 === "auto" && matches("(pointer: coarse)"))) {
+      ;
+      (window.requestIdleCallback ?? setTimeout)(
+        () => load().then((sheet) => sheet.prepareVariables())
+      );
+    }
+    return {
+      open: open3,
+      /** How it would present if it opened now. */
+      resolve: resolve3,
+      bind(el, config) {
+        const popup = layer3();
+        if (setting() === "auto" && popup.opener() === "initial" && store.get().open) {
+          queueMicrotask(open3);
+        }
+        if (store.get().presentation !== "sheet") {
+          return popup.bind(el, config);
+        }
+        let cleanup;
+        let cancelled = false;
+        const hide = () => el.hidden || (el.hidden = true);
+        const hidden2 = new MutationObserver(hide);
+        const show = (present2) => {
+          hidden2.disconnect();
+          if (!cancelled) {
+            cleanup = present2();
+          }
+        };
+        load().then(
+          ({ presentSheet: presentSheet2 }) => show(
+            () => presentSheet2(el, popup, { ...dismissal?.sheet, ...config })
+          ),
+          () => show(() => popup.bind(el, config))
+        );
+        hide();
+        hidden2.observe(el, { attributeFilter: ["hidden"] });
+        const unregister = registerPopupElement(el);
+        return () => {
+          cancelled = true;
+          hidden2.disconnect();
+          unregister();
+          cleanup?.();
+        };
+      }
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/listbox-popup.js
+  function bindListContent(el, key5, flags, internal, config) {
+    const { aligned: aligned2 } = config;
+    let active2 = true;
+    afterBind(() => active2 && flags.set({ settled: true }));
+    const unloading = internal.loadMore.bind(el);
+    const unbind = internal.presentation.bind(el, {
+      snapPoints: config.snapPoints,
+      anchor: () => contentAnchor(
+        el,
+        internal.contentProps(key5).anchor,
+        () => aligned2?.() || config.anchor()
+      ),
+      position: () => {
+        const props = internal.contentProps(key5);
+        const over = aligned2?.() ? { ...props, side: "bottom", align: "start", sideOffset: 0 } : props;
+        return placementOptions(over, { align: "start" }, internal.arrowElement());
+      },
+      rendered: (listener2) => onProps(config.part, listener2),
+      // Focus stays in the field, unless a screen reader's tap moved it into
+      // the list. An arrow key that opened the list highlights now.
+      initialFocus: internal.initialFocus
+    });
+    return () => {
+      active2 = false;
+      unloading();
+      unbind();
+      flags.set({ settled: false });
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/option-names.js
+  var capitalized = (key5) => `${key5[0].toUpperCase()}${key5.slice(1)}`;
+  var callbackName = (key5, kind) => `on${capitalized(key5)}${kind}`;
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/change.js
+  function debug(context4, key5, value3, reason, source) {
+    if (dev && context4.options().debug) {
+      console.debug(
+        `[ui-sdk] ${context4.label}#${context4.id} ${key5}: ${String(value3)} (${reason}, ${source})`
+      );
+    }
+  }
+  function changeFrom(context4, source) {
+    const { store, options } = context4;
+    const requested = /* @__PURE__ */ new Map();
+    const asked = /* @__PURE__ */ new Map();
+    const changing = /* @__PURE__ */ new Map();
+    context4.onOptions((next3, synced) => {
+      if (dev) {
+        heardControlled(requested, next3);
+      }
+      if (!synced) {
+        return;
+      }
+      let source2;
+      for (const [key5, entry] of requested) {
+        if (!(key5 in synced)) {
+          continue;
+        }
+        if (sameValue(synced[key5], entry.value)) {
+          source2 = entry.source;
+        }
+        requested.delete(key5);
+      }
+      return source2;
+    });
+    if (dev) {
+      context4.onDestroy(() => forgetControlled(requested));
+    }
+    return (key5, value3, details) => {
+      if (changing.has(key5) && sameValue(changing.get(key5), value3)) {
+        return false;
+      }
+      const ask = (asked.get(key5) ?? 0) + 1;
+      asked.set(key5, ask);
+      const previous = store.get()[key5];
+      if (sameValue(previous, value3)) {
+        return false;
+      }
+      const { reason, event } = details;
+      const callbackDetails = createDetails(
+        details,
+        details.source ?? source(reason, event)
+      );
+      if (dev) {
+        checkEvent(reason, event, { component: context4.label, id: context4.id });
+      }
+      debug(context4, key5, value3, reason, callbackDetails.source);
+      const current2 = options();
+      const isControlled = current2[key5] !== void 0;
+      const outer = changing.has(key5);
+      const outerValue = changing.get(key5);
+      changing.set(key5, value3);
+      try {
+        withSource(callbackDetails.source, () => {
+          const name2 = callbackName(key5, "Change");
+          const callback3 = current2[name2];
+          if (typeof callback3 === "function") {
+            const prevented = dev && !!event?.defaultPrevented;
+            callback3(value3, callbackDetails);
+            if (dev) {
+              checkPrevented(name2, prevented, callbackDetails, {
+                component: context4.label,
+                id: context4.id
+              });
+            }
+          }
+          const askedInside = asked.get(key5) !== ask;
+          if (!callbackDetails.canceled && !isControlled && !askedInside) {
+            store.set({ [key5]: value3 });
+          }
+        });
+      } finally {
+        if (outer) {
+          changing.set(key5, outerValue);
+        } else {
+          changing.delete(key5);
+        }
+      }
+      if (dev) {
+        emit({
+          type: "change",
+          component: context4.label,
+          id: context4.id,
+          key: key5,
+          value: value3,
+          reason,
+          source: callbackDetails.source,
+          canceled: callbackDetails.canceled,
+          controlled: isControlled
+        });
+      }
+      if (callbackDetails.canceled) {
+        return false;
+      }
+      watchers.change?.(context4.id, key5, value3, callbackDetails, previous);
+      if (isControlled) {
+        requested.set(key5, { value: value3, source: callbackDetails.source });
+        if (dev) {
+          expectControlled(
+            requested,
+            {
+              component: context4.label,
+              id: context4.id,
+              key: key5,
+              value: value3,
+              reason,
+              source: callbackDetails.source
+            },
+            () => options()[key5]
+          );
+        }
+      }
+      return true;
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/input-source.js
+  var changeSource = (reason, event) => resolveSource(reason, event && (() => sourceOf(event)));
+  function inputSource() {
+    trackInput();
+    return changeSource;
+  }
+  function createChange(context4, source = inputSource()) {
+    return changeFrom(context4, source);
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/action.js
+  var popupResults = /* @__PURE__ */ new WeakSet();
+  var popupResult = (promise3) => (popupResults.add(promise3), promise3);
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/popup-steps.js
+  function unopened(reason, event) {
+    return popupResult(
+      Promise.resolve({
+        reason,
+        source: changeSource(reason, event)
+      })
+    );
+  }
+  function createOpenSteps(config) {
+    const { popup, store, rules: rules2 = {} } = config;
+    const imperative = "imperative";
+    const triggerPress = "trigger-press";
+    let pending5;
+    let requested;
+    let openAnchor;
+    popup.observe((open3) => {
+      const closed = open3 ? void 0 : requested ?? { reason: imperative, source: "programmatic" };
+      requested = void 0;
+      if (!closed) {
+        return;
+      }
+      pending5?.resolve(closed);
+      pending5 = void 0;
+      return closed;
+    });
+    config.onDestroy(() => {
+      pending5?.resolve({ reason: "unmount", source: "programmatic" });
+      pending5 = void 0;
+    });
+    function result3(signal) {
+      if (!pending5) {
+        let resolve3;
+        const promise3 = popupResult(
+          new Promise((done3) => resolve3 = done3)
+        );
+        pending5 = { promise: promise3, resolve: resolve3 };
+      }
+      if (signal && !signal.aborted) {
+        const abort = () => popup.requestClose("imperative");
+        signal.addEventListener("abort", abort, { once: true });
+        pending5.promise.then(() => signal.removeEventListener("abort", abort));
+      }
+      return pending5.promise;
+    }
+    function show(request3 = {}, openReason) {
+      return attempt2(request3, openReason).result;
+    }
+    function attempt2(request3, openReason) {
+      const { event, signal } = request3;
+      if (signal?.aborted) {
+        return { opened: false, result: unopened(imperative) };
+      }
+      const payloadReason = request3.reason ?? (event ? triggerPress : imperative);
+      const reason = openReason ?? payloadReason;
+      const settled = { ...request3, reason, payloadReason };
+      let opened = false;
+      const open3 = (by = request3.by ?? "imperative") => {
+        openAnchor = request3.anchor;
+        const restorePayload = config.payload?.opening(
+          request3.trigger,
+          request3.payload,
+          {
+            reason: payloadReason,
+            event
+          }
+        );
+        popup.opening(by, event);
+        opened = config.change(true, { reason, event });
+        if (!opened) {
+          restorePayload?.();
+        }
+        return opened;
+      };
+      if (store.get().open) {
+        if (popup.opener() === "hover" && request3.by !== "hover") {
+          popup.opening(request3.by ?? "imperative", event);
+        }
+        if (request3.trigger === void 0 && config.payload?.reopening(request3, { reason: payloadReason }) && request3.anchor) {
+          openAnchor = request3.anchor;
+        }
+        rules2.reopen?.(settled, open3);
+        return { opened, result: result3(signal) };
+      }
+      if (rules2.open) {
+        rules2.open(settled, open3);
+      } else {
+        open3();
+      }
+      return {
+        opened,
+        result: opened ? result3(signal) : unopened(reason, event)
+      };
+    }
+    function hide(request3 = {}) {
+      if (!store.get().open) {
+        return false;
+      }
+      const { event, returnValue } = request3;
+      const reason = request3.reason ?? imperative;
+      if (config.dismissal && !config.dismissal.allows(reason, event)) {
+        return false;
+      }
+      let closed = false;
+      const close3 = () => {
+        requested = { reason, source: changeSource(reason, event), returnValue };
+        popup.returnFocus(request3.focus ?? config.returnFocus ?? true);
+        const changed = config.change(false, {
+          reason,
+          event,
+          ...returnValue !== void 0 && { returnValue }
+        });
+        if (!changed) {
+          popup.returnFocus(true);
+          requested = void 0;
+        }
+        closed = changed;
+        return changed;
+      };
+      if (rules2.close) {
+        rules2.close({ ...request3, reason }, close3);
+      } else {
+        close3();
+      }
+      return closed;
+    }
+    function takeOver({
+      trigger,
+      payload,
+      anchor,
+      reason,
+      event
+    }) {
+      openAnchor = anchor;
+      config.payload?.handOver(trigger, payload, { reason, event });
+    }
+    const showFor = (reason, event) => attempt2(
+      { reason: imperative, event },
+      reason
+    ).opened;
+    return {
+      // The controller's methods. Components add `focus` and `getPayload` themselves, so lists don't expose a payload.
+      api: {
+        isOpen: () => store.get().open,
+        setOpen: (open3, { reason, event } = {}) => open3 ? showFor(reason, event) : hide({ reason, event }),
+        // An app's event is no trigger's, so the reason stays "imperative" unless it names one.
+        open: (options = {}) => show({ ...options, reason: options.reason ?? imperative }),
+        close: ({
+          reason,
+          event,
+          returnValue
+        } = {}) => hide({ reason, event, returnValue }),
+        toggle: ({ reason, event } = {}) => store.get().open ? hide({ reason, event }) : showFor(reason, event)
+      },
+      show,
+      attempt: attempt2,
+      hide,
+      takeOver,
+      // The next close, for an `open()` that opened the popup its own way.
+      result: result3,
+      // A controller's or a take-over's anchor. The component falls back to its own.
+      anchor: () => openAnchor
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/create-popup.js
+  function createPopup(primitiveContext, config) {
+    const context4 = primitiveContext;
+    const { store, element: element2, options } = context4;
+    const { preset } = config;
+    const contentSlot = config.slot ?? "content";
+    const triggerSlot = config.trigger ?? "trigger";
+    const change = createChange(context4);
+    const contentProps = (key5) => key5 !== void 0 && context4.props(contentSlot, key5) || elements(context4, contentSlot)[0]?.props || context4.props(contentSlot) || {};
+    const triggerElement = () => {
+      if (rules2?.trigger) {
+        return rules2.trigger();
+      }
+      const key5 = store.get().trigger;
+      return key5 !== null && element2(triggerSlot, key5) || element2(triggerSlot);
+    };
+    let goneAtOpen = null;
+    let onlyTrigger;
+    const openedFrom = () => {
+      const key5 = store.get().trigger;
+      if (rules2?.trigger || key5 === null || key5 === goneAtOpen) {
+        return triggerElement();
+      }
+      const only = onlyTrigger ?? elements(context4, triggerSlot).length <= 1;
+      return element2(triggerSlot, key5) ?? (only ? element2(triggerSlot) : void 0);
+    };
+    let wasOpen = store.get().open;
+    store.subscribe(() => {
+      const { open: open3, trigger } = store.get();
+      if (open3 === wasOpen) {
+        return;
+      }
+      wasOpen = open3;
+      if (!open3) {
+        return;
+      }
+      goneAtOpen = trigger !== null && !element2(triggerSlot, trigger) ? trigger : null;
+      onlyTrigger = elements(context4, triggerSlot).length <= 1;
+    });
+    const core = {
+      label: context4.label,
+      role: config.role ?? preset.role,
+      store,
+      options,
+      onOptions: context4.onOptions,
+      onDestroy: context4.onDestroy,
+      element: element2,
+      parts: context4.parts,
+      preset,
+      // The layer and the steps are made last, since they call the features,
+      // which reach them through these once something happens.
+      get popup() {
+        return popup;
+      },
+      get control() {
+        return control;
+      },
+      triggerElement,
+      triggerSlot,
+      triggerDisabled: (key5) => !!context4.props(triggerSlot, key5)?.disabled,
+      contentProps
+    };
+    const rules2 = core.rules = config.rules?.(core);
+    const dismissal = preset.dismissal?.(options, rules2);
+    const presentation = preset.presentation?.(core, dismissal);
+    const press2 = preset.press?.(core);
+    const group = preset.group?.(core);
+    const hover = preset.hover?.(core, group);
+    const focus = preset.focus?.(core);
+    const triggerName2 = preset.triggerName?.(core);
+    preset.resetStyles?.prepare(context4.label, contentSlot);
+    preset.placement?.prepare();
+    function modalOf(arriving, state) {
+      if (preset.modal === void 0) {
+        return;
+      }
+      return {
+        modal: arriving.modal ?? (state.presentation === "sheet" ? true : preset.modal)
+      };
+    }
+    function updateModal() {
+      const patch2 = modalOf(options(), store.get());
+      if (patch2) {
+        store.set(patch2);
+      }
+    }
+    function dismiss(reason, details) {
+      if (rules2?.dismiss) {
+        rules2.dismiss(reason, details);
+      } else {
+        control.hide({ reason, ...details });
+      }
+    }
+    const popup = createPopupLayer({
+      ...config.behavior,
+      preset: preset.behavior,
+      position: preset.placement?.position,
+      owner: { component: context4.label, id: context4.id },
+      store,
+      trigger: triggerElement,
+      returnTrigger: openedFrom,
+      contains: (target, event) => rules2?.contains ? rules2.contains(target, event) : !!triggerElement()?.contains(target) || !!press2?.contains(target, event),
+      close: dismiss,
+      modal: () => rules2?.modal?.() ?? modalTriple(store.get().modal),
+      parent: () => rules2?.parent?.(),
+      persistent: () => rules2?.persistent?.() ?? [],
+      finalFocus: () => contentProps().finalFocus,
+      onEscape: (event) => rules2?.onEscape ? rules2.onEscape(event) : dismiss("escape-key", { event, focus: true }),
+      onShow: (layer3) => rules2?.onShow?.(layer3),
+      onOpenChange(open3, closed) {
+        rules2?.onOpenChange?.(open3, closed);
+        group?.change(open3);
+        if (open3) {
+          presentation?.open();
+          updateModal();
+          return;
+        }
+        hover?.clear();
+        focus?.clear();
+      },
+      onOpenChangeComplete(open3, closed) {
+        rules2?.onOpenChangeComplete?.(open3, closed);
+        options().onOpenChangeComplete?.(open3);
+      }
+    });
+    const control = createOpenSteps({
+      dismissal,
+      popup,
+      store,
+      payload: preset.payload?.(
+        store,
+        (payload, details) => change("payload", payload, details)
+      ),
+      change: (open3, details) => change("open", open3, { ...details, ...rules2?.details?.() }),
+      onDestroy: context4.onDestroy,
+      // Read on every close, once the rules exist.
+      get returnFocus() {
+        return rules2?.returnFocus;
+      },
+      rules: {
+        // A pending hover open or close never fires once something else opens it.
+        open(request3, open3) {
+          hover?.clear();
+          group?.opening(request3.event);
+          if (rules2?.open) {
+            rules2.open(request3, open3);
+          } else {
+            open3();
+          }
+        },
+        // Another trigger that shares the open popup takes it over, with its payload.
+        reopen(request3) {
+          hover?.clear();
+          if (rules2?.reopen) {
+            return rules2.reopen(request3);
+          }
+          const { trigger, payload, payloadReason, event } = request3;
+          if (trigger !== void 0 && trigger !== store.get().trigger) {
+            control.takeOver({ trigger, payload, reason: payloadReason, event });
+          }
+        },
+        close: (request3, close3) => rules2?.close ? rules2.close(request3, close3) : close3()
+      }
+    });
+    updateModal();
+    deriveFromOptions(
+      context4,
+      ["modal"],
+      (synced, state, arriving) => modalOf(arriving, { ...state, ...synced })
+    );
+    let modalShown = store.get().modal;
+    store.subscribe(() => {
+      const { modal } = store.get();
+      if (modal === modalShown) {
+        return;
+      }
+      modalShown = modal;
+      popup.updateModal();
+    });
+    const features = {
+      dismissal,
+      presentation,
+      press: press2,
+      group,
+      hover,
+      focus,
+      triggerName: triggerName2,
+      rules: rules2
+    };
+    const controller = {
+      ...control.api,
+      getPayload: () => store.get().payload,
+      focus: () => triggerElement()?.focus()
+    };
+    return {
+      ...controller,
+      // Internal. Used by parts and adapters: the core the features share, with
+      // them and what the parts call.
+      internal: Object.assign(core, features)
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/dismissal.js
+  function createDismissal(options, rules2 = {}) {
+    const dismissible = () => options().dismissible !== false;
+    const attempt2 = (reason, event) => options().onDismissAttempt?.({
+      reason,
+      event
+    });
+    return {
+      allows(reason, event) {
+        const refused2 = rules2.refusal?.(reason) ?? (isDismissal(reason) && !dismissible() ? "attempt" : void 0);
+        if (!refused2) {
+          return true;
+        }
+        if (refused2 === "attempt" && reason !== "focus-out" && reason !== "window-blur") {
+          attempt2(reason, event);
+          rules2.refused?.(reason);
+        }
+        return false;
+      },
+      sheet: {
+        dismissible,
+        onDismissAttempt: (event) => attempt2("swipe", event)
+      }
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/popup-presets.js
+  function sheetPresentation(core, dismissal) {
+    const dialog = core.preset.behavior === "dialog";
+    if (dialog) {
+      core.store.set({ presentation: "dialog" });
+    }
+    return createPresentation(
+      core.store,
+      () => core.popup,
+      () => core.rules?.presentation ? core.rules.presentation() : core.options().presentation,
+      dialog ? "dialog" : "popover",
+      dismissal
+    );
+  }
+  var selectPreset = {
+    behavior: "select",
+    modal: "pointer",
+    dismissal: createDismissal,
+    placement,
+    presentation: sheetPresentation
+  };
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/listbox-listing.js
+  var noListing = {};
+  function keepListing(store, listbox, selection) {
+    let last;
+    deriveState(
+      { store },
+      ["listing"],
+      (state) => {
+        const inputs = [
+          ...listbox.listingInputs(),
+          ...selection?.inputs() ?? []
+        ];
+        if (!last || !sameValue(inputs, last.inputs)) {
+          const next3 = listbox.listing(selection?.entry);
+          last = {
+            inputs,
+            listing: sameEntries(state.listing, next3) ? state.listing : next3
+          };
+        }
+        return { listing: last.listing };
+      },
+      { live: false }
+    );
+  }
+  function sameEntries(a, b) {
+    for (const key5 in a) {
+      if (a[key5] !== b[key5]) {
+        return false;
+      }
+    }
+    for (const key5 in b) {
+      if (typeof a[key5] !== "string") {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/lists/listbox-keyboard.js
+  var PAGE = 10;
+  function listStep(event, { apple: apple2 }) {
+    const { key: key5 } = event;
+    if (key5 === "ArrowDown") {
+      return event.metaKey ? "last" : 1;
+    }
+    if (key5 === "ArrowUp") {
+      return event.metaKey ? "first" : -1;
+    }
+    if (key5 === "PageDown") {
+      return PAGE;
+    }
+    if (key5 === "PageUp") {
+      return -PAGE;
+    }
+    const emacs = apple2 && event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey;
+    if (emacs && key5 === "n") {
+      return 1;
+    }
+    if (emacs && key5 === "p") {
+      return -1;
+    }
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/components/select/select-keyboard.js
+  init_events();
+  var HOLD_MS = 200;
+  var DRAG_PX = 4;
+  function createSelectKeyboard({
+    store,
+    listbox,
+    selection,
+    show,
+    hide,
+    choose,
+    setValue,
+    prepare,
+    searchElement,
+    popupKeyDown
+  }) {
+    let pressClick = false;
+    function triggerTypeahead(event) {
+      const state = store.get();
+      if (state.multiple || state.readOnly || isDisabled(state)) {
+        return false;
+      }
+      const found2 = listbox.search(event.key, selection.keys()[0] ?? null);
+      if (!found2) {
+        return event.key !== " ";
+      }
+      const entry = listbox.find(found2.key) ?? found2;
+      listbox.remember(entry.key, entry.label, entry.value);
+      setValue(entry.value, { reason: "list-navigation", event });
+      return true;
+    }
+    function onTriggerKeyDown(event, trigger) {
+      const { open: open3, virtualFocus, searchable, focusInList } = store.get();
+      if (open3) {
+        if (virtualFocus && !searchable && !focusInList) {
+          onListKeyDown(event, trigger);
+        }
+        return;
+      }
+      if (event.key === " " && listbox.typing()) {
+        event.preventDefault();
+        if (triggerTypeahead(event)) {
+          return;
+        }
+      }
+      const focus = initialHighlightFor(event.key);
+      if (focus) {
+        event.preventDefault();
+        show({ event, by: "keyboard", focus });
+        return;
+      }
+      const nativeButton = trigger?.tagName === "BUTTON";
+      if (!nativeButton && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        show({ event, by: "keyboard" });
+        return;
+      }
+      if (isTypeaheadKey(event) && event.key !== " ") {
+        prepare();
+        if (triggerTypeahead(event)) {
+          event.preventDefault();
+        }
+      }
+    }
+    function onContentKeyDown(event) {
+      if (event.target === searchElement()) {
+        return onSearchKeyDown(event);
+      }
+      onListKeyDown(event);
+    }
+    function onListKeyDown(event, trigger) {
+      const { highlighted } = store.get();
+      if (event.altKey && event.key === "ArrowDown") {
+        return;
+      }
+      if (event.altKey && event.key === "ArrowUp") {
+        return chooseAndClose(event);
+      }
+      const step = selectStep(event, { field: false });
+      if (step !== void 0) {
+        return moveHighlight(event, step);
+      }
+      switch (event.key) {
+        case "Tab":
+          if (trigger) {
+            return hide({ reason: "focus-out", event, focus: false });
+          }
+          return popupKeyDown(event);
+        case "Escape":
+          return popupKeyDown(event);
+        case "Enter":
+        case " ":
+          return activate(event, highlighted);
+      }
+      if (isTypeaheadKey(event)) {
+        highlightTyped(event, highlighted);
+      }
+    }
+    function onSearchKeyDown(event) {
+      if (isComposing(event)) {
+        return;
+      }
+      const { highlighted } = store.get();
+      if (event.altKey && event.key === "ArrowUp") {
+        return chooseAndClose(event);
+      }
+      const step = selectStep(event, { field: true });
+      if (step !== void 0) {
+        return moveHighlight(event, step);
+      }
+      switch (event.key) {
+        case "Tab":
+        case "Escape":
+          return popupKeyDown(event);
+        case "Enter":
+          event.preventDefault();
+          if (highlighted === null) {
+            return;
+          }
+          if (listbox.element(highlighted)?.matches("a[href]")) {
+            return listbox.element(highlighted)?.click();
+          }
+          return choose(highlighted, event);
+      }
+    }
+    function moveHighlight(event, step) {
+      event.preventDefault();
+      listbox.move(step, event);
+    }
+    function chooseAndClose(event) {
+      const { highlighted, multiple } = store.get();
+      event.preventDefault();
+      if (highlighted !== null && !multiple) {
+        choose(highlighted, event);
+      } else {
+        hide({ reason: "item-press", event });
+      }
+    }
+    function activate(event, highlighted) {
+      if (event.key === " " && listbox.typing()) {
+        if (highlightTyped(event, highlighted)) {
+          return;
+        }
+        listbox.resetTyping();
+      }
+      event.preventDefault();
+      if (highlighted === null) {
+        return;
+      }
+      const el = listbox.element(highlighted);
+      if (el?.matches("a[href]")) {
+        return el.click();
+      }
+      choose(highlighted, event);
+    }
+    function highlightTyped(event, highlighted) {
+      const found2 = listbox.search(event.key, highlighted);
+      if (!found2) {
+        return false;
+      }
+      event.preventDefault();
+      listbox.highlight(found2.key, { event });
+      return true;
+    }
+    function pointerPress(trigger, event) {
+      pressClick = true;
+      const opening = !store.get().open;
+      if (opening) {
+        show({ event, by: "pointer" });
+      } else {
+        hide({ reason: "trigger-press", event });
+      }
+      const start4 = { x: event.clientX, y: event.clientY };
+      const off2 = on(window, "pointerup", (up) => {
+        off2();
+        const target = up.composedPath()[0];
+        if (!composedContains(trigger, target)) {
+          pressClick = false;
+        }
+        if (!opening) {
+          return;
+        }
+        const held3 = up.timeStamp - event.timeStamp >= HOLD_MS;
+        const moved = Math.hypot(up.clientX - start4.x, up.clientY - start4.y) > DRAG_PX;
+        if (!held3 && !moved || composedContains(trigger, target)) {
+          return;
+        }
+        const option3 = composedClosest(target, '[role="option"]');
+        const entry = option3 && listbox.entries().find((entry2) => listbox.element(entry2.key) === option3);
+        if (entry) {
+          choose(entry.key, up);
+        }
+      });
+    }
+    return {
+      onTriggerKeyDown,
+      onContentKeyDown,
+      pointerPress,
+      // Whether the click that just happened follows a press that already opened or closed the list.
+      consumePressClick() {
+        const pressed = pressClick;
+        pressClick = false;
+        return pressed;
+      }
+    };
+  }
+  function selectStep(event, { field }) {
+    if (event.key === "PageUp" || !field && event.key === "Home") {
+      return "first";
+    }
+    if (event.key === "PageDown" || !field && event.key === "End") {
+      return "last";
+    }
+    return listStep(event, { apple: isApple() });
+  }
+  function initialHighlightFor(key5) {
+    if (key5 === "ArrowDown" || key5 === "ArrowUp") {
+      return "selected";
+    }
+    if (key5 === "Home") {
+      return "first";
+    }
+    if (key5 === "End") {
+      return "last";
+    }
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/components/select/select-api.js
+  var virtual = (state) => (state.searchable || state.virtualFocus) && !state.focusInList;
+  function initialSelectState(options) {
+    const empty10 = () => options.multiple ? [] : null;
+    return {
+      open: options.defaultOpen ?? false,
+      mounted: options.open ?? options.defaultOpen ?? false,
+      payload: void 0,
+      titled: false,
+      described: false,
+      modal: false,
+      value: options.value !== void 0 ? options.value : options.defaultValue ?? empty10(),
+      initial: options.defaultValue ?? empty10(),
+      highlighted: null,
+      trigger: null,
+      prepared: false,
+      listed: false,
+      labeled: null,
+      multiple: !!options.multiple,
+      disabled: !!options.disabled,
+      readOnly: !!options.readOnly,
+      required: !!options.required,
+      name: options.name,
+      form: options.form,
+      autoComplete: options.autoComplete,
+      formDisabled: false,
+      placeholder: options.placeholder,
+      items: options.items,
+      labels: 0,
+      icons: 0,
+      pageLocale: null,
+      query: options.query ?? options.defaultQuery ?? "",
+      searchable: false,
+      focusInList: false,
+      virtualFocus: !!options.virtualFocus,
+      status: options.status ?? "idle",
+      mounts: 0,
+      settled: false,
+      presentation: "popover",
+      groupLabels: [],
+      listing: noListing
+    };
+  }
+  function syncSelectState(options) {
+    return {
+      multiple: !!options.multiple,
+      disabled: !!options.disabled,
+      readOnly: !!options.readOnly,
+      required: !!options.required,
+      virtualFocus: !!options.virtualFocus,
+      name: options.name,
+      form: options.form,
+      autoComplete: options.autoComplete,
+      placeholder: options.placeholder,
+      items: options.items,
+      status: options.status ?? "idle",
+      // Like a native select's default, changing it changes what a reset returns to.
+      ...options.defaultValue === void 0 ? {} : { initial: options.defaultValue },
+      ...options.open === void 0 ? {} : { open: options.open },
+      ...options.value === void 0 ? {} : { value: options.value },
+      ...options.query === void 0 ? {} : { query: options.query }
+    };
+  }
+  function selectApiBody(context4) {
+    const { id: id2, store, options, element: element2 } = context4;
+    deriveOpen(
+      context4,
+      ["highlighted", "prepared"],
+      (open3) => open3 ? void 0 : { highlighted: null, prepared: true }
+    );
+    const change = createChange(context4);
+    let pendingFocus = "selected";
+    let alignOffset;
+    let openedBy = "imperative";
+    let mountsQueued = false;
+    const toKey = (value3) => itemKey(value3, options().itemToValue);
+    const triggerElement = () => element2("trigger");
+    const focusTrigger = (options2) => triggerElement()?.focus(options2);
+    const contentElement = () => popup.element() ?? element2("content");
+    const searchElement = () => element2("input");
+    const searching2 = () => virtual(store.get());
+    const filterQuery = () => {
+      const { searchable, mounted, query } = store.get();
+      return searchable && mounted ? query : "";
+    };
+    const loadMore = createLoadMore({
+      count: () => listbox.count(),
+      status: () => store.get().status,
+      onLoadMore: () => options().onLoadMore
+    });
+    const listbox = createFilteredListbox({
+      store,
+      focus: () => searching2() ? "virtual" : "real",
+      items: () => store.get().items,
+      emptyItems: () => options().emptyItems,
+      // Typing on the closed trigger searches every item, so they show only while searching.
+      showEmpty: () => store.get().searchable && store.get().mounted && !store.get().query.trim(),
+      toKey,
+      filter: () => store.get().searchable ? options().filter ?? "contains" : void 0,
+      rank: () => typeof options().filter === "function",
+      query: filterQuery,
+      loop: () => options().loop ?? true,
+      skipDisabled: true,
+      active: () => store.get().open,
+      onHighlight: (key5, index2, event) => options().onHighlight?.(
+        key5 === null || isSelectAll(key5) ? null : listbox.valueOf(key5) ?? null,
+        {
+          index: index2,
+          event
+        }
+      ),
+      onLastReached: loadMore.reached,
+      container: () => element2("list") ?? contentElement(),
+      scrollRoot: contentElement,
+      // Parts that depend on the list, like the empty message and groups, update once per batch of items mounting.
+      onRegister() {
+        if (mountsQueued) {
+          return;
+        }
+        mountsQueued = true;
+        afterBind(() => {
+          mountsQueued = false;
+          store.set({ mounts: store.get().mounts + 1 });
+        });
+      }
+    });
+    const selection = createValueSelection({
+      store,
+      options,
+      listbox,
+      toKey,
+      onDestroy: context4.onDestroy
+    });
+    keepListing(store, listbox, {
+      entry: (key5, value3) => selection.isSelected(key5, value3) ? "s" : "",
+      inputs: () => [store.get().value]
+    });
+    const hooks = {};
+    const kit = createPopup(context4, {
+      preset: selectPreset,
+      rules: () => ({
+        dismiss(reason, { event, focus }) {
+          if (reason === "focus-out") {
+            triggerElement()?.focus({ preventScroll: true });
+            return hide({ reason, event, focus: false });
+          }
+          hide({ reason, event, focus });
+        },
+        onOpenChange(open3) {
+          if (open3) {
+            return;
+          }
+          alignOffset = void 0;
+          listbox.resetTyping();
+          store.set({ highlighted: null });
+        },
+        onOpenChangeComplete(open3, closed) {
+          if (!closed) {
+            return;
+          }
+          store.set({ focusInList: false });
+          if (store.get().query) {
+            setQuery("", closed.reason);
+          }
+        },
+        onShow() {
+          if (store.get().presentation === "sheet") {
+            queueMicrotask(revealSelected);
+          }
+          const el = element2("content");
+          if (el) {
+            return trackModality(
+              el,
+              modalityOf(openedBy),
+              () => store.get().virtualFocus ? [triggerElement()] : []
+            );
+          }
+        },
+        open(request3, open3) {
+          const { event, by } = request3;
+          if (isDisabled(store.get())) {
+            return;
+          }
+          pendingFocus = request3.focus ?? "selected";
+          const intoList = opensIntoList(event);
+          store.set({ focusInList: intoList });
+          openedBy = intoList ? "keyboard" : by ?? openerOf(event);
+          open3(openedBy);
+        }
+      })
+    });
+    const { control, popup } = kit.internal;
+    const presentation = kit.internal.presentation;
+    const { show, hide } = control;
+    function revealSelected() {
+      const selected = listbox.entries().find((entry) => selection.isSelected(entry.key, entry.value));
+      const el = selected && listbox.element(selected.key);
+      if (el) {
+        revealInList(el, contentElement());
+      }
+    }
+    function initialFocus() {
+      const list = listbox.entries().filter((entry) => !entry.pinned && !listbox.disabled(entry));
+      const selected = list.find(
+        (entry) => selection.isSelected(entry.key, entry.value)
+      );
+      const target = pendingFocus === "last" ? list.at(-1) : pendingFocus === "first" ? list[0] : selected ?? list[0];
+      pendingFocus = "selected";
+      if (target) {
+        listbox.highlight(target.key, { focus: false });
+      }
+      if (searching2()) {
+        return searchElement() ?? (store.get().virtualFocus ? triggerElement() : void 0) ?? contentElement();
+      }
+      if (!target) {
+        return contentElement();
+      }
+      return listbox.element(target.key) ?? contentElement();
+    }
+    function setQuery(query, reason, event) {
+      if (!change("query", query, { reason, event })) {
+        return false;
+      }
+      if (!store.get().open) {
+        return true;
+      }
+      const first2 = listbox.firstEnabled() ?? null;
+      if (store.get().highlighted !== first2) {
+        listbox.highlight(first2, { focus: false, event });
+      }
+      return true;
+    }
+    const formElement = () => {
+      const root = element2("root");
+      if (formInternals(root)) {
+        return root;
+      }
+      return element2("form-input");
+    };
+    function setValue(value3, {
+      reason = "imperative",
+      event
+    } = {}) {
+      const state = store.get();
+      if (reason !== "reset" && (isDisabled(state) || state.readOnly)) {
+        return false;
+      }
+      selection.stopRestoring();
+      const done3 = change("value", value3, { reason, event });
+      if (done3 && reason !== "reset" && reason !== "restore") {
+        dispatchChange(formElement());
+      }
+      return done3;
+    }
+    function choose(key5, event) {
+      const state = store.get();
+      if (isSelectAll(key5)) {
+        if (!isDisabled(state) && !state.readOnly) {
+          hooks.choose?.(key5, event);
+        }
+        return;
+      }
+      const entry = listbox.find(key5);
+      if (!entry || listbox.disabled(entry) || isDisabled(state) || state.readOnly) {
+        return;
+      }
+      listbox.remember(key5, entry.label, entry.value);
+      if (state.multiple) {
+        setValue(selection.toggled(key5, entry.value), {
+          reason: "item-press",
+          event
+        });
+        return;
+      }
+      setValue(entry.value, { reason: "item-press", event });
+      hide({ reason: "item-press", event });
+    }
+    function prepare() {
+      if (!store.get().prepared) {
+        store.set({ prepared: true });
+      }
+    }
+    const keyboard = createSelectKeyboard({
+      store,
+      listbox,
+      selection,
+      show,
+      hide,
+      choose,
+      setValue,
+      prepare,
+      searchElement,
+      popupKeyDown: (event) => popup.keydown(event)
+    });
+    announceResults({
+      store,
+      query: filterQuery,
+      count: () => listbox.count(),
+      loading: () => store.get().status === "loading",
+      shown: () => store.get().open && store.get().searchable,
+      silent: () => elements(context4, "status").length > 0,
+      announcement: () => options().announcement
+    });
+    function alignedAnchor(content) {
+      const trigger = triggerElement();
+      if (!trigger || popup.opener() === "touch") {
+        return null;
+      }
+      const selected = listbox.entries().find((entry) => selection.isSelected(entry.key, entry.value));
+      const item = selected && listbox.element(selected.key);
+      if (!item) {
+        return null;
+      }
+      const triggerRect = trigger.getBoundingClientRect();
+      const contentRect = content.getBoundingClientRect();
+      const itemRect = item.getBoundingClientRect();
+      alignOffset ??= itemRect.top - contentRect.top + itemRect.height / 2;
+      const top = triggerRect.top + triggerRect.height / 2 - alignOffset;
+      const view2 = content.ownerDocument.documentElement;
+      if (top < 8 || top + contentRect.height > view2.clientHeight - 8) {
+        return null;
+      }
+      return {
+        getBoundingClientRect: () => ({
+          x: triggerRect.x,
+          y: top,
+          width: triggerRect.width,
+          height: 0
+        })
+      };
+    }
+    let previousValue = store.get().value;
+    store.subscribe(() => {
+      const { value: value3, items, prepared } = store.get();
+      if (value3 === previousValue) {
+        return;
+      }
+      previousValue = value3;
+      if (prepared || items || options().itemToLabel) {
+        return;
+      }
+      if (selection.needsItems(false)) {
+        store.set({ prepared: true });
+      }
+    });
+    const api = {
+      id: id2,
+      ...kit,
+      getValue: () => store.get().value,
+      setValue: (value3, { reason, event } = {}) => setValue(value3, { reason, event }),
+      clear: ({
+        reason,
+        event
+      } = {}) => setValue(selection.empty(), { reason, event }),
+      getQuery: () => store.get().query,
+      setQuery: (query, {
+        reason = "imperative",
+        event
+      } = {}) => setQuery(query, reason, event),
+      focus: () => focusTrigger(),
+      // Internal. Used by slots and adapters.
+      internal: {
+        focusTrigger,
+        options,
+        listbox,
+        selection,
+        hooks,
+        store,
+        // The icons of items, once an item icon part registers them.
+        get icons() {
+          return hooks.icons;
+        },
+        changeValue: setValue,
+        popup,
+        presentation,
+        show,
+        hide,
+        choose,
+        // Whether a value icon rendered, which copies the selected item's icon.
+        hasValueIcon: () => context4.props("value-icon") !== void 0,
+        prepare,
+        initialFocus,
+        loadMore,
+        searchElement,
+        filterQuery,
+        matchQuery: filterQuery,
+        matchMode: () => matchMode(options().filter ?? "contains"),
+        typed: (event) => setQuery(
+          event.target.value,
+          "input-change",
+          event
+        ),
+        // The pointer highlights what it moves onto, focusing it unless focus stays in the search field.
+        hover(key5, event) {
+          const { open: open3, highlighted } = store.get();
+          if (event.pointerType === "touch" || !open3 || listbox.isItemDisabled(key5)) {
+            return;
+          }
+          const el = listbox.element(key5);
+          const focused = searching2() || el?.ownerDocument.activeElement === el;
+          if (highlighted !== key5 || !focused) {
+            listbox.highlight(key5, { event });
+          }
+        },
+        // Whether no item matches. Composed items register once the content binds.
+        isEmpty: (state) => (!!state.items || state.settled) && listbox.count() === 0,
+        itemCount: () => listbox.count(),
+        // The id aria-activedescendant points at while focus stays in the search field or on the trigger.
+        activeDescendant(state) {
+          const { highlighted } = state;
+          if (!state.open || state.focusInList || highlighted === null) {
+            return void 0;
+          }
+          if (!listbox.element(highlighted)?.isConnected) {
+            return void 0;
+          }
+          return optionId(id2, highlighted);
+        },
+        alignedAnchor,
+        triggerElement,
+        controlElement: triggerElement,
+        formElement,
+        onContentKeyDown: keyboard.onContentKeyDown,
+        onTriggerKeyDown: keyboard.onTriggerKeyDown,
+        pointerPress: keyboard.pointerPress,
+        consumePressClick: keyboard.consumePressClick,
+        keyOf: toKey,
+        isSelected: selection.isSelected,
+        labels: selection.labels,
+        queueLabels: selection.queueLabels,
+        // Before the items mount, like on the server, the adapter finds the value's labels among its children.
+        learnLabels: selection.learn,
+        serialized: selection.keys,
+        arrowElement: () => element2("arrow"),
+        // The props an item last rendered with, read live by its registration.
+        itemProps: (key5) => context4.props("item", key5),
+        contentProps: (key5) => kit.internal.contentProps(key5),
+        // Web components read `default-value` as keys when items come later. Once
+        // they arrive, a value that still names them takes their values, with no
+        // change: it's still the default.
+        adoptValue: (value3) => store.set({ value: value3 }),
+        reset() {
+          if (keepsValueOnReset(options().value, options().defaultValue)) {
+            return;
+          }
+          setValue(store.get().initial, { reason: "reset" });
+        },
+        setFormDisabled(formDisabled) {
+          store.set({ formDisabled });
+        },
+        // Picks the item a browser's autofill wrote, by its value or its label.
+        autofill(text3) {
+          const lower = text3.toLowerCase();
+          const entry = listbox.entries().find(
+            (entry2) => entry2.key.toLowerCase() === lower || entry2.label.toLowerCase() === lower
+          );
+          if (entry && !store.get().multiple) {
+            setValue(entry.value, { reason: "item-press" });
+          }
+        },
+        // The browser restores a disabled or read-only control too, as a native one.
+        restore(saved) {
+          selection.restore(
+            saved,
+            (value3) => change("value", value3, { reason: "restore" })
+          );
+        }
+      }
+    };
+    return api;
+  }
+  var selectApi = selectApiBody;
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/components/select/select-parts.js
+  var hasValue = (state) => listOf(state.value).length > 0;
+  function triggerState(state, props) {
+    return {
+      open: state.open,
+      disabled: isDisabled(state) || !!props.disabled,
+      readOnly: state.readOnly,
+      required: state.required,
+      placeholder: !hasValue(state)
+    };
+  }
+  function itemState(state, key5, props, api) {
+    return {
+      highlighted: state.highlighted === key5,
+      selected: api.internal.selection.isSelected(key5, props.value),
+      disabled: !!props.disabled
+    };
+  }
+  function contentState(state, { api }) {
+    return {
+      open: state.open,
+      presentation: state.presentation,
+      multiple: state.multiple,
+      items: api.internal.listbox.visibleData()?.list ?? noItems2,
+      status: state.status
+    };
+  }
+  function listName(state, id2, api) {
+    if (state.labeled) {
+      return { "aria-labelledby": `${id2}-label` };
+    }
+    const trigger = state.open && state.labeled === false ? api.internal.triggerElement() : void 0;
+    const name2 = trigger && accessibleName(trigger) || void 0;
+    return {
+      "aria-labelledby": name2 ? void 0 : `${id2}-trigger`,
+      "aria-label": name2
+    };
+  }
+  var unreadByItems = {
+    open: [],
+    mounted: [],
+    value: [],
+    initial: [],
+    trigger: [],
+    prepared: [],
+    listed: [],
+    labeled: [],
+    multiple: [],
+    disabled: [],
+    readOnly: [],
+    required: [],
+    name: [],
+    form: [],
+    autoComplete: [],
+    formDisabled: [],
+    placeholder: [],
+    items: [],
+    labels: [],
+    icons: [],
+    pageLocale: [],
+    query: [],
+    searchable: [],
+    focusInList: [],
+    virtualFocus: [],
+    status: [],
+    mounts: [],
+    settled: [],
+    presentation: [],
+    groupLabels: [],
+    payload: [],
+    titled: [],
+    described: [],
+    modal: []
+  };
+  var searching = (state) => state.searchable && !state.focusInList;
+  var selectSlots = (slot2) => ({
+    root: slot2(rootPart({ focusOnSelfClick: true })),
+    label: slot2({
+      attrs: (state, { id: id2 }) => ({ id: `${id2}-label`, ...formAttrs(state) }),
+      // Pressing the label focuses the trigger without opening the list, like a native select's label.
+      press: ({ api }) => api.focus(),
+      bind: (el, { store }) => flagWhileBound(store, "labeled")
+    }),
+    trigger: slot2({
+      role: "combobox",
+      focus: "native",
+      // With `virtualFocus`, the open list's keys too, since focus stays here.
+      keys: (state) => state.virtualFocus ? [...listStepKeys, "Home", "End", "Enter", " ", "Tab", "typeahead"] : ["ArrowDown", "ArrowUp", "Home", "End", "Enter", " ", "typeahead"],
+      props: {
+        disabled: "boolean",
+        // Internal: passed by renderers. Select has no `field` slot, so no element attribute either.
+        named: { kind: "boolean", from: "field" }
+      },
+      state: (state, { props }) => triggerState(state, props),
+      attrs: (state, { id: id2, props }) => {
+        const { disabled, placeholder } = triggerState(state, props);
+        return {
+          id: `${id2}-trigger`,
+          type: "button",
+          "aria-haspopup": "listbox",
+          "aria-expanded": String(state.open),
+          "aria-controls": state.mounted ? `${id2}-${state.listed ? "list" : "content"}` : void 0,
+          // Until a SelectLabel is known to be missing, it names the trigger, unless something else does.
+          "aria-labelledby": state.labeled || state.labeled === null && !props.named ? `${id2}-label` : void 0,
+          "aria-readonly": state.readOnly ? "true" : void 0,
+          "aria-required": state.required ? "true" : void 0,
+          disabled: disabled ? "" : void 0,
+          "data-placeholder": placeholder ? "" : void 0,
+          ...openAttrs(state.open),
+          ...formAttrs(state),
+          "data-disabled": disabled ? "" : void 0
+        };
+      },
+      // Settling that there's no label drops the reference without rendering the trigger again.
+      direct: direct(["aria-labelledby"]),
+      live: live((state, { api }) => ({
+        "aria-activedescendant": state.virtualFocus && !state.searchable ? api.internal.activeDescendant(state) : void 0
+      })),
+      on: {
+        keydown: (event, { api, el }) => api.internal.onTriggerKeyDown(event, el),
+        pointerdown(event, { api, el, props, store }) {
+          if (event.button !== 0 || event.pointerType === "touch" || props.disabled) {
+            return;
+          }
+          if (isDisabled(store.get())) {
+            return;
+          }
+          api.internal.pointerPress(el, event);
+        },
+        pointerenter: (event, { api }) => api.internal.prepare(),
+        focusin: (event, { api }) => api.internal.prepare()
+      },
+      press({ api, props, store }, event) {
+        if (props.disabled || api.internal.consumePressClick()) {
+          return;
+        }
+        if (store.get().open) {
+          api.internal.hide({ reason: "trigger-press", event });
+        } else {
+          api.internal.show({ event, reason: "trigger-press" });
+        }
+      },
+      bind(el, { api, id: id2, store }) {
+        settleFlag(store, "labeled");
+        bindPageLocale(el, (pageLocale2) => store.set({ pageLocale: pageLocale2 }));
+        if (!store.get().items && !api.internal.options().itemToLabel) {
+          queueMicrotask(
+            () => api.internal.selection.needsItems(api.internal.hasValueIcon()) && api.internal.prepare()
+          );
+        }
+        if (dev) {
+          warnIfUnnamed(
+            el,
+            "The trigger has no accessible name. Add a SelectLabel, a Field label or an aria-label.",
+            { component: "select", id: id2 },
+            () => !!store.get().labeled
+          );
+        }
+      }
+    }),
+    value: slot2({
+      // `text` is internal: passed by renderers.
+      props: {
+        placeholder: "string",
+        maxLabels: "number",
+        getMoreLabel: "value",
+        text: "boolean"
+      },
+      state: (state, { api, props }) => {
+        const labels2 = api.internal.selection.labels();
+        return {
+          value: state.value,
+          label: formatLabels(labels2, props, localeOf(state)),
+          labels: labels2,
+          placeholder: labels2.length === 0
+        };
+      },
+      attrs: (state, { id: id2 }) => ({
+        id: `${id2}-value`,
+        "data-placeholder": hasValue(state) ? void 0 : ""
+      }),
+      bind(el, { api, store, props }) {
+        if (!props.text) {
+          return;
+        }
+        const write = () => {
+          const labels2 = api.internal.selection.labels();
+          const text3 = labels2.length ? formatLabels(labels2, props, localeOf(store.get())) : props.placeholder ?? store.get().placeholder ?? "";
+          if (el.textContent !== text3) {
+            el.textContent = text3;
+          }
+        };
+        write();
+        return store.subscribe(write);
+      }
+    }),
+    content: slot2({
+      props: {
+        side: "string",
+        align: "string",
+        sideOffset: "number",
+        alignOffset: "number",
+        collisionPadding: "number",
+        arrowPadding: "number",
+        container: "value",
+        anchor: "string",
+        alignItemWithTrigger: "boolean",
+        keepMounted: "boolean"
+      },
+      connect: registerPopupElement,
+      state: contentState,
+      present: (state, { props }) => state.mounted || !!props.keepMounted || state.prepared,
+      role: (state) => state.listed ? void 0 : "listbox",
+      roles: ["listbox"],
+      // The search field keeps Home, End, Space and typed text for its own editing.
+      keys: (state) => searching(state) ? [...listStepKeys, "Enter", "Tab"] : [...listStepKeys, "Home", "End", "Enter", " ", "Tab", "typeahead"],
+      attrs: (state, { id: id2, api }) => ({
+        ...popupContentAttrs(state, id2),
+        "aria-multiselectable": !state.listed && state.multiple ? "true" : void 0,
+        ...state.listed ? void 0 : listName(state, id2, api),
+        "aria-busy": !state.listed && state.status === "loading" ? "true" : void 0,
+        "data-presentation": state.presentation
+      }),
+      on: {
+        keydown(event, { api, el }) {
+          if (ownsEvent(el, event)) {
+            api.internal.onContentKeyDown(event);
+          }
+        }
+      },
+      bind(el, part) {
+        const { internal } = part.api;
+        return bindListContent(el, part.key, part.store, internal, {
+          part,
+          anchor: internal.triggerElement,
+          // The selected item over the trigger, when the content asks and it fits.
+          aligned: () => !!internal.contentProps(part.key).alignItemWithTrigger && internal.alignedAnchor(el)
+        });
+      }
+    }),
+    // The full-screen element a list presented as a sheet sits in. The
+    // adapters render it around the content, which they render only while present.
+    viewport: slot2({ present: (state) => state.presentation === "sheet" }),
+    list: slot2({
+      role: "listbox",
+      keys: { none: "The content around it handles them." },
+      state: contentState,
+      attrs: (state, { id: id2, api }) => ({
+        id: `${id2}-list`,
+        "aria-multiselectable": state.multiple ? "true" : void 0,
+        ...listName(state, id2, api),
+        "aria-busy": state.status === "loading" ? "true" : void 0
+      }),
+      bind: (el, { store }) => flagWhileBound(store, "listed")
+    }),
+    // A search field inside the list: a combobox that filters it while focus
+    // stays in it, as the APG's select-only combobox with a search box asks. The
+    // trigger stays the select's button, holding one value.
+    input: slot2({
+      role: "combobox",
+      focus: "native",
+      keys: {
+        none: "The content around it handles them as they bubble from the field."
+      },
+      state: (state) => ({ open: state.open, disabled: isDisabled(state) }),
+      attrs: (state, { id: id2 }) => ({
+        id: `${id2}-input`,
+        type: "text",
+        value: state.query,
+        autocomplete: "off",
+        autocapitalize: "none",
+        spellcheck: "false",
+        "aria-autocomplete": "list",
+        "aria-expanded": String(state.open),
+        "aria-controls": `${id2}-list`,
+        disabled: isDisabled(state) ? "" : void 0
+      }),
+      live: live((state, { api }) => ({
+        "aria-activedescendant": api.internal.activeDescendant(state)
+      })),
+      on: { input: (event, { api }) => api.internal.typed(event) },
+      bind(el, { api, id: id2, store }) {
+        store.set({ searchable: true });
+        const input = el;
+        let typing = false;
+        const write = () => {
+          if (!typing && input.value !== store.get().query) {
+            input.value = store.get().query;
+          }
+        };
+        const onInput = () => {
+          typing = true;
+          setTimeout(() => {
+            typing = false;
+          });
+        };
+        input.addEventListener("input", onInput, { capture: true });
+        write();
+        if (dev) {
+          warnIfUnnamed(
+            el,
+            "The search field has no accessible name. Add an aria-label.",
+            {
+              component: "select",
+              id: id2
+            }
+          );
+        }
+        const unsubscribe = store.subscribe(write);
+        return () => {
+          unsubscribe();
+          input.removeEventListener("input", onInput, { capture: true });
+          queueMicrotask(
+            () => !api.internal.searchElement() && store.set({ searchable: false })
+          );
+        };
+      }
+    }),
+    item: slot2({
+      role: "option",
+      focus: (state) => virtual(state) ? "active-descendant" : "roving",
+      props: {
+        label: "string",
+        disabled: "boolean",
+        index: "number",
+        value: "key",
+        // Internal: passed by renderers, from the group it's inside.
+        group: { kind: "string", from: "group.id" }
+      },
+      selects: selects({
+        highlighted: ({ key: key5 }) => [key5],
+        listing: ({ key: key5 }) => [key5],
+        ...unreadByItems
+      }),
+      state: (state, { key: key5, props, api }) => itemState(state, key5, props, api),
+      attrs: (state, { id: id2, key: key5, props, api }) => {
+        const { selected, disabled } = itemState(state, key5, props, api);
+        return {
+          id: `${id2}-option-${idPart(key5)}`,
+          tabindex: "-1",
+          "aria-selected": String(selected),
+          "aria-disabled": disabled ? "true" : void 0,
+          ...positionAttrs(props.index, api.internal.listbox),
+          hidden: api.internal.listbox.matches(key5, props) ? void 0 : "",
+          "data-selected": selected ? "" : void 0,
+          "data-disabled": disabled ? "" : void 0
+        };
+      },
+      // Typing hides options without rendering them.
+      direct: direct(["hidden"]),
+      live: live((state, { key: key5 }) => ({
+        "data-highlighted": state.highlighted === key5 ? "" : void 0
+      })),
+      on: {
+        pointermove: (event, { api, key: key5 }) => api.internal.hover(key5, event),
+        // Presses keep focus in the search field or on the trigger.
+        pointerdown: (event, context4) => virtual(context4.store.get()) && holdFocus(event, context4),
+        mousedown: (event, context4) => virtual(context4.store.get()) && holdFocus(event, context4)
+      },
+      press: ({ api, key: key5 }, event) => api.internal.choose(key5, event),
+      bind(el, context4) {
+        return bindItem(el, context4);
+      }
+    }),
+    // The item's text, with what the search matched in `<mark>`.
+    "item-text": slot2(
+      itemTextPart()
+    ),
+    "item-indicator": slot2(
+      itemIndicatorPart()
+    ),
+    group: slot2(optionGroupPart()),
+    "group-label": slot2(groupLabelPart()),
+    separator: slot2(optionSeparatorPart()),
+    empty: slot2(emptyPart()),
+    status: slot2(statusPart()),
+    clear: slot2({
+      props: { keepMounted: "boolean" },
+      present: (state, { props }) => !!props.keepMounted || hasValue(state) && !isLocked(state),
+      state: (state) => ({ disabled: isLocked(state) }),
+      attrs: (state) => ({
+        type: "button",
+        disabled: isDisabled(state) ? "" : void 0,
+        "data-disabled": isLocked(state) ? "" : void 0
+      }),
+      press({ api }) {
+        api.internal.focusTrigger({ preventScroll: true });
+        api.clear({ reason: "clear-press" });
+      }
+    }),
+    arrow: slot2(arrowPart()),
+    "form-input": slot2(hiddenInputPart("form-input")),
+    "value-input": slot2(valueInputPart())
+  });
+  var selectSelectAll = /* @__PURE__ */ selectAllFeature({ focus: "roving" });
+  var selectItemIcons = /* @__PURE__ */ (() => itemIconsFeature({
+    component: "select",
+    ...optionIcon,
+    register: rememberIcon
+  }))();
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/components/select/select.js
+  var selectPrimitive = /* @__PURE__ */ definePrimitive({
+    name: "select",
+    options: {
+      container: "value",
+      value: "string",
+      defaultValue: "string",
+      onValueChange: "callback",
+      open: "boolean",
+      defaultOpen: "boolean",
+      onOpenChange: "callback",
+      onOpenChangeComplete: "callback",
+      multiple: "boolean",
+      items: "value",
+      emptyItems: "value",
+      query: "string",
+      defaultQuery: "string",
+      onQueryChange: "callback",
+      filter: filterAttribute(["contains", "startsWith"], "contains"),
+      status: "string",
+      onLoadMore: "callback",
+      announcement: "value",
+      placeholder: "string",
+      itemToValue: "value",
+      itemToLabel: "value",
+      isItemEqualToValue: "value",
+      onHighlight: "callback",
+      loop: "boolean",
+      virtualFocus: "boolean",
+      modal: pointerModalAttribute,
+      presentation: "string",
+      disabled: "boolean",
+      readOnly: "boolean",
+      required: "boolean",
+      name: "string",
+      form: "string",
+      autoComplete: "string",
+      controller: "value",
+      dismissible: "boolean",
+      onDismissAttempt: "callback"
+    },
+    state: initialSelectState,
+    live: ["highlighted", "labels"],
+    controlled: ["open", "value", "query"],
+    sync: syncSelectState,
+    api: selectApi,
+    // An arrow function, so TypeScript infers the slot names before it checks the parts.
+    slots: (slot2) => selectSlots(slot2),
+    agent: {
+      actions: ["setOpen", "setValue", "clear", "setQuery"],
+      closed: true
+    }
+  });
+  var select2 = selectPrimitive;
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/forms/form-internals.js
+  var callbacksOf = /* @__PURE__ */ new WeakMap();
+  var customMessages = /* @__PURE__ */ new WeakMap();
+  function formCallback(el, type, ...args2) {
+    if (type === "customValidity") {
+      customMessages.set(el, args2[0]);
+    }
+    const callback3 = callbacksOf.get(el)?.[type];
+    callback3?.(...args2);
+    return !!callback3;
+  }
+  function bindElementInternals(el, internals, options) {
+    let reported = "";
+    const sync7 = () => {
+      const value3 = options.value();
+      if (value3 instanceof FormData) {
+        internals.setFormValue(value3, options.state());
+      } else if (Array.isArray(value3)) {
+        const data = new FormData();
+        const name2 = options.name?.();
+        if (name2) {
+          for (const item of value3) {
+            data.append(name2, item);
+          }
+        }
+        internals.setFormValue(data, options.state());
+      } else {
+        internals.setFormValue(value3, options.state());
+      }
+      const missing3 = options.valueMissing();
+      const custom = customMessages.get(el);
+      const invalid5 = options.invalid?.();
+      if (custom) {
+        internals.setValidity(
+          { customError: true },
+          custom,
+          options.anchor?.() ?? el
+        );
+      } else if (invalid5) {
+        internals.setValidity(
+          invalid5.flags,
+          invalid5.message,
+          invalid5.anchor ?? options.anchor?.() ?? el
+        );
+      } else if (missing3) {
+        internals.setValidity(
+          { valueMissing: true },
+          options.message(),
+          options.anchor?.() ?? el
+        );
+      } else {
+        internals.setValidity({});
+      }
+      if ((invalid5?.message ?? "") === reported) {
+        return;
+      }
+      reported = invalid5?.message ?? "";
+      validityChanged(el);
+    };
+    sync7();
+    const unsubscribe = options.subscribe(sync7);
+    const unfocus = options.focus ? focusWith(el, options.focus) : () => {
+    };
+    if (el.matches(":disabled")) {
+      options.disabled(true);
+    }
+    callbacksOf.set(el, {
+      reset: () => {
+        options.reset();
+        sync7();
+      },
+      disabled: (disabled) => options.disabled(disabled),
+      restore: (state) => {
+        if (typeof state === "string") {
+          options.restore(state);
+        }
+      },
+      customValidity: sync7
+    });
+    const unlabel = labelledBy(el, () => labelsOf(el));
+    const onInvalid = () => {
+      if (options.focus) {
+        claimInvalidFocus(el, internals.form);
+      }
+    };
+    el.addEventListener("invalid", onInvalid);
+    return () => {
+      el.removeEventListener("invalid", onInvalid);
+      unsubscribe();
+      unlabel();
+      callbacksOf.delete(el);
+      unfocus();
+    };
+  }
+
+  // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/renderer.js
+  init_style();
+
+  // vendor/ui-sdk-web/dist/action.js
+  function waitList() {
+    const waiting = [];
+    let dispatching = true;
+    const waitUntil = (promise3) => {
+      if (!dispatching) {
+        throw new DOMException(
+          "waitUntil() can only be called while the event dispatches.",
+          "InvalidStateError"
+        );
+      }
+      waiting.push(promise3);
+    };
+    const done3 = () => {
+      dispatching = false;
+      return waiting;
+    };
+    return { waitUntil, done: done3 };
+  }
+
+  // vendor/ui-sdk-web/dist/define-element.js
+  var autoIds = /* @__PURE__ */ new WeakMap();
+  var count = 0;
+  var claimed = /* @__PURE__ */ new Set();
+  function claimTag(tagName) {
+    if (typeof customElements === "undefined" || claimed.has(tagName)) {
+      return false;
+    }
+    if (customElements.get(tagName)) {
+      warn(
+        `<${tagName}> is already defined by another library or another copy of ui-sdk. This one is skipped.`
+      );
+      return false;
+    }
+    claimed.add(tagName);
+    return true;
+  }
+  function autoId(el) {
+    if (!autoIds.has(el)) {
+      autoIds.set(el, `auto-${++count}`);
+    }
+    return autoIds.get(el);
+  }
+  function wrappedButton(el) {
+    return el.querySelector(
+      ":scope > button, :scope > a, :scope > ui-button > button, :scope > ui-button > a"
+    ) ?? el.firstElementChild;
+  }
+  var wrappedChild = (selector) => (el) => el.querySelector(`:scope > ${selector}`) ?? el.firstElementChild;
+  function boundElement(el, target) {
+    if (target) {
+      return target(el);
+    }
+    return el.hasAttribute("as-child") ? el.firstElementChild : el;
+  }
+  var rekeyed = (previous, next3) => previous.id !== next3.id || previous.value !== next3.value;
+  var kebab = (name2) => name2.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`);
+  var semantics = ["role", "aria-disabled"];
+  function parseAttribute(type, value3) {
+    if (value3 === null) {
+      return void 0;
+    }
+    if (typeof type === "function") {
+      return type(value3);
+    }
+    if (type === "boolean") {
+      return value3 !== "false";
+    }
+    if (type === "number") {
+      const number3 = Number(value3);
+      return value3.trim() === "" || Number.isNaN(number3) ? void 0 : number3;
+    }
+    if (type === "list") {
+      return value3.split(",").map((item) => item.trim()).filter(Boolean);
+    }
+    return value3;
+  }
+  var presence = /* @__PURE__ */ new Set(["disabled", "required"]);
+  function readAttribute(el, name2, type) {
+    const value3 = el.getAttribute(kebab(name2));
+    if (type === "boolean" && presence.has(name2)) {
+      return value3 === null ? void 0 : true;
+    }
+    return parseAttribute(type, value3);
+  }
+  function readAttributes(el, schema) {
+    const result3 = {};
+    for (const [name2, type] of Object.entries(schema)) {
+      const value3 = readAttribute(el, name2, type);
+      if (value3 !== void 0) {
+        result3[name2] = value3;
+      }
+    }
+    return result3;
+  }
+  var defaultOn = (el, value3) => typeof value3 === "function" ? value3(el) : value3;
+  function reflectAttributes(proto, schema, defaults2 = {}) {
+    for (const [name2, type] of Object.entries(schema)) {
+      if (name2 in proto) {
+        continue;
+      }
+      const attribute2 = kebab(name2);
+      Object.defineProperty(proto, name2, {
+        configurable: true,
+        get() {
+          return readAttribute(this, name2, type) ?? defaultOn(this, defaults2[name2]) ?? (type === "boolean" ? false : void 0);
+        },
+        set(value3) {
+          const removes = value3 === false && type === "boolean" && !defaultOn(this, defaults2[name2]);
+          if (value3 == null || removes) {
+            this.removeAttribute(attribute2);
+          } else {
+            this.setAttribute(
+              attribute2,
+              value3 === true ? "" : Array.isArray(value3) ? value3.join(",") : String(value3)
+            );
+          }
+        }
+      });
+    }
+  }
+  function upgradeProperties(el, names2) {
+    for (const name2 of names2) {
+      if (!Object.prototype.hasOwnProperty.call(el, name2)) {
+        continue;
+      }
+      const value3 = el[name2];
+      delete el[name2];
+      el[name2] = value3;
+    }
+  }
+  var quiet = /* @__PURE__ */ new Set();
+  function restoreQuietly(el, state, mode) {
+    quiet.add(el);
+    try {
+      return formCallback(el, "restore", state, mode);
+    } finally {
+      quiet.delete(el);
+    }
+  }
+  var pendingRestores = /* @__PURE__ */ new Map();
+  function wroteFromScript(el) {
+    for (const waiting of pendingRestores.keys()) {
+      if (waiting.contains(el)) {
+        pendingRestores.delete(waiting);
+      }
+    }
+  }
+  function restoreOnceBound(el, state, mode) {
+    const token = {};
+    pendingRestores.set(el, token);
+    queueMicrotask(() => {
+      if (pendingRestores.get(el) !== token) {
+        return;
+      }
+      pendingRestores.delete(el);
+      restoreQuietly(el, state, mode);
+    });
+  }
+  function quietNow(el) {
+    const owner2 = partOwners.get(el);
+    if (quiet.has(el) || !!owner2 && quiet.has(owner2)) {
+      return true;
+    }
+    for (const inside of quiet) {
+      if (el.contains(inside)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  function detailsOnly(value3, details) {
+    return details === void 0 && !!value3 && typeof value3 === "object" && "reason" in value3 && !(typeof Event !== "undefined" && value3 instanceof Event);
+  }
+  function withEvents(el, target, silent4 = [], actions = [], names2 = {}) {
+    return new Proxy(target, {
+      get(target2, key5) {
+        if (key5 in target2 || typeof key5 !== "string" || !/^on[A-Z]/.test(key5)) {
+          return target2[key5];
+        }
+        if (silent4.includes(key5)) {
+          return void 0;
+        }
+        return (value3, details) => {
+          if (quietNow(el)) {
+            return;
+          }
+          const only = detailsOnly(value3, details);
+          const { cancel, canceled, ...rest } = (only ? value3 : details) ?? {};
+          const detail = only ? rest : { ...rest, value: value3 };
+          const wait = actions.includes(key5) ? waitList() : void 0;
+          if (wait) {
+            detail.waitUntil = wait.waitUntil;
+          }
+          const event = new CustomEvent(
+            names2[key5] ?? key5.slice(2).toLowerCase(),
+            {
+              detail,
+              bubbles: false,
+              // Only a change with details or an event to cancel is cancelable.
+              cancelable: typeof cancel === "function" || typeof value3?.preventDefault === "function",
+              composed: true
+            }
+          );
+          const proceed = el.dispatchEvent(event);
+          const waiting = wait?.done() ?? [];
+          if (!proceed) {
+            if (typeof cancel === "function") {
+              cancel();
+            } else if (value3 && typeof value3.preventDefault === "function") {
+              ;
+              value3.preventDefault();
+            }
+          }
+          return waiting.length > 1 ? Promise.all(waiting).then((values3) => values3.at(-1)) : waiting[0];
+        };
+      }
+    });
+  }
+  var instances = /* @__PURE__ */ new WeakMap();
+  function instanceOf(el) {
+    return el ? instances.get(el) : void 0;
+  }
+  var reads = /^(?:get|is|can)[A-Z]|^focus$/;
+  function controllerView(el, api, methods) {
+    const view2 = {};
+    for (const name2 of methods) {
+      const method = api[name2];
+      if (typeof method === "function") {
+        view2[name2] = (...args2) => {
+          if (!reads.test(name2)) {
+            wroteFromScript(el);
+          }
+          return method.apply(api, args2);
+        };
+      }
+    }
+    return Object.freeze(view2);
+  }
+  var display = /* @__PURE__ */ new Map();
+  var aligned = /* @__PURE__ */ new Set();
+  var styleId;
+  function documentStyle() {
+    if (styleId) {
+      return styleId;
+    }
+    const copies = globalThis;
+    const key5 = /* @__PURE__ */ Symbol.for("ui-sdk.web-styles@1");
+    copies[key5] = (copies[key5] ?? 0) + 1;
+    return styleId = `ui-sdk-web-${copies[key5]}`;
+  }
+  var css = "";
+  var rulesVersion = 0;
+  var constructed = /* @__PURE__ */ new WeakMap();
+  function setDisplay(selector, value3, align = false) {
+    if (align) {
+      aligned.add(selector);
+    }
+    if (!value3 && !align) {
+      return;
+    }
+    if (value3) {
+      display.set(selector, value3);
+    }
+    css = rules();
+    writeStyle(document, documentStyle(), css);
+    rulesVersion++;
+  }
+  function rules() {
+    return [
+      "@layer ui-sdk {",
+      // Parts that aren't shown stay hidden whatever display a class gives them.
+      '  :where([data-slot][hidden]:not([hidden="until-found"])) { display: none !important }',
+      // Content hidden until found is only hidden inside a box, so those keep theirs.
+      ...[...display].map(
+        ([selector, value3]) => `  :where(${selector}:not([hidden]), ${selector}[hidden="until-found"]) { display: ${value3} }`
+      ),
+      ...[...aligned].map(
+        (tag2) => `  :where(${tag2}[align]) { text-align: inherit }`
+      ),
+      // A part with as-child hands its role to its child, so it has no box of its own.
+      "  :where([as-child]) { display: contents }",
+      "}"
+    ].join("\n");
+  }
+  function adoptStyles(el) {
+    const root = el.getRootNode();
+    if (!isShadowRoot(root)) {
+      return copyStyles(el.ownerDocument);
+    }
+    const shared3 = sharedSheet(root.ownerDocument);
+    if (!shared3 || root.adoptedStyleSheets.includes(shared3)) {
+      return;
+    }
+    root.adoptedStyleSheets = [shared3, ...root.adoptedStyleSheets];
+  }
+  var isShadowRoot = (node) => node.nodeType === 11 && "host" in node;
+  function sharedSheet(doc) {
+    const view2 = doc.defaultView;
+    if (!view2) {
+      return;
+    }
+    let entry = constructed.get(doc);
+    if (!entry) {
+      constructed.set(
+        doc,
+        entry = { sheet: new view2.CSSStyleSheet(), version: -1 }
+      );
+    }
+    if (entry.version !== rulesVersion) {
+      entry.sheet.replaceSync(rules());
+      entry.version = rulesVersion;
+    }
+    return entry.sheet;
+  }
+  function copyStyles(doc) {
+    if (css) {
+      writeStyle(doc, documentStyle(), css);
+    }
+  }
+  var dependents = /* @__PURE__ */ new Set();
+  function reconfigureInside(el) {
+    for (const dependent of dependents) {
+      if (dependent !== el && el.contains(dependent)) {
+        dependent.reconfigure();
+      }
+    }
+  }
+  var portals = /* @__PURE__ */ new WeakMap();
+  var passedOn = /* @__PURE__ */ new WeakMap();
+  function passPortalOn(container2, to) {
+    passedOn.set(container2, to);
+  }
+  function inheritedPortal(el) {
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      const target = portals.get(node);
+      if (target) {
+        return passedOn.has(target) ? passedOn.get(target) : target;
+      }
+    }
+    return null;
+  }
+  var partOwners = /* @__PURE__ */ new WeakMap();
+  var slotParts = /* @__PURE__ */ new WeakMap();
+  function innerPart(part, owner2) {
+    for (let node = part.el; node && node !== owner2; node = node.parentElement) {
+      const other = slotParts.get(node);
+      if (other === part) {
+        return;
+      }
+      if (other?.el === part.el && registered3.has(other)) {
+        return other;
+      }
+    }
+  }
+  function handOver(part) {
+    part.dataSlot = void 0;
+    const sharing2 = [];
+    for (let node = part.el; node; node = node.parentElement) {
+      const other = slotParts.get(node);
+      if (other && other !== part && other.el === part.el && registered3.has(other)) {
+        sharing2.push(other);
+      }
+    }
+    if (!sharing2.length) {
+      return;
+    }
+    part.el.removeAttribute("data-slot");
+    markAuthored(part.el, "data-slot");
+    for (const other of sharing2) {
+      other.sync?.();
+    }
+  }
+  var registered3 = /* @__PURE__ */ new WeakSet();
+  var findOwnerAgain = /* @__PURE__ */ new WeakMap();
+  var hasRichValue = (props) => props.value !== void 0 && typeof props.value !== "string";
+  function propsAround(el, slot2, owner2) {
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      const part = slotParts.get(node);
+      if (part?.slot !== slot2 || partOwners.get(node) !== owner2) {
+        continue;
+      }
+      return part.keyed && hasRichValue(part.props) ? { ...part.props, value: part.props.id } : part.props;
+    }
+  }
+  function findOwner(el, selector) {
+    const target = el.getAttribute("for");
+    if (target) {
+      const root = el.getRootNode();
+      const owner2 = "getElementById" in root ? root.getElementById(target) : null;
+      if (owner2?.matches(selector)) {
+        return owner2;
+      }
+    }
+    for (let node = el.parentElement; node; node = node.parentElement) {
+      if (node.matches(selector)) {
+        return node;
+      }
+      const owner2 = partOwners.get(node);
+      if (owner2?.matches(selector)) {
+        return owner2;
+      }
+    }
+  }
+  var unmatched2 = /* @__PURE__ */ new WeakMap();
+  function findContainer(el, selector) {
+    for (let root = el.getRootNode(); ; root = root.host.getRootNode()) {
+      const container2 = root.querySelector(selector);
+      if (container2) {
+        return container2;
+      }
+      if (!isShadowRoot(root)) {
+        break;
+      }
+    }
+    if (unmatched2.get(el) !== selector) {
+      warn(
+        `<${el.localName}> container="${selector}" matches no element yet, so it renders in place. A container rendered later is used from its next open.`
+      );
+    }
+    unmatched2.set(el, selector);
+    return null;
+  }
+  function whenGone(el, run7) {
+    queueMicrotask(() => {
+      if (!el.isConnected) {
+        run7();
+      }
+    });
+  }
+  var formStates = /* @__PURE__ */ new WeakMap();
+  var bindInternals2 = (el, internals, options) => {
+    formStates.set(el, options.state);
+    return bindElementInternals(el, internals, options);
+  };
+  function formAssociated(Base) {
+    return class extends Base {
+      static formAssociated = true;
+      #internals;
+      constructor() {
+        super();
+        this.#internals = this.attachInternals();
+        attachFormInternals(this, this.#internals, bindInternals2);
+      }
+      get form() {
+        return this.#internals.form;
+      }
+      get labels() {
+        return this.#internals.labels;
+      }
+      get name() {
+        return this.getAttribute("name") ?? "";
+      }
+      set name(value3) {
+        this.setAttribute("name", value3);
+      }
+      get validity() {
+        return this.#internals.validity;
+      }
+      get validationMessage() {
+        return this.#internals.validationMessage;
+      }
+      get willValidate() {
+        return this.#internals.willValidate;
+      }
+      checkValidity() {
+        return this.#internals.checkValidity();
+      }
+      reportValidity() {
+        return this.#internals.reportValidity();
+      }
+      setCustomValidity(message) {
+        if (!formCallback(this, "customValidity", message)) {
+          this.#internals.setValidity(
+            message ? { customError: true } : {},
+            message
+          );
+        }
+      }
+      formResetCallback() {
+        pendingRestores.delete(this);
+        formCallback(this, "reset");
+      }
+      formDisabledCallback(disabled) {
+        formCallback(this, "disabled", disabled);
+      }
+      formStateRestoreCallback(state, mode) {
+        pendingRestores.delete(this);
+        if (!restoreQuietly(this, state, mode)) {
+          restoreOnceBound(this, state, mode);
+        }
+      }
+    };
+  }
+  var defaultOf = (name2) => `default${name2[0].toUpperCase()}${name2.slice(1)}`;
+  function defineRootElement(tagName, primitive, config) {
+    if (!claimTag(tagName)) {
+      return;
+    }
+    setDisplay(tagName, config.display);
+    const schema = {
+      debug: "boolean",
+      ...config.attributes
+    };
+    const state = config.state ?? {};
+    const optionsOf = (el, properties2, rendered3) => {
+      const options = readAttributes(el, schema);
+      for (const name2 of rendered3) {
+        delete options[name2];
+      }
+      for (const [name2, value3] of Object.entries(properties2)) {
+        if (value3 !== void 0) {
+          options[name2] = value3;
+        }
+      }
+      for (const name2 of Object.keys(state)) {
+        if (!(name2 in options)) {
+          continue;
+        }
+        const fallback = defaultOf(name2);
+        if (!(fallback in options)) {
+          options[fallback] = options[name2];
+        }
+        delete options[name2];
+      }
+      return { ...options, ...config.options?.(el) };
+    };
+    customElements.define(
+      tagName,
+      class Owner extends (config.formAssociated ? formAssociated(HTMLElement) : HTMLElement) {
+        static observedAttributes = [
+          ...Object.keys(schema).map(kebab),
+          ...semantics
+        ];
+        #view;
+        get #instance() {
+          return instances.get(this);
+        }
+        // The controller's methods. Internals stay out of reach.
+        get api() {
+          if (!this.#instance) {
+            return void 0;
+          }
+          return this.#view ??= controllerView(
+            this,
+            this.#instance.api,
+            config.api ?? []
+          );
+        }
+        #parts = /* @__PURE__ */ new Set();
+        #pending = /* @__PURE__ */ new Set();
+        #connected = false;
+        #rendering = false;
+        #rendered = /* @__PURE__ */ new Set();
+        #applying = /* @__PURE__ */ new Set();
+        #stale = /* @__PURE__ */ new Set();
+        // Left the page and destroyed its instance, which a reconnect replaces.
+        #gone = false;
+        #properties = {};
+        // State properties set while there's no live instance, like before the
+        // element connects, where the next instance starts.
+        #state = {};
+        // What a form-associated element reported to its form when it left,
+        // which it restores when it's back.
+        #saved;
+        static {
+          for (const [name2, { get: get5, set: set4 }] of Object.entries(state)) {
+            Object.defineProperty(Owner.prototype, name2, {
+              get() {
+                if (name2 in this.#state) {
+                  return this.#state[name2];
+                }
+                return this.#instance ? get5(this.#instance.api) : void 0;
+              },
+              set(value3) {
+                wroteFromScript(this);
+                if (this.#instance && !this.#gone) {
+                  this.#quietly(() => set4(this.#instance.api, value3));
+                } else {
+                  this.#state[name2] = value3;
+                }
+              }
+            });
+          }
+          for (const name2 of config.properties ?? []) {
+            Object.defineProperty(Owner.prototype, name2, {
+              get() {
+                return this.#properties[name2];
+              },
+              set(value3) {
+                if (Object.is(this.#properties[name2], value3)) {
+                  return;
+                }
+                this.#properties[name2] = value3;
+                if (!this.#connected) {
+                  return;
+                }
+                this.#configure();
+                this.#render();
+              }
+            });
+          }
+          reflectAttributes(
+            Owner.prototype,
+            schema,
+            config.defaults
+          );
+        }
+        // Options come from attributes and properties, with `defaults` over them.
+        // Re-read them into the instance.
+        #configure(defaults2) {
+          this.#instance?.setOptions(
+            withEvents(
+              this,
+              {
+                ...optionsOf(this, this.#properties, this.#rendered),
+                ...defaults2,
+                id: this.#instance.id
+              },
+              config.silent,
+              config.actions,
+              config.events
+            )
+          );
+        }
+        attributeChangedCallback(name2, previous, value3) {
+          markAuthored(this, name2);
+          if (semantics.includes(name2)) {
+            return;
+          }
+          const key5 = name2.replace(
+            /-(\w)/g,
+            (_, char) => char.toUpperCase()
+          );
+          if (key5 in state && value3 !== previous && !this.#rendering) {
+            wroteFromScript(this);
+          }
+          if (!this.#rendering || value3 === null) {
+            this.#rendered.delete(key5);
+          } else if (previous === null) {
+            this.#rendered.add(key5);
+          }
+          if (!this.#connected) {
+            return;
+          }
+          this.#configure();
+          reconfigureInside(this);
+          if (!(key5 in state) || value3 === previous) {
+            return;
+          }
+          const type = schema[key5];
+          const cleared = type === "boolean" ? false : type === "list" ? [] : null;
+          this.#quietly(
+            () => state[key5].set(
+              this.#instance.api,
+              value3 === null ? cleared : parseAttribute(type, value3)
+            )
+          );
+        }
+        // State set from script commits without events, like a native input's
+        // `value`, so a page that renders the state back never hears its own write.
+        #quietly(write) {
+          const nested = quiet.has(this);
+          quiet.add(this);
+          try {
+            writeFromScript(this, write);
+          } finally {
+            if (!nested) {
+              quiet.delete(this);
+              validityChanged(this);
+            }
+          }
+        }
+        connectedCallback() {
+          adoptStyles(this);
+          if (this.#connected) {
+            for (const part of this.#parts) {
+              elementMoved(part.el);
+            }
+            if (config.options) {
+              this.#configure();
+            }
+            return;
+          }
+          upgradeProperties(this, [
+            ...Object.keys(state),
+            ...config.properties ?? [],
+            ...Object.keys(schema)
+          ]);
+          for (const [name2, value3] of Object.entries(config.host ?? {})) {
+            if (!this.hasAttribute(name2)) {
+              this.setAttribute(name2, value3);
+            }
+          }
+          const restore2 = this.#gone && !Object.keys(this.#state).length ? this.#saved : void 0;
+          const starts = {};
+          if (this.#gone && restore2 === void 0) {
+            for (const [name2, { get: get5 }] of Object.entries(state)) {
+              starts[name2] = get5(this.#instance.api);
+            }
+          }
+          Object.assign(starts, this.#state);
+          this.#state = {};
+          const last = Object.fromEntries(
+            Object.entries(starts).map(([name2, value3]) => [
+              defaultOf(name2),
+              value3
+            ])
+          );
+          if (this.#gone) {
+            instances.delete(this);
+            this.#view = void 0;
+            this.#gone = false;
+            this.#saved = void 0;
+          }
+          let instance = this.#instance;
+          if (instance) {
+            this.#configure();
+          } else {
+            instance = primitive(
+              withEvents(
+                this,
+                {
+                  ...optionsOf(this, this.#properties, this.#rendered),
+                  ...last,
+                  id: this.id || `ui-sdk-${tagName.replace(/^ui-/, "")}-${++count}`
+                },
+                config.silent,
+                config.actions,
+                config.events
+              )
+            );
+            instances.set(this, instance);
+          }
+          if (config.formAssociated && Object.keys(starts).length) {
+            const base = instance.startState(
+              optionsOf(this, this.#properties, this.#rendered)
+            );
+            this.#configure(
+              Object.fromEntries(
+                Object.keys(starts).map((name2) => [defaultOf(name2), base[name2]])
+              )
+            );
+          }
+          this.#connected = true;
+          if (config.options) {
+            dependents.add(this);
+          }
+          if (config.self) {
+            const el = boundElement(this, config.target);
+            if (el) {
+              this.#registerSelf(el);
+            } else {
+              warn(`<${tagName}> needs an element inside it.`);
+            }
+          }
+          for (const [slot2, find2] of Object.entries(config.children ?? {})) {
+            const child = find2(this);
+            if (child) {
+              this.#registerChild(slot2, child);
+            } else if (!config.optionalChildren?.includes(slot2)) {
+              warn(
+                `<${tagName}> needs its native element inside it for "${slot2}".`
+              );
+            }
+          }
+          if (config.children || config.target) {
+            this.#childObserver = new MutationObserver(() => {
+              this.#syncChildren();
+              this.#syncSelf();
+            });
+            this.#childObserver.observe(this, { childList: true });
+          }
+          this.#render();
+          if (this.id) {
+            const root = this.getRootNode();
+            for (const el of root.querySelectorAll(
+              `[for="${CSS.escape(this.id)}"]`
+            )) {
+              findOwnerAgain.get(el)?.();
+            }
+          }
+          if (restore2 !== void 0) {
+            restoreOnceBound(this, restore2, "restore");
+          }
+        }
+        #renderCleanup;
+        // Runs only while connected, when the instance exists.
+        #render() {
+          this.#renderCleanup?.();
+          this.#renderCleanup = config.render?.(this, this.#instance) || void 0;
+        }
+        reconfigure() {
+          if (this.#connected) {
+            this.#configure();
+          }
+        }
+        #childParts = /* @__PURE__ */ new Map();
+        #childObserver;
+        #selfPart;
+        #registerSelf(el) {
+          this.#selfPart = { slot: config.self, el, props: {} };
+          this.register(this.#selfPart);
+        }
+        // The element the own slot binds was replaced: the new one binds instead.
+        #syncSelf() {
+          if (!config.self || !config.target) {
+            return;
+          }
+          const el = boundElement(this, config.target);
+          if (el === this.#selfPart?.el) {
+            return;
+          }
+          if (this.#selfPart) {
+            this.unregister(this.#selfPart);
+          }
+          this.#selfPart = void 0;
+          this.#configure();
+          if (el) {
+            this.#registerSelf(el);
+          }
+        }
+        #registerChild(slot2, el) {
+          const part = {
+            slot: slot2,
+            el,
+            props: config.childProps?.read?.(el) ?? {}
+          };
+          if (config.childProps) {
+            part.observer = new MutationObserver(() => {
+              part.props = config.childProps.read?.(el) ?? {};
+              this.#configure();
+              this.update(part, false);
+            });
+            part.observer.observe(el, {
+              attributeFilter: config.childProps.attributes
+            });
+          }
+          this.#childParts.set(slot2, part);
+          this.register(part);
+        }
+        #syncChildren() {
+          for (const [slot2, find2] of Object.entries(config.children ?? {})) {
+            const child = find2(this);
+            const current2 = this.#childParts.get(slot2);
+            if (current2?.el === child) {
+              continue;
+            }
+            if (current2) {
+              this.unregister(current2);
+              this.#childParts.delete(slot2);
+            }
+            if (child) {
+              this.#registerChild(slot2, child);
+            }
+          }
+        }
+        disconnectedCallback() {
+          whenGone(this, () => {
+            this.#saved = formStates.get(this)?.();
+            this.#renderCleanup?.();
+            this.#renderCleanup = void 0;
+            this.#childObserver?.disconnect();
+            this.#childObserver = void 0;
+            this.#childParts.clear();
+            this.#selfPart = void 0;
+            this.#connected = false;
+            dependents.delete(this);
+            for (const part of this.#parts) {
+              this.unregister(part);
+            }
+            this.#instance?.destroy();
+            this.#gone = true;
+          });
+        }
+        // Parts register as they upgrade, in no useful order. They sync together a
+        // microtask later in DOM order, so a trigger binds before an open popup.
+        register(part) {
+          this.#parts.add(part);
+          registered3.add(part);
+          part.sync = () => this.#pending.has(part) || this.#sync(part);
+          if (!this.#pending.size) {
+            queueMicrotask(() => this.#flush());
+          }
+          this.#pending.add(part);
+        }
+        #flush() {
+          const parts2 = inDocumentOrder([...this.#pending]);
+          this.#pending.clear();
+          for (const part of parts2) {
+            if (!this.#parts.has(part)) {
+              continue;
+            }
+            if (part.reread) {
+              part.props = part.reread();
+            }
+            if (part.feature) {
+              this.#instance.use(part.feature);
+            }
+            this.#watch(part);
+            this.#sync(part);
+          }
+        }
+        // Syncs a part again when a change can affect it, so a highlight change
+        // reaches the two items it moves between, not every part. Live state is
+        // written by the core, so only changes to state that affects rendering
+        // apply attributes again. A part that selects on a live key, like an
+        // item on the highlight, hears that key alone, and has nothing to apply.
+        #watch(part) {
+          const instance = this.#instance;
+          part.unwatch?.();
+          const record2 = instance.part(part.slot, part.props);
+          part.record = record2;
+          part.selected = selectedKeys(record2);
+          part.version = renderVersion(instance);
+          part.unwatch = subscribe(record2, (liveOnly) => {
+            if (present(record2) !== part.shown) {
+              part.version = renderVersion(instance);
+              return this.#sync(part);
+            }
+            if (liveOnly) {
+              return;
+            }
+            const version = renderVersion(instance);
+            if (version === part.version) {
+              return;
+            }
+            part.version = version;
+            this.#sync(part);
+          });
+        }
+        unregister(part) {
+          part.unwatch?.();
+          part.unwatch = void 0;
+          part.observer?.disconnect();
+          part.observer = void 0;
+          this.#unbind(part);
+          releaseAttrs(part.el, this.#channel);
+          part.disconnect?.();
+          part.disconnect = void 0;
+          this.#restore(part);
+          this.#parts.delete(part);
+          registered3.delete(part);
+          this.#pending.delete(part);
+          handOver(part);
+        }
+        // Binds every bound part again, in DOM order, for what they found when
+        // they bound, like the menubar a menu joins, which may upgrade later.
+        rebind() {
+          const parts2 = inDocumentOrder(
+            [...this.#parts].filter((part) => !this.#pending.has(part))
+          );
+          for (const part of parts2) {
+            this.#unbind(part);
+          }
+          for (const part of parts2) {
+            this.#sync(part);
+          }
+        }
+        // Props changed. A new key needs a new binding. Other parts can depend on
+        // this one's props, like radio items on their group's value, or on its
+        // attributes, like toolbar items on their group's `disabled`, so they
+        // read their props again and sync too.
+        update(part, rebind) {
+          if (this.#pending.has(part)) {
+            return;
+          }
+          this.#rewatch(part, rebind);
+          this.#sync(part);
+          for (const other of this.#parts) {
+            if (other === part || this.#pending.has(other)) {
+              continue;
+            }
+            if (other.reread) {
+              const previous = other.props;
+              other.props = other.reread();
+              this.#rewatch(other, rekeyed(previous, other.props));
+            }
+            this.#sync(other);
+          }
+          reconfigureInside(part.el);
+        }
+        #rewatch(part, rebind) {
+          if (rebind) {
+            this.#unbind(part);
+          }
+          const record2 = this.#instance.part(part.slot, part.props);
+          if (record2 !== part.record || selectedKeys(record2) !== part.selected) {
+            this.#watch(part);
+          }
+        }
+        #sync(part) {
+          if (this.#applying.has(part)) {
+            return void this.#stale.add(part);
+          }
+          adoptStyles(part.el);
+          const instance = this.#instance;
+          const record2 = instance.part(part.slot, part.props);
+          part.disconnect ??= connect(record2, part.el);
+          part.shown = present(record2);
+          if (part.shown) {
+            const target = this.#portalTarget(part);
+            if (target !== void 0 && this.#moves(part, target)) {
+              this.#unbind(part);
+              this.#move(part, target);
+            }
+            const attrs2 = attrs(record2);
+            if (attrs2.hidden === void 0 && (conditional(record2) || "hidden" in attrs2)) {
+              part.el.removeAttribute("hidden");
+            }
+            this.#apply(part, attrs2);
+            if (!part.unbind) {
+              this.#bind(part, record2);
+            }
+          } else {
+            if (part.unbind) {
+              this.#apply(part, attrs(record2));
+              this.#unbind(part);
+            }
+            if (!part.el.hasAttribute("hidden")) {
+              part.el.setAttribute("hidden", "");
+            }
+            const slot2 = attrs(record2)["data-slot"];
+            if (slot2 && !part.el.hasAttribute("data-slot")) {
+              part.el.setAttribute("data-slot", slot2);
+            }
+            this.#restore(part);
+          }
+        }
+        // Binding and unbinding can change state, which syncs parts again. The part
+        // counts as bound from the start, so a nested sync never binds it twice,
+        // and as unbound from the start, so it never unbinds twice.
+        #bind(part, record2) {
+          let cleanup;
+          let unbound = false;
+          part.unbind = () => {
+            unbound = true;
+            cleanup?.();
+          };
+          cleanup = bind(record2, part.el);
+          if (unbound) {
+            cleanup();
+          }
+        }
+        #unbind(part) {
+          const unbind = part.unbind;
+          part.unbind = void 0;
+          unbind?.();
+        }
+        // Where a portaled slot's part belongs: a container, or null for in
+        // place. Undefined for slots that never move.
+        #portalTarget(part) {
+          if (!config.portal?.slots.includes(part.slot)) {
+            return void 0;
+          }
+          return portalTarget(config.portal.container(this, part));
+        }
+        #moves(part, target) {
+          return target ? part.el.parentNode !== target : !!part.placeholder;
+        }
+        // Moves a part into its container, or back in place for null.
+        #move(part, target) {
+          this.#restore(part);
+          if (!target) {
+            return;
+          }
+          part.placeholder = document.createComment(`${tagName} ${part.slot}`);
+          part.el.replaceWith(part.placeholder);
+          target.appendChild(part.el);
+          portals.set(part.el, target);
+        }
+        // An attribute the owner writes on itself is state, not an option, like a
+        // grouped checkbox's `disabled` from its group, so it never disables it for good.
+        #apply(part, attrs2) {
+          const inner = innerPart(part, this);
+          if (inner?.dataSlot) {
+            attrs2 = { ...attrs2, "data-slot": inner.dataSlot };
+          }
+          part.dataSlot = attrs2["data-slot"];
+          const rendering2 = this.#rendering;
+          this.#rendering = part.el === this;
+          this.#applying.add(part);
+          try {
+            applyAttrs(part.el, attrs2, this.#channel);
+          } finally {
+            this.#rendering = rendering2;
+            this.#applying.delete(part);
+          }
+          if (this.#stale.delete(part)) {
+            this.#sync(part);
+          }
+        }
+        // What the owner writes on its parts' elements. By host, not instance, so
+        // one put back on the page replaces what its last instance wrote, like its parts' ids.
+        get #channel() {
+          return `render:${autoId(this)}`;
+        }
+        #restore(part) {
+          if (!part.placeholder) {
+            return;
+          }
+          part.placeholder.replaceWith(part.el);
+          part.placeholder = void 0;
+          portals.delete(part.el);
+        }
+      }
+    );
+  }
+  function definePartElement(tagName, config) {
+    if (!claimTag(tagName)) {
+      return;
+    }
+    const schema = config.props ?? {};
+    setDisplay(tagName, config.display, "align" in schema);
+    customElements.define(
+      tagName,
+      class PartElement extends (config.formAssociated ? formAssociated(HTMLElement) : HTMLElement) {
+        static observedAttributes = [
+          ...Object.keys(schema).map(kebab),
+          "for",
+          ...semantics
+        ];
+        #owner;
+        #part;
+        #properties = {};
+        constructor() {
+          super();
+          findOwnerAgain.set(this, () => {
+            if (this.isConnected) {
+              this.connectedCallback();
+            }
+          });
+        }
+        static {
+          for (const name2 of config.properties ?? []) {
+            Object.defineProperty(PartElement.prototype, name2, {
+              get() {
+                return this.#properties[name2] ?? (schema[name2] && readAttribute(this, name2, schema[name2]));
+              },
+              set(value3) {
+                this.#properties[name2] = value3;
+                this.attributeChangedCallback("");
+              }
+            });
+          }
+          reflectAttributes(PartElement.prototype, schema, config.defaults);
+        }
+        // What the element says itself, its attributes and properties, wins
+        // over what its surroundings give it.
+        #props() {
+          const props = {
+            ...config.context?.(this),
+            ...readAttributes(this, schema)
+          };
+          for (const name2 of config.properties ?? []) {
+            if (this.#properties[name2] !== void 0) {
+              props[name2] = this.#properties[name2];
+            }
+          }
+          for (const [name2, { slot: slot2, prop }] of Object.entries(
+            config.from ?? {}
+          )) {
+            props[name2] ??= propsAround(this, slot2, this.#owner)?.[prop];
+          }
+          for (const name2 of config.ids ?? []) {
+            props[name2] ??= autoId(this);
+          }
+          if (props.value === void 0 && props.id === void 0) {
+            props.id = autoId(this);
+          }
+          if (config.keyed && hasRichValue(props)) {
+            props.id ??= instanceOf(this.#owner)?.api.internal.keyOf(
+              props.value
+            );
+          }
+          return withEvents(this, props, [], config.actions);
+        }
+        // Watches the children for the element the part binds, which can come
+        // later or be replaced, like a framework's conditional content.
+        #children;
+        connectedCallback() {
+          upgradeProperties(this, [
+            ...config.properties ?? [],
+            ...Object.keys(schema)
+          ]);
+          adoptStyles(this);
+          if ((config.target || this.hasAttribute("as-child")) && !this.#children) {
+            this.#children = new MutationObserver(() => this.#retarget());
+            this.#children.observe(this, { childList: true });
+          }
+          const owner2 = findOwner(this, config.owner) ?? this.#owner;
+          if (!owner2) {
+            return queueMicrotask(() => this.#findOwnerLater());
+          }
+          if (!("register" in owner2)) {
+            customElements.whenDefined(owner2.localName).then(() => this.isConnected && this.connectedCallback());
+            return;
+          }
+          if (owner2 === this.#owner && this.#part && registered3.has(this.#part)) {
+            return;
+          }
+          if (this.#owner && this.#part) {
+            this.#owner.unregister(this.#part);
+          }
+          const el = boundElement(this, config.target);
+          if (!el) {
+            return queueMicrotask(() => {
+              if (this.isConnected && !this.#part && !boundElement(this, config.target)) {
+                warn(`<${tagName}> needs an element inside it.`);
+              }
+            });
+          }
+          if (!this.#part) {
+            config.render?.(this);
+            if (this.#part) {
+              return;
+            }
+          }
+          this.#owner = owner2;
+          this.#part = {
+            slot: config.slot,
+            feature: config.feature,
+            el,
+            props: this.#props(),
+            reread: (config.context || config.from) && (() => this.#props()),
+            keyed: config.keyed
+          };
+          partOwners.set(this, owner2);
+          slotParts.set(this, this.#part);
+          owner2.register(this.#part);
+        }
+        // Put back on the page, a part can connect before what leads to its owner
+        // does, like an item in a list its owner renders again. Warned only when
+        // the owner is still missing once the task's other elements connected.
+        #findOwnerLater() {
+          if (!this.isConnected || this.#owner) {
+            return;
+          }
+          if (findOwner(this, config.owner)) {
+            this.connectedCallback();
+          } else if (config.alone) {
+            config.alone(boundElement(this, config.target) ?? this, this);
+          } else if (!this.hasAttribute("for")) {
+            warn(`<${tagName}> must be inside ${config.owner}.`);
+          }
+        }
+        // The element the part binds came, left or was replaced: the part lets go
+        // of the old one and registers again with what's there now. One the owner
+        // moved into a portal, like an input a sheet puts in its header, stays bound.
+        #retarget() {
+          const old = this.#part?.el;
+          if (!this.isConnected || old && portals.has(old)) {
+            return;
+          }
+          const el = boundElement(this, config.target);
+          if (el === (old ?? null)) {
+            return;
+          }
+          if (this.#owner && this.#part) {
+            this.#owner.unregister(this.#part);
+          }
+          this.#owner = void 0;
+          this.#part = void 0;
+          if (el) {
+            this.connectedCallback();
+          }
+        }
+        disconnectedCallback() {
+          whenGone(this, () => {
+            this.#children?.disconnect();
+            this.#children = void 0;
+            if (this.#owner && this.#part) {
+              this.#owner.unregister(this.#part);
+            }
+            partOwners.delete(this);
+            slotParts.delete(this);
+            this.#owner = void 0;
+            this.#part = void 0;
+          });
+        }
+        attributeChangedCallback(name2) {
+          markAuthored(this, name2);
+          if (semantics.includes(name2)) {
+            return;
+          }
+          if (name2 === "for") {
+            if (!this.isConnected) {
+              return;
+            }
+            if (!findOwner(this, config.owner) && this.#owner && this.#part) {
+              this.#owner.unregister(this.#part);
+              this.#owner = void 0;
+              partOwners.delete(this);
+            }
+            this.connectedCallback();
+            return;
+          }
+          if (!this.#owner || !this.#part) {
+            if (config.alone && this.isConnected && !findOwner(this, config.owner)) {
+              config.alone(boundElement(this, config.target) ?? this, this);
+            }
+            return;
+          }
+          const previous = this.#part.props;
+          this.#part.props = this.#props();
+          const next3 = this.#part.props;
+          const rebind = rekeyed(previous, next3) || !!config.rebind?.some((name22) => previous[name22] !== next3[name22]);
+          this.#owner.update(this.#part, rebind);
+          config.changed?.(this);
+        }
+      }
+    );
+  }
+  var rootTags = /* @__PURE__ */ new WeakMap();
+  function elementProps(props, schema, kinds = {}) {
+    const attributes2 = {};
+    const properties2 = [];
+    const ids = [];
+    const actions = [];
+    let keyed = false;
+    const from = {};
+    for (const [name2, spec] of Object.entries({ ...props, ...kinds })) {
+      if (!spec) {
+        continue;
+      }
+      if (typeof spec === "object") {
+        const [slot2, prop = name2] = spec.from.split(".");
+        if (slot2 in schema.slots) {
+          from[name2] = { slot: slot2, prop };
+        }
+        if (!(name2 in kinds)) {
+          continue;
+        }
+      }
+      const kind = typeof spec === "object" ? spec.kind : spec;
+      if (kind === "value") {
+        properties2.push(name2);
+      } else if (kind === "action") {
+        actions.push(name2);
+      } else if (kind === "id") {
+        ids.push(name2);
+      } else if (kind === "key") {
+        keyed = true;
+      }
+      if (kind === "value" || kind === "action" || kind === "callback") {
+        continue;
+      }
+      if (name2 !== "id" || name2 in kinds) {
+        attributes2[name2] = kind === "id" || kind === "key" ? "string" : kind;
+      }
+    }
+    return {
+      attributes: attributes2,
+      properties: properties2,
+      ids,
+      actions,
+      keyed,
+      from: Object.keys(from).length ? from : void 0
+    };
+  }
+  var tagOf = (tagOrOptions) => typeof tagOrOptions === "string" ? { tag: tagOrOptions } : tagOrOptions;
+  function partElement(primitive, key5, tagOrOptions, root) {
+    const schema = schemaOf(primitive);
+    if (key5 === "root") {
+      const {
+        tag: tag22,
+        self,
+        kinds: kinds2,
+        properties: properties22 = [],
+        ...options2
+      } = tagOf(tagOrOptions);
+      rootTags.set(primitive, [
+        .../* @__PURE__ */ new Set([...rootTags.get(primitive) ?? [], tag22])
+      ]);
+      const { debug: _debug, ...optionSchema } = schema.options;
+      const props2 = elementProps(optionSchema, schema, kinds2);
+      const config2 = {
+        ...options2,
+        self: self ?? ("root" in schema.slots && !options2.children?.root ? "root" : void 0),
+        attributes: props2.attributes,
+        // Live state has its own property.
+        properties: [.../* @__PURE__ */ new Set([...props2.properties, ...properties22])].filter(
+          (name2) => !options2.state?.[name2]
+        ),
+        actions: props2.actions
+      };
+      return { kind: "owner", key: key5, tagName: tag22, config: config2 };
+    }
+    const {
+      tag: tag2,
+      slot: slot2 = key5,
+      owners = [],
+      kinds,
+      properties: properties2 = [],
+      ...options
+    } = tagOf(tagOrOptions);
+    const roots2 = rootTags.get(primitive);
+    if (!roots2) {
+      throw new Error(
+        `<${tag2}> is a part of ${primitive.name}: define its root first.`
+      );
+    }
+    const slotSchema = schema.slots[slot2] ?? (options.feature?.slots[slot2] && (options.feature.slots[slot2].props ?? {}));
+    if (!slotSchema) {
+      throw new Error(`<${tag2}>: ${primitive.name} has no ${slot2} slot.`);
+    }
+    const { attributes: attributes2, ...props } = elementProps(slotSchema, schema, kinds);
+    const config = {
+      ...options,
+      slot: slot2,
+      owner: [.../* @__PURE__ */ new Set([...root ? [root] : [], ...roots2, ...owners])].join(
+        ", "
+      ),
+      props: attributes2,
+      ...props,
+      properties: [.../* @__PURE__ */ new Set([...props.properties, ...properties2])]
+    };
+    return { kind: "part", key: key5, tagName: tag2, config };
+  }
+  function partElements(primitive, tags2) {
+    const { root, ...parts2 } = tags2;
+    const owner2 = partElement(primitive, "root", root);
+    return [
+      owner2,
+      ...Object.entries(
+        parts2
+      ).flatMap(
+        ([key5, tag2]) => tag2 ? [partElement(primitive, key5, tag2, owner2.tagName)] : []
+      )
+    ];
+  }
+  function defineElement(primitive, element2) {
+    if (element2.kind === "owner") {
+      defineRootElement(element2.tagName, primitive, element2.config);
+    } else {
+      definePartElement(element2.tagName, element2.config);
+    }
+  }
+  var pascal = (name2) => name2.replace(/(^|-)(\w)/g, (_, _dash, char) => char.toUpperCase());
+  function createParts(primitive, tags2) {
+    const parts2 = {};
+    for (const element2 of partElements(primitive, tags2)) {
+      defineElement(primitive, element2);
+      parts2[pascal(element2.key)] = typeof customElements === "undefined" ? void 0 : customElements.get(element2.tagName);
+    }
+    return parts2;
+  }
+
+  // vendor/ui-sdk-web/dist/popup.js
+  var popupPortal = {
+    slots: ["content"],
+    container: (el, part) => {
+      const own = part?.slot === "content" ? part.el?.getAttribute("container") ?? null : null;
+      const selector = own ?? el.getAttribute("container");
+      return selector ? findContainer(el, selector) : inheritedPortal(el);
+    }
+  };
+  var viewports = /* @__PURE__ */ new WeakMap();
+  function sheetPortal(viewportTag, slots = popupPortal.slots) {
+    return {
+      slots,
+      container(el, part) {
+        const target = popupPortal.container(el, part);
+        const instance = instanceOf(el);
+        if (!instance || attrs(instance.part(part.slot, part.props))["data-presentation"] !== "sheet") {
+          return target;
+        }
+        let viewport = viewports.get(el);
+        if (!viewport) {
+          const created = el.ownerDocument.createElement(viewportTag);
+          created.setAttribute(
+            "data-slot",
+            attrs(instance.part("viewport", {}))["data-slot"] ?? ""
+          );
+          new MutationObserver(
+            () => created.hasChildNodes() || created.remove()
+          ).observe(created, {
+            childList: true
+          });
+          viewports.set(el, created);
+          viewport = created;
+        }
+        const container2 = portalTarget(target);
+        const parent = container2 ?? el;
+        if (viewport.parentNode !== parent) {
+          parent.append(viewport);
+        }
+        passPortalOn(viewport, container2);
+        return viewport;
+      }
+    };
+  }
+  var popupKinds = { container: "string" };
+  var popupState = {
+    open: {
+      get: (api) => api.isOpen(),
+      set: (api, open3) => api.setOpen(!!open3)
+    }
+  };
+
+  // vendor/ui-sdk-web/dist/list.js
+  var templateOf = (el) => el?.querySelector(":scope > template") ?? null;
+  function copy(template, tagName, deep = true) {
+    const model = template?.content.querySelector(tagName);
+    return model ? model.cloneNode(deep) : document.createElement(tagName);
+  }
+  function element(tagName, attributes2 = {}, text3, template) {
+    const el = copy(template, tagName);
+    for (const [name2, value3] of Object.entries(attributes2)) {
+      if (value3 === void 0 || value3 === false) {
+        continue;
+      }
+      el.setAttribute(name2, value3 === true ? "" : value3);
+    }
+    if (text3) {
+      const slot2 = el.querySelector(`${tagName}-text`);
+      if (slot2) {
+        slot2.textContent = text3;
+      } else {
+        el.prepend(text3);
+      }
+    }
+    return el;
+  }
+  function listAttribute(value3) {
+    return value3.split(",").map((item) => item.trim()).filter(Boolean);
+  }
+  var itemText = {
+    context: (el) => ({ text: el.textContent ?? "", write: true }),
+    kinds: { text: null, write: null }
+  };
+  var stashedEmpty = {
+    display: "block",
+    context: () => ({ stash: true }),
+    kinds: { stash: null }
+  };
+  function renderListItems(prefix, items, toKey = (value3) => String(value3), template) {
+    return items.map((entry) => {
+      if (typeof entry === "string") {
+        return element(
+          `${prefix}-item`,
+          { value: entry, label: entry },
+          entry,
+          template
+        );
+      }
+      if ("type" in entry && entry.type === "separator") {
+        return element(`${prefix}-separator`, {}, "", template);
+      }
+      if ("type" in entry && entry.type === "group") {
+        const group = copy(template, `${prefix}-group`, false);
+        if (entry.label) {
+          group.append(
+            element(`${prefix}-group-label`, {}, entry.label, template)
+          );
+        }
+        group.append(...renderListItems(prefix, entry.items, toKey, template));
+        return group;
+      }
+      const data = entry;
+      const el = element(
+        `${prefix}-item`,
+        { value: toKey(data.value), label: data.label, disabled: data.disabled },
+        data.label,
+        template
+      );
+      if (data.keywords) {
+        el.setAttribute("keywords", data.keywords.join(","));
+      }
+      if (data.shortcut) {
+        el.setAttribute("shortcut", data.shortcut);
+      }
+      return el;
+    });
+  }
+  function valuesOf(keys3, items, itemToValue) {
+    if (!items) {
+      return keys3;
+    }
+    const byKey = new Map(
+      flattenData(items, (value3) => itemKey(value3, itemToValue)).map((entry) => [
+        entry.key,
+        entry
+      ])
+    );
+    return keys3.map((key5) => byKey.get(key5)?.value ?? key5);
+  }
+  function adoptDefaultValue(el, items, api) {
+    const start4 = el.getAttribute("default-value") ?? el.getAttribute("value");
+    if (start4 === null || !items || !api) {
+      return;
+    }
+    const multiple = el.hasAttribute("multiple") && el.getAttribute("multiple") !== "false";
+    const keys3 = multiple ? listAttribute(start4) : [start4];
+    const current2 = api.getValue();
+    const named2 = multiple ? Array.isArray(current2) && current2.length === keys3.length && current2.every((value3, index2) => value3 === keys3[index2]) : current2 === keys3[0];
+    if (!named2) {
+      return;
+    }
+    const values3 = valuesOf(keys3, items, api.internal.options().itemToValue);
+    if (values3.every((value3, index2) => value3 === keys3[index2])) {
+      return;
+    }
+    api.internal.adoptValue(multiple ? values3 : values3[0]);
+  }
+  var generatedItems = /* @__PURE__ */ new WeakSet();
+  var renderedData = /* @__PURE__ */ new WeakMap();
+  var isGenerated = (el) => generatedItems.has(el);
+  function renderData(list, prefix, visible, template, toKey) {
+    const own = Array.from(list.querySelectorAll(`${prefix}-item`)).some(
+      (item) => !generatedItems.has(item)
+    );
+    if (!own && renderedData.get(list) === visible) {
+      return;
+    }
+    if (own) {
+      for (const child of Array.from(list.children)) {
+        if (generatedItems.has(child)) {
+          child.remove();
+        }
+      }
+      renderedData.delete(list);
+      return;
+    }
+    renderedData.set(list, visible);
+    const fresh2 = renderListItems(prefix, visible, toKey, template);
+    for (const el of fresh2) {
+      generatedItems.add(el);
+      el.querySelectorAll(`${prefix}-item`).forEach(
+        (item) => generatedItems.add(item)
+      );
+    }
+    placeItems(list, fresh2, isGenerated, `${prefix}-select-all`);
+  }
+  var madeFrom = /* @__PURE__ */ new WeakMap();
+  function placeItems(list, fresh2, owned3, selectAll) {
+    const kept = /* @__PURE__ */ new Map();
+    for (const child of list.children) {
+      const made = madeFrom.get(child);
+      if (made !== void 0 && owned3(child) && !kept.has(made)) {
+        kept.set(made, child);
+      }
+    }
+    const items = fresh2.map((el) => {
+      const made = el.outerHTML;
+      const old = kept.get(made);
+      if (old) {
+        kept.delete(made);
+        return old;
+      }
+      madeFrom.set(el, made);
+      return el;
+    });
+    const wanted = new Set(items);
+    for (const child of Array.from(list.children)) {
+      if (owned3(child) && !wanted.has(child)) {
+        child.remove();
+      }
+    }
+    const current2 = Array.from(list.children).filter(owned3);
+    const end2 = Array.from(list.children).find(
+      (child) => !owned3(child) && child.localName !== selectAll
+    ) ?? null;
+    const placed = /* @__PURE__ */ new Set();
+    let at = 0;
+    for (const el of items) {
+      while (current2[at] && placed.has(current2[at])) {
+        at++;
+      }
+      if (current2[at] === el) {
+        at++;
+      } else {
+        list.insertBefore(el, current2[at] ?? end2);
+      }
+      placed.add(el);
+    }
+  }
+
+  // vendor/ui-sdk-web/dist/select.js
+  var owner = "ui-select";
+  var generated = /* @__PURE__ */ new WeakMap();
+  var automatic = /* @__PURE__ */ new WeakSet();
+  var markupLists = /* @__PURE__ */ new WeakMap();
+  function defineSelectElements() {
+    createParts(select2, {
+      root: {
+        tag: owner,
+        defaults: { loop: true, dismissible: true },
+        formAssociated: true,
+        display: "contents",
+        kinds: popupKinds,
+        // A filter function is a property; the attribute takes the named modes.
+        properties: ["filter"],
+        options: (el) => {
+          const data = el;
+          const multiple = el.hasAttribute("multiple") && el.getAttribute("multiple") !== "false";
+          const start4 = el.getAttribute("default-value") ?? el.getAttribute("value");
+          const items = data.items ?? optionItems(el);
+          const toValues = (keys3) => valuesOf(keys3, items, data.itemToValue);
+          return {
+            items,
+            ...(typeof data.filter === "function" || data.filter === false) && {
+              filter: data.filter
+            },
+            itemToValue: data.itemToValue,
+            itemToLabel: data.itemToLabel,
+            isItemEqualToValue: data.isItemEqualToValue,
+            container: void 0,
+            ...start4 !== null && {
+              defaultValue: multiple ? toValues(listAttribute(start4)) : toValues([start4])[0]
+            }
+          };
+        },
+        state: {
+          value: {
+            get: (api) => api.getValue(),
+            // A string names items by key, comma-separated with multiple.
+            set: (api, value3) => {
+              if (typeof value3 !== "string") {
+                return api.setValue(value3);
+              }
+              const keys3 = api.internal.options().multiple ? listAttribute(value3) : [value3];
+              const found2 = keys3.map(
+                (key5) => api.internal.listbox.valueOf(key5) ?? key5
+              );
+              api.setValue(
+                api.internal.options().multiple ? found2 : found2[0] ?? null
+              );
+            }
+          },
+          query: {
+            get: (api) => api.getQuery(),
+            set: (api, query) => api.setQuery(query ?? "")
+          },
+          ...popupState
+        },
+        api: [
+          "isOpen",
+          "setOpen",
+          "open",
+          "close",
+          "toggle",
+          "getValue",
+          "setValue",
+          "clear",
+          "getQuery",
+          "setQuery",
+          "focus"
+        ],
+        portal: sheetPortal("ui-select-viewport"),
+        // Runs again whenever `items` is set.
+        render(el, { api, subscribe: subscribe2 }) {
+          const target = el;
+          const toKey = api.internal.keyOf;
+          const items = target.items ?? optionItems(el);
+          const content = generated.get(el);
+          const template = templateOf(el);
+          if (!items) {
+            content?.remove();
+            generated.delete(el);
+            return;
+          }
+          adoptDefaultValue(el, items, api);
+          if (content) {
+            content.replaceChildren(
+              ...renderListItems("ui-select", items, toKey, template)
+            );
+            return;
+          }
+          const markup = el.querySelector(":scope > ui-select-content");
+          if (markup && !markupLists.has(el)) {
+            markupLists.set(el, markup.querySelector("ui-select-list"));
+          }
+          if (markupLists.has(el)) {
+            renderSearched(target, api);
+            return subscribe2(() => renderSearched(target, api));
+          }
+          const created = copy(template, "ui-select-content", false);
+          created.append(...renderListItems("ui-select", items, toKey, template));
+          generated.set(el, created);
+          el.append(created);
+        }
+      },
+      label: { tag: "ui-select-label", display: "block" },
+      // A wrapper, so the trigger stays a real button. An empty button shows the value.
+      trigger: {
+        tag: "ui-select-trigger",
+        display: "contents",
+        target: wrappedButton,
+        render(el) {
+          const target = wrappedButton(el);
+          if (target && !target.childNodes.length) {
+            target.append(document.createElement("ui-select-value"));
+          }
+        }
+      },
+      value: {
+        tag: "ui-select-value",
+        rebind: ["placeholder", "maxLabels", "getMoreLabel"],
+        render(el) {
+          if (!el.childNodes.length && !el.hasAttribute("as-child")) {
+            automatic.add(el);
+          }
+        },
+        context: (el) => ({ text: automatic.has(el) }),
+        kinds: { text: null }
+      },
+      clear: {
+        tag: "ui-select-clear",
+        display: "contents",
+        target: wrappedButton
+      },
+      content: { tag: "ui-select-content", kinds: popupKinds },
+      list: { tag: "ui-select-list", display: "block" },
+      // A wrapper, so the search field stays a real input.
+      input: {
+        tag: "ui-select-input",
+        display: "contents",
+        target: wrappedChild("input")
+      },
+      empty: { tag: "ui-select-empty", ...stashedEmpty },
+      status: { tag: "ui-select-status", display: "block" },
+      // Its text, with what the search matched in <mark>. It holds text only.
+      "item-text": { tag: "ui-select-item-text", ...itemText },
+      // Selects every item that matches, in its <ui-select-group> or in the whole list.
+      "select-all": {
+        tag: "ui-select-select-all",
+        display: "block",
+        feature: selectSelectAll,
+        context: (el) => {
+          const group = el.closest("ui-select-group");
+          return { id: selectAllKey(group ? autoId(group) : void 0) };
+        }
+      },
+      item: { tag: "ui-select-item", display: "block", properties: ["value"] },
+      "item-indicator": "ui-select-item-indicator",
+      // An icon inside an item. Screen readers, typeahead and the search skip it.
+      "item-icon": { tag: "ui-select-item-icon", feature: selectItemIcons },
+      // The selected item's icon, copied from its <ui-select-item-icon>, like before the value in the trigger.
+      "value-icon": { tag: "ui-select-value-icon", feature: selectItemIcons },
+      group: { tag: "ui-select-group", display: "block" },
+      "group-label": { tag: "ui-select-group-label", display: "block" },
+      separator: { tag: "ui-select-separator", display: "block" },
+      arrow: { tag: "ui-select-arrow", display: "block" }
+    });
+  }
+  function renderSearched(el, api) {
+    const list = markupLists.get(el);
+    const items = el.items ?? optionItems(el);
+    if (!list || !items) {
+      return;
+    }
+    const visible = api.internal.listbox.visibleData()?.list ?? items;
+    renderData(list, "ui-select", visible, templateOf(el), api.internal.keyOf);
+  }
+  var fromOptions = /* @__PURE__ */ new WeakMap();
+  function optionItems(el) {
+    if (!fromOptions.has(el)) {
+      fromOptions.set(el, readOptions(el));
+    }
+    return fromOptions.get(el);
+  }
+  function readOptions(el) {
+    const children3 = Array.from(el.children).filter(
+      (child) => child.localName === "option" || child.localName === "optgroup"
+    );
+    if (!children3.length) {
+      return void 0;
+    }
+    const read2 = (option3) => ({
+      value: option3.value,
+      label: option3.label || option3.textContent?.trim() || option3.value,
+      disabled: option3.disabled || void 0
+    });
+    const items = children3.map((child) => {
+      ;
+      child.hidden = true;
+      if (child instanceof HTMLOptGroupElement) {
+        return {
+          type: "group",
+          label: child.label,
+          items: Array.from(child.querySelectorAll("option")).map(read2)
+        };
+      }
+      return read2(child);
+    });
+    return items;
+  }
+
+  // vendor/ui-sdk-web/dist/entries/select.js
+  defineSelectElements();
 
   // vendor/effect/dist/Pipeable.js
   var pipeArguments = (self, args2) => {
@@ -128,9 +14351,9 @@
   // vendor/effect/dist/internal/equal.js
   var errorSiteKeys = ["line", "column", "sourceURL", "originalLine", "originalColumn"];
   var ownKeys = (obj) => {
-    const names = Object.getOwnPropertyNames(obj);
+    const names2 = Object.getOwnPropertyNames(obj);
     const syms = Object.getOwnPropertySymbols(obj);
-    return syms.length > 0 ? [...names, ...syms] : names;
+    return syms.length > 0 ? [...names2, ...syms] : names2;
   };
   var getAllObjectKeys = (obj) => {
     const own = ownKeys(obj);
@@ -365,15 +14588,15 @@
   var structure = (o) => structureKeys(o, getAllObjectKeys(o));
   var unordered = (seed, f) => (iter) => {
     let h = seed;
-    for (const element of iter) {
-      h ^= f(element);
+    for (const element2 of iter) {
+      h ^= f(element2);
     }
     return optimize(h);
   };
   var array = (arr) => {
     let h = 6151;
-    for (const element of arr) {
-      h = combine(h, hash(element));
+    for (const element2 of arr) {
+      h = combine(h, hash(element2));
     }
     return optimize(h);
   };
@@ -386,7 +14609,7 @@
   };
   var hashMap = /* @__PURE__ */ unordered(/* @__PURE__ */ string("Map"), ([k, v]) => combine(hash(k), hash(v)));
   var setSeed = /* @__PURE__ */ string("Set");
-  var hashSet = /* @__PURE__ */ unordered(setSeed, (element) => combine(setSeed, hash(element)));
+  var hashSet = /* @__PURE__ */ unordered(setSeed, (element2) => combine(setSeed, hash(element2)));
   var randomHashCache = /* @__PURE__ */ new WeakMap();
   var visitedObjects = /* @__PURE__ */ new WeakSet();
 
@@ -535,13 +14758,13 @@
   }
   function compareHashed(self, that, hashOf, equivalent) {
     const groups = /* @__PURE__ */ new Map();
-    let remaining = 0;
+    let remaining2 = 0;
     for (const item of that) {
       const h = hashOf(item);
       const group = groups.get(h);
       if (group) group.push(item);
       else groups.set(h, [item]);
-      remaining++;
+      remaining2++;
     }
     outer: for (const item of self) {
       const group = groups.get(hashOf(item));
@@ -550,14 +14773,14 @@
           if (equivalent(item, group[i])) {
             group[i] = group[group.length - 1];
             group.pop();
-            remaining--;
+            remaining2--;
             continue outer;
           }
         }
       }
       return false;
     }
-    return remaining === 0;
+    return remaining2 === 0;
   }
   var entryHash = (entry) => hash(entry[0]);
   var equalEntries = (self, that) => compareBoth(self[0], that[0]) && compareBoth(self[1], that[1]);
@@ -723,10 +14946,10 @@ ${ind(d)}}`;
       if (!hasGetter(current2) || isJsonPrimitiveWrapper(current2)) {
         return current2;
       }
-      const view = redactingView(current2);
-      sources.set(view, current2);
-      ancestors.push(view);
-      return view;
+      const view2 = redactingView(current2);
+      sources.set(view2, current2);
+      ancestors.push(view2);
+      return view2;
     }, options?.space) ?? "null";
   }
   function hasGetter(object) {
@@ -738,12 +14961,12 @@ ${ind(d)}}`;
     return false;
   }
   function redactingView(object) {
-    const view = Array.isArray(object) ? [] : {};
+    const view2 = Array.isArray(object) ? [] : {};
     const keys3 = Array.isArray(object) ? Array.from({
       length: object.length
     }, (_, i) => String(i)) : Object.keys(object);
     for (const key5 of keys3) {
-      Object.defineProperty(view, key5, {
+      Object.defineProperty(view2, key5, {
         enumerable: true,
         get: () => {
           const value3 = Reflect.get(object, key5);
@@ -751,7 +14974,7 @@ ${ind(d)}}`;
         }
       });
     }
-    return view;
+    return view2;
   }
   function isJsonPrimitiveWrapper(object) {
     for (const valueOf of [Number.prototype.valueOf, Boolean.prototype.valueOf, String.prototype.valueOf]) {
@@ -1198,10 +15421,10 @@ ${ind(d)}}`;
     op: "Failure",
     prop: "cause",
     [evaluate](fiber3) {
-      let cause = this[args];
+      let cause2 = this[args];
       let annotated = false;
       if (fiber3.cache.stackFrame) {
-        cause = causeAnnotate(cause, {
+        cause2 = causeAnnotate(cause2, {
           mapUnsafe: /* @__PURE__ */ new Map([[StackTraceKey.key, fiber3.cache.stackFrame]])
         });
         annotated = true;
@@ -1215,12 +15438,12 @@ ${ind(d)}}`;
           cont = fiber3.getCont(contE);
         }
         if (skippedHandler) {
-          cause = causeFromReasons(cause.reasons.filter((reason) => reason._tag !== "Fail"));
+          cause2 = causeFromReasons(cause2.reasons.filter((reason) => reason._tag !== "Fail"));
         }
-        cause = causeAddInterrupts(cause, interruptedCause);
+        cause2 = causeAddInterrupts(cause2, interruptedCause);
         annotated = true;
       }
-      return cont ? cont[contE](cause, fiber3, annotated ? void 0 : this) : fiber3.yieldWith(annotated ? exitFailCause(cause) : this);
+      return cont ? cont[contE](cause2, fiber3, annotated ? void 0 : this) : fiber3.yieldWith(annotated ? exitFailCause(cause2) : this);
     }
   });
   var exitFail = (e) => exitFailCause(causeFail(e));
@@ -1324,13 +15547,13 @@ ${ind(d)}}`;
   var make = (isEquivalent) => (self, that) => self === that || isEquivalent(self, that);
   var isStrictEquivalent = (x, y) => x === y;
   var strictEqual = () => isStrictEquivalent;
-  function Tuple(elements) {
+  function Tuple(elements2) {
     return make((self, that) => {
       if (self.length !== that.length) {
         return false;
       }
       for (let i = 0; i < self.length; i++) {
-        if (!elements[i](self[i], that[i])) {
+        if (!elements2[i](self[i], that[i])) {
           return false;
         }
       }
@@ -1355,7 +15578,7 @@ ${ind(d)}}`;
   var bindTo = (map12) => dual(2, (self, name2) => map12(self, (a) => ({
     [name2]: a
   })));
-  var bind = (map12, flatMap8) => dual(3, (self, name2, f) => flatMap8(self, (a) => map12(f(a), (b) => ({
+  var bind2 = (map12, flatMap8) => dual(3, (self, name2, f) => flatMap8(self, (a) => map12(f(a), (b) => ({
     ...a,
     [name2]: b
   }))));
@@ -1419,7 +15642,7 @@ ${ind(d)}}`;
   var isOption = (input) => hasProperty(input, TypeId);
   var isNone = (fa) => fa._tag === "None";
   var isSome = (fa) => fa._tag === "Some";
-  var none = /* @__PURE__ */ Object.create(NoneProto);
+  var none4 = /* @__PURE__ */ Object.create(NoneProto);
   var SomeImpl = function(value3) {
     this.value = value3;
   };
@@ -1513,7 +15736,7 @@ ${ind(d)}}`;
   var isGreaterThanOrEqualTo = (O) => dual(2, (self, that) => O(self, that) !== -1);
 
   // vendor/effect/dist/Option.js
-  var none2 = () => none;
+  var none5 = () => none4;
   var some2 = some;
   var isOption2 = isOption;
   var isNone2 = isNone;
@@ -1523,22 +15746,22 @@ ${ind(d)}}`;
     onSome
   }) => isNone2(self) ? onNone() : onSome(self.value));
   var getOrElse = /* @__PURE__ */ dual(2, (self, onNone) => isNone2(self) ? onNone() : self.value);
-  var fromNullishOr = (a) => a == null ? none2() : some2(a);
-  var fromUndefinedOr = (a) => a === void 0 ? none2() : some2(a);
-  var fromNullOr = (a) => a === null ? none2() : some2(a);
+  var fromNullishOr = (a) => a == null ? none5() : some2(a);
+  var fromUndefinedOr = (a) => a === void 0 ? none5() : some2(a);
+  var fromNullOr = (a) => a === null ? none5() : some2(a);
   var getOrNull = /* @__PURE__ */ getOrElse(constNull);
   var getOrUndefined = /* @__PURE__ */ getOrElse(constUndefined);
   var liftThrowable = (f) => (...a) => {
     try {
       return some2(f(...a));
     } catch {
-      return none2();
+      return none5();
     }
   };
-  var map = /* @__PURE__ */ dual(2, (self, f) => isNone2(self) ? none2() : some2(f(self.value)));
-  var flatMap = /* @__PURE__ */ dual(2, (self, f) => isNone2(self) ? none2() : f(self.value));
+  var map = /* @__PURE__ */ dual(2, (self, f) => isNone2(self) ? none5() : some2(f(self.value)));
+  var flatMap = /* @__PURE__ */ dual(2, (self, f) => isNone2(self) ? none5() : f(self.value));
   var flatten = /* @__PURE__ */ flatMap(identity);
-  var filter = /* @__PURE__ */ dual(2, (self, predicate) => isNone2(self) ? none2() : predicate(self.value) ? some2(self.value) : none2());
+  var filter = /* @__PURE__ */ dual(2, (self, predicate) => isNone2(self) ? none5() : predicate(self.value) ? some2(self.value) : none5());
 
   // vendor/effect/dist/Context.js
   var ServiceTypeId = "~effect/Context/Service";
@@ -1711,11 +15934,11 @@ ${ind(d)}}`;
   });
   var get = getUnsafe;
   var defaultValueCacheKey = "~effect/Context/defaultValue";
-  var getDefaultValue = (ref3) => {
-    if (defaultValueCacheKey in ref3) {
-      return ref3[defaultValueCacheKey];
+  var getDefaultValue = (ref4) => {
+    if (defaultValueCacheKey in ref4) {
+      return ref4[defaultValueCacheKey];
     }
-    return ref3[defaultValueCacheKey] = ref3.defaultValue();
+    return ref4[defaultValueCacheKey] = ref4.defaultValue();
   };
   var serviceNotFoundError = (service3) => {
     const error = new Error(`Service not found${service3.key ? `: ${String(service3.key)}` : ""}`);
@@ -1729,7 +15952,7 @@ ${ind(d)}}`;
   var getOption = /* @__PURE__ */ dual(2, (self, service3) => {
     const value3 = lookup(self, service3.key);
     if (value3 !== notFound) return some2(value3);
-    return isReference(service3) ? some2(getDefaultValue(service3)) : none2();
+    return isReference(service3) ? some2(getDefaultValue(service3)) : none5();
   });
   var merge = /* @__PURE__ */ dual(2, (self, that) => {
     if (self.mapUnsafe.size === 0) return that;
@@ -1806,7 +16029,7 @@ ${ind(d)}}`;
       }
       i++;
     }
-    return none2();
+    return none5();
   });
   var filter2 = /* @__PURE__ */ dual(2, (self, predicate) => ({
     [Symbol.iterator]() {
@@ -2211,7 +16434,7 @@ ${ind(d)}}`;
   var negativeInfinity = /* @__PURE__ */ make4(-Infinity);
   var nanos = (nanos2) => make4(nanos2);
   var millis = (millis2) => make4(millis2);
-  var seconds = (seconds2) => make4(seconds2 * 1e3);
+  var seconds2 = (seconds3) => make4(seconds3 * 1e3);
   var toMillis = (self) => match3(fromInputUnsafe(self), {
     onMillis: identity,
     onNanos: (nanos2) => nanosToUnit(nanos2, 1e6),
@@ -2350,22 +16573,22 @@ ${ind(d)}}`;
   };
   var formatIso = (self) => {
     if (!isFinite(self)) {
-      return none2();
+      return none5();
     }
     const n = toNanosUnsafe(self);
     const a = n < bigint0 ? -n : n;
     const days = a / bigintNanosPerDay;
     const hours = a % bigintNanosPerDay / bigintNanosPerHour;
     const minutes = a % bigintNanosPerHour / bigintNanosPerMinute;
-    const seconds2 = a % bigintNanosPerMinute / bigint1e9;
+    const seconds3 = a % bigintNanosPerMinute / bigint1e9;
     const fraction = a % bigint1e9;
     let time = "";
     if (hours !== bigint0) time += `${hours}H`;
     if (minutes !== bigint0) time += `${minutes}M`;
     if (fraction !== bigint0) {
-      time += `${seconds2}.${fraction.toString().padStart(9, "0").replace(/0+$/, "")}S`;
-    } else if (seconds2 !== bigint0) {
-      time += `${seconds2}S`;
+      time += `${seconds3}.${fraction.toString().padStart(9, "0").replace(/0+$/, "")}S`;
+    } else if (seconds3 !== bigint0) {
+      time += `${seconds3}S`;
     }
     let out = n < bigint0 ? "-P" : "P";
     if (days !== bigint0) out += `${days}D`;
@@ -2377,11 +16600,11 @@ ${ind(d)}}`;
   var fromIso = (input) => {
     const match7 = DURATION_ISO_REGEXP.exec(input);
     if (match7 === null) {
-      return none2();
+      return none5();
     }
     const [, sign2, w, d, h, hf, m, mf, s, sf] = match7;
     if (hf !== void 0 && (m !== void 0 || s !== void 0) || mf !== void 0 && s !== void 0) {
-      return none2();
+      return none5();
     }
     const total = parseIsoComponent(w, void 0, bigintNanosPerWeek) + parseIsoComponent(d, void 0, bigintNanosPerDay) + parseIsoComponent(h, hf, bigintNanosPerHour) + parseIsoComponent(m, mf, bigintNanosPerMinute) + parseIsoComponent(s, sf, bigint1e9);
     const signed = sign2 === "-" ? -total : total;
@@ -2392,7 +16615,7 @@ ${ind(d)}}`;
   // vendor/effect/dist/Filter.js
   var toOption = (self) => (input) => {
     const result3 = self(input);
-    return isFailure2(result3) ? none2() : some2(result3.success);
+    return isFailure2(result3) ? none5() : some2(result3.success);
   };
 
   // vendor/effect/dist/Scheduler.js
@@ -2921,11 +17144,11 @@ ${ind(d)}}`;
         errors.push(causePrettyError(failure3._tag === "Die" ? failure3.defect : failure3.error, failure3.annotations, options));
       }
       if (errors.length === 0) {
-        const cause = new Error("The fiber was interrupted by:");
-        cause.name = "InterruptCause";
-        cause.stack = interruptCauseStack(cause, interrupts);
+        const cause2 = new Error("The fiber was interrupted by:");
+        cause2.name = "InterruptCause";
+        cause2.stack = interruptCauseStack(cause2, interrupts);
         const error = new globalThis.Error("All fibers interrupted without error", {
-          cause
+          cause: cause2
         });
         error.name = "InterruptError";
         error.stack = `${error.name}: ${error.message}`;
@@ -2941,9 +17164,9 @@ ${ind(d)}}`;
     let error;
     if (original && kind === "object") {
       seen2.add(original);
-      const cause = original.cause;
+      const cause2 = original.cause;
       error = new globalThis.Error(causePrettyMessage(original), {
-        cause: cause !== void 0 && !seen2.has(cause) ? causePrettyError(cause, void 0, void 0, seen2) : void 0
+        cause: cause2 !== void 0 && !seen2.has(cause2) ? causePrettyError(cause2, void 0, void 0, seen2) : void 0
       });
       if (typeof original.name === "string") {
         error.name = original.name;
@@ -3036,20 +17259,20 @@ ${currentStackTrace(frame2)}`;
     }
     return out.join("\n");
   };
-  var causePretty = (cause) => causePrettyErrors(cause).map(renderPrettyError).join("\n");
+  var causePretty = (cause2) => causePrettyErrors(cause2).map(renderPrettyError).join("\n");
   var renderPrettyError = (e) => e.cause ? `${e.stack} {
 ${renderErrorCause(e.cause, "  ")}
 }` : e.stack;
-  var renderErrorCause = (cause, prefix) => {
-    const lines = cause.stack.split("\n");
+  var renderErrorCause = (cause2, prefix) => {
+    const lines = cause2.stack.split("\n");
     let stack = `${prefix}[cause]: ${lines[0]}`;
     for (let i = 1, len = lines.length; i < len; i++) {
       stack += `
 ${prefix}${lines[i]}`;
     }
-    if (cause.cause) {
+    if (cause2.cause) {
       stack += ` {
-${renderErrorCause(cause.cause, `${prefix}  `)}
+${renderErrorCause(cause2.cause, `${prefix}  `)}
 ${prefix}}`;
     }
     return stack;
@@ -3072,8 +17295,8 @@ ${prefix}}`;
   var captureAsyncContext = () => AsyncResource === void 0 ? void 0 : new AsyncResource("effect/Fiber");
   var getCurrentFiber = () => globalThis[currentFiberTypeId];
   var FiberImpl = class {
-    constructor(context3, interruptible3 = true) {
-      this.setContext(context3);
+    constructor(context4, interruptible3 = true) {
+      this.setContext(context4);
       this.id = ++fiberIdStore.id;
       this.currentOpCount = 0;
       this.interruptible = interruptible3;
@@ -3096,8 +17319,8 @@ ${prefix}}`;
     get currentDispatcher() {
       return this._dispatcher ??= this.cache.scheduler.makeDispatcher();
     }
-    getRef(ref3) {
-      return get(this.context, ref3);
+    getRef(ref4) {
+      return get(this.context, ref4);
     }
     addObserver(cb) {
       if (this._exit) {
@@ -3122,14 +17345,14 @@ ${prefix}}`;
       if (this._exit) {
         return;
       }
-      let cause = causeInterrupt(fiberId3);
+      let cause2 = causeInterrupt(fiberId3);
       if (this.cache.stackFrame) {
-        cause = causeAnnotate(cause, make3(StackTraceKey, this.cache.stackFrame));
+        cause2 = causeAnnotate(cause2, make3(StackTraceKey, this.cache.stackFrame));
       }
       if (annotations) {
-        cause = causeAnnotate(cause, annotations);
+        cause2 = causeAnnotate(cause2, annotations);
       }
-      this._interruptedCause = this._interruptedCause ? causeAddInterrupts(this._interruptedCause, cause) : cause;
+      this._interruptedCause = this._interruptedCause ? causeAddInterrupts(this._interruptedCause, cause2) : cause2;
       if (this.interruptible) {
         if (this._running) {
           this._deferredInterrupt = true;
@@ -3278,11 +17501,11 @@ ${prefix}}`;
       this._yielded = value3;
       return Yield;
     }
-    yieldNow(effect2, priority = 0, automatic = false) {
+    yieldNow(effect2, priority = 0, automatic2 = false) {
       let resumed = false;
       this.currentDispatcher.scheduleTask(() => {
         if (resumed) return;
-        this._autoYielded = automatic;
+        this._autoYielded = automatic2;
         this.evaluate(effect2);
       }, priority);
       return this.yieldWith(() => {
@@ -3295,12 +17518,12 @@ ${prefix}}`;
     pipe() {
       return pipeArguments(this, arguments);
     }
-    setContext(context3) {
+    setContext(context4) {
       const previous = this.context;
-      this.context = context3;
-      if (previous !== void 0 && hasSameCache(previous, context3)) return;
-      const root = context3.cacheRoot;
-      const cache3 = root._fiberCache ??= makeFiberContextCache(context3);
+      this.context = context4;
+      if (previous !== void 0 && hasSameCache(previous, context4)) return;
+      const root = context4.cacheRoot;
+      const cache3 = root._fiberCache ??= makeFiberContextCache(context4);
       if (this.cache?.scheduler !== cache3.scheduler) {
         this._dispatcher = void 0;
       }
@@ -3311,20 +17534,20 @@ ${prefix}}`;
       return span2?._tag === "Span" ? span2 : void 0;
     }
   };
-  var makeFiberContextCache = (context3) => {
-    const currentTracer = getOrUndefinedUnsafe(context3, TracerKey);
+  var makeFiberContextCache = (context4) => {
+    const currentTracer = getOrUndefinedUnsafe(context4, TracerKey);
     return {
-      scheduler: get(context3, Scheduler),
+      scheduler: get(context4, Scheduler),
       tracer: currentTracer,
       tracerContext: currentTracer ? currentTracer["context"] : void 0,
-      tracerEnabled: get(context3, TracerEnabled),
-      span: getOrUndefinedUnsafe(context3, ParentSpanKey),
-      logLevel: get(context3, CurrentLogLevel),
-      minimumLogLevel: get(context3, MinimumLogLevel),
-      stackFrame: get(context3, CurrentStackFrame),
-      runtimeMetrics: getOrUndefinedUnsafe(context3, FiberRuntimeMetricsKey),
-      maxOpsBeforeYield: get(context3, MaxOpsBeforeYield),
-      preventYield: get(context3, PreventSchedulerYield)
+      tracerEnabled: get(context4, TracerEnabled),
+      span: getOrUndefinedUnsafe(context4, ParentSpanKey),
+      logLevel: get(context4, CurrentLogLevel),
+      minimumLogLevel: get(context4, MinimumLogLevel),
+      stackFrame: get(context4, CurrentStackFrame),
+      runtimeMetrics: getOrUndefinedUnsafe(context4, FiberRuntimeMetricsKey),
+      maxOpsBeforeYield: get(context4, MaxOpsBeforeYield),
+      preventYield: get(context4, PreventSchedulerYield)
     };
   };
   var deferredInterruptCont = {
@@ -3482,7 +17705,7 @@ ${prefix}}`;
   });
   var yieldNow = /* @__PURE__ */ yieldNowWith(0);
   var succeedSome = (a) => succeed3(some2(a));
-  var succeedNone = /* @__PURE__ */ succeed3(/* @__PURE__ */ none2());
+  var succeedNone = /* @__PURE__ */ succeed3(/* @__PURE__ */ none5());
   var transposeOption = (self) => isNone2(self) ? succeedNone : map5(self.value, some2);
   var failCauseSync = (evaluate2) => suspend(() => failCause(evaluate2()));
   var die = (defect) => exitDie(defect);
@@ -3490,7 +17713,7 @@ ${prefix}}`;
   var void_ = /* @__PURE__ */ succeed3(void 0);
   var try_2 = (options) => {
     const evaluate2 = typeof options === "function" ? options : options.try;
-    const catcher = typeof options === "function" ? (cause) => new UnknownError(cause, "An error occurred in Effect.try") : options.catch;
+    const catcher = typeof options === "function" ? (cause2) => new UnknownError(cause2, "An error occurred in Effect.try") : options.catch;
     return suspend(() => {
       try {
         return succeed3(evaluate2());
@@ -3504,11 +17727,11 @@ ${prefix}}`;
   }, evaluate2.length !== 0);
   var tryPromise = (options) => {
     const f = typeof options === "function" ? options : options.try;
-    const catcher = typeof options === "function" ? (cause) => new UnknownError(cause, "An error occurred in Effect.tryPromise") : options.catch;
+    const catcher = typeof options === "function" ? (cause2) => new UnknownError(cause2, "An error occurred in Effect.tryPromise") : options.catch;
     return callbackOptions(function(resume, signal) {
-      const failWithCatch = (cause) => suspend(() => {
+      const failWithCatch = (cause2) => suspend(() => {
         try {
-          return fail3(internalCall(() => catcher(cause)));
+          return fail3(internalCall(() => catcher(cause2)));
         } catch (err) {
           return die(err);
         }
@@ -3555,13 +17778,13 @@ ${prefix}}`;
         return Yield;
       }
     });
-    const AsyncImpl = function(register, withSignal) {
-      this.register = register;
+    const AsyncImpl = function(register2, withSignal) {
+      this.register = register2;
       this.withSignal = withSignal;
     };
     AsyncImpl.prototype = Proto10;
-    return function(register, withSignal) {
-      return new AsyncImpl(register, withSignal);
+    return function(register2, withSignal) {
+      return new AsyncImpl(register2, withSignal);
     };
   })();
   var asyncFinalizer = /* @__PURE__ */ makePrimitive({
@@ -3572,11 +17795,11 @@ ${prefix}}`;
         fiber3._stack.push(setInterruptibleTrue);
       }
     },
-    [contE](cause, _fiber) {
-      return hasInterrupts(cause) ? flatMap3(combineFinalizerCause(exitFailCause(cause), this[args]()), () => failCause(cause)) : failCause(cause);
+    [contE](cause2, _fiber) {
+      return hasInterrupts(cause2) ? flatMap3(combineFinalizerCause(exitFailCause(cause2), this[args]()), () => failCause(cause2)) : failCause(cause2);
     }
   });
-  var callback = (register) => callbackOptions(register, register.length >= 2);
+  var callback = (register2) => callbackOptions(register2, register2.length >= 2);
   var never = /* @__PURE__ */ callback(constVoid);
   var gen = (...args2) => {
     if (args2.length === 1) {
@@ -3937,9 +18160,9 @@ ${prefix}}`;
   }));
   var updateService = /* @__PURE__ */ dual(3, (self, service3, f) => updateContext(self, (s) => {
     const prev = getUnsafe(s, service3);
-    const next2 = f(prev);
-    if (prev === next2) return s;
-    return add(s, service3, next2);
+    const next3 = f(prev);
+    if (prev === next3) return s;
+    return add(s, service3, next3);
   }));
   var updateServiceScoped = (service3, update2, options) => uninterruptible(withFiber((fiber3) => {
     const original = getUnsafe(fiber3.context, service3);
@@ -3949,24 +18172,24 @@ ${prefix}}`;
       const currentOption = getOption(fiber3.context, service3);
       if (isNone2(currentOption)) return void_;
       const current2 = currentOption.value;
-      let next2;
+      let next3;
       if (options?.reset === void 0) {
         if (current2 !== updated) return void_;
-        next2 = original;
+        next3 = original;
       } else {
-        next2 = options.reset(original, updated, current2);
+        next3 = options.reset(original, updated, current2);
       }
-      fiber3.setContext(add(fiber3.context, service3, next2));
+      fiber3.setContext(add(fiber3.context, service3, next3));
       return void_;
     });
   }));
-  var context = () => getContext;
+  var context2 = () => getContext;
   var getContext = /* @__PURE__ */ withFiber((fiber3) => succeed3(fiber3.context));
   var contextWith = (f) => withFiber((fiber3) => f(fiber3.context));
-  var setContext = /* @__PURE__ */ dual(2, (self, context3) => updateContext(self, constant(context3)));
-  var provideContext = /* @__PURE__ */ dual(2, (self, context3) => {
+  var setContext = /* @__PURE__ */ dual(2, (self, context4) => updateContext(self, constant(context4)));
+  var provideContext = /* @__PURE__ */ dual(2, (self, context4) => {
     if (effectIsExit(self)) return self;
-    return updateContext(self, merge(context3));
+    return updateContext(self, merge(context4));
   });
   var provideService = function() {
     if (arguments.length === 1) {
@@ -3991,7 +18214,7 @@ ${prefix}}`;
     body: constant(options?.disableYield ? self : flatMap3(self, (_) => yieldNow)),
     step: constVoid
   }));
-  var catchCause = /* @__PURE__ */ dual(2, (self, f) => new OnFailureImpl(self, f.length !== 1 ? (cause) => f(cause) : f));
+  var catchCause = /* @__PURE__ */ dual(2, (self, f) => new OnFailureImpl(self, f.length !== 1 ? (cause2) => f(cause2) : f));
   var OnFailureProto = /* @__PURE__ */ makePrimitiveProto({
     op: "OnFailure",
     [evaluate]: evaluateCont
@@ -4001,15 +18224,15 @@ ${prefix}}`;
     this[contE] = f;
   };
   OnFailureImpl.prototype = OnFailureProto;
-  var catchCauseIf = /* @__PURE__ */ dual(3, (self, predicate, f) => catchCause(self, (cause) => {
-    if (!predicate(cause)) {
-      return failCause(cause);
+  var catchCauseIf = /* @__PURE__ */ dual(3, (self, predicate, f) => catchCause(self, (cause2) => {
+    if (!predicate(cause2)) {
+      return failCause(cause2);
     }
-    return f(cause);
+    return f(cause2);
   }));
-  var catchCauseFilter = /* @__PURE__ */ dual(3, (self, filter9, f) => catchCause(self, (cause) => {
-    const eb = filter9(cause);
-    return isFailure2(eb) ? failCause(eb.failure) : f(eb.success, cause);
+  var catchCauseFilter = /* @__PURE__ */ dual(3, (self, filter9, f) => catchCause(self, (cause2) => {
+    const eb = filter9(cause2);
+    return isFailure2(eb) ? failCause(eb.failure) : f(eb.success, cause2);
   }));
   var catch_ = /* @__PURE__ */ dual(2, (self, f) => catchCauseFilter(self, findRecoverableError, (e) => f(e)));
   var catchNoSuchElement = (self) => matchEffect(self, {
@@ -4017,14 +18240,14 @@ ${prefix}}`;
     onSuccess: succeedSome
   });
   var catchDefect = /* @__PURE__ */ dual(2, (self, f) => catchCauseFilter(self, findDefect, f));
-  var tapCause = /* @__PURE__ */ dual(2, (self, f) => catchCause(self, (cause) => andThen(f(cause), failCause(cause))));
-  var tapCauseIf = /* @__PURE__ */ dual(3, (self, predicate, f) => catchCauseIf(self, predicate, (cause) => andThen(f(cause), failCause(cause))));
-  var tapCauseFilter = /* @__PURE__ */ dual(3, (self, filter9, f) => catchCause(self, (cause) => {
-    const result3 = filter9(cause);
+  var tapCause = /* @__PURE__ */ dual(2, (self, f) => catchCause(self, (cause2) => andThen(f(cause2), failCause(cause2))));
+  var tapCauseIf = /* @__PURE__ */ dual(3, (self, predicate, f) => catchCauseIf(self, predicate, (cause2) => andThen(f(cause2), failCause(cause2))));
+  var tapCauseFilter = /* @__PURE__ */ dual(3, (self, filter9, f) => catchCause(self, (cause2) => {
+    const result3 = filter9(cause2);
     if (isFailure2(result3)) {
-      return failCause(cause);
+      return failCause(cause2);
     }
-    return andThen(f(result3.success, cause), failCause(cause));
+    return andThen(f(result3.success, cause2), failCause(cause2));
   }));
   var tapError = /* @__PURE__ */ dual(2, (self, f) => tapCauseFilter(self, findError, (e) => f(e)));
   var tapErrorTag = /* @__PURE__ */ dual(3, (self, k, f) => {
@@ -4032,20 +18255,20 @@ ${prefix}}`;
     return tapError(self, (error) => predicate(error) ? f(error) : void_);
   });
   var tapDefect = /* @__PURE__ */ dual(2, (self, f) => tapCauseFilter(self, findDefect, (_) => f(_)));
-  var catchIf = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, predicate, f, orElse) => catchCause(self, (cause) => {
-    const error = findRecoverableError(cause);
+  var catchIf = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, predicate, f, orElse) => catchCause(self, (cause2) => {
+    const error = findRecoverableError(cause2);
     if (isFailure2(error)) return failCause(error.failure);
     if (!predicate(error.success)) {
-      return orElse ? orElse(error.success) : failCause(cause);
+      return orElse ? orElse(error.success) : failCause(cause2);
     }
     return f(error.success);
   }));
-  var catchFilter = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, filter9, f, orElse) => catchCause(self, (cause) => {
-    const error = findRecoverableError(cause);
+  var catchFilter = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, filter9, f, orElse) => catchCause(self, (cause2) => {
+    const error = findRecoverableError(cause2);
     if (isFailure2(error)) return failCause(error.failure);
     const result3 = filter9(error.success);
     if (isFailure2(result3)) {
-      return orElse ? orElse(result3.failure) : failCause(cause);
+      return orElse ? orElse(result3.failure) : failCause(cause2);
     }
     return f(result3.success);
   }));
@@ -4082,9 +18305,9 @@ ${prefix}}`;
     }
     return fail2(e);
   }, fail3));
-  var mapError2 = /* @__PURE__ */ dual(2, (self, f) => catchCause(self, (cause) => failCause(causeMap(cause, f))));
+  var mapError2 = /* @__PURE__ */ dual(2, (self, f) => catchCause(self, (cause2) => failCause(causeMap(cause2, f))));
   var mapBoth = /* @__PURE__ */ dual(2, (self, options) => matchCauseEffect(self, {
-    onFailure: (cause) => failCause(causeMap(cause, options.onFailure)),
+    onFailure: (cause2) => failCause(causeMap(cause2, options.onFailure)),
     onSuccess: (a) => sync(() => options.onSuccess(a))
   }));
   var orDie = (self) => catch_(self, die);
@@ -4096,9 +18319,9 @@ ${prefix}}`;
       return die(new Error("Received an empty collection of effects"));
     }
     function loop(current2) {
-      const next2 = iterator.next();
-      if (next2.done) return current2.value;
-      return catch_(current2.value, (_) => loop(next2));
+      const next3 = iterator.next();
+      if (next3.done) return current2.value;
+      return catch_(current2.value, (_) => loop(next3));
     }
     return loop(state);
   });
@@ -4116,9 +18339,9 @@ ${prefix}}`;
     }
     const logEffect = ignoreCauseLogger(options.log);
     return matchCauseEffect(self, {
-      onFailure(cause) {
-        const error = findRecoverableError(cause);
-        return isFailure2(error) ? failCause(error.failure) : options.message === void 0 ? logEffect(cause) : logEffect(options.message, cause);
+      onFailure(cause2) {
+        const error = findRecoverableError(cause2);
+        return isFailure2(error) ? failCause(error.failure) : options.message === void 0 ? logEffect(cause2) : logEffect(options.message, cause2);
       },
       onSuccess: (_) => void_
     });
@@ -4132,19 +18355,19 @@ ${prefix}}`;
     }
     const logEffect = ignoreCauseLogger(options.log);
     return matchCauseEffect(self, {
-      onFailure: (cause) => options.message === void 0 ? logEffect(cause) : logEffect(options.message, cause),
+      onFailure: (cause2) => options.message === void 0 ? logEffect(cause2) : logEffect(options.message, cause2),
       onSuccess: (_) => void_
     });
   });
   var option = (self) => match4(self, {
-    onFailure: none2,
+    onFailure: none5,
     onSuccess: some2
   });
   var result = (self) => matchEager(self, {
     onFailure: fail2,
     onSuccess: succeed2
   });
-  var matchCauseEffect = /* @__PURE__ */ dual(2, (self, options) => new OnSuccessAndFailureImpl(self, options.onSuccess.length !== 1 ? (a) => options.onSuccess(a) : options.onSuccess, options.onFailure.length !== 1 ? (cause) => options.onFailure(cause) : options.onFailure));
+  var matchCauseEffect = /* @__PURE__ */ dual(2, (self, options) => new OnSuccessAndFailureImpl(self, options.onSuccess.length !== 1 ? (a) => options.onSuccess(a) : options.onSuccess, options.onFailure.length !== 1 ? (cause2) => options.onFailure(cause2) : options.onFailure));
   var OnSuccessAndFailureProto = /* @__PURE__ */ makePrimitiveProto({
     op: "OnSuccessAndFailure",
     [evaluate]: evaluateCont
@@ -4156,8 +18379,8 @@ ${prefix}}`;
   };
   OnSuccessAndFailureImpl.prototype = OnSuccessAndFailureProto;
   var matchSuccess = function(value3, fiber3) {
-    const handlers = this.payload;
-    return fiber3.succeedWith(continuationMarksStack ? handlers.onSuccess(value3) : internalCall(() => handlers.onSuccess(value3)));
+    const handlers2 = this.payload;
+    return fiber3.succeedWith(continuationMarksStack ? handlers2.onSuccess(value3) : internalCall(() => handlers2.onSuccess(value3)));
   };
   var makeMatch = (op, onFailure) => {
     const Proto10 = makePrimitiveProto({
@@ -4166,27 +18389,27 @@ ${prefix}}`;
       [contA]: matchSuccess,
       [contE]: onFailure
     });
-    const MatchImpl2 = function(self, handlers) {
+    const MatchImpl2 = function(self, handlers2) {
       this[args] = self;
-      this.payload = handlers;
+      this.payload = handlers2;
     };
     MatchImpl2.prototype = Proto10;
     return MatchImpl2;
   };
-  var MatchImpl = /* @__PURE__ */ makeMatch("Match", function(cause, fiber3) {
-    const error = findRecoverableError(cause);
+  var MatchImpl = /* @__PURE__ */ makeMatch("Match", function(cause2, fiber3) {
+    const error = findRecoverableError(cause2);
     if (isFailure2(error)) return failCause(error.failure);
-    const handlers = this.payload;
-    return fiber3.succeedWith(continuationMarksStack ? handlers.onFailure(error.success) : internalCall(() => handlers.onFailure(error.success)));
+    const handlers2 = this.payload;
+    return fiber3.succeedWith(continuationMarksStack ? handlers2.onFailure(error.success) : internalCall(() => handlers2.onFailure(error.success)));
   });
-  var MatchCauseImpl = /* @__PURE__ */ makeMatch("MatchCause", function(cause, fiber3) {
-    const handlers = this.payload;
-    return fiber3.succeedWith(continuationMarksStack ? handlers.onFailure(cause) : internalCall(() => handlers.onFailure(cause)));
+  var MatchCauseImpl = /* @__PURE__ */ makeMatch("MatchCause", function(cause2, fiber3) {
+    const handlers2 = this.payload;
+    return fiber3.succeedWith(continuationMarksStack ? handlers2.onFailure(cause2) : internalCall(() => handlers2.onFailure(cause2)));
   });
   var matchCause = /* @__PURE__ */ dual(2, (self, options) => new MatchCauseImpl(self, options));
   var matchEffect = /* @__PURE__ */ dual(2, (self, options) => matchCauseEffect(self, {
-    onFailure: (cause) => {
-      const error = findRecoverableError(cause);
+    onFailure: (cause2) => {
+      const error = findRecoverableError(cause2);
       return isFailure2(error) ? failCause(error.failure) : options.onFailure(error.success);
     },
     onSuccess: options.onSuccess
@@ -4218,8 +18441,8 @@ ${prefix}}`;
     [contA](value3, fiber3, exit3) {
       return fiber3.succeedWith(exit3 ?? exitSucceed(value3));
     },
-    [contE](cause, fiber3, exit3) {
-      return fiber3.succeedWith(exit3 ?? exitFailCause(cause));
+    [contE](cause2, fiber3, exit3) {
+      return fiber3.succeedWith(exit3 ?? exitFailCause(cause2));
     }
   });
   var isFailure3 = /* @__PURE__ */ matchEager({
@@ -4240,7 +18463,7 @@ ${prefix}}`;
       orElse: () => fail3(timeoutErrorFromDuration(decoded))
     });
   });
-  var timeoutOption = /* @__PURE__ */ dual(2, (self, duration) => raceFirst(asSome(self), as(sleep(duration), none2())));
+  var timeoutOption = /* @__PURE__ */ dual(2, (self, duration) => raceFirst(asSome(self), as(sleep(duration), none5())));
   var timed = (self) => clockWith((clock) => {
     const start4 = clock.monotonicTimeNanosUnsafe();
     return map5(self, (a) => [nanos(clock.monotonicTimeNanosUnsafe() - start4), a]);
@@ -4279,7 +18502,7 @@ ${prefix}}`;
       return exitDie(defect);
     }
   };
-  var combineFinalizerCause = (exit_, finalizer) => exitIsSuccess(exit_) ? finalizer : catchCause(finalizer, (cause) => failCause(causeElectDefects(causeCombine(exit_.cause, cause))));
+  var combineFinalizerCause = (exit_, finalizer) => exitIsSuccess(exit_) ? finalizer : catchCause(finalizer, (cause2) => failCause(causeElectDefects(causeCombine(exit_.cause, cause2))));
   var scopeCloseFinalizers = /* @__PURE__ */ fnUntraced(function* (self, finalizers, exit_) {
     let exits = [];
     const fibers = [];
@@ -4377,8 +18600,8 @@ ${prefix}}`;
     const scope3 = scopeMakeUnsafe();
     return onExit(f(scope3), (exit3) => suspend(() => scopeCloseUnsafe(scope3, exit3) ?? void_));
   });
-  var acquireRelease = (acquire, release2, options) => contextWith((context3) => uninterruptibleMask((restore2) => flatMap3(scope, (scope3) => tap(options?.interruptible ? restore2(acquire) : acquire, (a) => scopeAddFinalizerExit(scope3, (exit3) => provideContext(release2(a, exit3), context3))))));
-  var addFinalizer = (finalizer) => flatMap3(scope, (scope3) => contextWith((context3) => scopeAddFinalizerExit(scope3, (exit3) => provideContext(finalizer(exit3), context3))));
+  var acquireRelease = (acquire, release3, options) => contextWith((context4) => uninterruptibleMask((restore2) => flatMap3(scope, (scope3) => tap(options?.interruptible ? restore2(acquire) : acquire, (a) => scopeAddFinalizerExit(scope3, (exit3) => provideContext(release3(a, exit3), context4))))));
+  var addFinalizer = (finalizer) => flatMap3(scope, (scope3) => contextWith((context4) => scopeAddFinalizerExit(scope3, (exit3) => provideContext(finalizer(exit3), context4))));
   var OnExitImpl = /* @__PURE__ */ (function() {
     const Proto10 = /* @__PURE__ */ makePrimitiveProto({
       op: "OnExit",
@@ -4402,8 +18625,8 @@ ${prefix}}`;
         }
         return eff ? flatMap3(eff, (_2) => exit3) : exit3;
       },
-      [contE](cause, _, exit3) {
-        exit3 ??= exitFailCause(cause);
+      [contE](cause2, _, exit3) {
+        exit3 ??= exitFailCause(cause2);
         let eff;
         try {
           eff = this.onExit(exit3);
@@ -4453,7 +18676,7 @@ ${prefix}}`;
     return isFailure2(result3) ? void_ : f(result3.success, exit3.cause);
   }));
   var onInterrupt = /* @__PURE__ */ dual(2, (self, finalizer) => onErrorFilter(causeFilterInterruptors, finalizer)(self));
-  var acquireUseRelease = (acquire, use, release2) => uninterruptibleMask((restore2) => flatMap3(acquire, (a) => onExitPrimitive(suspend(() => restore2(use(a))), (exit3) => release2(a, exit3), true)));
+  var acquireUseRelease = (acquire, use, release3) => uninterruptibleMask((restore2) => flatMap3(acquire, (a) => onExitPrimitive(suspend(() => restore2(use(a))), (exit3) => release3(a, exit3), true)));
   var acquireDisposable = (acquire) => acquireRelease(acquire, (resource) => hasProperty(resource, Symbol.asyncDispose) ? promise(() => resource[Symbol.asyncDispose]()) : sync(() => resource[Symbol.dispose]()));
   var cachedInvalidateWithTTL = /* @__PURE__ */ dual(2, (self, ttl) => sync(() => makeCachedUnsafe(self, typeof ttl === "function" ? (exit3) => toMillis(fromInputUnsafe(ttl(exit3))) : constant(toMillis(fromInputUnsafe(ttl))))));
   var infiniteTTL = /* @__PURE__ */ constant(Infinity);
@@ -4461,7 +18684,7 @@ ${prefix}}`;
     let expiresAt = 0;
     let exit3;
     let current2;
-    const join2 = (fiber3, run7) => {
+    const join3 = (fiber3, run7) => {
       run7.awaiters++;
       onExitUnsafe(fiber3, () => {
         if (--run7.awaiters > 0 || run7.done) return;
@@ -4472,7 +18695,7 @@ ${prefix}}`;
     };
     return [withFiber((fiber3) => {
       if (current2 !== void 0) {
-        return fiber3 === current2.fiber ? fiberJoin(current2.fiber) : join2(fiber3, current2);
+        return fiber3 === current2.fiber ? fiberJoin(current2.fiber) : join3(fiber3, current2);
       }
       if (exit3 !== void 0 && (expiresAt === Infinity || fiber3.getRef(ClockRef).currentTimeMillisUnsafe() < expiresAt)) {
         return exit3;
@@ -4485,7 +18708,7 @@ ${prefix}}`;
         done: false
       };
       current2 = run7;
-      const joined = join2(fiber3, run7);
+      const joined = join3(fiber3, run7);
       run7.fiber.evaluate(onExitPrimitive(self, (exit_) => {
         run7.done = true;
         if (current2 !== run7) return;
@@ -4553,18 +18776,18 @@ ${prefix}}`;
     if (isIterable(arg)) {
       return options?.mode === "result" ? forEach(arg, result, options) : forEach(arg, identity, options);
     }
-    const fields = arg;
+    const fields2 = arg;
     if (options?.discard) {
-      const effects = ownEnumerableKeys(fields).map((key5) => fields[key5]);
+      const effects = ownEnumerableKeys(fields2).map((key5) => fields2[key5]);
       return options.mode === "result" ? forEach(effects, result, options) : forEach(effects, identity, options);
     }
-    return suspend(() => map5(forEach(ownEnumerableKeys(fields).map((key5) => [key5, fields[key5]]), ([key5, effect2]) => map5(options?.mode === "result" ? result(effect2) : effect2, (value3) => [key5, value3]), {
+    return suspend(() => map5(forEach(ownEnumerableKeys(fields2).map((key5) => [key5, fields2[key5]]), ([key5, effect2]) => map5(options?.mode === "result" ? result(effect2) : effect2, (value3) => [key5, value3]), {
       concurrency: options?.concurrency
     }), Object.fromEntries));
   };
-  var partition2 = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements, f, options) => map5(forEach(elements, (a, i) => result(f(a, i)), options), (results2) => partition(results2, identity)));
-  var reduce = /* @__PURE__ */ dual(3, (elements, zero3, f) => {
-    const arr = fromIterable(elements);
+  var partition2 = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements2, f, options) => map5(forEach(elements2, (a, i) => result(f(a, i)), options), (results2) => partition(results2, identity)));
+  var reduce = /* @__PURE__ */ dual(3, (elements2, zero3, f) => {
+    const arr = fromIterable(elements2);
     if (arr.length === 0) return sync(zero3);
     return suspend(() => {
       let index2 = 0;
@@ -4572,14 +18795,14 @@ ${prefix}}`;
       return map5(whileLoop({
         while: () => index2 < arr.length,
         body: () => f(state, arr[index2], index2),
-        step(next2) {
-          state = next2;
+        step(next3) {
+          state = next3;
           index2++;
         }
       }), () => state);
     });
   });
-  var validate = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements, f, options) => flatMap3(partition2(elements, f, {
+  var validate = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements2, f, options) => flatMap3(partition2(elements2, f, {
     concurrency: options?.concurrency
   }), ([passes, fails]) => {
     if (isArrayNonEmpty2(fails)) {
@@ -4587,41 +18810,41 @@ ${prefix}}`;
     }
     return options?.discard ? void_ : succeed3(passes);
   }));
-  var findFirst3 = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements, predicate) => suspend(() => {
-    const iterator = elements[Symbol.iterator]();
-    const next2 = iterator.next();
-    if (!next2.done) {
-      return findFirstLoop(iterator, 0, predicate, next2.value);
+  var findFirst3 = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements2, predicate) => suspend(() => {
+    const iterator = elements2[Symbol.iterator]();
+    const next3 = iterator.next();
+    if (!next3.done) {
+      return findFirstLoop(iterator, 0, predicate, next3.value);
     }
-    return succeed3(none2());
+    return succeed3(none5());
   }));
-  var findFirstLoop = (iterator, index2, predicate, value3) => flatMap3(predicate(value3, index2), (keep2) => {
-    if (keep2) {
+  var findFirstLoop = (iterator, index2, predicate, value3) => flatMap3(predicate(value3, index2), (keep3) => {
+    if (keep3) {
       return succeed3(some2(value3));
     }
-    const next2 = iterator.next();
-    if (!next2.done) {
-      return findFirstLoop(iterator, index2 + 1, predicate, next2.value);
+    const next3 = iterator.next();
+    if (!next3.done) {
+      return findFirstLoop(iterator, index2 + 1, predicate, next3.value);
     }
-    return succeed3(none2());
+    return succeed3(none5());
   });
-  var findFirstFilter = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements, filter9) => suspend(() => {
-    const iterator = elements[Symbol.iterator]();
-    const next2 = iterator.next();
-    if (!next2.done) {
-      return findFirstFilterLoop(iterator, 0, filter9, next2.value);
+  var findFirstFilter = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements2, filter9) => suspend(() => {
+    const iterator = elements2[Symbol.iterator]();
+    const next3 = iterator.next();
+    if (!next3.done) {
+      return findFirstFilterLoop(iterator, 0, filter9, next3.value);
     }
-    return succeed3(none2());
+    return succeed3(none5());
   }));
   var findFirstFilterLoop = (iterator, index2, filter9, value3) => flatMap3(filter9(value3, index2), (result3) => {
     if (isSuccess2(result3)) {
       return succeed3(some2(result3.success));
     }
-    const next2 = iterator.next();
-    if (!next2.done) {
-      return findFirstFilterLoop(iterator, index2 + 1, filter9, next2.value);
+    const next3 = iterator.next();
+    if (!next3.done) {
+      return findFirstFilterLoop(iterator, index2 + 1, filter9, next3.value);
     }
-    return succeed3(none2());
+    return succeed3(none5());
   });
   var whileLoop = /* @__PURE__ */ makePrimitive({
     op: "While",
@@ -4660,8 +18883,8 @@ ${prefix}}`;
     });
     return eff ? as(eff, out) : succeed3(out);
   }));
-  var head = (self) => flatMap3(self, (elements) => {
-    const result3 = elements[Symbol.iterator]().next();
+  var head = (self) => flatMap3(self, (elements2) => {
+    const result3 = elements2[Symbol.iterator]().next();
     return result3.done ? fail3(new NoSuchElementError()) : succeed3(result3.value);
   });
   var forEachSequential = (iterable, f, options) => suspend(() => {
@@ -4758,8 +18981,8 @@ ${prefix}}`;
                   if (exit3._tag === "Failure") {
                     const reasons = exit3.cause.reasons.filter((reason) => reason._tag !== "Interrupt");
                     if (reasons.length > 0) {
-                      const cause = causeFromReasons(reasons);
-                      terminal = exitFailCause(terminal._tag === "Failure" ? causeElectDefects(causeCombine(terminal.cause, cause)) : cause);
+                      const cause2 = causeFromReasons(reasons);
+                      terminal = exitFailCause(terminal._tag === "Failure" ? causeElectDefects(causeCombine(terminal.cause, cause2)) : cause2);
                     }
                   }
                 } else {
@@ -4824,16 +19047,16 @@ ${prefix}}`;
     return isFailure2(result3) ? orElse(result3.failure) : succeed3(result3.success);
   }));
   var filterMapOrFail = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, filter9, orFailWith) => filterMapOrElse(self, filter9, orFailWith ? (x) => fail3(orFailWith(x)) : () => fail3(new NoSuchElementError())));
-  var filter3 = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements, predicate, options) => map5(forEach(elements, (a, i) => {
+  var filter3 = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements2, predicate, options) => map5(forEach(elements2, (a, i) => {
     const result3 = predicate(a, i);
     if (typeof result3 === "boolean") {
-      return succeed3(result3 ? some2(a) : none2());
+      return succeed3(result3 ? some2(a) : none5());
     }
-    return map5(result3, (keep2) => keep2 ? some2(a) : none2());
+    return map5(result3, (keep3) => keep3 ? some2(a) : none5());
   }, options), getSomes));
-  var filterMap = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements, filter9) => suspend(() => {
+  var filterMap = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements2, filter9) => suspend(() => {
     const out = [];
-    for (const a of elements) {
+    for (const a of elements2) {
       const result3 = filter9(a);
       if (isSuccess2(result3)) {
         out.push(result3.success);
@@ -4841,9 +19064,9 @@ ${prefix}}`;
     }
     return succeed3(out);
   }));
-  var filterMapEffect = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements, filter9, options) => suspend(() => {
+  var filterMapEffect = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements2, filter9, options) => suspend(() => {
     const out = [];
-    return as(forEach(elements, (a) => map5(filter9(a), (result3) => {
+    return as(forEach(elements2, (a) => map5(filter9(a), (result3) => {
       if (isSuccess2(result3)) {
         out.push(result3.success);
       }
@@ -4854,7 +19077,7 @@ ${prefix}}`;
   }));
   var Do = /* @__PURE__ */ succeed3({});
   var bindTo2 = /* @__PURE__ */ bindTo(map5);
-  var bind2 = /* @__PURE__ */ bind(map5, flatMap3);
+  var bind3 = /* @__PURE__ */ bind2(map5, flatMap3);
   var let_2 = /* @__PURE__ */ let_(map5);
   var forkChild = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, options) => withFiber((fiber3) => {
     interruptChildrenPatch();
@@ -4912,8 +19135,8 @@ ${prefix}}`;
     return succeed3(fiber3);
   }));
   var forkScoped = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, options) => flatMap3(scope, (scope3) => forkIn(self, scope3, options)));
-  var runForkWith = (context3) => (effect2, options) => {
-    const fiber3 = new FiberImpl(options?.scheduler ? add(context3, Scheduler, options.scheduler) : context3, options?.uninterruptible !== true);
+  var runForkWith = (context4) => (effect2, options) => {
+    const fiber3 = new FiberImpl(options?.scheduler ? add(context4, Scheduler, options.scheduler) : context4, options?.uninterruptible !== true);
     fiber3.evaluate(effect2);
     if (fiber3._exit) return fiber3;
     if (options?.signal) {
@@ -4945,8 +19168,8 @@ ${prefix}}`;
     return self;
   });
   var runFork = /* @__PURE__ */ runForkWith(/* @__PURE__ */ empty());
-  var runCallbackWith = (context3) => {
-    const runFork3 = runForkWith(context3);
+  var runCallbackWith = (context4) => {
+    const runFork3 = runForkWith(context4);
     return (effect2, options) => {
       const fiber3 = runFork3(effect2, options);
       if (options?.onExit) {
@@ -4958,8 +19181,8 @@ ${prefix}}`;
     };
   };
   var runCallback = /* @__PURE__ */ runCallbackWith(/* @__PURE__ */ empty());
-  var runPromiseExitWith = (context3) => {
-    const runFork3 = runForkWith(context3);
+  var runPromiseExitWith = (context4) => {
+    const runFork3 = runForkWith(context4);
     return (effect2, options) => {
       const fiber3 = runFork3(effect2, options);
       return new Promise((resolve3) => {
@@ -4968,8 +19191,8 @@ ${prefix}}`;
     };
   };
   var runPromiseExit = /* @__PURE__ */ runPromiseExitWith(/* @__PURE__ */ empty());
-  var runPromiseWith = (context3) => {
-    const runPromiseExit3 = runPromiseExitWith(context3);
+  var runPromiseWith = (context4) => {
+    const runPromiseExit3 = runPromiseExitWith(context4);
     return (effect2, options) => runPromiseExit3(effect2, options).then((exit3) => {
       if (exit3._tag === "Failure") {
         throw causeSquash(exit3.cause);
@@ -4978,8 +19201,8 @@ ${prefix}}`;
     });
   };
   var runPromise = /* @__PURE__ */ runPromiseWith(/* @__PURE__ */ empty());
-  var runSyncExitWith = (context3) => {
-    const runFork3 = runForkWith(context3);
+  var runSyncExitWith = (context4) => {
+    const runFork3 = runForkWith(context4);
     return (effect2) => {
       if (effectIsExit(effect2)) return effect2;
       const scheduler = new MixedScheduler("sync");
@@ -4991,8 +19214,8 @@ ${prefix}}`;
     };
   };
   var runSyncExit = /* @__PURE__ */ runSyncExitWith(/* @__PURE__ */ empty());
-  var runSyncWith = (context3) => {
-    const runSyncExit3 = runSyncExitWith(context3);
+  var runSyncWith = (context4) => {
+    const runSyncExit3 = runSyncExitWith(context4);
     return (effect2) => {
       const exit3 = runSyncExit3(effect2);
       if (exit3._tag === "Failure") throw causeSquash(exit3.cause);
@@ -5030,12 +19253,12 @@ ${prefix}}`;
   };
   var noopSpan = (options) => Object.assign(Object.create(NoopSpanProto), options);
   var filterDisablePropagation = (span2) => {
-    if (!span2) return none2();
-    return get(span2.annotations, DisablePropagation) ? span2._tag === "Span" ? filterDisablePropagation(getOrUndefined(span2.parent)) : none2() : some2(span2);
+    if (!span2) return none5();
+    return get(span2.annotations, DisablePropagation) ? span2._tag === "Span" ? filterDisablePropagation(getOrUndefined(span2.parent)) : none5() : some2(span2);
   };
   var makeSpanUnsafe = (fiber3, name2, options) => {
     const disablePropagation = !fiber3.cache.tracerEnabled || options?.annotations && get(options.annotations, DisablePropagation);
-    const parent = options?.parent !== void 0 ? some2(options.parent) : options?.root ? none2() : filterDisablePropagation(fiber3.cache.span);
+    const parent = options?.parent !== void 0 ? some2(options.parent) : options?.root ? none5() : filterDisablePropagation(fiber3.cache.span);
     let span2;
     if (disablePropagation) {
       span2 = noopSpan({
@@ -5292,10 +19515,10 @@ ${prefix}}`;
   var UnknownErrorTypeId = "~effect/Cause/UnknownError";
   var UnknownError = class extends (/* @__PURE__ */ TaggedError("UnknownError")) {
     [UnknownErrorTypeId] = UnknownErrorTypeId;
-    constructor(cause, message) {
+    constructor(cause2, message) {
       super({
         message,
-        cause
+        cause: cause2
       });
     }
   };
@@ -5334,29 +19557,29 @@ ${prefix}}`;
     const entries3 = typeof arguments[0] === "string" ? [[arguments[0], arguments[1]]] : Object.entries(arguments[0]);
     return uninterruptible(withFiber((fiber3) => {
       const prev = fiber3.getRef(CurrentLogAnnotations);
-      const next2 = {
+      const next3 = {
         ...prev
       };
       for (let i = 0; i < entries3.length; i++) {
         const [key5, value3] = entries3[i];
-        assignProperty(next2, key5, value3);
+        assignProperty(next3, key5, value3);
       }
-      fiber3.setContext(add(fiber3.context, CurrentLogAnnotations, next2));
+      fiber3.setContext(add(fiber3.context, CurrentLogAnnotations, next3));
       return scopeAddFinalizerExit(getUnsafe(fiber3.context, scopeTag), (_) => {
         const current2 = fiber3.getRef(CurrentLogAnnotations);
-        const next3 = {
+        const next4 = {
           ...current2
         };
         for (let i = 0; i < entries3.length; i++) {
           const [key5, value3] = entries3[i];
           if (current2[key5] !== value3 && !Object.is(current2[key5], value3)) continue;
           if (Object.hasOwn(prev, key5)) {
-            assignProperty(next3, key5, prev[key5]);
+            assignProperty(next4, key5, prev[key5]);
           } else {
-            delete next3[key5];
+            delete next4[key5];
           }
         }
-        fiber3.setContext(add(fiber3.context, CurrentLogAnnotations, next3));
+        fiber3.setContext(add(fiber3.context, CurrentLogAnnotations, next4));
         return void_;
       });
     }));
@@ -5382,22 +19605,22 @@ ${prefix}}`;
     return `${label}=${now4 - self[1]}ms`;
   };
   var logWithLevel = (level) => (...message) => {
-    let cause = void 0;
+    let cause2 = void 0;
     for (let i = 0, len = message.length; i < len; i++) {
       const msg = message[i];
       if (isCause(msg)) {
-        if (cause) {
+        if (cause2) {
           ;
           message.splice(i, 1);
         } else {
           message = message.slice(0, i).concat(message.slice(i + 1));
         }
-        cause = cause ? causeFromReasons(cause.reasons.concat(msg.reasons)) : msg;
+        cause2 = cause2 ? causeFromReasons(cause2.reasons.concat(msg.reasons)) : msg;
         i--;
       }
     }
-    if (cause === void 0) {
-      cause = causeEmpty;
+    if (cause2 === void 0) {
+      cause2 = causeEmpty;
     }
     return withFiber((fiber3) => {
       const logLevel = level ?? fiber3.cache.logLevel;
@@ -5410,7 +19633,7 @@ ${prefix}}`;
         const date = new Date(clock.currentTimeMillisUnsafe());
         for (const logger of loggers) {
           logger.log({
-            cause,
+            cause: cause2,
             fiber: fiber3,
             date,
             logLevel,
@@ -5445,15 +19668,15 @@ ${prefix}}`;
   };
   var defaultDateFormat = (date) => `${date.getHours().toString().padStart(2, "0")}:${date.getMinutes().toString().padStart(2, "0")}:${date.getSeconds().toString().padStart(2, "0")}.${date.getMilliseconds().toString().padStart(3, "0")}`;
   var defaultLogger = /* @__PURE__ */ loggerMake(({
-    cause,
+    cause: cause2,
     date,
     fiber: fiber3,
     logLevel,
     message
   }) => {
     const message_ = Array.isArray(message) ? message.slice() : [message];
-    if (cause.reasons.length > 0) {
-      message_.push(causePretty(cause));
+    if (cause2.reasons.length > 0) {
+      message_.push(causePretty(cause2));
     }
     const now4 = date.getTime();
     const spans = fiber3.getRef(CurrentLogSpans);
@@ -5470,7 +19693,7 @@ ${prefix}}`;
     log2(`[${defaultDateFormat(date)}] ${logLevel.toUpperCase()} (#${fiber3.id})${spanString}:`, ...message_);
   });
   var tracerLogger = /* @__PURE__ */ loggerMake(({
-    cause,
+    cause: cause2,
     fiber: fiber3,
     logLevel,
     message
@@ -5485,8 +19708,8 @@ ${prefix}}`;
     }
     attributes2["effect.fiberId"] = fiber3.id;
     attributes2["effect.logLevel"] = logLevel.toUpperCase();
-    if (cause.reasons.length > 0) {
-      attributes2["effect.cause"] = causePretty(cause);
+    if (cause2.reasons.length > 0) {
+      attributes2["effect.cause"] = causePretty(cause2);
     }
     span2.event(toStringUnknown(Array.isArray(message) && message.length === 1 ? message[0] : message), clock.currentTimeNanosUnsafe(), attributes2);
   });
@@ -5494,16 +19717,16 @@ ${prefix}}`;
     fiberMiddleware.interruptChildren ??= fiberInterruptChildren;
   }
   var undefined_ = /* @__PURE__ */ succeed3(void 0);
-  var withErrorReporting = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, options) => onError(self, (cause) => withFiber((fiber3) => {
-    reportCauseUnsafe(fiber3, cause, options?.defectsOnly);
+  var withErrorReporting = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, options) => onError(self, (cause2) => withFiber((fiber3) => {
+    reportCauseUnsafe(fiber3, cause2, options?.defectsOnly);
     return void_;
   })));
-  var reportCauseUnsafe = (fiber3, cause, defectsOnly) => {
+  var reportCauseUnsafe = (fiber3, cause2, defectsOnly) => {
     const reporters = fiber3.getRef(CurrentErrorReporters);
     if (reporters.size === 0) return;
-    if (defectsOnly && !hasDies(cause)) return;
+    if (defectsOnly && !hasDies(cause2)) return;
     const opts = {
-      cause,
+      cause: cause2,
       fiber: fiber3,
       timestamp: fiber3.getRef(ClockRef).currentTimeNanosUnsafe()
     };
@@ -5552,7 +19775,7 @@ ${prefix}}`;
     asSome: () => asSome2,
     asVoid: () => asVoid2,
     awaitAllChildren: () => awaitAllChildren2,
-    bind: () => bind3,
+    bind: () => bind4,
     bindTo: () => bindTo3,
     cached: () => cached2,
     cachedInvalidateWithTTL: () => cachedInvalidateWithTTL2,
@@ -5572,7 +19795,7 @@ ${prefix}}`;
     catchTag: () => catchTag3,
     catchTags: () => catchTags2,
     clockWith: () => clockWith2,
-    context: () => context2,
+    context: () => context3,
     contextWith: () => contextWith2,
     currentParentSpan: () => currentParentSpan2,
     currentSpan: () => currentSpan2,
@@ -5977,7 +20200,7 @@ ${prefix}}`;
     }
     return succeedContext(make3(arguments[0], arguments[1]));
   };
-  var succeedContext = (context3) => fromBuildUnsafe(constant(succeed3(context3)));
+  var succeedContext = (context4) => fromBuildUnsafe(constant(succeed3(context4)));
   var empty3 = /* @__PURE__ */ succeedContext(/* @__PURE__ */ empty());
   var sync2 = function() {
     if (arguments.length === 1) {
@@ -6002,21 +20225,21 @@ ${prefix}}`;
     const parentScope = forkUnsafe2(scope3, "parallel");
     return forEach(layers, (layer3) => layer3.build(memoMap, forkUnsafe2(parentScope, "sequential")), {
       concurrency: layers.length
-    }).pipe(map5((context3) => mergeAll(...context3)));
+    }).pipe(map5((context4) => mergeAll(...context4)));
   };
   var mergeAll2 = (...layers) => fromBuildMemo((memoMap, scope3) => mergeAllEffect(layers, memoMap, scope3));
   var merge2 = /* @__PURE__ */ dual(2, (self, that) => mergeAll2(self, ...Array.isArray(that) ? that : [that]));
-  var provideWith = (self, that, f) => fromBuildMemo((memoMap, scope3) => flatMap3(Array.isArray(that) ? mergeAllEffect(that, memoMap, scope3) : that.build(memoMap, scope3), (context3) => self.build(memoMap, scope3).pipe(provideContext(context3), map5((merged) => f(merged, context3)))));
+  var provideWith = (self, that, f) => fromBuildMemo((memoMap, scope3) => flatMap3(Array.isArray(that) ? mergeAllEffect(that, memoMap, scope3) : that.build(memoMap, scope3), (context4) => self.build(memoMap, scope3).pipe(provideContext(context4), map5((merged) => f(merged, context4)))));
   var provide2 = /* @__PURE__ */ dual(2, (self, that) => provideWith(self, that, identity));
   var provideMerge = /* @__PURE__ */ dual(2, (self, that) => provideWith(self, that, (self2, that2) => merge(that2, self2)));
-  var flatMap4 = /* @__PURE__ */ dual(2, (self, f) => fromBuild((memoMap, scope3) => flatMap3(self.build(memoMap, scope3), (context3) => f(context3).build(memoMap, scope3))));
-  var tap2 = /* @__PURE__ */ dual(2, (self, f) => fromBuild((memoMap, scope3) => flatMap3(self.build(memoMap, scope3), (context3) => provide(as(f(context3), context3), scope3))));
+  var flatMap4 = /* @__PURE__ */ dual(2, (self, f) => fromBuild((memoMap, scope3) => flatMap3(self.build(memoMap, scope3), (context4) => f(context4).build(memoMap, scope3))));
+  var tap2 = /* @__PURE__ */ dual(2, (self, f) => fromBuild((memoMap, scope3) => flatMap3(self.build(memoMap, scope3), (context4) => provide(as(f(context4), context4), scope3))));
   var tapError2 = /* @__PURE__ */ dual(2, (self, f) => fromBuild((memoMap, scope3) => catch_(self.build(memoMap, scope3), (error) => provide(andThen(f(error), fail3(error)), scope3))));
-  var tapCause2 = /* @__PURE__ */ dual(2, (self, f) => fromBuild((memoMap, scope3) => catchCause(self.build(memoMap, scope3), (cause) => provide(andThen(f(cause), failCause(cause)), scope3))));
+  var tapCause2 = /* @__PURE__ */ dual(2, (self, f) => fromBuild((memoMap, scope3) => catchCause(self.build(memoMap, scope3), (cause2) => provide(andThen(f(cause2), failCause(cause2)), scope3))));
   var orDie2 = (self) => fromBuildUnsafe((memoMap, scope3) => orDie(self.build(memoMap, scope3)));
   var catch_2 = /* @__PURE__ */ dual(2, (self, onError4) => fromBuildUnsafe((memoMap, scope3) => catch_(self.build(memoMap, scope3), (e) => onError4(e).build(memoMap, scope3))));
   var catchTag2 = /* @__PURE__ */ dual(3, (self, k, f) => fromBuildUnsafe((memoMap, scope3) => catchTag(self.build(memoMap, scope3), k, (error) => f(error).build(memoMap, scope3))));
-  var catchCause2 = /* @__PURE__ */ dual(2, (self, onError4) => fromBuildUnsafe((memoMap, scope3) => catchCause(self.build(memoMap, scope3), (cause) => onError4(cause).build(memoMap, scope3))));
+  var catchCause2 = /* @__PURE__ */ dual(2, (self, onError4) => fromBuildUnsafe((memoMap, scope3) => catchCause(self.build(memoMap, scope3), (cause2) => onError4(cause2).build(memoMap, scope3))));
   var updateService2 = /* @__PURE__ */ dual(3, (layer3, service3, f) => provide2(layer3, effect(service3, map5(service3, f))));
   var fresh = (self) => fromBuildUnsafe((_, scope3) => self.build(makeMemoMapUnsafe(), scope3));
   var launch = (self) => scoped(andThen(build(self), never));
@@ -6336,7 +20559,7 @@ ${prefix}}`;
     try {
       return some2(makeZonedUnsafe(input, options));
     } catch {
-      return none2();
+      return none5();
     }
   };
   var make6 = /* @__PURE__ */ liftThrowable(makeUnsafe4);
@@ -6347,7 +20570,7 @@ ${prefix}}`;
       const offset = parseOffset(input);
       return offset !== null ? makeZoned(input, {
         timeZone: offset
-      }) : none2();
+      }) : none5();
     }
     const [, isoString, timeZone] = match7;
     return makeZoned(isoString, {
@@ -6407,14 +20630,14 @@ ${prefix}}`;
     try {
       return some2(zoneMakeNamedUnsafe(zoneId));
     } catch {
-      return none2();
+      return none5();
     }
   };
   var offsetZoneRegExp = /^(?:GMT)?[+-]/;
   var zoneFromString = (zone) => {
     if (offsetZoneRegExp.test(zone)) {
       const offset = parseOffset(zone);
-      return offset === null ? none2() : some2(zoneMakeOffset(offset));
+      return offset === null ? none5() : some2(zoneMakeOffset(offset));
     }
     return zoneMakeNamed(zone);
   };
@@ -6609,27 +20832,27 @@ ${prefix}}`;
   // vendor/effect/dist/Pull.js
   var catchDone = /* @__PURE__ */ dual(2, (effect2, f) => catchCauseFilter(effect2, filterDoneLeftover, (l) => f(l)));
   var isDoneFailure = (failure3) => failure3._tag === "Fail" && isDone2(failure3.error);
-  var filterDone = (cause) => {
+  var filterDone = (cause2) => {
     let done3;
     let hasFailure = false;
-    for (const reason of cause.reasons) {
+    for (const reason of cause2.reasons) {
       if (isDoneFailure(reason)) {
         done3 ??= reason.error;
       } else if (reason._tag !== "Interrupt") {
         hasFailure = true;
       }
     }
-    if (done3 === void 0) return fail2(cause);
-    return hasFailure ? fail2(fromReasons(cause.reasons.filter((reason) => !isDoneFailure(reason)))) : succeed2(done3);
+    if (done3 === void 0) return fail2(cause2);
+    return hasFailure ? fail2(fromReasons(cause2.reasons.filter((reason) => !isDoneFailure(reason)))) : succeed2(done3);
   };
-  var filterDoneLeftover = (cause) => {
-    const done3 = filterDone(cause);
+  var filterDoneLeftover = (cause2) => {
+    const done3 = filterDone(cause2);
     return isFailure2(done3) ? done3 : succeed2(done3.success.value);
   };
   var matchEffect2 = /* @__PURE__ */ dual(2, (self, options) => matchCauseEffect(self, {
     onSuccess: options.onSuccess,
-    onFailure: (cause) => {
-      const halt = filterDone(cause);
+    onFailure: (cause2) => {
+      const halt = filterDone(cause2);
       return !isFailure2(halt) ? options.onDone(halt.success.value) : options.onFailure(halt.failure);
     }
   }));
@@ -6687,7 +20910,7 @@ ${prefix}}`;
     const meta = metadataFn();
     return (now4, input) => f(meta(now4, input));
   }));
-  var toStep = (schedule4) => catchCause(schedule4.step, (cause) => succeed3(() => failCause(cause)));
+  var toStep = (schedule4) => catchCause(schedule4.step, (cause2) => succeed3(() => failCause(cause2)));
   var toStepWithMetadata = (schedule4) => clockWith((clock) => map5(toStep(schedule4), (step) => {
     const metaFn = metadataFn();
     return (input) => suspend(() => {
@@ -6732,11 +20955,11 @@ ${prefix}}`;
     [TypeId9]: TypeId9,
     get captureRequirements() {
       const self = this;
-      return contextWith((context3) => succeed3(makeProto(self.steps.map((step) => ({
+      return contextWith((context4) => succeed3(makeProto(self.steps.map((step) => ({
         ...step,
-        while: step.while ? (input) => provideContext(step.while(input), context3) : void 0,
-        schedule: step.schedule ? fromStep(provideContext(map5(toStep(step.schedule), (next2) => (now4, input) => provideContext(next2(now4, input), context3)), context3)) : void 0,
-        provide: isLayer(step.provide) ? provide2(step.provide, succeedContext(context3)) : step.provide
+        while: step.while ? (input) => provideContext(step.while(input), context4) : void 0,
+        schedule: step.schedule ? fromStep(provideContext(map5(toStep(step.schedule), (next3) => (now4, input) => provideContext(next3(now4, input), context4)), context4)) : void 0,
+        provide: isLayer(step.provide) ? provide2(step.provide, succeedContext(context4)) : step.provide
       })))));
     },
     pipe() {
@@ -6756,7 +20979,7 @@ ${prefix}}`;
   });
 
   // vendor/effect/dist/internal/layer.js
-  var provideLayer = (self, layer3, options) => scopedWith((scope3) => flatMap3(options?.local ? buildWithMemoMap(layer3, makeMemoMapUnsafe(), scope3) : buildWithScope(layer3, scope3), (context3) => provideContext(self, context3)));
+  var provideLayer = (self, layer3, options) => scopedWith((scope3) => flatMap3(options?.local ? buildWithMemoMap(layer3, makeMemoMapUnsafe(), scope3) : buildWithScope(layer3, scope3), (context4) => provideContext(self, context4)));
   var provide3 = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, source, options) => isContext(source) ? provideContext(self, source) : provideLayer(self, Array.isArray(source) ? mergeAll2(...source) : source, options));
 
   // vendor/effect/dist/internal/schedule.js
@@ -6770,7 +20993,7 @@ ${prefix}}`;
       onFailure: failCause,
       onDone: succeed3
     });
-    return catchCauseFilter(flatMap3(provideService(self, CurrentMetadata, meta), loop), findRecoverableError, (error) => orElse(error, meta.attempt === 0 ? none2() : some2(meta)));
+    return catchCauseFilter(flatMap3(provideService(self, CurrentMetadata, meta), loop), findRecoverableError, (error) => orElse(error, meta.attempt === 0 ? none5() : some2(meta)));
   }));
   var retryOrElse = /* @__PURE__ */ dual(3, (self, policy, orElse) => flatMap3(toStepWithMetadata(policy), (step) => {
     let meta = CurrentMetadata.defaultValue();
@@ -6807,16 +21030,16 @@ ${prefix}}`;
       schedule4 = while_(schedule4, ({
         input
       }) => {
-        const applied2 = options.while(input);
-        return isEffect(applied2) ? applied2 : succeed3(applied2);
+        const applied3 = options.while(input);
+        return isEffect(applied3) ? applied3 : succeed3(applied3);
       });
     }
     if (options.until) {
       schedule4 = while_(schedule4, ({
         input
       }) => {
-        const applied2 = options.until(input);
-        return isEffect(applied2) ? map5(applied2, (b) => !b) : succeed3(!applied2);
+        const applied3 = options.until(input);
+        return isEffect(applied3) ? map5(applied3, (b) => !b) : succeed3(!applied3);
       });
     }
     if (options.times !== void 0) {
@@ -6831,7 +21054,7 @@ ${prefix}}`;
   var makeEventEmitter = (onEvent, currentMetadata) => {
     let lastStepIndex = -1;
     let stepAttempt = 0;
-    const emit = (event) => ignoreCause(onEvent(event));
+    const emit2 = (event) => ignoreCause(onEvent(event));
     return {
       begin: clockWith((clock) => suspend(() => {
         const meta = currentMetadata();
@@ -6846,7 +21069,7 @@ ${prefix}}`;
           stepIndex: meta.stepIndex,
           startNanos: clock.monotonicTimeNanosUnsafe()
         };
-        return as(emit({
+        return as(emit2({
           _tag: "AttemptStart",
           attempt: state.attempt,
           stepAttempt: state.stepAttempt,
@@ -6855,7 +21078,7 @@ ${prefix}}`;
       })),
       end: (state, exit3) => clockWith((clock) => {
         const duration = nanos(clock.monotonicTimeNanosUnsafe() - state.startNanos);
-        return emit(exit3._tag === "Success" ? {
+        return emit2(exit3._tag === "Success" ? {
           _tag: "AttemptSuccess",
           attempt: state.attempt,
           stepAttempt: state.stepAttempt,
@@ -6965,12 +21188,12 @@ ${prefix}}`;
     if (self.backing.has(key5)) {
       return some2(self.backing.get(key5));
     } else if (isSimpleKey(key5)) {
-      return none2();
+      return none5();
     }
     const hash2 = hash(key5);
     const bucket = self.buckets.get(hash2);
     if (bucket === void 0) {
-      return none2();
+      return none5();
     }
     return getFromBucket(self, bucket, key5);
   });
@@ -6982,7 +21205,7 @@ ${prefix}}`;
         return some2(self.backing.get(refKey));
       }
     }
-    return none2();
+    return none5();
   };
   var has2 = /* @__PURE__ */ dual(2, (self, key5) => isSome2(get2(self, key5)));
   var set = /* @__PURE__ */ dual(3, (self, key5, value3) => {
@@ -7081,10 +21304,10 @@ ${prefix}}`;
     };
   };
   var pendingBatches = /* @__PURE__ */ new WeakMap();
-  var makeBatch = (key5, context3, resolver, map12) => {
+  var makeBatch = (key5, context4, resolver, map12) => {
     const batch = {
       key: key5,
-      context: context3,
+      context: context4,
       resolver,
       map: map12,
       entrySet: /* @__PURE__ */ new Set(),
@@ -7197,49 +21420,49 @@ ${prefix}}`;
       this.description = description;
       this.attributes = attributes2;
     }
-    valueUnsafe(context3) {
-      return this.hook(context3).get(context3);
+    valueUnsafe(context4) {
+      return this.hook(context4).get(context4);
     }
-    modifyUnsafe(input, context3) {
-      return this.hook(context3).modify(input, context3);
+    modifyUnsafe(input, context4) {
+      return this.hook(context4).modify(input, context4);
     }
-    updateUnsafe(input, context3) {
-      return this.hook(context3).update(input, context3);
+    updateUnsafe(input, context4) {
+      return this.hook(context4).update(input, context4);
     }
-    hook(context3) {
-      const key5 = this.key(context3);
-      const registry = get(context3, MetricRegistry);
-      let metadata = registry.get(key5);
+    hook(context4) {
+      const key5 = this.key(context4);
+      const registry2 = get(context4, MetricRegistry);
+      let metadata = registry2.get(key5);
       if (isUndefined(metadata)) {
         metadata = this.metadata(this.createHooks());
-        registry.set(key5, metadata);
+        registry2.set(key5, metadata);
       }
       return metadata.hooks;
     }
-    removeUnsafe(context3) {
-      get(context3, MetricRegistry).delete(this.key(context3));
+    removeUnsafe(context4) {
+      get(context4, MetricRegistry).delete(this.key(context4));
     }
-    registerUnsafe(context3, hooks) {
-      const key5 = this.key(context3);
-      const registry = get(context3, MetricRegistry);
+    registerUnsafe(context4, hooks) {
+      const key5 = this.key(context4);
+      const registry2 = get(context4, MetricRegistry);
       const metadata = this.metadata({
         get: hooks.get,
         update: constVoid,
         modify: constVoid
       });
-      registry.set(key5, metadata);
+      registry2.set(key5, metadata);
       return {
         remove() {
-          if (registry.get(key5) === metadata) {
-            registry.delete(key5);
+          if (registry2.get(key5) === metadata) {
+            registry2.delete(key5);
           }
         }
       };
     }
     // Merges the attributes once per contextual attribute set, so series key and
     // metadata share the result.
-    key(context3) {
-      const extraAttributes = get(context3, CurrentMetricAttributes);
+    key(context4) {
+      const extraAttributes = get(context4, CurrentMetricAttributes);
       if (extraAttributes !== this.#extraAttributes) {
         this.#extraAttributes = extraAttributes;
         const merged = mergeAttributes(this.attributes, extraAttributes);
@@ -7309,7 +21532,7 @@ ${prefix}}`;
   var Do2 = Do;
   var bindTo3 = bindTo2;
   var let_3 = let_2;
-  var bind3 = bind2;
+  var bind4 = bind3;
   var gen2 = gen;
   var fail5 = fail3;
   var failSync2 = failSync;
@@ -7398,7 +21621,7 @@ ${prefix}}`;
   var matchEffect3 = matchEffect;
   var isFailure5 = isFailure3;
   var isSuccess5 = isSuccess3;
-  var context2 = context;
+  var context3 = context2;
   var contextWith2 = contextWith;
   var provide4 = provide3;
   var provideContext2 = provideContext;
@@ -7559,9 +21782,9 @@ ${prefix}}`;
     return uninterruptibleMask2((restore2) => {
       const run7 = restore2(effect2).pipe(
         provideService2(Transaction, mutable3),
-        tapCause3((cause) => {
+        tapCause3((cause2) => {
           if (!mutable3.retry) return void_3;
-          if (!hasInterruptsOnly(cause)) return sync3(() => clearTransaction(mutable3));
+          if (!hasInterruptsOnly(cause2)) return sync3(() => clearTransaction(mutable3));
           return restore2(awaitPendingTransaction(mutable3));
         }),
         // A body that recovers the txRetry interrupt succeeds with retry still set, so wait here too.
@@ -7599,10 +21822,10 @@ ${prefix}}`;
     state.elapsed = now4 - state.start;
   };
   var isTransactionConsistent = (state) => {
-    for (const [ref3, {
+    for (const [ref4, {
       version
     }] of state.journal) {
-      if (ref3.version !== version) {
+      if (ref4.version !== version) {
         return false;
       }
     }
@@ -7623,25 +21846,25 @@ ${prefix}}`;
       clearPending();
       resume(void_3);
     };
-    for (const ref3 of refs) {
-      ref3.pending.set(key5, onCall);
+    for (const ref4 of refs) {
+      ref4.pending.set(key5, onCall);
     }
     return sync3(clearPending);
   });
   function commitTransaction(fiber3, state) {
-    for (const [ref3, {
+    for (const [ref4, {
       value: value3,
       written: written2
     }] of state.journal) {
       if (!written2) continue;
-      if (!Object.is(value3, ref3.value)) {
-        ref3.version = ref3.version + 1;
-        ref3.value = value3;
+      if (!Object.is(value3, ref4.value)) {
+        ref4.version = ref4.version + 1;
+        ref4.value = value3;
       }
-      for (const pending3 of ref3.pending.values()) {
-        fiber3.currentDispatcher.scheduleTask(pending3, 0);
+      for (const pending5 of ref4.pending.values()) {
+        fiber3.currentDispatcher.scheduleTask(pending5, 0);
       }
-      ref3.pending.clear();
+      ref4.pending.clear();
     }
   }
   function clearTransaction(state) {
@@ -7655,22 +21878,22 @@ ${prefix}}`;
   });
   var effectify = (fn3, onError4, onSyncError) => (...args2) => callback2((resume) => {
     let synchronous = true;
-    let pending3;
+    let pending5;
     try {
       fn3(...args2, (err, result3) => {
         const effect2 = err ? onError4 ? suspend3(() => fail5(onError4(err, args2))) : fail5(err) : succeed6(result3);
         if (synchronous) {
-          pending3 ??= effect2;
+          pending5 ??= effect2;
         } else {
           resume(effect2);
         }
       });
     } catch (err) {
-      pending3 = onSyncError ? fail5(onSyncError(err, args2)) : die3(err);
+      pending5 = onSyncError ? fail5(onSyncError(err, args2)) : die3(err);
     }
     synchronous = false;
-    if (pending3) {
-      resume(pending3);
+    if (pending5) {
+      resume(pending5);
     }
   });
   var satisfiesSuccessType2 = () => (effect2) => effect2;
@@ -7694,13 +21917,13 @@ ${prefix}}`;
     interruptAllAs: () => interruptAllAs,
     interruptAs: () => interruptAs,
     isFiber: () => isFiber,
-    join: () => join,
+    join: () => join2,
     joinAll: () => joinAll,
     runIn: () => runIn
   });
   var await_ = fiberAwait;
   var awaitAll = fiberAwaitAll;
-  var join = fiberJoin;
+  var join2 = fiberJoin;
   var joinAll = fiberJoinAll;
   var interrupt3 = fiberInterrupt;
   var interruptAs = fiberInterruptAs;
@@ -7727,7 +21950,7 @@ ${prefix}}`;
   var BigDecimalProto = {
     [TypeId14]: TypeId14,
     [symbol]() {
-      const normalized = normalize(this);
+      const normalized = normalize2(this);
       return combine(string(String(normalized.value)), number(normalized.scale));
     },
     [symbol2](that) {
@@ -7769,7 +21992,7 @@ ${prefix}}`;
   var bigint12 = /* @__PURE__ */ BigInt(1);
   var bigint102 = /* @__PURE__ */ BigInt(10);
   var zero2 = /* @__PURE__ */ makeNormalized(bigint03, 0);
-  var normalize = (self) => {
+  var normalize2 = (self) => {
     if (self.normalized === void 0) {
       if (self.value === bigint03) {
         self.normalized = zero2;
@@ -7825,7 +22048,7 @@ ${prefix}}`;
       base = s.slice(0, seperator);
       exp = Number(trail);
       if (base === "" || !Number.isSafeInteger(exp) || !FINITE_INT_REGEXP.test(trail)) {
-        return none2();
+        return none5();
       }
     } else {
       base = s;
@@ -7838,7 +22061,7 @@ ${prefix}}`;
       const lead = base.slice(0, dot);
       const trail = base.slice(dot + 1);
       if (!/^\d*$/.test(trail)) {
-        return none2();
+        return none5();
       }
       digits = `${lead}${trail}`;
       offset = trail.length;
@@ -7847,18 +22070,18 @@ ${prefix}}`;
       offset = 0;
     }
     if (!FINITE_INT_REGEXP.test(digits)) {
-      return none2();
+      return none5();
     }
     const scale = offset - exp;
     const value3 = BigInt(digits);
     const normalizedScale = value3 === bigint03 ? scale : scale - trailingZeros(digits);
     if (scale > MAX_SCALE || normalizedScale < -MAX_SCALE) {
-      return none2();
+      return none5();
     }
     return some2(make7(value3, scale));
   };
   var format3 = (n) => {
-    const normalized = normalize(n);
+    const normalized = normalize2(n);
     if (Math.abs(normalized.scale) >= 16) {
       return toExponential(normalized);
     }
@@ -7873,7 +22096,7 @@ ${prefix}}`;
     if (isZero2(n)) {
       return "0e+0";
     }
-    const normalized = normalize(n);
+    const normalized = normalize2(n);
     const digits = `${normalized.value}`;
     const point = normalized.value < bigint03 ? 2 : 1;
     const head3 = digits.slice(0, point);
@@ -8176,7 +22399,7 @@ ${prefix}}`;
     fromFormData: () => fromFormData2,
     fromJsonString: () => fromJsonString2,
     fromURLSearchParams: () => fromURLSearchParams2,
-    instanceOf: () => instanceOf,
+    instanceOf: () => instanceOf2,
     is: () => is2,
     isAscii: () => isAscii,
     isBase64: () => isBase64,
@@ -8312,7 +22535,7 @@ ${prefix}}`;
   });
   var toNumber = (b) => {
     if (b > BigInt3(Number.MAX_SAFE_INTEGER) || b < BigInt3(Number.MIN_SAFE_INTEGER)) {
-      return none2();
+      return none5();
     }
     return some2(Number(b));
   };
@@ -8453,7 +22676,7 @@ ${prefix}}`;
 
   // vendor/effect/dist/Chunk.js
   var TypeId15 = "~effect/Chunk";
-  function copy(src, srcPos, dest, destPos, len) {
+  function copy2(src, srcPos, dest, destPos, len) {
     for (let i = srcPos; i < Math.min(src.length, srcPos + len); i++) {
       dest[destPos + i - srcPos] = src[i];
     }
@@ -8567,7 +22790,7 @@ ${prefix}}`;
   var copyToArray = (self, array2, initial2) => {
     switch (self.backing._tag) {
       case "IArray": {
-        copy(self.backing.array, 0, array2, initial2, self.length);
+        copy2(self.backing.array, 0, array2, initial2, self.length);
         break;
       }
       case "IConcat": {
@@ -8580,7 +22803,7 @@ ${prefix}}`;
         break;
       }
       case "ISlice": {
-        copy(toReadonlyArray(self.backing.chunk), self.backing.offset, array2, initial2, self.length);
+        copy2(toReadonlyArray(self.backing.chunk), self.backing.offset, array2, initial2, self.length);
         break;
       }
     }
@@ -8743,10 +22966,10 @@ ${prefix}}`;
       throw new TypeError(label === "object" ? "expected valid options object" : `"${label}" expected object, got type=${typeof value3}`);
     }
   };
-  function checkOpts(defaults, opts) {
-    aobject(defaults, "defaults");
+  function checkOpts(defaults2, opts) {
+    aobject(defaults2, "defaults");
     aobject(opts, "opts");
-    const merged = Object.assign(defaults, opts);
+    const merged = Object.assign(defaults2, opts);
     return merged;
   }
   function aexists(instance, checkFinished = true) {
@@ -8812,9 +23035,9 @@ ${prefix}}`;
     anumber(aadLength);
     abool(isLE2);
     const num = new Uint8Array(16);
-    const view = createView(num);
-    view.setBigUint64(0, BigInt(aadLength), isLE2);
-    view.setBigUint64(8, BigInt(dataLength), isLE2);
+    const view2 = createView(num);
+    view2.setBigUint64(0, BigInt(aadLength), isLE2);
+    view2.setBigUint64(8, BigInt(dataLength), isLE2);
     return num;
   }
   function isAligned32(bytes2) {
@@ -9402,33 +23625,33 @@ ${prefix}}`;
       this.reason = reason;
     }
   };
-  var webCryptoError = (module, method, algorithm, cause, onOperationError) => toCryptoError(module, method, `${module}.layerWebCrypto`, algorithm, cause, onOperationError);
-  var toCryptoError = (module, method, provider, algorithm, cause, onOperationError) => {
-    const reason = reasonFor(method, provider, algorithm, cause, onOperationError);
-    if (reason === void 0) throw cause;
+  var webCryptoError = (module, method, algorithm, cause2, onOperationError) => toCryptoError(module, method, `${module}.layerWebCrypto`, algorithm, cause2, onOperationError);
+  var toCryptoError = (module, method, provider, algorithm, cause2, onOperationError) => {
+    const reason = reasonFor(method, provider, algorithm, cause2, onOperationError);
+    if (reason === void 0) throw cause2;
     return new CryptoError({
       module,
       method,
       reason
     });
   };
-  var reasonFor = (method, provider, algorithm, cause, onOperationError) => {
-    if (cause instanceof Failure) return cause.reason;
-    switch (hasProperty(cause, "name") ? cause.name : void 0) {
+  var reasonFor = (method, provider, algorithm, cause2, onOperationError) => {
+    if (cause2 instanceof Failure) return cause2.reason;
+    switch (hasProperty(cause2, "name") ? cause2.name : void 0) {
       case "DataError":
         return new InvalidKey({
           description: "Invalid key data",
-          cause
+          cause: cause2
         });
       case "InvalidAccessError":
         return new InvalidKey({
           description: `The key cannot be used for ${method}`,
-          cause
+          cause: cause2
         });
       case "NotSupportedError":
         return new Unsupported({
           description: `${provider} does not provide ${algorithm}`,
-          cause
+          cause: cause2
         });
       case "OperationError":
         return onOperationError?.();
@@ -9436,7 +23659,7 @@ ${prefix}}`;
         return void 0;
     }
   };
-  var run = (module, method, algorithm, crypto, f, onError4 = (cause) => webCryptoError(module, method, algorithm, cause)) => suspend3(() => {
+  var run = (module, method, algorithm, crypto, f, onError4 = (cause2) => webCryptoError(module, method, algorithm, cause2)) => suspend3(() => {
     const subtle = crypto?.subtle;
     if (subtle === void 0) return die3(subtleUnavailable());
     return tryPromise2({
@@ -9444,7 +23667,7 @@ ${prefix}}`;
       catch: onError4
     });
   });
-  var runWithReference = (module, method, algorithm, f) => WebCrypto.use((crypto) => run(module, method, algorithm, crypto, f, (cause) => toCryptoError(module, method, "crypto.subtle", algorithm, cause)));
+  var runWithReference = (module, method, algorithm, f) => WebCrypto.use((crypto) => run(module, method, algorithm, crypto, f, (cause2) => toCryptoError(module, method, "crypto.subtle", algorithm, cause2)));
 
   // vendor/effect/dist/crypto/internal/key.js
   var MaterialId = /* @__PURE__ */ Symbol("~effect/crypto/Key/material");
@@ -9633,7 +23856,7 @@ ${prefix}}`;
           additionalData: options2.aad
         }
       };
-      return run("Aead", method, key5.algorithm.name, crypto, async (subtle) => new Uint8Array(await subtle[method](params2, await cryptoKeyFor(subtle, key5), data)), (cause) => webCryptoError("Aead", method, key5.algorithm.name, cause, method === "decrypt" ? () => new DecryptionFailed() : void 0));
+      return run("Aead", method, key5.algorithm.name, crypto, async (subtle) => new Uint8Array(await subtle[method](params2, await cryptoKeyFor(subtle, key5), data)), (cause2) => webCryptoError("Aead", method, key5.algorithm.name, cause2, method === "decrypt" ? () => new DecryptionFailed() : void 0));
     };
     const run7 = (method) => (key5, data, options2) => suspend3(() => {
       const failure3 = checkArguments(method, key5, data, options2);
@@ -9721,7 +23944,7 @@ ${prefix}}`;
       if (method === "decrypt" && cbc && (data.length === 0 || data.length % blockLength !== 0)) {
         return fail8(method, new DecryptionFailed());
       }
-      return run("Cipher", method, key5.algorithm.name, crypto, async (subtle) => new Uint8Array(await subtle[method](params(key5.algorithm, options.iv), await cryptoKeyFor(subtle, key5), data)), (cause) => webCryptoError("Cipher", method, key5.algorithm.name, cause, method === "decrypt" && cbc ? () => new DecryptionFailed() : void 0));
+      return run("Cipher", method, key5.algorithm.name, crypto, async (subtle) => new Uint8Array(await subtle[method](params(key5.algorithm, options.iv), await cryptoKeyFor(subtle, key5), data)), (cause2) => webCryptoError("Cipher", method, key5.algorithm.name, cause2, method === "decrypt" && cbc ? () => new DecryptionFailed() : void 0));
     });
     return Cipher.of({
       generateKey: (algorithm) => map7(random3.randomBytes(algorithm.keyLength), (bytes2) => makeBytes(KeyProto2, algorithm, bytes2)),
@@ -10046,12 +24269,12 @@ ${prefix}}`;
         result3[j + 2] = buffer2 & 255;
       }
       return succeed2(result3);
-    } catch (cause) {
+    } catch (cause2) {
       return fail2(new EncodingError({
         kind: "Decode",
         module: "Base64",
         input: stripped,
-        message: cause instanceof Error ? cause.message : "Invalid input"
+        message: cause2 instanceof Error ? cause2.message : "Invalid input"
       }));
     }
   };
@@ -10153,21 +24376,21 @@ ${prefix}}`;
     };
   };
   var readOnly = (bytes2, tag2) => {
-    const element = read(bytes2, 0);
-    return element !== void 0 && element.tag === tag2 && element.end === bytes2.length ? element : void 0;
+    const element2 = read(bytes2, 0);
+    return element2 !== void 0 && element2.tag === tag2 && element2.end === bytes2.length ? element2 : void 0;
   };
   var children = (bytes2, parent) => {
     const out = [];
     let offset = parent.start;
     while (offset < parent.end) {
-      const element = read(bytes2, offset, parent.end);
-      if (element === void 0) return void 0;
-      out.push(element);
-      offset = element.end;
+      const element2 = read(bytes2, offset, parent.end);
+      if (element2 === void 0) return void 0;
+      out.push(element2);
+      offset = element2.end;
     }
     return out;
   };
-  var slice = (bytes2, element) => bytes2.subarray(element.offset, element.end);
+  var slice = (bytes2, element2) => bytes2.subarray(element2.offset, element2.end);
   var length = (n) => n < 128 ? [n] : n < 256 ? [129, n] : n < 65536 ? [130, n >> 8, n & 255] : [131, n >> 16, n >> 8 & 255, n & 255];
   var encode4 = (tag2, ...contents) => {
     const size6 = contents.reduce((sum3, part) => sum3 + part.length, 0);
@@ -10270,13 +24493,13 @@ ${prefix}}`;
     return Mac.of({
       generateKey: (algorithm) => map7(random3.randomBytes(blockSizes[algorithm.hash.name]), (bytes2) => makeBytes(KeyProto3, algorithm, bytes2)),
       sign: (key5, data) => {
-        const tagOf = hmacTag(key5);
-        return tagOf !== void 0 ? sync3(() => tagOf(data)) : run("Mac", "sign", key5.algorithm.name, crypto, async (subtle) => new Uint8Array(await subtle.sign("HMAC", await cryptoKeyFor(subtle, key5), data)));
+        const tagOf2 = hmacTag(key5);
+        return tagOf2 !== void 0 ? sync3(() => tagOf2(data)) : run("Mac", "sign", key5.algorithm.name, crypto, async (subtle) => new Uint8Array(await subtle.sign("HMAC", await cryptoKeyFor(subtle, key5), data)));
       },
       // Both paths compare tags in constant time and reject other lengths.
       verify: (key5, tag2, data) => {
-        const tagOf = hmacTag(key5);
-        return tagOf !== void 0 ? sync3(() => timingSafeEqual(tagOf(data), tag2)) : run("Mac", "verify", key5.algorithm.name, crypto, async (subtle) => subtle.verify("HMAC", await cryptoKeyFor(subtle, key5), tag2, data));
+        const tagOf2 = hmacTag(key5);
+        return tagOf2 !== void 0 ? sync3(() => timingSafeEqual(tagOf2(data), tag2)) : run("Mac", "verify", key5.algorithm.name, crypto, async (subtle) => subtle.verify("HMAC", await cryptoKeyFor(subtle, key5), tag2, data));
       }
     });
   }));
@@ -10468,9 +24691,9 @@ ${lines.join("\n")}
       description: "Malformed SEC1 ECPrivateKey"
     };
     const outer = readOnly(sec1, sequence);
-    const fields = outer === void 0 ? void 0 : children(sec1, outer);
-    if (fields === void 0 || fields.length < 2) return malformed;
-    const [version, privateKey3, ...rest] = fields;
+    const fields2 = outer === void 0 ? void 0 : children(sec1, outer);
+    if (fields2 === void 0 || fields2.length < 2) return malformed;
+    const [version, privateKey3, ...rest] = fields2;
     if (version.tag !== integer || privateKey3.tag !== octetString) return malformed;
     const params2 = rest.find((field) => field.tag === 160);
     const point = rest.find((field) => field.tag === 161);
@@ -10490,15 +24713,15 @@ ${lines.join("\n")}
   };
   var checkEcPkcs8 = (pkcs8, curve) => {
     const outer = readOnly(pkcs8, sequence);
-    const fields = outer === void 0 ? void 0 : children(pkcs8, outer);
-    if (fields === void 0 || fields.length < 3) return void 0;
-    if (!equals3(slice(pkcs8, fields[1]), ecAlgorithm(curve))) {
+    const fields2 = outer === void 0 ? void 0 : children(pkcs8, outer);
+    if (fields2 === void 0 || fields2.length < 3) return void 0;
+    if (!equals3(slice(pkcs8, fields2[1]), ecAlgorithm(curve))) {
       return {
         reason: "InvalidKey",
         description: `Expected a ${curve} EC private key`
       };
     }
-    const octets = fields[2];
+    const octets = fields2[2];
     if (octets.tag !== octetString) return void 0;
     const inner = read(pkcs8, octets.start, octets.end);
     if (inner === void 0 || inner.tag !== sequence) return void 0;
@@ -10777,7 +25000,7 @@ ${lines.join("\n")}
     }
     return h;
   };
-  var Node = class {
+  var Node2 = class {
     canEdit(edit) {
       return this.edit === edit;
     }
@@ -10793,14 +25016,14 @@ ${lines.join("\n")}
       return h;
     }
   };
-  var EmptyNode = class extends Node {
+  var EmptyNode = class extends Node2 {
     _tag = "EmptyNode";
     edit = 0;
     get size() {
       return 0;
     }
     get(_shift, _hash, _key) {
-      return none2();
+      return none5();
     }
     has(_shift, _hash, _key) {
       return false;
@@ -10819,7 +25042,7 @@ ${lines.join("\n")}
       return 0;
     }
   };
-  var LeafNode = class _LeafNode extends Node {
+  var LeafNode = class _LeafNode extends Node2 {
     _tag = "LeafNode";
     edit;
     hash;
@@ -10839,7 +25062,7 @@ ${lines.join("\n")}
       if (this.hash === hash2 && equals(this.key, key5)) {
         return some2(this.value);
       }
-      return none2();
+      return none5();
     }
     has(_shift, hash2, key5) {
       return this.hash === hash2 && equals(this.key, key5);
@@ -10880,7 +25103,7 @@ ${lines.join("\n")}
       return entryHash2(this.key, this.value);
     }
   };
-  var CollisionNode = class _CollisionNode extends Node {
+  var CollisionNode = class _CollisionNode extends Node2 {
     _tag = "CollisionNode";
     edit;
     hash;
@@ -10896,14 +25119,14 @@ ${lines.join("\n")}
     }
     get(_shift, hash2, key5) {
       if (this.hash !== hash2) {
-        return none2();
+        return none5();
       }
       for (const [k, v] of this.entries) {
         if (equals(k, key5)) {
           return some2(v);
         }
       }
-      return none2();
+      return none5();
     }
     has(_shift, hash2, key5) {
       if (this.hash !== hash2) {
@@ -10957,8 +25180,8 @@ ${lines.join("\n")}
         return void 0;
       }
       if (this.entries.length === 2) {
-        const remaining = this.entries[idx === 0 ? 1 : 0];
-        return new LeafNode(edit, this.hash, remaining[0], remaining[1]);
+        const remaining2 = this.entries[idx === 0 ? 1 : 0];
+        return new LeafNode(edit, this.hash, remaining2[0], remaining2[1]);
       }
       if (this.canEdit(edit)) {
         this.entries.splice(idx, 1);
@@ -10977,7 +25200,7 @@ ${lines.join("\n")}
       return h;
     }
   };
-  var IndexedNode = class _IndexedNode extends Node {
+  var IndexedNode = class _IndexedNode extends Node2 {
     _tag = "IndexedNode";
     edit;
     _size;
@@ -10998,7 +25221,7 @@ ${lines.join("\n")}
     get(shift, hash2, key5) {
       const bit = bitpos(hash2, shift);
       if ((this.bitmap & bit) === 0) {
-        return none2();
+        return none5();
       }
       const idx = index(this.bitmap, bit);
       return this.children[idx].get(shift + SHIFT, hash2, key5);
@@ -11067,9 +25290,9 @@ ${lines.join("\n")}
           return void 0;
         }
         if (this.children.length === 2) {
-          const remaining = this.children[idx === 0 ? 1 : 0];
-          if (remaining._tag === "LeafNode") {
-            return remaining;
+          const remaining2 = this.children[idx === 0 ? 1 : 0];
+          if (remaining2._tag === "LeafNode") {
+            return remaining2;
           }
         }
         if (this.canEdit(edit)) {
@@ -11107,16 +25330,16 @@ ${lines.join("\n")}
       return childrenHash(this.children);
     }
   };
-  var ArrayNode = class _ArrayNode extends Node {
+  var ArrayNode = class _ArrayNode extends Node2 {
     _tag = "ArrayNode";
     edit;
     _size;
     count;
     children;
-    constructor(edit, count2, children3) {
+    constructor(edit, count3, children3) {
       super();
       this.edit = edit;
-      this.count = count2;
+      this.count = count3;
       this.children = children3;
     }
     get size() {
@@ -11128,7 +25351,7 @@ ${lines.join("\n")}
     get(shift, hash2, key5) {
       const idx = mask(hash2, shift);
       const child = this.children[idx];
-      return child ? child.get(shift + SHIFT, hash2, key5) : none2();
+      return child ? child.get(shift + SHIFT, hash2, key5) : none5();
     }
     has(shift, hash2, key5) {
       const idx = mask(hash2, shift);
@@ -11455,11 +25678,11 @@ ${lines.join("\n")}
      * @stability unstable
      * @since 4.0.0
      */
-    static fromReason(reason, cause) {
+    static fromReason(reason, cause2) {
       return new _CookiesError({
         reason: new CookiesErrorReason({
           _tag: reason,
-          cause
+          cause: cause2
         })
       });
     }
@@ -11569,7 +25792,7 @@ ${lines.join("\n")}
           if (value4 === void 0 || !maxAgeRegExp.test(value4)) {
             break;
           }
-          options.maxAge = seconds(parseInt(value4, 10));
+          options.maxAge = seconds2(parseInt(value4, 10));
           break;
         }
         case "path": {
@@ -11840,8 +26063,8 @@ ${lines.join("\n")}
       value: TypeId22
     },
     [symbolRedactable]: {
-      value(context3) {
-        return redact2(this, get(context3, CurrentRedactedNames));
+      value(context4) {
+        return redact2(this, get(context4, CurrentRedactedNames));
       }
     },
     toJSON: {
@@ -12016,8 +26239,8 @@ ${lines.join("\n")}
   var parseRetryAfter = (input) => {
     const trimmed = input.trim();
     if (wholeSeconds.test(trimmed)) {
-      const seconds2 = Number(trimmed);
-      const duration = Number.isSafeInteger(seconds2 * 1e3) ? seconds(seconds2) : nanos(BigInt(trimmed) * nanosPerSecond);
+      const seconds3 = Number(trimmed);
+      const duration = Number.isSafeInteger(seconds3 * 1e3) ? seconds2(seconds3) : nanos(BigInt(trimmed) * nanosPerSecond);
       return succeed2({
         _tag: "Duration",
         duration
@@ -12042,7 +26265,7 @@ ${lines.join("\n")}
       if (end2 === -1) break;
       const target = input.slice(i + 1, end2);
       i = end2 + 1;
-      const plain3 = /* @__PURE__ */ new Map();
+      const plain4 = /* @__PURE__ */ new Map();
       const extended = /* @__PURE__ */ new Map();
       while (true) {
         skipWhitespace();
@@ -12074,19 +26297,19 @@ ${lines.join("\n")}
         if (name2.length > 1 && name2.endsWith("*")) {
           const baseName = name2.slice(0, -1);
           if (!extended.has(baseName)) extended.set(baseName, decodeExtValue(paramValue));
-        } else if (name2 !== "" && !plain3.has(name2)) {
-          plain3.set(name2, paramValue);
+        } else if (name2 !== "" && !plain4.has(name2)) {
+          plain4.set(name2, paramValue);
         }
       }
-      const rel = plain3.get("rel");
+      const rel = plain4.get("rel");
       for (const [name2, decoded] of extended) {
-        if (decoded !== void 0) plain3.set(name2, decoded);
+        if (decoded !== void 0) plain4.set(name2, decoded);
       }
-      plain3.delete("rel");
+      plain4.delete("rel");
       links.push({
         target,
         rel: rel?.toLowerCase().split(/[ \t]+/).filter(isNonEmpty) ?? [],
-        params: Object.fromEntries(plain3)
+        params: Object.fromEntries(plain4)
       });
     }
     return links;
@@ -12120,10 +26343,10 @@ ${lines.join("\n")}
     [Symbol.iterator]() {
       return this.params[Symbol.iterator]();
     },
-    [symbolRedactable](context3) {
+    [symbolRedactable](context4) {
       return {
         _id: "UrlParams",
-        params: Object.fromEntries(redact3(this, get(context3, CurrentRedactedNames2)))
+        params: Object.fromEntries(redact3(this, get(context4, CurrentRedactedNames2)))
       };
     },
     toJSON() {
@@ -12329,7 +26552,7 @@ ${lines.join("\n")}
     }
     graph.nextNodeIndex = snapshot2.nodes.length === 0 ? 0 : snapshot2.nodes[snapshot2.nodes.length - 1].index + 1;
     graph.nextEdgeIndex = snapshot2.edges.length === 0 ? 0 : snapshot2.edges[snapshot2.edges.length - 1].index + 1;
-    graph.acyclic = none2();
+    graph.acyclic = none5();
     return graph;
   };
 
@@ -12363,7 +26586,7 @@ ${lines.join("\n")}
     [missing]: true
   });
   var isSameExit = (result3) => result3[missing] === true;
-  var toOption2 = (value3) => value3 === missing ? none2() : some2(value3);
+  var toOption2 = (value3) => value3 === missing ? none5() : some2(value3);
   var fromOptionExit = (option3) => option3._tag === "None" ? missingExit : succeed7(option3.value);
 
   // vendor/effect/dist/SchemaIssue.js
@@ -12689,9 +26912,9 @@ ${lines.join("\n")}
   }
 
   // vendor/effect/dist/internal/schema/cause.js
-  function getSchemaIssue(cause) {
+  function getSchemaIssue(cause2) {
     let issue2;
-    for (const reason of cause.reasons) {
+    for (const reason of cause2.reasons) {
       if (!isFailReason2(reason) || !isIssue(reason.error)) {
         return void 0;
       }
@@ -12699,18 +26922,18 @@ ${lines.join("\n")}
     }
     return issue2;
   }
-  function getSchemaIssueOrThrow(cause, message) {
-    const issue2 = getSchemaIssue(cause);
+  function getSchemaIssueOrThrow(cause2, message) {
+    const issue2 = getSchemaIssue(cause2);
     if (issue2 === void 0) {
       throw new Error(message, {
-        cause
+        cause: cause2
       });
     }
     return issue2;
   }
 
   // vendor/effect/dist/SchemaGetter.js
-  var makeGetter = (fields) => Object.assign(Object.create(Prototype), fields);
+  var makeGetter = (fields2) => Object.assign(Object.create(Prototype), fields2);
   function fail9(f) {
     return transformOptionalEffect((oe, options) => fail5(f(oe, options)));
   }
@@ -12754,7 +26977,7 @@ ${lines.join("\n")}
     });
   }
   function omit() {
-    return transformOptional(() => none2());
+    return transformOptional(() => none5());
   }
   function withDefault(defaultValue) {
     return transformOptionalEffect((o) => {
@@ -12948,8 +27171,8 @@ ${lines.join("\n")}
             assignProperty(cur, token, value3);
           }
         } else {
-          const next2 = tokens[i + 1];
-          const shouldBeArray = typeof next2 === "number" || next2 === "";
+          const next3 = tokens[i + 1];
+          const shouldBeArray = typeof next3 === "number" || next3 === "";
           if (containers.has(current2) && indexed.has(current2) === shouldBeArray) {
             cur = current2;
           } else {
@@ -13258,11 +27481,11 @@ ${lines.join("\n")}
     checks;
     encoding;
     context;
-    constructor(annotations = void 0, checks = void 0, encoding = void 0, context3 = void 0) {
+    constructor(annotations = void 0, checks = void 0, encoding = void 0, context4 = void 0) {
       this.annotations = annotations;
       this.checks = checks;
       this.encoding = encoding;
-      this.context = context3;
+      this.context = context4;
     }
     toString() {
       return `<${this._tag}>`;
@@ -13278,8 +27501,8 @@ ${lines.join("\n")}
      * differently when encoding. `undefined` reuses `run`.
      */
     encodingRun;
-    constructor(typeParameters, run7, annotations, checks, encoding, context3, encodingChecks, encodingRun) {
-      super(annotations, checks, encoding, context3);
+    constructor(typeParameters, run7, annotations, checks, encoding, context4, encodingChecks, encodingRun) {
+      super(annotations, checks, encoding, context4);
       this.typeParameters = typeParameters;
       this.run = run7;
       this.encodingChecks = encodingChecks;
@@ -13414,8 +27637,8 @@ ${lines.join("\n")}
   var Enum = class extends ASTNodeImpl {
     _tag = "Enum";
     enums;
-    constructor(enums, annotations, checks, encoding, context3) {
-      super(annotations, checks, encoding, context3);
+    constructor(enums, annotations, checks, encoding, context4) {
+      super(annotations, checks, encoding, context4);
       for (const [, value3] of enums) {
         if (typeof value3 === "number" && !globalThis.Number.isFinite(value3)) {
           throw new Error(`A numeric enum value must be finite, got ${format(value3)}`);
@@ -13489,8 +27712,8 @@ ${lines.join("\n")}
     literals;
     /** @internal */
     suffixLengths;
-    constructor(parts2, annotations, checks, encoding, context3) {
-      super(annotations, checks, encoding, context3);
+    constructor(parts2, annotations, checks, encoding, context4) {
+      super(annotations, checks, encoding, context4);
       const encodedParts = [];
       const literals = [];
       const validated = /* @__PURE__ */ new Set();
@@ -13538,15 +27761,15 @@ ${lines.join("\n")}
     }
   };
   function templateLiteralParser(parts2) {
-    const normalize2 = memoize((encoded) => {
+    const normalize3 = memoize((encoded) => {
       if (encoded._tag !== "Union") return encoded;
-      const types = mapOrSame(encoded.types, normalize2);
+      const types = mapOrSame(encoded.types, normalize3);
       return (encoded.options?.mode ?? "anyOf") === "anyOf" && types === encoded.types ? encoded : new Union(types, encoded.options === void 0 ? void 0 : {
         ...encoded.options,
         mode: "anyOf"
       }, encoded.annotations, encoded.checks, void 0, encoded.context);
     });
-    const template = new TemplateLiteral(parts2.map((part) => normalize2(toEncoded(part))));
+    const template = new TemplateLiteral(parts2.map((part) => normalize3(toEncoded(part))));
     const tuple2 = new Arrays(false, parts2.map(partFromString), []);
     return decodeTo(template, tuple2, templateLiteralTransformation(template));
   }
@@ -13562,8 +27785,8 @@ ${lines.join("\n")}
   var UniqueSymbol = class extends ASTNodeImpl {
     _tag = "UniqueSymbol";
     symbol;
-    constructor(symbol4, annotations, checks, encoding, context3) {
-      super(annotations, checks, encoding, context3);
+    constructor(symbol4, annotations, checks, encoding, context4) {
+      super(annotations, checks, encoding, context4);
       this.symbol = symbol4;
     }
     /** @internal */
@@ -13583,8 +27806,8 @@ ${lines.join("\n")}
   var Literal = class extends ASTNodeImpl {
     _tag = "Literal";
     literal;
-    constructor(literal, annotations, checks, encoding, context3) {
-      super(annotations, checks, encoding, context3);
+    constructor(literal, annotations, checks, encoding, context4) {
+      super(annotations, checks, encoding, context4);
       if (typeof literal === "number" && !globalThis.Number.isFinite(literal)) {
         throw new Error(`A numeric literal must be finite, got ${format(literal)}`);
       }
@@ -13737,15 +27960,15 @@ ${lines.join("\n")}
     elements;
     rest;
     encodingChecks;
-    constructor(isMutable2, elements, rest, annotations, checks, encoding, context3, encodingChecks) {
-      super(annotations, checks, encoding, context3);
+    constructor(isMutable2, elements2, rest, annotations, checks, encoding, context4, encodingChecks) {
+      super(annotations, checks, encoding, context4);
       this.isMutable = isMutable2;
-      this.elements = elements;
+      this.elements = elements2;
       this.rest = rest;
       this.encodingChecks = encodingChecks;
       let hasOptional = false;
-      for (let i = 0; i < elements.length; i++) {
-        if (isOptional(elements[i])) {
+      for (let i = 0; i < elements2.length; i++) {
+        if (isOptional(elements2[i])) {
           hasOptional = true;
         } else if (hasOptional) {
           throw new Error("A required element cannot follow an optional element. ts(1257)");
@@ -13763,13 +27986,13 @@ ${lines.join("\n")}
     /** @internal */
     getParser(compile2, compileField2 = compile2) {
       const ast = this;
-      let elements;
+      let elements2;
       let rest;
       const elementLen = ast.elements.length;
       const tailLen = Math.max(0, ast.rest.length - 1);
       function getParser(tailThreshold, index2) {
         if (index2 < elementLen) {
-          return elements[index2];
+          return elements2[index2];
         } else if (index2 >= tailThreshold) {
           return rest[index2 - tailThreshold + 1];
         }
@@ -13831,8 +28054,8 @@ ${lines.join("\n")}
           if (!Array.isArray(input)) {
             return fail5(new InvalidType(ast, input, options));
           }
-          if (!elements) {
-            elements = ast.elements.map((ast2) => ({
+          if (!elements2) {
+            elements2 = ast.elements.map((ast2) => ({
               ast: ast2,
               parser: compileField2(ast2)
             }));
@@ -13848,9 +28071,9 @@ ${lines.join("\n")}
       };
     }
     _rebuild(recur2, checks, encodingChecks) {
-      const elements = mapOrSame(this.elements, recur2);
+      const elements2 = mapOrSame(this.elements, recur2);
       const rest = mapOrSame(this.rest, recur2);
-      return elements === this.elements && rest === this.rest && checks === this.checks && encodingChecks === this.encodingChecks ? this : new Arrays(this.isMutable, elements, rest, this.annotations, checks, void 0, this.context, encodingChecks);
+      return elements2 === this.elements && rest === this.rest && checks === this.checks && encodingChecks === this.encodingChecks ? this : new Arrays(this.isMutable, elements2, rest, this.annotations, checks, void 0, this.context, encodingChecks);
     }
     /** @internal */
     recur(recur2) {
@@ -13987,8 +28210,8 @@ ${lines.join("\n")}
     propertySignatures;
     indexSignatures;
     encodingChecks;
-    constructor(propertySignatures, indexSignatures, annotations, checks, encoding, context3, encodingChecks) {
-      super(annotations, checks, encoding, context3);
+    constructor(propertySignatures, indexSignatures, annotations, checks, encoding, context4, encodingChecks) {
+      super(annotations, checks, encoding, context4);
       this.propertySignatures = propertySignatures;
       this.indexSignatures = indexSignatures;
       this.encodingChecks = encodingChecks;
@@ -14143,9 +28366,9 @@ ${lines.join("\n")}
       };
       if (indexCount) return makeFallback();
       let fallback;
-      const resume = (snapshot2, index2, pending3) => {
+      const resume = (snapshot2, index2, pending5) => {
         const property = properties2[index2];
-        return flatMap5(exit2(pending3), (exit3) => {
+        return flatMap5(exit2(pending5), (exit3) => {
           const state = {
             ...snapshot2,
             out: {
@@ -14266,16 +28489,16 @@ ${lines.join("\n")}
     if (!b) return a;
     return [...a, ...b];
   }
-  function struct(fields, checks, annotations) {
-    return new Objects(ownEnumerableKeys(fields).map((key5) => {
-      return new PropertySignature(key5, fields[key5].ast);
+  function struct(fields2, checks, annotations) {
+    return new Objects(ownEnumerableKeys(fields2).map((key5) => {
+      return new PropertySignature(key5, fields2[key5].ast);
     }), [], annotations, checks);
   }
   function getAST(self) {
     return self.ast;
   }
-  function tuple(elements, checks = void 0) {
-    return new Arrays(false, elements.map((e) => e.ast), [], void 0, checks);
+  function tuple(elements2, checks = void 0) {
+    return new Arrays(false, elements2.map((e) => e.ast), [], void 0, checks);
   }
   function union3(members, options, checks) {
     return new Union(members.map(getAST), options, void 0, checks);
@@ -14467,15 +28690,15 @@ ${lines.join("\n")}
       index2 = (input) => literalCandidates.get(input) ?? emptyCandidates;
     } else if (bySentinel?.size === 1 && !otherwise) {
       const [key5, [byValue]] = bySentinel.entries().next().value;
-      const candidates = /* @__PURE__ */ new Map();
+      const candidates2 = /* @__PURE__ */ new Map();
       for (const [literal, indexes] of byValue) {
-        candidates.set(literal, Object.freeze(Array.from(indexes)));
+        candidates2.set(literal, Object.freeze(Array.from(indexes)));
       }
       const all3 = Object.freeze(types.map((_, i) => i));
       index2 = (input, isConstructor) => {
         if (isObjectKeyword(input)) {
           const value3 = hasPropertySignature(input, key5) ? input[key5] : void 0;
-          if (value3 !== void 0) return candidates.get(value3) ?? emptyCandidates;
+          if (value3 !== void 0) return candidates2.get(value3) ?? emptyCandidates;
           if (isConstructor) return all3;
         }
         return emptyCandidates;
@@ -14544,8 +28767,8 @@ ${lines.join("\n")}
     types;
     options;
     encodingChecks;
-    constructor(types, options, annotations, checks, encoding, context3, encodingChecks) {
-      super(annotations, checks, encoding, context3);
+    constructor(types, options, annotations, checks, encoding, context4, encodingChecks) {
+      super(annotations, checks, encoding, context4);
       this.types = types;
       this.options = options;
       this.encodingChecks = encodingChecks;
@@ -14561,16 +28784,16 @@ ${lines.join("\n")}
         if (input === missing) {
           return missingExit;
         }
-        const candidates = (index2 ??= getCandidateIndex(ast.types))(input, isConstructor);
-        if (candidates.length === 0) {
+        const candidates2 = (index2 ??= getCandidateIndex(ast.types))(input, isConstructor);
+        if (candidates2.length === 0) {
           return fail5(new AnyOf(ast, [], input, options));
         }
-        if (candidates.length === 1) {
-          const result3 = parser(candidates[0])(input, options);
+        if (candidates2.length === 1) {
+          const result3 = parser(candidates2[0])(input, options);
           if (result3._tag === "Success") return result3;
           return effectIsExit(result3) ? failSingleUnionCandidate(ast, result3.cause, input, options) : catchSingleUnionCandidate(ast, result3, input, options);
         }
-        return parseUnionCandidates(ast, parser, candidates, input, options);
+        return parseUnionCandidates(ast, parser, candidates2, input, options);
       };
     }
     _rebuild(recur2, checks, encodingChecks) {
@@ -14621,15 +28844,15 @@ ${lines.join("\n")}
       return Array.from(new Set(types)).join(" | ");
     }
   };
-  function failSingleUnionCandidate(ast, cause, input, options) {
-    const issue2 = getSchemaIssue(cause);
-    if (!issue2) return failCause2(cause);
+  function failSingleUnionCandidate(ast, cause2, input, options) {
+    const issue2 = getSchemaIssue(cause2);
+    if (!issue2) return failCause2(cause2);
     return fail4(new AnyOf(ast, [issue2], input, options));
   }
   function catchSingleUnionCandidate(ast, result3, input, options) {
-    return catchCause3(result3, (cause) => failSingleUnionCandidate(ast, cause, input, options));
+    return catchCause3(result3, (cause2) => failSingleUnionCandidate(ast, cause2, input, options));
   }
-  function parseUnionCandidates(ast, parser, candidates, input, options) {
+  function parseUnionCandidates(ast, parser, candidates2, input, options) {
     const state = {
       ast,
       parser,
@@ -14639,7 +28862,7 @@ ${lines.join("\n")}
       issues: void 0,
       options
     };
-    const eff = parseUnion(state, candidates);
+    const eff = parseUnion(state, candidates2);
     if (!eff) {
       if (state.out) return state.out;
       return fail5(new AnyOf(ast, state.issues ?? [], input, options));
@@ -14647,7 +28870,7 @@ ${lines.join("\n")}
     if (effectIsExit(eff)) return resumeUnion(eff, state);
     let first2 = true;
     return suspend3(() => {
-      if (!first2) return parseUnionCandidates(ast, parser, candidates, input, options);
+      if (!first2) return parseUnionCandidates(ast, parser, candidates2, input, options);
       first2 = false;
       return resumeUnion(eff, state);
     });
@@ -14694,11 +28917,11 @@ ${lines.join("\n")}
   var Suspend = class extends ASTNodeImpl {
     _tag = "Suspend";
     thunk;
-    constructor(thunk, annotations, checks, encoding, context3) {
+    constructor(thunk, annotations, checks, encoding, context4) {
       if (checks) {
         throw new Error("Cannot add checks to Suspend");
       }
-      super(annotations, void 0, encoding, context3);
+      super(annotations, void 0, encoding, context4);
       let ast;
       this.thunk = () => ast ??= thunk();
     }
@@ -14792,14 +29015,14 @@ ${lines.join("\n")}
   var finite = /* @__PURE__ */ appendChecks(number2, [/* @__PURE__ */ isFinite2()]);
   var numberToJson = /* @__PURE__ */ new Link(/* @__PURE__ */ new Union([finite, nonFiniteLiterals]), /* @__PURE__ */ new Transformation(/* @__PURE__ */ Number4(), /* @__PURE__ */ transform((n) => globalThis.Number.isFinite(n) ? n : globalThis.String(n))));
   function isPattern(regExp, annotations) {
-    const copy3 = new globalThis.RegExp(regExp);
+    const copy4 = new globalThis.RegExp(regExp);
     const payload = {
-      source: copy3.source,
-      flags: copy3.flags
+      source: copy4.source,
+      flags: copy4.flags
     };
     return makeFilter((s) => {
-      copy3.lastIndex = 0;
-      return copy3.test(s);
+      copy4.lastIndex = 0;
+      return copy4.test(s);
     }, {
       expected: `a string matching the RegExp ${payload.source}`,
       representation: {
@@ -14816,7 +29039,7 @@ ${lines.join("\n")}
     });
   }
   var bodyOwners = /* @__PURE__ */ new WeakMap();
-  function copy2(ast, changes) {
+  function copy3(ast, changes) {
     const out = Object.assign(Object.create(Object.getPrototypeOf(ast)), ast, changes);
     if (Reflect.ownKeys(changes).every((key5) => key5 === "context" || key5 === "encoding")) {
       bodyOwners.set(out, getContextOwner(ast));
@@ -14827,27 +29050,27 @@ ${lines.join("\n")}
     const existing = bodyOwners.get(ast);
     if (existing !== void 0) return existing;
     if (ast.encoding === void 0) return ast;
-    const owner = Object.assign(Object.create(Object.getPrototypeOf(ast)), ast, {
+    const owner2 = Object.assign(Object.create(Object.getPrototypeOf(ast)), ast, {
       encoding: void 0
     });
-    bodyOwners.set(ast, owner);
-    return owner;
+    bodyOwners.set(ast, owner2);
+    return owner2;
   }
   function replaceEncoding(ast, encoding) {
-    return ast.encoding === encoding ? ast : copy2(ast, {
+    return ast.encoding === encoding ? ast : copy3(ast, {
       encoding
     });
   }
-  function replaceContext(ast, context3) {
-    if (ast.context === context3) {
+  function replaceContext(ast, context4) {
+    if (ast.context === context4) {
       return ast;
     }
-    const owner = getContextOwner(ast);
-    if (owner.context === context3 && owner.encoding === ast.encoding) {
-      return owner;
+    const owner2 = getContextOwner(ast);
+    if (owner2.context === context4 && owner2.encoding === ast.encoding) {
+      return owner2;
     }
-    return copy2(ast, {
-      context: context3
+    return copy3(ast, {
+      context: context4
     });
   }
   function getLastEncoding(ast) {
@@ -14858,7 +29081,7 @@ ${lines.join("\n")}
       const last = ast.checks[ast.checks.length - 1];
       return replaceChecks(ast, append(ast.checks.slice(0, -1), last.annotate(annotations)));
     }
-    return copy2(ast, {
+    return copy3(ast, {
       annotations: {
         ...ast.annotations,
         ...annotations
@@ -14872,7 +29095,7 @@ ${lines.join("\n")}
     if (ast.checks === checks) {
       return ast;
     }
-    return copy2(ast, {
+    return copy3(ast, {
       checks
     });
   }
@@ -14892,8 +29115,8 @@ ${lines.join("\n")}
   function applyToLastLink(f) {
     return (ast) => ast.encoding ? replaceEncoding(ast, updateLastLink(ast.encoding, f)) : ast;
   }
-  function replaceContextLastLink(ast, context3) {
-    return applyToLastLink((ast2) => replaceContext(ast2, context3))(ast);
+  function replaceContextLastLink(ast, context4) {
+    return applyToLastLink((ast2) => replaceContext(ast2, context4))(ast);
   }
   function applyToSelfOrLastLinkEncoding(f) {
     function out(ast) {
@@ -14939,26 +29162,26 @@ ${lines.join("\n")}
     return out ?? as3;
   }
   function annotateKey(ast, annotations) {
-    const context3 = ast.context ? new Context(ast.context.isOptional, ast.context.isMutable, ast.context.constructorDefault, {
+    const context4 = ast.context ? new Context(ast.context.isOptional, ast.context.isMutable, ast.context.constructorDefault, {
       ...ast.context.annotations,
       ...annotations
     }) : new Context(false, false, void 0, annotations);
-    return replaceContext(ast, context3);
+    return replaceContext(ast, context4);
   }
   var optionalKey = /* @__PURE__ */ memoizeIdempotent((ast) => {
-    const context3 = ast.context ? ast.context.isOptional === false ? new Context(true, ast.context.isMutable, ast.context.constructorDefault, ast.context.annotations) : ast.context : new Context(true, false);
-    return optionalKeyLastLink(replaceContext(ast, context3));
+    const context4 = ast.context ? ast.context.isOptional === false ? new Context(true, ast.context.isMutable, ast.context.constructorDefault, ast.context.annotations) : ast.context : new Context(true, false);
+    return optionalKeyLastLink(replaceContext(ast, context4));
   });
   var optionalKeyLastLink = /* @__PURE__ */ applyToLastLink(optionalKey);
   var optional = /* @__PURE__ */ memoize((ast) => optionalKey(new Union([ast, undefined_3])));
   var mutableKey = /* @__PURE__ */ memoizeIdempotent((ast) => {
-    const context3 = ast.context ? ast.context.isMutable === false ? new Context(ast.context.isOptional, true, ast.context.constructorDefault, ast.context.annotations) : ast.context : new Context(false, true);
-    return mutableKeyLastLink(replaceContext(ast, context3));
+    const context4 = ast.context ? ast.context.isMutable === false ? new Context(ast.context.isOptional, true, ast.context.constructorDefault, ast.context.annotations) : ast.context : new Context(false, true);
+    return mutableKeyLastLink(replaceContext(ast, context4));
   });
   var mutableKeyLastLink = /* @__PURE__ */ applyToLastLink(mutableKey);
   function withConstructorDefault(ast, defaultValue) {
-    const context3 = ast.context ? new Context(ast.context.isOptional, ast.context.isMutable, defaultValue, ast.context.annotations) : new Context(false, false, defaultValue);
-    return replaceContext(ast, context3);
+    const context4 = ast.context ? new Context(ast.context.isOptional, ast.context.isMutable, defaultValue, ast.context.annotations) : new Context(false, false, defaultValue);
+    return replaceContext(ast, context4);
   }
   function decodeTo(from, to, transformation) {
     return appendTransformation(from, transformation, to);
@@ -15038,15 +29261,15 @@ ${lines.join("\n")}
     return preserve;
   }
   var toType = /* @__PURE__ */ memoizeIdempotent((ast) => {
-    const owner = getContextOwner(ast);
-    if (owner !== ast) {
-      const type2 = toType(owner);
-      return type2 === owner && ast.encoding === void 0 ? ast : replaceContext(type2, ast.context);
+    const owner2 = getContextOwner(ast);
+    if (owner2 !== ast) {
+      const type2 = toType(owner2);
+      return type2 === owner2 && ast.encoding === void 0 ? ast : replaceContext(type2, ast.context);
     }
     const type = "recur" in ast ? ast.recur(toType) : ast;
     if ("encodingChecks" in type && type.encodingChecks) {
       const checks = canPreserveEncodingChecks(ast) ? type.encodingChecks : isArrays(type) || isObjects(type) || isDeclaration(type) && type.typeParameters.length > 0 ? extractStructuralChecks(type.encodingChecks) : void 0;
-      return copy2(type, {
+      return copy3(type, {
         encodingChecks: void 0,
         // Match parsing order and preserve annotation precedence for decoded checks.
         checks: combineChecks(checks, type.checks)
@@ -15076,10 +29299,10 @@ ${lines.join("\n")}
     if (ast.encoding) {
       return flipEncoding(ast, ast.encoding);
     }
-    const owner = getContextOwner(ast);
-    if (owner !== ast) {
-      const flipped = flip3(owner);
-      return flipped === owner ? ast : replaceContext(flipped, ast.context);
+    const owner2 = getContextOwner(ast);
+    if (owner2 !== ast) {
+      const flipped = flip3(owner2);
+      return flipped === owner2 ? ast : replaceContext(flipped, ast.context);
     }
     return "flip" in ast ? ast.flip(flip3) : "recur" in ast ? ast.recur(flip3) : ast;
   });
@@ -15400,7 +29623,7 @@ ${lines.join("\n")}
     }
   }
   var fromOptionalEffect = (effect2) => flatMapEager2(effect2, fromOptionExit);
-  var wrapEncoding = (ast, input, options, effect2) => catchCause3(effect2, (cause) => failCauseSync2(() => map6(cause, (issue2) => new Encoding(ast, issue2, input, options))));
+  var wrapEncoding = (ast, input, options, effect2) => catchCause3(effect2, (cause2) => failCauseSync2(() => map6(cause2, (issue2) => new Encoding(ast, issue2, input, options))));
   function makeConstructorParser(descriptor, compile2) {
     const transform3 = compileTransformation(descriptor.link.transformation);
     let sourceParser;
@@ -15508,13 +29731,13 @@ ${lines.join("\n")}
       for (let i = links.length - 1; i >= 0; i--) {
         result3 = transformations[i](result3, current2, options);
         if (i !== 0) {
-          const next2 = parsers[i - 1];
+          const next3 = parsers[i - 1];
           if (result3._tag === "Success") {
             current2 = result3[args];
-            result3 = next2(current2, options);
+            result3 = next3(current2, options);
           } else {
             result3 = flatMapEager2(result3, (value3) => {
-              const nextResult = next2(value3, options);
+              const nextResult = next3(value3, options);
               return isSameExit(nextResult) ? succeed7(value3) : nextResult;
             });
           }
@@ -15651,7 +29874,7 @@ ${lines.join("\n")}
         return some2(exit3.value);
       }
       getSchemaIssueOrThrow(exit3.cause, "Option adapter can only return none for schema issues");
-      return none2();
+      return none5();
     };
   }
   function make16(schema) {
@@ -15805,7 +30028,7 @@ ${lines.join("\n")}
         return some2(exit3.value);
       }
       getSchemaIssueOrThrow(exit3.cause, "Option adapter can only return none for schema issues");
-      return none2();
+      return none5();
     };
   }
   function asResult(parser) {
@@ -15903,9 +30126,9 @@ ${lines.join("\n")}
       return constructSync(entry, input, options);
     }
     if (descriptor.isConstructed(input)) return input;
-    const fields = constructSync((entry.resolve ?? resolve2)(descriptor.link.to), input, options);
+    const fields2 = constructSync((entry.resolve ?? resolve2)(descriptor.link.to), input, options);
     try {
-      return construct(fields);
+      return construct(fields2);
     } catch (error) {
       throwConstructorDefect(error);
     }
@@ -16095,7 +30318,7 @@ ${lines.join("\n")}
   }
   function runConverter(adapter, options, use) {
     const locations = /* @__PURE__ */ new Map();
-    const references = [];
+    const references2 = [];
     let rootUri = ROOT_URI;
     function convert(root, sourcePath = [], targetPath = []) {
       if (sourcePath.length === 0 && options?.trackIds) {
@@ -16109,7 +30332,7 @@ ${lines.join("\n")}
       });
     }
     function finish2() {
-      for (const [out2, value3, sourceResource] of references) {
+      for (const [out2, value3, sourceResource] of references2) {
         let reference = value3;
         const resolved = resolveUrl(value3, sourceResource);
         if (resolved !== void 0) {
@@ -16147,7 +30370,7 @@ ${lines.join("\n")}
       }
       recordLocations(sourcePath, targetPath, currentResourceScope);
       const currentResource = currentResourceScope.uri;
-      const context3 = {
+      const context4 = {
         isDocumentRoot: sourcePath.length === 0,
         schema(value3, sourceKey, targetKey = sourceKey) {
           return loop(value3, [...sourcePath, sourceKey], [...targetPath, targetKey], currentResourceScope);
@@ -16164,13 +30387,13 @@ ${lines.join("\n")}
         },
         reference(out2, value3) {
           if (typeof value3 === "string") {
-            references.push([out2, value3, currentResource]);
+            references2.push([out2, value3, currentResource]);
           } else {
             assignProperty(out2, "$ref", value3);
           }
         }
       };
-      return adapter(node, context3);
+      return adapter(node, context4);
     }
     function getResourceId(schema) {
       return options?.ignoreRefSiblings === true && typeof schema.$ref === "string" ? void 0 : schema.$id;
@@ -16215,11 +30438,11 @@ ${lines.join("\n")}
   var SCHEMA_MAP_KEYWORDS = /* @__PURE__ */ new Set(["properties", "patternProperties"]);
   var SCHEMA_ARRAY_KEYWORDS = /* @__PURE__ */ new Set(["allOf", "anyOf", "oneOf"]);
   var JSON_SCHEMA_SINGLE_KEYWORDS = /* @__PURE__ */ new Set(["not", "additionalProperties", "propertyNames", "contains", "if", "then", "else", "contentSchema"]);
-  function convertSubschemaKeyword(out, key5, value3, context3, singleKeywords, mapKeywords = SCHEMA_MAP_KEYWORDS) {
+  function convertSubschemaKeyword(out, key5, value3, context4, singleKeywords, mapKeywords = SCHEMA_MAP_KEYWORDS) {
     let converted;
-    if (mapKeywords.has(key5)) converted = context3.schemaMap(value3, key5);
-    else if (SCHEMA_ARRAY_KEYWORDS.has(key5)) converted = context3.schemaArray(value3, key5);
-    else if (singleKeywords.has(key5)) converted = context3.schema(value3, key5);
+    if (mapKeywords.has(key5)) converted = context4.schemaMap(value3, key5);
+    else if (SCHEMA_ARRAY_KEYWORDS.has(key5)) converted = context4.schemaArray(value3, key5);
+    else if (singleKeywords.has(key5)) converted = context4.schema(value3, key5);
     else return false;
     assignProperty(out, key5, converted);
     return true;
@@ -16240,14 +30463,14 @@ ${lines.join("\n")}
     }
   }
   var DRAFT_07_TARGET_COLLISIONS = ["additionalItems", "definitions", "dependencies"];
-  function convertMetaSchemaKeyword(out, value3, context3, targetUri, targetDialect) {
-    if (context3.isDocumentRoot) {
+  function convertMetaSchemaKeyword(out, value3, context4, targetUri, targetDialect) {
+    if (context4.isDocumentRoot) {
       assignProperty(out, "$schema", isMetaSchemaUri(value3, META_SCHEMA_URI_DRAFT_2020_12) ? targetUri : value3);
     } else if (!isMetaSchemaUri(value3, META_SCHEMA_URI_DRAFT_2020_12)) {
       unsupported2("$schema", targetDialect, "an embedded resource cannot declare a different dialect");
     }
   }
-  function draft07Adapter(source, context3) {
+  function draft07Adapter(source, context4) {
     rejectKeywordCollisions(source, DRAFT_07_TARGET_COLLISIONS, "Draft-07", "Draft 2020-12");
     const out = {};
     let reference = void 0;
@@ -16255,19 +30478,19 @@ ${lines.join("\n")}
     let items = void 0;
     for (const key5 of Object.keys(source)) {
       const value3 = source[key5];
-      if (convertSubschemaKeyword(out, key5, value3, context3, JSON_SCHEMA_SINGLE_KEYWORDS)) continue;
+      if (convertSubschemaKeyword(out, key5, value3, context4, JSON_SCHEMA_SINGLE_KEYWORDS)) continue;
       switch (key5) {
         case "$ref":
           reference = value3;
           break;
         case "$schema":
-          convertMetaSchemaKeyword(out, value3, context3, META_SCHEMA_URI_DRAFT_07, "Draft-07");
+          convertMetaSchemaKeyword(out, value3, context4, META_SCHEMA_URI_DRAFT_07, "Draft-07");
           break;
         case "$id":
         case "$anchor":
           break;
         case "$defs":
-          assignProperty(out, "definitions", context3.schemaMap(value3, key5, "definitions"));
+          assignProperty(out, "definitions", context4.schemaMap(value3, key5, "definitions"));
           break;
         case "prefixItems":
           prefixItems = value3;
@@ -16295,7 +30518,7 @@ ${lines.join("\n")}
           assignProperty(out, key5, value3);
       }
     }
-    convertTuple(out, prefixItems, items, context3);
+    convertTuple(out, prefixItems, items, context4);
     if (Object.hasOwn(source, "contains")) {
       const minContains = source.minContains;
       const maxContains = source.maxContains;
@@ -16307,35 +30530,35 @@ ${lines.join("\n")}
       if (Object.hasOwn(source, "minContains")) assignProperty(out, "minContains", source.minContains);
       if (Object.hasOwn(source, "maxContains")) assignProperty(out, "maxContains", source.maxContains);
     }
-    convertDependencies(source, out, context3, "draft-07");
+    convertDependencies(source, out, context4, "draft-07");
     convertLegacyId(source, out, "$id", "Draft-07");
     if (Array.isArray(source.enum) && source.enum.length === 0) appendAllOf(out, {
       not: {}
     });
-    convertReference(out, reference, context3);
+    convertReference(out, reference, context4);
     return out;
   }
-  function convertTuple(out, prefixItems, items, context3) {
+  function convertTuple(out, prefixItems, items, context4) {
     if (prefixItems === void 0) {
-      if (items !== void 0) assignProperty(out, "items", context3.schema(items, "items"));
+      if (items !== void 0) assignProperty(out, "items", context4.schema(items, "items"));
       return;
     }
-    assignProperty(out, "items", context3.schemaArray(prefixItems, "prefixItems", "items"));
+    assignProperty(out, "items", context4.schemaArray(prefixItems, "prefixItems", "items"));
     if (items !== void 0) {
-      assignProperty(out, "additionalItems", context3.schema(items, "items", "additionalItems"));
+      assignProperty(out, "additionalItems", context4.schema(items, "items", "additionalItems"));
     }
   }
-  function convertReference(out, reference, context3) {
+  function convertReference(out, reference, context4) {
     if (reference === void 0) return;
     if (typeof reference === "string" && Object.keys(out).length > 0) {
       const referenceSchema = {};
-      context3.reference(referenceSchema, reference);
+      context4.reference(referenceSchema, reference);
       appendAllOf(out, referenceSchema);
     } else {
-      context3.reference(out, reference);
+      context4.reference(out, reference);
     }
   }
-  function convertDependencies(source, out, context3, targetDialect) {
+  function convertDependencies(source, out, context4, targetDialect) {
     const dependentRequired = isObject(source.dependentRequired) ? source.dependentRequired : void 0;
     const dependentSchemas = isObject(source.dependentSchemas) ? source.dependentSchemas : void 0;
     if (dependentRequired === void 0 && dependentSchemas === void 0) return;
@@ -16348,10 +30571,10 @@ ${lines.join("\n")}
       if (dependency === void 0) {
         if (!omitRequired) assignProperty(dependencies, key5, required2);
       } else if (required2 === void 0 || omitRequired) {
-        assignProperty(dependencies, key5, context3.schemaAt(dependency, ["dependentSchemas", key5], ["dependencies", key5]));
+        assignProperty(dependencies, key5, context4.schemaAt(dependency, ["dependentSchemas", key5], ["dependencies", key5]));
       } else {
         assignProperty(dependencies, key5, {
-          allOf: [context3.schemaAt(dependency, ["dependentSchemas", key5], ["dependencies", key5, "allOf", "0"]), {
+          allOf: [context4.schemaAt(dependency, ["dependentSchemas", key5], ["dependencies", key5, "allOf", "0"]), {
             required: required2
           }]
         });
@@ -16391,8 +30614,8 @@ ${lines.join("\n")}
   }
   var toCodecJsonAST = /* @__PURE__ */ makeCodecDerivation(toCodecJsonASTStep);
   function makeCodecDerivation(step, options) {
-    const deriveBody = memoize((owner) => {
-      const body = replaceContext(owner, void 0);
+    const deriveBody = memoize((owner2) => {
+      const body = replaceContext(owner2, void 0);
       const out = step(body, recur2);
       return out === body ? null : out;
     });
@@ -16404,8 +30627,8 @@ ${lines.join("\n")}
     }, options);
     return recur2;
   }
-  function withoutConstructorDefault(context3) {
-    return context3.constructorDefault === void 0 ? context3 : new Context(context3.isOptional, context3.isMutable, void 0, context3.annotations);
+  function withoutConstructorDefault(context4) {
+    return context4.constructorDefault === void 0 ? context4 : new Context(context4.isOptional, context4.isMutable, void 0, context4.annotations);
   }
   function validateCanonicalObjectPropertyNames(ast) {
     if (ast.propertySignatures.some((ps) => typeof ps.name !== "string")) {
@@ -16642,7 +30865,7 @@ ${lines.join("\n")}
     return replaceContext(new Union([replaceContext(ast, void 0), member]), ast.context);
   }
   var nullTo = (decode5) => new Transformation(decode5, forbidden(() => "Go nil values are never encoded"));
-  var nullAsMissing = /* @__PURE__ */ nullTo(/* @__PURE__ */ transformOptional(() => none2()));
+  var nullAsMissing = /* @__PURE__ */ nullTo(/* @__PURE__ */ transformOptional(() => none5()));
   var nullAsEmptyArray = /* @__PURE__ */ nullTo(/* @__PURE__ */ transform(() => []));
   var nullAsEmptyRecord = /* @__PURE__ */ nullTo(/* @__PURE__ */ transform(() => ({})));
   var emptyArray2 = /* @__PURE__ */ new Arrays(false, [], []);
@@ -16836,24 +31059,24 @@ ${lines.join("\n")}
   function isApproximateCheckOutput(output) {
     return Array.isArray(output);
   }
-  function compileJsonSchema(representations, rootPaths, references, options) {
+  function compileJsonSchema(representations, rootPaths, references2, options) {
     const numberKeyPattern = `^(?:${FINITE_PATTERN}|Infinity|-Infinity|NaN)$`;
     const compiledDefinitions = /* @__PURE__ */ new Map();
     const definitionAliases = /* @__PURE__ */ new Map();
     const compiledRepresentations = /* @__PURE__ */ new WeakMap();
     const pendingOneOf = /* @__PURE__ */ new Map();
     const fallbackDefinitions = /* @__PURE__ */ new Map();
-    const referenceKeys = Object.keys(references);
+    const referenceKeys = Object.keys(references2);
     for (const key5 of referenceKeys) {
       compileDefinition(key5, ["references", key5]);
     }
     const compiledSchemas = map4(representations, (representation, index2) => recur2(representation, rootPaths[index2], []));
     for (const {
       branches,
-      schemas: schemas2
+      schemas: schemas3
     } of pendingOneOf.values()) {
       if (!isExact(branches)) {
-        for (const schema of schemas2) {
+        for (const schema of schemas3) {
           if (Array.isArray(schema.oneOf)) {
             schema.anyOf = schema.oneOf;
             delete schema.oneOf;
@@ -16862,20 +31085,20 @@ ${lines.join("\n")}
       }
     }
     for (const key5 of referenceKeys) {
-      const representation = references[key5];
+      const representation = references2[key5];
       const fallback = getIdentifierFallback(representation);
       if (fallback === void 0) continue;
       const schema = compiledDefinitions.get(key5).schema;
-      const candidates = fallbackDefinitions.get(fallback);
-      const match7 = candidates?.find((candidate) => equals(compiledDefinitions.get(candidate).schema, schema));
+      const candidates2 = fallbackDefinitions.get(fallback);
+      const match7 = candidates2?.find((candidate) => equals(compiledDefinitions.get(candidate).schema, schema));
       if (match7 === void 0) {
-        if (candidates === void 0) fallbackDefinitions.set(fallback, [key5]);
-        else candidates.push(key5);
+        if (candidates2 === void 0) fallbackDefinitions.set(fallback, [key5]);
+        else candidates2.push(key5);
       } else {
         definitionAliases.set(key5, match7);
       }
     }
-    const schemas = map4(compiledSchemas, finalizeJsonSchema);
+    const schemas2 = map4(compiledSchemas, finalizeJsonSchema);
     const definitions = {};
     for (const key5 of referenceKeys) {
       if (!definitionAliases.has(key5)) {
@@ -16884,7 +31107,7 @@ ${lines.join("\n")}
     }
     return {
       dialect: "draft-2020-12",
-      schemas,
+      schemas: schemas2,
       definitions
     };
     function registerPendingOneOf(schema) {
@@ -16897,7 +31120,7 @@ ${lines.join("\n")}
       return annotations === void 0 ? schema : registerPendingOneOf(appendJsonSchema(schema, annotations));
     }
     function compileDefinition(key5, path) {
-      if (!Object.hasOwn(references, key5)) {
+      if (!Object.hasOwn(references2, key5)) {
         throw errorWithPath(`Invalid reference ${key5}`, [...path, "$ref"]);
       }
       const cached3 = compiledDefinitions.get(key5);
@@ -16907,7 +31130,7 @@ ${lines.join("\n")}
         dependencies: []
       };
       compiledDefinitions.set(key5, result3);
-      result3.schema = recur2(references[key5], ["references", key5], result3.dependencies);
+      result3.schema = recur2(references2[key5], ["references", key5], result3.dependencies);
       return result3;
     }
     function finalizeJsonSchema(schema) {
@@ -16935,10 +31158,10 @@ ${lines.join("\n")}
       const annotations = check3.annotations;
       const callback3 = annotations?.toJsonSchema;
       if (callback3 !== void 0) {
-        const schemas3 = check3.representation?.schemas?.map((schema3, index2) => recur2(schema3, [...path, "representation", "schemas", index2], dependencies)) ?? [];
+        const schemas4 = check3.representation?.schemas?.map((schema3, index2) => recur2(schema3, [...path, "representation", "schemas", index2], dependencies)) ?? [];
         const result3 = callback3({
           type,
-          schemas: schemas3
+          schemas: schemas4
         });
         const approximate = isApproximateCheckOutput(result3);
         if (approximate) {
@@ -16957,14 +31180,14 @@ ${lines.join("\n")}
         dependencies.push(false);
         return void 0;
       }
-      const schemas2 = check3.checks.flatMap((child, index2) => {
+      const schemas3 = check3.checks.flatMap((child, index2) => {
         const result3 = compileCheck(child, type, [...path, "checks", index2], dependencies);
         return result3 === void 0 ? [] : [result3[0]];
       });
-      if (schemas2.length === 0) return void 0;
+      if (schemas3.length === 0) return void 0;
       const ordinary = collectJsonSchemaAnnotations(annotations, options);
       const schema = {
-        allOf: schemas2
+        allOf: schemas3
       };
       return [ordinary === void 0 ? schema : {
         ...schema,
@@ -16986,7 +31209,7 @@ ${lines.join("\n")}
       const local = [];
       dependencies.push(local);
       let output = {
-        ...on(representation, path, local),
+        ...on2(representation, path, local),
         ...collectJsonSchemaAnnotations(representation.annotations, options)
       };
       if (representation._tag === "String" && representation.content !== void 0) {
@@ -17008,7 +31231,7 @@ ${lines.join("\n")}
       });
       return registerPendingOneOf(output);
     }
-    function on(representation, path, dependencies) {
+    function on2(representation, path, dependencies) {
       switch (representation._tag) {
         case "Any":
         case "Unknown":
@@ -17112,9 +31335,9 @@ ${lines.join("\n")}
             type: "array"
           };
           let minItems = representation.elements.length;
-          const prefixItems = representation.elements.map((element, index2) => {
-            if (element.isOptional) minItems--;
-            return compileAnnotatedMember(element, [...path, "elements", index2], dependencies);
+          const prefixItems = representation.elements.map((element2, index2) => {
+            if (element2.isOptional) minItems--;
+            return compileAnnotatedMember(element2, [...path, "elements", index2], dependencies);
           });
           if (prefixItems.length > 0) {
             out.prefixItems = prefixItems;
@@ -17271,7 +31494,7 @@ ${lines.join("\n")}
           if (seenReferences.has(parameter.$ref)) return {
             type: "string"
           };
-          return getPropertyNameSchema(references[parameter.$ref], ["references", parameter.$ref], dependencies, new Set(seenReferences).add(parameter.$ref));
+          return getPropertyNameSchema(references2[parameter.$ref], ["references", parameter.$ref], dependencies, new Set(seenReferences).add(parameter.$ref));
         }
         case "Union":
           return {
@@ -17286,8 +31509,8 @@ ${lines.join("\n")}
         case "Reference": {
           compileDefinition(parameter.$ref, path);
           if (seenReferences.has(parameter.$ref)) return void 0;
-          const next2 = new Set(seenReferences).add(parameter.$ref);
-          return getParameterPatterns(references[parameter.$ref], ["references", parameter.$ref], next2);
+          const next3 = new Set(seenReferences).add(parameter.$ref);
+          return getParameterPatterns(references2[parameter.$ref], ["references", parameter.$ref], next3);
         }
         case "String": {
           if (parameter.checks.length === 0) return [];
@@ -17338,14 +31561,14 @@ ${lines.join("\n")}
         if (part._tag !== "Reference" && part.checks.length > 0) exact = false;
         switch (part._tag) {
           case "Reference": {
-            if (!Object.hasOwn(references, part.$ref)) {
+            if (!Object.hasOwn(references2, part.$ref)) {
               throw errorWithPath(`Invalid reference ${part.$ref}`, []);
             }
             if (activeReferences.has(part.$ref)) {
               throw errorWithPath(`Invalid recursive TemplateLiteral part ${part.$ref}`, []);
             }
             activeReferences.add(part.$ref);
-            const pattern2 = getPartPattern(references[part.$ref]);
+            const pattern2 = getPartPattern(references2[part.$ref]);
             activeReferences.delete(part.$ref);
             return pattern2;
           }
@@ -17379,10 +31602,10 @@ ${lines.join("\n")}
   function isJsonSchemaType(input) {
     return input === "string" || input === "number" || input === "boolean" || input === "array" || input === "object" || input === "null" || input === "integer";
   }
-  function compactEnums(schemas) {
+  function compactEnums(schemas2) {
     let sharedType = void 0;
     const values3 = [];
-    for (const schema of schemas) {
+    for (const schema of schemas2) {
       const keys3 = Object.keys(schema);
       if (keys3.length !== 2 || schema.type === void 0 || !Array.isArray(schema.enum) || schema.enum.length === 0) {
         return void 0;
@@ -17419,21 +31642,21 @@ ${lines.join("\n")}
   }
   function toRepresentation(ast, options) {
     const {
-      references,
+      references: references2,
       representations
     } = toRepresentations([ast], options);
     return {
       representation: representations[0],
-      references
+      references: references2
     };
   }
   function toRepresentations(asts, options) {
-    const references = {};
+    const references2 = {};
     const usedReferences = /* @__PURE__ */ new Set();
-    const candidates = /* @__PURE__ */ new Map();
+    const candidates2 = /* @__PURE__ */ new Map();
     for (const ast of asts) visit2(ast);
     const referencePolicy = options?.referencePolicy ?? defaultReferencePolicy;
-    for (const variants of candidates.values()) {
+    for (const variants of candidates2.values()) {
       for (const candidate of variants) {
         const requestedReference = referencePolicy({
           ast: candidate.ast,
@@ -17451,7 +31674,7 @@ ${lines.join("\n")}
     const representations = map4(asts, recur2);
     return {
       representations,
-      references
+      references: references2
     };
     function getReference(prefix, separator) {
       let candidate = prefix;
@@ -17490,19 +31713,19 @@ ${lines.join("\n")}
         ast = last.to;
         encodingLength = ast.encoding?.length ?? 0;
       }
-      const owner = getContextOwner(ast);
+      const owner2 = getContextOwner(ast);
       let identifier2 = resolveIdentifier(ast);
       const fallback = identifier2 === void 0 ? (ast !== input ? resolveIdentifier(input) : void 0) ?? resolveIdentifierFallback(ast) : void 0;
       if (fallback !== void 0) identifier2 = `${fallback}Encoded`;
-      let variants = candidates.get(owner);
+      let variants = candidates2.get(owner2);
       if (variants === void 0) {
         variants = [];
-        candidates.set(owner, variants);
+        candidates2.set(owner2, variants);
       }
       let candidate = variants.find((candidate2) => candidate2.identifier === identifier2 && candidate2.content?.mediaType === content?.mediaType && candidate2.content?.schema === content?.schema);
       if (candidate === void 0) {
         candidate = {
-          ast: owner,
+          ast: owner2,
           identifier: identifier2,
           fallback,
           content,
@@ -17556,17 +31779,17 @@ ${lines.join("\n")}
         if (!candidate.emitted) {
           candidate.emitted = true;
           const annotated = candidate.identifier === void 0 ? ast : annotateReference(ast, candidate, reference);
-          const representation = on(annotated, candidate.content);
-          assignProperty(references, reference, representation);
+          const representation = on2(annotated, candidate.content);
+          assignProperty(references2, reference, representation);
         }
         return {
           _tag: "Reference",
           $ref: reference
         };
       }
-      return on(ast, candidate.content);
+      return on2(ast, candidate.content);
     }
-    function on(ast, content) {
+    function on2(ast, content) {
       const common = {
         checks: ast.checks?.map(fromCheck) ?? [],
         ...ast._tag === "Declaration" ? fromAnnotations(ast.annotations) : annotationsField(ast.annotations)
@@ -17618,12 +31841,12 @@ ${lines.join("\n")}
         case "Arrays":
           return {
             _tag: ast._tag,
-            elements: ast.elements.map((element) => {
-              const projected = getLastEncoding(element);
+            elements: ast.elements.map((element2) => {
+              const projected = getLastEncoding(element2);
               const annotations = projected.context?.annotations;
               return {
                 isOptional: isOptional(projected),
-                type: recur2(element),
+                type: recur2(element2),
                 ...annotationsField(annotations)
               };
             }),
@@ -17737,11 +31960,11 @@ ${lines.join("\n")}
         });
       });
     };
-    return attach(self, {
+    return attach2(self, {
       validate: validate3
     });
   }
-  function attach(self, members) {
+  function attach2(self, members) {
     const standard = {
       version: 1,
       vendor: "effect",
@@ -17795,7 +32018,7 @@ ${lines.join("\n")}
     throw new globalThis.Error(`Unsupported target: ${target}`);
   }
   function toStandardJSONSchemaV1(self) {
-    return attach(self, {
+    return attach2(self, {
       jsonSchema: {
         input(options) {
           return toBaseStandardJSONSchemaV1(self.ast, options.target);
@@ -17818,8 +32041,8 @@ ${lines.join("\n")}
     if (Array.isArray(oldValue) && Array.isArray(newValue)) {
       const len1 = oldValue.length;
       const len2 = newValue.length;
-      const shared2 = Math.min(len1, len2);
-      for (let i = 0; i < shared2; i++) {
+      const shared3 = Math.min(len1, len2);
+      for (let i = 0; i < shared3; i++) {
         getLoop(oldValue[i], newValue[i], `${path}/${i}`, patches);
       }
       for (let i = len1 - 1; i >= len2; i--) {
@@ -17977,15 +32200,15 @@ ${lines.join("\n")}
         token
       } = stack[i];
       if (Array.isArray(container2)) {
-        const copy3 = container2.slice();
-        copy3[token] = acc;
-        acc = copy3;
+        const copy4 = container2.slice();
+        copy4[token] = acc;
+        acc = copy4;
       } else {
-        const copy3 = {
+        const copy4 = {
           ...container2
         };
-        assignProperty(copy3, token, acc);
-        acc = copy3;
+        assignProperty(copy4, token, acc);
+        acc = copy4;
       }
     }
     return acc;
@@ -18032,15 +32255,15 @@ ${lines.join("\n")}
     }
     function recur2(tagName, node, depth, originalNameForMeta) {
       const {
-        attrs,
+        attrs: attrs2,
         safe
       } = xml.tagInfo(tagName, originalNameForMeta);
       if (node === void 0) {
-        push(depth, `<${safe}${attrs}/>`);
+        push(depth, `<${safe}${attrs2}/>`);
       } else if (typeof node === "string") {
-        push(depth, `<${safe}${attrs}>${xml.escapeText(node)}</${safe}>`);
+        push(depth, `<${safe}${attrs2}>${xml.escapeText(node)}</${safe}>`);
       } else if (typeof node !== "object" || node === null) {
-        push(depth, `<${safe}${attrs}>${xml.escapeText(format(node))}</${safe}>`);
+        push(depth, `<${safe}${attrs2}>${xml.escapeText(format(node))}</${safe}>`);
       } else {
         if (seen2.has(node)) throw new globalThis.Error("Cycle detected while serializing to XML.", {
           cause: node
@@ -18049,10 +32272,10 @@ ${lines.join("\n")}
         try {
           if (globalThis.Array.isArray(node)) {
             if (node.length === 0) {
-              push(depth, `<${safe}${attrs}/>`);
+              push(depth, `<${safe}${attrs2}/>`);
               return;
             }
-            push(depth, `<${safe}${attrs}>`);
+            push(depth, `<${safe}${attrs2}>`);
             for (const item of node) recur2(arrayItemName, item, depth + 1);
             push(depth, `</${safe}>`);
             return;
@@ -18061,10 +32284,10 @@ ${lines.join("\n")}
           const keys3 = Object.keys(object);
           if (sortKeys) keys3.sort();
           if (keys3.length === 0) {
-            push(depth, `<${safe}${attrs}/>`);
+            push(depth, `<${safe}${attrs2}/>`);
             return;
           }
-          push(depth, `<${safe}${attrs}>`);
+          push(depth, `<${safe}${attrs2}>`);
           for (const key5 of keys3) {
             recur2(xml.parseTagName(key5).safe, object[key5], depth + 1, key5);
           }
@@ -18099,10 +32322,10 @@ ${lines.join("\n")}
         safe
       } = xml.parseTagName(name2);
       const needsMeta = changed || original && original !== name2;
-      const attrs = needsMeta ? ` data-name="${xml.escapeAttribute(original ?? name2)}"` : "";
+      const attrs2 = needsMeta ? ` data-name="${xml.escapeAttribute(original ?? name2)}"` : "";
       return {
         safe,
-        attrs
+        attrs: attrs2
       };
     }
   };
@@ -18138,7 +32361,7 @@ ${lines.join("\n")}
       case "TemplateLiteral":
         return equals;
       case "Arrays": {
-        const elements = ast.elements.map(recur);
+        const elements2 = ast.elements.map(recur);
         const rest = ast.rest.map(recur);
         const [head3, ...tail] = rest;
         const tailLength = tail.length;
@@ -18152,7 +32375,7 @@ ${lines.join("\n")}
           }
           let i = 0;
           for (; i < Math.min(len, ast.elements.length); i++) {
-            if (!elements[i](a[i], b[i])) {
+            if (!elements2[i](a[i], b[i])) {
               return false;
             }
           }
@@ -18215,9 +32438,9 @@ ${lines.join("\n")}
         const index2 = getCandidateIndex(types);
         const compiled = types.map((candidate) => [_is(candidate), recur(candidate)]);
         return make((a, b) => {
-          const candidates = index2(a, false);
-          for (let i = 0; i < candidates.length; i++) {
-            const [is4, equivalence] = compiled[candidates[i]];
+          const candidates2 = index2(a, false);
+          for (let i = 0; i < candidates2.length; i++) {
+            const [is4, equivalence] = compiled[candidates2[i]];
             if (is4(a) && is4(b)) {
               return equivalence(a, b);
             }
@@ -18253,8 +32476,8 @@ ${lines.join("\n")}
       }
       case "effect/schema/Exit": {
         const [value3, error, defect] = declarationTypeParameters(ast);
-        const cause = causeEquivalence(error, defect);
-        return (a, b) => a._tag === b._tag && (a._tag === "Success" ? value3(a.value, b.value) : cause(a.cause, b.cause));
+        const cause2 = causeEquivalence(error, defect);
+        return (a, b) => a._tag === b._tag && (a._tag === "Success" ? value3(a.value, b.value) : cause2(a.cause, b.cause));
       }
       case "effect/schema/ReadonlyMap": {
         const [key5, value3] = declarationTypeParameters(ast);
@@ -18306,7 +32529,7 @@ ${lines.join("\n")}
   }
   function causeToFormatter(error, defect) {
     const causeReason = causeReasonToFormatter(error, defect);
-    return (cause) => `Cause([${cause.reasons.map(causeReason).join(", ")}])`;
+    return (cause2) => `Cause([${cause2.reasons.map(causeReason).join(", ")}])`;
   }
   function toFormatter(ast, options) {
     const compiled = /* @__PURE__ */ new Map();
@@ -18331,9 +32554,9 @@ ${lines.join("\n")}
           return onBefore;
         }
       }
-      return on(ast2);
+      return on2(ast2);
     }
-    function on(ast2) {
+    function on2(ast2) {
       switch (ast2._tag) {
         default:
           return format;
@@ -18366,13 +32589,13 @@ ${lines.join("\n")}
               return causeToFormatter(typeParameters[0], typeParameters[1]);
             case "effect/schema/Exit": {
               const [value3, error, defect] = typeParameters;
-              const cause = causeToFormatter(error, defect);
+              const cause2 = causeToFormatter(error, defect);
               return (exit3) => {
                 switch (exit3._tag) {
                   case "Success":
                     return `Exit.Success(${value3(exit3.value)})`;
                   case "Failure":
-                    return `Exit.Failure(${cause(exit3.cause)})`;
+                    return `Exit.Failure(${cause2(exit3.cause)})`;
                 }
               };
             }
@@ -18426,20 +32649,20 @@ ${lines.join("\n")}
           }
         }
         case "Arrays": {
-          const elements = ast2.elements.map((element) => recur2(element));
+          const elements2 = ast2.elements.map((element2) => recur2(element2));
           const rest = ast2.rest.map(recur2);
           const [head3, ...tail] = rest;
           const tailLength = tail.length;
           return (value3) => {
             const out = [];
             let i = 0;
-            for (; i < elements.length; i++) {
+            for (; i < elements2.length; i++) {
               if (value3.length < i + 1) {
                 if (isOptional(ast2.elements[i])) {
                   continue;
                 }
               } else {
-                out.push(elements[i](value3[i]));
+                out.push(elements2[i](value3[i]));
               }
             }
             if (rest.length > 0) {
@@ -18489,9 +32712,9 @@ ${lines.join("\n")}
           const index2 = getCandidateIndex(types);
           const compiled2 = types.map((candidate) => [_is(candidate), recur2(candidate)]);
           return (value3) => {
-            const candidates = index2(value3, false);
-            for (let i = 0; i < candidates.length; i++) {
-              const [is4, formatter] = compiled2[candidates[i]];
+            const candidates2 = index2(value3, false);
+            for (let i = 0; i < candidates2.length; i++) {
+              const [is4, formatter] = compiled2[candidates2[i]];
               if (is4(value3)) {
                 return formatter(value3);
               }
@@ -18646,17 +32869,17 @@ ${lines.join("\n")}
     }
     optionalKey(key5) {
       return make18(compose2(this.node, primitiveNode("Lens", (s) => s[key5], (a, s) => {
-        const copy3 = cloneShallow(s);
+        const copy4 = cloneShallow(s);
         if (a === void 0) {
-          if (Array.isArray(copy3) && (typeof key5 === "number" || typeof key5 === "string" && isCanonicalArrayIndex(key5))) {
-            copy3.splice(Number(key5), 1);
+          if (Array.isArray(copy4) && (typeof key5 === "number" || typeof key5 === "string" && isCanonicalArrayIndex(key5))) {
+            copy4.splice(Number(key5), 1);
           } else {
-            delete copy3[key5];
+            delete copy4[key5];
           }
         } else {
-          assignProperty(copy3, key5, a);
+          assignProperty(copy4, key5, a);
         }
-        return copy3;
+        return copy4;
       })));
     }
     check(...checks) {
@@ -18675,9 +32898,9 @@ ${lines.join("\n")}
       const err = fail2(new Pointer([key5], new MissingKey(void 0)));
       return make18(compose2(this.node, primitiveNode("Optional", (s) => Object.hasOwn(s, key5) ? succeed2(s[key5]) : err, (a, s) => {
         if (Object.hasOwn(s, key5)) {
-          const copy3 = cloneShallow(s);
-          assignProperty(copy3, key5, a);
-          return succeed2(copy3);
+          const copy4 = cloneShallow(s);
+          assignProperty(copy4, key5, a);
+          return succeed2(copy4);
         } else {
           return err;
         }
@@ -19549,21 +33772,21 @@ ${lines.join("\n")}
       };
     }
   };
-  var makeRecord = (type, fields) => {
+  var makeRecord = (type, fields2) => {
     if (!isRecordType(type)) {
       return fail2(new NetAddressError({
         input: type,
         message: "unknown DNS record type"
       }));
     }
-    const input = typeof fields === "object" && fields !== null ? fields : {};
+    const input = typeof fields2 === "object" && fields2 !== null ? fields2 : {};
     const self = Object.create(RecordPrototype);
     self._tag = type;
     for (const [key5, check3] of Object.entries(recordFields[type])) {
       const value3 = input[key5];
       if (!check3(value3)) {
         return fail2(new NetAddressError({
-          input: fields,
+          input: fields2,
           message: `invalid ${type} record ${key5}`
         }));
       }
@@ -19587,9 +33810,9 @@ ${lines.join("\n")}
     for (let i = 0; i < bytes2.length; i++) {
       const byte = bytes2[i];
       if (byte === 92) {
-        const next2 = bytes2[i + 1];
-        if (next2 === 46 || next2 === 92) {
-          out += `\\${String.fromCharCode(next2)}`;
+        const next3 = bytes2[i + 1];
+        if (next3 === 46 || next3 === 92) {
+          out += `\\${String.fromCharCode(next3)}`;
           i++;
         } else {
           out += "\\\\";
@@ -19806,7 +34029,7 @@ ${lines.join("\n")}
     return canonical(numerator / divisor, denominator / divisor);
   };
   var isRational = (u) => hasProperty(u, TypeId33);
-  var make21 = (numerator, denominator) => denominator === bigint06 ? none2() : some2(reduce6(numerator, denominator));
+  var make21 = (numerator, denominator) => denominator === bigint06 ? none5() : some2(reduce6(numerator, denominator));
   var makeUnsafe7 = (numerator, denominator) => {
     if (denominator === bigint06) {
       throw new RangeError("Denominator must be non-zero");
@@ -19816,7 +34039,7 @@ ${lines.join("\n")}
   var fromString5 = (s) => {
     const match7 = FRACTION_REGEXP.exec(s);
     if (match7 === null) {
-      return none2();
+      return none5();
     }
     return make21(BigInt(match7[1]), match7[2] === void 0 ? bigint14 : BigInt(match7[2]));
   };
@@ -20108,24 +34331,24 @@ ${lines.join("\n")}
     if (effectIsExit(self)) {
       return fromIssueExit(self);
     }
-    return catchCause3(self, (cause) => failCauseSync2(() => map6(cause, (issue2) => new SchemaError(issue2))));
+    return catchCause3(self, (cause2) => failCauseSync2(() => map6(cause2, (issue2) => new SchemaError(issue2))));
   }
   function fromIssueExit(exit3) {
     return isSuccess4(exit3) ? exit3 : failCause2(map6(exit3.cause, (issue2) => new SchemaError(issue2)));
   }
-  function getSchemaErrorOrThrow(cause, message) {
+  function getSchemaErrorOrThrow(cause2, message) {
     let schemaError;
-    for (const reason of cause.reasons) {
+    for (const reason of cause2.reasons) {
       if (!isFailReason2(reason) || !isSchemaError2(reason.error)) {
         throw new globalThis.Error(message, {
-          cause
+          cause: cause2
         });
       }
       schemaError ??= reason.error;
     }
     if (schemaError === void 0) {
       throw new globalThis.Error(message, {
-        cause
+        cause: cause2
       });
     }
     return schemaError;
@@ -20311,25 +34534,25 @@ ${lines.join("\n")}
   function UniqueSymbol2(symbol4) {
     return make23(new UniqueSymbol(symbol4));
   }
-  function makeStruct(ast, fields) {
+  function makeStruct(ast, fields2) {
     return make23(ast, {
-      fields,
+      fields: fields2,
       mapFields(f, options) {
-        const fields2 = f(this.fields);
-        return makeStruct(struct(fields2, options?.unsafePreserveChecks ? this.ast.checks : void 0), fields2);
+        const fields3 = f(this.fields);
+        return makeStruct(struct(fields3, options?.unsafePreserveChecks ? this.ast.checks : void 0), fields3);
       }
     });
   }
-  function Struct(fields) {
-    return makeStruct(struct(fields, void 0), fields);
+  function Struct(fields2) {
+    return makeStruct(struct(fields2, void 0), fields2);
   }
-  function fieldsAssign(fields) {
-    return lambda((struct2) => struct2.mapFields(assign(fields)));
+  function fieldsAssign(fields2) {
+    return lambda((struct2) => struct2.mapFields(assign(fields2)));
   }
   var canonicalPropertyKey = (key5) => typeof key5 === "symbol" ? key5 : globalThis.String(key5);
   function encodeKeys(mapping) {
     return function(self) {
-      const fields = {};
+      const fields2 = {};
       const appliedMapping = /* @__PURE__ */ Object.create(null);
       const reverseMapping = /* @__PURE__ */ Object.create(null);
       const seenEncodedKeys = /* @__PURE__ */ new Set();
@@ -20342,26 +34565,26 @@ ${lines.join("\n")}
           throw new globalThis.Error(`Duplicate encoded keys: ${formatPropertyKey(encodedKey)}`);
         }
         seenEncodedKeys.add(canonical2);
-        assignProperty(fields, encodedKey, encoded);
+        assignProperty(fields2, encodedKey, encoded);
         if (hasMapping) {
           appliedMapping[k] = encodedKey;
           reverseMapping[encodedKey] = k;
         }
       }
-      return Struct(fields).pipe(decodeTo2(self, transform2({
+      return Struct(fields2).pipe(decodeTo2(self, transform2({
         decode: renameKeys(reverseMapping),
         encode: renameKeys(appliedMapping)
       })));
     };
   }
-  function extendTo(fields, derive) {
+  function extendTo(fields2, derive) {
     return (self) => {
       const f = map10(self.fields, toType2);
       const to = Struct({
         ...f,
-        ...fields
+        ...fields2
       });
-      const keys3 = ownEnumerableKeys(fields);
+      const keys3 = ownEnumerableKeys(fields2);
       return self.pipe(decodeTo2(to, transform2({
         decode: (input) => {
           const out = {
@@ -20400,17 +34623,17 @@ ${lines.join("\n")}
       records
     });
   }
-  function makeTuple(ast, elements) {
+  function makeTuple(ast, elements2) {
     return make23(ast, {
-      elements,
+      elements: elements2,
       mapElements(f, options) {
-        const elements2 = f(this.elements);
-        return makeTuple(tuple(elements2, options?.unsafePreserveChecks ? this.ast.checks : void 0), elements2);
+        const elements3 = f(this.elements);
+        return makeTuple(tuple(elements3, options?.unsafePreserveChecks ? this.ast.checks : void 0), elements3);
       }
     });
   }
-  function Tuple2(elements) {
-    return makeTuple(tuple(elements), elements);
+  function Tuple2(elements2) {
+    return makeTuple(tuple(elements2), elements2);
   }
   function TupleWithRest(schema, rest) {
     return make23(tupleWithRest(schema.ast, rest.map(getAST)), {
@@ -20570,7 +34793,7 @@ ${lines.join("\n")}
     if (effectIsExit(self) && self._tag === "Success") {
       return self;
     }
-    return catchCause3(self, (cause) => failCauseSync2(() => map6(cause, (error) => error.issue)));
+    return catchCause3(self, (cause2) => failCauseSync2(() => map6(cause2, (error) => error.issue)));
   }
   function withDecodingDefaultKey(defaultValue, options) {
     const encode7 = options?.encodingStrategy === "omit" ? omit() : passthrough2();
@@ -20608,10 +34831,10 @@ ${lines.join("\n")}
       encodingStrategy: "omit"
     }));
   }
-  function TaggedStruct(value3, fields) {
+  function TaggedStruct(value3, fields2) {
     return Struct({
       _tag: tag(value3),
-      ...fields
+      ...fields2
     });
   }
   function toTaggedUnion(tag2) {
@@ -20715,7 +34938,7 @@ ${lines.join("\n")}
   function Opaque() {
     return (schema) => schema;
   }
-  function instanceOf(constructor, annotations) {
+  function instanceOf2(constructor, annotations) {
     return declare((u) => u instanceof constructor, annotations);
   }
   function link() {
@@ -21590,8 +35813,8 @@ ${lines.join("\n")}
     minimum = normalizeCardinality(minimum);
     maximum = normalizeCardinality(maximum);
     return makeFilter2((input) => {
-      const count2 = countCodePointsUpTo(input, maximum + 1);
-      return count2 >= minimum && count2 <= maximum;
+      const count3 = countCodePointsUpTo(input, maximum + 1);
+      return count3 >= minimum && count3 <= maximum;
     }, {
       expected: minimum === maximum ? `a string with ${minimum} code points` : `a string with between ${minimum} and ${maximum} code points`,
       representation: {
@@ -21617,11 +35840,11 @@ ${lines.join("\n")}
   }
   function countCodePointsUpTo(input, limit) {
     if (limit === 0) return 0;
-    let count2 = 0;
+    let count3 = 0;
     for (const _ of input) {
-      if (++count2 >= limit) break;
+      if (++count3 >= limit) break;
     }
-    return count2;
+    return count3;
   }
   function normalizeCardinality(value3) {
     if (!globalThis.Number.isFinite(value3)) {
@@ -21791,12 +36014,12 @@ ${lines.join("\n")}
         schemas: [propertyNames.ast]
       },
       toJsonSchema: ({
-        schemas,
+        schemas: schemas2,
         type
       }) => type === "object" ? {
-        propertyNames: schemas[0]
+        propertyNames: schemas2[0]
       } : [{
-        propertyNames: schemas[0]
+        propertyNames: schemas2[0]
       }, true],
       [STRUCTURAL_ANNOTATION_KEY]: true,
       ...annotations
@@ -21861,7 +36084,7 @@ ${lines.join("\n")}
       return cached3;
     }
     const normalizedOptions = getErrorOptions(key5);
-    const schema = instanceOf(globalThis.Error, {
+    const schema = instanceOf2(globalThis.Error, {
       representation: {
         id: "effect/schema/Error",
         payload: normalizedOptions ?? null
@@ -21938,7 +36161,7 @@ ${lines.join("\n")}
       value: value3
     });
   }
-  var RegExp3 = /* @__PURE__ */ instanceOf(globalThis.RegExp, {
+  var RegExp3 = /* @__PURE__ */ instanceOf2(globalThis.RegExp, {
     representation: {
       id: "effect/schema/RegExp",
       payload: null
@@ -21963,7 +36186,7 @@ ${lines.join("\n")}
   var URLString = /* @__PURE__ */ String6.annotate({
     expected: "a string that will be decoded as a URL"
   });
-  var URL2 = /* @__PURE__ */ instanceOf(globalThis.URL, {
+  var URL2 = /* @__PURE__ */ instanceOf2(globalThis.URL, {
     representation: {
       id: "effect/schema/URL",
       payload: null
@@ -21992,7 +36215,7 @@ ${lines.join("\n")}
     return JsonString.pipe(decodeTo2(schema, fromJsonString(options)));
   }
   var UnknownFromJsonString = /* @__PURE__ */ fromJsonString2(Unknown2);
-  var File = /* @__PURE__ */ instanceOf(globalThis.File, {
+  var File = /* @__PURE__ */ instanceOf2(globalThis.File, {
     representation: {
       id: "effect/schema/File",
       payload: null
@@ -22072,7 +36295,7 @@ ${lines.join("\n")}
   function fromFormData2(schema) {
     return FormData2.pipe(decodeTo2(schema, fromFormData));
   }
-  var URLSearchParams2 = /* @__PURE__ */ instanceOf(globalThis.URLSearchParams, {
+  var URLSearchParams2 = /* @__PURE__ */ instanceOf2(globalThis.URLSearchParams, {
     representation: {
       id: "effect/schema/URLSearchParams",
       payload: null
@@ -22129,7 +36352,7 @@ ${lines.join("\n")}
     format: "byte",
     contentEncoding: "base64"
   });
-  var Uint8Array2 = /* @__PURE__ */ instanceOf(globalThis.Uint8Array, {
+  var Uint8Array2 = /* @__PURE__ */ instanceOf2(globalThis.Uint8Array, {
     representation: {
       id: "effect/schema/Uint8Array",
       payload: null
@@ -22815,13 +37038,13 @@ ${lines.join("\n")}
     maximum: 4294967295
   }));
   var dnsSeconds = /* @__PURE__ */ dnsUint32.pipe(/* @__PURE__ */ decodeTo2(Duration, /* @__PURE__ */ transform2({
-    decode: seconds,
+    decode: seconds2,
     encode: toSeconds
   })));
-  var dnsRecordOfType = (type, fields) => declare((u) => isDnsRecord(u) && u._tag === type, {
+  var dnsRecordOfType = (type, fields2) => declare((u) => isDnsRecord(u) && u._tag === type, {
     identifier: `Dns${type.charAt(0)}${type.slice(1).toLowerCase()}Record`,
     toCodecJson: () => {
-      const json = TaggedStruct(type, fields);
+      const json = TaggedStruct(type, fields2);
       return link()(json, transformEffect2({
         decode: (input, options) => {
           const {
@@ -23007,7 +37230,7 @@ ${lines.join("\n")}
   var KeyWrapPrivateKeyFromFormat = (format10, algorithm, options) => cryptoKeyFromFormat("KeyWrapPrivateKeyFromFormat", KeyWrapPrivateKey(algorithm), format10, (data) => decodePrivate(format10, algorithm, data), options?.allowEncode === true);
   function Exit(value3, error, defect) {
     const schema = declareConstructor()([value3, error, defect], ([value4, error2, defect2]) => {
-      const cause = Cause(error2, defect2);
+      const cause2 = Cause(error2, defect2);
       return (input, ast, options) => {
         if (!isExit2(input)) {
           return fail5(new InvalidType(ast, input, options));
@@ -23019,7 +37242,7 @@ ${lines.join("\n")}
               onFailure: (issue2) => makeCompositeAtKey(ast, "value", issue2, input, options)
             });
           case "Failure":
-            return mapBothEager2(decodeUnknownEffect(cause)(input.cause, options), {
+            return mapBothEager2(decodeUnknownEffect(cause2)(input.cause, options), {
               onSuccess: failCause2,
               onFailure: (issue2) => makeCompositeAtKey(ast, "cause", issue2, input, options)
             });
@@ -23280,7 +37503,7 @@ ${lines.join("\n")}
       }), Struct({
         _tag: Literal2("None")
       })]), transform2({
-        decode: (e) => e._tag === "None" ? none2() : some2(e.value),
+        decode: (e) => e._tag === "None" ? none5() : some2(e.value),
         encode: (o) => isSome2(o) ? {
           _tag: "Some",
           value: o.value
@@ -23596,7 +37819,7 @@ ${lines.join("\n")}
         return getClassSchema(this).rebuild(ast);
       }
       static make(input, options) {
-        return makeClassSync(toType(getClassSchema(this).ast), input ?? {}, options, (fields) => makeClassTrusted(this, fields));
+        return makeClassSync(toType(getClassSchema(this).ast), input ?? {}, options, (fields2) => makeClassTrusted(this, fields2));
       }
       static makeOption(input, options) {
         return makeOption(getClassSchema(this))(input ?? {}, options);
@@ -23616,14 +37839,14 @@ ${lines.join("\n")}
       static extend(identifier3) {
         return (schema, annotations2) => {
           const extension = isStruct(schema) ? schema : Struct(schema);
-          const fields = {
+          const fields2 = {
             ...struct2.fields,
             ...extension.fields
           };
-          const ast = struct(fields, struct2.ast.checks, {
+          const ast = struct(fields2, struct2.ast.checks, {
             identifier: identifier3
           });
-          return makeClass(this, identifier3, makeStruct(appendChecks(ast, extension.ast.checks), fields), annotations2, proto);
+          return makeClass(this, identifier3, makeStruct(appendChecks(ast, extension.ast.checks), fields2), annotations2, proto);
         };
       }
       static mapFields(f, options) {
@@ -23635,11 +37858,11 @@ ${lines.join("\n")}
     }
     return out;
   }
-  function makeClassTrusted(self, fields) {
-    return new self(fields, {
+  function makeClassTrusted(self, fields2) {
+    return new self(fields2, {
       "~payload": {
         token: payloadToken,
-        value: fields
+        value: fields2
       }
     });
   }
@@ -23690,9 +37913,9 @@ ${lines.join("\n")}
   };
   var TaggedClass2 = (identifier2) => {
     return (tagValue, schema, annotations) => {
-      const struct2 = isStruct(schema) ? schema.mapFields((fields) => ({
+      const struct2 = isStruct(schema) ? schema.mapFields((fields2) => ({
         _tag: tag(tagValue),
-        ...fields
+        ...fields2
       }), {
         unsafePreserveChecks: true
       }) : TaggedStruct(tagValue, schema);
@@ -23708,9 +37931,9 @@ ${lines.join("\n")}
   };
   var TaggedError3 = (identifier2) => {
     return (tagValue, schema, annotations) => {
-      const struct2 = isStruct(schema) ? schema.mapFields((fields) => ({
+      const struct2 = isStruct(schema) ? schema.mapFields((fields2) => ({
         _tag: tag(tagValue),
-        ...fields
+        ...fields2
       }), {
         unsafePreserveChecks: true
       }) : TaggedStruct(tagValue, schema);
@@ -23806,7 +38029,7 @@ ${lines.join("\n")}
   };
   var fromTransform = (transform3) => {
     const self = Object.create(ChannelProto);
-    self.transform = (upstream, scope3) => catchCause3(transform3(upstream, scope3), (cause) => succeed6(failCause3(cause)));
+    self.transform = (upstream, scope3) => catchCause3(transform3(upstream, scope3), (cause2) => succeed6(failCause3(cause2)));
     return self;
   };
   var fromPull = (effect2) => fromTransform((_, __) => effect2);
@@ -23871,13 +38094,13 @@ ${lines.join("\n")}
   });
 
   // vendor/effect-ui/dist/internal/closing.js
-  var holds = /* @__PURE__ */ new WeakMap();
+  var holds2 = /* @__PURE__ */ new WeakMap();
   var going = (fiber3) => fiber3.pollUnsafe() === void 0;
-  var heldBy = (inst) => (holds.get(inst) ?? []).filter(going);
+  var heldBy = (inst) => (holds2.get(inst) ?? []).filter(going);
   var hold = (inst, fibers) => {
     if (fibers.length === 0) return;
     for (let at = inst; at !== void 0; at = at.parent) {
-      holds.set(at, [...heldBy(at), ...fibers]);
+      holds2.set(at, [...heldBy(at), ...fibers]);
     }
   };
 
@@ -23895,10 +38118,10 @@ ${lines.join("\n")}
   // vendor/effect-ui/dist/internal/fork.js
   var now2 = (f) => f();
   var follow = (tree, late) => tree.follow === void 0 ? now2 : tree.follow(late);
-  var fork2 = (tree, context3, effect2, now4) => owned(tree, runForkWith2(withScheduler(context3))(now4 ? effect2 : andThen2(yieldNow2, effect2)));
-  var withScheduler = (context3) => {
-    const scheduler = get(context3, CurrentExecutor).scheduler;
-    return scheduler === void 0 ? context3 : add(context3, Scheduler, scheduler);
+  var fork2 = (tree, context4, effect2, now4) => owned(tree, runForkWith2(withScheduler(context4))(now4 ? effect2 : andThen2(yieldNow2, effect2)));
+  var withScheduler = (context4) => {
+    const scheduler = get(context4, CurrentExecutor).scheduler;
+    return scheduler === void 0 ? context4 : add(context4, Scheduler, scheduler);
   };
   var owned = (tree, fiber3) => {
     const owned3 = tree.owned ??= /* @__PURE__ */ new Set();
@@ -23918,7 +38141,7 @@ ${lines.join("\n")}
     ;
     (replaced ??= /* @__PURE__ */ new WeakMap()).set(to, from);
   };
-  var make24 = (component2, options, alive, owner) => {
+  var make24 = (component2, options, alive, owner2) => {
     const {
       onEmit
     } = options;
@@ -23933,13 +38156,13 @@ ${lines.join("\n")}
       view: options.view,
       slots: options.slots,
       alive,
-      owner
+      owner: owner2
     };
   };
   var ComposedTypeId = "~@effect/ui/Component/Composed";
   var isComposed = (u) => typeof u === "object" && u !== null && ComposedTypeId in u;
   var refused = ["view", "slots", "fallback"];
-  var compose3 = (owner, component2, options) => {
+  var compose3 = (owner2, component2, options) => {
     for (const name2 of refused) {
       if (options[name2] !== void 0) {
         throw new Error(`p.child(${component2.definition.name}) takes no \`${name2}\``);
@@ -23947,7 +38170,7 @@ ${lines.join("\n")}
     }
     return {
       [ComposedTypeId]: ComposedTypeId,
-      child: make24(component2, options, void 0, owner),
+      child: make24(component2, options, void 0, owner2),
       parts: options.parts
     };
   };
@@ -23959,9 +38182,9 @@ ${lines.join("\n")}
         let merged;
         try {
           merged = result3.parts(parts2);
-        } catch (cause) {
-          if (failed2 === void 0) throw cause;
-          return failed2(result3.child.owner, cause);
+        } catch (cause2) {
+          if (failed2 === void 0) throw cause2;
+          return failed2(result3.child.owner, cause2);
         }
         return expand(merged, content, failed2);
       }
@@ -23993,16 +38216,16 @@ ${lines.join("\n")}
     if (definition !== void 0) return definition.name;
     return (TypeId39 in component2 ? component2[TypeId39] : component2[TypeId40]).name;
   };
-  var segment = (view) => segmentOf(view.component, view.key);
+  var segment = (view2) => segmentOf(view2.component, view2.key);
   var segmentOf = (component2, key5) => escapeName(childName(component2)) + "[" + escapeKey(key5) + "]";
   var pathAt = (at) => typeof at === "string" ? at : at.path;
   var slotSegment = (name2) => "[" + escapeKey(name2) + "]";
   var escapeName = (name2) => name2.includes("%") || name2.includes("[") ? name2.replace(/[%[]/g, escapeChar) : name2;
   var escapeKey = (key5) => key5.includes("%") || key5.includes("]/") ? key5.replace(/%|(?<=\])\//g, escapeChar) : key5;
   var escapeChar = (char) => "%" + char.charCodeAt(0).toString(16).toUpperCase();
-  var heldPaths = (at, held2) => {
+  var heldPaths = (at, held3) => {
     const byName = /* @__PURE__ */ new Map();
-    for (const child of held2) {
+    for (const child of held3) {
       const name2 = childName(child.component);
       let taken = byName.get(name2);
       if (taken === void 0) byName.set(name2, taken = /* @__PURE__ */ new Map());
@@ -24061,12 +38284,12 @@ ${lines.join("\n")}
         for (const name3 in node.slots) visitPlaced(paths, node.slots[name3]);
       }
     } else if (node._tag === "Outlet") {
-      place(paths, node.name);
+      place2(paths, node.name);
     }
   };
   var pairs = (node, was) => was !== void 0 && was._tag === "Element" && node._tag === "Element" && was.tag === node.tag && was.elementKey === node.elementKey;
   var keyHint = (name2, node) => node.key === "" ? `. A child without a key must be the only ${name2} where it is rendered: give each ${name2} its own \`key\`` : `. Give each ${name2} its own \`key\``;
-  var place = (paths, name2) => {
+  var place2 = (paths, name2) => {
     const placed = paths.placed ??= /* @__PURE__ */ new Set();
     if (placed.has(name2)) {
       throw new Error(`${pathAt(paths.at)} places its slot ${name2} twice`);
@@ -24080,7 +38303,7 @@ ${lines.join("\n")}
       return;
     }
     const node = input;
-    if (node._tag === "Outlet") place(paths, node.name);
+    if (node._tag === "Outlet") place2(paths, node.name);
     else if (node._tag === "Element") {
       for (const child of node.children) visitPlaced(paths, child);
     } else if (node._tag === "Child" && node.slots !== void 0) {
@@ -24092,13 +38315,13 @@ ${lines.join("\n")}
   };
 
   // vendor/effect-ui/dist/internal/devOn.js
-  var dev = true;
+  var dev2 = true;
   var checkKeys = (path, views) => {
     let seen2;
     for (let index2 = 0; index2 < views.length; index2++) {
-      const view = views[index2];
-      if (view._tag !== "Element" || view.elementKey === void 0) continue;
-      const key5 = view.tag + "[" + view.elementKey + "]";
+      const view2 = views[index2];
+      if (view2._tag !== "Element" || view2.elementKey === void 0) continue;
+      const key5 = view2.tag + "[" + view2.elementKey + "]";
       if ((seen2 ??= /* @__PURE__ */ new Set()).has(key5)) {
         throw new Error(path + ": two siblings share the key " + key5);
       }
@@ -24125,9 +38348,9 @@ ${lines.join("\n")}
     if (author.closed || author.rendered === void 0) return;
     const taken = new Set(placedBy.get(author));
     const visit2 = (rec) => {
-      const view = rec.v;
-      if (view._tag === "Child") {
-        if (rec.kids !== void 0 || view.view === void 0) return;
+      const view2 = rec.v;
+      if (view2._tag === "Child") {
+        if (rec.kids !== void 0 || view2.view === void 0) return;
         const inst = rec.inst;
         for (const name2 of placedBy.get(inst) ?? []) {
           if (taken.has(name2)) {
@@ -24136,7 +38359,7 @@ ${lines.join("\n")}
           taken.add(name2);
         }
         if (inst.rendered !== void 0) visit2(inst.rendered);
-      } else if (view._tag === "Element" && rec.kids !== void 0) {
+      } else if (view2._tag === "Element" && rec.kids !== void 0) {
         for (const kid of rec.kids) visit2(kid);
       }
     };
@@ -24153,12 +38376,12 @@ ${lines.join("\n")}
     }
   };
   var shownIn = (paths, rec, content) => {
-    const view = rec.v;
+    const view2 = rec.v;
     const kids = rec.kids;
-    if (kids === void 0 || view._tag === "Outlet") return;
-    if (view._tag === "Child") {
-      if (content && view.alive !== void 0) return;
-      checkFallbackPaths(paths, view, kids[0].v);
+    if (kids === void 0 || view2._tag === "Outlet") return;
+    if (view2._tag === "Child") {
+      if (content && view2.alive !== void 0) return;
+      checkFallbackPaths(paths, view2, kids[0].v);
       shownIn(paths, kids[0], content);
     } else {
       for (let index2 = 0; index2 < kids.length; index2++) {
@@ -24169,9 +38392,9 @@ ${lines.join("\n")}
   var checkLayers = (inst, layers) => {
     const set4 = /* @__PURE__ */ new Set();
     for (const layer3 of layers) {
-      const owner = layer3.owner;
-      if (owner?.closed) {
-        throw new Error(inst.path + ": a part of " + owner.path + " was applied outside its view");
+      const owner2 = layer3.owner;
+      if (owner2?.closed) {
+        throw new Error(inst.path + ": a part of " + owner2.path + " was applied outside its view");
       }
       for (const event in layer3.eventOptions) {
         const option3 = layer3.eventOptions[event];
@@ -24185,14 +38408,14 @@ ${lines.join("\n")}
       }
     }
   };
-  var checkFallback = (path, view) => {
-    if (view.fallback === void 0) {
-      throw new Error(path + ": " + view.component.key + " isn't available, because a Layer above it is still building or failed. Pass `fallback`.");
+  var checkFallback = (path, view2) => {
+    if (view2.fallback === void 0) {
+      throw new Error(path + ": " + view2.component.key + " isn't available, because a Layer above it is still building or failed. Pass `fallback`.");
     }
   };
-  var checkDeclarer = (inst, view) => {
+  var checkDeclarer = (inst, view2) => {
     if (inst.parent === void 0) {
-      throw new Error(inst.path + " places the slot " + view.name + ", and is a root");
+      throw new Error(inst.path + " places the slot " + view2.name + ", and is a root");
     }
   };
 
@@ -24234,11 +38457,11 @@ ${lines.join("\n")}
     result3.waiting = waiting;
     return result3;
   };
-  var failure2 = (cause, options) => {
+  var failure2 = (cause2, options) => {
     const result3 = Object.create(ResultProto);
     result3._tag = "Failure";
-    result3.cause = cause;
-    result3.previousSuccess = options?.previousSuccess ?? none2();
+    result3.cause = cause2;
+    result3.previousSuccess = options?.previousSuccess ?? none5();
     result3.waiting = options?.waiting ?? false;
     return result3;
   };
@@ -24306,20 +38529,20 @@ ${lines.join("\n")}
     children: children3
   });
   var partForwardLayer = /* @__PURE__ */ Symbol("partForwardLayer");
-  var forwardInPart = (place3, layer3) => Object.assign((node) => place3(node), {
+  var forwardInPart = (place4, layer3) => Object.assign((node) => place4(node), {
     [partForwardLayer]: layer3
   });
   var ownFields = (builder) => {
     const index2 = builder[partForwardLayer];
     return index2 === void 0 ? builder : builder.owned[index2];
   };
-  var withOwnFields = (builder, fields) => {
+  var withOwnFields = (builder, fields2) => {
     const index2 = builder[partForwardLayer];
-    if (index2 === void 0) return withFields(builder, fields);
+    if (index2 === void 0) return withFields(builder, fields2);
     const owned3 = builder.owned.slice();
     owned3[index2] = {
       ...owned3[index2],
-      ...fields
+      ...fields2
     };
     return withFields(builder, {
       owned: owned3
@@ -24341,10 +38564,10 @@ ${lines.join("\n")}
       elementKey: builder.elementKey
     };
   };
-  var withForward = (builder, place3) => {
+  var withForward = (builder, place4) => {
     const out = copyBuilder(builder);
     const layer3 = builder[partForwardLayer];
-    const hook = layer3 === void 0 ? place3 : forwardInPart(place3, layer3);
+    const hook = layer3 === void 0 ? place4 : forwardInPart(place4, layer3);
     out.hooks = builder.hooks === void 0 ? [hook] : [...builder.hooks, hook];
     return out;
   };
@@ -24400,19 +38623,19 @@ ${lines.join("\n")}
     }
     return inputs;
   };
-  var withTokens = (attrs, owned3) => {
+  var withTokens = (attrs2, owned3) => {
     let out;
     for (let index2 = 0; index2 < owned3.length; index2++) {
       const tokens = owned3[index2].tokens;
       if (tokens === noFields) continue;
       for (const name2 in tokens) {
         out ??= {
-          ...attrs
+          ...attrs2
         };
         out[name2] = joinTokens(out[name2], tokens[name2]);
       }
     }
-    return out ?? attrs;
+    return out ?? attrs2;
   };
   var joinTokens = (current2, added) => {
     const tokens = current2 === void 0 ? [] : current2.split(/\s+/).filter((token) => token !== "");
@@ -24421,11 +38644,11 @@ ${lines.join("\n")}
     }
     return tokens.join(" ");
   };
-  var withFields = (builder, fields) => Object.assign(copyBuilder(builder), fields);
+  var withFields = (builder, fields2) => Object.assign(copyBuilder(builder), fields2);
   var copyBuilder = (builder) => {
-    let fields = 0;
-    for (const _ in builder) fields++;
-    if (fields === builderFields.length) {
+    let fields2 = 0;
+    for (const _ in builder) fields2++;
+    if (fields2 === builderFields.length) {
       const proto = Object.getPrototypeOf(builder);
       let copier = proto === lastProto ? lastCopier : copiers.get(proto);
       if (copier === void 0) {
@@ -24463,13 +38686,13 @@ ${lines.join("\n")}
     copier.prototype = proto;
     return copier;
   };
-  var makePart = (owner, tags2, decorate) => (target, ...args2) => {
+  var makePart = (owner2, tags2, decorate) => (target, ...args2) => {
     const builder = target;
     if (!(builder instanceof ElementBuilder)) {
-      throw new Error(owner.path + ": a part takes an element builder, such as h.button");
+      throw new Error(owner2.path + ": a part takes an element builder, such as h.button");
     }
     if (tags2 !== void 0 && !tags2.includes(builder.tag)) {
-      throw new Error(owner.path + ": a part for <" + tags2.join("> or <") + "> was given <" + builder.tag + ">");
+      throw new Error(owner2.path + ": a part for <" + tags2.join("> or <") + "> was given <" + builder.tag + ">");
     }
     const blank3 = Object.assign(Object.create(Object.getPrototypeOf(builder)), blankFields, {
       tag: builder.tag,
@@ -24477,29 +38700,29 @@ ${lines.join("\n")}
     });
     const patch2 = decorate(blank3, ...args2);
     if (!(patch2 instanceof ElementBuilder)) {
-      throw new Error(owner.path + ": a part returns the builder it was given");
+      throw new Error(owner2.path + ": a part returns the builder it was given");
     }
     if (patch2.elementKey !== void 0) {
-      throw new Error(owner.path + ": a part can't set an element's key");
+      throw new Error(owner2.path + ": a part can't set an element's key");
     }
     if (patch2.owned.length > 0) {
-      throw new Error(owner.path + ": a part can't apply another part");
+      throw new Error(owner2.path + ": a part can't apply another part");
     }
-    const attrs = {
+    const attrs2 = {
       ...builder.elementAttrs
     };
     let tokens;
     for (const name2 of patch2.removals ?? []) {
-      if (!tokenListAttributes.has(name2)) delete attrs[name2];
+      if (!tokenListAttributes.has(name2)) delete attrs2[name2];
     }
     for (const name2 in patch2.elementAttrs) {
       if (tokenListAttributes.has(name2)) {
         ;
         (tokens ??= {})[name2] = patch2.elementAttrs[name2];
-      } else attrs[name2] = patch2.elementAttrs[name2];
+      } else attrs2[name2] = patch2.elementAttrs[name2];
     }
     const layer3 = {
-      owner,
+      owner: owner2,
       handlers: patch2.handlers,
       eventOptions: patch2.eventOptions,
       refKey: patch2.refKey,
@@ -24507,7 +38730,7 @@ ${lines.join("\n")}
       tokens: tokens ?? noFields
     };
     const out = withFields(builder, {
-      elementAttrs: attrs,
+      elementAttrs: attrs2,
       props: patch2.props === noFields ? builder.props : builder.props === noFields ? patch2.props : {
         ...builder.props,
         ...patch2.props
@@ -24594,7 +38817,7 @@ ${lines.join("\n")}
   };
   var lastPath = "";
   var lastEscaped = "";
-  var idOf = (path, name2, key5) => {
+  var idOf2 = (path, name2, key5) => {
     if (path !== lastPath) {
       lastPath = path;
       lastEscaped = escapeId(path);
@@ -24726,17 +38949,17 @@ ${lines.join("\n")}
      * @since 0.1.0
      */
     attr(name2, value3) {
-      const attrs = this.elementAttrs;
+      const attrs2 = this.elementAttrs;
       const removals = this.removals;
-      if (value3 === void 0 && removals === void 0 && (attrs === noFields || !Object.hasOwn(attrs, name2)) && typeof this !== "function") return this;
+      if (value3 === void 0 && removals === void 0 && (attrs2 === noFields || !Object.hasOwn(attrs2, name2)) && typeof this !== "function") return this;
       const out = copyBuilder(this);
       if (value3 === void 0 && removals !== void 0) {
         out.removals = [...removals, name2];
       }
-      if (attrs === noFields) {
-        if (value3 !== void 0) out.elementAttrs = assoc(attrs, name2, value3);
-      } else if (value3 !== void 0 || Object.hasOwn(attrs, name2)) {
-        out.elementAttrs = withEntry(attrs, name2, value3);
+      if (attrs2 === noFields) {
+        if (value3 !== void 0) out.elementAttrs = assoc(attrs2, name2, value3);
+      } else if (value3 !== void 0 || Object.hasOwn(attrs2, name2)) {
+        out.elementAttrs = withEntry(attrs2, name2, value3);
       }
       return out;
     }
@@ -24758,7 +38981,7 @@ ${lines.join("\n")}
       const out = copyBuilder(this);
       const current2 = this.elementAttrs;
       let removals;
-      let next2;
+      let next3;
       for (const name2 in attributes2) {
         if (!Object.hasOwn(attributes2, name2)) continue;
         const value3 = attributes2[name2];
@@ -24767,22 +38990,22 @@ ${lines.join("\n")}
             removals ??= this.removals.slice();
             removals.push(name2);
           }
-          if (current2 !== noFields && Object.hasOwn(next2 ?? current2, name2)) {
-            next2 ??= {
+          if (current2 !== noFields && Object.hasOwn(next3 ?? current2, name2)) {
+            next3 ??= {
               ...current2
             };
-            delete next2[name2];
+            delete next3[name2];
           }
         } else {
-          next2 ??= current2 === noFields ? {} : {
+          next3 ??= current2 === noFields ? {} : {
             ...current2
           };
-          if (Object.hasOwn(next2, name2)) delete next2[name2];
-          put(next2, name2, value3);
+          if (Object.hasOwn(next3, name2)) delete next3[name2];
+          put(next3, name2, value3);
         }
       }
       if (removals !== void 0) out.removals = removals;
-      if (next2 !== void 0) out.elementAttrs = next2;
+      if (next3 !== void 0) out.elementAttrs = next3;
       return out;
     }
     /**
@@ -24804,9 +39027,9 @@ ${lines.join("\n")}
      *
      * @since 0.1.0
      */
-    ref(ref3) {
+    ref(ref4) {
       return withOwnFields(this, {
-        refKey: ref3.key
+        refKey: ref4.key
       });
     }
     onMount(mount3) {
@@ -24866,8 +39089,8 @@ ${lines.join("\n")}
      *
      * @since 0.1.0
      */
-    forward(place3) {
-      return withForward(this, place3);
+    forward(place4) {
+      return withForward(this, place4);
     }
   };
   var ContainerBuilder = class extends ElementBuilder {
@@ -24889,8 +39112,8 @@ ${lines.join("\n")}
      *
      * @since 0.1.0
      */
-    forward(place3) {
-      return withForward(this, place3);
+    forward(place4) {
+      return withForward(this, place4);
     }
   };
   var shorthand = (builder) => {
@@ -24910,18 +39133,18 @@ ${lines.join("\n")}
     /** Drops the entries this render didn't use, such as a removed row's. */
     end() {
       const entries3 = this.entries;
-      const round2 = this.round;
+      const round4 = this.round;
       if (this.used === entries3.size) return;
       if (this.used * 4 <= entries3.size) {
         const kept = /* @__PURE__ */ new Map();
         for (const [key5, entry] of entries3) {
-          if (entry.round === round2) kept.set(key5, entry);
+          if (entry.round === round4) kept.set(key5, entry);
         }
         this.entries = kept;
         return;
       }
       for (const [key5, entry] of entries3) {
-        if (entry.round !== round2) entries3.delete(key5);
+        if (entry.round !== round4) entries3.delete(key5);
       }
     }
   };
@@ -24940,9 +39163,9 @@ ${lines.join("\n")}
     /** The instance's path, or the instance, whose path is read only when `id` is called. */
     at;
     store;
-    constructor(props, elements, running2, at, store) {
+    constructor(props, elements2, running2, at, store) {
       this.props = props;
-      this.elements = elements;
+      this.elements = elements2;
       this.runningFn = running2 ?? notRunning;
       this.at = at;
       this.store = store;
@@ -24953,27 +39176,27 @@ ${lines.join("\n")}
       const lazies = store.lazy ??= new Lazies();
       const key5 = args2.length === 0 ? fn3 : args2[0];
       const entry = lazies.entries.get(key5);
-      const round2 = lazies.round;
+      const round4 = lazies.round;
       if (entry !== void 0 && entry.fn === fn3 && sameArgs(entry.args, args2)) {
-        if (entry.round !== round2) {
-          entry.round = round2;
+        if (entry.round !== round4) {
+          entry.round = round4;
           lazies.used++;
         }
         return entry.node;
       }
       const node = toNode(fn3(this, ...args2));
-      if (entry !== void 0 && entry.round === round2) return node;
+      if (entry !== void 0 && entry.round === round4) return node;
       if (entry === void 0) lazies.entries.set(key5, {
         fn: fn3,
         args: args2,
         node,
-        round: round2
+        round: round4
       });
       else {
         entry.fn = fn3;
         entry.args = args2;
         entry.node = node;
-        entry.round = round2;
+        entry.round = round4;
       }
       lazies.used++;
       return node;
@@ -24988,7 +39211,7 @@ ${lines.join("\n")}
     }
     id(name2, key5) {
       const at = this.at;
-      return idOf(typeof at === "string" ? at : at.path, name2, key5);
+      return idOf2(typeof at === "string" ? at : at.path, name2, key5);
     }
     el(tag2, ...inputs) {
       const textParents = this.elements?.textParents;
@@ -25013,44 +39236,44 @@ ${lines.join("\n")}
   var lastElements;
   var lastHelperClass;
   var lazyPathViews = /* @__PURE__ */ new WeakSet();
-  var readsPathLazily = (view) => {
-    lazyPathViews.add(view);
-    return view;
+  var readsPathLazily = (view2) => {
+    lazyPathViews.add(view2);
+    return view2;
   };
-  var takesPathSource = (view) => lazyPathViews.has(view);
-  var makeHelper = (props, elements, running2, path, store) => {
-    if (elements === void 0) {
+  var takesPathSource = (view2) => lazyPathViews.has(view2);
+  var makeHelper = (props, elements2, running2, path, store) => {
+    if (elements2 === void 0) {
       return new HelperImpl(props, void 0, running2, path ?? "", store);
     }
-    let Class5 = elements === lastElements ? lastHelperClass : helperClasses.get(elements);
+    let Class5 = elements2 === lastElements ? lastHelperClass : helperClasses.get(elements2);
     if (Class5 === void 0) {
       const Made = class extends HelperImpl {
       };
-      Object.assign(Made.prototype, elements.tags);
-      helperClasses.set(elements, Class5 = Made);
+      Object.assign(Made.prototype, elements2.tags);
+      helperClasses.set(elements2, Class5 = Made);
     }
-    lastElements = elements;
+    lastElements = elements2;
     lastHelperClass = Class5;
-    return new Class5(props, elements, running2, path ?? "", store);
+    return new Class5(props, elements2, running2, path ?? "", store);
   };
 
   // vendor/effect-ui/dist/internal/equal.js
   var propsEqual = (a, b) => {
     if (a === b) return true;
     if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return equals(a, b);
-    let count2 = 0;
+    let count3 = 0;
     for (const key5 in a) {
       if (!Object.hasOwn(a, key5)) continue;
       if (!Object.hasOwn(b, key5)) return false;
       const x = a[key5];
       const y = b[key5];
       if (x !== y && (differsPlainly(x, y) || !equals(x, y))) return false;
-      count2++;
+      count3++;
     }
     for (const key5 in b) {
-      if (Object.hasOwn(b, key5)) count2--;
+      if (Object.hasOwn(b, key5)) count3--;
     }
-    return count2 === 0;
+    return count3 === 0;
   };
   var isPrimitive = (u) => u === null || typeof u !== "object" && typeof u !== "function";
   var isPlainRecord = (value3) => {
@@ -25112,8 +39335,8 @@ ${lines.join("\n")}
       if (at === void 0) {
         return this.named = "/" + this.component.definition.name;
       }
-      const view = at.v;
-      return this.named = (view.alive === void 0 && this.under || this.parent.path) + "/" + segmentOf(view.component, view.key);
+      const view2 = at.v;
+      return this.named = (view2.alive === void 0 && this.under || this.parent.path) + "/" + segmentOf(view2.component, view2.key);
     }
     fire(handler, payload, source, where = "event") {
       if (this.closed) return false;
@@ -25147,45 +39370,45 @@ ${lines.join("\n")}
     _tag: "Text",
     text: ""
   };
-  var fallbackOf = (owner, view, cause) => {
-    const fallback = view.fallback;
-    if (dev) shown++;
+  var fallbackOf = (owner2, view2, cause2) => {
+    const fallback = view2.fallback;
+    if (dev2) shown++;
     if (fallback === void 0) return emptyText;
     try {
-      return children2([fallback(cause === void 0 ? initial(true) : failure2(cause))])[0] ?? emptyText;
+      return children2([fallback(cause2 === void 0 ? initial(true) : failure2(cause2))])[0] ?? emptyText;
     } catch (error) {
-      owner.tree.schedule(() => fail11(owner, "fallback", die2(error)));
+      owner2.tree.schedule(() => fail11(owner2, "fallback", die2(error)));
       return emptyText;
     }
   };
-  var loadingIn = (owner, view, cause, show) => {
-    if (view.alive === void 0) {
-      return inFallback(owner, () => show(fallbackOf(owner, view, cause)));
+  var loadingIn = (owner2, view2, cause2, show) => {
+    if (view2.alive === void 0) {
+      return inFallback(owner2, () => show(fallbackOf(owner2, view2, cause2)));
     }
     const outer = slot;
     slot = void 0;
     try {
-      return inFallback(owner, () => {
-        const fallback = fallbackOf(owner, view, cause);
-        return show(dev ? keeperOf(view).shows(owner, view, fallback) : fallback);
+      return inFallback(owner2, () => {
+        const fallback = fallbackOf(owner2, view2, cause2);
+        return show(dev2 ? keeperOf(view2).shows(owner2, view2, fallback) : fallback);
       });
     } finally {
       slot = outer;
     }
   };
-  var inFallback = (owner, f) => {
+  var inFallback = (owner2, f) => {
     const outer = fallen;
-    fallen = owner;
+    fallen = owner2;
     try {
       return f();
     } finally {
       fallen = outer;
     }
   };
-  var rootFallback = (inst, cause) => {
+  var rootFallback = (inst, cause2) => {
     const tree = inst.tree;
     try {
-      return tree.fallback?.(cause) ?? emptyText;
+      return tree.fallback?.(cause2) ?? emptyText;
     } catch (error) {
       const failure3 = die2(error);
       tree.log?.(inst, {
@@ -25198,13 +39421,13 @@ ${lines.join("\n")}
       return emptyText;
     }
   };
-  var stand = (inst, cause) => {
+  var stand = (inst, cause2) => {
     const parent = inst.parent;
     const outer = slot;
     const from = born.length;
     slot = inst.under;
     try {
-      return parent === void 0 ? create(inst, rootFallback(inst, cause)) : create(parent, fallbackOf(parent, inst.at.v, cause));
+      return parent === void 0 ? create(inst, rootFallback(inst, cause2)) : create(parent, fallbackOf(parent, inst.at.v, cause2));
     } catch (error) {
       orphans(from);
       inst.tree.report(inst.path, "fallback", die2(error));
@@ -25213,7 +39436,7 @@ ${lines.join("\n")}
       slot = outer;
     }
   };
-  var fail11 = (inst, where, cause, update2, from, name2, issued) => {
+  var fail11 = (inst, where, cause2, update2, from, name2, issued) => {
     if (inst.closed) return;
     const tree = inst.tree;
     const log2 = tree.log;
@@ -25223,12 +39446,12 @@ ${lines.join("\n")}
         props: inst.props,
         in: where,
         name: name2,
-        cause,
+        cause: cause2,
         update: update2,
         issued
       });
     }
-    inst.failure = cause;
+    inst.failure = cause2;
     const old = inst.rendered;
     const path = inst.path;
     close2(inst);
@@ -25238,9 +39461,9 @@ ${lines.join("\n")}
       const host = tree.host;
       const first2 = nodeOf(old);
       const parentNode = host.parentOf(first2);
-      const fallback = stand(inst, cause);
+      const fallback = stand(inst, cause2);
       if (parentNode != null) {
-        place2(host, parentNode, fallback, first2);
+        place3(host, parentNode, fallback, first2);
         unplace(host, parentNode, old);
         wake(tree);
       }
@@ -25248,15 +39471,15 @@ ${lines.join("\n")}
       else {
         inst.rendered = void 0;
         at.kids = [fallback];
-        if (dev) tree.schedule(() => recheck(inst.parent));
+        if (dev2) tree.schedule(() => recheck(inst.parent));
       }
     }
     const onFailure = at === void 0 ? void 0 : at.v.onFailure;
     if (onFailure !== void 0) {
       const parent = upOf(inst);
-      tree.schedule(() => parent.fire(onFailure, failure2(cause), inst, "onFailure"));
+      tree.schedule(() => parent.fire(onFailure, failure2(cause2), inst, "onFailure"));
     }
-    tree.report(path, where, cause);
+    tree.report(path, where, cause2);
   };
   var upOf = (inst) => inst.at.v.owner ?? inst.parent;
   var recheckPlaced = (author) => {
@@ -25276,7 +39499,7 @@ ${lines.join("\n")}
   };
   var orphans = (from) => {
     for (let index2 = from; index2 < born.length; index2 += 2) {
-      release(born[index2], born[index2 + 1]);
+      release2(born[index2], born[index2 + 1]);
     }
     born.length = from;
   };
@@ -25287,49 +39510,49 @@ ${lines.join("\n")}
     }
     renderAbove(inst);
     if (inst.closed) return;
-    let next2;
+    let next3;
     try {
-      next2 = inst.component.update(inst.model, message, inst.props, inst.results, inst.look);
+      next3 = inst.component.update(inst.model, message, inst.props, inst.results, inst.look);
     } catch (error) {
       return fail11(inst, "update", die2(error), {
         message,
         source
       });
     }
-    if (next2 === void 0) return;
+    if (next3 === void 0) return;
     const seq = inst.tree.log?.(inst, {
       _tag: "Update",
       source,
       message,
       props: inst.props,
-      model: next2.model,
-      commands: next2.commands,
-      events: next2.events,
-      lists: next2.lists,
-      sends: next2.sends,
-      viewTransition: next2.viewTransition
+      model: next3.model,
+      commands: next3.commands,
+      events: next3.events,
+      lists: next3.lists,
+      sends: next3.sends,
+      viewTransition: next3.viewTransition
     });
-    if (next2.model !== inst.model) {
-      inst.model = next2.model;
+    if (next3.model !== inst.model) {
+      inst.model = next3.model;
       markDirty(inst);
     }
-    if (next2.viewTransition !== void 0) {
-      transitions?.request(next2.viewTransition);
+    if (next3.viewTransition !== void 0) {
+      transitions?.request(next3.viewTransition);
     }
-    issueAll(inst, next2, seq);
-    applied(inst, next2, seq);
+    issueAll(inst, next3, seq);
+    applied2(inst, next3, seq);
   };
-  var issueAll = (inst, next2, seq) => {
-    const commands = next2.commands;
+  var issueAll = (inst, next3, seq) => {
+    const commands = next3.commands;
     for (let index2 = 0; index2 < commands.length; index2++) {
       if (inst.closed) return;
       commands[index2]["~run"](inst, seq, index2);
     }
   };
-  var applied = (inst, next2, seq) => {
+  var applied2 = (inst, next3, seq) => {
     if (inst.closed) return;
-    inst.component["~sync"]?.(inst, next2, seq);
-    const events = next2.events;
+    inst.component["~sync"]?.(inst, next3, seq);
+    const events = next3.events;
     if (events.length === 0) return;
     const at = inst.at;
     const to = at === void 0 ? inst : upOf(inst);
@@ -25362,32 +39585,32 @@ ${lines.join("\n")}
   var renderAbove = (inst) => {
     const dirty = inst.tree.dirty;
     if (busy > 0 || dirty.length === 0) return;
-    const above2 = [];
+    const above3 = [];
     let top = -1;
     let drawn = inst.under !== void 0;
     for (let at = inst.parent; at !== void 0; at = at.parent) {
-      if (at.dirty) top = above2.length;
-      above2.push(at);
+      if (at.dirty) top = above3.length;
+      above3.push(at);
       if (at.under !== void 0) drawn = true;
     }
     if (drawn) {
       const path = inst.path;
-      above2.length = 0;
+      above3.length = 0;
       for (let index2 = 0; index2 < dirty.length; index2++) {
         const at = dirty[index2];
-        if (at.dirty && path.startsWith(at.path + "/")) above2.push(at);
+        if (at.dirty && path.startsWith(at.path + "/")) above3.push(at);
       }
-      above2.sort(byPathLength);
-      top = above2.length - 1;
+      above3.sort(byPathLength);
+      top = above3.length - 1;
     }
     if (top < 0) return;
     const outer = receiving;
     receiving = inst;
     try {
       for (let index2 = top; index2 >= 0; index2--) {
-        const next2 = above2[index2];
-        if (next2.closed) return;
-        if (next2.dirty) renderDirty(next2);
+        const next3 = above3[index2];
+        if (next3.closed) return;
+        if (next3.dirty) renderDirty(next3);
       }
     } finally {
       receiving = outer;
@@ -25438,13 +39661,13 @@ ${lines.join("\n")}
   };
   var callView = Function.prototype.call;
   var draw = (inst, component2, store) => {
-    const view = component2.view ?? component2["~content"];
-    return callView.call(view, component2, inst.model, inst.props, inst.runs?.running, inst.results, takesPathSource(view) ? inst : inst.path, inst.look, store);
+    const view2 = component2.view ?? component2["~content"];
+    return callView.call(view2, component2, inst.model, inst.props, inst.runs?.running, inst.results, takesPathSource(view2) ? inst : inst.path, inst.look, store);
   };
   var viewOf = (inst) => {
     try {
       const tree = draw(inst, inst.component, inst);
-      if (dev && tree !== void 0) {
+      if (dev2 && tree !== void 0) {
         const author = checkPaths(inst, tree);
         if (author !== void 0) inst.tree.schedule(() => recheckPlaced(author));
       }
@@ -25492,7 +39715,7 @@ ${lines.join("\n")}
       by.writing++;
       try {
         rendered3 = create(by, tree);
-        if (dev && shown !== fallbacks) checkShown(inst.path, [rendered3]);
+        if (dev2 && shown !== fallbacks) checkShown(inst.path, [rendered3]);
       } catch (error) {
         fail11(inst, "view", die2(error), void 0, from);
         return void 0;
@@ -25500,12 +39723,12 @@ ${lines.join("\n")}
         by.writing--;
       }
       if (inst.closed) {
-        release(inst, rendered3);
+        release2(inst, rendered3);
         return void 0;
       }
       inst.rendered = rendered3;
       inst.kept?.done();
-      applied(inst, first2, seq);
+      applied2(inst, first2, seq);
       return rendered3;
     } finally {
       busy--;
@@ -25528,7 +39751,7 @@ ${lines.join("\n")}
       if (tree === void 0) return;
       inst.rendered = patch(by, inst.rendered, tree);
       inst.kept?.done();
-      if (dev && shown !== fallbacks) checkShown(inst.path, [inst.rendered]);
+      if (dev2 && shown !== fallbacks) checkShown(inst.path, [inst.rendered]);
     } catch (error) {
       fail11(inst, "view", die2(error), void 0, from);
     } finally {
@@ -25545,7 +39768,7 @@ ${lines.join("\n")}
     inst.lazy = void 0;
     if (inst.parent !== void 0) inst.parent.live--;
     const by = authorOf(inst);
-    if (inst.rendered !== void 0 && by.live > 0) release(by, inst.rendered);
+    if (inst.rendered !== void 0 && by.live > 0) release2(by, inst.rendered);
     const log2 = inst.tree.log;
     if (log2 !== void 0) log2(inst, {
       _tag: "Unmounted"
@@ -25558,34 +39781,34 @@ ${lines.join("\n")}
     }
   };
   var released = void 0;
-  var release = (owner, rec) => {
-    if (owner.live === 0) return;
-    const view = rec.v;
+  var release2 = (owner2, rec) => {
+    if (owner2.live === 0) return;
+    const view2 = rec.v;
     const kids = rec.kids;
-    if (view._tag === "Child") {
-      if (keeperOf(view)?.release(owner, rec)) return;
+    if (view2._tag === "Child") {
+      if (keeperOf(view2)?.release(owner2, rec)) return;
       if (kids === void 0) return close2(rec.inst);
-      if (rec.inst === owner) {
-        owner.live--;
+      if (rec.inst === owner2) {
+        owner2.live--;
         rec.inst = released;
       }
-    } else if (view._tag === "Element") {
-      if (view.mount !== void 0) {
-        owner.live--;
-        view.mount["~detach"](rec);
+    } else if (view2._tag === "Element") {
+      if (view2.mount !== void 0) {
+        owner2.live--;
+        view2.mount["~detach"](rec);
       }
-    } else if (view._tag === "Outlet") {
-      if (rec.inst !== owner) return;
+    } else if (view2._tag === "Outlet") {
+      if (rec.inst !== owner2) return;
       rec.inst = released;
-      owner.live--;
-      if (owner.placed.get(view.name)?.rec === rec) {
-        owner.placed.delete(view.name);
+      owner2.live--;
+      if (owner2.placed.get(view2.name)?.rec === rec) {
+        owner2.placed.delete(view2.name);
       }
-      owner = owner.parent;
+      owner2 = owner2.parent;
     }
     if (kids !== void 0) {
       for (let index2 = kids.length - 1; index2 >= 0; index2--) {
-        release(owner, kids[index2]);
+        release2(owner2, kids[index2]);
       }
     }
   };
@@ -25601,19 +39824,19 @@ ${lines.join("\n")}
     }
     return rec.node;
   };
-  var place2 = (host, parent, rec, before) => {
+  var place3 = (host, parent, rec, before) => {
     if (rec.node !== void 0) host.insert(parent, rec.node, before);
     else if (rec.kids === void 0) {
-      place2(host, parent, rec.inst.rendered, before);
+      place3(host, parent, rec.inst.rendered, before);
     } else {
       for (let index2 = 0; index2 < rec.kids.length; index2++) {
-        place2(host, parent, rec.kids[index2], before);
+        place3(host, parent, rec.kids[index2], before);
       }
     }
   };
   var remove5 = (inst, parent, rec) => {
     const nodes = nodesOf(rec, []);
-    release(inst, rec);
+    release2(inst, rec);
     for (const node of nodes) inst.tree.host.remove(parent, node);
   };
   var nodesOf = (rec, out) => {
@@ -25629,93 +39852,93 @@ ${lines.join("\n")}
   var unplace = (host, parent, rec) => {
     for (const node of nodesOf(rec, [])) host.remove(parent, node);
   };
-  var keeperOf = (view) => view.alive === void 0 ? void 0 : view.component["~kept"];
-  var mountChild = (owner, rec, fresh2) => {
-    const view = rec.v;
-    let component2 = view.component;
+  var keeperOf = (view2) => view2.alive === void 0 ? void 0 : view2.component["~kept"];
+  var mountChild = (owner2, rec, fresh2) => {
+    const view2 = rec.v;
+    let component2 = view2.component;
     if (!fresh2) {
-      const keeper2 = keeperOf(view);
-      if (keeper2 !== void 0) return keeper2.mount(owner, rec, slot);
+      const keeper2 = keeperOf(view2);
+      if (keeper2 !== void 0) return keeper2.mount(owner2, rec, slot);
     }
-    let env = owner.env;
-    if (owner === fallen) {
+    let env = owner2.env;
+    if (owner2 === fallen) {
       while (env.ctx === void 0 && env.parent !== void 0) {
         env = env.parent;
       }
     }
     const at = slot;
-    let held2;
+    let held3;
     const lazy = component2["~load"] !== void 0;
-    if (lazy) component2 = component2["~load"](owner, rec, at) ?? component2;
-    if (lazy && component2 === view.component) {
-      held2 = loadingIn(owner, view, component2["~cause"](), (fallback) => create(owner, fallback));
+    if (lazy) component2 = component2["~load"](owner2, rec, at) ?? component2;
+    if (lazy && component2 === view2.component) {
+      held3 = loadingIn(owner2, view2, component2["~cause"](), (fallback) => create(owner2, fallback));
     } else if (TypeId39 in component2) {
       const ctx = env.ctx;
       if (ctx === void 0) {
-        if (dev) checkFallback(owner.path, view);
-        held2 = inFallback(owner, () => create(owner, fallbackOf(owner, view, env.cause)));
+        if (dev2) checkFallback(owner2.path, view2);
+        held3 = inFallback(owner2, () => create(owner2, fallbackOf(owner2, view2, env.cause)));
         if (env.cause === void 0) {
-          env.waiting.push(() => settle(owner, rec, at));
+          env.waiting.push(() => settle(owner2, rec, at));
         }
       } else {
-        const found = getOrUndefined2(ctx, component2);
-        if (found === void 0) {
-          throw new Error(owner.path + ": nothing provides " + component2.key);
+        const found2 = getOrUndefined2(ctx, component2);
+        if (found2 === void 0) {
+          throw new Error(owner2.path + ": nothing provides " + component2.key);
         }
-        component2 = found.component;
+        component2 = found2.component;
         env = {
-          ctx: merge(ctx, found.context),
+          ctx: merge(ctx, found2.context),
           cause: void 0,
           waiting: []
         };
       }
-    } else if (owner.tree.host.hold?.(owner, rec, at, component2)) {
-      held2 = create(owner, emptyText);
+    } else if (owner2.tree.host.hold?.(owner2, rec, at, component2)) {
+      held3 = create(owner2, emptyText);
     }
-    const child = rec.inst = held2 === void 0 ? new Instance(owner.tree, component2, owner, rec, view.props, env) : owner;
-    owner.live++;
-    born.push(owner, rec);
-    if (held2 !== void 0) rec.kids = [held2];
+    const child = rec.inst = held3 === void 0 ? new Instance(owner2.tree, component2, owner2, rec, view2.props, env) : owner2;
+    owner2.live++;
+    born.push(owner2, rec);
+    if (held3 !== void 0) rec.kids = [held3];
     else if (start(child) === void 0) rec.kids = [stand(child, child.failure)];
-    else if (owner.closed) close2(child);
+    else if (owner2.closed) close2(child);
   };
-  var settle = (owner, rec, at) => {
-    if (rec.inst !== owner || owner.closed) return;
-    const host = owner.tree.host;
+  var settle = (owner2, rec, at) => {
+    if (rec.inst !== owner2 || owner2.closed) return;
+    const host = owner2.tree.host;
     const old = rec.kids[0];
     const outer = slot;
     slot = at;
     try {
-      if (owner.env.ctx === void 0 && TypeId39 in rec.v.component) {
-        rec.kids[0] = inFallback(owner, () => patch(owner, old, fallbackOf(owner, rec.v, owner.env.cause)));
+      if (owner2.env.ctx === void 0 && TypeId39 in rec.v.component) {
+        rec.kids[0] = inFallback(owner2, () => patch(owner2, old, fallbackOf(owner2, rec.v, owner2.env.cause)));
         return;
       }
       const first2 = nodeOf(old);
       const parentNode = host.parentOf(first2);
       rec.kids = void 0;
-      owner.live--;
+      owner2.live--;
       try {
-        mountChild(owner, rec);
+        mountChild(owner2, rec);
       } catch (error) {
         rec.kids = [old];
-        owner.live++;
+        owner2.live++;
         throw error;
       }
-      place2(host, parentNode, rec, first2);
+      place3(host, parentNode, rec, first2);
       unplace(host, parentNode, old);
-      release(owner, old);
+      release2(owner2, old);
     } catch (error) {
-      fail11(owner, "view", die2(error));
+      fail11(owner2, "view", die2(error));
     } finally {
       slot = outer;
     }
   };
   var noContent = [emptyText];
-  var contentOf = (view, content) => {
+  var contentOf2 = (view2, content) => {
     if (content === void 0) return noContent;
     let views = children2([content]);
     if (views.length === 0) return noContent;
-    const noText = view.noText;
+    const noText = view2.noText;
     if (noText !== void 0) {
       views = views.map((node) => {
         if (node._tag === "Text") throw new Error(slot + ": " + noText);
@@ -25726,15 +39949,15 @@ ${lines.join("\n")}
         } : node;
       });
     }
-    if (dev) checkContent(slot, views);
+    if (dev2) checkContent(slot, views);
     return views;
   };
   var failLater = (inst, error) => inst.tree.schedule(() => fail11(inst, "view", die2(error)));
   var slotOf = (receiver, name2) => receiver.at === void 0 ? void 0 : receiver.at.v.slots?.[name2];
   var refresh = (receiver, placed) => {
     const rec = placed.rec;
-    const view = rec.v;
-    const content = slotOf(receiver, view.name);
+    const view2 = rec.v;
+    const content = slotOf(receiver, view2.name);
     if (content === placed.content) return;
     placed.content = content;
     const declarer = receiver.parent;
@@ -25743,16 +39966,16 @@ ${lines.join("\n")}
     const after = host.nextOf(lastNodeOf(olds[olds.length - 1]));
     const outer = slot;
     const fallbacks = shown;
-    slot = receiver.path + "/" + slotSegment(view.name);
+    slot = receiver.path + "/" + slotSegment(view2.name);
     try {
       let views = noContent;
       try {
-        views = contentOf(view, content);
+        views = contentOf2(view2, content);
       } catch (error) {
         failLater(declarer, error);
       }
       const kids = rec.kids = patchList(declarer, host.parentOf(nodeOf(olds[0])), olds, views, after);
-      if (dev && shown !== fallbacks) {
+      if (dev2 && shown !== fallbacks) {
         try {
           checkShown(slot, kids, true);
         } catch (error) {
@@ -25763,73 +39986,73 @@ ${lines.join("\n")}
       slot = outer;
     }
   };
-  var setAttrs = (host, node, attrs) => {
+  var setAttrs = (host, node, attrs2) => {
     if (host.normalizeAttrs !== void 0) {
-      attrs = host.normalizeAttrs(node, attrs);
+      attrs2 = host.normalizeAttrs(node, attrs2);
     }
-    for (const name2 in attrs) host.setAttr(node, name2, attrs[name2]);
+    for (const name2 in attrs2) host.setAttr(node, name2, attrs2[name2]);
   };
   var setProps = (host, node, props) => {
     for (const name2 in props) host.setProp(node, name2, props[name2]);
   };
-  var create = (inst, view) => {
+  var create = (inst, view2) => {
     const host = inst.tree.host;
-    switch (view._tag) {
+    switch (view2._tag) {
       case "Text":
-        return new Rec(view, host.createText(view.text), void 0, inst);
+        return new Rec(view2, host.createText(view2.text), void 0, inst);
       case "Element": {
-        if (view.owned?.length) view = owned2(inst, view, view.owned);
-        const node = host.createElement(view.tag);
-        if (view.attrs !== noFields) setAttrs(host, node, view.attrs);
-        const views = view.children;
+        if (view2.owned?.length) view2 = owned2(inst, view2, view2.owned);
+        const node = host.createElement(view2.tag);
+        if (view2.attrs !== noFields) setAttrs(host, node, view2.attrs);
+        const views = view2.children;
         let kids;
-        if (dev && views.length > 1) checkKeys(inst.path, views);
+        if (dev2 && views.length > 1) checkKeys(inst.path, views);
         if (views.length > 0) {
           kids = new Array(views.length);
           for (let index2 = 0; index2 < views.length; index2++) {
-            place2(host, node, kids[index2] = create(inst, views[index2]), null);
+            place3(host, node, kids[index2] = create(inst, views[index2]), null);
           }
         }
-        if (view.props !== noFields) setProps(host, node, view.props);
+        if (view2.props !== noFields) setProps(host, node, view2.props);
         host.made?.(node, inst);
-        const rec = new Rec(view, node, kids, inst);
-        if (view.handlers !== noFields || view.eventOptions !== noFields) host.setEvents(node, rec, true);
-        if (view.mount !== void 0) {
+        const rec = new Rec(view2, node, kids, inst);
+        if (view2.handlers !== noFields || view2.eventOptions !== noFields) host.setEvents(node, rec, true);
+        if (view2.mount !== void 0) {
           inst.live++;
-          view.mount["~attach"](rec);
+          view2.mount["~attach"](rec);
         }
         return rec;
       }
       case "Child": {
-        const rec = new Rec(view, void 0, void 0, inst);
+        const rec = new Rec(view2, void 0, void 0, inst);
         mountChild(inst, rec);
         return rec;
       }
       case "Outlet":
-        return createOutlet(inst, view);
+        return createOutlet(inst, view2);
     }
   };
-  var createOutlet = (inst, view) => {
-    if (dev) checkDeclarer(inst, view);
+  var createOutlet = (inst, view2) => {
+    if (dev2) checkDeclarer(inst, view2);
     const declarer = inst.parent;
-    const content = slotOf(inst, view.name);
-    const rec = new Rec(view, void 0, void 0, inst);
+    const content = slotOf(inst, view2.name);
+    const rec = new Rec(view2, void 0, void 0, inst);
     inst.live++;
-    (inst.placed ??= /* @__PURE__ */ new Map()).set(view.name, {
+    (inst.placed ??= /* @__PURE__ */ new Map()).set(view2.name, {
       rec,
       content
     });
     const outer = slot;
     const from = born.length;
     const fallbacks = shown;
-    slot = inst.path + "/" + slotSegment(view.name);
+    slot = inst.path + "/" + slotSegment(view2.name);
     try {
-      const views = contentOf(view, content);
+      const views = contentOf2(view2, content);
       const kids = rec.kids = new Array(views.length);
       for (let index2 = 0; index2 < views.length; index2++) {
         kids[index2] = create(declarer, views[index2]);
       }
-      if (dev && shown !== fallbacks) checkShown(slot, kids, true);
+      if (dev2 && shown !== fallbacks) checkShown(slot, kids, true);
     } catch (error) {
       orphans(from);
       rec.kids = [create(declarer, emptyText)];
@@ -25839,78 +40062,78 @@ ${lines.join("\n")}
     }
     return rec;
   };
-  var pairs2 = (old, view) => {
-    if (old === view) return true;
+  var pairs2 = (old, view2) => {
+    if (old === view2) return true;
     switch (old._tag) {
       case "Element":
-        return view._tag === "Element" && old.tag === view.tag && old.elementKey === view.elementKey;
+        return view2._tag === "Element" && old.tag === view2.tag && old.elementKey === view2.elementKey;
       case "Text":
-        return view._tag === "Text";
+        return view2._tag === "Text";
       case "Child":
-        return view._tag === "Child" && old.component === view.component && old.key === view.key;
+        return view2._tag === "Child" && old.component === view2.component && old.key === view2.key;
       case "Outlet":
-        return view._tag === "Outlet" && old.name === view.name;
+        return view2._tag === "Outlet" && old.name === view2.name;
     }
   };
-  var patch = (inst, old, view) => {
+  var patch = (inst, old, view2) => {
     const prev = old.v;
-    if (prev === view) {
-      if (inst.tree.host.controlled !== void 0 && view._tag === "Element") {
+    if (prev === view2) {
+      if (inst.tree.host.controlled !== void 0 && view2._tag === "Element") {
         restore(inst.tree.host, old);
       }
       return old;
     }
-    if (!pairs2(prev, view)) return replace2(inst, old, view);
-    switch (view._tag) {
+    if (!pairs2(prev, view2)) return replace2(inst, old, view2);
+    switch (view2._tag) {
       case "Text":
-        if (prev.text !== view.text) {
-          inst.tree.host.setText(old.node, view.text);
+        if (prev.text !== view2.text) {
+          inst.tree.host.setText(old.node, view2.text);
         }
-        old.v = view;
+        old.v = view2;
         return old;
       case "Element":
-        patchElement(inst, old, prev, view);
+        patchElement(inst, old, prev, view2);
         return old;
       case "Child":
-        return (keeperOf(view) ?? keeperOf(prev))?.patch(inst, old, view, slot) ?? patchChild(inst, old, view);
+        return (keeperOf(view2) ?? keeperOf(prev))?.patch(inst, old, view2, slot) ?? patchChild(inst, old, view2);
       case "Outlet": {
-        const placed = inst.placed.get(view.name);
+        const placed = inst.placed.get(view2.name);
         if (placed?.rec !== old) return old;
-        if (prev.noText !== view.noText) {
+        if (prev.noText !== view2.noText) {
           placed.content = refreshed;
         }
-        old.v = view;
+        old.v = view2;
         refresh(inst, placed);
         return old;
       }
     }
   };
-  var patchChild = (inst, old, view) => {
+  var patchChild = (inst, old, view2) => {
     const child = old.inst;
     const shown2 = old.kids;
-    if (shown2 === void 0 && inst.tree.holds?.(child, inst, view) === true) {
+    if (shown2 === void 0 && inst.tree.holds?.(child, inst, view2) === true) {
       return old;
     }
-    old.v = view;
+    old.v = view2;
     if (shown2 !== void 0) {
-      shown2[0] = child === inst ? view.component["~load"] === void 0 ? inFallback(inst, () => patch(inst, shown2[0], fallbackOf(inst, view, inst.env.cause))) : loadingIn(inst, view, view.component["~cause"]() ?? inst.env.cause, (fallback) => patch(inst, shown2[0], fallback)) : patch(inst, shown2[0], fallbackOf(inst, view, child.failure));
+      shown2[0] = child === inst ? view2.component["~load"] === void 0 ? inFallback(inst, () => patch(inst, shown2[0], fallbackOf(inst, view2, inst.env.cause))) : loadingIn(inst, view2, view2.component["~cause"]() ?? inst.env.cause, (fallback) => patch(inst, shown2[0], fallback)) : patch(inst, shown2[0], fallbackOf(inst, view2, child.failure));
       return old;
     }
     if (child.closed) return old;
-    const changed = !propsEqual(child.props, view.props);
+    const changed = !propsEqual(child.props, view2.props);
     if (changed) {
-      child.props = view.props;
+      child.props = view2.props;
       const log2 = inst.tree.log;
       if (log2 !== void 0) {
         log2(child, {
           _tag: "PropsChanged",
-          props: view.props
+          props: view2.props
         });
       }
       child.component["~sync"]?.(child);
       if (child.closed) return old;
     }
-    if (changed || view.view !== void 0) {
+    if (changed || view2.view !== void 0) {
       if (child === receiving) markDirty(child);
       else render(child);
     }
@@ -25922,59 +40145,59 @@ ${lines.join("\n")}
     }
     return old;
   };
-  var replace2 = (inst, old, view) => {
+  var replace2 = (inst, old, view2) => {
     const host = inst.tree.host;
     const at = nodeOf(old);
     const parent = host.parentOf(at);
-    const next2 = create(inst, view);
-    place2(host, parent, next2, at);
+    const next3 = create(inst, view2);
+    place3(host, parent, next3, at);
     remove5(inst, parent, old);
-    return next2;
+    return next3;
   };
   var refreshed = {};
   var restore = (host, rec) => {
     if (rec.plain) return false;
-    const view = rec.v;
-    let found = false;
+    const view2 = rec.v;
+    let found2 = false;
     const kids = rec.kids;
     if (kids !== void 0) {
       for (let index2 = 0; index2 < kids.length; index2++) {
         const kid = kids[index2];
-        if (kid.v._tag === "Element" && restore(host, kid)) found = true;
+        if (kid.v._tag === "Element" && restore(host, kid)) found2 = true;
       }
     }
-    const props = view.props;
+    const props = view2.props;
     for (const name2 in props) {
       if (host.controlled.has(name2)) {
         host.setProp(rec.node, name2, props[name2]);
-        found = true;
+        found2 = true;
       }
     }
-    rec.plain = !found;
-    return found;
+    rec.plain = !found2;
+    return found2;
   };
-  var sameAttrs = (before, attrs) => {
-    let count2 = 0;
+  var sameAttrs = (before, attrs2) => {
+    let count3 = 0;
     for (const name2 in before) {
-      if (before[name2] !== attrs[name2]) return false;
-      count2++;
+      if (before[name2] !== attrs2[name2]) return false;
+      count3++;
     }
-    for (const _ in attrs) count2--;
-    return count2 === 0;
+    for (const _ in attrs2) count3--;
+    return count3 === 0;
   };
-  var patchAttrs = (host, node, before, attrs) => {
-    if (sameAttrs(before, attrs)) return;
+  var patchAttrs = (host, node, before, attrs2) => {
+    if (sameAttrs(before, attrs2)) return;
     if (host.normalizeAttrs !== void 0) {
       before = host.normalizeAttrs(node, before);
-      attrs = host.normalizeAttrs(node, attrs);
+      attrs2 = host.normalizeAttrs(node, attrs2);
     }
     for (const name2 in before) {
-      if (typeof attrs[name2] !== "string") {
+      if (typeof attrs2[name2] !== "string") {
         host.setAttr(node, name2, void 0, before[name2]);
       }
     }
-    for (const name2 in attrs) {
-      const value3 = attrs[name2];
+    for (const name2 in attrs2) {
+      const value3 = attrs2[name2];
       const previous = before[name2];
       if (previous !== value3) host.setAttr(node, name2, value3, previous);
     }
@@ -25990,31 +40213,31 @@ ${lines.join("\n")}
       }
     }
   };
-  var patchElement = (inst, rec, prev, view) => {
+  var patchElement = (inst, rec, prev, view2) => {
     const host = inst.tree.host;
     const node = rec.node;
-    const layers = view.owned?.length ? view.owned : prev.owned;
-    if (layers?.length) view = owned2(inst, view, layers);
-    rec.v = view;
+    const layers = view2.owned?.length ? view2.owned : prev.owned;
+    if (layers?.length) view2 = owned2(inst, view2, layers);
+    rec.v = view2;
     rec.plain = false;
-    if (prev.attrs !== view.attrs) patchAttrs(host, node, prev.attrs, view.attrs);
-    if (view.handlers !== prev.handlers || view.eventOptions !== prev.eventOptions) {
+    if (prev.attrs !== view2.attrs) patchAttrs(host, node, prev.attrs, view2.attrs);
+    if (view2.handlers !== prev.handlers || view2.eventOptions !== prev.eventOptions) {
       host.setEvents(node, rec, prev.handlers === noFields && prev.eventOptions === noFields);
     }
-    const views = view.children;
+    const views = view2.children;
     const olds = rec.kids;
-    if (dev && views.length > 1) checkKeys(inst.path, views);
+    if (dev2 && views.length > 1) checkKeys(inst.path, views);
     if (olds === void 0) {
       if (views.length > 0) {
         const kids = new Array(views.length);
         for (let index2 = 0; index2 < views.length; index2++) {
-          place2(host, node, kids[index2] = create(inst, views[index2]), null);
+          place3(host, node, kids[index2] = create(inst, views[index2]), null);
         }
         rec.kids = kids;
       }
     } else if (views.length === 0) {
       for (let index2 = 0; index2 < olds.length; index2++) {
-        release(inst, olds[index2]);
+        release2(inst, olds[index2]);
       }
       if (host.clear !== void 0) host.clear(node);
       else {
@@ -26025,18 +40248,18 @@ ${lines.join("\n")}
       rec.kids = void 0;
     } else if (views.length === 1 && olds.length === 1) {
       const old = olds[0];
-      const next2 = views[0];
-      if (next2._tag === "Text" && old.v._tag === "Text") {
-        if (old.v.text !== next2.text) host.setText(old.node, next2.text);
-        old.v = next2;
-      } else if (next2._tag === "Element" && old.v !== next2 && pairs2(old.v, next2)) {
-        patchElement(inst, old, old.v, next2);
-      } else olds[0] = patch(inst, old, next2);
+      const next3 = views[0];
+      if (next3._tag === "Text" && old.v._tag === "Text") {
+        if (old.v.text !== next3.text) host.setText(old.node, next3.text);
+        old.v = next3;
+      } else if (next3._tag === "Element" && old.v !== next3 && pairs2(old.v, next3)) {
+        patchElement(inst, old, old.v, next3);
+      } else olds[0] = patch(inst, old, next3);
     } else rec.kids = patchList(inst, node, olds, views, null, true);
-    if (prev.props !== view.props || host.controlled !== void 0 && view.props !== noFields) {
-      patchProps(host, node, prev.props, view.props);
+    if (prev.props !== view2.props || host.controlled !== void 0 && view2.props !== noFields) {
+      patchProps(host, node, prev.props, view2.props);
     }
-    const mount3 = view.mount;
+    const mount3 = view2.mount;
     const was = prev.mount;
     if (mount3 !== was) {
       if (mount3 === void 0) {
@@ -26048,8 +40271,8 @@ ${lines.join("\n")}
       }
     }
   };
-  var owned2 = (inst, view, layers) => layers[0].owner.component["~owned"](inst, view);
-  var keyOf = (view) => view._tag === "Element" ? view.elementKey : view._tag === "Child" ? view.key === "" ? view.component : view.key : void 0;
+  var owned2 = (inst, view2, layers) => layers[0].owner.component["~owned"](inst, view2);
+  var keyOf = (view2) => view2._tag === "Element" ? view2.elementKey : view2._tag === "Child" ? view2.key === "" ? view2.component : view2.key : void 0;
   var patchList = (inst, parent, olds, views, after, whole) => {
     const host = inst.tree.host;
     let start4 = 0;
@@ -26069,17 +40292,17 @@ ${lines.join("\n")}
       oldEnd--;
       end2--;
     }
-    const count2 = end2 - start4 + 1;
-    const sources = count2 > 0 && start4 <= oldEnd ? new Int32Array(count2) : void 0;
+    const count3 = end2 - start4 + 1;
+    const sources = count3 > 0 && start4 <= oldEnd ? new Int32Array(count3) : void 0;
     let byKey;
     let same;
     for (let index2 = sources === void 0 ? -1 : end2; index2 >= start4; index2--) {
       const key5 = keyOf(views[index2]);
       if (key5 === void 0) continue;
-      const next2 = (byKey ??= /* @__PURE__ */ new Map()).get(key5);
-      if (next2 !== void 0) {
+      const next3 = (byKey ??= /* @__PURE__ */ new Map()).get(key5);
+      if (next3 !== void 0) {
         ;
-        (same ??= new Int32Array(count2))[index2 - start4] = next2 + 1;
+        (same ??= new Int32Array(count3))[index2 - start4] = next3 + 1;
       }
       byKey.set(key5, index2);
     }
@@ -26091,8 +40314,8 @@ ${lines.join("\n")}
       const key5 = keyOf(old.v);
       let to = key5 !== void 0 ? byKey?.get(key5) : index2 <= end2 ? index2 : void 0;
       while (to !== void 0 && (sources[to - start4] !== 0 || !pairs2(old.v, views[to]))) {
-        const next2 = key5 === void 0 || same === void 0 ? 0 : same[to - start4];
-        to = next2 === 0 ? void 0 : next2 - 1;
+        const next3 = key5 === void 0 || same === void 0 ? 0 : same[to - start4];
+        to = next3 === 0 ? void 0 : next3 - 1;
       }
       if (to !== void 0) {
         sources[to - start4] = index2 + 1;
@@ -26107,7 +40330,7 @@ ${lines.join("\n")}
     if (gone !== void 0) {
       if (whole && gone.length === olds.length && host.clear !== void 0) {
         for (let index2 = 0; index2 < olds.length; index2++) {
-          release(inst, olds[index2]);
+          release2(inst, olds[index2]);
         }
         host.clear(parent);
       } else for (const old of gone) remove5(inst, parent, old);
@@ -26118,8 +40341,8 @@ ${lines.join("\n")}
     if (!moved) {
       for (let index2 = start4, from = start4; index2 <= end2 + 1; index2++) {
         if (index2 > end2 || sources !== void 0 && sources[index2 - start4] !== 0) {
-          const ref4 = index2 < views.length ? nodeOf(out[index2]) : after;
-          while (from < index2) place2(host, parent, out[from++], ref4);
+          const ref5 = index2 < views.length ? nodeOf(out[index2]) : after;
+          while (from < index2) place3(host, parent, out[from++], ref5);
           from = index2 + 1;
         }
       }
@@ -26127,12 +40350,12 @@ ${lines.join("\n")}
     }
     const stay = increasing(sources);
     let at = stay.length - 1;
-    let ref3 = end2 + 1 < views.length ? nodeOf(out[end2 + 1]) : after;
-    for (let offset = count2 - 1; offset >= 0; offset--) {
+    let ref4 = end2 + 1 < views.length ? nodeOf(out[end2 + 1]) : after;
+    for (let offset = count3 - 1; offset >= 0; offset--) {
       const index2 = start4 + offset;
       if (sources[offset] !== 0 && at >= 0 && stay[at] === offset) at--;
-      else place2(host, parent, out[index2], ref3);
-      ref3 = nodeOf(out[index2]);
+      else place3(host, parent, out[index2], ref4);
+      ref4 = nodeOf(out[index2]);
     }
     return out;
   };
@@ -26182,7 +40405,7 @@ ${lines.join("\n")}
     if (start(instance) === void 0) {
       instance.rendered = stand(instance, instance.failure);
     }
-    place2(host, container2, instance.rendered, null);
+    place3(host, container2, instance.rendered, null);
     flush(tree);
     return {
       instance,
@@ -26206,8 +40429,8 @@ ${lines.join("\n")}
       const queue = due2 = [];
       queues.set(tree, queue);
       const work = tree.work;
-      tree.work = (idle) => {
-        if (queue.length === 0) return work?.(idle) === true;
+      tree.work = (idle2) => {
+        if (queue.length === 0) return work?.(idle2) === true;
         queue.shift()();
         return true;
       };
@@ -26264,7 +40487,7 @@ ${lines.join("\n")}
     // oxlint-disable-next-line no-console
     defaultValue: () => (problem) => console.warn(problem.message)
   });
-  var report = (ctx, problem) => {
+  var report2 = (ctx, problem) => {
     try {
       get(ctx, Problems)(problem);
     } catch {
@@ -26277,26 +40500,26 @@ ${lines.join("\n")}
     else f();
   };
   var find = (rec, key5, inst) => {
-    const view = rec.v;
-    if (view._tag === "Element") {
-      if (rec.inst === inst && view.refKey === key5) return rec.node;
-      const owned3 = view.owned;
+    const view2 = rec.v;
+    if (view2._tag === "Element") {
+      if (rec.inst === inst && view2.refKey === key5) return rec.node;
+      const owned3 = view2.owned;
       if (owned3 !== void 0) {
         for (let index2 = 0; index2 < owned3.length; index2++) {
           const layer3 = owned3[index2];
           if (layer3.owner === inst && layer3.refKey === key5) return rec.node;
         }
       }
-    } else if (view._tag === "Child" && rec.kids === void 0) {
-      if (view.view !== void 0) {
+    } else if (view2._tag === "Child" && rec.kids === void 0) {
+      if (view2.view !== void 0) {
         const rendered3 = rec.inst.rendered;
         return rendered3 === void 0 ? void 0 : find(rendered3, key5, inst);
       }
       const placed = rec.inst.placed;
       if (placed === void 0) return void 0;
       for (const entry of placed.values()) {
-        const found = findIn(entry.rec.kids, key5, inst);
-        if (found !== void 0) return found;
+        const found2 = findIn(entry.rec.kids, key5, inst);
+        if (found2 !== void 0) return found2;
       }
       return void 0;
     }
@@ -26305,27 +40528,27 @@ ${lines.join("\n")}
   var findIn = (kids, key5, inst) => {
     if (kids === void 0) return void 0;
     for (let index2 = 0; index2 < kids.length; index2++) {
-      const found = find(kids[index2], key5, inst);
-      if (found !== void 0) return found;
+      const found2 = find(kids[index2], key5, inst);
+      if (found2 !== void 0) return found2;
     }
     return void 0;
   };
   var refsOf = (inst) => ({
-    lookup: (ref3) => callback2((resume) => afterCommit(inst.tree, () => {
+    lookup: (ref4) => callback2((resume) => afterCommit(inst.tree, () => {
       const rendered3 = inst.closed ? void 0 : inst.rendered;
-      resume(succeed6(fromUndefinedOr(rendered3 === void 0 ? void 0 : find(rendered3, ref3.key, inst))));
+      resume(succeed6(fromUndefinedOr(rendered3 === void 0 ? void 0 : find(rendered3, ref4.key, inst))));
     }))
   });
 
   // vendor/effect-ui/dist/internal/schedule.js
   var sameGroup2 = (entry, name2, key5) => entry.name === name2 && entry.key === key5;
-  var holds2 = (entry) => entry.status === "running" || entry.status === "stopping";
+  var holds3 = (entry) => entry.status === "running" || entry.status === "stopping";
   var schedule3 = (inFlight, command) => {
-    const live = inFlight.filter((entry) => entry.status !== "stopping");
+    const live2 = inFlight.filter((entry) => entry.status !== "stopping");
     if (command._tag === "Interrupt") {
       return {
         action: "none",
-        interrupt: live.filter((entry) => entry.name === command.name && (command.groupKey === void 0 || entry.key === command.groupKey))
+        interrupt: live2.filter((entry) => entry.name === command.name && (command.groupKey === void 0 || entry.key === command.groupKey))
       };
     }
     const group = inFlight.filter((entry) => sameGroup2(entry, command.name, command.groupKey));
@@ -26337,24 +40560,24 @@ ${lines.join("\n")}
         };
       case "switch":
         return {
-          action: group.some(holds2) ? "queue" : "start",
+          action: group.some(holds3) ? "queue" : "start",
           interrupt: group.filter((entry) => entry.status !== "stopping")
         };
       case "queue":
         return {
-          action: group.some(holds2) ? "queue" : "start",
+          action: group.some(holds3) ? "queue" : "start",
           interrupt: []
         };
     }
   };
-  var next = (inFlight, run7) => {
+  var next2 = (inFlight, run7) => {
     const group = inFlight.filter((entry) => sameGroup2(entry, run7.name, run7.key));
-    if (group.some(holds2)) return void 0;
+    if (group.some(holds3)) return void 0;
     return group.find((entry) => entry.status === "queued");
   };
   var deliverable = (inFlight, entry, ready) => {
-    const next2 = entry.mode === "queue" ? inFlight.find((other) => sameGroup2(other, entry.name, entry.key) && other.status === "awaiting") : inFlight.find((other) => other.value === entry.value && other.status === "awaiting");
-    return next2 !== void 0 && ready(next2.value) ? next2 : void 0;
+    const next3 = entry.mode === "queue" ? inFlight.find((other) => sameGroup2(other, entry.name, entry.key) && other.status === "awaiting") : inFlight.find((other) => other.value === entry.value && other.status === "awaiting");
+    return next3 !== void 0 && ready(next3.value) ? next3 : void 0;
   };
 
   // vendor/effect-ui/dist/internal/services.js
@@ -26366,7 +40589,7 @@ ${lines.join("\n")}
     defaultValue: () => () => void 0
   });
   var onServer = /* @__PURE__ */ Symbol.for("@effect/ui/Subscription/onServer");
-  var direct = /* @__PURE__ */ Symbol.for("@effect/ui/Subscription/direct");
+  var direct2 = /* @__PURE__ */ Symbol.for("@effect/ui/Subscription/direct");
   var isNavigation = (command) => command.service !== void 0 && command.name.startsWith("@effect/ui/Router/");
 
   // vendor/effect-ui/dist/internal/commandRun.js
@@ -26425,20 +40648,20 @@ ${lines.join("\n")}
     }
     remove(run7) {
       run7.done = true;
-      early.get(this.inst.tree)?.delete(run7);
+      early3.get(this.inst.tree)?.delete(run7);
       const index2 = this.list.indexOf(run7);
       if (index2 >= 0) this.list.splice(index2, 1);
     }
     promote(run7) {
       for (; ; ) {
-        const next2 = next(entriesOf(this), entryOf(run7));
-        if (next2 === void 0) return;
+        const next3 = next2(entriesOf(this), entryOf2(run7));
+        if (next3 === void 0) return;
         if (this.inst.closed) {
-          this.stop(next2.value, "unmount");
+          this.stop(next3.value, "unmount");
           continue;
         }
-        next2.value.status = "running";
-        this.start(next2.value);
+        next3.value.status = "running";
+        this.start(next3.value);
         return;
       }
     }
@@ -26533,7 +40756,7 @@ ${lines.join("\n")}
           spanId: span2.spanId,
           traceId: span2.traceId
         };
-        const work = command._tag === "Effect" ? command.work : runForEach2(command.work, (element) => sync3(() => send3(command.resolve(element))));
+        const work = command._tag === "Effect" ? command.work : runForEach2(command.work, (element2) => sync3(() => send3(command.resolve(element2))));
         const writes = command.writes;
         if (run7.handle !== void 0) return run7.handle.run(work, writes);
         if (writes === void 0) return work;
@@ -26543,7 +40766,7 @@ ${lines.join("\n")}
             try {
               sets = writes(exit3.value);
             } catch (error) {
-              early.get(tree)?.delete(run7);
+              early3.get(tree)?.delete(run7);
               return die3(error);
             }
             if (sets.length > 0) {
@@ -26556,7 +40779,7 @@ ${lines.join("\n")}
           if (handle2 !== void 0) {
             return handle2.run(exit3, made === void 0 ? writes : () => made);
           }
-          early.get(tree)?.delete(run7);
+          early3.get(tree)?.delete(run7);
           return exit3;
         }));
       });
@@ -26564,8 +40787,8 @@ ${lines.join("\n")}
       const go = (now4) => {
         if (run7.done || inst.closed) return;
         begun = follow(tree, true);
-        const context3 = add(add(ctx, Scope, scope3), Refs, refsOf(inst));
-        const fiber3 = fork2(tree, now4 ? add(context3, PreventSchedulerYield, true) : context3, onExit2(program, (exit3) => close(scope3, exit3)), now4);
+        const context4 = add(add(ctx, Scope, scope3), Refs, refsOf(inst));
+        const fiber3 = fork2(tree, now4 ? add(context4, PreventSchedulerYield, true) : context4, onExit2(program, (exit3) => close(scope3, exit3)), now4);
         run7.fiber = fiber3;
         fiber3.addObserver((exit3) => {
           follow(tree)(() => this.exited(run7, exit3, source));
@@ -26584,7 +40807,7 @@ ${lines.join("\n")}
         this.remove(run7);
         run7.cut(() => interrupted(inst, run7, run7.reason));
         if (isFailure4(exit3) && hasDies2(exit3.cause)) {
-          report(inst.env.ctx ?? empty(), this.cleanupFailed(inst.path, command.name, exit3.cause));
+          report2(inst.env.ctx ?? empty(), this.cleanupFailed(inst.path, command.name, exit3.cause));
         }
         redraw(inst);
         this.promote(run7);
@@ -26666,15 +40889,15 @@ ${lines.join("\n")}
       run7.waiting = true;
       if (handle2.outstanding().length === 0) return endWait(run7, "settled");
       const budget = run7.command.afterRefetch;
-      const remaining = isFinite(budget) ? Math.max(0, toMillis(budget) - handle2.sinceApplied()) : Infinity;
-      if (remaining === 0) return endWait(run7, "budget");
+      const remaining2 = isFinite(budget) ? Math.max(0, toMillis(budget) - handle2.sinceApplied()) : Infinity;
+      if (remaining2 === 0) return endWait(run7, "budget");
       const resume = follow(inst.tree);
       const end2 = (by) => resume(() => {
         endWait(run7, by);
         defer(inst.tree, () => this.release(run7));
       });
       const off2 = handle2.onRefetched(() => end2("settled"));
-      const timer = Number.isFinite(remaining) ? fork2(inst.tree, inst.env.ctx ?? empty(), andThen2(sleep2(millis(remaining)), sync3(() => end2("budget")))) : void 0;
+      const timer = Number.isFinite(remaining2) ? fork2(inst.tree, inst.env.ctx ?? empty(), andThen2(sleep2(millis(remaining2)), sync3(() => end2("budget")))) : void 0;
       run7.cancelWait = () => {
         off2();
         timer?.interruptUnsafe();
@@ -26683,20 +40906,20 @@ ${lines.join("\n")}
     release(run7) {
       for (; ; ) {
         if (run7.command.mode !== "queue" && run7.done) return;
-        const next2 = deliverable(entriesOf(this), entryOf(run7), (other) => !other.waiting);
-        if (next2 === void 0) return;
+        const next3 = deliverable(entriesOf(this), entryOf2(run7), (other) => !other.waiting);
+        if (next3 === void 0) return;
         if (this.inst.closed || this.inst.tree.closed) {
-          return this.stop(next2.value, "unmount");
+          return this.stop(next3.value, "unmount");
         }
-        this.deliver(next2.value);
+        this.deliver(next3.value);
       }
     }
     deliver(run7) {
       const inst = this.inst;
-      const held2 = run7.held;
+      const held3 = run7.held;
       run7.held = void 0;
-      if (!isNoop(held2.message)) {
-        send(inst, held2.message, held2.source);
+      if (!isNoop(held3.message)) {
+        send(inst, held3.message, held3.source);
       }
       if (run7.done) return;
       this.remove(run7);
@@ -26718,15 +40941,15 @@ ${lines.join("\n")}
   var redraw = (inst) => {
     if (!inst.closed) markDirty(inst);
   };
-  var entryOf = (run7) => ({
+  var entryOf2 = (run7) => ({
     name: run7.command.name,
     key: run7.command.groupKey,
     mode: run7.command.mode,
     status: run7.status,
     value: run7
   });
-  var entriesOf = (runs) => runs.list.map(entryOf);
-  var early = /* @__PURE__ */ new WeakMap();
+  var entriesOf = (runs) => runs.list.map(entryOf2);
+  var early3 = /* @__PURE__ */ new WeakMap();
   var begin = (inst, command) => loaded.run.cacheOf(inst).beginRun({
     command: command.name,
     invalidates: command.invalidates,
@@ -26734,9 +40957,9 @@ ${lines.join("\n")}
     afterRefetch: command._tag === "Effect" && command.afterRefetch !== void 0
   });
   var beginEarly = (tree) => {
-    const runs = early.get(tree);
+    const runs = early3.get(tree);
     if (runs === void 0) return;
-    early.delete(tree);
+    early3.delete(tree);
     tree.cached = void 0;
     for (const [run7, at] of runs) {
       run7.handle = begin(at, run7.command);
@@ -26785,10 +41008,10 @@ ${lines.join("\n")}
     };
     runs.list.push(run7);
     if (handle2 === void 0 && command.service !== void 0 && command.writes !== void 0) {
-      let waiting = early.get(inst.tree);
+      let waiting = early3.get(inst.tree);
       if (waiting === void 0) {
         const tree = inst.tree;
-        early.set(tree, waiting = /* @__PURE__ */ new Map());
+        early3.set(tree, waiting = /* @__PURE__ */ new Map());
         tree.cached = () => beginEarly(tree);
       }
       waiting.set(run7, inst);
@@ -26855,11 +41078,11 @@ ${lines.join("\n")}
   var groupKeyOf = (definition, group) => group === void 0 ? void 0 : definition["~group"](group)?.key;
   var CleanupFailed = class extends (/* @__PURE__ */ TaggedClass("CleanupFailed")) {
   };
-  function cleanupFailed(path, command, cause) {
+  function cleanupFailed(path, command, cause2) {
     return new CleanupFailed({
       path,
       command,
-      cause,
+      cause: cause2,
       message: `[@effect/ui] ${path}'s Command ${command} was stopped, and it died before its fiber exited.`
     });
   }
@@ -26878,7 +41101,7 @@ ${lines.join("\n")}
   var underOf = (entry) => entry.loading === void 0 ? entry.inst.under : entry.under;
   var off = /* @__PURE__ */ new WeakSet();
   var blankView = /* @__PURE__ */ text("");
-  var aliveOf = (view) => view.alive === true ? void 0 : view.alive;
+  var aliveOf = (view2) => view2.alive === true ? void 0 : view2.alive;
   var Table = class {
     author;
     kids = /* @__PURE__ */ new Map();
@@ -26908,11 +41131,11 @@ ${lines.join("\n")}
     }
     done() {
       const author = this.author;
-      const plain3 = /* @__PURE__ */ new Set();
-      if (author.rendered !== void 0) plainOf(author.rendered, plain3);
-      for (const [named, entry] of this.kids) {
+      const plain4 = /* @__PURE__ */ new Set();
+      if (author.rendered !== void 0) plainOf(author.rendered, plain4);
+      for (const [named2, entry] of this.kids) {
         if (entry.round === this.round) {
-          if (plain3.has(named)) failTwice(author, named);
+          if (plain4.has(named2)) failTwice(author, named2);
         } else if (entry.alive !== void 0) {
           const under = underOf(entry);
           if (under === void 0 || author.tree.held?.(under) !== true) {
@@ -26922,12 +41145,12 @@ ${lines.join("\n")}
       }
       this.round++;
     }
-    ask(alive, view, entry) {
+    ask(alive, view2, entry) {
       const author = this.author;
       let read2 = false;
       try {
         const result3 = alive({
-          key: view.key,
+          key: view2.key,
           get model() {
             read2 = true;
             return author.model;
@@ -26948,13 +41171,13 @@ ${lines.join("\n")}
       } catch (error) {
         failLater(author, error);
       }
-      author.tree.ended?.(author, author.path + "/" + segment(view));
-      if (entry !== void 0) end(this, segment(view), entry);
+      author.tree.ended?.(author, author.path + "/" + segment(view2));
+      if (entry !== void 0) end(this, segment(view2), entry);
       return false;
     }
   };
-  var end = (table, named, entry) => {
-    table.kids.delete(named);
+  var end = (table, named2, entry) => {
+    table.kids.delete(named2);
     if (entry.rec !== void 0) vacate(table.author, entry.rec, true);
     entry.rec = void 0;
     drop(table.author, entry);
@@ -26970,7 +41193,7 @@ ${lines.join("\n")}
     rec.kids = void 0;
     for (let index2 = kids.length - 1; index2 >= 0; index2--) {
       const kid = kids[index2];
-      release(author, kid);
+      release2(author, kid);
       if (unplace2) unplaceParked(author.tree.host, kid);
     }
   };
@@ -26995,23 +41218,23 @@ ${lines.join("\n")}
       const parked = entry.parked;
       const fallback = at.kids?.[0];
       entry.parked = false;
-      release(author, at);
+      release2(author, at);
       if (parked && fallback !== void 0) {
         unplaceParked(author.tree.host, fallback);
       }
     }
   };
   var plainOf = (rec, out) => {
-    const view = rec.v;
-    if (view._tag === "Child") {
-      if (view.alive === void 0) out.add(segment(view));
-    } else if (view._tag === "Element" && rec.kids !== void 0) {
+    const view2 = rec.v;
+    if (view2._tag === "Child") {
+      if (view2.alive === void 0) out.add(segment(view2));
+    } else if (view2._tag === "Element" && rec.kids !== void 0) {
       for (let index2 = 0; index2 < rec.kids.length; index2++) {
         plainOf(rec.kids[index2], out);
       }
     }
   };
-  var failTwice = (author, named) => failLater(author, new Error(author.path + " writes " + named + " twice in one render"));
+  var failTwice = (author, named2) => failLater(author, new Error(author.path + " writes " + named2 + " twice in one render"));
   var vacate = (author, rec, drop2) => {
     const host = author.tree.host;
     const first2 = nodeOf(rec);
@@ -27024,42 +41247,42 @@ ${lines.join("\n")}
     }
     if (kids !== void 0) {
       for (let index2 = kids.length - 1; index2 >= 0; index2--) {
-        release(author, kids[index2]);
+        release2(author, kids[index2]);
       }
     }
     rec.kids = [blank3];
     rec.inst = author;
   };
-  var toggle = (rec, on) => {
-    const view = rec.v;
-    if (view._tag === "Child") {
-      if (on) off.delete(rec.inst);
+  var toggle = (rec, on2) => {
+    const view2 = rec.v;
+    if (view2._tag === "Child") {
+      if (on2) off.delete(rec.inst);
       else off.add(rec.inst);
     }
-    if (view._tag === "Element" && view.mount !== void 0) {
-      const mount3 = view.mount;
-      if (on) mount3["~attach"](rec);
+    if (view2._tag === "Element" && view2.mount !== void 0) {
+      const mount3 = view2.mount;
+      if (on2) mount3["~attach"](rec);
       else mount3["~detach"](rec);
     }
     const kids = rec.kids;
     if (kids !== void 0) {
-      for (let index2 = 0; index2 < kids.length; index2++) toggle(kids[index2], on);
-    } else if (view._tag === "Child" && rec.inst.rendered !== void 0) {
-      toggle(rec.inst.rendered, on);
+      for (let index2 = 0; index2 < kids.length; index2++) toggle(kids[index2], on2);
+    } else if (view2._tag === "Child" && rec.inst.rendered !== void 0) {
+      toggle(rec.inst.rendered, on2);
     }
   };
   var keeping = /* @__PURE__ */ new WeakMap();
   var parkLoading = (tree, entry) => {
     const author = entry.inst;
     const at = entry.loading;
-    const named = segment(at.v);
-    if (entry.rec !== void 0 || entry.parked || author.closed || author.kept.kids.get(named) !== entry) return;
+    const named2 = segment(at.v);
+    if (entry.rec !== void 0 || entry.parked || author.closed || author.kept.kids.get(named2) !== entry) return;
     const make31 = tree.host.createContainer;
     if (make31 === void 0) {
-      return failLater(author, new Error(author.path + "/" + named + " is kept, and this host has no createContainer"));
+      return failLater(author, new Error(author.path + "/" + named2 + " is kept, and this host has no createContainer"));
     }
     const fallback = at.kids[0];
-    place2(tree.host, make31(), fallback, null);
+    place3(tree.host, make31(), fallback, null);
     entry.parked = true;
     toggle(fallback, false);
   };
@@ -27076,7 +41299,7 @@ ${lines.join("\n")}
         failLater(child.parent, new Error(child.path + " is kept, and this host has no createContainer"));
         continue;
       }
-      place2(tree.host, make31(), child.rendered, null);
+      place3(tree.host, make31(), child.rendered, null);
       off.add(child);
       toggle(child.rendered, false);
       tree.drawn?.(child, false);
@@ -27085,25 +41308,25 @@ ${lines.join("\n")}
       });
     }
   };
-  var keep = (tree, entry) => {
+  var keep2 = (tree, entry) => {
     let entries3 = keeping.get(tree);
     if (entries3 === void 0) {
       const list = entries3 = [];
       keeping.set(tree, list);
       const work = tree.work;
-      tree.work = (idle) => {
+      tree.work = (idle2) => {
         park(tree, list);
-        return work?.(idle) === true;
+        return work?.(idle2) === true;
       };
     }
     entries3.push(entry);
     wake(tree);
   };
-  var held = (author, rec) => rec.inst === author && rec.kids[0].v !== blankView;
+  var held2 = (author, rec) => rec.inst === author && rec.kids[0].v !== blankView;
   var blank = (author, rec) => {
     rec.kids = [create(author, blankView)];
   };
-  var draw2 = (author, entry, rec, at, view) => {
+  var draw2 = (author, entry, rec, at, view2) => {
     const from = entry.loading;
     const fallback = from.kids[0];
     unwatch(from);
@@ -27127,36 +41350,36 @@ ${lines.join("\n")}
       entry.parked = false;
       toggle(fallback, true);
     }
-    if (stateOf(view.component)._tag !== "Failed") {
+    if (stateOf(view2.component)._tag !== "Failed") {
       ;
-      view.component["~load"](author, rec, at);
+      view2.component["~load"](author, rec, at);
     }
-    patchChild(author, rec, view);
+    patchChild(author, rec, view2);
   };
   var holders = (author, rec, out) => {
-    const view = rec.v;
+    const view2 = rec.v;
     const kids = rec.kids;
-    if (view._tag === "Element") {
+    if (view2._tag === "Element") {
       if (kids !== void 0) {
         for (let index2 = 0; index2 < kids.length; index2++) {
           holders(author, kids[index2], out);
         }
       }
-    } else if (view._tag === "Child" && view.alive === void 0) {
-      if (kids === void 0) out.push(view);
+    } else if (view2._tag === "Child" && view2.alive === void 0) {
+      if (kids === void 0) out.push(view2);
       else {
-        if (rec.inst === author) out.push(view);
+        if (rec.inst === author) out.push(view2);
         holders(author, kids[0], out);
       }
     }
   };
-  var heldBy2 = (author, named) => {
+  var heldBy2 = (author, named2) => {
     const out = [];
     if (author.rendered !== void 0) holders(author, author.rendered, out);
     const table = author.kept;
     if (table !== void 0) {
       for (const [key5, entry] of table.kids) {
-        if (key5 === named) continue;
+        if (key5 === named2) continue;
         out.push(atOf(entry).v);
         if (entry.loading !== void 0) {
           holders(author, entry.loading.kids[0], out);
@@ -27167,63 +41390,63 @@ ${lines.join("\n")}
   };
   var keeper = {
     mount(author, rec, at) {
-      const view = rec.v;
+      const view2 = rec.v;
       const tree = author.tree;
       const table = author.kept ??= new Table(author);
-      const named = segment(view);
-      let entry = table.kids.get(named);
+      const named2 = segment(view2);
+      let entry = table.kids.get(named2);
       if (entry !== void 0 && entry.loading === rec) {
-        table.kids.delete(named);
+        table.kids.delete(named2);
         entry = void 0;
       }
-      const alive = aliveOf(view);
-      const round2 = author.writing > 0 ? table.round : -1;
-      if (entry !== void 0 && (round2 === entry.round && round2 >= 0 && entry.rec !== void 0 || atOf(entry).v.component !== view.component)) {
-        failTwice(author, named);
+      const alive = aliveOf(view2);
+      const round4 = author.writing > 0 ? table.round : -1;
+      if (entry !== void 0 && (round4 === entry.round && round4 >= 0 && entry.rec !== void 0 || atOf(entry).v.component !== view2.component)) {
+        failTwice(author, named2);
         return blank(author, rec);
       }
-      if (round2 < 0 && at !== void 0 && (entry === void 0 || atOf(entry).v !== view)) {
+      if (round4 < 0 && at !== void 0 && (entry === void 0 || atOf(entry).v !== view2)) {
         for (const other of table.kids.values()) {
           if (other.loading === void 0 && off.has(other.inst) && at.startsWith(other.inst.path + "/")) {
             return blank(author, rec);
           }
         }
       }
-      if (alive !== void 0 && !table.ask(alive, view, entry)) {
+      if (alive !== void 0 && !table.ask(alive, view2, entry)) {
         return blank(author, rec);
       }
-      if (entry?.loading !== void 0 && componentOf(view.component) !== void 0) {
-        end(table, named, entry);
+      if (entry?.loading !== void 0 && componentOf(view2.component) !== void 0) {
+        end(table, named2, entry);
         entry = void 0;
       }
       if (entry === void 0) {
         mountChild(author, rec, true);
         if (rec.inst !== author) {
-          table.kids.set(named, {
+          table.kids.set(named2, {
             inst: rec.inst,
             rec,
             loading: void 0,
             under: void 0,
             parked: false,
             alive,
-            round: round2
+            round: round4
           });
-        } else if (componentOf(view.component) === void 0) {
-          table.kids.set(named, {
+        } else if (componentOf(view2.component) === void 0) {
+          table.kids.set(named2, {
             inst: author,
             rec,
             loading: rec,
             under: at,
             parked: false,
             alive,
-            round: round2
+            round: round4
           });
         }
         return;
       }
       entry.alive = alive;
-      entry.round = round2;
-      if (entry.loading !== void 0) return draw2(author, entry, rec, at, view);
+      entry.round = round4;
+      if (entry.loading !== void 0) return draw2(author, entry, rec, at, view2);
       const child = entry.inst;
       const last = child.at;
       if (entry.rec !== void 0) vacate(author, entry.rec, false);
@@ -27245,26 +41468,26 @@ ${lines.join("\n")}
         });
       }
       tree.drawn?.(child, true);
-      patchChild(author, rec, view);
+      patchChild(author, rec, view2);
     },
-    patch(inst, old, view, at) {
-      const named = segment(view);
+    patch(inst, old, view2, at) {
+      const named2 = segment(view2);
       let table = inst.kept;
-      let entry = table?.kids.get(named);
-      if (view.alive === void 0) {
+      let entry = table?.kids.get(named2);
+      if (view2.alive === void 0) {
         if (entry === void 0 || entry.rec !== old) {
-          return replace2(inst, old, view);
+          return replace2(inst, old, view2);
         }
-        table.kids.delete(named);
-        return underOf(entry) === void 0 ? void 0 : replace2(inst, old, view);
+        table.kids.delete(named2);
+        return underOf(entry) === void 0 ? void 0 : replace2(inst, old, view2);
       }
-      const loading = old.inst === inst && old.kids !== void 0;
-      if (old.v.alive === void 0 && entry === void 0 && !old.inst.closed && (loading ? at === void 0 : old.kids === void 0 && old.inst.parent === inst && old.inst.under === void 0)) {
+      const loading2 = old.inst === inst && old.kids !== void 0;
+      if (old.v.alive === void 0 && entry === void 0 && !old.inst.closed && (loading2 ? at === void 0 : old.kids === void 0 && old.inst.parent === inst && old.inst.under === void 0)) {
         table = inst.kept ??= new Table(inst);
-        table.kids.set(named, entry = {
+        table.kids.set(named2, entry = {
           inst: old.inst,
           rec: old,
-          loading: loading ? old : void 0,
+          loading: loading2 ? old : void 0,
           under: void 0,
           parked: false,
           alive: void 0,
@@ -27272,42 +41495,42 @@ ${lines.join("\n")}
         });
       }
       if (entry === void 0 || entry.rec !== old) {
-        if (held(inst, old)) return void 0;
-        return replace2(inst, old, view);
+        if (held2(inst, old)) return void 0;
+        return replace2(inst, old, view2);
       }
-      const alive = aliveOf(view);
-      if (alive !== void 0 && !table.ask(alive, view, entry)) {
-        old.v = view;
+      const alive = aliveOf(view2);
+      if (alive !== void 0 && !table.ask(alive, view2, entry)) {
+        old.v = view2;
         return old;
       }
       entry.alive = alive;
       entry.round = inst.writing > 0 ? table.round : -1;
       return void 0;
     },
-    release(owner, rec) {
-      const entry = owner.kept?.kids.get(segment(rec.v));
-      if (rec.inst === owner) {
-        if (entry === void 0 || entry.loading !== rec || entry.rec !== rec || owner.closed) return !held(owner, rec);
+    release(owner2, rec) {
+      const entry = owner2.kept?.kids.get(segment(rec.v));
+      if (rec.inst === owner2) {
+        if (entry === void 0 || entry.loading !== rec || entry.rec !== rec || owner2.closed) return !held2(owner2, rec);
         entry.rec = void 0;
         unwatch(rec);
-        keep(owner.tree, entry);
+        keep2(owner2.tree, entry);
         return true;
       }
-      if (entry === void 0 || entry.rec !== rec || owner.closed) return false;
+      if (entry === void 0 || entry.rec !== rec || owner2.closed) return false;
       entry.rec = void 0;
-      if (!entry.inst.closed) keep(owner.tree, entry);
+      if (!entry.inst.closed) keep2(owner2.tree, entry);
       else {
         const kids = rec.kids;
         for (let index2 = kids.length - 1; index2 >= 0; index2--) {
-          release(owner, kids[index2]);
+          release2(owner2, kids[index2]);
         }
         rec.kids = void 0;
       }
       return true;
     },
-    shows(author, view, fallback) {
+    shows(author, view2, fallback) {
       try {
-        checkFallbackPaths(heldPaths(author, heldBy2(author, segment(view))), view, fallback);
+        checkFallbackPaths(heldPaths(author, heldBy2(author, segment(view2))), view2, fallback);
         return fallback;
       } catch (error) {
         failLater(author, error);
@@ -27365,29 +41588,29 @@ ${lines.join("\n")}
     }
     "~attach"(rec) {
       const was = running.get(rec) ?? [];
-      const next2 = [];
+      const next3 = [];
       if (this.own !== void 0) this.own["~attach"](rec);
       for (const {
-        owner,
+        owner: owner2,
         mount: mount3
       } of this.owned) {
         if (mount3 === void 0) continue;
         const name2 = mount3.name;
-        const at = was.find((entry) => entry.owner === owner && entry.name === name2)?.rec ?? new Rec(rec.v, rec.node, void 0, owner);
+        const at = was.find((entry) => entry.owner === owner2 && entry.name === name2)?.rec ?? new Rec(rec.v, rec.node, void 0, owner2);
         mount3["~attach"](at);
-        next2.push({
-          owner,
+        next3.push({
+          owner: owner2,
           name: name2,
           rec: at,
           mount: mount3
         });
       }
       for (const entry of was) {
-        if (!next2.some((kept) => kept.rec === entry.rec)) {
+        if (!next3.some((kept) => kept.rec === entry.rec)) {
           entry.mount["~detach"](entry.rec);
         }
       }
-      running.set(rec, next2);
+      running.set(rec, next3);
     }
     "~detach"(rec) {
       this.own?.["~detach"](rec);
@@ -27397,24 +41620,24 @@ ${lines.join("\n")}
       running.delete(rec);
     }
   };
-  var layer = (inst, view) => {
-    const owned3 = view.owned ?? [];
-    const mount3 = view.mount !== void 0 || owned3.some((layer3) => layer3.mount !== void 0) ? new Mounts(view.mount, owned3) : void 0;
+  var layer = (inst, view2) => {
+    const owned3 = view2.owned ?? [];
+    const mount3 = view2.mount !== void 0 || owned3.some((layer3) => layer3.mount !== void 0) ? new Mounts(view2.mount, owned3) : void 0;
     if (owned3.length === 0) {
-      return mount3 === void 0 ? view : {
-        ...view,
+      return mount3 === void 0 ? view2 : {
+        ...view2,
         mount: mount3
       };
     }
-    const layers = [...owned3.length > 1 ? owned3.slice().sort((a, b) => b.owner.path.length - a.owner.path.length) : owned3, view];
-    if (dev) checkLayers(inst, layers);
-    let handlers;
+    const layers = [...owned3.length > 1 ? owned3.slice().sort((a, b) => b.owner.path.length - a.owner.path.length) : owned3, view2];
+    if (dev2) checkLayers(inst, layers);
+    let handlers2;
     let options;
     for (const layer3 of layers) {
-      const target = layer3 === view ? inst : layer3.owner;
+      const target = layer3 === view2 ? inst : layer3.owner;
       for (const event in layer3.handlers) {
         ;
-        ((handlers ??= {})[event] ??= new Layered()).layers.push({
+        ((handlers2 ??= {})[event] ??= new Layered()).layers.push({
           inst: target,
           handler: layer3.handlers[event],
           prevents: layer3.eventOptions[event]?.preventDefault === true
@@ -27430,14 +41653,14 @@ ${lines.join("\n")}
       }
     }
     return {
-      ...view,
-      handlers: handlers ?? noFields,
+      ...view2,
+      handlers: handlers2 ?? noFields,
       eventOptions: options ?? noFields,
       mount: mount3
     };
   };
-  var failed = (owner, error) => {
-    const inst = owner;
+  var failed = (owner2, error) => {
+    const inst = owner2;
     failLater(inst, error);
     return blank2;
   };
@@ -27447,14 +41670,14 @@ ${lines.join("\n")}
   };
 
   // vendor/effect-ui/dist/internal/shared.js
-  var none3 = [];
+  var none6 = [];
   var cache2 = /* @__PURE__ */ new WeakMap();
   var readsOf = (definition, self) => {
     const declared = definition.reads;
-    if (declared === void 0) return none3;
-    let reads = cache2.get(declared);
-    if (reads === void 0) {
-      reads = Object.entries(declared).map(([name2, entry]) => (
+    if (declared === void 0) return none6;
+    let reads2 = cache2.get(declared);
+    if (reads2 === void 0) {
+      reads2 = Object.entries(declared).map(([name2, entry]) => (
         // A component is a function, and the long form a plain object.
         typeof entry === "function" ? {
           name: name2,
@@ -27470,16 +41693,16 @@ ${lines.join("\n")}
           onChange: entry.onChange
         }
       ));
-      cache2.set(declared, reads);
+      cache2.set(declared, reads2);
     }
-    return reads;
+    return reads2;
   };
   var missing2 = (name2, read2) => {
     throw new Error(`${name2} reads the shared state of ${read2.owner.definition.name}, and nothing supplies it: render it below a ${read2.owner.definition.name}`);
   };
-  var values2 = (name2, reads, lookup2) => {
+  var values2 = (name2, reads2, lookup2) => {
     const out = {};
-    for (const read2 of reads) {
+    for (const read2 of reads2) {
       out[read2.name] = lookup2 !== void 0 ? lookup2(read2.owner, read2.optional) : read2.optional ? void 0 : missing2(name2, read2);
     }
     return out;
@@ -27489,9 +41712,9 @@ ${lines.join("\n")}
     props,
     reads: values2(definition.name, readsOf(definition), lookup2)
   });
-  var unsupplied = (name2, reads) => {
+  var unsupplied = (name2, reads2) => {
     const out = {};
-    for (const read2 of reads) {
+    for (const read2 of reads2) {
       if (read2.optional) out[read2.name] = void 0;
       else {
         Object.defineProperty(out, read2.name, {
@@ -27520,21 +41743,21 @@ ${lines.join("\n")}
         }
       }
       if (entry.onChange === void 0) continue;
-      const owner = entry.owner === "self" ? definition : entry.owner.definition;
-      const before = handled.get(owner);
+      const owner2 = entry.owner === "self" ? definition : entry.owner.definition;
+      const before = handled.get(owner2);
       if (before !== void 0) {
-        throw new Error(`${name2} lists ${owner.name} under ${before} and ${key5}, each with an onChange. A reader gets one message per change of an owner: keep one onChange.`);
+        throw new Error(`${name2} lists ${owner2.name} under ${before} and ${key5}, each with an onChange. A reader gets one message per change of an owner: keep one onChange.`);
       }
-      handled.set(owner, key5);
+      handled.set(owner2, key5);
     }
   };
 
   // vendor/effect-ui/dist/internal/sharedRun.js
   var max5 = 100;
   var sharedOf = (tree) => {
-    let shared2 = tree.shared;
-    if (shared2 === void 0) {
-      const made = shared2 = {
+    let shared3 = tree.shared;
+    if (shared3 === void 0) {
+      const made = shared3 = {
         owners: /* @__PURE__ */ new Set(),
         readers: /* @__PURE__ */ new Set(),
         hidden: /* @__PURE__ */ new WeakSet(),
@@ -27545,7 +41768,7 @@ ${lines.join("\n")}
       };
       tree.shared = made;
       const work = tree.work;
-      tree.work = (idle) => work?.(idle) === true || run4(made, idle);
+      tree.work = (idle2) => work?.(idle2) === true || run4(made, idle2);
       const told = tree.drawn;
       tree.drawn = (kept, drawn) => {
         told?.(kept, drawn);
@@ -27553,62 +41776,62 @@ ${lines.join("\n")}
           if (reader.failure !== void 0 || !within(reader, kept)) continue;
           if (drawn) made.hidden.delete(reader);
           else made.hidden.add(reader);
-          if (!drawn || bindAll(reader)) report2(reader);
+          if (!drawn || bindAll(reader)) report3(reader);
         }
       };
     }
-    return shared2;
+    return shared3;
   };
-  var run4 = (shared2, idle) => {
-    if (shared2.rounds.length > 0) {
-      for (const owner of shared2.rounds.splice(0)) round(owner);
+  var run4 = (shared3, idle2) => {
+    if (shared3.rounds.length > 0) {
+      for (const owner2 of shared3.rounds.splice(0)) round3(owner2);
       return true;
     }
-    if (!idle) return false;
-    if (shared2.due.size > 0) {
-      for (const owner of Array.from(shared2.due)) {
-        shared2.due.delete(owner);
-        collect(owner);
+    if (!idle2) return false;
+    if (shared3.due.size > 0) {
+      for (const owner2 of Array.from(shared3.due)) {
+        shared3.due.delete(owner2);
+        collect(owner2);
       }
       return true;
     }
-    shared2.passes.clear();
-    shared2.sends.clear();
+    shared3.passes.clear();
+    shared3.sends.clear();
     return false;
   };
   var fail12 = (inst, where, error, name2) => fail11(inst, where, die2(error), void 0, void 0, name2);
-  var definitionOf = (inst) => inst.component.definition;
+  var definitionOf2 = (inst) => inst.component.definition;
   var within = (inst, top) => {
     for (let at = inst; at !== void 0; at = at.parent) {
       if (at === top) return true;
     }
     return false;
   };
-  var above = (inst, test) => {
-    let found;
+  var above2 = (inst, test) => {
+    let found2;
     const paths = [inst.path];
     for (let at = inst.parent; at !== void 0; at = at.parent) {
       if (at.under !== void 0) paths.push(at.under + "/");
     }
     if (inst.under !== void 0) paths.push(inst.under + "/");
-    for (const owner of sharedOf(inst.tree).owners) {
-      const prefix = owner.path + "/";
-      if (!owner.closed && paths.some((path) => path.startsWith(prefix)) && test(owner) && (found === void 0 || owner.path.length > found.path.length)) found = owner;
+    for (const owner2 of sharedOf(inst.tree).owners) {
+      const prefix = owner2.path + "/";
+      if (!owner2.closed && paths.some((path) => path.startsWith(prefix)) && test(owner2) && (found2 === void 0 || owner2.path.length > found2.path.length)) found2 = owner2;
     }
-    return found;
+    return found2;
   };
-  var nearest2 = (inst, definition) => above(inst, (owner) => definitionOf(owner) === definition);
+  var nearest2 = (inst, definition) => above2(inst, (owner2) => definitionOf2(owner2) === definition);
   var absent = (inst, definition) => {
-    const other = above(inst, (owner) => definitionOf(owner).name === definition.name);
+    const other = above2(inst, (owner2) => definitionOf2(owner2).name === definition.name);
     return other === void 0 ? "and no " + definition.name + " is above it" : "but a different component with the same name is above it at " + other.path;
   };
   var bindAll = (inst) => {
     const reading = inst.reading;
-    for (const read2 of readsOf(definitionOf(inst))) {
+    for (const read2 of readsOf(definitionOf2(inst))) {
       const owned3 = read2.owner.definition;
       const was = reading.owners.get(owned3);
-      const owner = nearest2(inst, owned3);
-      if (owner === was && (owner !== void 0 || read2.optional)) continue;
+      const owner2 = nearest2(inst, owned3);
+      if (owner2 === was && (owner2 !== void 0 || read2.optional)) continue;
       markDirty(inst);
       if (was !== void 0) {
         reading.owners.delete(owned3);
@@ -27616,22 +41839,22 @@ ${lines.join("\n")}
         was.owning.readers.delete(inst);
         if (read2.report !== void 0) due(was);
       }
-      if (owner === void 0) {
+      if (owner2 === void 0) {
         if (read2.optional) continue;
         fail12(inst, "shared", new Error(inst.path + " reads the shared state of " + owned3.name + ", " + absent(inst, owned3)));
         return false;
       }
-      const owning = owner.owning;
-      reading.owners.set(owned3, owner);
+      const owning = owner2.owning;
+      reading.owners.set(owned3, owner2);
       owning.readers.add(inst);
-      if (read2.onChange !== void 0) reading.seen.set(owner, owning.value);
+      if (read2.onChange !== void 0) reading.seen.set(owner2, owning.value);
     }
     return true;
   };
   var first = (inst) => {
-    const definition = definitionOf(inst);
-    const reads = readsOf(definition);
-    if (reads.length > 0) {
+    const definition = definitionOf2(inst);
+    const reads2 = readsOf(definition);
+    if (reads2.length > 0) {
       const reading = {
         owners: /* @__PURE__ */ new Map(),
         seen: /* @__PURE__ */ new Map()
@@ -27639,7 +41862,7 @@ ${lines.join("\n")}
       inst.reading = reading;
       if (!bindAll(inst)) return;
       sharedOf(inst.tree).readers.add(inst);
-      inst.look = (owner) => reading.owners.get(owner.definition)?.owning?.value;
+      inst.look = (owner2) => reading.owners.get(owner2.definition)?.owning?.value;
     }
     if (definition.shares !== void 0) {
       const saved = inst.owning;
@@ -27655,38 +41878,38 @@ ${lines.join("\n")}
       refresh2(inst, void 0);
       if (saved?.collected !== void 0 && !saved.held) due(inst);
     }
-    report2(inst);
+    report3(inst);
     (inst.closers ??= []).push(() => leave(inst));
   };
-  var due = (owner) => {
-    const tree = owner.tree;
-    sharedOf(tree).due.add(owner);
+  var due = (owner2) => {
+    const tree = owner2.tree;
+    sharedOf(tree).due.add(owner2);
     wake(tree);
   };
   var leave = (inst) => {
-    report2(inst);
+    report3(inst);
     const reading = inst.reading;
     if (reading !== void 0) {
-      for (const owner of reading.owners.values()) {
+      for (const owner2 of reading.owners.values()) {
         ;
-        owner.owning.readers.delete(inst);
+        owner2.owning.readers.delete(inst);
       }
     }
-    const shared2 = sharedOf(inst.tree);
-    shared2.readers.delete(inst);
-    if (inst.owning !== void 0) shared2.owners.delete(inst);
+    const shared3 = sharedOf(inst.tree);
+    shared3.readers.delete(inst);
+    if (inst.owning !== void 0) shared3.owners.delete(inst);
   };
-  var sync5 = (inst, next2, seq) => {
+  var sync5 = (inst, next3, seq) => {
     if (inst.owning !== void 0 && !refresh2(inst, seq)) return;
-    report2(inst);
-    const sends = next2?.sends;
+    report3(inst);
+    const sends = next3?.sends;
     if (sends !== void 0 && sends.length > 0) send2(inst, sends, seq);
   };
   var refresh2 = (inst, seq) => {
     const owning = inst.owning;
     let value3;
     try {
-      value3 = ownerValue(definitionOf(inst), inst.model, inst.props, inst.look);
+      value3 = ownerValue(definitionOf2(inst), inst.model, inst.props, inst.look);
     } catch (error) {
       fail12(inst, "shares", error);
       return false;
@@ -27711,41 +41934,41 @@ ${lines.join("\n")}
       refresh2(inst, void 0);
     }
   };
-  var report2 = (inst) => {
+  var report3 = (inst) => {
     const reading = inst.reading;
     if (reading === void 0) return;
-    for (const read2 of readsOf(definitionOf(inst))) {
+    for (const read2 of readsOf(definitionOf2(inst))) {
       if (read2.report === void 0) continue;
-      const owner = reading.owners.get(read2.owner.definition);
-      if (owner !== void 0 && definitionOf(owner).collects !== void 0) {
-        due(owner);
+      const owner2 = reading.owners.get(read2.owner.definition);
+      if (owner2 !== void 0 && definitionOf2(owner2).collects !== void 0) {
+        due(owner2);
       }
     }
   };
-  var count = (passes, inst, where, message) => {
+  var count2 = (passes, inst, where, message) => {
     const passed = (passes.get(inst) ?? 0) + 1;
     passes.set(inst, passed);
     if (passed <= max5) return true;
     fail12(inst, where, new Error(inst.path + message));
     return false;
   };
-  var countShared = (owner) => count(sharedOf(owner.tree).passes, owner, "shares", " sent its readers' onChange or its own collects.onChange " + max5 + " times in one flush. A reader whose onChange or report answers the shared value with a change of it loops: answer with a value that settles.");
-  var round = (owner) => {
-    const owning = owner.owning;
+  var countShared = (owner2) => count2(sharedOf(owner2.tree).passes, owner2, "shares", " sent its readers' onChange or its own collects.onChange " + max5 + " times in one flush. A reader whose onChange or report answers the shared value with a change of it loops: answer with a value that settles.");
+  var round3 = (owner2) => {
+    const owning = owner2.owning;
     owning.round = false;
-    if (owner.closed) return;
+    if (owner2.closed) return;
     const value3 = owning.value;
     const seq = owning.seq;
     let counted = false;
     for (const reader of Array.from(owning.readers)) {
       const reading = reader.reading;
-      if (reader.closed || !reading.seen.has(owner) || sharedEqual(reading.seen.get(owner), value3)) continue;
+      if (reader.closed || !reading.seen.has(owner2) || sharedEqual(reading.seen.get(owner2), value3)) continue;
       if (!counted) {
         counted = true;
-        if (!countShared(owner)) return;
+        if (!countShared(owner2)) return;
       }
-      reading.seen.set(owner, value3);
-      const read2 = readsOf(definitionOf(reader)).find((read3) => read3.onChange !== void 0 && reading.owners.get(read3.owner.definition) === owner);
+      reading.seen.set(owner2, value3);
+      const read2 = readsOf(definitionOf2(reader)).find((read3) => read3.onChange !== void 0 && reading.owners.get(read3.owner.definition) === owner2);
       let message;
       try {
         message = read2.onChange(value3);
@@ -27756,26 +41979,26 @@ ${lines.join("\n")}
         send(reader, message, {
           _tag: "Shared",
           name: read2.name,
-          path: owner.path,
+          path: owner2.path,
           seq
         });
       }
-      if (owner.closed) return;
+      if (owner2.closed) return;
     }
   };
-  var collect = (owner) => {
-    const collects = definitionOf(owner).collects;
-    const owning = owner.owning;
-    if (collects === void 0 || owner.closed || owning.held) return;
+  var collect = (owner2) => {
+    const collects = definitionOf2(owner2).collects;
+    const owning = owner2.owning;
+    if (collects === void 0 || owner2.closed || owning.held) return;
     const reports = [];
-    const hidden = sharedOf(owner.tree).hidden;
+    const hidden2 = sharedOf(owner2.tree).hidden;
     for (const reader of owning.readers) {
-      if (reader.closed || hidden.has(reader)) continue;
+      if (reader.closed || hidden2.has(reader)) continue;
       const reading = reader.reading;
-      for (const read2 of readsOf(definitionOf(reader))) {
-        if (read2.report === void 0 || reading.owners.get(read2.owner.definition) !== owner) continue;
+      for (const read2 of readsOf(definitionOf2(reader))) {
+        if (read2.report === void 0 || reading.owners.get(read2.owner.definition) !== owner2) continue;
         try {
-          reports.push(read2.report(reader.model, reader.props, (name2, key5) => idOf(reader.path, name2, key5)));
+          reports.push(read2.report(reader.model, reader.props, (name2, key5) => idOf2(reader.path, name2, key5)));
         } catch (error) {
           return fail12(reader, "shared", error, read2.name);
         }
@@ -27788,31 +42011,31 @@ ${lines.join("\n")}
       };
       message = collects.onChange(reports);
     } catch (error) {
-      return fail12(owner, "shares", error);
+      return fail12(owner2, "shares", error);
     }
     if (sharedEqual(owning.collected.message, message)) return;
     owning.collected = {
       message
     };
-    if (countShared(owner)) {
-      send(owner, message, {
+    if (countShared(owner2)) {
+      send(owner2, message, {
         _tag: "Collected"
       });
     }
   };
   var send2 = (inst, sends, seq) => {
-    if (!count(sharedOf(inst.tree).sends, inst, "send", " sent to its owners " + max5 + " times in one flush. Updates that answer each other loop: answer a send with state, or send from a user event.")) return;
+    if (!count2(sharedOf(inst.tree).sends, inst, "send", " sent to its owners " + max5 + " times in one flush. Updates that answer each other loop: answer a send with state, or send from a user event.")) return;
     for (let index2 = 0; index2 < sends.length; index2++) {
       if (inst.closed) return;
       const definition = sends[index2].owner.definition;
-      const owner = nearest2(inst, definition);
-      if (owner !== void 0) {
-        send(owner, sends[index2].message, {
+      const owner2 = nearest2(inst, definition);
+      if (owner2 !== void 0) {
+        send(owner2, sends[index2].message, {
           _tag: "Send",
           path: inst.path,
           seq
         });
-      } else if (readsOf(definitionOf(inst)).some((read2) => read2.optional && read2.owner.definition === definition)) {
+      } else if (readsOf(definitionOf2(inst)).some((read2) => read2.optional && read2.owner.definition === definition)) {
         inst.tree.log?.(inst, {
           _tag: "SendDropped",
           owner: definition.name,
@@ -27829,7 +42052,7 @@ ${lines.join("\n")}
 
   // vendor/effect-ui/dist/internal/subscriptions.js
   var loaded3;
-  var load = (sync7) => {
+  var load2 = (sync7) => {
     loaded3 = sync7;
   };
   var duplicateKey = (path, key5) => new Error(`${path}: two Subscriptions share the key ${key5}. A key runs one Stream, so give each its own name or deps.`);
@@ -27838,10 +42061,10 @@ ${lines.join("\n")}
   var keyOf2 = (name2, deps) => deps === void 0 ? encodeName(name2) : `${encodeName(name2)}:${(Array.isArray(deps) ? deps : [deps]).map(encodeDep).join(",")}`;
 
   // vendor/effect-ui/dist/UiStruct.js
-  var applyFields = (self, fields) => {
+  var applyFields = (self, fields2) => {
     let out = self;
-    for (const key5 of Reflect.ownKeys(fields)) {
-      const field = fields[key5];
+    for (const key5 of Reflect.ownKeys(fields2)) {
+      const field = fields2[key5];
       const previous = self[key5];
       const value3 = typeof field === "function" ? field(previous) : field;
       if (!Object.is(value3, previous)) {
@@ -27868,9 +42091,9 @@ ${lines.join("\n")}
         model
       });
     },
-    evolve(fields) {
+    evolve(fields2) {
       return stepWith(this, {
-        model: evolve(this.model, fields)
+        model: evolve(this.model, fields2)
       });
     },
     run(...commands) {
@@ -27899,10 +42122,10 @@ ${lines.join("\n")}
         }]
       });
     },
-    send(owner, message) {
+    send(owner2, message) {
       return stepWith(this, {
         sends: [...this.sends, {
-          owner,
+          owner: owner2,
           message
         }]
       });
@@ -27937,18 +42160,18 @@ ${lines.join("\n")}
       const sends = [...this.sends];
       let viewTransitionTypes = this.viewTransitionTypes;
       for (const update2 of updates) {
-        const next2 = toNext(update2(makeUpdate(model, this.props, this.queries, this.reads, msg, this["~self"]), msg));
-        model = next2.model;
-        commands.push(...next2.commands);
-        emitted.push(...next2.events);
-        if (next2.lists !== void 0) lists.push(...next2.lists);
-        if (next2.sends !== void 0) sends.push(...next2.sends);
-        viewTransitionTypes = mergeTypes(viewTransitionTypes, next2.viewTransition);
+        const next3 = toNext(update2(makeUpdate(model, this.props, this.queries, this.reads, msg, this["~self"]), msg));
+        model = next3.model;
+        commands.push(...next3.commands);
+        emitted.push(...next3.events);
+        if (next3.lists !== void 0) lists.push(...next3.lists);
+        if (next3.sends !== void 0) sends.push(...next3.sends);
+        viewTransitionTypes = mergeTypes(viewTransitionTypes, next3.viewTransition);
       }
       return makeStep(model, commands, emitted, lists, sends, viewTransitionTypes);
     }
   };
-  var makeUpdate = (model, props, queries, reads, message, self) => Object.assign(Object.create(UpdateProto), {
+  var makeUpdate = (model, props, queries, reads2, message, self) => Object.assign(Object.create(UpdateProto), {
     model,
     commands: noEffects,
     emitted: noEffects,
@@ -27957,7 +42180,7 @@ ${lines.join("\n")}
     viewTransitionTypes: void 0,
     props,
     queries,
-    reads,
+    reads: reads2,
     "~message": message,
     "~self": self
   });
@@ -27993,14 +42216,14 @@ ${lines.join("\n")}
     pipe() {
       return pipeArguments(this, arguments);
     },
-    "~sync"(inst, next2, seq) {
+    "~sync"(inst, next3, seq) {
       if (this["~queries"] !== void 0) {
-        loaded.run.sync(inst, next2);
+        loaded.run.sync(inst, next3);
       } else if (this.subscriptions !== void 0) {
         loaded3?.(inst);
       }
-      if (sharing(this) || next2?.sends?.length) {
-        sync5(inst, next2, seq);
+      if (sharing(this) || next3?.sends?.length) {
+        sync5(inst, next3, seq);
       }
     },
     "~first"(inst) {
@@ -28034,22 +42257,22 @@ ${lines.join("\n")}
     "~first": Proto9["~first"],
     "~kept": keeper,
     "~owned": layer,
-    "~content"(model, props, running2, queries, _, shared2, inst) {
+    "~content"(model, props, running2, queries, _, shared3, inst) {
       return toNode(expand(this.parts(model, props, {
         owner: inst,
         running: running2,
         queries,
-        shared: shared2
+        shared: shared3
       }), inst.at.v.view, failed));
     }
   });
-  var makeComponent = (proto, fields) => {
+  var makeComponent = (proto, fields2) => {
     const keeps = proto === Proto9;
     const component2 = (h, options) => make24(component2, options, keeps ? h["~alive"] : void 0);
     Object.setPrototypeOf(component2, proto);
-    for (const key5 of Object.keys(fields)) {
+    for (const key5 of Object.keys(fields2)) {
       Object.defineProperty(component2, key5, {
-        value: fields[key5],
+        value: fields2[key5],
         enumerable: true,
         writable: true,
         configurable: true
@@ -28081,7 +42304,7 @@ ${lines.join("\n")}
         return ($, msg) => update2(makeUpdate($.model, $.props, $.queries, $.reads, msg, $["~self"]), msg);
       },
       subscriptions: (subscriptions) => subscriptions,
-      view: (view) => view,
+      view: (view2) => view2,
       fragment: (fragment) => fragment,
       // The type of `reads` names the component in each `"self"` entry. The value keeps `"self"`, which `finish`
       // resolves once the component exists.
@@ -28090,11 +42313,11 @@ ${lines.join("\n")}
     check2(definition);
     return definition;
   };
-  var withElements = (elements) => (options) => (
+  var withElements = (elements2) => (options) => (
     // Forwarded `options` infer `SR` as the whole `reads` intersection, hence the cast.
     define({
       ...options,
-      elements
+      elements: elements2
     })
   );
   var receivesOf = (message, tags2) => tags2.length === 0 ? Never2 : message.check(makeFilter2((msg) => hasProperty(msg, "_tag") && tags2.includes(msg._tag), {
@@ -28114,9 +42337,9 @@ ${lines.join("\n")}
     const updateFn = toUpdateFn(options.update);
     const subscriptions = options.subscriptions;
     const head3 = options.head;
-    const elements = definition.elements;
-    const view = options.view;
-    const parts2 = options.parts ?? (view === void 0 ? () => ({}) : void 0);
+    const elements2 = definition.elements;
+    const view2 = options.view;
+    const parts2 = options.parts ?? (view2 === void 0 ? () => ({}) : void 0);
     if (parts2 !== void 0 && definition.slots.length > 0) {
       throw new Error(`${definition.name} declares slots, so it needs a view to place them and can't take parts`);
     }
@@ -28125,12 +42348,12 @@ ${lines.join("\n")}
       _tag: "Outlet",
       name: name2
     };
-    if (definition.shares !== void 0 && view !== void 0) {
+    if (definition.shares !== void 0 && view2 !== void 0) {
       throw new Error(`${definition.name}: only a headless component can share state, so finish it without view`);
     }
-    let reads = [];
+    let reads2 = [];
     let unsupplied2 = {};
-    const component2 = makeComponent(view === void 0 ? HeadlessProto : Proto9, {
+    const component2 = makeComponent(view2 === void 0 ? HeadlessProto : Proto9, {
       definition,
       props: definition.props,
       model: definition.model,
@@ -28138,23 +42361,23 @@ ${lines.join("\n")}
       events: definition.events,
       receives: definition.receives,
       init: (props) => toNext(options.init(makeInit(props))),
-      update: (model, msg, props, results2, shared2) => toNext(updateFn(makeUpdate(model, props, open3(model, props, results2), shared2 === void 0 ? unsupplied2 : typeof shared2 === "function" ? values2(definition.name, reads, shared2) : shared2, msg, component2), msg)),
-      view: view === void 0 ? void 0 : readsPathLazily((model, props, running2, results2, path, shared2, lazy) => {
-        const h = makeHelper(props, elements, running2, path ?? "/" + definition.name, lazy);
+      update: (model, msg, props, results2, shared3) => toNext(updateFn(makeUpdate(model, props, open3(model, props, results2), shared3 === void 0 ? unsupplied2 : typeof shared3 === "function" ? values2(definition.name, reads2, shared3) : shared3, msg, component2), msg)),
+      view: view2 === void 0 ? void 0 : readsPathLazily((model, props, running2, results2, path, shared3, lazy) => {
+        const h = makeHelper(props, elements2, running2, path ?? "/" + definition.name, lazy);
         if (definition.slots.length > 0) h.slots = outlets;
         if (bound !== void 0) {
-          const context3 = bound.context(model, props, results2);
-          h.queries = context3.queries;
-          h.previous = context3.previous;
-          h.patched = context3.patched;
+          const context4 = bound.context(model, props, results2);
+          h.queries = context4.queries;
+          h.previous = context4.previous;
+          h.patched = context4.patched;
         }
-        if (reads.length > 0) {
-          h.reads = values2(definition.name, reads, shared2);
+        if (reads2.length > 0) {
+          h.reads = values2(definition.name, reads2, shared3);
         }
         const lazies = lazy?.lazy;
         lazies?.begin();
         try {
-          const node = toNode(view(h, model));
+          const node = toNode(view2(h, model));
           lazies?.end();
           return node;
         } catch (error) {
@@ -28164,23 +42387,23 @@ ${lines.join("\n")}
           throw error;
         }
       }),
-      parts: parts2 === void 0 ? void 0 : (model, props, context3) => {
-        const owner = context3.owner;
+      parts: parts2 === void 0 ? void 0 : (model, props, context4) => {
+        const owner2 = context4.owner;
         const p = {
           props,
-          isRunning: (command, group) => context3.running === void 0 ? false : context3.running(nameOf(command), groupKeyOf(command, group)),
-          id: (name2, key5) => idOf(owner.path, name2, key5),
-          part: (...args2) => typeof args2[0] === "function" ? makePart(owner, void 0, args2[0]) : makePart(owner, typeof args2[0] === "string" ? [args2[0]] : args2[0], args2[1]),
-          child: (component3, options2) => compose3(owner, component3, options2)
+          isRunning: (command, group) => context4.running === void 0 ? false : context4.running(nameOf(command), groupKeyOf(command, group)),
+          id: (name2, key5) => idOf2(owner2.path, name2, key5),
+          part: (...args2) => typeof args2[0] === "function" ? makePart(owner2, void 0, args2[0]) : makePart(owner2, typeof args2[0] === "string" ? [args2[0]] : args2[0], args2[1]),
+          child: (component3, options2) => compose3(owner2, component3, options2)
         };
         if (bound !== void 0) {
-          const opened = bound.context(model, props, context3.queries);
+          const opened = bound.context(model, props, context4.queries);
           p.queries = opened.queries;
           p.previous = opened.previous;
           p.patched = opened.patched;
         }
-        if (reads.length > 0) {
-          p.reads = values2(definition.name, reads, context3.shared);
+        if (reads2.length > 0) {
+          p.reads = values2(definition.name, reads2, context4.shared);
         }
         return parts2(p, model);
       },
@@ -28194,7 +42417,7 @@ ${lines.join("\n")}
         props,
         queries: open3(model, props, results2)
       }),
-      elements,
+      elements: elements2,
       layer: void 0,
       layerKeys: void 0,
       layerFailure: void 0,
@@ -28202,8 +42425,8 @@ ${lines.join("\n")}
       layerOnServer: true,
       "~queries": bound
     });
-    reads = readsOf(definition, component2);
-    unsupplied2 = unsupplied(definition.name, reads);
+    reads2 = readsOf(definition, component2);
+    unsupplied2 = unsupplied(definition.name, reads2);
     return component2;
   };
 
@@ -28237,16 +42460,16 @@ ${lines.join("\n")}
   // vendor/effect-ui/dist/internal/stateCodec.js
   var jsonCodecs = /* @__PURE__ */ new WeakMap();
   var jsonCodecOf = (schema) => {
-    let found = jsonCodecs.get(schema);
-    if (found === void 0) {
+    let found2 = jsonCodecs.get(schema);
+    if (found2 === void 0) {
       const codec = toCodecJson2(schema);
-      found = {
+      found2 = {
         encode: encodeUnknownEffect(codec),
         decode: decodeUnknownEffect(codec)
       };
-      jsonCodecs.set(schema, found);
+      jsonCodecs.set(schema, found2);
     }
-    return found;
+    return found2;
   };
   var stateCodecs = /* @__PURE__ */ new WeakMap();
   var redactedIssue = /* @__PURE__ */ new Forbidden({
@@ -28259,15 +42482,15 @@ ${lines.join("\n")}
     decode: () => failRedacted
   };
   var stateCodecOf = (component2) => {
-    let found = stateCodecs.get(component2);
-    if (found === void 0) {
+    let found2 = stateCodecs.get(component2);
+    if (found2 === void 0) {
       const schema = component2.model;
       const bound = boundOf(component2);
       if (holdsRedacted(schema.ast) || bound !== void 0 && holdsRedacted(bound.schema.ast)) {
-        found = redactedState;
+        found2 = redactedState;
       } else if (bound === void 0) {
         const codec = jsonCodecOf(schema);
-        found = {
+        found2 = {
           redacted: false,
           encode: (model) => codec.encode(model),
           decode: (encoded) => mapEager2(codec.decode(encoded), (model) => ({
@@ -28280,7 +42503,7 @@ ${lines.join("\n")}
           model: schema,
           queries: bound.schema
         }));
-        found = {
+        found2 = {
           redacted: false,
           encode: (model, results2) => codec.encode({
             model,
@@ -28292,9 +42515,9 @@ ${lines.join("\n")}
           }))
         };
       }
-      stateCodecs.set(component2, found);
+      stateCodecs.set(component2, found2);
     }
-    return found;
+    return found2;
   };
   var forgetStateCodec = (component2) => {
     stateCodecs.delete(component2);
@@ -28315,7 +42538,7 @@ ${lines.join("\n")}
       reported: reported2
     })));
   };
-  var reportedOf = (component2, reported, held2) => {
+  var reportedOf = (component2, reported, held3) => {
     if (reported === void 0 || component2.definition.collects === void 0) {
       return void 0;
     }
@@ -28324,7 +42547,7 @@ ${lines.join("\n")}
       collected: {
         message: exit3.value
       },
-      held: held2
+      held: held3
     } : void 0;
   };
 
@@ -28340,12 +42563,12 @@ ${lines.join("\n")}
     return exit3;
   };
   var formatIssue2 = /* @__PURE__ */ makeFormatterDefault();
-  var isRedacted2 = (cause) => {
-    const error = findErrorOption2(cause);
+  var isRedacted2 = (cause2) => {
+    const error = findErrorOption2(cause2);
     return isSome2(error) && error.value === redactedIssue;
   };
-  var formatCause = (cause) => match(findErrorOption2(cause), {
-    onNone: () => pretty(cause),
+  var formatCause = (cause2) => match(findErrorOption2(cause2), {
+    onNone: () => pretty(cause2),
     onSome: formatIssue2
   });
 
@@ -28445,8 +42668,8 @@ ${lines.join("\n")}
       if (inst.closed || inst.failure !== void 0) return;
       save(inst, out);
       if (inst.env.ctx === void 0 && inst.env.cause === void 0) return;
-      for (const held2 of waitingFor.values()) {
-        if (held2.owner === inst) keepHeld(held2, out, top);
+      for (const held3 of waitingFor.values()) {
+        if (held3.owner === inst) keepHeld(held3, out, top);
       }
       for (const child of childrenOf2(inst.rendered)) {
         if (child.at.v.alive === void 0) {
@@ -28498,13 +42721,13 @@ ${lines.join("\n")}
       return void 0;
     };
     const waitingFor = /* @__PURE__ */ new Map();
-    const keepHeld = (held2, out, top) => {
+    const keepHeld = (held3, out, top) => {
       const {
         path,
         saved
-      } = held2;
-      const view = held2.rec.v;
-      const to = view.alive === void 0 ? out : keptIn(out, top, held2.owner.path)[path] = {};
+      } = held3;
+      const view2 = held3.rec.v;
+      const to = view2.alive === void 0 ? out : keptIn(out, top, held3.owner.path)[path] = {};
       const reported = saved["~reported"];
       for (const key5 in saved) {
         if (key5 === path || key5[0] === "~") continue;
@@ -28514,15 +42737,15 @@ ${lines.join("\n")}
           (to["~reported"] ??= {})[key5] = reported[key5];
         }
       }
-      for (const author in held2.notes) {
-        Object.assign(keptIn(to, top, author), held2.notes[author]);
+      for (const author in held3.notes) {
+        Object.assign(keptIn(to, top, author), held3.notes[author]);
       }
-      const component2 = componentOf(view.component);
+      const component2 = componentOf(view2.component);
       if (component2 === void 0) return;
       const restore2 = component2.definition.restore;
       const state = saved[path];
       if (state === void 0 || restore2 === false) return;
-      const found = {
+      const found2 = {
         state,
         reported: reported?.[path]
       };
@@ -28530,22 +42753,22 @@ ${lines.join("\n")}
         path,
         component: component2
       };
-      if (restore2 === void 0) return write(inst, to, succeed4(found));
+      if (restore2 === void 0) return write(inst, to, succeed4(found2));
       const codec = stateCodecOf(component2);
-      settle2(inst, to, runCodec(flatMapEager2(codec.decode(state), (decoded) => mapEager2(codec.encode(restore2(decoded.model, view.props), savedResults(component2, decoded.results)), (state2) => ({
+      settle2(inst, to, runCodec(flatMapEager2(codec.decode(state), (decoded) => mapEager2(codec.encode(restore2(decoded.model, view2.props), savedResults(component2, decoded.results)), (state2) => ({
         state: state2,
-        reported: found.reported
+        reported: found2.reported
       })))));
     };
-    const heldFor = (owner, rec, path, found) => {
+    const heldFor = (owner2, rec, path, found2) => {
       waitingFor.set(rec, {
-        owner,
+        owner: owner2,
         rec,
         path,
         saved: {
-          [path]: found.state,
+          [path]: found2.state,
           "~reported": {
-            [path]: found.reported
+            [path]: found2.reported
           }
         },
         notes: void 0
@@ -28553,33 +42776,33 @@ ${lines.join("\n")}
       return () => waitingFor.delete(rec);
     };
     const taken = /* @__PURE__ */ new Map();
-    const hold2 = (owner, rec, at, resolved) => {
-      const view = rec.v;
+    const hold2 = (owner2, rec, at, resolved) => {
+      const view2 = rec.v;
       const component2 = resolved;
       if (component2.definition?.restore === false) return false;
-      const path = (view.alive === void 0 && at || owner.path) + "/" + segmentOf(view.component, view.key);
+      const path = (view2.alive === void 0 && at || owner2.path) + "/" + segmentOf(view2.component, view2.key);
       let own;
-      if (view.alive !== void 0) own = waits.get(owner)?.[path];
-      for (let up = owner; !own && up; up = up.parent) {
+      if (view2.alive !== void 0) own = waits.get(owner2)?.[path];
+      for (let up = owner2; !own && up; up = up.parent) {
         own = supplies.get(up);
       }
-      const found = own === void 0 ? restoreAt(path) : pageAt(own, path);
-      if (found === void 0) return false;
-      const decoded = runCodec(stateCodecOf(component2).decode(found.state));
+      const found2 = own === void 0 ? restoreAt(path) : pageAt(own, path);
+      if (found2 === void 0) return false;
+      const decoded = runCodec(stateCodecOf(component2).decode(found2.state));
       if (isExit2(decoded)) {
-        taken.set(path, [found, decoded]);
+        taken.set(path, [found2, decoded]);
         return false;
       }
       const current2 = own ?? entry();
       const saved = {
-        [path]: found.state
+        [path]: found2.state
       };
       for (const key5 in current2) {
         if (key5.startsWith(path + "/")) saved[key5] = current2[key5];
       }
       saved["~reported"] = {
         ...current2?.["~reported"],
-        [path]: found.reported
+        [path]: found2.reported
       };
       const kept = own === void 0 ? popped : own["~kept"];
       const notes = {};
@@ -28589,18 +42812,18 @@ ${lines.join("\n")}
         }
       }
       waitingFor.set(rec, {
-        owner,
+        owner: owner2,
         rec,
         path,
         saved,
         notes
       });
       decoded.addObserver((exit3) => {
-        const tree = owner.tree;
+        const tree = owner2.tree;
         tree.schedule(() => {
           waitingFor.delete(rec);
-          taken.set(path, [found, exit3]);
-          settle(owner, rec, at);
+          taken.set(path, [found2, exit3]);
+          settle(owner2, rec, at);
           taken.delete(path);
           flush(tree);
         });
@@ -28610,25 +42833,25 @@ ${lines.join("\n")}
     pop();
     return {
       snapshot: (inst, out) => visit2(inst, out, out),
-      init: (inst, first2, adopted) => {
+      init: (inst, first2, adopted2) => {
         const component2 = inst.component;
         const own = supplyOf(inst);
         claim(inst, own === void 0 ? popped : own["~kept"]);
-        const held2 = taken.get(inst.path);
+        const held3 = taken.get(inst.path);
         taken.delete(inst.path);
-        if (adopted === true || component2.definition.restore === false) {
+        if (adopted2 === true || component2.definition.restore === false) {
           return first2;
         }
-        const found = held2 !== void 0 ? held2[0] : own === void 0 ? restoreAt(inst.path) : pageAt(own, inst.path);
-        if (found === void 0) return first2;
-        const exit3 = held2?.[1] ?? runSyncExit2(stateCodecOf(component2).decode(found.state));
+        const found2 = held3 !== void 0 ? held3[0] : own === void 0 ? restoreAt(inst.path) : pageAt(own, inst.path);
+        if (found2 === void 0) return first2;
+        const exit3 = held3?.[1] ?? runSyncExit2(stateCodecOf(component2).decode(found2.state));
         if (isFailure4(exit3)) {
           onDecodeFailure?.(inst, exit3.cause);
           return first2;
         }
         restored.add(inst);
         inst.results = restoreQueries(inst, exit3.value.results);
-        inst.owning = reportedOf(component2, found.reported, false);
+        inst.owning = reportedOf(component2, found2.reported, false);
         return {
           model: exit3.value.model,
           commands: first2.commands,
@@ -28663,27 +42886,27 @@ ${lines.join("\n")}
   var storageKey = "@effect/ui/hot";
   var releasedEvent = "@effect/ui/hot/released";
   var devTools = (container2) => {
-    const view = container2.ownerDocument.defaultView;
-    if (view === null || view !== globalThis.window) return void 0;
-    return view[devToolsKey];
+    const view2 = container2.ownerDocument.defaultView;
+    if (view2 === null || view2 !== globalThis.window) return void 0;
+    return view2[devToolsKey];
   };
   var states = /* @__PURE__ */ new WeakMap();
-  var warn = (message) => {
+  var warn2 = (message) => {
     console.warn(message);
   };
-  var urlOf = (view) => view.location.pathname + view.location.search;
-  var takeStorage = (view) => {
+  var urlOf = (view2) => view2.location.pathname + view2.location.search;
+  var takeStorage = (view2) => {
     try {
-      const raw = view.sessionStorage.getItem(storageKey);
-      if (raw !== null) view.sessionStorage.removeItem(storageKey);
+      const raw = view2.sessionStorage.getItem(storageKey);
+      if (raw !== null) view2.sessionStorage.removeItem(storageKey);
       return raw;
     } catch {
       return null;
     }
   };
-  var writeStorage = (view, payload) => {
+  var writeStorage = (view2, payload) => {
     try {
-      view.sessionStorage.setItem(storageKey, JSON.stringify(payload));
+      view2.sessionStorage.setItem(storageKey, JSON.stringify(payload));
       return true;
     } catch {
       return false;
@@ -28697,83 +42920,83 @@ ${lines.join("\n")}
       return void 0;
     }
   };
-  var saveWindow = (view, state) => {
+  var saveWindow = (view2, state) => {
     if (state.roots.size === 0) return;
     state.pending = void 0;
     state.scroll = void 0;
-    const roots = [];
+    const roots2 = [];
     for (const capture of state.roots.values()) {
       const captured = capture();
-      if (captured !== void 0) roots.push(captured);
+      if (captured !== void 0) roots2.push(captured);
     }
-    if (roots.length === 0) return;
-    const url = urlOf(view);
+    if (roots2.length === 0) return;
+    const url = urlOf(view2);
     const scroll = {
-      x: view.scrollX,
-      y: view.scrollY
+      x: view2.scrollX,
+      y: view2.scrollY
     };
-    if (writeStorage(view, {
+    if (writeStorage(view2, {
       version: 1,
       url,
       scroll,
-      roots
+      roots: roots2
     })) return;
-    writeStorage(view, {
+    writeStorage(view2, {
       version: 1,
       url,
       roots: [],
       error: "[@effect/ui] hot reload: saved state could not be written to sessionStorage, so the app restarted from init."
     });
   };
-  var stateOf2 = (view) => {
-    let state = states.get(view);
+  var stateOf2 = (view2) => {
+    let state = states.get(view2);
     if (state === void 0) {
       const made = {
         roots: /* @__PURE__ */ new Map(),
         pending: void 0,
         scroll: void 0,
-        saveHook: () => saveWindow(view, made),
-        swapHook: (first2, next2, names) => swap(made, first2, next2, names),
-        claim: () => claimHooks(view, made)
+        saveHook: () => saveWindow(view2, made),
+        swapHook: (first2, next3, names2) => swap(made, first2, next3, names2),
+        claim: () => claimHooks(view2, made)
       };
-      states.set(view, state = made);
+      states.set(view2, state = made);
     }
     return state;
   };
-  var claimHooks = (view, state) => {
-    const hooks = view;
+  var claimHooks = (view2, state) => {
+    const hooks = view2;
     if (hooks[hotKey] !== void 0) return;
     hooks[hotKey] = state.saveHook;
     hooks[swapKey] = state.swapHook;
   };
-  var releaseHooks = (view, state) => {
-    view.removeEventListener(releasedEvent, state.claim);
-    const hooks = view;
+  var releaseHooks = (view2, state) => {
+    view2.removeEventListener(releasedEvent, state.claim);
+    const hooks = view2;
     if (hooks[hotKey] !== state.saveHook) return;
     delete hooks[hotKey];
     delete hooks[swapKey];
-    view.dispatchEvent(new Event(releasedEvent));
+    view2.dispatchEvent(new Event(releasedEvent));
   };
-  var loadPending = (view, state) => {
-    const raw = takeStorage(view);
+  var loadPending = (view2, state) => {
+    const raw = takeStorage(view2);
     if (raw !== null) {
       const parsed = parsePayload(raw);
-      state.pending = parsed?.url === urlOf(view) ? parsed : void 0;
+      state.pending = parsed?.url === urlOf(view2) ? parsed : void 0;
       state.scroll = state.pending?.scroll;
-      if (state.pending?.error !== void 0) warn(state.pending.error);
+      if (state.pending?.error !== void 0) warn2(state.pending.error);
     }
     return state.pending;
   };
-  var takeRoot = (pending3, path, containerId) => {
-    const index2 = pending3?.roots.findIndex((entry) => entry.path === path && entry.containerId === containerId) ?? -1;
-    return index2 < 0 ? void 0 : pending3.roots.splice(index2, 1)[0];
+  var takeRoot = (pending5, path, containerId) => {
+    const index2 = pending5?.roots.findIndex((entry) => entry.path === path && entry.containerId === containerId) ?? -1;
+    return index2 < 0 ? void 0 : pending5.roots.splice(index2, 1)[0];
   };
-  var restoreScroll = (view, state) => {
+  var restoreScroll = (view2, state) => {
     const scroll = state.scroll;
     if (scroll === void 0) return;
     state.scroll = void 0;
     if (scroll.x === 0 && scroll.y === 0) return;
-    view.requestAnimationFrame(() => view.scrollTo(scroll.x, scroll.y));
+    view2.requestAnimationFrame(() => view2.scrollTo(scroll.x, scroll.y));
   };
   var interruptedIn = (inst, out = []) => {
     for (const run7 of inst.runs?.pending() ?? []) {
@@ -28787,11 +43010,11 @@ ${lines.join("\n")}
     }
     return out;
   };
-  var plain = (component2) => {
+  var plain2 = (component2) => {
     const definition = component2.definition;
     return component2.view !== void 0 && component2.layer === void 0 && component2.parts === void 0 && component2["~load"] === void 0 && component2["~queries"] === void 0 && definition.shares === void 0 && definition.reads === void 0 && definition.slots.length === 0;
   };
-  var swappable = (from, to) => isComponent(from) && isComponent(to) && plain(from) && plain(to) && from.definition.name === to.definition.name && from.elements === to.elements && from.head === void 0 === (to.head === void 0) && from.subscriptions === void 0 === (to.subscriptions === void 0);
+  var swappable = (from, to) => isComponent(from) && isComponent(to) && plain2(from) && plain2(to) && from.definition.name === to.definition.name && from.elements === to.elements && from.head === void 0 === (to.head === void 0) && from.subscriptions === void 0 === (to.subscriptions === void 0);
   var fits = (schema, value3) => {
     if (schema === void 0) return true;
     try {
@@ -28813,18 +43036,18 @@ ${lines.join("\n")}
     for (const kid of rec.kids ?? []) instancesInRec(kid, out);
   };
   var holdsChild = (rec) => rec.v._tag === "Child" || (rec.kids?.some(holdsChild) ?? false);
-  var reuses = (rec, view, resolve3) => {
+  var reuses = (rec, view2, resolve3) => {
     const old = rec.v;
     if (old._tag === "Child") {
-      return view._tag === "Child" && view.key === old.key && resolve3(view.component) === old.component && view.view === void 0 && view.slots === void 0 && view.alive === void 0 === (old.alive === void 0) && // A fallback on show is drawn again, so a child in it may be made again.
+      return view2._tag === "Child" && view2.key === old.key && resolve3(view2.component) === old.component && view2.view === void 0 && view2.slots === void 0 && view2.alive === void 0 === (old.alive === void 0) && // A fallback on show is drawn again, so a child in it may be made again.
       !(rec.kids?.some(holdsChild) ?? false);
     }
-    if (!pairs2(old, view)) return false;
+    if (!pairs2(old, view2)) return false;
     if (old._tag !== "Element" || !holdsChild(rec)) return true;
-    const next2 = view;
-    if (old.owned?.length || next2.owned?.length) return false;
+    const next3 = view2;
+    if (old.owned?.length || next3.owned?.length) return false;
     const kids = rec.kids;
-    return kids.length === next2.children.length && kids.every((kid, index2) => reuses(kid, next2.children[index2], resolve3));
+    return kids.length === next3.children.length && kids.every((kid, index2) => reuses(kid, next3.children[index2], resolve3));
   };
   var keepsChildren = (inst, to, resolve3) => {
     const kept = inst.kept;
@@ -28840,12 +43063,12 @@ ${lines.join("\n")}
     if (node === void 0) return false;
     return inst.rendered === void 0 || reuses(inst.rendered, node, resolve3);
   };
-  var swap = (state, first2, next2, names) => {
+  var swap = (state, first2, next3, names2) => {
     const pairs3 = /* @__PURE__ */ new Map();
     const firstOf = /* @__PURE__ */ new Map();
-    for (const name2 of names) {
+    for (const name2 of names2) {
       const from = first2[name2];
-      const to = next2[name2];
+      const to = next3[name2];
       if (from === to) continue;
       if (!swappable(from, to)) return false;
       pairs3.set(from, to);
@@ -28854,19 +43077,19 @@ ${lines.join("\n")}
     const resolve3 = (component2) => firstOf.get(component2) ?? component2;
     const mounted = /* @__PURE__ */ new Set();
     for (const root of state.roots.keys()) instancesIn(root, mounted);
-    const found = [];
+    const found2 = [];
     for (const inst of mounted) {
       const to = pairs3.get(inst.component);
       if (to === void 0) continue;
       if (inst.failure !== void 0 || !fits(to.model, inst.model) || !fits(to.definition.props, inst.props) || !keepsChildren(inst, to, resolve3)) return false;
-      found.push(inst);
+      found2.push(inst);
     }
     for (const [from, to] of pairs3) {
       Object.assign(from, to);
       replace(from, to);
       forgetStateCodec(from);
     }
-    for (const inst of found) {
+    for (const inst of found2) {
       if (inst.closed) continue;
       markDirty(inst);
       inst.component["~sync"]?.(inst);
@@ -28875,28 +43098,28 @@ ${lines.join("\n")}
   };
   var restarted = (inst, why) => `[@effect/ui] hot reload: ${inst.path} restarted from init. ${why}`;
   var open = (component2, container2) => {
-    const view = container2.ownerDocument.defaultView;
-    if (view === null || view !== globalThis.window) return void 0;
+    const view2 = container2.ownerDocument.defaultView;
+    if (view2 === null || view2 !== globalThis.window) return void 0;
     const path = "/" + component2.definition.name;
     const containerId = container2.id === "" ? void 0 : container2.id;
-    const windowState = stateOf2(view);
-    const claimed = takeRoot(loadPending(view, windowState), path, containerId);
-    for (const message of claimed?.warnings ?? []) warn(message);
-    const adopting = claimed !== void 0;
-    let active = adopting;
-    let restoring2 = claimed?.data;
+    const windowState = stateOf2(view2);
+    const claimed2 = takeRoot(loadPending(view2, windowState), path, containerId);
+    for (const message of claimed2?.warnings ?? []) warn2(message);
+    const adopting = claimed2 !== void 0;
+    let active2 = adopting;
+    let restoring3 = claimed2?.data;
     let warnings = [];
     let instance;
     const restore2 = make25({
       rootPath: path,
-      entry: () => restoring2,
+      entry: () => restoring3,
       restore: (at) => {
-        const found = restoring2 && pageAt(restoring2, at);
-        if (found !== void 0) delete restoring2[at];
-        return found;
+        const found2 = restoring3 && pageAt(restoring3, at);
+        if (found2 !== void 0) delete restoring3[at];
+        return found2;
       },
-      onEncodeFailure: (inst, cause) => {
-        warnings.push(restarted(inst, isRedacted2(cause) ? "Its Model holds a Schema.Redacted, which isn't written to sessionStorage." : `Its state doesn't encode as JSON: ${formatCause(cause)}`));
+      onEncodeFailure: (inst, cause2) => {
+        warnings.push(restarted(inst, isRedacted2(cause2) ? "Its Model holds a Schema.Redacted, which isn't written to sessionStorage." : `Its state doesn't encode as JSON: ${formatCause(cause2)}`));
       },
       onAsyncEncode: (inst) => {
         warnings.push(restarted(inst, "Its state encodes asynchronously, so it couldn't be saved before reload."));
@@ -28905,7 +43128,7 @@ ${lines.join("\n")}
       onRestoreThrow: (inst, error) => {
         warnings.push(restarted(inst, `Its restore threw: ${pretty(die2(error))}`));
       },
-      onDecodeFailure: (inst, cause) => warn(restarted(inst, `Its saved state no longer decodes: ${formatCause(cause)}`))
+      onDecodeFailure: (inst, cause2) => warn2(restarted(inst, `Its saved state no longer decodes: ${formatCause(cause2)}`))
     });
     const capture = () => {
       if (instance === void 0 || instance.closed) return void 0;
@@ -28925,41 +43148,41 @@ ${lines.join("\n")}
     };
     return {
       get hasSnapshot() {
-        return active;
+        return active2;
       },
       init: (inst, first2) => {
-        if (!active) return void 0;
-        const next2 = restore2.init(inst, first2);
+        if (!active2) return void 0;
+        const next3 = restore2.init(inst, first2);
         return restore2.restored(inst) ? {
-          model: next2.model,
+          model: next3.model,
           commands: [],
           events: []
-        } : next2;
+        } : next3;
       },
       restored: restore2.restored,
-      hold: (owner, rec, at, component3) => active ? restore2.hold(owner, rec, at, component3) : void 0,
+      hold: (owner2, rec, at, component3) => active2 ? restore2.hold(owner2, rec, at, component3) : void 0,
       attach: (inst) => {
         instance = inst;
         restore2.watch(inst.tree);
         windowState.roots.set(inst, capture);
-        view.addEventListener(releasedEvent, windowState.claim);
+        view2.addEventListener(releasedEvent, windowState.claim);
         windowState.claim();
       },
       flushed: (buildsPendingSince) => {
-        if (restoring2 === void 0 && (!adopting || windowState.scroll === void 0)) return;
+        if (restoring3 === void 0 && (!adopting || windowState.scroll === void 0)) return;
         if (buildsPendingSince(0) !== 0 || restore2.holding()) return;
-        if (adopting) restoreScroll(view, windowState);
-        restoring2 = void 0;
+        if (adopting) restoreScroll(view2, windowState);
+        restoring3 = void 0;
       },
       clear: () => {
-        restoring2 = void 0;
-        active = false;
+        restoring3 = void 0;
+        active2 = false;
         restore2.clear();
       },
       detach: () => {
         if (instance !== void 0) windowState.roots.delete(instance);
         instance = void 0;
-        if (windowState.roots.size === 0) releaseHooks(view, windowState);
+        if (windowState.roots.size === 0) releaseHooks(view2, windowState);
       }
     };
   };
@@ -29053,8 +43276,8 @@ ${lines.join("\n")}
     title: void 0
   };
   var sessions = 0;
-  var reportTo = (ctx) => (path, where, cause) => {
-    runForkWith2(ctx)(logError(`${path} failed in ${where}`, cause));
+  var reportTo = (ctx) => (path, where, cause2) => {
+    runForkWith2(ctx)(logError(`${path} failed in ${where}`, cause2));
   };
   var makeCell = (ctx, options, server, onMake) => {
     let made;
@@ -29085,8 +43308,8 @@ ${lines.join("\n")}
   };
   var isClosed = (scope3) => scope3.state._tag === "Closed";
   var withProps = (rootProps, f) => isEffect2(rootProps) ? flatMap5(rootProps, f) : f(rootProps);
-  var fromDom = (makeDom, elements) => ({
-    elements,
+  var fromDom = (makeDom, elements2) => ({
+    elements: elements2,
     make: (container2, ownsHead, step) => {
       const dom = makeDom(container2, {
         head: ownsHead,
@@ -29101,12 +43324,12 @@ ${lines.join("\n")}
   var mountCore = (component2, rootProps, container2, hostOf, options) => withProps(rootProps, (props) => {
     const path = "/" + component2.definition.name;
     const go = (decoded) => uninterruptible2(contextWith2((ctx) => {
-      const owner = get(ctx, Scope);
-      if (isClosed(owner)) return interrupt2;
+      const owner2 = get(ctx, Scope);
+      if (isClosed(owner2)) return interrupt2;
       let made;
       let ready = false;
       let waiters;
-      scopeAddFinalizerUnsafe2(owner, {}, () => {
+      scopeAddFinalizerUnsafe2(owner2, {}, () => {
         const close3 = suspend3(() => made?.close ?? void_3);
         return suspend3(() => ready ? close3 : flatMap5(callback2((resume) => {
           if (ready) resume(void_3);
@@ -29121,12 +43344,12 @@ ${lines.join("\n")}
           for (const wake2 of waiters) wake2();
         }
       }
-      return isClosed(owner) ? interrupt2 : succeed6(made.root);
+      return isClosed(owner2) ? interrupt2 : succeed6(made.root);
     }));
     const hydrate2 = options?.hydrate;
     return hydrate2 === void 0 ? go(void 0) : hydrate2.decode(component2, path, go);
   });
-  var mountDom = (component2, rootProps, container2, makeDom, elements, options) => mountCore(component2, rootProps, container2, () => fromDom(makeDom, elements), options);
+  var mountDom = (component2, rootProps, container2, makeDom, elements2, options) => mountCore(component2, rootProps, container2, () => fromDom(makeDom, elements2), options);
   var start2 = (component2, props, container2, caller, options, hostInput, server, decodedRoot) => {
     const ctx = onScheduler(caller, options?.scheduler);
     const logService = get(ctx, MessageLog);
@@ -29149,9 +43372,9 @@ ${lines.join("\n")}
         initCommands = void 0;
       }
       if (hydrating !== void 0) {
-        const next2 = hydrating.record(inst, draft);
-        if (!("_tag" in next2)) return next2.seq;
-        draft = next2;
+        const next3 = hydrating.record(inst, draft);
+        if (!("_tag" in next3)) return next3.seq;
+        draft = next3;
       }
       if (draft._tag === "Mounted" && (routing?.restored(inst) === true || hot?.restored(inst) === true)) {
         draft = {
@@ -29187,11 +43410,11 @@ ${lines.join("\n")}
     };
     const hooks = getOrUndefined2(ctx, RootHooks);
     const building = (flush2) => {
-      let count2 = 0;
+      let count3 = 0;
       for (const stamp of kernelRoot?.instance.tree.building ?? []) {
-        if (stamp.flush >= flush2) count2++;
+        if (stamp.flush >= flush2) count3++;
       }
-      return count2;
+      return count3;
     };
     const ownsHead = options?.head !== false;
     const {
@@ -29216,13 +43439,13 @@ ${lines.join("\n")}
     });
     const bridged = {
       ...base,
-      hold: hot === void 0 ? routing?.hold : (owner, rec, at, component3) => hot.hold(owner, rec, at, component3) ?? routing?.hold(owner, rec, at, component3) ?? false,
+      hold: hot === void 0 ? routing?.hold : (owner2, rec, at, component3) => hot.hold(owner2, rec, at, component3) ?? routing?.hold(owner2, rec, at, component3) ?? false,
       commit: () => {
         base.commit?.();
         hydrating?.commit();
         routing?.flushed();
         hot?.flushed(building);
-        idle?.check();
+        idle2?.check();
       },
       server: server?.hooks(ctx, record2, deferred)
     };
@@ -29238,7 +43461,7 @@ ${lines.join("\n")}
       heldFor: routing?.heldFor,
       cache: () => queries.made()
     });
-    const idle = server?.idle(executor, () => kernelRoot?.instance, () => queries.made());
+    const idle2 = server?.idle(executor, () => kernelRoot?.instance, () => queries.made());
     const fallback = options?.fallback;
     let frozen = false;
     const queries = makeCell(ctx, options, server, (cache3) => {
@@ -29248,7 +43471,7 @@ ${lines.join("\n")}
           ...event
         });
       });
-      if (idle !== void 0) cache3.onFetchEnd(idle.check);
+      if (idle2 !== void 0) cache3.onFetchEnd(idle2.check);
       hydrating?.onCache(cache3);
     });
     if (hydrating?.hasQuery) queries.cache();
@@ -29257,14 +43480,14 @@ ${lines.join("\n")}
       context: add(add(ctx, CacheKey, queries.cell), CurrentRoot, () => routing?.handle),
       init: (inst) => {
         const made = inst.component;
-        const elements = made.elements;
-        if (elements !== void 0 && hostInput.elements !== "any" && !hostInput.elements.includes(elements.name)) {
-          throw new Error(`${made.definition.name} renders ${elements.name} elements, and this host shows ${hostInput.elements.join(", ")}`);
+        const elements2 = made.elements;
+        if (elements2 !== void 0 && hostInput.elements !== "any" && !hostInput.elements.includes(elements2.name)) {
+          throw new Error(`${made.definition.name} renders ${elements2.name} elements, and this host shows ${hostInput.elements.join(", ")}`);
         }
         const first2 = inst.component.init(inst.props);
-        const adopted = hydrating?.init(inst, first2) ?? hot?.init(inst, first2);
-        if (adopted !== void 0) {
-          return routing === void 0 ? adopted : routing.init(inst, adopted, true);
+        const adopted2 = hydrating?.init(inst, first2) ?? hot?.init(inst, first2);
+        if (adopted2 !== void 0) {
+          return routing === void 0 ? adopted2 : routing.init(inst, adopted2, true);
         }
         if (server !== void 0 && first2.commands.length > 0) {
           initCommands = first2.commands;
@@ -29295,7 +43518,7 @@ ${lines.join("\n")}
       },
       follow: recording.follow,
       report: reportTo(ctx),
-      fallback: fallback === void 0 ? void 0 : (cause) => toNode(fallback(failure2(cause), makeHelper({}, component2.elements)))
+      fallback: fallback === void 0 ? void 0 : (cause2) => toNode(fallback(failure2(cause2), makeHelper({}, component2.elements)))
     }));
     inFlush = false;
     hydrating?.end();
@@ -29356,7 +43579,7 @@ ${lines.join("\n")}
     return {
       root,
       deferred,
-      idle,
+      idle: idle2,
       close: suspend3(() => {
         hydrating?.close();
         routing?.detach();
@@ -29377,11 +43600,11 @@ ${lines.join("\n")}
   var findIn2 = (inst, born2, numberOf) => {
     if (inst.closed) return void 0;
     if (numberOf(inst) === born2) return inst;
-    const found = inst.rendered === void 0 ? void 0 : findInRec(inst.rendered, born2, numberOf);
-    if (found !== void 0) return found;
+    const found2 = inst.rendered === void 0 ? void 0 : findInRec(inst.rendered, born2, numberOf);
+    if (found2 !== void 0) return found2;
     for (const entry of inst.kept?.children() ?? []) {
-      const found2 = findIn2(entry.inst, born2, numberOf);
-      if (found2 !== void 0) return found2;
+      const found3 = findIn2(entry.inst, born2, numberOf);
+      if (found3 !== void 0) return found3;
     }
     return void 0;
   };
@@ -29392,8 +43615,8 @@ ${lines.join("\n")}
     const kids = rec.kids;
     if (kids === void 0) return void 0;
     for (const kid of kids) {
-      const found = findInRec(kid, born2, numberOf);
-      if (found !== void 0) return found;
+      const found2 = findInRec(kid, born2, numberOf);
+      if (found2 !== void 0) return found2;
     }
     return void 0;
   };
@@ -29476,7 +43699,7 @@ ${lines.join("\n")}
       skipped: Array.from(skipped)
     });
   });
-  var paintDom = (component2, rootProps, container2, state, makeDom, elements) => paintCore(component2, rootProps, container2, state, () => fromDom(makeDom, elements));
+  var paintDom = (component2, rootProps, container2, state, makeDom, elements2) => paintCore(component2, rootProps, container2, state, () => fromDom(makeDom, elements2));
   var fallbacksIn = (inst, out) => {
     if (!inst.closed && inst.rendered !== void 0) {
       fallbacksInRec(inst.rendered, out);
@@ -29495,7 +43718,7 @@ ${lines.join("\n")}
 
   // vendor/effect-ui/dist/Renderer.js
   var Renderer2 = Renderer;
-  var ref = (name2) => refAt(name2, name2);
+  var ref2 = (name2) => refAt(name2, name2);
   var refAt = (name2, key5) => ({
     name: name2,
     key: key5,
@@ -29506,7 +43729,7 @@ ${lines.join("\n")}
   var Html_exports = {};
   __export(Html_exports, {
     CustomElementBuilder: () => CustomElementBuilder,
-    Element: () => Element,
+    Element: () => Element2,
     Elements: () => Elements,
     Host: () => Host2,
     VoidElement: () => VoidElement,
@@ -29515,7 +43738,7 @@ ${lines.join("\n")}
     containerTags: () => containerTags,
     customElement: () => customElement,
     name: () => name,
-    ref: () => ref2,
+    ref: () => ref3,
     svgTags: () => svgTags2,
     tags: () => tags,
     vocabulary: () => vocabulary,
@@ -29539,9 +43762,9 @@ ${lines.join("\n")}
   var htmlNames = /* @__PURE__ */ new Map();
   var svgNames = /* @__PURE__ */ new Map();
   var maxNames = 1024;
-  var remember = (names, name2, out) => {
-    if (names.size >= maxNames) names.clear();
-    names.set(name2, out ?? null);
+  var remember = (names2, name2, out) => {
+    if (names2.size >= maxNames) names2.clear();
+    names2.set(name2, out ?? null);
   };
 
   // vendor/effect-ui/dist/html/internal/elements.js
@@ -29561,8 +43784,8 @@ ${lines.join("\n")}
      *
      * @since 0.1.0
      */
-    forward(place3) {
-      return withForward(this, place3);
+    forward(place4) {
+      return withForward(this, place4);
     }
     /**
      * Sets the `id` attribute.
@@ -29856,7 +44079,7 @@ ${lines.join("\n")}
       });
     }
   };
-  var Element = class extends VoidElement {
+  var Element2 = class extends VoidElement {
     onMount(mount3) {
       return super.onMount(mount3);
     }
@@ -29876,8 +44099,8 @@ ${lines.join("\n")}
      *
      * @since 0.1.0
      */
-    forward(place3) {
-      return withForward(this, place3);
+    forward(place4) {
+      return withForward(this, place4);
     }
   };
   var classNames = (...tokens) => joinClassTokens(tokens);
@@ -29896,10 +44119,10 @@ ${lines.join("\n")}
   var name = "html";
   var makeTags = () => {
     const out = {};
-    for (const tag2 of containerTags) out[tag2] = shorthand(new Element(tag2));
+    for (const tag2 of containerTags) out[tag2] = shorthand(new Element2(tag2));
     for (const tag2 of voidTags) out[tag2] = new VoidElement(tag2);
     for (const tag2 of svgTags2) {
-      out[tag2 === "text" ? "svgText" : tag2] = shorthand(new Element(tag2));
+      out[tag2 === "text" ? "svgText" : tag2] = shorthand(new Element2(tag2));
     }
     return out;
   };
@@ -29909,8 +44132,8 @@ ${lines.join("\n")}
     tags
   };
   var component = /* @__PURE__ */ withElements(vocabulary);
-  var ref2 = (name2, _tag) => ref(name2);
-  var CustomElementBuilder = class extends Element {
+  var ref3 = (name2, _tag) => ref2(name2);
+  var CustomElementBuilder = class extends Element2 {
     /**
      * Writes the declared property `name` on the element as a JavaScript
      * property, typed by its Schema. The browser host writes it when its value
@@ -29937,8 +44160,8 @@ ${lines.join("\n")}
      *
      * @since 0.1.0
      */
-    forward(place3) {
-      return withForward(this, place3);
+    forward(place4) {
+      return withForward(this, place4);
     }
   };
   var customElement = (config) => {
@@ -30006,10 +44229,10 @@ ${lines.join("\n")}
       this.budget = budget;
     }
     shouldYield(fiber3) {
-      const count2 = fiber3.currentOpCount;
-      if (count2 >= fiber3.cache.maxOpsBeforeYield) return this.yieldInLane(fiber3);
-      const fresh2 = fiber3.id !== this.sampled || count2 <= this.sampledAt;
-      if (!fresh2 && count2 < this.sampledAt + this.stride) return false;
+      const count3 = fiber3.currentOpCount;
+      if (count3 >= fiber3.cache.maxOpsBeforeYield) return this.yieldInLane(fiber3);
+      const fresh2 = fiber3.id !== this.sampled || count3 <= this.sampledAt;
+      if (!fresh2 && count3 < this.sampledAt + this.stride) return false;
       const time = now3();
       if (time >= this.deadline) {
         if (!fresh2 || this.active !== void 0 || this.pending.size > 0) {
@@ -30020,11 +44243,11 @@ ${lines.join("\n")}
       if (fresh2) {
         this.stride = 1;
       } else {
-        const perOp = (time - this.sampledTime) / (count2 - this.sampledAt);
+        const perOp = (time - this.sampledTime) / (count3 - this.sampledAt);
         this.stride = Math.max(1, Math.min(this.stride * 2, 32, Math.floor((this.deadline - time) / perOp / 2)));
       }
       this.sampled = fiber3.id;
-      this.sampledAt = count2;
+      this.sampledAt = count3;
       this.sampledTime = time;
       return false;
     }
@@ -30100,8 +44323,8 @@ ${lines.join("\n")}
         for (; b < batch.length; b++, i = 0) {
           const bucket = batch[b];
           if (i < bucket.tasks.length) {
-            const queued = bucketAt(this.queue, bucket.priority);
-            queued.tasks = bucket.tasks.slice(i).concat(queued.tasks);
+            const queued3 = bucketAt(this.queue, bucket.priority);
+            queued3.tasks = bucket.tasks.slice(i).concat(queued3.tasks);
           }
         }
         for (const bucket of this.queue) this.post(laneOf(bucket.priority));
@@ -30119,8 +44342,8 @@ ${lines.join("\n")}
   var bucketAt = (queue, priority) => {
     let index2 = queue.length;
     while (index2 > 0 && queue[index2 - 1].priority > priority) index2--;
-    const found = queue[index2 - 1];
-    if (found !== void 0 && found.priority === priority) return found;
+    const found2 = queue[index2 - 1];
+    if (found2 !== void 0 && found2.priority === priority) return found2;
     const bucket = {
       priority,
       tasks: []
@@ -30135,12 +44358,12 @@ ${lines.join("\n")}
   var scheme = (url) => {
     const colon = url.indexOf(":");
     if (colon === -1) return void 0;
-    const found = url.slice(0, colon).replace(ignored, "");
-    return schemePattern.test(found) ? found.toLowerCase() : void 0;
+    const found2 = url.slice(0, colon).replace(ignored, "");
+    return schemePattern.test(found2) ? found2.toLowerCase() : void 0;
   };
   var isScript = (url) => {
-    const found = scheme(url);
-    return found === "javascript" || found === "vbscript";
+    const found2 = scheme(url);
+    return found2 === "javascript" || found2 === "vbscript";
   };
   var attributes = /* @__PURE__ */ new Set(["href", "src", "action", "formaction", "xlink:href", "data"]);
   var animation = /^(set|animate(transform)?)$/i;
@@ -30153,7 +44376,7 @@ ${lines.join("\n")}
 
   // vendor/effect-ui/dist/html/internal/documentHead.js
   var full;
-  var titleOnly = (document2, warn2) => {
+  var titleOnly = (document2, warn3) => {
     const first2 = document2.querySelector("title");
     const original = first2 !== null && first2.hasAttribute(marker) ? "" : document2.title;
     let synced = false;
@@ -30164,7 +44387,7 @@ ${lines.join("\n")}
         synced = true;
         const at = document2.querySelector("title");
         if (title !== void 0 && at !== null && !at.hasAttribute(marker) && document2.querySelector(`title[${marker}]`) !== null) {
-          warn2("Head: an unmarked <title> comes before the marked one, so the browser shows the shell's");
+          warn3("Head: an unmarked <title> comes before the marked one, so the browser shows the shell's");
         }
       }
       if (title !== void 0) {
@@ -30184,15 +44407,15 @@ ${lines.join("\n")}
       }
     };
   };
-  var shared = /* @__PURE__ */ new WeakMap();
-  var make28 = (document2, warn2) => {
-    let entry = shared.get(document2);
+  var shared2 = /* @__PURE__ */ new WeakMap();
+  var make28 = (document2, warn3) => {
+    let entry = shared2.get(document2);
     if (entry === void 0) {
       entry = {
-        ...(full ?? titleOnly)(document2, warn2),
+        ...(full ?? titleOnly)(document2, warn3),
         hosts: 0
       };
-      shared.set(document2, entry);
+      shared2.set(document2, entry);
     }
     const current2 = entry;
     current2.hosts++;
@@ -30203,7 +44426,7 @@ ${lines.join("\n")}
         if (released2) return;
         released2 = true;
         if (--current2.hosts > 0) return;
-        shared.delete(document2);
+        shared2.delete(document2);
         current2.restore();
       }
     };
@@ -30211,9 +44434,9 @@ ${lines.join("\n")}
 
   // vendor/effect-ui/dist/html/internal/files.js
   var Files = /* @__PURE__ */ Reference("@effect/ui/html/HtmlFiles/Files", {
-    defaultValue: () => pending
+    defaultValue: () => pending3
   });
-  var pending = {
+  var pending3 = {
     pick: () => never2
   };
   var picker;
@@ -30255,9 +44478,9 @@ ${lines.join("\n")}
 
   // vendor/effect-ui/dist/html/internal/images.js
   var Images = /* @__PURE__ */ Reference("@effect/ui/html/HtmlImages/Images", {
-    defaultValue: () => pending2
+    defaultValue: () => pending4
   });
-  var pending2 = {
+  var pending4 = {
     load: () => never2
   };
   var loader;
@@ -30308,15 +44531,15 @@ ${lines.join("\n")}
     } catch {
       data = new FormData(form);
     }
-    const fields = /* @__PURE__ */ Object.create(null);
+    const fields2 = /* @__PURE__ */ Object.create(null);
     const entries3 = [];
     data.forEach((value3, name2) => {
       if (typeof value3 !== "string") return;
       entries3.push([name2, value3]);
-      if (!Object.hasOwn(fields, name2)) fields[name2] = value3;
+      if (!Object.hasOwn(fields2, name2)) fields2[name2] = value3;
     });
     return {
-      fields,
+      fields: fields2,
       entries: entries3
     };
   };
@@ -30343,15 +44566,15 @@ ${lines.join("\n")}
     selectionEnd: null
   };
   var isEditable = (target) => {
-    const element = target;
-    if (element?.namespaceURI === HTML) {
-      const tag2 = element.localName;
+    const element2 = target;
+    if (element2?.namespaceURI === HTML) {
+      const tag2 = element2.localName;
       if (tag2 === "textarea" || tag2 === "select") return true;
       if (tag2 === "input") {
-        return !nonTextInputTypes.has(element.type);
+        return !nonTextInputTypes.has(element2.type);
       }
     }
-    return element?.isContentEditable === true;
+    return element2?.isContentEditable === true;
   };
   var selectionOf = (target) => {
     const field = target;
@@ -30375,14 +44598,14 @@ ${lines.join("\n")}
       return "";
     }
   };
-  var containsTarget = (element, target) => {
+  var containsTarget = (element2, target) => {
     try {
-      return element.contains(target);
+      return element2.contains(target);
     } catch {
       return false;
     }
   };
-  var isDisabled = (target) => typeof target?.matches === "function" && target.matches(":disabled");
+  var isDisabled2 = (target) => typeof target?.matches === "function" && target.matches(":disabled");
   var isFocusVisible = (target) => {
     if (typeof target?.matches !== "function") {
       return true;
@@ -30393,8 +44616,8 @@ ${lines.join("\n")}
       return true;
     }
   };
-  var fieldOf = (target, element) => target !== null && "value" in target ? target : element;
-  var payloadOf = (name2, event, target, element, pointer) => {
+  var fieldOf = (target, element2) => target !== null && "value" in target ? target : element2;
+  var payloadOf = (name2, event, target, element2, pointer) => {
     switch (name2) {
       case "click":
       case "dblclick":
@@ -30436,22 +44659,22 @@ ${lines.join("\n")}
       }
       case "input":
       case "change":
-        return controlPayload(fieldOf(target, element), event);
+        return controlPayload(fieldOf(target, element2), event);
       case "compositionend":
         return {
-          value: String(fieldOf(target, element).value ?? "")
+          value: String(fieldOf(target, element2).value ?? "")
         };
       case "paste":
         return {
           text: pastedText(event)
         };
       case "submit": {
-        const form = element.localName === "form" ? element : target;
+        const form = element2.localName === "form" ? element2 : target;
         return fieldsOf(form, event.submitter ?? null);
       }
       case "toggle": {
         const e = event;
-        const open3 = element.hasAttribute("popover") ? e.newState === "open" : element.open === true;
+        const open3 = element2.hasAttribute("popover") ? e.newState === "open" : element2.open === true;
         const newState = e.newState === "open" || e.newState === "closed" ? e.newState : open3 ? "open" : "closed";
         const oldState = e.oldState === "open" || e.oldState === "closed" ? e.oldState : newState === "open" ? "closed" : "open";
         return {
@@ -30462,7 +44685,7 @@ ${lines.join("\n")}
       }
       case "close":
         return {
-          returnValue: element.returnValue ?? ""
+          returnValue: element2.returnValue ?? ""
         };
       case "cancel":
         return {
@@ -30470,25 +44693,25 @@ ${lines.join("\n")}
         };
       case "scroll":
         return {
-          top: element.scrollTop,
-          left: element.scrollLeft
+          top: element2.scrollTop,
+          left: element2.scrollLeft
         };
       case "focus":
         return {
           focusVisible: isFocusVisible(target)
         };
       case "blur":
-        return target === element ? {
-          disabled: isDisabled(target)
+        return target === element2 ? {
+          disabled: isDisabled2(target)
         } : {};
       case "focusin":
         return {
-          within: containsTarget(element, event.relatedTarget)
+          within: containsTarget(element2, event.relatedTarget)
         };
       case "focusout":
         return {
-          within: containsTarget(element, event.relatedTarget),
-          disabled: isDisabled(target)
+          within: containsTarget(element2, event.relatedTarget),
+          disabled: isDisabled2(target)
         };
       default:
         return {};
@@ -30508,103 +44731,103 @@ ${lines.join("\n")}
       direction: field.selectionDirection ?? "none"
     };
   };
-  var offsetIn = (current2, next2, offset) => {
-    const max6 = Math.min(current2.length, next2.length);
+  var offsetIn = (current2, next3, offset) => {
+    const max6 = Math.min(current2.length, next3.length);
     let prefix = 0;
-    while (prefix < max6 && current2.charCodeAt(prefix) === next2.charCodeAt(prefix)) prefix++;
+    while (prefix < max6 && current2.charCodeAt(prefix) === next3.charCodeAt(prefix)) prefix++;
     if (offset <= prefix) return offset;
     let suffix = 0;
-    while (suffix < max6 - prefix && current2.charCodeAt(current2.length - 1 - suffix) === next2.charCodeAt(next2.length - 1 - suffix)) suffix++;
+    while (suffix < max6 - prefix && current2.charCodeAt(current2.length - 1 - suffix) === next3.charCodeAt(next3.length - 1 - suffix)) suffix++;
     const fromEnd = current2.length - offset;
-    return fromEnd <= suffix ? next2.length - fromEnd : Math.min(offset, next2.length - suffix);
+    return fromEnd <= suffix ? next3.length - fromEnd : Math.min(offset, next3.length - suffix);
   };
 
   // vendor/effect-ui/dist/html/internal/documentServices.js
   var signals = (document2) => {
     const visibility = makeSignal(document2.visibilityState !== "hidden");
     const connectivity = makeSignal(true);
-    const view = document2.defaultView;
+    const view2 = document2.defaultView;
     const onVisibility = () => visibility.set(document2.visibilityState !== "hidden");
     const onOnline = () => connectivity.set(true);
     const onOffline = () => connectivity.set(false);
     document2.addEventListener("visibilitychange", onVisibility);
-    view?.addEventListener("online", onOnline);
-    view?.addEventListener("offline", onOffline);
+    view2?.addEventListener("online", onOnline);
+    view2?.addEventListener("offline", onOffline);
     return {
       visibility,
       connectivity,
       dispose: () => {
         document2.removeEventListener("visibilitychange", onVisibility);
-        view?.removeEventListener("online", onOnline);
-        view?.removeEventListener("offline", onOffline);
+        view2?.removeEventListener("online", onOnline);
+        view2?.removeEventListener("offline", onOffline);
       }
     };
   };
-  var isInput = (event, view) => event.isTrusted && (event instanceof view.MouseEvent || event instanceof view.KeyboardEvent || typeof view.TouchEvent === "function" && event instanceof view.TouchEvent);
-  var globalEventsOf = (document2, held2) => ({
+  var isInput = (event, view2) => event.isTrusted && (event instanceof view2.MouseEvent || event instanceof view2.KeyboardEvent || typeof view2.TouchEvent === "function" && event instanceof view2.TouchEvent);
+  var globalEventsOf = (document2, held3) => ({
     listen: (target, name2, {
       capture,
       custom
     }, listener2) => {
-      const on = target === "document" ? document2 : document2.defaultView;
-      if (on === null) return () => {
+      const on2 = target === "document" ? document2 : document2.defaultView;
+      if (on2 === null) return () => {
       };
-      const view = document2.defaultView;
-      const f = (event) => view !== null && held2() && isInput(event, view) ? void 0 : listener2({
+      const view2 = document2.defaultView;
+      const f = (event) => view2 !== null && held3() && isInput(event, view2) ? void 0 : listener2({
         ...custom === true ? {
           detail: event.detail ?? null
         } : payloadOf(name2, event, event.target, document2.documentElement, void 0),
         defaultPrevented: event.defaultPrevented
       }, () => event.preventDefault());
-      on.addEventListener(name2, f, {
+      on2.addEventListener(name2, f, {
         capture
       });
-      return () => on.removeEventListener(name2, f, {
+      return () => on2.removeEventListener(name2, f, {
         capture
       });
     }
   });
   var framesOf = (document2) => {
-    const view = document2.defaultView;
+    const view2 = document2.defaultView;
     return {
-      now: () => view?.performance.now() ?? 0,
+      now: () => view2?.performance.now() ?? 0,
       listen: (listener2) => {
-        if (view === null || typeof view.requestAnimationFrame !== "function") {
+        if (view2 === null || typeof view2.requestAnimationFrame !== "function") {
           return () => {
           };
         }
         const frame2 = (time) => {
-          id2 = view.requestAnimationFrame(frame2);
+          id2 = view2.requestAnimationFrame(frame2);
           listener2(time);
         };
-        let id2 = view.requestAnimationFrame(frame2);
-        return () => view.cancelAnimationFrame(id2);
+        let id2 = view2.requestAnimationFrame(frame2);
+        return () => view2.cancelAnimationFrame(id2);
       }
     };
   };
   var mediaQueriesOf = (document2) => {
-    const view = document2.defaultView;
-    if (view === null || typeof view.matchMedia !== "function") {
+    const view2 = document2.defaultView;
+    if (view2 === null || typeof view2.matchMedia !== "function") {
       return silent3;
     }
     return {
-      matches: (query) => view.matchMedia(query).matches,
+      matches: (query) => view2.matchMedia(query).matches,
       listen: (query, listener2) => {
-        const list = view.matchMedia(query);
+        const list = view2.matchMedia(query);
         const onChange = (event) => listener2(event.matches);
         list.addEventListener("change", onChange);
         return () => list.removeEventListener("change", onChange);
       }
     };
   };
-  var make29 = (document2, htmlHost2, held2) => suspend3(() => {
+  var make29 = (document2, htmlHost2, held3) => suspend3(() => {
     const signal = signals(document2);
-    const context3 = make3(Host2, htmlHost2).pipe(add(Visibility, signal.visibility), add(Connectivity, signal.connectivity), add(GlobalEvents, globalEventsOf(document2, held2)), add(AnimationFrames, framesOf(document2)), add(MediaQueries, mediaQueriesOf(document2)), add(Images, {
+    const context4 = make3(Host2, htmlHost2).pipe(add(Visibility, signal.visibility), add(Connectivity, signal.connectivity), add(GlobalEvents, globalEventsOf(document2, held3)), add(AnimationFrames, framesOf(document2)), add(MediaQueries, mediaQueriesOf(document2)), add(Images, {
       load: (source) => loader(document2, source)
     }), add(Files, {
       pick: (options) => picker(document2, htmlHost2, options)
     }));
-    return as2(addFinalizer3(() => sync3(signal.dispose)), context3);
+    return as2(addFinalizer3(() => sync3(signal.dispose)), context4);
   });
 
   // vendor/effect-ui/dist/html/internal/ownEvents.js
@@ -30624,16 +44847,16 @@ ${lines.join("\n")}
 
   // vendor/effect-ui/dist/html/internal/dom.js
   var SVG = "http://www.w3.org/2000/svg";
-  var attributeOf = (element, name2) => {
+  var attributeOf = (element2, name2) => {
     const html = attributeName(name2, false);
-    return html === name2 || element.namespaceURI !== SVG ? html : attributeName(name2, true);
+    return html === name2 || element2.namespaceURI !== SVG ? html : attributeName(name2, true);
   };
   var controlled = /* @__PURE__ */ new Set(["value", "checked", "selected", "open", "popoverOpen"]);
-  var restoring = /* @__PURE__ */ new Set(["input", "change", "compositionend", "toggle", "close", "reset"]);
+  var restoring2 = /* @__PURE__ */ new Set(["input", "change", "compositionend", "toggle", "close", "reset"]);
   var dropTargetEvents = /* @__PURE__ */ new Set(["dragenter", "dragleave", "dragover", "drop"]);
   var typesOf = (event) => Array.from(event.dataTransfer?.types ?? [], (type) => type.toLowerCase());
-  var boxOf = (event, element) => {
-    const rect = element.getBoundingClientRect();
+  var boxOf = (event, element2) => {
+    const rect = element2.getBoundingClientRect();
     return {
       x: (event.clientX ?? 0) - rect.left,
       y: (event.clientY ?? 0) - rect.top,
@@ -30642,40 +44865,40 @@ ${lines.join("\n")}
     };
   };
   var isDialog = (node) => node.localName === "dialog";
-  var matches = (element, selector) => {
+  var matches2 = (element2, selector) => {
     try {
-      return element.matches(selector);
+      return element2.matches(selector);
     } catch {
       return false;
     }
   };
   var inOrder = (nodes) => nodes.sort((a, b) => (a.compareDocumentPosition(b) & 4) !== 0 ? -1 : 1);
   var isRadio = (node) => node.localName === "input" && node.type === "radio";
-  var radioGroup = (radio) => {
+  var radioGroup2 = (radio) => {
     if (radio.name === "") return [radio];
     const root = radio.getRootNode();
     return Array.from(root.querySelectorAll(`input[type="radio"]`)).filter((other) => other.name === radio.name && other.form === radio.form);
   };
-  var canonicalAttrs = (attrs) => {
+  var canonicalAttrs = (attrs2) => {
     const out = /* @__PURE__ */ Object.create(null);
-    for (const name2 in attrs) {
+    for (const name2 in attrs2) {
       const normalized = attributeName(name2, false);
-      if (normalized !== void 0) out[normalized] = attrs[name2];
+      if (normalized !== void 0) out[normalized] = attrs2[name2];
     }
     return out;
   };
   var ignore5 = () => {
   };
   var written = /* @__PURE__ */ new WeakMap();
-  var plain2 = /* @__PURE__ */ new WeakMap();
+  var plain3 = /* @__PURE__ */ new WeakMap();
   var makeHost = (container2, options) => {
     const document2 = container2.ownerDocument;
-    const view = document2.defaultView;
+    const view2 = document2.defaultView;
     const listening = /* @__PURE__ */ new Set();
     const composing = /* @__PURE__ */ new WeakSet();
     const forms = /* @__PURE__ */ new WeakSet();
     const edits = /* @__PURE__ */ new WeakMap();
-    let pending3;
+    let pending5;
     let scratch;
     const step = options.step ?? ((f) => f());
     const remember2 = (node, state) => {
@@ -30684,40 +44907,40 @@ ${lines.join("\n")}
       if (states2 === void 0) edits.set(node, states2 = /* @__PURE__ */ new Map());
       states2.set(state.value, state);
     };
-    let lastPointer;
+    let lastPointer2;
     let restore2;
     let transition;
-    const later = typeof view?.requestAnimationFrame === "function" ? (f) => view.requestAnimationFrame(f) : (f) => setTimeout(f, 0);
-    const writeControlled = (element, name2, value3) => {
-      if (name2 === "value" && (composing.has(element) || value3 !== "" && element.type === "file")) return;
-      const state = name2 === "value" && element.getRootNode().activeElement === element ? fieldStateOf(element) : void 0;
+    const later2 = typeof view2?.requestAnimationFrame === "function" ? (f) => view2.requestAnimationFrame(f) : (f) => setTimeout(f, 0);
+    const writeControlled = (element2, name2, value3) => {
+      if (name2 === "value" && (composing.has(element2) || value3 !== "" && element2.type === "file")) return;
+      const state = name2 === "value" && element2.getRootNode().activeElement === element2 ? fieldStateOf(element2) : void 0;
       if (state === void 0) {
-        element[name2] = value3;
+        element2[name2] = value3;
         return;
       }
       const {
         scrollLeft,
         scrollTop
-      } = element;
-      element.value = value3;
-      const shown3 = element.value;
-      const before = edits.get(element)?.get(shown3);
+      } = element2;
+      element2.value = value3;
+      const shown3 = element2.value;
+      const before = edits.get(element2)?.get(shown3);
       if (before !== void 0) {
-        element.setSelectionRange(before.start, before.end, before.direction);
+        element2.setSelectionRange(before.start, before.end, before.direction);
       } else if (state.start !== state.end || state.end !== state.value.length) {
         const start5 = offsetIn(state.value, shown3, state.start);
-        element.setSelectionRange(start5, state.end === state.start ? start5 : offsetIn(state.value, shown3, state.end), state.direction);
+        element2.setSelectionRange(start5, state.end === state.start ? start5 : offsetIn(state.value, shown3, state.end), state.direction);
       } else return;
-      element.scrollLeft = scrollLeft;
-      element.scrollTop = scrollTop;
+      element2.scrollLeft = scrollLeft;
+      element2.scrollTop = scrollTop;
     };
     const keepingScroll = (show) => {
       const focused = document2.activeElement;
-      const left = view?.scrollX ?? 0;
-      const top = view?.scrollY ?? 0;
+      const left = view2?.scrollX ?? 0;
+      const top = view2?.scrollY ?? 0;
       show();
       if (document2.activeElement !== focused) {
-        view?.scrollTo?.({
+        view2?.scrollTo?.({
           left,
           top,
           behavior: "instant"
@@ -30764,14 +44987,14 @@ ${lines.join("\n")}
     };
     const showDialog = (dialog, want) => {
       adoptShowing(dialog);
-      const current2 = !dialog.open ? false : modals.has(dialog) && (modalPseudo !== true || matches(dialog, ":modal")) ? "modal" : true;
+      const current2 = !dialog.open ? false : modals.has(dialog) && (modalPseudo !== true || matches2(dialog, ":modal")) ? "modal" : true;
       if (current2 === want) return;
       if (want === false) return closeDialog(dialog, false);
       if (current2 !== false) closeDialog(dialog, true);
       if (want === "modal") {
         keepingScroll(() => dialog.showModal());
         modals.add(dialog);
-        modalPseudo ??= matches(dialog, ":modal");
+        modalPseudo ??= matches2(dialog, ":modal");
       } else dialog.show();
       showingsOf(dialog).push({
         byHost: false,
@@ -30780,7 +45003,7 @@ ${lines.join("\n")}
       shown2.add(dialog);
     };
     const popoversToShow = /* @__PURE__ */ new Set();
-    let held2 = false;
+    let held3 = false;
     const heldNodes = /* @__PURE__ */ new Set();
     const reported = /* @__PURE__ */ new WeakMap();
     const holdNode = (node) => {
@@ -30798,19 +45021,19 @@ ${lines.join("\n")}
     };
     const manualPopovers = /* @__PURE__ */ new Set();
     const popoverModes = /* @__PURE__ */ new WeakMap();
-    const applyPopover = (element, want, now4) => {
+    const applyPopover = (element2, want, now4) => {
       if (want !== true) {
-        popoversToShow.delete(element);
-        if (matches(element, ":popover-open")) element.hidePopover();
-      } else if (!now4) popoversToShow.add(element);
-      else if (element.isConnected && element.hasAttribute("popover") && !matches(element, ":popover-open")) keepingScroll(() => element.showPopover());
+        popoversToShow.delete(element2);
+        if (matches2(element2, ":popover-open")) element2.hidePopover();
+      } else if (!now4) popoversToShow.add(element2);
+      else if (element2.isConnected && element2.hasAttribute("popover") && !matches2(element2, ":popover-open")) keepingScroll(() => element2.showPopover());
     };
     const restoreNode = (node) => {
       const values3 = written.get(node);
       if (values3 === void 0) return;
       for (const [name2, value3] of values3) {
         if (name2 === "open" && isDialog(node)) {
-          if (node.isConnected && !(held2 && value3 === "modal")) {
+          if (node.isConnected && !(held3 && value3 === "modal")) {
             showDialog(node, value3);
           }
         } else if (name2 === "popoverOpen") {
@@ -30824,14 +45047,14 @@ ${lines.join("\n")}
     };
     const restoreAffected = (node) => {
       restoreNode(node);
-      const element = node;
-      if (isRadio(element)) {
-        for (const other of radioGroup(element)) restoreNode(other);
-      } else if (element.localName === "select") {
+      const element2 = node;
+      if (isRadio(element2)) {
+        for (const other of radioGroup2(element2)) restoreNode(other);
+      } else if (element2.localName === "select") {
         for (const option3 of node.options) {
           restoreNode(option3);
         }
-      } else if (element.localName === "form") {
+      } else if (element2.localName === "form") {
         for (const control of node.elements) {
           restoreAffected(control);
         }
@@ -30840,7 +45063,7 @@ ${lines.join("\n")}
     const restoreSoon = (target) => {
       if (restore2 === void 0) {
         const nodes = restore2 = /* @__PURE__ */ new Set();
-        later(() => {
+        later2(() => {
           restore2 = void 0;
           for (const node of nodes) {
             restoreAffected(node);
@@ -30853,10 +45076,10 @@ ${lines.join("\n")}
     const elementOf2 = (node) => node.$r?.v;
     const dispatch = (node, name2, payload, event) => {
       const rec = node.$r;
-      const element = rec?.v;
-      const handler = element?.handlers[name2];
+      const element2 = rec?.v;
+      const handler = element2?.handlers[name2];
       if (handler === void 0) return false;
-      const prevents = element.eventOptions[name2]?.preventDefault;
+      const prevents = element2.eventOptions[name2]?.preventDefault;
       if (prevents === "always") event?.preventDefault();
       const inst = rec.inst;
       step(() => {
@@ -30880,7 +45103,7 @@ ${lines.join("\n")}
       });
       return true;
     };
-    let active;
+    let active2;
     let entered = null;
     let exitCheck;
     let droppedHere = false;
@@ -30888,8 +45111,8 @@ ${lines.join("\n")}
     let over;
     let overSent;
     const accepts = (node, types) => {
-      const element = elementOf2(node);
-      return element?.handlers.drop !== void 0 && element.eventOptions.drop?.accepts?.some((type) => types.includes(type.toLowerCase())) === true;
+      const element2 = elementOf2(node);
+      return element2?.handlers.drop !== void 0 && element2.eventOptions.drop?.accepts?.some((type) => types.includes(type.toLowerCase())) === true;
     };
     const dropTargetOf = (event, path) => {
       const types = typesOf(event);
@@ -30898,33 +45121,33 @@ ${lines.join("\n")}
         if (accepts(node, types)) return node;
       }
     };
-    const activate = (next2) => {
-      if (next2 === active) return;
-      const previous = active;
-      active = next2;
+    const activate = (next3) => {
+      if (next3 === active2) return;
+      const previous = active2;
+      active2 = next3;
       over = overSent = void 0;
       if (previous !== void 0) dispatch(previous, "dragleave", () => ({}));
-      if (next2 !== void 0) dispatch(next2, "dragenter", () => ({}));
+      if (next3 !== void 0) dispatch(next3, "dragenter", () => ({}));
     };
     const endTargets = () => {
       clearTimeout(exitCheck);
       entered = null;
       activate(void 0);
     };
-    const queueOver = (element, event) => {
-      if (elementOf2(element)?.handlers.dragover === void 0) return;
-      over = [element, boxOf(event, element), typesOf(event)];
+    const queueOver = (element2, event) => {
+      if (elementOf2(element2)?.handlers.dragover === void 0) return;
+      over = [element2, boxOf(event, element2), typesOf(event)];
       if (overFrame) return;
       overFrame = true;
-      later(() => {
+      later2(() => {
         overFrame = false;
-        const queued = over;
+        const queued3 = over;
         over = void 0;
-        if (queued === void 0) return;
-        const [element2, next2, types] = queued;
-        if (active !== element2 || !element2.isConnected || !accepts(element2, types) || overSent !== void 0 && overSent.x === next2.x && overSent.y === next2.y && overSent.width === next2.width && overSent.height === next2.height) return;
-        overSent = next2;
-        dispatch(element2, "dragover", () => next2);
+        if (queued3 === void 0) return;
+        const [element3, next3, types] = queued3;
+        if (active2 !== element3 || !element3.isConnected || !accepts(element3, types) || overSent !== void 0 && overSent.x === next3.x && overSent.y === next3.y && overSent.width === next3.width && overSent.height === next3.height) return;
+        overSent = next3;
+        dispatch(element3, "dragover", () => next3);
       });
     };
     const onDropTarget = (name2, event, path) => {
@@ -30998,7 +45221,7 @@ ${lines.join("\n")}
     const listener2 = (event) => {
       const name2 = event.type;
       const path = event.composedPath();
-      const custom = view !== null && event instanceof view.CustomEvent;
+      const custom = view2 !== null && event instanceof view2.CustomEvent;
       const detailFor = (node) => custom && isCustomTag(node.localName ?? "");
       if (detailFor(event.target)) {
         deliver(event, path, !event.bubbles || ownEvents.has(name2), () => ({
@@ -31028,22 +45251,22 @@ ${lines.join("\n")}
           if (!target.open) modals.delete(target);
         }
       }
-      if (name2 === "pointerdown") lastPointer = pointerTypeOf(event) || void 0;
+      if (name2 === "pointerdown") lastPointer2 = pointerTypeOf(event) || void 0;
       else if (name2 === "beforeinput") {
         const state = composed || composing.has(target) ? void 0 : fieldStateOf(target);
-        const edit = pending3 = state === void 0 ? void 0 : {
+        const edit = pending5 = state === void 0 ? void 0 : {
           node: target,
           state,
           event
         };
         if (edit !== void 0) {
-          setTimeout(() => pending3 === edit && (pending3 = void 0), 0);
+          setTimeout(() => pending5 === edit && (pending5 = void 0), 0);
         }
       } else if (name2 === "compositionstart" || name2 === "compositionend" || name2 === "input") {
         if (name2 === "compositionstart") remember2(target, fieldStateOf(target));
         else if (name2 === "input") {
-          const edit = pending3;
-          pending3 = void 0;
+          const edit = pending5;
+          pending5 = void 0;
           if (edit?.node === target && !edit.event.defaultPrevented && edit.event.inputType === event.inputType) remember2(target, edit.state);
         }
         if (name2 === "compositionstart" || composed) composing.add(target);
@@ -31054,7 +45277,7 @@ ${lines.join("\n")}
         detail: event.detail
       } : name2 === "dragend" ? {
         dropped: droppedHere || (event.dataTransfer?.dropEffect ?? "none") !== "none"
-      } : payloadOf(name2, event, target, node, lastPointer));
+      } : payloadOf(name2, event, target, node, lastPointer2));
       if (name2 === "submit" && event.target !== null && forms.has(event.target)) {
         ownedUnhandled.delete(event);
         if (handled) event.preventDefault();
@@ -31065,35 +45288,35 @@ ${lines.join("\n")}
         }
       }
       if (name2 === "dragend") endTargets();
-      if (restoring.has(name2) && target !== void 0 && target !== null) {
+      if (restoring2.has(name2) && target !== void 0 && target !== null) {
         restoreSoon(target);
       }
     };
-    const listen = (name2) => {
+    const listen3 = (name2) => {
       if (listening.has(name2)) return;
       listening.add(name2);
       container2.addEventListener(name2, listener2, true);
-      if (name2 === "click") listen("pointerdown");
-      else if (name2 === "dragend") listen("dragstart");
+      if (name2 === "click") listen3("pointerdown");
+      else if (name2 === "dragend") listen3("dragstart");
       else if (name2 === "drop") {
-        for (const targetEvent of dropTargetEvents) listen(targetEvent);
-        listen("dragend");
+        for (const targetEvent of dropTargetEvents) listen3(targetEvent);
+        listen3("dragend");
       }
     };
     const form = (node) => {
       forms.add(node);
-      listen("submit");
+      listen3("submit");
     };
     const sync7 = options.head ? make28(document2, options.warn) : void 0;
     const start4 = (update2, types) => {
-      if (typeof document2.startViewTransition !== "function" || view?.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true) return update2();
+      if (typeof document2.startViewTransition !== "function" || view2?.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true) return update2();
       let ran = false;
       const run7 = () => {
         ran = true;
         update2();
       };
       try {
-        transition = document2.startViewTransition(types.length > 0 && "types" in (view?.ViewTransition?.prototype ?? {}) ? {
+        transition = document2.startViewTransition(types.length > 0 && "types" in (view2?.ViewTransition?.prototype ?? {}) ? {
           update: run7,
           types: [...types]
         } : run7);
@@ -31107,9 +45330,9 @@ ${lines.join("\n")}
     return {
       createElement(tag2) {
         if (svgTagSet.has(tag2)) return document2.createElementNS(SVG, tag2);
-        const element = document2.createElement(tag2);
-        if (tag2.length === 4 && tag2.toLowerCase() === "form") form(element);
-        return element;
+        const element2 = document2.createElement(tag2);
+        if (tag2.length === 4 && tag2.toLowerCase() === "form") form(element2);
+        return element2;
       },
       form,
       createText: (text3) => document2.createTextNode(text3),
@@ -31117,27 +45340,27 @@ ${lines.join("\n")}
         ;
         node.data = text3;
       },
-      normalizeAttrs(node, attrs) {
-        for (const name2 in attrs) {
+      normalizeAttrs(node, attrs2) {
+        for (const name2 in attrs2) {
           if (attributeName(name2, false) !== name2) {
-            return node.namespaceURI === SVG ? attrs : canonicalAttrs(attrs);
+            return node.namespaceURI === SVG ? attrs2 : canonicalAttrs(attrs2);
           }
         }
-        return attrs;
+        return attrs2;
       },
       setAttr(node, name2, value3, previous) {
-        const element = node;
-        const normalized = attributeOf(element, name2);
+        const element2 = node;
+        const normalized = attributeOf(element2, name2);
         if (normalized === void 0) return;
-        if (value3 !== void 0 && blockedAttribute(element.localName, normalized, value3)) {
+        if (value3 !== void 0 && blockedAttribute(element2.localName, normalized, value3)) {
           value3 = void 0;
         }
-        if (normalized !== "style" || element.style === void 0 || element.getAttribute("style") === (previous ?? null)) {
-          if (value3 === void 0) element.removeAttribute(normalized);
-          else element.setAttribute(normalized, value3);
+        if (normalized !== "style" || element2.style === void 0 || element2.getAttribute("style") === (previous ?? null)) {
+          if (value3 === void 0) element2.removeAttribute(normalized);
+          else element2.setAttribute(normalized, value3);
           return;
         }
-        const style = element.style;
+        const style = element2.style;
         const before = scratch ??= document2.createElement("div").style;
         before.cssText = previous ?? "";
         const kept = [];
@@ -31149,18 +45372,18 @@ ${lines.join("\n")}
             kept.push(property, own, priority);
           }
         }
-        if (value3 === void 0) element.removeAttribute("style");
-        else element.setAttribute("style", value3);
+        if (value3 === void 0) element2.removeAttribute("style");
+        else element2.setAttribute("style", value3);
         for (let index2 = 0; index2 < kept.length; index2 += 3) {
           style.setProperty(kept[index2], kept[index2 + 1], kept[index2 + 2]);
         }
       },
       setProp(node, name2, value3) {
-        const element = node;
+        const element2 = node;
         const control = controlled.has(name2);
-        if (control && name2 !== "popoverOpen" && isCustomTag(element.localName)) {
-          let values3 = plain2.get(node);
-          if (values3 === void 0) plain2.set(node, values3 = /* @__PURE__ */ new Map());
+        if (control && name2 !== "popoverOpen" && isCustomTag(element2.localName)) {
+          let values3 = plain3.get(node);
+          if (values3 === void 0) plain3.set(node, values3 = /* @__PURE__ */ new Map());
           if (values3.has(name2) && values3.get(name2) === value3) return;
           values3.set(name2, value3);
         } else if (control) {
@@ -31174,19 +45397,19 @@ ${lines.join("\n")}
             if (values3 === void 0) {
               written.set(node, values3 = /* @__PURE__ */ new Map());
             }
-            for (const event of restoring) listen(event);
-            listen("compositionstart");
-            listen("beforeinput");
+            for (const event of restoring2) listen3(event);
+            listen3("compositionstart");
+            listen3("beforeinput");
             if (popover) {
               value3 = value3 === true;
-              const mode = element.getAttribute("popover");
+              const mode = element2.getAttribute("popover");
               const same = values3.get(name2) === value3 && popoverModes.get(node) === mode;
               values3.set(name2, value3);
               popoverModes.set(node, mode);
-              manualPopovers[mode === "manual" ? "add" : "delete"](element);
+              manualPopovers[mode === "manual" ? "add" : "delete"](element2);
               if (mode !== "auto" || !same) {
                 releaseNode(node);
-                applyPopover(element, value3);
+                applyPopover(element2, value3);
               }
               return;
             }
@@ -31196,7 +45419,7 @@ ${lines.join("\n")}
               values3.set(name2, value3);
               if (value3 === "modal") {
                 modalWanted.add(node);
-                listen("cancel");
+                listen3("cancel");
               } else {
                 modalWanted.delete(node);
                 showDialog(node, value3);
@@ -31205,24 +45428,24 @@ ${lines.join("\n")}
             }
             values3.set(name2, value3);
           }
-          if (element[name2] !== value3) writeControlled(element, name2, value3);
+          if (element2[name2] !== value3) writeControlled(element2, name2, value3);
           if (name2 === "value" && !composing.has(node)) edits.delete(node);
           return;
         }
-        if (blockedProperty(element.localName, name2, value3)) {
-          element.removeAttribute(name2.toLowerCase());
+        if (blockedProperty(element2.localName, name2, value3)) {
+          element2.removeAttribute(name2.toLowerCase());
           return;
         }
-        element[name2] = value3 === void 0 ? typeof element[name2] === "string" ? "" : typeof element[name2] === "boolean" ? false : null : value3;
+        element2[name2] = value3 === void 0 ? typeof element2[name2] === "string" ? "" : typeof element2[name2] === "boolean" ? false : null : value3;
       },
       setEvents(node, record2, first2) {
         if (first2) node.$r = record2;
         const {
           eventOptions,
-          handlers
+          handlers: handlers2
         } = record2.v;
-        for (const name2 in handlers) listen(name2);
-        if (eventOptions.dragstart !== void 0) listen("dragend");
+        for (const name2 in handlers2) listen3(name2);
+        if (eventOptions.dragstart !== void 0) listen3("dragend");
       },
       insert(parent, node, before) {
         parent.insertBefore(node, before);
@@ -31247,41 +45470,41 @@ ${lines.join("\n")}
         if (modalWanted.size > 0) {
           for (const dialog of inOrder([...modalWanted])) {
             if (!dialog.isConnected) modalWanted.delete(dialog);
-            else if (!held2) showDialog(dialog, "modal");
+            else if (!held3) showDialog(dialog, "modal");
           }
         }
-        for (const element of manualPopovers) {
-          if (!element.isConnected) manualPopovers.delete(element);
-          else if (written.get(element)?.get("popoverOpen") === true) {
-            popoversToShow.add(element);
-          } else applyPopover(element, false);
+        for (const element2 of manualPopovers) {
+          if (!element2.isConnected) manualPopovers.delete(element2);
+          else if (written.get(element2)?.get("popoverOpen") === true) {
+            popoversToShow.add(element2);
+          } else applyPopover(element2, false);
         }
         if (popoversToShow.size > 0) {
           const popovers = inOrder([...popoversToShow]);
           popoversToShow.clear();
-          for (const element of popovers) {
-            if (held2 && !manualPopovers.has(element)) popoversToShow.add(element);
-            else applyPopover(element, true, true);
+          for (const element2 of popovers) {
+            if (held3 && !manualPopovers.has(element2)) popoversToShow.add(element2);
+            else applyPopover(element2, true, true);
           }
         }
       },
-      pause(on) {
-        held2 = on;
-        if (!on) {
+      pause(on2) {
+        held3 = on2;
+        if (!on2) {
           this.commit();
           heldNodes.clear();
           return;
         }
-        const popovers = Array.from(container2.querySelectorAll("[popover]")).filter((element) => !manualPopovers.has(element) && written.get(element)?.get("popoverOpen") === true && matches(element, ":popover-open"));
+        const popovers = Array.from(container2.querySelectorAll("[popover]")).filter((element2) => !manualPopovers.has(element2) && written.get(element2)?.get("popoverOpen") === true && matches2(element2, ":popover-open"));
         for (const dialog of [...shown2].reverse()) {
           if (!modals.has(dialog)) continue;
           closeDialog(dialog, true);
           holdNode(dialog);
         }
-        for (const element of popovers.reverse()) {
-          if (matches(element, ":popover-open")) element.hidePopover();
-          popoversToShow.add(element);
-          holdNode(element);
+        for (const element2 of popovers.reverse()) {
+          if (matches2(element2, ":popover-open")) element2.hidePopover();
+          popoversToShow.add(element2);
+          holdNode(element2);
         }
       },
       head: sync7 === void 0 ? void 0 : (head3) => sync7.sync(head3),
@@ -31306,10 +45529,10 @@ ${lines.join("\n")}
   var open2 = {
     closed: false
   };
-  var fired = (handlers, dispatch, options) => {
+  var fired = (handlers2, dispatch, options) => {
     const out = {};
-    for (const name2 in handlers) {
-      const handler = handlers[name2];
+    for (const name2 in handlers2) {
+      const handler = handlers2[name2];
       out[name2] = {
         "~fire": (payload, event, prevent) => dispatch(event, handler, payload, options[event]?.preventDefault === true ? prevent : void 0)
       };
@@ -31318,32 +45541,32 @@ ${lines.join("\n")}
   };
   var makeHost2 = (document2, options) => build2(document2, options).host;
   var build2 = (document2, options) => {
-    const warn2 = options?.warn ?? ((message) => console.warn(message));
+    const warn3 = options?.warn ?? ((message) => console.warn(message));
     const mounted = /* @__PURE__ */ new Map();
-    let held2 = 0;
+    let held3 = 0;
     let sync7;
     let bare;
-    const direct2 = () => bare ??= makeHost(document2.documentElement, {
-      warn: warn2
+    const direct3 = () => bare ??= makeHost(document2.documentElement, {
+      warn: warn3
     });
     const host = {
-      createElement: (tag2) => direct2().createElement(tag2),
+      createElement: (tag2) => direct3().createElement(tag2),
       createText: (text3) => document2.createTextNode(text3),
       createContainer: () => document2.createDocumentFragment(),
-      setText: (node, text3) => direct2().setText(node, text3),
-      normalizeAttrs: (node, attrs) => direct2().normalizeAttrs(node, attrs),
-      setAttr: (node, name2, value3, previous) => direct2().setAttr(node, name2, value3, previous),
-      setProp: (node, name2, value3) => direct2().setProp(node, name2, value3),
-      insertBefore: (parent, node, ref3) => direct2().insert(parent, node, ref3 ?? null),
+      setText: (node, text3) => direct3().setText(node, text3),
+      normalizeAttrs: (node, attrs2) => direct3().normalizeAttrs(node, attrs2),
+      setAttr: (node, name2, value3, previous) => direct3().setAttr(node, name2, value3, previous),
+      setProp: (node, name2, value3) => direct3().setProp(node, name2, value3),
+      insertBefore: (parent, node, ref4) => direct3().insert(parent, node, ref4 ?? null),
       remove: (node) => {
         const parent = node.parentNode;
-        if (parent !== null) direct2().remove(parent, node);
+        if (parent !== null) direct3().remove(parent, node);
       },
       parentOf: (node) => node.parentNode ?? void 0,
       nextOf: (node) => node.nextSibling ?? void 0,
-      setEvents: (node, handlers, dispatch, options2) => direct2().setEvents(node, {
+      setEvents: (node, handlers2, dispatch, options2) => direct3().setEvents(node, {
         v: {
-          handlers: fired(handlers, dispatch, options2),
+          handlers: fired(handlers2, dispatch, options2),
           eventOptions: options2
         },
         inst: open2
@@ -31352,7 +45575,7 @@ ${lines.join("\n")}
       controlled,
       runsMounts: true,
       commit: () => bare?.commit?.(),
-      head: (head3) => (sync7 ??= make28(document2, warn2)).sync(head3),
+      head: (head3) => (sync7 ??= make28(document2, warn3)).sync(head3),
       dispose: () => {
         sync7?.release();
         sync7 = void 0;
@@ -31362,16 +45585,16 @@ ${lines.join("\n")}
     };
     const raw = (container2, options2) => makeHost(container2, {
       ...options2,
-      warn: warn2
+      warn: warn3
     });
     const make31 = (container2, options2) => {
-      const element = container2;
-      const made = raw(element, options2);
-      mounted.set(element, made);
+      const element2 = container2;
+      const made = raw(element2, options2);
+      mounted.set(element2, made);
       return {
         ...made,
         dispose: () => {
-          if (mounted.get(element) === made) mounted.delete(element);
+          if (mounted.get(element2) === made) mounted.delete(element2);
           made.dispose();
         }
       };
@@ -31383,19 +45606,19 @@ ${lines.join("\n")}
       host,
       raw,
       make: make31,
-      held: () => held2 > 0,
-      hold: (container2, on) => {
-        held2 += on ? 1 : -1;
-        mounted.get(container2)?.pause(on);
+      held: () => held3 > 0,
+      hold: (container2, on2) => {
+        held3 += on2 ? 1 : -1;
+        mounted.get(container2)?.pause(on2);
       }
     };
   };
   var htmlHost = {
-    focus: (element, options) => element.focus(options),
-    blur: (element) => element.blur(),
-    scrollIntoView: (element, options) => element.scrollIntoView(options),
-    measure: (element) => {
-      const box = element.getBoundingClientRect();
+    focus: (element2, options) => element2.focus(options),
+    blur: (element2) => element2.blur(),
+    scrollIntoView: (element2, options) => element2.scrollIntoView(options),
+    measure: (element2) => {
+      const box = element2.getBoundingClientRect();
       return {
         x: box.x,
         y: box.y,
@@ -31407,20 +45630,20 @@ ${lines.join("\n")}
         left: box.left
       };
     },
-    select: (element) => {
-      const field = element;
+    select: (element2) => {
+      const field = element2;
       const value3 = written.get(field)?.get("value");
       if (typeof value3 === "string" && field.value !== value3) field.value = value3;
       if (typeof field.select === "function") field.select();
     },
-    requestSubmit: (element) => {
-      const form = element.localName === "form" ? element : element.form ?? null;
+    requestSubmit: (element2) => {
+      const form = element2.localName === "form" ? element2 : element2.form ?? null;
       if (form === null || typeof form.requestSubmit !== "function") return false;
       form.requestSubmit();
       return true;
     },
-    showPicker: (element) => {
-      const field = element;
+    showPicker: (element2) => {
+      const field = element2;
       try {
         if (typeof field.showPicker === "function") field.showPicker();
         else if (field.type === "file" && !field.matches(":disabled")) {
@@ -31436,10 +45659,10 @@ ${lines.join("\n")}
     const document2 = options?.document ?? globalThis.document;
     const {
       host,
-      held: held2
+      held: held3
     } = build2(document2);
     yield* addFinalizer3(() => sync3(host.dispose));
-    return add(yield* make29(document2, htmlHost, held2), Renderer2, {
+    return add(yield* make29(document2, htmlHost, held3), Renderer2, {
       host
     });
   }));
@@ -31451,28 +45674,28 @@ ${lines.join("\n")}
       host,
       raw,
       make: make31,
-      held: held2,
+      held: held3,
       hold: hold2
     } = build2(container2.ownerDocument);
     yield* addFinalizer3(() => sync3(host.dispose));
-    const context3 = add(yield* make29(container2.ownerDocument, htmlHost, held2), Renderer2, {
+    const context4 = add(yield* make29(container2.ownerDocument, htmlHost, held3), Renderer2, {
       host
     });
-    const outer = yield* context2();
+    const outer = yield* context3();
     const attached = devTools(container2);
     const hotSession = open(component2, container2);
     const hydrating = hotSession?.hasSnapshot === true ? void 0 : hydrate2;
     if (hydrating !== hydrate2) container2.textContent = "";
     const scheduler = getOrUndefined2(outer, Scheduler) === void 0 ? defaultScheduler ??= makeDefault() : void 0;
-    const scheduled = scheduler === void 0 ? context3 : add(context3, Scheduler, scheduler);
-    const mountContext = attached !== void 0 && get(outer, MessageLog) === noop2 ? add(context3, MessageLog, attached.messageLog) : context3;
+    const scheduled2 = scheduler === void 0 ? context4 : add(context4, Scheduler, scheduler);
+    const mountContext = attached !== void 0 && get(outer, MessageLog) === noop2 ? add(context4, MessageLog, attached.messageLog) : context4;
     const root = yield* provideContext2(mountDom(component2, props, container2, make31, [name], {
       ...options,
       hydrate: hydrating,
       hot: hotSession,
       scheduler
     }), mountContext);
-    const controlled2 = controllable(component2, root, container2, merge(outer, scheduled), (target, domOptions) => painting(raw(target, domOptions)), () => hold2(container2, true), () => hold2(container2, false));
+    const controlled2 = controllable(component2, root, container2, merge(outer, scheduled2), (target, domOptions) => painting(raw(target, domOptions)), () => hold2(container2, true), () => hold2(container2, false));
     const currentControllables = get(outer, Controllables);
     const activeControllables = attached !== void 0 && currentControllables === defaultControllables ? attached.controllables : currentControllables;
     const unregister = activeControllables.register(controlled2);
@@ -31499,8 +45722,8 @@ ${lines.join("\n")}
       host.setProp(node, "popoverOpen", true);
     }
   });
-  var controllable = (component2, root, container2, context3, makePaintDom, hold2, release2) => {
-    const owner = get(context3, Scope);
+  var controllable = (component2, root, container2, context4, makePaintDom, hold2, release3) => {
+    const owner2 = get(context4, Scope);
     const style = container2.style;
     let painted;
     let shown2;
@@ -31520,7 +45743,7 @@ ${lines.join("\n")}
       if (shown2 === void 0) return;
       show(style, shown2);
       shown2 = void 0;
-      release2();
+      release3();
     });
     const resume = suspend3(() => {
       const was = painted;
@@ -31531,19 +45754,19 @@ ${lines.join("\n")}
       session: root.session,
       path: root.path,
       pause: (state) => uninterruptible2(gen2(function* () {
-        const scope3 = yield* fork(owner, "sequential");
-        const copy3 = container2.cloneNode(false);
-        show(copy3.style, hide());
-        copy3.setAttribute("inert", "");
-        (painted?.copy ?? container2).after(copy3);
-        const result3 = yield* paintDom(component2, root.instance.props, copy3, state, makePaintDom, [name]).pipe(provideContext2(add(context3, Scope, scope3)), onError2(() => andThen2(unpaint({
+        const scope3 = yield* fork(owner2, "sequential");
+        const copy4 = container2.cloneNode(false);
+        show(copy4.style, hide());
+        copy4.setAttribute("inert", "");
+        (painted?.copy ?? container2).after(copy4);
+        const result3 = yield* paintDom(component2, root.instance.props, copy4, state, makePaintDom, [name]).pipe(provideContext2(add(context4, Scope, scope3)), onError2(() => andThen2(unpaint({
           scope: scope3,
-          copy: copy3
+          copy: copy4
         }), painted === void 0 ? reveal : void_3)));
         const was = painted;
         painted = {
           scope: scope3,
-          copy: copy3
+          copy: copy4
         };
         yield* unpaint(was);
         return result3;
@@ -31705,7 +45928,7 @@ ${lines.join("\n")}
       deps: running2.deps
     };
     const scope3 = makeUnsafe3("sequential");
-    const context3 = add(ctx, Scope, scope3);
+    const context4 = add(ctx, Scope, scope3);
     const enter = (f) => follow(tree)(() => {
       renderAbove(inst);
       if (current2()) f(running2.latest);
@@ -31714,14 +45937,14 @@ ${lines.join("\n")}
       accepted?.();
       send(inst, message, source);
     });
-    const failed2 = (cause) => follow(tree)(() => fail11(inst, "subscription", cause, void 0, void 0, key5));
-    const attached = subscription[direct]?.(context3, (message, accepted) => {
+    const failed2 = (cause2) => follow(tree)(() => fail11(inst, "subscription", cause2, void 0, void 0, key5));
+    const attached = subscription[direct2]?.(context4, (message, accepted) => {
       if (current2()) deliver(message, accepted);
-    }, (cause) => {
-      if (current2()) failed2(cause);
+    }, (cause2) => {
+      if (current2()) failed2(cause2);
     }, enter);
     running2.detach = attached?.close;
-    const fiber3 = fork2(tree, context3, onExit2(attached !== void 0 ? attached.initial : runForEach2(subscription.stream, (message) => sync3(() => deliver(message))), (exit3) => close(scope3, exit3)));
+    const fiber3 = fork2(tree, context4, onExit2(attached !== void 0 ? attached.initial : runForEach2(subscription.stream, (message) => sync3(() => deliver(message))), (exit3) => close(scope3, exit3)));
     running2.fiber = fiber3;
     fiber3.addObserver((exit3) => {
       if (isFailure4(exit3) && !hasInterruptsOnly2(exit3.cause) && current2()) failed2(exit3.cause);
@@ -31729,7 +45952,7 @@ ${lines.join("\n")}
   };
 
   // vendor/effect-ui/dist/Subscription.js
-  load(sync6);
+  load2(sync6);
   var TypeId45 = "~@effect/ui/Subscription";
   var keyOf3 = keyOf2;
   var make30 = (name2, depsOrStream, build3) => build3 === void 0 ? {
@@ -31820,8 +46043,8 @@ ${lines.join("\n")}
       handler,
       preventDefault: options?.preventDefault
     };
-    const direct2 = (context3, emit, fail13, enter) => {
-      const source = get(context3, GlobalEvents2);
+    const direct3 = (context4, emit2, fail13, enter) => {
+      const source = get(context4, GlobalEvents2);
       return {
         initial: void_3,
         close: source.listen(target, event, {
@@ -31829,7 +46052,7 @@ ${lines.join("\n")}
           custom
         }, (payload, preventDefault) => enter((latest) => {
           try {
-            run6(listenerOf(latest) ?? declared, payload, preventDefault, emit);
+            run6(listenerOf(latest) ?? declared, payload, preventDefault, emit2);
           } catch (error) {
             fail13(die2(error));
           }
@@ -31838,7 +46061,7 @@ ${lines.join("\n")}
     };
     return Object.assign(make30(`@effect/ui/html/${target}`, capture ? [event, "capture"] : [event], () => never5), {
       [listener]: declared,
-      [direct]: direct2
+      [direct2]: direct3
     });
   };
   var onDocument = (event, handler, options) => listenFor("document", event, handler, options);
@@ -31851,19 +46074,19 @@ ${lines.join("\n")}
   var AnimationFrames2 = AnimationFrames;
   var onAnimationFrame = (handler) => Object.assign(make30("@effect/ui/html/animationFrame", never5), {
     [frame]: handler,
-    [direct]: attachFrames
+    [direct2]: attachFrames
   });
-  var sendLatest = (emit, fail13, enter, handlerOf2) => (value3) => enter((latest) => {
+  var sendLatest = (emit2, fail13, enter, handlerOf2) => (value3) => enter((latest) => {
     try {
       const message = handle(handlerOf2(latest), value3);
-      if (message !== void 0) emit(message, noop4);
+      if (message !== void 0) emit2(message, noop4);
     } catch (error) {
       fail13(die2(error));
     }
   });
-  var attachFrames = (context3, emit, fail13, enter) => {
-    const source = get(context3, AnimationFrames2);
-    const send3 = sendLatest(emit, fail13, enter, handlerOf);
+  var attachFrames = (context4, emit2, fail13, enter) => {
+    const source = get(context4, AnimationFrames2);
+    const send3 = sendLatest(emit2, fail13, enter, handlerOf);
     let last = source.now();
     return {
       initial: void_3,
@@ -31882,9 +46105,9 @@ ${lines.join("\n")}
       query,
       handler
     };
-    const direct2 = (context3, emit, fail13, enter) => {
-      const source = get(context3, MediaQueries2);
-      const send3 = sendLatest(emit, fail13, enter, (latest) => (listenerOf2(latest) ?? declared).handler);
+    const direct3 = (context4, emit2, fail13, enter) => {
+      const source = get(context4, MediaQueries2);
+      const send3 = sendLatest(emit2, fail13, enter, (latest) => (listenerOf2(latest) ?? declared).handler);
       let queue;
       const deliver = (values3) => {
         if (queue !== void 0) return void queue.push(...values3);
@@ -31900,12 +46123,12 @@ ${lines.join("\n")}
       };
       return {
         initial: sync3(() => deliver(takeFirst())),
-        close: source.listen(query, (matches2) => deliver([...takeFirst(), matches2]))
+        close: source.listen(query, (matches3) => deliver([...takeFirst(), matches3]))
       };
     };
     return Object.assign(make30("@effect/ui/html/mediaQuery", query, () => never5), {
       [mediaQuery]: declared,
-      [direct]: direct2
+      [direct2]: direct3
     });
   };
 
@@ -31963,6 +46186,16 @@ ${lines.join("\n")}
 
   // packages/ui/src/Overview.ts
   var ScopeSchema = Schema_exports.Literals(["localAndRemote", "localOnly", "remoteOnly"]);
+  var ScopeSelect = Html_exports.customElement({
+    tag: "ui-select",
+    properties: {
+      items: Schema_exports.Array(Schema_exports.Struct({ value: ScopeSchema, label: Schema_exports.String })),
+      value: Schema_exports.NullOr(ScopeSchema)
+    },
+    events: {
+      valuechange: Schema_exports.Struct({ value: Schema_exports.NullOr(ScopeSchema) })
+    }
+  });
   var OverviewMessage = UiSchema_exports.TaggedEnum({
     ClickedScope: {},
     ChangedScope: { scope: ScopeSchema },
@@ -32016,10 +46249,20 @@ ${lines.join("\n")}
           )
         ),
         model.open && h.div.class("router-overlay").attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),
-        model.open && h.div.class("router-menu").attr("id", "router-scope-menu").attr("role", "menu").attr("aria-label", "Subagent scope").children(
-          h.button.attr("type", "button").attr("role", "menuitemradio").attr("aria-checked", model.draft === "localAndRemote" ? "true" : "false").on("click", OverviewMessage.ChangedScope({ scope: "localAndRemote" })).children("Local and remote models"),
-          h.button.attr("type", "button").attr("role", "menuitemradio").attr("aria-checked", model.draft === "localOnly" ? "true" : "false").on("click", OverviewMessage.ChangedScope({ scope: "localOnly" })).children("Local models only"),
-          h.button.attr("type", "button").attr("role", "menuitemradio").attr("aria-checked", model.draft === "remoteOnly" ? "true" : "false").on("click", OverviewMessage.ChangedScope({ scope: "remoteOnly" })).children("Remote models only"),
+        model.open && h.div.class("router-menu").attr("id", "router-scope-menu").children(
+          ScopeSelect(h).attr("aria-label", "Subagent scope").items([
+            { value: "localAndRemote", label: "Local and remote models" },
+            { value: "localOnly", label: "Local models only" },
+            { value: "remoteOnly", label: "Remote models only" }
+          ]).value(model.draft).on(
+            "valuechange",
+            ({ value: value3 }) => OverviewMessage.ChangedScope({ scope: value3 ?? model.policy.subagentScope })
+          ).children(
+            h.el("ui-select-trigger").children(
+              h.el("button").attr("type", "button").attr("aria-label", "Subagent scope").children(h.el("ui-select-value"))
+            ),
+            h.el("ui-select-content").children(h.el("ui-select-list"))
+          ),
           h.div.class("router-menu-footer").children(
             h.button.attr("type", "button").on("click", OverviewMessage.ClickedSave()).children("Save scope"),
             h.button.attr("type", "button").on("click", OverviewMessage.Dismissed()).children("Cancel")
