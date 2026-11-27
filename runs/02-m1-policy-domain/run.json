@@ -151,12 +151,14 @@
     "packages/domain/src/Policy.aggregate.ts",
     "packages/domain/src/policy-rules.ts",
     "packages/domain/src/Policy.aggregate.test.ts",
-    "packages/domain/src/policy-rules.test.ts"
+    "packages/domain/src/policy-rules.test.ts",
+    "commit b43139c"
   ],
   "notes": [
     "Run 02 Paper page p-C-0; R1 EZ0-0; T1 card EYR-0; T5 intent promoted.",
     "Domain aggregate, commands, events, rejections, view and rules implemented.",
     "12/12 tests and both typechecks pass.",
-    "Review and Erik approval are separate; do not mark done without them."
+    "Review and Erik approval are separate; do not mark done without them.",
+    "12/12 tests pass; both typechecks pass."
   ]
 }
