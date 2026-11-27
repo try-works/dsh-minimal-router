@@ -6,6 +6,16 @@ import { RouterPage } from "./RouterPage.ts"
 export const name = "router"
 export const inject = ["slots"]
 
+declare function require(id: string): any
+// Prefer the host's own Switch primitive so the row matches the composer menu
+// exactly; fall back to a local switch if the primitive is not resolvable.
+let PrimitiveSwitch: any = null
+try {
+  PrimitiveSwitch = require("@deepseek-ai/dsh-client-ui-primitives").Switch ?? null
+} catch {
+  PrimitiveSwitch = null
+}
+
 const SettingsStub = () => null
 
 const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } }) => {
@@ -75,14 +85,78 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
       .catch(() => setEnabled(!next))
   }
 
-  return createElement(
+  const label = createElement(
     "button",
     {
       type: "button",
-      role: "switch",
-      "aria-checked": enabled ? "true" : "false",
-      "data-router-auto-routing": "",
       onClick: toggle,
+      style: {
+        display: "flex",
+        flexDirection: "column",
+        gap: "2px",
+        flex: "1 1 auto",
+        minWidth: 0,
+        padding: 0,
+        background: "transparent",
+        border: "none",
+        color: "inherit",
+        font: "inherit",
+        textAlign: "left",
+        cursor: "pointer"
+      }
+    },
+    createElement("span", null, "Auto routing"),
+    createElement(
+      "span",
+      { style: { fontSize: "11px", opacity: 0.7, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+      mainModel === null ? "Main model follows the model picker" : "Main model · " + mainModel
+    )
+  )
+  const control = PrimitiveSwitch !== null
+    ? createElement(PrimitiveSwitch, {
+        checked: enabled,
+        onChange: () => toggle(),
+        label: "Auto routing"
+      })
+    : createElement(
+        "button",
+        {
+          type: "button",
+          role: "switch",
+          "aria-checked": enabled ? "true" : "false",
+          onClick: toggle,
+          style: {
+            flex: "0 0 auto",
+            width: "40px",
+            height: "22px",
+            padding: 0,
+            borderRadius: "999px",
+            border: "none",
+            background: enabled ? "var(--dsw-alias-bg-elevated, #ffffff)" : "rgba(127, 127, 127, 0.35)",
+            position: "relative",
+            boxSizing: "border-box",
+            cursor: "pointer",
+            transition: "background 160ms ease"
+          }
+        },
+        createElement("span", {
+          style: {
+            position: "absolute",
+            top: "3px",
+            left: enabled ? "21px" : "3px",
+            width: "16px",
+            height: "16px",
+            borderRadius: "50%",
+            background: enabled ? "#111111" : "#ffffff",
+            boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
+            transition: "left 160ms ease, background 160ms ease"
+          }
+        })
+      )
+  return createElement(
+    "div",
+    {
+      "data-router-auto-routing": "",
       style: {
         display: "flex",
         alignItems: "center",
@@ -91,56 +165,16 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
         width: "100%",
         minHeight: "34px",
         padding: "0 8px",
+        boxSizing: "border-box",
         borderRadius: "var(--dsw-radius-md, 8px)",
-        background: "transparent",
-        border: "none",
         color: "var(--dsw-alias-label-primary, inherit)",
         fontSize: "13px",
         lineHeight: "20px",
-        fontFamily: "inherit",
-        textAlign: "left",
-        cursor: "pointer"
+        fontFamily: "inherit"
       }
     },
-    createElement(
-      "span",
-      { style: { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 } },
-      createElement("span", null, "Auto routing"),
-      createElement(
-        "span",
-        { style: { fontSize: "11px", opacity: 0.7, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
-        mainModel === null ? "Main model follows the model picker" : "Main model · " + mainModel
-      )
-    ),
-    createElement(
-      "span",
-      {
-        "aria-hidden": "true",
-        style: {
-          flex: "0 0 auto",
-          width: "40px",
-          height: "22px",
-          borderRadius: "999px",
-          background: enabled ? "var(--dsw-alias-bg-elevated, #ffffff)" : "rgba(127, 127, 127, 0.35)",
-          position: "relative",
-          boxSizing: "border-box",
-          transition: "background 160ms ease"
-        }
-      },
-      createElement("span", {
-        style: {
-          position: "absolute",
-          top: "3px",
-          left: enabled ? "21px" : "3px",
-          width: "16px",
-          height: "16px",
-          borderRadius: "50%",
-          background: enabled ? "#111111" : "#ffffff",
-          boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
-          transition: "left 160ms ease, background 160ms ease"
-        }
-      })
-    )
+    label,
+    control
   )
 }
 

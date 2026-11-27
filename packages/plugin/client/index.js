@@ -47804,6 +47804,12 @@ var RouterPage = () => {
 // packages/plugin/client/index.ts
 var name2 = "router";
 var inject = ["slots"];
+var PrimitiveSwitch = null;
+try {
+  PrimitiveSwitch = require("@deepseek-ai/dsh-client-ui-primitives").Switch ?? null;
+} catch {
+  PrimitiveSwitch = null;
+}
 var SettingsStub = () => null;
 var AutoRoutingItem = (props) => {
   const sessionId = props.sessionId ?? props.session?.id ?? null;
@@ -47857,14 +47863,76 @@ var AutoRoutingItem = (props) => {
       if (typeof data.mainModel === "string") setMainModel(data.mainModel);
     }).catch(() => setEnabled(!next3));
   };
-  return (0, import_react3.createElement)(
+  const label = (0, import_react3.createElement)(
+    "button",
+    {
+      type: "button",
+      onClick: toggle2,
+      style: {
+        display: "flex",
+        flexDirection: "column",
+        gap: "2px",
+        flex: "1 1 auto",
+        minWidth: 0,
+        padding: 0,
+        background: "transparent",
+        border: "none",
+        color: "inherit",
+        font: "inherit",
+        textAlign: "left",
+        cursor: "pointer"
+      }
+    },
+    (0, import_react3.createElement)("span", null, "Auto routing"),
+    (0, import_react3.createElement)(
+      "span",
+      { style: { fontSize: "11px", opacity: 0.7, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+      mainModel === null ? "Main model follows the model picker" : "Main model \xB7 " + mainModel
+    )
+  );
+  const control = PrimitiveSwitch !== null ? (0, import_react3.createElement)(PrimitiveSwitch, {
+    checked: enabled,
+    onChange: () => toggle2(),
+    label: "Auto routing"
+  }) : (0, import_react3.createElement)(
     "button",
     {
       type: "button",
       role: "switch",
       "aria-checked": enabled ? "true" : "false",
-      "data-router-auto-routing": "",
       onClick: toggle2,
+      style: {
+        flex: "0 0 auto",
+        width: "40px",
+        height: "22px",
+        padding: 0,
+        borderRadius: "999px",
+        border: "none",
+        background: enabled ? "var(--dsw-alias-bg-elevated, #ffffff)" : "rgba(127, 127, 127, 0.35)",
+        position: "relative",
+        boxSizing: "border-box",
+        cursor: "pointer",
+        transition: "background 160ms ease"
+      }
+    },
+    (0, import_react3.createElement)("span", {
+      style: {
+        position: "absolute",
+        top: "3px",
+        left: enabled ? "21px" : "3px",
+        width: "16px",
+        height: "16px",
+        borderRadius: "50%",
+        background: enabled ? "#111111" : "#ffffff",
+        boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
+        transition: "left 160ms ease, background 160ms ease"
+      }
+    })
+  );
+  return (0, import_react3.createElement)(
+    "div",
+    {
+      "data-router-auto-routing": "",
       style: {
         display: "flex",
         alignItems: "center",
@@ -47873,56 +47941,16 @@ var AutoRoutingItem = (props) => {
         width: "100%",
         minHeight: "34px",
         padding: "0 8px",
+        boxSizing: "border-box",
         borderRadius: "var(--dsw-radius-md, 8px)",
-        background: "transparent",
-        border: "none",
         color: "var(--dsw-alias-label-primary, inherit)",
         fontSize: "13px",
         lineHeight: "20px",
-        fontFamily: "inherit",
-        textAlign: "left",
-        cursor: "pointer"
+        fontFamily: "inherit"
       }
     },
-    (0, import_react3.createElement)(
-      "span",
-      { style: { display: "flex", flexDirection: "column", gap: "2px", minWidth: 0 } },
-      (0, import_react3.createElement)("span", null, "Auto routing"),
-      (0, import_react3.createElement)(
-        "span",
-        { style: { fontSize: "11px", opacity: 0.7, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
-        mainModel === null ? "Main model follows the model picker" : "Main model \xB7 " + mainModel
-      )
-    ),
-    (0, import_react3.createElement)(
-      "span",
-      {
-        "aria-hidden": "true",
-        style: {
-          flex: "0 0 auto",
-          width: "40px",
-          height: "22px",
-          borderRadius: "999px",
-          background: enabled ? "var(--dsw-alias-bg-elevated, #ffffff)" : "rgba(127, 127, 127, 0.35)",
-          position: "relative",
-          boxSizing: "border-box",
-          transition: "background 160ms ease"
-        }
-      },
-      (0, import_react3.createElement)("span", {
-        style: {
-          position: "absolute",
-          top: "3px",
-          left: enabled ? "21px" : "3px",
-          width: "16px",
-          height: "16px",
-          borderRadius: "50%",
-          background: enabled ? "#111111" : "#ffffff",
-          boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
-          transition: "left 160ms ease, background 160ms ease"
-        }
-      })
-    )
+    label,
+    control
   );
 };
 function apply2(ctx) {

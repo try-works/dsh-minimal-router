@@ -33,7 +33,8 @@ console.log("entry:  ", entry)
 
 const result = spawnSync(
   process.execPath,
-  [esbuild, entry, "--bundle", "--format=cjs", "--platform=browser", "--target=es2022", "--external:react", "--outfile=" + tmp, "--log-level=warning"],
+  [esbuild, entry, "--bundle", "--format=cjs", "--platform=browser", "--target=es2022", "--external:react",
+    "--external:@deepseek-ai/dsh-client-ui-primitives", "--outfile=" + tmp, "--log-level=warning"],
   { cwd: root, stdio: "inherit" }
 )
 if (result.status !== 0) process.exit(result.status ?? 1)
