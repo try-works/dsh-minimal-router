@@ -37,7 +37,8 @@
         "ledger.test.ts — schema roundtrip"
       ],
       "reviews": [
-        "REV-03"
+        "REV-03",
+        "REV-04"
       ],
       "status": "covered"
     },
@@ -51,7 +52,8 @@
         "ledger-store.test.ts — append/list"
       ],
       "reviews": [
-        "REV-03"
+        "REV-03",
+        "REV-04"
       ],
       "status": "covered"
     },
@@ -65,7 +67,8 @@
         "policy-api.test.ts — read"
       ],
       "reviews": [
-        "REV-03"
+        "REV-03",
+        "REV-04"
       ],
       "status": "covered"
     },
@@ -79,7 +82,8 @@
         "policy-api.test.ts — write/conflict"
       ],
       "reviews": [
-        "REV-03"
+        "REV-03",
+        "REV-04"
       ],
       "status": "covered"
     },
@@ -94,7 +98,8 @@
         "policy-api.test.ts — invalid floor"
       ],
       "reviews": [
-        "REV-03"
+        "REV-03",
+        "REV-04"
       ],
       "status": "covered"
     },
@@ -108,7 +113,8 @@
         "none (domain/plugin API)"
       ],
       "reviews": [
-        "REV-03"
+        "REV-03",
+        "REV-04"
       ],
       "status": "covered"
     }
@@ -224,7 +230,8 @@
         {
           "id": "S7-1",
           "text": "Independent review",
-          "status": "in_progress"
+          "status": "done",
+          "note": "Independent re-review APPROVE at 8cf350e."
         },
         {
           "id": "S7-2",
@@ -258,12 +265,29 @@
         "Ledger strictness deferred M2 in S5",
         "R2b decisions and R6b review register added; state synced"
       ]
+    },
+    {
+      "reviewer": "run-reviewer",
+      "scope": "Re-review after patch validation/no-op repairs; independent",
+      "verdict": "approve",
+      "date": "2026-11-27",
+      "commit": "8cf350e",
+      "findings": [
+        "Known-field schema validation and shared validFloor verified",
+        "No-op keeps rev; conflict before validation; 25/25 tests",
+        "Unknown-field strictness added after review"
+      ],
+      "repairs": []
     }
   ],
   "review": {
     "reviewer": "run-reviewer",
-    "reviewerVerdict": "pending",
-    "reviewerEvidence": [],
+    "reviewerVerdict": "approve",
+    "reviewerEvidence": [
+      "REV-03 revise at f58b2a6",
+      "REV-04 approve at 8cf350e",
+      "R6b FAD-0"
+    ],
     "userApproval": "pending"
   },
   "closeout": {
@@ -273,11 +297,13 @@
     "packages/domain/src/ledger.ts",
     "packages/plugin/host/ledger-store.ts",
     "packages/plugin/host/policy-api.ts",
-    "commit f58b2a6"
+    "commit 4ba997c",
+    "commit 8cf350e",
+    "Paper R6b FAD-0"
   ],
   "notes": [
     "Goal goal-dbfcecf3-9f02-436d-bc60-4e8db819b945 created for Run 03.",
     "T5 intent Policy API + ledger promoted; T1 T-004 created.",
-    "Repair batch after REV-03; 24/24 tests and typechecks pass; re-review pending."
+    "25/25 tests and both typechecks pass; re-review APPROVE at 8cf350e; Erik approval pending."
   ]
 }
