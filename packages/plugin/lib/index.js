@@ -87,25 +87,35 @@ export function apply(ctx, config = {}) {
   // oMLX serves more models than the profile configures; selecting one of those
   // leaves the model switch pending and the turn never runs.
   const catalogModels = new Set()
+  // Unknown until the first successful read; "known" with an empty set means the
+  // local provider is gone (deleted in DSH), so no local model may be selected.
+  let catalogKnown = false
   const refreshCatalog = async () => {
     const llm = ctx.llm
     if (llm === undefined || llm === null || typeof llm.listModels !== "function") return
     try {
+      if (typeof llm.listProviders === "function") {
+        const providers = await llm.listProviders()
+        if (Array.isArray(providers) && !providers.some((entry) => (entry?.id ?? entry) === localProvider)) {
+          catalogModels.clear()
+          catalogKnown = true
+          return
+        }
+      }
       const models = await llm.listModels(localProvider)
       if (!Array.isArray(models)) return
-      const next = new Set()
-      for (const model of models) {
-        if (typeof model?.id === "string" && model.id.length > 0) next.add(model.id)
-      }
       catalogModels.clear()
-      for (const id of next) catalogModels.add(id)
+      for (const model of models) {
+        if (typeof model?.id === "string" && model.id.length > 0) catalogModels.add(model.id)
+      }
+      catalogKnown = true
     } catch {
-      // A transient provider error keeps the previous catalog.
+      // A transient provider error keeps the previous catalog state.
     }
   }
   const filteredTelemetry = async (...args) => {
     const snapshot = await readTelemetry(...args)
-    if (catalogModels.size === 0 || snapshot === null || typeof snapshot !== "object") return snapshot
+    if (!catalogKnown || snapshot === null || typeof snapshot !== "object") return snapshot
     const residents = Array.isArray(snapshot.residents)
       ? snapshot.residents.filter((id) => catalogModels.has(id))
       : snapshot.residents
