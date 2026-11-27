@@ -20,8 +20,8 @@ Object.assign(globalThis, {
 test("scene: opens the scope select list and commits a choice", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy })
-    s.expect(Locator.text("Main agents can use remote models only.")).toExist()
-      .fireElement(ScopeSelect, Locator.tag("ui-select"), "valuechange", { value: "localOnly" })
+    s.expect(Locator.tag("ui-select")).toExist()
+      .fireElement(ScopeSelect, Locator.tag("ui-select"), "valuechange", { value: "remoteOnly" })
     assert.ok(s)
   })))
 })

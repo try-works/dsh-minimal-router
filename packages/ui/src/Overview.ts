@@ -6,43 +6,63 @@ import { PolicySchema, project, sentence, type Policy } from "../../domain/src/p
 const ScopeStyle = `.router-scope-chip ui-select { display: inline-flex; }
 .router-scope-chip ui-select-value { text-transform: lowercase; }
 .router-scope-chip ui-select-content {
-  min-width: 370px;
-  padding: 10px;
+  width: 360px;
+  height: auto;
+  overflow: visible !important;
+  max-width: calc(100vw - 32px);
+  padding: 14px 16px;
   background: #FFFFFF;
-  border: 1px solid #E3E3E1;
-  border-radius: 12px;
+  border: 1px solid #E6E6E6;
+  border-radius: 8px;
   box-shadow: 0 16px 40px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.05);
   color: #111111;
 }
 .router-scope-chip ui-select-list {
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: #F5F5F3;
-  border-radius: 8px;
+  gap: 2px;
+  padding: 2px;
+  background: #F2F2F0;
+  border-radius: 5px;
 }
 .router-scope-chip ui-select-item {
   flex: 1;
-  padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 13px;
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  font-size: 11px;
   line-height: 18px;
   color: #666666;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 .router-scope-chip ui-select-item[data-highlighted],
 .router-scope-chip ui-select-item[data-selected] {
   background: #FFFFFF;
   color: #111111;
-  box-shadow: 0 1px 2px rgba(0,0,0,.06);
+  border: 1px solid #E6E6E6;
+  box-shadow: none;
 }
 .router-scope-help {
   margin-top: 8px;
   padding: 2px 2px 0;
-  font-size: 11px;
-  line-height: 17px;
+  max-width: 100%;
+  font-size: 10px;
+  line-height: 15px;
   color: #777777;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+}
+@media (max-width: 600px) {
+  .router-overview { padding: 18px 20px 32px !important; }
+  .router-tabs { gap: 12px !important; margin-bottom: 18px !important; }
+  .router-tab { font-size: 12px !important; }
+  .router-status { font-size: 9px !important; }
+  .router-statement { font-size: 15px !important; line-height: 28px !important; }
 }`
 
 const ScopeSchema = Schema.Literals(["localAndRemote", "localOnly", "remoteOnly"])
@@ -84,7 +104,7 @@ export const Overview = OverviewDef.make({
     }
     return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
       h.el("style").children(ScopeStyle),
-      h.div.class("router-tabs").style({ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px", borderBottom: "1px solid #E3E3E1", paddingBottom: "10px", marginBottom: "26px", maxWidth: "920px" }).children(
+      h.div.class("router-tabs").style({ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px", borderBottom: "1px solid #E3E3E1", paddingBottom: "10px", marginBottom: "26px", maxWidth: "840px" }).children(
         h.span.class("router-tab").style({ fontSize: "13px", color: "#111111", borderBottom: "2px solid #111111", paddingBottom: "9px", marginBottom: "-11px" }).children("Overview"),
         h.span.class("router-tab").style({ fontSize: "13px", color: "#777777" }).children("Models"),
         h.span.class("router-tab").style({ fontSize: "13px", color: "#777777" }).children("Routing"),
@@ -92,19 +112,21 @@ export const Overview = OverviewDef.make({
         h.span.class("router-status").style({ marginLeft: "auto", fontSize: "10px", color: "#888888" }).children("● healthy    Refresh    ⚙")
       ),
       ...[...statements.values()].map((parts) =>
-        h.div.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111" }).children(
+        h.div.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
           ...parts.map((fragment) => {
             if (fragment.kind === "text") return h.span(fragment.text)
             if (!fragment.editable) {
-              return h.span.style({ background: "#F5F5F3", border: "1px solid #DDDDD9", borderRadius: "5px", padding: "1px 7px" }).children(fragment.text)
+              return h.span.class("router-chip").style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
+                fragment.text,
+                h.span.style({ fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾")
+              )
             }
-            return h.span.class("router-scope-chip").style({ display: "inline-flex", verticalAlign: "baseline", background: "#F5F5F3", border: "1px solid #DDDDD9", borderRadius: "5px", padding: "1px 7px" }).children(
+            return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
               ScopeSelect(h)
                 .attr("aria-label", "Subagent scope")
                 .style({ display: "inline-flex", font: "inherit" })
                 .items([
                   { value: "localAndRemote", label: "Local and remote models" },
-                  { value: "localOnly", label: "Local models only" },
                   { value: "remoteOnly", label: "Remote models only" }
                 ])
                 .value(model.policy.subagentScope)
@@ -114,7 +136,7 @@ export const Overview = OverviewDef.make({
                 .children(
                   h.el("ui-select-trigger").children(
                     h.button
-                      .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer" })
+                      .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" })
                       .attr("type", "button")
                       .attr("aria-label", "Subagent scope")
                       .children(
@@ -132,8 +154,8 @@ export const Overview = OverviewDef.make({
         )
       ),
       h.div.style({ borderTop: "1px solid #E3E3E1", margin: "28px 0 18px" }).children(),
-      h.p.style({ fontSize: "13px", lineHeight: "21px", color: "#555555", margin: "0 0 22px", maxWidth: "760px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
-      h.div.style({ display: "flex", alignItems: "center", gap: "16px", margin: "0 0 8px" }).children(
+      h.p.style({ fontSize: "13px", lineHeight: "21px", color: "#555555", margin: "0 0 22px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
+      h.div.style({ display: "flex", alignItems: "center", gap: "16px", margin: "0 0 8px", maxWidth: "840px" }).children(
         h.span.style({ fontSize: "11px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children("0"),
         h.div.style({ flex: "1", position: "relative", height: "18px" }).children(
           h.div.style({ position: "absolute", left: "0", right: "0", top: "8px", height: "1px", background: "#111111" }).children(),
@@ -141,12 +163,12 @@ export const Overview = OverviewDef.make({
         ),
         h.span.style({ fontSize: "11px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children("100 tps")
       ),
-      h.div.style({ display: "flex", justifyContent: "space-between", fontSize: "10px", color: "#888888", margin: "0 0 2px" }).children(
+      h.div.style({ display: "flex", justifyContent: "space-between", fontSize: "10px", color: "#888888", margin: "0 0 2px", maxWidth: "840px" }).children(
         h.span.children("above 50 tps requests stay local — anything slower escalates to remote"),
         h.span.style({ fontFamily: "Geist Mono, monospace" }).children("50 TPS FLOOR")
       ),
-      h.div.style({ margin: "0 0 24px", fontFamily: "Geist Mono, monospace", fontSize: "10px", color: "#888888" }).children("at 50 tps · a longer context lowers the ceiling to 2"),
-      h.div.style({ display: "flex", alignItems: "center", gap: "14px", margin: "0 0 10px" }).children(
+      h.div.style({ margin: "0 0 24px", fontFamily: "Geist Mono, monospace", fontSize: "10px", color: "#888888", maxWidth: "840px" }).children("at 50 tps · a longer context lowers the ceiling to 2"),
+      h.div.style({ display: "flex", alignItems: "center", gap: "14px", margin: "0 0 10px", maxWidth: "840px" }).children(
         ...[1, 2, 3].map((n) =>
           h.div.style({ width: "30px", height: "4px", borderRadius: "1px", background: n === 3 ? "#E3E3E1" : "#111111" }).children()
         ),
@@ -159,7 +181,7 @@ export const Overview = OverviewDef.make({
         ["14:29", "Pricing comparison draft", "remote · escalated at 33 tps"],
         ["14:27", "Advisory: schema review", "advisory · gpt 6.1 sol"]
       ].map(([time, task, result]) =>
-        h.div.style({ display: "flex", alignItems: "center", gap: "12px", borderTop: "1px solid #F0F0EE", padding: "8px 0", fontSize: "12px" }).children(
+        h.div.style({ display: "flex", alignItems: "center", gap: "12px", borderTop: "1px solid #F0F0EE", padding: "8px 0", fontSize: "12px", maxWidth: "840px" }).children(
           h.span.style({ width: "44px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children(time),
           h.span.style({ flex: "1", color: "#111111" }).children(task),
           h.span.style({ color: "#888888", fontFamily: "Geist Mono, monospace" }).children(result)

@@ -35,16 +35,17 @@ Rules:
 ## Editing
 
 ```text
-reading ──chip click──> editing (draft) ──Save──> saving ──ok──> reading
-                            │                       └──409──> conflict (server value shown)
-                            └──Esc / outside──> reading (draft discarded)
+reading ──chip click──> select open ──choose──> commit ──ok──> reading
+                            │                   └──409──> conflict (server value shown)
+                            └──Esc / outside──> reading (unchanged)
 ```
 
-- A chip opens its editor anchored to the chip (popover; modal only for the model picker on
-  narrow widths). Esc closes and discards; outside click closes and discards.
-- Nothing is written on keystroke or slider move. **Save is the only write.**
-- The sentence keeps showing committed state while a draft is open; the draft lives in the
-  chip's editor, not in the sentence.
+- The scope chip is a single select anchored to the chip; its popover follows Paper D4.
+  Esc or outside click closes without changing the value.
+- **A selection commits immediately.** The M0 scope editor has no draft and no Save button;
+  future text/model editors may use draft + Save, but not the scope select.
+- The sentence keeps showing the committed value while the list is open; the list is a
+  control, not a second copy of the sentence.
 - `PUT /api/router/policy` requires `If-Match`; a 409 returns the current policy, which
   the editor shows as "changed elsewhere — reload".
 - Optimistic updates are allowed only inside the editor; the sentence waits for the event.
@@ -89,7 +90,7 @@ dispatched message and a user click produce the same `update` transition.
   then events — and the story projection output.
 - **Component** (Effect UI `Story` tests): send chip messages to `update`, assert the
   sentence model; no DOM needed.
-- **Scene** (Effect UI `HtmlScene`): role/name locators click a chip, edit, Save and
+- **Scene** (Effect UI `HtmlScene`): role/name locators open the select, choose and
   assert the rendered sentence; this is the acceptance test for Story UX.
 
 ## Open questions

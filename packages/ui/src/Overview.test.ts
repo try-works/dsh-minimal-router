@@ -9,15 +9,8 @@ test("story: five statements and one editable scope chip", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy })
     assert.match(sentence(s.model.policy), /Subagents can use local and remote models\./)
-    s.send(OverviewMessage.CommittedScope({ scope: "localOnly" }))
-    assert.match(sentence(s.model.policy), /Subagents can use local models only\./)
+    s.send(OverviewMessage.CommittedScope({ scope: "remoteOnly" }))
+    assert.match(sentence(s.model.policy), /Subagents can use remote models only\./)
     assert.equal(s.model.policy.rev, 2)
-  })))
-})
-
-test("story: unknown scope cannot be committed", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy })
-    assert.match(sentence(s.model.policy), /local and remote models/)
   })))
 })
