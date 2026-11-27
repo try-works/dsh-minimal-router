@@ -1,0 +1,15 @@
+{
+ "name": "effect",
+ "version": "4.1.6",
+ "license": "MIT",
+ "source": {
+  "kind": "npm",
+  "url": "https://registry.npmjs.org/effect/-/effect-4.1.6.tgz",
+  "sha256": "268a9117ef165e9b3c990a5982aa1e5b9a87a4cd9c8e9e71ceabf2f4c3906c9e"
+ },
+ "upstream": {
+  "repo": "https://github.com/Effect-TS/effect"
+ },
+ "vendoredAt": "2026-11-26T22:28:28.746Z",
+ "generator": "scripts/vendor.mjs"
+}

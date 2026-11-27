@@ -1,0 +1,10 @@
+packages:
+  - "packages/*"
+  - "vendor/*"
+
+# Vendored packages keep their own peer ranges; do not let pnpm fetch peers we have
+# not chosen explicitly.
+autoInstallPeers: false
+minimumReleaseAgeExclude:
+  - effect@4.1.6
+strictPeerDependencies: false

@@ -1,0 +1,15 @@
+{
+ "name": "@ui-sdk/web",
+ "version": "0.1.0-beta.17",
+ "license": "Apache-2.0",
+ "source": {
+  "kind": "npm",
+  "url": "https://registry.npmjs.org/@ui-sdk/web/-/web-0.1.0-beta.17.tgz",
+  "sha256": "6ea8bc92bf90487dbd49681ba8200c41edc7aaea364bf319a8eedbb13df989ba"
+ },
+ "upstream": {
+  "repo": "https://github.com/vercel-labs/ui"
+ },
+ "vendoredAt": "2026-11-26T22:28:35.038Z",
+ "generator": "scripts/vendor.mjs"
+}

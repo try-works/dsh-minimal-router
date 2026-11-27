@@ -1,0 +1,261 @@
+# Workflow — Paper-core runs
+
+Status: **approved 2026-11-27** by Erik. This is the operating contract for
+dsh-local-router. Paper is the record; DSH is the execution surface.
+
+Source pages:
+
+- Task board: https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-5-0
+- Run 01: https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-6-0
+- Run 02 (workflow): https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-7-0
+- Run 03 (agent bridge): https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-8-0
+
+The Paper pages are the diagrams and templates. This file is the durable written
+contract; it does not replace the Paper artifacts.
+
+## 1. Task first
+
+Every run starts with a task card on Paper p-5-0 (T1). T1 contains **only tasks
+that have a run page**; every card shows its `NN-slug` run and a link to that
+page. Ideas without a run page live on **T5 Intent backlog** and are not tasks.
+No code, design edit, architecture/design-system edit, tracked-file command or
+review starts without a card and its run page.
+
+- Erik may create the card, or the agent creates it when Erik asks for work in DSH.
+- **Tracked artifacts:** `packages/`, p-2-0 screens, p-3-0 architecture, p-4-0
+  design system, `docs/` and `AGENTS.md`.
+- Reads, research, exploration and typo fixes are exempt.
+- Do not create a new card for every shared task. Shared tasks are work packets
+  under the run (see §7).
+
+## 2. One card per bounded run
+
+- A card is one bounded run: requirement through review/closeout.
+- A new intent gets a T5 entry; it becomes a task only when its run page and T1
+  card exist. A rejected run reopens the **same** card, logs the next run number
+  and resets the affected stages.
+- Global run numbers start at `01`, zero-padded, never reused.
+- Run title format: `NN-slug` (for example `01-foundations-setup`).
+- Every run has its own page titled `Run NN — NN-slug`; the card links it.
+- Run pages are duplicated per run and never shared.
+
+## 3. Board columns and gates
+
+Intent backlog (T5) → Ready → In progress → Review → Done. **Blocked is a tag**,
+not a column. T1 has no Backlog column: an intent without a run page cannot be a
+T1 task.
+
+| Move | Entry gate |
+|---|---|
+| T5 intent → Ready | Run page created from p-A-0; testable acceptance, template, links, card on T1 |
+| Ready → In progress | Owner assigned, analysis link, baseline evidence |
+| In progress → Review | S1–S6 complete; review brief written; reviewer named and ≠ author |
+| Review → Done | S7 complete; review approved; sync ledger verified; closeout receipt; R8 reconciled |
+| Review → In progress | REVISE; repair round; recapture; same run |
+| Any → Blocked tag | Reason, next action, date; cannot enter Review/Done while tagged |
+
+Definition of Ready is not optional. A card that lacks owner/run page does not
+belong in Ready.
+
+## 4. Seven stages
+
+Each template carries this standard order; a template may add checks, never
+remove Review or Verification.
+
+1. **Requirement & acceptance** — outcome, non-goals, acceptance, template, run.
+2. **Analysis & impact** — affected packages/screens, A/D rows, approach, risks,
+   test plan.
+3. **Implementation** — code/design changes inside declared scope; no unrelated edits.
+4. **Evidence & sync** — tests, UI captures, U-IDs, SYNC rows, receipts.
+5. **Summary & decisions** — what changed, deviations, waivers, follow-ups.
+6. **Verification** — typecheck/build, tests, Story/Scene, domain Story, manual,
+   review bundle.
+7. **Review & closeout** — independent review, audit, repair, closeout, freeze.
+
+Later stages cannot be checked while an earlier stage has no artifact, except a
+recorded waiver.
+
+## 5. Run page: template + R1–R8
+
+Every run page is copied from the **Run template** page
+[p-A-0](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-A-0)
+before the card enters T1 Ready. The template scaffolds:
+
+- R1 identity, acceptance, stage checklist and next action;
+- **S1–S7 artifact sections** with the required fields and evidence prompts;
+- R8 execution/index/log;
+- optional run scratch and per-subagent scratch boards (not evidence; see §9).
+
+Copy the page, rename it `Run NN — NN-slug`, fill the placeholders, and update
+the stage artifacts continuously. A blank run page is not acceptable; an empty
+stage at Done is a finding.
+
+The support boards:
+
+| Board | Contents |
+|---|---|
+| R1 Run overview | identity, status, owner, reviewer, dates, summary, acceptance, next action |
+| R2 Stage board & receipts | S1–S7: artifact ID, state, receipt, gate, owner, audited yes/no |
+| R3 Artifact index | every artifact: ID, type, location, producer, hash, status |
+| R4 UI changes | U-NN-nn rows: screen, component, state, viewport, before/after, verdict |
+| R5 Sync ledger | change → A row + D row + U-IDs → status, verifier, evidence |
+| R6 Review, audit, repair | tier, brief/reply, five-part audit, repair rounds, waivers, closeout |
+| R7 Run log | timestamps, commands, decisions, failures, parked children, links |
+| S1–S7 Stage artifacts | requirement, analysis, implementation, evidence/sync, summary/decisions, verification, review/closeout |
+| R8 Agent execution | subagents and shared tasks snapshot (see docs/AGENT-BRIDGE.md) |
+
+The page links canonical artifacts; it does not copy code, screens or architecture.
+Accepted captures and the run page freeze at Done. Later changes add an addendum
+or open a new run.
+
+## 6. Review, audit, repair
+
+Reviewer must be independent of the author.
+
+1. **Native DSH subagent** — use `subagent` or `subagent_fork`; record the name and
+   tier. This is the default.
+2. **Named self-audit** — only when no independent child can be obtained
+   (depth/capacity/failure). Record `self-audit`; Erik must approve. It is not
+   independence.
+3. **Erik** — human gate and final approval, not a review tier.
+
+**There is no external CLI tier.** DSH has native subagents and agent teams.
+
+Loop:
+
+```text
+brief → reviewer child → settlement → APPROVE / REVISE / parked
+REVISE → same child (max 2 rounds) → repair → re-check
+no settlement = parked, never approval
+after 2 rounds → fresh reviewer or Erik
+```
+
+The brief is a Paper node: delegation, artifact/page IDs, anti-patterns, and the
+reply contract. The reply is an artifact, not a chat aside.
+
+Every delegated implement/test/review stage records the five-part audit:
+
+- Reviewed Action Records (in-run only)
+- Main-Agent Verification Performed
+- Acceptance decision (accepted / partially accepted / rejected)
+- Refresh Handling
+- Repair Performed After Verification
+
+Fail closed: an unreadable or absent verdict is REVISE.
+
+## 7. Agent teams and shared tasks
+
+Two boards, two jobs:
+
+- **Paper T1** — run-level contracts. One card per run.
+- **DSH shared task board** — in-run work packets: compare-and-set ownership,
+  dependencies, file hints. The execution truth while the run is active.
+- **Paper R8** — snapshot of subagents and shared tasks at checkpoints.
+
+Never mirror the DSH board as a second live board. Never create a T1 card per
+shared task unless it becomes a cross-run deliverable.
+
+At each checkpoint — run start, before delegation, subagent start/stage change,
+review, closeout — the lead reads `team_task_list` and `list_agents` and updates
+R8 with source, revision, timestamp, owner, status and evidence.
+
+Status mapping:
+
+- Team task `pending` → planned; `in_progress` → working; `completed` → done;
+  `blockedBy` → blocked.
+- Subagent `running` → working; `inactive` → finished, **outcome unknown**.
+  Inactive is not success.
+
+Token/time may be unavailable to the agent tools. Mark it “not captured”; never
+estimate. See docs/AGENT-BRIDGE.md.
+
+## 8. UI changes
+
+Each change is `U-NN-nn`:
+
+- screen/tab, D3 component, route, viewport, theme, state
+- before/after captures; build; test evidence; verdict
+
+Capture at baseline, before Review, after every repair, and at closeout. Cover:
+
+- default, hover, focus, open, disabled
+- chips/editors: reading, editing, saving, conflict (409), error
+- read-only: empty, loading, error, stale
+- viewports 1440×900 and 390×844
+
+A missing state is a finding, not a waiver.
+
+## 9. Scratch boards
+
+Scratch is allowed, explicit, and never canonical.
+
+- **Run scratch**: one per run, owned by the lead; optional.
+- **Subagent scratch**: one per named child; optional; the child writes its own.
+- **Not evidence**: scratch is not a stage artifact, not reviewed, not frozen and
+  never cited to satisfy S1–S7 or R6.
+- **Ownership**: a child edits only its own scratch and never the run artifacts or
+  another child's scratch; the lead reads all scratch.
+- **Promotion**: the lead moves or links a finding into the owning stage artifact;
+  only the promoted artifact counts.
+- **Closeout**: archive with the run; do not delete the accepted run page. Scratch
+  may be kept if it explains the work, but it does not become acceptance evidence.
+
+Template boards: p-A-0 RT4 (run scratch) and RT5 (subagent scratch template,
+duplicated per named child).
+
+## 10. Sync ledger
+
+Every change gets a row on R5:
+
+```text
+SYNC-NN-nn | change | source | A row | D row | U-IDs | status | verifier | evidence
+```
+
+Three checks:
+
+- **Accuracy** — A5–A7 names/versions match imports and `vendor/VENDOR.json`;
+  A6/D3 match Story/Scene components.
+- **Visual** — every changed board is screenshotted; no clipping, overlap, broken
+  arrows or stale pins.
+- **Bidirectional** — each U-ID names its A/D row; each changed A/D row names its
+  run and U-IDs.
+
+Done requires zero linked rows. A code change with no A row is a gap. An A/D
+change with no visual delta states why.
+
+## 11. Evidence by work type
+
+- **Code:** typecheck/build, unit tests, Story/Scene and domain Story, smoke.
+- **Design/UI:** Paper node IDs, before/after captures, states, viewports, build.
+- **Architecture:** board screenshot, mapping row, version/source check.
+- **Docs/process:** page links, screenshots, review approval.
+- **Ops:** commands, exit codes, logs, health check.
+
+No git yet: a “diff” is an artifact manifest plus before/after captures. If git
+is initialized, use commit IDs and keep the manifest rule for Paper-only changes.
+
+## 12. Task board freshness
+
+At run start and closeout:
+
+- column counts match card status;
+- no card in Review without reviewer and run page;
+- no stale In progress;
+- `Updated` is current;
+- T1 review cards match run-page review state.
+
+Freeze accepted artifacts. No silent edits after Done.
+
+## 13. Adoption state
+
+- P0 corrections are part of this approval: gate 3 is **Definition of
+  Reviewable**, not Done; an intent without a run page stays on T5; a T1 card
+  cannot exist without its run page; T-002 is an intent until Run 05 is created;
+  evidence is work-type specific.
+- P1 is this document plus the run-page standard R1–R8.
+- P2 is the independent review gate on the next real run.
+- P3 is UI/sync capture on the first real UI change.
+- P4 automation happens only after three manual runs.
+
+Paper can be edited by anyone; the reviewer is the guard. Do not claim a
+host-level lock that Paper cannot provide.

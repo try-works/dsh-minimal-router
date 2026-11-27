@@ -1,0 +1,26 @@
+{
+  "name": "dsh-local-router-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Workspace for the DSH local router plugin: vendored Effect, Effect UI, Alchemy Domain and UI SDK.",
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "vendor:verify": "node scripts/vendor.mjs --verify",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "effect": "workspace:*",
+    "@effect/ui": "workspace:*",
+    "@effect/ui-kit": "workspace:*",
+    "@effect/ui-devtools": "workspace:*",
+    "@alchemy.run/domain": "workspace:*",
+    "@ui-sdk/core": "workspace:*",
+    "@ui-sdk/web": "workspace:*",
+    "alchemy": "2.0.0-beta.87",
+    "typescript": "5.9.3"
+  }
+}

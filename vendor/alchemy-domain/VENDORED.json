@@ -1,0 +1,16 @@
+{
+ "name": "@alchemy.run/domain",
+ "version": "2.0.0-beta.87",
+ "license": "Apache-2.0",
+ "source": {
+  "kind": "npm",
+  "url": "https://registry.npmjs.org/@alchemy.run/domain/-/domain-2.0.0-beta.87.tgz",
+  "sha256": "f82ff25075f0ad8ea4f254a6ccfc1fc7e3bebf358372a2bef504ea41e48aeb53"
+ },
+ "upstream": {
+  "repo": "https://github.com/alchemy-run/alchemy",
+  "packageDir": "packages/domain"
+ },
+ "vendoredAt": "2026-11-26T22:28:32.705Z",
+ "generator": "scripts/vendor.mjs"
+}

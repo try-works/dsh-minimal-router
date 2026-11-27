@@ -1,0 +1,36 @@
+# dsh-local-router
+
+A DSH plugin that routes agent and subagent requests between the local oMLX pool and
+remote models — and explains every decision.
+
+The router is configured through **Story UX**: the policy is rendered as a sentence whose
+fragments are the configuration, and each fragment is a clickable chip that opens its own
+editor. Every other page is evidence for that sentence.
+
+- [Architecture](docs/ARCHITECTURE.md) — prose context; the architecture blueprint and diagrams live in Paper ([page p-3-0](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-3-0)) and are maintained with `.agents/skills/architecture-blueprint`
+- [Design system](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-4-0) — pages, surfaces, foundations/theme, components/variants, states and page compositions
+- [Task board](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-5-0) — every T1 task has a run page; intents without a run page live on T5; templates, run protocol and card anatomy
+- [Run 01 — 01-foundations-setup](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-6-0) — the per-run artifact page (duplicate for each run)
+- [Run 02 — 02-workflow-adaptation](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-7-0) — approved Paper-core run workflow
+- [Run 03 — 03-agent-paper-bridge](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-8-0) — approved DSH agent/subagent/shared-task bridge
+- [Run 04 — 04-run-template-artifacts](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-A-0) — the run template: R1, S1–S7 artifacts, R8 execution/index/log, plus run and per-subagent scratch boards; copy per run
+- [Workflow](docs/WORKFLOW.md) — approved task-first, seven-stage, R1–R8 run contract
+- [Agent bridge](docs/AGENT-BRIDGE.md) — DSH teams/subagents/shared tasks → Paper R8
+- [Story UX](docs/STORY-UX.md)
+- [Vendoring](docs/VENDORING.md) — Effect, Effect UI, Alchemy Domain and UI SDK are pinned
+  under `vendor/` (`pnpm vendor`, `pnpm vendor:verify`, `pnpm smoke`)
+- [Agent guide](AGENTS.md) — vision, stack, plugin knowledge and conventions
+- [DSH UI](docs/DSH-UI.md) — the full screen set inside DSH, the three entry slots, and the per-page specs
+- Design source: Paper file `01M886MM65ERCVH3JBN3RP81N8` ("dsh-concurrency-scheduler", page "Model router")
+- Documentation plugins live in their own repositories, separate from this router project:
+  [`../dsh-effect-ts`](../dsh-effect-ts/README.md) — Effect TS v4 (11 skills, 76 guides,
+  462-module API reference); [`../dsh-effect-ui`](../dsh-effect-ui/README.md) — Effect UI
+  (13 skills, 48 kit components, 22 ai-docs, Story/Scene P1);
+  [`../dsh-ui-sdk`](../dsh-ui-sdk/README.md) — UI SDK (5 skills, 55 components);
+  [`../dsh-alchemy-domain`](../dsh-alchemy-domain/README.md) — Alchemy Domain (7 skills,
+  44 docs pages, 43-module API reference). All four are installed in the desktop and
+  headless DSH profiles and inject a brief prompt overview with progressive disclosure.
+
+Status: design + pre-implementation. Repository scaffold, no code yet. The plugin name is
+not decided; `dsh-local-router` is the working name. The four documentation plugins are
+installed and readable by agents (desktop + headless DSH profiles, prompt overview hooks).

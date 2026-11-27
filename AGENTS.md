@@ -1,0 +1,165 @@
+# AGENTS.md — dsh-local-router (project guide)
+
+Read /Users/erik/DEV/AGENTS.md first: it owns the ecosystem vision, stack rules,
+knowledge plugins and conventions. This file only adds project-local facts.
+
+## What this repo is
+
+dsh-local-router is a DSH plugin that routes agent/subagent requests between the
+local oMLX pool and remote models and explains every decision. The Overview is a
+Story UX sentence; every other page is evidence for it. Status: pre-implementation
+design; packages are still empty; the plugin name is a working name.
+
+Read, in order:
+
+1. README.md — short orientation.
+2. docs/STORY-UX.md — the sentence, fragments, editing states, agent contract,
+   tests.
+3. docs/ARCHITECTURE.md — stack table, packages, policy flow, agent surface,
+   risks, milestones.
+4. docs/VENDORING.md — pinned artifacts, commands, caveats.
+5. docs/DSH-UI.md — the page inside DSH: sidebar entry, main page, settings
+   section, slot contract and interaction rules.
+6. .agents/skills/architecture-blueprint/SKILL.md — how to maintain the
+   architecture blueprint in Paper (never in Markdown).
+7. docs/WORKFLOW.md — the approved Paper-core run workflow: task gates, seven
+   stages, R1–R8 run pages, review/repair loops, UI/architecture sync.
+8. docs/AGENT-BRIDGE.md — how DSH subagents and shared tasks appear on R8.
+
+## Stack
+
+Vendored under vendor/ with SHA-256 pins and a reproducible script:
+
+- effect@4.1.6
+- @effect/ui + @effect/ui-kit + @effect/ui-devtools snapshot fb618d4
+- @alchemy.run/domain@2.0.0-beta.87
+- @ui-sdk/core + @ui-sdk/web@0.1.0-beta.17
+
+alchemy@2.0.0-beta.87 is an npm peer, not vendored. oMLX 0.8.3 admin API is the
+telemetry source. DSH client is React 18; Effect UI mounts into a DOM container;
+UI SDK is used as web components via Html.customElement.
+
+Commands:
+
+    pnpm install
+    pnpm vendor          # fetch/extract missing or mismatched artifacts
+    pnpm vendor:verify   # SHA-256 check
+    pnpm smoke           # import smoke test for the vendored stack
+
+## Packages (empty, to build)
+
+    packages/domain/   Policy aggregate/commands/events/rejections, story
+                       projection, ceiling function, ledger schema, oMLX client
+    packages/ui/       Effect UI Story UX, then Models/Routing/Activity/Settings
+    packages/plugin/   cordis host (pre-step model selection, tools, policy API,
+                       ledger writer, oMLX polling) and DSH slot client
+    packages/deploy/   optional Alchemy stack
+
+Decision order: scope -> residency -> headroom -> floor -> fallback. The policy
+is the only writable object; agents use typed tools/commands, never edit the
+sentence.
+
+## Knowledge plugins to use
+
+Installed in DSH, loaded through the skill catalog:
+
+- dsh-alchemy-domain — policy domain, commands/events, Story tests, hosting.
+  Start with alchemy-domain-overview; modeling for the Policy aggregate;
+  testing for given/when/then.
+- dsh-effect-ui — the UI. Start with effect-ui-overview or effect-ui-handbook;
+  effect-ui-story-scene is P1 and required; effect-ui-kit has all 48 kit modules.
+- dsh-ui-sdk — chips/editors and agent-ready controls. Start with
+  ui-sdk-overview; ui-sdk-components has all 55 components; ui-sdk-agents covers
+  agent key/permissions.
+- dsh-effect-ts — runtime, services, Schema, errors, observability, platform.
+  Start with effect-ts; effect-api for exact signatures; effect-observability is
+  P1 required.
+
+Do not read whole reference trees. Load the overview, then one task skill, then
+only the referenced pages.
+
+## UI entry points
+
+DSH owns the shell. The router contributes a sidebar entry
+(`sidebar.panellist`, id router, order 20), a main page (slot `main`, key
+router: Overview/Models/Routing/Activity tabs) and a DSH Settings section
+(`settings.section`, id router, order 70). It never renders its own workspace
+sidebar; the original standalone design stays untouched as the later reference.
+
+## Current milestone and next steps
+
+M0: mount spike + Story UX slice — policy model, the five-statement sentence,
+one chip editing a command, Story/Scene tests. Then M1 domain + policy API +
+ledger + tools; M2 host routing with real oMLX data; M3 evidence pages; M4
+optional deploy and packaging.
+
+P1 rules that apply to this app now: Story and Scene tests for every Effect UI
+component, Alchemy Domain Story tests for every policy behavior, and the
+observability baseline for every service/command.
+
+## Task board and workflow (mandatory)
+
+The approved workflow is docs/WORKFLOW.md. Paper is the record; DSH is the
+execution surface. Every implementation is a run, and every run has a task card
+on Paper p-5-0 (T1). T1 holds **only tasks with a run page**; every card shows
+its `NN-slug` run and a link to the page. Intents without a run page live on T5
+and are not tasks.
+
+- **Task first:** no code, design/architecture/design-system edit, tracked-file
+  command or review starts without a card. Reads, research and typos are exempt.
+- **One card per bounded run.** A new intent goes to T5; it becomes a card only
+  when its run page exists. A rejected run reopens the same card as the next run.
+  Runs are global `NN-slug` from `01` and each gets its own Paper page
+  `Run NN — NN-slug` with R1–R8.
+- **Gates:** T5 intent → Ready (run page from p-A-0, acceptance, template, links,
+  card on T1) → In progress (owner, analysis, baseline) → Review (S1–S6, brief,
+  reviewer ≠ author) → Done (S7, approved review, sync verified, closeout, R8
+  reconciled). Blocked is a tag. S1–S7 are scaffolded, filled continuously, and
+  never empty at Done. A T1 card without a run page/link is invalid.
+- **Stages:** S1 requirement/acceptance · S2 analysis/impact · S3 implementation
+  · S4 evidence/sync · S5 summary/decisions · S6 verification · S7 review/closeout.
+- **Review:** native DSH subagent first (`subagent` / `subagent_fork`); named
+  `self-audit` + Erik approval only when no independent child is available.
+  **No external CLI tier.** A parked child is not approval; fail closed.
+- **Delegation:** every delegated implement/test/review stage records the
+  five-part audit (action records in-run, main-agent verification, acceptance
+  decision, refresh handling, repair after verification).
+- **Agent teams/shared tasks:** DSH shared tasks are in-run work packets; they
+  appear as rows on R8, not as T1 cards. Paper is a checkpoint snapshot, never a
+  second live task board. Token/time is “not captured” unless a source exposes it.
+- **Scratch:** a run may have one lead scratch board and each child may have its
+  own (p-A-0 RT4/RT5). Scratch is freeform, not evidence, not reviewed, never
+  frozen. Children edit only their own scratch; the lead promotes findings into
+  S1–S7/R6. Archive with the run; never cite scratch as acceptance evidence.
+- **UI changes:** U-NN-nn with states, viewports, before/after, node IDs and run
+  ID; capture baseline, pre-review, post-repair, closeout.
+- **Sync:** every change names its p-2-0 screen, p-3-0 A row, p-4-0 D row and
+  docs/AGENTS impact on R5. Done requires zero linked rows; no visual delta is
+  explained, not assumed.
+- **Evidence:** by work type (code tests/typecheck; design captures/states;
+  architecture mapping/screenshot; docs links). No git yet: a “diff” is an
+  artifact manifest plus before/after.
+- **Freshness:** check column counts, statuses, reviewer, run page and Updated at
+  run start and closeout. Freeze accepted captures; no silent edits after Done.
+
+P0 corrections are in force: gate 3 is **Definition of Reviewable** (not Done);
+an intent without a run page stays on T5; a T1 card is invalid without its run
+page; T-002 is an intent until Run 05 is created; DoR/DoD waivers must be written.
+
+## Architecture blueprint
+
+The architecture blueprint and diagrams live on Paper page `p-3-0`
+("Architecture — DSH plugin/app"), not in this repo's Markdown. A5–A7 map the
+exact Effect, Effect UI, UI SDK and Alchemy Domain primitives/components in use.
+Use `.agents/skills/architecture-blueprint` and its bundled Paper helper for any
+architecture diagram or blueprint change. Do not create `ARCHITECTURE-*.md` or
+diagram sources in the repo; keep docs as links to Paper.
+
+## Conventions
+
+- Vendor pins over floating versions; update VENDOR.json with SHA-256 and verify.
+- Prefer an adapter package around each pre-release dependency.
+- UI SDK web components and @effect/ui-kit have disjoint roles; test focus and
+  dismissal paths where they meet.
+- Verify plugin changes with the provider tests and a headless DSH mount.
+- This repo is not a git repository yet; do not assume commits/PR workflows.

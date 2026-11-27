@@ -1,0 +1,111 @@
+{
+  "vendorVersion": 1,
+  "note": "Pinned upstream artifacts vendored under vendor/. Regenerate with: node scripts/vendor.mjs. Verify with: node scripts/vendor.mjs --verify.",
+  "entries": [
+    {
+      "id": "effect",
+      "name": "effect",
+      "version": "4.1.6",
+      "license": "MIT",
+      "source": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/effect/-/effect-4.1.6.tgz",
+        "sha256": "268a9117ef165e9b3c990a5982aa1e5b9a87a4cd9c8e9e71ceabf2f4c3906c9e"
+      },
+      "upstream": {
+        "repo": "https://github.com/Effect-TS/effect"
+      }
+    },
+    {
+      "id": "effect-ui",
+      "name": "@effect/ui",
+      "version": "0.0.0-snapshot.fb618d4",
+      "license": "MIT",
+      "source": {
+        "kind": "pkg-pr-new",
+        "url": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@fb618d45fb6d68ea269952c40e8ef84fa437a056",
+        "sha256": "318e21cf22481a2f0bfe5dba4dce16a9e9272b60b0131b3871211d22f957acdd"
+      },
+      "upstream": {
+        "repo": "https://github.com/Effect-TS/ui",
+        "commit": "fb618d45fb6d68ea269952c40e8ef84fa437a056",
+        "packageDir": "packages/ui"
+      }
+    },
+    {
+      "id": "effect-ui-kit",
+      "name": "@effect/ui-kit",
+      "version": "0.0.0-snapshot.fb618d4",
+      "license": "MIT",
+      "source": {
+        "kind": "pkg-pr-new",
+        "url": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@fb618d45fb6d68ea269952c40e8ef84fa437a056",
+        "sha256": "4b7eafcf3d52c4718ec521c45e232c1a8bcc284c31a485580f6d9a86e46ade67"
+      },
+      "upstream": {
+        "repo": "https://github.com/Effect-TS/ui",
+        "commit": "fb618d45fb6d68ea269952c40e8ef84fa437a056",
+        "packageDir": "packages/ui-kit"
+      }
+    },
+    {
+      "id": "effect-ui-devtools",
+      "name": "@effect/ui-devtools",
+      "version": "0.0.0-snapshot.fb618d4",
+      "license": "MIT",
+      "source": {
+        "kind": "pkg-pr-new",
+        "url": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@fb618d45fb6d68ea269952c40e8ef84fa437a056",
+        "sha256": "c9381bce24d2de463b2d59202eea35801fdd192c43cdc1442f549a80042d818a"
+      },
+      "upstream": {
+        "repo": "https://github.com/Effect-TS/ui",
+        "commit": "fb618d45fb6d68ea269952c40e8ef84fa437a056",
+        "packageDir": "packages/ui-devtools"
+      }
+    },
+    {
+      "id": "alchemy-domain",
+      "name": "@alchemy.run/domain",
+      "version": "2.0.0-beta.87",
+      "license": "Apache-2.0",
+      "source": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/@alchemy.run/domain/-/domain-2.0.0-beta.87.tgz",
+        "sha256": "f82ff25075f0ad8ea4f254a6ccfc1fc7e3bebf358372a2bef504ea41e48aeb53"
+      },
+      "upstream": {
+        "repo": "https://github.com/alchemy-run/alchemy",
+        "packageDir": "packages/domain"
+      }
+    },
+    {
+      "id": "ui-sdk-core",
+      "name": "@ui-sdk/core",
+      "version": "0.1.0-beta.17",
+      "license": "Apache-2.0",
+      "source": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/@ui-sdk/core/-/core-0.1.0-beta.17.tgz",
+        "sha256": "473e9767c29a20920eb3360bde2067ca5433546e606708b7f17400bed1b1da91"
+      },
+      "upstream": {
+        "repo": "https://github.com/vercel-labs/ui"
+      }
+    },
+    {
+      "id": "ui-sdk-web",
+      "name": "@ui-sdk/web",
+      "version": "0.1.0-beta.17",
+      "license": "Apache-2.0",
+      "source": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/@ui-sdk/web/-/web-0.1.0-beta.17.tgz",
+        "sha256": "6ea8bc92bf90487dbd49681ba8200c41edc7aaea364bf319a8eedbb13df989ba"
+      },
+      "upstream": {
+        "repo": "https://github.com/vercel-labs/ui"
+      }
+    }
+  ]
+}

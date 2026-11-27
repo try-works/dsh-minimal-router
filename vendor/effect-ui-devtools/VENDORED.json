@@ -1,0 +1,17 @@
+{
+ "name": "@effect/ui-devtools",
+ "version": "0.0.0-snapshot.fb618d4",
+ "license": "MIT",
+ "source": {
+  "kind": "pkg-pr-new",
+  "url": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@fb618d45fb6d68ea269952c40e8ef84fa437a056",
+  "sha256": "c9381bce24d2de463b2d59202eea35801fdd192c43cdc1442f549a80042d818a"
+ },
+ "upstream": {
+  "repo": "https://github.com/Effect-TS/ui",
+  "commit": "fb618d45fb6d68ea269952c40e8ef84fa437a056",
+  "packageDir": "packages/ui-devtools"
+ },
+ "vendoredAt": "2026-11-26T22:28:32.396Z",
+ "generator": "scripts/vendor.mjs"
+}
