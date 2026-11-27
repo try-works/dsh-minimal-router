@@ -83,6 +83,35 @@ export function apply(ctx, config = {}) {
     config.telemetry ??
     { kind: backendKind, read: (...args) => buildLocalRead()(...args) }
   const readTelemetry = typeof backend.read === "function" ? backend.read : backend
+  // The router must only pick local models the DSH provider actually exposes.
+  // oMLX serves more models than the profile configures; selecting one of those
+  // leaves the model switch pending and the turn never runs.
+  const catalogModels = new Set()
+  const refreshCatalog = async () => {
+    const llm = ctx.llm
+    if (llm === undefined || llm === null || typeof llm.listModels !== "function") return
+    try {
+      const models = await llm.listModels(localProvider)
+      if (!Array.isArray(models)) return
+      const next = new Set()
+      for (const model of models) {
+        if (typeof model?.id === "string" && model.id.length > 0) next.add(model.id)
+      }
+      catalogModels.clear()
+      for (const id of next) catalogModels.add(id)
+    } catch {
+      // A transient provider error keeps the previous catalog.
+    }
+  }
+  const filteredTelemetry = async (...args) => {
+    const snapshot = await readTelemetry(...args)
+    if (catalogModels.size === 0 || snapshot === null || typeof snapshot !== "object") return snapshot
+    const residents = Array.isArray(snapshot.residents)
+      ? snapshot.residents.filter((id) => catalogModels.has(id))
+      : snapshot.residents
+    return { ...snapshot, residents }
+  }
+  void refreshCatalog()
   const mapper = createRouteMapper({
     localProvider,
     localProviders: config.localProviders,
@@ -93,7 +122,7 @@ export function apply(ctx, config = {}) {
   const application = createRouteApplication({
     runtime,
     readPolicy: runtime.get,
-    readTelemetry,
+    readTelemetry: filteredTelemetry,
     fallbackPolicy: initialPolicy(),
     mapper,
     resolveAgent: (sessionId) => ctx.agents.get(sessionId),
@@ -122,6 +151,12 @@ export function apply(ctx, config = {}) {
     if (typeof ctx.effect === "function") {
       ctx.effect(() => () => clearInterval(interval), "router.telemetryPoll()")
     }
+  }
+
+  const catalogInterval = setInterval(() => void refreshCatalog(), 10000)
+  catalogInterval.unref?.()
+  if (typeof ctx.effect === "function") {
+    ctx.effect(() => () => clearInterval(catalogInterval), "router.catalogPoll()")
   }
 
   const routing = createRoutingController({
