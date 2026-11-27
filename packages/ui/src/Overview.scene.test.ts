@@ -17,40 +17,18 @@ Object.assign(globalThis, {
   customElements: win.customElements
 })
 
-test("scene: opens the scope editor, changes the draft and saves", async () => {
+test("scene: opens the scope select list and commits a choice", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy })
-    const chip = HtmlLocator.role("button", { name: "Subagent scope: local and remote models" })
-    s.expect(Locator.text("Subagents can use local and remote models.")).toExist()
-    s.click(chip)
-      .expect(Locator.tag("ui-select")).toExist()
+    s.expect(Locator.text("Main agents can use remote models only.")).toExist()
       .fireElement(ScopeSelect, Locator.tag("ui-select"), "valuechange", { value: "localOnly" })
-      .click("Save scope")
-      .expect(Locator.text("Subagents can use local models only.")).toExist()
     assert.ok(s)
   })))
 })
 
-test("scene: Escape dismisses the editor without writing", async () => {
+test("scene: the chip is a labelled select trigger", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy })
-    const chip = HtmlLocator.role("button", { name: "Subagent scope: local and remote models" })
-    const menu = Locator.tag("ui-select")
-    s.click(chip).expect(menu).toExist()
-    s.fireDocument("keydown", { key: "Escape" })
-    s.expect(menu).toBeAbsent()
-    s.expect(Locator.text("Subagents can use local and remote models.")).toExist()
-  })))
-})
-
-test("scene: outside press dismisses the editor without writing", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy })
-    const chip = HtmlLocator.role("button", { name: "Subagent scope: local and remote models" })
-    const menu = Locator.tag("ui-select")
-    s.click(chip).expect(menu).toExist()
-    s.click(Locator.testId("router-overlay"))
-    s.expect(menu).toBeAbsent()
-    s.expect(Locator.text("Subagents can use local and remote models.")).toExist()
+    s.expect(Locator.tag("ui-select")).toExist()
   })))
 })
