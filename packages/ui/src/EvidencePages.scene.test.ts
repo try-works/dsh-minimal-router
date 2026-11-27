@@ -47,7 +47,7 @@ test("scene: models shows the local+remote catalog and the selected-model card",
 test("scene: models renders remote policy rows when telemetry is empty", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(ModelsPage, { payload: fixtureEmptyModelsPayload() })
-    s.expect(Locator.text("0 resident · 2 remote")).toExist()
+    s.expect(Locator.text("2 remote")).toExist()
     s.expect(Locator.text("0 of 2")).toExist()
     s.expect(Locator.text("DeepSeek 4.1 Flash")).toExist()
     s.expect(Locator.text("main · remote")).toExist()

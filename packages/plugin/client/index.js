@@ -46621,13 +46621,6 @@ var PageCss = `
 }
 `;
 var Styles = (h3) => h3.el("style").children(PageCss);
-var TitleRow = (h3, title, meta, note) => h3.div.class("router-title-row").children(
-  h3.div.class("router-title-left").children(
-    h3.div.class("router-title").children(title),
-    h3.div.class("router-title-meta").children(meta)
-  ),
-  h3.div.class("router-title-note").children(note)
-);
 var Kpis = (h3, items) => h3.div.class("router-kpis").children(
   ...items.map(
     (item) => h3.div.class("router-kpi").children(
@@ -46855,12 +46848,6 @@ var ModelsPage = Html_exports.component({
     const waiting = snapshot2?.activity.waitingRequests ?? 0;
     return h3.section.class("router-page").children(
       Styles(h3),
-      TitleRow(
-        h3,
-        "Models",
-        `${localCount} resident \xB7 ${remoteCount} remote`,
-        "read-only"
-      ),
       Kpis(h3, [
         {
           label: "Pool",
