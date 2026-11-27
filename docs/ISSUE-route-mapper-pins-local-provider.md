@@ -91,3 +91,12 @@ non-omlx provider the session is currently on" — which includes other local pr
 - The live profile was unblocked by removing `@dsh-local-router/plugin` from
   `~/.dsh/profiles/desktop/package.json` `dsh.profile.bundles` (backup
   `package.json.bak-2026-11-27T14-57-01-390Z`). Re-add it with the fix before re-testing live.
+
+## Status
+
+**Fixed** in `e6b84fc`. `DEFAULT_LOCAL_PROVIDERS` now includes `omlx`, `mtplx`,
+`mtplx-inkling` and `lamq`; `map()` and `captureRemote()` use `isLocalProvider()`
+instead of a single `localProvider` comparison; `cordis.patch.yml` pins
+`remoteProvider: deepseek-official` / `remoteModel: deepseek-v4-pro`. Two regression
+tests cover the non-omlx local-provider case; full suite 182/182. The desktop profile
+has not been re-enabled (still on backup) pending a live re-test.
