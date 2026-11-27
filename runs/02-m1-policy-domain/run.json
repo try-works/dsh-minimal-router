@@ -10,9 +10,11 @@
     "pageId": "p-C-0",
     "pageName": "Run 02 — 02-m1-policy-domain",
     "boards": {
+      "R0": "F1X-0",
       "R1": "EZ0-0",
       "R2": "EZZ-0",
       "R6": "F0U-0",
+      "R6b": "F55-0",
       "R7c": "F1N-0",
       "T1": "EYR-0"
     }
@@ -160,9 +162,9 @@
     "reviewer": "run-reviewer",
     "reviewerVerdict": "approve",
     "reviewerEvidence": [
-      "16/16 tests, both typechecks, run-state valid at f6be2bf",
-      "Clean tree; branch coverage and non-finite floor verified",
-      "Paper R1/R2 synced; no UI so R7c not applicable"
+      "REV-01 revise at b43139c",
+      "REV-02 approve at f6be2bf",
+      "R6 F0U-0"
     ],
     "userApproval": "pending"
   },
@@ -185,6 +187,200 @@
     "Architecture blueprint p-3-0 has no Policy/PolicyView row yet; record an A5/A7 delta or explicit no-delta on R5 before Done.",
     "Observability baseline waived for M1 pure domain aggregate; revisit at host integration (M2).",
     "Independent reviewer APPROVE at f6be2bf; Erik approval pending.",
-    "R7c F1N-0 explicitly records no UI in Run 02; no fake screenshots."
+    "R7c F1N-0 explicitly records no UI in Run 02; no fake screenshots.",
+    "R0 F1X-0 maps R-02-01..09 to code/tests/reviews; R6b F55-0 lists REV-01 REVISE and REV-02 APPROVE."
+  ],
+  "requirements": [
+    {
+      "id": "R-02-01",
+      "text": "Policy aggregate identity/state with initial policy and PolicyId",
+      "implementation": [
+        "packages/domain/src/Policy.aggregate.ts#PolicyId",
+        "#PolicySchema",
+        "#initialPolicy",
+        "#Policy"
+      ],
+      "tests": [
+        "Policy.aggregate.test.ts — all seven stories exercise initial state/rev"
+      ],
+      "reviews": [
+        "REV-01",
+        "REV-02"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-02-02",
+      "text": "SetSubagentScope command emits SubagentScopeChanged; no-op emits nothing",
+      "implementation": [
+        "Policy.aggregate.ts#SetSubagentScope",
+        "#SubagentScopeChanged",
+        "#decide.SetSubagentScope"
+      ],
+      "tests": [
+        "Policy.aggregate.test.ts — subagent scope change and no-op"
+      ],
+      "reviews": [
+        "REV-01",
+        "REV-02"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-02-03",
+      "text": "SetMainScope command emits MainScopeChanged; no-op emits nothing",
+      "implementation": [
+        "Policy.aggregate.ts#SetMainScope",
+        "#MainScopeChanged",
+        "#decide.SetMainScope"
+      ],
+      "tests": [
+        "Policy.aggregate.test.ts — main scope change and no-op"
+      ],
+      "reviews": [
+        "REV-01",
+        "REV-02"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-02-04",
+      "text": "SetFloorTps accepts finite integer 0-100; FloorOutOfRange otherwise; no-op emits nothing",
+      "implementation": [
+        "Policy.aggregate.ts#SetFloorTps",
+        "#FloorChanged",
+        "#FloorOutOfRange",
+        "#validFloor",
+        "#decide.SetFloorTps"
+      ],
+      "tests": [
+        "Policy.aggregate.test.ts — floor change commits, view folds, rev advances",
+        "Policy.aggregate.test.ts — floor boundaries 0 and 100 are accepted",
+        "Policy.aggregate.test.ts — floor -1, 101 and NaN are rejected without state change",
+        "Policy.aggregate.test.ts — floor no-op commits nothing and keeps rev"
+      ],
+      "reviews": [
+        "REV-01",
+        "REV-02"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-02-05",
+      "text": "SetModels updates main/advisory models, supports advisoryModel null, no-op emits nothing",
+      "implementation": [
+        "Policy.aggregate.ts#SetModels",
+        "#ModelsChanged",
+        "#decide.SetModels"
+      ],
+      "tests": [
+        "Policy.aggregate.test.ts — models change, advisory null, and no-op"
+      ],
+      "reviews": [
+        "REV-01",
+        "REV-02"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-02-06",
+      "text": "PolicyView folds all four events with one shared apply and rev increments",
+      "implementation": [
+        "Policy.aggregate.ts#PolicyView",
+        "#apply",
+        "#RouterModel"
+      ],
+      "tests": [
+        "Policy.aggregate.test.ts — view assertions in floor/main/subagent/models stories"
+      ],
+      "reviews": [
+        "REV-01",
+        "REV-02"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-02-07",
+      "text": "Floor and headroom rules (50 tps boundary, 3/2/1 slots)",
+      "implementation": [
+        "packages/domain/src/policy-rules.ts#floorAllowsLocal",
+        "#shouldEscalate",
+        "#headroomCeiling"
+      ],
+      "tests": [
+        "policy-rules.test.ts — floor boundary",
+        "policy-rules.test.ts — headroom ceiling"
+      ],
+      "reviews": [
+        "REV-02"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-02-08",
+      "text": "Paper run page, T1 card, R6 review and R7c no-UI record are linked and current",
+      "implementation": [
+        "Paper p-C-0 R1 EZ0-0",
+        "Paper p-C-0 R2 EZZ-0",
+        "Paper p-C-0 R6 F0U-0",
+        "Paper p-C-0 R7c F1N-0",
+        "Paper T1 T-003 EYR-0"
+      ],
+      "tests": [
+        "node scripts/run-state.mjs runs/02-m1-policy-domain/run.json"
+      ],
+      "reviews": [
+        "REV-02"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "R-02-09",
+      "text": "Run 02 has no UI; R7c records not applicable instead of fake captures",
+      "implementation": [
+        "Paper p-C-0 R7c F1N-0"
+      ],
+      "tests": [
+        "no UI acceptance for this run"
+      ],
+      "reviews": [
+        "REV-02"
+      ],
+      "status": "covered"
+    }
+  ],
+  "reviews": [
+    {
+      "reviewer": "run-reviewer",
+      "scope": "Domain aggregate, commands, events, view, tests, Paper/run-state; independent",
+      "verdict": "revise",
+      "date": "2026-11-27",
+      "commit": "b43139c",
+      "findings": [
+        "Missing SetMainScope/SetModels and no-op/boundary coverage",
+        "NaN floor accepted",
+        "Duplicate view/aggregate folds",
+        "R1 stale, R1-R8 claim false, architecture/observability unrecorded"
+      ],
+      "repairs": [
+        "Expanded Story coverage to 7 aggregate stories; 16/16 suite",
+        "Floor guard finite/integer 0-100",
+        "Shared apply and initialPolicy",
+        "R1 synced, R6/R7c added, architecture no-delta + observability waiver recorded"
+      ]
+    },
+    {
+      "reviewer": "run-reviewer",
+      "scope": "Re-review of repairs at f6be2bf; independent",
+      "verdict": "approve",
+      "date": "2026-11-27",
+      "commit": "f6be2bf",
+      "findings": [
+        "16/16 tests, typechecks, clean tree, run-state valid",
+        "All prior findings closed or explicitly waived",
+        "Erik approval remains separate"
+      ],
+      "repairs": []
+    }
   ]
 }

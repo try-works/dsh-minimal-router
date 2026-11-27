@@ -200,6 +200,102 @@
       "items": {
         "type": "string"
       }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "implementation",
+          "tests",
+          "reviews",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "implementation": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tests": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "covered",
+              "partial",
+              "uncovered"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "reviewer",
+          "scope",
+          "verdict",
+          "date",
+          "commit"
+        ],
+        "properties": {
+          "reviewer": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "approve",
+              "revise",
+              "invalid",
+              "pending"
+            ]
+          },
+          "date": {
+            "type": "string"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "repairs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "additionalProperties": false
