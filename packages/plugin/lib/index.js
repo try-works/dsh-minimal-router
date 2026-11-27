@@ -1,27 +1,31 @@
 // @dsh-local-router/plugin — DSH host cordis plugin entry.
 //
-// Registers the policy API, ledger and router_route tools, and a DSH
-// agent/pre-step observer that writes one routing-decision ledger row per step.
+// Registers the policy API, ledger and router_route tools, and applies routing
+// decisions to DSH model selection using only existing DSH APIs:
 //
-// Pre-step limitation (verified against the DSH 0.2.2-rc.5 bundle): the loop
-// captures modelSelection and resolves the step's tools/context before it
-// dispatches agent/pre-step; PreStepDecision can only reject or replace
-// messages, and agent/request throws on a provider/model/effort change. The
-// hook therefore records the decision but cannot select the current step's
-// model. See packages/plugin/lib/routing.js and the run report.
+//   agent/status(running)   -> select a turn-level route before turn/start
+//   session/event(turn/start)-> resolve ctx.agents.get(session.id), persist turn
+//   agent/inbox/claimed      -> select before pre-step reads modelSelection
+//   agent/pre-step           -> write one row; deferred fallback for next step
 //
+// session/event turn/start itself cannot append model/selection: the Session
+// append is still publishing, and a selection append would be reentrant. This
+// exact limitation is recorded in packages/plugin/lib/route-application.js.
 // The client slot bundle (client/index.js) is a separate web module and stays
 // intact.
 
 import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
-import { createPreStepHandler, createRoutingController } from "./routing.js"
+import { createRoutingController } from "./routing.js"
+import { createRouteApplication, createRouteMapper } from "./route-application.js"
 import { createOmlxTelemetry, DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
 
 export const name = "router"
-export const inject = ["tools"]
+export const inject = ["tools", "agents"]
 
 export function apply(ctx, config = {}) {
   const runtime = createRouterRuntime(config.policy ?? initialPolicy())
+  const localProvider =
+    config.localProvider ?? process.env.DSH_ROUTER_LOCAL_PROVIDER ?? "omlx"
   const telemetry =
     config.telemetry ??
     createOmlxTelemetry({
@@ -34,10 +38,44 @@ export function apply(ctx, config = {}) {
       timeoutMs: config.timeoutMs,
       retries: config.retries
     })
+  const mapper = createRouteMapper({
+    localProvider,
+    remoteProvider: config.remoteProvider,
+    remoteModel: config.remoteModel,
+    remoteReasoningEffort: config.remoteReasoningEffort
+  })
+  const application = createRouteApplication({
+    runtime,
+    readPolicy: runtime.get,
+    readTelemetry: telemetry,
+    fallbackPolicy: initialPolicy(),
+    mapper,
+    resolveAgent: (sessionId) => ctx.agents.get(sessionId),
+    now: config.now,
+    newId: config.newId,
+    logger: ctx.logger,
+    cacheMaxAgeMs: config.cacheMaxAgeMs
+  })
+  if (config.telemetrySnapshot !== undefined) {
+    application.primeTelemetry(config.telemetrySnapshot)
+  }
+  void application.refreshTelemetry()
+
+  if (config.poll !== false) {
+    const interval = setInterval(
+      () => void application.refreshTelemetry(),
+      typeof config.pollIntervalMs === "number" ? config.pollIntervalMs : 2000
+    )
+    interval.unref?.()
+    if (typeof ctx.effect === "function") {
+      ctx.effect(() => () => clearInterval(interval), "router.telemetryPoll()")
+    }
+  }
+
   const routing = createRoutingController({
     runtime,
     readTelemetry: telemetry,
-    fallbackPolicy: runtime.get(),
+    fallbackPolicy: initialPolicy(),
     now: config.now,
     newId: config.newId,
     logger: ctx.logger
@@ -47,5 +85,10 @@ export function apply(ctx, config = {}) {
   ctx.tools.register(definitions.router_policy)
   ctx.tools.register(definitions.router_ledger)
   ctx.tools.register(definitions.router_route)
-  ctx.on("agent/pre-step", createPreStepHandler({ routing, logger: ctx.logger }))
+  ctx.on("agent/status", application.handleStatus)
+  ctx.on("session/event", application.handleTurnStart)
+  ctx.on("session/disposed", application.handleSessionDisposed)
+  ctx.on("agent/inbox/claimed", application.handleClaimed)
+  ctx.on("agent/pre-step", application.handlePreStep)
+  return application
 }

@@ -1,13 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { createRouterRuntime, initialPolicy } from "./host.js"
-import {
-  createPreStepHandler,
-  createRoutingController,
-  decide,
-  MIN_HEADROOM_RATIO,
-  PRE_STEP_LIMITATION
-} from "./routing.js"
+import { createRoutingController, decide, MIN_HEADROOM_RATIO } from "./routing.js"
 
 const policy = (overrides = {}) => ({ ...initialPolicy(), ...overrides })
 
@@ -109,7 +103,7 @@ test("routing host: healthy telemetry selects local and writes one ledger row", 
     contextTokens: 1234,
     surface: "pre-step",
     applied: false,
-    limitation: PRE_STEP_LIMITATION
+    limitation: "selection is fixed before pre-step"
   })
 
   assert.equal(result.ok, true)
@@ -152,7 +146,7 @@ test("routing host: healthy telemetry selects local and writes one ledger row", 
       step: 3,
       applied: false,
       surface: "pre-step",
-      limitation: PRE_STEP_LIMITATION,
+      limitation: "selection is fixed before pre-step",
       at: "2026-11-27T09:00:00.000Z",
       latencyMs: 0,
       contextTokens: 1234,
@@ -273,85 +267,4 @@ test("routing host: every decision writes exactly one row", async () => {
   await controller.route({ requestId: "two" })
   const rows = runtime.list().rows
   assert.deepEqual(rows.map((row) => row.requestId), ["two", "one"])
-})
-
-test("routing host: pre-step records one row and returns the original decision", async () => {
-  const { runtime, controller, counts } = create()
-  const nextDecision = { kind: "enter", messages: [] }
-  let nextCalls = 0
-  const handler = createPreStepHandler({ routing: controller })
-  const payload = {
-    agent: { id: "agent-1", session: { id: "session-1" } },
-    messages: [],
-    turn: 4,
-    step: 2,
-    signal: new AbortController().signal,
-    modelSelection: { provider: "deepseek-official", model: "deepseek-flash" }
-  }
-
-  const returned = await handler(payload, async () => {
-    nextCalls += 1
-    return nextDecision
-  })
-
-  assert.equal(returned, nextDecision)
-  assert.equal(nextCalls, 1)
-  assert.deepEqual(counts(), { policyReads: 1, telemetryReads: 1 })
-
-  const rows = runtime.list().rows
-  assert.equal(rows.length, 1)
-  assert.equal(rows[0].requestId, "session-1:4:2")
-  assert.equal(rows[0].turn, 4)
-  assert.equal(rows[0].step, 2)
-  assert.equal(rows[0].surface, "pre-step")
-  assert.equal(rows[0].applied, false)
-  assert.equal(rows[0].limitation, PRE_STEP_LIMITATION)
-})
-
-test("routing host: pre-step reject and abort write nothing", async () => {
-  const { runtime, controller } = create()
-  const handler = createPreStepHandler({ routing: controller })
-  const reject = { kind: "reject" }
-  const payload = {
-    agent: { id: "agent-1", session: { id: "session-1" } },
-    turn: 1,
-    step: 1,
-    signal: new AbortController().signal
-  }
-
-  assert.equal(await handler(payload, async () => reject), reject)
-  assert.equal(runtime.list().rows.length, 0)
-
-  const abortedController = new AbortController()
-  abortedController.abort()
-  const enter = { kind: "enter", messages: [] }
-  const abortedPayload = { ...payload, signal: abortedController.signal }
-  assert.equal(await handler(abortedPayload, async () => enter), enter)
-  assert.equal(runtime.list().rows.length, 0)
-})
-
-test("routing host: unexpected routing failure does not break the step", async () => {
-  const warnings = []
-  const handler = createPreStepHandler({
-    routing: {
-      route: async () => {
-        throw new Error("unexpected")
-      }
-    },
-    logger: { warn: (message) => warnings.push(message) }
-  })
-  const decision = { kind: "enter", messages: [] }
-  const returned = await handler(
-    {
-      agent: { id: "agent-1", session: { id: "session-1" } },
-      turn: 1,
-      step: 1,
-      signal: new AbortController().signal
-    },
-    async () => decision
-  )
-
-  assert.equal(returned, decision)
-  assert.equal(warnings.length, 1)
-  assert.match(warnings[0], /unexpected/)
 })

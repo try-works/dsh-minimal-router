@@ -23,78 +23,137 @@ const snapshot = {
   device: { chipName: "Apple M3 Ultra", memoryGb: 512, gpuCores: 80 }
 }
 
+const makeAgent = () => {
+  let current = { provider: "deepseek-official", model: "deepseek-v4-pro" }
+  const calls = []
+  return {
+    id: "session-1",
+    session: { id: "session-1", header: { origin: "subagent" } },
+    model: {
+      current: () => ({ ...current }),
+      select: (selection) => {
+        calls.push({ ...selection })
+        current = { ...selection }
+      }
+    },
+    calls
+  }
+}
+
 const createContext = () => {
   const tools = []
   const hooks = []
   const warnings = []
+  const agents = new Map()
+  const effects = []
   const ctx = {
     tools: { register: (definition) => tools.push(definition) },
+    agents: { get: (sessionId) => agents.get(sessionId) },
     on: (event, handler) => hooks.push({ event, handler }),
+    effect: (callback, label) => effects.push({ callback, label }),
     logger: { warn: (message) => warnings.push(message) }
   }
-  return { ctx, tools, hooks, warnings }
+  return { ctx, tools, hooks, warnings, agents, effects }
 }
 
-test("host plugin: registers three tools and one pre-step hook", () => {
+const applyPlugin = (ctx, options = {}) =>
+  apply(ctx, {
+    telemetry: async () => snapshot,
+    telemetrySnapshot: snapshot,
+    poll: false,
+    now: () => new Date("2026-11-27T09:00:00.000Z"),
+    newId: () => "row-" + Math.random().toString(36).slice(2, 8),
+    ...options
+  })
+
+test("host plugin: registers three tools and the five route-application hooks", () => {
   const { ctx, tools, hooks } = createContext()
-  apply(ctx, { telemetry: async () => snapshot })
+  applyPlugin(ctx)
 
   assert.equal(name, "router")
-  assert.deepEqual(inject, ["tools"])
+  assert.deepEqual(inject, ["tools", "agents"])
   assert.deepEqual(
     tools.map((tool) => tool.name),
     ["router_policy", "router_ledger", "router_route"]
   )
-  assert.deepEqual(hooks.map((hook) => hook.event), ["agent/pre-step"])
+  assert.deepEqual(
+    hooks.map((hook) => hook.event),
+    [
+      "agent/status",
+      "session/event",
+      "session/disposed",
+      "agent/inbox/claimed",
+      "agent/pre-step"
+    ]
+  )
 })
 
-test("host plugin: pre-step hook writes one decision row and keeps the decision", async () => {
-  const { ctx, tools, hooks } = createContext()
-  apply(ctx, {
-    telemetry: async () => snapshot,
-    now: () => new Date("2026-11-27T09:00:00.000Z"),
-    newId: () => "row-1"
-  })
+
+test("host plugin: localProvider config maps the local decision to that provider", () => {
+  const { ctx, hooks, agents } = createContext()
+  const agent = makeAgent()
+  agents.set("session-1", agent)
+  applyPlugin(ctx, { localProvider: "custom-local" })
+
+  hooks.find((hook) => hook.event === "agent/status").handler({ agent, status: "running" })
+  assert.deepEqual(agent.calls, [{ provider: "custom-local", model: "local-a" }])
+})
+
+test("host plugin: status selects before turn/start and pre-step writes one applied row", async () => {
+  const { ctx, tools, hooks, agents } = createContext()
+  const agent = makeAgent()
+  agents.set("session-1", agent)
+  applyPlugin(ctx)
+
+  const status = hooks.find((hook) => hook.event === "agent/status")
+  const sessionEvent = hooks.find((hook) => hook.event === "session/event")
+  const preStep = hooks.find((hook) => hook.event === "agent/pre-step")
+
+  status.handler({ agent, status: "running" })
+  assert.deepEqual(agent.calls, [{ provider: "omlx", model: "local-a" }], "agent/status selects before turn/start")
+
+  sessionEvent.handler(
+    { id: "session-1" },
+    { type: "turn/start", data: { turn: 1 } }
+  )
+  assert.equal(agent.calls.length, 1, "turn/start does not append reentrantly")
 
   const nextDecision = { kind: "enter", messages: [] }
-  const returned = await hooks[0].handler(
+  const returned = await preStep.handler(
     {
-      agent: { id: "agent-1", session: { id: "session-1" } },
+      agent,
       messages: [],
       turn: 1,
       step: 1,
       signal: new AbortController().signal,
-      modelSelection: { provider: "deepseek-official", model: "deepseek-flash" }
+      modelSelection: agent.model.current()
     },
     async () => nextDecision
   )
-
   assert.equal(returned, nextDecision)
+
   const ledger = tools.find((tool) => tool.name === "router_ledger")
   const listed = await ledger.execute({ action: "list" })
   assert.equal(listed.rows.length, 1)
-  assert.equal(listed.rows[0].requestId, "session-1:1:1")
+  assert.equal(listed.rows[0].requestId, "session-1:1")
   assert.equal(listed.rows[0].decision, "local")
   assert.equal(listed.rows[0].model, "local-a")
-  assert.equal(listed.rows[0].gate, "floor")
-  assert.equal(listed.rows[0].policyRev, 1)
-  assert.equal(listed.rows[0].surface, "pre-step")
-  assert.equal(listed.rows[0].applied, false)
+  assert.equal(listed.rows[0].selectedModel, "local-a")
+  assert.equal(listed.rows[0].provider, "omlx")
+  assert.equal(listed.rows[0].applied, true)
+  assert.equal(listed.rows[0].appliedBy, "agent/status")
+  assert.equal(listed.rows[0].surface, "agent/status")
 })
 
 test("host plugin: router_route returns the decision and row for the calling agent", async () => {
   const { ctx, tools } = createContext()
-  apply(ctx, {
-    telemetry: async () => snapshot,
-    now: () => new Date("2026-11-27T09:00:00.000Z"),
-    newId: () => "row-tool"
-  })
+  applyPlugin(ctx)
 
   const route = tools.find((tool) => tool.name === "router_route")
   const result = await route.execute(
     { turn: 2, step: 3, contextTokens: 900 },
     {
-      agent: { id: "agent-1", session: { id: "session-1" } },
+      agent: makeAgent(),
       callId: "call-1",
       signal: new AbortController().signal
     }
@@ -108,5 +167,6 @@ test("host plugin: router_route returns the decision and row for the calling age
   assert.equal(result.row.step, 3)
   assert.equal(result.row.contextTokens, 900)
   assert.equal(result.row.surface, "router_route")
+  assert.equal(result.row.applied, false)
   assert.match(result.row.limitation, /router_route reports the decision/)
 })

@@ -10,9 +10,6 @@ export const GATES = ["scope", "residency", "headroom", "floor", "fallback"]
 export const PRESSURE_LEVELS = ["ok", "soft", "hard"]
 export const MIN_HEADROOM_RATIO = 0.15
 
-export const PRE_STEP_LIMITATION =
-  "DSH fixes provider/model selection before agent/pre-step; the decision is recorded but cannot be applied to the current step"
-
 export const ROUTER_ROUTE_LIMITATION =
   "router_route reports the decision; DSH fixes the step's provider/model before pre-step, so the tool cannot change the current step's model"
 
@@ -119,6 +116,9 @@ export const decide = (policy, telemetry) => {
   return remoteDecision(policy, "fallback", "telemetry unavailable; using the remote model", null)
 }
 
+export const policyForScope = (policy, scope) =>
+  scope === "main" ? { ...policy, subagentScope: policy.mainScope } : policy
+
 const DEFAULT_FALLBACK_POLICY = {
   subagentScope: "localAndRemote",
   mainScope: "remoteOnly",
@@ -128,7 +128,7 @@ const DEFAULT_FALLBACK_POLICY = {
   rev: 1
 }
 
-const isPolicy = (policy) =>
+export const isPolicy = (policy) =>
   policy !== null &&
   typeof policy === "object" &&
   SCOPES.includes(policy.subagentScope) &&
@@ -139,7 +139,7 @@ const isPolicy = (policy) =>
   typeof policy.rev === "number" &&
   Number.isFinite(policy.rev)
 
-const isTelemetry = (telemetry) =>
+export const isTelemetry = (telemetry) =>
   telemetry !== null &&
   typeof telemetry === "object" &&
   (telemetry.observedTps === null ||
@@ -177,6 +177,74 @@ const telemetrySummary = (telemetry) =>
       }
 
 /**
+ * Build one ledger row for a decision. Optional fields are omitted when absent
+ * so an older row shape stays valid.
+ */
+export const buildDecisionRow = (fields) => {
+  const row = {
+    id: fields.id,
+    requestId: fields.requestId,
+    omlxRequestId: fields.omlxRequestId ?? null,
+    agentId: fields.agentId ?? null,
+    decision: fields.decision.target,
+    model: fields.decision.model,
+    reason: fields.decision.reason,
+    contextTokens:
+      typeof fields.contextTokens === "number" && Number.isFinite(fields.contextTokens)
+        ? fields.contextTokens
+        : 0,
+    floorTps: fields.decision.floorTps,
+    latencyMs:
+      typeof fields.latencyMs === "number" && Number.isFinite(fields.latencyMs)
+        ? Math.max(0, fields.latencyMs)
+        : 0,
+    at: fields.at,
+    gate: fields.decision.gate,
+    scope: fields.decision.scope,
+    policyRev: fields.decision.policyRev,
+    applied: fields.applied === true,
+    surface: fields.surface
+  }
+  if (fields.limitation !== undefined && fields.limitation !== null) row.limitation = fields.limitation
+  if (fields.deferredTo !== undefined && fields.deferredTo !== null) row.deferredTo = fields.deferredTo
+  if (fields.appliedBy !== undefined && fields.appliedBy !== null) row.appliedBy = fields.appliedBy
+  if (fields.provider !== undefined && fields.provider !== null) row.provider = fields.provider
+  if (fields.selectedModel !== undefined && fields.selectedModel !== null) {
+    row.selectedModel = fields.selectedModel
+  }
+  if (typeof fields.turn === "number") row.turn = fields.turn
+  if (typeof fields.step === "number") row.step = fields.step
+  return row
+}
+
+/** Record a row through the host ledger runtime without throwing. */
+export const recordDecision = (runtime, row) => {
+  try {
+    const result = runtime.record(row)
+    if (result !== null && typeof result === "object" && result.invalid === true) {
+      return {
+        ok: false,
+        error: {
+          code: "LEDGER_WRITE_FAILED",
+          field: result.field,
+          value: result.value,
+          message: `ledger rejected decision row field "${result.field}"`
+        }
+      }
+    }
+    return { ok: true, error: null }
+  } catch (error) {
+    return {
+      ok: false,
+      error: {
+        code: "LEDGER_WRITE_FAILED",
+        message: error instanceof Error ? error.message : String(error)
+      }
+    }
+  }
+}
+
+/**
  * Route one step and write exactly one ledger row through the existing host
  * ledger runtime. Telemetry and policy failures always produce an explicit
  * remote fallback plus a row. A ledger failure returns the decision and a typed
@@ -194,32 +262,6 @@ export const createRoutingController = (options = {}) => {
   const newId = options.newId ?? defaultNewId
   const logger = options.logger
 
-  const recordRow = (row) => {
-    try {
-      const result = runtime.record(row)
-      if (result !== null && typeof result === "object" && result.invalid === true) {
-        return {
-          ok: false,
-          error: {
-            code: "LEDGER_WRITE_FAILED",
-            field: result.field,
-            value: result.value,
-            message: `ledger rejected decision row field "${result.field}"`
-          }
-        }
-      }
-      return { ok: true, error: null }
-    } catch (error) {
-      return {
-        ok: false,
-        error: {
-          code: "LEDGER_WRITE_FAILED",
-          message: error instanceof Error ? error.message : String(error)
-        }
-      }
-    }
-  }
-
   const route = async (input = {}) => {
     const startedAt = now().getTime()
     let policy = null
@@ -235,9 +277,13 @@ export const createRoutingController = (options = {}) => {
     let telemetry = null
     let telemetryError = null
     let decision
+    const scope = input.scope === "main" ? "main" : "subagent"
 
     if (policyError !== null) {
-      const base = isPolicy(fallbackPolicy) ? fallbackPolicy : DEFAULT_FALLBACK_POLICY
+      const base = policyForScope(
+        isPolicy(fallbackPolicy) ? fallbackPolicy : DEFAULT_FALLBACK_POLICY,
+        scope
+      )
       decision = {
         ...decide(base, null),
         gate: "fallback",
@@ -246,36 +292,39 @@ export const createRoutingController = (options = {}) => {
           `policy read failed (${errorInfo(policyError).message}); falling back to remote ${base.mainModel}`
         )
       }
-    } else if (policy.subagentScope === "remoteOnly") {
-      // Scope answers before any local evidence is read.
-      decision = decide(policy, null)
     } else {
-      if (readTelemetry !== undefined) {
-        try {
-          const candidate = await readTelemetry({ signal: input.signal })
-          if (candidate === null || candidate === undefined) {
-            telemetry = null
-          } else if (isTelemetry(candidate)) {
-            telemetry = candidate
-          } else {
-            telemetryError = new Error("invalid telemetry snapshot")
-          }
-        } catch (error) {
-          telemetryError = error
-        }
-      }
-
-      if (telemetryError !== null) {
-        const info = errorInfo(telemetryError)
-        decision = {
-          ...decide(policy, null),
-          reason: withLocalOnlySuffix(
-            policy,
-            `telemetry unavailable (${info.kind ?? info.name}: ${info.message}); falling back to remote ${policy.mainModel}`
-          )
-        }
+      const activePolicy = policyForScope(policy, scope)
+      if (activePolicy.subagentScope === "remoteOnly") {
+        // Scope answers before any local evidence is read.
+        decision = decide(activePolicy, null)
       } else {
-        decision = decide(policy, telemetry)
+        if (readTelemetry !== undefined) {
+          try {
+            const candidate = await readTelemetry({ signal: input.signal })
+            if (candidate === null || candidate === undefined) {
+              telemetry = null
+            } else if (isTelemetry(candidate)) {
+              telemetry = candidate
+            } else {
+              telemetryError = new Error("invalid telemetry snapshot")
+            }
+          } catch (error) {
+            telemetryError = error
+          }
+        }
+
+        if (telemetryError !== null) {
+          const info = errorInfo(telemetryError)
+          decision = {
+            ...decide(activePolicy, null),
+            reason: withLocalOnlySuffix(
+              activePolicy,
+              `telemetry unavailable (${info.kind ?? info.name}: ${info.message}); falling back to remote ${activePolicy.mainModel}`
+            )
+          }
+        } else {
+          decision = decide(activePolicy, telemetry)
+        }
       }
     }
 
@@ -285,31 +334,26 @@ export const createRoutingController = (options = {}) => {
         ? input.requestId
         : `${input.agentId ?? "agent"}:${input.turn ?? "?"}:${input.step ?? "?"}:${decision.gate}`
 
-    const row = {
+    const row = buildDecisionRow({
       id: newId(),
       requestId,
-      omlxRequestId: input.omlxRequestId ?? null,
-      agentId: input.agentId ?? null,
-      decision: decision.target,
-      model: decision.model,
-      reason: decision.reason,
-      contextTokens:
-        typeof input.contextTokens === "number" && Number.isFinite(input.contextTokens)
-          ? input.contextTokens
-          : 0,
-      floorTps: decision.floorTps,
+      omlxRequestId: input.omlxRequestId,
+      agentId: input.agentId,
+      decision,
+      contextTokens: input.contextTokens,
       latencyMs,
       at: now().toISOString(),
-      gate: decision.gate,
-      policyRev: decision.policyRev,
+      turn: input.turn,
+      step: input.step,
       applied: input.applied === true,
       surface: input.surface ?? "router_route",
-      limitation: input.limitation ?? ROUTER_ROUTE_LIMITATION
-    }
-    if (typeof input.turn === "number") row.turn = input.turn
-    if (typeof input.step === "number") row.step = input.step
+      limitation: input.limitation ?? ROUTER_ROUTE_LIMITATION,
+      deferredTo: input.deferredTo ?? "next-step",
+      appliedBy: input.appliedBy,
+      provider: input.provider
+    })
 
-    const ledger = recordRow(row)
+    const ledger = recordDecision(runtime, row)
     if (!ledger.ok && logger !== undefined && typeof logger.warn === "function") {
       logger.warn(`router ledger write failed: ${ledger.error.message}`)
     }
@@ -327,47 +371,4 @@ export const createRoutingController = (options = {}) => {
   }
 
   return { route }
-}
-
-/**
- * DSH agent/pre-step adapter. Model selection is already frozen by the loop,
- * so the hook records one decision + ledger row and returns the original
- * decision unchanged. It never edits messages and never breaks the agent.
- */
-export const createPreStepHandler = (options = {}) => {
-  const routing = options.routing
-  const logger = options.logger
-  return async (payload, next) => {
-    const decision = await next()
-    if (decision.kind === "reject" || payload.signal?.aborted === true) return decision
-
-    const agent = payload.agent
-    const sessionId = agent?.session?.id ?? agent?.session?.header?.id ?? null
-    const agentId = agent?.id ?? null
-    const turn = payload.turn
-    const step = payload.step
-    const requestId = `${sessionId ?? agentId ?? "agent"}:${turn}:${step}`
-
-    try {
-      const result = await routing.route({
-        requestId,
-        agentId,
-        turn,
-        step,
-        contextTokens: 0,
-        surface: "pre-step",
-        applied: false,
-        limitation: PRE_STEP_LIMITATION,
-        signal: payload.signal
-      })
-      if (result.ledgerError !== null && result.ledgerError !== undefined && typeof logger?.warn === "function") {
-        logger.warn(`router pre-step ledger write failed: ${result.ledgerError.message}`)
-      }
-    } catch (error) {
-      if (typeof logger?.warn === "function") {
-        logger.warn(`router pre-step routing failed: ${error instanceof Error ? error.message : String(error)}`)
-      }
-    }
-    return decision
-  }
 }

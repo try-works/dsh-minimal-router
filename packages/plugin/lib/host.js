@@ -9,7 +9,7 @@
 import { GATES, ROUTER_ROUTE_LIMITATION } from "./routing.js"
 
 export const SCOPES = ["localAndRemote", "localOnly", "remoteOnly"]
-export const SURFACES = ["pre-step", "router_route"]
+export const SURFACES = ["pre-step", "router_route", "agent/status", "agent/inbox/claimed", "turn/start"]
 export const MAIN_SCOPES = ["localAndRemote", "remoteOnly"]
 export const DECISIONS = ["local", "remote"]
 export const PATCH_KEYS = ["subagentScope", "mainScope", "floorTps", "mainModel", "advisoryModel"]
@@ -83,7 +83,7 @@ export function createRouterRuntime(initial = initialPolicy()) {
     for (const key of ["contextTokens", "floorTps", "latencyMs"]) {
       if (typeof row[key] !== "number" || !Number.isFinite(row[key])) return { field: key, value: row[key] }
     }
-    for (const key of ["gate", "surface", "limitation"]) {
+    for (const key of ["gate", "scope", "surface", "limitation", "deferredTo", "appliedBy", "provider", "selectedModel"]) {
       if (row[key] !== undefined && typeof row[key] !== "string") return { field: key, value: row[key] }
     }
     for (const key of ["turn", "step", "policyRev"]) {
@@ -95,6 +95,9 @@ export function createRouterRuntime(initial = initialPolicy()) {
       return { field: "applied", value: row.applied }
     }
     if (row.gate !== undefined && !GATES.includes(row.gate)) return { field: "gate", value: row.gate }
+    if (row.scope !== undefined && !["localAndRemote", "localOnly", "remoteOnly"].includes(row.scope)) {
+      return { field: "scope", value: row.scope }
+    }
     if (row.surface !== undefined && !SURFACES.includes(row.surface)) {
       return { field: "surface", value: row.surface }
     }
@@ -213,7 +216,7 @@ export function createToolDefinitions(runtime, options = {}) {
       "A row requires id, requestId, omlxRequestId (string|null), agentId (string|null), " +
       "decision (local|remote), model, reason, contextTokens, floorTps, latencyMs (numbers) and " +
       "at (ISO timestamp string). Decision rows also carry gate (scope|residency|headroom|floor|fallback), " +
-      "policyRev, turn, step, applied, surface (pre-step|router_route) and an optional limitation string.",
+      "scope, policyRev, turn, step, applied, surface, and optional deferredTo/appliedBy/provider/selectedModel/limitation strings.",
     parameters: {
       type: "object",
       properties: {
@@ -238,12 +241,17 @@ export function createToolDefinitions(runtime, options = {}) {
             latencyMs: { type: "number" },
             at: { type: "string" },
             gate: { type: "string", enum: GATES },
+            scope: { type: "string", enum: ["localAndRemote", "localOnly", "remoteOnly"] },
             policyRev: { type: "integer", minimum: 0 },
             turn: { type: "integer", minimum: 0 },
             step: { type: "integer", minimum: 0 },
             applied: { type: "boolean" },
             surface: { type: "string", enum: SURFACES },
-            limitation: { type: "string" }
+            limitation: { type: "string" },
+            deferredTo: { type: "string" },
+            appliedBy: { type: "string" },
+            provider: { type: "string" },
+            selectedModel: { type: "string" }
           },
           required: ["id", "requestId", "omlxRequestId", "agentId", "decision", "model", "reason", "contextTokens", "floorTps", "latencyMs", "at"]
         }
@@ -347,6 +355,7 @@ export function createToolDefinitions(runtime, options = {}) {
         const result = await routing.route({
           requestId,
           agentId,
+          scope: agent?.session?.header?.origin === "subagent" ? "subagent" : "main",
           turn: args.turn,
           step: args.step,
           contextTokens: args.contextTokens,

@@ -26,12 +26,17 @@ test("ledger: decision rows preserve gate, policyRev, turn/step and application 
   const decisionRow: LedgerRow = {
     ...row,
     gate: "floor",
+    scope: "localAndRemote",
     policyRev: 3,
     turn: 2,
     step: 4,
     applied: false,
     surface: "pre-step",
-    limitation: "selection is fixed before pre-step"
+    limitation: "selection is fixed before pre-step",
+    deferredTo: "next-step",
+    appliedBy: "agent/pre-step",
+    provider: "omlx",
+    selectedModel: "local-a"
   }
   assert.deepEqual(decodeLedgerRow(decisionRow), decisionRow)
   assert.throws(() => decodeLedgerRow({ ...decisionRow, gate: "speed" }))

@@ -123,12 +123,17 @@ test("host ledger: decision fields persist and are validated", async () => {
   const decisionRow = {
     ...row("decision"),
     gate: "floor",
+    scope: "localAndRemote",
     policyRev: 3,
     turn: 2,
     step: 4,
     applied: false,
     surface: "pre-step",
-    limitation: "selection is fixed before pre-step"
+    limitation: "selection is fixed before pre-step",
+    deferredTo: "next-step",
+    appliedBy: "agent/pre-step",
+    provider: "omlx",
+    selectedModel: "local-a"
   }
 
   const rec = await defs.router_ledger.execute({ action: "record", row: decisionRow })
@@ -137,21 +142,31 @@ test("host ledger: decision fields persist and are validated", async () => {
   assert.deepEqual(
     {
       gate: listed.rows[0].gate,
+      scope: listed.rows[0].scope,
       policyRev: listed.rows[0].policyRev,
       turn: listed.rows[0].turn,
       step: listed.rows[0].step,
       applied: listed.rows[0].applied,
       surface: listed.rows[0].surface,
-      limitation: listed.rows[0].limitation
+      limitation: listed.rows[0].limitation,
+      deferredTo: listed.rows[0].deferredTo,
+      appliedBy: listed.rows[0].appliedBy,
+      provider: listed.rows[0].provider,
+      selectedModel: listed.rows[0].selectedModel
     },
     {
       gate: "floor",
+      scope: "localAndRemote",
       policyRev: 3,
       turn: 2,
       step: 4,
       applied: false,
       surface: "pre-step",
-      limitation: "selection is fixed before pre-step"
+      limitation: "selection is fixed before pre-step",
+      deferredTo: "next-step",
+      appliedBy: "agent/pre-step",
+      provider: "omlx",
+      selectedModel: "local-a"
     }
   )
 
@@ -159,7 +174,9 @@ test("host ledger: decision fields persist and are validated", async () => {
     { ...decisionRow, gate: "speed" },
     { ...decisionRow, policyRev: 1.5 },
     { ...decisionRow, applied: "no" },
-    { ...decisionRow, surface: "unknown" }
+    { ...decisionRow, surface: "unknown" },
+    { ...decisionRow, provider: 42 },
+    { ...decisionRow, selectedModel: false }
   ]) {
     const rejected = await defs.router_ledger.execute({ action: "record", row: invalid })
     assert.equal(rejected.ok, false)
