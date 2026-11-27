@@ -18,6 +18,21 @@ for (const [stage, value] of Object.entries(run.stages ?? {})) {
     if (!itemStatuses.includes(todo.status)) errors.push(stage + "/" + todo.id + ": invalid status")
   }
 }
+if (run.specVersion === 2) {
+  for (const req of run.requirements ?? []) {
+    for (const key of ["description","acceptance","phases"]) {
+      if (req[key] === undefined || (Array.isArray(req[key]) && req[key].length === 0)) errors.push((req.id ?? "requirement") + ": " + key + " required")
+    }
+    for (const phase of req.phases ?? []) {
+      if (!phase.tasks || phase.tasks.length === 0) errors.push((req.id ?? "requirement") + "/" + (phase.id ?? "phase") + ": tasks required")
+      for (const task of phase.tasks ?? []) {
+        if (!task.tdd?.red?.length || !task.tdd?.green?.length || !task.tdd?.refactor?.length) errors.push((req.id ?? "requirement") + "/" + (task.id ?? "task") + ": tdd required")
+        if (!task.verification?.length) errors.push((req.id ?? "requirement") + "/" + (task.id ?? "task") + ": verification required")
+      }
+    }
+  }
+}
+
 if (Array.isArray(run.requirements)) {
   for (const req of run.requirements) {
     if (!req.id || !req.text) errors.push("requirement id/text required")

@@ -457,7 +457,48 @@ These are mandatory. Each came from a real failure or gap:
 12. **Agent teams are the workflow.** Do not use anonymous one-off work for
     implement/verify/review. Each stage has a named owner, model route and evidence.
 
-## 21. Closeout checklist
+## 21. Requirement specifications
+
+A requirement is a complete spec, not a noun. Write it before Ready and keep it
+current through closeout. One requirement has:
+
+### Identity and intent
+- `id` (`R-NN-01`), title, description, rationale, priority
+  (`must|should|could`), owner.
+- `dependencies`, `outOfScope`, `risks`.
+
+### Acceptance
+Given/When/Then statements or equally testable assertions. Every acceptance item
+must be provable by a named test or verification step.
+
+### Discrete phases and tasks
+`phases[]` — ordered, independently reviewable slices. Each has an id, name,
+status and `tasks[]`.
+Each task has: id, description, role/model owner, status, files/symbols, and its
+own TDD block:
+
+```json
+"tdd": { "red": ["test name + assertion"], "green": ["smallest implementation"], "refactor": ["cleanup"] }
+```
+
+No requirement is Ready if it has no phases, no tasks, or a task has no red test
+and verification step.
+
+### Verification
+`verification` — unit/integration/separate-instance steps, exact commands,
+expected results, verifier role and model. Unit tests alone do not close it.
+
+### Paper and JSON
+- Paper: **R1c · Requirement spec — R-NN-xx** — one board per requirement with
+  intent/acceptance, phases+tasks, TDD per task, verification, risks/out-of-scope.
+- R0 links each requirement to its R1c board.
+- `runs/<run>/run.json` carries the same structure under `requirements[]`.
+- `runs/requirement-template.json` is the canonical example.
+
+A run is not Reviewable if any requirement lacks its R1c spec or the equivalent
+JSON fields.
+
+## 22. Closeout checklist
 
 Run this after Erik explicitly approves, before saying "closed":
 
@@ -473,7 +514,7 @@ Run this after Erik explicitly approves, before saying "closed":
 
 A status badge alone is not a closeout. The checklist is the closeout.
 
-## 22. Adoption state
+## 23. Adoption state
 
 - Runs **01–03** have exercised live UI, traceability, TDD plans, implementation
   summaries, separate-instance verification and model-routed agents.

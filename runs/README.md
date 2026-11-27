@@ -37,3 +37,14 @@ passing separate-instance verification.
 `agents[]` records name, role, provider/model, reasoning effort, stage,
 continuable and status. R8 mirrors it. Verifier and reviewer are separate agents
 from the author; reuse them for repairs.
+## Comprehensive requirement specs
+
+New runs set `specVersion: 2` and each requirement carries:
+
+- title/description/rationale/priority
+- acceptance (Given/When/Then)
+- dependencies/outOfScope/risks
+- phases[] with tasks[]; every task has role, status, TDD (red/green/refactor) and verification
+- verification, implementationSummary, reviews, coverage
+
+See `runs/requirement-template.json`. Paper mirrors each requirement on **R1c**.

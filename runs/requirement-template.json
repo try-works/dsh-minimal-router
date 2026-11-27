@@ -1,0 +1,70 @@
+{
+  "specVersion": 2,
+  "run": "NN-example",
+  "requirement": {
+    "id": "R-NN-01",
+    "title": "Short imperative title",
+    "description": "What must be true and why; include the user/agent outcome.",
+    "rationale": "Why this exists.",
+    "priority": "must",
+    "acceptance": [
+      "Given ..., when ..., then ...",
+      "Given ..., when ... invalid ..., then typed rejection and no state change."
+    ],
+    "dependencies": [
+      "R-NN-00 or external prerequisite"
+    ],
+    "outOfScope": [
+      "Explicitly not delivered here"
+    ],
+    "risks": [
+      "Named risk + mitigation"
+    ],
+    "phases": [
+      {
+        "id": "P1",
+        "name": "Red test + contract",
+        "status": "pending",
+        "tasks": [
+          {
+            "id": "P1-T1",
+            "description": "Write failing test for the behavior",
+            "role": "implementer",
+            "status": "pending",
+            "tdd": {
+              "red": [
+                "test file/name — assertion that fails"
+              ],
+              "green": [
+                "smallest implementation file/symbol"
+              ],
+              "refactor": [
+                "cleanup without behavior change"
+              ]
+            },
+            "verification": [
+              "node --test path",
+              "expected exit 0"
+            ]
+          }
+        ]
+      }
+    ],
+    "tdd": {
+      "red": [
+        "aggregate test/assertion"
+      ],
+      "green": [
+        "module/symbol"
+      ],
+      "refactor": [
+        "cleanup"
+      ]
+    },
+    "verification": [
+      "unit test",
+      "separate DSH instance command/action",
+      "expected result"
+    ]
+  }
+}
