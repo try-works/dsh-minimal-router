@@ -16,7 +16,7 @@
 
 import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
 import { createRoutingController } from "./routing.js"
-import { createRouteApplication, createRouteMapper } from "./route-application.js"
+import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } from "./route-application.js"
 import { createLocalBackend } from "./backend.js"
 import { DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
 import {
@@ -133,10 +133,15 @@ export function apply(ctx, config = {}) {
   const configuredRemoteModels =
     Array.isArray(config.remoteModels) && config.remoteModels.length > 0 ? config.remoteModels : null
   let remoteModels = configuredRemoteModels ?? []
+  // Every known local provider: the routed local provider, the profile's local
+  // providers, and the built-in local set (omlx/mtplx/mtplx-inkling/lamq). A
+  // provider in this set is never a remote model source.
   const localProviderIds = new Set(
-    [localProvider, ...(Array.isArray(config.localProviders) ? config.localProviders : [])].filter(
-      (p) => typeof p === "string" && p.length > 0
-    )
+    [
+      localProvider,
+      ...DEFAULT_LOCAL_PROVIDERS,
+      ...(Array.isArray(config.localProviders) ? config.localProviders : [])
+    ].filter((p) => typeof p === "string" && p.length > 0)
   )
   const pinnedRemoteModel = typeof config.remoteModel === "string" ? config.remoteModel : ""
   const enumerateRemoteModels = async () => {
