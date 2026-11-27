@@ -20,7 +20,8 @@
       "T1": "FRF-0",
       "R0": "FRO-0",
       "R8": "FRP-0",
-      "R7c": "FRQ-0"
+      "R7c": "FRQ-0",
+      "R2d": "FUL-0"
     }
   },
   "acceptance": [
@@ -846,7 +847,7 @@
       "model": "deepseek-v4-pro",
       "stage": "S1 specs",
       "continuable": true,
-      "status": "planned"
+      "status": "running"
     },
     {
       "name": "run4-implementer",
@@ -897,5 +898,17 @@
   "notes": [
     "Goal goal-d89d7663-958a-4042-8022-e3fe4a258361 created for Run 04.",
     "SpecVersion 3 requirements with architecture/UI/stack and phases/tasks/TDD."
+  ],
+  "stageAudits": [
+    {
+      "stage": "S1",
+      "author": "lead",
+      "auditor": "run4-planner",
+      "verdict": "pending",
+      "findings": [],
+      "repairRound": 1,
+      "status": "open",
+      "note": "Audit requirement specs before S2."
+    }
   ]
 }

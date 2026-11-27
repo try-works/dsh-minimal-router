@@ -140,6 +140,9 @@ setup pages are **Process 01–04** (archived reference, not runs).
   provider/model routes: planner, implementer, verifier, reviewer, ui-reviewer
   (see WORKFLOW §19). Record the roster on R8 and `agents[]` in run.json. Reuse the
   same verifier/reviewer for repairs; verifier/reviewer never self-approve.
+- **Stage audit-repair:** every stage has a lead audit of the subagent artifact,
+  findings, a repair round with the same subagent, and a closed re-audit. Record
+  `stageAudits[]` and R2d. No audit = stage/run not reviewable.
 - **Paper MCP:** the desktop profile exposes the Paper Desktop MCP server as
   `paper` (`mcp__paper__*`). Root and subagents verify it before Paper work.
   Missing tools are P0: fix the profile entry/restart, never a temp script.

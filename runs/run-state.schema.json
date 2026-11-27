@@ -641,6 +641,62 @@
         2,
         3
       ]
+    },
+    "stageAudits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "stage",
+          "author",
+          "auditor",
+          "verdict",
+          "findings",
+          "repairRound",
+          "status"
+        ],
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "auditor": {
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "pass",
+              "revise",
+              "pending"
+            ]
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "repairRound": {
+            "type": "integer"
+          },
+          "commit": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "repairing",
+              "closed"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "additionalProperties": false

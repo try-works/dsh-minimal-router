@@ -526,7 +526,29 @@ Run this after Erik explicitly approves, before saying "closed":
 
 A status badge alone is not a closeout. The checklist is the closeout.
 
-## 23. Adoption state
+## 23. Stage audit-repair loop
+
+Every stage S1–S7 has an audit-repair loop split between the lead and a subagent.
+No stage closes on the author's claim.
+
+1. **Subagent artifact** — implementer/verifier/reviewer produces the stage artifact
+   and evidence.
+2. **Lead audit** — the lead independently inspects files, commands, Paper and run
+   state; records a verdict and findings.
+3. **Repair** — findings go back to the same continuable subagent (or the lead when
+   the lead authored the artifact); the subagent repairs and reports.
+4. **Lead re-audit** — the lead re-checks; a stage closes only with a closed audit.
+5. **Record** — `stageAudits[]` in run.json and **R2d · Stage audit log** in Paper:
+   stage, author, auditor, verdict, findings, repair round, commit, closed.
+
+S1 specs authored by the lead must be audited by a planner subagent. S3
+implementation is authored by the implementer and audited by the lead. S6
+verification is authored by the verifier and audited by the lead. S7 review is
+authored by the reviewer and audited by the lead; Erik approval is still separate.
+A stage without a closed audit is not complete; a run without the audit log is not
+Reviewable.
+
+## 24. Adoption state
 
 - Runs **01–03** have exercised live UI, traceability, TDD plans, implementation
   summaries, separate-instance verification and model-routed agents.
