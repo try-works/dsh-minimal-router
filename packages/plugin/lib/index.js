@@ -176,11 +176,28 @@ export function apply(ctx, config = {}) {
     }
   }
   const registerRouterProvider = (llm) => {
-    if (llm === undefined || llm === null || typeof llm.registerAdapter !== "function") return
+    if (llm === undefined || llm === null || typeof llm.registerAdapter !== "function") {
+      ctx.logger?.warn?.("[router] llm.registerAdapter unavailable; Router/Auto not registered")
+      return
+    }
+    const sentinel = () => {
+      throw new Error("Router/Auto is a routing sentinel; the router selects a real model before dispatch")
+    }
+    const adapter = {
+      providerInfo: (provider) => ({ id: provider, name: "Router" }),
+      providerRetryPolicy: () => undefined,
+      imageRequestPricing: () => undefined,
+      imageRequestTarget: sentinel,
+      listModels: async () => [{ provider: "router", id: "auto", name: "Auto" }],
+      resolveModel: async (provider, model) => ({ provider, id: model, name: "Auto" }),
+      prepareCall: async () => sentinel(),
+      stream: async function* () {
+        sentinel()
+      }
+    }
     try {
-      llm.registerAdapter([{ id: "router", name: "Router" }], {
-        listModels: async () => [{ id: "auto", name: "Auto" }]
-      })
+      llm.registerAdapter([{ id: "router", name: "Router" }], adapter)
+      ctx.logger?.info?.("[router] Router/Auto provider registered")
     } catch (error) {
       ctx.logger?.warn?.("[router] router provider registration failed: " + (error instanceof Error ? error.message : String(error)))
     }
