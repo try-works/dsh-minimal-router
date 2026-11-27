@@ -481,8 +481,8 @@
         "lib/routing.test.js"
       ],
       "reviews": [],
-      "status": "blocked",
-      "note": "Pre-step records decision; DSH PreStepDecision has no model field and selection is captured before hook. R-04-03 acceptance not met."
+      "status": "partial",
+      "note": "B route mapping applies selection; verifier pending."
     },
     {
       "id": "R-04-04",
@@ -821,7 +821,7 @@
       ]
     },
     "S3": {
-      "status": "blocked",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
@@ -837,7 +837,7 @@
           "id": "S3-3",
           "text": "Implement host hook, ledger writer and fallback",
           "status": "done",
-          "note": "Host pre-step computes/records but cannot apply selection; R-04-03 acceptance unmet due DSH PreStepDecision gap."
+          "note": "B route mapping implemented at f107fa0; F1 mainScope fixed."
         }
       ]
     },
@@ -870,12 +870,12 @@
       ]
     },
     "S6": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S6-1",
           "text": "Separate DSH instance verification",
-          "status": "pending"
+          "status": "in_progress"
         }
       ]
     },
@@ -924,7 +924,8 @@
       "evidence": [
         "b946b7f",
         "e664195",
-        "105/105"
+        "f107fa0",
+        "121/121"
       ]
     },
     {
@@ -934,7 +935,7 @@
       "model": "deepseek-flash",
       "stage": "S6",
       "continuable": true,
-      "status": "planned"
+      "status": "running"
     },
     {
       "name": "run4-reviewer",
@@ -995,15 +996,12 @@
       "stage": "S3",
       "author": "run4-implementer",
       "auditor": "lead",
-      "verdict": "revise",
-      "findings": [
-        "R-04-03: host pre-step can record but cannot apply model selection; DSH PreStepDecision only reject/enter",
-        "R-04-04/05 implemented and tested"
-      ],
-      "repairRound": 1,
-      "commit": "e664195",
-      "status": "open",
-      "note": "Lead audit: 105/105 tests + typecheck. Blocked by DSH model-selection gap, not repair."
+      "verdict": "pass",
+      "findings": [],
+      "repairRound": 2,
+      "commit": "f107fa0",
+      "status": "closed",
+      "note": "Lead audit: 121/121 tests, typecheck, scope fix."
     }
   ],
   "stateMachines": [
@@ -1114,7 +1112,9 @@
       "summary": "DSH 0.2.2-rc.5 agent/pre-step cannot change provider/model; selection captured before hook; PreStepDecision has no model field.",
       "needed": "DSH model-selection hook/API or policy→DSH route mapping before step preparation; Erik decision on waiver/redesign.",
       "paperBoard": "G33-0",
-      "screenshot": "docs/assets/runs/04-m2-host-routing/decisions/open-decisions.png"
+      "screenshot": "docs/assets/runs/04-m2-host-routing/decisions/open-decisions.png",
+      "status": "resolved",
+      "resolution": "B implemented at f107fa0; verifier rerun."
     }
   ],
   "decisions": [
@@ -1130,7 +1130,10 @@
       ],
       "consequences": "R-04-03 remains unmet; R-04-01/02/04/05 can be verified independently.",
       "paperBoard": "G33-0",
-      "screenshot": "docs/assets/runs/04-m2-host-routing/decisions/open-decisions.png"
+      "screenshot": "docs/assets/runs/04-m2-host-routing/decisions/open-decisions.png",
+      "selected": "B",
+      "selectedAt": "2026-11-27",
+      "status": "implemented"
     }
   ]
 }
