@@ -76,9 +76,10 @@ sidebar. The client half registers these surfaces through DSH's client slot syst
 | Settings section — Router | `settings.section` | `router`, order 70 | Router operational defaults; no backend config |
 
 The Router page keeps the five-statement sentence and tabs (Overview / Models /
-Routing / Activity / **Engine**). Engine is a nav tab, not a sidebar entry or a
-separate main page; it owns backend adapter config (oMLX now, mtplx/mlx-serve
-later). Settings are reached from the DSH Settings dialog, not from a page tab. The full design is in
+Routing / Activity / **Engine**). Models shows local and remote models; Engine
+shows only local engine models and engine information/configuration. Engine is a
+nav tab, not a sidebar entry or a separate main page. Settings are reached from the
+DSH Settings dialog, not from a page tab. The full design is in
 [DSH-UI.md](./DSH-UI.md); the Paper page is
 https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-2-0 .
 
@@ -167,5 +168,5 @@ agent tools ────┘        │
   Story/Scene tests.
 - **M1** domain + policy API + ledger writer; agent tools.
 - **M2** plugin host routing (model selection at step preparation) with real oMLX data.
-- **M3** Models, Routing, Activity pages; Settings + verification handshake.
+- **M3** Models (local+remote), Engine (local engine config), Routing, Activity pages; Settings + verification handshake.
 - **M4** Alchemy deploy path (optional), packaging, install into the desktop profile.

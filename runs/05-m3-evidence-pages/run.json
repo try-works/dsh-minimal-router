@@ -27,7 +27,11 @@
         "engine390": "HIS-0",
         "engineTab": "HKR-0",
         "states": "HMQ-0",
-        "routingDesktop": "I03-0"
+        "routingDesktop": "I03-0",
+        "engineMerged": "I7D-0",
+        "models": "ILZ-0",
+        "engine": "HKR-0",
+        "engineMergedSuperseded": "I7D-0"
       }
     },
     "t1Card": "GHS-0"
@@ -38,13 +42,13 @@
     "Activity tab matches D7 with filters, KPIs and joined ledger rows.",
     "All tabs consume one backend-agnostic evidence contract.",
     "Story/Scene tests and live DSH captures for each tab.",
-    "Engine is the fifth nav tab in the Router page; no sidebar Engine entry."
+    "Models shows local and remote models; Engine shows only local engine models and engine info."
   ],
   "requirements": [
     {
       "id": "R-05-01",
       "title": "Models evidence page (D5)",
-      "description": "Models tab: backend status, pool KPIs, resident model table and selected-model detail, with loading/empty/error states.",
+      "description": "Models tab: backend status, pool KPIs, resident model table and selected-model detail, with loading/empty/error states. Models displays both local and remote models; Engine only local engine models/info.",
       "rationale": "Operators need to see what the local pool and policy actually selected.",
       "priority": "must",
       "acceptance": [
@@ -81,7 +85,7 @@
       "ui": {
         "status": "changed",
         "screens": [
-          "p-2-0 D5"
+          "run page HUI-0 (Models local+remote)"
         ],
         "components": [
           "Effect UI page",
@@ -198,8 +202,7 @@
       "implementationSummary": [],
       "tests": [],
       "reviews": [],
-      "status": "blocked",
-      "note": "Paper UI design REVISE; no code allowed until design approved."
+      "status": "pending"
     },
     {
       "id": "R-05-02",
@@ -679,59 +682,54 @@
     },
     {
       "id": "R-05-05",
-      "title": "Engine backend configuration",
-      "description": "Engine tab in the Router nav bar for local backend adapter configuration (oMLX current): kind, endpoint, auth, model discovery/default, health/test, save/reset. Not a sidebar entry.",
-      "rationale": "Backend configuration is not routing policy; Router must stay policy/evidence only.",
+      "title": "Engine local backend configuration",
+      "description": "Fifth nav tab for the local engine only: adapter kind, endpoint, auth, model discovery/default, health/test, save/reset. Models tab shows all local and remote models separately.",
+      "rationale": "Engine config is not routing policy and not the all-model catalog.",
       "priority": "must",
       "acceptance": [
-        "Engine is the fifth nav tab, not sidebar/settings",
-        "oMLX current; mtplx/mlx-serve future",
-        "endpoint/auth/models/health/test/save",
-        "no policy fields; masked secret",
+        "Engine fifth nav tab, not sidebar/settings",
+        "local engine only; adapter kind/endpoint/auth/health/test/save",
+        "engine models/defaults",
+        "no remote catalog rows; no policy fields",
         "1440/390 + healthy/error states"
       ],
       "dependencies": [
         "R-05-04 evidence contract",
-        "E1 p-2-0",
         "backend adapter"
       ],
       "outOfScope": [
-        "new backend implementation beyond oMLX",
-        "Router policy changes"
+        "remote model catalog",
+        "policy changes"
       ],
       "risks": [
         "secret exposure",
         "adapter-specific fields leaking",
-        "duplicate settings",
-        "config migration"
+        "duplication with Models"
       ],
       "architecture": {
         "status": "changed",
         "changes": [
-          "New Engine nav tab",
-          "Backend config service",
-          "Router Settings reduced to ledger/retention/poll"
+          "Engine fifth tab, local-only config",
+          "Router Models remains separate all-model catalog"
         ],
         "paperRows": [
-          "p-2-0 E1"
+          "run page I7D? superseded"
         ],
         "notes": []
       },
       "ui": {
         "status": "changed",
         "screens": [
-          "p-2-0 E1b"
+          "run page HKR-0 (Engine config)"
         ],
         "components": [
           "Effect UI config form",
-          "UI SDK status/select"
+          "UI SDK status"
         ],
         "states": [
-          "loading",
           "healthy",
           "test-failed",
           "saving",
-          "saved",
           "error"
         ],
         "viewports": [
@@ -739,8 +737,7 @@
           "390x844"
         ],
         "captures": [
-          "docs/assets/runs/05-m3-evidence-pages/ui/engine-1440.png",
-          "docs/assets/runs/05-m3-evidence-pages/ui/engine-390.png"
+          "docs/assets/runs/05-m3-evidence-pages/ui/engine-1440.png"
         ]
       },
       "stack": {
@@ -763,12 +760,12 @@
       "phases": [
         {
           "id": "P1",
-          "name": "Config schema + route",
+          "name": "Config contract + UI",
           "status": "pending",
           "tasks": [
             {
               "id": "P1-T1",
-              "description": "Config contract, masking, endpoint validation",
+              "description": "Local engine config, mask, health",
               "role": "implementer",
               "status": "pending",
               "tdd": {
@@ -776,42 +773,16 @@
                   "engine-config.test — decode/mask"
                 ],
                 "green": [
-                  "config schema/service"
+                  "Engine page"
                 ],
                 "refactor": [
                   "single config mapper"
                 ]
               },
               "verification": [
-                "node --test engine-config.test"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "P2",
-          "name": "Engine UI + states",
-          "status": "pending",
-          "tasks": [
-            {
-              "id": "P2-T1",
-              "description": "E1 layout, healthy/error/test, 390",
-              "role": "implementer",
-              "status": "pending",
-              "tdd": {
-                "red": [
-                  "Scene — healthy/error/390"
-                ],
-                "green": [
-                  "Engine page"
-                ],
-                "refactor": [
-                  "shared form shell"
-                ]
-              },
-              "verification": [
+                "node --test engine-config.test",
                 "Story/Scene",
-                "separate dsh web 1440/390"
+                "dsh web 1440/390"
               ]
             }
           ]
@@ -819,28 +790,25 @@
       ],
       "tdd": {
         "red": [
-          "config/mask tests",
-          "Scene states"
+          "config/mask tests"
         ],
         "green": [
-          "config service + Engine page"
+          "Engine page"
         ],
         "refactor": [
-          "shared mapper"
+          "single mapper"
         ]
       },
       "verification": [
         "unit",
         "Story/Scene",
-        "separate dsh web 1440/390",
-        "Router has no backend config"
+        "separate dsh web 1440/390"
       ],
       "implementation": [],
       "implementationSummary": [],
       "tests": [],
       "reviews": [],
-      "status": "pending",
-      "note": "Correction: Engine is a nav tab, not separate main page."
+      "status": "pending"
     }
   ],
   "analysis": {
@@ -1157,7 +1125,9 @@
     "UI design gate caught 13 issues; premature UI code reverted to /tmp spike; no implementation until design APPROVE.",
     "INC-05-01: canonical p-2-0 contaminated by design subagent; UI code reverted; restore required.",
     "Erik waived canonical restore; canonical frozen; run-page designs become implementation source.",
-    "Routing v3 redefined from S3: current decision + gate table + escapes + ceiling + limits + provenance. Pending UI review."
+    "Routing v3 redefined from S3: current decision + gate table + escapes + ceiling + limits + provenance. Pending UI review.",
+    "Models merged into Engine (fourth tab) 2026-11-27; R-05-05 merged into R-05-01.",
+    "Models stays separate (local+remote) and Engine is local-only; merged experiment superseded."
   ],
   "stateMachines": [
     {
@@ -1226,7 +1196,9 @@
       "ledger 24h",
       "adapter snapshot",
       "router constant"
-    ]
+    ],
+    "engineMerged": "superseded",
+    "modelsTabRemoved": false
   },
   "blockers": [
     {

@@ -45,12 +45,12 @@ spec per page. The standalone page keeps its own artboards unchanged.
 | D2 · Editing the speed floor | screen state | Anchored floor editor over Overview |
 | D3 · Picking the main model | screen state | Model picker with speed and floor note |
 | D4 · Subagent scope | screen state | Local/remote scope menu |
-| D5 · Router inside DSH — Models | screen | Pool KPIs, model table, selected-model detail |
+| D5 · Router inside DSH — Models | screen | All models, local and remote: pool KPIs, state/role table, selected-model detail |
 | D6a · Routing — bands | screen | Decision order, escapes, ceiling by context |
 | D6b · Routing — continuous | screen | Continuous ceiling for the current call |
 | D7 · Router inside DSH — Activity | screen | Filters, KPIs, joined ledger rows, record strip |
 | D8 · Router inside DSH — Settings | screen | Router operational defaults (ledger/retention/poll); no backend connection config |
-| E1 · Engine tab inside DSH — backend configuration | screen | Fifth nav tab in the Router page: adapter kind, endpoint, auth, models, health; oMLX now |
+| E1 · Engine tab inside DSH | screen | Fifth nav tab: local engine only — adapter kind, endpoint/auth/health, engine models, engine info; oMLX now |
 | S1–S5 · Specs | spec | Layout, regions, interaction, states, endpoint, sources, derived, polling, failure, contract and acceptance per page |
 
 The two Routing artboards keep the open D2 decision visible: bands (06a) and
@@ -60,14 +60,16 @@ continuous (06b) are alternatives, not two states of one page.
 
 - No page title or eyebrow: the page opens on the tab row. Tabs are Overview,
   Models, Routing, Activity, **Engine**, with health/refresh/gear at the right.
+  Models shows local and remote models; Engine shows only local engine models and
+  engine information.
 - Tabs replace the standalone workspace sidebar. Shortcuts 1–4 inside the page;
   ⌘R opens Router from anywhere; /router is the deep link.
 - Overview: the five-statement Story UX sentence, then Routing (floor slider),
   Headroom, and Recent decisions. Same content as the standalone Overview,
   without the router's own sidebar.
-- Engine (fifth tab in the Router nav bar, not a sidebar entry): backend kind,
-  endpoint, auth, model discovery, health, default model and connection test. oMLX
-  is the current adapter; mtplx/mlx-serve are later adapters. No routing policy here.
+- Engine (fifth tab in the Router nav bar, not a sidebar entry): local engine only —
+  backend kind, endpoint, auth, model discovery, health, default model and connection
+  test. Models is a separate tab showing local and remote models.
 - Router Settings (DSH Settings → Router): ledger directory, retention, poll
   interval, Reset / Save. Backend endpoint/auth/model config is not here.
 - No "Settings" item in the Router page tabs; settings live in DSH Settings, reached

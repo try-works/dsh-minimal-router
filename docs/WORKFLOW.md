@@ -242,9 +242,9 @@ not approved.
 ### Surface ownership
 
 - **Router** owns policy, evidence and applied decisions.
-- **Engine** is the fifth tab in the Router nav bar, not a sidebar entry and not
-  Router Settings. It owns backend adapter config: kind, endpoint, auth, models,
-  health, defaults.
+- **Engine** is the fourth tab in the Router nav bar, not a sidebar entry and not
+  Router Settings. Models merged into Engine. It owns backend adapter config and the
+  live pool: kind, endpoint, auth, health, models/table/selected detail.
 - Backend-specific field names or credentials never appear in the other tabs.
 - oMLX is the current Engine adapter; mtplx/mlx-serve are later adapters.
 
