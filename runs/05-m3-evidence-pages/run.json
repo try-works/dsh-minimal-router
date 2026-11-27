@@ -646,11 +646,19 @@
         "Story/Scene",
         "separate dsh web"
       ],
-      "implementation": [],
+      "implementation": [
+        "packages/domain/src/evidence.ts",
+        "packages/plugin/lib/evidence.js",
+        "packages/plugin/lib/index.js"
+      ],
       "implementationSummary": [],
-      "tests": [],
+      "tests": [
+        "evidence.test.ts",
+        "evidence.test.js"
+      ],
       "reviews": [],
-      "status": "pending"
+      "status": "partial",
+      "note": "Host evidence contract + routes implemented; UI consumption pending. Auth limitation recorded."
     }
   ],
   "analysis": {
@@ -748,6 +756,16 @@
         {
           "id": "S3-1",
           "text": "Implementation",
+          "status": "done",
+          "evidence": [
+            "commit 3a2f26a",
+            "26 evidence tests",
+            "151/151"
+          ]
+        },
+        {
+          "id": "S3-2",
+          "text": "Implement Models/Routing/Activity UI pages",
           "status": "in_progress"
         }
       ]
@@ -823,7 +841,11 @@
       "model": "deepseek-flash",
       "stage": "S3",
       "continuable": true,
-      "status": "planned"
+      "status": "inactive",
+      "evidence": [
+        "3a2f26a",
+        "26 evidence tests"
+      ]
     },
     {
       "name": "run5-ui-reviewer",
@@ -870,6 +892,21 @@
       "repairRound": 0,
       "status": "closed",
       "note": "Plan accepted from R1a."
+    },
+    {
+      "stage": "S3a",
+      "author": "run5-implementer",
+      "auditor": "lead",
+      "verdict": "pass",
+      "findings": [
+        "webServer auth limitation",
+        "no webServer => no routes",
+        "in-memory ledger"
+      ],
+      "repairRound": 0,
+      "status": "closed",
+      "commit": "3a2f26a",
+      "note": "Lead audit: typecheck + 26 evidence tests pass."
     }
   ],
   "reviews": [],
@@ -892,6 +929,7 @@
   "evidence": [],
   "notes": [
     "Run 05 started after Erik approved draft requirements.",
-    "S2A analysis required before R1b/implementation."
+    "S2A analysis required before R1b/implementation.",
+    "Evidence routes mounted at /api/router/{health,models,routing,activity}; exact route auth limitation recorded."
   ]
 }
