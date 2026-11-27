@@ -263,12 +263,44 @@ At run start and closeout:
 
 Freeze accepted artifacts. No silent edits after Done.
 
-## 13. Adoption state
+## 13. Run 01 workflow learnings
+
+These are now mandatory and came from Run 01:
+
+1. **Verify with a separate DSH web instance.** Do not use the desktop session
+   as the test harness and do not verify a plugin only by restarting it. Create an
+   isolated profile, install the local plugin, boot `dsh web` on another port,
+   and interact with that instance. The desktop session stays available for the
+   agent.
+2. **Take real screenshots from that instance.** Use a browser automation pass
+   against the isolated `dsh web` URL. Capture 1440×900 and 390×844, reading and
+   editing states. Preview-harness/Playwright-on-a-static-page captures are design
+   aids, not acceptance evidence.
+3. **Show the real screenshots in DSH and Paper.** Put the actual captures on the
+   run page and show them back to the user. A file path or a preview artifact is
+   not review evidence. The review board must link the live capture and the
+   state/viewport it proves.
+4. **Match the Paper design, then compare against the live host.** Preview parity
+   is not proof. Compare the actual shell, sidebar/main slots, theme, typography,
+   tabs, controls and spacing against the Paper screen after mounting.
+5. **Deferring is not free.** A deferral is allowed only when it is outside the
+   accepted S1 scope, explicitly written into S5 with a reason and approver, and
+   agreed by the reviewer. An S1/acceptance item cannot be parked to reach Done;
+   reopen the run or record a blocker. "Parked" is never a silent
+   implementation gap.
+6. **Do not mix slots.** The sidebar slot gets an entry/icon, never the page.
+   The page belongs to the main slot. Verify the registration by component name
+   before claiming the UI is mounted.
+7. **Commit and cite.** Commit the live UI, actual captures and review records,
+   then cite the exact commit in S3/S6 before freezing. A reviewed state that is
+   not committed is not the state.
+
+## 14. Adoption state
 
 - P0 corrections are part of this approval: gate 3 is **Definition of
   Reviewable**, not Done; an intent without a run page stays on T5; a T1 card
-  cannot exist without its run page; T-002 is an intent until Run 05 is created;
-  evidence is work-type specific.
+  cannot exist without its run page; T-002 has Run 01 and is Done; evidence is
+  work-type specific.
 - P1 is this document plus the run-page standard R1–R8.
 - P2 is the independent review gate on the next real run.
 - P3 is UI/sync capture on the first real UI change.
