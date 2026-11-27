@@ -160,6 +160,10 @@ export const createTelemetryCache = (options = {}) => {
   }
 }
 
+/** Local providers registered in the host profile. A selection on any of
+ * these is a local route and must never be treated as the agent's remote route. */
+export const DEFAULT_LOCAL_PROVIDERS = ["omlx", "mtplx", "mtplx-inkling", "lamq"]
+
 /** Map a decision to a DSH ModelSelection (provider/model/reasoningEffort). */
 export const createRouteMapper = (options = {}) => {
   const localProvider = options.localProvider ?? "omlx"
@@ -178,6 +182,13 @@ export const createRouteMapper = (options = {}) => {
             : {}
         }
       : null
+  const localProviders = new Set(
+    [
+      ...(Array.isArray(options.localProviders) ? options.localProviders : DEFAULT_LOCAL_PROVIDERS),
+      localProvider
+    ].filter((provider) => typeof provider === "string" && provider.length > 0)
+  )
+  const isLocalProvider = (provider) => localProviders.has(provider)
 
   const map = (decision, input = {}) => {
     if (decision.target === "local") {
@@ -187,14 +198,14 @@ export const createRouteMapper = (options = {}) => {
     }
     if (remoteFixed !== null) return remoteFixed
     const current = input.currentSelection ?? null
-    // A current selection on another provider is the agent's own remote route.
-    // A current local selection is the router's earlier choice, so fall back to
-    // the remote baseline captured before the first router selection.
-    if (current !== null && current.provider !== localProvider) return current
-    return input.remoteSelection ?? current ?? null
+    // A current selection on a remote provider is the agent's own remote route.
+    // A current selection on any local provider is not a remote route, so fall
+    // back to the remote baseline captured before the first router selection.
+    if (current !== null && !isLocalProvider(current.provider)) return current
+    return input.remoteSelection ?? null
   }
 
-  return { localProvider, remoteFixed, map }
+  return { localProvider, remoteFixed, isLocalProvider, map }
 }
 
 /**
@@ -344,8 +355,9 @@ export const createRouteApplication = (options = {}) => {
       return state.remoteSelection
     }
     const current = currentSelection(agent)
-    // Never capture the router's own local selection as the remote baseline.
-    if (current !== null && current.provider !== mapper.localProvider) {
+    // Never capture any local selection (the routed local provider or any other
+    // local provider) as the remote baseline.
+    if (current !== null && !mapper.isLocalProvider(current.provider)) {
       state.remoteSelection = current
     }
     return state.remoteSelection

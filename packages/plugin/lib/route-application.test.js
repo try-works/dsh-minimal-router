@@ -133,6 +133,44 @@ test("route mapping: local uses configured provider, remote uses baseline or fix
   )
 })
 
+test("route mapping: a non-omlx local provider is never treated as the remote route", () => {
+  const baseline = { provider: "deepseek-official", model: "deepseek-v4-pro" }
+  const localSelection = { provider: "mtplx-inkling", model: "mtplx-inkling-2-mini-optimized-quality" }
+  const mapper = createRouteMapper({ localProvider: "omlx" })
+
+  // With a remote baseline available, a remote decision resolves to it, never
+  // to the local provider the session is currently on.
+  assert.deepEqual(
+    mapper.map({ target: "remote", model: "DeepSeek 4.1 Flash" }, { currentSelection: localSelection, remoteSelection: baseline }),
+    baseline
+  )
+
+  // Without a remote baseline, the local provider is not returned as a remote route.
+  assert.equal(
+    mapper.map({ target: "remote", model: "DeepSeek 4.1 Flash" }, { currentSelection: localSelection, remoteSelection: null }),
+    null
+  )
+})
+
+test("route application: remote decision never re-selects a non-omlx local provider", async () => {
+  const { agent, calls } = makeAgent(
+    { provider: "mtplx-inkling", model: "mtplx-inkling-2-mini-optimized-quality" },
+    { sessionId: "main-local", header: {} }
+  )
+  const { app, runtime } = makeApp({ resolveAgent: () => agent })
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(calls, [], "a local provider must not be selected as the remote route")
+
+  app.handleTurnStart(...turnStart(1, "main-local"))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.decision, "remote")
+  assert.notEqual(row.provider, "mtplx-inkling")
+  assert.notEqual(row.selectedModel, "mtplx-inkling-2-mini-optimized-quality")
+})
+
 test("route application: agent/status selects local before turn/start and one row records applied", async () => {
   const { agent, calls } = makeAgent()
   const { app, runtime } = makeApp({ resolveAgent: () => agent })

@@ -55,6 +55,7 @@ export function apply(ctx, config = {}) {
   const readTelemetry = typeof backend.read === "function" ? backend.read : backend
   const mapper = createRouteMapper({
     localProvider,
+    localProviders: config.localProviders,
     remoteProvider: config.remoteProvider,
     remoteModel: config.remoteModel,
     remoteReasoningEffort: config.remoteReasoningEffort

@@ -1,3 +1,6 @@
 - insert:
     - id: router
       name: "@dsh-local-router/plugin"
+      config:
+        remoteProvider: deepseek-official
+        remoteModel: deepseek-v4-pro
