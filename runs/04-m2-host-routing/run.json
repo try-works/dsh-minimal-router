@@ -189,10 +189,11 @@
       "reviews": [
         "REV-01",
         "REV-02",
-        "REV-03"
+        "REV-03",
+        "REV-04"
       ],
-      "status": "partial",
-      "note": "Failure path + fixture/mock healthy snapshot verified; real oMLX admin endpoint unavailable."
+      "status": "covered",
+      "note": "Real oMLX /admin/api snapshot PASS at efb432a; failure path also verified."
     },
     {
       "id": "R-04-02",
@@ -341,7 +342,8 @@
       ],
       "reviews": [
         "REV-02",
-        "REV-03"
+        "REV-03",
+        "REV-04"
       ],
       "status": "covered"
     },
@@ -495,7 +497,8 @@
       ],
       "reviews": [
         "REV-02",
-        "REV-03"
+        "REV-03",
+        "REV-04"
       ],
       "status": "covered",
       "note": "Local mtplx selection applied:true before step; mainScope and remote path verified."
@@ -648,7 +651,8 @@
       ],
       "reviews": [
         "REV-02",
-        "REV-03"
+        "REV-03",
+        "REV-04"
       ],
       "status": "covered"
     },
@@ -798,7 +802,8 @@
       ],
       "reviews": [
         "REV-02",
-        "REV-03"
+        "REV-03",
+        "REV-04"
       ],
       "status": "covered"
     }
@@ -964,8 +969,9 @@
       "continuable": true,
       "status": "finished",
       "evidence": [
-        "session-8d0eba8b",
-        "local + remote"
+        "local mtplx 8d0eba8b",
+        "remote 5d62c0fe",
+        "real oMLX e9a45100"
       ]
     },
     {
@@ -1018,6 +1024,17 @@
         "non-blocking nits only"
       ],
       "repairs": []
+    },
+    {
+      "id": "REV-04",
+      "reviewer": "run4-reviewer",
+      "scope": "Real oMLX /admin/api path fix + R-04-01 coverage",
+      "verdict": "approve",
+      "commit": "efb432a",
+      "findings": [
+        "non-blocking nits only"
+      ],
+      "repairs": []
     }
   ],
   "review": {
@@ -1027,29 +1044,32 @@
       "REV-01 REVISE eb6fc9a",
       "REV-02 APPROVE 7c53eed",
       "REV-03 APPROVE 96d1829",
-      "125/125 tests"
+      "125/125 tests",
+      "REV-04 APPROVE efb432a",
+      "125/125 + real oMLX"
     ],
     "userApproval": "pending"
   },
   "verification": {
     "subagent": "run4-verifier",
     "instance": "separate headless profile router-verify",
-    "session": "session-8d0eba8b-8613-4e38-9ee3-f2dadb98fcb1",
+    "session": "session-e9a45100 (real oMLX); session-8d0eba8b (local mtplx)",
     "commands": [
       "dsh --profile router-verify --json (3 tool calls, real mtplx local model)"
     ],
-    "result": "pass_with_gap",
+    "result": "pass",
     "evidence": [
       "model/selection mtplx/bonsai-2.5-mtplx before turn/start/step/start",
       "request/header same local route",
       "turn row applied:true appliedBy:agent/status",
       "router_route target local gate floor observed 100 tps",
       "earlier remote/main + fallback session also PASS",
-      "session-8d0eba8b local mtplx applied:true"
+      "session-8d0eba8b local mtplx applied:true",
+      "session-e9a45100 real oMLX /admin/api snapshot",
+      "floor gate observedTps:null",
+      "path fix efb432a"
     ],
-    "gaps": [
-      "R-04-01 real oMLX endpoint; healthy snapshot is fixture/mock"
-    ]
+    "gaps": []
   },
   "closeout": {
     "status": "pending"
@@ -1063,7 +1083,8 @@
     "F2 fixed de7cc41; test suite 123/123.",
     "B local mtplx and remote/main selection verified; R-04-01 real endpoint gap.",
     "REV-02 APPROVE at 7c53eed; awaiting Erik approval.",
-    "REV-03 APPROVE backend-agnostic boundary at 96d1829; 125/125."
+    "REV-03 APPROVE backend-agnostic boundary at 96d1829; 125/125.",
+    "Real oMLX /admin/api snapshot verified session e9a45100; cold first-turn fallback noted."
   ],
   "stageAudits": [
     {
@@ -1121,9 +1142,9 @@
         "R-04-01 real endpoint residual"
       ],
       "repairRound": 2,
-      "commit": "96d1829",
+      "commit": "efb432a",
       "status": "open",
-      "note": "REV-02 + REV-03 APPROVE; Erik approval pending."
+      "note": "REV-02/03/04 APPROVE; Erik approval pending."
     }
   ],
   "stateMachines": [
@@ -1275,16 +1296,16 @@
     },
     {
       "id": "F5",
-      "severity": "residual",
-      "summary": "Real oMLX admin endpoint unavailable; healthy snapshot fixture/mock, failure path real 8000 refusal."
+      "severity": "resolved",
+      "summary": "Real oMLX endpoint verified at efb432a; path corrected to /admin/api/*."
     }
   ],
   "reviewRegister": {
     "board": "G7L-0",
-    "verdicts": 3,
+    "verdicts": 4,
     "latest": "approve",
     "reviewer": "run4-reviewer",
-    "commit": "96d1829"
+    "commit": "efb432a"
   },
   "analysis": {
     "status": "accepted",
