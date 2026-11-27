@@ -46241,7 +46241,7 @@ ${lines.join("\n")}
         statements.set(fragment.statement, [...current2, fragment]);
       }
       return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
-        h.div.style({ display: "flex", alignItems: "center", gap: "24px", borderBottom: "1px solid #E3E3E1", paddingBottom: "10px", marginBottom: "26px", maxWidth: "920px" }).children(
+        h.div.style({ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px", borderBottom: "1px solid #E3E3E1", paddingBottom: "10px", marginBottom: "26px", maxWidth: "920px" }).children(
           h.span.style({ fontSize: "13px", color: "#111111", borderBottom: "2px solid #111111", paddingBottom: "9px", marginBottom: "-11px" }).children("Overview"),
           h.span.style({ fontSize: "13px", color: "#777777" }).children("Models"),
           h.span.style({ fontSize: "13px", color: "#777777" }).children("Routing"),
@@ -46291,13 +46291,13 @@ ${lines.join("\n")}
             h.span.style({ color: "#888888", fontFamily: "Geist Mono, monospace" }).children(result3)
           )
         ),
-        model.open && h.div.class("router-overlay").attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),
-        model.open && h.div.class("router-menu").style({ position: "absolute", top: "220px", left: "44px", zIndex: "10", width: "360px", background: "#FFFFFF", color: "#111111", border: "1px solid #111111", borderRadius: "8px", padding: "6px", boxShadow: "0 14px 34px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.05)" }).attr("id", "router-scope-menu").children(
+        model.open && h.div.class("router-overlay").style({ position: "fixed", inset: "0", zIndex: "9", background: "transparent" }).attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),
+        model.open && h.div.class("router-menu").attr("role", "group").attr("aria-label", "Edit subagent scope").style({ position: "absolute", top: "255px", left: "146px", zIndex: "10", width: "360px", background: "#FFFFFF", color: "#111111", border: "1px solid #111111", borderRadius: "8px", padding: "6px", boxShadow: "0 14px 34px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.05)" }).attr("id", "router-scope-menu").children(
           ScopeSelect(h).attr("aria-label", "Subagent scope").style({ display: "block", width: "100%" }).items([
             { value: "localAndRemote", label: "Local and remote models" },
             { value: "localOnly", label: "Local models only" },
             { value: "remoteOnly", label: "Remote models only" }
-          ]).value(model.draft).on(
+          ]).value(model.draft).attr("open", "").on(
             "valuechange",
             ({ value: value3 }) => OverviewMessage.ChangedScope({ scope: value3 ?? model.policy.subagentScope })
           ).children(
