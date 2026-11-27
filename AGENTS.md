@@ -118,6 +118,10 @@ setup pages are **Process 01–04** (archived reference, not runs).
 - **Paper MCP:** the desktop profile exposes the Paper Desktop MCP server as
   `paper` (`mcp__paper__*`). Root and subagents verify it before Paper work.
   Missing tools are P0: fix the profile entry/restart, never a temp script.
+- **Live verification:** verify UI with a separate `dsh web` profile/port and
+  browser captures; never call a preview harness or a static screenshot acceptance
+  evidence. Deferrals are not free: acceptance items cannot be parked, and every
+  scope cut is written into S5 with reason and approver.
 - **One card per bounded run.** A new intent goes to T5; it becomes a card only
   when its run page exists. A rejected run reopens the same card as the next run.
   Runs are global `NN-slug` from `01` and each gets its own Paper page
