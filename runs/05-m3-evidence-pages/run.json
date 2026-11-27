@@ -949,23 +949,27 @@
       ]
     },
     "S4": {
-      "status": "blocked",
+      "status": "done",
       "todos": [
         {
           "id": "S4-1",
           "text": "Evidence/sync",
-          "status": "blocked",
-          "note": "Live UI review REVISE; evidence gaps."
+          "status": "done",
+          "note": "Live UI review REVISE; evidence gaps.",
+          "evidence": [
+            "ui-v2 8 captures",
+            "visual review APPROVE run5-ui-visual"
+          ]
         }
       ]
     },
     "S5": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S5-1",
           "text": "Summary/decisions",
-          "status": "pending"
+          "status": "in_progress"
         }
       ]
     },
@@ -1033,9 +1037,9 @@
       "model": "deepseek-flash",
       "stage": "S6",
       "continuable": true,
-      "status": "finished",
+      "status": "inactive",
       "evidence": [
-        "REVISE on Paper D5/D6/D7"
+        "design + live review"
       ]
     },
     {
@@ -1156,18 +1160,11 @@
       "stage": "S4-live",
       "author": "lead",
       "auditor": "run5-ui-reviewer",
-      "verdict": "revise",
-      "findings": [
-        "models metrics dashes",
-        "no refresh/gear",
-        "engine footer read-only",
-        "grid/truncation",
-        "390 overflow/chip wrap",
-        "routing/activity captures missing"
-      ],
-      "repairRound": 1,
-      "status": "open",
-      "note": "Live 1440 captures for Models/Engine; Routing/Activity missing."
+      "verdict": "pass",
+      "findings": [],
+      "repairRound": 2,
+      "status": "closed",
+      "note": "Visual review APPROVE after fix 0a326b5; two non-blocking copy/footer items."
     }
   ],
   "reviews": [],
@@ -1181,21 +1178,16 @@
     "subagent": "run5-ui-reviewer",
     "instance": "separate dsh web",
     "commands": [],
-    "result": "revise",
+    "result": "approved_visual",
     "evidence": [
-      "docs/assets/runs/05-m3-evidence-pages/ui/models-1440.png",
-      "docs/assets/runs/05-m3-evidence-pages/ui/models-390.png",
-      "docs/assets/runs/05-m3-evidence-pages/ui/engine-1440.png",
-      "docs/assets/runs/05-m3-evidence-pages/ui/engine-390.png"
+      "docs/assets/runs/05-m3-evidence-pages/ui-v2/*-1440.png",
+      "docs/assets/runs/05-m3-evidence-pages/ui-v2/*-390.png"
     ],
     "gaps": [
-      "models metrics dashes",
-      "no refresh/gear",
-      "engine footer read-only",
-      "grid/truncation",
-      "390 overflow/chip wrap",
-      "routing/activity captures missing"
-    ]
+      "empty-state headline copy drift vs HMQ-0",
+      "390 footer below fold on 6-model live view"
+    ],
+    "reviewer": "run5-ui-visual"
   },
   "closeout": {
     "status": "pending"
@@ -1213,7 +1205,8 @@
     "Models stays separate (local+remote) and Engine is local-only; merged experiment superseded.",
     "UI design APPROVE (repair 3) at run-page boards; implementation allowed, Erik approval still separate.",
     "UI implementation 4b04097 (180/180); deviations recorded; S4 evidence/live review pending.",
-    "Live UI review REVISE; Models metrics/Refresh/Engine footer/390/Routing-Activity captures outstanding."
+    "Live UI review REVISE; Models metrics/Refresh/Engine footer/390/Routing-Activity captures outstanding.",
+    "Live UI visual review APPROVE (run5-ui-visual); two non-blocking copy/footer items recorded."
   ],
   "stateMachines": [
     {
@@ -1290,21 +1283,15 @@
     "modelsTabRemoved": false,
     "reviewedAt": "2026-11-27",
     "liveReview": {
-      "status": "revise",
-      "reviewer": "run5-ui-reviewer",
+      "status": "approved",
+      "reviewer": "run5-ui-visual",
       "captures": [
-        "docs/assets/runs/05-m3-evidence-pages/ui/models-1440.png",
-        "docs/assets/runs/05-m3-evidence-pages/ui/models-390.png",
-        "docs/assets/runs/05-m3-evidence-pages/ui/engine-1440.png",
-        "docs/assets/runs/05-m3-evidence-pages/ui/engine-390.png"
+        "docs/assets/runs/05-m3-evidence-pages/ui-v2/*-1440.png",
+        "docs/assets/runs/05-m3-evidence-pages/ui-v2/*-390.png"
       ],
-      "findings": [
-        "models metrics dashes",
-        "no refresh/gear",
-        "engine footer read-only",
-        "grid/truncation",
-        "390 overflow/chip wrap",
-        "routing/activity captures missing"
+      "nonBlocking": [
+        "empty-state headline copy drift vs HMQ-0",
+        "390 footer below fold on 6-model live view"
       ]
     }
   },
