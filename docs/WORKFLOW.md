@@ -198,10 +198,10 @@ Each change is `U-NN-nn`:
 ### Surface ownership
 
 - **Router** owns routing policy, routing evidence and applied decisions.
-- **Engine** is a separate top-level surface for backend adapter configuration:
-  kind, endpoint, auth, model discovery, health, defaults. It is not a Router tab
-  and not under Router Settings.
-- Backend-specific field names or credentials never appear in Router UI.
+- **Engine** is the fifth tab in the Router nav bar (Overview / Models / Routing /
+  Activity / Engine), not a sidebar entry and not Router Settings. It owns backend
+  adapter config: kind, endpoint, auth, model discovery, health, defaults.
+- Backend-specific field names or credentials never appear in the other four tabs.
 - oMLX is the current Engine adapter; mtplx/mlx-serve are later adapters with the
   same Engine contract.
 

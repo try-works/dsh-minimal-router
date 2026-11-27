@@ -71,16 +71,14 @@ sidebar. The client half registers these surfaces through DSH's client slot syst
 
 | Surface | Slot | Key / id | Role |
 |---|---|---|---|
-| Sidebar entry — Router | `sidebar.panellist` | `router`, order 20 | Opens the router page |
-| Main page — Router | `main` | key `router` | Overview, Models, Routing, Activity |
-| Sidebar entry — Engine | `sidebar.panellist` | `engine`, order 21 | Opens the Engine page |
-| Main page — Engine | `main` | key `engine` | Backend adapter config: kind, endpoint, auth, models, health |
+| Sidebar entry — Router | `sidebar.panellist` | `router`, order 20 | Only Router; no Engine sidebar item |
+| Main page — Router | `main` | key `router` | Tabs: Overview, Models, Routing, Activity, Engine |
 | Settings section — Router | `settings.section` | `router`, order 70 | Router operational defaults; no backend config |
 
 The Router page keeps the five-statement sentence and tabs (Overview / Models /
-Routing / Activity). Backend/engine configuration is a separate **Engine** surface,
-not a Router tab; oMLX is the current adapter, mtplx/mlx-serve later. Settings are
-reached from the DSH Settings dialog, not from a page tab. The full design is in
+Routing / Activity / **Engine**). Engine is a nav tab, not a sidebar entry or a
+separate main page; it owns backend adapter config (oMLX now, mtplx/mlx-serve
+later). Settings are reached from the DSH Settings dialog, not from a page tab. The full design is in
 [DSH-UI.md](./DSH-UI.md); the Paper page is
 https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-2-0 .
 

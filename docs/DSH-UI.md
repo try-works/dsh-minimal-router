@@ -19,16 +19,14 @@ system: Router and Engine entries/pages plus Router Settings.
 
 | Surface | Slot | Key / id | Notes |
 |---|---|---|---|
-| Sidebar entry — Router | `sidebar.panellist` | id `router`, order 20 | Opens the Router console |
-| Main page — Router | `main` | key `router` | Router console: Overview, Models, Routing, Activity |
-| Sidebar entry — Engine | `sidebar.panellist` | id `engine`, order 21 | Opens the Engine page |
-| Main page — Engine | `main` | key `engine` | Backend adapter configuration: kind, endpoint, auth, model discovery, health, defaults |
+| Sidebar entry — Router | `sidebar.panellist` | id `router`, order 20 | Only the Router entry; **no Engine sidebar item** |
+| Main page — Router | `main` | key `router` | Tabs: Overview, Models, Routing, Activity, **Engine** |
 | Settings section — Router | `settings.section` | id `router`, order 70 | Router operational defaults only (ledger/retention/poll); no backend connection config |
 
-**Surface ownership:** backend/engine configuration is not under Router. oMLX admin
-endpoint, auth, model discovery and health live on **Engine**. Router owns routing
-policy and evidence. The Engine surface is backend-agnostic; oMLX is the current
-adapter.
+**Surface ownership:** Engine is the fifth **tab in the Router main-page nav bar**,
+not a sidebar entry and not a separate main page. It owns backend adapter config:
+kind, endpoint, auth, model discovery, health, defaults. Router tabs keep policy
+and evidence. oMLX is the current adapter; mtplx/mlx-serve later.
 
 The client entry declares the four DSH client packages in `dsh.client.inject`
 (settings, slots, conversation, sidebar-right), as the tool-mode plugin does.
@@ -52,7 +50,7 @@ spec per page. The standalone page keeps its own artboards unchanged.
 | D6b · Routing — continuous | screen | Continuous ceiling for the current call |
 | D7 · Router inside DSH — Activity | screen | Filters, KPIs, joined ledger rows, record strip |
 | D8 · Router inside DSH — Settings | screen | Router operational defaults (ledger/retention/poll); no backend connection config |
-| E1 · Engine inside DSH — backend configuration | screen | Adapter kind, endpoint, auth, model discovery, health, defaults; oMLX now, mtplx/mlx-serve later |
+| E1 · Engine tab inside DSH — backend configuration | screen | Fifth nav tab in the Router page: adapter kind, endpoint, auth, models, health; oMLX now |
 | S1–S5 · Specs | spec | Layout, regions, interaction, states, endpoint, sources, derived, polling, failure, contract and acceptance per page |
 
 The two Routing artboards keep the open D2 decision visible: bands (06a) and
@@ -60,16 +58,16 @@ continuous (06b) are alternatives, not two states of one page.
 
 ## Page IA
 
-- No page title or eyebrow: the page opens on the tab row. Keep only the tabs
-  (Overview, Models, Routing, Activity) with health/refresh/gear at the right.
+- No page title or eyebrow: the page opens on the tab row. Tabs are Overview,
+  Models, Routing, Activity, **Engine**, with health/refresh/gear at the right.
 - Tabs replace the standalone workspace sidebar. Shortcuts 1–4 inside the page;
   ⌘R opens Router from anywhere; /router is the deep link.
 - Overview: the five-statement Story UX sentence, then Routing (floor slider),
   Headroom, and Recent decisions. Same content as the standalone Overview,
   without the router's own sidebar.
-- Engine (separate sidebar page, not a Router tab): backend kind, endpoint, auth,
-  model discovery, health, default model and connection test. oMLX is the current
-  adapter; mtplx/mlx-serve are later adapters. No routing policy here.
+- Engine (fifth tab in the Router nav bar, not a sidebar entry): backend kind,
+  endpoint, auth, model discovery, health, default model and connection test. oMLX
+  is the current adapter; mtplx/mlx-serve are later adapters. No routing policy here.
 - Router Settings (DSH Settings → Router): ledger directory, retention, poll
   interval, Reset / Save. Backend endpoint/auth/model config is not here.
 - No "Settings" item in the Router page tabs; settings live in DSH Settings, reached

@@ -19,7 +19,7 @@
       "R1s": "GUE-0",
       "R7d": "GV2-0",
       "R1c05": "GYP-0",
-      "E1": "GWR-0"
+      "E1": "HKR-0"
     },
     "t1Card": "GHS-0"
   },
@@ -29,7 +29,7 @@
     "Activity tab matches D7 with filters, KPIs and joined ledger rows.",
     "All tabs consume one backend-agnostic evidence contract.",
     "Story/Scene tests and live DSH captures for each tab.",
-    "Engine is a separate top-level surface for backend adapter configuration; Router has no backend config."
+    "Engine is the fifth nav tab in the Router page; no sidebar Engine entry."
   ],
   "requirements": [
     {
@@ -671,13 +671,13 @@
     {
       "id": "R-05-05",
       "title": "Engine backend configuration",
-      "description": "Separate Engine surface for local backend adapter configuration (oMLX current): kind, endpoint, auth, model discovery/default, health/test, save/reset. Not under Router.",
+      "description": "Engine tab in the Router nav bar for local backend adapter configuration (oMLX current): kind, endpoint, auth, model discovery/default, health/test, save/reset. Not a sidebar entry.",
       "rationale": "Backend configuration is not routing policy; Router must stay policy/evidence only.",
       "priority": "must",
       "acceptance": [
-        "Engine top-level surface, not Router tab/section",
-        "oMLX current; mtplx/mlx-serve future disabled",
-        "endpoint/auth/model discovery/health/test/save/reset",
+        "Engine is the fifth nav tab, not sidebar/settings",
+        "oMLX current; mtplx/mlx-serve future",
+        "endpoint/auth/models/health/test/save",
         "no policy fields; masked secret",
         "1440/390 + healthy/error states"
       ],
@@ -699,9 +699,9 @@
       "architecture": {
         "status": "changed",
         "changes": [
-          "New Engine main page + sidebar entry",
+          "New Engine nav tab",
           "Backend config service",
-          "Router settings reduced to ledger/retention/poll"
+          "Router Settings reduced to ledger/retention/poll"
         ],
         "paperRows": [
           "p-2-0 E1"
@@ -711,7 +711,7 @@
       "ui": {
         "status": "changed",
         "screens": [
-          "p-2-0 E1"
+          "p-2-0 E1b"
         ],
         "components": [
           "Effect UI config form",
@@ -830,7 +830,8 @@
       "implementationSummary": [],
       "tests": [],
       "reviews": [],
-      "status": "pending"
+      "status": "pending",
+      "note": "Correction: Engine is a nav tab, not separate main page."
     }
   ],
   "analysis": {
