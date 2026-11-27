@@ -45815,6 +45815,47 @@ ${lines.join("\n")}
   };
 
   // packages/ui/src/Overview.ts
+  var ScopeStyle = `.router-scope-chip ui-select { display: inline-flex; }
+.router-scope-chip ui-select-value { text-transform: lowercase; }
+.router-scope-chip ui-select-content {
+  min-width: 370px;
+  padding: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E3E3E1;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.05);
+  color: #111111;
+}
+.router-scope-chip ui-select-list {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #F5F5F3;
+  border-radius: 8px;
+}
+.router-scope-chip ui-select-item {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #666666;
+  text-align: center;
+  cursor: pointer;
+}
+.router-scope-chip ui-select-item[data-highlighted],
+.router-scope-chip ui-select-item[data-selected] {
+  background: #FFFFFF;
+  color: #111111;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06);
+}
+.router-scope-help {
+  margin-top: 8px;
+  padding: 2px 2px 0;
+  font-size: 11px;
+  line-height: 17px;
+  color: #777777;
+}`;
   var ScopeSchema = Schema_exports.Literals(["localAndRemote", "localOnly", "remoteOnly"]);
   var ScopeSelect = Html_exports.customElement({
     tag: "ui-select",
@@ -45848,6 +45889,7 @@ ${lines.join("\n")}
         statements.set(fragment.statement, [...current, fragment]);
       }
       return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
+        h.el("style").children(ScopeStyle),
         h.div.class("router-tabs").style({ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px", borderBottom: "1px solid #E3E3E1", paddingBottom: "10px", marginBottom: "26px", maxWidth: "920px" }).children(
           h.span.class("router-tab").style({ fontSize: "13px", color: "#111111", borderBottom: "2px solid #111111", paddingBottom: "9px", marginBottom: "-11px" }).children("Overview"),
           h.span.class("router-tab").style({ fontSize: "13px", color: "#777777" }).children("Models"),
@@ -45872,9 +45914,15 @@ ${lines.join("\n")}
                   ({ value: value3 }) => value3 === null ? void 0 : OverviewMessage.CommittedScope({ scope: value3 })
                 ).children(
                   h.el("ui-select-trigger").children(
-                    h.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer" }).attr("type", "button").attr("aria-label", "Subagent scope").children(h.el("ui-select-value"))
+                    h.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer" }).attr("type", "button").attr("aria-label", "Subagent scope").children(
+                      h.el("ui-select-value"),
+                      h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("\u25BE")
+                    )
                   ),
-                  h.el("ui-select-content").children(h.el("ui-select-list"))
+                  h.el("ui-select-content").children(
+                    h.el("ui-select-list"),
+                    h.div.class("router-scope-help").children("Subagent tasks start on the local pool and escalate to remote when the local model runs slower than the floor.")
+                  )
                 )
               );
             })
