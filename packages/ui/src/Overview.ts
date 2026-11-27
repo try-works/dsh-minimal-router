@@ -2,20 +2,13 @@ import { Html } from "@effect/ui/html"
 import { HtmlSubscription } from "@effect/ui/html"
 import { UiSchema } from "@effect/ui"
 import { Schema } from "effect"
-import { fixturePolicy, project, sentence, type Policy, type Scope } from "../../domain/src/policy.ts"
+import { PolicySchema, project, sentence, type Policy } from "../../domain/src/policy.ts"
 
-const PolicySchema = Schema.Struct({
-  subagentScope: Schema.String,
-  mainScope: Schema.String,
-  floorTps: Schema.Number,
-  mainModel: Schema.String,
-  advisoryModel: Schema.NullOr(Schema.String),
-  rev: Schema.Number
-})
+const ScopeSchema = Schema.Literals(["localAndRemote", "localOnly", "remoteOnly"])
 
 export const OverviewMessage = UiSchema.TaggedEnum({
   ClickedScope: {},
-  ChangedScope: { scope: Schema.String },
+  ChangedScope: { scope: ScopeSchema },
   ClickedSave: {},
   Dismissed: {}
 })
@@ -26,7 +19,7 @@ const OverviewDef = Html.component({
   model: Schema.Struct({
     policy: PolicySchema,
     open: Schema.Boolean,
-    draft: Schema.String
+    draft: ScopeSchema
   }),
   message: OverviewMessage
 })
@@ -54,8 +47,7 @@ export const Overview = OverviewDef.make({
     Dismissed: ($) => $.evolve({ open: false, draft: $.model.policy.subagentScope })
   },
   view: (h, model) => {
-    const policy = model.policy as Policy
-    const fragments = project(policy, { editableKeys: ["subagentScope"] })
+    const fragments = project(model.policy, { editableKeys: ["subagentScope"] })
     const statements = new Map<number, typeof fragments>()
     for (const fragment of fragments) {
       const current = statements.get(fragment.statement) ?? []
@@ -78,6 +70,8 @@ export const Overview = OverviewDef.make({
           )
         )
       ),
+      model.open &&
+        h.div.class("router-overlay").attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),
       model.open &&
         h.div.attr("role", "dialog").attr("aria-label", "Edit subagent scope").children(
           h.p("Subagent scope"),

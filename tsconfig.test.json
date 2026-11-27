@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": false,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [
+    "packages/**/*.test.ts",
+    "types/react.d.ts"
+  ],
+  "exclude": []
+}

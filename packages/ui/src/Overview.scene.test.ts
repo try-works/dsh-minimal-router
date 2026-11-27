@@ -30,3 +30,27 @@ test("scene: opens the scope editor, changes the draft and saves", async () => {
     assert.ok(s)
   })))
 })
+
+test("scene: Escape dismisses the editor without writing", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy })
+    const chip = HtmlLocator.role("button", { name: "Subagent scope: local and remote models" })
+    const dialog = HtmlLocator.role("dialog", { name: "Edit subagent scope" })
+    s.click(chip).expect(dialog).toExist()
+    s.fireDocument("keydown", { key: "Escape" })
+    s.expect(dialog).toBeAbsent()
+    s.expect(Locator.text("Subagents can use local and remote models.")).toExist()
+  })))
+})
+
+test("scene: outside press dismisses the editor without writing", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy })
+    const chip = HtmlLocator.role("button", { name: "Subagent scope: local and remote models" })
+    const dialog = HtmlLocator.role("dialog", { name: "Edit subagent scope" })
+    s.click(chip).expect(dialog).toExist()
+    s.click(Locator.testId("router-overlay"))
+    s.expect(dialog).toBeAbsent()
+    s.expect(Locator.text("Subagents can use local and remote models.")).toExist()
+  })))
+})

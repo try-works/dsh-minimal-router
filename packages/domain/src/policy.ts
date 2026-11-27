@@ -1,7 +1,17 @@
+import { Schema } from "effect"
+
 export const scopes = ["localAndRemote", "localOnly", "remoteOnly"] as const
 export type Scope = (typeof scopes)[number]
 export type MainScope = "localAndRemote" | "remoteOnly"
 export type PolicyKey = "subagentScope" | "mainScope" | "floorTps" | "mainModel" | "advisoryModel"
+export const PolicySchema = Schema.Struct({
+  subagentScope: Schema.Literals(["localAndRemote", "localOnly", "remoteOnly"]),
+  mainScope: Schema.Literals(["localAndRemote", "remoteOnly"]),
+  floorTps: Schema.Number,
+  mainModel: Schema.String,
+  advisoryModel: Schema.NullOr(Schema.String),
+  rev: Schema.Number
+})
 export type Policy = {
   readonly subagentScope: Scope
   readonly mainScope: MainScope

@@ -27,3 +27,16 @@ test("story: draft does not write until Save", async () => {
     assert.match(sentence(s.model.policy), /Subagents can use local models only\./)
   })))
 })
+
+test("story: dismiss discards the draft and keeps the committed policy", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy })
+    s.send(OverviewMessage.ClickedScope())
+    s.send(OverviewMessage.ChangedScope({ scope: "remoteOnly" }))
+    assert.equal(s.model.draft, "remoteOnly")
+    s.send(OverviewMessage.Dismissed())
+    assert.equal(s.model.open, false)
+    assert.equal(s.model.draft, "localAndRemote")
+    assert.match(sentence(s.model.policy), /Subagents can use local and remote models\./)
+  })))
+})
