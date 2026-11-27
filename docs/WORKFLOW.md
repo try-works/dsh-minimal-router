@@ -35,7 +35,9 @@ review starts without a card and its run page.
   card exist. A rejected run reopens the **same** card, logs the next run number
   and resets the affected stages.
 - Global run numbers start at `01`, zero-padded, never reused.
-- Run title format: `NN-slug` (for example `01-foundations-setup`).
+- The earlier setup work is recorded as **Process 01–04**, not runs. It is
+  archived reference, not part of run numbering.
+- The first real run is `01-m0-mount-spike`. Run title format: `NN-slug`.
 - Every run has its own page titled `Run NN — NN-slug`; the card links it.
 - Run pages are duplicated per run and never shared.
 
@@ -110,7 +112,9 @@ or open a new run.
 
 ## 6. Review, audit, repair
 
-Reviewer must be independent of the author.
+The **lead is always the task owner**. The lead assigns subagents when parallel
+work helps, reviews their work, and remains accountable for the run. A reviewer
+independent of the author still approves the lead's own work.
 
 1. **Native DSH subagent** — use `subagent` or `subagent_fork`; record the name and
    tier. This is the default.
@@ -231,8 +235,8 @@ change with no visual delta states why.
 - **Docs/process:** page links, screenshots, review approval.
 - **Ops:** commands, exit codes, logs, health check.
 
-No git yet: a “diff” is an artifact manifest plus before/after captures. If git
-is initialized, use commit IDs and keep the manifest rule for Paper-only changes.
+The repository is now a git repository. Code runs use commit IDs and exact
+commands; Paper-only changes keep the artifact manifest + before/after captures.
 
 ## 12. Task board freshness
 

@@ -105,6 +105,11 @@ on Paper p-5-0 (T1). T1 holds **only tasks with a run page**; every card shows
 its `NN-slug` run and a link to the page. Intents without a run page live on T5
 and are not tasks.
 
+The **lead is always the task owner**. The lead assigns subagents when parallel
+work helps, reviews their work, and remains accountable. A reviewer independent
+of the lead approves the lead's own work. Real runs start at **01**; the earlier
+setup pages are **Process 01–04** (archived reference, not runs).
+
 - **Task first:** no code, design/architecture/design-system edit, tracked-file
   command or review starts without a card. Reads, research and typos are exempt.
 - **One card per bounded run.** A new intent goes to T5; it becomes a card only
@@ -118,6 +123,7 @@ and are not tasks.
   never empty at Done. A T1 card without a run page/link is invalid.
 - **Stages:** S1 requirement/acceptance · S2 analysis/impact · S3 implementation
   · S4 evidence/sync · S5 summary/decisions · S6 verification · S7 review/closeout.
+  **Story + Scene tests are always required**, even for a small UI slice.
 - **Review:** native DSH subagent first (`subagent` / `subagent_fork`); named
   `self-audit` + Erik approval only when no independent child is available.
   **No external CLI tier.** A parked child is not approval; fail closed.
@@ -137,14 +143,14 @@ and are not tasks.
   docs/AGENTS impact on R5. Done requires zero linked rows; no visual delta is
   explained, not assumed.
 - **Evidence:** by work type (code tests/typecheck; design captures/states;
-  architecture mapping/screenshot; docs links). No git yet: a “diff” is an
-  artifact manifest plus before/after.
+  architecture mapping/screenshot; docs links). The repo is git: use commit IDs
+  and exact commands; Paper-only changes use an artifact manifest + before/after.
 - **Freshness:** check column counts, statuses, reviewer, run page and Updated at
   run start and closeout. Freeze accepted captures; no silent edits after Done.
 
 P0 corrections are in force: gate 3 is **Definition of Reviewable** (not Done);
 an intent without a run page stays on T5; a T1 card is invalid without its run
-page; T-002 is an intent until Run 05 is created; DoR/DoD waivers must be written.
+page; T-002 is now Ready with Run 01 (01-m0-mount-spike); DoR/DoD waivers must be written.
 
 ## Architecture blueprint
 
@@ -162,4 +168,5 @@ diagram sources in the repo; keep docs as links to Paper.
 - UI SDK web components and @effect/ui-kit have disjoint roles; test focus and
   dismissal paths where they meet.
 - Verify plugin changes with the provider tests and a headless DSH mount.
-- This repo is not a git repository yet; do not assume commits/PR workflows.
+- The repo is a git repository as of 2026-11-27. Commit code and evidence
+  changes; use commit IDs in S3/S6 and keep Paper manifests for Paper-only changes.
