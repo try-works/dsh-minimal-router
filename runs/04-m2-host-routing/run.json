@@ -1,0 +1,901 @@
+{
+  "version": 1,
+  "specVersion": 3,
+  "run": "04-m2-host-routing",
+  "title": "Host pre-step routing with real oMLX telemetry",
+  "status": "in_progress",
+  "owner": "lead",
+  "created": "2026-11-27",
+  "updated": "2026-11-27",
+  "paper": {
+    "pageId": "p-E-0",
+    "pageName": "Run 04 — 04-m2-host-routing",
+    "boards": {
+      "R1": "FIP-0",
+      "R1c-01": "FJO-0",
+      "R1c-02": "FKY-0",
+      "R1c-03": "FNL-0",
+      "R1c-04": "FOV-0",
+      "R1c-05": "FQ5-0",
+      "T1": "FRF-0",
+      "R0": "FRO-0",
+      "R8": "FRP-0",
+      "R7c": "FRQ-0"
+    }
+  },
+  "acceptance": [
+    "oMLX telemetry client with typed failure handling",
+    "Decision engine applies scope → residency → headroom → floor → fallback",
+    "Host pre-step hook selects model from policy + telemetry",
+    "One ledger row per routing decision with join keys",
+    "Failure fallback explicit and tested",
+    "No UI changes; R7c records no UI"
+  ],
+  "requirements": [
+    {
+      "id": "R-04-01",
+      "title": "oMLX telemetry client",
+      "text": "oMLX telemetry client",
+      "description": "Fetch and normalize oMLX admin telemetry (stats, activity, models, device-info) into a typed snapshot for routing.",
+      "rationale": "Routing must use live local speed/headroom, not static fixtures.",
+      "priority": "must",
+      "acceptance": [
+        "Valid responses produce a full typed snapshot",
+        "Partial/invalid response is a typed TelemetryError",
+        "Timeout/retry is bounded; no routing decision is made"
+      ],
+      "dependencies": [],
+      "outOfScope": [
+        "Routing logic"
+      ],
+      "risks": [
+        "Telemetry/API shape drift; mitigate with schema + fixture tests",
+        "DSH hook contract drift; mitigate with host smoke + separate-instance verification"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "New plugin host telemetry client",
+          "No aggregate/view change",
+          "Data flow: oMLX admin API → TelemetrySnapshot"
+        ],
+        "paperRows": [
+          "p-3-0 A5/A7 pending"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "none",
+        "screens": [],
+        "components": [],
+        "states": [],
+        "viewports": [],
+        "captures": [],
+        "notes": [
+          "No UI in Run 04; R7c no-UI record"
+        ]
+      },
+      "stack": {
+        "effect": [
+          "Effect Schema",
+          "Effect HttpClient",
+          "Effect error/retry"
+        ],
+        "effectUi": [],
+        "uiSdk": [],
+        "alchemyDomain": [],
+        "other": [
+          "node:test"
+        ],
+        "notes": [
+          "Pinned vendor versions apply"
+        ]
+      },
+      "phases": [
+        {
+          "id": "P1",
+          "name": "P1 contract + red tests",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P1-T1",
+              "description": "Define TelemetrySnapshot schema and failing mapping tests",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "telemetry.test.ts — valid mapping / bad payload"
+                ],
+                "green": [
+                  "telemetry.ts schema + mapper"
+                ],
+                "refactor": [
+                  "split decode/map"
+                ]
+              },
+              "verification": [
+                "node --test telemetry.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "name": "P2 client + failure",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P2-T2",
+              "description": "Implement HTTP client with timeout/retry and typed errors",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "timeout and partial payload tests"
+                ],
+                "green": [
+                  "createOmlxTelemetry"
+                ],
+                "refactor": [
+                  "bounded retry helper"
+                ]
+              },
+              "verification": [
+                "tests + separate DSH instance probe"
+              ]
+            }
+          ]
+        }
+      ],
+      "tdd": {
+        "red": [
+          "telemetry.test.ts — valid mapping / bad payload",
+          "timeout and partial payload tests"
+        ],
+        "green": [
+          "telemetry.ts schema + mapper",
+          "createOmlxTelemetry"
+        ],
+        "refactor": [
+          "split decode/map",
+          "bounded retry helper"
+        ]
+      },
+      "verification": [
+        "node --test telemetry.test.ts",
+        "tests + separate DSH instance probe"
+      ],
+      "implementation": [],
+      "implementationSummary": [],
+      "tests": [],
+      "reviews": [],
+      "status": "pending"
+    },
+    {
+      "id": "R-04-02",
+      "title": "Routing decision engine",
+      "text": "Routing decision engine",
+      "description": "Pure decision function applying policy and telemetry in fixed order: scope → residency → headroom → floor → fallback.",
+      "rationale": "The router must explain every decision and stay testable without DSH.",
+      "priority": "must",
+      "acceptance": [
+        "Each gate has a named decision reason",
+        "Remote-only scope always selects remote",
+        "Floor/headroom/fallback order is deterministic"
+      ],
+      "dependencies": [],
+      "outOfScope": [
+        "Telemetry IO"
+      ],
+      "risks": [
+        "Telemetry/API shape drift; mitigate with schema + fixture tests",
+        "DSH hook contract drift; mitigate with host smoke + separate-instance verification"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "New pure decision module in domain",
+          "Decision result feeds ledger and host hook",
+          "No persistence"
+        ],
+        "paperRows": [
+          "p-3-0 A5/A7 pending"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "none",
+        "screens": [],
+        "components": [],
+        "states": [],
+        "viewports": [],
+        "captures": [],
+        "notes": [
+          "No UI in Run 04; R7c no-UI record"
+        ]
+      },
+      "stack": {
+        "effect": [
+          "Effect Schema"
+        ],
+        "effectUi": [],
+        "uiSdk": [],
+        "alchemyDomain": [
+          "Alchemy Domain types (Policy/Scope)"
+        ],
+        "other": [
+          "node:test"
+        ],
+        "notes": [
+          "Pinned vendor versions apply"
+        ]
+      },
+      "phases": [
+        {
+          "id": "P1",
+          "name": "P1 decision contract",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P1-T1",
+              "description": "Define Decision schema and failing gate-order tests",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "decision.test.ts — scope/residency/headroom/floor/fallback"
+                ],
+                "green": [
+                  "decision.ts decide()"
+                ],
+                "refactor": [
+                  "extract guards"
+                ]
+              },
+              "verification": [
+                "node --test decision.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "name": "P2 edge cases",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P2-T2",
+              "description": "Add boundary and no-telemetry tests",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "boundary tests"
+                ],
+                "green": [
+                  "fallback guard"
+                ],
+                "refactor": [
+                  "table-driven cases"
+                ]
+              },
+              "verification": [
+                "tests + typecheck"
+              ]
+            }
+          ]
+        }
+      ],
+      "tdd": {
+        "red": [
+          "decision.test.ts — scope/residency/headroom/floor/fallback",
+          "boundary tests"
+        ],
+        "green": [
+          "decision.ts decide()",
+          "fallback guard"
+        ],
+        "refactor": [
+          "extract guards",
+          "table-driven cases"
+        ]
+      },
+      "verification": [
+        "node --test decision.test.ts",
+        "tests + typecheck"
+      ],
+      "implementation": [],
+      "implementationSummary": [],
+      "tests": [],
+      "reviews": [],
+      "status": "pending"
+    },
+    {
+      "id": "R-04-03",
+      "title": "DSH host pre-step middleware",
+      "text": "DSH host pre-step middleware",
+      "description": "Install a DSH host pre-step hook that reads policy and telemetry and selects the model for each agent step.",
+      "rationale": "M2 is the first real routing behavior inside DSH.",
+      "priority": "must",
+      "acceptance": [
+        "Pre-step selects local/remote model from decision",
+        "Policy/telemetry read once per step",
+        "No UI/client change"
+      ],
+      "dependencies": [],
+      "outOfScope": [
+        "UI changes"
+      ],
+      "risks": [
+        "Telemetry/API shape drift; mitigate with schema + fixture tests",
+        "DSH hook contract drift; mitigate with host smoke + separate-instance verification"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "Plugin host registers pre-step hook",
+          "Reads Policy API + telemetry client",
+          "Model selection passed to DSH step"
+        ],
+        "paperRows": [
+          "p-3-0 A5/A7 pending"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "none",
+        "screens": [],
+        "components": [],
+        "states": [],
+        "viewports": [],
+        "captures": [],
+        "notes": [
+          "No UI in Run 04; R7c no-UI record"
+        ]
+      },
+      "stack": {
+        "effect": [
+          "Effect Layer/Service"
+        ],
+        "effectUi": [],
+        "uiSdk": [],
+        "alchemyDomain": [
+          "Policy API"
+        ],
+        "other": [
+          "DSH host plugin API",
+          "Telemetry client"
+        ],
+        "notes": [
+          "Pinned vendor versions apply"
+        ]
+      },
+      "phases": [
+        {
+          "id": "P1",
+          "name": "P1 hook contract",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P1-T1",
+              "description": "Failing integration test for host hook wiring",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "host-routing.test.ts — hook calls decision"
+                ],
+                "green": [
+                  "register pre-step hook"
+                ],
+                "refactor": [
+                  "extract host adapter"
+                ]
+              },
+              "verification": [
+                "tests + separate DSH instance"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "name": "P2 real selection",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P2-T2",
+              "description": "Apply decision to step model selection",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "selected model assertions"
+                ],
+                "green": [
+                  "model selection adapter"
+                ],
+                "refactor": [
+                  "typed result"
+                ]
+              },
+              "verification": [
+                "separate DSH instance / verify"
+              ]
+            }
+          ]
+        }
+      ],
+      "tdd": {
+        "red": [
+          "host-routing.test.ts — hook calls decision",
+          "selected model assertions"
+        ],
+        "green": [
+          "register pre-step hook",
+          "model selection adapter"
+        ],
+        "refactor": [
+          "extract host adapter",
+          "typed result"
+        ]
+      },
+      "verification": [
+        "tests + separate DSH instance",
+        "separate DSH instance / verify"
+      ],
+      "implementation": [],
+      "implementationSummary": [],
+      "tests": [],
+      "reviews": [],
+      "status": "pending"
+    },
+    {
+      "id": "R-04-04",
+      "title": "Ledger decision writer",
+      "text": "Ledger decision writer",
+      "description": "Write one ledger row per routing decision with policy revision, model, reason and join keys.",
+      "rationale": "Every route must be explainable after the fact.",
+      "priority": "must",
+      "acceptance": [
+        "Exactly one row per decision",
+        "Includes requestId/omlxRequestId/model/reason/policyRev",
+        "Ledger failure does not silently drop the decision"
+      ],
+      "dependencies": [],
+      "outOfScope": [
+        "UI changes"
+      ],
+      "risks": [
+        "Telemetry/API shape drift; mitigate with schema + fixture tests",
+        "DSH hook contract drift; mitigate with host smoke + separate-instance verification"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "Host writes through LedgerStore",
+          "Ledger row schema extended with decision fields as needed",
+          "No UI"
+        ],
+        "paperRows": [
+          "p-3-0 A5/A7 pending"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "none",
+        "screens": [],
+        "components": [],
+        "states": [],
+        "viewports": [],
+        "captures": [],
+        "notes": [
+          "No UI in Run 04; R7c no-UI record"
+        ]
+      },
+      "stack": {
+        "effect": [
+          "Effect"
+        ],
+        "effectUi": [],
+        "uiSdk": [],
+        "alchemyDomain": [],
+        "other": [
+          "LedgerStore",
+          "LedgerRow schema",
+          "node:test"
+        ],
+        "notes": [
+          "Pinned vendor versions apply"
+        ]
+      },
+      "phases": [
+        {
+          "id": "P1",
+          "name": "P1 writer contract",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P1-T1",
+              "description": "Failing test: decision produces one ledger row",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "ledger-writer.test.ts — row fields"
+                ],
+                "green": [
+                  "writeDecision()"
+                ],
+                "refactor": [
+                  "share row mapper"
+                ]
+              },
+              "verification": [
+                "node --test ledger-writer.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "name": "P2 failure path",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P2-T2",
+              "description": "Ledger failure is typed and visible",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "failure test"
+                ],
+                "green": [
+                  "typed error"
+                ],
+                "refactor": [
+                  "no silent catch"
+                ]
+              },
+              "verification": [
+                "tests + separate instance"
+              ]
+            }
+          ]
+        }
+      ],
+      "tdd": {
+        "red": [
+          "ledger-writer.test.ts — row fields",
+          "failure test"
+        ],
+        "green": [
+          "writeDecision()",
+          "typed error"
+        ],
+        "refactor": [
+          "share row mapper",
+          "no silent catch"
+        ]
+      },
+      "verification": [
+        "node --test ledger-writer.test.ts",
+        "tests + separate instance"
+      ],
+      "implementation": [],
+      "implementationSummary": [],
+      "tests": [],
+      "reviews": [],
+      "status": "pending"
+    },
+    {
+      "id": "R-04-05",
+      "title": "Failure fallback",
+      "text": "Failure fallback",
+      "description": "When telemetry or policy read fails, fall back to the configured remote model with an explicit reason and ledger row.",
+      "rationale": "A broken telemetry source must not block all agent work or hide the fallback.",
+      "priority": "must",
+      "acceptance": [
+        "Telemetry error → remote fallback",
+        "Policy error → documented fallback",
+        "Fallback reason is in ledger"
+      ],
+      "dependencies": [],
+      "outOfScope": [
+        "UI changes"
+      ],
+      "risks": [
+        "Telemetry/API shape drift; mitigate with schema + fixture tests",
+        "DSH hook contract drift; mitigate with host smoke + separate-instance verification"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "Decision fallback branch",
+          "Host error handling",
+          "No UI"
+        ],
+        "paperRows": [
+          "p-3-0 A5/A7 pending"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "none",
+        "screens": [],
+        "components": [],
+        "states": [],
+        "viewports": [],
+        "captures": [],
+        "notes": [
+          "No UI in Run 04; R7c no-UI record"
+        ]
+      },
+      "stack": {
+        "effect": [
+          "Effect error handling"
+        ],
+        "effectUi": [],
+        "uiSdk": [],
+        "alchemyDomain": [],
+        "other": [
+          "Decision engine",
+          "Ledger writer"
+        ],
+        "notes": [
+          "Pinned vendor versions apply"
+        ]
+      },
+      "phases": [
+        {
+          "id": "P1",
+          "name": "P1 fallback tests",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P1-T1",
+              "description": "Failing tests for telemetry/policy failure",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "fallback.test.ts — remote + reason"
+                ],
+                "green": [
+                  "fallback branch"
+                ],
+                "refactor": [
+                  "typed fallback reason"
+                ]
+              },
+              "verification": [
+                "node --test fallback.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "name": "P2 integration",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P2-T2",
+              "description": "Host hook uses fallback and writes ledger",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "host fallback test"
+                ],
+                "green": [
+                  "wire fallback"
+                ],
+                "refactor": [
+                  "extract reason"
+                ]
+              },
+              "verification": [
+                "separate DSH instance"
+              ]
+            }
+          ]
+        }
+      ],
+      "tdd": {
+        "red": [
+          "fallback.test.ts — remote + reason",
+          "host fallback test"
+        ],
+        "green": [
+          "fallback branch",
+          "wire fallback"
+        ],
+        "refactor": [
+          "typed fallback reason",
+          "extract reason"
+        ]
+      },
+      "verification": [
+        "node --test fallback.test.ts",
+        "separate DSH instance"
+      ],
+      "implementation": [],
+      "implementationSummary": [],
+      "tests": [],
+      "reviews": [],
+      "status": "pending"
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Create R1, R1c specs, T1 card and goal",
+          "status": "done",
+          "evidence": [
+            "p-E-0 R1 FIP-0",
+            "R1c FJO-0..FQ5-0",
+            "T1 T-005 FRF-0"
+          ]
+        },
+        {
+          "id": "S1-2",
+          "text": "Define architecture/UI/stack/TDD/verification per requirement",
+          "status": "done",
+          "evidence": [
+            "R1c boards; runs/04-m2-host-routing/run.json"
+          ]
+        }
+      ]
+    },
+    "S2": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2-1",
+          "text": "Confirm DSH pre-step hook contract and telemetry field mapping",
+          "status": "pending"
+        },
+        {
+          "id": "S2-2",
+          "text": "Confirm ledger fields and join-key source",
+          "status": "pending"
+        }
+      ]
+    },
+    "S3": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Implement telemetry client",
+          "status": "pending"
+        },
+        {
+          "id": "S3-2",
+          "text": "Implement decision engine",
+          "status": "pending"
+        },
+        {
+          "id": "S3-3",
+          "text": "Implement host hook, ledger writer and fallback",
+          "status": "pending"
+        }
+      ]
+    },
+    "S4": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Named tests and typechecks",
+          "status": "pending"
+        }
+      ]
+    },
+    "S5": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Decisions/deviations",
+          "status": "pending"
+        }
+      ]
+    },
+    "S6": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Separate DSH instance verification",
+          "status": "pending"
+        }
+      ]
+    },
+    "S7": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Independent review",
+          "status": "pending"
+        },
+        {
+          "id": "S7-2",
+          "text": "Erik approval",
+          "status": "pending"
+        },
+        {
+          "id": "S7-3",
+          "text": "Closeout receipt",
+          "status": "pending"
+        }
+      ]
+    }
+  },
+  "agents": [
+    {
+      "name": "run4-planner",
+      "role": "planner",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "stage": "S1 specs",
+      "continuable": true,
+      "status": "planned"
+    },
+    {
+      "name": "run4-implementer",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "stage": "S3",
+      "continuable": true,
+      "status": "planned"
+    },
+    {
+      "name": "run4-verifier",
+      "role": "verifier",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "stage": "S6",
+      "continuable": true,
+      "status": "planned"
+    },
+    {
+      "name": "run4-reviewer",
+      "role": "reviewer",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "stage": "S7",
+      "continuable": true,
+      "status": "planned"
+    }
+  ],
+  "reviews": [],
+  "review": {
+    "reviewer": "",
+    "reviewerVerdict": "pending",
+    "reviewerEvidence": [],
+    "userApproval": "pending"
+  },
+  "verification": {
+    "subagent": "run4-verifier",
+    "instance": "separate DSH profile/port",
+    "commands": [],
+    "result": "pending",
+    "evidence": []
+  },
+  "closeout": {
+    "status": "pending"
+  },
+  "evidence": [],
+  "notes": [
+    "Goal goal-d89d7663-958a-4042-8022-e3fe4a258361 created for Run 04.",
+    "SpecVersion 3 requirements with architecture/UI/stack and phases/tasks/TDD."
+  ]
+}

@@ -400,10 +400,10 @@ Each agent has an explicit provider/model route, a scope, and a continuity plan
 | Role | Default model | Owns |
 |---|---|---|
 | planner | deepseek-official/deepseek-v4-pro | requirements, R1b TDD plans, acceptance decomposition |
-| implementer | deepseek-official/deepseek-v4-pro | one package/stage slice; writes code and named tests |
-| verifier | deepseek-official/deepseek-v4-pro | separate DSH instance verification; cannot be the author |
+| implementer | deepseek-official/deepseek-flash | one package/stage slice; writes code and named tests |
+| verifier | deepseek-official/deepseek-flash | separate DSH instance verification; cannot be the author |
 | reviewer | deepseek-official/deepseek-v4-pro | independent code/Paper review and verdict |
-| ui-reviewer | deepseek-official/deepseek-v4-pro | live UI vs Paper (D1/D4) when the run has UI |
+| ui-reviewer | deepseek-official/deepseek-flash | live UI vs Paper (D1/D4) when the run has UI |
 | fast-implementer | deepseek-official/deepseek-flash | small mechanical slices only |
 
 Rules:
