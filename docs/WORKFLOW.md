@@ -471,6 +471,18 @@ current through closeout. One requirement has:
 Given/When/Then statements or equally testable assertions. Every acceptance item
 must be provable by a named test or verification step.
 
+### Architecture, UI and stack
+
+- `architecture`: status `none|changed|pending`; changes (aggregate/view/tool/slot,
+  data flow, persistence, migration); Paper blueprint rows on p-3-0.
+- `ui`: status `none|changed|pending`; screens/tabs, components, states, viewports,
+  captures; `none` requires the R7c no-UI record.
+- `stack`: the exact primitives this requirement uses — Effect (`Schema`, `Ref`,
+  `Layer`…), Effect UI (`Html.component`, `BrowserHost`, Story/Scene), UI SDK
+  (`ui-select`, `Html.customElement`), Alchemy Domain (`Aggregate`, `Command`,
+  `Event`, `View`), and any other service (oMLX admin API). Record pinned versions
+  and why each is used. No stack section = not Ready for implementation.
+
 ### Discrete phases and tasks
 `phases[]` — ordered, independently reviewable slices. Each has an id, name,
 status and `tasks[]`.

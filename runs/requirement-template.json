@@ -1,45 +1,108 @@
 {
-  "specVersion": 2,
+  "specVersion": 3,
   "run": "NN-example",
   "requirement": {
     "id": "R-NN-01",
     "title": "Short imperative title",
-    "description": "What must be true and why; include the user/agent outcome.",
+    "description": "What must be true and why.",
     "rationale": "Why this exists.",
     "priority": "must",
     "acceptance": [
-      "Given ..., when ..., then ...",
-      "Given ..., when ... invalid ..., then typed rejection and no state change."
+      "Given ..., when ..., then ..."
     ],
-    "dependencies": [
-      "R-NN-00 or external prerequisite"
-    ],
+    "dependencies": [],
     "outOfScope": [
-      "Explicitly not delivered here"
+      "Explicit non-goal"
     ],
     "risks": [
       "Named risk + mitigation"
     ],
+    "architecture": {
+      "status": "changed",
+      "changes": [
+        "New/changed aggregate/view/tool/slot; data flow; persistence"
+      ],
+      "paperRows": [
+        "p-3-0 A5 row",
+        "p-3-0 A7 row"
+      ],
+      "notes": [
+        "Migration/compatibility note"
+      ]
+    },
+    "ui": {
+      "status": "changed",
+      "screens": [
+        "p-2-0 D1 Overview"
+      ],
+      "components": [
+        "Effect UI component / UI SDK web component"
+      ],
+      "states": [
+        "reading",
+        "editing",
+        "error"
+      ],
+      "viewports": [
+        "1440x900",
+        "390x844"
+      ],
+      "captures": [
+        "docs/assets/runs/<run>/ui/live-reading-1440.png"
+      ],
+      "notes": [
+        "No UI if status none; R7c records it"
+      ]
+    },
+    "stack": {
+      "effect": [
+        "Schema",
+        "Ref",
+        "Effect",
+        "Layer"
+      ],
+      "effectUi": [
+        "Html.component",
+        "BrowserHost",
+        "Story/Scene"
+      ],
+      "uiSdk": [
+        "ui-select",
+        "Html.customElement"
+      ],
+      "alchemyDomain": [
+        "Aggregate",
+        "Command",
+        "Event",
+        "View"
+      ],
+      "other": [
+        "oMLX admin API"
+      ],
+      "notes": [
+        "Only the primitives actually used; pinned versions"
+      ]
+    },
     "phases": [
       {
         "id": "P1",
-        "name": "Red test + contract",
+        "name": "Contract + red test",
         "status": "pending",
         "tasks": [
           {
             "id": "P1-T1",
-            "description": "Write failing test for the behavior",
+            "description": "Write failing contract test",
             "role": "implementer",
             "status": "pending",
             "tdd": {
               "red": [
-                "test file/name — assertion that fails"
+                "test name + assertion"
               ],
               "green": [
-                "smallest implementation file/symbol"
+                "smallest code"
               ],
               "refactor": [
-                "cleanup without behavior change"
+                "cleanup"
               ]
             },
             "verification": [
@@ -52,18 +115,18 @@
     ],
     "tdd": {
       "red": [
-        "aggregate test/assertion"
+        "test"
       ],
       "green": [
-        "module/symbol"
+        "code"
       ],
       "refactor": [
         "cleanup"
       ]
     },
     "verification": [
-      "unit test",
-      "separate DSH instance command/action",
+      "unit",
+      "separate DSH instance action",
       "expected result"
     ]
   }

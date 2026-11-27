@@ -391,6 +391,135 @@
             "items": {
               "type": "string"
             }
+          },
+          "architecture": {
+            "type": "object",
+            "required": [
+              "status",
+              "changes"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "none",
+                  "changed",
+                  "pending"
+                ]
+              },
+              "changes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "paperRows": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "ui": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "none",
+                  "changed",
+                  "pending"
+                ]
+              },
+              "screens": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "states": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "viewports": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "captures": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "stack": {
+            "type": "object",
+            "properties": {
+              "effect": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "effectUi": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "uiSdk": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "alchemyDomain": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "other": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -509,7 +638,8 @@
       "type": "integer",
       "enum": [
         1,
-        2
+        2,
+        3
       ]
     }
   },

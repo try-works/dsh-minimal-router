@@ -39,7 +39,7 @@ continuable and status. R8 mirrors it. Verifier and reviewer are separate agents
 from the author; reuse them for repairs.
 ## Comprehensive requirement specs
 
-New runs set `specVersion: 2` and each requirement carries:
+New runs set `specVersion: 3` and each requirement carries:
 
 - title/description/rationale/priority
 - acceptance (Given/When/Then)
@@ -48,3 +48,6 @@ New runs set `specVersion: 2` and each requirement carries:
 - verification, implementationSummary, reviews, coverage
 
 See `runs/requirement-template.json`. Paper mirrors each requirement on **R1c**.
+For specVersion 3, each requirement must also define `architecture` (changes/status/
+Paper rows), `ui` (screens/components/states/viewports/captures, or none + R7c),
+and `stack` (Effect, Effect UI, UI SDK, Alchemy Domain primitives + other services).

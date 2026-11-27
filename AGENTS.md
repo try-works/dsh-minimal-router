@@ -127,8 +127,11 @@ setup pages are **Process 01–04** (archived reference, not runs).
   summary (files, tests/results, commands, commit) on **R2c** after. No plan = not
   Ready; no summary = not Reviewable.
 - **Requirement spec:** each requirement is a complete spec (description, rationale,
-  acceptance, phases, tasks, per-task TDD, verification, dependencies, out-of-scope,
-  risks) on **R1c** and in run.json. No phases/tasks/TDD = not Ready.
+  acceptance, architecture changes, UI changes, stack primitives, phases, tasks,
+  per-task TDD, verification, dependencies, out-of-scope, risks) on **R1c** and in
+  run.json. Architecture/UI must state changes or `none` (with R7c for no UI); stack
+  must name the Effect/Effect UI/UI SDK/Alchemy primitives actually used. No stack or
+  no phases/tasks/TDD = not Ready.
 - **Verification:** a dedicated subagent verifies the plugin in a separate DSH
   instance/profile/port, exercises the real behavior and records commands/evidence.
   The author's unit tests are not verification; if the verifier cannot reach the

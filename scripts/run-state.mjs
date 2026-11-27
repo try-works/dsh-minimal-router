@@ -18,6 +18,22 @@ for (const [stage, value] of Object.entries(run.stages ?? {})) {
     if (!itemStatuses.includes(todo.status)) errors.push(stage + "/" + todo.id + ": invalid status")
   }
 }
+if (run.specVersion === 3) {
+  for (const req of run.requirements ?? []) {
+    for (const key of ["architecture","ui","stack"]) {
+      if (!req[key]) errors.push((req.id ?? "requirement") + ": " + key + " required")
+    }
+    if (req.architecture?.status === "changed" && (req.architecture.changes ?? []).length === 0) errors.push((req.id ?? "requirement") + ": architecture changes required")
+    if (req.ui?.status === "changed") {
+      if ((req.ui.screens ?? []).length === 0) errors.push((req.id ?? "requirement") + ": UI screens required")
+      if ((req.ui.states ?? []).length === 0) errors.push((req.id ?? "requirement") + ": UI states required")
+      if ((req.ui.captures ?? []).length === 0) errors.push((req.id ?? "requirement") + ": UI captures required")
+    }
+    const primitives = ["effect","effectUi","uiSdk","alchemyDomain","other"].reduce((n,k)=>n+((req.stack?.[k] ?? []).length),0)
+    if (primitives === 0 && (req.stack?.notes ?? []).length === 0) errors.push((req.id ?? "requirement") + ": stack primitives or notes required")
+  }
+}
+
 if (run.specVersion === 2) {
   for (const req of run.requirements ?? []) {
     for (const key of ["description","acceptance","phases"]) {
