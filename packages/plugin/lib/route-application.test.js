@@ -181,6 +181,19 @@ test("route application: a session with routing disabled is passed through", asy
   assert.equal(runtime.list().rows.length, 0)
 })
 
+test("route application: a remote decision records the session's own model, not the policy default", async () => {
+  const { agent } = makeAgent({ provider: "deepseek-official", model: "deepseek-flash" })
+  const { app, runtime } = makeApp({ snapshot: remoteSnapshot, resolveAgent: () => agent })
+
+  app.handleStatus({ agent, status: "running" })
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.model, "deepseek-flash")
+  assert.equal(row.provider, "deepseek-official")
+})
+
 test("route application: isRouted receives the agent so subagents can inherit the parent session", async () => {
   const { agent } = makeAgent(
     { provider: "deepseek-official", model: "deepseek-flash" },
@@ -566,7 +579,7 @@ test("route application: two turns produce exactly two rows", async () => {
 })
 
 test("route application: policy failure falls back to remote with an explicit reason and row", async () => {
-  const { agent } = makeAgent()
+  const { agent } = makeAgent({ provider: "omlx", model: "local-a" })
   const { app, runtime } = makeApp({
     resolveAgent: () => agent,
     readPolicy: () => {

@@ -371,8 +371,21 @@ export const createRouteApplication = (options = {}) => {
 
   const routeFor = (decision, agent, state) => {
     captureRemote(agent, state)
+    const current = currentSelection(agent)
+    // The session's own model is the router's main model. When the decision is
+    // remote and the session already sits on a concrete remote model (e.g.
+    // deepseek-flash), record that model instead of the policy's stale default.
+    if (
+      decision.target === "remote" &&
+      current !== null &&
+      current.provider !== "router" &&
+      !mapper.isLocalProvider(current.provider)
+    ) {
+      decision.model = current.model
+      decision.provider = current.provider
+    }
     return mapper.map(decision, {
-      currentSelection: currentSelection(agent),
+      currentSelection: current,
       remoteSelection: state.remoteSelection
     })
   }
