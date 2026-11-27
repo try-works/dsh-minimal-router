@@ -150,7 +150,7 @@ const PageCss = `
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-card-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-card-meta { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #777777; }
-.router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; }
+.router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; width: 100%; }
 .router-segment-button { flex: 1 1 0; min-width: 0; white-space: nowrap; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: #777777; }
 .router-segment-button[data-current="true"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
 .router-segment-button[aria-disabled="true"] { border-style: dashed; color: #AAAAAA; }
@@ -997,17 +997,10 @@ export const ActivityPage = Html.component({
 /* ------------------------------------------------------------------ */
 
 export const EnginePageModel = Schema.Struct({
-  endpointDraft: Schema.String,
-  keyDraft: Schema.String,
-  saved: Schema.Boolean,
   probeRequested: Schema.Boolean
 })
 
 export const EnginePageMessage = UiSchema.TaggedEnum({
-  UpdatedEndpoint: { endpoint: Schema.String },
-  UpdatedKey: { key: Schema.String },
-  RequestedSave: {},
-  RequestedReset: {},
   RequestedProbe: {}
 })
 
@@ -1017,31 +1010,50 @@ export const EnginePage = Html.component({
   model: EnginePageModel,
   message: EnginePageMessage
 }).make({
-  init: ({ props }) => ({
-    endpointDraft: props.payload.connection.endpoint,
-    keyDraft: props.payload.connection.keyHint,
-    saved: false,
-    probeRequested: false
-  }),
+  init: () => ({ probeRequested: false }),
   update: {
-    UpdatedEndpoint: ($, { endpoint }) => $.evolve({ endpointDraft: endpoint, saved: false }),
-    UpdatedKey: ($, { key }) => $.evolve({ keyDraft: key, saved: false }),
-    RequestedSave: ($) => $.evolve({ saved: true }),
-    RequestedReset: ($) =>
-      $.evolve({
-        endpointDraft: $.props.payload.connection.endpoint,
-        keyDraft: $.props.payload.connection.keyHint,
-        saved: false
-      }),
     RequestedProbe: ($) => $.evolve({ probeRequested: true })
   },
-  view: (h, model) => {
+  view: (h) => {
     const { payload } = h.props
     const healthy = payload.health.status === "healthy"
     const tested = payload.health.checkedAt === null ? "not tested" : clock(payload.health.checkedAt)
-    const adapterCurrent = payload.adapter.adapters.find((entry) => entry.current) ?? null
     return h.section.class("router-page").children(
       Styles(h),
+      h.div.class("router-card").children(
+        h.div.class("router-card-head").children(
+          h.span.class("router-card-label").children("Health"),
+          h.span.class("router-card-meta").children(
+            healthy ? `healthy · last test ${tested}` : payload.health.status
+          )
+        ),
+        h.div.class("router-health").children(
+          h.div.class("router-health-item").children(
+            h.span.class("router-kpi-label").children("Adapter"),
+            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
+              `${payload.adapter.label} ${payload.adapter.version}`
+            )
+          ),
+          h.div.class("router-health-item").children(
+            h.span.class("router-kpi-label").children("Admin API"),
+            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
+              payload.health.httpStatus === null ? "—" : `${payload.health.httpStatus} · ${tested}`
+            )
+          ),
+          h.div.class("router-health-item").children(
+            h.span.class("router-kpi-label").children("Models"),
+            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
+              `${payload.discovery.discovered} discovered · ${payload.discovery.resident} resident`
+            )
+          ),
+          h.div.class("router-health-item").children(
+            h.span.class("router-kpi-label").children("Endpoint"),
+            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
+              payload.connection.source === "default" ? "retained from last save" : payload.connection.source
+            )
+          )
+        )
+      ),
       h.div.class("router-engine-grid").children(
         h.div.class("router-engine-left").children(
           h.div.class("router-card").children(
@@ -1075,8 +1087,8 @@ export const EnginePage = Html.component({
               h.input
                 .class("router-input")
                 .attr("aria-label", "Admin endpoint")
-                .value(model.endpointDraft)
-                .on("input", ({ value }) => EnginePageMessage.UpdatedEndpoint({ endpoint: value }))
+                .attr("readonly", "")
+                .value(payload.connection.endpoint)
             ),
             h.label.class("router-field").children(
               h.span.class("router-field-label").children("API key"),
@@ -1084,8 +1096,8 @@ export const EnginePage = Html.component({
                 .class("router-input")
                 .attr("type", "password")
                 .attr("aria-label", "API key")
-                .value(model.keyDraft)
-                .on("input", ({ value }) => EnginePageMessage.UpdatedKey({ key: value }))
+                .attr("readonly", "")
+                .value(payload.connection.keyHint)
             ),
             h.div.class("router-test-row").children(
               h.button
@@ -1122,64 +1134,13 @@ export const EnginePage = Html.component({
                     )
                   )
                 ))
-          ),
-          h.div.class("router-engine-actions").children(
-            h.button
-              .class("router-button")
-              .attr("type", "button")
-              .attr("data-variant", "primary")
-              .attr("aria-disabled", "true")
-              .attr("title", "Save is disabled: adapter writes are out of scope for Run 05; configuration is owned by the DSH profile")
-              .children("Save"),
-            h.button
-              .class("router-button")
-              .attr("type", "button")
-              .on("click", EnginePageMessage.RequestedReset())
-              .children("Reset"),
-            h.span.class("router-engine-note").children(
-              model.saved ? "saved in this view only · profile owns adapter config" : "policy stays on Overview"
-            )
-          )
-        )
-      ),
-      h.div.class("router-card").children(
-        h.div.class("router-card-head").children(
-          h.span.class("router-card-label").children("Health"),
-          h.span.class("router-card-meta").children(
-            healthy ? `healthy · last test ${tested}` : payload.health.status
-          )
-        ),
-        h.div.class("router-health").children(
-          h.div.class("router-health-item").children(
-            h.span.class("router-kpi-label").children("Adapter"),
-            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
-              `${payload.adapter.label} ${payload.adapter.version}`
-            )
-          ),
-          h.div.class("router-health-item").children(
-            h.span.class("router-kpi-label").children("Admin API"),
-            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
-              payload.health.httpStatus === null ? "—" : `${payload.health.httpStatus} · ${tested}`
-            )
-          ),
-          h.div.class("router-health-item").children(
-            h.span.class("router-kpi-label").children("Models"),
-            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
-              `${payload.discovery.discovered} discovered · ${payload.discovery.resident} resident`
-            )
-          ),
-          h.div.class("router-health-item").children(
-            h.span.class("router-kpi-label").children("Endpoint"),
-            h.span.class("router-kpi-sub").style({ fontSize: "11px", color: INK }).children(
-              payload.connection.source === "default" ? "retained from last save" : payload.connection.source
-            )
           )
         )
       ),
       Footer(
         h,
         `snapshot ${clock(payload.evidence.telemetry.readAt)} · local backend ${payload.adapter.label} ${payload.adapter.version}`,
-        "writable config · five tabs"
+        "read-only · five tabs"
       )
     )
   }

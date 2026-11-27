@@ -46541,7 +46541,7 @@ var PageCss = `
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-card-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-card-meta { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #777777; }
-.router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; }
+.router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; width: 100%; }
 .router-segment-button { flex: 1 1 0; min-width: 0; white-space: nowrap; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: #777777; }
 .router-segment-button[data-current="true"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
 .router-segment-button[aria-disabled="true"] { border-style: dashed; color: #AAAAAA; }
@@ -47234,16 +47234,9 @@ var ActivityPage = Html_exports.component({
   }
 });
 var EnginePageModel = Schema_exports.Struct({
-  endpointDraft: Schema_exports.String,
-  keyDraft: Schema_exports.String,
-  saved: Schema_exports.Boolean,
   probeRequested: Schema_exports.Boolean
 });
 var EnginePageMessage = UiSchema_exports.TaggedEnum({
-  UpdatedEndpoint: { endpoint: Schema_exports.String },
-  UpdatedKey: { key: Schema_exports.String },
-  RequestedSave: {},
-  RequestedReset: {},
   RequestedProbe: {}
 });
 var EnginePage = Html_exports.component({
@@ -47252,95 +47245,16 @@ var EnginePage = Html_exports.component({
   model: EnginePageModel,
   message: EnginePageMessage
 }).make({
-  init: ({ props }) => ({
-    endpointDraft: props.payload.connection.endpoint,
-    keyDraft: props.payload.connection.keyHint,
-    saved: false,
-    probeRequested: false
-  }),
+  init: () => ({ probeRequested: false }),
   update: {
-    UpdatedEndpoint: ($, { endpoint }) => $.evolve({ endpointDraft: endpoint, saved: false }),
-    UpdatedKey: ($, { key: key5 }) => $.evolve({ keyDraft: key5, saved: false }),
-    RequestedSave: ($) => $.evolve({ saved: true }),
-    RequestedReset: ($) => $.evolve({
-      endpointDraft: $.props.payload.connection.endpoint,
-      keyDraft: $.props.payload.connection.keyHint,
-      saved: false
-    }),
     RequestedProbe: ($) => $.evolve({ probeRequested: true })
   },
-  view: (h3, model) => {
+  view: (h3) => {
     const { payload } = h3.props;
     const healthy = payload.health.status === "healthy";
     const tested = payload.health.checkedAt === null ? "not tested" : clock(payload.health.checkedAt);
-    const adapterCurrent = payload.adapter.adapters.find((entry) => entry.current) ?? null;
     return h3.section.class("router-page").children(
       Styles(h3),
-      h3.div.class("router-engine-grid").children(
-        h3.div.class("router-engine-left").children(
-          h3.div.class("router-card").children(
-            h3.div.class("router-card-head").children(
-              h3.span.class("router-card-label").children("Adapter"),
-              h3.span.class("router-card-meta").children(`current \xB7 ${payload.adapter.label} ${payload.adapter.version}`)
-            ),
-            h3.div.class("router-segment").children(
-              ...payload.adapter.adapters.map(
-                (entry) => h3.button.class("router-segment-button").attr("type", "button").attr("data-current", String(entry.current)).attr("aria-disabled", entry.enabled ? void 0 : "true").children(`${entry.label} \xB7 ${entry.current ? "current" : "later"}`)
-              )
-            ),
-            h3.p.class("router-note").children(
-              `${payload.adapter.label} ${payload.adapter.version} \xB7 admin API \xB7 local backend \xB7 future adapters are aria-disabled`
-            )
-          ),
-          h3.div.class("router-card").children(
-            h3.div.class("router-card-head").children(
-              h3.span.class("router-card-label").children("Connection"),
-              h3.span.class("router-card-meta").children(
-                healthy ? `healthy \xB7 ${tested}` : payload.health.status
-              )
-            ),
-            h3.label.class("router-field").children(
-              h3.span.class("router-field-label").children("Admin endpoint"),
-              h3.input.class("router-input").attr("aria-label", "Admin endpoint").value(model.endpointDraft).on("input", ({ value: value3 }) => EnginePageMessage.UpdatedEndpoint({ endpoint: value3 }))
-            ),
-            h3.label.class("router-field").children(
-              h3.span.class("router-field-label").children("API key"),
-              h3.input.class("router-input").attr("type", "password").attr("aria-label", "API key").value(model.keyDraft).on("input", ({ value: value3 }) => EnginePageMessage.UpdatedKey({ key: value3 }))
-            ),
-            h3.div.class("router-test-row").children(
-              h3.button.class("router-button").attr("type", "button").attr("data-router-probe", "").on("click", EnginePageMessage.RequestedProbe()).children("Test connection"),
-              h3.span.class("router-test-result").children(
-                healthy ? `200 \xB7 ${tested}` : payload.health.status === "unreachable" ? `failed \xB7 ${payload.health.message ?? "unreachable"}` : "not tested"
-              )
-            )
-          )
-        ),
-        h3.div.class("router-engine-right").children(
-          h3.div.class("router-card").children(
-            h3.div.class("router-card-head").children(
-              h3.span.class("router-card-label").children(
-                `Models \xB7 ${payload.discovery.resident} resident`
-              ),
-              h3.span.class("router-card-meta").children("ID / STATE")
-            ),
-            ...payload.models.length === 0 ? [h3.p.class("router-note").children("No adapter models discovered.")] : payload.models.map(
-              (entry) => h3.div.class("router-engine-model").children(
-                h3.span.children(entry.id),
-                h3.span.class("router-engine-model-state").children(
-                  entry.default ? "default \xB7 loaded" : entry.loaded ? "loaded" : "resident"
-                )
-              )
-            )
-          ),
-          h3.div.class("router-engine-actions").children(
-            h3.button.class("router-button").attr("type", "button").attr("data-variant", "primary").attr("aria-disabled", "true").attr("title", "Save is disabled: adapter writes are out of scope for Run 05; configuration is owned by the DSH profile").children("Save"),
-            h3.button.class("router-button").attr("type", "button").on("click", EnginePageMessage.RequestedReset()).children("Reset"),
-            h3.span.class("router-engine-note").children(
-              model.saved ? "saved in this view only \xB7 profile owns adapter config" : "policy stays on Overview"
-            )
-          )
-        )
-      ),
       h3.div.class("router-card").children(
         h3.div.class("router-card-head").children(
           h3.span.class("router-card-label").children("Health"),
@@ -47375,10 +47289,68 @@ var EnginePage = Html_exports.component({
           )
         )
       ),
+      h3.div.class("router-engine-grid").children(
+        h3.div.class("router-engine-left").children(
+          h3.div.class("router-card").children(
+            h3.div.class("router-card-head").children(
+              h3.span.class("router-card-label").children("Adapter"),
+              h3.span.class("router-card-meta").children(`current \xB7 ${payload.adapter.label} ${payload.adapter.version}`)
+            ),
+            h3.div.class("router-segment").children(
+              ...payload.adapter.adapters.map(
+                (entry) => h3.button.class("router-segment-button").attr("type", "button").attr("data-current", String(entry.current)).attr("aria-disabled", entry.enabled ? void 0 : "true").children(`${entry.label} \xB7 ${entry.current ? "current" : "later"}`)
+              )
+            ),
+            h3.p.class("router-note").children(
+              `${payload.adapter.label} ${payload.adapter.version} \xB7 admin API \xB7 local backend \xB7 future adapters are aria-disabled`
+            )
+          ),
+          h3.div.class("router-card").children(
+            h3.div.class("router-card-head").children(
+              h3.span.class("router-card-label").children("Connection"),
+              h3.span.class("router-card-meta").children(
+                healthy ? `healthy \xB7 ${tested}` : payload.health.status
+              )
+            ),
+            h3.label.class("router-field").children(
+              h3.span.class("router-field-label").children("Admin endpoint"),
+              h3.input.class("router-input").attr("aria-label", "Admin endpoint").attr("readonly", "").value(payload.connection.endpoint)
+            ),
+            h3.label.class("router-field").children(
+              h3.span.class("router-field-label").children("API key"),
+              h3.input.class("router-input").attr("type", "password").attr("aria-label", "API key").attr("readonly", "").value(payload.connection.keyHint)
+            ),
+            h3.div.class("router-test-row").children(
+              h3.button.class("router-button").attr("type", "button").attr("data-router-probe", "").on("click", EnginePageMessage.RequestedProbe()).children("Test connection"),
+              h3.span.class("router-test-result").children(
+                healthy ? `200 \xB7 ${tested}` : payload.health.status === "unreachable" ? `failed \xB7 ${payload.health.message ?? "unreachable"}` : "not tested"
+              )
+            )
+          )
+        ),
+        h3.div.class("router-engine-right").children(
+          h3.div.class("router-card").children(
+            h3.div.class("router-card-head").children(
+              h3.span.class("router-card-label").children(
+                `Models \xB7 ${payload.discovery.resident} resident`
+              ),
+              h3.span.class("router-card-meta").children("ID / STATE")
+            ),
+            ...payload.models.length === 0 ? [h3.p.class("router-note").children("No adapter models discovered.")] : payload.models.map(
+              (entry) => h3.div.class("router-engine-model").children(
+                h3.span.children(entry.id),
+                h3.span.class("router-engine-model-state").children(
+                  entry.default ? "default \xB7 loaded" : entry.loaded ? "loaded" : "resident"
+                )
+              )
+            )
+          )
+        )
+      ),
       Footer(
         h3,
         `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 local backend ${payload.adapter.label} ${payload.adapter.version}`,
-        "writable config \xB7 five tabs"
+        "read-only \xB7 five tabs"
       )
     );
   }
