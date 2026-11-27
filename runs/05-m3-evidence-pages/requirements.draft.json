@@ -1,0 +1,650 @@
+{
+  "draft": true,
+  "nextRun": "05-m3-evidence-pages",
+  "title": "M3 evidence pages — Models, Routing, Activity",
+  "status": "draft",
+  "paper": {
+    "pageId": "p-F-0",
+    "pageName": "Run 05 draft — 05-m3-evidence-pages",
+    "board": "GD8-0"
+  },
+  "specVersion": 3,
+  "acceptance": [
+    "Models tab matches D5 with backend status, KPIs and resident model table.",
+    "Routing tab matches D6a/D6b with gate order and current decision.",
+    "Activity tab matches D7 with filters, KPIs and joined ledger rows.",
+    "All tabs consume one backend-agnostic evidence contract.",
+    "Story/Scene tests and live DSH captures for each tab."
+  ],
+  "requirements": [
+    {
+      "id": "R-05-01",
+      "title": "Models evidence page (D5)",
+      "description": "Models tab: backend status, pool KPIs, resident model table and selected-model detail, with loading/empty/error states.",
+      "rationale": "Operators need to see what the local pool and policy actually selected.",
+      "priority": "must",
+      "acceptance": [
+        "D5 layout",
+        "backend kind visible",
+        "resident rows show loaded/default/context",
+        "empty/loading/error states",
+        "no direct oMLX calls in UI"
+      ],
+      "dependencies": [
+        "Run 04 evidence APIs",
+        "p-2-0 D5"
+      ],
+      "outOfScope": [
+        "policy writes",
+        "backend adapter changes"
+      ],
+      "risks": [
+        "telemetry shape drift",
+        "UI SDK/Effect UI boundary"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "New Models UI page",
+          "Evidence view-model consumed by UI"
+        ],
+        "paperRows": [
+          "p-2-0 D5",
+          "p-3-0 A8"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "changed",
+        "screens": [
+          "p-2-0 D5"
+        ],
+        "components": [
+          "Effect UI page",
+          "UI SDK status/table"
+        ],
+        "states": [
+          "loading",
+          "empty",
+          "error",
+          "loaded"
+        ],
+        "viewports": [
+          "1440x900",
+          "390x844"
+        ],
+        "captures": [
+          "docs/assets/runs/05-m3-evidence-pages/ui/models-1440.png",
+          "docs/assets/runs/05-m3-evidence-pages/ui/models-390.png"
+        ]
+      },
+      "stack": {
+        "effect": [
+          "Schema"
+        ],
+        "effectUi": [
+          "Html.component",
+          "Story/Scene"
+        ],
+        "uiSdk": [
+          "status/table primitives"
+        ],
+        "alchemyDomain": [],
+        "other": [
+          "evidence view-model"
+        ],
+        "notes": []
+      },
+      "phases": [
+        {
+          "id": "P1",
+          "name": "View-model + fixtures",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P1-T1",
+              "description": "Model map from telemetry + policy",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "models-view.test.ts — resident mapping"
+                ],
+                "green": [
+                  "models view-model"
+                ],
+                "refactor": [
+                  "pure mapper"
+                ]
+              },
+              "verification": [
+                "node --test models-view.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "name": "Layout + states",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P2-T1",
+              "description": "D5 layout, loading/empty/error",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "Scene — loaded/empty/error"
+                ],
+                "green": [
+                  "Models page"
+                ],
+                "refactor": [
+                  "shared state shell"
+                ]
+              },
+              "verification": [
+                "Story/Scene",
+                "separate dsh web capture"
+              ]
+            }
+          ]
+        }
+      ],
+      "tdd": {
+        "red": [
+          "models-view tests",
+          "Scene states"
+        ],
+        "green": [
+          "view-model + page"
+        ],
+        "refactor": [
+          "shared shell"
+        ]
+      },
+      "verification": [
+        "unit",
+        "Story/Scene",
+        "separate dsh web 1440/390",
+        "Paper side-by-side"
+      ],
+      "implementation": [],
+      "implementationSummary": [],
+      "tests": [],
+      "reviews": [],
+      "status": "pending"
+    },
+    {
+      "id": "R-05-02",
+      "title": "Routing evidence page (D6a/D6b)",
+      "description": "Routing tab with decision order, gate/escape reasons, floor bands and continuous ceiling, highlighting the current decision.",
+      "rationale": "The route must be explainable, not just applied.",
+      "priority": "must",
+      "acceptance": [
+        "D6a + D6b",
+        "gate order scope→residency→headroom→floor→fallback",
+        "current decision highlighted",
+        "no policy writes"
+      ],
+      "dependencies": [
+        "Run 04 decision/ledger",
+        "p-2-0 D6a/D6b"
+      ],
+      "outOfScope": [
+        "policy editing",
+        "host changes"
+      ],
+      "risks": [
+        "UI divergence from host decision",
+        "stale ledger"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "New Routing UI page",
+          "Reads policy + latest decision"
+        ],
+        "paperRows": [
+          "p-2-0 D6a",
+          "p-2-0 D6b",
+          "p-3-0 A8"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "changed",
+        "screens": [
+          "p-2-0 D6a",
+          "p-2-0 D6b"
+        ],
+        "components": [
+          "Effect UI bands",
+          "UI SDK controls"
+        ],
+        "states": [
+          "no decision",
+          "applied",
+          "deferred",
+          "error"
+        ],
+        "viewports": [
+          "1440x900",
+          "390x844"
+        ],
+        "captures": [
+          "docs/assets/runs/05-m3-evidence-pages/ui/routing-1440.png"
+        ]
+      },
+      "stack": {
+        "effect": [
+          "Schema"
+        ],
+        "effectUi": [
+          "Html.component",
+          "Story/Scene"
+        ],
+        "uiSdk": [
+          "tabs/controls"
+        ],
+        "alchemyDomain": [],
+        "other": [
+          "decision view-model"
+        ],
+        "notes": []
+      },
+      "phases": [
+        {
+          "id": "P1",
+          "name": "Decision view-model",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P1-T1",
+              "description": "Gate/ceiling mapping",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "routing-view tests — gate order/ceiling"
+                ],
+                "green": [
+                  "routing view-model"
+                ],
+                "refactor": [
+                  "shared metrics"
+                ]
+              },
+              "verification": [
+                "node --test routing-view.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "name": "Bands + continuous UI",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P2-T1",
+              "description": "D6a/D6b layout",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "Scene — decision highlighted"
+                ],
+                "green": [
+                  "Routing page"
+                ],
+                "refactor": [
+                  "band primitives"
+                ]
+              },
+              "verification": [
+                "Story/Scene",
+                "separate dsh web"
+              ]
+            }
+          ]
+        }
+      ],
+      "tdd": {
+        "red": [
+          "gate/ceiling tests",
+          "Scene decision"
+        ],
+        "green": [
+          "view-model + page"
+        ],
+        "refactor": [
+          "shared bands"
+        ]
+      },
+      "verification": [
+        "unit",
+        "Story/Scene",
+        "separate dsh web 1440/390"
+      ],
+      "implementation": [],
+      "implementationSummary": [],
+      "tests": [],
+      "reviews": [],
+      "status": "pending"
+    },
+    {
+      "id": "R-05-03",
+      "title": "Activity evidence page (D7)",
+      "description": "Activity tab: filters, KPIs, joined ledger rows and a record strip for routing decisions.",
+      "rationale": "Operators must inspect actual decisions and their ledger trail.",
+      "priority": "must",
+      "acceptance": [
+        "D7 layout",
+        "filter by decision/gate/time",
+        "row detail shows policyRev/model/reason/applied",
+        "empty state",
+        "no writes"
+      ],
+      "dependencies": [
+        "Run 04 ledger",
+        "p-2-0 D7"
+      ],
+      "outOfScope": [
+        "ledger mutation",
+        "host changes"
+      ],
+      "risks": [
+        "ledger size/latency",
+        "missing omlxRequestId"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "New Activity UI page",
+          "Reads ledger rows via evidence contract"
+        ],
+        "paperRows": [
+          "p-2-0 D7"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "changed",
+        "screens": [
+          "p-2-0 D7"
+        ],
+        "components": [
+          "Effect UI rows",
+          "UI SDK filters"
+        ],
+        "states": [
+          "empty",
+          "loaded",
+          "error"
+        ],
+        "viewports": [
+          "1440x900",
+          "390x844"
+        ],
+        "captures": [
+          "docs/assets/runs/05-m3-evidence-pages/ui/activity-1440.png"
+        ]
+      },
+      "stack": {
+        "effect": [
+          "Schema"
+        ],
+        "effectUi": [
+          "Html.component",
+          "Story/Scene"
+        ],
+        "uiSdk": [
+          "filter/table primitives"
+        ],
+        "alchemyDomain": [],
+        "other": [
+          "ledger view-model"
+        ],
+        "notes": []
+      },
+      "phases": [
+        {
+          "id": "P1",
+          "name": "Query/filter view-model",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P1-T1",
+              "description": "Join/filter ledger rows",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "activity-view tests — filter/join"
+                ],
+                "green": [
+                  "activity view-model"
+                ],
+                "refactor": [
+                  "pure filters"
+                ]
+              },
+              "verification": [
+                "node --test activity-view.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "name": "List + record strip",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P2-T1",
+              "description": "D7 layout",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "Scene — rows/empty"
+                ],
+                "green": [
+                  "Activity page"
+                ],
+                "refactor": [
+                  "shared row"
+                ]
+              },
+              "verification": [
+                "Story/Scene",
+                "separate dsh web"
+              ]
+            }
+          ]
+        }
+      ],
+      "tdd": {
+        "red": [
+          "filter/join tests",
+          "Scene rows"
+        ],
+        "green": [
+          "view-model + page"
+        ],
+        "refactor": [
+          "pure filters"
+        ]
+      },
+      "verification": [
+        "unit",
+        "Story/Scene",
+        "separate dsh web"
+      ],
+      "implementation": [],
+      "implementationSummary": [],
+      "tests": [],
+      "reviews": [],
+      "status": "pending"
+    },
+    {
+      "id": "R-05-04",
+      "title": "Shared evidence contract and states",
+      "description": "One backend-agnostic view-model for policy, ledger and LocalBackend snapshot with loading/empty/error/refresh.",
+      "rationale": "Avoid duplicated tab logic and backend coupling.",
+      "priority": "must",
+      "acceptance": [
+        "all tabs consume contract",
+        "no oMLX endpoints in UI",
+        "states testable",
+        "adapter oMLX now"
+      ],
+      "dependencies": [
+        "R-05-01..03"
+      ],
+      "outOfScope": [
+        "new backend adapter"
+      ],
+      "risks": [
+        "backend-specific leakage",
+        "state duplication"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "Evidence adapter over policy/ledger/backend",
+          "No DSH code change"
+        ],
+        "paperRows": [
+          "p-3-0 A8"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "changed",
+        "screens": [
+          "all tabs"
+        ],
+        "components": [
+          "shared loading/empty/error"
+        ],
+        "states": [
+          "loading",
+          "empty",
+          "error",
+          "refreshing"
+        ],
+        "viewports": [
+          "1440x900",
+          "390x844"
+        ],
+        "captures": [
+          "docs/assets/runs/05-m3-evidence-pages/ui/contract-states.png"
+        ]
+      },
+      "stack": {
+        "effect": [
+          "Schema",
+          "Ref/Layer optional"
+        ],
+        "effectUi": [
+          "Html.component",
+          "Story/Scene"
+        ],
+        "uiSdk": [
+          "status primitives"
+        ],
+        "alchemyDomain": [],
+        "other": [
+          "LocalBackend snapshot"
+        ],
+        "notes": []
+      },
+      "phases": [
+        {
+          "id": "P1",
+          "name": "Contract + fixtures",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P1-T1",
+              "description": "Evidence schema and fixture adapter",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "evidence-contract tests — decode/empty/error"
+                ],
+                "green": [
+                  "contract + fixtures"
+                ],
+                "refactor": [
+                  "single adapter"
+                ]
+              },
+              "verification": [
+                "node --test evidence-contract.test.ts"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "name": "States + integration",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P2-T1",
+              "description": "Shared state shell and refresh",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "Scene — loading/error/refresh"
+                ],
+                "green": [
+                  "state components"
+                ],
+                "refactor": [
+                  "shared shell"
+                ]
+              },
+              "verification": [
+                "Story/Scene",
+                "separate dsh web"
+              ]
+            }
+          ]
+        }
+      ],
+      "tdd": {
+        "red": [
+          "contract tests",
+          "Scene states"
+        ],
+        "green": [
+          "adapter + state shell"
+        ],
+        "refactor": [
+          "single adapter"
+        ]
+      },
+      "verification": [
+        "unit",
+        "Story/Scene",
+        "separate dsh web"
+      ],
+      "implementation": [],
+      "implementationSummary": [],
+      "tests": [],
+      "reviews": [],
+      "status": "pending"
+    }
+  ],
+  "notes": [
+    "Draft only. Do not start until Erik approves the run and R1a analysis is written.",
+    "Run 05 page p-F-0; no T1 card and no run.json yet."
+  ]
+}
