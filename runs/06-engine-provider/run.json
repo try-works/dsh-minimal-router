@@ -336,8 +336,13 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "Independent review and closeout",
+          "text": "Independent re-review after repairs",
           "status": "in_progress"
+        },
+        {
+          "id": "S7-2",
+          "text": "Erik approval (not yet)",
+          "status": "pending"
         }
       ]
     }
@@ -359,10 +364,34 @@
     {
       "id": "REV-06-01",
       "reviewer": "run6-reviewer",
-      "scope": "Run 06 independent review (queued)",
-      "verdict": "pending",
+      "scope": "Engine adapter + router wiring + tests (independent)",
+      "verdict": "revise",
       "date": "2026-11-28",
-      "commit": "pending"
+      "commit": "7080661",
+      "findings": [
+        "B1 catalog entries lacked provider (LlmRuntime INVALID_CATALOG)",
+        "B2 provider identity hard-coded vs registered route",
+        "B3 usage not disjoint (cached counted as input)",
+        "B4 interrupted reasoning-only assistant serialized empty",
+        "S1 stale cache after endpoint change",
+        "S2 unregistered engine could still be selected",
+        "S3 engine classified remote in evidence",
+        "S5 model info shape (context/defaultMaxTokens)",
+        "S4 untyped errors",
+        "M5 adapter test not in configured suite"
+      ],
+      "repairs": [
+        "catalog entries carry provider; runtime catalog validated live (catalogOk true, 7 models)",
+        "resolveModel/prepareCall echo the provider argument",
+        "usage disjoint with cacheRead/reasoning tokens",
+        "reasoning-only assistant messages skipped",
+        "cache only served for the same base endpoint",
+        "local mapping gated on registration (localAvailable)",
+        "localSelectionProvider added to local-provider set",
+        "context/defaultMaxTokens contract shape",
+        "typed error codes",
+        "engine-adapter.test.js added to package.json"
+      ]
     }
   ],
   "review": {
@@ -378,12 +407,12 @@
     ],
     "result": "pass",
     "evidence": [
-      "provider engine registered true",
-      "7 engine models incl Inkling-2-Mini-oQ4e-mtp",
-      "live q4 stream: reasoning+text, finish stop"
+      "provider engine registered true; catalogOk true via DSH llm.listModels; runtimeModels 7 incl Inkling-2-Mini-oQ4e-mtp",
+      "live adapter run: q4 stream reasoning+text \"ok\", finish stop",
+      "215/215 configured tests"
     ],
     "gaps": [
-      "routed end-to-end turn inside the separate instance (session with auto-routing) still to exercise; desktop is the next live check"
+      "routed end-to-end turn inside a separate instance with auto-routing enabled (needs a session); re-review REV-06-02 after repairs"
     ]
   },
   "closeout": {
@@ -409,6 +438,16 @@
       "id": "E-06-04",
       "kind": "tests",
       "value": "host registration test: apply registers [engine] with the full adapter surface; 211/211 node tests"
+    },
+    {
+      "id": "E-06-05",
+      "kind": "tests",
+      "value": "215/215 configured tests (engine-adapter.test.js now in package.json), typecheck clean"
+    },
+    {
+      "id": "E-06-06",
+      "kind": "live",
+      "value": "separate instance port 52168: /api/router/engine-provider -> registered true, catalogOk true, runtimeModels 7 incl q4"
     }
   ],
   "notes": [],
