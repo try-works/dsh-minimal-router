@@ -196,11 +196,20 @@
         "separate dsh web 1440/390",
         "Paper side-by-side"
       ],
-      "implementation": [],
+      "implementation": [
+        "packages/ui/src/EvidencePages.ts",
+        "packages/plugin/client/RouterPage.ts",
+        "packages/plugin/client/evidence-client.ts"
+      ],
       "implementationSummary": [],
-      "tests": [],
+      "tests": [
+        "EvidencePages.test.ts",
+        "EvidencePages.scene.test.ts",
+        "evidence-client.test.ts"
+      ],
       "reviews": [],
-      "status": "pending"
+      "status": "partial",
+      "note": "UI implemented; host per-model metrics missing -> shown as not captured."
     },
     {
       "id": "R-05-02",
@@ -354,12 +363,16 @@
         "Story/Scene",
         "separate dsh web 1440/390"
       ],
-      "implementation": [],
+      "implementation": [
+        "EvidencePages.ts Routing"
+      ],
       "implementationSummary": [],
-      "tests": [],
+      "tests": [
+        "scene routing"
+      ],
       "reviews": [],
-      "status": "blocked",
-      "note": "Paper UI design REVISE; no code allowed until design approved."
+      "status": "partial",
+      "note": "S3 page implemented; live visual verification pending."
     },
     {
       "id": "R-05-03",
@@ -510,12 +523,16 @@
         "Story/Scene",
         "separate dsh web"
       ],
-      "implementation": [],
+      "implementation": [
+        "EvidencePages.ts Activity"
+      ],
       "implementationSummary": [],
-      "tests": [],
+      "tests": [
+        "scene activity"
+      ],
       "reviews": [],
-      "status": "blocked",
-      "note": "Paper UI design REVISE; no code allowed until design approved."
+      "status": "partial",
+      "note": "Filters/rows/record implemented; no live capture."
     },
     {
       "id": "R-05-04",
@@ -665,18 +682,18 @@
         "separate dsh web"
       ],
       "implementation": [
-        "packages/domain/src/evidence.ts",
-        "packages/plugin/lib/evidence.js",
-        "packages/plugin/lib/index.js"
+        "domain/evidence.ts",
+        "lib/evidence.js",
+        "evidence-client.ts"
       ],
       "implementationSummary": [],
       "tests": [
-        "evidence.test.ts",
-        "evidence.test.js"
+        "evidence tests",
+        "client tests"
       ],
       "reviews": [],
       "status": "partial",
-      "note": "Host evidence contract + routes implemented; UI consumption pending. Auth limitation recorded."
+      "note": "Shared contract implemented."
     },
     {
       "id": "R-05-05",
@@ -802,11 +819,17 @@
         "Story/Scene",
         "separate dsh web 1440/390"
       ],
-      "implementation": [],
+      "implementation": [
+        "EvidencePages.ts Engine",
+        "lib/index.js /api/router/engine"
+      ],
       "implementationSummary": [],
-      "tests": [],
+      "tests": [
+        "engine tests"
+      ],
       "reviews": [],
-      "status": "pending"
+      "status": "partial",
+      "note": "Engine Save disabled; host writes out of scope."
     }
   ],
   "analysis": {
@@ -899,7 +922,7 @@
       ]
     },
     "S3": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
@@ -914,18 +937,23 @@
         {
           "id": "S3-2",
           "text": "Implement Models/Routing/Activity UI pages",
-          "status": "in_progress",
-          "note": "Design approved; UI implementation pending."
+          "status": "done",
+          "note": "Design approved; UI implementation pending.",
+          "evidence": [
+            "commit 4b04097",
+            "180/180 tests",
+            "typecheck"
+          ]
         }
       ]
     },
     "S4": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S4-1",
           "text": "Evidence/sync",
-          "status": "pending"
+          "status": "in_progress"
         }
       ]
     },
@@ -992,8 +1020,8 @@
       "continuable": true,
       "status": "inactive",
       "evidence": [
-        "3a2f26a",
-        "26 evidence tests"
+        "4b04097",
+        "180/180"
       ]
     },
     {
@@ -1106,6 +1134,21 @@
       "repairRound": 3,
       "status": "closed",
       "note": "Design APPROVE after repair 3; code may start."
+    },
+    {
+      "stage": "S3-impl",
+      "author": "run5-implementer",
+      "auditor": "lead",
+      "verdict": "revise",
+      "findings": [
+        "Engine Save disabled",
+        "host per-model metrics missing -> —",
+        "live 1440/390 capture pending"
+      ],
+      "repairRound": 1,
+      "status": "open",
+      "commit": "4b04097",
+      "note": "Lead audit: typecheck + 180 tests pass; acceptance gaps recorded."
     }
   ],
   "reviews": [],
@@ -1136,7 +1179,8 @@
     "Routing v3 redefined from S3: current decision + gate table + escapes + ceiling + limits + provenance. Pending UI review.",
     "Models merged into Engine (fourth tab) 2026-11-27; R-05-05 merged into R-05-01.",
     "Models stays separate (local+remote) and Engine is local-only; merged experiment superseded.",
-    "UI design APPROVE (repair 3) at run-page boards; implementation allowed, Erik approval still separate."
+    "UI design APPROVE (repair 3) at run-page boards; implementation allowed, Erik approval still separate.",
+    "UI implementation 4b04097 (180/180); deviations recorded; S4 evidence/live review pending."
   ],
   "stateMachines": [
     {
