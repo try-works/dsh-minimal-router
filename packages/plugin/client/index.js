@@ -46437,7 +46437,7 @@ var CARD = "#DFDFDD";
 var DISABLED = "#D6D6D3";
 var DANGER = "#B42318";
 var PageCss = `
-.router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 40px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; max-width: 100%; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
+.router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 32px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; max-width: 1180px; margin: 0 auto; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
 .router-kpis { display: flex; flex-wrap: wrap; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 14px; }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 4px; padding-inline: 18px; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
@@ -46461,7 +46461,7 @@ var PageCss = `
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: #333333; }
 .router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: #333333; }
 .router-mobile-only { display: none; }
-.router-detail { flex: 0 0 576px; width: 576px; max-width: 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 18px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
+.router-detail { flex: 0 0 328px; width: 328px; max-width: 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 18px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
 .router-detail-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-detail-title { font-family: ${INTER}; font-size: 17px; line-height: 22px; font-weight: 500; color: ${INK}; }
@@ -46496,7 +46496,7 @@ var PageCss = `
 .router-gate-name { width: 110px; flex-shrink: 0; font-family: ${INTER}; font-size: 12.5px; line-height: 16px; font-weight: 500; color: ${INK}; }
 .router-gate-meaning { flex: 1 1 0%; font-family: ${INTER}; font-size: 10.5px; line-height: 14px; color: ${MUTED}; }
 .router-gate-source { width: 70px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #666666; }
-.router-panel { flex: 0 0 430px; width: 430px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; padding-left: 24px; border-left: 1px solid ${HAIRLINE}; }
+.router-panel { flex: 0 0 340px; width: 340px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; padding-left: 24px; border-left: 1px solid ${HAIRLINE}; }
 .router-panel-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-panel-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: ${INTER}; font-size: 11px; line-height: 16px; color: ${INK}; padding: 3px 0; }
 .router-panel-value { font-family: ${MONO}; font-size: 10px; line-height: 12px; color: ${MUTED}; }
