@@ -18,6 +18,26 @@ for (const [stage, value] of Object.entries(run.stages ?? {})) {
     if (!itemStatuses.includes(todo.status)) errors.push(stage + "/" + todo.id + ": invalid status")
   }
 }
+if (Array.isArray(run.requirements)) {
+  for (const req of run.requirements) {
+    if (!req.id || !req.text) errors.push("requirement id/text required")
+    if (!["covered", "partial", "uncovered"].includes(req.status)) errors.push((req.id ?? "requirement") + ": invalid coverage")
+    for (const key of ["implementation", "tests", "reviews"]) {
+      if (!Array.isArray(req[key]) || req[key].length === 0) errors.push((req.id ?? "requirement") + ": " + key + " required")
+    }
+  }
+}
+if (Array.isArray(run.reviews)) {
+  for (const rev of run.reviews) {
+    if (!rev.reviewer || !rev.scope || !rev.date || !rev.commit) errors.push("review: reviewer/scope/date/commit required")
+    if (!["approve", "revise", "invalid", "pending"].includes(rev.verdict)) errors.push("review: invalid verdict")
+  }
+}
+if ((run.status === "review" || run.status === "done") && Array.isArray(run.requirements) && run.requirements.length > 0) {
+  if (!Array.isArray(run.reviews) || run.reviews.length === 0) errors.push("review/done requires a review register")
+  else if (run.status === "done" && !run.reviews.some((r) => r.verdict === "approve")) errors.push("done requires an approve verdict")
+}
+
 if (run.status === "done") {
   if (run.review?.userApproval !== "approved") errors.push("done requires review.userApproval=approved")
   if (!run.review?.approvedAt || !run.review?.approvedBy) errors.push("done requires approvedAt/approvedBy")

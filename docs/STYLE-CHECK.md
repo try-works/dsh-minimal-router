@@ -66,3 +66,9 @@ author's screenshots. The verdict lists:
 No side-by-side artifact = no UI approval. Code tests and preview screenshots do
 not substitute. The final user approval remains separate from the reviewer's
 verdict.
+## 7. Traceability and review register
+
+A UI style check is not complete on its own. Update the run's R0 requirements
+matrix with the UI requirement IDs and named captures/tests, and R6b with every
+review verdict. A visual match with no R0/R6b mapping is not reviewable; see
+WORKFLOW §17.

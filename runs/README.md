@@ -14,3 +14,14 @@ completed. Validate it against `run-state.schema.json`. Never mark a run
 
 Run 01 is archived as `runs/01-m0-mount-spike/run.json`; Run 02 is the live
 example.
+## Traceability and reviews
+
+Every new run records:
+
+- `requirements[]` — ID, statement, implementation, named tests, review IDs, coverage.
+- `reviews[]` — one row per verdict (a reviewer can have several): reviewer, scope,
+  verdict, date, commit, findings, repairs.
+
+R0 and R6b on the Paper run page mirror these arrays. A requirement is covered only
+with code + named test + review. The validator checks the shape and that Review/Done
+has a registered verdict.

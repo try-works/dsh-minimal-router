@@ -314,7 +314,51 @@ working state.
   `closeout.status: "done"` and a receipt.
 - Schema: `runs/run-state.schema.json`; conventions: `runs/README.md`.
 
-## 17. Run 01 workflow learnings
+## 17. Requirements traceability and review register
+
+Every run must show what was required, what implements it, what tests it, and who
+reviewed it. A high-level “implemented” line is not traceability.
+
+### Requirement IDs
+
+- Assign `R-NN-01`, `R-NN-02`, … in S1; use them everywhere.
+- A requirement row has: ID, statement, implementation (file + symbol/selector),
+  tests (exact test names, not just “tests pass”), reviews (REV IDs), and status
+  `covered | partial | uncovered`.
+- A requirement is **covered** only when code, a test and a review all exist.
+  Partial/uncovered is a finding. “Tests pass” without a named test is not coverage.
+
+### Paper boards
+
+- **R0 · Requirements → code → tests → review**: one row per requirement.
+- **R6b · Review register**: one row per verdict, not per reviewer. A reviewer can
+  have several rows: REV-01 REVISE, REV-02 APPROVE, etc. Each row records reviewer,
+  scope, verdict, date, commit, findings and repairs.
+- R1 links R0/R6b. S1 uses the requirement IDs; S6 names the test IDs; S7 cites the
+  review IDs. A run page without R0/R6b is not reviewable.
+
+### Run state
+
+`runs/<NN-slug>/run.json` carries the same data:
+
+```json
+"requirements": [
+  { "id": "R-02-04", "text": "...", "implementation": ["Policy.aggregate.ts#SetFloorTps"],
+    "tests": ["floor boundaries 0 and 100 are accepted", "floor -1, 101 and NaN are rejected"],
+    "reviews": ["REV-01", "REV-02"], "status": "covered" }
+],
+"reviews": [
+  { "reviewer": "run-reviewer", "scope": "...", "verdict": "revise", "commit": "b43139c",
+    "findings": ["..."], "repairs": ["..."] },
+  { "reviewer": "run-reviewer", "scope": "...", "verdict": "approve", "commit": "f6be2bf" }
+]
+```
+
+`node scripts/run-state.mjs runs/<NN-slug>/run.json` validates that every
+requirement is mapped and that Review/Done has a registered verdict. The latest
+verdict and Erik approval are separate gates.
+
+## 18. Run 01 workflow learnings
 
 These are now mandatory and came from Run 01:
 

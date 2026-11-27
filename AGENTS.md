@@ -116,8 +116,12 @@ setup pages are **Process 01–04** (archived reference, not runs).
   condition. Continue until Review with evidence or record a real blocker. Never
   end after announcing the next step; announcing is not doing.
 - **Run state:** every run also gets `runs/<NN-slug>/run.json` (goal, Paper page,
-  stages, todos/status, review and closeout). Keep it current at each gate; validate
-  with `node scripts/run-state.mjs`. See `runs/README.md` and the schema.
+  stages, todos/status, **requirements traceability**, **review register**, closeout).
+  Keep it current at each gate; validate with `node scripts/run-state.mjs`.
+- **Traceability:** S1 assigns `R-NN-xx` IDs; R0 maps every requirement to
+  implementation, named tests and review IDs; R6b records every verdict (reviewer,
+  scope, verdict, commit, findings, repairs). A requirement is covered only when
+  code + named test + review all exist. A run without R0/R6b is not reviewable.
 - **Paper MCP:** the desktop profile exposes the Paper Desktop MCP server as
   `paper` (`mcp__paper__*`). Root and subagents verify it before Paper work.
   Missing tools are P0: fix the profile entry/restart, never a temp script.
