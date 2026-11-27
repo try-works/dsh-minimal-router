@@ -196,12 +196,14 @@ export const createRouteMapper = (options = {}) => {
       if (typeof decision.model !== "string" || decision.model.length === 0) return null
       return { provider: localProvider, model: decision.model }
     }
-    if (remoteFixed !== null) return remoteFixed
     const current = input.currentSelection ?? null
-    // A current selection on a remote provider is the agent's own remote route.
-    // A current selection on any local provider is not a remote route, so fall
-    // back to the remote baseline captured before the first router selection.
+    // Preserve the session's own remote selection first — the user may have
+    // deliberately picked flash (or another remote model), and the router must
+    // not override it with the configured remote pin.
     if (current !== null && !isLocalProvider(current.provider)) return current
+    // No (or a local) current selection: use the configured remote pin, then the
+    // remote baseline captured before the first router selection.
+    if (remoteFixed !== null) return remoteFixed
     return input.remoteSelection ?? null
   }
 

@@ -152,6 +152,19 @@ test("route mapping: a non-omlx local provider is never treated as the remote ro
   )
 })
 
+test("route mapping: a session's own remote selection is preserved over the configured remote pin", () => {
+  const mapper = createRouteMapper({
+    localProvider: "omlx",
+    remoteProvider: "deepseek-official",
+    remoteModel: "deepseek-v4-pro"
+  })
+  const flash = { provider: "deepseek-official", model: "deepseek-flash" }
+  assert.deepEqual(
+    mapper.map({ target: "remote", model: "deepseek-v4-pro" }, { currentSelection: flash }),
+    flash
+  )
+})
+
 test("route application: remote decision never re-selects a non-omlx local provider", async () => {
   const { agent, calls } = makeAgent(
     { provider: "mtplx-inkling", model: "mtplx-inkling-2-mini-optimized-quality" },
@@ -367,8 +380,8 @@ test("route application: after a local turn, remote uses the captured baseline (
   assert.equal(rows[0].selectedModel, "deepseek-v4-pro")
 })
 
-test("route application: configured remote route overrides the agent baseline", async () => {
-  const { agent, calls } = makeAgent()
+test("route application: configured remote route is the fallback for a local baseline", async () => {
+  const { agent, calls } = makeAgent({ provider: "omlx", model: "local-a" })
   const { app, runtime } = makeApp({
     snapshot: remoteSnapshot,
     resolveAgent: () => agent,
@@ -384,6 +397,29 @@ test("route application: configured remote route overrides the agent baseline", 
   const row = runtime.list().rows[0]
   assert.equal(row.provider, "remote-provider")
   assert.equal(row.selectedModel, "remote-model")
+})
+
+test("route application: the agent's own remote selection is preserved over the configured remote route", async () => {
+  const { agent, calls } = makeAgent({ provider: "deepseek-official", model: "deepseek-flash" })
+  const { app, runtime } = makeApp({
+    snapshot: remoteSnapshot,
+    resolveAgent: () => agent,
+    remoteProvider: "deepseek-official",
+    remoteModel: "deepseek-v4-pro"
+  })
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(
+    calls,
+    [{ provider: "deepseek-official", model: "deepseek-flash" }],
+    "a deliberate remote selection is re-applied, never reverted to v4-pro"
+  )
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.provider, "deepseek-official")
+  assert.equal(row.selectedModel, "deepseek-flash")
 })
 
 test("route application: no telemetry cache falls back remote and still applies the baseline", async () => {
