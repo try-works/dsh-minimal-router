@@ -4,3 +4,5 @@
       config:
         remoteProvider: deepseek-official
         remoteModel: deepseek-v4-pro
+        policy:
+          floorTps: 30
