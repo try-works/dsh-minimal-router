@@ -270,7 +270,21 @@ An independent reviewer's **APPROVE** is not the user's approval. A run stays in
 T1 card Done, and never write “approved” as a final state before that approval.
 Reviewer verdicts must be labelled “reviewer approve — user pending”.
 
-## 14. Run 01 workflow learnings
+## 14. UI review gate
+
+A reviewer who has not seen the real UI has not reviewed a UI run.
+
+- Boot an isolated `dsh web` profile and capture the actual app.
+- Capture 1440×900 and 390×844; reading and open/editing states.
+- Compare the live screen against the named Paper screen (D1 and D4 for this
+  run), not against a preview harness.
+- Record the Paper node IDs, capture paths, and what was compared in R6/S7.
+- Code, tests, a static screenshot, a preview build, or "it looks right" do not
+  satisfy the UI review. Missing live UI review invalidates the approval.
+- A reviewer approval invalidated for this reason is recorded as invalid, not
+  as an approval awaiting the user.
+
+## 15. Run 01 workflow learnings
 
 These are now mandatory and came from Run 01:
 
