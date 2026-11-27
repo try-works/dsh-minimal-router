@@ -167,6 +167,9 @@ export const DEFAULT_LOCAL_PROVIDERS = ["omlx", "mtplx", "mtplx-inkling", "lamq"
 /** Map a decision to a DSH ModelSelection (provider/model/reasoningEffort). */
 export const createRouteMapper = (options = {}) => {
   const localProvider = options.localProvider ?? "omlx"
+  // The provider route a local decision actually selects. It may differ from the
+  // telemetry provider: the engine adapter owns the transport.
+  const localSelectionProvider = options.localSelectionProvider ?? localProvider
   const remoteProvider = options.remoteProvider
   const remoteModel = options.remoteModel
   const remoteFixed =
@@ -185,16 +188,17 @@ export const createRouteMapper = (options = {}) => {
   const localProviders = new Set(
     [
       ...(Array.isArray(options.localProviders) ? options.localProviders : DEFAULT_LOCAL_PROVIDERS),
-      localProvider
+      localProvider,
+      localSelectionProvider
     ].filter((provider) => typeof provider === "string" && provider.length > 0)
   )
   const isLocalProvider = (provider) => localProviders.has(provider)
 
   const map = (decision, input = {}) => {
     if (decision.target === "local") {
-      if (typeof localProvider !== "string" || localProvider.length === 0) return null
+      if (typeof localSelectionProvider !== "string" || localSelectionProvider.length === 0) return null
       if (typeof decision.model !== "string" || decision.model.length === 0) return null
-      return { provider: localProvider, model: decision.model }
+      return { provider: localSelectionProvider, model: decision.model }
     }
     const current = input.currentSelection ?? null
     // Preserve the session's own remote selection first — the user may have

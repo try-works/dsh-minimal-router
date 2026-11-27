@@ -79,6 +79,7 @@ const makeApp = (options = {}) => {
       options.mapper ??
       createRouteMapper({
         localProvider: options.localProvider ?? "omlx",
+        ...options.localSelectionProvider === undefined ? {} : { localSelectionProvider: options.localSelectionProvider },
         remoteProvider: options.remoteProvider ?? "deepseek-official",
         remoteModel: options.remoteModel ?? "deepseek-v4-pro"
       }),
@@ -383,6 +384,24 @@ test("route application: mainScope localAndRemote permits local main-agent steps
   assert.equal(row.decision, "local")
   assert.equal(row.scope, "localAndRemote")
   assert.equal(row.applied, true)
+})
+
+test("route application: local decisions select the configured engine provider", async () => {
+  const { agent, calls } = makeAgent({ provider: "omlx", model: "local-a" })
+  const { app, runtime } = makeApp({
+    resolveAgent: () => agent,
+    localSelectionProvider: "engine"
+  })
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(calls, [{ provider: "engine", model: "local-a" }])
+  app.handleTurnStart(...turnStart(1, "main-engine"))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.decision, "local")
+  assert.equal(row.provider, "engine")
+  assert.equal(row.model, "local-a")
 })
 
 test("route application: remote decision selects the agent baseline and records the selected model", async () => {

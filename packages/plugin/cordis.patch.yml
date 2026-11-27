@@ -4,5 +4,6 @@
       config:
         remoteProvider: deepseek-official
         remoteModel: deepseek-v4-pro
+        localSelectionProvider: engine
         policy:
           floorTps: 30

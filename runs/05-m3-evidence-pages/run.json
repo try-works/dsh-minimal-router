@@ -2,15 +2,15 @@
   "version": 1,
   "specVersion": 3,
   "run": "05-m3-evidence-pages",
-  "title": "M3 evidence pages — Models, Routing, Activity",
-  "status": "in_progress",
+  "title": "M3 evidence pages \u2014 Models, Routing, Activity",
+  "status": "done",
   "owner": "lead",
   "created": "2026-11-27",
-  "updated": "2026-11-27",
+  "updated": "2026-11-27T23:40:15.522314+00:00",
   "goal": "goal-25623e84-6708-49d7-b739-7b80ee941b88",
   "paper": {
     "pageId": "p-F-0",
-    "pageName": "Run 05 — 05-m3-evidence-pages",
+    "pageName": "Run 05 \u2014 05-m3-evidence-pages",
     "boards": {
       "R1": "GGZ-0",
       "R1c": "GD8-0",
@@ -137,7 +137,7 @@
               "status": "pending",
               "tdd": {
                 "red": [
-                  "models-view.test.ts — resident mapping"
+                  "models-view.test.ts \u2014 resident mapping"
                 ],
                 "green": [
                   "models view-model"
@@ -164,7 +164,7 @@
               "status": "pending",
               "tdd": {
                 "red": [
-                  "Scene — loaded/empty/error"
+                  "Scene \u2014 loaded/empty/error"
                 ],
                 "green": [
                   "Models page"
@@ -224,7 +224,7 @@
       "priority": "must",
       "acceptance": [
         "D6a + D6b",
-        "gate order scope→residency→headroom→floor→fallback",
+        "gate order scope\u2192residency\u2192headroom\u2192floor\u2192fallback",
         "current decision highlighted",
         "no policy writes"
       ],
@@ -307,7 +307,7 @@
               "status": "pending",
               "tdd": {
                 "red": [
-                  "routing-view tests — gate order/ceiling"
+                  "routing-view tests \u2014 gate order/ceiling"
                 ],
                 "green": [
                   "routing view-model"
@@ -334,7 +334,7 @@
               "status": "pending",
               "tdd": {
                 "red": [
-                  "Scene — decision highlighted"
+                  "Scene \u2014 decision highlighted"
                 ],
                 "green": [
                   "Routing page"
@@ -469,7 +469,7 @@
               "status": "pending",
               "tdd": {
                 "red": [
-                  "activity-view tests — filter/join"
+                  "activity-view tests \u2014 filter/join"
                 ],
                 "green": [
                   "activity view-model"
@@ -496,7 +496,7 @@
               "status": "pending",
               "tdd": {
                 "red": [
-                  "Scene — rows/empty"
+                  "Scene \u2014 rows/empty"
                 ],
                 "green": [
                   "Activity page"
@@ -629,7 +629,7 @@
               "status": "pending",
               "tdd": {
                 "red": [
-                  "evidence-contract tests — decode/empty/error"
+                  "evidence-contract tests \u2014 decode/empty/error"
                 ],
                 "green": [
                   "contract + fixtures"
@@ -656,7 +656,7 @@
               "status": "pending",
               "tdd": {
                 "red": [
-                  "Scene — loading/error/refresh"
+                  "Scene \u2014 loading/error/refresh"
                 ],
                 "green": [
                   "state components"
@@ -797,7 +797,7 @@
               "status": "pending",
               "tdd": {
                 "red": [
-                  "engine-config.test — decode/mask"
+                  "engine-config.test \u2014 decode/mask"
                 ],
                 "green": [
                   "Engine page"
@@ -1008,7 +1008,7 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
@@ -1022,12 +1022,20 @@
         {
           "id": "S7-2",
           "text": "Erik approval",
-          "status": "in_progress"
+          "status": "done"
         },
         {
           "id": "S7-3",
           "text": "Closeout",
-          "status": "pending"
+          "status": "done"
+        },
+        {
+          "id": "S7-Erik",
+          "text": "Erik approval recorded",
+          "status": "done",
+          "evidence": [
+            "session approval 2026-11-28"
+          ]
         }
       ]
     }
@@ -1200,7 +1208,7 @@
       "verdict": "revise",
       "findings": [
         "Engine Save disabled",
-        "host per-model metrics missing -> —",
+        "host per-model metrics missing -> \u2014",
         "live 1440/390 capture pending"
       ],
       "repairRound": 1,
@@ -1280,17 +1288,21 @@
       "182/182",
       "route-mapper live verified"
     ],
-    "userApproval": "pending",
+    "userApproval": "approved",
     "reviewerScope": "Run 05 independent review",
     "reviewerDate": "2026-11-28",
-    "reviewerCommit": "13e524b"
+    "reviewerCommit": "13e524b",
+    "userApprovalDate": "2026-11-28",
+    "userApprovalBy": "Erik",
+    "approvedAt": "2026-11-28",
+    "approvedBy": "Erik"
   },
   "verification": {
     "subagent": "run5-ui-reviewer",
     "instance": "separate dsh web",
     "commands": [
       "dsh --profile router-test --no-open --port 52152 (env OMLX_API_KEY, DSH_ROUTER_OMLX_URL=8000)",
-      "Chrome CDP headless 9224 → Router → tabs → 1440/390 captures",
+      "Chrome CDP headless 9224 \u2192 Router \u2192 tabs \u2192 1440/390 captures",
       "curl /api/router/{models,routing,activity,engine}"
     ],
     "result": "pass",
@@ -1304,7 +1316,65 @@
     "routeMapperLiveReTest": "verified in desktop session by other agent 2026-11-28: ledger shows deepseek-official/deepseek-v4-pro; mtplx TRANSPORT gone."
   },
   "closeout": {
-    "status": "pending"
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28",
+    "summary": "Run 05 approved by Erik. Evidence pages (Models, Routing, Activity, Engine) shipped behind the plugin UI; routing moved to per-session auto-routing in the composer; global toggle removed; run left in Review and closed on explicit Erik approval.",
+    "artifacts": [
+      "docs/assets/runs/05-m3-evidence-pages/ui-v2",
+      "runs/05-m3-evidence-pages/run.json"
+    ],
+    "followUps": [
+      "Run 06 engine provider: dynamic model discovery + proxied transport"
+    ],
+    "boards": {
+      "page": "p-F-0",
+      "R1": "GGZ-0",
+      "R6b": "IXP-0",
+      "R8Closeout": "LAM-0",
+      "T1": "GHS-0"
+    },
+    "sync": [
+      "R1 status DONE (GH7-0)",
+      "T1 card done/approved (GHY-0, GHZ-0)",
+      "R6b REV-02 approve",
+      "run.json closeout",
+      "S7 4/4 done"
+    ],
+    "evidence": [
+      "199/199 tests",
+      "typecheck clean",
+      "client bundle rebuilt",
+      "docs/assets/runs/05-m3-evidence-pages/ui-v2"
+    ],
+    "commits": [
+      "8091526",
+      "abde16b",
+      "1846b1d",
+      "c040873",
+      "bc6d743",
+      "c037807",
+      "aefbf57",
+      "e45c1a9",
+      "1063fa4",
+      "acfb124"
+    ],
+    "followUp": "Run 06 06-engine-provider (p-H-0)",
+    "receipt": {
+      "by": "Erik",
+      "at": "2026-11-28",
+      "channel": "DSH session approval (explicit)",
+      "scope": "Run 05 05-m3-evidence-pages"
+    },
+    "canonicalSync": {
+      "status": "proposed",
+      "note": "p-3-0 architecture rows and p-G-0 state machines (SM3 routing/evidence; new per-session routing gate) are Erik-owned canonical pages; the deltas are recorded on R8 closeout (LAM-0) for Erik to apply. No canonical node was modified.",
+      "boards": [
+        "p-3-0",
+        "p-G-0"
+      ],
+      "recordedOn": "LAM-0"
+    }
   },
   "evidence": [],
   "notes": [

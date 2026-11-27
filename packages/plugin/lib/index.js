@@ -17,6 +17,7 @@
 import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
 import { createRoutingController } from "./routing.js"
 import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } from "./route-application.js"
+import { createEngineAdapter } from "./engine-adapter.js"
 import { createLocalBackend } from "./backend.js"
 import { DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
 import {
@@ -38,6 +39,9 @@ export function apply(ctx, config = {}) {
   if (config.enabled === true) runtime.setEnabled(true)
   const localProvider =
     config.localProvider ?? process.env.DSH_ROUTER_LOCAL_PROVIDER ?? "omlx"
+  // The provider a local decision actually selects. The engine adapter owns that
+  // transport and its catalog comes from the engine, not from DSH config.
+  const localSelectionProvider = config.localSelectionProvider ?? localProvider
   const omlxBaseUrl =
     config.oMLXBaseUrl ??
     process.env.DSH_ROUTER_OMLX_URL ??
@@ -96,13 +100,13 @@ export function apply(ctx, config = {}) {
     try {
       if (typeof llm.listProviders === "function") {
         const providers = await llm.listProviders()
-        if (Array.isArray(providers) && !providers.some((entry) => (entry?.id ?? entry) === localProvider)) {
+        if (Array.isArray(providers) && !providers.some((entry) => (entry?.id ?? entry) === localSelectionProvider)) {
           catalogModels.clear()
           catalogKnown = true
           return
         }
       }
-      const models = await llm.listModels(localProvider)
+      const models = await llm.listModels(localSelectionProvider)
       if (!Array.isArray(models)) return
       catalogModels.clear()
       for (const model of models) {
@@ -121,9 +125,22 @@ export function apply(ctx, config = {}) {
       : snapshot.residents
     return { ...snapshot, residents }
   }
-  void refreshCatalog()
+  const engineAdapter = createEngineAdapter({ getConnection: () => connection })
+  try {
+    if (typeof ctx.llm?.registerAdapter === "function") {
+      ctx.llm.registerAdapter([localSelectionProvider], engineAdapter)
+    }
+  } catch (error) {
+    // A second plugin instance may already own the route; never crash the host.
+    if (typeof ctx.logger?.warn === "function") {
+      ctx.logger.warn("router: engine provider not registered: " + (error?.message ?? String(error)))
+    }
+  }
+  // Registered before the first catalog read so "engine" is a known provider.
+  Promise.resolve().then(() => void refreshCatalog())
   const mapper = createRouteMapper({
     localProvider,
+    localSelectionProvider,
     localProviders: config.localProviders,
     remoteProvider: config.remoteProvider,
     remoteModel: config.remoteModel,
@@ -326,6 +343,7 @@ export function apply(ctx, config = {}) {
     const onSave = async (body) => {
       const result = updateEngineConnection(body)
       if (result.ok !== true) return result
+      await refreshCatalog()
       await application.refreshTelemetry()
       return { ok: true, payload: evidenceAdapter.engine() }
     }
