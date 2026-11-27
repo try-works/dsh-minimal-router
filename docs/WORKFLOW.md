@@ -418,48 +418,55 @@ Rules:
 - An agent's scope is one stage or one package slice; no overlapping writes.
 - A parked or unresponsive agent is not verification/approval.
 
-## 20. Run 01 workflow learnings
+## 20. Learnings from Runs 01–03
 
-These are now mandatory and came from Run 01:
+These are mandatory. Each came from a real failure or gap:
 
-1. **Verify with a separate DSH web instance.** Do not use the desktop session
-   as the test harness and do not verify a plugin only by restarting it. Create an
-   isolated profile, install the local plugin, boot `dsh web` on another port,
-   and interact with that instance. The desktop session stays available for the
-   agent.
-2. **Take real screenshots from that instance.** Use a browser automation pass
-   against the isolated `dsh web` URL. Capture 1440×900 and 390×844, reading and
-   editing states. Preview-harness/Playwright-on-a-static-page captures are design
-   aids, not acceptance evidence.
-3. **Show the real screenshots in DSH and Paper.** Put the actual captures on the
-   run page and show them back to the user. A file path or a preview artifact is
-   not review evidence. The review board must link the live capture and the
-   state/viewport it proves.
-4. **Match the Paper design, then compare against the live host.** Preview parity
-   is not proof. Compare the actual shell, sidebar/main slots, theme, typography,
-   tabs, controls and spacing against the Paper screen after mounting.
-5. **Deferring is not free.** A deferral is allowed only when it is outside the
-   accepted S1 scope, explicitly written into S5 with a reason and approver, and
-   agreed by the reviewer. An S1/acceptance item cannot be parked to reach Done;
-   reopen the run or record a blocker. "Parked" is never a silent
-   implementation gap.
-6. **Do not mix slots.** The sidebar slot gets an entry/icon, never the page.
-   The page belongs to the main slot. Verify the registration by component name
-   before claiming the UI is mounted.
-7. **Commit and cite.** Commit the live UI, actual captures and review records,
-   then cite the exact commit in S3/S6 before freezing. A reviewed state that is
-   not committed is not the state.
+1. **Real host, real UI.** Verify UI in a separate `dsh web` instance; capture
+   1440/390 reading+editing; compare against the Paper board. Preview or static
+   captures are not evidence.
+2. **Unit tests are not verification.** Run 03 passed 25 tests while the plugin
+   surface was unreachable. A separate verifier must exercise the actual DSH host
+   surface; if it cannot, verification fails.
+3. **Probe the right surface.** DSH host tools are registered through
+   `ctx.tools.register` and called as tools — not HTTP routes. A 404 on an invented
+   REST path is not a product finding; inspecting the host plugin is.
+4. **Persist verification evidence.** A verifier report must cite the instance,
+   session/port, commands and tool-call/result evidence. A self-attested summary
+   without a raw transcript is a flag, not proof.
+5. **TDD plans and summaries are review artifacts.** R1b records red/green/refactor/
+   verification per requirement before code; R2c records what shipped and the named
+   test results after. R0 links requirement → plan → code → test → review.
+6. **Review history is append-only.** R6b keeps every verdict with reviewer, scope,
+   commit, findings and repairs. Run 03 needed REV-03 REVISE, REV-04 APPROVE, then
+   REV-05 APPROVE for the host mount. Never replace a verdict.
+7. **Verification and review are different jobs.** A verifier exercises the surface;
+   a reviewer judges code/records/verdict. Neither is the author, and neither is
+   Erik's approval.
+8. **Model-routed agent team.** Use named continuable agents with explicit provider/
+   model routes: planner, implementer, verifier, reviewer, ui-reviewer,
+   fast-implementer. Record them on R8 and `agents[]`; reuse the same verifier and
+   reviewer across repairs.
+9. **Closeout is an artifact update.** Update status, T1, R0/R6b/R8, counts, capture
+   paths, run.json, approval and receipt in one closeout. Stale 22/25/35 counts are
+   review findings.
+10. **No-UI is explicit.** A domain-only run gets an R7c “no UI” record; never fake
+    screenshots.
+11. **Approval is explicit and separate.** Reviewer APPROVE ≠ Erik approval. A run
+    stays in Review until Erik says yes; then closeout, not before.
+12. **Agent teams are the workflow.** Do not use anonymous one-off work for
+    implement/verify/review. Each stage has a named owner, model route and evidence.
 
-## 14. Adoption state
+## 21. Adoption state
 
-- P0 corrections are part of this approval: gate 3 is **Definition of
-  Reviewable**, not Done; an intent without a run page stays on T5; a T1 card
-  cannot exist without its run page; T-002 has Run 01 and is Done; evidence is
-  work-type specific.
-- P1 is this document plus the run-page standard R1–R8.
-- P2 is the independent review gate on the next real run.
-- P3 is UI/sync capture on the first real UI change.
-- P4 automation happens only after three manual runs.
+- Runs **01–03** have exercised live UI, traceability, TDD plans, implementation
+  summaries, separate-instance verification and model-routed agents.
+- P0: gate 3 is **Definition of Reviewable**; an intent without a run page stays on
+  T5; a T1 card needs its run page.
+- P1: this document plus R0/R1b/R2c/R6b/R8.
+- P2: independent verifier + reviewer on every run; Erik approval remains separate.
+- P3: UI style check with Paper-vs-live side-by-side when the run has UI.
+- P4: automate only after the manual gates are stable across runs.
 
-Paper can be edited by anyone; the reviewer is the guard. Do not claim a
-host-level lock that Paper cannot provide.
+Paper can be edited by anyone; the reviewer and verifier are the guards. Do not
+claim a host-level lock that Paper cannot provide.
