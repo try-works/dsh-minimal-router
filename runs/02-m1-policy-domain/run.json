@@ -12,6 +12,7 @@
     "boards": {
       "R1": "EZ0-0",
       "R2": "EZZ-0",
+      "R6": "F0U-0",
       "T1": "EYR-0"
     }
   },
@@ -27,7 +28,7 @@
       "todos": [
         {
           "id": "S1-1",
-          "text": "Create R1/R2 scaffold; add R6/R7 boards at review",
+          "text": "Create R1/R2/R6 scaffold; R7c not applicable (no UI)",
           "status": "done",
           "evidence": [
             "Paper p-C-0 R1 EZ0-0",
@@ -138,8 +139,8 @@
         {
           "id": "S7-1",
           "text": "Independent review",
-          "status": "in_progress",
-          "note": "First review returned REVISE; coverage/NaN/records repaired; re-review pending."
+          "status": "done",
+          "note": "Independent re-review APPROVE at f6be2bf."
         },
         {
           "id": "S7-2",
@@ -156,9 +157,11 @@
   },
   "review": {
     "reviewer": "run-reviewer",
-    "reviewerVerdict": "revise",
+    "reviewerVerdict": "approve",
     "reviewerEvidence": [
-      "Reviewer found missing branch coverage, NaN floor hole, stale Paper records; repairs landed"
+      "16/16 tests, both typechecks, run-state valid at f6be2bf",
+      "Clean tree; branch coverage and non-finite floor verified",
+      "Paper R1/R2 synced; no UI so R7c not applicable"
     ],
     "userApproval": "pending"
   },
@@ -170,7 +173,9 @@
     "packages/domain/src/policy-rules.ts",
     "packages/domain/src/Policy.aggregate.test.ts",
     "packages/domain/src/policy-rules.test.ts",
-    "commit b43139c"
+    "commit b43139c",
+    "commit f6be2bf",
+    "Paper R6 F0U-0"
   ],
   "notes": [
     "Run 02 Paper page p-C-0; R1 EZ0-0; T1 card EYR-0; T5 intent promoted.",
@@ -178,6 +183,6 @@
     "Review and Erik approval are separate; do not mark done without them.",
     "Architecture blueprint p-3-0 has no Policy/PolicyView row yet; record an A5/A7 delta or explicit no-delta on R5 before Done.",
     "Observability baseline waived for M1 pure domain aggregate; revisit at host integration (M2).",
-    "16/16 tests pass; both typechecks pass."
+    "Independent reviewer APPROVE at f6be2bf; Erik approval pending."
   ]
 }
