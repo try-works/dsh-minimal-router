@@ -600,6 +600,24 @@ authored by the reviewer and audited by the lead; Erik approval is still separat
 A stage without a closed audit is not complete; a run without the audit log is not
 Reviewable.
 
+## 25. Backend-agnostic local pool
+
+The router core is backend-agnostic. The decision engine, ledger and host route
+application consume only the normalized `TelemetrySnapshot`; no oMLX endpoint,
+payload shape or model id leaks into them.
+
+- **Adapter interface:** `LocalBackend` = `kind` + `read()` returning the
+  normalized snapshot or a typed error.
+- **Current adapter:** oMLX (oMLX admin API / model server) is the only shipped
+  backend. Build and verify against oMLX now.
+- **Future adapters:** mtplx, mlx-serve, etc. add an adapter + contract tests; they
+  do not fork the decision engine, ledger or host routing.
+- **Provider mapping is separate:** DSH `localProvider`/route config maps the
+  chosen backend model to a DSH provider; backend kind ≠ provider id.
+- **Rule:** endpoints, auth, response shapes and retries live only in the adapter.
+  A requirement names the backend and adapter; a new backend is a new adapter, not
+  a rewrite.
+
 ## 26. Decision requests in-session
 
 When a run needs a decision, do not ask in prose alone:

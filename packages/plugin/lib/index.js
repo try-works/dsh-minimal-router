@@ -17,7 +17,8 @@
 import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
 import { createRoutingController } from "./routing.js"
 import { createRouteApplication, createRouteMapper } from "./route-application.js"
-import { createOmlxTelemetry, DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
+import { createLocalBackend } from "./backend.js"
+import { DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
 
 export const name = "router"
 export const inject = ["tools", "agents"]
@@ -26,9 +27,11 @@ export function apply(ctx, config = {}) {
   const runtime = createRouterRuntime(config.policy ?? initialPolicy())
   const localProvider =
     config.localProvider ?? process.env.DSH_ROUTER_LOCAL_PROVIDER ?? "omlx"
-  const telemetry =
+  const backend =
+    config.backend ??
     config.telemetry ??
-    createOmlxTelemetry({
+    createLocalBackend({
+      kind: config.backendKind ?? "omlx",
       baseUrl:
         config.oMLXBaseUrl ??
         process.env.DSH_ROUTER_OMLX_URL ??
@@ -38,6 +41,7 @@ export function apply(ctx, config = {}) {
       timeoutMs: config.timeoutMs,
       retries: config.retries
     })
+  const readTelemetry = typeof backend.read === "function" ? backend.read : backend
   const mapper = createRouteMapper({
     localProvider,
     remoteProvider: config.remoteProvider,
@@ -47,7 +51,7 @@ export function apply(ctx, config = {}) {
   const application = createRouteApplication({
     runtime,
     readPolicy: runtime.get,
-    readTelemetry: telemetry,
+    readTelemetry,
     fallbackPolicy: initialPolicy(),
     mapper,
     resolveAgent: (sessionId) => ctx.agents.get(sessionId),
@@ -74,7 +78,7 @@ export function apply(ctx, config = {}) {
 
   const routing = createRoutingController({
     runtime,
-    readTelemetry: telemetry,
+    readTelemetry,
     fallbackPolicy: initialPolicy(),
     now: config.now,
     newId: config.newId,

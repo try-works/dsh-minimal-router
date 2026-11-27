@@ -44,7 +44,7 @@
       "id": "R-04-01",
       "title": "oMLX telemetry client",
       "text": "oMLX telemetry client",
-      "description": "Fetch and normalize oMLX admin telemetry (stats, activity, models, device-info) into a typed snapshot for routing.",
+      "description": "Backend-agnostic local telemetry contract (LocalBackend) with the oMLX adapter implemented and verified now; mtplx/mlx-serve can add adapters later.",
       "rationale": "Routing must use live local speed/headroom, not static fixtures.",
       "priority": "must",
       "acceptance": [
@@ -66,9 +66,9 @@
       "architecture": {
         "status": "changed",
         "changes": [
-          "New plugin host telemetry client",
-          "No aggregate/view change",
-          "Data flow: oMLX admin API → TelemetrySnapshot"
+          "LocalBackend boundary: kind + read() -> TelemetrySnapshot",
+          "oMLX adapter encapsulates endpoints/payloads/auth/retries",
+          "decision engine consumes normalized snapshot only"
         ],
         "paperRows": [
           "p-3-0 A5/A7 pending"
@@ -96,10 +96,11 @@
         "uiSdk": [],
         "alchemyDomain": [],
         "other": [
-          "node:test"
+          "oMLX admin API adapter (current backend)",
+          "future mtplx/mlx-serve adapters"
         ],
         "notes": [
-          "Pinned vendor versions apply"
+          "Backend kind and DSH provider id are separate."
         ]
       },
       "phases": [
@@ -1292,7 +1293,8 @@
       "plain JS DSH host (no Effect at host load)",
       "Effect typed domain/host ports",
       "oMLX admin telemetry",
-      "no UI"
+      "no UI",
+      "LocalBackend adapter boundary; oMLX current; mtplx/mlx-serve future"
     ],
     "feasibility": [
       "PreStepDecision has no model field",
@@ -1307,7 +1309,8 @@
       "F1 mainScope",
       "F2 scope reason",
       "F4 local provider",
-      "F5 real oMLX endpoint"
+      "F5 real oMLX endpoint",
+      "backend-agnostic boundary required"
     ]
   }
 }
