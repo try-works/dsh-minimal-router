@@ -1,0 +1,393 @@
+// @dsh-local-router/plugin — host evidence adapter and read-only routes.
+//
+// One backend-agnostic Evidence model (packages/domain/src/evidence.ts) is
+// assembled from the in-memory policy runtime, the ledger, and the bounded
+// telemetry cache the route application already maintains. The adapter never
+// calls a backend: the cache is the only telemetry source, so a route request
+// cannot trigger an oMLX read, and the oMLX base URL (`source`) is dropped from
+// the snapshot before it crosses the host boundary.
+//
+// Routes are registered on ctx.webServer (see index.js) as exact, read-only
+// handlers under /api/router/*. The web server owns no authentication, so the
+// handler calls ctx.connection.requestRejection when the Connection service is
+// available; without it the routes are unauthenticated (ROUTE_AUTH_LIMITATION).
+
+import { initialPolicy } from "./host.js"
+import { GATES, isPolicy } from "./routing.js"
+
+/** Exact read-only paths mounted on ctx.webServer. */
+export const EVIDENCE_ROUTES = Object.freeze({
+  health: "/api/router/health",
+  models: "/api/router/models",
+  routing: "/api/router/routing",
+  activity: "/api/router/activity"
+})
+
+/** Response header naming the authentication source actually used per route. */
+export const AUTH_HEADER = "x-router-auth"
+
+export const ROUTE_AUTH_LIMITATION =
+  "ctx.webServer registers no authentication: the handler applies ctx.connection.requestRejection when Connection is available, otherwise the exact /api/router/* routes are unauthenticated"
+
+export const defaultCacheMaxAgeMs = 10_000
+
+const TELEMETRY_ERROR_KINDS = ["http", "network", "timeout", "parse", "validation"]
+
+const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value)
+
+const finiteNumber = (value, fallback) =>
+  typeof value === "number" && Number.isFinite(value) ? value : fallback
+
+const numberOrNull = (value) =>
+  typeof value === "number" && Number.isFinite(value) ? value : null
+
+const stringOrNull = (value) => (typeof value === "string" ? value : null)
+
+const isoOrNull = (value) => {
+  const ms = finiteNumber(value, null)
+  return ms === null ? null : new Date(ms).toISOString()
+}
+
+/**
+ * Build one adapter over the host runtime, backend descriptor and telemetry
+ * cache. Everything time- or transport-facing is injectable so tests run on
+ * fixtures.
+ */
+export function createEvidenceAdapter(options = {}) {
+  const runtime = options.runtime
+  if (runtime === undefined || typeof runtime.get !== "function" || typeof runtime.list !== "function") {
+    throw new TypeError("createEvidenceAdapter needs a routing runtime with get() and list()")
+  }
+  const backend = options.backend ?? { kind: "unknown" }
+  if (!isRecord(backend) || typeof backend.kind !== "string") {
+    throw new TypeError("createEvidenceAdapter needs a backend with a string kind")
+  }
+  const cache = options.cache ?? null
+  const now = options.now ?? (() => new Date())
+  const maxAgeMs = finiteNumber(options.cacheMaxAgeMs, defaultCacheMaxAgeMs)
+  const baseUrl = typeof backend.baseUrl === "string" ? backend.baseUrl : null
+
+  const at = () => {
+    const value = now()
+    return value instanceof Date ? value : new Date(value)
+  }
+
+  const redact = (message) => {
+    let text = String(message)
+    if (baseUrl !== null && baseUrl.length > 0) text = text.split(baseUrl).join("<backend>")
+    return text.replace(/https?:\/\/[^\s"'<>]+/gu, "<backend>")
+  }
+
+  const toError = (error) => {
+    if (error === null || error === undefined) return null
+    const kind = TELEMETRY_ERROR_KINDS.includes(error.kind) ? error.kind : "unknown"
+    const message =
+      typeof error.message === "string" && error.message.length > 0
+        ? redact(error.message)
+        : "telemetry read failed (" + kind + ")"
+    return {
+      kind,
+      message,
+      status: numberOrNull(error.status),
+      retryable: error.retryable === true
+    }
+  }
+
+  const toSnapshot = (raw) => {
+    if (!isRecord(raw) || !isRecord(raw.stats) || !isRecord(raw.activity) || !isRecord(raw.device)) {
+      return null
+    }
+    return {
+      fetchedAt: typeof raw.fetchedAt === "string" ? raw.fetchedAt : "",
+      observedTps: numberOrNull(raw.observedTps),
+      observedTpsSource: raw.observedTpsSource === "live" || raw.observedTpsSource === "historical" ? raw.observedTpsSource : null,
+      headroomRatio: finiteNumber(raw.headroomRatio, 0),
+      pressureLevel: raw.pressureLevel === "ok" || raw.pressureLevel === "soft" || raw.pressureLevel === "hard" ? raw.pressureLevel : "ok",
+      residentModels: Array.isArray(raw.residentModels) ? raw.residentModels.filter((id) => typeof id === "string") : [],
+      preferredModel: stringOrNull(raw.preferredModel),
+      stats: {
+        avgGenerationTps: finiteNumber(raw.stats.avgGenerationTps, 0),
+        avgPrefillTps: finiteNumber(raw.stats.avgPrefillTps, 0),
+        totalRequests: finiteNumber(raw.stats.totalRequests, 0),
+        totalCachedTokens: finiteNumber(raw.stats.totalCachedTokens, 0),
+        cacheEfficiency: finiteNumber(raw.stats.cacheEfficiency, 0),
+        uptimeSeconds: finiteNumber(raw.stats.uptimeSeconds, 0)
+      },
+      activity: {
+        activeRequests: finiteNumber(raw.activity.activeRequests, 0),
+        waitingRequests: finiteNumber(raw.activity.waitingRequests, 0),
+        memoryUsedBytes: finiteNumber(raw.activity.memoryUsedBytes, 0),
+        memoryMaxBytes: finiteNumber(raw.activity.memoryMaxBytes, 0)
+      },
+      device: {
+        chipName: typeof raw.device.chipName === "string" ? raw.device.chipName : "",
+        memoryGb: finiteNumber(raw.device.memoryGb, 0),
+        gpuCores: finiteNumber(raw.device.gpuCores, 0)
+      }
+    }
+  }
+
+  const readTelemetry = () => {
+    const raw = cache !== null && typeof cache.snapshot === "function" ? cache.snapshot() : null
+    const error = cache !== null && typeof cache.error === "function" ? toError(cache.error()) : null
+    const readAtMs = cache !== null && typeof cache.readAt === "function" ? finiteNumber(cache.readAt(), null) : null
+    if (raw === null || raw === undefined) {
+      return { snapshot: null, error, readAt: null, staleAt: null }
+    }
+    const snapshot = toSnapshot(raw)
+    if (snapshot === null) {
+      return {
+        snapshot: null,
+        error: {
+          kind: "validation",
+          message: "telemetry snapshot shape is invalid",
+          status: null,
+          retryable: false
+        },
+        readAt: null,
+        staleAt: null
+      }
+    }
+    const readAt = isoOrNull(readAtMs)
+    const staleAt = isoOrNull(readAtMs === null ? null : readAtMs + maxAgeMs)
+    return { snapshot, error, readAt, staleAt }
+  }
+
+  const readPolicy = () => {
+    const policy = runtime.get()
+    return isPolicy(policy) ? policy : initialPolicy()
+  }
+
+  const evidence = () => {
+    const fetchedAt = at().toISOString()
+    const telemetry = readTelemetry()
+    const listed = runtime.list()
+    const rows = isRecord(listed) && Array.isArray(listed.rows) ? listed.rows.slice() : []
+    return {
+      fetchedAt,
+      staleAt: telemetry.staleAt,
+      policy: readPolicy(),
+      ledger: { rows },
+      telemetry: {
+        snapshot: telemetry.snapshot,
+        error: telemetry.error,
+        readAt: telemetry.readAt
+      }
+    }
+  }
+
+  const isStale = (model) => {
+    if (model.staleAt === null) return false
+    return Date.parse(model.staleAt) <= Date.parse(model.fetchedAt)
+  }
+
+  const telemetryState = (model) => {
+    if (model.telemetry.error !== null) return "error"
+    if (model.telemetry.snapshot === null) return "empty"
+    return isStale(model) ? "stale" : "ok"
+  }
+
+  const modelsView = (model) => {
+    const snapshot = model.telemetry.snapshot
+    const state = telemetryState(model)
+    const status =
+      state === "error"
+        ? "error"
+        : state === "empty"
+          ? "empty"
+          : state === "stale"
+            ? "stale"
+            : snapshot.pressureLevel !== "ok"
+              ? "degraded"
+              : "ready"
+    const selectedModel = model.policy.mainModel
+    return {
+      status,
+      selectedModel,
+      preferredModel: snapshot === null ? null : snapshot.preferredModel,
+      residents:
+        snapshot === null
+          ? []
+          : snapshot.residentModels.map((id) => ({
+              id,
+              preferred: id === snapshot.preferredModel,
+              selected: id === selectedModel
+            })),
+      kpis:
+        snapshot === null
+          ? null
+          : {
+              observedTps: snapshot.observedTps,
+              observedTpsSource: snapshot.observedTpsSource,
+              headroomRatio: snapshot.headroomRatio,
+              pressureLevel: snapshot.pressureLevel,
+              activeRequests: snapshot.activity.activeRequests,
+              waitingRequests: snapshot.activity.waitingRequests,
+              totalRequests: snapshot.stats.totalRequests,
+              cacheEfficiency: snapshot.stats.cacheEfficiency,
+              uptimeSeconds: snapshot.stats.uptimeSeconds,
+              memoryUsedBytes: snapshot.activity.memoryUsedBytes,
+              memoryMaxBytes: snapshot.activity.memoryMaxBytes
+            }
+    }
+  }
+
+  const routingView = (model) => {
+    const rows = model.ledger.rows
+    const newest = rows.length > 0 ? rows[0] : null
+    return {
+      gates: [...GATES],
+      policyRev: model.policy.rev,
+      current:
+        newest === null
+          ? null
+          : {
+              id: newest.id,
+              requestId: newest.requestId,
+              decision: newest.decision,
+              gate: newest.gate === undefined ? null : newest.gate,
+              model: newest.model,
+              reason: newest.reason,
+              at: newest.at,
+              applied: newest.applied === undefined ? null : newest.applied
+            },
+      counts: {
+        local: rows.filter((row) => row.decision === "local").length,
+        remote: rows.filter((row) => row.decision === "remote").length,
+        total: rows.length
+      }
+    }
+  }
+
+  const activityView = (model) => {
+    const rows = model.ledger.rows
+    return {
+      kpis: {
+        total: rows.length,
+        local: rows.filter((row) => row.decision === "local").length,
+        remote: rows.filter((row) => row.decision === "remote").length,
+        applied: rows.filter((row) => row.applied === true).length,
+        lastAt: rows.length > 0 ? rows[0].at : null
+      }
+    }
+  }
+
+  const backendView = () => ({ kind: backend.kind })
+
+  /** Cheap liveness payload; deliberately does not build the full model twice. */
+  const health = () => {
+    const model = evidence()
+    return {
+      ok: true,
+      name: "router",
+      now: model.fetchedAt,
+      backend: backendView(),
+      policyRev: model.policy.rev,
+      ledgerRows: model.ledger.rows.length,
+      telemetry: telemetryState(model),
+      staleAt: model.staleAt
+    }
+  }
+
+  const models = () => {
+    const model = evidence()
+    return { kind: "models", backend: backendView(), evidence: model, view: modelsView(model) }
+  }
+
+  const routing = () => {
+    const model = evidence()
+    return { kind: "routing", backend: backendView(), evidence: model, view: routingView(model) }
+  }
+
+  const activity = () => {
+    const model = evidence()
+    return { kind: "activity", backend: backendView(), evidence: model, view: activityView(model) }
+  }
+
+  return {
+    backend: backendView(),
+    evidence,
+    health,
+    models,
+    routing,
+    activity,
+    telemetryState: () => telemetryState(evidence())
+  }
+}
+
+const jsonHeaders = (auth, body) => ({
+  "content-type": "application/json; charset=utf-8",
+  "cache-control": "no-store",
+  "content-length": String(Buffer.byteLength(body)),
+  [AUTH_HEADER]: auth.label()
+})
+
+const writeJson = (res, status, auth, value, head = false) => {
+  const body = JSON.stringify(value)
+  res.writeHead(status, jsonHeaders(auth, body))
+  res.end(head ? undefined : body)
+}
+
+const writeText = (res, status, auth, text, extraHeaders = {}) => {
+  res.writeHead(status, {
+    "content-type": "text/plain; charset=utf-8",
+    "cache-control": "no-store",
+    "content-length": String(Buffer.byteLength(text)),
+    [AUTH_HEADER]: auth.label(),
+    ...extraHeaders
+  })
+  res.end(text)
+}
+
+const createHandler = (build, auth) => (req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    writeText(res, 405, auth, "", { allow: "GET, HEAD" })
+    return
+  }
+  if (auth.reject !== null) {
+    let rejection
+    try {
+      rejection = auth.reject(req)
+    } catch {
+      rejection = 403
+    }
+    if (rejection === 401 || rejection === 403) {
+      writeText(res, rejection, auth, rejection === 401 ? "unauthorized" : "forbidden")
+      return
+    }
+  }
+  let payload
+  try {
+    payload = build()
+  } catch {
+    writeJson(res, 500, auth, {
+      ok: false,
+      error: { kind: "internal", message: "evidence unavailable" }
+    })
+    return
+  }
+  writeJson(res, 200, auth, payload, req.method === "HEAD")
+}
+
+/**
+ * Compose the ctx.webServer registrations for the evidence routes.
+ * `options.authorize` is `(req) => 401 | 403 | undefined`; when it is omitted the
+ * routes answer without authentication and the response says so.
+ */
+export function createRouterRoutes(adapter, options = {}) {
+  if (adapter === undefined || typeof adapter.health !== "function") {
+    throw new TypeError("createRouterRoutes needs an evidence adapter")
+  }
+  const reject = typeof options.authorize === "function" ? options.authorize : null
+  const label =
+    typeof options.authLabel === "function"
+      ? options.authLabel
+      : () => (reject === null ? "unauthenticated" : "connection")
+  const auth = { reject, label }
+  return [
+    { kind: "exact", path: EVIDENCE_ROUTES.health, handler: createHandler(() => adapter.health(), auth) },
+    { kind: "exact", path: EVIDENCE_ROUTES.models, handler: createHandler(() => adapter.models(), auth) },
+    { kind: "exact", path: EVIDENCE_ROUTES.routing, handler: createHandler(() => adapter.routing(), auth) },
+    { kind: "exact", path: EVIDENCE_ROUTES.activity, handler: createHandler(() => adapter.activity(), auth) }
+  ]
+}

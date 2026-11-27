@@ -19,6 +19,14 @@ import { createRoutingController } from "./routing.js"
 import { createRouteApplication, createRouteMapper } from "./route-application.js"
 import { createLocalBackend } from "./backend.js"
 import { DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
+import {
+  createEvidenceAdapter,
+  createRouterRoutes,
+  EVIDENCE_ROUTES,
+  ROUTE_AUTH_LIMITATION
+} from "./evidence.js"
+
+export { AUTH_HEADER, createEvidenceAdapter, createRouterRoutes, EVIDENCE_ROUTES, ROUTE_AUTH_LIMITATION } from "./evidence.js"
 
 export const name = "router"
 export const inject = ["tools", "agents"]
@@ -27,16 +35,17 @@ export function apply(ctx, config = {}) {
   const runtime = createRouterRuntime(config.policy ?? initialPolicy())
   const localProvider =
     config.localProvider ?? process.env.DSH_ROUTER_LOCAL_PROVIDER ?? "omlx"
+  const omlxBaseUrl =
+    config.oMLXBaseUrl ??
+    process.env.DSH_ROUTER_OMLX_URL ??
+    process.env.OMLX_BASE_URL ??
+    DEFAULT_OMLX_BASE_URL
   const backend =
     config.backend ??
     config.telemetry ??
     createLocalBackend({
       kind: config.backendKind ?? "omlx",
-      baseUrl:
-        config.oMLXBaseUrl ??
-        process.env.DSH_ROUTER_OMLX_URL ??
-        process.env.OMLX_BASE_URL ??
-        DEFAULT_OMLX_BASE_URL,
+      baseUrl: omlxBaseUrl,
       apiKey: config.oMLXApiKey ?? process.env.DSH_ROUTER_OMLX_API_KEY ?? process.env.OMLX_API_KEY,
       timeoutMs: config.timeoutMs,
       retries: config.retries
@@ -85,6 +94,54 @@ export function apply(ctx, config = {}) {
     logger: ctx.logger
   })
   const definitions = createToolDefinitions(runtime, { routing })
+
+  // Host evidence data path: one backend-agnostic model, four exact read-only
+  // routes on ctx.webServer. ctx.inject keeps the plugin loadable on hosts that
+  // do not compose a web server (the routes simply never mount there).
+  const evidenceAdapter = createEvidenceAdapter({
+    runtime,
+    backend: { kind: typeof backend.kind === "string" ? backend.kind : "unknown", baseUrl: omlxBaseUrl },
+    cache: application.cache,
+    now: config.now,
+    cacheMaxAgeMs: config.cacheMaxAgeMs
+  })
+  const readConnection = (webCtx) => {
+    if (typeof webCtx.get !== "function") return undefined
+    try {
+      return webCtx.get("connection")
+    } catch {
+      return undefined
+    }
+  }
+  const mountEvidenceRoutes = (webCtx) => {
+    const authorize = (req) => {
+      const connection = readConnection(webCtx)
+      if (connection === undefined || connection === null || typeof connection.requestRejection !== "function") {
+        return undefined
+      }
+      return connection.requestRejection({ headers: req.headers })
+    }
+    const authLabel = () => {
+      const connection = readConnection(webCtx)
+      return connection !== undefined && connection !== null && typeof connection.requestRejection === "function"
+        ? "connection"
+        : "unauthenticated"
+    }
+    for (const route of createRouterRoutes(evidenceAdapter, { authorize, authLabel })) {
+      if (typeof webCtx.effect === "function") {
+        webCtx.effect(() => webCtx.webServer.register(route), `router: ${route.path}`)
+      } else {
+        webCtx.webServer.register(route)
+      }
+    }
+  }
+  if (typeof ctx.inject === "function") {
+    ctx.inject(["webServer"], (webCtx) => mountEvidenceRoutes(webCtx))
+  } else if (ctx.webServer !== undefined) {
+    mountEvidenceRoutes(ctx)
+  } else if (typeof ctx.logger?.warn === "function") {
+    ctx.logger.warn("router evidence routes not mounted: ctx.webServer is unavailable")
+  }
 
   ctx.tools.register(definitions.router_policy)
   ctx.tools.register(definitions.router_ledger)

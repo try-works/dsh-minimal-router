@@ -1,0 +1,239 @@
+import { Schema } from "effect"
+import { LedgerDecisionSchema, LedgerRowSchema } from "./ledger.ts"
+import { PolicySchema } from "./policy.ts"
+import { GateSchema, PressureLevelSchema } from "./routing.ts"
+
+/**
+ * Backend-agnostic evidence view-model shared by the Models, Routing and
+ * Activity pages.
+ *
+ * One model carries the policy, the ledger and one telemetry snapshot. The
+ * snapshot deliberately drops the host telemetry snapshot's `source` (the
+ * backend base URL), so a backend endpoint can never leak into the UI: only
+ * normalized values and the adapter's `kind` label cross the host boundary.
+ *
+ * `staleAt` is the instant the telemetry cache entry stops being fresh
+ * (`readAt + cacheMaxAgeMs`), or null when no snapshot has been read yet. The
+ * UI compares it with the envelope `fetchedAt` to show the stale state.
+ */
+
+export const tpsSources = ["live", "historical"] as const
+export const TpsSourceSchema = Schema.Literals(tpsSources)
+
+export const EvidenceStatsSchema = Schema.Struct({
+  avgGenerationTps: Schema.Number,
+  avgPrefillTps: Schema.Number,
+  totalRequests: Schema.Number,
+  totalCachedTokens: Schema.Number,
+  cacheEfficiency: Schema.Number,
+  uptimeSeconds: Schema.Number
+})
+
+export const EvidenceActivitySchema = Schema.Struct({
+  activeRequests: Schema.Number,
+  waitingRequests: Schema.Number,
+  memoryUsedBytes: Schema.Number,
+  memoryMaxBytes: Schema.Number
+})
+
+export const EvidenceDeviceSchema = Schema.Struct({
+  chipName: Schema.String,
+  memoryGb: Schema.Number,
+  gpuCores: Schema.Number
+})
+
+export const EvidenceTelemetrySchema = Schema.Struct({
+  fetchedAt: Schema.String,
+  observedTps: Schema.NullOr(Schema.Number),
+  observedTpsSource: Schema.NullOr(TpsSourceSchema),
+  headroomRatio: Schema.Number,
+  pressureLevel: PressureLevelSchema,
+  residentModels: Schema.Array(Schema.String),
+  preferredModel: Schema.NullOr(Schema.String),
+  stats: EvidenceStatsSchema,
+  activity: EvidenceActivitySchema,
+  device: EvidenceDeviceSchema
+})
+
+export type EvidenceTelemetry = typeof EvidenceTelemetrySchema.Type
+
+export const telemetryErrorKinds = [
+  "http",
+  "network",
+  "timeout",
+  "parse",
+  "validation",
+  "unknown"
+] as const
+
+export const EvidenceTelemetryErrorSchema = Schema.Struct({
+  kind: Schema.Literals(telemetryErrorKinds),
+  message: Schema.String,
+  status: Schema.NullOr(Schema.Number),
+  retryable: Schema.Boolean
+})
+
+export type EvidenceTelemetryError = typeof EvidenceTelemetryErrorSchema.Type
+
+export const EvidenceTelemetryStateSchema = Schema.Struct({
+  snapshot: Schema.NullOr(EvidenceTelemetrySchema),
+  error: Schema.NullOr(EvidenceTelemetryErrorSchema),
+  readAt: Schema.NullOr(Schema.String)
+})
+
+export type EvidenceTelemetryState = typeof EvidenceTelemetryStateSchema.Type
+
+export const EvidenceSchema = Schema.Struct({
+  fetchedAt: Schema.String,
+  staleAt: Schema.NullOr(Schema.String),
+  policy: PolicySchema,
+  ledger: Schema.Struct({
+    rows: Schema.Array(LedgerRowSchema)
+  }),
+  telemetry: EvidenceTelemetryStateSchema
+})
+
+export type Evidence = typeof EvidenceSchema.Type
+
+export const BackendSchema = Schema.Struct({
+  kind: Schema.String
+})
+
+export type EvidenceBackend = typeof BackendSchema.Type
+
+export const TelemetryStateNameSchema = Schema.Literals([
+  "ok",
+  "stale",
+  "empty",
+  "error"
+])
+
+export type TelemetryStateName = typeof TelemetryStateNameSchema.Type
+
+export const ModelsStatusSchema = Schema.Literals([
+  "ready",
+  "degraded",
+  "stale",
+  "empty",
+  "error"
+])
+
+export type ModelsStatus = typeof ModelsStatusSchema.Type
+
+export const ModelsKpisSchema = Schema.Struct({
+  observedTps: Schema.NullOr(Schema.Number),
+  observedTpsSource: Schema.NullOr(TpsSourceSchema),
+  headroomRatio: Schema.Number,
+  pressureLevel: PressureLevelSchema,
+  activeRequests: Schema.Number,
+  waitingRequests: Schema.Number,
+  totalRequests: Schema.Number,
+  cacheEfficiency: Schema.Number,
+  uptimeSeconds: Schema.Number,
+  memoryUsedBytes: Schema.Number,
+  memoryMaxBytes: Schema.Number
+})
+
+export const ModelsResidentSchema = Schema.Struct({
+  id: Schema.String,
+  preferred: Schema.Boolean,
+  selected: Schema.Boolean
+})
+
+export const ModelsViewSchema = Schema.Struct({
+  status: ModelsStatusSchema,
+  selectedModel: Schema.String,
+  preferredModel: Schema.NullOr(Schema.String),
+  residents: Schema.Array(ModelsResidentSchema),
+  kpis: Schema.NullOr(ModelsKpisSchema)
+})
+
+export type ModelsView = typeof ModelsViewSchema.Type
+
+export const CurrentDecisionSchema = Schema.Struct({
+  id: Schema.String,
+  requestId: Schema.String,
+  decision: LedgerDecisionSchema,
+  gate: Schema.NullOr(GateSchema),
+  model: Schema.String,
+  reason: Schema.String,
+  at: Schema.String,
+  applied: Schema.NullOr(Schema.Boolean)
+})
+
+export const RoutingViewSchema = Schema.Struct({
+  gates: Schema.Array(GateSchema),
+  policyRev: Schema.Number,
+  current: Schema.NullOr(CurrentDecisionSchema),
+  counts: Schema.Struct({
+    local: Schema.Number,
+    remote: Schema.Number,
+    total: Schema.Number
+  })
+})
+
+export type RoutingView = typeof RoutingViewSchema.Type
+
+export const ActivityViewSchema = Schema.Struct({
+  kpis: Schema.Struct({
+    total: Schema.Number,
+    local: Schema.Number,
+    remote: Schema.Number,
+    applied: Schema.Number,
+    lastAt: Schema.NullOr(Schema.String)
+  })
+})
+
+export type ActivityView = typeof ActivityViewSchema.Type
+
+export const ModelsPayloadSchema = Schema.Struct({
+  kind: Schema.Literals(["models"]),
+  backend: BackendSchema,
+  evidence: EvidenceSchema,
+  view: ModelsViewSchema
+})
+
+export const RoutingPayloadSchema = Schema.Struct({
+  kind: Schema.Literals(["routing"]),
+  backend: BackendSchema,
+  evidence: EvidenceSchema,
+  view: RoutingViewSchema
+})
+
+export const ActivityPayloadSchema = Schema.Struct({
+  kind: Schema.Literals(["activity"]),
+  backend: BackendSchema,
+  evidence: EvidenceSchema,
+  view: ActivityViewSchema
+})
+
+export const EvidencePayloadSchema = Schema.Union([
+  ModelsPayloadSchema,
+  RoutingPayloadSchema,
+  ActivityPayloadSchema
+])
+
+export type ModelsPayload = typeof ModelsPayloadSchema.Type
+export type RoutingPayload = typeof RoutingPayloadSchema.Type
+export type ActivityPayload = typeof ActivityPayloadSchema.Type
+export type EvidencePayload = typeof EvidencePayloadSchema.Type
+
+export const HealthSchema = Schema.Struct({
+  ok: Schema.Boolean,
+  name: Schema.String,
+  now: Schema.String,
+  backend: BackendSchema,
+  policyRev: Schema.Number,
+  ledgerRows: Schema.Number,
+  telemetry: TelemetryStateNameSchema,
+  staleAt: Schema.NullOr(Schema.String)
+})
+
+export type Health = typeof HealthSchema.Type
+
+export const decodeEvidence = Schema.decodeUnknownSync(EvidenceSchema)
+export const decodeModelsPayload = Schema.decodeUnknownSync(ModelsPayloadSchema)
+export const decodeRoutingPayload = Schema.decodeUnknownSync(RoutingPayloadSchema)
+export const decodeActivityPayload = Schema.decodeUnknownSync(ActivityPayloadSchema)
+export const decodeEvidencePayload = Schema.decodeUnknownSync(EvidencePayloadSchema)
+export const decodeHealth = Schema.decodeUnknownSync(HealthSchema)

@@ -1,0 +1,481 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { apply } from "./index.js"
+import {
+  AUTH_HEADER,
+  EVIDENCE_ROUTES,
+  ROUTE_AUTH_LIMITATION,
+  createEvidenceAdapter,
+  createRouterRoutes
+} from "./evidence.js"
+import {
+  decodeEvidence,
+  decodeHealth,
+  decodeModelsPayload,
+  decodeRoutingPayload,
+  decodeActivityPayload
+} from "../../domain/src/evidence.ts"
+
+const NOW = () => new Date("2026-11-27T09:00:05.000Z")
+const READ_AT = Date.parse("2026-11-27T09:00:00.000Z")
+
+const policy = () => ({
+  subagentScope: "localAndRemote",
+  mainScope: "remoteOnly",
+  floorTps: 50,
+  mainModel: "local-a",
+  advisoryModel: "gpt-6.1-sol",
+  rev: 1
+})
+
+const snapshot = () => ({
+  fetchedAt: "2026-11-27T09:00:00.000Z",
+  source: "http://127.0.0.1:8000",
+  observedTps: 64.5,
+  observedTpsSource: "live",
+  headroomRatio: 0.6,
+  pressureLevel: "ok",
+  residentModels: ["local-a", "local-b"],
+  preferredModel: "local-a",
+  stats: {
+    avgGenerationTps: 42.5,
+    avgPrefillTps: 120.5,
+    totalRequests: 10,
+    totalCachedTokens: 200,
+    cacheEfficiency: 20,
+    uptimeSeconds: 3600
+  },
+  activity: { activeRequests: 1, waitingRequests: 0, memoryUsedBytes: 40, memoryMaxBytes: 100 },
+  device: { chipName: "Apple M3 Ultra", memoryGb: 512, gpuCores: 80 }
+})
+
+const row = (id, overrides = {}) => ({
+  id,
+  requestId: "req-" + id,
+  omlxRequestId: null,
+  agentId: "session-1",
+  decision: "local",
+  model: "local-a",
+  reason: "local model is fast enough",
+  contextTokens: 0,
+  floorTps: 50,
+  latencyMs: 12,
+  at: "2026-11-27T09:00:01.000Z",
+  gate: "floor",
+  scope: "localAndRemote",
+  policyRev: 1,
+  turn: 1,
+  step: 1,
+  applied: true,
+  surface: "agent/status",
+  ...overrides
+})
+
+const runtime = (rows = [], state = policy()) => ({
+  get: () => state,
+  list: () => ({ rows })
+})
+
+const cache = (options = {}) => {
+  let snapshotValue = options.snapshot === undefined ? snapshot() : options.snapshot
+  let errorValue = options.error ?? null
+  const readAtValue = options.readAt === undefined ? READ_AT : options.readAt
+  return {
+    snapshot: () => snapshotValue,
+    readAt: () => readAtValue,
+    error: () => errorValue,
+    setSnapshot: (value) => {
+      snapshotValue = value
+    },
+    setError: (value) => {
+      errorValue = value
+    }
+  }
+}
+
+const adapter = (options = {}) => {
+  const backend = { kind: "omlx", baseUrl: "http://127.0.0.1:8000", ...options.backend }
+  return createEvidenceAdapter({
+    runtime: options.runtime ?? runtime(options.rows ?? [row("a")]),
+    backend,
+    cache: options.cache === undefined ? cache(options) : options.cache,
+    now: options.now ?? NOW,
+    cacheMaxAgeMs: options.cacheMaxAgeMs ?? 10_000
+  })
+}
+
+const fakeRes = () => ({
+  statusCode: undefined,
+  headers: undefined,
+  body: undefined,
+  ended: false,
+  writeHead(status, headers) {
+    this.statusCode = status
+    this.headers = { ...headers }
+  },
+  end(body) {
+    this.body = body ?? ""
+    this.ended = true
+  }
+})
+
+const invoke = (route, request) => {
+  const res = fakeRes()
+  route.handler(request, res)
+  return res
+}
+
+test("evidence routes: exact read-only paths and the auth limitation are declared", () => {
+  assert.deepEqual(EVIDENCE_ROUTES, {
+    health: "/api/router/health",
+    models: "/api/router/models",
+    routing: "/api/router/routing",
+    activity: "/api/router/activity"
+  })
+  assert.equal(AUTH_HEADER, "x-router-auth")
+  assert.match(ROUTE_AUTH_LIMITATION, /registers no authentication/)
+  const routes = createRouterRoutes(adapter())
+  assert.deepEqual(
+    routes.map((route) => [route.kind, route.path]),
+    [
+      ["exact", "/api/router/health"],
+      ["exact", "/api/router/models"],
+      ["exact", "/api/router/routing"],
+      ["exact", "/api/router/activity"]
+    ]
+  )
+})
+
+test("evidence adapter: one model decodes and no backend endpoint crosses the boundary", () => {
+  const model = adapter().evidence()
+  const decoded = decodeEvidence(model)
+  assert.equal(decoded.policy.rev, 1)
+  assert.equal(decoded.ledger.rows.length, 1)
+  assert.equal(decoded.telemetry.snapshot.source, undefined)
+  assert.equal(decoded.telemetry.snapshot.preferredModel, "local-a")
+  assert.equal(decoded.staleAt, "2026-11-27T09:00:10.000Z")
+  assert.equal(decoded.telemetry.readAt, "2026-11-27T09:00:00.000Z")
+  assert.equal(JSON.stringify(decoded).includes("127.0.0.1"), false)
+  assert.equal(JSON.stringify(decoded).includes("/admin/api"), false)
+})
+
+test("evidence adapter: models, routing and activity payloads decode as one contract", () => {
+  const host = adapter({ rows: [row("b", { decision: "remote", gate: "floor" }), row("a")] })
+
+  const models = decodeModelsPayload(host.models())
+  assert.equal(models.kind, "models")
+  assert.equal(models.backend.kind, "omlx")
+  assert.equal(models.view.status, "ready")
+  assert.equal(models.view.selectedModel, "local-a")
+  assert.deepEqual(
+    models.view.residents.map((resident) => [resident.id, resident.preferred, resident.selected]),
+    [
+      ["local-a", true, true],
+      ["local-b", false, false]
+    ]
+  )
+  assert.equal(models.view.kpis.observedTps, 64.5)
+
+  const routing = decodeRoutingPayload(host.routing())
+  assert.equal(routing.kind, "routing")
+  assert.deepEqual(routing.view.gates, ["scope", "residency", "headroom", "floor", "fallback"])
+  assert.equal(routing.view.current.id, "b")
+  assert.equal(routing.view.current.decision, "remote")
+  assert.equal(routing.view.policyRev, 1)
+  assert.deepEqual(routing.view.counts, { local: 1, remote: 1, total: 2 })
+
+  const activity = decodeActivityPayload(host.activity())
+  assert.equal(activity.kind, "activity")
+  assert.deepEqual(activity.view.kpis, {
+    total: 2,
+    local: 1,
+    remote: 1,
+    applied: 2,
+    lastAt: "2026-11-27T09:00:01.000Z"
+  })
+})
+
+test("evidence adapter: health decodes and reports telemetry state", () => {
+  const health = decodeHealth(adapter({ rows: [row("a")] }).health())
+  assert.equal(health.ok, true)
+  assert.equal(health.name, "router")
+  assert.equal(health.backend.kind, "omlx")
+  assert.equal(health.policyRev, 1)
+  assert.equal(health.ledgerRows, 1)
+  assert.equal(health.telemetry, "ok")
+  assert.equal(health.staleAt, "2026-11-27T09:00:10.000Z")
+})
+
+test("evidence adapter: a stale snapshot keeps data and moves staleAt into the past", () => {
+  const host = adapter({
+    readAt: Date.parse("2026-11-27T08:59:00.000Z"),
+    rows: []
+  })
+  const models = decodeModelsPayload(host.models())
+  assert.equal(models.view.status, "stale")
+  assert.equal(models.evidence.telemetry.snapshot === null, false)
+  assert.equal(host.telemetryState(), "stale")
+  assert.equal(host.health().telemetry, "stale")
+})
+
+test("evidence adapter: an empty cache yields the empty state, not an error", () => {
+  const host = adapter({ snapshot: null, readAt: 0, rows: [] })
+  const models = decodeModelsPayload(host.models())
+  assert.equal(models.evidence.telemetry.snapshot, null)
+  assert.equal(models.evidence.telemetry.error, null)
+  assert.equal(models.view.status, "empty")
+  assert.equal(models.view.kpis, null)
+  assert.equal(host.health().telemetry, "empty")
+  assert.equal(decodeRoutingPayload(host.routing()).view.current, null)
+})
+
+test("evidence adapter: a telemetry failure decodes and redacts the backend endpoint", () => {
+  const failure = Object.assign(new Error("oMLX http://127.0.0.1:8000/admin/api/stats timed out after 1500ms"), {
+    kind: "timeout",
+    status: null,
+    retryable: true
+  })
+  const host = adapter({ snapshot: null, error: failure, readAt: 0, rows: [] })
+  const payload = host.models()
+  const decoded = decodeModelsPayload(payload)
+  assert.equal(decoded.evidence.telemetry.error.kind, "timeout")
+  assert.equal(decoded.evidence.telemetry.error.retryable, true)
+  assert.equal(decoded.evidence.telemetry.error.status, null)
+  assert.equal(decoded.view.status, "error")
+  assert.equal(host.health().telemetry, "error")
+  assert.equal(JSON.stringify(payload).includes("127.0.0.1"), false)
+  assert.equal(JSON.stringify(payload).includes("http://"), false)
+})
+
+test("evidence adapter: a malformed cached snapshot becomes a validation error", () => {
+  const host = adapter({ snapshot: { fetchedAt: "x" }, readAt: READ_AT })
+  const decoded = decodeModelsPayload(host.models())
+  assert.equal(decoded.evidence.telemetry.snapshot, null)
+  assert.equal(decoded.evidence.telemetry.error.kind, "validation")
+})
+
+test("evidence adapter: it never reads the backend itself", () => {
+  let reads = 0
+  const backend = {
+    kind: "omlx",
+    read: async () => {
+      reads += 1
+      return snapshot()
+    }
+  }
+  const host = adapter({ backend })
+  host.evidence()
+  host.health()
+  host.models()
+  host.routing()
+  host.activity()
+  assert.equal(reads, 0)
+})
+
+test("evidence adapter: an invalid policy falls back to the initial policy", () => {
+  const host = adapter({ runtime: runtime([], { mainScope: "bogus" }) })
+  const decoded = decodeEvidence(host.evidence())
+  assert.equal(decoded.policy.mainScope, "remoteOnly")
+  assert.equal(decoded.policy.rev, 1)
+})
+
+test("evidence routes: GET answers JSON with no-store and unauthenticated label", () => {
+  const routes = createRouterRoutes(adapter())
+  for (const route of routes) {
+    const res = invoke(route, { method: "GET", headers: {} })
+    assert.equal(res.statusCode, 200)
+    assert.equal(res.headers["content-type"], "application/json; charset=utf-8")
+    assert.equal(res.headers["cache-control"], "no-store")
+    assert.equal(res.headers[AUTH_HEADER], "unauthenticated")
+    assert.equal(res.ended, true)
+    if (route.path === EVIDENCE_ROUTES.health) decodeHealth(JSON.parse(res.body))
+    if (route.path === EVIDENCE_ROUTES.models) decodeModelsPayload(JSON.parse(res.body))
+    if (route.path === EVIDENCE_ROUTES.routing) decodeRoutingPayload(JSON.parse(res.body))
+    if (route.path === EVIDENCE_ROUTES.activity) decodeActivityPayload(JSON.parse(res.body))
+  }
+})
+
+test("evidence routes: HEAD keeps headers and sends no body", () => {
+  const route = createRouterRoutes(adapter()).find((candidate) => candidate.path === EVIDENCE_ROUTES.models)
+  const res = invoke(route, { method: "HEAD", headers: {} })
+  assert.equal(res.statusCode, 200)
+  assert.equal(res.body, "")
+  assert.equal(Number(res.headers["content-length"]) > 0, true)
+})
+
+test("evidence routes: non-GET/HEAD is 405 with Allow, before authentication", () => {
+  let authorized = 0
+  const routes = createRouterRoutes(adapter(), {
+    authorize: () => {
+      authorized += 1
+      return 401
+    },
+    authLabel: () => "connection"
+  })
+  const res = invoke(routes[0], { method: "POST", headers: {} })
+  assert.equal(res.statusCode, 405)
+  assert.equal(res.headers.allow, "GET, HEAD")
+  assert.equal(authorized, 0)
+})
+
+test("evidence routes: Connection rejection is enforced with its status", () => {
+  const routes = createRouterRoutes(adapter(), {
+    authorize: () => 401,
+    authLabel: () => "connection"
+  })
+  const unauthorized = invoke(routes[1], { method: "GET", headers: {} })
+  assert.equal(unauthorized.statusCode, 401)
+  assert.equal(unauthorized.body, "unauthorized")
+  assert.equal(unauthorized.headers[AUTH_HEADER], "connection")
+
+  const forbidden = createRouterRoutes(adapter(), {
+    authorize: () => 403,
+    authLabel: () => "connection"
+  })
+  const res = invoke(forbidden[1], { method: "GET", headers: {} })
+  assert.equal(res.statusCode, 403)
+  assert.equal(res.body, "forbidden")
+})
+
+test("evidence routes: a throwing authorize fails closed", () => {
+  const routes = createRouterRoutes(adapter(), {
+    authorize: () => {
+      throw new Error("boom")
+    }
+  })
+  assert.equal(invoke(routes[0], { method: "GET", headers: {} }).statusCode, 403)
+})
+
+test("evidence routes: a throwing payload builder answers 500 JSON", () => {
+  const broken = {
+    health: () => {
+      throw new Error("boom")
+    },
+    models: () => {
+      throw new Error("boom")
+    },
+    routing: () => {
+      throw new Error("boom")
+    },
+    activity: () => {
+      throw new Error("boom")
+    }
+  }
+  const routes = createRouterRoutes(broken)
+  const res = invoke(routes[0], { method: "GET", headers: {} })
+  assert.equal(res.statusCode, 500)
+  assert.deepEqual(JSON.parse(res.body), {
+    ok: false,
+    error: { kind: "internal", message: "evidence unavailable" }
+  })
+})
+
+const toolContext = () => {
+  const tools = []
+  const injected = []
+  const warnings = []
+  const ctx = {
+    tools: {
+      register: (definition) => {
+        tools.push(definition)
+      }
+    },
+    agents: { get: () => undefined },
+    on: () => {},
+    effect: () => {},
+    logger: { warn: (message) => warnings.push(message) },
+    inject: (deps, callback) => {
+      injected.push({ deps, callback })
+      return { then: () => undefined, dispose: () => undefined }
+    }
+  }
+  return { ctx, tools, injected, warnings }
+}
+
+const webContext = (routes, connection) => {
+  const labels = []
+  const webCtx = {
+    webServer: {
+      register: (route) => {
+        routes.push(route)
+        return () => {
+          const index = routes.indexOf(route)
+          if (index >= 0) routes.splice(index, 1)
+        }
+      }
+    },
+    effect: (callback, label) => {
+      labels.push(label)
+      return callback()
+    },
+    get: (name) => (name === "connection" ? connection : undefined)
+  }
+  return { webCtx, labels }
+}
+
+test("host plugin: injects webServer and mounts the four exact evidence routes", () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, {
+    telemetry: async () => snapshot(),
+    telemetrySnapshot: snapshot(),
+    poll: false,
+    now: NOW
+  })
+
+  assert.equal(ROUTE_AUTH_LIMITATION.length > 0, true)
+  assert.equal(injected.length, 1)
+  assert.deepEqual(injected[0].deps, ["webServer"])
+
+  const routes = []
+  const labels = []
+  const connection = {
+    requestRejection: (request) => (request.headers["x-test-reject"] === "401" ? 401 : undefined)
+  }
+  const { webCtx } = webContext(routes, connection)
+  webCtx.effect = (callback, label) => {
+    labels.push(label)
+    return callback()
+  }
+  injected[0].callback(webCtx)
+
+  assert.deepEqual(
+    routes.map((route) => [route.kind, route.path]),
+    [
+      ["exact", "/api/router/health"],
+      ["exact", "/api/router/models"],
+      ["exact", "/api/router/routing"],
+      ["exact", "/api/router/activity"]
+    ]
+  )
+  assert.deepEqual(labels, [
+    "router: /api/router/health",
+    "router: /api/router/models",
+    "router: /api/router/routing",
+    "router: /api/router/activity"
+  ])
+
+  const models = routes.find((route) => route.path === EVIDENCE_ROUTES.models)
+  const ok = invoke(models, { method: "GET", headers: {} })
+  assert.equal(ok.statusCode, 200)
+  assert.equal(ok.headers[AUTH_HEADER], "connection")
+  decodeModelsPayload(JSON.parse(ok.body))
+
+  const rejected = invoke(models, { method: "GET", headers: { "x-test-reject": "401" } })
+  assert.equal(rejected.statusCode, 401)
+  assert.equal(rejected.body, "unauthorized")
+})
+
+test("host plugin: does not throw when the host has no webServer service", () => {
+  const { ctx, warnings } = toolContext()
+  delete ctx.inject
+  apply(ctx, {
+    telemetry: async () => snapshot(),
+    telemetrySnapshot: snapshot(),
+    poll: false,
+    now: NOW
+  })
+  assert.equal(
+    warnings.some((warning) => /evidence routes not mounted/.test(warning)),
+    true
+  )
+})
