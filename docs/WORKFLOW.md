@@ -391,7 +391,34 @@ Verification is owned by a dedicated verifier subagent, not the author:
 - Unit tests alone are not verification. A verifier that cannot reach the plugin
   surface reports that as a failed verification; the run stays in Review.
 
-## 19. Run 01 workflow learnings
+## 19. Agent teams and model routes
+
+Use named, continuable DSH subagents per stage/role — not anonymous one-off calls.
+Each agent has an explicit provider/model route, a scope, and a continuity plan
+(reuse the same agent for repair/re-review through `send_message`).
+
+| Role | Default model | Owns |
+|---|---|---|
+| planner | deepseek-official/deepseek-v4-pro | requirements, R1b TDD plans, acceptance decomposition |
+| implementer | deepseek-official/deepseek-v4-pro | one package/stage slice; writes code and named tests |
+| verifier | deepseek-official/deepseek-v4-pro | separate DSH instance verification; cannot be the author |
+| reviewer | deepseek-official/deepseek-v4-pro | independent code/Paper review and verdict |
+| ui-reviewer | deepseek-official/deepseek-v4-pro | live UI vs Paper (D1/D4) when the run has UI |
+| fast-implementer | deepseek-official/deepseek-flash | small mechanical slices only |
+
+Rules:
+
+- Record the roster on **R8 · Agent team**: agent name, role, provider/model,
+  stage, continuable, and evidence links.
+- The run state carries the same `agents[]` array.
+- Start with `provider`, `model` and `reasoning_effort` set explicitly; never
+  inherit silently. Record the actual route.
+- Verifier ≠ author; reviewer ≠ author. Reuse the same verifier/reviewer across
+  repair rounds so findings and context are continuous.
+- An agent's scope is one stage or one package slice; no overlapping writes.
+- A parked or unresponsive agent is not verification/approval.
+
+## 20. Run 01 workflow learnings
 
 These are now mandatory and came from Run 01:
 

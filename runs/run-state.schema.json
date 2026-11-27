@@ -296,6 +296,67 @@
         },
         "additionalProperties": false
       }
+    },
+    "agents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "role",
+          "provider",
+          "model",
+          "stage",
+          "continuable",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "planner",
+              "implementer",
+              "verifier",
+              "reviewer",
+              "ui-reviewer",
+              "fast-implementer"
+            ]
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "reasoningEffort": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "continuable": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "running",
+              "finished",
+              "failed",
+              "inactive"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "additionalProperties": false

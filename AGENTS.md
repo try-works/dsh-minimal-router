@@ -130,6 +130,10 @@ setup pages are **Process 01–04** (archived reference, not runs).
   instance/profile/port, exercises the real behavior and records commands/evidence.
   The author's unit tests are not verification; if the verifier cannot reach the
   surface, verification fails and the run stays in Review.
+- **Agent team:** use named, continuable subagents per role/stage with explicit
+  provider/model routes: planner, implementer, verifier, reviewer, ui-reviewer
+  (see WORKFLOW §19). Record the roster on R8 and `agents[]` in run.json. Reuse the
+  same verifier/reviewer for repairs; verifier/reviewer never self-approve.
 - **Paper MCP:** the desktop profile exposes the Paper Desktop MCP server as
   `paper` (`mcp__paper__*`). Root and subagents verify it before Paper work.
   Missing tools are P0: fix the profile entry/restart, never a temp script.

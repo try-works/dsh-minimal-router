@@ -32,3 +32,8 @@ run page mirrors it on R1b. `verification` records the dedicated subagent, the
 separate DSH instance, commands, result and evidence; R2c is the implementation
 summary. A run is not Reviewable without plans/summary, and not Done without a
 passing separate-instance verification.
+## Agent roster
+
+`agents[]` records name, role, provider/model, reasoning effort, stage,
+continuable and status. R8 mirrors it. Verifier and reviewer are separate agents
+from the author; reuse them for repairs.

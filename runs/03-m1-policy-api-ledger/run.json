@@ -18,7 +18,8 @@
       "R7c": "F9O-0",
       "T1": "F7T-0",
       "R1b": "FBN-0",
-      "R2c": "FBO-0"
+      "R2c": "FBO-0",
+      "R8": "FDY-0"
     }
   },
   "acceptance": [
@@ -412,5 +413,51 @@
       "Module-level read/write/list works; unit tests 25/25"
     ],
     "note": "API/ledger module is not mounted in the DSH host; verification cannot pass until a host tool/service exposes it."
-  }
+  },
+  "agents": [
+    {
+      "name": "host-implementer",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "stage": "S3 host mount",
+      "continuable": true,
+      "status": "running",
+      "evidence": [
+        "host mount of router_policy/router_ledger"
+      ]
+    },
+    {
+      "name": "verify-plugin",
+      "role": "verifier",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "stage": "S6 separate-instance verification",
+      "continuable": true,
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "name": "domain-reviewer",
+      "role": "reviewer",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "stage": "S7 independent review",
+      "continuable": true,
+      "status": "planned",
+      "evidence": []
+    },
+    {
+      "name": "run-verifier",
+      "role": "verifier",
+      "provider": "inherited",
+      "model": "inherited",
+      "stage": "S6 initial verification",
+      "continuable": true,
+      "status": "finished",
+      "evidence": [
+        "FAIL/BLOCKED at separate DSH port 51294: host API/ledger not mounted"
+      ]
+    }
+  ]
 }
