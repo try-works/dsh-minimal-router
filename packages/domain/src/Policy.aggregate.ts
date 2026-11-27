@@ -89,7 +89,7 @@ const apply = (policy: PolicyState, event: PolicyEvent): PolicyState => {
   }
 }
 
-const validFloor = (floorTps: number): boolean =>
+export const validFloor = (floorTps: number): boolean =>
   Number.isFinite(floorTps) && Number.isInteger(floorTps) && floorTps >= 0 && floorTps <= 100
 
 export class Policy extends Domain.Aggregate("Policy", {

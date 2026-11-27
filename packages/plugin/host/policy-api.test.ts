@@ -17,6 +17,13 @@ test("policy api: write with expected rev increments rev", async () => {
   assert.equal((await Effect.runPromise(api.get)).floorTps, 60)
 })
 
+test("policy api: no-op write keeps rev", async () => {
+  const api = await Effect.runPromise(createPolicyApi(fixturePolicy))
+  const next = await Effect.runPromise(api.write({ floorTps: 50 }, 1))
+  assert.equal(next.rev, 1)
+  assert.equal((await Effect.runPromise(api.get)).rev, 1)
+})
+
 test("policy api: stale rev conflicts and returns current", async () => {
   const api = await Effect.runPromise(createPolicyApi(fixturePolicy))
   await Effect.runPromise(api.write({ floorTps: 60 }, 1))
@@ -35,4 +42,21 @@ test("policy api: invalid floor is rejected without changing rev", async () => {
   const current = await Effect.runPromise(api.get)
   assert.equal(current.floorTps, 50)
   assert.equal(current.rev, 1)
+})
+
+test("policy api: invalid scope/model fields are rejected without changing rev", async () => {
+  const api = await Effect.runPromise(createPolicyApi(fixturePolicy))
+  const invalid = [
+    { subagentScope: "bogus" },
+    { mainScope: "nope" },
+    { advisoryModel: 42 }
+  ] as unknown as Array<Record<string, unknown>>
+  for (const patch of invalid) {
+    const error = await Effect.runPromise(Effect.flip(api.write(patch as never, 1)))
+    assert.ok(error instanceof PolicyInvalid)
+  }
+  const current = await Effect.runPromise(api.get)
+  assert.equal(current.rev, 1)
+  assert.equal(current.subagentScope, "localAndRemote")
+  assert.equal(current.advisoryModel, "GPT 6.1 Sol")
 })

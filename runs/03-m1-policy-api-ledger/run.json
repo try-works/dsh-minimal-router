@@ -13,6 +13,8 @@
       "R0": "F82-0",
       "R1": "F62-0",
       "R2": "F9N-0",
+      "R2b": "FB1-0",
+      "R6b": "FAD-0",
       "R7c": "F9O-0",
       "T1": "F7T-0"
     }
@@ -190,7 +192,14 @@
         {
           "id": "S5-1",
           "text": "Decisions and deviations",
-          "status": "done"
+          "status": "done",
+          "evidence": [
+            "Paper R2b FB1-0",
+            "conflict-before-validation",
+            "no-op rev semantics",
+            "ledger strictness deferred M2",
+            "observability waiver"
+          ]
         }
       ]
     },
@@ -233,10 +242,22 @@
   "reviews": [
     {
       "reviewer": "run-reviewer",
-      "scope": "Ledger schema/store and policy API, independent",
-      "verdict": "pending",
+      "scope": "Ledger schema/store and policy API boundary; independent",
+      "verdict": "revise",
       "date": "2026-11-27",
-      "commit": "pending"
+      "commit": "f58b2a6",
+      "findings": [
+        "Policy API accepted invalid non-floor fields",
+        "No-op write bumped rev",
+        "Floor rule duplicated and mis-traced",
+        "Ledger invariants lenient; S5/R6b missing; state stale"
+      ],
+      "repairs": [
+        "Schema-validated whole patch; shared validFloor; invalid fields rejected",
+        "No-op returns current without rev bump; tests added",
+        "Ledger strictness deferred M2 in S5",
+        "R2b decisions and R6b review register added; state synced"
+      ]
     }
   ],
   "review": {
@@ -252,11 +273,11 @@
     "packages/domain/src/ledger.ts",
     "packages/plugin/host/ledger-store.ts",
     "packages/plugin/host/policy-api.ts",
-    "commit pending"
+    "commit f58b2a6"
   ],
   "notes": [
     "Goal goal-dbfcecf3-9f02-436d-bc60-4e8db819b945 created for Run 03.",
     "T5 intent Policy API + ledger promoted; T1 T-004 created.",
-    "22/22 tests and both typechecks pass."
+    "Repair batch after REV-03; 24/24 tests and typechecks pass; re-review pending."
   ]
 }
