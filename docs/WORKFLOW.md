@@ -40,6 +40,9 @@ review starts without a card and its run page.
 - The first real run is `01-m0-mount-spike`. Run title format: `NN-slug`.
 - Every run has its own page titled `Run NN — NN-slug`; the card links it.
 - Run pages are duplicated per run and never shared.
+- **Every run starts a DSH goal** before S3, naming the task, run and completion
+  condition. The agent continues until Review with evidence, or records a real
+  blocker. Do not end after announcing a next step; announcement is not progress.
 
 ## 3. Board columns and gates
 

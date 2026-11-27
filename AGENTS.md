@@ -112,6 +112,9 @@ setup pages are **Process 01–04** (archived reference, not runs).
 
 - **Task first:** no code, design/architecture/design-system edit, tracked-file
   command or review starts without a card. Reads, research and typos are exempt.
+- **Run goal:** every run starts a DSH goal naming the task, run and completion
+  condition. Continue until Review with evidence or record a real blocker. Never
+  end after announcing the next step; announcing is not doing.
 - **One card per bounded run.** A new intent goes to T5; it becomes a card only
   when its run page exists. A rejected run reopens the same card as the next run.
   Runs are global `NN-slug` from `01` and each gets its own Paper page
@@ -150,7 +153,8 @@ setup pages are **Process 01–04** (archived reference, not runs).
 
 P0 corrections are in force: gate 3 is **Definition of Reviewable** (not Done);
 an intent without a run page stays on T5; a T1 card is invalid without its run
-page; T-002 is now Ready with Run 01 (01-m0-mount-spike); DoR/DoD waivers must be written.
+page; T-002 is now In progress with Run 01 (01-m0-mount-spike); DoR/DoD
+waivers must be written.
 
 ## Architecture blueprint
 
