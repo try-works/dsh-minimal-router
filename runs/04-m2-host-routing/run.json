@@ -42,8 +42,8 @@
   "requirements": [
     {
       "id": "R-04-01",
-      "title": "oMLX telemetry client",
-      "text": "oMLX telemetry client",
+      "title": "Backend-agnostic local telemetry (oMLX adapter)",
+      "text": "Backend-agnostic local telemetry (oMLX adapter)",
       "description": "Backend-agnostic local telemetry contract (LocalBackend) with the oMLX adapter implemented and verified now; mtplx/mlx-serve can add adapters later.",
       "rationale": "Routing must use live local speed/headroom, not static fixtures.",
       "priority": "must",
@@ -188,7 +188,8 @@
       ],
       "reviews": [
         "REV-01",
-        "REV-02"
+        "REV-02",
+        "REV-03"
       ],
       "status": "partial",
       "note": "Failure path + fixture/mock healthy snapshot verified; real oMLX admin endpoint unavailable."
@@ -339,7 +340,8 @@
         "lib/routing.test.js"
       ],
       "reviews": [
-        "REV-02"
+        "REV-02",
+        "REV-03"
       ],
       "status": "covered"
     },
@@ -492,7 +494,8 @@
         "lib/routing.test.js"
       ],
       "reviews": [
-        "REV-02"
+        "REV-02",
+        "REV-03"
       ],
       "status": "covered",
       "note": "Local mtplx selection applied:true before step; mainScope and remote path verified."
@@ -644,7 +647,8 @@
         "lib/host.test.js"
       ],
       "reviews": [
-        "REV-02"
+        "REV-02",
+        "REV-03"
       ],
       "status": "covered"
     },
@@ -793,7 +797,8 @@
         "lib/routing.test.js"
       ],
       "reviews": [
-        "REV-02"
+        "REV-02",
+        "REV-03"
       ],
       "status": "covered"
     }
@@ -1002,6 +1007,17 @@
       "commit": "7c53eed",
       "findings": [],
       "repairs": []
+    },
+    {
+      "id": "REV-03",
+      "reviewer": "run4-reviewer",
+      "scope": "Backend-agnostic LocalBackend refactor + R1a/R1b",
+      "verdict": "approve",
+      "commit": "96d1829",
+      "findings": [
+        "non-blocking nits only"
+      ],
+      "repairs": []
     }
   ],
   "review": {
@@ -1010,7 +1026,8 @@
     "reviewerEvidence": [
       "REV-01 REVISE eb6fc9a",
       "REV-02 APPROVE 7c53eed",
-      "123/123 tests"
+      "REV-03 APPROVE 96d1829",
+      "125/125 tests"
     ],
     "userApproval": "pending"
   },
@@ -1045,7 +1062,8 @@
     "Verifier confirmed B remote/main selection live; local path remains unverified (F4).",
     "F2 fixed de7cc41; test suite 123/123.",
     "B local mtplx and remote/main selection verified; R-04-01 real endpoint gap.",
-    "REV-02 APPROVE at 7c53eed; awaiting Erik approval."
+    "REV-02 APPROVE at 7c53eed; awaiting Erik approval.",
+    "REV-03 APPROVE backend-agnostic boundary at 96d1829; 125/125."
   ],
   "stageAudits": [
     {
@@ -1103,9 +1121,9 @@
         "R-04-01 real endpoint residual"
       ],
       "repairRound": 2,
-      "commit": "7c53eed",
+      "commit": "96d1829",
       "status": "open",
-      "note": "REV-02 APPROVE; Erik approval pending."
+      "note": "REV-02 + REV-03 APPROVE; Erik approval pending."
     }
   ],
   "stateMachines": [
@@ -1263,10 +1281,10 @@
   ],
   "reviewRegister": {
     "board": "G7L-0",
-    "verdicts": 2,
+    "verdicts": 3,
     "latest": "approve",
     "reviewer": "run4-reviewer",
-    "commit": "7c53eed"
+    "commit": "96d1829"
   },
   "analysis": {
     "status": "accepted",
