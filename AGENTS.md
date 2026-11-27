@@ -115,6 +115,9 @@ setup pages are **Process 01–04** (archived reference, not runs).
 - **Run goal:** every run starts a DSH goal naming the task, run and completion
   condition. Continue until Review with evidence or record a real blocker. Never
   end after announcing the next step; announcing is not doing.
+- **Run state:** every run also gets `runs/<NN-slug>/run.json` (goal, Paper page,
+  stages, todos/status, review and closeout). Keep it current at each gate; validate
+  with `node scripts/run-state.mjs`. See `runs/README.md` and the schema.
 - **Paper MCP:** the desktop profile exposes the Paper Desktop MCP server as
   `paper` (`mcp__paper__*`). Root and subagents verify it before Paper work.
   Missing tools are P0: fix the profile entry/restart, never a temp script.

@@ -11,6 +11,7 @@
     "vendor": "node scripts/vendor.mjs",
     "vendor:verify": "node scripts/vendor.mjs --verify",
     "smoke": "node scripts/smoke.mjs",
+    "run:state": "node scripts/run-state.mjs",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "test": "node --experimental-strip-types --test packages/domain/src/policy.node.test.ts packages/ui/src/Overview.test.ts packages/ui/src/Overview.scene.test.ts packages/plugin/client/mount.test.ts"
   },

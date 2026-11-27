@@ -300,7 +300,21 @@ Every UI change uses [STYLE-CHECK.md](STYLE-CHECK.md):
 
 Code tests, preview captures, or a verbal claim do not satisfy this check.
 
-## 16. Run 01 workflow learnings
+## 16. Run state file
+
+Every run has a machine-readable state file at `runs/<NN-slug>/run.json`.
+It records run status, Paper page/boards, acceptance, each stage and its todos,
+review verdicts and closeout. Paper is the review surface; this file is the
+working state.
+
+- Create it at Run start, immediately after the goal.
+- Update it at every gate, stage transition, review/repair and closeout.
+- Validate with `node scripts/run-state.mjs runs/<NN-slug>/run.json`.
+- `done` requires `review.userApproval: "approved"`, approval date/name,
+  `closeout.status: "done"` and a receipt.
+- Schema: `runs/run-state.schema.json`; conventions: `runs/README.md`.
+
+## 17. Run 01 workflow learnings
 
 These are now mandatory and came from Run 01:
 

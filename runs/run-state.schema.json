@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsh-local-router.local/run-state.schema.json",
+  "title": "DSH local router run state",
+  "type": "object",
+  "required": [
+    "version",
+    "run",
+    "title",
+    "status",
+    "paper",
+    "stages",
+    "review",
+    "closeout"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "run": {
+      "type": "string",
+      "pattern": "^[0-9]{2}-[a-z0-9-]+$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "intent",
+        "promoting",
+        "ready",
+        "in_progress",
+        "review",
+        "done",
+        "blocked"
+      ]
+    },
+    "owner": {
+      "type": "string"
+    },
+    "created": {
+      "type": "string"
+    },
+    "updated": {
+      "type": "string"
+    },
+    "paper": {
+      "type": "object",
+      "required": [
+        "pageId"
+      ],
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "pageName": {
+          "type": "string"
+        },
+        "boards": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "acceptance": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "stages": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status",
+          "todos"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "pending",
+              "in_progress",
+              "done",
+              "blocked"
+            ]
+          },
+          "todos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "text",
+                "status"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "pending",
+                    "in_progress",
+                    "done",
+                    "blocked"
+                  ]
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "owner": {
+                  "type": "string"
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "reviewer": {
+          "type": "string"
+        },
+        "reviewerVerdict": {
+          "enum": [
+            "pending",
+            "approve",
+            "revise",
+            "invalid"
+          ]
+        },
+        "reviewerEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "userApproval": {
+          "enum": [
+            "pending",
+            "approved",
+            "changes_requested"
+          ]
+        },
+        "approvedAt": {
+          "type": "string"
+        },
+        "approvedBy": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "closeout": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "done"
+          ]
+        },
+        "commit": {
+          "type": "string"
+        },
+        "frozenAt": {
+          "type": "string"
+        },
+        "receipt": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "run": "01-m0-mount-spike",
+  "title": "M0 mount spike + Story UX slice",
+  "status": "done",
+  "owner": "lead",
+  "created": "2026-11-27",
+  "updated": "2026-11-27",
+  "paper": {
+    "pageId": "p-B-0",
+    "pageName": "Run 01 — 01-m0-mount-spike",
+    "boards": {
+      "R1": "CGK-0",
+      "R2": "CGL-0",
+      "R6": "EF8-0",
+      "R7": "EJM-0",
+      "R7c": "EK1-0"
+    }
+  },
+  "acceptance": [
+    "Router page mounts in the DSH main slot; sidebar only receives an icon entry",
+    "Five-statement Story UX sentence with one editable scope select",
+    "UI SDK select adapter with Paper D4 white segmented popover",
+    "Live DSH captures at 1440 and 390, reading and editing",
+    "Story and Scene tests pass with typechecks"
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Requirement and acceptance recorded",
+          "status": "done",
+          "evidence": [
+            "Paper R1 CGK-0"
+          ]
+        },
+        {
+          "id": "S1-2",
+          "text": "Run identity and task links",
+          "status": "done",
+          "evidence": [
+            "Paper R1"
+          ]
+        }
+      ]
+    },
+    "S2": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2-1",
+          "text": "Slot contract and component impact analysis",
+          "status": "done",
+          "evidence": [
+            "docs/DSH-UI.md"
+          ]
+        },
+        {
+          "id": "S2-2",
+          "text": "Story model and domain projection analysis",
+          "status": "done",
+          "evidence": [
+            "docs/STORY-UX.md"
+          ]
+        }
+      ]
+    },
+    "S3": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Policy fixture and Overview Story slice",
+          "status": "done",
+          "evidence": [
+            "packages/domain/src/policy.ts",
+            "packages/ui/src/Overview.ts"
+          ]
+        },
+        {
+          "id": "S3-2",
+          "text": "DSH slot client and sidebar icon",
+          "status": "done",
+          "evidence": [
+            "packages/plugin/client/index.ts",
+            "packages/plugin/client/RouterPage.ts"
+          ]
+        },
+        {
+          "id": "S3-3",
+          "text": "UI SDK select adapter and Paper D4 styling",
+          "status": "done",
+          "evidence": [
+            "packages/ui/src/Overview.ts"
+          ]
+        }
+      ]
+    },
+    "S4": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Story and Scene tests",
+          "status": "done",
+          "evidence": [
+            "packages/ui/src/Overview.test.ts",
+            "packages/ui/src/Overview.scene.test.ts"
+          ]
+        },
+        {
+          "id": "S4-2",
+          "text": "Typechecks and node tests",
+          "status": "done",
+          "evidence": [
+            "7/7 node tests",
+            "tsconfig.json",
+            "tsconfig.test.json"
+          ]
+        }
+      ]
+    },
+    "S5": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Decisions and deviations recorded",
+          "status": "done",
+          "evidence": [
+            "Paper S5 EDS-0",
+            "docs/STORY-UX.md"
+          ]
+        },
+        {
+          "id": "S5-2",
+          "text": "Review invalidated for missing live UI-vs-Paper review; style-check protocol added",
+          "status": "done",
+          "evidence": [
+            "docs/STYLE-CHECK.md",
+            "docs/WORKFLOW.md"
+          ]
+        }
+      ]
+    },
+    "S6": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Actual live DSH captures at 1440 and 390",
+          "status": "done",
+          "evidence": [
+            "docs/assets/runs/01-m0-mount-spike/ui/live-reading-1440.png",
+            "docs/assets/runs/01-m0-mount-spike/ui/live-editing-1440.png",
+            "docs/assets/runs/01-m0-mount-spike/ui/live-reading-390.png",
+            "docs/assets/runs/01-m0-mount-spike/ui/live-editing-390.png"
+          ]
+        },
+        {
+          "id": "S6-2",
+          "text": "Paper-vs-live side-by-side",
+          "status": "done",
+          "evidence": [
+            "docs/assets/runs/01-m0-mount-spike/ui/compare-paper-live-1440.png",
+            "Paper R7c EK1-0"
+          ]
+        }
+      ]
+    },
+    "S7": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Independent reviewer verdict recorded",
+          "status": "done",
+          "note": "Reviewer verdict invalidated: approval lacked a live UI-vs-Paper review.",
+          "evidence": [
+            "Paper R6 EF8-0"
+          ]
+        },
+        {
+          "id": "S7-2",
+          "text": "Erik approval",
+          "status": "done",
+          "evidence": [
+            "Erik approved 2026-11-27"
+          ]
+        },
+        {
+          "id": "S7-3",
+          "text": "Closeout receipt and freeze",
+          "status": "done",
+          "evidence": [
+            "commit 4773e0d",
+            "Paper closeout EAF-0"
+          ]
+        }
+      ]
+    }
+  },
+  "review": {
+    "reviewer": "run-reviewer",
+    "reviewerVerdict": "invalid",
+    "reviewerEvidence": [
+      "Previous approval invalidated: no live UI-vs-Paper review",
+      "Genuine UI review found deltas; repairs landed"
+    ],
+    "userApproval": "approved",
+    "approvedAt": "2026-11-27",
+    "approvedBy": "Erik"
+  },
+  "closeout": {
+    "status": "done",
+    "commit": "4773e0d",
+    "frozenAt": "2026-11-27",
+    "receipt": "Erik approved 2026-11-27; Run 01 and T-002 Done; captures frozen."
+  },
+  "evidence": [
+    "docs/assets/runs/01-m0-mount-spike/ui/live-reading-1440.png",
+    "docs/assets/runs/01-m0-mount-spike/ui/live-editing-1440.png",
+    "docs/assets/runs/01-m0-mount-spike/ui/live-reading-390.png",
+    "docs/assets/runs/01-m0-mount-spike/ui/live-editing-390.png",
+    "docs/assets/runs/01-m0-mount-spike/ui/compare-paper-live-1440.png"
+  ],
+  "notes": [
+    "Reviewer approval invalidated because the real UI was not reviewed against Paper.",
+    "Remaining M1 items: model family labels, 390 row wrapping, deeper select interaction tests."
+  ]
+}

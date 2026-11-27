@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "run": "02-m1-policy-domain",
+  "title": "M1 Policy aggregate + commands",
+  "status": "promoting",
+  "owner": "lead",
+  "created": "2026-11-27",
+  "updated": "2026-11-27",
+  "paper": {
+    "pageId": "p-C-0",
+    "pageName": "Run 02 — 02-m1-policy-domain",
+    "boards": {}
+  },
+  "acceptance": [
+    "Policy aggregate with typed commands, events and rejections",
+    "Story projection and ceiling/floor rules in the domain package",
+    "Domain Story tests cover the happy path, rejections and projection",
+    "No UI, host routing or oMLX polling in this run"
+  ],
+  "stages": {
+    "S1": {
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Create R1–R8 scaffold on the Run 02 page",
+          "status": "in_progress"
+        },
+        {
+          "id": "S1-2",
+          "text": "Create T1 card on Ready with run link",
+          "status": "pending"
+        },
+        {
+          "id": "S1-3",
+          "text": "Record acceptance and non-goals",
+          "status": "pending",
+          "note": "Acceptance captured in this run.json; mirror to Paper R1."
+        },
+        {
+          "id": "S1-4",
+          "text": "Baseline domain tests and typecheck",
+          "status": "pending"
+        }
+      ]
+    },
+    "S2": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2-1",
+          "text": "Map Policy aggregate to @alchemy.run/domain Aggregate/Command/Event/Rejection",
+          "status": "pending"
+        },
+        {
+          "id": "S2-2",
+          "text": "Define projection and ceiling/floor policy impact",
+          "status": "pending"
+        }
+      ]
+    },
+    "S3": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Implement Policy aggregate and commands",
+          "status": "pending"
+        },
+        {
+          "id": "S3-2",
+          "text": "Implement events, rejections and story projection",
+          "status": "pending"
+        },
+        {
+          "id": "S3-3",
+          "text": "Implement ceiling/floor rules",
+          "status": "pending"
+        }
+      ]
+    },
+    "S4": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Domain Story tests",
+          "status": "pending"
+        },
+        {
+          "id": "S4-2",
+          "text": "Typecheck and node tests",
+          "status": "pending"
+        }
+      ]
+    },
+    "S5": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Decisions and deviations",
+          "status": "pending"
+        }
+      ]
+    },
+    "S6": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Verification evidence and review package",
+          "status": "pending"
+        }
+      ]
+    },
+    "S7": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Independent review",
+          "status": "pending"
+        },
+        {
+          "id": "S7-2",
+          "text": "Erik approval",
+          "status": "pending"
+        },
+        {
+          "id": "S7-3",
+          "text": "Closeout receipt and freeze",
+          "status": "pending"
+        }
+      ]
+    }
+  },
+  "review": {
+    "reviewer": "",
+    "reviewerVerdict": "pending",
+    "reviewerEvidence": [],
+    "userApproval": "pending"
+  },
+  "closeout": {
+    "status": "pending"
+  },
+  "evidence": [],
+  "notes": [
+    "Run 02 Paper page created as p-C-0; Run 01 scaffold was copied then removed to avoid carrying stale Run 01 evidence.",
+    "Goal goal-1be4f6d5-fe02-4da8-a407-7b4272db5771 created for this run.",
+    "Run state must be updated at each gate; do not mark done without Erik approval and closeout."
+  ]
+}

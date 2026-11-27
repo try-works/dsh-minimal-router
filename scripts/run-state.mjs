@@ -1,0 +1,44 @@
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+
+const file = resolve(process.argv[2] ?? "runs/02-m1-policy-domain/run.json")
+const run = JSON.parse(readFileSync(file, "utf8"))
+const errors = []
+const statuses = ["intent", "promoting", "ready", "in_progress", "review", "done", "blocked"]
+const itemStatuses = ["pending", "in_progress", "done", "blocked"]
+
+if (run.version !== 1) errors.push("version must be 1")
+if (!/^[0-9]{2}-[a-z0-9-]+$/.test(run.run ?? "")) errors.push("run must be NN-slug")
+if (!statuses.includes(run.status)) errors.push("invalid run.status")
+if (!run.paper?.pageId) errors.push("paper.pageId required")
+for (const [stage, value] of Object.entries(run.stages ?? {})) {
+  if (!["pending", "in_progress", "done", "blocked"].includes(value.status)) errors.push(stage + ": invalid status")
+  for (const todo of value.todos ?? []) {
+    if (!todo.id || !todo.text) errors.push(stage + ": todo id/text required")
+    if (!itemStatuses.includes(todo.status)) errors.push(stage + "/" + todo.id + ": invalid status")
+  }
+}
+if (run.status === "done") {
+  if (run.review?.userApproval !== "approved") errors.push("done requires review.userApproval=approved")
+  if (!run.review?.approvedAt || !run.review?.approvedBy) errors.push("done requires approvedAt/approvedBy")
+  if (run.closeout?.status !== "done") errors.push("done requires closeout.status=done")
+  if (!run.closeout?.receipt) errors.push("done requires closeout.receipt")
+}
+
+const stageRows = Object.entries(run.stages ?? {}).map(([key, value]) => {
+  const done = (value.todos ?? []).filter((t) => t.status === "done").length
+  const total = (value.todos ?? []).length
+  return key + " " + value.status + " " + done + "/" + total
+})
+console.log(run.run + " — " + run.title)
+console.log("status: " + run.status + " · paper: " + run.paper?.pageId)
+console.log(stageRows.join("\n"))
+for (const [stage, value] of Object.entries(run.stages ?? {})) {
+  const next = (value.todos ?? []).find((t) => t.status === "pending" || t.status === "in_progress")
+  if (next) console.log("next " + stage + ": " + next.id + " — " + next.text)
+}
+if (errors.length) {
+  console.error("INVALID: " + errors.join("; "))
+  process.exit(1)
+}
+console.log("valid")
