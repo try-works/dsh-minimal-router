@@ -2,7 +2,7 @@
   "version": 1,
   "run": "03-m1-policy-api-ledger",
   "title": "Policy API + ledger writer",
-  "status": "review",
+  "status": "done",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
@@ -349,7 +349,7 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
@@ -360,12 +360,19 @@
         {
           "id": "S7-2",
           "text": "Erik approval",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "Erik approved 2026-11-27"
+          ]
         },
         {
           "id": "S7-3",
           "text": "Closeout receipt",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "Closeout receipt 2026-11-27",
+            "host mount frozen at 2c36bee"
+          ]
         }
       ]
     }
@@ -427,10 +434,15 @@
       "REV-05 approve 2c36bee",
       "verify-plugin PASS session-652ea555"
     ],
-    "userApproval": "pending"
+    "userApproval": "approved",
+    "approvedAt": "2026-11-27",
+    "approvedBy": "Erik"
   },
   "closeout": {
-    "status": "pending"
+    "status": "done",
+    "commit": "2c36bee",
+    "frozenAt": "2026-11-27",
+    "receipt": "Erik approved 2026-11-27; Run 03 and T-004 Done; verifier PASS; host tools router_policy/router_ledger frozen at 2c36bee."
   },
   "evidence": [
     "packages/domain/src/ledger.ts",
@@ -447,7 +459,7 @@
     "Goal goal-dbfcecf3-9f02-436d-bc60-4e8db819b945 created for Run 03.",
     "T5 intent Policy API + ledger promoted; T1 T-004 created.",
     "Verification FAIL at separate DSH 51294: API/ledger not mounted; run returned to in_progress.",
-    "Host mount verified in separate DSH; final review APPROVE at 2c36bee; Erik approval pending."
+    "Erik approved 2026-11-27; closeout complete; 35/35 tests; host tools verified PASS."
   ],
   "verification": {
     "subagent": "verify-plugin",
