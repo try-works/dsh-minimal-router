@@ -40,13 +40,15 @@ export function apply(ctx, config = {}) {
     process.env.DSH_ROUTER_OMLX_URL ??
     process.env.OMLX_BASE_URL ??
     DEFAULT_OMLX_BASE_URL
+  const omlxApiKey =
+    config.oMLXApiKey ?? process.env.DSH_ROUTER_OMLX_API_KEY ?? process.env.OMLX_API_KEY
   const backend =
     config.backend ??
     config.telemetry ??
     createLocalBackend({
       kind: config.backendKind ?? "omlx",
       baseUrl: omlxBaseUrl,
-      apiKey: config.oMLXApiKey ?? process.env.DSH_ROUTER_OMLX_API_KEY ?? process.env.OMLX_API_KEY,
+      apiKey: omlxApiKey,
       timeoutMs: config.timeoutMs,
       retries: config.retries
     })
@@ -98,12 +100,32 @@ export function apply(ctx, config = {}) {
   // Host evidence data path: one backend-agnostic model, four exact read-only
   // routes on ctx.webServer. ctx.inject keeps the plugin loadable on hosts that
   // do not compose a web server (the routes simply never mount there).
+  const engineEndpoint = (() => {
+    try {
+      return new URL(omlxBaseUrl).host + "/admin/api"
+    } catch {
+      return omlxBaseUrl
+    }
+  })()
+  const configuredEndpoint = config.oMLXBaseUrl !== undefined
+  const environmentEndpoint =
+    process.env.DSH_ROUTER_OMLX_URL !== undefined || process.env.OMLX_BASE_URL !== undefined
   const evidenceAdapter = createEvidenceAdapter({
     runtime,
     backend: { kind: typeof backend.kind === "string" ? backend.kind : "unknown", baseUrl: omlxBaseUrl },
     cache: application.cache,
     now: config.now,
-    cacheMaxAgeMs: config.cacheMaxAgeMs
+    cacheMaxAgeMs: config.cacheMaxAgeMs,
+    engine: {
+      kind: typeof backend.kind === "string" ? backend.kind : "omlx",
+      label: "oMLX",
+      version: config.backendVersion ?? "0.8.3",
+      endpoint: engineEndpoint,
+      authKind: typeof omlxApiKey === "string" && omlxApiKey.length > 0 ? "bearer" : "none",
+      keyPresent: typeof omlxApiKey === "string" && omlxApiKey.length > 0,
+      source: configuredEndpoint ? "config" : environmentEndpoint ? "environment" : "default"
+    },
+    probe: () => application.refreshTelemetry()
   })
   const readConnection = (webCtx) => {
     if (typeof webCtx.get !== "function") return undefined

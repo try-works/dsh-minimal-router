@@ -20,8 +20,12 @@ export const EVIDENCE_ROUTES = Object.freeze({
   health: "/api/router/health",
   models: "/api/router/models",
   routing: "/api/router/routing",
-  activity: "/api/router/activity"
+  activity: "/api/router/activity",
+  engine: "/api/router/engine"
 })
+
+/** The approved five-tab surfaces; Engine is the only writable-config-looking one. */
+export const EVIDENCE_TABS = Object.freeze(["models", "routing", "activity", "engine"])
 
 /** Response header naming the authentication source actually used per route. */
 export const AUTH_HEADER = "x-router-auth"
@@ -66,6 +70,8 @@ export function createEvidenceAdapter(options = {}) {
   const now = options.now ?? (() => new Date())
   const maxAgeMs = finiteNumber(options.cacheMaxAgeMs, defaultCacheMaxAgeMs)
   const baseUrl = typeof backend.baseUrl === "string" ? backend.baseUrl : null
+  const engineInfo = isRecord(options.engine) ? options.engine : {}
+  const probe = typeof options.probe === "function" ? options.probe : null
 
   const at = () => {
     const value = now()
@@ -274,6 +280,82 @@ export function createEvidenceAdapter(options = {}) {
 
   const backendView = () => ({ kind: backend.kind })
 
+  const engineAdapterKind =
+    typeof engineInfo.kind === "string" && engineInfo.kind.length > 0 ? engineInfo.kind : backend.kind
+  const engineAdapter = () => ({
+    kind: engineAdapterKind,
+    label: typeof engineInfo.label === "string" ? engineInfo.label : engineAdapterKind,
+    version: typeof engineInfo.version === "string" ? engineInfo.version : "unknown",
+    adapters: [
+      { id: "omlx", label: "oMLX", current: engineAdapterKind === "omlx", enabled: engineAdapterKind === "omlx" },
+      { id: "mtplx", label: "mtplx", current: engineAdapterKind === "mtplx", enabled: engineAdapterKind === "mtplx" },
+      {
+        id: "mlx-serve",
+        label: "mlx-serve",
+        current: engineAdapterKind === "mlx-serve",
+        enabled: engineAdapterKind === "mlx-serve"
+      }
+    ]
+  })
+
+  const engineConnection = () => ({
+    endpoint: typeof engineInfo.endpoint === "string" ? engineInfo.endpoint : "",
+    authKind: engineInfo.authKind === "none" ? "none" : "bearer",
+    keyPresent: engineInfo.keyPresent === true,
+    keyHint: engineInfo.keyPresent === true ? "••••••••••" : "",
+    source:
+      engineInfo.source === "config" || engineInfo.source === "environment" ? engineInfo.source : "default"
+  })
+
+  const engineHealth = (model) => {
+    if (model.telemetry.error !== null) {
+      return {
+        status: "unreachable",
+        httpStatus: model.telemetry.error.status,
+        latencyMs: null,
+        checkedAt: model.telemetry.readAt,
+        message: model.telemetry.error.message
+      }
+    }
+    if (model.telemetry.snapshot !== null) {
+      return {
+        status: "healthy",
+        httpStatus: 200,
+        latencyMs: null,
+        checkedAt: model.telemetry.readAt ?? model.telemetry.snapshot.fetchedAt,
+        message: null
+      }
+    }
+    return { status: "unknown", httpStatus: null, latencyMs: null, checkedAt: null, message: null }
+  }
+
+  const engine = () => {
+    const model = evidence()
+    const snapshot = model.telemetry.snapshot
+    const models =
+      snapshot === null
+        ? []
+        : snapshot.residentModels.map((id) => ({
+            id,
+            default: id === snapshot.preferredModel,
+            loaded: true
+          }))
+    return {
+      kind: "engine",
+      backend: backendView(),
+      adapter: engineAdapter(),
+      connection: engineConnection(),
+      health: engineHealth(model),
+      models,
+      discovery: { discovered: models.length, resident: models.length },
+      config: {
+        writable: false,
+        note: "Adapter configuration is owned by the DSH profile; Run 05 exposes it read-only."
+      },
+      evidence: model
+    }
+  }
+
   /** Cheap liveness payload; deliberately does not build the full model twice. */
   const health = () => {
     const model = evidence()
@@ -311,6 +393,8 @@ export function createEvidenceAdapter(options = {}) {
     models,
     routing,
     activity,
+    engine,
+    probe,
     telemetryState: () => telemetryState(evidence())
   }
 }
@@ -339,7 +423,15 @@ const writeText = (res, status, auth, text, extraHeaders = {}) => {
   res.end(text)
 }
 
-const createHandler = (build, auth) => (req, res) => {
+const wantsProbe = (req) => {
+  try {
+    return new URL(req.url ?? "/", "http://router.local").searchParams.get("probe") === "1"
+  } catch {
+    return false
+  }
+}
+
+const createHandler = (build, auth) => async (req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     writeText(res, 405, auth, "", { allow: "GET, HEAD" })
     return
@@ -358,7 +450,7 @@ const createHandler = (build, auth) => (req, res) => {
   }
   let payload
   try {
-    payload = build()
+    payload = await build(req)
   } catch {
     writeJson(res, 500, auth, {
       ok: false,
@@ -388,6 +480,16 @@ export function createRouterRoutes(adapter, options = {}) {
     { kind: "exact", path: EVIDENCE_ROUTES.health, handler: createHandler(() => adapter.health(), auth) },
     { kind: "exact", path: EVIDENCE_ROUTES.models, handler: createHandler(() => adapter.models(), auth) },
     { kind: "exact", path: EVIDENCE_ROUTES.routing, handler: createHandler(() => adapter.routing(), auth) },
-    { kind: "exact", path: EVIDENCE_ROUTES.activity, handler: createHandler(() => adapter.activity(), auth) }
+    { kind: "exact", path: EVIDENCE_ROUTES.activity, handler: createHandler(() => adapter.activity(), auth) },
+    {
+      kind: "exact",
+      path: EVIDENCE_ROUTES.engine,
+      handler: createHandler(async (req) => {
+        if (wantsProbe(req) && typeof adapter.probe === "function") {
+          await adapter.probe()
+        }
+        return adapter.engine()
+      }, auth)
+    }
   ]
 }

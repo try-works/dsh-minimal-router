@@ -13,7 +13,8 @@ import {
   decodeHealth,
   decodeModelsPayload,
   decodeRoutingPayload,
-  decodeActivityPayload
+  decodeActivityPayload,
+  decodeEnginePayload
 } from "../../domain/src/evidence.ts"
 
 const NOW = () => new Date("2026-11-27T09:00:05.000Z")
@@ -93,6 +94,18 @@ const cache = (options = {}) => {
   }
 }
 
+const engineInfo = (overrides = {}) => ({
+  kind: "omlx",
+  label: "oMLX",
+  version: "0.8.3",
+  endpoint: "127.0.0.1:8000/admin/api",
+  authKind: "bearer",
+  keyPresent: true,
+  keyHint: "••••••••••",
+  source: "config",
+  ...overrides
+})
+
 const adapter = (options = {}) => {
   const backend = { kind: "omlx", baseUrl: "http://127.0.0.1:8000", ...options.backend }
   return createEvidenceAdapter({
@@ -100,7 +113,9 @@ const adapter = (options = {}) => {
     backend,
     cache: options.cache === undefined ? cache(options) : options.cache,
     now: options.now ?? NOW,
-    cacheMaxAgeMs: options.cacheMaxAgeMs ?? 10_000
+    cacheMaxAgeMs: options.cacheMaxAgeMs ?? 10_000,
+    engine: engineInfo(options.engine),
+    probe: options.probe
   })
 }
 
@@ -119,9 +134,9 @@ const fakeRes = () => ({
   }
 })
 
-const invoke = (route, request) => {
+const invoke = async (route, request) => {
   const res = fakeRes()
-  route.handler(request, res)
+  await route.handler(request, res)
   return res
 }
 
@@ -130,7 +145,8 @@ test("evidence routes: exact read-only paths and the auth limitation are declare
     health: "/api/router/health",
     models: "/api/router/models",
     routing: "/api/router/routing",
-    activity: "/api/router/activity"
+    activity: "/api/router/activity",
+    engine: "/api/router/engine"
   })
   assert.equal(AUTH_HEADER, "x-router-auth")
   assert.match(ROUTE_AUTH_LIMITATION, /registers no authentication/)
@@ -141,7 +157,8 @@ test("evidence routes: exact read-only paths and the auth limitation are declare
       ["exact", "/api/router/health"],
       ["exact", "/api/router/models"],
       ["exact", "/api/router/routing"],
-      ["exact", "/api/router/activity"]
+      ["exact", "/api/router/activity"],
+      ["exact", "/api/router/engine"]
     ]
   )
 })
@@ -272,6 +289,78 @@ test("evidence adapter: it never reads the backend itself", () => {
   assert.equal(reads, 0)
 })
 
+test("evidence adapter: the engine payload decodes and exposes no API key", () => {
+    const host = adapter({ rows: [row("a")] })
+    const decoded = decodeEnginePayload(host.engine())
+    assert.equal(decoded.kind, "engine")
+    assert.equal(decoded.adapter.kind, "omlx")
+    assert.equal(decoded.adapter.version, "0.8.3")
+    assert.deepEqual(
+      decoded.adapter.adapters.map((entry) => [entry.id, entry.current, entry.enabled]),
+      [
+        ["omlx", true, true],
+        ["mtplx", false, false],
+        ["mlx-serve", false, false]
+      ]
+    )
+    assert.equal(decoded.connection.endpoint, "127.0.0.1:8000/admin/api")
+    assert.equal(decoded.connection.authKind, "bearer")
+    assert.equal(decoded.connection.keyPresent, true)
+    assert.equal(decoded.connection.keyHint, "••••••••••")
+    assert.equal(decoded.health.status, "healthy")
+    assert.equal(decoded.health.httpStatus, 200)
+    assert.deepEqual(
+      decoded.models.map((model) => [model.id, model.default, model.loaded]),
+      [
+        ["local-a", true, true],
+        ["local-b", false, true]
+      ]
+    )
+    assert.deepEqual(decoded.discovery, { discovered: 2, resident: 2 })
+    assert.equal(decoded.config.writable, false)
+    assert.equal(JSON.stringify(decoded).includes("sk-"), false)
+  })
+
+test("evidence adapter: engine health reports an unreachable adapter", () => {
+  const failure = Object.assign(new Error("oMLX http://127.0.0.1:8000/admin/api/models timed out"), {
+    kind: "timeout",
+    status: null,
+    retryable: true
+  })
+  const decoded = decodeEnginePayload(
+    adapter({ snapshot: null, error: failure, readAt: 0, rows: [] }).engine()
+  )
+  assert.equal(decoded.health.status, "unreachable")
+  assert.equal(decoded.health.message.includes("127.0.0.1"), false)
+  assert.deepEqual(decoded.models, [])
+  assert.deepEqual(decoded.discovery, { discovered: 0, resident: 0 })
+})
+
+test("evidence routes: the engine route probes only with ?probe=1", async () => {
+  let probes = 0
+  const routes = createRouterRoutes(
+    adapter({
+      probe: async () => {
+        probes += 1
+      }
+    })
+  )
+  const engine = routes.find((route) => route.path === EVIDENCE_ROUTES.engine)
+  const idle = await invoke(engine, { method: "GET", headers: {}, url: "/api/router/engine" })
+  assert.equal(idle.statusCode, 200)
+  assert.equal(probes, 0)
+  decodeEnginePayload(JSON.parse(idle.body))
+
+  const probed = await invoke(engine, {
+    method: "GET",
+    headers: {},
+    url: "/api/router/engine?probe=1"
+  })
+  assert.equal(probed.statusCode, 200)
+  assert.equal(probes, 1)
+  decodeEnginePayload(JSON.parse(probed.body))
+})
+
 test("evidence adapter: an invalid policy falls back to the initial policy", () => {
   const host = adapter({ runtime: runtime([], { mainScope: "bogus" }) })
   const decoded = decodeEvidence(host.evidence())
@@ -279,10 +368,10 @@ test("evidence adapter: an invalid policy falls back to the initial policy", () 
   assert.equal(decoded.policy.rev, 1)
 })
 
-test("evidence routes: GET answers JSON with no-store and unauthenticated label", () => {
+test("evidence routes: GET answers JSON with no-store and unauthenticated label", async () => {
   const routes = createRouterRoutes(adapter())
   for (const route of routes) {
-    const res = invoke(route, { method: "GET", headers: {} })
+    const res = await invoke(route, { method: "GET", headers: {} })
     assert.equal(res.statusCode, 200)
     assert.equal(res.headers["content-type"], "application/json; charset=utf-8")
     assert.equal(res.headers["cache-control"], "no-store")
@@ -292,18 +381,19 @@ test("evidence routes: GET answers JSON with no-store and unauthenticated label"
     if (route.path === EVIDENCE_ROUTES.models) decodeModelsPayload(JSON.parse(res.body))
     if (route.path === EVIDENCE_ROUTES.routing) decodeRoutingPayload(JSON.parse(res.body))
     if (route.path === EVIDENCE_ROUTES.activity) decodeActivityPayload(JSON.parse(res.body))
+    if (route.path === EVIDENCE_ROUTES.engine) decodeEnginePayload(JSON.parse(res.body))
   }
 })
 
-test("evidence routes: HEAD keeps headers and sends no body", () => {
+test("evidence routes: HEAD keeps headers and sends no body", async () => {
   const route = createRouterRoutes(adapter()).find((candidate) => candidate.path === EVIDENCE_ROUTES.models)
-  const res = invoke(route, { method: "HEAD", headers: {} })
+  const res = await invoke(route, { method: "HEAD", headers: {} })
   assert.equal(res.statusCode, 200)
   assert.equal(res.body, "")
   assert.equal(Number(res.headers["content-length"]) > 0, true)
 })
 
-test("evidence routes: non-GET/HEAD is 405 with Allow, before authentication", () => {
+test("evidence routes: non-GET/HEAD is 405 with Allow, before authentication", async () => {
   let authorized = 0
   const routes = createRouterRoutes(adapter(), {
     authorize: () => {
@@ -312,18 +402,18 @@ test("evidence routes: non-GET/HEAD is 405 with Allow, before authentication", (
     },
     authLabel: () => "connection"
   })
-  const res = invoke(routes[0], { method: "POST", headers: {} })
+  const res = await invoke(routes[0], { method: "POST", headers: {} })
   assert.equal(res.statusCode, 405)
   assert.equal(res.headers.allow, "GET, HEAD")
   assert.equal(authorized, 0)
 })
 
-test("evidence routes: Connection rejection is enforced with its status", () => {
+test("evidence routes: Connection rejection is enforced with its status", async () => {
   const routes = createRouterRoutes(adapter(), {
     authorize: () => 401,
     authLabel: () => "connection"
   })
-  const unauthorized = invoke(routes[1], { method: "GET", headers: {} })
+  const unauthorized = await invoke(routes[1], { method: "GET", headers: {} })
   assert.equal(unauthorized.statusCode, 401)
   assert.equal(unauthorized.body, "unauthorized")
   assert.equal(unauthorized.headers[AUTH_HEADER], "connection")
@@ -332,21 +422,21 @@ test("evidence routes: Connection rejection is enforced with its status", () => 
     authorize: () => 403,
     authLabel: () => "connection"
   })
-  const res = invoke(forbidden[1], { method: "GET", headers: {} })
+  const res = await invoke(forbidden[1], { method: "GET", headers: {} })
   assert.equal(res.statusCode, 403)
   assert.equal(res.body, "forbidden")
 })
 
-test("evidence routes: a throwing authorize fails closed", () => {
+test("evidence routes: a throwing authorize fails closed", async () => {
   const routes = createRouterRoutes(adapter(), {
     authorize: () => {
       throw new Error("boom")
     }
   })
-  assert.equal(invoke(routes[0], { method: "GET", headers: {} }).statusCode, 403)
+  assert.equal((await invoke(routes[0], { method: "GET", headers: {} })).statusCode, 403)
 })
 
-test("evidence routes: a throwing payload builder answers 500 JSON", () => {
+test("evidence routes: a throwing payload builder answers 500 JSON", async () => {
   const broken = {
     health: () => {
       throw new Error("boom")
@@ -359,10 +449,13 @@ test("evidence routes: a throwing payload builder answers 500 JSON", () => {
     },
     activity: () => {
       throw new Error("boom")
+    },
+    engine: () => {
+      throw new Error("boom")
     }
   }
   const routes = createRouterRoutes(broken)
-  const res = invoke(routes[0], { method: "GET", headers: {} })
+  const res = await invoke(routes[0], { method: "GET", headers: {} })
   assert.equal(res.statusCode, 500)
   assert.deepEqual(JSON.parse(res.body), {
     ok: false,
@@ -413,7 +506,7 @@ const webContext = (routes, connection) => {
   return { webCtx, labels }
 }
 
-test("host plugin: injects webServer and mounts the four exact evidence routes", () => {
+test("host plugin: injects webServer and mounts the five exact evidence routes", async () => {
   const { ctx, injected } = toolContext()
   apply(ctx, {
     telemetry: async () => snapshot(),
@@ -444,23 +537,25 @@ test("host plugin: injects webServer and mounts the four exact evidence routes",
       ["exact", "/api/router/health"],
       ["exact", "/api/router/models"],
       ["exact", "/api/router/routing"],
-      ["exact", "/api/router/activity"]
+      ["exact", "/api/router/activity"],
+      ["exact", "/api/router/engine"]
     ]
   )
   assert.deepEqual(labels, [
     "router: /api/router/health",
     "router: /api/router/models",
     "router: /api/router/routing",
-    "router: /api/router/activity"
+    "router: /api/router/activity",
+    "router: /api/router/engine"
   ])
 
   const models = routes.find((route) => route.path === EVIDENCE_ROUTES.models)
-  const ok = invoke(models, { method: "GET", headers: {} })
+  const ok = await invoke(models, { method: "GET", headers: {} })
   assert.equal(ok.statusCode, 200)
   assert.equal(ok.headers[AUTH_HEADER], "connection")
   decodeModelsPayload(JSON.parse(ok.body))
 
-  const rejected = invoke(models, { method: "GET", headers: { "x-test-reject": "401" } })
+  const rejected = await invoke(models, { method: "GET", headers: { "x-test-reject": "401" } })
   assert.equal(rejected.statusCode, 401)
   assert.equal(rejected.body, "unauthorized")
 })

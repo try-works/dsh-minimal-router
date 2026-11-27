@@ -59,9 +59,6 @@ const ScopeStyle = `.router-scope-chip ui-select { display: inline-flex; }
 }
 @media (max-width: 600px) {
   .router-overview { padding: 18px 20px 32px !important; }
-  .router-tabs { gap: 12px !important; margin-bottom: 18px !important; }
-  .router-tab { font-size: 12px !important; }
-  .router-status { font-size: 9px !important; }
   .router-statement { font-size: 15px !important; line-height: 28px !important; }
 }`
 
@@ -104,13 +101,6 @@ export const Overview = OverviewDef.make({
     }
     return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
       h.el("style").children(ScopeStyle),
-      h.div.class("router-tabs").style({ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px", borderBottom: "1px solid #E3E3E1", paddingBottom: "10px", marginBottom: "26px", maxWidth: "840px" }).children(
-        h.span.class("router-tab").style({ fontSize: "13px", color: "#111111", borderBottom: "2px solid #111111", paddingBottom: "9px", marginBottom: "-11px" }).children("Overview"),
-        h.span.class("router-tab").style({ fontSize: "13px", color: "#777777" }).children("Models"),
-        h.span.class("router-tab").style({ fontSize: "13px", color: "#777777" }).children("Routing"),
-        h.span.class("router-tab").style({ fontSize: "13px", color: "#777777" }).children("Activity"),
-        h.span.class("router-status").style({ marginLeft: "auto", fontSize: "10px", color: "#888888" }).children("● healthy    Refresh    ⚙")
-      ),
       ...[...statements.values()].map((parts) =>
         h.div.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
           ...parts.map((fragment) => {

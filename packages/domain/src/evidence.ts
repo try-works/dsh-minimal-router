@@ -207,15 +207,76 @@ export const ActivityPayloadSchema = Schema.Struct({
   view: ActivityViewSchema
 })
 
+/**
+ * Engine is the fifth tab and the only surface allowed backend field names
+ * (R-05-05). It reports the local adapter configuration, never the remote
+ * catalog and never policy fields.
+ */
+export const EngineAdapterEntrySchema = Schema.Struct({
+  id: Schema.String,
+  label: Schema.String,
+  current: Schema.Boolean,
+  enabled: Schema.Boolean
+})
+
+export const EngineAdapterSchema = Schema.Struct({
+  kind: Schema.String,
+  label: Schema.String,
+  version: Schema.String,
+  adapters: Schema.Array(EngineAdapterEntrySchema)
+})
+
+export const EngineConnectionSchema = Schema.Struct({
+  endpoint: Schema.String,
+  authKind: Schema.Literals(["bearer", "none"]),
+  keyPresent: Schema.Boolean,
+  keyHint: Schema.String,
+  source: Schema.Literals(["config", "environment", "default"])
+})
+
+export const EngineHealthSchema = Schema.Struct({
+  status: Schema.Literals(["healthy", "unreachable", "unknown"]),
+  httpStatus: Schema.NullOr(Schema.Number),
+  latencyMs: Schema.NullOr(Schema.Number),
+  checkedAt: Schema.NullOr(Schema.String),
+  message: Schema.NullOr(Schema.String)
+})
+
+export const EngineModelSchema = Schema.Struct({
+  id: Schema.String,
+  default: Schema.Boolean,
+  loaded: Schema.Boolean
+})
+
+export const EnginePayloadSchema = Schema.Struct({
+  kind: Schema.Literals(["engine"]),
+  backend: BackendSchema,
+  adapter: EngineAdapterSchema,
+  connection: EngineConnectionSchema,
+  health: EngineHealthSchema,
+  models: Schema.Array(EngineModelSchema),
+  discovery: Schema.Struct({
+    discovered: Schema.Number,
+    resident: Schema.Number
+  }),
+  config: Schema.Struct({
+    writable: Schema.Boolean,
+    note: Schema.String
+  }),
+  evidence: EvidenceSchema
+})
+
 export const EvidencePayloadSchema = Schema.Union([
   ModelsPayloadSchema,
   RoutingPayloadSchema,
-  ActivityPayloadSchema
+  ActivityPayloadSchema,
+  EnginePayloadSchema
 ])
 
 export type ModelsPayload = typeof ModelsPayloadSchema.Type
 export type RoutingPayload = typeof RoutingPayloadSchema.Type
 export type ActivityPayload = typeof ActivityPayloadSchema.Type
+export type EnginePayload = typeof EnginePayloadSchema.Type
 export type EvidencePayload = typeof EvidencePayloadSchema.Type
 
 export const HealthSchema = Schema.Struct({
@@ -235,5 +296,6 @@ export const decodeEvidence = Schema.decodeUnknownSync(EvidenceSchema)
 export const decodeModelsPayload = Schema.decodeUnknownSync(ModelsPayloadSchema)
 export const decodeRoutingPayload = Schema.decodeUnknownSync(RoutingPayloadSchema)
 export const decodeActivityPayload = Schema.decodeUnknownSync(ActivityPayloadSchema)
+export const decodeEnginePayload = Schema.decodeUnknownSync(EnginePayloadSchema)
 export const decodeEvidencePayload = Schema.decodeUnknownSync(EvidencePayloadSchema)
 export const decodeHealth = Schema.decodeUnknownSync(HealthSchema)

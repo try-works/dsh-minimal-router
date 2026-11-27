@@ -3,10 +3,11 @@ import { BrowserHost } from "@effect/ui/html"
 import { Overview } from "../../ui/src/Overview.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
 
-export const mountRouter = (container: HTMLElement) => {
+/** Mount one Effect UI page into a container and own its lifetime. */
+export const mountEffectPage = (component: unknown, props: unknown, container: HTMLElement) => {
   const fiber = Effect.runFork(
     Layer.launch(
-      BrowserHost.mount(Overview, { initialPolicy: fixturePolicy }, container, {
+      BrowserHost.mount(component as never, props as never, container, {
         head: false
       })
     )
@@ -19,3 +20,6 @@ export const mountRouter = (container: HTMLElement) => {
     }
   }
 }
+
+export const mountRouter = (container: HTMLElement) =>
+  mountEffectPage(Overview, { initialPolicy: fixturePolicy }, container)

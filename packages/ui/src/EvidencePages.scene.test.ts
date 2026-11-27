@@ -1,0 +1,150 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+import { Window } from "happy-dom"
+import { Effect } from "effect"
+import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
+import { Locator } from "@effect/ui/testing"
+import {
+  ActivityPage,
+  EnginePage,
+  EvidenceNotice,
+  EvidenceStatus,
+  ModelsPage,
+  RoutingPage
+} from "./EvidencePages.ts"
+import {
+  fixtureActivityPayload,
+  fixtureEnginePayload,
+  fixtureModelsPayload,
+  fixtureRoutingPayload
+} from "./evidence.fixtures.ts"
+
+const win = new Window()
+Object.assign(globalThis, {
+  window: win,
+  document: win.document,
+  HTMLElement: win.HTMLElement,
+  Element: win.Element,
+  Node: win.Node,
+  customElements: win.customElements
+})
+
+test("scene: models shows the local+remote catalog and the selected-model card", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(ModelsPage, { payload: fixtureModelsPayload() })
+    s.expect(Locator.text("Models")).toExist()
+    s.expect(Locator.text("3 resident · 2 remote")).toExist()
+    s.expect(Locator.text("3 of 5")).toExist()
+    s.expect(Locator.text("92 / 128")).toExist()
+    s.expect(Locator.text("Llama 3.3 70B")).toExist()
+    s.expect(Locator.text("DeepSeek 4.1 Flash")).toExist()
+    s.expect(Locator.text("main · remote")).toExist()
+    s.expect(Locator.text("selected · default")).toExist()
+    s.click(HtmlLocator.role("button", { name: /Qwen3\.6 Plus/ }))
+    s.expect(Locator.text("selected · resident")).toExist()
+  })))
+})
+
+test("scene: routing shows the current decision, gate order, bands and escapes", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(RoutingPage, { payload: fixtureRoutingPayload() })
+    s.expect(Locator.text("Routing")).toExist()
+    s.expect(Locator.text("read-only · policy r7")).toExist()
+    s.expect(Locator.text("Refactor auth tests")).toExist()
+    s.expect(Locator.text("Local · Llama 3.3 70B · 54 tps")).toExist()
+    s.expect(Locator.text("APPLIED")).toExist()
+    s.expect(Locator.text("Decision order")).toExist()
+    s.expect(Locator.text("Residency")).toExist()
+    s.expect(Locator.text("Context bands")).toExist()
+    s.expect(Locator.text("4/5 admitted")).toExist()
+    s.expect(Locator.text("2 of 5 calls left · 40%")).toExist()
+  })))
+})
+
+test("scene: activity filters the ledger, pages and joins the selected record", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(ActivityPage, { payload: fixtureActivityPayload() })
+    s.expect(Locator.text("Activity")).toExist()
+    s.expect(Locator.text("last 24 h · read-only")).toExist()
+    s.expect(Locator.text("Requests")).toExist()
+    s.expect(Locator.text("5 rows · page 1 of 1")).toExist()
+    s.click(HtmlLocator.role("button", { name: /Search index backfill/ }))
+    s.expect(Locator.text("Joined record · 14:26 · Search index backfill")).toExist()
+    s.expect(Locator.text("open decision →")).toExist()
+    s.click(HtmlLocator.role("button", { name: "All decisions" }))
+    s.expect(Locator.text("Local decisions")).toExist()
+    s.click(HtmlLocator.role("button", { name: "All gates" }))
+    s.expect(Locator.text("Scope")).toExist()
+    s.expect(Locator.text("No rows match these filters.")).toExist()
+    s.expect(Locator.text("Refactor auth tests")).toBeAbsent()
+  })))
+})
+
+test("scene: engine shows adapter, endpoint, masked key, models and health", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(EnginePage, { payload: fixtureEnginePayload() })
+    s.expect(Locator.text("Adapter")).toExist()
+    s.expect(Locator.text("oMLX · current")).toExist()
+    s.expect(Locator.text("mtplx · later")).toExist()
+    s.expect(HtmlLocator.label("Admin endpoint")).toHaveValue("127.0.0.1:8000/admin/api")
+    s.expect(HtmlLocator.label("API key")).toHaveAttribute("type", "password")
+    s.expect(Locator.text("Test connection")).toExist()
+    s.expect(Locator.text("llama-3.3-70b")).toExist()
+    s.expect(Locator.text("3 discovered · 3 resident")).toExist()
+    s.click(HtmlLocator.role("button", { name: "Test connection" }))
+  })))
+})
+
+test("scene: shared status states show copy and recovery actions", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const loading = yield* HtmlScene.make(EvidenceStatus, { tab: "activity", state: "loading", message: "" })
+    loading.expect(Locator.text("Reading activity evidence")).toExist()
+  })))
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const empty = yield* HtmlScene.make(EvidenceStatus, {
+      tab: "models",
+      state: "empty",
+      message: "Start a model in the backend, then Refresh."
+    })
+    empty.expect(Locator.text("No models evidence yet")).toExist()
+    empty.expect(HtmlLocator.role("button", { name: "Open Engine" })).toExist()
+  })))
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const error = yield* HtmlScene.make(EvidenceStatus, {
+      tab: "routing",
+      state: "error",
+      message: "Ledger unavailable — cached rows retained with a timestamp. Retry."
+    })
+    error.expect(Locator.text("Routing evidence is unavailable")).toExist()
+    error.expect(HtmlLocator.role("button", { name: "Retry" })).toExist()
+  })))
+})
+
+test("scene: shared notices label stale, offline and partial evidence", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const stale = yield* HtmlScene.make(EvidenceNotice, {
+      state: "stale",
+      title: "Snapshot 14:22 · stale",
+      message: "Pool memory and KV may have moved. Refresh."
+    })
+    stale.expect(Locator.text("cached")).toExist()
+    stale.expect(Locator.text("Snapshot 14:22 · stale")).toExist()
+  })))
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const offline = yield* HtmlScene.make(EvidenceNotice, {
+      state: "offline",
+      title: "Local backend offline",
+      message: "Policy only. Remote models still routable."
+    })
+    offline.expect(Locator.text("offline")).toExist()
+    offline.expect(HtmlLocator.role("button", { name: "Open Engine" })).toExist()
+  })))
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const partial = yield* HtmlScene.make(EvidenceNotice, {
+      state: "partial",
+      title: "Pool metrics missing",
+      message: "Model list and policy loaded."
+    })
+    partial.expect(Locator.text("partial")).toExist()
+  })))
+})
