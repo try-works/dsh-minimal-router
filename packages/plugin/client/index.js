@@ -47408,7 +47408,7 @@ var EnginePage = Html_exports.component({
 }).make({
   init: ({ props }) => ({
     endpointDraft: props.payload.connection.endpoint,
-    keyDraft: props.payload.connection.keyHint,
+    keyDraft: "",
     saved: false,
     probeRequested: false
   }),
@@ -47456,7 +47456,7 @@ var EnginePage = Html_exports.component({
             ),
             h3.label.class("router-field").children(
               h3.span.class("router-field-label").children("API key"),
-              h3.input.class("router-input").attr("type", "password").attr("aria-label", "API key").value(model.keyDraft).on("input", ({ value: value3 }) => EnginePageMessage.UpdatedKey({ key: value3 }))
+              h3.input.class("router-input").attr("type", "password").attr("aria-label", "API key").attr("placeholder", payload.connection.keyPresent ? "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (unchanged)" : "paste API key").value(model.keyDraft).on("input", ({ value: value3 }) => EnginePageMessage.UpdatedKey({ key: value3 }))
             )
           ),
           h3.div.class("router-test-row").children(

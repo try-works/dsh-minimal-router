@@ -1099,7 +1099,7 @@ export const EnginePage = Html.component({
 }).make({
   init: ({ props }) => ({
     endpointDraft: props.payload.connection.endpoint,
-    keyDraft: props.payload.connection.keyHint,
+    keyDraft: "",
     saved: false,
     probeRequested: false
   }),
@@ -1160,6 +1160,7 @@ export const EnginePage = Html.component({
                 .class("router-input")
                 .attr("type", "password")
                 .attr("aria-label", "API key")
+                .attr("placeholder", payload.connection.keyPresent ? "•••••••••• (unchanged)" : "paste API key")
                 .value(model.keyDraft)
                 .on("input", ({ value }) => EnginePageMessage.UpdatedKey({ key: value }))
             )

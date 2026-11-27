@@ -45,15 +45,24 @@ export function apply(ctx, config = {}) {
   const omlxApiKey =
     config.oMLXApiKey ?? process.env.DSH_ROUTER_OMLX_API_KEY ?? process.env.OMLX_API_KEY
   const backendKind = config.backendKind ?? "omlx"
+  const normalizeEndpoint = (value) =>
+    String(value)
+      .trim()
+      .replace(/\/+$/u, "")
+      .replace(/\/admin\/api$/u, "")
+      .replace(/\/admin$/u, "")
   let connection = {
-    endpoint: omlxBaseUrl,
+    endpoint: normalizeEndpoint(omlxBaseUrl),
     apiKey: typeof omlxApiKey === "string" ? omlxApiKey : ""
   }
+  // A masked hint (••••) is never a real secret; treat it as absent.
+  const effectiveApiKey = () =>
+    connection.apiKey.length > 0 && !/^•+$/u.test(connection.apiKey) ? connection.apiKey : ""
   const buildLocalRead = () =>
     createLocalBackend({
       kind: backendKind,
       baseUrl: connection.endpoint,
-      apiKey: connection.apiKey,
+      apiKey: effectiveApiKey(),
       timeoutMs: config.timeoutMs,
       retries: config.retries
     }).read
@@ -199,8 +208,8 @@ export function apply(ctx, config = {}) {
     },
     getConnection: () => ({
       endpoint: connection.endpoint,
-      authKind: connection.apiKey.length > 0 ? "bearer" : "none",
-      keyPresent: connection.apiKey.length > 0,
+      authKind: effectiveApiKey().length > 0 ? "bearer" : "none",
+      keyPresent: effectiveApiKey().length > 0,
       source: "config"
     }),
     probe: () => application.refreshTelemetry()
@@ -220,11 +229,19 @@ export function apply(ctx, config = {}) {
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
       return { ok: false, status: 400, error: { field: "endpoint", message: "endpoint must be an http(s) URL" } }
     }
+    // The telemetry adapter appends /admin/api/*, so accept a base URL (or one that
+    // already includes /admin/api or /admin) and normalize it to the base URL.
+    const base = normalizeEndpoint(endpoint)
     const apiKey = source.apiKey
     if (apiKey !== undefined && typeof apiKey !== "string") {
       return { ok: false, status: 400, error: { field: "apiKey", message: "apiKey must be a string" } }
     }
-    connection = { endpoint: endpoint.trim(), apiKey: typeof apiKey === "string" ? apiKey : "" }
+    const providedKey = typeof apiKey === "string" ? apiKey.trim() : ""
+    // The masked hint (••••) is not a real key: keep the stored key when it is
+    // unchanged or empty.
+    const isMask = /^•+$/u.test(providedKey)
+    const nextKey = providedKey.length > 0 && !isMask ? providedKey : connection.apiKey
+    connection = { endpoint: base, apiKey: nextKey }
     return { ok: true }
   }
   const readConnection = (webCtx) => {
