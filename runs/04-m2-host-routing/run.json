@@ -27,7 +27,8 @@
       "R2c": "G49-0",
       "R6b": "G7L-0",
       "R10": "G8D-0",
-      "R1a": "G9J-0"
+      "R1a": "G9J-0",
+      "A8": "GBG-0"
     },
     "t1Card": "FRF-0"
   },
@@ -1084,7 +1085,10 @@
     "status": "done",
     "commit": "efb432a",
     "frozenAt": "2026-11-27",
-    "receipt": "Erik approved 2026-11-27; R-04-01..05 covered; real oMLX + local mtplx selection verified; 125/125 tests; REV-04 APPROVE; T-005 Done."
+    "receipt": "Erik approved 2026-11-27; R-04-01..05 covered; real oMLX + local mtplx selection verified; 125/125 tests; REV-04 APPROVE; T-005 Done.",
+    "architectureBoard": "GBG-0",
+    "stateMachineBoard": "FZM-0",
+    "architectureUpdatedAt": "2026-11-27"
   },
   "evidence": [],
   "notes": [

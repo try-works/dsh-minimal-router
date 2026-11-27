@@ -568,13 +568,18 @@ Run this after Erik explicitly approves, before saying "closed":
 
 1. Record `review.userApproval: "approved"`, `approvedAt`, `approvedBy` in run.json.
 2. Set run page and T1 card to **DONE**; move the T1 card to Done; review count 0.
-3. Update R0/R0b coverage, R6b final verdict and Erik approval, R8 agent statuses,
+3. **Update Paper architecture and states.** Refresh p-3-0 (A rows/diagram,
+   new architecture board if the data flow changed), R1s state machines, p-4-0 if
+   the design system changed, and the affected UI page if the interface changed.
+   Record the architecture board link and a screenshot in the closeout/R5. A stale
+   architecture or state machine is a closeout blocker.
+4. Update R0/R0b coverage, R6b final verdict and Erik approval, R8 agent statuses,
    R2c summary, verification result and the implementation commit.
-4. Replace every stale "pending"/old test count; cite real commit IDs.
-5. Set `status: "done"`, S1–S7 done, `closeout.status: "done"` with commit,
+5. Replace every stale "pending"/old test count; cite real commit IDs.
+6. Set `status: "done"`, S1–S7 done, `closeout.status: "done"` with commit,
    frozenAt and receipt; run `node scripts/run-state.mjs runs/<run>/run.json`.
-6. Commit the state/Paper evidence. Freeze accepted captures; no silent edits after.
-7. Confirm no "REVIEW"/"approved pending" marker remains on the run or T1.
+7. Commit the state/Paper evidence. Freeze accepted captures; no silent edits after.
+8. Confirm no "REVIEW"/"approved pending" marker remains on the run or T1.
 
 A status badge alone is not a closeout. The checklist is the closeout.
 
