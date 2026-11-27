@@ -137,6 +137,9 @@ setup pages are **Process 01–04** (archived reference, not runs).
 - **Review:** native DSH subagent first (`subagent` / `subagent_fork`); named
   `self-audit` + Erik approval only when no independent child is available.
   **No external CLI tier.** A parked child is not approval; fail closed.
+- **Approval gate:** reviewer APPROVE is not Erik approval. A run stays in Review
+  and T1 stays out of Done until Erik explicitly approves. Never write a final
+  “approved”/Done state before that.
 - **Delegation:** every delegated implement/test/review stage records the
   five-part audit (action records in-run, main-agent verification, acceptance
   decision, refresh handling, repair after verification).

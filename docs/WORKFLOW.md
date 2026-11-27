@@ -263,7 +263,14 @@ At run start and closeout:
 
 Freeze accepted artifacts. No silent edits after Done.
 
-## 13. Run 01 workflow learnings
+## 13. Approval gate
+
+An independent reviewer's **APPROVE** is not the user's approval. A run stays in
+**Review** until Erik explicitly approves it. Never mark a run Done, never mark a
+T1 card Done, and never write “approved” as a final state before that approval.
+Reviewer verdicts must be labelled “reviewer approve — user pending”.
+
+## 14. Run 01 workflow learnings
 
 These are now mandatory and came from Run 01:
 
