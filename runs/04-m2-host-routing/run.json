@@ -3,7 +3,7 @@
   "specVersion": 3,
   "run": "04-m2-host-routing",
   "title": "Host pre-step routing with real oMLX telemetry",
-  "status": "in_progress",
+  "status": "review",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
@@ -24,7 +24,9 @@
       "R1b": "FY8-0",
       "R1s": "FZM-0",
       "R9": "G5J-0",
-      "R2c": "G49-0"
+      "R2c": "G49-0",
+      "R6b": "G7L-0",
+      "R10": "G8D-0"
     },
     "t1Card": "FRF-0"
   },
@@ -182,7 +184,10 @@
         "telemetry.test.ts",
         "lib/telemetry.test.js"
       ],
-      "reviews": [],
+      "reviews": [
+        "REV-01",
+        "REV-02"
+      ],
       "status": "partial",
       "note": "Failure path + fixture/mock healthy snapshot verified; real oMLX admin endpoint unavailable."
     },
@@ -331,7 +336,9 @@
         "routing.test.ts",
         "lib/routing.test.js"
       ],
-      "reviews": [],
+      "reviews": [
+        "REV-02"
+      ],
       "status": "covered"
     },
     {
@@ -482,7 +489,9 @@
         "lib/index.test.js",
         "lib/routing.test.js"
       ],
-      "reviews": [],
+      "reviews": [
+        "REV-02"
+      ],
       "status": "covered",
       "note": "Local mtplx selection applied:true before step; mainScope and remote path verified."
     },
@@ -632,7 +641,9 @@
         "lib/routing.test.js",
         "lib/host.test.js"
       ],
-      "reviews": [],
+      "reviews": [
+        "REV-02"
+      ],
       "status": "covered"
     },
     {
@@ -779,7 +790,9 @@
       "tests": [
         "lib/routing.test.js"
       ],
-      "reviews": [],
+      "reviews": [
+        "REV-02"
+      ],
       "status": "covered"
     }
   ],
@@ -892,12 +905,12 @@
         {
           "id": "S7-1",
           "text": "Independent review",
-          "status": "in_progress"
+          "status": "done"
         },
         {
           "id": "S7-2",
           "text": "Erik approval",
-          "status": "pending"
+          "status": "in_progress"
         },
         {
           "id": "S7-3",
@@ -955,14 +968,48 @@
       "model": "deepseek-v4-pro",
       "stage": "S7",
       "continuable": true,
-      "status": "planned"
+      "status": "finished",
+      "evidence": [
+        "REV-02 APPROVE 7c53eed"
+      ]
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "REV-01",
+      "reviewer": "run4-reviewer",
+      "scope": "Run 04 host routing B + Paper",
+      "verdict": "revise",
+      "commit": "eb6fc9a",
+      "findings": [
+        "F2 scope reason",
+        "R0/R2d/R9 stale",
+        "phases pending",
+        "counts/T1"
+      ],
+      "repairs": [
+        "de7cc41",
+        "7c53eed"
+      ]
+    },
+    {
+      "id": "REV-02",
+      "reviewer": "run4-reviewer",
+      "scope": "Re-review after repairs",
+      "verdict": "approve",
+      "commit": "7c53eed",
+      "findings": [],
+      "repairs": []
+    }
+  ],
   "review": {
-    "reviewer": "",
-    "reviewerVerdict": "pending",
-    "reviewerEvidence": [],
+    "reviewer": "run4-reviewer",
+    "reviewerVerdict": "approve",
+    "reviewerEvidence": [
+      "REV-01 REVISE eb6fc9a",
+      "REV-02 APPROVE 7c53eed",
+      "123/123 tests"
+    ],
     "userApproval": "pending"
   },
   "verification": {
@@ -995,7 +1042,8 @@
     "R-04-03 blocked by DSH model-selection gap; implemented partial pre-step recording only.",
     "Verifier confirmed B remote/main selection live; local path remains unverified (F4).",
     "F2 fixed de7cc41; test suite 123/123.",
-    "B local mtplx and remote/main selection verified; R-04-01 real endpoint gap."
+    "B local mtplx and remote/main selection verified; R-04-01 real endpoint gap.",
+    "REV-02 APPROVE at 7c53eed; awaiting Erik approval."
   ],
   "stageAudits": [
     {
@@ -1048,17 +1096,14 @@
       "stage": "S7",
       "author": "lead",
       "auditor": "run4-reviewer",
-      "verdict": "revise",
+      "verdict": "pass",
       "findings": [
-        "F2",
-        "R0/R2d/R9 stale",
-        "phases pending",
-        "counts/T1"
+        "R-04-01 real endpoint residual"
       ],
-      "repairRound": 1,
-      "commit": "de7cc41",
+      "repairRound": 2,
+      "commit": "7c53eed",
       "status": "open",
-      "note": "Repairs in progress; re-review requested."
+      "note": "REV-02 APPROVE; Erik approval pending."
     }
   ],
   "stateMachines": [
@@ -1213,5 +1258,12 @@
       "severity": "residual",
       "summary": "Real oMLX admin endpoint unavailable; healthy snapshot fixture/mock, failure path real 8000 refusal."
     }
-  ]
+  ],
+  "reviewRegister": {
+    "board": "G7L-0",
+    "verdicts": 2,
+    "latest": "approve",
+    "reviewer": "run4-reviewer",
+    "commit": "7c53eed"
+  }
 }
