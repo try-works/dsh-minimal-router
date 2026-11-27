@@ -136,6 +136,9 @@ setup pages are **Process 01–04** (archived reference, not runs).
   `stateMachines[]`: states, transitions, guards, side effects, code, tests. Update
   when state changes; a no-change run still records what was checked. Stale/absent
   state map = not Reviewable.
+- **Decision requests:** when blocked, put the decision on **R9**, screenshot the
+  board, save it under `docs/assets/runs/<run>/decisions/`, show the screenshot in
+  session, and ask for the option. A prose-only decision request is incomplete.
 - **Verification:** a dedicated subagent verifies the plugin in a separate DSH
   instance/profile/port, exercises the real behavior and records commands/evidence.
   The author's unit tests are not verification; if the verifier cannot reach the

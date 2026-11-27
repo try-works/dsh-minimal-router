@@ -1113,7 +1113,8 @@
       "requirement": "R-04-03",
       "summary": "DSH 0.2.2-rc.5 agent/pre-step cannot change provider/model; selection captured before hook; PreStepDecision has no model field.",
       "needed": "DSH model-selection hook/API or policy→DSH route mapping before step preparation; Erik decision on waiver/redesign.",
-      "paperBoard": "G33-0"
+      "paperBoard": "G33-0",
+      "screenshot": "docs/assets/runs/04-m2-host-routing/decisions/open-decisions.png"
     }
   ],
   "decisions": [
@@ -1128,7 +1129,8 @@
         "Policy→DSH route mapping"
       ],
       "consequences": "R-04-03 remains unmet; R-04-01/02/04/05 can be verified independently.",
-      "paperBoard": "G33-0"
+      "paperBoard": "G33-0",
+      "screenshot": "docs/assets/runs/04-m2-host-routing/decisions/open-decisions.png"
     }
   ]
 }

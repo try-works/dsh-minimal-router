@@ -567,7 +567,23 @@ authored by the reviewer and audited by the lead; Erik approval is still separat
 A stage without a closed audit is not complete; a run without the audit log is not
 Reviewable.
 
-## 25. Adoption state
+## 26. Decision requests in-session
+
+When a run needs a decision, do not ask in prose alone:
+
+1. Put the question on **R9 · Open decisions** (or the run's decision board) with
+   options, costs, result and exact blocker/requirement IDs.
+2. Capture that board with the Paper MCP screenshot tool and save it under
+   `docs/assets/runs/<run>/decisions/<slug>.png`.
+3. Record the screenshot path in run.json `blockers[]`/`decisions[]` and on the
+   Paper board.
+4. Show the screenshot in the session and ask for the option by name/letter.
+5. Re-capture when the question or options change; freeze the accepted capture.
+
+A decision request without the screenshot is incomplete. If Paper is unavailable,
+say so explicitly and attach the board artifact instead.
+
+## 27. Adoption state
 
 - Runs **01–03** have exercised live UI, traceability, TDD plans, implementation
   summaries, separate-instance verification and model-routed agents.
