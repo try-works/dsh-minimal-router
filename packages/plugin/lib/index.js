@@ -196,6 +196,8 @@ export function apply(ctx, config = {}) {
         llm.registerAdapter(["router"], {
           providerInfo: (provider) => ({ id: provider, name: "Router" }),
           providerRetryPolicy: () => undefined,
+          imageRequestPricing: () => undefined,
+          imageRequestTarget: () => sentinel(),
           listModels: async () => [{ provider: "router", id: "auto", name: "Auto" }],
           resolveModel: async (provider, model) => ({ provider, id: model, name: "Auto" }),
           prepareCall: async () => sentinel(),
