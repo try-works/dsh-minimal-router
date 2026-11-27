@@ -191,9 +191,11 @@ setup pages are **Process 01–04** (archived reference, not runs).
 - **Approval gate:** reviewer APPROVE is not Erik approval. A run stays in Review
   and T1 stays out of Done until Erik explicitly approves. Never write a final
   “approved”/Done state before that.
-- **Paper UI gate:** build every UI in Paper first, verify it against R1c and the
-  p-2-0 frontend artboards (D5/D6/D7), then have a separate ui-reviewer visually
-  review it. Only an APPROVEd Paper design may be implemented; no code before.
+- **Paper UI gate:** build every UI on the **current run page** first, never on
+  canonical p-2-0/p-4-0. Canonical design pages are read-only unless Erik approves
+  a canonical change. Verify the run design against R1c and the p-2-0 artboards,
+  then have a separate ui-reviewer visually review it. Only an APPROVEd run design
+  may be implemented; promote to canonical only in a later approved step.
 - **UI review:** after implementation, reviewers must inspect the actual app in an
   isolated `dsh web` instance at 1440 and 390, compare it with the approved Paper
   design, and record capture paths and node IDs. Code/tests/preview-only review

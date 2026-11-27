@@ -195,35 +195,38 @@ Each change is `U-NN-nn`:
 
 ### Paper design gate — before any UI code
 
-### Surface ownership
-
-- **Router** owns routing policy, routing evidence and applied decisions.
-- **Engine** is the fifth tab in the Router nav bar (Overview / Models / Routing /
-  Activity / Engine), not a sidebar entry and not Router Settings. It owns backend
-  adapter config: kind, endpoint, auth, model discovery, health, defaults.
-- Backend-specific field names or credentials never appear in the other four tabs.
-- oMLX is the current Engine adapter; mtplx/mlx-serve are later adapters with the
-  same Engine contract.
-
 No agent may implement UI code until the Paper design is approved.
 
-1. **Build the UI in Paper first.** Create/update the screen board on p-2-0
-   (or the run's UI design board) for every tab/state/viewport. Match D1/D4 and
-   the existing frontend artboards D5/D6a/D6b/D7. No code before this exists.
-2. **Verify the design.** The author checks it against R1c requirements, the p-2-0
-   artboards, the design system and accessibility states; records screen/state/
-   viewport node IDs and any deliberate delta.
-3. **Independent visual review.** A separate `ui-reviewer` reviews the Paper design
-   visually and returns APPROVE/REVISE with node IDs. Repair and re-review. The
-   author cannot approve their own UI design.
-4. **Implementation gate.** Only after the Paper design is APPROVEd may an
-   implementer write UI code. The approved Paper board is the contract.
-5. **Live review after implementation.** Then capture the running DSH UI at 1440/390
-   and compare against the approved Paper board; code-only review is invalid.
+1. **Build the UI on the run page first.** Create/update screen boards on the
+   current run page (p-F-0), not on canonical p-2-0/p-4-0. The canonical design
+   pages are the source of truth and are **read-only during a run** unless Erik
+   explicitly approves a canonical change. Use D5/D6a/D6b/D7 as references.
+2. **Verify the design.** The author checks it against R1c requirements, the
+   canonical artboards, the design system and accessibility states; records
+   screen/state/viewport node IDs and deliberate deltas.
+3. **Independent visual review.** A separate `ui-reviewer` reviews the run-page
+   design visually and returns APPROVE/REVISE with node IDs. Repair and re-review.
+   The author cannot approve their own UI design.
+4. **Implementation gate.** Only after the run design is APPROVEd may an
+   implementer write UI code. The approved run board is the contract.
+5. **Live review after implementation.** Capture the running DSH UI at 1440/390
+   and compare against the approved run board; code-only review is invalid.
+6. **Promote to canonical only after approval.** Promote the chosen boards to
+   p-2-0/p-4-0 in a separate reviewed step after Erik approves. Canonical edits are
+   never part of implementation work.
 
-A UI code change without an approved Paper design is out of process and must be
-reverted. A design that is not verified against requirements/frontend artboards is
+A UI code change without an approved run-page design is out of process and must be
+reverted. A design that is not verified against requirements/canonical artboards is
 not approved.
+
+### Surface ownership
+
+- **Router** owns policy, evidence and applied decisions.
+- **Engine** is the fifth tab in the Router nav bar, not a sidebar entry and not
+  Router Settings. It owns backend adapter config: kind, endpoint, auth, models,
+  health, defaults.
+- Backend-specific field names or credentials never appear in the other tabs.
+- oMLX is the current Engine adapter; mtplx/mlx-serve are later adapters.
 
 Capture at baseline, before Review, after every repair, and at closeout. Acceptance
 captures must be from the running DSH host; preview-harness/Playwright captures

@@ -19,7 +19,15 @@
       "R1s": "GUE-0",
       "R7d": "GV2-0",
       "R1c05": "GYP-0",
-      "E1": "HKR-0"
+      "E1": "HKR-0",
+      "UI": {
+        "models390": "HAO-0",
+        "routing390": "HD9-0",
+        "activity390": "HFT-0",
+        "engine390": "HIS-0",
+        "engineTab": "HKR-0",
+        "states": "HMQ-0"
+      }
     },
     "t1Card": "GHS-0"
   },
@@ -1180,6 +1188,16 @@
       "routing gutter",
       "D5 metrics",
       "review record"
-    ]
+    ],
+    "canonicalReadOnly": true,
+    "runBoards": [
+      "HKR-0",
+      "HAO-0",
+      "HD9-0",
+      "HFT-0",
+      "HIS-0",
+      "HMQ-0"
+    ],
+    "note": "Canonical p-2-0 is read-only; run-page designs only; unauthorized canonical edits frozen."
   }
 }
