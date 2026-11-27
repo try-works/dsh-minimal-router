@@ -195,6 +195,16 @@ Each change is `U-NN-nn`:
 
 ### Paper design gate — before any UI code
 
+### Surface ownership
+
+- **Router** owns routing policy, routing evidence and applied decisions.
+- **Engine** is a separate top-level surface for backend adapter configuration:
+  kind, endpoint, auth, model discovery, health, defaults. It is not a Router tab
+  and not under Router Settings.
+- Backend-specific field names or credentials never appear in Router UI.
+- oMLX is the current Engine adapter; mtplx/mlx-serve are later adapters with the
+  same Engine contract.
+
 No agent may implement UI code until the Paper design is approved.
 
 1. **Build the UI in Paper first.** Create/update the screen board on p-2-0

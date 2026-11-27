@@ -11,17 +11,24 @@ Design system: https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-4-0
 
 ## Principle
 
-DSH owns the shell. The router is a page inside DeepSeek Harness, not an app
-with its own sidebar. It contributes three surfaces through the client slot
-system and keeps the same policy/Story UX inside them.
+DSH owns the shell. Router and Engine are pages inside DeepSeek Harness, not an
+app with their own sidebar. They contribute five surfaces through the client slot
+system: Router and Engine entries/pages plus Router Settings.
 
 ## Entry points
 
 | Surface | Slot | Key / id | Notes |
 |---|---|---|---|
-| Sidebar entry | `sidebar.panellist` | id `router`, order 20 | Icon + "Router" after Plugins / Automation tasks; opens the main page |
-| Main page | `main` | key `router` | The router console: Overview, Models, Routing, Activity |
-| Settings section | `settings.section` | id `router`, order 70 | Operational defaults only; policy stays on Overview |
+| Sidebar entry — Router | `sidebar.panellist` | id `router`, order 20 | Opens the Router console |
+| Main page — Router | `main` | key `router` | Router console: Overview, Models, Routing, Activity |
+| Sidebar entry — Engine | `sidebar.panellist` | id `engine`, order 21 | Opens the Engine page |
+| Main page — Engine | `main` | key `engine` | Backend adapter configuration: kind, endpoint, auth, model discovery, health, defaults |
+| Settings section — Router | `settings.section` | id `router`, order 70 | Router operational defaults only (ledger/retention/poll); no backend connection config |
+
+**Surface ownership:** backend/engine configuration is not under Router. oMLX admin
+endpoint, auth, model discovery and health live on **Engine**. Router owns routing
+policy and evidence. The Engine surface is backend-agnostic; oMLX is the current
+adapter.
 
 The client entry declares the four DSH client packages in `dsh.client.inject`
 (settings, slots, conversation, sidebar-right), as the tool-mode plugin does.
@@ -44,7 +51,8 @@ spec per page. The standalone page keeps its own artboards unchanged.
 | D6a · Routing — bands | screen | Decision order, escapes, ceiling by context |
 | D6b · Routing — continuous | screen | Continuous ceiling for the current call |
 | D7 · Router inside DSH — Activity | screen | Filters, KPIs, joined ledger rows, record strip |
-| D8 · Router inside DSH — Settings | screen | Operational defaults; policy stays on Overview |
+| D8 · Router inside DSH — Settings | screen | Router operational defaults (ledger/retention/poll); no backend connection config |
+| E1 · Engine inside DSH — backend configuration | screen | Adapter kind, endpoint, auth, model discovery, health, defaults; oMLX now, mtplx/mlx-serve later |
 | S1–S5 · Specs | spec | Layout, regions, interaction, states, endpoint, sources, derived, polling, failure, contract and acceptance per page |
 
 The two Routing artboards keep the open D2 decision visible: bands (06a) and
@@ -59,11 +67,13 @@ continuous (06b) are alternatives, not two states of one page.
 - Overview: the five-statement Story UX sentence, then Routing (floor slider),
   Headroom, and Recent decisions. Same content as the standalone Overview,
   without the router's own sidebar.
-- Settings (DSH Settings → Router): oMLX admin endpoint, ledger directory, poll
-  interval, advisory toggle, Reset / Save. No policy summary card: it duplicated
-  Overview. This page never edits the sentence.
-- No "Settings" item in the page tabs; settings live in DSH Settings, reached by
-  the gear.
+- Engine (separate sidebar page, not a Router tab): backend kind, endpoint, auth,
+  model discovery, health, default model and connection test. oMLX is the current
+  adapter; mtplx/mlx-serve are later adapters. No routing policy here.
+- Router Settings (DSH Settings → Router): ledger directory, retention, poll
+  interval, Reset / Save. Backend endpoint/auth/model config is not here.
+- No "Settings" item in the Router page tabs; settings live in DSH Settings, reached
+  by the gear.
 
 ## Visual language
 

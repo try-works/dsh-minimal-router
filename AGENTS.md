@@ -80,11 +80,11 @@ only the referenced pages.
 
 ## UI entry points
 
-DSH owns the shell. The router contributes a sidebar entry
-(`sidebar.panellist`, id router, order 20), a main page (slot `main`, key
-router: Overview/Models/Routing/Activity tabs) and a DSH Settings section
-(`settings.section`, id router, order 70). It never renders its own workspace
-sidebar; the original standalone design stays untouched as the later reference.
+DSH owns the shell. Router contributes a sidebar entry/pages
+(`sidebar.panellist` + `main`, key router: Overview/Models/Routing/Activity) and
+a Settings section (`settings.section`). **Engine** is a separate top-level
+surface (sidebar + main key engine) for backend adapter config — not a Router tab.
+Neither renders its own workspace sidebar.
 
 ## Current milestone and next steps
 
@@ -144,6 +144,9 @@ setup pages are **Process 01–04** (archived reference, not runs).
 - **Backend boundary:** routing core is backend-agnostic; only the local backend
   adapter sees oMLX endpoints/payloads. oMLX is current; mtplx/mlx-serve are future
   adapters + contract tests, not engine forks. DSH provider mapping is separate.
+- **Engine surface:** backend/engine configuration lives on a separate top-level
+  **Engine** page, never under Router. Router = policy/evidence; Engine = adapter
+  kind/endpoint/auth/models/health. No backend field names in Router UI.
 - **Closeout includes Paper architecture/states:** update p-3-0 architecture
   blueprint (A rows/diagram), R1s state machines, design-system/UI pages if
   affected; link the board and capture. Stale architecture/state = not Done.

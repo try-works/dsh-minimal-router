@@ -67,17 +67,20 @@ the same ground, so the split is a design choice, not a technical one.
 ## Where the UI runs
 
 DSH owns the shell: the router is a page inside DeepSeek Harness, not an app with its own
-sidebar. The client half registers three surfaces through DSH's client slot system:
+sidebar. The client half registers these surfaces through DSH's client slot system:
 
 | Surface | Slot | Key / id | Role |
 |---|---|---|---|
-| Sidebar entry | `sidebar.panellist` | `router`, order 20 | Opens the router page |
-| Main page | `main` | key `router` | Overview, Models, Routing, Activity |
-| Settings section | `settings.section` | `router`, order 70 | Operational defaults; policy stays on Overview |
+| Sidebar entry — Router | `sidebar.panellist` | `router`, order 20 | Opens the router page |
+| Main page — Router | `main` | key `router` | Overview, Models, Routing, Activity |
+| Sidebar entry — Engine | `sidebar.panellist` | `engine`, order 21 | Opens the Engine page |
+| Main page — Engine | `main` | key `engine` | Backend adapter config: kind, endpoint, auth, models, health |
+| Settings section — Router | `settings.section` | `router`, order 70 | Router operational defaults; no backend config |
 
-The page keeps the five-statement sentence and replaces the standalone workspace sidebar
-with tabs (Overview / Models / Routing / Activity). Settings are reached from the DSH
-Settings dialog, not from a page tab. The full design is in
+The Router page keeps the five-statement sentence and tabs (Overview / Models /
+Routing / Activity). Backend/engine configuration is a separate **Engine** surface,
+not a Router tab; oMLX is the current adapter, mtplx/mlx-serve later. Settings are
+reached from the DSH Settings dialog, not from a page tab. The full design is in
 [DSH-UI.md](./DSH-UI.md); the Paper page is
 https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-2-0 .
 

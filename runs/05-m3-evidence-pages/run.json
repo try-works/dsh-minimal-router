@@ -17,7 +17,9 @@
       "R1a": "GI1-0",
       "R1b": "GIT-0",
       "R1s": "GUE-0",
-      "R7d": "GV2-0"
+      "R7d": "GV2-0",
+      "R1c05": "GYP-0",
+      "E1": "GWR-0"
     },
     "t1Card": "GHS-0"
   },
@@ -26,7 +28,8 @@
     "Routing tab matches D6a/D6b with gate order and current decision.",
     "Activity tab matches D7 with filters, KPIs and joined ledger rows.",
     "All tabs consume one backend-agnostic evidence contract.",
-    "Story/Scene tests and live DSH captures for each tab."
+    "Story/Scene tests and live DSH captures for each tab.",
+    "Engine is a separate top-level surface for backend adapter configuration; Router has no backend config."
   ],
   "requirements": [
     {
@@ -664,6 +667,170 @@
       "reviews": [],
       "status": "partial",
       "note": "Host evidence contract + routes implemented; UI consumption pending. Auth limitation recorded."
+    },
+    {
+      "id": "R-05-05",
+      "title": "Engine backend configuration",
+      "description": "Separate Engine surface for local backend adapter configuration (oMLX current): kind, endpoint, auth, model discovery/default, health/test, save/reset. Not under Router.",
+      "rationale": "Backend configuration is not routing policy; Router must stay policy/evidence only.",
+      "priority": "must",
+      "acceptance": [
+        "Engine top-level surface, not Router tab/section",
+        "oMLX current; mtplx/mlx-serve future disabled",
+        "endpoint/auth/model discovery/health/test/save/reset",
+        "no policy fields; masked secret",
+        "1440/390 + healthy/error states"
+      ],
+      "dependencies": [
+        "R-05-04 evidence contract",
+        "E1 p-2-0",
+        "backend adapter"
+      ],
+      "outOfScope": [
+        "new backend implementation beyond oMLX",
+        "Router policy changes"
+      ],
+      "risks": [
+        "secret exposure",
+        "adapter-specific fields leaking",
+        "duplicate settings",
+        "config migration"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "New Engine main page + sidebar entry",
+          "Backend config service",
+          "Router settings reduced to ledger/retention/poll"
+        ],
+        "paperRows": [
+          "p-2-0 E1"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "changed",
+        "screens": [
+          "p-2-0 E1"
+        ],
+        "components": [
+          "Effect UI config form",
+          "UI SDK status/select"
+        ],
+        "states": [
+          "loading",
+          "healthy",
+          "test-failed",
+          "saving",
+          "saved",
+          "error"
+        ],
+        "viewports": [
+          "1440x900",
+          "390x844"
+        ],
+        "captures": [
+          "docs/assets/runs/05-m3-evidence-pages/ui/engine-1440.png",
+          "docs/assets/runs/05-m3-evidence-pages/ui/engine-390.png"
+        ]
+      },
+      "stack": {
+        "effect": [
+          "Schema"
+        ],
+        "effectUi": [
+          "Html.component",
+          "Story/Scene"
+        ],
+        "uiSdk": [
+          "select/status/form"
+        ],
+        "alchemyDomain": [],
+        "other": [
+          "backend adapter config"
+        ],
+        "notes": []
+      },
+      "phases": [
+        {
+          "id": "P1",
+          "name": "Config schema + route",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P1-T1",
+              "description": "Config contract, masking, endpoint validation",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "engine-config.test — decode/mask"
+                ],
+                "green": [
+                  "config schema/service"
+                ],
+                "refactor": [
+                  "single config mapper"
+                ]
+              },
+              "verification": [
+                "node --test engine-config.test"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "name": "Engine UI + states",
+          "status": "pending",
+          "tasks": [
+            {
+              "id": "P2-T1",
+              "description": "E1 layout, healthy/error/test, 390",
+              "role": "implementer",
+              "status": "pending",
+              "tdd": {
+                "red": [
+                  "Scene — healthy/error/390"
+                ],
+                "green": [
+                  "Engine page"
+                ],
+                "refactor": [
+                  "shared form shell"
+                ]
+              },
+              "verification": [
+                "Story/Scene",
+                "separate dsh web 1440/390"
+              ]
+            }
+          ]
+        }
+      ],
+      "tdd": {
+        "red": [
+          "config/mask tests",
+          "Scene states"
+        ],
+        "green": [
+          "config service + Engine page"
+        ],
+        "refactor": [
+          "shared mapper"
+        ]
+      },
+      "verification": [
+        "unit",
+        "Story/Scene",
+        "separate dsh web 1440/390",
+        "Router has no backend config"
+      ],
+      "implementation": [],
+      "implementationSummary": [],
+      "tests": [],
+      "reviews": [],
+      "status": "pending"
     }
   ],
   "analysis": {
