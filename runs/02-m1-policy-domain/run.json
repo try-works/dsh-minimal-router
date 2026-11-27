@@ -2,7 +2,7 @@
   "version": 1,
   "run": "02-m1-policy-domain",
   "title": "M1 Policy aggregate + commands",
-  "status": "review",
+  "status": "done",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
@@ -137,23 +137,30 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
           "text": "Independent review",
           "status": "done",
-          "note": "Independent re-review APPROVE at f6be2bf."
+          "note": "Independent review APPROVE at f6be2bf."
         },
         {
           "id": "S7-2",
           "text": "Erik approval",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "Erik approved 2026-11-27"
+          ]
         },
         {
           "id": "S7-3",
           "text": "Closeout receipt and freeze",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "Closeout receipt 2026-11-27",
+            "frozen at 700422f"
+          ]
         }
       ]
     }
@@ -166,10 +173,15 @@
       "REV-02 approve at f6be2bf",
       "R6 F0U-0"
     ],
-    "userApproval": "pending"
+    "userApproval": "approved",
+    "approvedAt": "2026-11-27",
+    "approvedBy": "Erik"
   },
   "closeout": {
-    "status": "pending"
+    "status": "done",
+    "commit": "700422f",
+    "frozenAt": "2026-11-27",
+    "receipt": "Erik approved 2026-11-27; Run 02 and T-003 Done; R0 traceability and R6b review register frozen."
   },
   "evidence": [
     "packages/domain/src/Policy.aggregate.ts",
@@ -188,7 +200,8 @@
     "Observability baseline waived for M1 pure domain aggregate; revisit at host integration (M2).",
     "Independent reviewer APPROVE at f6be2bf; Erik approval pending.",
     "R7c F1N-0 explicitly records no UI in Run 02; no fake screenshots.",
-    "R0 F1X-0 maps R-02-01..09 to code/tests/reviews; R6b F55-0 lists REV-01 REVISE and REV-02 APPROVE."
+    "R0 F1X-0 maps R-02-01..09 to code/tests/reviews; R6b F55-0 lists REV-01 REVISE and REV-02 APPROVE.",
+    "Erik approved Run 02 on 2026-11-27; closeout recorded."
   ],
   "requirements": [
     {
