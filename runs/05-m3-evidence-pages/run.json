@@ -21,17 +21,15 @@
       "R1c05": "GYP-0",
       "E1": "HKR-0",
       "UI": {
+        "models": "HUI-0",
+        "routing": "HUJ-0",
+        "activity": "HUK-0",
+        "engine": "HKR-0",
         "models390": "HAO-0",
         "routing390": "HD9-0",
         "activity390": "HFT-0",
         "engine390": "HIS-0",
-        "engineTab": "HKR-0",
-        "states": "HMQ-0",
-        "routingDesktop": "I03-0",
-        "engineMerged": "I7D-0",
-        "models": "ILZ-0",
-        "engine": "HKR-0",
-        "engineMergedSuperseded": "I7D-0"
+        "states": "HMQ-0"
       }
     },
     "t1Card": "GHS-0"
@@ -917,7 +915,7 @@
           "id": "S3-2",
           "text": "Implement Models/Routing/Activity UI pages",
           "status": "in_progress",
-          "note": "Blocked by canonical p-2-0 contamination (INC-05-01); UI code remains reverted."
+          "note": "Design approved; UI implementation pending."
         }
       ]
     },
@@ -1098,6 +1096,16 @@
       "repairRound": 0,
       "status": "open",
       "note": "Cleanup of created nodes done; restore pending user."
+    },
+    {
+      "stage": "S3-design",
+      "author": "lead",
+      "auditor": "run5-ui-reviewer",
+      "verdict": "pass",
+      "findings": [],
+      "repairRound": 3,
+      "status": "closed",
+      "note": "Design APPROVE after repair 3; code may start."
     }
   ],
   "reviews": [],
@@ -1127,7 +1135,8 @@
     "Erik waived canonical restore; canonical frozen; run-page designs become implementation source.",
     "Routing v3 redefined from S3: current decision + gate table + escapes + ceiling + limits + provenance. Pending UI review.",
     "Models merged into Engine (fourth tab) 2026-11-27; R-05-05 merged into R-05-01.",
-    "Models stays separate (local+remote) and Engine is local-only; merged experiment superseded."
+    "Models stays separate (local+remote) and Engine is local-only; merged experiment superseded.",
+    "UI design APPROVE (repair 3) at run-page boards; implementation allowed, Erik approval still separate."
   ],
   "stateMachines": [
     {
@@ -1155,7 +1164,7 @@
     }
   ],
   "uiDesign": {
-    "status": "repair",
+    "status": "approved",
     "board": "GV2-0",
     "reviewer": "run5-ui-reviewer",
     "verdict": "revise",
@@ -1178,6 +1187,9 @@
     ],
     "canonicalReadOnly": true,
     "runBoards": [
+      "HUI-0",
+      "HUJ-0",
+      "HUK-0",
       "HKR-0",
       "HAO-0",
       "HD9-0",
@@ -1198,7 +1210,8 @@
       "router constant"
     ],
     "engineMerged": "superseded",
-    "modelsTabRemoved": false
+    "modelsTabRemoved": false,
+    "reviewedAt": "2026-11-27"
   },
   "blockers": [
     {
