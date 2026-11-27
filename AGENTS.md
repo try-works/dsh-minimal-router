@@ -188,12 +188,14 @@ setup pages are **Process 01–04** (archived reference, not runs).
 - **Approval gate:** reviewer APPROVE is not Erik approval. A run stays in Review
   and T1 stays out of Done until Erik explicitly approves. Never write a final
   “approved”/Done state before that.
-- **UI review:** reviewers of UI runs must inspect the actual app in an isolated
-  `dsh web` instance at 1440 and 390, compare it with Paper D1/D4, and record
-  capture paths and Paper node IDs. Code/tests/preview-only review does not count;
-  an approval without live UI review is invalid. Use [STYLE-CHECK.md](docs/STYLE-CHECK.md):
-  computed styles, a code-to-design property table, and a labelled side-by-side
-  Paper-vs-live image on R7c.
+- **Paper UI gate:** build every UI in Paper first, verify it against R1c and the
+  p-2-0 frontend artboards (D5/D6/D7), then have a separate ui-reviewer visually
+  review it. Only an APPROVEd Paper design may be implemented; no code before.
+- **UI review:** after implementation, reviewers must inspect the actual app in an
+  isolated `dsh web` instance at 1440 and 390, compare it with the approved Paper
+  design, and record capture paths and node IDs. Code/tests/preview-only review
+  does not count. Use [STYLE-CHECK.md](docs/STYLE-CHECK.md): computed styles,
+  code-to-design table, labelled Paper-vs-live image on R7c.
 - **Delegation:** every delegated implement/test/review stage records the
   five-part audit (action records in-run, main-agent verification, acceptance
   decision, refresh handling, repair after verification).

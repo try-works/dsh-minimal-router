@@ -16,7 +16,8 @@
       "R1c": "GD8-0",
       "R1a": "GI1-0",
       "R1b": "GIT-0",
-      "R1s": "GUE-0"
+      "R1s": "GUE-0",
+      "R7d": "GV2-0"
     },
     "t1Card": "GHS-0"
   },
@@ -185,7 +186,8 @@
       "implementationSummary": [],
       "tests": [],
       "reviews": [],
-      "status": "pending"
+      "status": "blocked",
+      "note": "Paper UI design REVISE; no code allowed until design approved."
     },
     {
       "id": "R-05-02",
@@ -343,7 +345,8 @@
       "implementationSummary": [],
       "tests": [],
       "reviews": [],
-      "status": "pending"
+      "status": "blocked",
+      "note": "Paper UI design REVISE; no code allowed until design approved."
     },
     {
       "id": "R-05-03",
@@ -498,7 +501,8 @@
       "implementationSummary": [],
       "tests": [],
       "reviews": [],
-      "status": "pending"
+      "status": "blocked",
+      "note": "Paper UI design REVISE; no code allowed until design approved."
     },
     {
       "id": "R-05-04",
@@ -752,7 +756,7 @@
       ]
     },
     "S3": {
-      "status": "in_progress",
+      "status": "blocked",
       "todos": [
         {
           "id": "S3-1",
@@ -767,7 +771,8 @@
         {
           "id": "S3-2",
           "text": "Implement Models/Routing/Activity UI pages",
-          "status": "in_progress"
+          "status": "blocked",
+          "note": "UI code reverted; Paper design REVISE."
         }
       ]
     },
@@ -855,7 +860,10 @@
       "model": "deepseek-flash",
       "stage": "S6",
       "continuable": true,
-      "status": "planned"
+      "status": "finished",
+      "evidence": [
+        "REVISE on Paper D5/D6/D7"
+      ]
     },
     {
       "name": "run5-reviewer",
@@ -908,6 +916,30 @@
       "status": "closed",
       "commit": "3a2f26a",
       "note": "Lead audit: typecheck + 26 evidence tests pass."
+    },
+    {
+      "stage": "S3-design",
+      "author": "lead",
+      "auditor": "run5-ui-reviewer",
+      "verdict": "revise",
+      "findings": [
+        "390 missing",
+        "states missing",
+        "Routing writes",
+        "sentence drift",
+        "current decision missing",
+        "backend labels",
+        "Activity fields/filters",
+        "D4 conflict",
+        "cross-tab numbers",
+        "contrast",
+        "routing gutter",
+        "D5 metrics",
+        "review record"
+      ],
+      "repairRound": 1,
+      "status": "open",
+      "note": "Design gate closed; code reverted."
     }
   ],
   "reviews": [],
@@ -931,7 +963,8 @@
   "notes": [
     "Run 05 started after Erik approved draft requirements.",
     "S2A analysis required before R1b/implementation.",
-    "Evidence routes mounted at /api/router/{health,models,routing,activity}; exact route auth limitation recorded."
+    "Evidence routes mounted at /api/router/{health,models,routing,activity}; exact route auth limitation recorded.",
+    "UI design gate caught 13 issues; premature UI code reverted to /tmp spike; no implementation until design APPROVE."
   ],
   "stateMachines": [
     {
@@ -957,5 +990,28 @@
         "evidence.test.js"
       ]
     }
-  ]
+  ],
+  "uiDesign": {
+    "status": "revise",
+    "board": "GV2-0",
+    "reviewer": "run5-ui-reviewer",
+    "verdict": "revise",
+    "codeReverted": true,
+    "spikePatch": "/tmp/run5-ui-spike.patch",
+    "findings": [
+      "390 missing",
+      "states missing",
+      "Routing writes",
+      "sentence drift",
+      "current decision missing",
+      "backend labels",
+      "Activity fields/filters",
+      "D4 conflict",
+      "cross-tab numbers",
+      "contrast",
+      "routing gutter",
+      "D5 metrics",
+      "review record"
+    ]
+  }
 }

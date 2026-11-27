@@ -193,6 +193,28 @@ Each change is `U-NN-nn`:
 - screen/tab, D3 component, route, viewport, theme, state
 - before/after captures; build; test evidence; verdict
 
+### Paper design gate — before any UI code
+
+No agent may implement UI code until the Paper design is approved.
+
+1. **Build the UI in Paper first.** Create/update the screen board on p-2-0
+   (or the run's UI design board) for every tab/state/viewport. Match D1/D4 and
+   the existing frontend artboards D5/D6a/D6b/D7. No code before this exists.
+2. **Verify the design.** The author checks it against R1c requirements, the p-2-0
+   artboards, the design system and accessibility states; records screen/state/
+   viewport node IDs and any deliberate delta.
+3. **Independent visual review.** A separate `ui-reviewer` reviews the Paper design
+   visually and returns APPROVE/REVISE with node IDs. Repair and re-review. The
+   author cannot approve their own UI design.
+4. **Implementation gate.** Only after the Paper design is APPROVEd may an
+   implementer write UI code. The approved Paper board is the contract.
+5. **Live review after implementation.** Then capture the running DSH UI at 1440/390
+   and compare against the approved Paper board; code-only review is invalid.
+
+A UI code change without an approved Paper design is out of process and must be
+reverted. A design that is not verified against requirements/frontend artboards is
+not approved.
+
 Capture at baseline, before Review, after every repair, and at closeout. Acceptance
 captures must be from the running DSH host; preview-harness/Playwright captures
 are design aids only and must be labelled not-acceptance — never review evidence.
