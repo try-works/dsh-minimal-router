@@ -41,7 +41,11 @@ export function apply(ctx, config = {}) {
     config.localProvider ?? process.env.DSH_ROUTER_LOCAL_PROVIDER ?? "omlx"
   // The provider a local decision actually selects. The engine adapter owns that
   // transport and its catalog comes from the engine, not from DSH config.
-  const localSelectionProvider = config.localSelectionProvider ?? localProvider
+  // A profile that still pins a local provider keeps that route; otherwise the
+  // plugin-owned engine provider is the default transport (no config needed).
+  const localSelectionProvider =
+    config.localSelectionProvider ??
+    (config.localProvider === undefined && process.env.DSH_ROUTER_LOCAL_PROVIDER === undefined ? "engine" : localProvider)
   const omlxBaseUrl =
     config.oMLXBaseUrl ??
     process.env.DSH_ROUTER_OMLX_URL ??
