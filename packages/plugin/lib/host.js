@@ -6,7 +6,10 @@
 // this file dependency-free means the DSH host can load it without a TypeScript
 // build and without `effect` in the profile node_modules.
 
+import { GATES, ROUTER_ROUTE_LIMITATION } from "./routing.js"
+
 export const SCOPES = ["localAndRemote", "localOnly", "remoteOnly"]
+export const SURFACES = ["pre-step", "router_route"]
 export const MAIN_SCOPES = ["localAndRemote", "remoteOnly"]
 export const DECISIONS = ["local", "remote"]
 export const PATCH_KEYS = ["subagentScope", "mainScope", "floorTps", "mainModel", "advisoryModel"]
@@ -80,6 +83,21 @@ export function createRouterRuntime(initial = initialPolicy()) {
     for (const key of ["contextTokens", "floorTps", "latencyMs"]) {
       if (typeof row[key] !== "number" || !Number.isFinite(row[key])) return { field: key, value: row[key] }
     }
+    for (const key of ["gate", "surface", "limitation"]) {
+      if (row[key] !== undefined && typeof row[key] !== "string") return { field: key, value: row[key] }
+    }
+    for (const key of ["turn", "step", "policyRev"]) {
+      if (row[key] !== undefined && (!Number.isInteger(row[key]) || row[key] < 0)) {
+        return { field: key, value: row[key] }
+      }
+    }
+    if (row.applied !== undefined && typeof row.applied !== "boolean") {
+      return { field: "applied", value: row.applied }
+    }
+    if (row.gate !== undefined && !GATES.includes(row.gate)) return { field: "gate", value: row.gate }
+    if (row.surface !== undefined && !SURFACES.includes(row.surface)) {
+      return { field: "surface", value: row.surface }
+    }
     return undefined
   }
 
@@ -105,7 +123,9 @@ const badArgs = (value) => ({
   message: "arguments must be an object"
 })
 
-export function createToolDefinitions(runtime) {
+export function createToolDefinitions(runtime, options = {}) {
+  const routing = options.routing
+
   const router_policy = {
     name: "router_policy",
     description:
@@ -192,7 +212,8 @@ export function createToolDefinitions(runtime) {
       "one routing decision row (newest first); action \"list\" returns every recorded row newest first. " +
       "A row requires id, requestId, omlxRequestId (string|null), agentId (string|null), " +
       "decision (local|remote), model, reason, contextTokens, floorTps, latencyMs (numbers) and " +
-      "at (ISO timestamp string).",
+      "at (ISO timestamp string). Decision rows also carry gate (scope|residency|headroom|floor|fallback), " +
+      "policyRev, turn, step, applied, surface (pre-step|router_route) and an optional limitation string.",
     parameters: {
       type: "object",
       properties: {
@@ -215,7 +236,14 @@ export function createToolDefinitions(runtime) {
             contextTokens: { type: "number" },
             floorTps: { type: "number" },
             latencyMs: { type: "number" },
-            at: { type: "string" }
+            at: { type: "string" },
+            gate: { type: "string", enum: GATES },
+            policyRev: { type: "integer", minimum: 0 },
+            turn: { type: "integer", minimum: 0 },
+            step: { type: "integer", minimum: 0 },
+            applied: { type: "boolean" },
+            surface: { type: "string", enum: SURFACES },
+            limitation: { type: "string" }
           },
           required: ["id", "requestId", "omlxRequestId", "agentId", "decision", "model", "reason", "contextTokens", "floorTps", "latencyMs", "at"]
         }
@@ -249,5 +277,94 @@ export function createToolDefinitions(runtime) {
     }
   }
 
-  return { router_policy, router_ledger }
+  const router_route = {
+    name: "router_route",
+    description:
+      "Compute the dsh-local-router decision for the current agent step and record exactly one ledger row. " +
+      "Reads the policy and oMLX telemetry, applies scope -> residency -> headroom -> floor -> fallback, and " +
+      "returns the decision, the written row, and any telemetry/policy/ledger error. " +
+      "This tool reports the decision only: DSH fixes the step's provider/model before agent/pre-step, so it " +
+      "cannot change the current step's model. It does not reroute.",
+    parameters: {
+      type: "object",
+      properties: {
+        requestId: {
+          type: "string",
+          description: "Optional join key for the decision row; defaults to the tool call id."
+        },
+        turn: { type: "integer", minimum: 0, description: "Optional turn number for the row." },
+        step: { type: "integer", minimum: 0, description: "Optional step number for the row." },
+        contextTokens: {
+          type: "number",
+          minimum: 0,
+          description: "Optional context size for the row; the host cannot tokenize, so 0 means not captured."
+        }
+      },
+      required: []
+    },
+    output: { schema: { type: "object" }, render: renderJson },
+    async execute(args, exec) {
+      if (args == null || typeof args !== "object" || Array.isArray(args)) return badArgs(args)
+      if (routing === undefined) {
+        return {
+          ok: false,
+          code: "ROUTING_UNAVAILABLE",
+          message: "router_route is registered without a routing controller"
+        }
+      }
+      if (args.requestId !== undefined && typeof args.requestId !== "string") {
+        return { ok: false, invalid: true, field: "requestId", value: args.requestId, message: "requestId must be a string" }
+      }
+      for (const key of ["turn", "step"]) {
+        if (args[key] !== undefined && (!Number.isInteger(args[key]) || args[key] < 0)) {
+          return { ok: false, invalid: true, field: key, value: args[key], message: key + " must be a non-negative integer" }
+        }
+      }
+      if (
+        args.contextTokens !== undefined &&
+        (typeof args.contextTokens !== "number" || !Number.isFinite(args.contextTokens) || args.contextTokens < 0)
+      ) {
+        return {
+          ok: false,
+          invalid: true,
+          field: "contextTokens",
+          value: args.contextTokens,
+          message: "contextTokens must be a non-negative number"
+        }
+      }
+
+      const agent = exec !== undefined && exec.agent !== undefined ? exec.agent : undefined
+      const agentId = agent?.id ?? null
+      const sessionId = agent?.session?.id ?? agent?.session?.header?.id ?? null
+      const requestId =
+        typeof args.requestId === "string" && args.requestId.length > 0
+          ? args.requestId
+          : exec?.callId !== undefined
+            ? "tool:" + exec.callId
+            : `${sessionId ?? agentId ?? "agent"}:${args.turn ?? "?"}:${args.step ?? "?"}`
+
+      try {
+        const result = await routing.route({
+          requestId,
+          agentId,
+          turn: args.turn,
+          step: args.step,
+          contextTokens: args.contextTokens,
+          surface: "router_route",
+          applied: false,
+          limitation: ROUTER_ROUTE_LIMITATION,
+          signal: exec?.signal
+        })
+        return { ...result, tool: "router_route" }
+      } catch (error) {
+        return {
+          ok: false,
+          code: "ROUTE_FAILED",
+          message: error instanceof Error ? error.message : String(error)
+        }
+      }
+    }
+  }
+
+  return { router_policy, router_ledger, router_route }
 }

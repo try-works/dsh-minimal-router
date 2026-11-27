@@ -21,3 +21,20 @@ test("ledger: schema roundtrip preserves join and decision fields", () => {
   assert.throws(() => decodeLedgerRow({ ...row, decision: "cloud" }))
   assert.throws(() => decodeLedgerRow({ ...row, latencyMs: "slow" }))
 })
+
+test("ledger: decision rows preserve gate, policyRev, turn/step and application status", () => {
+  const decisionRow: LedgerRow = {
+    ...row,
+    gate: "floor",
+    policyRev: 3,
+    turn: 2,
+    step: 4,
+    applied: false,
+    surface: "pre-step",
+    limitation: "selection is fixed before pre-step"
+  }
+  assert.deepEqual(decodeLedgerRow(decisionRow), decisionRow)
+  assert.throws(() => decodeLedgerRow({ ...decisionRow, gate: "speed" }))
+  assert.throws(() => decodeLedgerRow({ ...decisionRow, surface: "unknown" }))
+  assert.throws(() => decodeLedgerRow({ ...decisionRow, policyRev: "three" }))
+})

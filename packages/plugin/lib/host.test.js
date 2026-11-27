@@ -116,3 +116,130 @@ test("host tools: definitions register names, execute, and render", async () => 
   assert.equal(blocks[0].type, "text")
   assert.ok(blocks[0].text.includes("floorTps"))
 })
+
+test("host ledger: decision fields persist and are validated", async () => {
+  const rt = createRouterRuntime()
+  const defs = createToolDefinitions(rt)
+  const decisionRow = {
+    ...row("decision"),
+    gate: "floor",
+    policyRev: 3,
+    turn: 2,
+    step: 4,
+    applied: false,
+    surface: "pre-step",
+    limitation: "selection is fixed before pre-step"
+  }
+
+  const rec = await defs.router_ledger.execute({ action: "record", row: decisionRow })
+  assert.equal(rec.ok, true)
+  const listed = await defs.router_ledger.execute({ action: "list" })
+  assert.deepEqual(
+    {
+      gate: listed.rows[0].gate,
+      policyRev: listed.rows[0].policyRev,
+      turn: listed.rows[0].turn,
+      step: listed.rows[0].step,
+      applied: listed.rows[0].applied,
+      surface: listed.rows[0].surface,
+      limitation: listed.rows[0].limitation
+    },
+    {
+      gate: "floor",
+      policyRev: 3,
+      turn: 2,
+      step: 4,
+      applied: false,
+      surface: "pre-step",
+      limitation: "selection is fixed before pre-step"
+    }
+  )
+
+  for (const invalid of [
+    { ...decisionRow, gate: "speed" },
+    { ...decisionRow, policyRev: 1.5 },
+    { ...decisionRow, applied: "no" },
+    { ...decisionRow, surface: "unknown" }
+  ]) {
+    const rejected = await defs.router_ledger.execute({ action: "record", row: invalid })
+    assert.equal(rejected.ok, false)
+    assert.equal(rejected.invalid, true)
+  }
+})
+
+test("host tools: router_route is unavailable without a routing controller", async () => {
+  const rt = createRouterRuntime()
+  const defs = createToolDefinitions(rt)
+  assert.equal(defs.router_route.name, "router_route")
+  const result = await defs.router_route.execute({})
+  assert.equal(result.ok, false)
+  assert.equal(result.code, "ROUTING_UNAVAILABLE")
+})
+
+test("host tools: router_route reports decision, row and ledgerError", async () => {
+  const rt = createRouterRuntime()
+  const requests = []
+  const routing = {
+    route: async (input) => {
+      requests.push(input)
+      return {
+        ok: true,
+        decision: {
+          target: "remote",
+          model: "DeepSeek 4.1 Flash",
+          gate: "fallback",
+          reason: "telemetry unavailable; using the remote model",
+          scope: "localAndRemote",
+          policyRev: 1,
+          floorTps: 50,
+          observedTps: null
+        },
+        row: { id: "row-1", requestId: input.requestId },
+        ledgerError: { code: "LEDGER_WRITE_FAILED", message: "disk full" },
+        policyError: null,
+        telemetryError: { name: "TelemetryReadError", kind: "network", message: "offline" },
+        telemetry: null,
+        latencyMs: 2
+      }
+    }
+  }
+  const defs = createToolDefinitions(rt, { routing })
+  const result = await defs.router_route.execute(
+    { turn: 3, step: 5, contextTokens: 42 },
+    {
+      agent: { id: "agent-1", session: { id: "session-1" } },
+      callId: "call-1",
+      signal: new AbortController().signal
+    }
+  )
+
+  assert.equal(result.ok, true)
+  assert.equal(result.tool, "router_route")
+  assert.equal(result.decision.gate, "fallback")
+  assert.equal(result.ledgerError.code, "LEDGER_WRITE_FAILED")
+  assert.equal(requests.length, 1)
+  assert.deepEqual(
+    {
+      requestId: requests[0].requestId,
+      agentId: requests[0].agentId,
+      turn: requests[0].turn,
+      step: requests[0].step,
+      contextTokens: requests[0].contextTokens,
+      surface: requests[0].surface,
+      applied: requests[0].applied
+    },
+    {
+      requestId: "tool:call-1",
+      agentId: "agent-1",
+      turn: 3,
+      step: 5,
+      contextTokens: 42,
+      surface: "router_route",
+      applied: false
+    }
+  )
+
+  const explicit = await defs.router_route.execute({ requestId: "join-1" }, undefined)
+  assert.equal(requests[1].requestId, "join-1")
+  assert.equal(explicit.ok, true)
+})
