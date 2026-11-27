@@ -949,12 +949,13 @@
       ]
     },
     "S4": {
-      "status": "in_progress",
+      "status": "blocked",
       "todos": [
         {
           "id": "S4-1",
           "text": "Evidence/sync",
-          "status": "in_progress"
+          "status": "blocked",
+          "note": "Live UI review REVISE; evidence gaps."
         }
       ]
     },
@@ -1150,6 +1151,23 @@
       "status": "open",
       "commit": "4b04097",
       "note": "Lead audit: typecheck + 180 tests pass; acceptance gaps recorded."
+    },
+    {
+      "stage": "S4-live",
+      "author": "lead",
+      "auditor": "run5-ui-reviewer",
+      "verdict": "revise",
+      "findings": [
+        "models metrics dashes",
+        "no refresh/gear",
+        "engine footer read-only",
+        "grid/truncation",
+        "390 overflow/chip wrap",
+        "routing/activity captures missing"
+      ],
+      "repairRound": 1,
+      "status": "open",
+      "note": "Live 1440 captures for Models/Engine; Routing/Activity missing."
     }
   ],
   "reviews": [],
@@ -1163,8 +1181,21 @@
     "subagent": "run5-ui-reviewer",
     "instance": "separate dsh web",
     "commands": [],
-    "result": "pending",
-    "evidence": []
+    "result": "revise",
+    "evidence": [
+      "docs/assets/runs/05-m3-evidence-pages/ui/models-1440.png",
+      "docs/assets/runs/05-m3-evidence-pages/ui/models-390.png",
+      "docs/assets/runs/05-m3-evidence-pages/ui/engine-1440.png",
+      "docs/assets/runs/05-m3-evidence-pages/ui/engine-390.png"
+    ],
+    "gaps": [
+      "models metrics dashes",
+      "no refresh/gear",
+      "engine footer read-only",
+      "grid/truncation",
+      "390 overflow/chip wrap",
+      "routing/activity captures missing"
+    ]
   },
   "closeout": {
     "status": "pending"
@@ -1181,7 +1212,8 @@
     "Models merged into Engine (fourth tab) 2026-11-27; R-05-05 merged into R-05-01.",
     "Models stays separate (local+remote) and Engine is local-only; merged experiment superseded.",
     "UI design APPROVE (repair 3) at run-page boards; implementation allowed, Erik approval still separate.",
-    "UI implementation 4b04097 (180/180); deviations recorded; S4 evidence/live review pending."
+    "UI implementation 4b04097 (180/180); deviations recorded; S4 evidence/live review pending.",
+    "Live UI review REVISE; Models metrics/Refresh/Engine footer/390/Routing-Activity captures outstanding."
   ],
   "stateMachines": [
     {
@@ -1256,7 +1288,25 @@
     ],
     "engineMerged": "superseded",
     "modelsTabRemoved": false,
-    "reviewedAt": "2026-11-27"
+    "reviewedAt": "2026-11-27",
+    "liveReview": {
+      "status": "revise",
+      "reviewer": "run5-ui-reviewer",
+      "captures": [
+        "docs/assets/runs/05-m3-evidence-pages/ui/models-1440.png",
+        "docs/assets/runs/05-m3-evidence-pages/ui/models-390.png",
+        "docs/assets/runs/05-m3-evidence-pages/ui/engine-1440.png",
+        "docs/assets/runs/05-m3-evidence-pages/ui/engine-390.png"
+      ],
+      "findings": [
+        "models metrics dashes",
+        "no refresh/gear",
+        "engine footer read-only",
+        "grid/truncation",
+        "390 overflow/chip wrap",
+        "routing/activity captures missing"
+      ]
+    }
   },
   "blockers": [
     {
