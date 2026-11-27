@@ -143,7 +143,9 @@ setup pages are **Process 01–04** (archived reference, not runs).
 - **UI review:** reviewers of UI runs must inspect the actual app in an isolated
   `dsh web` instance at 1440 and 390, compare it with Paper D1/D4, and record
   capture paths and Paper node IDs. Code/tests/preview-only review does not count;
-  an approval without live UI review is invalid.
+  an approval without live UI review is invalid. Use [STYLE-CHECK.md](docs/STYLE-CHECK.md):
+  computed styles, a code-to-design property table, and a labelled side-by-side
+  Paper-vs-live image on R7c.
 - **Delegation:** every delegated implement/test/review stage records the
   five-part audit (action records in-run, main-agent verification, acceptance
   decision, refresh handling, repair after verification).

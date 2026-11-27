@@ -284,7 +284,23 @@ A reviewer who has not seen the real UI has not reviewed a UI run.
 - A reviewer approval invalidated for this reason is recorded as invalid, not
   as an approval awaiting the user.
 
-## 15. Run 01 workflow learnings
+## 15. Style check against Paper
+
+Every UI change uses [STYLE-CHECK.md](STYLE-CHECK.md):
+
+1. Pin the Paper board/node IDs and capture it at 2x.
+2. Read the target computed styles — never eyeball values from a screenshot.
+3. Map every visual property to the code selector and value in a table.
+4. Build the actual app in an isolated `dsh web` instance.
+5. Capture the same states at 1440 and 390.
+6. Compose one side-by-side image, Paper board left, live capture right, with
+   labels and node IDs.
+7. Put it on R7c, cite it in R6/S7, and have the reviewer open both the live app
+   and the Paper board.
+
+Code tests, preview captures, or a verbal claim do not satisfy this check.
+
+## 16. Run 01 workflow learnings
 
 These are now mandatory and came from Run 01:
 
