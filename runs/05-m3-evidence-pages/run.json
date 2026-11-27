@@ -15,7 +15,8 @@
       "R1": "GGZ-0",
       "R1c": "GD8-0",
       "R1a": "GI1-0",
-      "R1b": "GIT-0"
+      "R1b": "GIT-0",
+      "R1s": "GUE-0"
     },
     "t1Card": "GHS-0"
   },
@@ -931,5 +932,30 @@
     "Run 05 started after Erik approved draft requirements.",
     "S2A analysis required before R1b/implementation.",
     "Evidence routes mounted at /api/router/{health,models,routing,activity}; exact route auth limitation recorded."
+  ],
+  "stateMachines": [
+    {
+      "id": "SM3",
+      "name": "Evidence and UI states",
+      "canonicalBoard": "GKB-0",
+      "runBoard": "GUE-0",
+      "states": [
+        "idle",
+        "loading",
+        "fresh",
+        "stale",
+        "empty",
+        "error",
+        "refreshing"
+      ],
+      "source": [
+        "packages/domain/src/evidence.ts",
+        "packages/plugin/lib/evidence.js"
+      ],
+      "tests": [
+        "evidence.test.ts",
+        "evidence.test.js"
+      ]
+    }
   ]
 }

@@ -9,6 +9,7 @@ editor. Every other page is evidence for that sentence.
 
 - [Architecture](docs/ARCHITECTURE.md) — prose context; the architecture blueprint and diagrams live in Paper ([page p-3-0](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-3-0)) and are maintained with `.agents/skills/architecture-blueprint`
 - [Design system](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-4-0) — pages, surfaces, foundations/theme, components/variants, states and page compositions
+- [States and state machines](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-G-0) — canonical SM1–SM4, maintained across runs
 - [Task board](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-5-0) — every T1 task has a run page; intents without a run page live on T5; templates, run protocol and card anatomy
 - [Run 01 — 01-m0-mount-spike](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-B-0) — first real run: R1, S1–S7, R8, run and subagent scratch
 - [Process 01 — foundations setup](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-6-0) — archived process record, not a real run

@@ -545,21 +545,32 @@ JSON fields.
 
 ## 22. State and state-machine boards
 
-Every run documents the states it affects on a Paper board, and updates that board
-when state changes.
+## 22. State and state-machine boards
 
-- Board: **R1s · States and state machines** (or per-state-machine boards).
-- For each stateful thing, record: states (initial, final, error, retry), transitions
-  (from → to, trigger, guard, side effect), invariants, owner, and the code symbols
-  and tests that enforce them.
-- Draw the state machine: boxes for states, labelled arrows for transitions; pair it
-  with a table of guards/side effects. A table alone is acceptable only if the graph
-  is genuinely trivial.
-- A run with no stateful change gets an explicit R1s board saying what was checked
-  and why no transition changed — not an empty board.
-- Update R1s on every run when a state, transition, guard or retry changes. Stale
-  state diagrams are a review finding.
-- Run state carries `stateMachines[]` mirroring the board.
+The canonical state machines live on their own Paper page:
+**States and state machines — DSH router** (p-G-0). It is maintained like the
+Architecture and Design system pages, not hidden inside a run.
+
+Current canonical boards:
+
+| Board | Machine |
+|---|---|
+| SM1 | Routing decision |
+| SM2 | Host route application |
+| SM3 | Evidence and UI states |
+| SM4 | Policy write |
+
+Rules:
+
+- The canonical page is the source of truth. A run's R1s mirrors the affected
+  canonical board and links to it; it does not fork a private version.
+- Update the canonical board whenever a state, transition, guard, retry, side
+  effect or invariant changes — during the run, not only at closeout.
+- Add a new SM-N board for a new state machine and link it from the run R1s.
+- A run with no stateful change still records what was checked on R1s.
+- Run state carries stateMachines[] with the canonical board ID.
+- Stale canonical state, or a run R1s that disagrees with it, is a review finding
+  and a closeout blocker.
 - No R1s for a stateful requirement = not Reviewable.
 
 ## 23. Closeout checklist
@@ -568,11 +579,11 @@ Run this after Erik explicitly approves, before saying "closed":
 
 1. Record `review.userApproval: "approved"`, `approvedAt`, `approvedBy` in run.json.
 2. Set run page and T1 card to **DONE**; move the T1 card to Done; review count 0.
-3. **Update Paper architecture and states.** Refresh p-3-0 (A rows/diagram,
-   new architecture board if the data flow changed), R1s state machines, p-4-0 if
-   the design system changed, and the affected UI page if the interface changed.
-   Record the architecture board link and a screenshot in the closeout/R5. A stale
-   architecture or state machine is a closeout blocker.
+3. **Update Paper architecture and canonical states.** Refresh p-3-0 (A rows/diagram,
+   new architecture board if the data flow changed), canonical p-G-0 state boards,
+   the run R1s link, p-4-0 if the design system changed, and the affected UI page.
+   Record architecture/state board links and a capture in closeout/R5. A stale
+   canonical or run state machine is a closeout blocker.
 4. Update R0/R0b coverage, R6b final verdict and Erik approval, R8 agent statuses,
    R2c summary, verification result and the implementation commit.
 5. Replace every stale "pending"/old test count; cite real commit IDs.

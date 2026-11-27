@@ -136,10 +136,11 @@ setup pages are **Process 01–04** (archived reference, not runs).
   run.json. Architecture/UI must state changes or `none` (with R7c for no UI); stack
   must name the Effect/Effect UI/UI SDK/Alchemy primitives actually used. No stack or
   no phases/tasks/TDD = not Ready.
-- **States:** every run documents affected states/transitions on **R1s** and
-  `stateMachines[]`: states, transitions, guards, side effects, code, tests. Update
-  when state changes; a no-change run still records what was checked. Stale/absent
-  state map = not Reviewable.
+- **States:** canonical state machines live on Paper p-G-0 (SM1 routing,
+  SM2 host route application, SM3 evidence/UI, SM4 policy write). Every run's R1s
+  mirrors the affected canonical board and links it; update p-G-0 whenever a state,
+  transition, guard or retry changes. Run state carries `stateMachines[]`. Stale
+  canonical/run state = not Reviewable/not Done.
 - **Backend boundary:** routing core is backend-agnostic; only the local backend
   adapter sees oMLX endpoints/payloads. oMLX is current; mtplx/mlx-serve are future
   adapters + contract tests, not engine forks. DSH provider mapping is separate.
