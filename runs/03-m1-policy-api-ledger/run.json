@@ -2,7 +2,7 @@
   "version": 1,
   "run": "03-m1-policy-api-ledger",
   "title": "Policy API + ledger writer",
-  "status": "in_progress",
+  "status": "review",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
@@ -19,7 +19,8 @@
       "T1": "F7T-0",
       "R1b": "FBN-0",
       "R2c": "FBO-0",
-      "R8": "FDY-0"
+      "R8": "FDY-0",
+      "R0b": "FFX-0"
     }
   },
   "acceptance": [
@@ -204,6 +205,40 @@
           "confirm no UI scope"
         ]
       }
+    },
+    {
+      "id": "R-03-07",
+      "text": "Policy API and ledger are reachable as first-party DSH host tools",
+      "implementation": [
+        "packages/plugin/lib/index.js",
+        "packages/plugin/lib/host.js",
+        "packages/plugin/package.json#exports./host"
+      ],
+      "tests": [
+        "packages/plugin/lib/host.test.js — 10 host tests",
+        "verify-plugin PASS in separate headless profile session-652ea555"
+      ],
+      "reviews": [
+        "REV-03",
+        "REV-04",
+        "REV-05"
+      ],
+      "status": "covered",
+      "plan": {
+        "red": [
+          "host.test.js — get/write/conflict/invalid/ledger"
+        ],
+        "green": [
+          "lib/index.js registers router_policy/router_ledger; lib/host.js runtime"
+        ],
+        "refactor": [
+          "dependency-free host port; tests"
+        ],
+        "verification": [
+          "dsh --profile router-verify --json 10-step prompt",
+          "10 tool_call/tool_result"
+        ]
+      }
     }
   ],
   "stages": {
@@ -302,13 +337,14 @@
         {
           "id": "S6-1",
           "text": "Verification evidence",
-          "status": "blocked",
+          "status": "done",
           "evidence": [
-            "22/22 node tests",
+            "35/35 node tests",
             "tsconfig.json",
-            "tsconfig.test.json"
+            "tsconfig.test.json",
+            "verify-plugin PASS session-652ea555"
           ],
-          "note": "Verifier failed: API/ledger not mounted in DSH host."
+          "note": "Verify-plugin PASS: host tools reachable in separate headless profile."
         }
       ]
     },
@@ -319,7 +355,7 @@
           "id": "S7-1",
           "text": "Independent review",
           "status": "done",
-          "note": "Independent review APPROVE at 8cf350e; verification failed separately."
+          "note": "REV-05 APPROVE at 2c36bee; verification PASS."
         },
         {
           "id": "S7-2",
@@ -366,15 +402,30 @@
         "Unknown-field strictness added after review"
       ],
       "repairs": []
+    },
+    {
+      "reviewer": "domain-reviewer",
+      "scope": "Final host mount review at 2c36bee; independent",
+      "verdict": "approve",
+      "date": "2026-11-27",
+      "commit": "2c36bee",
+      "findings": [
+        "router_policy/router_ledger registered",
+        "semantics match canonical API",
+        "35/35 tests",
+        "verifier PASS credible but self-attested"
+      ],
+      "repairs": []
     }
   ],
   "review": {
     "reviewer": "run-reviewer",
     "reviewerVerdict": "approve",
     "reviewerEvidence": [
-      "REV-03 revise at f58b2a6",
-      "REV-04 approve at 8cf350e",
-      "R6b FAD-0"
+      "REV-03 revise f58b2a6",
+      "REV-04 approve 8cf350e",
+      "REV-05 approve 2c36bee",
+      "verify-plugin PASS session-652ea555"
     ],
     "userApproval": "pending"
   },
@@ -387,32 +438,33 @@
     "packages/plugin/host/policy-api.ts",
     "commit 4ba997c",
     "commit 8cf350e",
-    "Paper R6b FAD-0"
+    "Paper R6b FAD-0",
+    "commit 2c36bee",
+    "Paper R0b FFX-0",
+    "Paper R8 FDY-0"
   ],
   "notes": [
     "Goal goal-dbfcecf3-9f02-436d-bc60-4e8db819b945 created for Run 03.",
     "T5 intent Policy API + ledger promoted; T1 T-004 created.",
-    "Verification FAIL at separate DSH 51294: API/ledger not mounted; run returned to in_progress."
+    "Verification FAIL at separate DSH 51294: API/ledger not mounted; run returned to in_progress.",
+    "Host mount verified in separate DSH; final review APPROVE at 2c36bee; Erik approval pending."
   ],
   "verification": {
-    "subagent": "run-verifier",
-    "instance": "dsh --profile router-test --no-open --port 0 → 127.0.0.1:51294",
+    "subagent": "verify-plugin",
+    "instance": "separate dsh profile router-verify (headless), session-652ea555",
     "commands": [
-      "dsh --profile router-test --no-open --port 0",
-      "dsh plugin --profile router-test list",
-      "import @dsh-local-router/plugin",
-      "probe /api/router/policy /api/router/ledger",
-      "import policy-api.ts / ledger-store.ts from profile"
+      "dsh --profile router-verify --json \"10-step router_policy/router_ledger prompt\"",
+      "node --test (35/35)",
+      "tsc -p tsconfig.json and tsconfig.test.json"
     ],
-    "result": "fail",
+    "result": "pass",
     "evidence": [
-      "Host entry lib/index.js is a no-op: name, inject=[], apply(){}",
-      "Package exports only lib and client; host modules not exported",
-      "No host/client import of policy-api.ts or ledger-store.ts",
-      "HTTP probes 404",
-      "Module-level read/write/list works; unit tests 25/25"
+      "separate headless profile router-verify",
+      "session-652ea555",
+      "10 tool_call + 10 tool_result",
+      "35/35 tests"
     ],
-    "note": "API/ledger module is not mounted in the DSH host; verification cannot pass until a host tool/service exposes it."
+    "note": "Host tools reachable as actual tools."
   },
   "agents": [
     {
@@ -422,9 +474,10 @@
       "model": "deepseek-v4-pro",
       "stage": "S3 host mount",
       "continuable": true,
-      "status": "running",
+      "status": "finished",
       "evidence": [
-        "host mount of router_policy/router_ledger"
+        "commit 2c36bee",
+        "35/35 tests"
       ]
     },
     {
@@ -434,8 +487,10 @@
       "model": "deepseek-v4-pro",
       "stage": "S6 separate-instance verification",
       "continuable": true,
-      "status": "planned",
-      "evidence": []
+      "status": "finished",
+      "evidence": [
+        "PASS session-652ea555"
+      ]
     },
     {
       "name": "domain-reviewer",
@@ -444,8 +499,10 @@
       "model": "deepseek-v4-pro",
       "stage": "S7 independent review",
       "continuable": true,
-      "status": "planned",
-      "evidence": []
+      "status": "finished",
+      "evidence": [
+        "REV-05 APPROVE 2c36bee"
+      ]
     },
     {
       "name": "run-verifier",
