@@ -23,7 +23,8 @@
       "R7c": "FRQ-0",
       "R2d": "FUL-0",
       "R1b": "FY8-0",
-      "R1s": "FZM-0"
+      "R1s": "FZM-0",
+      "R9": "G33-0"
     }
   },
   "acceptance": [
@@ -1111,7 +1112,8 @@
       "id": "B-04-01",
       "requirement": "R-04-03",
       "summary": "DSH 0.2.2-rc.5 agent/pre-step cannot change provider/model; selection captured before hook; PreStepDecision has no model field.",
-      "needed": "DSH model-selection hook/API or policy→DSH route mapping before step preparation; Erik decision on waiver/redesign."
+      "needed": "DSH model-selection hook/API or policy→DSH route mapping before step preparation; Erik decision on waiver/redesign.",
+      "paperBoard": "G33-0"
     }
   ],
   "decisions": [
@@ -1125,7 +1127,8 @@
         "Waive R-04-03 acceptance",
         "Policy→DSH route mapping"
       ],
-      "consequences": "R-04-03 remains unmet; R-04-01/02/04/05 can be verified independently."
+      "consequences": "R-04-03 remains unmet; R-04-01/02/04/05 can be verified independently.",
+      "paperBoard": "G33-0"
     }
   ]
 }
