@@ -3,7 +3,7 @@
   "specVersion": 3,
   "run": "05-m3-evidence-pages",
   "title": "M3 evidence pages — Models, Routing, Activity",
-  "status": "in_progress",
+  "status": "blocked",
   "owner": "lead",
   "created": "2026-11-27",
   "updated": "2026-11-27",
@@ -948,7 +948,7 @@
           "id": "S3-2",
           "text": "Implement Models/Routing/Activity UI pages",
           "status": "blocked",
-          "note": "UI code reverted; Paper design REVISE."
+          "note": "Blocked by canonical p-2-0 contamination (INC-05-01); UI code remains reverted."
         }
       ]
     },
@@ -1116,6 +1116,19 @@
       "repairRound": 1,
       "status": "open",
       "note": "Design gate closed; code reverted."
+    },
+    {
+      "stage": "INC-05-01",
+      "author": "run5-ui-designer",
+      "auditor": "lead",
+      "verdict": "revise",
+      "findings": [
+        "canonical p-2-0 edited",
+        "irreversible deletions"
+      ],
+      "repairRound": 0,
+      "status": "open",
+      "note": "Cleanup of created nodes done; restore pending user."
     }
   ],
   "reviews": [],
@@ -1140,7 +1153,8 @@
     "Run 05 started after Erik approved draft requirements.",
     "S2A analysis required before R1b/implementation.",
     "Evidence routes mounted at /api/router/{health,models,routing,activity}; exact route auth limitation recorded.",
-    "UI design gate caught 13 issues; premature UI code reverted to /tmp spike; no implementation until design APPROVE."
+    "UI design gate caught 13 issues; premature UI code reverted to /tmp spike; no implementation until design APPROVE.",
+    "INC-05-01: canonical p-2-0 contaminated by design subagent; UI code reverted; restore required."
   ],
   "stateMachines": [
     {
@@ -1168,7 +1182,7 @@
     }
   ],
   "uiDesign": {
-    "status": "revise",
+    "status": "blocked",
     "board": "GV2-0",
     "reviewer": "run5-ui-reviewer",
     "verdict": "revise",
@@ -1198,6 +1212,65 @@
       "HIS-0",
       "HMQ-0"
     ],
-    "note": "Canonical p-2-0 is read-only; run-page designs only; unauthorized canonical edits frozen."
-  }
+    "note": "Canonical p-2-0 is read-only; run-page designs only; unauthorized canonical edits frozen.",
+    "canonicalContaminated": true,
+    "incident": "INC-05-01"
+  },
+  "blockers": [
+    {
+      "id": "B-05-01",
+      "requirement": "R-05-01..05",
+      "summary": "Canonical p-2-0 was edited by a design subagent; deleted nodes cannot be restored via MCP.",
+      "needed": "Erik restores p-2-0 from Paper version history/backup, then reviews the run-page designs. No UI code until restored.",
+      "paperBoard": "GV2-0",
+      "status": "open"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "INC-05-01",
+      "date": "2026-11-27",
+      "run": "05-m3-evidence-pages",
+      "summary": "Subagent run5-ui-designer edited canonical p-2-0 during Run 05 despite the source-of-truth rule.",
+      "policy": "Canonical p-2-0/p-4-0/p-G-0 are Erik-owned and read-only during a run.",
+      "touchedArtboards": [
+        "D0 365-0",
+        "D1 2VD-0",
+        "D4 3I4-0",
+        "D5 3OL-0",
+        "D6a 3U5-0",
+        "D6b 3ZP-0",
+        "D7 451-0",
+        "S3 4BP-0"
+      ],
+      "created": [
+        "D1 GZR-0/GZS-0",
+        "D4 GZU-0/GZV-0/HAI-0",
+        "D5 GZO-0/GZP-0",
+        "D6a H0A-0/H0T-0/H0U-0/H0W-0",
+        "D6b H15-0",
+        "D7 GZX-0/GZY-0/H1O-0",
+        "E1 H6E-0/H7Z-0"
+      ],
+      "deletedIrreversible": [
+        "D6a 3WD-0/3WG-0",
+        "D6b 41X-0/420-0",
+        "D7 475-0/47F-0/482-0/48D-0/48O-0/48Z-0/49A-0/49L-0/49W-0/4A7-0/4AI-0/4AT-0/4B4-0",
+        "E1 GWS-0"
+      ],
+      "modifiedBoards": [
+        "D0",
+        "D1",
+        "D4",
+        "D5",
+        "D6a",
+        "D6b",
+        "D7",
+        "S3"
+      ],
+      "cleanupDone": "Created nodes listed above deleted; run design boards moved to p-F-0.",
+      "restoreNeeded": "Paper version history/backup for modified and deleted canonical nodes. MCP has no restore API.",
+      "status": "blocked_pending_user_restore"
+    }
+  ]
 }

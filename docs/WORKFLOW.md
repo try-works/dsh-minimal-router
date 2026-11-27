@@ -193,6 +193,22 @@ Each change is `U-NN-nn`:
 - screen/tab, D3 component, route, viewport, theme, state
 - before/after captures; build; test evidence; verdict
 
+### Canonical source protection and recovery
+
+- **p-2-0, p-4-0 and p-G-0 are Erik-owned source-of-truth pages.** No agent or
+  subagent may create, edit, move or delete nodes there during a run. Canonical
+  changes happen only in a separately approved design-change task.
+- Run UI work lives exclusively on the run page. Reviewers compare it to canonical
+  pages without modifying them.
+- If an unauthorized canonical edit happens: stop immediately, make no further
+  canonical calls, preserve the run-page copy, delete nodes you created, and report
+  the exact node manifest (created/modified/deleted) to the lead.
+- **Do not reconstruct deleted canonical nodes by guessing.** Restore from Paper
+  history/backup or the last approved capture; if neither exists, record the
+  incident and ask Erik.
+- A run whose canonical pages were touched is blocked until the canonical state is
+  restored/reviewed and the incident is recorded in R7d/run.json.
+
 ### Paper design gate — before any UI code
 
 No agent may implement UI code until the Paper design is approved.

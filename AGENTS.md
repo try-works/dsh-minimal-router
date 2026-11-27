@@ -191,6 +191,11 @@ setup pages are **Process 01–04** (archived reference, not runs).
 - **Approval gate:** reviewer APPROVE is not Erik approval. A run stays in Review
   and T1 stays out of Done until Erik explicitly approves. Never write a final
   “approved”/Done state before that.
+- **Canonical pages are Erik-owned:** p-2-0/p-4-0/p-G-0 are read-only for agents
+  and subagents during a run. UI work goes on the run page only. Unauthorized
+  canonical edits: stop, report created/modified/deleted nodes, delete created
+  nodes, and restore only from Paper history/approved capture — never reconstruct
+  by guessing. The run is blocked until restored/reviewed.
 - **Paper UI gate:** build every UI on the **current run page** first, never on
   canonical p-2-0/p-4-0. Canonical design pages are read-only unless Erik approves
   a canonical change. Verify the run design against R1c and the p-2-0 artboards,
