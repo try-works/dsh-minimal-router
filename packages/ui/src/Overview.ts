@@ -64,7 +64,7 @@ export const Overview = OverviewDef.make({
       const current = statements.get(fragment.statement) ?? []
       statements.set(fragment.statement, [...current, fragment])
     }
-    return h.div.class("router-overview").style({ background: "#FFFFFF", color: "#111111", minHeight: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
+    return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
       ...[...statements.values()].map((parts) =>
         h.p.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111" }).children(
           ...parts.map((fragment) =>
@@ -85,7 +85,7 @@ export const Overview = OverviewDef.make({
       model.open &&
         h.div.class("router-overlay").attr("data-testid", "router-overlay").on("click", OverviewMessage.Dismissed()).children(),
       model.open &&
-        h.div.class("router-menu").style({ position: "absolute", top: "220px", left: "0", zIndex: "10", width: "360px", background: "#FFFFFF", color: "#111111", border: "1px solid #111111", borderRadius: "8px", padding: "6px", boxShadow: "0 14px 34px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.05)" }).attr("id", "router-scope-menu").children(
+        h.div.class("router-menu").style({ position: "absolute", top: "220px", left: "44px", zIndex: "10", width: "360px", background: "#FFFFFF", color: "#111111", border: "1px solid #111111", borderRadius: "8px", padding: "6px", boxShadow: "0 14px 34px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.05)" }).attr("id", "router-scope-menu").children(
           ScopeSelect(h)
             .attr("aria-label", "Subagent scope")
             .style({ display: "block", width: "100%" })
@@ -108,8 +108,8 @@ export const Overview = OverviewDef.make({
               h.el("ui-select-content").children(h.el("ui-select-list"))
             ),
           h.div.class("router-menu-footer").style({ display: "flex", gap: "6px", borderTop: "1px solid #EAEAE8", marginTop: "4px", paddingTop: "6px" }).children(
-            h.button.attr("type", "button").on("click", OverviewMessage.ClickedSave()).children("Save scope"),
-            h.button.attr("type", "button").on("click", OverviewMessage.Dismissed()).children("Cancel")
+            h.button.style({ font: "inherit", fontSize: "12px", padding: "6px 10px", border: "1px solid #111111", borderRadius: "5px", background: "#111111", color: "#FFFFFF", cursor: "pointer" }).attr("type", "button").on("click", OverviewMessage.ClickedSave()).children("Save scope"),
+            h.button.style({ font: "inherit", fontSize: "12px", padding: "6px 10px", border: "1px solid #DFDFDD", borderRadius: "5px", background: "#FFFFFF", color: "#111111", cursor: "pointer" }).attr("type", "button").on("click", OverviewMessage.Dismissed()).children("Cancel")
           )
         )
     )
