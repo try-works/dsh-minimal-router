@@ -540,7 +540,8 @@ test("host plugin: injects webServer and mounts the six exact routes", async () 
       ["exact", "/api/router/activity"],
       ["exact", "/api/router/engine"],
       ["exact", "/api/router/session-routing"],
-      ["exact", "/api/router/policy"]
+      ["exact", "/api/router/policy"],
+      ["exact", "/api/router/engine-provider"]
     ]
   )
   assert.deepEqual(labels, [
@@ -550,7 +551,8 @@ test("host plugin: injects webServer and mounts the six exact routes", async () 
     "router: /api/router/activity",
     "router: /api/router/engine",
     "router: /api/router/session-routing",
-    "router: /api/router/policy"
+    "router: /api/router/policy",
+    "router: /api/router/engine-provider"
   ])
 
   const models = routes.find((route) => route.path === EVIDENCE_ROUTES.models)

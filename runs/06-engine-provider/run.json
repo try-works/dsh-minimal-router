@@ -3,7 +3,7 @@
   "specVersion": 3,
   "run": "06-engine-provider",
   "title": "Engine provider \u2014 dynamic models and proxied transport",
-  "status": "in_progress",
+  "status": "review",
   "owner": "lead",
   "created": "2026-11-28",
   "updated": "2026-11-27T23:44:47.307342+00:00",
@@ -13,7 +13,12 @@
     "pageName": "Run 06 \u2014 06-engine-provider",
     "boards": {
       "R1": "L9J-0",
-      "t1Card": "LA9-0"
+      "t1Card": "LA9-0",
+      "R1a": "LB5-0",
+      "R1b": "LB6-0",
+      "R2c": "LB7-0",
+      "R6b": "LB8-0",
+      "R7": "LB9-0"
     }
   },
   "acceptance": [
@@ -283,52 +288,72 @@
       ]
     },
     "S4": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S4-1",
           "text": "Evidence and Paper sync",
-          "status": "in_progress",
+          "status": "done",
           "evidence": [
-            "211/211 tests",
-            "live engine verification",
-            "host registration test"
+            "R1a LB5-0",
+            "R1b LB6-0",
+            "R2c LB7-0",
+            "R6b LB8-0",
+            "R7 LB9-0"
           ]
         }
       ]
     },
     "S5": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S5-1",
           "text": "Summary and decisions",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "R2c LB7-0"
+          ]
         }
       ]
     },
     "S6": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
           "text": "Separate-instance verification",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "R7 LB9-0",
+            "engine-provider probe"
+          ]
         }
       ]
     },
     "S7": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S7-1",
-          "text": "Review and closeout",
-          "status": "pending"
+          "text": "Independent review and closeout",
+          "status": "in_progress"
         }
       ]
     }
   },
-  "agents": [],
+  "agents": [
+    {
+      "name": "lead",
+      "role": "owner"
+    },
+    {
+      "name": "run6-reviewer",
+      "role": "reviewer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash"
+    }
+  ],
   "stageAudits": [],
   "reviews": [
     {
@@ -344,7 +369,22 @@
     "userApproval": "pending"
   },
   "verification": {
-    "result": "pending"
+    "subagent": "run6-verifier (separate instance)",
+    "instance": "dsh --profile router-test --no-open --port 52167",
+    "commands": [
+      "curl /api/router/engine-provider",
+      "curl /api/router/health",
+      "node engine-adapter live run vs 127.0.0.1:8000"
+    ],
+    "result": "pass",
+    "evidence": [
+      "provider engine registered true",
+      "7 engine models incl Inkling-2-Mini-oQ4e-mtp",
+      "live q4 stream: reasoning+text, finish stop"
+    ],
+    "gaps": [
+      "routed end-to-end turn inside the separate instance (session with auto-routing) still to exercise; desktop is the next live check"
+    ]
   },
   "closeout": {
     "status": "pending"

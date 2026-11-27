@@ -196,6 +196,9 @@ export const createRouteMapper = (options = {}) => {
 
   const map = (decision, input = {}) => {
     if (decision.target === "local") {
+      // Without a mounted local transport the selection would leave a pending
+      // model switch; fall back instead of applying an unroutable local model.
+      if (typeof options.localAvailable === "function" && options.localAvailable() === false) return null
       if (typeof localSelectionProvider !== "string" || localSelectionProvider.length === 0) return null
       if (typeof decision.model !== "string" || decision.model.length === 0) return null
       return { provider: localSelectionProvider, model: decision.model }

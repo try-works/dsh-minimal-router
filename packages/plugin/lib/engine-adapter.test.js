@@ -36,9 +36,13 @@ test("engine adapter: listModels reads the engine and maps ids", async () => {
   const { adapter, calls } = adapterWith(() => jsonResponse({ data: [{ id: "Inkling-2-Mini-oQ4e-mtp" }, { id: "Qwen3.8-27B-oQ4e-mtp", name: "Qwen" }] }))
   const models = await adapter.listModels("engine")
   assert.deepEqual(models, [
-    { id: "Inkling-2-Mini-oQ4e-mtp", name: "Inkling-2-Mini-oQ4e-mtp" },
-    { id: "Qwen3.8-27B-oQ4e-mtp", name: "Qwen" }
+    { id: "Inkling-2-Mini-oQ4e-mtp", name: "Inkling-2-Mini-oQ4e-mtp", provider: "engine" },
+    { id: "Qwen3.8-27B-oQ4e-mtp", name: "Qwen", provider: "engine" }
   ])
+  for (const model of models) {
+    assert.equal(model.provider, "engine")
+    assert.ok(model.id.length > 0 && model.name.length > 0)
+  }
   assert.equal(calls[0].url, "http://127.0.0.1:8000/v1/models")
   assert.equal(calls[0].init.headers.authorization, "Bearer k")
 })
@@ -46,9 +50,9 @@ test("engine adapter: listModels reads the engine and maps ids", async () => {
 test("engine adapter: listModels returns the last catalog when the engine fails", async () => {
   let fail = false
   const { adapter } = adapterWith(() => (fail ? Promise.reject(new Error("down")) : jsonResponse({ data: [{ id: "m1" }] })))
-  assert.deepEqual(await adapter.listModels("engine"), [{ id: "m1", name: "m1" }])
+  assert.deepEqual(await adapter.listModels("engine"), [{ id: "m1", name: "m1", provider: "engine" }])
   fail = true
-  assert.deepEqual(await adapter.listModels("engine"), [{ id: "m1", name: "m1" }])
+  assert.deepEqual(await adapter.listModels("engine"), [{ id: "m1", name: "m1", provider: "engine" }])
 })
 
 test("engine adapter: resolveModel returns advertised info and rejects unknown ids", async () => {
@@ -56,6 +60,8 @@ test("engine adapter: resolveModel returns advertised info and rejects unknown i
   const resolved = await adapter.resolveModel("engine", "m1")
   assert.equal(resolved.id, "m1")
   assert.equal(resolved.provider, "engine")
+  assert.equal(resolved.context.contextWindow, 131072)
+  assert.equal(resolved.defaultMaxTokens, 8192)
   await assert.rejects(() => adapter.resolveModel("engine", "nope"), /does not serve model/)
 })
 
@@ -137,3 +143,62 @@ test("engine adapter: prepareCall surfaces an engine HTTP failure", async () => 
     for await (const _chunk of call.stream({ messages: [] })) void _chunk
   }, /engine chat request failed \(401\)/)
 })
+
+test("engine adapter: usage counts are disjoint and keep cache/reasoning", () => {
+  const chunks = toChunks({
+    choices: [{ message: { content: "x" }, finish_reason: "stop" }],
+    usage: {
+      prompt_tokens: 100,
+      completion_tokens: 20,
+      total_tokens: 120,
+      prompt_tokens_details: { cached_tokens: 80 },
+      completion_tokens_details: { reasoning_tokens: 5 }
+    }
+  })
+  const usage = chunks.find((chunk) => chunk.type === "usage").usage
+  assert.equal(usage.inputTokens, 20)
+  assert.equal(usage.outputTokens, 20)
+  assert.equal(usage.totalTokens, 120)
+  assert.equal(usage.cacheReadTokens, 80)
+  assert.equal(usage.reasoningTokens, 5)
+})
+
+test("engine adapter: a reasoning-only interrupted assistant turn is not serialized", () => {
+  const messages = serializeMessages({
+    messages: [
+      { role: "user", content: [{ type: "text", text: "hi" }] },
+      { role: "assistant", content: [{ type: "reasoning", text: "thinking..." }] }
+    ]
+  })
+  assert.equal(messages.length, 1)
+  assert.equal(messages[0].role, "user")
+})
+
+test("engine adapter: a stale catalog is not served after the endpoint changes", async () => {
+  let current = "http://a:8000"
+  const calls = []
+  const adapter = createEngineAdapter({
+    getConnection: () => ({ endpoint: current, apiKey: "" }),
+    now: () => 2000,
+    fetchImpl: async (url) => {
+      calls.push(url)
+      if (url.startsWith("http://a:8000")) return jsonResponse({ data: [{ id: "a1" }] })
+      return Promise.reject(new Error("down"))
+    }
+  })
+  const fromA = await adapter.listModels("engine")
+  assert.deepEqual(fromA.map((model) => model.id), ["a1"])
+  current = "http://b:8000"
+  const fromB = await adapter.listModels("engine")
+  assert.deepEqual(fromB, [])
+})
+
+test("engine adapter: tool calls without id or name are dropped", () => {
+  const chunks = toChunks({
+    choices: [{ message: { content: "x", tool_calls: [{ id: "", function: { name: "", arguments: "{}" } }] }, finish_reason: "stop" }],
+    usage: {}
+  })
+  assert.equal(chunks.filter((chunk) => chunk.type === "tool-call-delta").length, 0)
+  assert.equal(chunks.at(-1).reason.kind, "stop")
+})
+

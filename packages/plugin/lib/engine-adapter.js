@@ -43,7 +43,6 @@ export const serializeMessages = (options) => {
         break
       }
       case "developer": {
-        // Tool-addition/removal blocks are DSH bookkeeping, not model text.
         const text = textOf(message)
         if (text.length > 0) out.push({ role: "system", content: text })
         break
@@ -62,9 +61,13 @@ export const serializeMessages = (options) => {
             }
           })
         }
+        // An interrupted or reasoning-only turn has no text and no calls; sending
+        // an assistant message with neither content nor tool_calls is rejected by
+        // OpenAI-compatible servers, so drop it.
+        if (content.length === 0 && toolCalls.length === 0) break
         out.push({
           role: "assistant",
-          ...content.length > 0 ? { content } : { content: null },
+          ...content.length > 0 ? { content } : { content: "" },
           ...toolCalls.length > 0 ? { tool_calls: toolCalls } : {}
         })
         break
@@ -73,7 +76,7 @@ export const serializeMessages = (options) => {
         out.push({
           role: "tool",
           tool_call_id: typeof message.toolCallId === "string" ? message.toolCallId : "",
-          content: textOf(message)
+          content: textOf(message).length > 0 ? textOf(message) : "(no output)"
         })
         break
       }
@@ -110,6 +113,22 @@ const finishReason = (reason, hasContent) => {
   return { kind: "stop" }
 }
 
+/** Disjoint harness token counts (cached input is not uncached input). */
+const usageOf = (usage) => {
+  const prompt = Number.isFinite(usage?.prompt_tokens) ? usage.prompt_tokens : 0
+  const cached = Number.isFinite(usage?.prompt_tokens_details?.cached_tokens) ? usage.prompt_tokens_details.cached_tokens : 0
+  const completion = Number.isFinite(usage?.completion_tokens) ? usage.completion_tokens : 0
+  const reasoning = Number.isFinite(usage?.completion_tokens_details?.reasoning_tokens) ? usage.completion_tokens_details.reasoning_tokens : 0
+  const total = Number.isFinite(usage?.total_tokens) ? usage.total_tokens : prompt + completion
+  return {
+    inputTokens: Math.max(0, prompt - cached),
+    outputTokens: completion,
+    totalTokens: total,
+    ...cached > 0 ? { cacheReadTokens: cached } : {},
+    ...reasoning > 0 ? { reasoningTokens: reasoning } : {}
+  }
+}
+
 /**
  * Convert one non-streaming chat-completion body into the harness chunk protocol.
  * @param {object} body - engine response JSON.
@@ -139,22 +158,23 @@ export const toChunks = (body) => {
     const id = typeof call?.id === "string" ? call.id : ""
     const name = typeof call?.function?.name === "string" ? call.function.name : ""
     const args = typeof call?.function?.arguments === "string" ? call.function.arguments : JSON.stringify(call?.function?.arguments ?? {})
+    if (id.length === 0 || name.length === 0) continue
     chunks.push({ type: "block-start", index, blockType: "tool-call" })
-    chunks.push({ type: "tool-call-delta", index, id, ...name.length > 0 ? { name } : {}, argumentsDelta: args })
+    chunks.push({ type: "tool-call-delta", index, id, name, argumentsDelta: args })
     chunks.push({ type: "block-end", index, block: { type: "tool-call", id, name, arguments: args } })
     index += 1
   }
-  const usage = body?.usage ?? {}
-  chunks.push({
-    type: "usage",
-    usage: {
-      inputTokens: Number.isFinite(usage.prompt_tokens) ? usage.prompt_tokens : 0,
-      outputTokens: Number.isFinite(usage.completion_tokens) ? usage.completion_tokens : 0,
-      totalTokens: Number.isFinite(usage.total_tokens) ? usage.total_tokens : 0
-    }
-  })
+  chunks.push({ type: "usage", usage: usageOf(body?.usage) })
   chunks.push({ type: "finish", reason: finishReason(choice?.finish_reason, content.length > 0 || toolCalls.length > 0) })
   return chunks
+}
+
+/** Throw a typed engine failure so DSH classifies and retries it. */
+const engineError = (message, code) => {
+  const error = new Error(message)
+  error.code = code
+  error.failure = { message, code }
+  return error
 }
 
 /**
@@ -180,45 +200,62 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now }
     }
   }
 
+  const modelInfo = (provider, entry) => ({
+    id: entry.id,
+    name: entry.name,
+    provider,
+    context: { contextWindow: 131072 },
+    defaultMaxTokens: 8192,
+    inputModalities: ["text"]
+  })
+
   return {
     providerInfo: (provider) => ({ id: provider, name: ENGINE_PROVIDER_NAME }),
     providerRetryPolicy: () => undefined,
+    attributionHeaders: () => ({}),
     imageRequestPricing: () => undefined,
-    imageRequestTarget: (_provider, _model, image) => image,
-    async listModels() {
+    imageRequestTarget: (_provider, _model, image) => ({
+      width: Number.isFinite(image?.width) ? image.width : 0,
+      height: Number.isFinite(image?.height) ? image.height : 0,
+      maxBytes: Number.isFinite(image?.maxBytes) ? image.maxBytes : 0
+    }),
+    async listModels(provider) {
       const currentBase = engineBaseUrl(connectionOf()?.endpoint)
       if (cache.base === currentBase && now() - cache.at < 5000) return cache.models
       let body
       try {
         const { base, headers } = authorized()
         const response = await doFetch(base + "/models", { method: "GET", headers })
-        if (!response.ok) return cache.models
+        if (!response.ok) return cache.base === currentBase ? cache.models : []
         body = await response.json()
       } catch {
-        return cache.models
+        return cache.base === currentBase ? cache.models : []
       }
-      const models = Array.isArray(body?.data)
-        ? body.data
-            .filter((model) => typeof model?.id === "string" && model.id.length > 0)
-            .map((model) => ({ id: model.id, name: typeof model.name === "string" && model.name.length > 0 ? model.name : model.id }))
-        : []
+      const seen = new Set()
+      const models = []
+      for (const model of Array.isArray(body?.data) ? body.data : []) {
+        const id = typeof model?.id === "string" ? model.id : ""
+        if (id.length === 0 || seen.has(id)) continue
+        seen.add(id)
+        models.push({ id, name: typeof model.name === "string" && model.name.length > 0 ? model.name : id, provider })
+      }
       cache = { at: now(), base: currentBase, models }
       return models
     },
-    async resolveModel(_provider, model) {
-      const models = await this.listModels()
+    async resolveModel(provider, model, signal) {
+      if (signal?.aborted === true) throw engineError("engine resolve aborted", "ABORTED")
+      const models = await this.listModels(provider)
       const found = models.find((entry) => entry.id === model)
       if (found === undefined) {
-        throw new Error('engine does not serve model "' + String(model) + '"')
+        throw engineError('engine does not serve model "' + String(model) + '"', "INVALID_REQUEST")
       }
-      return { id: found.id, name: found.name, provider: ENGINE_PROVIDER, contextWindow: 131072, maxTokens: 8192, inputModalities: ["text"] }
+      return modelInfo(provider, found)
     },
-    prepareCall(_provider, model) {
-      const adapter = this
+    prepareCall(provider, model) {
       return {
-        model: { id: model, name: model, provider: ENGINE_PROVIDER, contextWindow: 131072, maxTokens: 8192, inputModalities: ["text"] },
+        model: modelInfo(provider, { id: model, name: model }),
         stream: (options) => (async function* () {
-          if (options?.signal?.aborted === true) throw new Error("engine request aborted")
+          if (options?.signal?.aborted === true) throw engineError("engine request aborted", "ABORTED")
           const { base, headers } = authorized()
           const payload = {
             model,
@@ -229,14 +266,23 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now }
             ...Number.isFinite(options?.maxTokens) ? { max_tokens: options.maxTokens } : {},
             ...Array.isArray(options?.stop) && options.stop.length > 0 ? { stop: options.stop } : {}
           }
-          const response = await doFetch(base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(payload), signal: options?.signal })
+          let response
+          try {
+            response = await doFetch(base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(payload), signal: options?.signal })
+          } catch (error) {
+            if (options?.signal?.aborted === true) throw engineError("engine request aborted", "ABORTED")
+            throw engineError("engine transport failed: " + (error?.message ?? String(error)), "TRANSPORT")
+          }
           const text = await response.text()
-          if (!response.ok) throw new Error("engine chat request failed (" + response.status + "): " + text.slice(0, 240))
+          if (!response.ok) {
+            const code = response.status === 401 || response.status === 403 ? "AUTH" : response.status === 429 ? "RATE_LIMIT" : response.status >= 500 ? "SERVER" : "INVALID_REQUEST"
+            throw engineError("engine chat request failed (" + response.status + "): " + text.slice(0, 240), code)
+          }
           let body
           try {
             body = JSON.parse(text)
           } catch {
-            throw new Error("engine returned a non-JSON chat response")
+            throw engineError("engine returned a non-JSON chat response", "SERVER")
           }
           for (const chunk of toChunks(body)) yield chunk
         })()

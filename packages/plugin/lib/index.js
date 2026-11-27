@@ -130,9 +130,11 @@ export function apply(ctx, config = {}) {
     return { ...snapshot, residents }
   }
   const engineAdapter = createEngineAdapter({ getConnection: () => connection })
+  let engineRegistered = false
   try {
     if (typeof ctx.llm?.registerAdapter === "function") {
       ctx.llm.registerAdapter([localSelectionProvider], engineAdapter)
+      engineRegistered = true
     }
   } catch (error) {
     // A second plugin instance may already own the route; never crash the host.
@@ -145,6 +147,7 @@ export function apply(ctx, config = {}) {
   const mapper = createRouteMapper({
     localProvider,
     localSelectionProvider,
+    localAvailable: () => engineRegistered,
     localProviders: config.localProviders,
     remoteProvider: config.remoteProvider,
     remoteModel: config.remoteModel,
@@ -222,6 +225,7 @@ export function apply(ctx, config = {}) {
   const localProviderIds = new Set(
     [
       localProvider,
+      localSelectionProvider,
       "router",
       ...DEFAULT_LOCAL_PROVIDERS,
       ...(Array.isArray(config.localProviders) ? config.localProviders : [])
@@ -509,6 +513,58 @@ export function apply(ctx, config = {}) {
       webCtx.effect(() => webCtx.webServer.register(policyRoute), "router: /api/router/policy")
     } else {
       webCtx.webServer.register(policyRoute)
+    }
+
+    // Runtime probe used by verification: is the engine provider mounted, and
+    // which models does its adapter currently see on the engine?
+    const engineProviderHandler = async (req, res) => {
+      const rejection = authorize(req)
+      if (rejection === 401 || rejection === 403) {
+        res.writeHead(rejection, { "content-type": "text/plain; charset=utf-8", [AUTH_HEADER]: authLabel() })
+        res.end(rejection === 401 ? "unauthorized" : "forbidden")
+        return
+      }
+      if (req.method !== "GET") {
+        res.writeHead(405, { "content-type": "text/plain; charset=utf-8", allow: "GET", [AUTH_HEADER]: authLabel() })
+        res.end()
+        return
+      }
+      let registered = false
+      try {
+        const providers = await ctx.llm.listProviders()
+        registered = Array.isArray(providers) && providers.some((entry) => (entry?.id ?? entry) === localSelectionProvider)
+      } catch {
+        registered = false
+      }
+      let models = []
+      try {
+        models = await engineAdapter.listModels(localSelectionProvider)
+      } catch {
+        models = []
+      }
+      // Exercise DSH's own catalog validation (provider match, non-empty id/name).
+      let catalogOk = false
+      let runtimeModels = []
+      try {
+        const catalog = await ctx.llm.listModels(localSelectionProvider)
+        catalogOk = Array.isArray(catalog)
+        runtimeModels = catalogOk ? catalog.map((model) => model.id) : []
+      } catch {
+        catalogOk = false
+      }
+      respondJson(res, 200, {
+        provider: localSelectionProvider,
+        registered,
+        catalogOk,
+        models: Array.isArray(models) ? models.map((model) => model.id) : [],
+        runtimeModels
+      })
+    }
+    const engineProviderRoute = { kind: "exact", path: "/api/router/engine-provider", handler: engineProviderHandler }
+    if (typeof webCtx.effect === "function") {
+      webCtx.effect(() => webCtx.webServer.register(engineProviderRoute), "router: /api/router/engine-provider")
+    } else {
+      webCtx.webServer.register(engineProviderRoute)
     }
   }
   if (typeof ctx.inject === "function") {
