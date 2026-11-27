@@ -29,7 +29,7 @@ import {
 export { AUTH_HEADER, createEvidenceAdapter, createRouterRoutes, EVIDENCE_ROUTES, ROUTE_AUTH_LIMITATION } from "./evidence.js"
 
 export const name = "router"
-export const inject = ["tools", "agents"]
+export const inject = ["tools", "agents", "llm"]
 
 export function apply(ctx, config = {}) {
   const runtime = createRouterRuntime(config.policy ?? initialPolicy())
@@ -118,17 +118,53 @@ export function apply(ctx, config = {}) {
   const configuredEndpoint = config.oMLXBaseUrl !== undefined
   const environmentEndpoint =
     process.env.DSH_ROUTER_OMLX_URL !== undefined || process.env.OMLX_BASE_URL !== undefined
-  const remoteModels =
-    Array.isArray(config.remoteModels) && config.remoteModels.length > 0
-      ? config.remoteModels
-      : [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" }]
+  const configuredRemoteModels =
+    Array.isArray(config.remoteModels) && config.remoteModels.length > 0 ? config.remoteModels : null
+  let remoteModels = configuredRemoteModels ?? []
+  const localProviderIds = new Set(
+    [localProvider, ...(Array.isArray(config.localProviders) ? config.localProviders : [])].filter(
+      (p) => typeof p === "string" && p.length > 0
+    )
+  )
+  const pinnedRemoteModel = typeof config.remoteModel === "string" ? config.remoteModel : ""
+  const enumerateRemoteModels = async () => {
+    try {
+      const llm = ctx.llm ?? (typeof ctx.get === "function" ? ctx.get("llm") : undefined)
+      if (llm === undefined || typeof llm.listProviders !== "function") return
+      const providers = llm.listProviders()
+      const discovered = []
+      for (const provider of providers) {
+        if (provider === null || typeof provider !== "object") continue
+        const id = typeof provider.id === "string" ? provider.id : provider
+        if (typeof id !== "string" || localProviderIds.has(id)) continue
+        let models = []
+        try {
+          models = await llm.listModels(id)
+        } catch {
+          continue
+        }
+        for (const model of models) {
+          if (model === null || typeof model !== "object" || typeof model.id !== "string") continue
+          discovered.push({
+            provider: id,
+            model: model.id,
+            role: model.id === pinnedRemoteModel ? "main" : "advisory"
+          })
+        }
+      }
+      if (discovered.length > 0) remoteModels = discovered
+    } catch {
+      // Enumeration is best-effort; config.remoteModels (if set) remains the fallback.
+    }
+  }
+  void enumerateRemoteModels()
   const evidenceAdapter = createEvidenceAdapter({
     runtime,
     backend: { kind: typeof backend.kind === "string" ? backend.kind : "unknown", baseUrl: omlxBaseUrl },
     cache: application.cache,
     now: config.now,
     cacheMaxAgeMs: config.cacheMaxAgeMs,
-    remoteModels,
+    getRemoteModels: () => remoteModels,
     engine: {
       kind: typeof backend.kind === "string" ? backend.kind : "omlx",
       label: "oMLX",

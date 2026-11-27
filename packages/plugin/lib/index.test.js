@@ -71,7 +71,7 @@ test("host plugin: registers three tools and the five route-application hooks", 
   applyPlugin(ctx)
 
   assert.equal(name, "router")
-  assert.deepEqual(inject, ["tools", "agents"])
+  assert.deepEqual(inject, ["tools", "agents", "llm"])
   assert.deepEqual(
     tools.map((tool) => tool.name),
     ["router_policy", "router_ledger", "router_route"]

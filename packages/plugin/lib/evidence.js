@@ -86,7 +86,9 @@ export function createEvidenceAdapter(options = {}) {
   const engineInfo = isRecord(options.engine) ? options.engine : {}
   const getConnection = typeof options.getConnection === "function" ? options.getConnection : null
   const probe = typeof options.probe === "function" ? options.probe : null
-  const remoteModels = normalizeRemoteModels(options.remoteModels)
+  const getRemoteModels = typeof options.getRemoteModels === "function" ? options.getRemoteModels : null
+  const remoteModels = () =>
+    normalizeRemoteModels(getRemoteModels !== null ? getRemoteModels() : options.remoteModels)
 
   const at = () => {
     const value = now()
@@ -246,7 +248,7 @@ export function createEvidenceAdapter(options = {}) {
               preferred: id === snapshot.preferredModel,
               selected: id === selectedModel
             })),
-      remoteModels,
+      remoteModels: remoteModels(),
       kpis:
         snapshot === null
           ? null
