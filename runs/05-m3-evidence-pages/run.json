@@ -1325,7 +1325,8 @@
     "Second cause (stream idle timeout) patched in desktop profile; route-mapper live verified. S6 closed.",
     "REV-02 APPROVE; record cleanups N1/N2/N3 applied. Run 05 in Review awaiting Erik approval.",
     "S5 summary done; S7 independent review APPROVE; awaiting Erik approval.",
-    "Erik design review FAIL (4 comments): remove page titles; make rows interactive; Models empty live. Design gate reopened."
+    "Erik design review FAIL (4 comments): remove page titles; make rows interactive; Models empty live. Design gate reopened.",
+    "Design review findings repaired: titles removed (Paper+code), remote-policy guard added (Models shows remote without OMLX key), rows interactive, client rebuilt (184/184)."
   ],
   "stateMachines": [
     {
@@ -1414,14 +1415,22 @@
       ]
     },
     "designReview": {
-      "status": "revise",
+      "status": "repaired",
       "reviewer": "Erik",
       "findings": [
         "no page titles anywhere (nav bar indicates page)",
         "models rows must be interactive/clickable to verify",
         "current Models page is empty (no local, no remote)"
       ],
-      "at": "2026-11-28"
+      "at": "2026-11-28",
+      "fixes": [
+        "removed all page titles (code + Paper)",
+        "Models-empty guard: remote policy rows render even without telemetry (partial state)",
+        "rows are interactive buttons with selection; previously hidden by empty state",
+        "client bundle rebuilt"
+      ],
+      "commit": "97bb8c2",
+      "reReview": "pending"
     }
   },
   "blockers": [
