@@ -626,7 +626,7 @@
     {
       "id": "E-08-21",
       "kind": "commit",
-      "value": "mainModel chip editor is a model menu from /api/router/models; 409 dispatches router:policy-save-failed and the page re-mounts with an error note; 231/231"
+      "value": "mainModel chip editor is a model menu from /api/router/models; 409 dispatches router:policy-save-failed and the page re-mounts with an error note; 230/230"
     }
   ],
   "notes": [
