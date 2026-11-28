@@ -115,7 +115,8 @@ remove Review or Verification.
 5. **Evidence & sync** — tests, UI captures, U-IDs, SYNC rows, receipts.
 6. **Summary & decisions** — what changed, deviations, waivers, follow-ups.
 7. **Verification** — typecheck/build, tests, Story/Scene, domain Story, manual,
-   review bundle.
+   DevTools session for Effect UI behavior (session id, `get_state` → `dispatch` →
+   `diff_state`, cross-check), review bundle.
 8. **Review & closeout** — independent review, audit, repair, closeout, freeze.
 
 Later gates cannot be checked while an earlier gate has no artifact, except a
@@ -385,6 +386,10 @@ A reviewer who has not seen the real UI has not reviewed a UI run.
 - Compare the live screen against the named Paper screen (D1 and D4 for this
   run), not against a preview harness.
 - Record the Paper node IDs, capture paths, and what was compared in R6/S7.
+- For any page built on Effect UI, also attach the DevTools session record from
+  §18: session id, instance path, `get_state` before, the dispatched message, the
+  `diff_state`, and the cross-check. A layout capture shows what it looks like; the
+  log shows what it did. Both are required when the run changes behavior.
 - Code, tests, a static screenshot, a preview build, or "it looks right" do not
   satisfy the UI review. Missing live UI review invalidates the approval.
 - A reviewer approval invalidated for this reason is recorded as invalid, not
@@ -525,6 +530,35 @@ Verification is owned by a dedicated verifier subagent, not the author:
 - Record verifier name, instance, commands, result, evidence and failures in R6b/R2c.
 - Unit tests alone are not verification. A verifier that cannot reach the plugin
   surface reports that as a failed verification; the run stays in Review.
+
+### DevTools MCP is part of verification
+
+Effect UI pages publish their message log to `@effect/ui-devtools`, and an agent
+reads and drives it over MCP. Every run that ships or changes an Effect UI page
+verifies with it — screenshots and DOM checks alone are not enough, because they
+cannot show state or the Command chain:
+
+1. Start the server **before** the harness or the session that will be inspected:
+   `node node_modules/@effect/ui-devtools/dist/node/internal/bin.js --port 4774 --dispatch`.
+   A server started afterwards reads as disconnected, and DSH does not reconnect.
+2. Boot the run's throwaway instance and open the page with
+   `localStorage.routerDevtools = "1"` (or `?devtools=1` on a direct load).
+3. Prove the wiring: `list_sessions` reports the page as connected and
+   controllable, and `/log` carried `SessionStarted` then `Mounted`.
+4. Prove the behavior: `get_state`, `dispatch` a message the run is about, `wait`,
+   then `diff_state`; cross-check the effect outside the log (an API read, or a
+   capture of the rendered result). A dispatch runs `update` **and the real
+   Commands**, which is the point.
+5. Record in R2c/R6b: session id, instance path, the entry seqs, the message
+   dispatched, the diff, and the cross-check. Captures remain required for
+   layout; the log is what proves state and causality.
+
+Isolate with a separate `dsh` on its own port: `DSH_ROUTER_DATA_DIR` does not
+isolate the policy, which is an in-memory `Ref`. Driving a page writes real data.
+
+The plumbing is documented in `docs/DEVTOOLS.md`; `scripts/devtools-mcp-call.mjs`
+calls any tool from a shell, and the `scripts/devtools-*probe.mjs` files isolate
+the mount, the fanout and the page when the sink itself is in question.
 
 ## 19. Agent teams and model routes
 
