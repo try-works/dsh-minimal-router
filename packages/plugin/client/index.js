@@ -47119,437 +47119,6 @@ var runForEach2 = /* @__PURE__ */ dual(2, (self, f) => runForEach(self.channel, 
   });
 }));
 
-// vendor/effect/dist/socket/Socket.js
-var TypeId43 = "~effect/socket/Socket";
-var Socket = /* @__PURE__ */ Service("effect/socket/Socket");
-var make28 = (options) => Socket.of({
-  [TypeId43]: TypeId43,
-  reader: options.reader,
-  writer: options.writer
-});
-var encoder5 = /* @__PURE__ */ new TextEncoder();
-var readerString = (self, encoding) => map7(self.reader, ({
-  pull
-}) => {
-  const decoder5 = new TextDecoder(encoding);
-  const streamOptions = {
-    stream: true
-  };
-  let needsFlush = false;
-  return map7(pull, (chunk) => {
-    const out = new Array(chunk.length);
-    for (let i = 0; i < chunk.length; i++) {
-      const item = chunk[i];
-      if (typeof item === "string") {
-        out[i] = needsFlush ? decoder5.decode() + item : item;
-        needsFlush = false;
-      } else {
-        out[i] = decoder5.decode(item, streamOptions);
-        needsFlush = true;
-      }
-    }
-    return out;
-  }).pipe(catch_3((error) => {
-    if (needsFlush && error.reason._tag === "SocketCloseError" && error.reason.code === 1e3) {
-      needsFlush = false;
-      const last = decoder5.decode();
-      if (last.length > 0) return succeed6([last]);
-    }
-    return fail6(error);
-  }));
-});
-var CloseEventTypeId = "~effect/socket/Socket/CloseEvent";
-var CloseEvent = class {
-  /**
-   * Marks this value as a socket close event for runtime guards.
-   *
-   * @stability unstable
-   * @since 4.0.0
-   */
-  [CloseEventTypeId];
-  code;
-  reason;
-  constructor(code = 1e3, reason) {
-    this[CloseEventTypeId] = CloseEventTypeId;
-    this.code = code;
-    this.reason = reason;
-  }
-  /**
-   * Formats the close code and optional reason for display.
-   *
-   * @stability unstable
-   * @since 4.0.0
-   */
-  toString() {
-    return this.reason ? `${this.code}: ${this.reason}` : `${this.code}`;
-  }
-};
-var isCloseEvent = (u) => hasProperty(u, CloseEventTypeId);
-var SocketErrorTypeId = "~effect/socket/Socket/SocketError";
-var isSocketError = (u) => hasProperty(u, SocketErrorTypeId);
-var SocketReadError = class extends (/* @__PURE__ */ Error4("effect/socket/Socket/SocketReadError")({
-  _tag: /* @__PURE__ */ tag("SocketReadError"),
-  cause: /* @__PURE__ */ Defect()
-})) {
-  /**
-   * Default message used for socket read failures.
-   *
-   * @stability unstable
-   * @since 4.0.0
-   */
-  message = `An error occurred during Read`;
-};
-var SocketWriteError = class extends (/* @__PURE__ */ Error4("effect/socket/Socket/SocketWriteError")({
-  _tag: /* @__PURE__ */ tag("SocketWriteError"),
-  cause: /* @__PURE__ */ Defect()
-})) {
-  /**
-   * Default message used for socket write failures.
-   *
-   * @stability unstable
-   * @since 4.0.0
-   */
-  message = `An error occurred during Write`;
-};
-var SocketOpenError = class extends (/* @__PURE__ */ Error4("effect/socket/Socket/SocketOpenError")({
-  _tag: /* @__PURE__ */ tag("SocketOpenError"),
-  kind: /* @__PURE__ */ Literals(["Unknown", "Timeout"]),
-  cause: /* @__PURE__ */ Defect()
-})) {
-  /**
-   * Formats timeout and unknown open failures for display.
-   *
-   * @stability unstable
-   * @since 4.0.0
-   */
-  get message() {
-    return this.kind === "Timeout" ? `timeout waiting for "open"` : `An error occurred during Open`;
-  }
-};
-var SocketUpgradeError = class _SocketUpgradeError extends (/* @__PURE__ */ Error4("effect/socket/Socket/SocketUpgradeError")({
-  _tag: /* @__PURE__ */ tag("SocketUpgradeError"),
-  cause: /* @__PURE__ */ optional2(/* @__PURE__ */ Defect())
-})) {
-  /**
-   * An upgrade implementation for transports that cannot wrap the connection
-   * with TLS.
-   *
-   * @stability unstable
-   * @since 4.0.0
-   */
-  static unsupported = () => fail6(new SocketError({
-    reason: new _SocketUpgradeError({})
-  }));
-  get message() {
-    return this.cause === void 0 ? `Socket does not support TLS upgrade` : `An error occurred during TLS upgrade`;
-  }
-};
-var SocketCloseError = class extends (/* @__PURE__ */ Error4("effect/socket/Socket/SocketCloseError")({
-  _tag: /* @__PURE__ */ tag("SocketCloseError"),
-  code: Int,
-  closeReason: /* @__PURE__ */ optional2(String6)
-})) {
-  get message() {
-    if (this.closeReason) {
-      return `${this.code}: ${this.closeReason}`;
-    }
-    return `${this.code}`;
-  }
-};
-var SocketErrorReason = /* @__PURE__ */ Union2([SocketReadError, SocketWriteError, SocketOpenError, SocketUpgradeError, SocketCloseError]);
-var SocketError = class extends (/* @__PURE__ */ TaggedError3(SocketErrorTypeId)("SocketError", {
-  _tag: /* @__PURE__ */ tag("SocketError"),
-  reason: SocketErrorReason
-})) {
-  // @effect-diagnostics-next-line overriddenSchemaConstructor:off
-  constructor(props) {
-    if ("cause" in props.reason) {
-      super({
-        ...props,
-        cause: props.reason.cause
-      });
-    } else {
-      super(props);
-    }
-  }
-  /**
-   * Marks this value as a socket error wrapper for runtime guards.
-   *
-   * @stability unstable
-   * @since 4.0.0
-   */
-  [SocketErrorTypeId] = SocketErrorTypeId;
-  /**
-   * Returns `true` when the value is a `SocketError`.
-   *
-   * @stability unstable
-   * @since 4.0.0
-   */
-  static is(u) {
-    return isSocketError(u);
-  }
-  message = this.reason.message;
-};
-var closeError = (code, closeReason) => new SocketError({
-  reason: new SocketCloseError({
-    code,
-    closeReason
-  })
-});
-var WebSocketConstructor = class extends (/* @__PURE__ */ Service()("@effect/platform/Socket/WebSocketConstructor")) {
-};
-var layerWebSocketConstructorGlobal = /* @__PURE__ */ succeed5(WebSocketConstructor)((url, options) => {
-  if (options !== void 0 && typeof options !== "string" && !Array.isArray(options)) {
-    throw new TypeError("WebSocket client options are not supported by the global WebSocket constructor");
-  }
-  return new globalThis.WebSocket(url, options);
-});
-var makeWebSocket = (url, options) => WebSocketConstructor.use((makeWs) => fromWebSocket(acquireRelease2((typeof url === "string" ? succeed6(url) : url).pipe(map7((url2) => makeWs(url2, options?.headers === void 0 ? options?.protocols : {
-  protocols: options.protocols,
-  headers: options.headers
-}))), (ws) => sync3(() => ws.close(1e3))), options));
-var isPausable = (ws) => "pause" in ws && typeof ws.pause === "function";
-var fromWebSocket = (acquire, options) => withFiber2((fiber4) => {
-  let currentWS;
-  let terminalError;
-  const latch = makeUnsafe9(false);
-  const acquireContext = fiber4.context;
-  const disableReconnects = options?.disableReconnects === true;
-  const terminate = disableReconnects ? (error) => {
-    terminalError ??= error;
-    latch.openUnsafe();
-  } : () => latch.closeUnsafe();
-  const connect3 = gen2(function* () {
-    const scope5 = yield* scope2;
-    const ws = yield* provide(acquire, scope5);
-    if ("binaryType" in ws) {
-      ;
-      ws.binaryType = "arraybuffer";
-    }
-    const pausable = isPausable(ws);
-    const highWaterMark = options?.highWaterMark ?? (pausable ? defaultHighWaterMark : void 0);
-    let open5 = ws.readyState === 1;
-    let paused = pausable && "isPaused" in ws && ws.isPaused === true;
-    let buffer3 = [];
-    let bufferSize = 0;
-    let overflowed = false;
-    let error;
-    let waiter;
-    let openWaiter;
-    function pauseWebSocket() {
-      if (!pausable || paused) return;
-      ws.pause();
-      paused = true;
-    }
-    function resumeWebSocket() {
-      if (!pausable || !paused) return;
-      ws.resume();
-      paused = false;
-    }
-    function takeBuffer() {
-      const chunk = buffer3;
-      buffer3 = [];
-      bufferSize = 0;
-      if (error === void 0) resumeWebSocket();
-      return chunk;
-    }
-    function deliver() {
-      if (waiter === void 0 || buffer3.length === 0) return;
-      const resume = waiter;
-      waiter = void 0;
-      resume(succeed6(takeBuffer()));
-    }
-    function push2(data) {
-      if (overflowed) return;
-      buffer3.push(data);
-      if (highWaterMark !== void 0) {
-        bufferSize += (typeof data === "string" ? encoder5.encode(data).byteLength : data.byteLength) || 1;
-      }
-      if (waiter !== void 0) deliver();
-      if (pausable && bufferSize >= highWaterMark) {
-        pauseWebSocket();
-      } else if (!pausable && bufferSize > highWaterMark) {
-        overflow2();
-      }
-    }
-    function overflow2() {
-      overflowed = true;
-      fail24(new SocketError({
-        reason: new SocketReadError({
-          cause: new Error(`Socket highWaterMark of ${highWaterMark} bytes exceeded`)
-        })
-      }));
-      try {
-        ws.close(1008, "Inbound message buffer limit exceeded");
-      } catch {
-        ws.close();
-      }
-    }
-    function fail24(err) {
-      if (error === void 0) error = err;
-      if (openWaiter !== void 0) {
-        const {
-          cleanup,
-          resume
-        } = openWaiter;
-        openWaiter = void 0;
-        cleanup();
-        resume(fail6(error));
-      }
-      if (waiter !== void 0) {
-        const resume = waiter;
-        waiter = void 0;
-        resume(buffer3.length > 0 ? succeed6(takeBuffer()) : fail6(error));
-      }
-    }
-    function onMessage(event) {
-      const data = event.data;
-      if (typeof Blob !== "undefined" && data instanceof Blob) {
-        data.arrayBuffer().then((buf) => push2(new Uint8Array(buf)), (cause2) => {
-          fail24(new SocketError({
-            reason: new SocketReadError({
-              cause: cause2
-            })
-          }));
-        });
-        return;
-      }
-      push2(data instanceof ArrayBuffer ? new Uint8Array(data) : data);
-    }
-    function onError7(event) {
-      fail24(new SocketError({
-        reason: open5 ? new SocketReadError({
-          cause: event
-        }) : new SocketOpenError({
-          kind: "Unknown",
-          cause: event
-        })
-      }));
-    }
-    function onClose(event) {
-      fail24(closeError(typeof event.code === "number" ? event.code : 1006, event.reason));
-    }
-    ws.addEventListener("message", onMessage);
-    ws.addEventListener("error", onError7, {
-      once: true
-    });
-    ws.addEventListener("close", onClose, {
-      once: true
-    });
-    yield* addFinalizer2(scope5, sync3(() => {
-      fail24(closeError(1006));
-      ws.removeEventListener("message", onMessage);
-      ws.addEventListener("error", constVoid);
-      ws.removeEventListener("error", onError7);
-      ws.removeEventListener("close", onClose);
-      if (pausable) {
-        try {
-          resumeWebSocket();
-        } catch {
-        }
-      }
-      currentWS = void 0;
-      terminate(error);
-    }));
-    if (terminalError !== void 0) return yield* fail6(terminalError);
-    if (ws.readyState >= 2) {
-      return yield* fail6(error ?? closeError(1006));
-    }
-    if (!open5) {
-      yield* callback2((resume) => {
-        const onOpen = () => {
-          if (openWaiter?.resume !== resume) return;
-          openWaiter = void 0;
-          ws.removeEventListener("open", onOpen);
-          resume(void_3);
-        };
-        const cleanup = () => ws.removeEventListener("open", onOpen);
-        openWaiter = {
-          resume,
-          cleanup
-        };
-        ws.addEventListener("open", onOpen, {
-          once: true
-        });
-        return sync3(() => {
-          if (openWaiter?.resume === resume) openWaiter = void 0;
-          cleanup();
-        });
-      }).pipe(timeoutOrElse2({
-        duration: options?.openTimeout ?? 1e4,
-        orElse: () => fail6(new SocketError({
-          reason: new SocketOpenError({
-            kind: "Timeout",
-            cause: new Error('timeout waiting for "open"')
-          })
-        }))
-      }));
-      open5 = true;
-    }
-    if (terminalError !== void 0) return yield* fail6(terminalError);
-    if (error === void 0 && bufferSize < highWaterMark) resumeWebSocket();
-    currentWS = ws;
-    latch.openUnsafe();
-    return {
-      pull: callback2((resume) => {
-        if (buffer3.length > 0) return resume(succeed6(takeBuffer()));
-        if (error !== void 0) return resume(fail6(error));
-        waiter = resume;
-        return sync3(() => {
-          if (waiter === resume) waiter = void 0;
-        });
-      }),
-      upgrade: SocketUpgradeError.unsupported
-    };
-  }).pipe(updateContext2((input) => merge(acquireContext, input)));
-  const reader = disableReconnects ? suspend3(() => terminalError !== void 0 ? fail6(terminalError) : tapError3(connect3, (error) => sync3(() => terminate(error)))) : connect3;
-  const write2 = (chunk) => suspend3(() => {
-    if (terminalError !== void 0) return fail6(terminalError);
-    const ws = currentWS;
-    if (ws === void 0) return latch.whenOpen(write2(chunk));
-    try {
-      if (isCloseEvent(chunk)) {
-        ws.close(chunk.code, chunk.reason);
-      } else {
-        ws.send(chunk);
-      }
-      return void_3;
-    } catch (cause2) {
-      return fail6(new SocketError({
-        reason: new SocketWriteError({
-          cause: cause2
-        })
-      }));
-    }
-  });
-  const writeAll = (chunks) => suspend3(() => {
-    if (terminalError !== void 0) return fail6(terminalError);
-    const ws = currentWS;
-    if (ws === void 0) return latch.whenOpen(writeAll(chunks));
-    try {
-      for (let i = 0; i < chunks.length; i++) {
-        ws.send(chunks[i]);
-      }
-      return void_3;
-    } catch (cause2) {
-      return fail6(new SocketError({
-        reason: new SocketWriteError({
-          cause: cause2
-        })
-      }));
-    }
-  });
-  const writer = succeed6({
-    write: write2,
-    writeAll
-  });
-  return succeed6(make28({
-    reader,
-    writer
-  }));
-});
-var defaultHighWaterMark = 64 * 1024;
-
 // vendor/effect-ui/dist/html/BrowserHost.js
 var BrowserHost_exports = {};
 __export(BrowserHost_exports, {
@@ -47569,7 +47138,7 @@ __export(Command_exports, {
   DefinitionTypeId: () => DefinitionTypeId,
   ServerCommandIssued: () => ServerCommandIssued,
   Service: () => Service2,
-  TypeId: () => TypeId48,
+  TypeId: () => TypeId47,
   UnmatchedTypeId: () => UnmatchedTypeId,
   afterRefetch: () => afterRefetch,
   as: () => as3,
@@ -47579,7 +47148,7 @@ __export(Command_exports, {
   isCommand: () => isCommand,
   isDefinition: () => isDefinition,
   isUnmatched: () => isUnmatched,
-  make: () => make30,
+  make: () => make29,
   map: () => map13,
   match: () => match8,
   nameOf: () => nameOf
@@ -47633,7 +47202,7 @@ var replace = (from, to) => {
   ;
   (replaced ??= /* @__PURE__ */ new WeakMap()).set(to, from);
 };
-var make29 = (component3, options, alive, owner4) => {
+var make28 = (component3, options, alive, owner4) => {
   const {
     onEmit
   } = options;
@@ -47662,7 +47231,7 @@ var compose3 = (owner4, component3, options) => {
   }
   return {
     [ComposedTypeId]: ComposedTypeId,
-    child: make29(component3, options, void 0, owner4),
+    child: make28(component3, options, void 0, owner4),
     parts: options.parts
   };
 };
@@ -47685,11 +47254,11 @@ var expand = (result4, content, failed4) => {
 var ignore4 = () => void 0;
 
 // vendor/effect-ui/dist/Feature.js
-var TypeId44 = "~@effect/ui/Feature";
+var TypeId43 = "~@effect/ui/Feature";
 
 // vendor/effect-ui/dist/internal/lazy.js
-var TypeId45 = "~@effect/ui/Component/Lazy";
-var isLazy = (u) => hasProperty(u, TypeId45);
+var TypeId44 = "~@effect/ui/Component/Lazy";
+var isLazy = (u) => hasProperty(u, TypeId44);
 var stateOf = (lazy) => lazy.state;
 var componentOf = (component3) => {
   if (!isLazy(component3)) return component3;
@@ -47706,7 +47275,7 @@ var unwatch = (rec) => {
 var childName = (component3) => {
   const definition = component3.definition;
   if (definition !== void 0) return definition.name;
-  return (TypeId44 in component3 ? component3[TypeId44] : component3[TypeId45]).name;
+  return (TypeId43 in component3 ? component3[TypeId43] : component3[TypeId44]).name;
 };
 var segment = (view2) => segmentOf(view2.component, view2.key);
 var segmentOf = (component3, key5) => escapeName(childName(component3)) + "[" + escapeKey(key5) + "]";
@@ -47912,10 +47481,10 @@ var checkDeclarer = (inst, view2) => {
 };
 
 // vendor/effect/dist/reactivity/AsyncResult.js
-var TypeId46 = "~effect/reactivity/AsyncResult";
-var isAsyncResult = (u) => hasProperty(u, TypeId46);
+var TypeId45 = "~effect/reactivity/AsyncResult";
+var isAsyncResult = (u) => hasProperty(u, TypeId45);
 var ResultProto = {
-  [TypeId46]: {
+  [TypeId45]: {
     E: identity,
     A: identity
   },
@@ -49364,7 +48933,7 @@ var mountChild = (owner4, rec, fresh2) => {
   if (lazy) component3 = component3["~load"](owner4, rec, at) ?? component3;
   if (lazy && component3 === view2.component) {
     held4 = loadingIn(owner4, view2, component3["~cause"](), (fallback2) => create(owner4, fallback2));
-  } else if (TypeId44 in component3) {
+  } else if (TypeId43 in component3) {
     const ctx = env.ctx;
     if (ctx === void 0) {
       if (dev2) checkFallback(owner4.path, view2);
@@ -49401,7 +48970,7 @@ var settle = (owner4, rec, at) => {
   const outer = slot;
   slot = at;
   try {
-    if (owner4.env.ctx === void 0 && TypeId44 in rec.v.component) {
+    if (owner4.env.ctx === void 0 && TypeId43 in rec.v.component) {
       rec.kids[0] = inFallback(owner4, () => patch(owner4, old, fallbackOf(owner4, rec.v, owner4.env.cause)));
       return;
     }
@@ -49933,11 +49502,11 @@ var defer = (tree, f) => {
 };
 
 // vendor/effect-ui/dist/internal/noop.js
-var TypeId47 = "~@effect/ui/Component/Noop";
+var TypeId46 = "~@effect/ui/Component/Noop";
 var noop = /* @__PURE__ */ Object.freeze({
-  [TypeId47]: TypeId47
+  [TypeId46]: TypeId46
 });
-var isNoop = (u) => hasProperty(u, TypeId47) && u[TypeId47] === TypeId47;
+var isNoop = (u) => hasProperty(u, TypeId46) && u[TypeId46] === TypeId46;
 
 // vendor/effect-ui/dist/internal/queryCore.js
 var loaded;
@@ -50576,7 +50145,7 @@ var interrupted = (inst, run11, reason) => {
 };
 
 // vendor/effect-ui/dist/Command.js
-var TypeId48 = "~@effect/ui/Command";
+var TypeId47 = "~@effect/ui/Command";
 var DefinitionTypeId = "~@effect/ui/Command/Definition";
 var UnmatchedTypeId = "~@effect/ui/Command/Unmatched";
 var identity2 = (result4) => result4;
@@ -50595,12 +50164,12 @@ function run3(inst, seq, index2) {
   }, cleanupFailed);
 }
 var Proto8 = {
-  [TypeId48]: variance2,
+  [TypeId47]: variance2,
   pipe: pipe2,
   "~run": run3
 };
 var UnmatchedProto = {
-  [TypeId48]: variance2,
+  [TypeId47]: variance2,
   pipe: pipe2,
   "~run": run3,
   [UnmatchedTypeId]: {
@@ -50689,12 +50258,12 @@ var define = (name4, options, unmatched3, issue3) => {
     }
   };
 };
-var isCommand = (u) => hasProperty(u, TypeId48);
+var isCommand = (u) => hasProperty(u, TypeId47);
 var isUnmatched = (u) => hasProperty(u, UnmatchedTypeId);
 var isDefinition = (u) => hasProperty(u, DefinitionTypeId);
 var nameOf = (definition) => isKey(definition) ? definition.key : definition.name;
 var groupKeyOf = (definition, group) => group === void 0 ? void 0 : definition["~group"](group)?.key;
-var make30 = (name4, options, run11) => ({
+var make29 = (name4, options, run11) => ({
   name: name4,
   ...define(name4, options, false, (args3) => ({
     service: void 0,
@@ -51760,7 +51329,7 @@ var applyFields = (self, fields2) => {
 var evolve = /* @__PURE__ */ dual(2, applyFields);
 
 // vendor/effect-ui/dist/Component.js
-var TypeId49 = "~@effect/ui/Component";
+var TypeId48 = "~@effect/ui/Component";
 var StepTypeId = "~@effect/ui/Component/Step";
 var StepProto = {
   [StepTypeId]: StepTypeId,
@@ -51886,9 +51455,9 @@ var toNext = (result4) => isStep(result4) ? {
   events: noEffects
 };
 var HeadlessTypeId = "~@effect/ui/Component/Headless";
-var isComponent = (u) => hasProperty(u, TypeId49);
+var isComponent = (u) => hasProperty(u, TypeId48);
 var Proto9 = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Object.create(Function.prototype), {
-  [TypeId49]: {
+  [TypeId48]: {
     _Props: (_) => _,
     _Events: (_) => _,
     _R: (_) => _,
@@ -51949,7 +51518,7 @@ var HeadlessProto = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Object.create(
 });
 var makeComponent = (proto, fields2) => {
   const keeps = proto === Proto9;
-  const component3 = (h3, options) => make29(component3, options, keeps ? h3["~alive"] : void 0);
+  const component3 = (h3, options) => make28(component3, options, keeps ? h3["~alive"] : void 0);
   Object.setPrototypeOf(component3, proto);
   for (const key5 of Object.keys(fields2)) {
     Object.defineProperty(component3, key5, {
@@ -52300,7 +51869,7 @@ var savedResults = (component3, results3) => {
     ...unsaved
   } : results3;
 };
-var make31 = (options) => {
+var make30 = (options) => {
   const {
     entry,
     onAsyncEncode,
@@ -52791,7 +52360,7 @@ var open = (component3, container) => {
   let restoring4 = claimed2?.data;
   let warnings = [];
   let instance;
-  const restore3 = make31({
+  const restore3 = make30({
     rootPath: path,
     entry: () => restoring4,
     restore: (at) => {
@@ -52945,7 +52514,7 @@ var Running = class {
     if (!this.starting) flush(tree);
   }
 };
-var make32 = (start6) => (tree) => new Running(tree, start6);
+var make31 = (start6) => (tree) => new Running(tree, start6);
 
 // vendor/effect-ui/dist/internal/runtime.js
 var noCommands = [];
@@ -54089,7 +53658,7 @@ var titleOnly = (document2, warn4) => {
   };
 };
 var shared2 = /* @__PURE__ */ new WeakMap();
-var make34 = (document2, warn4) => {
+var make33 = (document2, warn4) => {
   let entry = shared2.get(document2);
   if (entry === void 0) {
     entry = {
@@ -54483,7 +54052,7 @@ var mediaQueriesOf = (document2) => {
     }
   };
 };
-var make35 = (document2, htmlHost3, held4) => suspend3(() => {
+var make34 = (document2, htmlHost3, held4) => suspend3(() => {
   const signal = signals(document2);
   const context6 = make3(Host2, htmlHost3).pipe(add(Visibility, signal.visibility), add(Connectivity, signal.connectivity), add(GlobalEvents, globalEventsOf(document2, held4)), add(AnimationFrames, framesOf(document2)), add(MediaQueries, mediaQueriesOf(document2)), add(Images, {
     load: (source) => loader(document2, source)
@@ -54970,7 +54539,7 @@ var makeHost = (container, options) => {
     forms.add(node);
     listen3("submit");
   };
-  const sync13 = options.head ? make34(document2, options.warn) : void 0;
+  const sync13 = options.head ? make33(document2, options.warn) : void 0;
   const start6 = (update2, types) => {
     if (typeof document2.startViewTransition !== "function" || view2?.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true) return update2();
     let ran = false;
@@ -55171,7 +54740,7 @@ var makeHost = (container, options) => {
       }
     },
     head: sync13 === void 0 ? void 0 : (head4) => sync13.sync(head4),
-    transitions: make32(start6),
+    transitions: make31(start6),
     dispose() {
       transition?.skipTransition();
       transition = void 0;
@@ -55238,7 +54807,7 @@ var build2 = (document2, options) => {
     controlled,
     runsMounts: true,
     commit: () => bare?.commit?.(),
-    head: (head4) => (sync13 ??= make34(document2, warn4)).sync(head4),
+    head: (head4) => (sync13 ??= make33(document2, warn4)).sync(head4),
     dispose: () => {
       sync13?.release();
       sync13 = void 0;
@@ -55325,7 +54894,7 @@ var layer2 = (options) => effectContext(gen2(function* () {
     held: held4
   } = build2(document2);
   yield* addFinalizer3(() => sync3(host.dispose));
-  return add(yield* make35(document2, htmlHost, held4), Renderer2, {
+  return add(yield* make34(document2, htmlHost, held4), Renderer2, {
     host
   });
 }));
@@ -55341,7 +54910,7 @@ var mountRoot = (component3, props, container, options, hydrate2) => gen2(functi
     hold: hold3
   } = build2(container.ownerDocument);
   yield* addFinalizer3(() => sync3(host.dispose));
-  const context6 = add(yield* make35(container.ownerDocument, htmlHost, held4), Renderer2, {
+  const context6 = add(yield* make34(container.ownerDocument, htmlHost, held4), Renderer2, {
     host
   });
   const outer = yield* context3();
@@ -56793,11 +56362,11 @@ var Prototype4 = (options) => makePrimitiveProto2({
 });
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Equivalence.js
-var make36 = (isEquivalent) => (self, that) => self === that || isEquivalent(self, that);
+var make35 = (isEquivalent) => (self, that) => self === that || isEquivalent(self, that);
 var isStrictEquivalent2 = (x, y) => x === y;
 var strictEqual2 = () => isStrictEquivalent2;
 function Array_2(item) {
-  return make36((self, that) => {
+  return make35((self, that) => {
     if (self.length !== that.length) return false;
     for (let i = 0; i < self.length; i++) {
       if (!item(self[i], that[i])) return false;
@@ -56807,9 +56376,9 @@ function Array_2(item) {
 }
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/internal/option.js
-var TypeId50 = "~effect/Option";
+var TypeId49 = "~effect/Option";
 var CommonProto3 = {
-  [TypeId50]: {
+  [TypeId49]: {
     _A: (_) => _
   },
   ...PipeInspectableProto2,
@@ -56862,7 +56431,7 @@ var NoneProto2 = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Object.create(Com
     };
   }
 });
-var isOption3 = (input) => hasProperty2(input, TypeId50);
+var isOption3 = (input) => hasProperty2(input, TypeId49);
 var isNone3 = (fa) => fa._tag === "None";
 var isSome3 = (fa) => fa._tag === "Some";
 var none7 = /* @__PURE__ */ Object.create(NoneProto2);
@@ -56873,9 +56442,9 @@ SomeImpl2.prototype = SomeProto2;
 var some5 = (value4) => new SomeImpl2(value4);
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/internal/result.js
-var TypeId51 = "~effect/Result";
+var TypeId50 = "~effect/Result";
 var CommonProto4 = {
-  [TypeId51]: {
+  [TypeId50]: {
     /* v8 ignore next 2 */
     _A: (_) => _,
     _E: (_) => _
@@ -56925,7 +56494,7 @@ var FailureProto2 = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Object.create(
     };
   }
 });
-var isResult3 = (input) => hasProperty2(input, TypeId51);
+var isResult3 = (input) => hasProperty2(input, TypeId50);
 var isFailure6 = (result4) => result4._tag === "Failure";
 var isSuccess6 = (result4) => result4._tag === "Success";
 var FailureImpl2 = function(failure5) {
@@ -56940,16 +56509,16 @@ SuccessImpl2.prototype = SuccessProto2;
 var succeed10 = (success) => new SuccessImpl2(success);
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Order.js
-function make37(compare3) {
+function make36(compare3) {
   return (self, that) => self === that ? 0 : compare3(self, that);
 }
-var Number7 = /* @__PURE__ */ make37((self, that) => {
+var Number7 = /* @__PURE__ */ make36((self, that) => {
   if (globalThis.Number.isNaN(self) && globalThis.Number.isNaN(that)) return 0;
   if (globalThis.Number.isNaN(self)) return -1;
   if (globalThis.Number.isNaN(that)) return 1;
   return self < that ? -1 : 1;
 });
-var mapInput2 = /* @__PURE__ */ dual2(2, (self, f) => make37((b1, b2) => self(f(b1), f(b2))));
+var mapInput2 = /* @__PURE__ */ dual2(2, (self, f) => make36((b1, b2) => self(f(b1), f(b2))));
 var isGreaterThan5 = (O) => dual2(2, (self, that) => O(self, that) === 1);
 var min6 = (O) => dual2(2, (self, that) => self === that || O(self, that) < 1 ? self : that);
 
@@ -57008,7 +56577,7 @@ var ServiceProto2 = {
     return self;
   },
   context(self) {
-    return make38(this, self);
+    return make37(this, self);
   },
   use(f) {
     return withFiber3((fiber4) => f(get6(fiber4.context, this)));
@@ -57019,7 +56588,7 @@ var ServiceProto2 = {
 };
 var cacheKeys2 = /* @__PURE__ */ new Set();
 var ReferenceTypeId2 = "~effect/Context/Reference";
-var TypeId52 = "~effect/Context";
+var TypeId51 = "~effect/Context";
 var FlattenAfterBaseHits2 = 8;
 var makeImpl3 = (cacheRoot, base2, overlay, depth, maxDepth) => {
   const self = Object.create(Proto10);
@@ -57073,7 +56642,7 @@ var Proto10 = {
     return flatten6(this);
   },
   ...PipeInspectableProto2,
-  [TypeId52]: {
+  [TypeId51]: {
     _Services: (_) => _
   },
   toJSON() {
@@ -57100,12 +56669,12 @@ var Proto10 = {
   }
 };
 var hasSameCache2 = (self, that) => self.cacheRoot === that.cacheRoot;
-var isContext2 = (u) => hasProperty2(u, TypeId52);
+var isContext2 = (u) => hasProperty2(u, TypeId51);
 var isKey6 = (u) => hasProperty2(u, ServiceTypeId2);
 var isReference2 = (u) => !!u[ReferenceTypeId2];
 var empty10 = () => emptyContext4;
 var emptyContext4 = /* @__PURE__ */ makeUnsafe10(/* @__PURE__ */ new Map());
-var make38 = (key5, service5) => makeUnsafe10(/* @__PURE__ */ new Map([[key5.key, service5]]));
+var make37 = (key5, service5) => makeUnsafe10(/* @__PURE__ */ new Map([[key5.key, service5]]));
 var add4 = /* @__PURE__ */ dual2(3, (self, key5, service5) => addUnsafe2(self, key5.key, service5));
 var addUnsafe2 = (self, key5, service5) => {
   const impl = self;
@@ -57187,7 +56756,7 @@ var of3 = (a) => [a];
 var map14 = /* @__PURE__ */ dual2(2, (self, f) => self.map(f));
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Duration.js
-var TypeId53 = "~effect/Duration";
+var TypeId52 = "~effect/Duration";
 var bigint07 = /* @__PURE__ */ BigInt(0);
 var bigint15 = /* @__PURE__ */ BigInt(1);
 var bigint22 = /* @__PURE__ */ BigInt(2);
@@ -57201,7 +56770,7 @@ var bigintNanosPerDay2 = /* @__PURE__ */ BigInt(864e11);
 var bigintNanosPerWeek2 = /* @__PURE__ */ BigInt(6048e11);
 var roundTiesAwayFromZero2 = (input) => BigInt(Math.sign(input) * Math.round(Math.abs(input)));
 var roundMillisToNanos2 = (millis3) => Number.isInteger(millis3) ? BigInt(millis3) * bigint1e62 : roundTiesAwayFromZero2(millis3 * 1e6);
-var fromNanosNumber2 = (nanos3) => make39(Number.isFinite(nanos3) ? roundTiesAwayFromZero2(nanos3) : nanos3);
+var fromNanosNumber2 = (nanos3) => make38(Number.isFinite(nanos3) ? roundTiesAwayFromZero2(nanos3) : nanos3);
 var nanosToUnit2 = (nanos3, divisor) => {
   const value4 = Number(nanos3);
   if (Number.isFinite(value4)) return value4 / divisor;
@@ -57224,9 +56793,9 @@ var divideTiesAwayFromZero2 = (numerator, denominator) => {
 };
 var fromMillisString2 = (input, scale) => {
   const millis3 = Number(input) * scale;
-  if (!Number.isFinite(millis3)) return make39(millis3);
+  if (!Number.isFinite(millis3)) return make38(millis3);
   const nanos3 = parseNanos2(input, BigInt(scale) * bigint1e62);
-  return make39(Number.isInteger(millis3) && BigInt(millis3) * bigint1e62 === nanos3 ? millis3 : nanos3);
+  return make38(Number.isInteger(millis3) && BigInt(millis3) * bigint1e62 === nanos3 ? millis3 : nanos3);
 };
 var DURATION_REGEXP2 = /^(-?\d+(?:\.\d+)?)\s+(nanos?|micros?|millis?|seconds?|minutes?|hours?|days?|weeks?)$/;
 var fromInputUnsafe4 = (input) => {
@@ -57275,7 +56844,7 @@ var fromInputUnsafe4 = (input) => {
     }
     case "object": {
       if (input === null) break;
-      if (TypeId53 in input) return input;
+      if (TypeId52 in input) return input;
       if (Array.isArray(input)) {
         if (input.length !== 2 || !input.every(isNumber2)) {
           return invalid5(input);
@@ -57290,7 +56859,7 @@ var fromInputUnsafe4 = (input) => {
           return infinity2;
         }
         const nanos4 = input[0] * 1e9 + input[1];
-        return Number.isFinite(nanos4) && Number.isInteger(input[0]) && Number.isInteger(input[1]) ? make39(BigInt(input[0]) * bigint1e92 + BigInt(input[1])) : fromNanosNumber2(nanos4);
+        return Number.isFinite(nanos4) && Number.isInteger(input[0]) && Number.isInteger(input[1]) ? make38(BigInt(input[0]) * bigint1e92 + BigInt(input[1])) : fromNanosNumber2(nanos4);
       }
       const obj = input;
       let millis3 = 0;
@@ -57301,13 +56870,13 @@ var fromInputUnsafe4 = (input) => {
       if (obj.seconds) millis3 += obj.seconds * 1e3;
       if (obj.milliseconds) millis3 += obj.milliseconds;
       if (!obj.microseconds && !obj.nanoseconds) {
-        if (!Number.isFinite(millis3)) return make39(millis3);
+        if (!Number.isFinite(millis3)) return make38(millis3);
         const exact2 = sumObjectNanos2(obj);
-        return exact2 === void 0 || BigInt(millis3) * bigint1e62 === exact2 ? make39(millis3) : make39(exact2);
+        return exact2 === void 0 || BigInt(millis3) * bigint1e62 === exact2 ? make38(millis3) : make38(exact2);
       }
       const nanos3 = millis3 * 1e6 + (obj.microseconds ?? 0) * 1e3 + (obj.nanoseconds ?? 0);
       const exact = Number.isFinite(nanos3) ? sumObjectNanos2(obj) : void 0;
-      return exact === void 0 ? fromNanosNumber2(nanos3) : make39(exact);
+      return exact === void 0 ? fromNanosNumber2(nanos3) : make38(exact);
     }
   }
   return invalid5(input);
@@ -57340,7 +56909,7 @@ var negativeInfinityDurationValue2 = {
   _tag: "NegativeInfinity"
 };
 var DurationProto2 = {
-  [TypeId53]: TypeId53,
+  [TypeId52]: TypeId52,
   [symbol4]() {
     switch (this.value._tag) {
       case "Millis":
@@ -57399,7 +56968,7 @@ var DurationProto2 = {
     return pipeArguments2(this, arguments);
   }
 };
-var make39 = (input) => {
+var make38 = (input) => {
   const duration2 = Object.create(DurationProto2);
   if (typeof input === "number") {
     if (isNaN(input) || input === 0 || Object.is(input, -0)) {
@@ -57427,13 +56996,13 @@ var make39 = (input) => {
   }
   return duration2;
 };
-var isDuration2 = (u) => hasProperty2(u, TypeId53);
+var isDuration2 = (u) => hasProperty2(u, TypeId52);
 var isFinite4 = (self) => self.value._tag !== "Infinity" && self.value._tag !== "NegativeInfinity";
-var zero3 = /* @__PURE__ */ make39(0);
-var infinity2 = /* @__PURE__ */ make39(Infinity);
-var negativeInfinity2 = /* @__PURE__ */ make39(-Infinity);
-var nanos2 = (nanos3) => make39(nanos3);
-var millis2 = (millis3) => make39(millis3);
+var zero3 = /* @__PURE__ */ make38(0);
+var infinity2 = /* @__PURE__ */ make38(Infinity);
+var negativeInfinity2 = /* @__PURE__ */ make38(-Infinity);
+var nanos2 = (nanos3) => make38(nanos3);
+var millis2 = (millis3) => make38(millis3);
 var toMillis2 = (self) => match11(fromInputUnsafe4(self), {
   onMillis: identity3,
   onNanos: (nanos3) => nanosToUnit2(nanos3, 1e6),
@@ -57472,7 +57041,7 @@ var matchPair2 = /* @__PURE__ */ dual2(3, (self, that, options) => {
     return options.onNanos(self.value.nanos, toNanosUnsafe2(that));
   }
 });
-var Order5 = /* @__PURE__ */ make37((self, that) => matchPair2(self, that, {
+var Order5 = /* @__PURE__ */ make36((self, that) => matchPair2(self, that, {
   onMillis: (self2, that2) => self2 < that2 ? -1 : self2 > that2 ? 1 : 0,
   onNanos: (self2, that2) => self2 < that2 ? -1 : self2 > that2 ? 1 : 0,
   onInfinity: (self2, that2) => {
@@ -57712,7 +57281,7 @@ for (let i = 0; i < 16; i++) {
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Tracer.js
 var ParentSpanKey2 = "effect/Tracer/ParentSpan";
-var make40 = (options) => options;
+var make39 = (options) => options;
 var DisablePropagation2 = /* @__PURE__ */ Reference2("effect/Tracer/DisablePropagation", {
   defaultValue: constFalse2
 });
@@ -57723,7 +57292,7 @@ var MinimumTraceLevel2 = /* @__PURE__ */ Reference2("effect/Tracer/MinimumTraceL
   defaultValue: () => "All"
 });
 var TracerKey2 = "effect/Tracer";
-var nativeTracer2 = /* @__PURE__ */ make40({
+var nativeTracer2 = /* @__PURE__ */ make39({
   span: (options) => new NativeSpan2(options)
 });
 var NativeSpan2 = class {
@@ -58106,7 +57675,7 @@ var FiberImpl2 = class {
     }
     let cause2 = causeInterrupt2(fiberId4);
     if (this.cache.stackFrame) {
-      cause2 = causeAnnotate2(cause2, make38(StackTraceKey2, this.cache.stackFrame));
+      cause2 = causeAnnotate2(cause2, make37(StackTraceKey2, this.cache.stackFrame));
     }
     if (annotations) {
       cause2 = causeAnnotate2(cause2, annotations);
@@ -59816,9 +59385,9 @@ var isSuccess8 = exitIsSuccess2;
 var isFailure8 = exitIsFailure2;
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Deferred.js
-var TypeId54 = "~effect/Deferred";
+var TypeId53 = "~effect/Deferred";
 var DeferredProto2 = {
-  [TypeId54]: {
+  [TypeId53]: {
     _A: identity3,
     _E: identity3
   },
@@ -59866,7 +59435,7 @@ var forkUnsafe4 = scopeForkUnsafe2;
 var close3 = scopeClose2;
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Layer.js
-var TypeId55 = "~effect/Layer";
+var TypeId54 = "~effect/Layer";
 var MemoMapTypeId2 = "~effect/Layer/MemoMap";
 var makeMemoMapEntry2 = (memoMap, layer5) => {
   const entry = {
@@ -59888,7 +59457,7 @@ var memoMapObserve2 = (entry, scope5) => {
   return true;
 };
 var LayerProto2 = {
-  [TypeId55]: {
+  [TypeId54]: {
     _ROut: identity3,
     _E: identity3,
     _RIn: identity3
@@ -59946,9 +59515,9 @@ var MemoMapImpl2 = class {
 };
 var succeed14 = function() {
   if (arguments.length === 1) {
-    return (resource) => succeedContext2(make38(arguments[0], resource));
+    return (resource) => succeedContext2(make37(arguments[0], resource));
   }
-  return succeedContext2(make38(arguments[0], arguments[1]));
+  return succeedContext2(make37(arguments[0], arguments[1]));
 };
 var succeedContext2 = (context6) => fromBuildUnsafe2(constant2(succeed12(context6)));
 var effect2 = function() {
@@ -59957,7 +59526,7 @@ var effect2 = function() {
   }
   return effectImpl2(arguments[0], arguments[1]);
 };
-var effectImpl2 = (service5, effect3) => effectContext2(map15(effect3, (value4) => make38(service5, value4)));
+var effectImpl2 = (service5, effect3) => effectContext2(map15(effect3, (value4) => make37(service5, value4)));
 var effectContext2 = (effect3) => fromBuildMemo2((_, scope5) => provide6(effect3, scope5));
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Clock.js
@@ -59998,7 +59567,7 @@ var matchEffect4 = /* @__PURE__ */ dual2(2, (self, options) => matchCauseEffect3
 }));
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Schedule.js
-var TypeId56 = "~effect/Schedule";
+var TypeId55 = "~effect/Schedule";
 var CurrentMetadata3 = /* @__PURE__ */ Reference2("effect/Schedule/CurrentMetadata", {
   defaultValue: /* @__PURE__ */ constant2({
     input: void 0,
@@ -60012,7 +59581,7 @@ var CurrentMetadata3 = /* @__PURE__ */ Reference2("effect/Schedule/CurrentMetada
   })
 });
 var ScheduleProto2 = {
-  [TypeId56]: {
+  [TypeId55]: {
     _Out: identity3,
     _In: identity3,
     _Env: identity3
@@ -60021,7 +59590,7 @@ var ScheduleProto2 = {
     return pipeArguments2(this, arguments);
   }
 };
-var isSchedule2 = (u) => hasProperty2(u, TypeId56);
+var isSchedule2 = (u) => hasProperty2(u, TypeId55);
 var fromStep2 = (step2) => {
   const self = Object.create(ScheduleProto2);
   self.step = step2;
@@ -60259,7 +59828,7 @@ var encodeBuffer2 = (bytes2, encoding) => {
 var stripCrlf2 = (str) => str.indexOf("\n") === -1 && str.indexOf("\r") === -1 ? str : str.replace(/[\n\r]/g, "");
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/encoding/Base64.js
-var encode7 = (input) => encodeBytes3(typeof input === "string" ? encoder6.encode(input) : input);
+var encode7 = (input) => encodeBytes3(typeof input === "string" ? encoder5.encode(input) : input);
 var decode5 = (str) => {
   const stripped = stripCrlf2(str);
   const length2 = stripped.length;
@@ -60371,12 +59940,12 @@ var encodeLong3 = (bytes2) => {
   }
   return decoder4.decode(result4);
 };
-var encoder6 = /* @__PURE__ */ new TextEncoder();
+var encoder5 = /* @__PURE__ */ new TextEncoder();
 var decoder4 = /* @__PURE__ */ new TextDecoder("utf-8", {
   ignoreBOM: true
 });
 var alphabet3 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-var alphabetCodes3 = /* @__PURE__ */ encoder6.encode(alphabet3);
+var alphabetCodes3 = /* @__PURE__ */ encoder5.encode(alphabet3);
 var paddingCode3 = /* @__PURE__ */ "=".charCodeAt(0);
 var invalidCharacter2 = /[^A-Za-z0-9+/=]/;
 var codes3 = /* @__PURE__ */ new Uint8Array(123).fill(255);
@@ -60393,10 +59962,10 @@ var getCode2 = (charCode) => {
 var redactedRegistry2 = /* @__PURE__ */ new WeakMap();
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Redacted.js
-var TypeId57 = "~effect/Redacted";
-var isRedacted3 = (u) => hasProperty2(u, TypeId57);
+var TypeId56 = "~effect/Redacted";
+var isRedacted3 = (u) => hasProperty2(u, TypeId56);
 var Proto11 = {
-  [TypeId57]: {
+  [TypeId56]: {
     _A: (_) => _
   },
   label: void 0,
@@ -60586,15 +60155,15 @@ var toOption4 = (value4) => value4 === missing3 ? none8() : some6(value4);
 var fromOptionExit2 = (option4) => option4._tag === "None" ? missingExit2 : succeed16(option4.value);
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/SchemaIssue.js
-var TypeId58 = "~effect/SchemaIssue/Issue";
+var TypeId57 = "~effect/SchemaIssue/Issue";
 function isIssue2(u) {
-  return hasProperty2(u, TypeId58) && u[TypeId58] === TypeId58;
+  return hasProperty2(u, TypeId57) && u[TypeId57] === TypeId57;
 }
 function hasInput2(issue3) {
   return Object.hasOwn(issue3, "input");
 }
 var IssueNodeImpl2 = class {
-  [TypeId58] = TypeId58;
+  [TypeId57] = TypeId57;
   constructor(input, options) {
     if (options?.reportInput === true && input !== missing3) {
       this.input = input;
@@ -60964,9 +60533,9 @@ function decodeBase642() {
 }
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/SchemaTransformation.js
-var TypeId59 = "~effect/SchemaTransformation/Transformation";
+var TypeId58 = "~effect/SchemaTransformation/Transformation";
 var Transformation2 = class extends Class5 {
-  [TypeId59] = TypeId59;
+  [TypeId58] = TypeId58;
   _tag = "Transformation";
   decode;
   encode;
@@ -60980,7 +60549,7 @@ var Transformation2 = class extends Class5 {
   }
 };
 function isTransformation2(u) {
-  return hasProperty2(u, TypeId59) && u[TypeId59] === TypeId59;
+  return hasProperty2(u, TypeId58) && u[TypeId58] === TypeId58;
 }
 var makeTransformation2 = (options) => {
   if (isTransformation2(options)) {
@@ -61065,7 +60634,7 @@ function makeGuard2(tag3) {
   return (ast) => ast._tag === tag3;
 }
 function isAST(u) {
-  return hasProperty2(u, TypeId60) && u[TypeId60] === TypeId60;
+  return hasProperty2(u, TypeId59) && u[TypeId59] === TypeId59;
 }
 var isDeclaration2 = /* @__PURE__ */ makeGuard2("Declaration");
 var isNull = /* @__PURE__ */ makeGuard2("Null");
@@ -61110,9 +60679,9 @@ var Context2 = class {
     this.annotations = annotations;
   }
 };
-var TypeId60 = "~effect/Schema";
+var TypeId59 = "~effect/Schema";
 var ASTNodeImpl2 = class {
-  [TypeId60] = TypeId60;
+  [TypeId59] = TypeId59;
   annotations;
   checks;
   encoding;
@@ -63518,7 +63087,7 @@ function makeOption2(schema) {
     return none8();
   };
 }
-function make41(schema) {
+function make40(schema) {
   return makeConstructorSync2(toType3(schema.ast));
 }
 function is4(schema) {
@@ -63667,12 +63236,12 @@ var normalCompiler2 = (ast) => resolve5(ast).parser;
 var constructorCompiler2 = (ast) => resolve5(ast).makeEffect;
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/internal/schema/make.js
-var TypeId61 = "~effect/Schema/Schema";
+var TypeId60 = "~effect/Schema/Schema";
 var RebuildOptions2 = /* @__PURE__ */ Symbol();
 var SchemaProto2 = {
-  [TypeId61]: TypeId61,
+  [TypeId60]: TypeId60,
   get make() {
-    const value4 = make41(this);
+    const value4 = make40(this);
     Object.defineProperty(this, "make", {
       value: value4,
       enumerable: true
@@ -63708,10 +63277,10 @@ var SchemaProto2 = {
     return this.rebuild(appendChecks2(this.ast, checks));
   },
   rebuild(ast) {
-    return make42(ast, this[RebuildOptions2]);
+    return make41(ast, this[RebuildOptions2]);
   }
 };
-function make42(ast, options) {
+function make41(ast, options) {
   function Schema() {
   }
   const self = Object.setPrototypeOf(Schema, SchemaProto2);
@@ -63729,7 +63298,7 @@ function make42(ast, options) {
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/internal/schema/toCodec.js
 function toCodecJson3(schema) {
-  return make42(toCodecJsonAST2(schema.ast), {
+  return make41(toCodecJsonAST2(schema.ast), {
     schema
   });
 }
@@ -63783,7 +63352,7 @@ function toCodecJsonASTStep2(ast, recur4) {
       if (!isFunction2(getLink)) {
         return replaceEncoding2(ast, [unknownToJson2]);
       }
-      const typeParameters = ast.typeParameters.map((tp) => make42(toEncoded3(tp)));
+      const typeParameters = ast.typeParameters.map((tp) => make41(toEncoded3(tp)));
       const link3 = getLink(typeParameters);
       return link3 === void 0 ? ast : replaceEncoding2(ast, [mapLink2(link3, recur4)]);
     }
@@ -63853,7 +63422,7 @@ var recur2 = /* @__PURE__ */ memoize2((ast) => {
       const rest = ast.rest.map(recur2);
       const [head4, ...tail] = rest;
       const tailLength = tail.length;
-      return make36((a, b) => {
+      return make35((a, b) => {
         if (!Array.isArray(a) || !Array.isArray(b)) {
           return false;
         }
@@ -63888,7 +63457,7 @@ var recur2 = /* @__PURE__ */ memoize2((ast) => {
       }
       const propertySignatures = ast.propertySignatures.map((ps) => recur2(ps.type));
       const indexSignatures = ast.indexSignatures.map((is7) => recur2(is7.type));
-      return make36((a, b) => {
+      return make35((a, b) => {
         if (!isObject2(a) || !isObject2(b)) {
           return false;
         }
@@ -63925,7 +63494,7 @@ var recur2 = /* @__PURE__ */ memoize2((ast) => {
       const types = ast.types;
       const index2 = getCandidateIndex2(types);
       const compiled = types.map((candidate) => [_is2(candidate), recur2(candidate)]);
-      return make36((a, b) => {
+      return make35((a, b) => {
         const candidates2 = index2(a, false);
         for (let i = 0; i < candidates2.length; i++) {
           const [is7, equivalence] = compiled[candidates2[i]];
@@ -63938,7 +63507,7 @@ var recur2 = /* @__PURE__ */ memoize2((ast) => {
     }
     case "Suspend": {
       let equivalence;
-      return make36((a, b) => (equivalence ??= toEquivalence3(ast.thunk()))(a, b));
+      return make35((a, b) => (equivalence ??= toEquivalence3(ast.thunk()))(a, b));
     }
   }
 });
@@ -64012,10 +63581,10 @@ function isSchemaError3(u) {
 }
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Schema.js
-var TypeId62 = TypeId61;
+var TypeId61 = TypeId60;
 function declareConstructor2() {
   return (typeParameters, run11, annotations) => {
-    return make43(new Declaration2(typeParameters.map(getAST2), (typeParameters2) => run11(typeParameters2.map((ast) => make43(ast))), annotations));
+    return make42(new Declaration2(typeParameters.map(getAST2), (typeParameters2) => run11(typeParameters2.map((ast) => make42(ast))), annotations));
   };
 }
 function declare2(is7, annotations) {
@@ -64099,24 +63668,24 @@ function encodeUnknownSync3(schema, options) {
     return runSchemaErrorSync2(parser(input, options2));
   };
 }
-var make43 = make42;
+var make42 = make41;
 function isSchema2(u) {
-  return hasProperty2(u, TypeId62) && u[TypeId62] === TypeId62;
+  return hasProperty2(u, TypeId61) && u[TypeId61] === TypeId61;
 }
-var optionalKey4 = /* @__PURE__ */ lambda2((schema) => make43(optionalKey3(schema.ast), {
+var optionalKey4 = /* @__PURE__ */ lambda2((schema) => make42(optionalKey3(schema.ast), {
   schema
 }));
 var optional4 = /* @__PURE__ */ lambda2((self) => {
   const schema = UndefinedOr2(self);
-  return make43(optional3(self.ast), {
+  return make42(optional3(self.ast), {
     schema
   });
 });
-var toType4 = /* @__PURE__ */ lambda2((schema) => make43(toType3(schema.ast), {
+var toType4 = /* @__PURE__ */ lambda2((schema) => make42(toType3(schema.ast), {
   schema
 }));
 function Literal4(literal) {
-  const out = make43(new Literal3(literal), {
+  const out = make42(new Literal3(literal), {
     literal,
     transform(to) {
       return out.pipe(decodeTo4(Literal4(to), {
@@ -64127,15 +63696,15 @@ function Literal4(literal) {
   });
   return out;
 }
-var Never4 = /* @__PURE__ */ make43(never7);
-var Unknown4 = /* @__PURE__ */ make43(unknown2);
-var Null4 = /* @__PURE__ */ make43(null_2);
-var Undefined4 = /* @__PURE__ */ make43(undefined_5);
-var String10 = /* @__PURE__ */ make43(string4);
-var Number10 = /* @__PURE__ */ make43(number4);
-var Boolean5 = /* @__PURE__ */ make43(boolean2);
+var Never4 = /* @__PURE__ */ make42(never7);
+var Unknown4 = /* @__PURE__ */ make42(unknown2);
+var Null4 = /* @__PURE__ */ make42(null_2);
+var Undefined4 = /* @__PURE__ */ make42(undefined_5);
+var String10 = /* @__PURE__ */ make42(string4);
+var Number10 = /* @__PURE__ */ make42(number4);
+var Boolean5 = /* @__PURE__ */ make42(boolean2);
 function makeStruct2(ast, fields2) {
-  return make43(ast, {
+  return make42(ast, {
     fields: fields2,
     mapFields(f, options) {
       const fields3 = f(this.fields);
@@ -64147,16 +63716,16 @@ function Struct2(fields2) {
   return makeStruct2(struct2(fields2, void 0), fields2);
 }
 function Record2(key5, value4) {
-  return make43(record2(key5.ast, value4.ast), {
+  return make42(record2(key5.ast, value4.ast), {
     key: key5,
     value: value4
   });
 }
-var ArraySchema2 = /* @__PURE__ */ lambda2((schema) => make43(new Arrays2(false, [], [schema.ast]), {
+var ArraySchema2 = /* @__PURE__ */ lambda2((schema) => make42(new Arrays2(false, [], [schema.ast]), {
   value: schema
 }));
 function makeUnion2(ast, members) {
-  return make43(ast, {
+  return make42(ast, {
     members,
     mapMembers(f, options) {
       const members2 = f(this.members);
@@ -64169,7 +63738,7 @@ function Union4(members, options) {
 }
 function Literals2(literals) {
   const members = literals.map(Literal4);
-  return make43(union4(members, void 0, void 0), {
+  return make42(union4(members, void 0, void 0), {
     literals,
     members,
     mapMembers(f) {
@@ -64187,14 +63756,14 @@ var NullOr2 = /* @__PURE__ */ lambda2((self) => Union4([self, Null4]));
 var UndefinedOr2 = /* @__PURE__ */ lambda2((self) => Union4([self, Undefined4]));
 function decodeTo4(to, transformation) {
   return (from) => {
-    return make43(decodeTo3(from.ast, to.ast, transformation ? makeTransformation2(transformation) : passthrough6()), {
+    return make42(decodeTo3(from.ast, to.ast, transformation ? makeTransformation2(transformation) : passthrough6()), {
       from,
       to
     });
   };
 }
 function withConstructorDefault4(defaultValue) {
-  return (schema) => make43(withConstructorDefault3(schema.ast, defaultValue), {
+  return (schema) => make42(withConstructorDefault3(schema.ast, defaultValue), {
     schema
   });
 }
@@ -64296,7 +63865,7 @@ function TaggedUnion2(casesByTag) {
     match: match14,
     matchOrElse
   } = toTaggedUnion2("_tag")(union5);
-  return make43(union5.ast, {
+  return make42(union5.ast, {
     tag: tag3,
     cases,
     isAnyOf,
@@ -64509,7 +64078,7 @@ function makeClass2(Inherited, identifier3, struct3, annotations, proto) {
         }
       });
     }
-    static [TypeId62] = TypeId62;
+    static [TypeId61] = TypeId61;
     get [ClassTypeId]() {
       return ClassTypeId;
     }
@@ -64588,7 +64157,7 @@ function getClassSchemaFactory2(from, identifier3, annotations) {
     const ClassTypeId = getClassTypeId2(identifier3);
     const isClassValue = (input) => input instanceof self || hasProperty2(input, ClassTypeId);
     const transformation = getClassTransformation2(self);
-    const to = make43(new Declaration2([from.ast], () => (input, ast, options) => {
+    const to = make42(new Declaration2([from.ast], () => (input, ast, options) => {
       return isClassValue(input) ? succeed15(input) : fail18(new InvalidType2(ast, input, options));
     }, {
       identifier: identifier3,
@@ -64630,7 +64199,7 @@ function toEquivalence4(schema) {
   return toEquivalence3(schema.ast);
 }
 var toCodecJson4 = toCodecJson3;
-var Json4 = /* @__PURE__ */ make43(Json3);
+var Json4 = /* @__PURE__ */ make42(Json3);
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Fiber.js
 var awaitAll2 = fiberAwaitAll2;
@@ -64642,7 +64211,7 @@ var makeUnsafe13 = makeLatchUnsafe2;
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/MutableList.js
 var Empty2 = /* @__PURE__ */ Symbol.for("effect/MutableList/Empty");
-var make44 = () => ({
+var make43 = () => ({
   head: void 0,
   tail: void 0,
   length: 0
@@ -64753,7 +64322,7 @@ var take4 = (self) => {
 };
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Queue.js
-var TypeId63 = "~effect/Queue";
+var TypeId62 = "~effect/Queue";
 var EnqueueTypeId2 = "~effect/Queue/Enqueue";
 var DequeueTypeId2 = "~effect/Queue/Dequeue";
 var variance3 = {
@@ -64761,7 +64330,7 @@ var variance3 = {
   _E: identity3
 };
 var QueueProto2 = {
-  [TypeId63]: variance3,
+  [TypeId62]: variance3,
   [EnqueueTypeId2]: variance3,
   [DequeueTypeId2]: variance3,
   ...PipeInspectableProto2,
@@ -64773,12 +64342,12 @@ var QueueProto2 = {
     };
   }
 };
-var make45 = (options) => withFiber3((fiber4) => {
+var make44 = (options) => withFiber3((fiber4) => {
   const self = Object.create(QueueProto2);
   self.dispatcher = fiber4.currentDispatcher;
   self.capacity = options?.capacity ?? Number.POSITIVE_INFINITY;
   self.strategy = options?.strategy ?? "suspend";
-  self.messages = make44();
+  self.messages = make43();
   self.scheduleRunning = false;
   self.state = {
     _tag: "Open",
@@ -64788,7 +64357,7 @@ var make45 = (options) => withFiber3((fiber4) => {
   };
   return succeed12(self);
 });
-var unbounded2 = () => make45();
+var unbounded2 = () => make44();
 var offerUnsafe2 = (self, message) => {
   if (self.state._tag !== "Open") {
     return false;
@@ -65020,9 +64589,9 @@ var finalize2 = (self, exit5, deferNotify = false) => {
 };
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/Channel.js
-var TypeId64 = "~effect/Channel";
+var TypeId63 = "~effect/Channel";
 var ChannelProto2 = {
-  [TypeId64]: {
+  [TypeId63]: {
     _Env: identity3,
     _InErr: identity3,
     _InElem: identity3,
@@ -65041,7 +64610,7 @@ var fromTransform2 = (transform5) => {
 var transformPull2 = (self, f) => fromTransform2((upstream, scope5) => flatMap9(toTransform2(self)(upstream, scope5), (pull) => f(pull, scope5)));
 var fromPull2 = (effect3) => fromTransform2((_, __) => effect3);
 var toTransform2 = (channel) => channel.transform;
-var asyncQueue = (scope5, f, options) => make45({
+var asyncQueue = (scope5, f, options) => make44({
   capacity: options?.bufferSize,
   strategy: options?.strategy
 }).pipe(tap5((queue) => addFinalizer5(scope5, shutdown3(queue))), tap5((queue) => provide6(f(queue), scope5).pipe(catchCause7((cause2) => failCause11(queue, cause2)), forkIn4(scope5, {
@@ -65105,7 +64674,7 @@ var runForEach3 = /* @__PURE__ */ dual2(2, (self, f) => runWith2(self, (pull) =>
 })));
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/internal/stream.js
-var TypeId65 = "~effect/Stream";
+var TypeId64 = "~effect/Stream";
 var streamVariance2 = {
   _R: identity3,
   _E: identity3,
@@ -65115,7 +64684,7 @@ var Stream2 = function(channel) {
   this.channel = channel;
 };
 Stream2.prototype = {
-  [TypeId65]: streamVariance2,
+  [TypeId64]: streamVariance2,
   pipe() {
     return pipeArguments2(this, arguments);
   }
@@ -65127,7 +64696,7 @@ var fromChannel4 = fromChannel3;
 var toChannel2 = (stream) => stream.channel;
 var callback5 = (f, options) => fromChannel4(callbackArray2(f, options));
 var empty13 = /* @__PURE__ */ fromChannel4(empty12);
-var make46 = (...values4) => fromArray3(values4);
+var make45 = (...values4) => fromArray3(values4);
 var sync10 = (evaluate3) => fromChannel4(sync9(() => of3(evaluate3())));
 var suspend10 = (stream) => {
   const suspended = fromChannel4(suspend9(() => stream().channel));
@@ -65200,7 +64769,7 @@ var replace3 = (from, to) => {
   ;
   (replaced2 ??= /* @__PURE__ */ new WeakMap()).set(to, from);
 };
-var make47 = (component3, options, alive, owner4) => {
+var make46 = (component3, options, alive, owner4) => {
   const {
     onEmit
   } = options;
@@ -65229,7 +64798,7 @@ var compose5 = (owner4, component3, options) => {
   }
   return {
     [ComposedTypeId2]: ComposedTypeId2,
-    child: make47(component3, options, void 0, owner4),
+    child: make46(component3, options, void 0, owner4),
     parts: options.parts
   };
 };
@@ -65252,11 +64821,11 @@ var expand2 = (result4, content, failed4) => {
 var ignore8 = () => void 0;
 
 // node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@fb618d45fb6d68ea269952c40e8ef84fa_85739b24fc5eb16a5db0e1642568cd97/node_modules/@effect/ui/dist/Feature.js
-var TypeId66 = "~@effect/ui/Feature";
+var TypeId65 = "~@effect/ui/Feature";
 
 // node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@fb618d45fb6d68ea269952c40e8ef84fa_85739b24fc5eb16a5db0e1642568cd97/node_modules/@effect/ui/dist/internal/lazy.js
-var TypeId67 = "~@effect/ui/Component/Lazy";
-var isLazy2 = (u) => hasProperty2(u, TypeId67);
+var TypeId66 = "~@effect/ui/Component/Lazy";
+var isLazy2 = (u) => hasProperty2(u, TypeId66);
 var stateOf3 = (lazy) => lazy.state;
 var componentOf2 = (component3) => {
   if (!isLazy2(component3)) return component3;
@@ -65273,7 +64842,7 @@ var unwatch2 = (rec) => {
 var childName2 = (component3) => {
   const definition = component3.definition;
   if (definition !== void 0) return definition.name;
-  return (TypeId66 in component3 ? component3[TypeId66] : component3[TypeId67]).name;
+  return (TypeId65 in component3 ? component3[TypeId65] : component3[TypeId66]).name;
 };
 var segment2 = (view2) => segmentOf2(view2.component, view2.key);
 var segmentOf2 = (component3, key5) => escapeName2(childName2(component3)) + "[" + escapeKey2(key5) + "]";
@@ -65479,10 +65048,10 @@ var checkDeclarer2 = (inst, view2) => {
 };
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/reactivity/AsyncResult.js
-var TypeId68 = "~effect/reactivity/AsyncResult";
-var isAsyncResult2 = (u) => hasProperty2(u, TypeId68);
+var TypeId67 = "~effect/reactivity/AsyncResult";
+var isAsyncResult2 = (u) => hasProperty2(u, TypeId67);
 var ResultProto2 = {
-  [TypeId68]: {
+  [TypeId67]: {
     E: identity3,
     A: identity3
   },
@@ -66933,7 +66502,7 @@ var mountChild2 = (owner4, rec, fresh2) => {
   if (lazy) component3 = component3["~load"](owner4, rec, at) ?? component3;
   if (lazy && component3 === view2.component) {
     held4 = loadingIn2(owner4, view2, component3["~cause"](), (fallback2) => create2(owner4, fallback2));
-  } else if (TypeId66 in component3) {
+  } else if (TypeId65 in component3) {
     const ctx = env.ctx;
     if (ctx === void 0) {
       if (dev3) checkFallback2(owner4.path, view2);
@@ -66970,7 +66539,7 @@ var settle2 = (owner4, rec, at) => {
   const outer = slot2;
   slot2 = at;
   try {
-    if (owner4.env.ctx === void 0 && TypeId66 in rec.v.component) {
+    if (owner4.env.ctx === void 0 && TypeId65 in rec.v.component) {
       rec.kids[0] = inFallback2(owner4, () => patch2(owner4, old, fallbackOf2(owner4, rec.v, owner4.env.cause)));
       return;
     }
@@ -67502,11 +67071,11 @@ var defer2 = (tree, f) => {
 };
 
 // node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@fb618d45fb6d68ea269952c40e8ef84fa_85739b24fc5eb16a5db0e1642568cd97/node_modules/@effect/ui/dist/internal/noop.js
-var TypeId69 = "~@effect/ui/Component/Noop";
+var TypeId68 = "~@effect/ui/Component/Noop";
 var noop3 = /* @__PURE__ */ Object.freeze({
-  [TypeId69]: TypeId69
+  [TypeId68]: TypeId68
 });
-var isNoop2 = (u) => hasProperty2(u, TypeId69) && u[TypeId69] === TypeId69;
+var isNoop2 = (u) => hasProperty2(u, TypeId68) && u[TypeId68] === TypeId68;
 
 // node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@fb618d45fb6d68ea269952c40e8ef84fa_85739b24fc5eb16a5db0e1642568cd97/node_modules/@effect/ui/dist/internal/queryCore.js
 var loaded4;
@@ -68148,7 +67717,7 @@ var interrupted2 = (inst, run11, reason) => {
 };
 
 // node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@fb618d45fb6d68ea269952c40e8ef84fa_85739b24fc5eb16a5db0e1642568cd97/node_modules/@effect/ui/dist/Command.js
-var TypeId70 = "~@effect/ui/Command";
+var TypeId69 = "~@effect/ui/Command";
 var DefinitionTypeId2 = "~@effect/ui/Command/Definition";
 var UnmatchedTypeId2 = "~@effect/ui/Command/Unmatched";
 var identity4 = (result4) => result4;
@@ -68167,12 +67736,12 @@ function run7(inst, seq, index2) {
   }, cleanupFailed2);
 }
 var Proto12 = {
-  [TypeId70]: variance4,
+  [TypeId69]: variance4,
   pipe: pipe3,
   "~run": run7
 };
 var UnmatchedProto2 = {
-  [TypeId70]: variance4,
+  [TypeId69]: variance4,
   pipe: pipe3,
   "~run": run7,
   [UnmatchedTypeId2]: {
@@ -68263,7 +67832,7 @@ var define3 = (name4, options, unmatched3, issue3) => {
 };
 var nameOf2 = (definition) => isKey6(definition) ? definition.key : definition.name;
 var groupKeyOf2 = (definition, group) => group === void 0 ? void 0 : definition["~group"](group)?.key;
-var make48 = (name4, options, run11) => ({
+var make47 = (name4, options, run11) => ({
   name: name4,
   ...define3(name4, options, false, (args3) => ({
     service: void 0,
@@ -69320,7 +68889,7 @@ var applyFields2 = (self, fields2) => {
 var evolve2 = /* @__PURE__ */ dual2(2, applyFields2);
 
 // node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@fb618d45fb6d68ea269952c40e8ef84fa_85739b24fc5eb16a5db0e1642568cd97/node_modules/@effect/ui/dist/Component.js
-var TypeId71 = "~@effect/ui/Component";
+var TypeId70 = "~@effect/ui/Component";
 var Noop = /* @__PURE__ */ declare2(isNoop2, {
   identifier: "Component.Noop"
 });
@@ -69450,9 +69019,9 @@ var toNext2 = (result4) => isStep2(result4) ? {
   events: noEffects2
 };
 var HeadlessTypeId2 = "~@effect/ui/Component/Headless";
-var isComponent2 = (u) => hasProperty2(u, TypeId71);
+var isComponent2 = (u) => hasProperty2(u, TypeId70);
 var Proto13 = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Object.create(Function.prototype), {
-  [TypeId71]: {
+  [TypeId70]: {
     _Props: (_) => _,
     _Events: (_) => _,
     _R: (_) => _,
@@ -69513,7 +69082,7 @@ var HeadlessProto2 = /* @__PURE__ */ Object.assign(/* @__PURE__ */ Object.create
 });
 var makeComponent2 = (proto, fields2) => {
   const keeps = proto === Proto13;
-  const component3 = (h3, options) => make47(component3, options, keeps ? h3["~alive"] : void 0);
+  const component3 = (h3, options) => make46(component3, options, keeps ? h3["~alive"] : void 0);
   Object.setPrototypeOf(component3, proto);
   for (const key5 of Object.keys(fields2)) {
     Object.defineProperty(component3, key5, {
@@ -69893,7 +69462,7 @@ var savedResults2 = (component3, results3) => {
     ...unsaved
   } : results3;
 };
-var make49 = (options) => {
+var make48 = (options) => {
   const {
     entry,
     onAsyncEncode,
@@ -70384,7 +69953,7 @@ var open3 = (component3, container) => {
   let restoring4 = claimed2?.data;
   let warnings = [];
   let instance;
-  const restore3 = make49({
+  const restore3 = make48({
     rootPath: path,
     entry: () => restoring4,
     restore: (at) => {
@@ -70541,7 +70110,7 @@ var Running2 = class {
     if (!this.starting) flush2(tree);
   }
 };
-var make50 = (start6) => (tree) => new Running2(tree, start6);
+var make49 = (start6) => (tree) => new Running2(tree, start6);
 
 // node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@fb618d45fb6d68ea269952c40e8ef84fa_85739b24fc5eb16a5db0e1642568cd97/node_modules/@effect/ui/dist/internal/runtime.js
 var noCommands2 = [];
@@ -71600,7 +71169,7 @@ var titleOnly2 = (document2, warn4) => {
   };
 };
 var shared3 = /* @__PURE__ */ new WeakMap();
-var make52 = (document2, warn4) => {
+var make51 = (document2, warn4) => {
   let entry = shared3.get(document2);
   if (entry === void 0) {
     entry = {
@@ -72008,9 +71577,9 @@ var mediaQueriesOf2 = (document2) => {
     }
   };
 };
-var make53 = (document2, htmlHost3, held4) => suspend8(() => {
+var make52 = (document2, htmlHost3, held4) => suspend8(() => {
   const signal = signals2(document2);
-  const context6 = make38(Host3, htmlHost3).pipe(add4(Visibility2, signal.visibility), add4(Connectivity2, signal.connectivity), add4(GlobalEvents2, globalEventsOf2(document2, held4)), add4(AnimationFrames2, framesOf2(document2)), add4(MediaQueries2, mediaQueriesOf2(document2)), add4(Images2, {
+  const context6 = make37(Host3, htmlHost3).pipe(add4(Visibility2, signal.visibility), add4(Connectivity2, signal.connectivity), add4(GlobalEvents2, globalEventsOf2(document2, held4)), add4(AnimationFrames2, framesOf2(document2)), add4(MediaQueries2, mediaQueriesOf2(document2)), add4(Images2, {
     load: (source) => loader2(document2, source)
   }), add4(Files2, {
     pick: (options) => picker2(document2, htmlHost3, options)
@@ -72495,7 +72064,7 @@ var makeHost3 = (container, options) => {
     forms.add(node);
     listen3("submit");
   };
-  const sync13 = options.head ? make52(document2, options.warn) : void 0;
+  const sync13 = options.head ? make51(document2, options.warn) : void 0;
   const start6 = (update2, types) => {
     if (typeof document2.startViewTransition !== "function" || view2?.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true) return update2();
     let ran = false;
@@ -72696,7 +72265,7 @@ var makeHost3 = (container, options) => {
       }
     },
     head: sync13 === void 0 ? void 0 : (head4) => sync13.sync(head4),
-    transitions: make50(start6),
+    transitions: make49(start6),
     dispose() {
       transition?.skipTransition();
       transition = void 0;
@@ -72762,7 +72331,7 @@ var build4 = (document2, options) => {
     controlled: controlled2,
     runsMounts: true,
     commit: () => bare?.commit?.(),
-    head: (head4) => (sync13 ??= make52(document2, warn4)).sync(head4),
+    head: (head4) => (sync13 ??= make51(document2, warn4)).sync(head4),
     dispose: () => {
       sync13?.release();
       sync13 = void 0;
@@ -72853,7 +72422,7 @@ var mountRoot2 = (component3, props, container, options, hydrate2) => gen4(funct
     hold: hold3
   } = build4(container.ownerDocument);
   yield* addFinalizer6(() => sync8(host.dispose));
-  const context6 = add4(yield* make53(container.ownerDocument, htmlHost2, held4), Renderer4, {
+  const context6 = add4(yield* make52(container.ownerDocument, htmlHost2, held4), Renderer4, {
     host
   });
   const outer = yield* context5();
@@ -72961,27 +72530,27 @@ var controllable2 = (component3, root, container, context6, makePaintDom, hold3,
 };
 
 // node_modules/.pnpm/effect@4.1.6/node_modules/effect/dist/socket/Socket.js
-var TypeId72 = "~effect/socket/Socket";
-var Socket2 = /* @__PURE__ */ Service3("effect/socket/Socket");
-var make54 = (options) => Socket2.of({
-  [TypeId72]: TypeId72,
+var TypeId71 = "~effect/socket/Socket";
+var Socket = /* @__PURE__ */ Service3("effect/socket/Socket");
+var make53 = (options) => Socket.of({
+  [TypeId71]: TypeId71,
   reader: options.reader,
   writer: options.writer
 });
-var encoder7 = /* @__PURE__ */ new TextEncoder();
-var CloseEventTypeId2 = "~effect/socket/Socket/CloseEvent";
-var CloseEvent2 = class {
+var encoder6 = /* @__PURE__ */ new TextEncoder();
+var CloseEventTypeId = "~effect/socket/Socket/CloseEvent";
+var CloseEvent = class {
   /**
    * Marks this value as a socket close event for runtime guards.
    *
    * @stability unstable
    * @since 4.0.0
    */
-  [CloseEventTypeId2];
+  [CloseEventTypeId];
   code;
   reason;
   constructor(code = 1e3, reason) {
-    this[CloseEventTypeId2] = CloseEventTypeId2;
+    this[CloseEventTypeId] = CloseEventTypeId;
     this.code = code;
     this.reason = reason;
   }
@@ -72995,10 +72564,10 @@ var CloseEvent2 = class {
     return this.reason ? `${this.code}: ${this.reason}` : `${this.code}`;
   }
 };
-var isCloseEvent2 = (u) => hasProperty2(u, CloseEventTypeId2);
-var SocketErrorTypeId2 = "~effect/socket/Socket/SocketError";
-var isSocketError2 = (u) => hasProperty2(u, SocketErrorTypeId2);
-var SocketReadError2 = class extends (/* @__PURE__ */ Error6("effect/socket/Socket/SocketReadError")({
+var isCloseEvent = (u) => hasProperty2(u, CloseEventTypeId);
+var SocketErrorTypeId = "~effect/socket/Socket/SocketError";
+var isSocketError = (u) => hasProperty2(u, SocketErrorTypeId);
+var SocketReadError = class extends (/* @__PURE__ */ Error6("effect/socket/Socket/SocketReadError")({
   _tag: /* @__PURE__ */ tag2("SocketReadError"),
   cause: /* @__PURE__ */ Defect2()
 })) {
@@ -73010,7 +72579,7 @@ var SocketReadError2 = class extends (/* @__PURE__ */ Error6("effect/socket/Sock
    */
   message = `An error occurred during Read`;
 };
-var SocketWriteError2 = class extends (/* @__PURE__ */ Error6("effect/socket/Socket/SocketWriteError")({
+var SocketWriteError = class extends (/* @__PURE__ */ Error6("effect/socket/Socket/SocketWriteError")({
   _tag: /* @__PURE__ */ tag2("SocketWriteError"),
   cause: /* @__PURE__ */ Defect2()
 })) {
@@ -73022,7 +72591,7 @@ var SocketWriteError2 = class extends (/* @__PURE__ */ Error6("effect/socket/Soc
    */
   message = `An error occurred during Write`;
 };
-var SocketOpenError2 = class extends (/* @__PURE__ */ Error6("effect/socket/Socket/SocketOpenError")({
+var SocketOpenError = class extends (/* @__PURE__ */ Error6("effect/socket/Socket/SocketOpenError")({
   _tag: /* @__PURE__ */ tag2("SocketOpenError"),
   kind: /* @__PURE__ */ Literals2(["Unknown", "Timeout"]),
   cause: /* @__PURE__ */ Defect2()
@@ -73037,7 +72606,7 @@ var SocketOpenError2 = class extends (/* @__PURE__ */ Error6("effect/socket/Sock
     return this.kind === "Timeout" ? `timeout waiting for "open"` : `An error occurred during Open`;
   }
 };
-var SocketUpgradeError2 = class _SocketUpgradeError extends (/* @__PURE__ */ Error6("effect/socket/Socket/SocketUpgradeError")({
+var SocketUpgradeError = class _SocketUpgradeError extends (/* @__PURE__ */ Error6("effect/socket/Socket/SocketUpgradeError")({
   _tag: /* @__PURE__ */ tag2("SocketUpgradeError"),
   cause: /* @__PURE__ */ optional4(/* @__PURE__ */ Defect2())
 })) {
@@ -73048,14 +72617,14 @@ var SocketUpgradeError2 = class _SocketUpgradeError extends (/* @__PURE__ */ Err
    * @stability unstable
    * @since 4.0.0
    */
-  static unsupported = () => fail18(new SocketError2({
+  static unsupported = () => fail18(new SocketError({
     reason: new _SocketUpgradeError({})
   }));
   get message() {
     return this.cause === void 0 ? `Socket does not support TLS upgrade` : `An error occurred during TLS upgrade`;
   }
 };
-var SocketCloseError2 = class extends (/* @__PURE__ */ Error6("effect/socket/Socket/SocketCloseError")({
+var SocketCloseError = class extends (/* @__PURE__ */ Error6("effect/socket/Socket/SocketCloseError")({
   _tag: /* @__PURE__ */ tag2("SocketCloseError"),
   code: Int2,
   closeReason: /* @__PURE__ */ optional4(String10)
@@ -73067,10 +72636,10 @@ var SocketCloseError2 = class extends (/* @__PURE__ */ Error6("effect/socket/Soc
     return `${this.code}`;
   }
 };
-var SocketErrorReason2 = /* @__PURE__ */ Union4([SocketReadError2, SocketWriteError2, SocketOpenError2, SocketUpgradeError2, SocketCloseError2]);
-var SocketError2 = class extends (/* @__PURE__ */ TaggedError6(SocketErrorTypeId2)("SocketError", {
+var SocketErrorReason = /* @__PURE__ */ Union4([SocketReadError, SocketWriteError, SocketOpenError, SocketUpgradeError, SocketCloseError]);
+var SocketError = class extends (/* @__PURE__ */ TaggedError6(SocketErrorTypeId)("SocketError", {
   _tag: /* @__PURE__ */ tag2("SocketError"),
-  reason: SocketErrorReason2
+  reason: SocketErrorReason
 })) {
   // @effect-diagnostics-next-line overriddenSchemaConstructor:off
   constructor(props) {
@@ -73089,7 +72658,7 @@ var SocketError2 = class extends (/* @__PURE__ */ TaggedError6(SocketErrorTypeId
    * @stability unstable
    * @since 4.0.0
    */
-  [SocketErrorTypeId2] = SocketErrorTypeId2;
+  [SocketErrorTypeId] = SocketErrorTypeId;
   /**
    * Returns `true` when the value is a `SocketError`.
    *
@@ -73097,24 +72666,24 @@ var SocketError2 = class extends (/* @__PURE__ */ TaggedError6(SocketErrorTypeId
    * @since 4.0.0
    */
   static is(u) {
-    return isSocketError2(u);
+    return isSocketError(u);
   }
   message = this.reason.message;
 };
-var closeError2 = (code, closeReason) => new SocketError2({
-  reason: new SocketCloseError2({
+var closeError = (code, closeReason) => new SocketError({
+  reason: new SocketCloseError({
     code,
     closeReason
   })
 });
-var WebSocketConstructor2 = class extends (/* @__PURE__ */ Service3()("@effect/platform/Socket/WebSocketConstructor")) {
+var WebSocketConstructor = class extends (/* @__PURE__ */ Service3()("@effect/platform/Socket/WebSocketConstructor")) {
 };
-var makeWebSocket2 = (url, options) => WebSocketConstructor2.use((makeWs) => fromWebSocket2(acquireRelease4((typeof url === "string" ? succeed15(url) : url).pipe(map17((url2) => makeWs(url2, options?.headers === void 0 ? options?.protocols : {
+var makeWebSocket = (url, options) => WebSocketConstructor.use((makeWs) => fromWebSocket(acquireRelease4((typeof url === "string" ? succeed15(url) : url).pipe(map17((url2) => makeWs(url2, options?.headers === void 0 ? options?.protocols : {
   protocols: options.protocols,
   headers: options.headers
 }))), (ws) => sync8(() => ws.close(1e3))), options));
-var isPausable2 = (ws) => "pause" in ws && typeof ws.pause === "function";
-var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
+var isPausable = (ws) => "pause" in ws && typeof ws.pause === "function";
+var fromWebSocket = (acquire, options) => withFiber4((fiber4) => {
   let currentWS;
   let terminalError;
   const latch = makeUnsafe13(false);
@@ -73131,8 +72700,8 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
       ;
       ws.binaryType = "arraybuffer";
     }
-    const pausable = isPausable2(ws);
-    const highWaterMark = options?.highWaterMark ?? (pausable ? defaultHighWaterMark2 : void 0);
+    const pausable = isPausable(ws);
+    const highWaterMark = options?.highWaterMark ?? (pausable ? defaultHighWaterMark : void 0);
     let open5 = ws.readyState === 1;
     let paused = pausable && "isPaused" in ws && ws.isPaused === true;
     let buffer3 = [];
@@ -73168,7 +72737,7 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
       if (overflowed) return;
       buffer3.push(data);
       if (highWaterMark !== void 0) {
-        bufferSize += (typeof data === "string" ? encoder7.encode(data).byteLength : data.byteLength) || 1;
+        bufferSize += (typeof data === "string" ? encoder6.encode(data).byteLength : data.byteLength) || 1;
       }
       if (waiter !== void 0) deliver();
       if (pausable && bufferSize >= highWaterMark) {
@@ -73179,8 +72748,8 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
     }
     function overflow2() {
       overflowed = true;
-      fail24(new SocketError2({
-        reason: new SocketReadError2({
+      fail24(new SocketError({
+        reason: new SocketReadError({
           cause: new Error(`Socket highWaterMark of ${highWaterMark} bytes exceeded`)
         })
       }));
@@ -73211,8 +72780,8 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
       const data = event.data;
       if (typeof Blob !== "undefined" && data instanceof Blob) {
         data.arrayBuffer().then((buf) => push2(new Uint8Array(buf)), (cause2) => {
-          fail24(new SocketError2({
-            reason: new SocketReadError2({
+          fail24(new SocketError({
+            reason: new SocketReadError({
               cause: cause2
             })
           }));
@@ -73222,17 +72791,17 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
       push2(data instanceof ArrayBuffer ? new Uint8Array(data) : data);
     }
     function onError7(event) {
-      fail24(new SocketError2({
-        reason: open5 ? new SocketReadError2({
+      fail24(new SocketError({
+        reason: open5 ? new SocketReadError({
           cause: event
-        }) : new SocketOpenError2({
+        }) : new SocketOpenError({
           kind: "Unknown",
           cause: event
         })
       }));
     }
     function onClose(event) {
-      fail24(closeError2(typeof event.code === "number" ? event.code : 1006, event.reason));
+      fail24(closeError(typeof event.code === "number" ? event.code : 1006, event.reason));
     }
     ws.addEventListener("message", onMessage);
     ws.addEventListener("error", onError7, {
@@ -73242,7 +72811,7 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
       once: true
     });
     yield* addFinalizer5(scope5, sync8(() => {
-      fail24(closeError2(1006));
+      fail24(closeError(1006));
       ws.removeEventListener("message", onMessage);
       ws.addEventListener("error", constVoid2);
       ws.removeEventListener("error", onError7);
@@ -73258,7 +72827,7 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
     }));
     if (terminalError !== void 0) return yield* fail18(terminalError);
     if (ws.readyState >= 2) {
-      return yield* fail18(error ?? closeError2(1006));
+      return yield* fail18(error ?? closeError(1006));
     }
     if (!open5) {
       yield* callback4((resume) => {
@@ -73282,8 +72851,8 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
         });
       }).pipe(timeoutOrElse4({
         duration: options?.openTimeout ?? 1e4,
-        orElse: () => fail18(new SocketError2({
-          reason: new SocketOpenError2({
+        orElse: () => fail18(new SocketError({
+          reason: new SocketOpenError({
             kind: "Timeout",
             cause: new Error('timeout waiting for "open"')
           })
@@ -73304,7 +72873,7 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
           if (waiter === resume) waiter = void 0;
         });
       }),
-      upgrade: SocketUpgradeError2.unsupported
+      upgrade: SocketUpgradeError.unsupported
     };
   }).pipe(updateContext5((input) => merge4(acquireContext, input)));
   const reader = disableReconnects ? suspend8(() => terminalError !== void 0 ? fail18(terminalError) : tapError6(connect3, (error) => sync8(() => terminate(error)))) : connect3;
@@ -73313,15 +72882,15 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
     const ws = currentWS;
     if (ws === void 0) return latch.whenOpen(write2(chunk));
     try {
-      if (isCloseEvent2(chunk)) {
+      if (isCloseEvent(chunk)) {
         ws.close(chunk.code, chunk.reason);
       } else {
         ws.send(chunk);
       }
       return void_7;
     } catch (cause2) {
-      return fail18(new SocketError2({
-        reason: new SocketWriteError2({
+      return fail18(new SocketError({
+        reason: new SocketWriteError({
           cause: cause2
         })
       }));
@@ -73337,8 +72906,8 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
       }
       return void_7;
     } catch (cause2) {
-      return fail18(new SocketError2({
-        reason: new SocketWriteError2({
+      return fail18(new SocketError({
+        reason: new SocketWriteError({
           cause: cause2
         })
       }));
@@ -73348,18 +72917,18 @@ var fromWebSocket2 = (acquire, options) => withFiber4((fiber4) => {
     write: write2,
     writeAll
   });
-  return succeed15(make54({
+  return succeed15(make53({
     reader,
     writer
   }));
 });
-var defaultHighWaterMark2 = 64 * 1024;
+var defaultHighWaterMark = 64 * 1024;
 
 // node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@fb618d45fb6d68ea269952c40e8ef84fa_85739b24fc5eb16a5db0e1642568cd97/node_modules/@effect/ui/dist/internal/recorder.js
 var dispatched = {
   _tag: "Dispatch"
 };
-var make55 = (log2, clock3, session, app) => {
+var make54 = (log2, clock3, session, app) => {
   const numbers = /* @__PURE__ */ new WeakMap();
   const seqs = /* @__PURE__ */ new WeakMap();
   const causes = /* @__PURE__ */ new WeakMap();
@@ -73531,7 +73100,7 @@ var make55 = (log2, clock3, session, app) => {
 // node_modules/.pnpm/@effect+ui@https+++pkg.pr.new+Effect-TS+ui+@effect+ui@fb618d45fb6d68ea269952c40e8ef84fa_85739b24fc5eb16a5db0e1642568cd97/node_modules/@effect/ui/dist/MessageLog.js
 var noop7 = noop5;
 var MessageLog3 = MessageLog2;
-load3(make55);
+load3(make54);
 var fanoutAll = (logs) => {
   const enabled = logs.filter((log2) => log2.enabled);
   return enabled.length === 0 ? noop7 : {
@@ -73766,7 +73335,7 @@ var makeEncoder = (options) => {
     }
     let encode8 = encoders.get(schema);
     if (encode8 === void 0) {
-      encode8 = encodeUnknownSync3(toCodecJson4(make43(redactAST(schema.ast))));
+      encode8 = encodeUnknownSync3(toCodecJson4(make42(redactAST(schema.ast))));
       encoders.set(schema, encode8);
     }
     try {
@@ -74092,13 +73661,13 @@ var encodeSend = (send5) => ({
 });
 var encoderOf = /* @__PURE__ */ memoize2((ast) => {
   try {
-    return encodeUnknownSync3(toCodecJson4(make43(redactAST(ast))));
+    return encodeUnknownSync3(toCodecJson4(make42(redactAST(ast))));
   } catch {
     return null;
   }
 });
 var guardOf = /* @__PURE__ */ memoize2((ast) => {
-  const is7 = is5(make43(ast));
+  const is7 = is5(make42(ast));
   return (value4) => {
     try {
       return is7(value4);
@@ -74445,7 +74014,7 @@ var socket = (url, options) => effect2(MessageLog3, gen4(function* () {
     return [hello, ...kept.concat(replay).map((sent) => sent.frame)];
   };
   const connection = gen4(function* () {
-    const ws = yield* makeWebSocket2(url);
+    const ws = yield* makeWebSocket(url);
     const writer = yield* ws.writer;
     const reader = yield* ws.reader;
     const backlog = yield* map17(clear3(outbox), replayed);
@@ -74461,6 +74030,437 @@ var socket = (url, options) => effect2(MessageLog3, gen4(function* () {
   })), retry5(min8([exponential2("200 millis"), spaced2("10 seconds")])), forever7, forkScoped4);
   return log2;
 }));
+
+// vendor/effect/dist/socket/Socket.js
+var TypeId72 = "~effect/socket/Socket";
+var Socket2 = /* @__PURE__ */ Service("effect/socket/Socket");
+var make55 = (options) => Socket2.of({
+  [TypeId72]: TypeId72,
+  reader: options.reader,
+  writer: options.writer
+});
+var encoder7 = /* @__PURE__ */ new TextEncoder();
+var readerString = (self, encoding) => map7(self.reader, ({
+  pull
+}) => {
+  const decoder5 = new TextDecoder(encoding);
+  const streamOptions = {
+    stream: true
+  };
+  let needsFlush = false;
+  return map7(pull, (chunk) => {
+    const out = new Array(chunk.length);
+    for (let i = 0; i < chunk.length; i++) {
+      const item = chunk[i];
+      if (typeof item === "string") {
+        out[i] = needsFlush ? decoder5.decode() + item : item;
+        needsFlush = false;
+      } else {
+        out[i] = decoder5.decode(item, streamOptions);
+        needsFlush = true;
+      }
+    }
+    return out;
+  }).pipe(catch_3((error) => {
+    if (needsFlush && error.reason._tag === "SocketCloseError" && error.reason.code === 1e3) {
+      needsFlush = false;
+      const last = decoder5.decode();
+      if (last.length > 0) return succeed6([last]);
+    }
+    return fail6(error);
+  }));
+});
+var CloseEventTypeId2 = "~effect/socket/Socket/CloseEvent";
+var CloseEvent2 = class {
+  /**
+   * Marks this value as a socket close event for runtime guards.
+   *
+   * @stability unstable
+   * @since 4.0.0
+   */
+  [CloseEventTypeId2];
+  code;
+  reason;
+  constructor(code = 1e3, reason) {
+    this[CloseEventTypeId2] = CloseEventTypeId2;
+    this.code = code;
+    this.reason = reason;
+  }
+  /**
+   * Formats the close code and optional reason for display.
+   *
+   * @stability unstable
+   * @since 4.0.0
+   */
+  toString() {
+    return this.reason ? `${this.code}: ${this.reason}` : `${this.code}`;
+  }
+};
+var isCloseEvent2 = (u) => hasProperty(u, CloseEventTypeId2);
+var SocketErrorTypeId2 = "~effect/socket/Socket/SocketError";
+var isSocketError2 = (u) => hasProperty(u, SocketErrorTypeId2);
+var SocketReadError2 = class extends (/* @__PURE__ */ Error4("effect/socket/Socket/SocketReadError")({
+  _tag: /* @__PURE__ */ tag("SocketReadError"),
+  cause: /* @__PURE__ */ Defect()
+})) {
+  /**
+   * Default message used for socket read failures.
+   *
+   * @stability unstable
+   * @since 4.0.0
+   */
+  message = `An error occurred during Read`;
+};
+var SocketWriteError2 = class extends (/* @__PURE__ */ Error4("effect/socket/Socket/SocketWriteError")({
+  _tag: /* @__PURE__ */ tag("SocketWriteError"),
+  cause: /* @__PURE__ */ Defect()
+})) {
+  /**
+   * Default message used for socket write failures.
+   *
+   * @stability unstable
+   * @since 4.0.0
+   */
+  message = `An error occurred during Write`;
+};
+var SocketOpenError2 = class extends (/* @__PURE__ */ Error4("effect/socket/Socket/SocketOpenError")({
+  _tag: /* @__PURE__ */ tag("SocketOpenError"),
+  kind: /* @__PURE__ */ Literals(["Unknown", "Timeout"]),
+  cause: /* @__PURE__ */ Defect()
+})) {
+  /**
+   * Formats timeout and unknown open failures for display.
+   *
+   * @stability unstable
+   * @since 4.0.0
+   */
+  get message() {
+    return this.kind === "Timeout" ? `timeout waiting for "open"` : `An error occurred during Open`;
+  }
+};
+var SocketUpgradeError2 = class _SocketUpgradeError extends (/* @__PURE__ */ Error4("effect/socket/Socket/SocketUpgradeError")({
+  _tag: /* @__PURE__ */ tag("SocketUpgradeError"),
+  cause: /* @__PURE__ */ optional2(/* @__PURE__ */ Defect())
+})) {
+  /**
+   * An upgrade implementation for transports that cannot wrap the connection
+   * with TLS.
+   *
+   * @stability unstable
+   * @since 4.0.0
+   */
+  static unsupported = () => fail6(new SocketError2({
+    reason: new _SocketUpgradeError({})
+  }));
+  get message() {
+    return this.cause === void 0 ? `Socket does not support TLS upgrade` : `An error occurred during TLS upgrade`;
+  }
+};
+var SocketCloseError2 = class extends (/* @__PURE__ */ Error4("effect/socket/Socket/SocketCloseError")({
+  _tag: /* @__PURE__ */ tag("SocketCloseError"),
+  code: Int,
+  closeReason: /* @__PURE__ */ optional2(String6)
+})) {
+  get message() {
+    if (this.closeReason) {
+      return `${this.code}: ${this.closeReason}`;
+    }
+    return `${this.code}`;
+  }
+};
+var SocketErrorReason2 = /* @__PURE__ */ Union2([SocketReadError2, SocketWriteError2, SocketOpenError2, SocketUpgradeError2, SocketCloseError2]);
+var SocketError2 = class extends (/* @__PURE__ */ TaggedError3(SocketErrorTypeId2)("SocketError", {
+  _tag: /* @__PURE__ */ tag("SocketError"),
+  reason: SocketErrorReason2
+})) {
+  // @effect-diagnostics-next-line overriddenSchemaConstructor:off
+  constructor(props) {
+    if ("cause" in props.reason) {
+      super({
+        ...props,
+        cause: props.reason.cause
+      });
+    } else {
+      super(props);
+    }
+  }
+  /**
+   * Marks this value as a socket error wrapper for runtime guards.
+   *
+   * @stability unstable
+   * @since 4.0.0
+   */
+  [SocketErrorTypeId2] = SocketErrorTypeId2;
+  /**
+   * Returns `true` when the value is a `SocketError`.
+   *
+   * @stability unstable
+   * @since 4.0.0
+   */
+  static is(u) {
+    return isSocketError2(u);
+  }
+  message = this.reason.message;
+};
+var closeError2 = (code, closeReason) => new SocketError2({
+  reason: new SocketCloseError2({
+    code,
+    closeReason
+  })
+});
+var WebSocketConstructor2 = class extends (/* @__PURE__ */ Service()("@effect/platform/Socket/WebSocketConstructor")) {
+};
+var layerWebSocketConstructorGlobal = /* @__PURE__ */ succeed5(WebSocketConstructor2)((url, options) => {
+  if (options !== void 0 && typeof options !== "string" && !Array.isArray(options)) {
+    throw new TypeError("WebSocket client options are not supported by the global WebSocket constructor");
+  }
+  return new globalThis.WebSocket(url, options);
+});
+var makeWebSocket2 = (url, options) => WebSocketConstructor2.use((makeWs) => fromWebSocket2(acquireRelease2((typeof url === "string" ? succeed6(url) : url).pipe(map7((url2) => makeWs(url2, options?.headers === void 0 ? options?.protocols : {
+  protocols: options.protocols,
+  headers: options.headers
+}))), (ws) => sync3(() => ws.close(1e3))), options));
+var isPausable2 = (ws) => "pause" in ws && typeof ws.pause === "function";
+var fromWebSocket2 = (acquire, options) => withFiber2((fiber4) => {
+  let currentWS;
+  let terminalError;
+  const latch = makeUnsafe9(false);
+  const acquireContext = fiber4.context;
+  const disableReconnects = options?.disableReconnects === true;
+  const terminate = disableReconnects ? (error) => {
+    terminalError ??= error;
+    latch.openUnsafe();
+  } : () => latch.closeUnsafe();
+  const connect3 = gen2(function* () {
+    const scope5 = yield* scope2;
+    const ws = yield* provide(acquire, scope5);
+    if ("binaryType" in ws) {
+      ;
+      ws.binaryType = "arraybuffer";
+    }
+    const pausable = isPausable2(ws);
+    const highWaterMark = options?.highWaterMark ?? (pausable ? defaultHighWaterMark2 : void 0);
+    let open5 = ws.readyState === 1;
+    let paused = pausable && "isPaused" in ws && ws.isPaused === true;
+    let buffer3 = [];
+    let bufferSize = 0;
+    let overflowed = false;
+    let error;
+    let waiter;
+    let openWaiter;
+    function pauseWebSocket() {
+      if (!pausable || paused) return;
+      ws.pause();
+      paused = true;
+    }
+    function resumeWebSocket() {
+      if (!pausable || !paused) return;
+      ws.resume();
+      paused = false;
+    }
+    function takeBuffer() {
+      const chunk = buffer3;
+      buffer3 = [];
+      bufferSize = 0;
+      if (error === void 0) resumeWebSocket();
+      return chunk;
+    }
+    function deliver() {
+      if (waiter === void 0 || buffer3.length === 0) return;
+      const resume = waiter;
+      waiter = void 0;
+      resume(succeed6(takeBuffer()));
+    }
+    function push2(data) {
+      if (overflowed) return;
+      buffer3.push(data);
+      if (highWaterMark !== void 0) {
+        bufferSize += (typeof data === "string" ? encoder7.encode(data).byteLength : data.byteLength) || 1;
+      }
+      if (waiter !== void 0) deliver();
+      if (pausable && bufferSize >= highWaterMark) {
+        pauseWebSocket();
+      } else if (!pausable && bufferSize > highWaterMark) {
+        overflow2();
+      }
+    }
+    function overflow2() {
+      overflowed = true;
+      fail24(new SocketError2({
+        reason: new SocketReadError2({
+          cause: new Error(`Socket highWaterMark of ${highWaterMark} bytes exceeded`)
+        })
+      }));
+      try {
+        ws.close(1008, "Inbound message buffer limit exceeded");
+      } catch {
+        ws.close();
+      }
+    }
+    function fail24(err) {
+      if (error === void 0) error = err;
+      if (openWaiter !== void 0) {
+        const {
+          cleanup,
+          resume
+        } = openWaiter;
+        openWaiter = void 0;
+        cleanup();
+        resume(fail6(error));
+      }
+      if (waiter !== void 0) {
+        const resume = waiter;
+        waiter = void 0;
+        resume(buffer3.length > 0 ? succeed6(takeBuffer()) : fail6(error));
+      }
+    }
+    function onMessage(event) {
+      const data = event.data;
+      if (typeof Blob !== "undefined" && data instanceof Blob) {
+        data.arrayBuffer().then((buf) => push2(new Uint8Array(buf)), (cause2) => {
+          fail24(new SocketError2({
+            reason: new SocketReadError2({
+              cause: cause2
+            })
+          }));
+        });
+        return;
+      }
+      push2(data instanceof ArrayBuffer ? new Uint8Array(data) : data);
+    }
+    function onError7(event) {
+      fail24(new SocketError2({
+        reason: open5 ? new SocketReadError2({
+          cause: event
+        }) : new SocketOpenError2({
+          kind: "Unknown",
+          cause: event
+        })
+      }));
+    }
+    function onClose(event) {
+      fail24(closeError2(typeof event.code === "number" ? event.code : 1006, event.reason));
+    }
+    ws.addEventListener("message", onMessage);
+    ws.addEventListener("error", onError7, {
+      once: true
+    });
+    ws.addEventListener("close", onClose, {
+      once: true
+    });
+    yield* addFinalizer2(scope5, sync3(() => {
+      fail24(closeError2(1006));
+      ws.removeEventListener("message", onMessage);
+      ws.addEventListener("error", constVoid);
+      ws.removeEventListener("error", onError7);
+      ws.removeEventListener("close", onClose);
+      if (pausable) {
+        try {
+          resumeWebSocket();
+        } catch {
+        }
+      }
+      currentWS = void 0;
+      terminate(error);
+    }));
+    if (terminalError !== void 0) return yield* fail6(terminalError);
+    if (ws.readyState >= 2) {
+      return yield* fail6(error ?? closeError2(1006));
+    }
+    if (!open5) {
+      yield* callback2((resume) => {
+        const onOpen = () => {
+          if (openWaiter?.resume !== resume) return;
+          openWaiter = void 0;
+          ws.removeEventListener("open", onOpen);
+          resume(void_3);
+        };
+        const cleanup = () => ws.removeEventListener("open", onOpen);
+        openWaiter = {
+          resume,
+          cleanup
+        };
+        ws.addEventListener("open", onOpen, {
+          once: true
+        });
+        return sync3(() => {
+          if (openWaiter?.resume === resume) openWaiter = void 0;
+          cleanup();
+        });
+      }).pipe(timeoutOrElse2({
+        duration: options?.openTimeout ?? 1e4,
+        orElse: () => fail6(new SocketError2({
+          reason: new SocketOpenError2({
+            kind: "Timeout",
+            cause: new Error('timeout waiting for "open"')
+          })
+        }))
+      }));
+      open5 = true;
+    }
+    if (terminalError !== void 0) return yield* fail6(terminalError);
+    if (error === void 0 && bufferSize < highWaterMark) resumeWebSocket();
+    currentWS = ws;
+    latch.openUnsafe();
+    return {
+      pull: callback2((resume) => {
+        if (buffer3.length > 0) return resume(succeed6(takeBuffer()));
+        if (error !== void 0) return resume(fail6(error));
+        waiter = resume;
+        return sync3(() => {
+          if (waiter === resume) waiter = void 0;
+        });
+      }),
+      upgrade: SocketUpgradeError2.unsupported
+    };
+  }).pipe(updateContext2((input) => merge(acquireContext, input)));
+  const reader = disableReconnects ? suspend3(() => terminalError !== void 0 ? fail6(terminalError) : tapError3(connect3, (error) => sync3(() => terminate(error)))) : connect3;
+  const write2 = (chunk) => suspend3(() => {
+    if (terminalError !== void 0) return fail6(terminalError);
+    const ws = currentWS;
+    if (ws === void 0) return latch.whenOpen(write2(chunk));
+    try {
+      if (isCloseEvent2(chunk)) {
+        ws.close(chunk.code, chunk.reason);
+      } else {
+        ws.send(chunk);
+      }
+      return void_3;
+    } catch (cause2) {
+      return fail6(new SocketError2({
+        reason: new SocketWriteError2({
+          cause: cause2
+        })
+      }));
+    }
+  });
+  const writeAll = (chunks) => suspend3(() => {
+    if (terminalError !== void 0) return fail6(terminalError);
+    const ws = currentWS;
+    if (ws === void 0) return latch.whenOpen(writeAll(chunks));
+    try {
+      for (let i = 0; i < chunks.length; i++) {
+        ws.send(chunks[i]);
+      }
+      return void_3;
+    } catch (cause2) {
+      return fail6(new SocketError2({
+        reason: new SocketWriteError2({
+          cause: cause2
+        })
+      }));
+    }
+  });
+  const writer = succeed6({
+    write: write2,
+    writeAll
+  });
+  return succeed6(make55({
+    reader,
+    writer
+  }));
+});
+var defaultHighWaterMark2 = 64 * 1024;
 
 // vendor/effect-ui-devtools/dist/internal/control.js
 var Request = /* @__PURE__ */ Union2([/* @__PURE__ */ TaggedStruct("Show", {
@@ -75759,7 +75759,7 @@ var found2 = (ref6, f) => map17(withElement(ref6, f), (done7) => ({
 var FocusOptionsSchema = /* @__PURE__ */ Struct2({
   preventScroll: /* @__PURE__ */ optional4(Boolean5)
 });
-var Focus = /* @__PURE__ */ make48("HtmlCommand.focus", {
+var Focus = /* @__PURE__ */ make47("HtmlCommand.focus", {
   args: {
     ref: Ref,
     options: /* @__PURE__ */ optional4(FocusOptionsSchema)
@@ -76289,7 +76289,7 @@ var TaggedEnum2 = (casesByTag) => {
       _tag: key5
     });
   }
-  return make43(union5.ast, members);
+  return make42(union5.ast, members);
 };
 var is6 = (tag3) => (u) => isTagged2(u, tag3);
 
@@ -76957,7 +76957,7 @@ var makeTabs = (options) => {
     subscriptions: ({
       model,
       props
-    }) => [props.value !== model.shown && make58("changedValue", [props.value], () => make46(TabsMessage.ChangedValue())), ...model.secondary === null ? [] : releasedPointer],
+    }) => [props.value !== model.shown && make58("changedValue", [props.value], () => make45(TabsMessage.ChangedValue())), ...model.secondary === null ? [] : releasedPointer],
     parts: (p, model) => {
       const props = p.props;
       const tabs2 = props.tabs;
@@ -78374,7 +78374,7 @@ var OverlayMessage = /* @__PURE__ */ TaggedEnum2({
   }
 });
 var CopyButton = /* @__PURE__ */ ref5("DevToolsCopyFrame", "button");
-var CopyFrame = /* @__PURE__ */ make48("devtools/CopyFrame", {
+var CopyFrame = /* @__PURE__ */ make47("devtools/CopyFrame", {
   args: {
     seq: Number6,
     text: String6
@@ -79426,7 +79426,7 @@ var makeHandler = (controller) => {
 var connect2 = (url, controller) => {
   const handle3 = makeHandler(controller);
   const connection = gen2(function* () {
-    const socket2 = yield* makeWebSocket(url);
+    const socket2 = yield* makeWebSocket2(url);
     const writer = yield* socket2.writer;
     const pull = yield* readerString(socket2);
     const send5 = (message) => writer.write(encodeToServer(message));
@@ -82519,11 +82519,9 @@ var devToolsEnabled = () => {
 var hostLayer = (component3, props, container) => {
   const host = BrowserHost_exports.mount(component3, props, container, { head: false });
   if (!devToolsEnabled() || typeof document === "undefined") return host;
-  const devTools3 = DevTools_exports.layer({
-    position: "BottomRight",
-    server: "http://127.0.0.1:4774"
-  }).pipe(Layer_exports.provide(layerWebSocketConstructorGlobal));
-  return host.pipe(Layer_exports.provide(devTools3));
+  return host.pipe(
+    Layer_exports.provide(DevTools_exports.layer({ position: "BottomRight", server: "http://127.0.0.1:4774" }))
+  );
 };
 var mountEffectPage = (component3, props, container) => {
   const fiber4 = Effect_exports.runFork(Layer_exports.launch(hostLayer(component3, props, container)));
