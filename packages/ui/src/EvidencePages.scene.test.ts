@@ -179,3 +179,25 @@ test("scene: shared notices label stale, offline and partial evidence", async ()
     partial.expect(Locator.text("partial")).toExist()
   })))
 })
+test("scene: routing shows a defined empty state", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const payload = structuredClone(fixtureRoutingPayload())
+    payload.evidence.ledger.rows = []
+    payload.view.current = null
+    payload.view.counts = { local: 0, remote: 0, total: 0 }
+    const s = yield* HtmlScene.make(RoutingPage, { payload })
+    s.expect(Locator.text("No routing decisions yet")).toExist()
+    s.expect(Locator.text("ledger 0 rows")).toExist()
+  })))
+})
+
+test("scene: activity shows a defined empty state", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const payload = structuredClone(fixtureActivityPayload())
+    payload.evidence.ledger.rows = []
+    payload.view.rows = []
+    const s = yield* HtmlScene.make(ActivityPage, { payload })
+    s.expect(Locator.text("No activity yet")).toExist()
+    s.expect(Locator.text("0 rows")).toExist()
+  })))
+})

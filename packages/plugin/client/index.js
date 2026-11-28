@@ -46841,6 +46841,10 @@ var CARD = "#DFDFDD";
 var DISABLED = "#D6D6D3";
 var DANGER = "#B42318";
 var PageCss = `
+.router-empty { display: flex; flex-direction: column; gap: 8px; padding: 28px 0 12px; max-width: 620px; }
+.router-empty-title { font-size: 15px; line-height: 22px; font-weight: 600; color: #111111; }
+.router-empty-copy { font-size: 12.5px; line-height: 19px; color: #555555; max-width: 560px; }
+.router-empty-hint { font-family: 'Geist Mono', monospace; font-size: 10px; line-height: 14px; color: #888888; padding-top: 2px; }
 .router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 32px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; max-width: 1180px; margin: 0 auto; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
 .router-kpis { display: flex; flex-wrap: wrap; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 14px; }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 4px; padding-inline: 18px; box-sizing: border-box; }
@@ -47482,6 +47486,25 @@ var RoutingPage = Html_exports.component({
     const waiting = snapshot2?.activity.waitingRequests ?? 0;
     const used = snapshot2?.activity.memoryUsedBytes ?? 0;
     const max6 = snapshot2?.activity.memoryMaxBytes ?? 0;
+    if (rows.length === 0 && current === null) {
+      return h3.section.class("router-page").children(
+        Styles(h3),
+        h3.div.class("router-empty").children(
+          h3.div.class("router-empty-title").children("No routing decisions yet"),
+          h3.div.class("router-empty-copy").children(
+            "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts."
+          ),
+          h3.div.class("router-empty-hint").children(
+            `policy r${policy.rev} \xB7 ${GATE_ORDER.length} gates \xB7 ledger 0 rows`
+          )
+        ),
+        Footer(
+          h3,
+          `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 policy r${policy.rev}`,
+          "read-only \xB7 five tabs"
+        )
+      );
+    }
     return h3.section.class("router-page").children(
       Styles(h3),
       h3.div.class("router-card").children(
@@ -47711,6 +47734,26 @@ var ActivityPage = Html_exports.component({
     const { payload } = h3.props;
     const sourceRows = payload.view.rows ?? payload.evidence.ledger.rows;
     const rows = filterActivityRows(sourceRows, model, payload.evidence.fetchedAt);
+    if (sourceRows.length === 0) {
+      const policy = payload.evidence.policy;
+      return h3.section.class("router-page").children(
+        Styles(h3),
+        h3.div.class("router-empty").children(
+          h3.div.class("router-empty-title").children("No activity yet"),
+          h3.div.class("router-empty-copy").children(
+            "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts."
+          ),
+          h3.div.class("router-empty-hint").children(
+            `${model.window === "24h" ? "last 24 h" : "all time"} \xB7 0 rows \xB7 policy r${policy.rev}`
+          )
+        ),
+        Footer(
+          h3,
+          `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 policy r${policy.rev}`,
+          "read-only \xB7 five tabs"
+        )
+      );
+    }
     const kpis = activityKpis(rows);
     const pageCount = Math.max(1, Math.ceil(rows.length / ACTIVITY_PAGE_SIZE));
     const page = Math.min(Math.max(1, model.page), pageCount);
@@ -48054,7 +48097,7 @@ var RouterPage = () => {
       }
       lastGood.current[tab] = result3.payload;
       const surface = classifyEvidence(tab, result3.payload, Date.now());
-      if (surface === "empty") {
+      if (surface === "empty" && tab !== "routing" && tab !== "activity") {
         setView({ status: "empty" });
         return;
       }

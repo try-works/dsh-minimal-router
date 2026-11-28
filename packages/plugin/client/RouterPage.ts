@@ -179,7 +179,7 @@ export const RouterPage = () => {
         }
         lastGood.current[tab] = result.payload
         const surface = classifyEvidence(tab, result.payload, Date.now())
-        if (surface === "empty") {
+        if (surface === "empty" && tab !== "routing" && tab !== "activity") {
           setView({ status: "empty" })
           return
         }
