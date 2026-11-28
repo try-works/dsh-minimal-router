@@ -63,3 +63,11 @@ Canonical pages p-2-0 / p-4-0 were not touched.
 ## p-G-0 applied (Erik approved 2026-11-28)
 - SM1 GKG-0, SM2 GND-0, SM4 GSI-0 header notes updated with the 2026-11-28 audit.
 - SM1 floor row GMI-0 collapsed back to 27px; its detail nodes moved to frame N3K-0 below the table.
+
+## Correction (2026-11-28, after Erik asked)
+T-003 / T-011 / T-012 were mislabeled as T5 intents in the first pass. Node ancestry:
+- EYS-0 (T-003) -> EYR-0 -> E4C-0 -> E47-0 (T1 Done). Run 02's record names T-003 as its Done task.
+- E5V-0 (T-011) -> E5U-0 -> E47-0: nested task chip inside the Done Process 03 card ("Integrate agent team…").
+- E6D-0 (T-012) -> E6C-0 -> E47-0: nested task chip inside the Done Process 04 card ("Scaffold run artifact…").
+They are not backlog intents and have no descriptions anywhere in Paper or the repo; the "M" text is an original placeholder inside those chips. The earlier "Undefined intent" text was reverted to "M".
+
