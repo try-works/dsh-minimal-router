@@ -127,6 +127,7 @@ export function createEvidenceAdapter(options = {}) {
       observedTps: numberOrNull(raw.observedTps),
       observedTpsSource: raw.observedTpsSource === "live" || raw.observedTpsSource === "historical" ? raw.observedTpsSource : null,
       headroomRatio: finiteNumber(raw.headroomRatio, 0),
+      engineMax: numberOrNull(raw.engineMax),
       pressureLevel: raw.pressureLevel === "ok" || raw.pressureLevel === "soft" || raw.pressureLevel === "hard" ? raw.pressureLevel : "ok",
       residentModels: Array.isArray(raw.residentModels) ? raw.residentModels.filter((id) => typeof id === "string") : [],
       models: Array.isArray(raw.models)
