@@ -146,10 +146,16 @@ export const ModelsKpisSchema = Schema.Struct({
   memoryMaxBytes: Schema.Number
 })
 
+const ModelCapabilityFields = {
+  contextWindow: Schema.optional(Schema.NullOr(Schema.Number)),
+  inputModalities: Schema.optional(Schema.NullOr(Schema.Array(Schema.String)))
+}
+
 export const ModelsResidentSchema = Schema.Struct({
   id: Schema.String,
   preferred: Schema.Boolean,
-  selected: Schema.Boolean
+  selected: Schema.Boolean,
+  ...ModelCapabilityFields
 })
 
 export const RemoteModelSchema = Schema.Struct({
@@ -171,13 +177,15 @@ export const ModelsViewSchema = Schema.Struct({
         id: Schema.String,
         local: Schema.Boolean,
         preferred: Schema.Boolean,
-        selected: Schema.Boolean
+        selected: Schema.Boolean,
+        ...ModelCapabilityFields
       })
     )
   ),
   selected: Schema.optional(Schema.String),
   pressure: Schema.optional(Schema.NullOr(Schema.Literals(["ok", "soft", "hard"]))),
   staleAt: Schema.optional(Schema.NullOr(Schema.String)),
+  capabilities: Schema.optional(Schema.Unknown),
   kpis: Schema.NullOr(ModelsKpisSchema)
 })
 

@@ -46496,10 +46496,15 @@ var ModelsKpisSchema = Schema_exports.Struct({
   memoryUsedBytes: Schema_exports.Number,
   memoryMaxBytes: Schema_exports.Number
 });
+var ModelCapabilityFields = {
+  contextWindow: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
+  inputModalities: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Array(Schema_exports.String)))
+};
 var ModelsResidentSchema = Schema_exports.Struct({
   id: Schema_exports.String,
   preferred: Schema_exports.Boolean,
-  selected: Schema_exports.Boolean
+  selected: Schema_exports.Boolean,
+  ...ModelCapabilityFields
 });
 var RemoteModelSchema = Schema_exports.Struct({
   provider: Schema_exports.String,
@@ -46519,13 +46524,15 @@ var ModelsViewSchema = Schema_exports.Struct({
         id: Schema_exports.String,
         local: Schema_exports.Boolean,
         preferred: Schema_exports.Boolean,
-        selected: Schema_exports.Boolean
+        selected: Schema_exports.Boolean,
+        ...ModelCapabilityFields
       })
     )
   ),
   selected: Schema_exports.optional(Schema_exports.String),
   pressure: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Literals(["ok", "soft", "hard"]))),
   staleAt: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String)),
+  capabilities: Schema_exports.optional(Schema_exports.Unknown),
   kpis: Schema_exports.NullOr(ModelsKpisSchema)
 });
 var CurrentDecisionSchema = Schema_exports.Struct({
@@ -47256,6 +47263,14 @@ var EvidenceNotice = Html_exports.component({
     );
   }
 });
+var modalitiesLabel = (inputModalities) => {
+  if (!Array.isArray(inputModalities) || inputModalities.length === 0) return "\u2014";
+  const hasImage = inputModalities.includes("image");
+  const hasText = inputModalities.includes("text");
+  if (hasText && hasImage) return "text + image";
+  if (hasImage) return "image";
+  return hasText ? "text" : inputModalities.join(" + ");
+};
 var modelCatalog = (payload) => {
   const { view: view2, evidence } = payload;
   const policy = evidence.policy;
@@ -47274,6 +47289,8 @@ var modelCatalog = (payload) => {
       tps: tpsValue === null ? "\u2014" : String(Math.round(tpsValue)),
       kv: "\u2014",
       context: formatContext(contextLength),
+      modalities: modalitiesLabel(resident.inputModalities),
+      contextWindow: Number.isFinite(resident.contextWindow) ? resident.contextWindow : null,
       memory: sizeBytes === null ? "\u2014" : `${gb(sizeBytes)} GB`,
       local: true,
       preferred: resident.preferred,
@@ -47295,6 +47312,8 @@ var modelCatalog = (payload) => {
       tps: "\u2014",
       kv: "\u2014",
       context: "\u2014",
+      modalities: "\u2014",
+      contextWindow: null,
       memory: "\u2014",
       local: false,
       preferred: false,
@@ -47376,12 +47395,37 @@ var ModelsPage = Html_exports.component({
         h3.span.children("ACTIVE " + active2 + " \xB7 WAITING " + waiting),
         h3.span.children("ENGINE MAX " + (snapshot2?.engineMax === null || snapshot2?.engineMax === void 0 ? "\u2014" : snapshot2.engineMax))
       ),
+      h3.div.class("router-capabilities").style({
+        display: "flex",
+        alignItems: "center",
+        gap: "16px",
+        padding: "6px 0",
+        borderBottom: "1px solid " + HAIRLINE,
+        fontFamily: MONO,
+        fontSize: "10px",
+        lineHeight: "14px",
+        color: "#666666",
+        flexWrap: "wrap"
+      }).children(
+        h3.span.children(
+          "CAPABILITIES " + (payload.view.capabilities === null || payload.view.capabilities === void 0 ? "\u2014" : (() => {
+            const report4 = payload.view.capabilities;
+            const sources = report4.sources ?? {};
+            const sourceLabel = (sources.models === true ? "v1" : "") + (sources.admin === true ? sources.models === true ? "+admin" : "admin" : "");
+            return (sourceLabel.length > 0 ? sourceLabel : "no source") + " \xB7 " + (typeof report4.advertised === "number" ? report4.advertised : 0) + " advertised";
+          })())
+        ),
+        h3.span.children(
+          "FROM oMLX \xB7 " + (payload.view.capabilities !== null && payload.view.capabilities !== void 0 && Array.isArray(payload.view.capabilities.excluded) && (payload.view.capabilities.excluded?.length ?? 0) > 0 ? String(payload.view.capabilities.excluded?.length) + " excluded (no context)" : "all advertised models have context")
+        )
+      ),
       h3.div.class("router-body").children(
         h3.div.class("router-table").children(
           h3.div.class("router-thead").children(
             h3.div.class("router-th").style({ flex: "1", minWidth: "0" }).children("Model"),
             h3.div.class("router-th router-state-cell").children("State"),
             h3.div.class("router-th router-role-cell").children("Role"),
+            h3.div.class("router-th router-role-cell").children("Modalities"),
             h3.div.class("router-th router-num-cell").children("Tps"),
             h3.div.class("router-th router-num-cell").children("Kv"),
             h3.div.class("router-th router-num-cell").children("Ttft"),
@@ -47394,12 +47438,13 @@ var ModelsPage = Html_exports.component({
                   h3.div.class("router-model-name").children(row.id),
                   h3.div.class("router-model-sub").children(row.role),
                   h3.div.class("router-mobile-sub").children(
-                    row.local ? `${row.role} \xB7 ${row.tps === "\u2014" ? "tps \u2014" : `${row.tps} tps`} \xB7 KV ${row.kv} \xB7 ${row.context}` : `${row.role} \xB7 no local metrics`
+                    row.local ? `${row.role} \xB7 ${row.modalities} \xB7 ${row.tps === "\u2014" ? "tps \u2014" : `${row.tps} tps`} \xB7 KV ${row.kv} \xB7 ${row.context}` : `${row.role} \xB7 no local metrics`
                   )
                 )
               ),
               h3.div.class("router-cell router-state-cell").children(row.state),
               h3.div.class("router-cell router-role-cell").children(row.role),
+              h3.div.class("router-cell router-role-cell").children(row.modalities),
               h3.div.class("router-cell router-num-cell").children(row.tps),
               h3.div.class("router-cell router-num-cell").children(row.kv),
               h3.div.class("router-cell router-num-cell").children("\u2014"),
@@ -47428,6 +47473,8 @@ var ModelsPage = Html_exports.component({
               ["Ceiling", "\u2014"],
               ["Quantization", "\u2014"],
               ["Context", selected?.contextLength === null || selected === null ? "\u2014" : formatContext(selected.contextLength)],
+              ["Context window", selected?.contextWindow === null || selected?.contextWindow === void 0 ? "\u2014" : formatContext(selected.contextWindow)],
+              ["Modalities", selected?.modalities ?? "\u2014"],
               ["Resident", selected?.sizeBytes === null || selected === null ? "\u2014" : `${gb(selected.sizeBytes)} GB`]
             ].map(
               ([key5, value3]) => h3.div.class("router-kv").children(

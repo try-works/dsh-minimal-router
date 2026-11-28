@@ -201,3 +201,21 @@ test("scene: activity shows a defined empty state", async () => {
     s.expect(Locator.text("0 rows")).toExist()
   })))
 })
+test("scene: models renders modalities and the capability source strip", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const payload = structuredClone(fixtureModelsPayload())
+    payload.view.residents[0].inputModalities = ["text", "image"]
+    payload.view.residents[0].contextWindow = 1048576
+    payload.view.capabilities = {
+      fetchedAt: 1,
+      sources: { models: true, admin: true },
+      advertised: 3,
+      excluded: []
+    }
+    const s = yield* HtmlScene.make(ModelsPage, { payload })
+    s.expect(Locator.text("Modalities")).toExist()
+    s.expect(Locator.text("text + image")).toExist()
+    s.expect(Locator.text("CAPABILITIES v1+admin · 3 advertised")).toExist()
+    s.expect(Locator.text("FROM oMLX · all advertised models have context")).toExist()
+  })))
+})

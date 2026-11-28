@@ -161,6 +161,9 @@ export function apply(ctx, config = {}) {
   // oMLX serves more models than the profile configures; selecting one of those
   // leaves the model switch pending and the turn never runs.
   const catalogModels = new Set()
+  // Capability facts per engine model (context window, input modalities) for the
+  // Models page. Refreshed with the catalog, not guessed by the UI.
+  const engineModelInfo = {}
   // Unknown until the first successful read; "known" with an empty set means the
   // local provider is gone (deleted in DSH), so no local model may be selected.
   let catalogKnown = false
@@ -186,6 +189,23 @@ export function apply(ctx, config = {}) {
         if (typeof model?.id === "string" && model.id.length > 0) catalogModels.add(model.id)
       }
       catalogKnown = true
+      if (localSelectionProvider === "engine" && engineRegistered) {
+        try {
+          const engineModels = await engineAdapter.listModels("engine")
+          if (Array.isArray(engineModels)) {
+            for (const key of Object.keys(engineModelInfo)) delete engineModelInfo[key]
+            for (const entry of engineModels) {
+              if (entry === null || typeof entry !== "object" || typeof entry.id !== "string") continue
+              engineModelInfo[entry.id] = {
+                ...Number.isFinite(entry.context?.contextWindow)
+                  ? { contextWindow: entry.context.contextWindow }
+                  : {},
+                ...Array.isArray(entry.inputModalities) ? { inputModalities: entry.inputModalities } : {}
+              }
+            }
+          }
+        } catch {}
+      }
     } catch {
       // A transient provider error keeps the previous catalog state.
     }
@@ -417,6 +437,11 @@ export function apply(ctx, config = {}) {
     now: config.now,
     cacheMaxAgeMs: config.cacheMaxAgeMs,
     getRemoteModels: () => remoteModels,
+    getModelCapabilities: () => ({
+      models: engineModelInfo,
+      report:
+        typeof engineAdapter.capabilitiesReport === "function" ? engineAdapter.capabilitiesReport() : null
+    }),
     engine: {
       kind: typeof backend.kind === "string" ? backend.kind : "omlx",
       label: "oMLX",

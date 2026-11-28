@@ -179,3 +179,11 @@ test("story: the shared status and notice shells render every state", async () =
     })))
   }
 })
+test("models catalog surfaces engine modalities and context window", () => {
+  const payload = structuredClone(fixtureModelsPayload())
+  payload.view.residents[0].inputModalities = ["text", "image"]
+  payload.view.residents[0].contextWindow = 1048576
+  const row = modelCatalog(payload).find((entry) => entry.id === payload.view.residents[0].id)
+  assert.equal(row.modalities, "text + image")
+  assert.equal(row.contextWindow, 1048576)
+})

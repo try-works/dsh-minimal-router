@@ -509,6 +509,15 @@ export const EvidenceNotice = Html.component({
 /* Models (local + remote catalog)                                     */
 /* ------------------------------------------------------------------ */
 
+const modalitiesLabel = (inputModalities: ReadonlyArray<string> | null | undefined): string => {
+  if (!Array.isArray(inputModalities) || inputModalities.length === 0) return "—"
+  const hasImage = inputModalities.includes("image")
+  const hasText = inputModalities.includes("text")
+  if (hasText && hasImage) return "text + image"
+  if (hasImage) return "image"
+  return hasText ? "text" : inputModalities.join(" + ")
+}
+
 interface CatalogRow {
   readonly id: string
   readonly state: string
@@ -516,6 +525,8 @@ interface CatalogRow {
   readonly tps: string
   readonly kv: string
   readonly context: string
+  readonly modalities: string
+  readonly contextWindow: number | null
   readonly memory: string
   readonly local: boolean
   readonly preferred: boolean
@@ -544,6 +555,11 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
       tps: tpsValue === null ? "—" : String(Math.round(tpsValue)),
       kv: "—",
       context: formatContext(contextLength),
+      modalities: modalitiesLabel((resident as { inputModalities?: ReadonlyArray<string> | null }).inputModalities),
+      contextWindow:
+        Number.isFinite((resident as { contextWindow?: number | null }).contextWindow)
+          ? ((resident as { contextWindow?: number | null }).contextWindow as number)
+          : null,
       memory: sizeBytes === null ? "—" : `${gb(sizeBytes)} GB`,
       local: true,
       preferred: resident.preferred,
@@ -565,6 +581,8 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
       tps: "—",
       kv: "—",
       context: "—",
+      modalities: "—",
+      contextWindow: null,
       memory: "—",
       local: false,
       preferred: false,
@@ -652,12 +670,58 @@ export const ModelsPage = Html.component({
           h.span.children("ACTIVE " + active + " · WAITING " + waiting),
           h.span.children("ENGINE MAX " + (snapshot?.engineMax === null || snapshot?.engineMax === undefined ? "—" : snapshot.engineMax))
         ),
+      h.div
+        .class("router-capabilities")
+        .style({
+          display: "flex",
+          alignItems: "center",
+          gap: "16px",
+          padding: "6px 0",
+          borderBottom: "1px solid " + HAIRLINE,
+          fontFamily: MONO,
+          fontSize: "10px",
+          lineHeight: "14px",
+          color: "#666666",
+          flexWrap: "wrap"
+        })
+        .children(
+          h.span.children(
+            "CAPABILITIES " +
+              (payload.view.capabilities === null || payload.view.capabilities === undefined
+                ? "—"
+                : (() => {
+                    const report = payload.view.capabilities as {
+                      sources?: { models?: boolean; admin?: boolean }
+                      advertised?: number
+                      excluded?: ReadonlyArray<unknown>
+                    }
+                    const sources = report.sources ?? {}
+                    const sourceLabel =
+                      (sources.models === true ? "v1" : "") + (sources.admin === true ? (sources.models === true ? "+admin" : "admin") : "")
+                    return (
+                      (sourceLabel.length > 0 ? sourceLabel : "no source") +
+                      " · " +
+                      (typeof report.advertised === "number" ? report.advertised : 0) +
+                      " advertised"
+                    )
+                  })())
+          ),
+          h.span.children(
+            "FROM oMLX · " +
+              (payload.view.capabilities !== null && payload.view.capabilities !== undefined &&
+              Array.isArray((payload.view.capabilities as { excluded?: ReadonlyArray<unknown> }).excluded) &&
+              ((payload.view.capabilities as { excluded?: ReadonlyArray<unknown> }).excluded?.length ?? 0) > 0
+                ? String((payload.view.capabilities as { excluded?: ReadonlyArray<unknown> }).excluded?.length) + " excluded (no context)"
+                : "all advertised models have context")
+          )
+        ),
       h.div.class("router-body").children(
         h.div.class("router-table").children(
           h.div.class("router-thead").children(
             h.div.class("router-th").style({ flex: "1", minWidth: "0" }).children("Model"),
             h.div.class("router-th router-state-cell").children("State"),
             h.div.class("router-th router-role-cell").children("Role"),
+            h.div.class("router-th router-role-cell").children("Modalities"),
             h.div.class("router-th router-num-cell").children("Tps"),
             h.div.class("router-th router-num-cell").children("Kv"),
             h.div.class("router-th router-num-cell").children("Ttft"),
@@ -677,13 +741,14 @@ export const ModelsPage = Html.component({
                         h.div.class("router-model-sub").children(row.role),
                         h.div.class("router-mobile-sub").children(
                           row.local
-                            ? `${row.role} · ${row.tps === "—" ? "tps —" : `${row.tps} tps`} · KV ${row.kv} · ${row.context}`
+                            ? `${row.role} · ${row.modalities} · ${row.tps === "—" ? "tps —" : `${row.tps} tps`} · KV ${row.kv} · ${row.context}`
                             : `${row.role} · no local metrics`
                         )
                       )
                   ),
                   h.div.class("router-cell router-state-cell").children(row.state),
                   h.div.class("router-cell router-role-cell").children(row.role),
+                  h.div.class("router-cell router-role-cell").children(row.modalities),
                   h.div.class("router-cell router-num-cell").children(row.tps),
                   h.div.class("router-cell router-num-cell").children(row.kv),
                   h.div.class("router-cell router-num-cell").children("—"),
@@ -714,6 +779,8 @@ export const ModelsPage = Html.component({
               ["Ceiling", "—"],
               ["Quantization", "—"],
               ["Context", selected?.contextLength === null || selected === null ? "—" : formatContext(selected.contextLength)],
+              ["Context window", selected?.contextWindow === null || selected?.contextWindow === undefined ? "—" : formatContext(selected.contextWindow)],
+              ["Modalities", selected?.modalities ?? "—"],
               ["Resident", selected?.sizeBytes === null || selected === null ? "—" : `${gb(selected.sizeBytes)} GB`]
             ] as ReadonlyArray<readonly [string, string]>).map(([key, value]) =>
               h.div.class("router-kv").children(
