@@ -44,3 +44,10 @@ Created earlier in this cleanup (Run 09 gap). Covers fresh / partial / stale-dri
 - docs/assets/runs contains 01, 04, 05, 08, 09.
 - Runs 02, 03, 06, 07 have no capture directory because their run.json evidence is code/tests/commits, not images; checked entry by entry.
 - Run 10 has no evidence yet (status ready).
+
+## Applied with Erik approval (2026-11-28)
+- GKG-0 (SM1 header): now "Canonical decision lifecycle (audited 2026-11-28 against routing.ts: scope → residency → headroom → floor → fallback; headroom ratio 0.15 + pressure ok)."
+- GND-0 (SM2 header): now "Canonical DSH selection lifecycle. audited 2026-11-28; statuses selectionApplied / deferred / record not applied match route-application.js."
+- GSI-0 (SM4 header): now "Canonical If-Match policy write lifecycle; single writable object. audited 2026-11-28 against policy-api.ts (If-Match / 409 conflict)."
+- SM1 floor-row layout fix: moved GN5-0 (source note), GN6-0, GMM-0, GMR-0, GMY-0 out of row GMI-0 into a new below-table frame N3K-0 ("SM1 floor row detail"); GMI-0 is 27px again and cells GMJ-0/GMK-0/GML-0 are 14px. Screenshot after: SM1 table rows aligned, detail panel below the table.
+

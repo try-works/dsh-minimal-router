@@ -59,3 +59,7 @@ Canonical pages p-2-0 / p-4-0 were not touched.
 ## p-G-0 audit
 - SM1/SM2/SM4 audited against routing.ts / route-application.js / policy-api.ts; no semantic drift found.
 - Proposed canonical edits (need Erik approval): docs/assets/paper-g0-audit-2026-11-28.md
+
+## p-G-0 applied (Erik approved 2026-11-28)
+- SM1 GKG-0, SM2 GND-0, SM4 GSI-0 header notes updated with the 2026-11-28 audit.
+- SM1 floor row GMI-0 collapsed back to 27px; its detail nodes moved to frame N3K-0 below the table.
