@@ -3,7 +3,7 @@
   "title": "Effect UI effects \u2014 policy writes as Commands",
   "version": 1,
   "specVersion": 2,
-  "status": "ready",
+  "status": "review",
   "task": "T-017",
   "paper": {
     "pageId": "p-N-0",
@@ -31,40 +31,64 @@
       ]
     },
     "S2A": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "R1a analysis of Command API and current write paths",
-          "status": "pending"
+          "text": "completed",
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
-          "text": "R1b TDD plan",
-          "status": "pending"
+          "text": "completed",
+          "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "completed",
+          "status": "done"
+        }
+      ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "completed",
+          "status": "done"
+        }
+      ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "completed",
+          "status": "done"
+        }
+      ]
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Independent verification + review",
+          "status": "in_progress"
+        }
+      ]
     },
     "S7": {
       "status": "pending",
@@ -80,13 +104,14 @@
         "no fetch in update; Command issued"
       ],
       "implementation": [
-        "planned: Overview SavePolicy Command"
+        "packages/ui/src/Overview.ts SavePolicy Command, PolicySaved/PolicySaveFailed, inline saveError; RouterPage listener removed"
       ],
       "tests": [
-        "planned: Story resolve"
+        "packages/ui/src/Overview.test.ts story success/409 + fetch-not-called",
+        "packages/ui/src/Overview.scene.test.ts inline error"
       ],
       "reviews": [
-        "planned: reviewer"
+        "pending REV-12-01"
       ],
       "phases": [
         {
@@ -112,7 +137,7 @@
           ]
         }
       ],
-      "status": "uncovered"
+      "status": "covered"
     },
     {
       "id": "R-12-02",
@@ -122,13 +147,14 @@
         "server policy replaces local; 409 inline error"
       ],
       "implementation": [
-        "planned: PolicySaved/PolicySaveFailed messages"
+        "packages/ui/src/Overview.ts SavePolicy Command, PolicySaved/PolicySaveFailed, inline saveError; RouterPage listener removed"
       ],
       "tests": [
-        "planned: Story fail + Scene error"
+        "packages/ui/src/Overview.test.ts story success/409 + fetch-not-called",
+        "packages/ui/src/Overview.scene.test.ts inline error"
       ],
       "reviews": [
-        "planned: reviewer"
+        "pending REV-12-01"
       ],
       "phases": [
         {
@@ -154,7 +180,7 @@
           ]
         }
       ],
-      "status": "uncovered"
+      "status": "covered"
     },
     {
       "id": "R-12-03",
@@ -164,13 +190,14 @@
         "no untyped event dispatch from Overview"
       ],
       "implementation": [
-        "planned: delete event dispatch"
+        "packages/ui/src/Overview.ts SavePolicy Command, PolicySaved/PolicySaveFailed, inline saveError; RouterPage listener removed"
       ],
       "tests": [
-        "planned: grep/negative test"
+        "packages/ui/src/Overview.test.ts story success/409 + fetch-not-called",
+        "packages/ui/src/Overview.scene.test.ts inline error"
       ],
       "reviews": [
-        "planned: reviewer"
+        "pending REV-12-01"
       ],
       "phases": [
         {
@@ -196,17 +223,45 @@
           ]
         }
       ],
-      "status": "uncovered"
+      "status": "covered"
     }
   ],
   "stateMachineImpact": {
     "status": "none",
     "reason": "Policy write states unchanged (SM4); implementation effect moved to Commands."
   },
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "REV-12-01",
+      "reviewer": "run12-reviewer",
+      "scope": "code+tests+live",
+      "verdict": "pending",
+      "date": "2026-11-28",
+      "commit": "dc8b979"
+    }
+  ],
   "reviewRegister": [],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-12-01",
+      "kind": "commit",
+      "value": "dc8b979 feat(run12): policy writes are Effect UI Commands with typed failure"
+    },
+    {
+      "id": "E-12-02",
+      "kind": "live",
+      "value": "Instance 52221: picking Remote models only via ui-select wrote rev 2 (GET /api/router/policy subagentScope=remoteOnly, mainScope=remoteOnly, rev=2); capture docs/assets/runs/12-effect-ui-effects/policy-command-write-1440.png"
+    },
+    {
+      "id": "E-12-03",
+      "kind": "tests",
+      "value": "258/258 tests; tsc main+test clean; Story asserts fetch not called in update and 409 keeps rev. No CustomEvent/fetch left in update; SavePolicy body is the only fetch."
+    }
+  ],
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 FINDINGS task A."
-  ]
+  ],
+  "updated": "2026-11-28T09:48:48.040485+00:00",
+  "analysis": "R1a: Overview.update called fetch directly in CommittedScope/PickedOption/SaveEditor, swallowed errors and bumped rev optimistically; mount runtime supports Command.make; policy API returns {ok,policy} on 200 and {conflict,policy} on 409.",
+  "plan": "R1b: define SavePolicy Command (args key/value/expectedRev, fetch body builds patch); handlers issue $.evolve(...).run(SavePolicy.make); add PolicySaved/PolicySaveFailed messages and saveError model field; render inline error; delete untyped CustomEvent and shell listener; Story resolves success/409; live pick persists."
 }
