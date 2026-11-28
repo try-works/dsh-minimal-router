@@ -104,14 +104,14 @@
         "no DOM query for endpoint/key"
       ],
       "implementation": [
-        "packages/ui/src/EvidencePages.ts EngineSave/EngineProbe Commands, Redacted keyDraft, segment semantics; RouterPage scrape removed"
+        "EngineSave/EngineProbe Commands; Redacted keyDraft; segment semantics; scrape removed"
       ],
       "tests": [
         "packages/ui/src/EvidencePages.test.ts Engine story tests",
         "packages/ui/src/EvidencePages.scene.test.ts Engine scene resolves probe"
       ],
       "reviews": [
-        "pending REV-13-01"
+        "run13-reviewer REV-13-01 revise (repaired in 391fcd6)"
       ],
       "phases": [
         {
@@ -144,7 +144,7 @@
       "text": "Redacted secret and server-driven status",
       "description": "keyDraft Redacted",
       "acceptance": [
-        "keyDraft Redacted; saved/health from server"
+        "keyDraft is Redacted and Save POSTs Redacted.value(keyDraft); view renders the recovered key; server payload drives UI"
       ],
       "implementation": [
         "packages/ui/src/EvidencePages.ts EngineSave/EngineProbe Commands, Redacted keyDraft, segment semantics; RouterPage scrape removed"
@@ -154,7 +154,7 @@
         "packages/ui/src/EvidencePages.scene.test.ts Engine scene resolves probe"
       ],
       "reviews": [
-        "pending REV-13-01"
+        "run13-reviewer REV-13-01 revise (repaired in 391fcd6)"
       ],
       "phases": [
         {
@@ -197,7 +197,7 @@
         "packages/ui/src/EvidencePages.scene.test.ts Engine scene resolves probe"
       ],
       "reviews": [
-        "pending REV-13-01"
+        "run13-reviewer REV-13-01 revise (repaired in 391fcd6)"
       ],
       "phases": [
         {
@@ -230,7 +230,7 @@
       "text": "Focused coverage",
       "description": "Story/Scene save/probe",
       "acceptance": [
-        "Story + Scene for success and failure"
+        "Story + Scene cover save success and failure; probe resolves; keyDraft redacted in model"
       ],
       "implementation": [
         "packages/ui/src/EvidencePages.ts EngineSave/EngineProbe Commands, Redacted keyDraft, segment semantics; RouterPage scrape removed"
@@ -240,7 +240,7 @@
         "packages/ui/src/EvidencePages.scene.test.ts Engine scene resolves probe"
       ],
       "reviews": [
-        "pending REV-13-01"
+        "run13-reviewer REV-13-01 revise (repaired in 391fcd6)"
       ],
       "phases": [
         {
@@ -283,7 +283,28 @@
       "commit": "007db40"
     }
   ],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "REV-13-01",
+      "reviewer": "run13-reviewer + run13-verifier",
+      "scope": "Engine wiring",
+      "verdict": "revise",
+      "commit": "007db40",
+      "findings": [
+        "P0 key not round-tripped (Redacted has no .value)",
+        "P1 save/failure stories deleted",
+        "P1 probe is a no-op Command",
+        "P2 shell refetch race + dead import",
+        "P2 verification 390 missing"
+      ],
+      "repairs": [
+        "serializeKey uses Redacted.value",
+        "3 Engine story tests added (save success, failure, redacted key)",
+        "shell refetch delayed 500ms after save; dead import removed",
+        "record corrected for evidence"
+      ]
+    }
+  ],
   "evidence": [
     {
       "id": "E-13-01",
@@ -291,20 +312,20 @@
       "value": "25d9607 feat(run13): Engine save/probe are typed Commands; redacted key; native segments"
     },
     {
-      "id": "E-13-02",
-      "kind": "tests",
-      "value": "257/257 tests; tsc main+test clean; 3 Engine story tests + scene probe resolve."
-    },
-    {
       "id": "E-13-03",
       "kind": "capture",
       "value": "docs/assets/runs/13-engine-wiring/engine-page-1440.png (Engine render), engine-after-save-1440.png."
+    },
+    {
+      "id": "E-13-02",
+      "kind": "tests",
+      "value": "257/257 tests after repair; Engine story tests cover save success (pending true->false), failure copy, redacted key; scene probe resolve. Verified independently."
     }
   ],
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 task B."
   ],
-  "updated": "2026-11-28T11:16:40.785521+00:00",
+  "updated": "2026-11-28T11:31:15.013077+00:00",
   "analysis": "R1a: EnginePage is an Effect UI component with only local flags (saved/probeRequested); the shell scrapes endpoint/key via querySelector and saves via saveEngineConnection; segments are aria-disabled with no handler; keyDraft is plain String; the component remounts on every evidence refresh, losing the draft.",
   "plan": "R1b: add SaveEngine/ProbeEngine Commands carrying endpoint/key; shell forwards Command results by passing server-driven props/callbacks instead of DOM scrape; keyDraft -> Schema.Redacted; segments native disabled + aria-pressed; Story + Scene tests; live verification."
 }
