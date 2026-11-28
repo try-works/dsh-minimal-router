@@ -104,7 +104,7 @@
         "no DOM query for endpoint/key"
       ],
       "implementation": [
-        "EngineSave/EngineProbe Commands; Redacted keyDraft; segment semantics; scrape removed"
+        "EngineSave/EngineProbe Commands; keyDraft Redacted; serializeKey via Redacted.value; segments disabled/aria-pressed; scrape removed; shell refetch delay"
       ],
       "tests": [
         "packages/ui/src/EvidencePages.test.ts Engine story tests",
@@ -236,8 +236,8 @@
         "packages/ui/src/EvidencePages.ts EngineSave/EngineProbe Commands, Redacted keyDraft, segment semantics; RouterPage scrape removed"
       ],
       "tests": [
-        "packages/ui/src/EvidencePages.test.ts Engine story tests",
-        "packages/ui/src/EvidencePages.scene.test.ts Engine scene resolves probe"
+        "packages/ui/src/EvidencePages.test.ts story: engine save success/failure/redacted key",
+        "packages/ui/src/EvidencePages.scene.test.ts engine scene resolves EngineProbe"
       ],
       "reviews": [
         "run13-reviewer REV-13-01 revise (repaired in 391fcd6)"
@@ -287,21 +287,21 @@
     {
       "id": "REV-13-01",
       "reviewer": "run13-reviewer + run13-verifier",
-      "scope": "Engine wiring",
+      "scope": "Engine wiring repairs",
       "verdict": "revise",
-      "commit": "007db40",
+      "commit": "7a943ec",
       "findings": [
-        "P0 key not round-tripped (Redacted has no .value)",
-        "P1 save/failure stories deleted",
-        "P1 probe is a no-op Command",
+        "P0 key not round-tripped",
+        "P1 save/failure/redacted stories missing",
+        "P1 probe no-op",
         "P2 shell refetch race + dead import",
-        "P2 verification 390 missing"
+        "P2 390 capture missing"
       ],
       "repairs": [
-        "serializeKey uses Redacted.value",
-        "3 Engine story tests added (save success, failure, redacted key)",
-        "shell refetch delayed 500ms after save; dead import removed",
-        "record corrected for evidence"
+        "serializeKey uses Redacted.value (P0)",
+        "3 Engine story tests committed (7a943ec): save success, save failure, redacted model (R-13-04)",
+        "shell refetch after 500ms settle (P2)",
+        "390 capture added by verifier (see verification.md \u00a74.4)"
       ]
     }
   ],
@@ -319,13 +319,13 @@
     {
       "id": "E-13-02",
       "kind": "tests",
-      "value": "257/257 tests after repair; Engine story tests cover save success (pending true->false), failure copy, redacted key; scene probe resolve. Verified independently."
+      "value": "260/260 tests after repair; Engine story tests present and passing (save success/failure/redacted key); 257/257 before repairs. Verified independently at c1394f2 + verifier re-run."
     }
   ],
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 task B."
   ],
-  "updated": "2026-11-28T11:31:15.013077+00:00",
+  "updated": "2026-11-28T11:44:49.736046+00:00",
   "analysis": "R1a: EnginePage is an Effect UI component with only local flags (saved/probeRequested); the shell scrapes endpoint/key via querySelector and saves via saveEngineConnection; segments are aria-disabled with no handler; keyDraft is plain String; the component remounts on every evidence refresh, losing the draft.",
   "plan": "R1b: add SaveEngine/ProbeEngine Commands carrying endpoint/key; shell forwards Command results by passing server-driven props/callbacks instead of DOM scrape; keyDraft -> Schema.Redacted; segments native disabled + aria-pressed; Story + Scene tests; live verification."
 }
