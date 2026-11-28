@@ -6,7 +6,7 @@
   "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T01:54:28.064009+00:00",
+  "updated": "2026-11-28T01:55:49.961799+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -340,10 +340,11 @@
         ]
       },
       "implementation": [
-        "packages/ui/src/EvidencePages.ts (filters, KPIs, table, export, joined record segments + join-missing badge)"
+        "packages/ui/src/EvidencePages.ts (filters, KPIs, table, joined record, CSV export anchor)"
       ],
       "tests": [
-        "packages/ui/src/EvidencePages.scene.test.ts (Queue/Prefill/Decode/oMLX join/join missing)"
+        "packages/ui/src/EvidencePages.scene.test.ts",
+        "packages/ui/src/EvidencePages.test.ts (activityCsv parity)"
       ],
       "reviews": [
         "REV-08-01"
@@ -594,6 +595,11 @@
       "id": "E-08-16",
       "kind": "commit",
       "value": "S4 joined record segments (queue/prefill/decode/outcome/oMLX join) with join-missing badge; 227/227"
+    },
+    {
+      "id": "E-08-17",
+      "kind": "commit",
+      "value": "S4 CSV export anchor with filter parity; activityCsv unit test; 228/228"
     }
   ],
   "notes": [
