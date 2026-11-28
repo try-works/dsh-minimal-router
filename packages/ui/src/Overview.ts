@@ -199,6 +199,12 @@ export const Overview = OverviewDef.make({
       const current = statements.get(fragment.statement) ?? []
       statements.set(fragment.statement, [...current, fragment])
     }
+    const editorStatement =
+      model.editor === null
+        ? -1
+        : ([...statements.entries()].find(([, parts]) =>
+            parts.some((fragment) => fragment.kind === "chip" && fragment.key === model.editor?.key)
+          )?.[0] ?? -1)
     const floorTps = model.policy.floorTps
     const floorLeft = Math.min(100, Math.max(0, floorTps)) + "%"
     const overview = model.overview
@@ -211,78 +217,21 @@ export const Overview = OverviewDef.make({
       overview.fetchedAt !== null &&
       overview.fetchedAt !== undefined &&
       Date.parse(overview.fetchedAt) > Date.parse(overview.staleAt)
-    return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
-      h.el("style").children(ScopeStyle),
-      h.div
-        .style({
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          margin: "0 0 14px",
-          fontFamily: "Geist Mono, monospace",
-          fontSize: "10px",
-          color: "#888888"
-        })
-        .children(stale ? "STALE · showing last known" : "LIVE"),
-      ...[...statements.values()].map((parts) =>
-        h.div.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
-          ...parts.map((fragment) => {
-            if (fragment.kind === "text") return h.span(fragment.text)
-            if (!fragment.editable) {
-              // Every chip maps to one policy key; clicking opens its editor.
-              return h.button
-                .class("router-chip")
-                .attr("type", "button")
-                .attr("aria-label", "Edit " + fragment.key)
-                .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", color: "#111111", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap", cursor: "pointer" })
-                .on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }))
-                .children(
-                  fragment.text,
-                  h.span.style({ fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾")
-                )
-            }
-            return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
-              ScopeSelect(h)
-                .attr("aria-label", "Subagent scope")
-                .style({ display: "inline-flex", font: "inherit" })
-                .items([
-                  { value: "localAndRemote", label: "Local and remote models" },
-                  { value: "remoteOnly", label: "Remote models only" }
-                ])
-                .value(model.policy.subagentScope)
-                .on("valuechange", ({ value }) =>
-                  value === null ? undefined : OverviewMessage.CommittedScope({ scope: value })
-                )
-                .children(
-                  h.el("ui-select-trigger").children(
-                    h.button
-                      .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" })
-                      .attr("type", "button")
-                      .attr("aria-label", "Subagent scope")
-                      .children(
-                        h.el("ui-select-value"),
-                        h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾")
-                      )
-                  ),
-                  h.el("ui-select-content").children(
-                    h.el("ui-select-list"),
-                    h.div.class("router-scope-help").children("Subagent tasks start on the local pool and escalate to remote when the local model runs slower than the floor.")
-                  )
-                )
-            )
-          })
-        )
-      ),
-      model.editor === null
-        ? null
-        : h.div
+  const editorOverlay = model.editor === null
+    ? null
+    : h.div
             .class("router-editor-popover")
             .style({
               display: "flex",
               flexDirection: "column",
               gap: "6px",
               width: "320px",
-              margin: "2px 0 22px",
+              position: "absolute",
+              top: "calc(100% - 6px)",
+              left: "0",
+              zIndex: "20",
+              margin: "0",
+              maxWidth: "calc(100vw - 48px)",
               padding: "10px",
               background: "#FFFFFF",
               border: "1px solid #E3E3E1",
@@ -424,7 +373,70 @@ export const Overview = OverviewDef.make({
               h.props.policyError === null
                 ? null
                 : h.span.style({ color: "#B42318", fontSize: "11px" }).children(h.props.policyError)
-            ),
+            )
+    return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
+      h.el("style").children(ScopeStyle),
+      h.div
+        .style({
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          margin: "0 0 14px",
+          fontFamily: "Geist Mono, monospace",
+          fontSize: "10px",
+          color: "#888888"
+        })
+        .children(stale ? "STALE · showing last known" : "LIVE"),
+      ...[...statements.entries()].map(([statement, parts]) =>
+        h.div.class("router-statement").style({ position: "relative", fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
+          ...parts.map((fragment) => {
+            if (fragment.kind === "text") return h.span(fragment.text)
+            if (!fragment.editable) {
+              // Every chip maps to one policy key; clicking opens its editor.
+              return h.button
+                .class("router-chip")
+                .attr("type", "button")
+                .attr("aria-label", "Edit " + fragment.key)
+                .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", color: "#111111", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap", cursor: "pointer" })
+                .on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }))
+                .children(
+                  fragment.text,
+                  h.span.style({ fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾")
+                )
+            }
+            return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
+              ScopeSelect(h)
+                .attr("aria-label", "Subagent scope")
+                .style({ display: "inline-flex", font: "inherit" })
+                .items([
+                  { value: "localAndRemote", label: "Local and remote models" },
+                  { value: "remoteOnly", label: "Remote models only" }
+                ])
+                .value(model.policy.subagentScope)
+                .on("valuechange", ({ value }) =>
+                  value === null ? undefined : OverviewMessage.CommittedScope({ scope: value })
+                )
+                .children(
+                  h.el("ui-select-trigger").children(
+                    h.button
+                      .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" })
+                      .attr("type", "button")
+                      .attr("aria-label", "Subagent scope")
+                      .children(
+                        h.el("ui-select-value"),
+                        h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾")
+                      )
+                  ),
+                  h.el("ui-select-content").children(
+                    h.el("ui-select-list"),
+                    h.div.class("router-scope-help").children("Subagent tasks start on the local pool and escalate to remote when the local model runs slower than the floor.")
+                  )
+                )
+            )
+          }),
+          ...(statement === editorStatement && editorOverlay !== null ? [editorOverlay] : []),
+        )
+      ),
       h.div.style({ borderTop: "1px solid #E3E3E1", margin: "28px 0 18px" }).children(),
       h.p.style({ fontSize: "13px", lineHeight: "21px", color: "#555555", margin: "0 0 22px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
       h.div.style({ display: "flex", alignItems: "center", gap: "16px", margin: "0 0 8px", maxWidth: "840px" }).children(
