@@ -55,3 +55,7 @@ Canonical pages p-2-0 / p-4-0 were not touched.
 - p-K-0: MUY-0, MW5-0, MX7-0, MRS-0 replaced with Run 09 values.
 - Sweep after fix: zero "NN-slug"/"T-###" placeholders on p-B-0..p-L-0.
 
+
+## p-G-0 audit
+- SM1/SM2/SM4 audited against routing.ts / route-application.js / policy-api.ts; no semantic drift found.
+- Proposed canonical edits (need Erik approval): docs/assets/paper-g0-audit-2026-11-28.md
