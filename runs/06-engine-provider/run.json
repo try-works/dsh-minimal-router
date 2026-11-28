@@ -6,7 +6,7 @@
   "status": "review",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-27T23:44:47.307342+00:00",
+  "updated": "2026-11-28T00:04:34.026215+00:00",
   "goal": "goal-43a7a315-bd6c-4db6-9f71-2ce8c8632c2d",
   "paper": {
     "pageId": "p-H-0",
@@ -423,9 +423,16 @@
       "id": "REV-06-03",
       "reviewer": "run6-reviewer",
       "scope": "Final re-review after R1/R2/R3/R4/R6/R7 repairs",
-      "verdict": "pending",
+      "verdict": "approve",
       "date": "2026-11-28",
-      "commit": "5a52207"
+      "commit": "5a52207",
+      "findings": [
+        "none blocking; startup race for pinned-absent provider (nit)",
+        "attribution deviation not yet in notes/scopeCuts (now recorded)",
+        "catalog fetch has no timeout (follow-up)",
+        "R7 residual degenerate tool_calls edge (non-blocking)",
+        "stale evidence counts (now fixed)"
+      ]
     }
   ],
   "review": {
@@ -446,18 +453,15 @@
       "pinned-provider path verified by host test (omlx select retained)"
     ],
     "gaps": [
-      "routed end-to-end turn on the desktop (scope cut SC-06-02); SSE streaming (scope cut SC-06-01)"
+      "desktop routed end-to-end turn (SC-06-02)",
+      "SSE streaming (SC-06-01)",
+      "attribution header (SC-06-03)"
     ]
   },
   "closeout": {
     "status": "pending"
   },
   "evidence": [
-    {
-      "id": "E-06-01",
-      "kind": "tests",
-      "value": "210/210 node tests, typecheck clean, client bundle rebuilt"
-    },
     {
       "id": "E-06-02",
       "kind": "commit",
@@ -467,11 +471,6 @@
       "id": "E-06-03",
       "kind": "live",
       "value": "adapter against live oMLX 127.0.0.1:8000: listModels returns 7 served models incl Inkling-2-Mini-oQ4e-mtp; q4 stream yields reasoning+text (\"ok\"), usage, finish stop"
-    },
-    {
-      "id": "E-06-04",
-      "kind": "tests",
-      "value": "host registration test: apply registers [engine] with the full adapter surface; 211/211 node tests"
     },
     {
       "id": "E-06-05",
@@ -487,9 +486,21 @@
       "id": "E-06-07",
       "kind": "tests",
       "value": "217/217 configured tests; pinned-provider and absent-provider host tests added"
+    },
+    {
+      "id": "E-06-01",
+      "kind": "tests",
+      "value": "217/217 configured node tests at 5a52207 (final)"
+    },
+    {
+      "id": "E-06-04",
+      "kind": "tests",
+      "value": "host registration + pinned/absent provider tests added"
     }
   ],
-  "notes": [],
+  "notes": [
+    "Engine model metadata omits context/defaultMaxTokens (the engine does not report them); DSH context-occupancy has no local bound until a follow-up. Reviewer APPROVE (REV-06-03) is code-review-side only; Erik approval and acceptance of SC-06-01..03 are still required before Done."
+  ],
   "blockers": [],
   "incidents": [],
   "scopeCuts": [
@@ -503,6 +514,12 @@
       "id": "SC-06-02",
       "cut": "Routed end-to-end subagent turn inside a separate instance",
       "reason": "Separate-instance probe verifies provider registration and catalog; a live routed session turn is exercised on the desktop after restart",
+      "approver": "lead (pre-approval); Erik approval pending"
+    },
+    {
+      "id": "SC-06-03",
+      "cut": "No DSH attribution user-agent header on engine HTTP requests",
+      "reason": "The adapter cannot import the private attribution module; the deviation is deliberate and documented",
       "approver": "lead (pre-approval); Erik approval pending"
     }
   ]
