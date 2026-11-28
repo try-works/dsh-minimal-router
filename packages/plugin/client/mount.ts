@@ -1,4 +1,5 @@
 import { Effect, Fiber, Layer } from "effect"
+import * as Socket from "effect/socket/Socket"
 import { BrowserHost } from "@effect/ui/html"
 import { DevTools } from "@effect/ui-devtools"
 import { Overview } from "../../ui/src/Overview.ts"
@@ -30,9 +31,14 @@ const devToolsEnabled = (): boolean => {
 const hostLayer = (component: unknown, props: unknown, container: HTMLElement): Layer.Layer<never> => {
   const host = BrowserHost.mount(component as never, props as never, container, { head: false })
   if (!devToolsEnabled() || typeof document === "undefined") return host as Layer.Layer<never>
-  return host.pipe(
-    Layer.provide(DevTools.layer({ position: "BottomRight", server: "http://127.0.0.1:4774" }))
-  ) as Layer.Layer<never>
+  // The log sink streams over a socket and needs a WebSocketConstructor, which
+  // nothing provides at app scope; without it the sink retries forever and the
+  // server never sees an entry.
+  const devTools = DevTools.layer({
+    position: "BottomRight",
+    server: "http://127.0.0.1:4774"
+  }).pipe(Layer.provide(Socket.layerWebSocketConstructorGlobal))
+  return host.pipe(Layer.provide(devTools)) as Layer.Layer<never>
 }
 
 /** Mount one Effect UI page into a container and own its lifetime. */

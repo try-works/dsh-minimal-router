@@ -5,6 +5,15 @@ packages:
 # Vendored packages keep their own peer ranges; do not let pnpm fetch peers we have
 # not chosen explicitly.
 autoInstallPeers: false
+# One framework instance for the whole workspace: @effect/ui-devtools declares
+# effect and @effect/ui as peers, and pnpm resolves its own copies otherwise. Two
+# copies of effect mean two Context tag instances, so a service provided through
+# one is invisible to the other (the DevTools MessageLog sink never saw entries).
+overrides:
+  effect: workspace:*
+  "@effect/ui": workspace:*
+  "@effect/ui-kit": workspace:*
+  "@effect/ui-devtools": workspace:*
 minimumReleaseAgeExclude:
   - effect@4.1.6
 strictPeerDependencies: false

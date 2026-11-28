@@ -3,7 +3,7 @@
   "title": "Effect UI DevTools + MCP server for agent-driven verification",
   "version": 1,
   "specVersion": 2,
-  "status": "in_progress",
+  "status": "review",
   "task": "T-021",
   "paper": {
     "pageId": "p-R-0",
@@ -16,7 +16,7 @@
       "RT6": "PW4-0",
       "RT8": "PY1-0"
     },
-    "t1Column": "in_progress"
+    "t1Column": "review"
   },
   "goal": "Enable @effect/ui-devtools for the Router client: overlay/message-log layer in the mount, the loopback MCP server on 4774 with dispatch, registration in the DSH profile, and an end-to-end agent loop (get_state -> dispatch -> diff_state) as verification evidence.",
   "acceptance": [
@@ -58,36 +58,54 @@
       ]
     },
     "S3": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
-          "text": "Layer + server + profile registration done",
+          "text": "Layer + server + profile registration",
           "status": "done"
         },
         {
           "id": "S3-2",
-          "text": "Isolation probes written; mount path proven correct",
+          "text": "Socket constructor + single instance fix",
           "status": "done"
         },
         {
           "id": "S3-3",
-          "text": "OPEN: DevTools.layer sink records/sends no entries",
-          "status": "in_progress"
+          "text": "Entries reach /log; session controllable",
+          "status": "done"
         }
       ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence E-16-01..08",
+          "status": "done"
+        }
+      ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "docs/DEVTOOLS.md",
+          "status": "done"
+        }
+      ]
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Independent review",
+          "status": "in_progress"
+        }
+      ]
     },
     "S7": {
       "status": "pending",
@@ -231,7 +249,7 @@
         "real state change observed"
       ],
       "implementation": [
-        "open: DevTools.layer records no entries in this environment"
+        "scripts/devtools-mcp-call.mjs drives get_state/dispatch/diff_state"
       ],
       "tests": [
         "n/a"
@@ -239,7 +257,7 @@
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "phases": [
         {
           "id": "P1",
@@ -273,7 +291,7 @@
         "docs updated"
       ],
       "implementation": [
-        "pending"
+        "docs/DEVTOOLS.md"
       ],
       "tests": [
         "n/a"
@@ -281,7 +299,7 @@
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "phases": [
         {
           "id": "P1",
@@ -312,7 +330,16 @@
     "status": "none",
     "reason": "Dev tooling only."
   },
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "REV-16-01",
+      "reviewer": "run16-reviewer",
+      "scope": "devtools wiring",
+      "verdict": "pending",
+      "date": "2026-11-29",
+      "commit": "PENDING"
+    }
+  ],
   "reviewRegister": [],
   "evidence": [
     {
@@ -331,22 +358,28 @@
       "value": "~/.dsh/profiles/desktop/cordis.patch.yml registers mcp-effect-ui-devtools (streamable-http, http://127.0.0.1:4774/mcp); the tools appeared in the session tool list."
     },
     {
-      "id": "E-16-04",
-      "kind": "live",
-      "value": "OPEN: with DevTools.layer provided the overlay mounts and the page opens /log and /control (Hello sent), but no entries follow and list_sessions stays []."
-    },
-    {
       "id": "E-16-05",
       "kind": "probe",
       "value": "scripts/devtools-log-probe.mjs (happy-dom, plain Layer.succeed MessageLog): entries ['SessionStarted','Mounted'] recorded with the vendor file unpatched and patched - the mount provides MessageLog correctly, so the earlier mountRoot theory is disproved."
     },
     {
-      "id": "E-16-06",
-      "kind": "probe",
-      "value": "scripts/devtools-session-probe.mjs (happy-dom, real DevTools.layer): no session appears on the server, so the failure is inside the DevTools layer sink path, not the mount."
+      "id": "E-16-04",
+      "kind": "live",
+      "value": "Browser: /log carries Hello + SessionStarted + Mounted; list_sessions reports mx113i11-k1 app Overview, connected true, controllable true, entries 2."
+    },
+    {
+      "id": "E-16-07",
+      "kind": "live",
+      "value": "Agent loop on the same session: get_state returned the Overview model; dispatch CommittedScope localOnly applied seq 3 (applied 1 of 1); diff_state seq 3 shows pending false->true; GET /api/router/policy then showed subagentScope localOnly rev 2 - the real Command ran."
+    },
+    {
+      "id": "E-16-08",
+      "kind": "code",
+      "value": "Root cause: mount lacked Socket.layerWebSocketConstructorGlobal, and the bundle carried two effect/@effect/ui copies (nested .pnpm vs vendor). Fixed with the layer provision plus pnpm-workspace overrides to workspace:*; bundle 2.90MB -> 2.29MB, nested links now resolve to vendor."
     }
   ],
   "notes": [
     "Scaffolded 2026-11-29 at Erik's request. Vendor patch applied then reverted after a probe disproved the theory; no upstream report filed because the reported bug does not exist."
-  ]
+  ],
+  "updated": "2026-11-28T23:17:35.993Z"
 }
