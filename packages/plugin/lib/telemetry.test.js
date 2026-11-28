@@ -68,7 +68,13 @@ const devicePayload = {
   owner_hash: "owner-hash"
 }
 
-const paths = ["/admin/api/stats", "/admin/api/activity", "/admin/api/models", "/admin/api/device-info"]
+const paths = [
+  "/admin/api/stats",
+  "/admin/api/activity",
+  "/admin/api/models",
+  "/admin/api/device-info",
+  "/admin/api/global-settings"
+]
 
 const pathOf = (url) => {
   const path = paths.find((candidate) => url.endsWith(candidate))
@@ -82,7 +88,8 @@ const fixtureRoutes = (overrides = {}) => ({
   "/admin/api/stats": jsonResponse(overrides.stats ?? statsPayload),
   "/admin/api/activity": jsonResponse(overrides.activity ?? activityPayload),
   "/admin/api/models": jsonResponse(overrides.models ?? modelsPayload),
-  "/admin/api/device-info": jsonResponse(overrides.device ?? devicePayload)
+  "/admin/api/device-info": jsonResponse(overrides.device ?? devicePayload),
+  "/admin/api/global-settings": jsonResponse(overrides.globalSettings ?? { scheduler: { max_concurrent_requests: 8 } })
 })
 
 const makeRequest = (responder) => {
@@ -116,13 +123,15 @@ test("telemetry host: valid fixtures normalize into the same snapshot shape", as
     BASE + "/admin/api/stats",
     BASE + "/admin/api/activity",
     BASE + "/admin/api/models",
-    BASE + "/admin/api/device-info"
+    BASE + "/admin/api/device-info",
+    BASE + "/admin/api/global-settings"
   ])
   assert.equal(snapshot.fetchedAt, FETCHED_AT.toISOString())
   assert.equal(snapshot.source, BASE)
   assert.equal(snapshot.observedTps, 64.5)
   assert.equal(snapshot.observedTpsSource, "live")
   assert.equal(snapshot.headroomRatio, 0.6)
+  assert.equal(snapshot.engineMax, 8)
   assert.equal(snapshot.pressureLevel, "ok")
   assert.deepEqual(snapshot.residentModels, ["local-a", "local-b"])
   assert.equal(snapshot.preferredModel, "local-a")

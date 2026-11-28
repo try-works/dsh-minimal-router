@@ -240,12 +240,14 @@ export function createEvidenceAdapter(options = {}) {
     const used = snapshot === null ? null : snapshot.activity.activeRequests
     const floorTps = policy.floorTps
     const observedTps = snapshot === null ? null : snapshot.observedTps
-    const atFloor =
+    const engineMax = snapshot !== null && Number.isFinite(snapshot.engineMax) ? snapshot.engineMax : null
+    const ceiling =
       observedTps === null || !(floorTps > 0) ? null : Math.max(0, Math.floor(observedTps / floorTps))
+    const atFloor = ceiling === null ? null : engineMax === null ? ceiling : Math.min(engineMax, ceiling)
     return {
       policy,
       floorTps,
-      headroom: { used, atFloor, engineMax: null },
+      headroom: { used, atFloor, engineMax },
       ctxBucket,
       recent,
       staleAt: telemetry.staleAt,

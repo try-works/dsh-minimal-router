@@ -385,6 +385,13 @@ export const createOmlxTelemetry = (options = {}) => {
     const activity = await readPath("/admin/api/activity", validateActivity, signal)
     const models = await readPath("/admin/api/models", validateModels, signal)
     const device = await readPath("/admin/api/device-info", validateDevice, signal)
-    return buildSnapshot(source, now().toISOString(), stats, activity, models, device)
+    // Optional: a missing or invalid global-settings endpoint keeps engineMax null.
+    let settings = null
+    try {
+      settings = await readPath("/admin/api/global-settings", validateGlobalSettings, signal)
+    } catch {
+      settings = null
+    }
+    return buildSnapshot(source, now().toISOString(), stats, activity, models, device, settings)
   }
 }
