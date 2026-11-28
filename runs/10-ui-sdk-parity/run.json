@@ -1,0 +1,218 @@
+{
+  "run": "10-ui-sdk-parity",
+  "title": "UI SDK parity \u2014 restore UI SDK primitives",
+  "specVersion": 2,
+  "status": "ready",
+  "task": "T-015",
+  "paper": {
+    "pageId": "p-L-0",
+    "boards": {
+      "RT1": "N2P-0"
+    },
+    "t1Column": "ready"
+  },
+  "goal": "Restore @ui-sdk/web primitives in the Router UI: scope editing uses a real ui-select, every control with a shipped UI SDK primitive uses it, and the unapproved custom popover replacement is removed; complete with Story/Scene tests, separate-instance verification and independent review.",
+  "acceptance": [
+    "Scope editor is a UI SDK select custom element with keyboard, aria and dismissal behavior covered by Story/Scene tests.",
+    "No control with a shipped UI SDK primitive is implemented by a custom replacement.",
+    "Run 08 custom scope-list path and its CSS are removed once the UI SDK path passes."
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Requirements R-10-01..03 recorded",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "R1a analysis of UI SDK bridge and current custom replacements",
+          "status": "pending"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "R1b TDD plan per requirement",
+          "status": "pending"
+        }
+      ]
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-10-01",
+      "text": "Scope editor uses a real UI SDK select (ui-select) with keyboard, aria and dismissal",
+      "status": "uncovered",
+      "implementation": [
+        "planned: restore Html.customElement ui-select in Overview scope chip"
+      ],
+      "tests": [
+        "planned: Overview Story/Scene select interaction"
+      ],
+      "reviews": [
+        "planned: independent ui-reviewer"
+      ],
+      "description": "Scope editor uses a real UI SDK select (ui-select) with keyboard, aria and dismissal",
+      "acceptance": [
+        "Scope editor uses a real UI SDK select (ui-select) with keyboard, aria and dismissal"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "Overview Story/Scene fails without ui-select"
+                ],
+                "green": [
+                  "restore ui-select custom element"
+                ],
+                "refactor": [
+                  "remove inline fallback"
+                ]
+              },
+              "verification": [
+                "scene select interaction"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-10-02",
+      "text": "Every control with a shipped UI SDK primitive uses it; no custom replacement",
+      "status": "uncovered",
+      "implementation": [
+        "planned: audit chips/toggles/segmented against @ui-sdk/web components"
+      ],
+      "tests": [
+        "planned: presence + behavior tests per control"
+      ],
+      "reviews": [
+        "planned: independent ui-reviewer"
+      ],
+      "description": "Every control with a shipped UI SDK primitive uses it; no custom replacement",
+      "acceptance": [
+        "Every control with a shipped UI SDK primitive uses it; no custom replacement"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "control inventory test"
+                ],
+                "green": [
+                  "wire UI SDK primitives"
+                ],
+                "refactor": [
+                  "dedupe"
+                ]
+              },
+              "verification": [
+                "inventory assertions"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-10-03",
+      "text": "Remove the Run 08 custom scope popover path and dead CSS",
+      "status": "uncovered",
+      "implementation": [
+        "planned: delete PickedOption subagentScope branch and unused styles"
+      ],
+      "tests": [
+        "planned: negative test that no custom scope list markup renders"
+      ],
+      "reviews": [
+        "planned: independent reviewer"
+      ],
+      "description": "Remove the Run 08 custom scope popover path and dead CSS",
+      "acceptance": [
+        "Remove the Run 08 custom scope popover path and dead CSS"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "negative custom-list test"
+                ],
+                "green": [
+                  "delete custom path"
+                ],
+                "refactor": [
+                  "remove CSS"
+                ]
+              },
+              "verification": [
+                "grep + tests"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "UI-only parity work; router state transitions unchanged."
+  },
+  "reviews": [],
+  "reviewRegister": [],
+  "evidence": [],
+  "incidents": [
+    {
+      "id": "INC-10-01",
+      "at": "2026-11-28",
+      "summary": "UI SDK select was replaced by a custom popover during Run 08 without approval; this run restores it."
+    }
+  ],
+  "notes": [
+    "Scaffolded 2026-11-28 after Erik flagged the unapproved UI SDK replacement."
+  ],
+  "version": 1
+}
