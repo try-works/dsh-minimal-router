@@ -21,7 +21,8 @@ export const EVIDENCE_ROUTES = Object.freeze({
   models: "/api/router/models",
   routing: "/api/router/routing",
   activity: "/api/router/activity",
-  engine: "/api/router/engine"
+  engine: "/api/router/engine",
+  overview: "/api/router/overview"
 })
 
 /** The approved five-tab surfaces; Engine is the only writable-config-looking one. */
@@ -208,6 +209,47 @@ export function createEvidenceAdapter(options = {}) {
         error: telemetry.error,
         readAt: telemetry.readAt
       }
+    }
+  }
+
+  // p-A-0 S1: the first-screen projection. One object the Overview renders as a
+  // sentence plus floor, headroom and the recent decision tail.
+  const overview = () => {
+    const telemetry = readTelemetry()
+    const snapshot = telemetry.snapshot
+    const policy = readPolicy()
+    const listed = runtime.list()
+    const rows = isRecord(listed) && Array.isArray(listed.rows) ? listed.rows : []
+    const recent = rows.slice(0, 5).map((row) => ({
+      id: row.id,
+      requestId: row.requestId,
+      decision: row.decision,
+      gate: row.gate === undefined ? null : row.gate,
+      model: row.model,
+      provider: row.provider === undefined ? null : row.provider,
+      selectedModel: row.selectedModel === undefined ? null : row.selectedModel,
+      applied: row.applied === undefined ? null : row.applied,
+      at: row.at
+    }))
+    const tokens = rows
+      .slice(0, 100)
+      .map((row) => (Number.isFinite(row.contextTokens) ? row.contextTokens : 0))
+      .sort((a, b) => a - b)
+    const ctxTokens = tokens.length === 0 ? 0 : tokens[Math.floor(tokens.length / 2)]
+    const ctxBucket = ctxTokens <= 8000 ? "≤8k" : ctxTokens <= 32000 ? "8k–32k" : ">32k"
+    const used = snapshot === null ? null : snapshot.activity.activeRequests
+    const floorTps = policy.floorTps
+    const observedTps = snapshot === null ? null : snapshot.observedTps
+    const atFloor =
+      observedTps === null || !(floorTps > 0) ? null : Math.max(0, Math.floor(observedTps / floorTps))
+    return {
+      policy,
+      floorTps,
+      headroom: { used, atFloor, engineMax: null },
+      ctxBucket,
+      recent,
+      staleAt: telemetry.staleAt,
+      fetchedAt: at().toISOString()
     }
   }
 
@@ -440,11 +482,22 @@ export function createEvidenceAdapter(options = {}) {
     health,
     models,
     routing,
+    overview,
     activity,
     engine,
     probe,
     telemetryState: () => telemetryState(evidence())
   }
+}
+
+// Deterministic strong-ish ETag for a JSON projection (djb2).
+const etagOf = (value) => {
+  const text = JSON.stringify(value)
+  let hash = 5381
+  for (let index = 0; index < text.length; index += 1) {
+    hash = ((hash << 5) + hash) ^ text.charCodeAt(index)
+  }
+  return '"' + (hash >>> 0).toString(16) + '"'
 }
 
 const jsonHeaders = (auth, body) => ({
@@ -653,11 +706,47 @@ export function createRouterRoutes(adapter, options = {}) {
     )(req, res)
   }
 
+  // S1 first-screen projection: ETag + 10s cache, 304 on a matching If-None-Match.
+  let overviewCache = null
+  const overviewHandler = (req, res) => {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      writeText(res, 405, auth, "", { allow: "GET, HEAD" })
+      return
+    }
+    if (auth.reject !== null) {
+      let rejection
+      try {
+        rejection = auth.reject(req)
+      } catch {
+        rejection = 403
+      }
+      if (rejection === 401 || rejection === 403) {
+        writeText(res, rejection, auth, rejection === 401 ? "unauthorized" : "forbidden")
+        return
+      }
+    }
+    const nowMs = Date.now()
+    if (overviewCache === null || nowMs - overviewCache.at > 10_000) {
+      const body = adapter.overview()
+      overviewCache = { at: nowMs, body, etag: etagOf(body) }
+    }
+    const ifNoneMatch = req?.headers?.["if-none-match"]
+    if (typeof ifNoneMatch === "string" && ifNoneMatch === overviewCache.etag) {
+      res.writeHead(304, { etag: overviewCache.etag, [AUTH_HEADER]: auth.label() })
+      res.end()
+      return
+    }
+    const body = JSON.stringify(overviewCache.body)
+    res.writeHead(200, { ...jsonHeaders(auth, body), etag: overviewCache.etag })
+    res.end(req.method === "HEAD" ? undefined : body)
+  }
+
   return [
     { kind: "exact", path: EVIDENCE_ROUTES.health, handler: createHandler(() => adapter.health(), auth) },
     { kind: "exact", path: EVIDENCE_ROUTES.models, handler: createHandler(() => adapter.models(), auth) },
     { kind: "exact", path: EVIDENCE_ROUTES.routing, handler: routingHandler },
     { kind: "exact", path: EVIDENCE_ROUTES.activity, handler: createHandler(() => adapter.activity(), auth) },
-    { kind: "exact", path: EVIDENCE_ROUTES.engine, handler: engineHandler }
+    { kind: "exact", path: EVIDENCE_ROUTES.engine, handler: engineHandler },
+    { kind: "exact", path: EVIDENCE_ROUTES.overview, handler: overviewHandler }
   ]
 }
