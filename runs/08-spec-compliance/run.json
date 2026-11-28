@@ -682,7 +682,8 @@
     "Independent review was blocked by a real host bug, not just flaky children: the omlx provider alias fix is in and needs an app restart before reviewer children can run.",
     "Open after REV-08-02: settings advisory/ledgerDir still inert, UI captures missing, several P2 tests.",
     "Remaining blocker: REV-2-02 UI captures at 1440/390. Requires a browser automation pass against a live instance; cannot be produced from the host tools currently exercised.",
-    "Capture set: S1 overview, S2 models evidenced at 1440/390; Routing/Activity captures are empty states; S5 Settings section capture missing (reviewer verified it via a CDP walk)."
+    "Capture set: S1 overview, S2 models evidenced at 1440/390; Routing/Activity captures are empty states; S5 Settings section capture missing (reviewer verified it via a CDP walk).",
+    "settings-router-1440.png was removed: the automation could not open DSH Settings, so it duplicated the Overview capture and is not S5 evidence."
   ],
   "blockers": [],
   "incidents": [],
