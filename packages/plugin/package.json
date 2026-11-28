@@ -1,14 +1,24 @@
 {
   "name": "@dsh-local-router/plugin",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
+  "description": "DSH local router plugin: per-session auto-routing between a local engine and remote models, evidence pages, and a plugin-owned engine provider.",
   "type": "module",
+  "license": "UNLICENSED",
   "main": "./lib/index.js",
   "exports": {
     ".": "./lib/index.js",
     "./host": "./lib/host.js",
     "./client": "./client/index.js"
   },
+  "files": [
+    "lib",
+    "client/index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "!**/*.test.js",
+    "!**/*.test.ts"
+  ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
