@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "specVersion": "2026-11-28",
+  "run": "09-model-capabilities",
+  "title": "Model capability reconciliation follow-ups",
+  "status": "ready",
+  "owner": "lead",
+  "task": "T-014",
+  "created": "2026-11-28",
+  "updated": "2026-11-28",
+  "goal": null,
+  "paper": {
+    "pageId": "p-K-0",
+    "pageName": "Run 09 \u2014 09-model-capabilities",
+    "boards": {
+      "RT1": "MM5-0",
+      "RT2": "MSB-0",
+      "RT3": "MU3-0",
+      "RT4": "MV5-0",
+      "RT5": "MW6-0",
+      "RT6": "MX8-0",
+      "RT8": "MZ5-0",
+      "t1Card": "MZW-0"
+    },
+    "templateSource": "p-A-0 full set duplicated 2026-11-28"
+  },
+  "acceptance": [
+    "Capability reconciliation is visible: Engine page shows sources (models/admin), advertised count and excluded models, with a health warning when a source is missing.",
+    "Schema drift is detected: capability payload key fingerprints are compared; a missing key keeps the last-good capabilities and raises a warning.",
+    "Capabilities refresh on model load/unload events, not only the 10 s catalog poll.",
+    "Separate-instance verification proves image input end-to-end for a vlm engine model (one text probe and one tiny image probe), including the stream content-part path."
+  ],
+  "requirements": [
+    {
+      "id": "R-09-01",
+      "title": "Surface capability reconciliation",
+      "status": "uncovered",
+      "description": "Engine page and health expose adapter.capabilitiesReport(): fetchedAt, sources.models, sources.admin, advertised, excluded.",
+      "rationale": "A silent metadata regression must be visible before it becomes a failed model switch.",
+      "acceptance": "Engine view renders the report; health warns when either source is false; scene test asserts the fields.",
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "evidence engine view gains capabilities"
+        ]
+      },
+      "ui": {
+        "status": "changed",
+        "changes": [
+          "Engine page capability strip"
+        ]
+      },
+      "stack": [
+        "Effect UI (Html)",
+        "plugin evidence routes"
+      ],
+      "phases": [],
+      "tasks": [],
+      "outOfScope": [],
+      "risks": [],
+      "implementation": [
+        "planned: implementation starts at S3"
+      ],
+      "tests": [
+        "planned: named tests written at S3"
+      ],
+      "reviews": [
+        "planned: REV-09-01 at S6/S7"
+      ]
+    },
+    {
+      "id": "R-09-02",
+      "title": "Capability schema drift detection",
+      "status": "uncovered",
+      "description": "Hash the keys the adapter depends on (model_type, max_model_len, model_context_length) and warn when a key disappears; keep last-good capabilities.",
+      "rationale": "oMLX upgrades can rename fields; we must not silently degrade to text-only/no-context.",
+      "acceptance": "Synthetic payload missing a key triggers warning and preserves previous catalog; test covers it.",
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "engine-adapter keeps lastGoodCapabilities + fingerprints"
+        ]
+      },
+      "ui": {
+        "status": "none"
+      },
+      "stack": [
+        "engine adapter"
+      ],
+      "phases": [],
+      "tasks": [],
+      "outOfScope": [
+        "automatic repair of engine metadata"
+      ],
+      "risks": [
+        "false-positive warnings when optional fields change"
+      ],
+      "implementation": [
+        "planned: implementation starts at S3"
+      ],
+      "tests": [
+        "planned: named tests written at S3"
+      ],
+      "reviews": [
+        "planned: REV-09-01 at S6/S7"
+      ]
+    },
+    {
+      "id": "R-09-03",
+      "title": "Refresh on model load/unload",
+      "status": "uncovered",
+      "description": "Subscribe to oMLX admin activity (or poll activity) and refresh capabilities immediately when a model loads or unloads.",
+      "rationale": "A just-loaded VLM must advertise image input before the first routed turn.",
+      "acceptance": "Load/unload event invalidates the capability cache; test with injected activity payload.",
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "engine adapter cache invalidation hook"
+        ]
+      },
+      "ui": {
+        "status": "none"
+      },
+      "stack": [
+        "engine adapter",
+        "telemetry/admin activity"
+      ],
+      "phases": [],
+      "tasks": [],
+      "outOfScope": [
+        "push streaming from oMLX"
+      ],
+      "risks": [
+        "activity payload shape changes"
+      ],
+      "implementation": [
+        "planned: implementation starts at S3"
+      ],
+      "tests": [
+        "planned: named tests written at S3"
+      ],
+      "reviews": [
+        "planned: REV-09-01 at S6/S7"
+      ]
+    },
+    {
+      "id": "R-09-04",
+      "title": "End-to-end image input verification",
+      "status": "uncovered",
+      "description": "In a separate instance, route a subagent to a vlm engine model and verify one text and one tiny image message; confirm content parts reach the engine and the child responds.",
+      "rationale": "Metadata advertising image support is necessary but not sufficient; the stream serializer is the remaining link.",
+      "acceptance": "Verifier records commands/output proving image parts forwarded; capture of the subagent response.",
+      "architecture": {
+        "status": "none"
+      },
+      "ui": {
+        "status": "none"
+      },
+      "stack": [
+        "plugin engine adapter",
+        "DSH subagent"
+      ],
+      "phases": [],
+      "tasks": [],
+      "outOfScope": [
+        "image generation"
+      ],
+      "risks": [
+        "model may still refuse images if the harness drops parts"
+      ],
+      "implementation": [
+        "planned: implementation starts at S3"
+      ],
+      "tests": [
+        "planned: named tests written at S3"
+      ],
+      "reviews": [
+        "planned: REV-09-01 at S6/S7"
+      ]
+    }
+  ],
+  "analysis": null,
+  "plan": null,
+  "stateMachines": [],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Requirements and acceptance",
+          "status": "done",
+          "evidence": [
+            "RT6 MX8-0"
+          ]
+        }
+      ]
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "Gap analysis",
+          "status": "pending"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "Plan",
+          "status": "pending"
+        }
+      ]
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "agents": [],
+  "stageAudits": [],
+  "reviews": [
+    {
+      "id": "REV-09-01",
+      "reviewer": "pending",
+      "scope": "Run 09",
+      "verdict": "pending",
+      "date": "2026-11-28",
+      "commit": "pending"
+    }
+  ],
+  "review": {
+    "reviewer": null,
+    "verdict": "pending"
+  },
+  "verification": {
+    "result": "pending"
+  },
+  "closeout": {
+    "status": "pending"
+  },
+  "evidence": [],
+  "notes": [
+    "Created at Ready: run page p-K-0 from p-A-0 templates; T1 card T-014 in Ready."
+  ],
+  "blockers": [],
+  "incidents": [],
+  "scopeCuts": [],
+  "reviewRegister": [],
+  "decision": null
+}
