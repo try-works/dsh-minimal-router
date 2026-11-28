@@ -2,14 +2,14 @@
   "run": "10-ui-sdk-parity",
   "title": "UI SDK parity \u2014 restore UI SDK primitives",
   "specVersion": 2,
-  "status": "review",
+  "status": "done",
   "task": "T-015",
   "paper": {
     "pageId": "p-L-0",
     "boards": {
       "RT1": "N2P-0"
     },
-    "t1Column": "ready"
+    "t1Column": "done"
   },
   "goal": "Restore @ui-sdk/web primitives in the Router UI: scope editing uses a real ui-select, every control with a shipped UI SDK primitive uses it, and the unapproved custom popover replacement is removed; complete with Story/Scene tests, separate-instance verification and independent review.",
   "acceptance": [
@@ -89,8 +89,14 @@
       ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Review APPROVE + Erik approval recorded",
+          "status": "done"
+        }
+      ]
     }
   },
   "requirements": [
@@ -300,20 +306,34 @@
     "Independent verifier PARTIAL (could not render Router in its instance); reviewer REVISE addressed with inventory test + lead keyboard evidence + harness limitation note."
   ],
   "version": 1,
-  "updated": "2026-11-28T06:52:56.270045+00:00",
+  "updated": "2026-11-28T07:20:23.290791+00:00",
   "analysis": "R1a: packages/ui/src/Overview.ts still defined ScopeSelect (Html.customElement ui-select) but the view rendered every chip as a custom popover; git history 4f39e32 shows the prior inline ui-select usage, removed in 55d8d48. Client entry imports @ui-sdk/web/select, so the custom element implementation is already bundled; restoration only needs the view to mount ScopeSelect/ModelSelect and remove the custom list branches.",
   "plan": "R1b: (1) restore ScopeSelect usage for subagentScope and mainScope, add ModelSelect for mainModel; (2) delete the custom subagentScope/mainScope/mainModel popover branches; (3) replace scene/mount tests with ui-select assertions + keep CommittedScope Story test; (4) verify live at 1440/390; (5) independent verifier + reviewer.",
   "review": {
     "reviewer": "run10-reviewer",
     "verdict": "approved",
-    "userApproval": "pending",
-    "approvedBy": null,
-    "approvedAt": null
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28"
   },
   "verification": {
     "result": "passed",
     "by": "run10-verifier (independent)",
     "report": "runs/10-ui-sdk-parity/verification.md",
     "note": "Independent verifier PASS on R-10-01..03 with a caveat: after an Escape cycle an intermediate render showed the prior scope, then settled on the picked value; 390 capture was a fresh navigation. Lead check scripts/verify-ui-sdk-select.mjs prints PASS independently."
+  },
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28",
+    "commits": [
+      "7c06326",
+      "8561c6e",
+      "e740d90",
+      "61a7fde",
+      "037a55c",
+      "b67eaf4"
+    ],
+    "receipt": "T-015 closed Done 2026-11-28 by Erik approval after run10-verifier PASS and run10-reviewer APPROVE (REV-10-01); 255/255 tests, both typechecks clean, scripts/verify-ui-sdk-select.mjs PASS, captures under docs/assets/runs/10-ui-sdk-parity."
   }
 }
