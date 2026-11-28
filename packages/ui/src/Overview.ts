@@ -2,15 +2,16 @@ import { Html } from "@effect/ui/html"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
 import { PolicySchema, project, sentence, type Policy } from "../../domain/src/policy.ts"
+import { RouterTokensCss } from "./tokens.ts"
 
 const ScopeStyle = `.router-edit-input {
   flex: 1 1 auto;
   font: inherit;
   padding: 4px 8px;
-  border: 1px solid #DFDFDD;
+  border: 1px solid var(--stroke);
   border-radius: 6px;
-  background: #FFFFFF;
-  color: #111111;
+  background: var(--bg);
+  color: var(--ink);
 }
 .router-scope-chip ui-select { display: inline-flex; }
 .router-scope-chip ui-select-value { text-transform: lowercase; }
@@ -21,29 +22,29 @@ const ScopeStyle = `.router-edit-input {
   height: auto;
   overflow: visible !important;
   max-width: calc(100vw - 32px);
-  padding: 14px 16px;
-  background: #FFFFFF;
-  border: 1px solid #E6E6E6;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px solid var(--stroke);
   border-radius: 8px;
-  box-shadow: 0 16px 40px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.05);
-  color: #111111;
+  box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06);
+  color: var(--ink);
 }
 .router-scope-chip ui-select-list {
   display: flex;
   gap: 2px;
   padding: 2px;
-  background: #F2F2F0;
-  border-radius: 5px;
+  background: var(--subtle);
+  border-radius: 4px;
 }
 .router-scope-chip ui-select-item {
   flex: 1;
   min-width: 0;
-  padding: 3px 6px;
+  padding: 4px 6px;
   border-radius: 4px;
   border: 1px solid transparent;
   font-size: 11px;
   line-height: 18px;
-  color: #666666;
+  color: var(--muted-label-2);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -52,9 +53,9 @@ const ScopeStyle = `.router-edit-input {
 }
 .router-scope-chip ui-select-item[data-highlighted],
 .router-scope-chip ui-select-item[data-selected] {
-  background: #FFFFFF;
-  color: #111111;
-  border: 1px solid #E6E6E6;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--stroke);
   box-shadow: none;
 }
 .router-scope-help {
@@ -63,14 +64,14 @@ const ScopeStyle = `.router-edit-input {
   max-width: 100%;
   font-size: 10px;
   line-height: 15px;
-  color: #777777;
+  color: var(--muted);
   white-space: normal;
   overflow-wrap: anywhere;
   overflow: visible;
 }
 @media (max-width: 600px) {
-  .router-overview { padding: 18px 20px 32px !important; }
-  .router-statement { font-size: 15px !important; line-height: 28px !important; }
+  .router-overview { padding: 16px 20px 32px !important; }
+  .router-statement { font-size: 17px !important; line-height: 24px !important; letter-spacing: -0.012em !important; }
 }`
 
 const ScopeSchema = Schema.Literals(["localAndRemote", "localOnly", "remoteOnly"])
@@ -293,14 +294,14 @@ export const Overview = OverviewDef.make({
               margin: "0",
               maxWidth: "calc(100vw - 48px)",
               padding: "10px",
-              background: "#FFFFFF",
-              border: "1px solid #E3E3E1",
+              background: "var(--bg)",
+              border: "1px solid var(--hairline)",
               borderRadius: "10px",
-              boxShadow: "0 6px 20px rgba(17,17,17,0.08)",
-              fontFamily: "Geist, Inter, sans-serif",
+              boxShadow: "0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06)",
+              fontFamily: "var(--font-prose)",
               fontSize: "12px",
               lineHeight: "18px",
-              color: "#111111"
+              color: "var(--ink)"
             })
             .children(
               h.div
@@ -312,11 +313,11 @@ export const Overview = OverviewDef.make({
                 })
                 .children(
                   h.span.style({
-                    fontFamily: "Geist Mono, monospace",
+                    fontFamily: "var(--font-mono)",
                     fontSize: "9px",
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
-                    color: "#888888"
+                    color: "var(--muted)"
                   }).children(
                     model.editor.key === "floorTps"
                       ? "Floor"
@@ -328,7 +329,7 @@ export const Overview = OverviewDef.make({
                     .style({
                       border: "0",
                       background: "transparent",
-                      color: "#888888",
+                      color: "var(--muted)",
                       font: "inherit",
                       fontSize: "14px",
                       lineHeight: "14px",
@@ -348,10 +349,10 @@ export const Overview = OverviewDef.make({
                           .attr("max", "100")
                           .attr("aria-label", "Edit floorTps")
                           .value(model.editor.draft)
-                          .style({ flex: "1 1 auto", accentColor: "#111111" })
+                          .style({ flex: "1 1 auto", accentColor: "var(--ink)" })
                           .on("input", ({ value }) => OverviewMessage.SetDraft({ value: String(value ?? "1") })),
                         h.span.style({
-                          fontFamily: "Geist Mono, monospace",
+                          fontFamily: "var(--font-mono)",
                           fontSize: "12px",
                           minWidth: "52px",
                           textAlign: "right"
@@ -361,11 +362,11 @@ export const Overview = OverviewDef.make({
                         h.button
                           .style({
                             font: "inherit",
-                            padding: "5px 10px",
+                            padding: "4px 10px",
                             borderRadius: "6px",
-                            border: "1px solid #111111",
-                            background: "#111111",
-                            color: "#FFFFFF",
+                            border: "1px solid var(--ink)",
+                            background: "var(--ink)",
+                            color: "var(--bg)",
                             cursor: "pointer"
                           })
                           .attr("type", "button")
@@ -374,11 +375,11 @@ export const Overview = OverviewDef.make({
                         h.button
                           .style({
                             font: "inherit",
-                            padding: "5px 10px",
+                            padding: "4px 10px",
                             borderRadius: "6px",
-                            border: "1px solid #DFDFDD",
-                            background: "#FFFFFF",
-                            color: "#111111",
+                            border: "1px solid var(--stroke)",
+                            background: "var(--bg)",
+                            color: "var(--ink)",
                             cursor: "pointer"
                           })
                           .attr("type", "button")
@@ -388,19 +389,19 @@ export const Overview = OverviewDef.make({
                     ]),
               h.props.policyError === null
                 ? null
-                : h.span.style({ color: "#B42318", fontSize: "11px" }).children(h.props.policyError)
+                : h.span.style({ color: "var(--danger)", fontSize: "11px" }).children(h.props.policyError)
             )
-    return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
-      h.el("style").children(ScopeStyle),
+    return h.div.class("router-overview").style({ position: "relative", background: "var(--bg)", color: "var(--ink)", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "var(--font-prose)" }).children(
+      h.el("style").children(RouterTokensCss + "\n" + ScopeStyle),
       h.div
         .style({
           display: "flex",
           alignItems: "center",
           gap: "8px",
-          margin: "0 0 14px",
-          fontFamily: "Geist Mono, monospace",
+          margin: "0 0 12px",
+          fontFamily: "var(--font-mono)",
           fontSize: "10px",
-          color: "#888888"
+          color: "var(--muted)"
         })
         .children(stale ? "STALE · showing last known" : "LIVE"),
       ...(model.saveError === null
@@ -410,15 +411,15 @@ export const Overview = OverviewDef.make({
               .class("router-save-error")
               .attr("role", "alert")
               .attr("aria-live", "polite")
-              .style({ color: "#B42318", fontSize: "12px", lineHeight: "18px", margin: "0 0 10px" })
+              .style({ color: "var(--danger)", fontSize: "12px", lineHeight: "18px", margin: "0 0 10px" })
               .children(model.saveError)
           ]),
       ...[...statements.entries()].map(([statement, parts]) =>
-        h.div.class("router-statement").style({ position: "relative", fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
+        h.div.class("router-statement").style({ position: "relative", fontSize: "19px", lineHeight: "24px", letterSpacing: "-0.012em", margin: "0", color: "var(--ink)", maxWidth: "840px", fontFamily: "var(--font-prose)" }).children(
           ...parts.map((fragment) => {
             if (fragment.kind === "text") return h.span(fragment.text)
             if (fragment.kind === "chip" && fragment.key === "subagentScope" && fragment.editable) {
-              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
+              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "4px", padding: "4px 8px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ScopeSelect(h)
                   .attr("aria-label", "Subagent scope")
                   .style({ display: "inline-flex", font: "inherit" })
@@ -434,12 +435,12 @@ export const Overview = OverviewDef.make({
                   .children(
                     h.el("ui-select-trigger").children(
                       h.button
-                        .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" })
+                        .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "var(--font-mono)" })
                         .attr("type", "button")
                         .attr("aria-label", "Subagent scope")
                         .children(
                           h.el("ui-select-value"),
-                          h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾")
+                          h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾")
                         )
                     ),
                     h.el("ui-select-content").children(
@@ -450,7 +451,7 @@ export const Overview = OverviewDef.make({
               )
             }
             if (fragment.kind === "chip" && fragment.key === "mainScope") {
-              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
+              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "4px", padding: "4px 8px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ScopeSelect(h)
                   .attr("aria-label", "Main scope")
                   .style({ display: "inline-flex", font: "inherit" })
@@ -463,17 +464,17 @@ export const Overview = OverviewDef.make({
                   .children(
                     h.el("ui-select-trigger").children(
                       h.button
-                        .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" })
+                        .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "var(--font-mono)" })
                         .attr("type", "button")
                         .attr("aria-label", "Main scope")
-                        .children(h.el("ui-select-value"), h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾"))
+                        .children(h.el("ui-select-value"), h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾"))
                     ),
                     h.el("ui-select-content").children(h.el("ui-select-list"))
                   )
               )
             }
             if (fragment.kind === "chip" && fragment.key === "mainModel") {
-              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
+              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "4px", padding: "4px 8px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ModelSelect(h)
                   .attr("aria-label", "Main model")
                   .style({ display: "inline-flex", font: "inherit" })
@@ -483,10 +484,10 @@ export const Overview = OverviewDef.make({
                   .children(
                     h.el("ui-select-trigger").children(
                       h.button
-                        .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" })
+                        .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "var(--font-mono)" })
                         .attr("type", "button")
                         .attr("aria-label", "Main model")
-                        .children(h.el("ui-select-value"), h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾"))
+                        .children(h.el("ui-select-value"), h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾"))
                     ),
                     h.el("ui-select-content").children(h.el("ui-select-list"))
                   )
@@ -498,42 +499,42 @@ export const Overview = OverviewDef.make({
                 .class("router-chip")
                 .attr("type", "button")
                 .attr("aria-label", "Edit " + fragment.key)
-                .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", color: "#111111", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap", cursor: "pointer" })
+                .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "4px solid var(--stroke)", borderRadius: "4px", padding: "4px 8px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" })
                 .on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }))
                 .children(
                   fragment.text,
-                  h.span.style({ fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾")
+                  h.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾")
                 )
             }
             return h.button
               .class("router-chip")
               .attr("type", "button")
               .attr("aria-label", "Edit " + fragment.key)
-              .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", color: "#111111", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap", cursor: "pointer" })
+              .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "4px solid var(--stroke)", borderRadius: "4px", padding: "4px 8px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" })
               .on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }))
               .children(
                 fragment.text,
-                h.span.style({ fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾")
+                h.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾")
               )
           }),
           ...(statement === editorStatement && editorOverlay !== null ? [editorOverlay] : []),
         )
       ),
-      h.div.style({ borderTop: "1px solid #E3E3E1", margin: "28px 0 18px" }).children(),
-      h.p.style({ fontSize: "13px", lineHeight: "21px", color: "#555555", margin: "0 0 22px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
+      h.div.style({ borderTop: "1px solid var(--hairline)", margin: "28px 0 16px" }).children(),
+      h.p.style({ fontSize: "14px", lineHeight: "20px", fontFamily: "var(--font-prose)", color: "var(--body)", margin: "0 0 24px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
       h.div.style({ display: "flex", alignItems: "center", gap: "16px", margin: "0 0 8px", maxWidth: "840px" }).children(
-        h.span.style({ fontSize: "11px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children("0"),
+        h.span.style({ fontSize: "11px", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("0"),
         h.div.style({ flex: "1", position: "relative", height: "18px" }).children(
-          h.div.style({ position: "absolute", left: "0", right: "0", top: "8px", height: "1px", background: "#111111" }).children(),
-          h.div.style({ position: "absolute", left: floorLeft, top: "4px", width: "9px", height: "9px", borderRadius: "50%", background: "#111111" }).children()
+          h.div.style({ position: "absolute", left: "0", right: "0", top: "8px", height: "1px", background: "var(--ink)" }).children(),
+          h.div.style({ position: "absolute", left: floorLeft, top: "4px", width: "9px", height: "9px", borderRadius: "50%", background: "var(--ink)" }).children()
         ),
-        h.span.style({ fontSize: "11px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children("100 tps")
+        h.span.style({ fontSize: "11px", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("100 tps")
       ),
-      h.div.style({ display: "flex", justifyContent: "space-between", fontSize: "10px", color: "#888888", margin: "0 0 2px", maxWidth: "840px" }).children(
+      h.div.style({ display: "flex", justifyContent: "space-between", fontSize: "10px", color: "var(--muted)", margin: "0 0 2px", maxWidth: "840px" }).children(
         h.span.children("above " + floorTps + " tps requests stay local — anything slower escalates to remote"),
-        h.span.style({ fontFamily: "Geist Mono, monospace" }).children(floorTps + " TPS FLOOR")
+        h.span.style({ fontFamily: "var(--font-mono)" }).children(floorTps + " TPS FLOOR")
       ),
-      h.div.style({ margin: "0 0 24px", fontFamily: "Geist Mono, monospace", fontSize: "10px", color: "#888888", maxWidth: "840px" }).children("at " + floorTps + " tps · a longer context lowers the ceiling"),
+      h.div.style({ margin: "0 0 24px", fontFamily: "var(--font-mono)", fontSize: "10px", color: "var(--muted)", maxWidth: "840px" }).children("at " + floorTps + " tps · a longer context lowers the ceiling"),
       h.div.style({ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 10px", maxWidth: "840px", overflowWrap: "anywhere" }).children(
         ...(headroom === null
           ? []
@@ -541,9 +542,9 @@ export const Overview = OverviewDef.make({
               h.div
                 .style({
                   backgroundColor: index < Math.min(3, Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0)))
-                    ? "#111111"
-                    : "#DDDDDD",
-                  borderRadius: "1px",
+                    ? "var(--ink)"
+                    : "var(--line)",
+                  borderRadius: "4px",
                   flexShrink: "0",
                   height: "5px",
                   width: "18px"
@@ -551,8 +552,8 @@ export const Overview = OverviewDef.make({
                 .children()
             )),
         h.span.style({
-          color: "#666666",
-          fontFamily: "Inter, system-ui, sans-serif",
+          color: "var(--muted-label-2)",
+          fontFamily: "var(--font-ui)",
           fontSize: "10.5px",
           lineHeight: "14px",
           marginLeft: "4px"
@@ -567,15 +568,15 @@ export const Overview = OverviewDef.make({
                 " open at this context"
         )
       ),
-      h.div.style({ borderTop: "1px solid #E3E3E1", margin: "20px 0 0" }).children(),
+      h.div.style({ borderTop: "1px solid var(--hairline)", margin: "20px 0 0" }).children(),
       ...(recent.length === 0
         ? [
             h.div
               .style({
-                borderTop: "1px solid #F0F0EE",
+                borderTop: "1px solid var(--row-line)",
                 padding: "8px 0",
                 fontSize: "12px",
-                color: "#888888",
+                color: "var(--muted)",
                 maxWidth: "840px"
               })
               .children("No calls yet")
@@ -586,17 +587,17 @@ export const Overview = OverviewDef.make({
                 display: "flex",
                 alignItems: "center",
                 gap: "12px",
-                borderTop: "1px solid #F0F0EE",
+                borderTop: "1px solid var(--row-line)",
                 padding: "8px 0",
                 fontSize: "12px",
                 maxWidth: "840px"
               })
               .children(
-                h.span.style({ width: "44px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children(
+                h.span.style({ width: "44px", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children(
                   row.at.length >= 16 ? row.at.slice(11, 16) : row.at
                 ),
-                h.span.style({ flex: "1", color: "#111111" }).children(row.requestId),
-                h.span.style({ color: "#888888", fontFamily: "Geist Mono, monospace" }).children(
+                h.span.style({ flex: "1", color: "var(--ink)" }).children(row.requestId),
+                h.span.style({ color: "var(--muted)", fontFamily: "var(--font-mono)" }).children(
                   row.decision + " · " + row.model + (row.gate === null ? "" : " · " + row.gate)
                 )
               )

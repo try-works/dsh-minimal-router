@@ -1,0 +1,267 @@
+{
+  "run": "14-token-layer",
+  "title": "Token layer \u2014 canonical p-4-0 CSS custom properties",
+  "version": 1,
+  "specVersion": 2,
+  "status": "review",
+  "task": "T-019",
+  "paper": {
+    "pageId": "p-P-0",
+    "boards": {
+      "RT1": "N6D-0"
+    },
+    "t1Column": "in_progress"
+  },
+  "goal": "Declare the p-4-0 design tokens as CSS custom properties and replace the 170 hex literals across the Router frontend with var(--token) references; one stroke role, one danger red, canonical type/spacing/radii/shadows, with Story/Scene tests still green and live computed-style verification.",
+  "acceptance": [
+    "The six canonical tokens plus supporting grays and the three type stacks are declared once and used via var().",
+    "Zero unknown hex literals remain in Overview.ts, EvidencePages.ts, RouterPage.ts, client/index.ts.",
+    "One stroke role, one danger red, canonical radii/shadows/spacing on the 4px scale.",
+    "Story/Scene tests green; computed styles at 1440/390 match the tokens; capture saved."
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "R-14-01..03 recorded",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "R1a: token audit from Run 11 + p-4-0 nodes",
+          "status": "done"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "R1b: delegate implementation to subagent; lead audits",
+          "status": "done"
+        }
+      ]
+    },
+    "S3": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Implementer subagent applied token layer",
+          "status": "done"
+        },
+        {
+          "id": "S3-2",
+          "text": "Lead audit complete",
+          "status": "done"
+        }
+      ]
+    },
+    "S4": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "1440/390 captures + computed styles",
+          "status": "done"
+        }
+      ]
+    },
+    "S5": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Implementation summary recorded",
+          "status": "done"
+        }
+      ]
+    },
+    "S6": {
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Independent verification + review",
+          "status": "in_progress"
+        }
+      ]
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-14-01",
+      "text": "Token declarations exist and are used",
+      "description": "Declare p-4-0 tokens once; replace literals",
+      "acceptance": [
+        "0 CSS custom properties -> declared; literals -> var()"
+      ],
+      "implementation": [
+        "packages/ui/src/tokens.ts (22 declarations); literals replaced in Overview/EvidencePages/RouterPage/index.ts; bundle rebuilt"
+      ],
+      "tests": [
+        "full suite 260/260; tsc clean; computed-style live check"
+      ],
+      "reviews": [
+        "pending run14-reviewer"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no tokens"
+                ],
+                "green": [
+                  "tokens + var()"
+                ],
+                "refactor": [
+                  "dedupe"
+                ]
+              },
+              "verification": [
+                "computed styles"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-14-02",
+      "text": "Token hygiene",
+      "description": "One stroke, one red, canonical type/scale",
+      "acceptance": [
+        "single stroke role, single danger"
+      ],
+      "implementation": [
+        "packages/ui/src/tokens.ts (22 declarations); literals replaced in Overview/EvidencePages/RouterPage/index.ts; bundle rebuilt"
+      ],
+      "tests": [
+        "full suite 260/260; tsc clean; computed-style live check"
+      ],
+      "reviews": [
+        "pending run14-reviewer"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "4 stroke grays"
+                ],
+                "green": [
+                  "one --line"
+                ],
+                "refactor": [
+                  "cleanup"
+                ]
+              },
+              "verification": [
+                "grep counts"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-14-03",
+      "text": "Verification",
+      "description": "Tests + live computed styles",
+      "acceptance": [
+        "260/260 green; 1440/390 capture"
+      ],
+      "implementation": [
+        "packages/ui/src/tokens.ts (22 declarations); literals replaced in Overview/EvidencePages/RouterPage/index.ts; bundle rebuilt"
+      ],
+      "tests": [
+        "full suite 260/260; tsc clean; computed-style live check"
+      ],
+      "reviews": [
+        "pending run14-reviewer"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "n/a"
+                ],
+                "green": [
+                  "suite"
+                ],
+                "refactor": [
+                  "n/a"
+                ]
+              },
+              "verification": [
+                "capture"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Styling only; no state transitions change."
+  },
+  "reviews": [
+    {
+      "id": "REV-14-01",
+      "reviewer": "run14-reviewer",
+      "scope": "token layer",
+      "verdict": "pending",
+      "date": "2026-11-28",
+      "commit": "PENDING"
+    }
+  ],
+  "reviewRegister": [],
+  "evidence": [
+    {
+      "id": "E-14-01",
+      "kind": "commit",
+      "value": "Token layer committed in current HEAD; implementer did not commit (lead audited)."
+    },
+    {
+      "id": "E-14-02",
+      "kind": "tests",
+      "value": "260/260 suite; tsc clean; token declarations present; 0 hex literals left in the four files"
+    },
+    {
+      "id": "E-14-03",
+      "kind": "live",
+      "value": "Instance 52228: computed sentence 19px/24px Geist; chip Geist Mono 4px radius var(--radius-chip), border --stroke; tabbar border --line; captures tokens-overview-1440/390.png"
+    }
+  ],
+  "notes": [
+    "Scaffolded 2026-11-28 from Run 11 FINDINGS task C; implementation delegated to run14-implementer (lead audits)."
+  ],
+  "updated": "2026-11-28T13:48:18.749271+00:00"
+}

@@ -14268,6 +14268,35 @@ var RouterIcon = () => (0, import_react.createElement)(
 // packages/plugin/client/RouterPage.ts
 var import_react2 = require("react");
 
+// packages/ui/src/tokens.ts
+var RouterTokensCss = `:root {
+  --bg: #FFFFFF;
+  --surface: #FAFAF9;
+  --line: #EAEAEA;
+  --ink: #111111;
+  --muted: #777777;
+  --danger: #B42318;
+  --muted-label: #555555;
+  --muted-label-2: #666666;
+  --meta: #5F5F5F;
+  --placeholder: #AAAAAA;
+  --stroke: #DFDFDD;
+  --hairline: #E3E3E1;
+  --row-line: #F0F0EE;
+  --subtle: #F2F2F0;
+  --dim: #767676;
+  --body: #333333;
+  --body-2: #444444;
+  --radius-chip: 4px;
+  --radius-button: 6px;
+  --radius-card: 8px;
+  --radius-popover: 10px;
+  --radius-large: 12px;
+  --font-prose: Geist, Inter, system-ui, sans-serif;
+  --font-ui: Inter, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}`;
+
 // vendor/effect/dist/Pipeable.js
 var pipeArguments = (self, args2) => {
   switch (args2.length) {
@@ -46175,10 +46204,10 @@ var ScopeStyle = `.router-edit-input {
   flex: 1 1 auto;
   font: inherit;
   padding: 4px 8px;
-  border: 1px solid #DFDFDD;
+  border: 1px solid var(--stroke);
   border-radius: 6px;
-  background: #FFFFFF;
-  color: #111111;
+  background: var(--bg);
+  color: var(--ink);
 }
 .router-scope-chip ui-select { display: inline-flex; }
 .router-scope-chip ui-select-value { text-transform: lowercase; }
@@ -46189,29 +46218,29 @@ var ScopeStyle = `.router-edit-input {
   height: auto;
   overflow: visible !important;
   max-width: calc(100vw - 32px);
-  padding: 14px 16px;
-  background: #FFFFFF;
-  border: 1px solid #E6E6E6;
+  padding: 12px 16px;
+  background: var(--bg);
+  border: 1px solid var(--stroke);
   border-radius: 8px;
-  box-shadow: 0 16px 40px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.05);
-  color: #111111;
+  box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06);
+  color: var(--ink);
 }
 .router-scope-chip ui-select-list {
   display: flex;
   gap: 2px;
   padding: 2px;
-  background: #F2F2F0;
-  border-radius: 5px;
+  background: var(--subtle);
+  border-radius: 4px;
 }
 .router-scope-chip ui-select-item {
   flex: 1;
   min-width: 0;
-  padding: 3px 6px;
+  padding: 4px 6px;
   border-radius: 4px;
   border: 1px solid transparent;
   font-size: 11px;
   line-height: 18px;
-  color: #666666;
+  color: var(--muted-label-2);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -46220,9 +46249,9 @@ var ScopeStyle = `.router-edit-input {
 }
 .router-scope-chip ui-select-item[data-highlighted],
 .router-scope-chip ui-select-item[data-selected] {
-  background: #FFFFFF;
-  color: #111111;
-  border: 1px solid #E6E6E6;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--stroke);
   box-shadow: none;
 }
 .router-scope-help {
@@ -46231,14 +46260,14 @@ var ScopeStyle = `.router-edit-input {
   max-width: 100%;
   font-size: 10px;
   line-height: 15px;
-  color: #777777;
+  color: var(--muted);
   white-space: normal;
   overflow-wrap: anywhere;
   overflow: visible;
 }
 @media (max-width: 600px) {
-  .router-overview { padding: 18px 20px 32px !important; }
-  .router-statement { font-size: 15px !important; line-height: 28px !important; }
+  .router-overview { padding: 16px 20px 32px !important; }
+  .router-statement { font-size: 17px !important; line-height: 24px !important; letter-spacing: -0.012em !important; }
 }`;
 var ScopeSchema = Schema_exports.Literals(["localAndRemote", "localOnly", "remoteOnly"]);
 var ScopeSelect = Html_exports.customElement({
@@ -46410,14 +46439,14 @@ var Overview = OverviewDef.make({
       margin: "0",
       maxWidth: "calc(100vw - 48px)",
       padding: "10px",
-      background: "#FFFFFF",
-      border: "1px solid #E3E3E1",
+      background: "var(--bg)",
+      border: "1px solid var(--hairline)",
       borderRadius: "10px",
-      boxShadow: "0 6px 20px rgba(17,17,17,0.08)",
-      fontFamily: "Geist, Inter, sans-serif",
+      boxShadow: "0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06)",
+      fontFamily: "var(--font-prose)",
       fontSize: "12px",
       lineHeight: "18px",
-      color: "#111111"
+      color: "var(--ink)"
     }).children(
       h3.div.style({
         display: "flex",
@@ -46426,18 +46455,18 @@ var Overview = OverviewDef.make({
         padding: "0 2px 2px"
       }).children(
         h3.span.style({
-          fontFamily: "Geist Mono, monospace",
+          fontFamily: "var(--font-mono)",
           fontSize: "9px",
           letterSpacing: "0.08em",
           textTransform: "uppercase",
-          color: "#888888"
+          color: "var(--muted)"
         }).children(
           model.editor.key === "floorTps" ? "Floor" : model.editor.key === "mainScope" ? "Main scope" : "Main model"
         ),
         h3.button.style({
           border: "0",
           background: "transparent",
-          color: "#888888",
+          color: "var(--muted)",
           font: "inherit",
           fontSize: "14px",
           lineHeight: "14px",
@@ -46447,9 +46476,9 @@ var Overview = OverviewDef.make({
       ),
       ...[
         h3.div.style({ display: "flex", alignItems: "center", gap: "10px" }).children(
-          h3.input.attr("type", "range").attr("min", "1").attr("max", "100").attr("aria-label", "Edit floorTps").value(model.editor.draft).style({ flex: "1 1 auto", accentColor: "#111111" }).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "1") })),
+          h3.input.attr("type", "range").attr("min", "1").attr("max", "100").attr("aria-label", "Edit floorTps").value(model.editor.draft).style({ flex: "1 1 auto", accentColor: "var(--ink)" }).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "1") })),
           h3.span.style({
-            fontFamily: "Geist Mono, monospace",
+            fontFamily: "var(--font-mono)",
             fontSize: "12px",
             minWidth: "52px",
             textAlign: "right"
@@ -46458,46 +46487,46 @@ var Overview = OverviewDef.make({
         h3.div.style({ display: "flex", gap: "8px", paddingTop: "2px" }).children(
           h3.button.style({
             font: "inherit",
-            padding: "5px 10px",
+            padding: "4px 10px",
             borderRadius: "6px",
-            border: "1px solid #111111",
-            background: "#111111",
-            color: "#FFFFFF",
+            border: "1px solid var(--ink)",
+            background: "var(--ink)",
+            color: "var(--bg)",
             cursor: "pointer"
           }).attr("type", "button").on("click", OverviewMessage.SaveEditor()).children("Save"),
           h3.button.style({
             font: "inherit",
-            padding: "5px 10px",
+            padding: "4px 10px",
             borderRadius: "6px",
-            border: "1px solid #DFDFDD",
-            background: "#FFFFFF",
-            color: "#111111",
+            border: "1px solid var(--stroke)",
+            background: "var(--bg)",
+            color: "var(--ink)",
             cursor: "pointer"
           }).attr("type", "button").on("click", OverviewMessage.CloseEditor()).children("Cancel")
         )
       ],
-      h3.props.policyError === null ? null : h3.span.style({ color: "#B42318", fontSize: "11px" }).children(h3.props.policyError)
+      h3.props.policyError === null ? null : h3.span.style({ color: "var(--danger)", fontSize: "11px" }).children(h3.props.policyError)
     );
-    return h3.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
-      h3.el("style").children(ScopeStyle),
+    return h3.div.class("router-overview").style({ position: "relative", background: "var(--bg)", color: "var(--ink)", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "var(--font-prose)" }).children(
+      h3.el("style").children(RouterTokensCss + "\n" + ScopeStyle),
       h3.div.style({
         display: "flex",
         alignItems: "center",
         gap: "8px",
-        margin: "0 0 14px",
-        fontFamily: "Geist Mono, monospace",
+        margin: "0 0 12px",
+        fontFamily: "var(--font-mono)",
         fontSize: "10px",
-        color: "#888888"
+        color: "var(--muted)"
       }).children(stale ? "STALE \xB7 showing last known" : "LIVE"),
       ...model.saveError === null ? [] : [
-        h3.div.class("router-save-error").attr("role", "alert").attr("aria-live", "polite").style({ color: "#B42318", fontSize: "12px", lineHeight: "18px", margin: "0 0 10px" }).children(model.saveError)
+        h3.div.class("router-save-error").attr("role", "alert").attr("aria-live", "polite").style({ color: "var(--danger)", fontSize: "12px", lineHeight: "18px", margin: "0 0 10px" }).children(model.saveError)
       ],
       ...[...statements.entries()].map(
-        ([statement, parts2]) => h3.div.class("router-statement").style({ position: "relative", fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
+        ([statement, parts2]) => h3.div.class("router-statement").style({ position: "relative", fontSize: "19px", lineHeight: "24px", letterSpacing: "-0.012em", margin: "0", color: "var(--ink)", maxWidth: "840px", fontFamily: "var(--font-prose)" }).children(
           ...parts2.map((fragment) => {
             if (fragment.kind === "text") return h3.span(fragment.text);
             if (fragment.kind === "chip" && fragment.key === "subagentScope" && fragment.editable) {
-              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
+              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "4px", padding: "4px 8px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ScopeSelect(h3).attr("aria-label", "Subagent scope").style({ display: "inline-flex", font: "inherit" }).items([
                   { value: "localAndRemote", label: "Local and remote models" },
                   { value: "localOnly", label: "Local models only" },
@@ -46507,9 +46536,9 @@ var Overview = OverviewDef.make({
                   ({ value: value3 }) => value3 === null ? void 0 : OverviewMessage.CommittedScope({ scope: value3 })
                 ).children(
                   h3.el("ui-select-trigger").children(
-                    h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" }).attr("type", "button").attr("aria-label", "Subagent scope").children(
+                    h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "var(--font-mono)" }).attr("type", "button").attr("aria-label", "Subagent scope").children(
                       h3.el("ui-select-value"),
-                      h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("\u25BE")
+                      h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE")
                     )
                   ),
                   h3.el("ui-select-content").children(
@@ -46520,71 +46549,71 @@ var Overview = OverviewDef.make({
               );
             }
             if (fragment.kind === "chip" && fragment.key === "mainScope") {
-              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
+              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "4px", padding: "4px 8px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ScopeSelect(h3).attr("aria-label", "Main scope").style({ display: "inline-flex", font: "inherit" }).items([
                   { value: "localAndRemote", label: "Local and remote" },
                   { value: "remoteOnly", label: "Remote models only" }
                 ]).value(model.policy.mainScope).on("valuechange", ({ value: value3 }) => value3 === null ? void 0 : OverviewMessage.PickedOption({ key: "mainScope", value: value3 })).children(
                   h3.el("ui-select-trigger").children(
-                    h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" }).attr("type", "button").attr("aria-label", "Main scope").children(h3.el("ui-select-value"), h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("\u25BE"))
+                    h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "var(--font-mono)" }).attr("type", "button").attr("aria-label", "Main scope").children(h3.el("ui-select-value"), h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE"))
                   ),
                   h3.el("ui-select-content").children(h3.el("ui-select-list"))
                 )
               );
             }
             if (fragment.kind === "chip" && fragment.key === "mainModel") {
-              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
+              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "4px", padding: "4px 8px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ModelSelect(h3).attr("aria-label", "Main model").style({ display: "inline-flex", font: "inherit" }).items(h3.props.models.map((id2) => ({ value: id2, label: id2 }))).value(String(model.policy.mainModel)).on("valuechange", ({ value: value3 }) => value3 === null ? void 0 : OverviewMessage.PickedOption({ key: "mainModel", value: value3 })).children(
                   h3.el("ui-select-trigger").children(
-                    h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" }).attr("type", "button").attr("aria-label", "Main model").children(h3.el("ui-select-value"), h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("\u25BE"))
+                    h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "var(--font-mono)" }).attr("type", "button").attr("aria-label", "Main model").children(h3.el("ui-select-value"), h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE"))
                   ),
                   h3.el("ui-select-content").children(h3.el("ui-select-list"))
                 )
               );
             }
             if (!fragment.editable) {
-              return h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", color: "#111111", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") })).children(
+              return h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "4px solid var(--stroke)", borderRadius: "4px", padding: "4px 8px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") })).children(
                 fragment.text,
-                h3.span.style({ fontSize: "9px", lineHeight: "1", color: "#777777" }).children("\u25BE")
+                h3.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE")
               );
             }
-            return h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", color: "#111111", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") })).children(
+            return h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "4px solid var(--stroke)", borderRadius: "4px", padding: "4px 8px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") })).children(
               fragment.text,
-              h3.span.style({ fontSize: "9px", lineHeight: "1", color: "#777777" }).children("\u25BE")
+              h3.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE")
             );
           }),
           ...statement === editorStatement && editorOverlay !== null ? [editorOverlay] : []
         )
       ),
-      h3.div.style({ borderTop: "1px solid #E3E3E1", margin: "28px 0 18px" }).children(),
-      h3.p.style({ fontSize: "13px", lineHeight: "21px", color: "#555555", margin: "0 0 22px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
+      h3.div.style({ borderTop: "1px solid var(--hairline)", margin: "28px 0 16px" }).children(),
+      h3.p.style({ fontSize: "14px", lineHeight: "20px", fontFamily: "var(--font-prose)", color: "var(--body)", margin: "0 0 24px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
       h3.div.style({ display: "flex", alignItems: "center", gap: "16px", margin: "0 0 8px", maxWidth: "840px" }).children(
-        h3.span.style({ fontSize: "11px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children("0"),
+        h3.span.style({ fontSize: "11px", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("0"),
         h3.div.style({ flex: "1", position: "relative", height: "18px" }).children(
-          h3.div.style({ position: "absolute", left: "0", right: "0", top: "8px", height: "1px", background: "#111111" }).children(),
-          h3.div.style({ position: "absolute", left: floorLeft, top: "4px", width: "9px", height: "9px", borderRadius: "50%", background: "#111111" }).children()
+          h3.div.style({ position: "absolute", left: "0", right: "0", top: "8px", height: "1px", background: "var(--ink)" }).children(),
+          h3.div.style({ position: "absolute", left: floorLeft, top: "4px", width: "9px", height: "9px", borderRadius: "50%", background: "var(--ink)" }).children()
         ),
-        h3.span.style({ fontSize: "11px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children("100 tps")
+        h3.span.style({ fontSize: "11px", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("100 tps")
       ),
-      h3.div.style({ display: "flex", justifyContent: "space-between", fontSize: "10px", color: "#888888", margin: "0 0 2px", maxWidth: "840px" }).children(
+      h3.div.style({ display: "flex", justifyContent: "space-between", fontSize: "10px", color: "var(--muted)", margin: "0 0 2px", maxWidth: "840px" }).children(
         h3.span.children("above " + floorTps + " tps requests stay local \u2014 anything slower escalates to remote"),
-        h3.span.style({ fontFamily: "Geist Mono, monospace" }).children(floorTps + " TPS FLOOR")
+        h3.span.style({ fontFamily: "var(--font-mono)" }).children(floorTps + " TPS FLOOR")
       ),
-      h3.div.style({ margin: "0 0 24px", fontFamily: "Geist Mono, monospace", fontSize: "10px", color: "#888888", maxWidth: "840px" }).children("at " + floorTps + " tps \xB7 a longer context lowers the ceiling"),
+      h3.div.style({ margin: "0 0 24px", fontFamily: "var(--font-mono)", fontSize: "10px", color: "var(--muted)", maxWidth: "840px" }).children("at " + floorTps + " tps \xB7 a longer context lowers the ceiling"),
       h3.div.style({ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 10px", maxWidth: "840px", overflowWrap: "anywhere" }).children(
         ...headroom === null ? [] : Array.from(
           { length: 3 },
           (_, index2) => h3.div.style({
-            backgroundColor: index2 < Math.min(3, Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0))) ? "#111111" : "#DDDDDD",
-            borderRadius: "1px",
+            backgroundColor: index2 < Math.min(3, Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0))) ? "var(--ink)" : "var(--line)",
+            borderRadius: "4px",
             flexShrink: "0",
             height: "5px",
             width: "18px"
           }).children()
         ),
         h3.span.style({
-          color: "#666666",
-          fontFamily: "Inter, system-ui, sans-serif",
+          color: "var(--muted-label-2)",
+          fontFamily: "var(--font-ui)",
           fontSize: "10.5px",
           lineHeight: "14px",
           marginLeft: "4px"
@@ -46592,13 +46621,13 @@ var Overview = OverviewDef.make({
           headroom === null ? "headroom unavailable" : (headroom.used ?? 0) + " of " + (headroom.engineMax ?? headroom.atFloor ?? "\u2014") + " local slots used \xB7 " + Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0)) + " open at this context"
         )
       ),
-      h3.div.style({ borderTop: "1px solid #E3E3E1", margin: "20px 0 0" }).children(),
+      h3.div.style({ borderTop: "1px solid var(--hairline)", margin: "20px 0 0" }).children(),
       ...recent.length === 0 ? [
         h3.div.style({
-          borderTop: "1px solid #F0F0EE",
+          borderTop: "1px solid var(--row-line)",
           padding: "8px 0",
           fontSize: "12px",
-          color: "#888888",
+          color: "var(--muted)",
           maxWidth: "840px"
         }).children("No calls yet")
       ] : recent.map(
@@ -46606,16 +46635,16 @@ var Overview = OverviewDef.make({
           display: "flex",
           alignItems: "center",
           gap: "12px",
-          borderTop: "1px solid #F0F0EE",
+          borderTop: "1px solid var(--row-line)",
           padding: "8px 0",
           fontSize: "12px",
           maxWidth: "840px"
         }).children(
-          h3.span.style({ width: "44px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children(
+          h3.span.style({ width: "44px", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children(
             row.at.length >= 16 ? row.at.slice(11, 16) : row.at
           ),
-          h3.span.style({ flex: "1", color: "#111111" }).children(row.requestId),
-          h3.span.style({ color: "#888888", fontFamily: "Geist Mono, monospace" }).children(
+          h3.span.style({ flex: "1", color: "var(--ink)" }).children(row.requestId),
+          h3.span.style({ color: "var(--muted)", fontFamily: "var(--font-mono)" }).children(
             row.decision + " \xB7 " + row.model + (row.gate === null ? "" : " \xB7 " + row.gate)
           )
         )
@@ -47154,31 +47183,31 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/ui/src/EvidencePages.ts
-var MONO = "'Geist Mono', ui-monospace, monospace";
-var SANS = "Geist, Inter, system-ui, sans-serif";
-var INTER = "Inter, system-ui, sans-serif";
-var INK = "#111111";
-var MUTED = "#555555";
-var FAINT = "#5F5F5F";
-var FOOT = "#767676";
-var HAIRLINE = "#EAEAEA";
-var ROW_LINE = "#F0F0F0";
-var PANEL = "#FAFAF9";
-var CARD = "#DFDFDD";
-var DISABLED = "#D6D6D3";
-var DANGER = "#B42318";
+var MONO = "var(--font-mono)";
+var SANS = "var(--font-prose)";
+var INTER = "var(--font-ui)";
+var INK = "var(--ink)";
+var MUTED = "var(--muted-label)";
+var FAINT = "var(--meta)";
+var FOOT = "var(--dim)";
+var HAIRLINE = "var(--line)";
+var ROW_LINE = "var(--row-line)";
+var PANEL = "var(--surface)";
+var CARD = "var(--stroke)";
+var DISABLED = "var(--stroke)";
+var DANGER = "var(--danger)";
 var PageCss = `
 .router-empty { display: flex; flex-direction: column; gap: 8px; padding: 28px 0 12px; max-width: 620px; }
-.router-empty-title { font-size: 15px; line-height: 22px; font-weight: 600; color: #111111; }
-.router-empty-copy { font-size: 12.5px; line-height: 19px; color: #555555; max-width: 560px; }
-.router-empty-hint { font-family: 'Geist Mono', monospace; font-size: 10px; line-height: 14px; color: #888888; padding-top: 2px; }
-.router-page { display: flex; flex-direction: column; gap: 18px; padding: 18px 32px 0; box-sizing: border-box; background: #FFFFFF; color: ${INK}; width: 100%; max-width: 1180px; margin: 0 auto; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
-.router-kpis { display: flex; flex-wrap: wrap; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 14px; }
-.router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 4px; padding-inline: 18px; box-sizing: border-box; }
+.router-empty-title { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); }
+.router-empty-copy { font-size: 12.5px; line-height: 19px; color: var(--muted-label); max-width: 560px; }
+.router-empty-hint { font-family: var(--font-mono); font-size: 10px; line-height: 14px; color: var(--muted); padding-top: 2px; }
+.router-page { display: flex; flex-direction: column; gap: 16px; padding: 16px 32px 0; box-sizing: border-box; background: var(--bg); color: ${INK}; width: 100%; max-width: 1180px; margin: 0 auto; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
+.router-kpis { display: flex; flex-wrap: wrap; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 12px; }
+.router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 4px; padding-inline: 16px; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
 .router-kpi-label { font-family: ${MONO}; font-size: 9px; line-height: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; white-space: nowrap; }
 .router-kpi-value { font-size: 22px; line-height: 25px; font-weight: 400; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-kpi-sub { font-family: ${INTER}; font-size: 10px; line-height: 12px; color: #666666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.router-kpi-sub { font-family: ${INTER}; font-size: 10px; line-height: 12px; color: var(--muted-label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-body { display: flex; gap: 24px; min-height: 0; min-width: 0; }
 .router-table { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .router-thead { display: flex; align-items: center; height: 30px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
@@ -47190,13 +47219,13 @@ var PageCss = `
 .router-model-button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; max-width: 100%; }
 .router-model-name { font-family: ${INTER}; font-size: 13px; line-height: 16px; font-weight: 500; color: ${INK}; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .router-model-sub { display: none; font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: ${MUTED}; white-space: normal; overflow-wrap: anywhere; }
-.router-mobile-sub { display: none; font-family: ${MONO}; font-size: 9.5px; line-height: 13px; color: #777777; white-space: normal; overflow-wrap: anywhere; }
-.router-state-cell { width: 88px; flex-shrink: 0; font-family: ${INTER}; font-size: 11px; line-height: 14px; color: #444444; }
+.router-mobile-sub { display: none; font-family: ${MONO}; font-size: 9.5px; line-height: 13px; color: var(--muted); white-space: normal; overflow-wrap: anywhere; }
+.router-state-cell { width: 88px; flex-shrink: 0; font-family: ${INTER}; font-size: 11px; line-height: 14px; color: var(--body-2); }
 .router-role-cell { width: 170px; flex-shrink: 0; font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: ${MUTED}; }
-.router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: #333333; }
-.router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: #333333; }
+.router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: var(--body); }
+.router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: var(--body); }
 .router-mobile-only { display: none; }
-.router-detail { flex: 0 0 328px; width: 328px; max-width: 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 18px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
+.router-detail { flex: 0 0 328px; width: 328px; max-width: 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
 .router-detail-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-detail-title { font-family: ${INTER}; font-size: 17px; line-height: 22px; font-weight: 500; color: ${INK}; }
@@ -47204,40 +47233,40 @@ var PageCss = `
 .router-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; border-top: 1px solid ${ROW_LINE}; padding: 6px 0; min-width: 0; }
 .router-kv-key { font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-kv-value { font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${INK}; text-align: right; max-width: 100%; overflow-wrap: anywhere; }
-.router-note { font-family: ${MONO}; font-size: 9px; line-height: 14px; color: #777777; margin: 0; }
+.router-note { font-family: ${MONO}; font-size: 9px; line-height: 14px; color: var(--muted); margin: 0; }
 .router-rule { border-top: 1px solid ${INK}; }
 .router-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding: 10px 0 28px; border-top: 1px solid ${HAIRLINE}; }
 .router-footer-text { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${FOOT}; white-space: nowrap; }
 
 /* Routing */
-.router-decision { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; }
+.router-decision { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
 .router-decision-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .router-decision-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .router-decision-title { font-family: ${INTER}; font-size: 20px; line-height: 26px; font-weight: 500; color: ${INK}; }
 .router-decision-sub { font-family: ${INTER}; font-size: 12px; line-height: 16px; color: ${MUTED}; }
 .router-decision-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-.router-applied { background: ${INK}; color: #FFFFFF; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; padding: 4px 8px; text-transform: uppercase; }
-.router-deferred { border: 1px solid ${HAIRLINE}; color: #A1281C; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; padding: 4px 8px; text-transform: uppercase; }
-.router-decision-id { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: #777777; }
-.router-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; padding: 8px 0 2px; }
-.router-step { display: inline-flex; align-items: center; gap: 6px; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: #777777; }
+.router-applied { background: ${INK}; color: var(--bg); font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; padding: 4px 8px; text-transform: uppercase; }
+.router-deferred { border: 1px solid ${HAIRLINE}; color: var(--danger); font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; padding: 4px 8px; text-transform: uppercase; }
+.router-decision-id { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); }
+.router-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 8px 0 2px; }
+.router-step { display: inline-flex; align-items: center; gap: 6px; font-family: ${MONO}; font-size: 10px; line-height: 12px; color: var(--muted); }
 .router-step[data-current="true"] { color: ${INK}; font-weight: 500; }
 .router-step-check { font-size: 9px; color: ${INK}; }
 .router-gates { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
 .router-gates-head { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; padding: 0 0 6px 10px; }
 .router-gate { display: flex; align-items: center; height: 52px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
 .router-gate[data-current="true"] { background: ${PANEL}; border-left-color: ${INK}; }
-.router-gate-index { width: 24px; flex-shrink: 0; font-family: ${MONO}; font-size: 9px; line-height: 12px; color: #777777; }
+.router-gate-index { width: 24px; flex-shrink: 0; font-family: ${MONO}; font-size: 9px; line-height: 12px; color: var(--muted); }
 .router-gate-name { width: 110px; flex-shrink: 0; font-family: ${INTER}; font-size: 12.5px; line-height: 16px; font-weight: 500; color: ${INK}; }
 .router-gate-meaning { flex: 1 1 0%; font-family: ${INTER}; font-size: 10.5px; line-height: 14px; color: ${MUTED}; }
-.router-gate-source { width: 70px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #666666; }
-.router-panel { flex: 0 0 340px; width: 340px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; padding-left: 24px; border-left: 1px solid ${HAIRLINE}; }
+.router-gate-source { width: 70px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-label-2); }
+.router-panel { flex: 0 0 340px; width: 340px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding-left: 24px; border-left: 1px solid ${HAIRLINE}; }
 .router-panel-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
-.router-panel-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: ${INTER}; font-size: 11px; line-height: 16px; color: ${INK}; padding: 3px 0; }
+.router-panel-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: ${INTER}; font-size: 11px; line-height: 16px; color: ${INK}; padding: 4px 0; }
 .router-panel-value { font-family: ${MONO}; font-size: 10px; line-height: 12px; color: ${MUTED}; }
 .router-ceiling { display: flex; align-items: baseline; gap: 6px; }
 .router-ceiling-value { font-size: 22px; line-height: 25px; color: ${INK}; }
-.router-ceiling-unit { font-family: ${INTER}; font-size: 10px; line-height: 12px; color: #666666; }
+.router-ceiling-unit { font-family: ${INTER}; font-size: 10px; line-height: 12px; color: var(--muted-label-2); }
 .router-bar { position: relative; height: 4px; background: ${HAIRLINE}; margin: 8px 0 4px; }
 .router-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: ${INK}; }
 .router-escapes { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid ${HAIRLINE}; }
@@ -47249,97 +47278,97 @@ var PageCss = `
 
 /* Activity */
 .router-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.router-chip { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; color: #333333; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 4px; padding: 5px 10px; cursor: pointer; }
-.router-chip[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
+.router-chip { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; color: var(--body); background: var(--bg); border: 1px solid var(--hairline); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+.router-chip[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
 .router-filter-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
-.router-filter-count { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: #777777; }
-.router-export { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: #777777; background: #FFFFFF; border: 1px solid #E3E3E1; border-radius: 4px; padding: 5px 10px; }
+.router-filter-count { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); }
+.router-export { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--hairline); border-radius: 4px; padding: 4px 10px; }
 .router-activity-head { display: flex; align-items: center; height: 30px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
 .router-activity-row { display: flex; align-items: center; min-height: 50px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
 .router-activity-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
 .router-time { width: 52px; flex-shrink: 0; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${MUTED}; }
 .router-request { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .router-request-title { font-family: ${INTER}; font-size: 12.5px; line-height: 16px; font-weight: 500; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-request-sub { font-family: ${MONO}; font-size: 9px; line-height: 12px; color: #777777; }
+.router-request-sub { font-family: ${MONO}; font-size: 9px; line-height: 12px; color: var(--muted); }
 .router-activity-model { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${INK}; }
 .router-activity-gate { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${MUTED}; }
 .router-activity-policy { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${MUTED}; }
 .router-activity-outcome { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${INK}; }
-.router-activity-outcome[data-deferred="true"] { color: #A1281C; }
+.router-activity-outcome[data-deferred="true"] { color: var(--danger); }
 .router-activity-decision { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${MUTED}; text-align: right; }
 .router-record { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
 .router-record-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
-.router-record-body { font-family: ${MONO}; font-size: 9.5px; line-height: 14px; color: #333333; overflow-wrap: anywhere; }
-.router-record-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 3px 0; border-top: 1px solid ${HAIRLINE}; }
+.router-record-body { font-family: ${MONO}; font-size: 9.5px; line-height: 14px; color: var(--body); overflow-wrap: anywhere; }
+.router-record-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid ${HAIRLINE}; }
 .router-record-label { color: ${FAINT}; text-transform: uppercase; letter-spacing: 0.06em; }
 .router-pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.router-pager-text { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: #777777; }
+.router-pager-text { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); }
 .router-pager-buttons { display: inline-flex; align-items: center; gap: 12px; }
-.router-pager-button { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: #333333; background: transparent; border: 0; cursor: pointer; padding: 0; }
-.router-pager-button:disabled { color: #AAAAAA; cursor: default; }
-.router-empty-row { font-family: ${INTER}; font-size: 11px; line-height: 16px; color: #777777; padding: 18px 10px; }
+.router-pager-button { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--body); background: transparent; border: 0; cursor: pointer; padding: 0; }
+.router-pager-button:disabled { color: var(--placeholder); cursor: default; }
+.router-empty-row { font-family: ${INTER}; font-size: 11px; line-height: 16px; color: var(--muted); padding: 16px 10px; }
 
 /* Engine */
-.router-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; background: #FFFFFF; border: 1px solid ${CARD}; border-radius: 8px; box-sizing: border-box; }
+.router-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--bg); border: 1px solid ${CARD}; border-radius: 8px; box-sizing: border-box; }
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-card-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
 .router-card-meta { font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${MUTED}; }
 .router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; width: 100%; }
-.router-segment-button { flex: 1 1 0; min-width: 0; white-space: nowrap; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: #777777; }
-.router-segment-button[data-current="true"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
-.router-segment-button[aria-disabled="true"] { border-style: dashed; color: #AAAAAA; }
+.router-segment-button { flex: 1 1 0; min-width: 0; white-space: nowrap; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--bg); color: var(--muted); }
+.router-segment-button[data-current="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
+.router-segment-button[aria-disabled="true"] { border-style: dashed; color: var(--placeholder); }
 .router-field { display: flex; flex-direction: column; gap: 6px; }
 .router-field-label { font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${MUTED}; }
-.router-input { height: 38px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #E3E3E1; border-radius: 6px; background: #FFFFFF; font-family: ${MONO}; font-size: 11px; color: ${INK}; }
+.router-input { height: 38px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid var(--hairline); border-radius: 6px; background: var(--bg); font-family: ${MONO}; font-size: 11px; color: ${INK}; }
 .router-test-row { display: flex; align-items: center; gap: 12px; }
 .router-engine-columns { display: flex; gap: 16px; }
 .router-engine-columns > .router-field { flex: 1 1 0%; min-width: 0; }
-.router-button { font-family: ${INTER}; font-size: 11px; line-height: 14px; padding: 7px 12px; border-radius: 6px; border: 1px solid #E3E3E1; background: #FFFFFF; color: ${INK}; cursor: pointer; }
-.router-button[data-variant="primary"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
-.router-button:disabled, .router-button[aria-disabled="true"] { color: #AAAAAA; cursor: not-allowed; background: #F2F2F0; border-color: #E3E3E1; }
+.router-button { font-family: ${INTER}; font-size: 11px; line-height: 14px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--bg); color: ${INK}; cursor: pointer; }
+.router-button[data-variant="primary"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
+.router-button:disabled, .router-button[aria-disabled="true"] { color: var(--placeholder); cursor: not-allowed; background: var(--subtle); border-color: var(--hairline); }
 .router-test-result { font-family: ${MONO}; font-size: 10px; line-height: 12px; color: ${MUTED}; }
 .router-engine-actions { display: flex; align-items: center; gap: 10px; }
-.router-engine-note { margin-left: auto; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: #777777; }
-.router-engine-status { display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: ${MONO}; font-size: 9.5px; line-height: 14px; color: #555555; }
-.router-engine-model { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid ${ROW_LINE}; font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${INK}; }
+.router-engine-note { margin-left: auto; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); }
+.router-engine-status { display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: ${MONO}; font-size: 9.5px; line-height: 14px; color: var(--muted-label); }
+.router-engine-model { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid ${ROW_LINE}; font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${INK}; }
 .router-engine-model:first-of-type { border-top: 0; }
 .router-engine-model-state { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${MUTED}; }
 .router-health { display: flex; gap: 0; flex-wrap: wrap; }
-.router-health-item { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-inline: 18px; border-left: 1px solid ${ROW_LINE}; }
+.router-health-item { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-inline: 16px; border-left: 1px solid ${ROW_LINE}; }
 .router-health-item:first-child { padding-left: 0; border-left: 0; }
 
 /* Shared states */
 .router-state { display: flex; flex-direction: column; gap: 8px; padding: 28px 0 8px; max-width: 620px; }
 .router-skeleton { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
-.router-skeleton-line { height: 8px; background: #EDEDEA; border-radius: 2px; }
+.router-skeleton-line { height: 8px; background: var(--line); border-radius: 4px; }
 .router-state-label { font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
-.router-state-label[data-tone="error"] { color: #A1281C; }
-.router-state-box { border: 1px dashed #D9D9D5; border-radius: 4px; height: 34px; display: flex; align-items: center; justify-content: center; font-family: ${MONO}; font-size: 10px; color: #AAAAAA; }
+.router-state-label[data-tone="error"] { color: var(--danger); }
+.router-state-box { border: 1px dashed var(--stroke); border-radius: 4px; height: 34px; display: flex; align-items: center; justify-content: center; font-family: ${MONO}; font-size: 10px; color: var(--placeholder); }
 .router-state-title { font-family: ${INTER}; font-size: 14px; line-height: 20px; font-weight: 500; color: ${INK}; }
-.router-state-message { font-family: ${INTER}; font-size: 11.5px; line-height: 18px; color: #666666; margin: 0; }
+.router-state-message { font-family: ${INTER}; font-size: 11.5px; line-height: 18px; color: var(--muted-label-2); margin: 0; }
 .router-state-actions { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
-.router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: 4px; background: #FCFCFB; }
-.router-notice-tag { font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #777777; border: 1px solid #E3E3E1; border-radius: 3px; padding: 1px 5px; flex-shrink: 0; }
+.router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: 4px; background: var(--surface); }
+.router-notice-tag { font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--hairline); border-radius: 4px; padding: 4px 4px; flex-shrink: 0; }
 .router-notice-title { font-family: ${INTER}; font-size: 11px; line-height: 14px; font-weight: 500; color: ${INK}; }
-.router-notice-message { font-family: ${INTER}; font-size: 10.5px; line-height: 14px; color: #666666; }
+.router-notice-message { font-family: ${INTER}; font-size: 10.5px; line-height: 14px; color: var(--muted-label-2); }
 .router-notice-actions { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
 
 @media (max-width: 760px) {
-  .router-page { padding: 18px 20px 0; min-height: calc(100vh - 52px); gap: 14px; }
+  .router-page { padding: 16px 20px 0; min-height: calc(100vh - 52px); gap: 12px; }
   .router-kpis { flex-wrap: wrap; padding-block: 12px; }
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
   .router-kpi:nth-child(odd) { padding-right: 12px; }
   .router-body { flex-direction: column; gap: 16px; }
   .router-detail { flex: 1 1 auto; width: auto; }
   .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
-  .router-row { flex-wrap: wrap; padding: 9px 10px 9px 10px; gap: 2px; }
+  .router-row { flex-wrap: wrap; padding: 8px 10px 8px 10px; gap: 2px; }
   .router-mobile-only { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; flex-shrink: 0; }
-  .router-mobile-state { font-family: ${INTER}; font-size: 10px; line-height: 13px; color: #444444; }
+  .router-mobile-state { font-family: ${INTER}; font-size: 10px; line-height: 13px; color: var(--body-2); }
   .router-model-sub { display: block; text-transform: none; letter-spacing: 0; font-size: 9.5px; }
   .router-mobile-sub { display: block; }
   .router-kv-value { max-width: 100%; }
   .router-detail { overflow: visible; }
-  .router-segment-button { font-size: 9px; padding: 6px 3px; }
+  .router-segment-button { font-size: 9px; padding: 6px 4px; }
   .router-panel { flex: 1 1 auto; width: auto; padding-left: 0; border-left: 0; border-top: 1px solid ${HAIRLINE}; padding-top: 16px; }
   .router-decision-title { font-size: 18px; line-height: 23px; }
   .router-gate { height: auto; min-height: 44px; padding: 8px 10px; }
@@ -47350,14 +47379,14 @@ var PageCss = `
   .router-filters { gap: 6px; }
   .router-filter-meta { margin-left: 0; width: 100%; justify-content: flex-end; }
   .router-activity-head { display: none; }
-  .router-activity-row { flex-wrap: wrap; padding: 9px 10px; gap: 2px; }
+  .router-activity-row { flex-wrap: wrap; padding: 8px 10px; gap: 2px; }
   .router-activity-model, .router-activity-gate, .router-activity-policy, .router-activity-decision { display: none; }
   .router-request-sub { white-space: normal; overflow: visible; }
   .router-activity-outcome { margin-left: auto; width: auto; }
   .router-time { width: 44px; align-self: flex-start; padding-top: 2px; }
   .router-record { padding: 10px 12px; }
   .router-kv-value { max-width: 60%; }
-.router-engine-grid { flex-direction: column; gap: 14px; }
+.router-engine-grid { flex-direction: column; gap: 12px; }
   .router-engine-actions { flex-wrap: wrap; }
   .router-engine-note { margin-left: 0; width: 100%; }
   .router-health { flex-direction: column; }
@@ -47370,16 +47399,16 @@ var PageCss = `
 .router-kpis { gap: 24px; padding-block: 20px; }
 .router-kpi { padding-inline: 0; gap: 6px; }
 .router-kpi:first-child { padding-left: 0; }
-.router-kpi-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: #555555; }
+.router-kpi-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--muted-label); }
 .router-kpi-value { font-family: ${SANS}; font-size: 18px; line-height: 22px; font-variant-numeric: tabular-nums; color: ${INK}; }
-.router-kpi-sub { font-family: ${INTER}; font-size: 10.5px; line-height: 14px; color: #666666; }
+.router-kpi-sub { font-family: ${INTER}; font-size: 10.5px; line-height: 14px; color: var(--muted-label-2); }
 .router-th { font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${FAINT}; }
 .router-thead, .router-activity-head { height: 44px; }
 .router-row, .router-activity-row { min-height: 44px; }
 .router-model-name { font-size: 12.5px; line-height: 16px; font-weight: 500; }
 .router-state-cell, .router-role-cell, .router-num-cell, .router-context-cell { font-size: 10.5px; line-height: 14px; }
-.router-detail { flex: 0 0 264px; width: 264px; padding: 18px; border: 1px solid ${CARD}; background: ${PANEL}; }
-.router-detail-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: #555555; }
+.router-detail { flex: 0 0 264px; width: 264px; padding: 16px; border: 1px solid ${CARD}; background: ${PANEL}; }
+.router-detail-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--muted-label); }
 .router-detail-title { font-size: 17px; line-height: 22px; font-weight: 500; }
 .router-kv-key { font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${FAINT}; }
 .router-kv-value { font-size: 12px; line-height: 16px; }
@@ -47388,7 +47417,7 @@ var PageCss = `
 .router-gates-head, .router-panel-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
 .router-gate-name { font-size: 12.5px; line-height: 16px; font-weight: 500; }
 .router-gate-meaning { font-size: 10.5px; line-height: 14px; }
-.router-gate-source { font-size: 12px; text-transform: none; letter-spacing: 0; color: #666666; }
+.router-gate-source { font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--muted-label-2); }
 .router-state-title { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; }
 .router-state-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; text-transform: none; letter-spacing: 0; color: ${MUTED}; }
 .router-state-label[data-tone="error"] { color: ${DANGER}; }
@@ -47396,12 +47425,12 @@ var PageCss = `
 .router-footer-text { font-size: 10px; line-height: 13px; color: ${FOOT}; }
 .router-panel { flex: 0 0 340px; width: 340px; }
 .router-segment-button { border-radius: 6px; }
-.router-segment-button[aria-disabled="true"] { border: 1px dashed ${DISABLED}; background: ${PANEL}; color: #767676; }
+.router-segment-button[aria-disabled="true"] { border: 1px dashed ${DISABLED}; background: ${PANEL}; color: var(--dim); }
 .router-chip, .router-filter { border-radius: 4px; }
-.router-chip[aria-pressed="true"], .router-filter[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: #FFFFFF; }
+.router-chip[aria-pressed="true"], .router-filter[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
 .router-button, .router-chip, .router-filter, .router-segment-button, .router-model-button, .router-pager-button { transition: opacity 120ms ease-out, transform 120ms ease-out; }
 .router-button:focus-visible, .router-chip:focus-visible, .router-filter:focus-visible, .router-segment-button:focus-visible, .router-model-button:focus-visible, .router-pager-button:focus-visible { outline: 2px solid ${INK}; outline-offset: 2px; }
-.router-applied { background: ${INK}; color: #FFFFFF; }
+.router-applied { background: ${INK}; color: var(--bg); }
 .router-deferred { color: ${DANGER}; border-color: ${HAIRLINE}; }
 .router-activity-outcome[data-deferred="true"] { color: ${DANGER}; }
 .router-notice-tag { text-transform: none; letter-spacing: 0; }
@@ -47428,13 +47457,13 @@ var PageCss = `
 .router-detail { flex: 0 0 328px; width: 328px; background: ${PANEL}; border: 1px solid ${CARD}; }
 .router-panel { flex: 0 0 328px; width: 328px; }
 .router-kpi-value { font-size: 20px; line-height: 24px; font-feature-settings: "tnum"; }
-.router-kpi-label { font-size: 13px; line-height: 18px; color: #666666; }
-.router-kpi-sub { font-size: 12px; line-height: 16px; color: #666666; }
+.router-kpi-label { font-size: 13px; line-height: 18px; color: var(--muted-label-2); }
+.router-kpi-sub { font-size: 12px; line-height: 16px; color: var(--muted-label-2); }
 .router-thead, .router-activity-head { height: 36px; }
-.router-th { font-size: 12px; line-height: 16px; color: #777777; text-transform: none; letter-spacing: 0; }
+.router-th { font-size: 12px; line-height: 16px; color: var(--muted); text-transform: none; letter-spacing: 0; }
 .router-row, .router-activity-row { min-height: 44px; }
 .router-model-name { font-size: 14px; line-height: 20px; font-weight: 500; }
-.router-model-sub { display: block; font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: #666666; }
+.router-model-sub { display: block; font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: var(--muted-label-2); }
 .router-mobile-sub { display: none; }
 .router-state-cell { font-size: 13px; line-height: 18px; }
 .router-num-cell, .router-context-cell, .router-role-cell { font-size: 12px; line-height: 16px; }
@@ -47450,7 +47479,7 @@ var PageCss = `
   .router-mobile-sub { display: block; }
 }
 `;
-var Styles = (h3) => h3.el("style").children(PageCss);
+var Styles = (h3) => h3.el("style").children(RouterTokensCss + "\n" + PageCss);
 var Kpis = (h3, items) => h3.div.class("router-kpis").children(
   ...items.map(
     (item) => h3.div.class("router-kpi").children(
@@ -47700,7 +47729,7 @@ var ModelsPage = Html_exports.component({
         fontFamily: MONO,
         fontSize: "10px",
         lineHeight: "14px",
-        color: "#666666",
+        color: "var(--muted-label-2)",
         flexWrap: "wrap"
       }).children(
         h3.span.children("PRESSURE " + (snapshot2 === null ? "\u2014" : String(snapshot2.pressureLevel).toUpperCase())),
@@ -48394,7 +48423,7 @@ var EnginePage = Html_exports.component({
             )
           ),
           ...model.saveError === null ? [] : [
-            h3.div.attr("role", "alert").style({ color: "#B42318", fontSize: "12px", lineHeight: "18px", margin: "10px 0 0" }).children(model.saveError)
+            h3.div.attr("role", "alert").style({ color: "var(--danger)", fontSize: "12px", lineHeight: "18px", margin: "10px 0 0" }).children(model.saveError)
           ]
         ),
         h3.div.class("router-card").children(
@@ -48482,29 +48511,29 @@ var pageFor = (tab, payload) => {
   return null;
 };
 var ShellCss = `
-[data-router-shell] { min-height: 100vh; background: #FFFFFF; color: #111111; font-family: Geist, Inter, system-ui, sans-serif; }
-[data-router-shell] .router-shell-tabbar { display: flex; align-items: end; gap: 24px; height: 44px; padding: 0 32px; box-sizing: border-box; border-bottom: 1px solid #EAEAEA; }
-[data-router-shell] .router-shell-tab { font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 16px; color: #555555; background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 11px; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
-[data-router-shell] .router-shell-tab[data-active="true"] { color: #111111; font-weight: 500; border-bottom-color: #111111; }
-[data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 10px; line-height: 12px; color: #767676; padding-bottom: 11px; white-space: nowrap; }
-[data-router-shell] .router-shell-status[data-health="degraded"] { color: #B42318; }
+[data-router-shell] { min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--font-prose); }
+[data-router-shell] .router-shell-tabbar { display: flex; align-items: end; gap: 24px; height: 44px; padding: 0 32px; box-sizing: border-box; border-bottom: 1px solid var(--line); }
+[data-router-shell] .router-shell-tab { font-family: var(--font-ui); font-size: 13px; line-height: 16px; color: var(--muted-label); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 12px; margin-bottom: -4px; cursor: pointer; white-space: nowrap; }
+[data-router-shell] .router-shell-tab[data-active="true"] { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
+[data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; line-height: 12px; color: var(--dim); padding-bottom: 12px; white-space: nowrap; }
+[data-router-shell] .router-shell-status[data-health="degraded"] { color: var(--danger); }
 [data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 6px; margin-left: 4px; }
-[data-router-shell] .router-shell-action { font-family: Inter, system-ui, sans-serif; font-size: 12px; line-height: 16px; color: #555555; background: transparent; border: 1px solid #DFDFDD; border-radius: 6px; padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
-[data-router-shell] .router-shell-action:hover { color: #111111; border-color: #CFCFCF; }
-[data-router-shell] .router-shell-action:focus-visible, [data-router-shell] .router-shell-tab:focus-visible { outline: 2px solid #111111; outline-offset: 2px; }
+[data-router-shell] .router-shell-action { font-family: var(--font-ui); font-size: 12px; line-height: 16px; color: var(--muted-label); background: transparent; border: 1px solid var(--stroke); border-radius: 6px; padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
+[data-router-shell] .router-shell-action:hover { color: var(--ink); border-color: var(--stroke); }
+[data-router-shell] .router-shell-action:focus-visible, [data-router-shell] .router-shell-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 [data-router-shell] .router-shell-gear { font-size: 14px; line-height: 14px; padding: 2px 8px; min-width: 28px; }
-[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; background: #FFFFFF; border: 1px solid #DFDFDD; border-radius: 10px; box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
-[data-router-shell] .router-shell-settings-title { font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 18px; font-weight: 500; color: #111111; }
-[data-router-shell] .router-shell-settings-text { font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 18px; color: #666666; }
-[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 18px; color: #111111; background: #FFFFFF; border: 1px solid #DFDFDD; border-radius: 6px; padding: 4px 9px; cursor: pointer; }
-[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: 50%; background: #111111; }
+[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--stroke); border-radius: 10px; box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
+[data-router-shell] .router-shell-settings-title { font-family: var(--font-ui); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink); }
+[data-router-shell] .router-shell-settings-text { font-family: var(--font-ui); font-size: 13px; line-height: 18px; color: var(--muted-label-2); }
+[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: var(--font-ui); font-size: 13px; line-height: 18px; color: var(--ink); background: var(--bg); border: 1px solid var(--stroke); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
 [data-router-shell] [data-router-content] { min-height: 60vh; }
 @media (max-width: 760px) {
-  [data-router-shell] .router-shell-tabbar { height: auto; min-height: 44px; padding: 0 20px; gap: 14px; flex-wrap: wrap; }
+  [data-router-shell] .router-shell-tabbar { height: auto; min-height: 44px; padding: 0 20px; gap: 12px; flex-wrap: wrap; }
   [data-router-shell] .router-shell-tab { font-size: 13px; line-height: 16px; padding-bottom: 8px; }
-  [data-router-shell] .router-shell-status { font-size: 10px; padding-bottom: 9px; }
+  [data-router-shell] .router-shell-status { font-size: 10px; padding-bottom: 8px; }
   [data-router-shell] .router-shell-actions { padding-bottom: 4px; gap: 6px; }
-  [data-router-shell] .router-shell-action { font-size: 12px; padding: 3px 6px; }
+  [data-router-shell] .router-shell-action { font-size: 12px; padding: 4px 6px; }
   [data-router-shell] .router-shell-settings { right: 20px; top: 60px; width: calc(100vw - 40px); max-width: 300px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -48605,7 +48634,7 @@ var RouterPage = () => {
         node.setAttribute("data-router-overview-loading", "");
         node.setAttribute(
           "style",
-          "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:#888888;border-top:1px solid #E3E3E1;margin:8px 32px;"
+          "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:var(--muted);border-top:1px solid var(--hairline);margin:8px 32px;"
         );
         node.textContent = "Loading overview\u2026";
         element2.append(node);
@@ -48698,7 +48727,7 @@ var RouterPage = () => {
   return (0, import_react2.createElement)(
     "div",
     { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
-    (0, import_react2.createElement)("style", null, ShellCss),
+    (0, import_react2.createElement)("style", null, RouterTokensCss + "\n" + ShellCss),
     (0, import_react2.createElement)(
       "nav",
       { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },
@@ -48781,6 +48810,15 @@ var RouterPage = () => {
 };
 
 // packages/plugin/client/index.ts
+if (typeof document !== "undefined" && document.head !== null) {
+  const existing = document.head.querySelector("style[data-router-tokens]");
+  if (existing === null) {
+    const style = document.createElement("style");
+    style.setAttribute("data-router-tokens", "");
+    style.textContent = RouterTokensCss;
+    document.head.appendChild(style);
+  }
+}
 var name2 = "router";
 var inject = ["slots"];
 var PrimitiveSwitch = null;
@@ -48872,7 +48910,7 @@ var SettingsStub = () => {
     fontSize: "13px"
   };
   const buttonStyle = {
-    padding: "6px 14px",
+    padding: "6px 12px",
     borderRadius: "6px",
     border: "1px solid rgba(127,127,127,0.35)",
     background: "transparent",
@@ -48892,7 +48930,7 @@ var SettingsStub = () => {
   }
   return (0, import_react3.createElement)(
     "div",
-    { style: { display: "flex", flexDirection: "column", gap: "14px", padding: "8px 0", maxWidth: "620px" } },
+    { style: { display: "flex", flexDirection: "column", gap: "12px", padding: "8px 0", maxWidth: "620px" } },
     (0, import_react3.createElement)("div", { style: { fontSize: "15px", lineHeight: "22px", fontWeight: 600 } }, "Router defaults"),
     row(
       "Endpoint",
@@ -48973,7 +49011,7 @@ var SettingsStub = () => {
           style: {
             alignSelf: "flex-start",
             marginTop: "6px",
-            padding: "6px 14px",
+            padding: "6px 12px",
             borderRadius: "6px",
             border: "1px solid rgba(127,127,127,0.35)",
             background: "transparent",
@@ -49086,7 +49124,7 @@ var AutoRoutingItem = (props) => {
         padding: 0,
         borderRadius: "999px",
         border: "none",
-        background: enabled ? "var(--dsw-alias-bg-elevated, #ffffff)" : "rgba(127, 127, 127, 0.35)",
+        background: enabled ? "var(--dsw-alias-bg-elevated, var(--bg))" : "rgba(127, 127, 127, 0.35)",
         position: "relative",
         boxSizing: "border-box",
         cursor: "pointer",
@@ -49101,7 +49139,7 @@ var AutoRoutingItem = (props) => {
         width: "16px",
         height: "16px",
         borderRadius: "50%",
-        background: enabled ? "#111111" : "#ffffff",
+        background: enabled ? "var(--ink)" : "var(--bg)",
         boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
         transition: "left 160ms ease, background 160ms ease"
       }

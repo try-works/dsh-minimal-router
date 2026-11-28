@@ -2,6 +2,17 @@ import "@ui-sdk/web/select"
 import { createElement, useEffect, useState } from "react"
 import { RouterIcon } from "./RouterIcon.ts"
 import { RouterPage } from "./RouterPage.ts"
+import { RouterTokensCss } from "../../ui/src/tokens.ts"
+
+if (typeof document !== "undefined" && document.head !== null) {
+  const existing = document.head.querySelector("style[data-router-tokens]")
+  if (existing === null) {
+    const style = document.createElement("style")
+    style.setAttribute("data-router-tokens", "")
+    style.textContent = RouterTokensCss
+    document.head.appendChild(style)
+  }
+}
 
 export const name = "router"
 export const inject = ["slots"]
@@ -128,7 +139,7 @@ const SettingsStub = () => {
     fontSize: "13px"
   }
   const buttonStyle = {
-    padding: "6px 14px",
+    padding: "6px 12px",
     borderRadius: "6px",
     border: "1px solid rgba(127,127,127,0.35)",
     background: "transparent",
@@ -151,7 +162,7 @@ const SettingsStub = () => {
 
   return createElement(
     "div",
-    { style: { display: "flex", flexDirection: "column", gap: "14px", padding: "8px 0", maxWidth: "620px" } },
+    { style: { display: "flex", flexDirection: "column", gap: "12px", padding: "8px 0", maxWidth: "620px" } },
     createElement("div", { style: { fontSize: "15px", lineHeight: "22px", fontWeight: 600 } }, "Router defaults"),
     row(
       "Endpoint",
@@ -234,7 +245,7 @@ const SettingsStub = () => {
           style: {
             alignSelf: "flex-start",
             marginTop: "6px",
-            padding: "6px 14px",
+            padding: "6px 12px",
             borderRadius: "6px",
             border: "1px solid rgba(127,127,127,0.35)",
             background: "transparent",
@@ -367,7 +378,7 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
             padding: 0,
             borderRadius: "999px",
             border: "none",
-            background: enabled ? "var(--dsw-alias-bg-elevated, #ffffff)" : "rgba(127, 127, 127, 0.35)",
+            background: enabled ? "var(--dsw-alias-bg-elevated, var(--bg))" : "rgba(127, 127, 127, 0.35)",
             position: "relative",
             boxSizing: "border-box",
             cursor: "pointer",
@@ -382,7 +393,7 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
             width: "16px",
             height: "16px",
             borderRadius: "50%",
-            background: enabled ? "#111111" : "#ffffff",
+            background: enabled ? "var(--ink)" : "var(--bg)",
             boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
             transition: "left 160ms ease, background 160ms ease"
           }
