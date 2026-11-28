@@ -3,14 +3,14 @@
   "title": "Effect UI effects \u2014 policy writes as Commands",
   "version": 1,
   "specVersion": 2,
-  "status": "review",
+  "status": "done",
   "task": "T-017",
   "paper": {
     "pageId": "p-N-0",
     "boards": {
       "RT1": "N4Q-0"
     },
-    "t1Column": "ready"
+    "t1Column": "done"
   },
   "goal": "Move Overview policy writes out of update into Effect UI Commands with typed success/failure, remove raw fetch and untyped CustomEvent bridging, fix optimistic revision drift, and cover success/409 with Story/Scene tests.",
   "acceptance": [
@@ -91,12 +91,12 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
-          "text": "Erik approval",
-          "status": "in_progress"
+          "text": "Erik approval recorded",
+          "status": "done"
         }
       ]
     }
@@ -295,7 +295,7 @@
     "Scaffolded 2026-11-28 from Run 11 FINDINGS task A.",
     "Reviewer APPROVE on c1394f2. Non-blocking LOWs (alert role now added post-review, pending-guard test, dead policyError) ride follow-up task H."
   ],
-  "updated": "2026-11-28T10:01:35.948414+00:00",
+  "updated": "2026-11-28T12:59:21.484486+00:00",
   "analysis": "R1a: Overview.update called fetch directly in CommittedScope/PickedOption/SaveEditor, swallowed errors and bumped rev optimistically; mount runtime supports Command.make; policy API returns {ok,policy} on 200 and {conflict,policy} on 409.",
   "plan": "R1b: define SavePolicy Command (args key/value/expectedRev, fetch body builds patch); handlers issue $.evolve(...).run(SavePolicy.make); add PolicySaved/PolicySaveFailed messages and saveError model field; render inline error; delete untyped CustomEvent and shell listener; Story resolves success/409; live pick persists.",
   "verification": {
@@ -308,8 +308,20 @@
   "review": {
     "reviewer": "run12-reviewer",
     "verdict": "approved",
-    "userApproval": "pending",
-    "approvedBy": null,
-    "approvedAt": null
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28"
+  },
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28",
+    "commits": [
+      "dc8b979",
+      "c1394f2",
+      "9ff0c15",
+      "4335707"
+    ],
+    "receipt": "T-017 closed Done 2026-11-28 by Erik approval; policy writes are Commands with typed success/failure, 409 recovery and pending guard; 258/258 tests; verifier PASS."
   }
 }
