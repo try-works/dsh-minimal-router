@@ -6,7 +6,7 @@
   "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T02:00:40.855329+00:00",
+  "updated": "2026-11-28T02:01:29.834416+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -622,6 +622,11 @@
       "id": "E-08-20",
       "kind": "commit",
       "value": "mainScope chip editor is a two-option menu (localAndRemote/remoteOnly) with scene test; 229/229"
+    },
+    {
+      "id": "E-08-21",
+      "kind": "commit",
+      "value": "mainModel chip editor is a model menu from /api/router/models; 409 dispatches router:policy-save-failed and the page re-mounts with an error note; 231/231"
     }
   ],
   "notes": [
@@ -633,7 +638,7 @@
     "S1 chip editors use inline text inputs; spec menu variants (mainScope/mainModel pickers) still needed, and conflicting saves (409) are not surfaced in the editor yet.",
     "S5 Open Overview uses a DOM fallback (data-router-icon -> closest sidebar entry) because no host panel-navigation API is exposed; runtime-verified only when the panel is mounted.",
     "REV-08-01 is a self-audit, not an independent approval: run stays in Review pending Erik approval and a later independent review when subagents work.",
-    "S1 editors: mainScope is now a menu; mainModel remains a text input (model list not passed into Overview yet) and 409 conflicts are still not surfaced in the editor."
+    "S1 editors: mainScope and mainModel are menus; 409 conflicts show an error note. Loading hairlines remain."
   ],
   "blockers": [],
   "incidents": [],
