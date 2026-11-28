@@ -19,7 +19,7 @@ Canonical (p-4-0): --bg #FFFFFF, --surface #FAFAF9, --line #EAEAEA, --ink #11111
 Supporting grays: --muted-label #555555, --muted-label-2 #666666, --meta #5F5F5F, --placeholder #AAAAAA, --stroke #DFDFDD, --hairline #E3E3E1, --row-line #F0F0EE, --subtle #F2F2F0, --dim #767676, --body #333333, --body-2 #444444
 Radii (canonical 4/6/8/10/12): --radius-chip 4px, --radius-button 6px, --radius-card 8px, --radius-popover 10px, --radius-large 12px
 Type stacks (one spelling per role): --font-prose (Geist prose), --font-ui (Inter), --font-mono (Geist Mono)
-Total new custom properties: 22 declarations in the :root block.
+Total new custom properties: 25 declarations in the :root block (6 canonical + 11 grays + 5 radii + 3 type stacks).
 
 ## Values replaced
 

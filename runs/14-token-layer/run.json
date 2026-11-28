@@ -86,18 +86,24 @@
       ]
     },
     "S6": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
-          "text": "Independent verification + review",
-          "status": "in_progress"
+          "text": "Independent review APPROVE",
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Erik approval",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "requirements": [
@@ -237,12 +243,28 @@
       "id": "REV-14-01",
       "reviewer": "run14-reviewer",
       "scope": "token layer",
-      "verdict": "pending",
+      "verdict": "approve",
       "date": "2026-11-28",
-      "commit": "PENDING"
+      "commit": "ac96f67"
     }
   ],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "REV-14-01",
+      "reviewer": "run14-reviewer",
+      "scope": "token layer",
+      "verdict": "approve",
+      "commit": "ac96f67",
+      "findings": [
+        "declaration count mismatch",
+        "computed-style evidence is implementer-reported",
+        "stale run.json fields"
+      ],
+      "repairs": [
+        "count reconciled to 25; register + S6/S7 set"
+      ]
+    }
+  ],
   "evidence": [
     {
       "id": "E-14-01",
@@ -263,5 +285,12 @@
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 FINDINGS task C; implementation delegated to run14-implementer (lead audits)."
   ],
-  "updated": "2026-11-28T13:48:18.749271+00:00"
+  "updated": "2026-11-28T13:52:38.074190+00:00",
+  "review": {
+    "reviewer": "run14-reviewer",
+    "verdict": "approved",
+    "userApproval": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  }
 }
