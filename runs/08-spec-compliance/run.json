@@ -6,7 +6,7 @@
   "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T01:41:38.826036+00:00",
+  "updated": "2026-11-28T01:42:53.119618+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -533,6 +533,11 @@
       "id": "E-08-05",
       "kind": "live",
       "value": "instance 52171: overview returns policy/floor/headroom/ctx/recent/stale with ETag, 304 on If-None-Match; settings GET version 1; PUT pollSeconds 5/advisory true -> version 2; stale If-Match -> 409"
+    },
+    {
+      "id": "E-08-06",
+      "kind": "live",
+      "value": "instance 52172: overview headroom {used:0, atFloor:1, engineMax:8} after preserving engineMax in the snapshot normalization"
     }
   ],
   "notes": [
