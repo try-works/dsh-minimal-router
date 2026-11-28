@@ -6,7 +6,7 @@
   "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T01:55:49.961799+00:00",
+  "updated": "2026-11-28T01:57:50.938013+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -600,6 +600,11 @@
       "id": "E-08-17",
       "kind": "commit",
       "value": "S4 CSV export anchor with filter parity; activityCsv unit test; 228/228"
+    },
+    {
+      "id": "E-08-18",
+      "kind": "live",
+      "value": "self-audit instance 52182: overview keys ctxBucket/fetchedAt/floorTps/headroom/policy/recent/staleAt + ETag \"cc805cdb\" + 304; settings contract + stale PUT 409; models view keys {kpis,preferredModel,remoteModels,residents,selectedModel,status} (spec pool/models[]/selected/pressure/staleAt missing); routing view keys {counts,current,gates,policyRev} (spec order[]/escapes[]/ceiling/contextBuckets[]/limits/pinned missing); activity view keys {kpis,nextCursor}"
     }
   ],
   "notes": [
@@ -609,10 +614,26 @@
     "Correction: the Routing page already rendered the five-gate order table with sources; only contract limits/pinned/ceiling-shared-curve remain for S3.",
     "S1 chips: subagentScope persists now; mainScope/floorTps/mainModel chips and their anchored editors remain the last S1 gap.",
     "S1 chip editors use inline text inputs; spec menu variants (mainScope/mainModel pickers) still needed, and conflicting saves (409) are not surfaced in the editor yet.",
-    "S5 Open Overview uses a DOM fallback (data-router-icon -> closest sidebar entry) because no host panel-navigation API is exposed; runtime-verified only when the panel is mounted."
+    "S5 Open Overview uses a DOM fallback (data-router-icon -> closest sidebar entry) because no host panel-navigation API is exposed; runtime-verified only when the panel is mounted.",
+    "REV-08-01 is a self-audit, not an independent approval: run stays in Review pending Erik approval and a later independent review when subagents work."
   ],
   "blockers": [],
   "incidents": [],
   "scopeCuts": [],
-  "task": "T-013"
+  "task": "T-013",
+  "reviewRegister": [
+    {
+      "id": "REV-08-01",
+      "reviewer": "self-audit (lead)",
+      "scope": "S1-S5 code, tests, live endpoints",
+      "verdict": "REVISE",
+      "commit": "d25ef44",
+      "findings": [
+        "independent reviewer unavailable: two child activations (run8-reviewer, run8-reviewer-b) failed without output, so no independent verdict exists",
+        "live contracts for /models, /routing, /activity still use the old view shapes; spec contract fields are missing",
+        "S1 chip editors are inline text inputs, not menu pickers; 409 is not surfaced"
+      ],
+      "repairs": []
+    }
+  ]
 }
