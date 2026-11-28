@@ -229,9 +229,6 @@ const PageCss = `
   .router-time { width: 44px; align-self: flex-start; padding-top: 2px; }
   .router-record { padding: 10px 12px; }
   .router-kv-value { max-width: 60%; }
-  .router-engine-capabilities { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 8px 0 12px; border-bottom: 1px solid ${HAIRLINE}; font-family: ${MONO}; font-size: 10px; line-height: 14px; color: #666666; }
-.router-engine-warning[data-on="true"] { color: #B42318; }
-.router-engine-warning[data-on="false"] { color: #888888; }
 .router-engine-grid { flex-direction: column; gap: 14px; }
   .router-engine-actions { flex-wrap: wrap; }
   .router-engine-note { margin-left: 0; width: 100%; }

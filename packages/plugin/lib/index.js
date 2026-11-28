@@ -21,6 +21,7 @@ import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./hos
 import { createRoutingController } from "./routing.js"
 import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } from "./route-application.js"
 import { createEngineAdapter } from "./engine-adapter.js"
+import { capabilitySyncDecision } from "./capability-sync.js"
 import { createLocalBackend } from "./backend.js"
 import { DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
 import {
@@ -193,16 +194,13 @@ export function apply(ctx, config = {}) {
         application !== null && application.cache !== null && typeof application.cache.snapshot === "function"
           ? application.cache.snapshot()
           : null
-      const ids =
-        snapshot !== null && Array.isArray(snapshot.residentModels)
-          ? snapshot.residentModels.slice().sort().join("|")
-          : null
-      if (ids === null) return
-      if (lastResidentSignature !== null && ids !== lastResidentSignature) {
+      const decision = capabilitySyncDecision(lastResidentSignature, snapshot)
+      if (decision.signature === null) return
+      if (decision.changed) {
         if (typeof engineAdapter.invalidateCapabilities === "function") engineAdapter.invalidateCapabilities()
         void refreshCatalog()
       }
-      lastResidentSignature = ids
+      lastResidentSignature = decision.signature
     } catch {}
   }
   const refreshCatalog = async () => {

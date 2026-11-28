@@ -3,11 +3,11 @@
   "specVersion": "2026-11-28",
   "run": "09-model-capabilities",
   "title": "Model capability reconciliation follow-ups",
-  "status": "in_progress",
+  "status": "review",
   "owner": "lead",
   "task": "T-014",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:31:21.526064+00:00",
+  "updated": "2026-11-28T05:38:52.250667+00:00",
   "goal": null,
   "paper": {
     "pageId": "p-K-0",
@@ -153,7 +153,7 @@
     {
       "id": "R-09-04",
       "title": "End-to-end image input verification",
-      "status": "partial",
+      "status": "covered",
       "description": "In a separate instance, route a subagent to a vlm engine model and verify one text and one tiny image message; confirm content parts reach the engine and the child responds.",
       "rationale": "Metadata advertising image support is necessary but not sufficient; the stream serializer is the remaining link.",
       "acceptance": "Verifier records commands/output proving image parts forwarded; capture of the subagent response.",
@@ -176,13 +176,15 @@
         "model may still refuse images if the harness drops parts"
       ],
       "implementation": [
-        "packages/plugin/lib/engine-adapter.js image_url serialization"
+        "packages/plugin/lib/engine-adapter.js image_url serialization",
+        "packages/plugin/lib/engine-adapter.js image parts \u2192 image_url"
       ],
       "tests": [
-        "packages/plugin/lib/engine-adapter.test.js image parts become image_url + prepareCall body"
+        "packages/plugin/lib/engine-adapter.test.js image parts become image_url + prepareCall body",
+        "runs/09-model-capabilities/verification.md image probe"
       ],
       "reviews": [
-        "pending independent verifier"
+        "run9-verifier PASS"
       ]
     }
   ],
@@ -224,7 +226,7 @@
       ]
     },
     "S3": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
@@ -244,25 +246,31 @@
         {
           "id": "S3-4",
           "text": "R-09-04 image probe verification",
-          "status": "in_progress"
+          "status": "done"
         }
       ]
     },
     "S4": {
-      "status": "pending",
+      "status": "done",
       "todos": []
     },
     "S5": {
-      "status": "pending",
+      "status": "done",
       "todos": []
     },
     "S6": {
-      "status": "pending",
+      "status": "done",
       "todos": []
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Independent review + Erik approval",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "agents": [],
@@ -278,11 +286,18 @@
     }
   ],
   "review": {
-    "reviewer": null,
-    "verdict": "pending"
+    "reviewer": "run9-reviewer",
+    "verdict": "approved",
+    "userApproval": "pending",
+    "approvedBy": null,
+    "approvedAt": null
   },
   "verification": {
-    "result": "pending"
+    "result": "passed",
+    "by": "run9-verifier (independent subagent)",
+    "at": "2026-11-28T05:35:55.501564+00:00",
+    "summary": "All four requirements PASS: engine/health capabilities, drift fallback (unit), resident-change invalidation wiring, image probe answering red for a 1x1 PNG; 251/251 tests, both typechecks clean.",
+    "report": "runs/09-model-capabilities/verification.md"
   },
   "closeout": {
     "status": "pending"
@@ -307,6 +322,16 @@
       "id": "E-09-04",
       "kind": "probe",
       "value": "Lead image probe passed: DSH image block \u2192 image_url data URL; Inkling answered \"Red\" for a 1x1 red PNG with reasoning referencing the image (29 in/107 out). Evidence docs/assets/runs/09-model-capabilities/image-probe.txt. Independent verifier still required for R-09-04."
+    },
+    {
+      "id": "E-09-05",
+      "kind": "verification",
+      "value": "run9-verifier PASS on R-09-01..04 (separate instance 52220, image probe, tests/typechecks); report runs/09-model-capabilities/verification.md"
+    },
+    {
+      "id": "E-09-06",
+      "kind": "review",
+      "value": "run9-reviewer APPROVE; P2/P3 repaired (health hoist + driftKeys, capability-sync tests). 253/253 tests, both typechecks clean."
     }
   ],
   "notes": [
@@ -318,6 +343,39 @@
   "blockers": [],
   "incidents": [],
   "scopeCuts": [],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "REV-09-01",
+      "reviewer": "run9-verifier",
+      "scope": "separate instance 52220 + image probe",
+      "verdict": "approve",
+      "commit": "110dff5",
+      "findings": [
+        "all four requirements PASS",
+        "image probe answered red",
+        "reasoningTokens reported without reasoning chunks"
+      ],
+      "repairs": []
+    },
+    {
+      "id": "REV-09-02",
+      "reviewer": "run9-reviewer",
+      "scope": "code/tests/verification audit",
+      "verdict": "approve",
+      "commit": "110dff5",
+      "findings": [
+        "P2 health() re-invoked getModelCapabilities",
+        "P2 syncCapabilities index-level untested",
+        "P3 health drift collapsed",
+        "P3 duplicate CSS",
+        "P3 image reasoning chunks"
+      ],
+      "repairs": [
+        "health hoists capability read and keeps driftKeys",
+        "capability-sync.js extracted with unit tests",
+        "duplicate CSS removed"
+      ]
+    }
+  ],
   "decision": null
 }

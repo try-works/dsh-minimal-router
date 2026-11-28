@@ -335,7 +335,8 @@ const HealthCapabilitySummarySchema = Schema.Struct({
   sources: Schema.Struct({ models: Schema.optional(Schema.Boolean), admin: Schema.optional(Schema.Boolean) }),
   advertised: Schema.Number,
   excluded: Schema.Number,
-  drift: Schema.optional(Schema.NullOr(Schema.Boolean))
+  drift: Schema.optional(Schema.NullOr(Schema.Boolean)),
+  driftKeys: Schema.optional(Schema.Array(Schema.String))
 })
 
 export const EngineHealthSchema = Schema.Struct({

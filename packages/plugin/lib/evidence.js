@@ -585,6 +585,10 @@ export function createEvidenceAdapter(options = {}) {
   /** Cheap liveness payload; deliberately does not build the full model twice. */
   const health = () => {
     const model = evidence()
+    const capabilityData = getModelCapabilities !== null ? getModelCapabilities() : null
+    const capabilityReport =
+      capabilityData !== null && isRecord(capabilityData.report) ? capabilityData.report : null
+    const drift = capabilityReport !== null ? capabilityReport.drift : null
     return {
       ok: true,
       name: "router",
@@ -595,16 +599,16 @@ export function createEvidenceAdapter(options = {}) {
       telemetry: telemetryState(model),
       staleAt: model.staleAt,
       capabilities:
-        getModelCapabilities !== null && isRecord(getModelCapabilities()) && isRecord(getModelCapabilities().report)
-          ? {
-              sources: getModelCapabilities().report.sources ?? {},
-              advertised: getModelCapabilities().report.advertised ?? 0,
-              excluded: Array.isArray(getModelCapabilities().report.excluded)
-                ? getModelCapabilities().report.excluded.length
-                : 0,
-              drift: getModelCapabilities().report.drift !== null && getModelCapabilities().report.drift !== undefined
-            }
-          : null,
+        capabilityReport === null
+          ? null
+          : {
+              sources: capabilityReport.sources ?? {},
+              advertised: capabilityReport.advertised ?? 0,
+              excluded: Array.isArray(capabilityReport.excluded) ? capabilityReport.excluded.length : 0,
+              drift: drift !== null && drift !== undefined,
+              driftKeys:
+                drift !== null && drift !== undefined && Array.isArray(drift.missingKeys) ? drift.missingKeys : []
+            },
       routing: {
         enabled: typeof runtime.isEnabled === "function" ? runtime.isEnabled() : false
       }
