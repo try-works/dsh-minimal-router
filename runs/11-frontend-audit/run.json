@@ -1,0 +1,255 @@
+{
+  "run": "11-frontend-audit",
+  "title": "Frontend audit — Effect UI, UI SDK, tokens, design system",
+  "version": 1,
+  "specVersion": 2,
+  "status": "ready",
+  "task": "T-016",
+  "paper": {
+    "pageId": "p-M-0",
+    "boards": {
+      "RT1": "N3S-0"
+    },
+    "t1Column": "ready"
+  },
+  "goal": "Audit the Router frontend with independent subagents for Effect UI and UI SDK correctness, design-token/theme consistency and design-system adherence, in code and visually; produce prioritized findings and proposed follow-up tasks without changing feature code.",
+  "acceptance": [
+    "code-audit.md covers every packages/ui/src and packages/plugin/client component with Effect UI pattern findings.",
+    "ui-sdk-audit.md inventories every shipped UI SDK primitive vs hand-built replacement.",
+    "tokens-audit.md lists hardcoded values with file/line and the p-4-0 token they should use.",
+    "visual-audit.md compares separate-instance captures at 1440/390 against p-2-0 screens and p-4-0 rows.",
+    "FINDINGS.md lists every finding with severity, evidence, and a proposed follow-up task."
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Requirements R-11-01..04 and audit scope recorded",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "R1a analysis (codebase read, audit method)",
+          "status": "pending"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "R1b plan with subagent roles",
+          "status": "pending"
+        }
+      ]
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-11-01",
+      "text": "Effect UI correctness",
+      "description": "Every component follows Html.component patterns and has meaningful Story + Scene tests; no ad-hoc state or untyped messages.",
+      "status": "uncovered",
+      "acceptance": [
+        "Every component follows Html.component patterns and has meaningful Story + Scene tests; no ad-hoc state or untyped messages."
+      ],
+      "implementation": [
+        "planned: audit report in docs/assets/runs/11-frontend-audit"
+      ],
+      "tests": [
+        "planned: audit evidence (file/line + captures)"
+      ],
+      "reviews": [
+        "planned: independent synthesizer review"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "list candidate violations"
+                ],
+                "green": [
+                  "confirm each with code/capture evidence"
+                ],
+                "refactor": [
+                  "dedupe and prioritize"
+                ]
+              },
+              "verification": [
+                "report section reviewed by synthesizer"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-11-02",
+      "text": "UI SDK correctness",
+      "description": "Shipped @ui-sdk/web primitives are used wherever one exists, wired through Html.customElement; no hand-built replacements.",
+      "status": "uncovered",
+      "acceptance": [
+        "Shipped @ui-sdk/web primitives are used wherever one exists, wired through Html.customElement; no hand-built replacements."
+      ],
+      "implementation": [
+        "planned: audit report in docs/assets/runs/11-frontend-audit"
+      ],
+      "tests": [
+        "planned: audit evidence (file/line + captures)"
+      ],
+      "reviews": [
+        "planned: independent synthesizer review"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "list candidate violations"
+                ],
+                "green": [
+                  "confirm each with code/capture evidence"
+                ],
+                "refactor": [
+                  "dedupe and prioritize"
+                ]
+              },
+              "verification": [
+                "report section reviewed by synthesizer"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-11-03",
+      "text": "Design tokens and theme",
+      "description": "Hardcoded colors/fonts/spacing/radii are inventoried against p-4-0 tokens; theme consistency is checked.",
+      "status": "uncovered",
+      "acceptance": [
+        "Hardcoded colors/fonts/spacing/radii are inventoried against p-4-0 tokens; theme consistency is checked."
+      ],
+      "implementation": [
+        "planned: audit report in docs/assets/runs/11-frontend-audit"
+      ],
+      "tests": [
+        "planned: audit evidence (file/line + captures)"
+      ],
+      "reviews": [
+        "planned: independent synthesizer review"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "list candidate violations"
+                ],
+                "green": [
+                  "confirm each with code/capture evidence"
+                ],
+                "refactor": [
+                  "dedupe and prioritize"
+                ]
+              },
+              "verification": [
+                "report section reviewed by synthesizer"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-11-04",
+      "text": "Design-system and visual adherence",
+      "description": "Running UI at 1440/390 matches p-2-0 canonical screens and p-4-0 rows, verified with captures and computed styles.",
+      "status": "uncovered",
+      "acceptance": [
+        "Running UI at 1440/390 matches p-2-0 canonical screens and p-4-0 rows, verified with captures and computed styles."
+      ],
+      "implementation": [
+        "planned: audit report in docs/assets/runs/11-frontend-audit"
+      ],
+      "tests": [
+        "planned: audit evidence (file/line + captures)"
+      ],
+      "reviews": [
+        "planned: independent synthesizer review"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "list candidate violations"
+                ],
+                "green": [
+                  "confirm each with code/capture evidence"
+                ],
+                "refactor": [
+                  "dedupe and prioritize"
+                ]
+              },
+              "verification": [
+                "report section reviewed by synthesizer"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Audit-only run; no runtime state or transitions change."
+  },
+  "reviews": [],
+  "reviewRegister": [],
+  "evidence": [],
+  "notes": [
+    "Scaffolded 2026-11-28 from Erik's request: subagent-led frontend audit (Effect UI, UI SDK, tokens, design system), code + visual."
+  ]
+}
