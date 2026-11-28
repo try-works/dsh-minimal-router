@@ -50,6 +50,19 @@ review starts without a card and its run page.
   stop as P0 and fix the MCP entry/restart; do not substitute ad-hoc scripts or
   CLI calls for the task-board workflow.
 
+## 2b. Pre-scaffold board-ID guard (mandatory)
+
+Before writing any text into a new run page, assert that every id in
+`run.json.paper.boards` resolves on that page:
+
+1. Capture the page tree with `mcp__paper__get_tree_summary` for the run page root
+   and save the JSON to a scratch file.
+2. Run `node scripts/run-board-check.mjs runs/<NN-slug>/run.json <tree.json>`.
+3. Only on `PASS` write scaffolding text. `MISSING`/`DUPLICATE` means the board
+   map points at another run's nodes (this is how Run 08's page was edited during
+   Run 09 scaffolding); fix `run.json.paper.boards` first.
+
+
 ## 3. Board columns and gates
 
 Intent backlog (T5) → Ready → In progress → Review → Done. **Blocked is a tag**,
