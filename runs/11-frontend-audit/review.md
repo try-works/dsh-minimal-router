@@ -1,15 +1,28 @@
 # Run 11 — independent review (audit completeness)
 
-**Verdict: REVISE** — the four audits are sound and their counts reproduce, but the synthesis
-(`FINDINGS.md`) and its mirror in `run.json` misstate the severity split, leave P1 findings without a
-follow-up task, and carry one unresolved canonical-baseline conflict between two reports. No re-audit is
-needed; the corrections are bounded text changes plus one ruling.
+**Verdict after re-audit of repair commit `042e0bf`: REVISE (narrow) — one blocker.**
+REV-11-01's five corrections are applied and verified; the remaining blocker is that **three P1 findings are
+still not traced to a follow-up task** (F-02, F-03, ui-sdk #3), one of them a regression introduced by the
+repair itself (ui-sdk #3 left task A). Everything else I raised is either fixed or recorded as a bounded
+erratum. Detail: §8.
 
 - Reviewer: `run11-reviewer` (independent of the three auditors and of the lead).
-- Date: 2026-11-28. Commit under review: `9510238` (working tree clean except `run.json` + this brief).
-- Scope: `code-audit.md`, `ui-sdk-audit.md`, `tokens-audit.md`, `visual-audit.md`, `FINDINGS.md`,
-  `run.json`, the 28 captures, and the source/captures they cite. Read-only: no code, test, canonical
-  page or audit report was modified by this review.
+- Round 1: commit `9510238` → REVISE (REV-11-01, five findings, 152-line record below).
+- Round 2: commit `042e0bf` → this re-audit (REV-11-02).
+- Scope: the four audit reports, `FINDINGS.md`, `run.json`, the 28 captures and the repair diff.
+  Read-only: no code, test, report or canonical page was modified by this review; only this file changed.
+
+---
+
+## 0. Round-2 summary (what the repair changed, verified)
+
+| REV-11-01 item | Claimed repair | Verified |
+|---|---|---|
+| RF-11-01 severity split wrong | 2/27/52/20 in FINDINGS + run.json | **FIXED** — FINDINGS.md:6 and `run.json.findings` now read 52/20, matching the mechanical parse (2+27+52+20 = 101) |
+| RF-11-02 P1s untraced | F-15/F-31→B, F-28→E, F-29/F-35→A+H, V-27–V-36→G | **PARTIAL** — all five named IDs now traced, but F-02, F-03 and ui-sdk #3 remain untraced (§8 blocker) |
+| RF-11-03 visual P1s downgraded | G relabelled P1, V-06–V-23 explicit | **FIXED** — G is P1 and names V-07/V-08/V-14/V-15/V-16/V-20 in the row |
+| RF-11-04 canonical conflict | "Open decision required" block, C blocked | **FIXED as a record** — block present (FINDINGS.md:36-41), C row marked blocked; Erik's ruling still needed before C/G type work |
+| RF-11-05 evidence imprecision | "Reviewer corrections" block | **RECORDED, not fixed in the reports** — FINDINGS.md:56-63 states the corrected facts, but `visual-audit.md` V-08/V-20 and `code-audit.md` F-15 still carry the original wording (erratum, not correction) |
 
 ---
 
@@ -105,6 +118,8 @@ in the affected findings, then a single frame/type target in the tasks.
 
 ## 4. Required corrections before APPROVE (bounded)
 
+*(Round-1 list. Status at `042e0bf`: items 1, 3, 4 and 5 are closed or recorded; item 2 is partial — see §8.2.)*
+
 1. Fix the severity split in `FINDINGS.md` and `run.json` (RF-11-01).
 2. Extend the task table to trace F-02, F-14, F-15, F-27, F-28, F-29, F-35 and V-27–V-36; correct task B's
    `covers` (RF-11-02).
@@ -135,18 +150,86 @@ Nothing here invalidates an audit conclusion; no re-run of the audits is require
   captures' existence/content and the code that produces them.
 - I did not audit `evidence-client.ts` beyond its test file, matching the code audit's own scope note.
 
-## 7. Register entry (for `run.json.reviewRegister` / R6b — lead to write)
+
+## 7. Register entries (for `run.json.reviewRegister` / R6b — lead to write)
+
+Round 1 (REV-11-01) is already recorded by the lead in `042e0bf`. Round 2 entry:
 
 ```json
 {
-  "id": "REV-11-01",
+  "id": "REV-11-02",
   "reviewer": "run11-reviewer",
-  "scope": "audit completeness and traceability (reports, FINDINGS synthesis, captures)",
-  "verdict": "REVISE",
-  "commit": "9510238",
+  "scope": "re-audit of repair commit 042e0bf (audit completeness and traceability)",
+  "verdict": "revise",
+  "commit": "042e0bf",
   "date": "2026-11-28",
-  "findings": ["RF-11-01 P1", "RF-11-02 P1", "RF-11-03 P2", "RF-11-04 P2", "RF-11-05 P3"],
-  "repairsRequired": 5,
-  "notes": "Audits sound (counts reproduce, 47/47 + typechecks verified); synthesis severity split wrong (52/20), 7 P1s untraced, canonical baseline conflict between V-07/V-08 and DSH-UI-CANONICAL §2/§3."
+  "findings": ["RF-11-02 residual: F-02, F-03, ui-sdk #3 still untraced; ui-sdk #3 dropped from task A"],
+  "blockers": 1,
+  "notes": "Counts, task-G severity, open decision and erratum verified; one coverage blocker remains."
 }
 ```
+
+## 8. Re-audit (REV-11-02) — repair verification
+
+Verified against commit `042e0bf` (`git show --stat`: FINDINGS.md, run.json, review.md, review-brief.md;
+no report bodies, no code, no tests touched).
+
+### 8.1 Fixed and closed
+
+- **RF-11-01 — closed.** `FINDINGS.md:6` and `run.json.findings` both now carry `p2: 52, p3: 20`; the
+  mechanical sum still gives P0 2 / P1 27 / P2 52 / P3 20 = 101.
+- **RF-11-03 — closed.** Task G is now **P1** and lists V-06–V-23 explicitly, so V-07/V-08 (its #1/#2) are
+  no longer priced as chrome; V-27–V-36 are inside its range.
+- **RF-11-04 — closed as a recorded decision.** The "Open decision required" block (FINDINGS.md:36-41) names
+  both sources (p-2-0 `2Y0-0`/`2XU-0` vs `docs/DSH-UI-CANONICAL.md` §2/§3 + TK-09) and marks C blocked.
+  The conflict is no longer silently resolved in either direction.
+- **RF-11-05 — closed as an erratum.** The "Reviewer corrections" block records all five items (V-08
+  maxWidth 840, V-20 `de1c0c2` proof, F-15 `data-current`/`aria-disabled`, built-bundle nuance, JPEG
+  bytes). The report bodies are intentionally left as the auditors wrote them.
+- Newly traced and correct: F-14→B, F-16→B, F-24→H, F-27→A, F-28→E+H, F-29→A+H, F-35→A+H, F-15→B,
+  V-28→C+G, V-24→G, V-27/V-29–V-36→G.
+
+### 8.2 Remaining blocker (the reason for REVISE, not APPROVE)
+
+**B-11-02 — three P1 findings still have no follow-up task.**
+
+| Finding | Sev | Where it is now | Why it still matters |
+|---|---|---|---|
+| **F-02** advisory chip opens the floor editor and saves an empty patch | P1 | bullet in "Notable individual findings" only; **no task cites it** | This was in my RF-11-02 table (flagged) and is still untraced after the repair |
+| **F-03** `overview` prop is a seed copied in `init`, not named `initial*` | P1 | **not present in FINDINGS.md at all** | Untraced since round 1; my round-1 list under-enumerated it — owning that here. It belongs in H (typed boundary/prop contract) |
+| **ui-sdk #3** `valuechange` commit is optimistic and silent (no rollback/409 reload) | P1/HIGH | **removed from task A** by this repair; only the headline says "ui-sdk #3" | Regression: round 1's task A covered it (`code-audit F-01/F-08/F-24; ui-sdk #3`). Task A is the natural home; restoring the citation is one edit |
+
+This directly contradicts the repair message's "all previously unmapped P1s now appear in task coverage"
+and `run.json` acceptance #5 ("every finding … a proposed follow-up task"). The fix is three citations,
+not a re-audit: F-02→B (editor/handler wiring) or A, F-03→H, ui-sdk #3→A.
+
+### 8.3 Non-blocking residuals (record, don't hold Review)
+
+1. **Task A scope vs citations.** A's prose ("move policy writes into Commands …") does not describe
+   F-27 (DOM scrape) or F-35 (host-shell navigation), both now cited under A and H. Either widen A's prose
+   or leave those two to H only — otherwise A walks into two different refactors.
+2. **"Part of G blocked" is asserted, not marked.** The section title says "blocks C and part of G"; only C's
+   row says blocked. Add the same marker to G's V-07/V-08/V-14 items (they depend on the column/type ruling).
+3. **Reports keep the old wording.** V-08 still says "No content max-width: inner column 1072" and V-20 still
+   cites the run-08 capture as the proof; F-15 still says "no data attribute at all". An erratum in FINDINGS
+   is a defensible way to preserve the auditors' artifacts, but add a one-line "see FINDINGS.md §Reviewer
+   corrections" pointer at the top of `visual-audit.md` and `code-audit.md` so a direct reader cannot be
+   misled.
+4. **The open decision is prose-only.** If the lead presents it as a *decision request* (not merely a recorded
+   open question), `AGENTS.md`/WORKFLOW require it on **R9** with a board capture under
+   `docs/assets/runs/11-frontend-audit/decisions/` and shown in session — that directory does not exist.
+   As a recorded open item for a later run this is fine; as a decision request it is incomplete.
+5. **Acceptance #5 read literally** would need a follow-up task for all 101 findings. The current grouping
+   covers all P1s except the three above; for P2/P3 either accept grouped tasks explicitly or record a
+   written DoD waiver (AGENTS: waivers must be written) rather than leaving #5 ambiguous.
+
+### 8.4 Round-2 method
+
+- Read `042e0bf` (stat + run.json diff), the full repaired `FINDINGS.md`, and re-ran the coverage parse:
+  for every P1 in the four reports, check that at least one task row cites it (ranges included). Result:
+  24 of 27 P1s traced; F-02, F-03, ui-sdk #3 not.
+- Re-checked the two report bodies for the erratum claims (they are unchanged — see 8.3.3).
+- Re-verified the severity parse and the counts after the edit (no drift).
+- No re-measurement of visual claims was needed: the repair changed no evidence, only the synthesis.
+
+**Round-2 verdict: REVISE — close B-11-02 (three citations) and this review becomes APPROVE.**

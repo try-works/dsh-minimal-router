@@ -24,14 +24,14 @@ The Router UI is functionally green (47/47 frontend tests, both typechecks clean
 
 | # | Task (proposed) | Covers | Severity |
 |---|---|---|---|
-| A | **Effect UI effects refactor**: move policy writes into Commands with typed results; remove raw fetch from `update`; surface 409 with reload/rollback; keep Story resolvable. | F-01, F-08, F-27, F-35 (openOverview synthetic click), F-29 (untyped router:* events) | P0 |
-| B | **Engine save/probe wiring**: replace `RequestedSave/Save` stubs and the React DOM-scrape with typed props/messages and a real Command; wire adapter segments or disable them; secret handling (`Schema.Redacted`) and the 10 unused locals. | F-13, F-14, F-15, F-31, F-39, F-16 | P0/P1 |
+| A | **Effect UI effects refactor**: move policy writes into Commands with typed results; remove raw fetch from `update`; surface 409 with reload/rollback; keep Story resolvable. | F-01, F-08, F-27, F-35 (openOverview synthetic click), F-29 (untyped router:* events), ui-sdk #3 (optimistic silent valuechange) | P0 |
+| B | **Engine save/probe wiring**: replace `RequestedSave/Save` stubs and the React DOM-scrape with typed props/messages and a real Command; wire adapter segments or disable them; secret handling (`Schema.Redacted`) and the 10 unused locals. | F-13, F-14, F-15, F-31, F-39, F-16, F-02 (advisory chip saves empty patch) | P0/P1 |
 | C | **Token layer + theme**: declare p-4-0 tokens as CSS custom properties, replace the 170 literals (stroke grays, text greys, two reds), fix contrast, declare fonts, consolidate the three stacked EvidencePages CSS layers. **Blocked on the canonical decision below for type/column values.** | tokens #1–#6; V-02, V-05, V-28 | P1 |
 | D | **UI SDK primitives**: `ui-tabs` (keyboard/roving/aria-controls), `ui-popover`/dialog for Settings (focus trap, aria-modal) and chip editors; use `Switch` for auto-routing if contract holds. | ui-sdk #1, #2, #4, #5; V-03, V-04 | P1 |
 | E | **Accessibility pass**: one focus language, ≥24×24 targets, aria semantics for pagination/bars/segments, Escape/outside dismissal, visible focus. | V-03, V-04, F-07, F-28 | P1 |
 | F | **Test coverage**: Story/Scene state tests for RouterPage, SettingsStub, AutoRoutingItem, RouterIcon; Engine save/probe, CSV, keyboard/popover; register the vendor select in test setup. | code coverage table; ui-sdk #4 | P1 |
-| G | **Visual chrome + structure drift (includes P1s)**: header/content edge, Refresh/gear/dot metrics, sentence type/leading, column width, Routing empty-state structure, Models overflow, 390 header, Engine canonical screen. | V-01..V-36, including P1 V-06–V-23 (esp. V-07, V-08, V-14, V-15, V-16, V-20) and V-27–V-36 | P1 |
-| H | **Typed boundary cleanup**: remove `unknown` casts in mount, replace untyped `router:*` CustomEvents and hidden refs with typed props/messages; dedupe dead branches. | F-05, F-06, F-24, F-28, F-29, F-35, F-09 | P1 |
+| G | **Visual chrome + structure drift (includes P1s; type/column values blocked by the decision below)**: header/content edge, Refresh/gear/dot metrics, sentence type/leading, column width, Routing empty-state structure, Models overflow, 390 header, Engine canonical screen. | V-01..V-36, including P1 V-06–V-23 (esp. V-07, V-08, V-14, V-15, V-16, V-20) and V-27–V-36 | P1 |
+| H | **Typed boundary cleanup**: remove `unknown` casts in mount, replace untyped `router:*` CustomEvents and hidden refs with typed props/messages; dedupe dead branches. | F-03 (overview prop not initial*), F-05, F-06, F-24, F-28, F-29, F-35, F-09 | P1 |
 
 ## Open decision required (blocks C and part of G)
 
