@@ -6,7 +6,7 @@
   "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T02:02:41.799446+00:00",
+  "updated": "2026-11-28T02:47:11.533124+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -23,7 +23,8 @@
     },
     "templateSource": "p-A-0 full set duplicated 2026-11-28",
     "decisionBoard": "MLI-0",
-    "decisionCapture": "docs/assets/runs/08-spec-compliance/decisions/dec-01-independent-review.jpg"
+    "decisionCapture": "docs/assets/runs/08-spec-compliance/decisions/dec-02-decided-b.jpg",
+    "t1Column": "in_progress"
   },
   "acceptance": [
     "p-2-0 S1 Overview implemented incl /api/router/overview and page regions",
@@ -639,6 +640,11 @@
       "id": "E-08-23",
       "kind": "paper",
       "value": "R9 decision board MLI-0 on p-J-0: independent review unavailable (3 failed children); options A approve self-audit / B retry later; capture docs/assets/runs/08-spec-compliance/decisions/dec-01-independent-review.jpg"
+    },
+    {
+      "id": "E-08-24",
+      "kind": "decision",
+      "value": "Erik chose B: run stays in Review, independent review retried later; T1 card moved Ready->In progress with the blocker noted; R9 board MLI-0 updated and captured"
     }
   ],
   "notes": [
@@ -674,5 +680,14 @@
         "fda4660: added S2/S3/S4 view contract fields and live-verified key sets"
       ]
     }
-  ]
+  ],
+  "decision": {
+    "id": "DEC-08-01",
+    "question": "Independent review unavailable \u2014 approve self-audit or retry later?",
+    "answer": "B \u2014 keep in Review and retry an independent review in a later session",
+    "by": "Erik",
+    "at": "2026-11-28",
+    "board": "MLI-0",
+    "capture": "docs/assets/runs/08-spec-compliance/decisions/dec-02-decided-b.jpg"
+  }
 }
