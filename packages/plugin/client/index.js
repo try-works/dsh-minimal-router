@@ -54920,7 +54920,8 @@ var mountRoot = (component3, props, container, options, hydrate2) => gen2(functi
   if (hydrating !== hydrate2) container.textContent = "";
   const scheduler = getOrUndefined2(outer, Scheduler) === void 0 ? defaultScheduler ??= makeDefault() : void 0;
   const scheduled2 = scheduler === void 0 ? context6 : add(context6, Scheduler, scheduler);
-  const mountContext = attached !== void 0 && get(outer, MessageLog) === noop2 ? add(context6, MessageLog, attached.messageLog) : context6;
+  const mergedOuter = merge(context6, outer);
+  const mountContext = attached !== void 0 && get(outer, MessageLog) === noop2 ? add(mergedOuter, MessageLog, attached.messageLog) : mergedOuter;
   const root = yield* provideContext2(mountDom(component3, props, container, make64, [name], {
     ...options,
     hydrate: hydrating,

@@ -30,6 +30,8 @@ const devToolsEnabled = (): boolean => {
 const hostLayer = (component: unknown, props: unknown, container: HTMLElement): Layer.Layer<never> => {
   const host = BrowserHost.mount(component as never, props as never, container, { head: false })
   if (!devToolsEnabled() || typeof document === "undefined") return host as Layer.Layer<never>
+  // The vendored mountRoot carries the ambient context into the mount (patched),
+  // so the DevTools MessageLog it is provided with reaches the app.
   return host.pipe(
     Layer.provide(DevTools.layer({ position: "BottomRight", server: "http://127.0.0.1:4774" }))
   ) as Layer.Layer<never>
