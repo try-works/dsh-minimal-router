@@ -159,9 +159,9 @@ const PageCss = `
 .router-card-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
 .router-card-meta { font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${MUTED}; }
 .router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; width: 100%; }
-.router-segment-button { flex: 1 1 0; min-width: 0; white-space: nowrap; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--bg); color: var(--muted); }
-.router-segment-button[data-current="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
-.router-segment-button[aria-disabled="true"] { border-style: dashed; color: var(--placeholder); }
+.router-segment-button, .router-segment-chip { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--bg); color: var(--muted); }
+.router-segment-button[data-current="true"], .router-segment-chip[data-current="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
+.router-segment-button[aria-disabled="true"], .router-segment-chip[data-future="true"] { border-style: dashed; color: var(--placeholder); }
 .router-field { display: flex; flex-direction: column; gap: 6px; }
 .router-field-label { font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${MUTED}; }
 .router-input { height: 38px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid var(--hairline); border-radius: 6px; background: var(--bg); font-family: ${MONO}; font-size: 11px; color: ${INK}; }
@@ -1438,9 +1438,14 @@ export const EnginePage = Html.component({
             h.span.class("router-card-label").children("Adapter"),
             h.span.class("router-card-meta").children(`CURRENT · ${payload.adapter.label} ${payload.adapter.version}`)
           ),
-          h.el("ui-segmented-control").attr("aria-label", "Engine adapter").attr("default-value", (payload.adapter.adapters.find((entry) => entry.current) ?? payload.adapter.adapters[0])?.id ?? "").children(
+          h.div.class("router-segment").attr("role", "group").attr("aria-label", "Engine adapter").children(
             ...payload.adapter.adapters.map((entry) =>
-              h.el("ui-segmented-control-item").attr("value", entry.id).attr("disabled", entry.enabled ? undefined : "").children(`${entry.label} · ${entry.current ? "current" : "later"}`)
+              h.span
+                .class("router-segment-chip")
+                .attr("data-current", String(entry.current))
+                .attr("data-future", entry.enabled ? undefined : "true")
+                .attr("aria-current", entry.current ? "true" : undefined)
+                .children(`${entry.label} · ${entry.current ? "current" : "later"}`)
             )
           ),
           h.p.class("router-note").children(

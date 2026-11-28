@@ -53291,8 +53291,21 @@ var ScopeStyle = `.router-edit-input {
   background: var(--bg);
   color: var(--ink);
 }
-.router-scope-chip ui-select { display: inline-flex; }
+.router-scope-chip ui-select { display: inline-flex; width: auto; }
 .router-scope-chip ui-select-value { text-transform: lowercase; }
+.router-scope-chip ui-select-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.router-scope-chip ui-select-trigger { font: inherit; padding: 0; border: 0; background: transparent; }
+.router-scope-chip ui-select-item-indicator { margin-left: auto; }
 .router-scope-chip ui-select-list { display: flex; flex-direction: column; gap: 2px; width: 100%; }
 .router-scope-chip ui-select-list > * { display: flex; width: 100%; box-sizing: border-box; justify-content: flex-start; }
 .router-scope-chip ui-select-content {
@@ -54415,9 +54428,9 @@ var PageCss = `
 .router-card-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
 .router-card-meta { font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${MUTED}; }
 .router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; width: 100%; }
-.router-segment-button { flex: 1 1 0; min-width: 0; white-space: nowrap; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--bg); color: var(--muted); }
-.router-segment-button[data-current="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
-.router-segment-button[aria-disabled="true"] { border-style: dashed; color: var(--placeholder); }
+.router-segment-button, .router-segment-chip { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--bg); color: var(--muted); }
+.router-segment-button[data-current="true"], .router-segment-chip[data-current="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
+.router-segment-button[aria-disabled="true"], .router-segment-chip[data-future="true"] { border-style: dashed; color: var(--placeholder); }
 .router-field { display: flex; flex-direction: column; gap: 6px; }
 .router-field-label { font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${MUTED}; }
 .router-input { height: 38px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid var(--hairline); border-radius: 6px; background: var(--bg); font-family: ${MONO}; font-size: 11px; color: ${INK}; }
@@ -55482,9 +55495,9 @@ var EnginePage = Html_exports.component({
             h3.span.class("router-card-label").children("Adapter"),
             h3.span.class("router-card-meta").children(`CURRENT \xB7 ${payload.adapter.label} ${payload.adapter.version}`)
           ),
-          h3.el("ui-segmented-control").attr("aria-label", "Engine adapter").attr("default-value", (payload.adapter.adapters.find((entry) => entry.current) ?? payload.adapter.adapters[0])?.id ?? "").children(
+          h3.div.class("router-segment").attr("role", "group").attr("aria-label", "Engine adapter").children(
             ...payload.adapter.adapters.map(
-              (entry) => h3.el("ui-segmented-control-item").attr("value", entry.id).attr("disabled", entry.enabled ? void 0 : "").children(`${entry.label} \xB7 ${entry.current ? "current" : "later"}`)
+              (entry) => h3.span.class("router-segment-chip").attr("data-current", String(entry.current)).attr("data-future", entry.enabled ? void 0 : "true").attr("aria-current", entry.current ? "true" : void 0).children(`${entry.label} \xB7 ${entry.current ? "current" : "later"}`)
             )
           ),
           h3.p.class("router-note").children(
@@ -55610,7 +55623,9 @@ var pageFor = (tab, payload) => {
 };
 var ShellCss = `
 [data-router-shell] { min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--font-prose); }
-[data-router-shell] .router-shell-tabbar { display: flex; align-items: end; gap: 24px; height: 44px; padding: 0 32px; box-sizing: border-box; border-bottom: 1px solid var(--line); }
+/* ui-tabs-list is a vendor element: its part styles are inline, so the layout
+   rule needs !important to win against them. */
+[data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { display: flex !important; align-items: end !important; gap: 24px !important; height: 44px; padding: 0 32px; box-sizing: border-box; border-bottom: 1px solid var(--line); }
 [data-router-shell] .router-shell-tab { font-family: var(--font-ui); font-size: 13px; line-height: 16px; color: var(--muted-label); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 12px; margin-bottom: -4px; cursor: pointer; white-space: nowrap; }
 [data-router-shell] .router-shell-tab[data-active="true"] { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
 [data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; line-height: 12px; color: var(--dim); padding-bottom: 12px; white-space: nowrap; }
@@ -55627,7 +55642,7 @@ var ShellCss = `
 [data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
 [data-router-shell] [data-router-content] { min-height: 60vh; }
 @media (max-width: 760px) {
-  [data-router-shell] .router-shell-tabbar { height: auto; min-height: 44px; padding: 0 20px; gap: 12px; flex-wrap: wrap; }
+  [data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { height: auto !important; min-height: 44px; padding: 0 20px !important; gap: 12px !important; flex-wrap: wrap !important; }
   [data-router-shell] .router-shell-tab { font-size: 13px; line-height: 16px; padding-bottom: 8px; }
   [data-router-shell] .router-shell-status { font-size: 10px; padding-bottom: 8px; }
   [data-router-shell] .router-shell-actions { padding-bottom: 4px; gap: 6px; }
@@ -56007,7 +56022,7 @@ if (typeof document !== "undefined" && document.head !== null) {
   if (existing === null) {
     const style = document.createElement("style");
     style.setAttribute("data-router-tokens", "");
-    style.textContent = web_default + "\n" + RouterTokensCss;
+    style.textContent = "@layer ui-sdk-base {\n" + web_default + "\n}\n" + RouterTokensCss;
     document.head.appendChild(style);
   }
 }

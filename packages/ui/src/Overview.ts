@@ -13,8 +13,21 @@ const ScopeStyle = `.router-edit-input {
   background: var(--bg);
   color: var(--ink);
 }
-.router-scope-chip ui-select { display: inline-flex; }
+.router-scope-chip ui-select { display: inline-flex; width: auto; }
 .router-scope-chip ui-select-value { text-transform: lowercase; }
+.router-scope-chip ui-select-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.router-scope-chip ui-select-trigger { font: inherit; padding: 0; border: 0; background: transparent; }
+.router-scope-chip ui-select-item-indicator { margin-left: auto; }
 .router-scope-chip ui-select-list { display: flex; flex-direction: column; gap: 2px; width: 100%; }
 .router-scope-chip ui-select-list > * { display: flex; width: 100%; box-sizing: border-box; justify-content: flex-start; }
 .router-scope-chip ui-select-content {

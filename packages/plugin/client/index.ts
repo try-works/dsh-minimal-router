@@ -16,7 +16,9 @@ if (typeof document !== "undefined" && document.head !== null) {
   if (existing === null) {
     const style = document.createElement("style")
     style.setAttribute("data-router-tokens", "")
-    style.textContent = uiSdkBaseCss + "\n" + RouterTokensCss
+    // Vendor base styles go in a low-priority cascade layer so the app's
+    // scoped, unlayered styles always win without !important fights.
+    style.textContent = "@layer ui-sdk-base {\n" + uiSdkBaseCss + "\n}\n" + RouterTokensCss
     document.head.appendChild(style)
   }
 }
