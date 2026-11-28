@@ -344,6 +344,8 @@ export function createEvidenceAdapter(options = {}) {
   const activityView = (model) => {
     const rows = model.ledger.rows
     return {
+      // S4 contract: the endpoint returns the full ledger, so there is no next page yet.
+      nextCursor: null,
       kpis: {
         total: rows.length,
         local: rows.filter((row) => row.decision === "local").length,

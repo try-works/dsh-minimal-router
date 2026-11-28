@@ -207,6 +207,7 @@ test("evidence adapter: models, routing and activity payloads decode as one cont
 
   const activity = decodeActivityPayload(host.activity())
   assert.equal(activity.kind, "activity")
+  assert.equal(activity.view.nextCursor, null)
   assert.deepEqual(activity.view.kpis, {
     total: 2,
     local: 1,

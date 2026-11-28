@@ -195,6 +195,7 @@ export const RoutingViewSchema = Schema.Struct({
 export type RoutingView = typeof RoutingViewSchema.Type
 
 export const ActivityViewSchema = Schema.Struct({
+  nextCursor: Schema.optional(Schema.NullOr(Schema.String)),
   kpis: Schema.Struct({
     total: Schema.Number,
     local: Schema.Number,
