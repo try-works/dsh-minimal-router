@@ -19,8 +19,11 @@ page. The server is loopback-only and unauthenticated: treat it as developer
 tooling, and stop it when you are done.
 
 DSH registers it as an MCP server named `effect-ui-devtools` (see
-`~/.dsh/profiles/desktop/cordis.patch.yml`, transport `streamable-http`), so a
-harness started while the server is running gets its tools natively.
+`~/.dsh/profiles/desktop/cordis.patch.yml`, transport `streamable-http`).
+**Start the server first, then the harness**: DSH does not reconnect on its own,
+so a server started afterwards shows up as `server is disconnected` and the tools
+are absent — restart DSH (or the devtools server) to pick it up. Until then, drive
+it over HTTP with `scripts/devtools-mcp-call.mjs`, which needs no registration.
 
 ## Turn it on in the app
 
@@ -44,7 +47,9 @@ node scripts/devtools-mcp-call.mjs diff_state     '{"session":"<id>","instance":
 
 The loop is `get_state` → `dispatch` → `wait` → `diff_state`. A dispatch runs
 `update` **and the component's real Commands**, so a policy change really hits
-`POST /api/router/policy` — point it at a throwaway `DSH_ROUTER_DATA_DIR`.
+`POST /api/router/policy` on the instance you are driving. Isolate by running a
+separate `dsh` on its own port; note that the policy is an in-memory `Ref`, so
+`DSH_ROUTER_DATA_DIR` does not isolate it.
 
 Probes that isolate each layer (no browser needed):
 

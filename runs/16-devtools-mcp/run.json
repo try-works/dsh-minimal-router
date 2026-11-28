@@ -98,18 +98,24 @@
       ]
     },
     "S6": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
-          "text": "Independent review",
-          "status": "in_progress"
+          "text": "Independent review APPROVE (REV-16-01)",
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Erik approval",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "analysis": "R1a: @effect/ui-devtools exports DevTools.layer({position,size,exclude,server,webMcp}) providing the app MessageLog + overlay, plus a Node MCP server (bin dist/node/internal/bin.js; /mcp, /log, /control, /watch, loopback). The layer wires /log through MessageLog.socket(url + '/log', {buffer:size}) and /control through Remote.connect; the server creates a session on the first entry carrying entry.session (DevToolsServer.js:526). CORRECTION 2026-11-29: an earlier reading of BrowserHost.mountRoot suggested it dropped the ambient context. A controlled probe disproved that: a plain provided MessageLog records SessionStarted + Mounted with the vendor file unpatched, so provideContext merges. The vendor patch was unnecessary and is reverted.",
@@ -335,12 +341,30 @@
       "id": "REV-16-01",
       "reviewer": "run16-reviewer",
       "scope": "devtools wiring",
-      "verdict": "pending",
+      "verdict": "approve",
       "date": "2026-11-29",
-      "commit": "PENDING"
+      "commit": "c971732"
     }
   ],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "REV-16-01",
+      "reviewer": "run16-reviewer",
+      "scope": "devtools wiring",
+      "verdict": "approve",
+      "commit": "c971732",
+      "findings": [
+        "LOW: DEVTOOLS.md overclaimed that DSH_ROUTER_DATA_DIR isolates the policy write (policy is an in-memory Ref)",
+        "LOW: native MCP tools absent when the server starts after DSH; registration is correct but DSH does not reconnect",
+        "LOW: no automated regression test for the WebSocketConstructor sink"
+      ],
+      "repairs": [
+        "docs reworded: isolation is a separate dsh instance, not the data dir",
+        "docs: start the server before the harness; disconnected symptom documented",
+        "regression stays covered by scripts/devtools-*probe.mjs"
+      ]
+    }
+  ],
   "evidence": [
     {
       "id": "E-16-01",
@@ -381,5 +405,12 @@
   "notes": [
     "Scaffolded 2026-11-29 at Erik's request. Vendor patch applied then reverted after a probe disproved the theory; no upstream report filed because the reported bug does not exist."
   ],
-  "updated": "2026-11-28T23:17:35.993Z"
+  "updated": "2026-11-28T23:25:51.730Z",
+  "review": {
+    "reviewer": "run16-reviewer",
+    "verdict": "approved",
+    "userApproval": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  }
 }
