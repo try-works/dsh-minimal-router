@@ -136,6 +136,15 @@ const validateDevice = (body) => {
   return body
 }
 
+// S1 headroom.engineMax: the engine's scheduler ceiling. Optional — a profile
+// without the endpoint keeps engineMax null rather than failing the snapshot.
+const validateGlobalSettings = (body) => {
+  if (!isRecord(body)) throw new Error("global-settings payload is invalid")
+  const scheduler = isRecord(body.scheduler) ? body.scheduler : null
+  const raw = scheduler === null ? null : scheduler.max_concurrent_requests
+  return { engineMax: Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : null }
+}
+
 class AttemptFailure extends Error {
   constructor(kind, message, status, cause) {
     super(message)
@@ -148,7 +157,7 @@ class AttemptFailure extends Error {
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value))
 
-const buildSnapshot = (source, fetchedAt, stats, activity, models, device) => {
+const buildSnapshot = (source, fetchedAt, stats, activity, models, device, settings) => {
   const active = activity.active_models
 
   const residents = [
@@ -226,6 +235,7 @@ const buildSnapshot = (source, fetchedAt, stats, activity, models, device) => {
     observedTps,
     observedTpsSource,
     headroomRatio,
+    engineMax: settings !== null && settings !== undefined && Number.isFinite(settings.engineMax) ? settings.engineMax : null,
     pressureLevel: active.memory_pressure.pressure_level,
     residentModels: residents,
     models: modelDetails,
