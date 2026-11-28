@@ -226,9 +226,7 @@ test("scene: engine page shows capability sources and a warning when one is miss
       excluded: []
     }
     const s = yield* HtmlScene.make(EnginePage, { payload })
-    s.expect(Locator.text("CAPABILITIES 5 advertised · 0 excluded")).toExist()
-    s.expect(Locator.text("SOURCES · v1 ok · admin missing")).toExist()
-    s.expect(Locator.text("WARNING · engine metadata incomplete; last-good capabilities may be stale")).toExist()
+    s.expect(Locator.text("· capabilities 5 advertised · 0 excluded · sources v1/admin missing · source missing")).toExist()
   })))
 })
 test("scene: engine page shows a schema-drift warning with last-good capabilities", async () => {
@@ -243,6 +241,6 @@ test("scene: engine page shows a schema-drift warning with last-good capabilitie
       drift: { missingKeys: ["model_type"], at: 1 }
     }
     const s = yield* HtmlScene.make(EnginePage, { payload })
-    s.expect(Locator.text("WARNING · engine metadata schema drift; last-good capabilities kept")).toExist()
+    s.expect(Locator.text("· capabilities 7 advertised · 0 excluded · sources v1/admin · drift")).toExist()
   })))
 })

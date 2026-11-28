@@ -1315,40 +1315,6 @@ export const EnginePage = Html.component({
       capabilityReport !== null && capabilityReport !== undefined && capabilityReport.drift !== null && capabilityReport.drift !== undefined
     return h.section.class("router-page").children(
       Styles(h),
-      h.div.class("router-engine-capabilities").style({
-        display: "flex",
-        alignItems: "center",
-        gap: "18px",
-        flexWrap: "wrap",
-        padding: "8px 0 12px",
-        borderBottom: "1px solid " + HAIRLINE,
-        fontFamily: MONO,
-        fontSize: "10px",
-        lineHeight: "14px",
-        color: "#666666"
-      }).children(
-        h.span.children(
-          "CAPABILITIES " +
-            (capabilityReport === null
-              ? "unavailable"
-              : `${capabilityReport.advertised ?? 0} advertised · ${
-                  Array.isArray(capabilityReport.excluded) ? capabilityReport.excluded.length : 0
-                } excluded`)
-        ),
-        h.span.children(
-          "SOURCES · v1 " +
-            (capabilitySources.models === true ? "ok" : "missing") +
-            " · admin " +
-            (capabilitySources.admin === true ? "ok" : "missing")
-        ),
-        h.span.class("router-engine-warning").attr("data-on", String(capabilityGap || capabilityDrift)).children(
-          capabilityDrift
-            ? "WARNING · engine metadata schema drift; last-good capabilities kept"
-            : capabilityGap
-              ? "WARNING · engine metadata incomplete; last-good capabilities may be stale"
-              : "both engine surfaces answered"
-        )
-      ),
       h.div.class("router-engine-grid").children(
         h.div.class("router-card").children(
           h.div.class("router-card-head").children(
@@ -1369,7 +1335,19 @@ export const EnginePage = Html.component({
             `${payload.adapter.label} ${payload.adapter.version} · admin API · local backend · future adapters are aria-disabled`
           ),
           h.div.class("router-engine-status").children(
-            `admin API ${payload.health.httpStatus === null ? "—" : payload.health.httpStatus} · ${payload.discovery.discovered} of ${payload.discovery.resident} models · last test ${tested} · ${payload.connection.source}`
+            `admin API ${payload.health.httpStatus === null ? "—" : payload.health.httpStatus} · ${payload.discovery.discovered} of ${payload.discovery.resident} models · last test ${tested} · ${payload.connection.source}`,
+            h.span
+              .attr("data-capability-gap", String(capabilityGap || capabilityDrift))
+              .children(
+                "· capabilities " +
+                  (capabilityReport === null
+                    ? "—"
+                    : `${capabilityReport.advertised ?? 0} advertised · ${
+                        Array.isArray(capabilityReport.excluded) ? capabilityReport.excluded.length : 0
+                      } excluded · sources ${capabilitySources.models === true ? "v1" : "v1 missing"}/${
+                        capabilitySources.admin === true ? "admin" : "admin missing"
+                      }` + (capabilityDrift ? " · drift" : capabilityGap ? " · source missing" : ""))
+              )
           )
         ),
         h.div.class("router-card").children(

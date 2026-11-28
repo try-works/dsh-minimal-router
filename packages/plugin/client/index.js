@@ -47960,28 +47960,6 @@ var EnginePage = Html_exports.component({
     const capabilityDrift = capabilityReport !== null && capabilityReport !== void 0 && capabilityReport.drift !== null && capabilityReport.drift !== void 0;
     return h3.section.class("router-page").children(
       Styles(h3),
-      h3.div.class("router-engine-capabilities").style({
-        display: "flex",
-        alignItems: "center",
-        gap: "18px",
-        flexWrap: "wrap",
-        padding: "8px 0 12px",
-        borderBottom: "1px solid " + HAIRLINE,
-        fontFamily: MONO,
-        fontSize: "10px",
-        lineHeight: "14px",
-        color: "#666666"
-      }).children(
-        h3.span.children(
-          "CAPABILITIES " + (capabilityReport === null ? "unavailable" : `${capabilityReport.advertised ?? 0} advertised \xB7 ${Array.isArray(capabilityReport.excluded) ? capabilityReport.excluded.length : 0} excluded`)
-        ),
-        h3.span.children(
-          "SOURCES \xB7 v1 " + (capabilitySources.models === true ? "ok" : "missing") + " \xB7 admin " + (capabilitySources.admin === true ? "ok" : "missing")
-        ),
-        h3.span.class("router-engine-warning").attr("data-on", String(capabilityGap || capabilityDrift)).children(
-          capabilityDrift ? "WARNING \xB7 engine metadata schema drift; last-good capabilities kept" : capabilityGap ? "WARNING \xB7 engine metadata incomplete; last-good capabilities may be stale" : "both engine surfaces answered"
-        )
-      ),
       h3.div.class("router-engine-grid").children(
         h3.div.class("router-card").children(
           h3.div.class("router-card-head").children(
@@ -47997,7 +47975,10 @@ var EnginePage = Html_exports.component({
             `${payload.adapter.label} ${payload.adapter.version} \xB7 admin API \xB7 local backend \xB7 future adapters are aria-disabled`
           ),
           h3.div.class("router-engine-status").children(
-            `admin API ${payload.health.httpStatus === null ? "\u2014" : payload.health.httpStatus} \xB7 ${payload.discovery.discovered} of ${payload.discovery.resident} models \xB7 last test ${tested} \xB7 ${payload.connection.source}`
+            `admin API ${payload.health.httpStatus === null ? "\u2014" : payload.health.httpStatus} \xB7 ${payload.discovery.discovered} of ${payload.discovery.resident} models \xB7 last test ${tested} \xB7 ${payload.connection.source}`,
+            h3.span.attr("data-capability-gap", String(capabilityGap || capabilityDrift)).children(
+              "\xB7 capabilities " + (capabilityReport === null ? "\u2014" : `${capabilityReport.advertised ?? 0} advertised \xB7 ${Array.isArray(capabilityReport.excluded) ? capabilityReport.excluded.length : 0} excluded \xB7 sources ${capabilitySources.models === true ? "v1" : "v1 missing"}/${capabilitySources.admin === true ? "admin" : "admin missing"}` + (capabilityDrift ? " \xB7 drift" : capabilityGap ? " \xB7 source missing" : ""))
+            )
           )
         ),
         h3.div.class("router-card").children(
