@@ -434,11 +434,7 @@ export const mountRoot = (component, props, container, options, hydrate) => Effe
   if (hydrating !== hydrate) container.textContent = "";
   const scheduler = Context.getOrUndefined(outer, Scheduler.Scheduler) === undefined ? defaultScheduler ??= HtmlScheduler.makeDefault() : undefined;
   const scheduled = scheduler === undefined ? context : Context.add(context, Scheduler.Scheduler, scheduler);
-  // PATCH (dsh-local-router): carry the ambient context into the mount so a
-  // provided MessageLog (e.g. @effect/ui-devtools) reaches the app. Upstream
-  // mountRoot drops `outer`, leaving every mount with the noop log.
-  const mergedOuter = Context.merge(context, outer);
-  const mountContext = attached !== undefined && Context.get(outer, messageLog.MessageLog) === messageLog.noop ? Context.add(mergedOuter, messageLog.MessageLog, attached.messageLog) : mergedOuter;
+  const mountContext = attached !== undefined && Context.get(outer, messageLog.MessageLog) === messageLog.noop ? Context.add(context, messageLog.MessageLog, attached.messageLog) : context;
   const root = yield* Effect.provideContext(runtime.mountDom(component, props, container, make, [Html.name], {
     ...options,
     hydrate: hydrating,

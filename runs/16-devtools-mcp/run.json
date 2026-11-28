@@ -42,7 +42,7 @@
       "todos": [
         {
           "id": "S2A-1",
-          "text": "R1a analysis + vendor mountRoot finding",
+          "text": "R1a analysis + two isolation probes",
           "status": "done"
         }
       ]
@@ -67,12 +67,12 @@
         },
         {
           "id": "S3-2",
-          "text": "Vendor mountRoot messageLog bug found and patched",
+          "text": "Isolation probes written; mount path proven correct",
           "status": "done"
         },
         {
           "id": "S3-3",
-          "text": "OPEN: no entries recorded into the DevTools log (overlay shows 0)",
+          "text": "OPEN: DevTools.layer sink records/sends no entries",
           "status": "in_progress"
         }
       ]
@@ -94,7 +94,7 @@
       "todos": []
     }
   },
-  "analysis": "R1a: @effect/ui-devtools (vendored) exports DevTools.layer({position,size,exclude,server,webMcp}) which provides the app MessageLog plus overlay, and a Node MCP server (bin dist/node/internal/bin.js; --port/--size/--dispatch; /mcp, /log, /control, /watch on loopback). The layer connects /log via MessageLog.socket(url + '/log', {buffer:size}) and /control via Remote.connect; the server creates a session on the first entry carrying entry.session (DevToolsServer.js:526). DSH registers MCP servers as @deepseek-ai/dsh-mcp-client plugins; streamable-http is supported. Follow-up: mountRoot in vendor/effect-ui/dist/html/BrowserHost.js builds mountContext from documentServices only, dropping the ambient context, so a provided MessageLog never reaches the app; only the hot-reload attached path works and hotOff.devTools() is undefined outside Vite.",
+  "analysis": "R1a: @effect/ui-devtools exports DevTools.layer({position,size,exclude,server,webMcp}) providing the app MessageLog + overlay, plus a Node MCP server (bin dist/node/internal/bin.js; /mcp, /log, /control, /watch, loopback). The layer wires /log through MessageLog.socket(url + '/log', {buffer:size}) and /control through Remote.connect; the server creates a session on the first entry carrying entry.session (DevToolsServer.js:526). CORRECTION 2026-11-29: an earlier reading of BrowserHost.mountRoot suggested it dropped the ambient context. A controlled probe disproved that: a plain provided MessageLog records SessionStarted + Mounted with the vendor file unpatched, so provideContext merges. The vendor patch was unnecessary and is reverted.",
   "plan": "R1b: provide DevTools.layer behind an opt-in flag (localStorage routerDevtools=1 or ?devtools=1) in mountEffectPage; run the server on 4774 --dispatch; register the MCP server in the desktop profile; verify overlay + /log,/control sockets; then drive get_state/dispatch/diff_state.",
   "requirements": [
     {
@@ -105,15 +105,15 @@
         "layer provided"
       ],
       "implementation": [
-        "mount.ts opt-in layer"
+        "mount.ts opt-in layer (verified: overlay mounts, sockets open)"
       ],
       "tests": [
-        "n/a"
+        "scripts/devtools-log-probe.mjs"
       ],
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "phases": [
         {
           "id": "P1",
@@ -231,7 +231,7 @@
         "real state change observed"
       ],
       "implementation": [
-        "blocked on log entries"
+        "open: DevTools.layer records no entries in this environment"
       ],
       "tests": [
         "n/a"
@@ -333,20 +333,20 @@
     {
       "id": "E-16-04",
       "kind": "live",
-      "value": "OPEN GAP: list_sessions returns [] although the page holds /log and /control sockets; the server creates a session on the first entry carrying entry.session, so app entries are not reaching /log."
+      "value": "OPEN: with DevTools.layer provided the overlay mounts and the page opens /log and /control (Hello sent), but no entries follow and list_sessions stays []."
     },
     {
       "id": "E-16-05",
-      "kind": "code",
-      "value": "vendor/effect-ui/dist/html/BrowserHost.js patched: mountContext = Context.merge(context, outer) so a provided MessageLog reaches the mount. Patch comment names dsh-local-router; VENDORED.json not yet updated."
+      "kind": "probe",
+      "value": "scripts/devtools-log-probe.mjs (happy-dom, plain Layer.succeed MessageLog): entries ['SessionStarted','Mounted'] recorded with the vendor file unpatched and patched - the mount provides MessageLog correctly, so the earlier mountRoot theory is disproved."
     },
     {
       "id": "E-16-06",
-      "kind": "live",
-      "value": "After the patch a fresh instance reports one session on /control but /log still carries only Hello (no entries), and list_sessions stays []; the overlay shows 0."
+      "kind": "probe",
+      "value": "scripts/devtools-session-probe.mjs (happy-dom, real DevTools.layer): no session appears on the server, so the failure is inside the DevTools layer sink path, not the mount."
     }
   ],
   "notes": [
-    "Scaffolded 2026-11-29 at Erik's request: enable the Effect UI DevTools MCP server for better testing/verification."
+    "Scaffolded 2026-11-29 at Erik's request. Vendor patch applied then reverted after a probe disproved the theory; no upstream report filed because the reported bug does not exist."
   ]
 }
