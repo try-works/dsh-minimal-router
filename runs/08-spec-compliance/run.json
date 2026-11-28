@@ -6,7 +6,7 @@
   "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T02:57:42.691718+00:00",
+  "updated": "2026-11-28T03:09:11.980066+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -669,7 +669,8 @@
     "S1 editors: mainScope and mainModel are menus; 409 conflicts show an error note. Loading hairlines remain.",
     "Decision needed from Erik: approve the self-audit (REV-08-01, REVISE repaired) or provide an independent reviewer; the run stays in Review and cannot move to Done without one.",
     "Decision B was retried on resume: child agents are unavailable even for trivial probes, so an independent verdict is impossible today. Erik must either approve the self-audit (A) or supply an external reviewer.",
-    "Independent review was blocked by a real host bug, not just flaky children: the omlx provider alias fix is in and needs an app restart before reviewer children can run."
+    "Independent review was blocked by a real host bug, not just flaky children: the omlx provider alias fix is in and needs an app restart before reviewer children can run.",
+    "Open after REV-08-02: settings advisory/ledgerDir still inert, UI captures missing, several P2 tests."
   ],
   "blockers": [],
   "incidents": [],
@@ -691,6 +692,27 @@
       ],
       "repairs": [
         "fda4660: added S2/S3/S4 view contract fields and live-verified key sets"
+      ]
+    },
+    {
+      "id": "REV-08-02",
+      "reviewer": "run8-reviewer-d (independent subagent)",
+      "scope": "S1-S5 spec audit incl. live instance 52185",
+      "verdict": "REVISE",
+      "commit": "fd9c253",
+      "findings": [
+        "P0: global 1-5 shortcut fires while typing in chip/engine inputs",
+        "P1: LIVE/STALE badge inverted (staleAt is a deadline)",
+        "P1: S1 atFloor not the context ceiling rule",
+        "P1: S3 ceiling by context missing (fabricated range)",
+        "P1: S5 settings inert (pollSeconds/advisory/ledgerDir unused)",
+        "P1: contract fields not consumed by pages",
+        "P1: no UI captures at 1440/390",
+        "P2: cache untested, RouterPage untested, Ttft untested, chip 409/400 handling, Decode label, nextCursor always null"
+      ],
+      "repairs": [
+        "cbd2d2b: keyboard target guard; stale badge deadline via fetchedAt; atFloor=headroomCeiling(ctx); routing ceiling slots/contextBucket; pages consume contract bands/escapes; pollSeconds reschedules telemetry poll",
+        "staleAt contract now the freshness deadline (this commit)"
       ]
     }
   ],
