@@ -180,7 +180,7 @@ test("story: engine save success clears pending and the error", async () => {
     s.send(EnginePageMessage.UpdatedKey({ key: "sk-new" }))
     s.send(EnginePageMessage.RequestedSave())
     assert.equal(s.model.pending, true)
-    s.resolve(EngineSave, EnginePageMessage.SaveSucceeded({ saved: true }))
+    s.resolve(EngineSave, EnginePageMessage.SaveSucceeded())
     assert.equal(s.model.pending, false)
     assert.equal(s.model.saveError, null)
   })))

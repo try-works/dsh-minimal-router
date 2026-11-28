@@ -1285,10 +1285,24 @@ export const EnginePageMessage = UiSchema.TaggedEnum({
   UpdatedKey: { key: Schema.String },
   RequestedSave: {},
   RequestedProbe: {},
-  SaveSucceeded: { saved: Schema.Boolean },
+  SaveSucceeded: {},
   SaveFailed: { message: Schema.String },
-  ProbeStarted: {}
+  ProbeSucceeded: { status: Schema.Number, latencyMs: Schema.Number },
+  ProbeFailed: { message: Schema.String }
 })
+
+/** Fired when a save or probe settles; the shell refetches evidence in response. */
+export const ENGINE_REFRESH_EVENT = "router:engine-refresh"
+
+const announceEngineRefresh = () => {
+  try {
+    const target = globalThis as unknown as {
+      dispatchEvent?: (event: unknown) => boolean
+      CustomEvent?: new (type: string) => unknown
+    }
+    if (target.CustomEvent !== undefined) target.dispatchEvent?.(new target.CustomEvent(ENGINE_REFRESH_EVENT))
+  } catch {}
+}
 
 export const serializeKey = (value: unknown): string => {
   if (value === null || value === undefined) return ""
@@ -1328,7 +1342,9 @@ export const EngineSave = Command.make(
           } catch {}
           return EnginePageMessage.SaveFailed({ message })
         }
-        return EnginePageMessage.SaveSucceeded({ saved: true })
+        // The host accepted the new connection; the shell must re-read evidence.
+        announceEngineRefresh()
+        return EnginePageMessage.SaveSucceeded()
       })()
     ).pipe(
       Effect.orElseSucceed(() => EnginePageMessage.SaveFailed({ message: "Could not reach the router host." }))
@@ -1339,7 +1355,37 @@ export const EngineProbe = Command.make(
   "EngineProbe",
   { args: {} },
   () =>
-    Effect.succeed(EnginePageMessage.ProbeStarted())
+    Effect.tryPromise(() =>
+      (async () => {
+        let response: Response
+        try {
+          response = await fetch("/api/router/engine?probe=1", {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { accept: "application/json" }
+          })
+        } catch {
+          return EnginePageMessage.ProbeFailed({ message: "Could not reach the router host." })
+        }
+        type ProbeBody = { health?: { status?: unknown; httpStatus?: unknown; latencyMs?: unknown; message?: unknown } }
+        let body: ProbeBody | null = null
+        try {
+          body = (await response.json()) as ProbeBody
+        } catch {}
+        const health = body?.health ?? {}
+        if (!response.ok || health.status !== "healthy") {
+          const message = typeof health.message === "string" ? health.message : "Probe failed (status " + response.status + ")"
+          return EnginePageMessage.ProbeFailed({ message })
+        }
+        announceEngineRefresh()
+        return EnginePageMessage.ProbeSucceeded({
+          status: typeof health.httpStatus === "number" ? health.httpStatus : response.status,
+          latencyMs: typeof health.latencyMs === "number" ? health.latencyMs : 0
+        })
+      })()
+    ).pipe(
+      Effect.orElseSucceed(() => EnginePageMessage.ProbeFailed({ message: "Could not reach the router host." }))
+    )
 )
 
 export const EnginePage = Html.component({
@@ -1366,10 +1412,14 @@ export const EnginePage = Html.component({
               apiKey: serializeKey($.model.keyDraft)
             })
           ),
-    RequestedProbe: ($) => $.evolve({ pending: true }).run(EngineProbe.make({})),
-    SaveSucceeded: ($, { saved }) => $.evolve({ pending: false, saveError: saved ? null : "Save failed." }),
+    RequestedProbe: ($) =>
+      $.model.pending
+        ? $.model
+        : $.evolve({ pending: true, saveError: null }).run(EngineProbe.make({})),
+    SaveSucceeded: ($) => $.evolve({ pending: false, saveError: null }),
     SaveFailed: ($, { message }) => $.evolve({ pending: false, saveError: message }),
-    ProbeStarted: ($) => $.evolve({ pending: false })
+    ProbeSucceeded: ($) => $.evolve({ pending: false, saveError: null }),
+    ProbeFailed: ($, { message }) => $.evolve({ pending: false, saveError: message })
   },
   view: (h, model) => {
     const { payload } = h.props
@@ -1438,14 +1488,12 @@ export const EnginePage = Html.component({
             h.button
               .class("router-button")
               .attr("type", "button")
-              .attr("data-router-probe", "")
               .on("click", EnginePageMessage.RequestedProbe())
               .children("Test connection"),
             h.button
               .class("router-button")
               .attr("type", "button")
               .attr("data-variant", "primary")
-              .attr("data-router-save", "")
               .on("click", EnginePageMessage.RequestedSave())
               .children(model.pending ? "Saving…" : "Save"),
             h.span.class("router-test-result").children(
@@ -1463,7 +1511,7 @@ export const EnginePage = Html.component({
                   .attr("role", "alert")
                   .style({ color: "#B42318", fontSize: "12px", lineHeight: "18px", margin: "10px 0 0" })
                   .children(model.saveError)
-              ])
+              ]),
         ),
         h.div.class("router-card").children(
           h.div.class("router-card-head").children(

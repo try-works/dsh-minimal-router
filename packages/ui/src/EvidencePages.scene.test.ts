@@ -125,7 +125,7 @@ test("scene: engine shows adapter, endpoint, masked key, models and health", asy
     s.expect(Locator.text("3 of 3 models")).toExist()
     s.expect(Locator.text("3 resident")).toExist()
     s.click(HtmlLocator.role("button", { name: "Test connection" }))
-    s.resolve(EngineProbe, EnginePageMessage.ProbeStarted())
+    s.resolve(EngineProbe, EnginePageMessage.ProbeSucceeded({ status: 200, latencyMs: 8 }))
   })))
 })
 

@@ -10,6 +10,7 @@ import {
 } from "./evidence-client.ts"
 import {
   ActivityPage,
+  ENGINE_REFRESH_EVENT,
   EnginePage,
   EvidenceNotice,
   EvidenceStatus,
@@ -157,15 +158,12 @@ export const RouterPage = () => {
   const [policyError, setPolicyError] = useState<string | null>(null)
   const host = useRef<HTMLDivElement | null>(null)
   const lastGood = useRef<Partial<Record<EvidenceTab, EvidencePagePayload>>>({})
-  const probeWanted = useRef(false)
 
   useEffect(() => {
     if (tab === "overview") return
     const controller = new AbortController()
-    const probe = tab === "engine" && probeWanted.current === true
-    probeWanted.current = false
     setView({ status: "loading" })
-    fetchEvidence(tab, { signal: controller.signal, probe })
+    fetchEvidence(tab, { signal: controller.signal })
       .then((result) => {
         if (controller.signal.aborted) return
         if (!result.ok) {
@@ -328,6 +326,16 @@ export const RouterPage = () => {
   }, [])
 
   const retry = () => setRevision((value) => value + 1)
+
+  // The Engine page fires a typed event when a save or probe settles; the shell
+  // refetches evidence then, instead of guessing with a timer.
+  useEffect(() => {
+    const onEngineRefresh = () => setRevision((value) => value + 1)
+    const globalWindow = globalThis.window
+    globalWindow?.addEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh)
+    return () => globalWindow?.removeEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh)
+  }, [])
+
   const onClick = (event: { target: EventTarget | null }) => {
     const target = event.target as HTMLElement | null
     if (target === null) return
@@ -341,19 +349,6 @@ export const RouterPage = () => {
     if (target.closest("[data-router-open-engine]") !== null) {
       setTab("engine")
       retry()
-      return
-    }
-    if (target.closest("[data-router-probe]") !== null) {
-      probeWanted.current = true
-      retry()
-      return
-    }
-    if (target.closest("[data-router-save]") !== null) {
-      // The Engine page owns endpoint/key in its model and sends them via its
-      // own Command; the shell refetches evidence after the write settles.
-      // Save completion is observed through the page's own saved/pending state,
-      // so the shell only needs a short settle delay, then a refetch.
-      setTimeout(retry, 500)
       return
     }
   }

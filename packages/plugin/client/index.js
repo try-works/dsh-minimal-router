@@ -48222,10 +48222,19 @@ var EnginePageMessage = UiSchema_exports.TaggedEnum({
   UpdatedKey: { key: Schema_exports.String },
   RequestedSave: {},
   RequestedProbe: {},
-  SaveSucceeded: { saved: Schema_exports.Boolean },
+  SaveSucceeded: {},
   SaveFailed: { message: Schema_exports.String },
-  ProbeStarted: {}
+  ProbeSucceeded: { status: Schema_exports.Number, latencyMs: Schema_exports.Number },
+  ProbeFailed: { message: Schema_exports.String }
 });
+var ENGINE_REFRESH_EVENT = "router:engine-refresh";
+var announceEngineRefresh = () => {
+  try {
+    const target = globalThis;
+    if (target.CustomEvent !== void 0) target.dispatchEvent?.(new target.CustomEvent(ENGINE_REFRESH_EVENT));
+  } catch {
+  }
+};
 var serializeKey = (value3) => {
   if (value3 === null || value3 === void 0) return "";
   if (typeof value3 === "string") return value3;
@@ -48263,7 +48272,8 @@ var EngineSave = Command_exports.make(
         }
         return EnginePageMessage.SaveFailed({ message });
       }
-      return EnginePageMessage.SaveSucceeded({ saved: true });
+      announceEngineRefresh();
+      return EnginePageMessage.SaveSucceeded();
     })()
   ).pipe(
     Effect_exports.orElseSucceed(() => EnginePageMessage.SaveFailed({ message: "Could not reach the router host." }))
@@ -48272,7 +48282,37 @@ var EngineSave = Command_exports.make(
 var EngineProbe = Command_exports.make(
   "EngineProbe",
   { args: {} },
-  () => Effect_exports.succeed(EnginePageMessage.ProbeStarted())
+  () => Effect_exports.tryPromise(
+    () => (async () => {
+      let response;
+      try {
+        response = await fetch("/api/router/engine?probe=1", {
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { accept: "application/json" }
+        });
+      } catch {
+        return EnginePageMessage.ProbeFailed({ message: "Could not reach the router host." });
+      }
+      let body = null;
+      try {
+        body = await response.json();
+      } catch {
+      }
+      const health = body?.health ?? {};
+      if (!response.ok || health.status !== "healthy") {
+        const message = typeof health.message === "string" ? health.message : "Probe failed (status " + response.status + ")";
+        return EnginePageMessage.ProbeFailed({ message });
+      }
+      announceEngineRefresh();
+      return EnginePageMessage.ProbeSucceeded({
+        status: typeof health.httpStatus === "number" ? health.httpStatus : response.status,
+        latencyMs: typeof health.latencyMs === "number" ? health.latencyMs : 0
+      });
+    })()
+  ).pipe(
+    Effect_exports.orElseSucceed(() => EnginePageMessage.ProbeFailed({ message: "Could not reach the router host." }))
+  )
 );
 var EnginePage = Html_exports.component({
   name: "EnginePage",
@@ -48295,10 +48335,11 @@ var EnginePage = Html_exports.component({
         apiKey: serializeKey($.model.keyDraft)
       })
     ),
-    RequestedProbe: ($) => $.evolve({ pending: true }).run(EngineProbe.make({})),
-    SaveSucceeded: ($, { saved }) => $.evolve({ pending: false, saveError: saved ? null : "Save failed." }),
+    RequestedProbe: ($) => $.model.pending ? $.model : $.evolve({ pending: true, saveError: null }).run(EngineProbe.make({})),
+    SaveSucceeded: ($) => $.evolve({ pending: false, saveError: null }),
     SaveFailed: ($, { message }) => $.evolve({ pending: false, saveError: message }),
-    ProbeStarted: ($) => $.evolve({ pending: false })
+    ProbeSucceeded: ($) => $.evolve({ pending: false, saveError: null }),
+    ProbeFailed: ($, { message }) => $.evolve({ pending: false, saveError: message })
   },
   view: (h3, model) => {
     const { payload } = h3.props;
@@ -48346,8 +48387,8 @@ var EnginePage = Html_exports.component({
             )
           ),
           h3.div.class("router-test-row").children(
-            h3.button.class("router-button").attr("type", "button").attr("data-router-probe", "").on("click", EnginePageMessage.RequestedProbe()).children("Test connection"),
-            h3.button.class("router-button").attr("type", "button").attr("data-variant", "primary").attr("data-router-save", "").on("click", EnginePageMessage.RequestedSave()).children(model.pending ? "Saving\u2026" : "Save"),
+            h3.button.class("router-button").attr("type", "button").on("click", EnginePageMessage.RequestedProbe()).children("Test connection"),
+            h3.button.class("router-button").attr("type", "button").attr("data-variant", "primary").on("click", EnginePageMessage.RequestedSave()).children(model.pending ? "Saving\u2026" : "Save"),
             h3.span.class("router-test-result").children(
               healthy ? `200 \xB7 ${tested}` : payload.health.status === "unreachable" ? `failed \xB7 ${payload.health.message ?? "unreachable"}` : "not tested"
             )
@@ -48487,14 +48528,11 @@ var RouterPage = () => {
   const [policyError, setPolicyError] = (0, import_react2.useState)(null);
   const host = (0, import_react2.useRef)(null);
   const lastGood = (0, import_react2.useRef)({});
-  const probeWanted = (0, import_react2.useRef)(false);
   (0, import_react2.useEffect)(() => {
     if (tab === "overview") return;
     const controller = new AbortController();
-    const probe = tab === "engine" && probeWanted.current === true;
-    probeWanted.current = false;
     setView({ status: "loading" });
-    fetchEvidence(tab, { signal: controller.signal, probe }).then((result3) => {
+    fetchEvidence(tab, { signal: controller.signal }).then((result3) => {
       if (controller.signal.aborted) return;
       if (!result3.ok) {
         if (result3.status === null) {
@@ -48634,6 +48672,12 @@ var RouterPage = () => {
     return () => globalWindow?.removeEventListener("keydown", onKeyDown);
   }, []);
   const retry4 = () => setRevision((value3) => value3 + 1);
+  (0, import_react2.useEffect)(() => {
+    const onEngineRefresh = () => setRevision((value3) => value3 + 1);
+    const globalWindow = globalThis.window;
+    globalWindow?.addEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh);
+    return () => globalWindow?.removeEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh);
+  }, []);
   const onClick = (event) => {
     const target = event.target;
     if (target === null) return;
@@ -48647,15 +48691,6 @@ var RouterPage = () => {
     if (target.closest("[data-router-open-engine]") !== null) {
       setTab("engine");
       retry4();
-      return;
-    }
-    if (target.closest("[data-router-probe]") !== null) {
-      probeWanted.current = true;
-      retry4();
-      return;
-    }
-    if (target.closest("[data-router-save]") !== null) {
-      setTimeout(retry4, 500);
       return;
     }
   };
