@@ -48624,6 +48624,7 @@ var AutoRoutingItem = (props) => {
         cache: "no-store",
         headers: { accept: "application/json" }
       }).then((response) => response.json()).then((data) => {
+        if (typeof data.enabled === "boolean") setEnabled(data.enabled);
         if (typeof data.currentModel === "string") setMainModel(data.currentModel);
       }).catch(() => {
       });

@@ -292,7 +292,10 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
         headers: { accept: "application/json" }
       })
         .then((response) => response.json())
-        .then((data: { currentModel?: string | null }) => {
+        .then((data: { enabled?: boolean; currentModel?: string | null }) => {
+          // The server is the source of truth: after a restart or a stale
+          // render the persisted toggle state must win over local state.
+          if (typeof data.enabled === "boolean") setEnabled(data.enabled)
           if (typeof data.currentModel === "string") setMainModel(data.currentModel)
         })
         .catch(() => {})
