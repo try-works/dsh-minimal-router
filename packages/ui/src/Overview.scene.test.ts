@@ -19,17 +19,34 @@ Object.assign(globalThis, {
 
 test("scene: opens the scope select list and commits a choice", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy })
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null })
     s.expect(Locator.tag("ui-select")).toExist()
       .fireElement(ScopeSelect, Locator.tag("ui-select"), "valuechange", { value: "remoteOnly" })
     assert.ok(s)
   })))
 })
 
+test("scene: headroom and recent decisions come from the overview payload", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const overview = {
+      headroom: { used: 1, atFloor: 2, engineMax: 8 },
+      recent: [
+        { at: "2026-11-28T01:00:00.000Z", requestId: "session-1:1", decision: "local", gate: "floor", model: "q4" }
+      ],
+      staleAt: null
+    }
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview })
+    s.expect(Locator.text("1 of 2 slots used · engine max 8")).toExist()
+    s.expect(Locator.text("session-1:1")).toExist()
+    s.expect(Locator.text("local · q4 · floor")).toExist()
+    s.expect(Locator.text("LIVE")).toExist()
+  })))
+})
+
 test("scene: the floor bar follows the policy floor", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const policy = { ...fixturePolicy, floorTps: 30 }
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: policy })
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: policy, overview: null })
     s.expect(Locator.text("30 TPS FLOOR")).toExist()
     s.expect(Locator.text("above 30 tps requests stay local — anything slower escalates to remote")).toExist()
   })))
@@ -37,7 +54,7 @@ test("scene: the floor bar follows the policy floor", async () => {
 
 test("scene: the chip is a labelled select trigger", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy })
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null })
     s.expect(Locator.tag("ui-select")).toExist()
   })))
 })

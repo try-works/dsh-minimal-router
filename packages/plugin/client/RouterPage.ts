@@ -152,6 +152,7 @@ export const RouterPage = () => {
   const [view, setView] = useState<View>({ status: "loading" })
   const [revision, setRevision] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [overview, setOverview] = useState<Record<string, unknown> | null>(null)
   const host = useRef<HTMLDivElement | null>(null)
   const lastGood = useRef<Partial<Record<EvidenceTab, EvidencePagePayload>>>({})
   const probeWanted = useRef(false)
@@ -190,6 +191,26 @@ export const RouterPage = () => {
   }, [tab, revision])
 
   useEffect(() => {
+    if (tab !== "overview") return
+    let cancelled = false
+    fetch("/api/router/overview", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { accept: "application/json" }
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (!cancelled) setOverview(data)
+      })
+      .catch(() => {
+        if (!cancelled) setOverview(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [tab, revision])
+
+  useEffect(() => {
     const element = host.current
     if (element === null) return
     element.replaceChildren()
@@ -202,7 +223,7 @@ export const RouterPage = () => {
     if (tab === "overview") {
       const node = element.ownerDocument.createElement("div")
       element.append(node)
-      mounted.push(mountRouter(node))
+      mounted.push(mountRouter(node, overview))
     } else if (view.status === "ready") {
       const notice = noticeFor(tab, view.payload, view.surface)
       if (notice !== null) mount(EvidenceNotice, notice)
@@ -228,7 +249,7 @@ export const RouterPage = () => {
       element.replaceChildren()
       for (const entry of mounted) void entry.dispose()
     }
-  }, [tab, view, revision])
+  }, [tab, view, revision, overview])
 
   useEffect(() => {
     if (!settingsOpen) return

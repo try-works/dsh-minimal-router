@@ -79,15 +79,35 @@ export const OverviewMessage = UiSchema.TaggedEnum({
   CommittedScope: { scope: ScopeSchema },
 })
 
+const OverviewViewSchema = Schema.NullOr(
+  Schema.Struct({
+    headroom: Schema.Struct({
+      used: Schema.NullOr(Schema.Number),
+      atFloor: Schema.NullOr(Schema.Number),
+      engineMax: Schema.NullOr(Schema.Number)
+    }),
+    recent: Schema.Array(
+      Schema.Struct({
+        at: Schema.String,
+        requestId: Schema.String,
+        decision: Schema.String,
+        gate: Schema.NullOr(Schema.String),
+        model: Schema.String
+      })
+    ),
+    staleAt: Schema.NullOr(Schema.String)
+  })
+)
+
 const OverviewDef = Html.component({
   name: "Overview",
-  props: Schema.Struct({ initialPolicy: PolicySchema }),
-  model: Schema.Struct({ policy: PolicySchema }),
+  props: Schema.Struct({ initialPolicy: PolicySchema, overview: OverviewViewSchema }),
+  model: Schema.Struct({ policy: PolicySchema, overview: OverviewViewSchema }),
   message: OverviewMessage
 })
 
 export const Overview = OverviewDef.make({
-  init: ({ props }) => ({ policy: props.initialPolicy }),
+  init: ({ props }) => ({ policy: props.initialPolicy, overview: props.overview }),
   update: {
     CommittedScope: ($, { scope }) =>
       $.evolve({ policy: { ...$.model.policy, subagentScope: scope, rev: $.model.policy.rev + 1 } })
@@ -101,8 +121,22 @@ export const Overview = OverviewDef.make({
     }
     const floorTps = model.policy.floorTps
     const floorLeft = Math.min(100, Math.max(0, floorTps)) + "%"
+    const overview = model.overview
+    const headroom = overview === null ? null : overview.headroom
+    const recent = overview === null ? [] : overview.recent
     return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
       h.el("style").children(ScopeStyle),
+      h.div
+        .style({
+          display: "flex",
+          alignItems: "center",
+          gap: "8px",
+          margin: "0 0 14px",
+          fontFamily: "Geist Mono, monospace",
+          fontSize: "10px",
+          color: "#888888"
+        })
+        .children(overview !== null && overview.staleAt !== null ? "STALE · showing last known" : "LIVE"),
       ...[...statements.values()].map((parts) =>
         h.div.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
           ...parts.map((fragment) => {
@@ -161,24 +195,62 @@ export const Overview = OverviewDef.make({
       ),
       h.div.style({ margin: "0 0 24px", fontFamily: "Geist Mono, monospace", fontSize: "10px", color: "#888888", maxWidth: "840px" }).children("at " + floorTps + " tps · a longer context lowers the ceiling"),
       h.div.style({ display: "flex", alignItems: "center", gap: "14px", margin: "0 0 10px", maxWidth: "840px" }).children(
-        ...[1, 2, 3].map((n) =>
-          h.div.style({ width: "30px", height: "4px", borderRadius: "1px", background: n === 3 ? "#E3E3E1" : "#111111" }).children()
-        ),
-        h.span.style({ fontSize: "12px", color: "#555555" }).children("2 of 3 slots open · one more subagent stays local at this context")
+        ...(headroom === null
+          ? []
+          : Array.from({ length: Math.min(5, Math.max(1, headroom.atFloor ?? 1)) }, (_, index) =>
+              h.div
+                .style({
+                  width: "30px",
+                  height: "4px",
+                  borderRadius: "1px",
+                  background: index < (headroom.used ?? 0) ? "#111111" : "#E3E3E1"
+                })
+                .children()
+            )),
+        h.span.style({ fontSize: "12px", color: "#555555" }).children(
+          headroom === null
+            ? "headroom unavailable"
+            : (headroom.used ?? 0) +
+                " of " +
+                (headroom.atFloor === null ? "—" : headroom.atFloor) +
+                " slots used · engine max " +
+                (headroom.engineMax === null ? "—" : headroom.engineMax)
+        )
       ),
       h.div.style({ borderTop: "1px solid #E3E3E1", margin: "20px 0 0" }).children(),
-      ...[
-        ["14:32", "Refactor auth tests", "local · 62 tps"],
-        ["14:31", "Summarise incident 2481", "remote · deepseek 4.1 flash"],
-        ["14:29", "Pricing comparison draft", "remote · escalated at 33 tps"],
-        ["14:27", "Advisory: schema review", "advisory · gpt 6.1 sol"]
-      ].map(([time, task, result]) =>
-        h.div.style({ display: "flex", alignItems: "center", gap: "12px", borderTop: "1px solid #F0F0EE", padding: "8px 0", fontSize: "12px", maxWidth: "840px" }).children(
-          h.span.style({ width: "44px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children(time),
-          h.span.style({ flex: "1", color: "#111111" }).children(task),
-          h.span.style({ color: "#888888", fontFamily: "Geist Mono, monospace" }).children(result)
-        )
-      )
+      ...(recent.length === 0
+        ? [
+            h.div
+              .style({
+                borderTop: "1px solid #F0F0EE",
+                padding: "8px 0",
+                fontSize: "12px",
+                color: "#888888",
+                maxWidth: "840px"
+              })
+              .children("No calls yet")
+          ]
+        : recent.map((row) =>
+            h.div
+              .style({
+                display: "flex",
+                alignItems: "center",
+                gap: "12px",
+                borderTop: "1px solid #F0F0EE",
+                padding: "8px 0",
+                fontSize: "12px",
+                maxWidth: "840px"
+              })
+              .children(
+                h.span.style({ width: "44px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children(
+                  row.at.length >= 16 ? row.at.slice(11, 16) : row.at
+                ),
+                h.span.style({ flex: "1", color: "#111111" }).children(row.requestId),
+                h.span.style({ color: "#888888", fontFamily: "Geist Mono, monospace" }).children(
+                  row.decision + " · " + row.model + (row.gate === null ? "" : " · " + row.gate)
+                )
+              )
+          ))
     )
   }
 })

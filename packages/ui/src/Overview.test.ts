@@ -7,7 +7,7 @@ import { fixturePolicy } from "../../domain/src/policy.ts"
 
 test("story: five statements and one editable scope chip", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy })
+    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null })
     assert.match(sentence(s.model.policy), /Subagents can use local and remote models\./)
     s.send(OverviewMessage.CommittedScope({ scope: "remoteOnly" }))
     assert.match(sentence(s.model.policy), /Subagents can use remote models only\./)

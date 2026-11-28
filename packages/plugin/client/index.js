@@ -45924,14 +45924,33 @@ var ScopeSelect = Html_exports.customElement({
 var OverviewMessage = UiSchema_exports.TaggedEnum({
   CommittedScope: { scope: ScopeSchema }
 });
+var OverviewViewSchema = Schema_exports.NullOr(
+  Schema_exports.Struct({
+    headroom: Schema_exports.Struct({
+      used: Schema_exports.NullOr(Schema_exports.Number),
+      atFloor: Schema_exports.NullOr(Schema_exports.Number),
+      engineMax: Schema_exports.NullOr(Schema_exports.Number)
+    }),
+    recent: Schema_exports.Array(
+      Schema_exports.Struct({
+        at: Schema_exports.String,
+        requestId: Schema_exports.String,
+        decision: Schema_exports.String,
+        gate: Schema_exports.NullOr(Schema_exports.String),
+        model: Schema_exports.String
+      })
+    ),
+    staleAt: Schema_exports.NullOr(Schema_exports.String)
+  })
+);
 var OverviewDef = Html_exports.component({
   name: "Overview",
-  props: Schema_exports.Struct({ initialPolicy: PolicySchema }),
-  model: Schema_exports.Struct({ policy: PolicySchema }),
+  props: Schema_exports.Struct({ initialPolicy: PolicySchema, overview: OverviewViewSchema }),
+  model: Schema_exports.Struct({ policy: PolicySchema, overview: OverviewViewSchema }),
   message: OverviewMessage
 });
 var Overview = OverviewDef.make({
-  init: ({ props }) => ({ policy: props.initialPolicy }),
+  init: ({ props }) => ({ policy: props.initialPolicy, overview: props.overview }),
   update: {
     CommittedScope: ($, { scope: scope3 }) => $.evolve({ policy: { ...$.model.policy, subagentScope: scope3, rev: $.model.policy.rev + 1 } })
   },
@@ -45944,8 +45963,20 @@ var Overview = OverviewDef.make({
     }
     const floorTps = model.policy.floorTps;
     const floorLeft = Math.min(100, Math.max(0, floorTps)) + "%";
+    const overview = model.overview;
+    const headroom = overview === null ? null : overview.headroom;
+    const recent = overview === null ? [] : overview.recent;
     return h3.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
       h3.el("style").children(ScopeStyle),
+      h3.div.style({
+        display: "flex",
+        alignItems: "center",
+        gap: "8px",
+        margin: "0 0 14px",
+        fontFamily: "Geist Mono, monospace",
+        fontSize: "10px",
+        color: "#888888"
+      }).children(overview !== null && overview.staleAt !== null ? "STALE \xB7 showing last known" : "LIVE"),
       ...[...statements.values()].map(
         (parts2) => h3.div.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
           ...parts2.map((fragment) => {
@@ -45995,22 +46026,45 @@ var Overview = OverviewDef.make({
       ),
       h3.div.style({ margin: "0 0 24px", fontFamily: "Geist Mono, monospace", fontSize: "10px", color: "#888888", maxWidth: "840px" }).children("at " + floorTps + " tps \xB7 a longer context lowers the ceiling"),
       h3.div.style({ display: "flex", alignItems: "center", gap: "14px", margin: "0 0 10px", maxWidth: "840px" }).children(
-        ...[1, 2, 3].map(
-          (n) => h3.div.style({ width: "30px", height: "4px", borderRadius: "1px", background: n === 3 ? "#E3E3E1" : "#111111" }).children()
+        ...headroom === null ? [] : Array.from(
+          { length: Math.min(5, Math.max(1, headroom.atFloor ?? 1)) },
+          (_, index2) => h3.div.style({
+            width: "30px",
+            height: "4px",
+            borderRadius: "1px",
+            background: index2 < (headroom.used ?? 0) ? "#111111" : "#E3E3E1"
+          }).children()
         ),
-        h3.span.style({ fontSize: "12px", color: "#555555" }).children("2 of 3 slots open \xB7 one more subagent stays local at this context")
+        h3.span.style({ fontSize: "12px", color: "#555555" }).children(
+          headroom === null ? "headroom unavailable" : (headroom.used ?? 0) + " of " + (headroom.atFloor === null ? "\u2014" : headroom.atFloor) + " slots used \xB7 engine max " + (headroom.engineMax === null ? "\u2014" : headroom.engineMax)
+        )
       ),
       h3.div.style({ borderTop: "1px solid #E3E3E1", margin: "20px 0 0" }).children(),
-      ...[
-        ["14:32", "Refactor auth tests", "local \xB7 62 tps"],
-        ["14:31", "Summarise incident 2481", "remote \xB7 deepseek 4.1 flash"],
-        ["14:29", "Pricing comparison draft", "remote \xB7 escalated at 33 tps"],
-        ["14:27", "Advisory: schema review", "advisory \xB7 gpt 6.1 sol"]
-      ].map(
-        ([time, task, result3]) => h3.div.style({ display: "flex", alignItems: "center", gap: "12px", borderTop: "1px solid #F0F0EE", padding: "8px 0", fontSize: "12px", maxWidth: "840px" }).children(
-          h3.span.style({ width: "44px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children(time),
-          h3.span.style({ flex: "1", color: "#111111" }).children(task),
-          h3.span.style({ color: "#888888", fontFamily: "Geist Mono, monospace" }).children(result3)
+      ...recent.length === 0 ? [
+        h3.div.style({
+          borderTop: "1px solid #F0F0EE",
+          padding: "8px 0",
+          fontSize: "12px",
+          color: "#888888",
+          maxWidth: "840px"
+        }).children("No calls yet")
+      ] : recent.map(
+        (row) => h3.div.style({
+          display: "flex",
+          alignItems: "center",
+          gap: "12px",
+          borderTop: "1px solid #F0F0EE",
+          padding: "8px 0",
+          fontSize: "12px",
+          maxWidth: "840px"
+        }).children(
+          h3.span.style({ width: "44px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children(
+            row.at.length >= 16 ? row.at.slice(11, 16) : row.at
+          ),
+          h3.span.style({ flex: "1", color: "#111111" }).children(row.requestId),
+          h3.span.style({ color: "#888888", fontFamily: "Geist Mono, monospace" }).children(
+            row.decision + " \xB7 " + row.model + (row.gate === null ? "" : " \xB7 " + row.gate)
+          )
         )
       )
     );
@@ -46034,7 +46088,7 @@ var mountEffectPage = (component2, props, container) => {
     }
   };
 };
-var mountRouter = (container) => mountEffectPage(Overview, { initialPolicy: fixturePolicy }, container);
+var mountRouter = (container, overview = null) => mountEffectPage(Overview, { initialPolicy: overview?.policy ?? fixturePolicy, overview: overview ?? null }, container);
 
 // packages/domain/src/ledger.ts
 var LedgerDecisionSchema = Schema_exports.Literals(["local", "remote"]);
@@ -47588,6 +47642,7 @@ var RouterPage = () => {
   const [view2, setView] = (0, import_react2.useState)({ status: "loading" });
   const [revision, setRevision] = (0, import_react2.useState)(0);
   const [settingsOpen, setSettingsOpen] = (0, import_react2.useState)(false);
+  const [overview, setOverview] = (0, import_react2.useState)(null);
   const host = (0, import_react2.useRef)(null);
   const lastGood = (0, import_react2.useRef)({});
   const probeWanted = (0, import_react2.useRef)(false);
@@ -47622,6 +47677,22 @@ var RouterPage = () => {
     return () => controller.abort();
   }, [tab, revision]);
   (0, import_react2.useEffect)(() => {
+    if (tab !== "overview") return;
+    let cancelled = false;
+    fetch("/api/router/overview", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { accept: "application/json" }
+    }).then((response) => response.json()).then((data) => {
+      if (!cancelled) setOverview(data);
+    }).catch(() => {
+      if (!cancelled) setOverview(null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, revision]);
+  (0, import_react2.useEffect)(() => {
     const element2 = host.current;
     if (element2 === null) return;
     element2.replaceChildren();
@@ -47634,7 +47705,7 @@ var RouterPage = () => {
     if (tab === "overview") {
       const node = element2.ownerDocument.createElement("div");
       element2.append(node);
-      mounted.push(mountRouter(node));
+      mounted.push(mountRouter(node, overview));
     } else if (view2.status === "ready") {
       const notice = noticeFor(tab, view2.payload, view2.surface);
       if (notice !== null) mount3(EvidenceNotice, notice);
@@ -47660,7 +47731,7 @@ var RouterPage = () => {
       element2.replaceChildren();
       for (const entry of mounted) void entry.dispose();
     };
-  }, [tab, view2, revision]);
+  }, [tab, view2, revision, overview]);
   (0, import_react2.useEffect)(() => {
     if (!settingsOpen) return;
     const onKeyDown = (event) => {
