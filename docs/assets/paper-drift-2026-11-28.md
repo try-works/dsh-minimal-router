@@ -49,3 +49,9 @@ Canonical pages p-2-0 / p-4-0 were not touched.
 - T1 Ready 1 (T-015 Run 10), In progress 0, Review 0, Done 12.
 - All runs/*/run.json validate with scripts/run-state.mjs.
 
+
+## Remaining placeholder sweep (runs 08/09)
+- p-J-0: MFT-0, MH0-0, MI2-0, MCN-0, M91-0 replaced template text with Run 08 values.
+- p-K-0: MUY-0, MW5-0, MX7-0, MRS-0 replaced with Run 09 values.
+- Sweep after fix: zero "NN-slug"/"T-###" placeholders on p-B-0..p-L-0.
+
