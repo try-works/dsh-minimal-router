@@ -6,7 +6,7 @@
   "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T01:38:58.891435+00:00",
+  "updated": "2026-11-28T01:41:38.826036+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -147,15 +147,17 @@
         ]
       },
       "implementation": [
-        "packages/plugin/lib/evidence.js (planned)"
+        "packages/plugin/lib/evidence.js (GET/PUT /api/router/settings with If-Match/409)",
+        "packages/plugin/lib/index.js (settings state + save)",
+        "packages/plugin/client/index.ts (Settings page without policy writes)"
       ],
       "tests": [
-        "spec-compliance tests (planned)"
+        "packages/plugin/lib/evidence.test.js (GET/PUT/409/invalid)"
       ],
       "reviews": [
         "REV-08-01"
       ],
-      "status": "uncovered"
+      "status": "partial"
     },
     {
       "id": "R-08-03",
@@ -419,8 +421,8 @@
           "text": "S1 Overview endpoint",
           "status": "done",
           "evidence": [
-            "commit b1276c1",
-            "evidence.test.js 30/30"
+            "b1276c1",
+            "66e843b"
           ]
         },
         {
@@ -430,8 +432,12 @@
         },
         {
           "id": "S3-3",
-          "text": "S5 Settings endpoint+page",
-          "status": "pending"
+          "text": "S5 settings endpoint + page",
+          "status": "done",
+          "evidence": [
+            "2f4c27c",
+            "live probe 52171"
+          ]
         },
         {
           "id": "S3-4",
@@ -517,6 +523,16 @@
       "id": "E-08-03",
       "kind": "commit",
       "value": "66e843b feat(overview): engineMax from global-settings; 222/222 tests"
+    },
+    {
+      "id": "E-08-04",
+      "kind": "commit",
+      "value": "2f4c27c feat(settings): S5 endpoint + page (224/224 tests)"
+    },
+    {
+      "id": "E-08-05",
+      "kind": "live",
+      "value": "instance 52171: overview returns policy/floor/headroom/ctx/recent/stale with ETag, 304 on If-None-Match; settings GET version 1; PUT pollSeconds 5/advisory true -> version 2; stale If-Match -> 409"
     }
   ],
   "notes": [
