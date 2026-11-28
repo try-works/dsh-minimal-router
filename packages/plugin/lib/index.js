@@ -135,15 +135,24 @@ export function apply(ctx, config = {}) {
   const engineAdapter = createEngineAdapter({ getConnection: () => connection })
   // Own only the engine route; a pinned profile provider stays DSH-owned.
   let engineRegistered = false
-  try {
-    if (typeof ctx.llm?.registerAdapter === "function") {
-      ctx.llm.registerAdapter(["engine"], engineAdapter)
+  if (typeof ctx.llm?.registerAdapter === "function") {
+    // Register the engine transport under its own id and the legacy local id.
+    // Persisted subagent model selections may still name provider "omlx", and
+    // without an adapter those turns fail with "no adapter registered".
+    try {
+      ctx.llm.registerAdapter(["engine", "omlx"], engineAdapter)
       engineRegistered = true
-    }
-  } catch (error) {
-    // A second plugin instance may already own the route; never crash the host.
-    if (typeof ctx.logger?.warn === "function") {
-      ctx.logger.warn("router: engine provider not registered: " + (error?.message ?? String(error)))
+    } catch {
+      // A real omlx provider may already exist; keep the engine route alone.
+      try {
+        ctx.llm.registerAdapter(["engine"], engineAdapter)
+        engineRegistered = true
+      } catch (error) {
+        // A second plugin instance may already own the route; never crash the host.
+        if (typeof ctx.logger?.warn === "function") {
+          ctx.logger.warn("router: engine provider not registered: " + (error?.message ?? String(error)))
+        }
+      }
     }
   }
   // Registered before the first catalog read so "engine" is a known provider.

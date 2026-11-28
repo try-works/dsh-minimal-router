@@ -141,7 +141,7 @@ test("host plugin: registers the engine provider adapter", () => {
   applyPlugin(ctx, {})
 
   assert.equal(adapters.length, 1)
-  assert.deepEqual(adapters[0].providers, ["engine"])
+  assert.deepEqual(adapters[0].providers, ["engine", "omlx"])
   const adapter = adapters[0].adapter
   assert.deepEqual(adapter.providerInfo("engine"), { id: "engine", name: "Engine" })
   assert.equal(typeof adapter.listModels, "function")
