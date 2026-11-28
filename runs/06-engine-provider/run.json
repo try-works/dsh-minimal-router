@@ -3,10 +3,10 @@
   "specVersion": 3,
   "run": "06-engine-provider",
   "title": "Engine provider \u2014 dynamic models and proxied transport",
-  "status": "review",
+  "status": "done",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T00:04:34.026215+00:00",
+  "updated": "2026-11-28T00:42:49.326185+00:00",
   "goal": "goal-43a7a315-bd6c-4db6-9f71-2ce8c8632c2d",
   "paper": {
     "pageId": "p-H-0",
@@ -18,7 +18,14 @@
       "R1b": "LB6-0",
       "R2c": "LB7-0",
       "R6b": "LB8-0",
-      "R7": "LB9-0"
+      "R7": "LB9-0",
+      "R1c": "LDT-0",
+      "R1s": "LDU-0",
+      "R2d": "LDV-0",
+      "R5": "LDW-0",
+      "R7c": "LDX-0",
+      "R7d": "LDY-0",
+      "R8": "LDZ-0"
     }
   },
   "acceptance": [
@@ -332,17 +339,23 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
           "text": "Independent re-review after repairs",
-          "status": "in_progress"
+          "status": "done",
+          "evidence": [
+            "REV-06-03 approve (5a52207)"
+          ]
         },
         {
           "id": "S7-2",
-          "text": "Erik approval (not yet)",
-          "status": "pending"
+          "text": "Erik approval",
+          "status": "done",
+          "evidence": [
+            "Erik approval 2026-11-28"
+          ]
         }
       ]
     }
@@ -436,7 +449,9 @@
     }
   ],
   "review": {
-    "userApproval": "pending"
+    "userApproval": "approved",
+    "approvedAt": "2026-11-28",
+    "approvedBy": "Erik"
   },
   "verification": {
     "subagent": "run6-verifier (separate instance)",
@@ -459,7 +474,53 @@
     ]
   },
   "closeout": {
-    "status": "pending"
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28",
+    "receipt": {
+      "by": "Erik",
+      "at": "2026-11-28",
+      "channel": "explicit session approval",
+      "scope": "Run 06 06-engine-provider"
+    },
+    "summary": "Engine provider shipped: the plugin owns provider engine (dynamic listModels from the engine, proxied chat-completions transport) so connecting an engine makes its served models routable with no provider or model configuration. Independent reviewer approved (REV-06-03); Erik approved with SC-06-01..03 accepted.",
+    "boards": {
+      "page": "p-H-0",
+      "R1": "L9J-0",
+      "R1a": "LB5-0",
+      "R1b": "LB6-0",
+      "R1c": "LDT-0",
+      "R1s": "LDU-0",
+      "R2c": "LB7-0",
+      "R2d": "LDV-0",
+      "R5": "LDW-0",
+      "R6b": "LB8-0",
+      "R7": "LB9-0",
+      "R7c": "LDX-0",
+      "R7d": "LDY-0",
+      "R8": "LDZ-0",
+      "T1": "LA9-0"
+    },
+    "sync": [
+      "run.json status done",
+      "T1 card done",
+      "R8 closeout written",
+      "canonical p-3-0/p-G-0 update proposed (Erik-owned)"
+    ],
+    "evidence": [
+      "217/217 tests",
+      "adapter 14/14",
+      "separate instance catalogOk true, 7 models",
+      "live q4 stream ok"
+    ],
+    "followUps": [
+      "SSE streaming UX",
+      "pinned-absent startup race",
+      "catalog fetch timeout",
+      "degenerate tool_calls edge",
+      "engine context-window metadata",
+      "desktop routed live check"
+    ]
   },
   "evidence": [
     {
@@ -508,19 +569,19 @@
       "id": "SC-06-01",
       "cut": "Non-streaming transport (stream:false buffering)",
       "reason": "Unary chat-completions is sufficient for routing correctness; SSE streaming is a UX follow-up",
-      "approver": "lead (pre-approval); Erik approval pending"
+      "approver": "Erik (approved 2026-11-28)"
     },
     {
       "id": "SC-06-02",
       "cut": "Routed end-to-end subagent turn inside a separate instance",
       "reason": "Separate-instance probe verifies provider registration and catalog; a live routed session turn is exercised on the desktop after restart",
-      "approver": "lead (pre-approval); Erik approval pending"
+      "approver": "Erik (approved 2026-11-28)"
     },
     {
       "id": "SC-06-03",
       "cut": "No DSH attribution user-agent header on engine HTTP requests",
       "reason": "The adapter cannot import the private attribution module; the deviation is deliberate and documented",
-      "approver": "lead (pre-approval); Erik approval pending"
+      "approver": "Erik (approved 2026-11-28)"
     }
   ]
 }
