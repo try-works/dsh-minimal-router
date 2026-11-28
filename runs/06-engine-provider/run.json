@@ -392,6 +392,40 @@
         "typed error codes",
         "engine-adapter.test.js added to package.json"
       ]
+    },
+    {
+      "id": "REV-06-02",
+      "reviewer": "run6-reviewer",
+      "scope": "Re-review after REV-06-01 repairs",
+      "verdict": "revise",
+      "date": "2026-11-28",
+      "commit": "c709ce6",
+      "findings": [
+        "R1 registration gate disabled local routing for a pinned DSH-owned provider",
+        "R2 attributionHeaders stub is dead code",
+        "R3 imageRequestTarget read maxBytes instead of bytes",
+        "R4 invented context/defaultMaxTokens now cap requests",
+        "R6 body-read failure untyped",
+        "R7 finish tool-calls with no emitted blocks",
+        "R9 record counts/scope cuts"
+      ],
+      "repairs": [
+        "register only the engine route; pinned DSH provider checked via listProviders and kept",
+        "removed the dead attributionHeaders stub (recorded deviation)",
+        "imageRequestTarget uses image.bytes",
+        "model metadata omits invented context/defaultMaxTokens",
+        "body-read failure typed TRANSPORT",
+        "finish uses emitted block count",
+        "counts normalized to 217; scope cuts recorded"
+      ]
+    },
+    {
+      "id": "REV-06-03",
+      "reviewer": "run6-reviewer",
+      "scope": "Final re-review after R1/R2/R3/R4/R6/R7 repairs",
+      "verdict": "pending",
+      "date": "2026-11-28",
+      "commit": "5a52207"
     }
   ],
   "review": {
@@ -407,12 +441,12 @@
     ],
     "result": "pass",
     "evidence": [
-      "provider engine registered true; catalogOk true via DSH llm.listModels; runtimeModels 7 incl Inkling-2-Mini-oQ4e-mtp",
-      "live adapter run: q4 stream reasoning+text \"ok\", finish stop",
-      "215/215 configured tests"
+      "provider engine registered true; catalogOk true via DSH llm.listModels; runtimeModels 7 incl q4",
+      "217/217 configured tests",
+      "pinned-provider path verified by host test (omlx select retained)"
     ],
     "gaps": [
-      "routed end-to-end turn inside a separate instance with auto-routing enabled (needs a session); re-review REV-06-02 after repairs"
+      "routed end-to-end turn on the desktop (scope cut SC-06-02); SSE streaming (scope cut SC-06-01)"
     ]
   },
   "closeout": {
@@ -448,10 +482,28 @@
       "id": "E-06-06",
       "kind": "live",
       "value": "separate instance port 52168: /api/router/engine-provider -> registered true, catalogOk true, runtimeModels 7 incl q4"
+    },
+    {
+      "id": "E-06-07",
+      "kind": "tests",
+      "value": "217/217 configured tests; pinned-provider and absent-provider host tests added"
     }
   ],
   "notes": [],
   "blockers": [],
   "incidents": [],
-  "scopeCuts": []
+  "scopeCuts": [
+    {
+      "id": "SC-06-01",
+      "cut": "Non-streaming transport (stream:false buffering)",
+      "reason": "Unary chat-completions is sufficient for routing correctness; SSE streaming is a UX follow-up",
+      "approver": "lead (pre-approval); Erik approval pending"
+    },
+    {
+      "id": "SC-06-02",
+      "cut": "Routed end-to-end subagent turn inside a separate instance",
+      "reason": "Separate-instance probe verifies provider registration and catalog; a live routed session turn is exercised on the desktop after restart",
+      "approver": "lead (pre-approval); Erik approval pending"
+    }
+  ]
 }

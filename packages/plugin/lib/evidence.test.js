@@ -506,7 +506,7 @@ const webContext = (routes, connection) => {
   return { webCtx, labels }
 }
 
-test("host plugin: injects webServer and mounts the six exact routes", async () => {
+test("host plugin: injects webServer and mounts the eight exact routes", async () => {
   const { ctx, injected } = toolContext()
   apply(ctx, {
     telemetry: async () => snapshot(),
