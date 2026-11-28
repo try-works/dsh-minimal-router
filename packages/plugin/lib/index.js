@@ -198,7 +198,14 @@ export function apply(ctx, config = {}) {
       : snapshot.residents
     return { ...snapshot, residents }
   }
-  const engineAdapter = createEngineAdapter({ getConnection: () => connection })
+  const engineAdapter = createEngineAdapter({
+    getConnection: () => connection,
+    // Per-model capability overrides for engines that report incomplete metadata.
+    modelCapabilities:
+      config.modelCapabilities !== null && typeof config.modelCapabilities === "object"
+        ? config.modelCapabilities
+        : {}
+  })
   // Own only the engine route; a pinned profile provider stays DSH-owned.
   let engineRegistered = false
   if (typeof ctx.llm?.registerAdapter === "function") {

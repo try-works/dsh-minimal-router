@@ -187,9 +187,11 @@ const engineError = (message, code) => {
  * @param {object} options - getConnection() and optional fetch/now injection.
  * @returns {object} adapter
  */
-export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now } = {}) => {
+export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, modelCapabilities = {} } = {}) => {
   const doFetch = typeof fetchImpl === "function" ? fetchImpl : (...args) => globalThis.fetch(...args)
   let cache = { at: Number.NEGATIVE_INFINITY, base: "", models: [] }
+  // Last capability reconciliation: which sources answered, what was excluded.
+  let capabilityReport = { fetchedAt: null, sources: { models: false, admin: false }, advertised: 0, excluded: [] }
   const connectionOf = () => (typeof getConnection === "function" ? getConnection() : { endpoint: "", apiKey: "" })
 
   const authorized = () => {
@@ -235,59 +237,96 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now }
     async listModels(provider) {
       const currentBase = engineBaseUrl(connectionOf()?.endpoint)
       if (cache.base === currentBase && now() - cache.at < 5000) return cache.models
+      const { base, headers } = authorized()
+      const adminUrl = engineAdminBaseUrl(connectionOf()?.endpoint) + "/models"
+      // Read both engine surfaces: /v1/models carries model_type + max_model_len,
+      // /admin/api/models carries model_context_length and runtime flags.
+      const [modelsResult, adminResult] = await Promise.allSettled([
+        doFetch(base + "/models", { method: "GET", headers }),
+        doFetch(adminUrl, { method: "GET", headers })
+      ])
       let body
-      try {
-        const { base, headers } = authorized()
-        const response = await doFetch(base + "/models", { method: "GET", headers })
-        if (!response.ok) return cache.base === currentBase ? cache.models : []
-        body = await response.json()
-      } catch {
-        return cache.base === currentBase ? cache.models : []
+      if (modelsResult.status === "fulfilled" && modelsResult.value.ok) {
+        try {
+          body = await modelsResult.value.json()
+        } catch {
+          body = undefined
+        }
       }
-      // The engine's admin metadata carries model_context_length; DSH needs a
-      // contextWindow when it switches a session to this provider/model.
-      const contexts = new Map()
-      try {
-        const { headers: adminHeaders } = authorized()
-        const adminResponse = await doFetch(engineAdminBaseUrl(connectionOf()?.endpoint) + "/models", {
-          method: "GET",
-          headers: adminHeaders
-        })
-        if (adminResponse.ok) {
-          const adminBody = await adminResponse.json()
+      if (body === undefined) return cache.base === currentBase ? cache.models : []
+      const adminContexts = new Map()
+      let adminOk = false
+      if (adminResult.status === "fulfilled" && adminResult.value.ok) {
+        try {
+          const adminBody = await adminResult.value.json()
+          adminOk = true
           for (const entry of Array.isArray(adminBody?.models) ? adminBody.models : []) {
-            if (entry !== null && typeof entry === "object" && typeof entry.id === "string" && Number.isFinite(entry.model_context_length)) {
-              contexts.set(entry.id, entry.model_context_length)
+            if (
+              entry !== null &&
+              typeof entry === "object" &&
+              typeof entry.id === "string" &&
+              Number.isFinite(entry.model_context_length)
+            ) {
+              adminContexts.set(entry.id, entry.model_context_length)
             }
           }
-        }
-      } catch {}
+        } catch {}
+      }
       const seen = new Set()
-      const models = []
+      const entries = []
+      const excluded = []
       for (const model of Array.isArray(body?.data) ? body.data : []) {
         const id = typeof model?.id === "string" ? model.id : ""
         if (id.length === 0 || seen.has(id)) continue
         seen.add(id)
-        // oMLX reports vision capability as model_type: "vlm" and a real
-        // max_model_len; both are engine facts, not guesses.
         const modelType = typeof model.model_type === "string" ? model.model_type.toLowerCase() : ""
         const vision = ["vlm", "vision", "multimodal", "image"].some((kind) => modelType.includes(kind))
-        const contextWindow = Number.isFinite(contexts.get(id))
-          ? contexts.get(id)
-          : Number.isFinite(model.max_model_len)
-            ? model.max_model_len
+        const override = modelCapabilities !== null && typeof modelCapabilities === "object" ? modelCapabilities[id] : undefined
+        const contextWindow = Number.isFinite(override?.contextWindow)
+          ? override.contextWindow
+          : Number.isFinite(adminContexts.get(id))
+            ? adminContexts.get(id)
+            : Number.isFinite(model.max_model_len)
+              ? model.max_model_len
+              : undefined
+        const modalities = Array.isArray(override?.inputModalities)
+          ? override.inputModalities
+          : vision
+            ? ["text", "image"]
             : undefined
-        models.push({
+        entries.push({
           id,
           name: typeof model.name === "string" && model.name.length > 0 ? model.name : id,
           provider,
-          ...vision ? { inputModalities: ["text", "image"] } : {},
-          ...Number.isFinite(contextWindow) ? { context: { contextWindow } } : {}
+          ...modalities === undefined ? {} : { inputModalities: modalities },
+          ...Number.isFinite(contextWindow) ? { context: { contextWindow } } : {},
+          contextKnown: Number.isFinite(contextWindow)
         })
+      }
+      // DSH cannot switch a session to a model without a contextWindow
+      // (MODEL_SWITCH_COMPACTION_FAILED). When the engine reports context for at
+      // least one model, treat that as the contract and only advertise models
+      // that satisfy it; models with no known context are reported, not guessed.
+      const someKnown = entries.some((entry) => entry.contextKnown)
+      const models = []
+      for (const entry of entries) {
+        if (someKnown && !entry.contextKnown) {
+          excluded.push({ id: entry.id, reason: "no contextWindow from engine metadata" })
+          continue
+        }
+        const { contextKnown, ...model } = entry
+        models.push(model)
+      }
+      capabilityReport = {
+        fetchedAt: now(),
+        sources: { models: true, admin: adminOk },
+        advertised: models.length,
+        excluded
       }
       cache = { at: now(), base: currentBase, models }
       return models
     },
+    capabilitiesReport: () => ({ ...capabilityReport, sources: { ...capabilityReport.sources }, excluded: capabilityReport.excluded.slice() }),
     async resolveModel(provider, model, signal) {
       if (signal?.aborted === true) throw engineError("engine resolve aborted", "ABORTED")
       const models = await this.listModels(provider)

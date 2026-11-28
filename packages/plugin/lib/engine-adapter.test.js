@@ -232,3 +232,36 @@ test("engine adapter: model_type vlm advertises image input and max_model_len fa
   const prepared = adapter.prepareCall("engine", "Inkling-2-Mini-oQ4e-mtp")
   assert.deepEqual(prepared.model.inputModalities, ["text", "image"])
 })
+test("engine adapter: excludes models without context when the engine reports it elsewhere", async () => {
+  const { adapter } = adapterWith((url) => {
+    if (url.endsWith("/admin/api/models")) {
+      return jsonResponse({ models: [{ id: "with-ctx", model_context_length: 262144 }] })
+    }
+    return jsonResponse({
+      data: [
+        { id: "with-ctx", model_type: "vlm", max_model_len: 262144 },
+        { id: "no-ctx" }
+      ]
+    })
+  })
+  const models = await adapter.listModels("engine")
+  assert.deepEqual(models.map((model) => model.id), ["with-ctx"])
+  const report = adapter.capabilitiesReport()
+  assert.equal(report.sources.admin, true)
+  assert.deepEqual(report.excluded, [{ id: "no-ctx", reason: "no contextWindow from engine metadata" }])
+})
+
+test("engine adapter: modelCapabilities overrides win over engine metadata", async () => {
+  const adapter = createEngineAdapter({
+    getConnection: () => ({ endpoint: "http://127.0.0.1:8000", apiKey: "k" }),
+    fetchImpl: async (url) => {
+      if (url.endsWith("/admin/api/models")) return jsonResponse({ models: [{ id: "m", model_context_length: 8192 }] })
+      return jsonResponse({ data: [{ id: "m", model_type: "llm", max_model_len: 8192 }] })
+    },
+    now: () => 1000,
+    modelCapabilities: { m: { contextWindow: 262144, inputModalities: ["text", "image"] } }
+  })
+  const models = await adapter.listModels("engine")
+  assert.deepEqual(models[0].context, { contextWindow: 262144 })
+  assert.deepEqual(models[0].inputModalities, ["text", "image"])
+})
