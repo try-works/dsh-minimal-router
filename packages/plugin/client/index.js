@@ -47425,7 +47425,6 @@ var ModelsPage = Html_exports.component({
             h3.div.class("router-th").style({ flex: "1", minWidth: "0" }).children("Model"),
             h3.div.class("router-th router-state-cell").children("State"),
             h3.div.class("router-th router-role-cell").children("Role"),
-            h3.div.class("router-th router-role-cell").children("Modalities"),
             h3.div.class("router-th router-num-cell").children("Tps"),
             h3.div.class("router-th router-num-cell").children("Kv"),
             h3.div.class("router-th router-num-cell").children("Ttft"),
@@ -47436,7 +47435,9 @@ var ModelsPage = Html_exports.component({
               h3.div.class("router-cell router-model-cell").children(
                 h3.button.class("router-model-button").attr("type", "button").on("click", ModelsPageMessage.PickedModelRow({ id: row.id })).children(
                   h3.div.class("router-model-name").children(row.id),
-                  h3.div.class("router-model-sub").children(row.role),
+                  h3.div.class("router-model-sub").children(
+                    row.local && row.modalities !== "\u2014" ? `${row.role} \xB7 ${row.modalities}` : row.role
+                  ),
                   h3.div.class("router-mobile-sub").children(
                     row.local ? `${row.role} \xB7 ${row.modalities} \xB7 ${row.tps === "\u2014" ? "tps \u2014" : `${row.tps} tps`} \xB7 KV ${row.kv} \xB7 ${row.context}` : `${row.role} \xB7 no local metrics`
                   )
@@ -47444,7 +47445,6 @@ var ModelsPage = Html_exports.component({
               ),
               h3.div.class("router-cell router-state-cell").children(row.state),
               h3.div.class("router-cell router-role-cell").children(row.role),
-              h3.div.class("router-cell router-role-cell").children(row.modalities),
               h3.div.class("router-cell router-num-cell").children(row.tps),
               h3.div.class("router-cell router-num-cell").children(row.kv),
               h3.div.class("router-cell router-num-cell").children("\u2014"),

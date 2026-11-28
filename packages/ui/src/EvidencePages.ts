@@ -721,7 +721,6 @@ export const ModelsPage = Html.component({
             h.div.class("router-th").style({ flex: "1", minWidth: "0" }).children("Model"),
             h.div.class("router-th router-state-cell").children("State"),
             h.div.class("router-th router-role-cell").children("Role"),
-            h.div.class("router-th router-role-cell").children("Modalities"),
             h.div.class("router-th router-num-cell").children("Tps"),
             h.div.class("router-th router-num-cell").children("Kv"),
             h.div.class("router-th router-num-cell").children("Ttft"),
@@ -738,7 +737,9 @@ export const ModelsPage = Html.component({
                       .on("click", ModelsPageMessage.PickedModelRow({ id: row.id }))
                       .children(
                         h.div.class("router-model-name").children(row.id),
-                        h.div.class("router-model-sub").children(row.role),
+                        h.div.class("router-model-sub").children(
+                          row.local && row.modalities !== "—" ? `${row.role} · ${row.modalities}` : row.role
+                        ),
                         h.div.class("router-mobile-sub").children(
                           row.local
                             ? `${row.role} · ${row.modalities} · ${row.tps === "—" ? "tps —" : `${row.tps} tps`} · KV ${row.kv} · ${row.context}`
@@ -748,7 +749,6 @@ export const ModelsPage = Html.component({
                   ),
                   h.div.class("router-cell router-state-cell").children(row.state),
                   h.div.class("router-cell router-role-cell").children(row.role),
-                  h.div.class("router-cell router-role-cell").children(row.modalities),
                   h.div.class("router-cell router-num-cell").children(row.tps),
                   h.div.class("router-cell router-num-cell").children(row.kv),
                   h.div.class("router-cell router-num-cell").children("—"),

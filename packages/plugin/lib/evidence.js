@@ -123,6 +123,8 @@ export function createEvidenceAdapter(options = {}) {
   const getConnection = typeof options.getConnection === "function" ? options.getConnection : null
   const probe = typeof options.probe === "function" ? options.probe : null
   const getRemoteModels = typeof options.getRemoteModels === "function" ? options.getRemoteModels : null
+  const getModelCapabilities =
+    typeof options.getModelCapabilities === "function" ? options.getModelCapabilities : null
   const remoteModels = () =>
     normalizeRemoteModels(getRemoteModels !== null ? getRemoteModels() : options.remoteModels)
 
@@ -303,6 +305,18 @@ export function createEvidenceAdapter(options = {}) {
   const modelsView = (model) => {
     const snapshot = model.telemetry.snapshot
     const state = telemetryState(model)
+    const capabilityData = getModelCapabilities !== null ? getModelCapabilities() : null
+    const capabilityModels =
+      capabilityData !== null && isRecord(capabilityData.models) ? capabilityData.models : {}
+    const withCapabilities = (id, base) => {
+      const capability = isRecord(capabilityModels[id]) ? capabilityModels[id] : null
+      if (capability === null) return base
+      return {
+        ...base,
+        ...capability.inputModalities === undefined ? {} : { inputModalities: capability.inputModalities },
+        ...capability.contextWindow === undefined ? {} : { contextWindow: capability.contextWindow }
+      }
+    }
     const status =
       state === "error"
         ? "error"
@@ -321,11 +335,13 @@ export function createEvidenceAdapter(options = {}) {
       residents:
         snapshot === null
           ? []
-          : snapshot.residentModels.map((id) => ({
-              id,
-              preferred: id === snapshot.preferredModel,
-              selected: id === selectedModel
-            })),
+          : snapshot.residentModels.map((id) =>
+              withCapabilities(id, {
+                id,
+                preferred: id === snapshot.preferredModel,
+                selected: id === selectedModel
+              })
+            ),
       remoteModels: remoteModels(),
       // S2 contract fields (kept alongside the legacy view fields).
       pool: {
@@ -336,12 +352,14 @@ export function createEvidenceAdapter(options = {}) {
       models: [
         ...(snapshot === null
           ? []
-          : snapshot.residentModels.map((id) => ({
-              id,
-              local: true,
-              preferred: id === snapshot.preferredModel,
-              selected: id === selectedModel
-            }))),
+          : snapshot.residentModels.map((id) =>
+              withCapabilities(id, {
+                id,
+                local: true,
+                preferred: id === snapshot.preferredModel,
+                selected: id === selectedModel
+              })
+            )),
         ...remoteModels().map((entry) => ({
           id: entry.model,
           local: false,
@@ -351,6 +369,7 @@ export function createEvidenceAdapter(options = {}) {
       ],
       selected: selectedModel,
       pressure: snapshot === null ? null : snapshot.pressureLevel,
+      capabilities: capabilityData !== null && isRecord(capabilityData.report) ? capabilityData.report : null,
       // Same meaning as evidence.staleAt: the freshness deadline, not the read time.
       staleAt: isoFromValue(model.staleAt),
       kpis:
