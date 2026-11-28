@@ -71,3 +71,7 @@ T-003 / T-011 / T-012 were mislabeled as T5 intents in the first pass. Node ance
 - E6D-0 (T-012) -> E6C-0 -> E47-0: nested task chip inside the Done Process 04 card ("Scaffold run artifact…").
 They are not backlog intents and have no descriptions anywhere in Paper or the repo; the "M" text is an original placeholder inside those chips. The earlier "Undefined intent" text was reverted to "M".
 
+
+## Dismissed (Erik, 2026-11-28)
+T-003 / T-011 / T-012 and the bare "M" chips are artifacts of the early, flawed task-board process. No action: ignored. Do not treat them as backlog or drift.
+
