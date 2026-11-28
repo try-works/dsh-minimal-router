@@ -7,7 +7,7 @@
   "owner": "lead",
   "task": "T-014",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:29:19.569142+00:00",
+  "updated": "2026-11-28T05:31:21.526064+00:00",
   "goal": null,
   "paper": {
     "pageId": "p-K-0",
@@ -114,7 +114,7 @@
     {
       "id": "R-09-03",
       "title": "Refresh on model load/unload",
-      "status": "uncovered",
+      "status": "covered",
       "description": "Subscribe to oMLX admin activity (or poll activity) and refresh capabilities immediately when a model loads or unloads.",
       "rationale": "A just-loaded VLM must advertise image input before the first routed turn.",
       "acceptance": "Load/unload event invalidates the capability cache; test with injected activity payload.",
@@ -140,19 +140,20 @@
         "activity payload shape changes"
       ],
       "implementation": [
-        "planned: implementation starts at S3"
+        "packages/plugin/lib/engine-adapter.js invalidateCapabilities",
+        "packages/plugin/lib/index.js syncCapabilities on resident change"
       ],
       "tests": [
-        "planned: named tests written at S3"
+        "packages/plugin/lib/engine-adapter.test.js invalidateCapabilities"
       ],
       "reviews": [
-        "planned: REV-09-01 at S6/S7"
+        "pending REV-09-01"
       ]
     },
     {
       "id": "R-09-04",
       "title": "End-to-end image input verification",
-      "status": "uncovered",
+      "status": "partial",
       "description": "In a separate instance, route a subagent to a vlm engine model and verify one text and one tiny image message; confirm content parts reach the engine and the child responds.",
       "rationale": "Metadata advertising image support is necessary but not sufficient; the stream serializer is the remaining link.",
       "acceptance": "Verifier records commands/output proving image parts forwarded; capture of the subagent response.",
@@ -175,13 +176,13 @@
         "model may still refuse images if the harness drops parts"
       ],
       "implementation": [
-        "planned: implementation starts at S3"
+        "packages/plugin/lib/engine-adapter.js image_url serialization"
       ],
       "tests": [
-        "planned: named tests written at S3"
+        "packages/plugin/lib/engine-adapter.test.js image parts become image_url + prepareCall body"
       ],
       "reviews": [
-        "planned: REV-09-01 at S6/S7"
+        "pending independent verifier"
       ]
     }
   ],
@@ -238,12 +239,12 @@
         {
           "id": "S3-3",
           "text": "R-09-03 load/unload refresh",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S3-4",
           "text": "R-09-04 image probe verification",
-          "status": "pending"
+          "status": "in_progress"
         }
       ]
     },
@@ -296,6 +297,16 @@
       "id": "E-09-02",
       "kind": "commit",
       "value": "R-09-02 schema drift: adapter fingerprints model_type/max_model_len/model_context_length, keeps lastGoodModels on drift, report.stale+drift.missingKeys; Engine warns drift. Tests engine 19/19, scene 12/12."
+    },
+    {
+      "id": "E-09-03",
+      "kind": "commit",
+      "value": "R-09-03: adapter.invalidateCapabilities + index syncCapabilities compares residentModels signature after telemetry refresh and invalidates/refreshes on change; unit test for invalidation."
+    },
+    {
+      "id": "E-09-04",
+      "kind": "probe",
+      "value": "Lead image probe passed: DSH image block \u2192 image_url data URL; Inkling answered \"Red\" for a 1x1 red PNG with reasoning referencing the image (29 in/107 out). Evidence docs/assets/runs/09-model-capabilities/image-probe.txt. Independent verifier still required for R-09-04."
     }
   ],
   "notes": [

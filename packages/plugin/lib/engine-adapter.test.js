@@ -299,3 +299,79 @@ test("engine adapter: schema drift keeps last-good capabilities and reports miss
   assert.equal(report.stale, true)
   assert.deepEqual(report.drift.missingKeys.sort(), ["max_model_len", "model_context_length", "model_type"].sort())
 })
+test("engine adapter: invalidateCapabilities forces a fresh read after load/unload", async () => {
+  let phase = 0
+  const adapter = createEngineAdapter({
+    getConnection: () => ({ endpoint: "http://127.0.0.1:8000", apiKey: "k" }),
+    fetchImpl: async (url) => {
+      if (url.endsWith("/admin/api/models")) return jsonResponse({ models: [{ id: "m", model_context_length: 8192 }] })
+      return jsonResponse({
+        data: phase === 0 ? [{ id: "m" }] : [{ id: "m" }, { id: "m2", model_type: "vlm", max_model_len: 8192 }]
+      })
+    },
+    now: () => 1000
+  })
+  const first = await adapter.listModels("engine")
+  assert.deepEqual(first.map((entry) => entry.id), ["m"])
+  phase = 1
+  adapter.invalidateCapabilities()
+  const second = await adapter.listModels("engine")
+  assert.deepEqual(second.map((entry) => entry.id), ["m", "m2"])
+  assert.deepEqual(second[1].inputModalities, ["text", "image"])
+})
+test("engine adapter: image parts become image_url data URLs", () => {
+  const messages = serializeMessages({
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "what is this" },
+          { type: "image", mimeType: "image/png", data: "AAAA" }
+        ]
+      }
+    ]
+  })
+  assert.deepEqual(messages, [
+    {
+      role: "user",
+      content: [
+        { type: "text", text: "what is this" },
+        { type: "image_url", image_url: { url: "data:image/png;base64,AAAA" } }
+      ]
+    }
+  ])
+})
+
+test("engine adapter: prepareCall sends image parts to the engine", async () => {
+  let sent = null
+  const adapter = createEngineAdapter({
+    getConnection: () => ({ endpoint: "http://127.0.0.1:8000", apiKey: "k" }),
+    fetchImpl: async (url, init) => {
+      if (url.endsWith("/chat/completions")) {
+        sent = JSON.parse(init.body)
+        return jsonResponse({
+          choices: [{ message: { content: "ok" }, finish_reason: "stop" }],
+          usage: { prompt_tokens: 1, completion_tokens: 1 }
+        })
+      }
+      return jsonResponse({ data: [{ id: "m" }] })
+    },
+    now: () => 1000
+  })
+  const call = adapter.prepareCall("engine", "m")
+  for await (const _chunk of call.stream({
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "what is this" },
+          { type: "image", mimeType: "image/png", data: "AAAA" }
+        ]
+      }
+    ]
+  })) {
+    // drain
+  }
+  assert.equal(sent.messages[0].content[1].type, "image_url")
+  assert.equal(sent.messages[0].content[1].image_url.url, "data:image/png;base64,AAAA")
+})

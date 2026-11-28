@@ -83,8 +83,34 @@ export const serializeMessages = (options) => {
         break
       }
       default: {
-        const content = textOf(message)
-        if (content.length > 0) out.push({ role: "user", content })
+        // Preserve multimodal parts: DSH image blocks carry mimeType + base64 data
+        // and OpenAI-compatible engines expect a data URL image_url part.
+        const parts = []
+        let hasImage = false
+        for (const block of Array.isArray(message.content) ? message.content : []) {
+          if (block === null || typeof block !== "object") continue
+          if (block.type === "text" && typeof block.text === "string" && block.text.length > 0) {
+            parts.push({ type: "text", text: block.text })
+          } else if (
+            block.type === "image" &&
+            typeof block.mimeType === "string" &&
+            block.mimeType.length > 0 &&
+            typeof block.data === "string" &&
+            block.data.length > 0
+          ) {
+            hasImage = true
+            parts.push({
+              type: "image_url",
+              image_url: { url: "data:" + block.mimeType + ";base64," + block.data }
+            })
+          }
+        }
+        if (!hasImage) {
+          const content = textOf(message)
+          if (content.length > 0) out.push({ role: "user", content })
+        } else {
+          out.push({ role: "user", content: parts })
+        }
       }
     }
   }
@@ -364,6 +390,10 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
       return models
     },
     capabilitiesReport: () => ({ ...capabilityReport, sources: { ...capabilityReport.sources }, excluded: capabilityReport.excluded.slice() }),
+    /** A model load/unload changes what the engine serves; drop the cache. */
+    invalidateCapabilities: () => {
+      cache = { at: Number.NEGATIVE_INFINITY, base: "", models: [] }
+    },
     async resolveModel(provider, model, signal) {
       if (signal?.aborted === true) throw engineError("engine resolve aborted", "ABORTED")
       const models = await this.listModels(provider)

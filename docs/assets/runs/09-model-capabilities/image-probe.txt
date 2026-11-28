@@ -1,0 +1,6 @@
+Lead image probe — 2026-11-28
+Engine: http://127.0.0.1:8000 · model Inkling-2-Mini-oQ4e-mtp
+Request: 1x1 red PNG (data:image/png;base64) sent as DSH image block via engine adapter prepareCall.
+Chunks observed: block-start(reasoning) → reasoning-delta("...mostly reddish/dark red... dominant color is red") → text-delta("Red") → usage(29/107/136) → finish(stop)
+ANSWER: Red
+Conclusion: DSH image content parts are serialized to OpenAI image_url data URLs and reach the engine; the vlm sees the image.

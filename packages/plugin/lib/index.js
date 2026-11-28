@@ -185,6 +185,26 @@ export function apply(ctx, config = {}) {
   let catalogKnown = false
   // Whether DSH itself owns the configured local route (a pinned profile provider).
   let dshLocalPresent = config.localProvider !== undefined || process.env.DSH_ROUTER_LOCAL_PROVIDER !== undefined
+  // Engine model load/unload changes the served set; refresh capabilities then.
+  let lastResidentSignature = null
+  const syncCapabilities = () => {
+    try {
+      const snapshot =
+        application !== null && application.cache !== null && typeof application.cache.snapshot === "function"
+          ? application.cache.snapshot()
+          : null
+      const ids =
+        snapshot !== null && Array.isArray(snapshot.residentModels)
+          ? snapshot.residentModels.slice().sort().join("|")
+          : null
+      if (ids === null) return
+      if (lastResidentSignature !== null && ids !== lastResidentSignature) {
+        if (typeof engineAdapter.invalidateCapabilities === "function") engineAdapter.invalidateCapabilities()
+        void refreshCatalog()
+      }
+      lastResidentSignature = ids
+    } catch {}
+  }
   const refreshCatalog = async () => {
     const llm = ctx.llm
     if (llm === undefined || llm === null || typeof llm.listModels !== "function") return
@@ -343,7 +363,7 @@ export function apply(ctx, config = {}) {
     }
   }
   loadLedgerRows()
-  void application.refreshTelemetry()
+  void application.refreshTelemetry().then(syncCapabilities)
 
   // S5: pollSeconds is live — the settings endpoint reschedules this timer.
   let pollIntervalMs =
@@ -352,7 +372,7 @@ export function apply(ctx, config = {}) {
   const schedulePoll = () => {
     if (config.poll === false) return
     pollTimer = setTimeout(() => {
-      void application.refreshTelemetry()
+      void application.refreshTelemetry().then(syncCapabilities)
       schedulePoll()
     }, pollIntervalMs)
     pollTimer.unref?.()
@@ -476,7 +496,7 @@ export function apply(ctx, config = {}) {
       keyPresent: effectiveApiKey().length > 0,
       source: "config"
     }),
-    probe: () => application.refreshTelemetry()
+    probe: () => application.refreshTelemetry().then(syncCapabilities)
   })
   const updateEngineConnection = (body) => {
     const source = body !== null && typeof body === "object" ? body : {}
@@ -536,6 +556,7 @@ export function apply(ctx, config = {}) {
       if (result.ok !== true) return result
       await refreshCatalog()
       await application.refreshTelemetry()
+      syncCapabilities()
       return { ok: true, payload: evidenceAdapter.engine() }
     }
     // S5 operational defaults (no policy writes; the sentence is Overview's).
@@ -566,6 +587,7 @@ export function apply(ctx, config = {}) {
         if (result.ok !== true) return { ok: false, status: 400, error: result.error }
         await refreshCatalog()
         await application.refreshTelemetry()
+        syncCapabilities()
       }
       if (patch.ledgerDir !== undefined) {
         if (typeof patch.ledgerDir !== "string" || patch.ledgerDir.length > 1024) {
@@ -585,7 +607,7 @@ export function apply(ctx, config = {}) {
         pollIntervalMs = value * 1000
         if (pollTimer !== null) clearTimeout(pollTimer)
         schedulePoll()
-        void application.refreshTelemetry()
+        void application.refreshTelemetry().then(syncCapabilities)
       }
       if (patch.advisory !== undefined) {
         if (typeof patch.advisory !== "boolean") {
