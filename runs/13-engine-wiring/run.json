@@ -3,14 +3,14 @@
   "title": "Engine save/probe wiring \u2014 typed commands, no DOM scrape",
   "version": 1,
   "specVersion": 2,
-  "status": "review",
+  "status": "done",
   "task": "T-018",
   "paper": {
     "pageId": "p-O-0",
     "boards": {
       "RT1": "N5H-0"
     },
-    "t1Column": "ready"
+    "t1Column": "done"
   },
   "goal": "Make Engine Save/Probe real Effect UI Commands: the page owns the endpoint/key drafts, sends typed args to the host, adopts the server response, and stops the React shell scraping DOM inputs; adapter segments get native disabled/pressed semantics and dead controls are removed.",
   "acceptance": [
@@ -91,12 +91,12 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
-          "text": "Erik approval",
-          "status": "in_progress"
+          "text": "Erik approval recorded",
+          "status": "done"
         }
       ]
     }
@@ -281,12 +281,12 @@
   },
   "reviews": [
     {
-      "id": "REV-13-01",
+      "id": "REV-13-03",
       "reviewer": "run13-reviewer",
-      "scope": "engine wiring",
-      "verdict": "pending",
+      "scope": "Engine wiring final re-audit",
+      "verdict": "approve",
       "date": "2026-11-28",
-      "commit": "007db40"
+      "commit": "f84dc58"
     }
   ],
   "reviewRegister": [
@@ -335,14 +335,28 @@
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 task B."
   ],
-  "updated": "2026-11-28T12:55:10.810026+00:00",
+  "updated": "2026-11-28T12:58:28.925064+00:00",
   "analysis": "R1a: EnginePage is an Effect UI component with only local flags (saved/probeRequested); the shell scrapes endpoint/key via querySelector and saves via saveEngineConnection; segments are aria-disabled with no handler; keyDraft is plain String; the component remounts on every evidence refresh, losing the draft.",
   "plan": "R1b: add SaveEngine/ProbeEngine Commands carrying endpoint/key; shell forwards Command results by passing server-driven props/callbacks instead of DOM scrape; keyDraft -> Schema.Redacted; segments native disabled + aria-pressed; Story + Scene tests; live verification.",
   "review": {
     "reviewer": "run13-reviewer",
     "verdict": "approved",
-    "userApproval": "pending",
-    "approvedBy": null,
-    "approvedAt": null
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28"
+  },
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28",
+    "commits": [
+      "25d9607",
+      "391fcd6",
+      "7a943ec",
+      "7661acf",
+      "f84dc58",
+      "d33fcaf"
+    ],
+    "receipt": "T-018 closed Done 2026-11-28 by Erik approval after verifier PASS and reviewer APPROVE; 260/260 tests, both typechecks clean, typed engine-refresh event and real probe Command; captures under docs/assets/runs/13-engine-wiring."
   }
 }
