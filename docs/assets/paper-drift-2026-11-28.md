@@ -38,3 +38,14 @@ Canonical pages p-2-0 / p-4-0 were not touched.
 - T-003 card has no visible description (only title); T-011/T-012 are undefined stubs — define or delete.
 - SM1/SM2/SM4 need a row-level audit against routing.ts / route-application.ts / policy-api.ts.
 - Run pages 02–05 were not checked for stale narrative text (identities exist).
+
+## Stage checkboxes (verification drift)
+- Run 08 page M70-0: S3–S6 boxes checked with one-line evidence (MBM, MBL, MBK, MBJ).
+- Run 09 page MM5-0: S2 (MQS), S3 (MQR), S4 (MQQ), S5 (MQP), S6 (MQO), S7 (MQN) checked with evidence; "Shared tasks named" (MP8) checked.
+- Run 06 page p-H-0: all 7 stage boxes checked (recorded in run.json).
+- Run 07 page p-I-0: all 7 stage boxes checked (recorded in run.json).
+
+## Verified counts after cleanup
+- T1 Ready 1 (T-015 Run 10), In progress 0, Review 0, Done 12.
+- All runs/*/run.json validate with scripts/run-state.mjs.
+
