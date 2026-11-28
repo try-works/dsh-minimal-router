@@ -234,7 +234,7 @@ export const Overview = OverviewDef.make({
                 .class("router-chip")
                 .attr("type", "button")
                 .attr("aria-label", "Edit " + fragment.key)
-                .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap", cursor: "pointer" })
+                .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", color: "#111111", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap", cursor: "pointer" })
                 .on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }))
                 .children(
                   fragment.text,

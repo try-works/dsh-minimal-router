@@ -4,7 +4,8 @@
 - Scope: `runs/08-spec-compliance/reviews/reviewer-brief.md` — S1–S5 contracts, endpoints, page regions, tests, live behaviour
 - Commit reviewed: `fd9c253` (working tree clean, `git status --porcelain` empty)
 - Date: 2026-11-28
-- Re-audited: **2026-11-28, post-repair at `2d609f1`** — see [Re-audit after repairs](#re-audit-after-repairs-head-2d609f1) at the end. Verdict remains **REVISE**, now with two must-fix items.
+- Re-audited: **2026-11-28, post-repair at `2d609f1`** — see [Re-audit after repairs](#re-audit-after-repairs-head-2d609f1).
+- Re-audited again: **2026-11-28, `026a01e` + capture set `149bc53`/`c1c3035`** — see [Third pass](#third-pass-after-026a01e-and-the-capture-set-head-c1c3035). Verdict remains **REVISE**: one live UI defect plus capture completion.
 
 ## Verdict: **REVISE**
 
@@ -387,4 +388,98 @@ never link, `nextCursor` is always null** (round-1 P2-13/14/15).
 commits accurately. Add this re-audit as its own register row (same reviewer,
 commit `2d609f1`, verdict **REVISE**, open items REV-2-01/02/03) rather than editing
 REV-08-02 in place, and do not mark the run Done before Erik's approval.
+
+
+---
+
+## Third pass — after `026a01e` and the capture set (HEAD `c1c3035`)
+
+Re-audit by `run8-reviewer-d`. Commits reviewed: `026a01e` (models `staleAt` from the
+envelope, settings read-only fields), `149bc53` (PNG captures), `c1c3035`/notes.
+**Verdict: REVISE (narrow)** — one live UI defect plus capture completion;
+everything I previously flagged as a code defect is now fixed.
+
+### Verified this round
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| **REV-2-01** `models.view.staleAt` | **FIXED, live-verified** | `evidence.js:355` now reads `model.staleAt`; instance 52188: `view.staleAt == evidence.staleAt == "2026-11-28T03:17:56.100Z"` (= `readAt` 03:17:46.100Z + 10 s). Test now asserts equality (`evidence.test.js:203`), not null-or-string. |
+| **REV-2-03** `ledgerDir`/`advisory` | **ADDRESSED (read-only)** | Live CDP inspection of DSH Settings → Router: "Ledger directory (stored only)" `disabled` (opacity 0.6, placeholder "in-memory (stored only — not used by the host yet)"), "Poll interval (s)" editable = 2, "Advisory (stored only)" `disabled`, Policy (read-only) summary + "Open Overview". Honest and safe; the inertness stays a written limitation. |
+| **REV-2-02** captures | **PARTIAL** | 8 PNGs present; S1/S2 evidenced at both widths, S3/S4 only as empty states, S5 missing (audit below). |
+| Suite | clean | 231/231 pass, 0 fail; `tsc -p tsconfig.json` exit 0. |
+
+### Capture audit (read_image; 1440×900 and 390×844 confirmed)
+
+| Capture | Judgment |
+| --- | --- |
+| `overview-1440.png` | **Evidences S1**: shell breadcrumb "DSH / Router", title + subtitle, five tabs (Overview active), healthy status, Refresh + gear, LIVE badge, the four statement chips, floor bar with "30 TPS FLOOR", headroom "0 of 3 slots used · engine max 8", "No calls yet". |
+| `overview-390.png` | **Evidences S1 at 390**: same regions, tabs wrap, sidebar collapses to the hamburger, floor bar and headroom intact. |
+| `models-1440.png` | **Evidences S2**: KPI row (Pool 1 of 3 · Memory 15.6/227.9 · Concurrent 0 of — · Evicted —), pressure strip (PRESSURE OK · HEADROOM 93% · ACTIVE 0 · WAITING 0 · ENGINE MAX 8), table with the Ttft column, detail panel, footer. |
+| `models-390.png` | **Evidences S2 at 390**: KPI 2×2 grid, wrapped pressure strip, collapsed mobile rows, detail below. |
+| `routing-1440/390.png` | **Empty state only** — "No routing evidence yet". The S3 regions (five gates with sources, escapes, ceiling, context bands, contract limits, pinned) are **not evidenced**. |
+| `activity-1440/390.png` | **Empty state only** — "No activity evidence yet". Filters, KPIs, table, joined record and CSV are **not evidenced**. |
+| Settings | **No capture in the repo** (I verified the section live; see REV-2-03). |
+
+### New finding
+
+**REV-3-01 (P1) — the three S1 policy chips render white-on-white; the values are invisible.**
+`overview-1440.png` and `overview-390.png` show "Main agents can use [ ]",
+"The minimum local speed is [ ]" and "Main model is [ ]" as empty bordered boxes with
+only the caret. CDP inspection of a live instance (52188) proves the DOM is correct —
+text nodes `"remote models only"`, `"30 tps"`, `"deepseek-v4-pro"` — but
+`getComputedStyle(chip).color = rgb(255,255,255)` on a white card, so the glyphs are
+painted white. The chip's inline style (`Overview.ts:225-234`) sets no `color`; the
+DSH shell styles bare `button`s for its dark chrome, and the chip is the only
+statement control that does not set one (the ui-select chip sets
+`color: "inherit"` at `Overview.ts:251` and renders correctly). Consequences: the S1
+acceptance "chips for … editing policy" displays no current value, and it is a
+WCAG 1.4.3 contrast failure. Fix: add `color: "#111111"` (or `inherit`) to that
+button's style and audit any other chrome-less `h.button` in the Overview the same
+way; then re-capture 1440/390. This is exactly the class of defect the live
+capture was needed to find — the happy-dom mounts and `textContent` assertions
+cannot see paint colour.
+
+### Remaining
+
+**REV-3-02 (P1) — finish the capture set: populated Routing/Activity and the
+Settings section.** S3/S4 need at least the 1440 capture with data; one ledger row
+is enough. In the isolated instance, enable auto-routing for a session and drive
+one turn, or have an agent in that instance call the `router_route` tool, then
+capture Routing and Activity. Add `settings-router-1440.png` (and 390) — the
+section renders correctly today (verified live).
+
+**REV-3-03 (P2) — the test debt from REV-2-05/06/09/10 is unchanged:** keyboard
+guard, badge STALE branch, contract-driven routing branches (fixtures still carry
+no `contextBuckets`/`ceiling`/`escapes`), 10 s cache window, Ttft column, chip
+400/409 handling.
+
+**REV-3-04 (P2) — slots are not clamped by `engineMax`** (`atFloor` is 1–3
+regardless), and with no telemetry the page reads "0 of 3 slots used" as if
+measured. Clamp or re-word.
+
+**REV-3-05 (P2) — the `headroomCeiling` port has no parity test** against
+`policy-rules.ts`.
+
+**REV-3-06 (P2) — unchanged S4 labels/limits:** "Decode" is decision latency, the
+oMLX join can never link, `nextCursor` is always null, Models page still ignores its
+contract fields.
+
+**REV-3-07 (P2) — bookkeeping.** The capture commit is `149bc53` (+ `c1c3035` record);
+`4ef5b0e` is not an object in this repo (`git cat-file -t 4ef5b0e` → "Not a valid
+object name"), so do not cite it in S3/S6. `run.json` requirements still list
+`planned: docs/assets/runs/08-spec-compliance/ui/r-08-0N-{1440,390}.png`, which are
+not the files that exist — point them at the real names (and at the new S3/S4/S5
+captures once produced).
+
+### Fix list (third pass)
+
+1. **REV-3-01** chip `color` (one line) + re-capture overview 1440/390. Blocks S1 acceptance.
+2. **REV-3-02** populated Routing/Activity captures + Settings section capture.
+3. **REV-3-03/04/05/06/07** test debt, slot clamp/wording, rule parity, S4 labels, paths/hashes.
+
+### R6b note
+
+Record this pass as its own row (same reviewer, `026a01e` + `149bc53`, verdict
+**REVISE**, open REV-3-01/02). REV-08-03 as recorded is accurate for the previous
+round; do not rewrite it.
 
