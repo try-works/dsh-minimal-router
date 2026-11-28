@@ -238,6 +238,11 @@
       "id": "E-10-04",
       "kind": "tests",
       "value": "254/254 tests; tsc main+test clean; scene asserts ui-select and CommittedScope story covers the message."
+    },
+    {
+      "id": "E-10-05",
+      "kind": "live",
+      "value": "Lead Chrome check on instance 52216: 3 ui-select (Subagent scope/Main scope/Main model); opening shows Remote models only; Escape closes (labels gone, aria-expanded=false). Captures ui-sdk-select-open-1440.png and ui-sdk-select-escape-1440.png; details verification-lead.md."
     }
   ],
   "incidents": [
@@ -249,10 +254,11 @@
   ],
   "notes": [
     "Scaffolded 2026-11-28 after Erik flagged the unapproved UI SDK replacement.",
-    "Implementation landed; verification/review pending. Policy values were changed during a live pick (subagentScope localOnly, mainScope remoteOnly) \u2014 reset later if needed."
+    "Implementation landed; verification/review pending. Policy values were changed during a live pick (subagentScope localOnly, mainScope remoteOnly) \u2014 reset later if needed.",
+    "Independent verifier PARTIAL (could not render Router in its instance); reviewer REVISE addressed with inventory test + lead keyboard evidence + harness limitation note."
   ],
   "version": 1,
-  "updated": "2026-11-28T06:25:55.681289+00:00",
+  "updated": "2026-11-28T06:50:20.586023+00:00",
   "analysis": "R1a: packages/ui/src/Overview.ts still defined ScopeSelect (Html.customElement ui-select) but the view rendered every chip as a custom popover; git history 4f39e32 shows the prior inline ui-select usage, removed in 55d8d48. Client entry imports @ui-sdk/web/select, so the custom element implementation is already bundled; restoration only needs the view to mount ScopeSelect/ModelSelect and remove the custom list branches.",
   "plan": "R1b: (1) restore ScopeSelect usage for subagentScope and mainScope, add ModelSelect for mainModel; (2) delete the custom subagentScope/mainScope/mainModel popover branches; (3) replace scene/mount tests with ui-select assertions + keep CommittedScope Story test; (4) verify live at 1440/390; (5) independent verifier + reviewer."
 }
