@@ -38,25 +38,31 @@
       ]
     },
     "S2A": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "R1a analysis (devtools API, mount, profile)",
-          "status": "in_progress"
+          "text": "R1a analysis + vendor mountRoot finding",
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "R1b plan recorded",
+          "status": "done"
+        }
+      ]
     },
     "S3": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S3-1",
-          "text": "Layer + server + profile registration Done",
+          "text": "Layer + server + profile registration done",
           "status": "done"
         },
         {
@@ -65,4 +71,282 @@
           "status": "done"
         },
         {
-          
+          "id": "S3-3",
+          "text": "OPEN: no entries recorded into the DevTools log (overlay shows 0)",
+          "status": "in_progress"
+        }
+      ]
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "analysis": "R1a: @effect/ui-devtools (vendored) exports DevTools.layer({position,size,exclude,server,webMcp}) which provides the app MessageLog plus overlay, and a Node MCP server (bin dist/node/internal/bin.js; --port/--size/--dispatch; /mcp, /log, /control, /watch on loopback). The layer connects /log via MessageLog.socket(url + '/log', {buffer:size}) and /control via Remote.connect; the server creates a session on the first entry carrying entry.session (DevToolsServer.js:526). DSH registers MCP servers as @deepseek-ai/dsh-mcp-client plugins; streamable-http is supported. Follow-up: mountRoot in vendor/effect-ui/dist/html/BrowserHost.js builds mountContext from documentServices only, dropping the ambient context, so a provided MessageLog never reaches the app; only the hot-reload attached path works and hotOff.devTools() is undefined outside Vite.",
+  "plan": "R1b: provide DevTools.layer behind an opt-in flag (localStorage routerDevtools=1 or ?devtools=1) in mountEffectPage; run the server on 4774 --dispatch; register the MCP server in the desktop profile; verify overlay + /log,/control sockets; then drive get_state/dispatch/diff_state.",
+  "requirements": [
+    {
+      "id": "R-16-01",
+      "text": "DevTools layer in the app mount",
+      "description": "Provide DevTools.layer at the root so pages publish the message log",
+      "acceptance": [
+        "layer provided"
+      ],
+      "implementation": [
+        "mount.ts opt-in layer"
+      ],
+      "tests": [
+        "n/a"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no log"
+                ],
+                "green": [
+                  "log visible"
+                ],
+                "refactor": [
+                  "cleanup"
+                ]
+              },
+              "verification": [
+                "live"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-16-02",
+      "text": "MCP server running with dispatch",
+      "description": "effect-ui-devtools CLI on 4774 --dispatch",
+      "acceptance": [
+        "server up"
+      ],
+      "implementation": [
+        "server job on 4774"
+      ],
+      "tests": [
+        "curl initialize"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no server"
+                ],
+                "green": [
+                  "server responds"
+                ],
+                "refactor": [
+                  "cleanup"
+                ]
+              },
+              "verification": [
+                "curl"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-16-03",
+      "text": "DSH profile registration",
+      "description": "mcp-client entry with streamable-http url",
+      "acceptance": [
+        "tools appear"
+      ],
+      "implementation": [
+        "cordis.patch.yml entry"
+      ],
+      "tests": [
+        "tool call"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no tools"
+                ],
+                "green": [
+                  "tools listed"
+                ],
+                "refactor": [
+                  "cleanup"
+                ]
+              },
+              "verification": [
+                "tool call"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-16-04",
+      "text": "End-to-end agent loop",
+      "description": "get_state -> dispatch -> diff_state with evidence",
+      "acceptance": [
+        "real state change observed"
+      ],
+      "implementation": [
+        "blocked on log entries"
+      ],
+      "tests": [
+        "n/a"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no loop"
+                ],
+                "green": [
+                  "state diff"
+                ],
+                "refactor": [
+                  "cleanup"
+                ]
+              },
+              "verification": [
+                "capture"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-16-05",
+      "text": "Docs",
+      "description": "Document start/use for verification",
+      "acceptance": [
+        "docs updated"
+      ],
+      "implementation": [
+        "pending"
+      ],
+      "tests": [
+        "n/a"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no docs"
+                ],
+                "green": [
+                  "docs"
+                ],
+                "refactor": [
+                  "cleanup"
+                ]
+              },
+              "verification": [
+                "read"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Dev tooling only."
+  },
+  "reviews": [],
+  "reviewRegister": [],
+  "evidence": [
+    {
+      "id": "E-16-01",
+      "kind": "live",
+      "value": "DevTools overlay mounts (iframe present) on a fresh instance when localStorage routerDevtools=1; Network events show ws://127.0.0.1:4774/log and /control from the page."
+    },
+    {
+      "id": "E-16-02",
+      "kind": "cli",
+      "value": "Server: node @effect/ui-devtools/dist/node/internal/bin.js --port 4774 --dispatch prints 'Effect UI DevTools MCP server: http://127.0.0.1:4774/mcp'; MCP initialize over HTTP returns serverInfo effect-ui-devtools 0.1.0 with tools."
+    },
+    {
+      "id": "E-16-03",
+      "kind": "config",
+      "value": "~/.dsh/profiles/desktop/cordis.patch.yml registers mcp-effect-ui-devtools (streamable-http, http://127.0.0.1:4774/mcp); the tools appeared in the session tool list."
+    },
+    {
+      "id": "E-16-04",
+      "kind": "live",
+      "value": "OPEN GAP: list_sessions returns [] although the page holds /log and /control sockets; the server creates a session on the first entry carrying entry.session, so app entries are not reaching /log."
+    },
+    {
+      "id": "E-16-05",
+      "kind": "code",
+      "value": "vendor/effect-ui/dist/html/BrowserHost.js patched: mountContext = Context.merge(context, outer) so a provided MessageLog reaches the mount. Patch comment names dsh-local-router; VENDORED.json not yet updated."
+    },
+    {
+      "id": "E-16-06",
+      "kind": "live",
+      "value": "After the patch a fresh instance reports one session on /control but /log still carries only Hello (no entries), and list_sessions stays []; the overlay shows 0."
+    }
+  ],
+  "notes": [
+    "Scaffolded 2026-11-29 at Erik's request: enable the Effect UI DevTools MCP server for better testing/verification."
+  ]
+}
