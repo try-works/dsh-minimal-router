@@ -6,7 +6,7 @@
   "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T01:46:05.573056+00:00",
+  "updated": "2026-11-28T01:47:21.395894+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -214,15 +214,16 @@
         ]
       },
       "implementation": [
-        "packages/plugin/lib/evidence.js (planned)"
+        "packages/ui/src/EvidencePages.ts (pressure strip, Ttft column)",
+        "packages/domain/src/evidence.ts (engineMax in snapshot schemas)"
       ],
       "tests": [
-        "spec-compliance tests (planned)"
+        "packages/ui/src/EvidencePages.scene.test.ts (pressure strip assertion)"
       ],
       "reviews": [
         "REV-08-01"
       ],
-      "status": "uncovered"
+      "status": "partial"
     },
     {
       "id": "R-08-04",
@@ -556,11 +557,17 @@
       "id": "E-08-09",
       "kind": "commit",
       "value": "483f12a feat(overview): header (breadcrumb/title) + keyboard Cmd+R and 1-5; 226/226"
+    },
+    {
+      "id": "E-08-10",
+      "kind": "commit",
+      "value": "05edc2b feat(models): pressure strip + TTFT column; 226/226"
     }
   ],
   "notes": [
     "Task T-013 assigned before run-page scaffolding (fixes the reused T-011 label); page p-J-0 is the run page.",
-    "Overview page now renders live headroom and recent decisions; header, policy-key chips (mainScope/floorTps/mainModel), keyboard (Cmd+R, 1-5) and anchored editors remain."
+    "Overview page now renders live headroom and recent decisions; header, policy-key chips (mainScope/floorTps/mainModel), keyboard (Cmd+R, 1-5) and anchored editors remain.",
+    "Models: pressure strip and Ttft column added; TTFT values render \"\u2014\" because oMLX does not expose it, and the S2 contract shape (pool/models[]/selected/pressure) is still the old view shape."
   ],
   "blockers": [],
   "incidents": [],
