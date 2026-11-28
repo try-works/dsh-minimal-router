@@ -258,11 +258,35 @@ export const Overview = OverviewDef.make({
             })
             .children(
               h.span.children("Edit " + model.editor.key),
-              h.input
-                .class("router-edit-input")
-                .attr("aria-label", "Edit " + model.editor.key)
-                .value(model.editor.draft)
-                .on("input", ({ value }) => OverviewMessage.SetDraft({ value: String(value ?? "") })),
+              model.editor.key === "mainScope"
+                ? h.span
+                    .style({ display: "inline-flex", gap: "6px" })
+                    .children(
+                      ...[
+                        ["localAndRemote", "local and remote"],
+                        ["remoteOnly", "remote only"]
+                      ].map(([scopeValue, label]) =>
+                        h.button
+                          .style({
+                            font: "inherit",
+                            padding: "4px 10px",
+                            borderRadius: "6px",
+                            border: "1px solid #DFDFDD",
+                            background: model.editor?.draft === scopeValue ? "#111111" : "#FFFFFF",
+                            color: model.editor?.draft === scopeValue ? "#FFFFFF" : "#111111",
+                            cursor: "pointer"
+                          })
+                          .attr("type", "button")
+                          .attr("aria-label", "Set mainScope to " + scopeValue)
+                          .on("click", OverviewMessage.SetDraft({ value: scopeValue }))
+                          .children(label)
+                      )
+                    )
+                : h.input
+                    .class("router-edit-input")
+                    .attr("aria-label", "Edit " + model.editor.key)
+                    .value(model.editor.draft)
+                    .on("input", ({ value }) => OverviewMessage.SetDraft({ value: String(value ?? "") })),
               h.button
                 .style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#111111", color: "#FFFFFF", cursor: "pointer" })
                 .attr("type", "button")

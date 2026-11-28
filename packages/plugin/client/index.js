@@ -46068,7 +46068,22 @@ var Overview = OverviewDef.make({
         fontSize: "12px"
       }).children(
         h3.span.children("Edit " + model.editor.key),
-        h3.input.class("router-edit-input").attr("aria-label", "Edit " + model.editor.key).value(model.editor.draft).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "") })),
+        model.editor.key === "mainScope" ? h3.span.style({ display: "inline-flex", gap: "6px" }).children(
+          ...[
+            ["localAndRemote", "local and remote"],
+            ["remoteOnly", "remote only"]
+          ].map(
+            ([scopeValue, label]) => h3.button.style({
+              font: "inherit",
+              padding: "4px 10px",
+              borderRadius: "6px",
+              border: "1px solid #DFDFDD",
+              background: model.editor?.draft === scopeValue ? "#111111" : "#FFFFFF",
+              color: model.editor?.draft === scopeValue ? "#FFFFFF" : "#111111",
+              cursor: "pointer"
+            }).attr("type", "button").attr("aria-label", "Set mainScope to " + scopeValue).on("click", OverviewMessage.SetDraft({ value: scopeValue })).children(label)
+          )
+        ) : h3.input.class("router-edit-input").attr("aria-label", "Edit " + model.editor.key).value(model.editor.draft).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "") })),
         h3.button.style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#111111", color: "#FFFFFF", cursor: "pointer" }).attr("type", "button").on("click", OverviewMessage.SaveEditor()).children("Save"),
         h3.button.style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#FFFFFF", color: "#111111", cursor: "pointer" }).attr("type", "button").on("click", OverviewMessage.CloseEditor()).children("Cancel")
       ),

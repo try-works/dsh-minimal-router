@@ -26,6 +26,15 @@ test("scene: opens the scope select list and commits a choice", async () => {
   })))
 })
 
+test("scene: the mainScope editor offers the two scope options", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null })
+    s.click(HtmlLocator.role("button", { name: /Edit mainScope/ }))
+    s.expect(HtmlLocator.role("button", { name: /Set mainScope to localAndRemote/ })).toExist()
+    s.expect(HtmlLocator.role("button", { name: /Set mainScope to remoteOnly/ })).toExist()
+  })))
+})
+
 test("scene: a policy chip opens its anchored editor", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null })
