@@ -91,5 +91,7 @@ test("mounts three UI SDK selects and no custom option lists", async () => {
     assert.ok(container.querySelector(`ui-select[aria-label='${label}'] button[aria-label='${label}']`), label + " has a native button trigger")
   }
   assert.equal(container.querySelectorAll("button[aria-label^='Set ']").length, 0, "no custom option buttons")
+  const mainModel = container.querySelector("ui-select[aria-label='Main model']")
+  assert.ok((mainModel?.textContent ?? "").trim().length > 0, "main model select renders the current policy value")
   await mounted.dispose()
 })

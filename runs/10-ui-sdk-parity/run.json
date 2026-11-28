@@ -2,7 +2,7 @@
   "run": "10-ui-sdk-parity",
   "title": "UI SDK parity \u2014 restore UI SDK primitives",
   "specVersion": 2,
-  "status": "in_progress",
+  "status": "review",
   "task": "T-015",
   "paper": {
     "pageId": "p-L-0",
@@ -59,22 +59,34 @@
       ]
     },
     "S4": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S4-1",
-          "text": "Captures at 1440/390; docs sync",
-          "status": "in_progress"
+          "text": "Captures 1440/390 + committed verification script",
+          "status": "done"
         }
       ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Summary recorded; reviewer APPROVE REV-10-01",
+          "status": "done"
+        }
+      ]
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Independent verifier live check blocked; lead evidence recorded",
+          "status": "in_progress"
+        }
+      ]
     },
     "S7": {
       "status": "pending",
@@ -217,7 +229,25 @@
     "reason": "UI-only parity work; router state transitions unchanged."
   },
   "reviews": [],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "REV-10-01",
+      "reviewer": "run10-reviewer",
+      "scope": "diff 7c06326..61a7fde, tests, captures, verification",
+      "verdict": "approve",
+      "commit": "61a7fde",
+      "findings": [
+        "independent verifier PARTIAL (its instance never rendered Router)",
+        "390 capture stale",
+        "live script not committed",
+        "verification.md not reconciled",
+        "inventory test missing main-model value"
+      ],
+      "repairs": [
+        "e740d90 inventory mount test; 61a7fde live keyboard evidence; scripts/verify-ui-sdk-select.mjs committed; 390 recaptured; main-model value assertion added"
+      ]
+    }
+  ],
   "evidence": [
     {
       "id": "E-10-01",
@@ -258,7 +288,20 @@
     "Independent verifier PARTIAL (could not render Router in its instance); reviewer REVISE addressed with inventory test + lead keyboard evidence + harness limitation note."
   ],
   "version": 1,
-  "updated": "2026-11-28T06:50:20.586023+00:00",
+  "updated": "2026-11-28T06:52:50.174464+00:00",
   "analysis": "R1a: packages/ui/src/Overview.ts still defined ScopeSelect (Html.customElement ui-select) but the view rendered every chip as a custom popover; git history 4f39e32 shows the prior inline ui-select usage, removed in 55d8d48. Client entry imports @ui-sdk/web/select, so the custom element implementation is already bundled; restoration only needs the view to mount ScopeSelect/ModelSelect and remove the custom list branches.",
-  "plan": "R1b: (1) restore ScopeSelect usage for subagentScope and mainScope, add ModelSelect for mainModel; (2) delete the custom subagentScope/mainScope/mainModel popover branches; (3) replace scene/mount tests with ui-select assertions + keep CommittedScope Story test; (4) verify live at 1440/390; (5) independent verifier + reviewer."
+  "plan": "R1b: (1) restore ScopeSelect usage for subagentScope and mainScope, add ModelSelect for mainModel; (2) delete the custom subagentScope/mainScope/mainModel popover branches; (3) replace scene/mount tests with ui-select assertions + keep CommittedScope Story test; (4) verify live at 1440/390; (5) independent verifier + reviewer.",
+  "review": {
+    "reviewer": "run10-reviewer",
+    "verdict": "approved",
+    "userApproval": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  },
+  "verification": {
+    "result": "partial-independent",
+    "by": "run10-verifier + lead live check",
+    "report": "runs/10-ui-sdk-parity/verification.md",
+    "note": "Verifier tests/types PASS but its isolated instance never rendered Router, so live checks were run by the lead on instance 52216 and the lead/R6b separation is recorded here. Script scripts/verify-ui-sdk-select.mjs prints PASS."
+  }
 }

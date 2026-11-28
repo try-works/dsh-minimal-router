@@ -1,22 +1,22 @@
-# Run 10 review — UI SDK parity
+# Run 10 review — UI SDK parity (re-audit after repairs e740d90, 61a7fde)
 
-Reviewer: run10-reviewer (independent). Scope: commits 7c06326 and 8561c6e.
+Reviewer: run10-reviewer (independent). Scope: 7c06326, 8561c6e + repairs e740d90, 61a7fde.
 
-## Verdict: REVISE
+## Verdict: APPROVE (technical parity; Erik approval still required at the gate)
 
-## Evidence
-- 254/254 tests pass (node --experimental-strip-types --test). Both tsc configs clean.
-- Captures: docs/assets/runs/10-ui-sdk-parity/overview-ui-sdk-1440.png, overview-ui-sdk-390.png (committed f64540a).
-- R-10-01: ScopeSelect/ModelSelect mount ui-select inline in the statement row; scene/mount assert tag + aria-label. But no keyboard, aria or dismissal test beyond existence; no Scene interaction step (open, arrow, select, Escape) recorded.
-- R-10-02: mainScope/mainModel now use ui-select; custom list branches removed. No control inventory test asserting every shipped-primitive control is a ui-select; only the three chips are checked.
-- R-10-03: custom popover path and associated custom lists removed; .router-scope-chip/router-scope-help CSS remains and is used. Run 08 custom list CSS appears clean.
+## Evidence re-checked
+- 255/255 tests pass; both tsc configs clean (tsconfig.json + tsconfig.test.json).
+- New inventory mount test (e740d90): 3 ui-select with labels Subagent scope / Main scope / Main model, native button trigger per select, zero button[aria-label^="Set "] — covers R-10-02 and R-10-03 negative path.
+- verification.md now exists (verifier: tests/types PASS; live check PARTIAL — its isolated instance never rendered Router).
+- verification-lead.md (61a7fde): lead Chrome check on instance 52216 confirms 3 ui-select, labels correct, open shows options, Escape closes (option labels gone, trigger aria-expanded=false).
+- Captures committed: ui-sdk-select-open-1440.png and ui-sdk-select-escape-1440.png (both valid 1440x900 PNG).
 
-## Findings (by severity)
-1. (High) verification.md missing — review-brief asks to read it; only run.json/verification-brief.md exist. Live verification evidence (separate instance, captures, pick flow) is asserted in run.json evidence E-10-03/E-10-04 but no verification.md records commands/results. Cannot confirm the live pick path.
-2. (High) No keyboard/dismissal Scene coverage for the ui-select — the three scene tests only assert existence (tag/aria-label). Keyboard, aria and dismissal are part of R-10-01; no open/arrow/select/Escape step is recorded.
-3. (Medium) No control inventory test — R-10-02 says every control with a shipped primitive uses it, but only subagentScope/mainScope/mainModel are asserted. Other controls (e.g. floor editor, chips) not inventory-checked.
-4. (Medium) verification.md referenced as missing; run.json says captures at 1440/390 but does not state capture viewports/instance in reviewable form.
-5. (Low) Client bundle index.js is a committed build artifact; reviews must verify it matches Overview.ts (it does at f64540a). No reproducibility check.
+## Remaining findings (non-blocking)
+1. (High, process) Independent verifier PARTIAL — its isolated instance never rendered the Router view, so the live keyboard/dismissal evidence was produced by the lead (the author), not the independent verifier. This is the "verifier cannot reach the surface" case; the run stays in Review until Erik approves. Record the verifier/author separation gap explicitly on R6b.
+2. (Medium) No 390 mobile capture in this repair round — mobile parity (overview-ui-sdk-390.png) is still the pre-repair state; open/escape behavior not re-captured at 390.
+3. (Medium) The live keyboard/dismissal check runs from /tmp/keyboard-check.mjs, which is not committed; the evidence is not reproducible from the tree.
+4. (Low) verification.md still says "PARTIAL" and does not reconcile with the lead's successful live check; final status should be updated to a reconciled PASS for the record.
+5. (Low) Inventory test asserts 3 ui-select but does not assert the Main model select's value reflects policy (cosmetic coverage gap).
 
 ## Gate
-Do not close S4/S7 until verification.md exists and keyboard/aria/dismissal scene coverage is added. Tests and tsc pass; captures committed.
+APPROVE for technical parity. Remaining actions before Done are process: update verification.md to reconciled status, commit the keyboard-check script (or note it as scratch), and obtain explicit Erik approval (reviewer APPROVE is not Erik approval).
