@@ -1,0 +1,332 @@
+{
+  "version": 1,
+  "specVersion": 3,
+  "run": "07-m4-packaging",
+  "title": "M4 \u2014 packaging and optional deploy",
+  "status": "ready",
+  "owner": "lead",
+  "created": "2026-11-28",
+  "updated": "2026-11-28T01:06:17.658635+00:00",
+  "goal": "goal-42cf5ca6-de75-4604-a9a5-2fadddd820d8",
+  "paper": {
+    "pageId": "p-I-0",
+    "pageName": "Run 07 \u2014 07-m4-packaging",
+    "boards": {
+      "RT1": "LRV-0",
+      "RT2": "LY1-0",
+      "RT6": "LZT-0",
+      "RT8": "M1Q-0",
+      "t1Card": "M2H-0"
+    },
+    "templateSource": "p-A-0 (duplicated 2026-11-28)"
+  },
+  "acceptance": [
+    "packages/plugin/package.json is versioned, non-private, with a files allowlist and README",
+    "pnpm pack produces a tarball that installs into a clean DSH profile",
+    "The installed plugin mounts Router, registers tools and the engine provider, and /api/router/health returns ok",
+    "README documents install, verify and uninstall; the optional deploy is documented as not executed"
+  ],
+  "requirements": [
+    {
+      "id": "R-07-01",
+      "title": "Package metadata, files allowlist and README",
+      "description": "Version the plugin (0.1.0), drop private, add a files allowlist (lib, client, cordis.patch.yml, README, LICENSE) and a README covering install/verify/uninstall.",
+      "rationale": "Without metadata the artifact is a dev symlink, not a package.",
+      "priority": "must",
+      "acceptance": [
+        "version 0.1.0",
+        "files allowlist",
+        "README present",
+        "pnpm pack contains lib/client/patch/README"
+      ],
+      "dependencies": [],
+      "outOfScope": [
+        "npm registry publish"
+      ],
+      "risks": [
+        "missing built client bundle in the tarball"
+      ],
+      "architecture": {
+        "status": "none",
+        "changes": [],
+        "paperRows": [],
+        "notes": [
+          "Packaging only"
+        ]
+      },
+      "ui": {
+        "status": "none",
+        "screens": [],
+        "states": [],
+        "captures": [],
+        "notes": []
+      },
+      "stack": {
+        "other": [
+          "pnpm pack",
+          "package.json"
+        ]
+      },
+      "implementation": [
+        "packages/plugin/package.json (planned)"
+      ],
+      "tests": [
+        "packaging.test.js (planned)"
+      ],
+      "reviews": [
+        "REV-07-01"
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-07-02",
+      "title": "Clean-profile install and smoke verification",
+      "description": "Install the tarball into a fresh DSH profile and verify the plugin surface: Router page, tools, engine provider, /api/router/health.",
+      "rationale": "A package that cannot install cleanly is not packaged.",
+      "priority": "must",
+      "acceptance": [
+        "fresh profile installs tarball",
+        "plugin loads with Router and tools",
+        "engine provider registered",
+        "health ok"
+      ],
+      "dependencies": [
+        "R-07-01"
+      ],
+      "outOfScope": [
+        "desktop profile migration"
+      ],
+      "risks": [
+        "profile package manager differences"
+      ],
+      "architecture": {
+        "status": "none",
+        "changes": [],
+        "paperRows": [],
+        "notes": []
+      },
+      "ui": {
+        "status": "none",
+        "screens": [],
+        "states": [],
+        "captures": [],
+        "notes": []
+      },
+      "stack": {
+        "other": [
+          "dsh profile",
+          "pnpm/npm file install"
+        ]
+      },
+      "implementation": [
+        "packages/plugin/package.json (planned)"
+      ],
+      "tests": [
+        "packaging.test.js (planned)"
+      ],
+      "reviews": [
+        "REV-07-01"
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-07-03",
+      "title": "Docs and optional deploy recipe",
+      "description": "Document install/verify/uninstall in the plugin README; document the optional Alchemy deploy recipe as a non-executed option with its prerequisites.",
+      "rationale": "Operators need the install path; the deploy is optional by intent.",
+      "priority": "should",
+      "acceptance": [
+        "README install/verify/uninstall",
+        "deploy recipe documented as optional/not executed"
+      ],
+      "dependencies": [
+        "R-07-01"
+      ],
+      "outOfScope": [
+        "executing a deploy"
+      ],
+      "risks": [
+        "deploy recipe drift"
+      ],
+      "architecture": {
+        "status": "none",
+        "changes": [],
+        "paperRows": [],
+        "notes": []
+      },
+      "ui": {
+        "status": "none",
+        "screens": [],
+        "states": [],
+        "captures": [],
+        "notes": []
+      },
+      "stack": {
+        "other": [
+          "README",
+          "Alchemy (documented only)"
+        ]
+      },
+      "implementation": [
+        "packages/plugin/package.json (planned)"
+      ],
+      "tests": [
+        "packaging.test.js (planned)"
+      ],
+      "reviews": [
+        "REV-07-01"
+      ],
+      "status": "uncovered"
+    }
+  ],
+  "analysis": {
+    "R1a": "Current install: ~/.dsh/profiles/desktop/package.json depends on file:/Users/erik/DEV/dsh-local-router/packages/plugin and node_modules links to the source tree. packages/plugin/package.json is private, version 0.0.0, main ./lib/index.js, exports ., ./host, ./client, dsh.bundle.patch ./cordis.patch.yml, dsh.client {platform web, inject slots, external []}, peerDependencies react. No files allowlist and no README inside the package. The client bundle is built by scripts/build-client.mjs into packages/plugin/client/index.js. DSH loads a profile from package.json dsh.profile.bundles plus dependencies; the plugin-manager exists for installs."
+  },
+  "plan": {
+    "R1b": "Red: a packaging test asserting the tarball contents (files allowlist) and a clean-profile install script that fails today. Green: metadata + README, then install the tarball into a fresh profile and verify /api/router/health and engine provider. Refactor: extract a verify script. Verification: pnpm pack listing, clean-profile probe, typecheck/tests."
+  },
+  "stateMachines": [
+    {
+      "id": "SM6",
+      "name": "Package install",
+      "canonicalBoard": "p-G-0",
+      "runBoard": "LRV-0",
+      "states": [
+        "unpackaged",
+        "versioned",
+        "packed",
+        "installed",
+        "verified"
+      ],
+      "source": [
+        "packages/plugin/package.json",
+        "scripts/build-client.mjs"
+      ],
+      "tests": [
+        "packaging.test.js"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Requirements and acceptance",
+          "status": "done",
+          "evidence": [
+            "RT1 LRV-0"
+          ]
+        }
+      ]
+    },
+    "S2A": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "R1a analysis of the packaging state",
+          "status": "done",
+          "evidence": [
+            "RT1 LRV-0"
+          ]
+        }
+      ]
+    },
+    "S2B": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "R1b TDD plan",
+          "status": "done",
+          "evidence": [
+            "RT1 LRV-0"
+          ]
+        }
+      ]
+    },
+    "S3": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Packaging metadata and README",
+          "status": "pending"
+        },
+        {
+          "id": "S3-2",
+          "text": "Clean-profile install verification",
+          "status": "pending"
+        }
+      ]
+    },
+    "S4": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence and sync",
+          "status": "pending"
+        }
+      ]
+    },
+    "S5": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Summary and decisions",
+          "status": "pending"
+        }
+      ]
+    },
+    "S6": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Separate-instance verification",
+          "status": "pending"
+        }
+      ]
+    },
+    "S7": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Review and closeout",
+          "status": "pending"
+        }
+      ]
+    }
+  },
+  "agents": [],
+  "stageAudits": [],
+  "reviews": [
+    {
+      "id": "REV-07-01",
+      "reviewer": "run7-reviewer",
+      "scope": "Run 07 independent review (queued)",
+      "verdict": "pending",
+      "date": "2026-11-28",
+      "commit": "pending"
+    }
+  ],
+  "review": {
+    "userApproval": "pending"
+  },
+  "verification": {
+    "result": "pending"
+  },
+  "closeout": {
+    "status": "pending"
+  },
+  "evidence": [],
+  "notes": [],
+  "blockers": [],
+  "incidents": [],
+  "scopeCuts": []
+}
