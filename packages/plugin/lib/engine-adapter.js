@@ -213,12 +213,13 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now }
       : Number.isFinite(entry.context?.contextWindow)
         ? entry.context.contextWindow
         : null
+    const modalities = Array.isArray(entry.inputModalities) ? entry.inputModalities : ["text"]
     return {
       id: entry.id,
       name: entry.name,
       provider,
       ...contextWindow === null ? {} : { context: { contextWindow } },
-      inputModalities: ["text"]
+      inputModalities: modalities
     }
   }
 
@@ -267,11 +268,20 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now }
         const id = typeof model?.id === "string" ? model.id : ""
         if (id.length === 0 || seen.has(id)) continue
         seen.add(id)
-        const contextWindow = contexts.get(id)
+        // oMLX reports vision capability as model_type: "vlm" and a real
+        // max_model_len; both are engine facts, not guesses.
+        const modelType = typeof model.model_type === "string" ? model.model_type.toLowerCase() : ""
+        const vision = ["vlm", "vision", "multimodal", "image"].some((kind) => modelType.includes(kind))
+        const contextWindow = Number.isFinite(contexts.get(id))
+          ? contexts.get(id)
+          : Number.isFinite(model.max_model_len)
+            ? model.max_model_len
+            : undefined
         models.push({
           id,
           name: typeof model.name === "string" && model.name.length > 0 ? model.name : id,
           provider,
+          ...vision ? { inputModalities: ["text", "image"] } : {},
           ...Number.isFinite(contextWindow) ? { context: { contextWindow } } : {}
         })
       }

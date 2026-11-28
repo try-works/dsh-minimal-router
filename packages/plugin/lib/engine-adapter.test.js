@@ -217,3 +217,18 @@ test("engine adapter: reads context length from engine admin metadata", async ()
   const prepared = adapter.prepareCall("engine", "Inkling-2-Mini-oQ4e-mtp")
   assert.deepEqual(prepared.model.context, { contextWindow: 262144 })
 })
+test("engine adapter: model_type vlm advertises image input and max_model_len fallback", async () => {
+  const { adapter } = adapterWith((url) => {
+    if (url.endsWith("/admin/api/models")) return jsonResponse({ models: [] })
+    return jsonResponse({
+      data: [{ id: "Inkling-2-Mini-oQ4e-mtp", model_type: "vlm", max_model_len: 1048576 }]
+    })
+  })
+  const models = await adapter.listModels("engine")
+  assert.deepEqual(models[0].inputModalities, ["text", "image"])
+  assert.deepEqual(models[0].context, { contextWindow: 1048576 })
+  const resolved = await adapter.resolveModel("engine", "Inkling-2-Mini-oQ4e-mtp")
+  assert.deepEqual(resolved.inputModalities, ["text", "image"])
+  const prepared = adapter.prepareCall("engine", "Inkling-2-Mini-oQ4e-mtp")
+  assert.deepEqual(prepared.model.inputModalities, ["text", "image"])
+})
