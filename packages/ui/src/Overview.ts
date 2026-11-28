@@ -53,6 +53,18 @@ const ScopeStyle = `.router-edit-input {
   height: 24px !important;
   min-height: 0 !important;
   max-height: 24px !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+.router-scope-chip ui-select-trigger > button {
+  width: auto !important;
+  min-width: 0 !important;
+  justify-content: flex-start !important;
+}
+.router-scope-chip ui-select-value {
+  width: auto !important;
+  min-width: 0 !important;
+  flex: 0 1 auto !important;
 }
 .router-scope-chip ui-select-indicator,
 .router-scope-chip ui-select-trigger > *:not(button) { display: none !important; }
@@ -458,11 +470,11 @@ export const Overview = OverviewDef.make({
               .children(model.saveError)
           ]),
       ...[...statements.entries()].map(([statement, parts]) =>
-        h.div.class("router-statement").style({ position: "relative", fontSize: "19px", lineHeight: "24px", letterSpacing: "-0.012em", margin: "0", color: "var(--ink)", maxWidth: "840px", fontFamily: "var(--font-prose)" }).children(
+        h.div.class("router-statement").style({ position: "relative", fontSize: "19px", lineHeight: "24px", letterSpacing: "-0.012em", margin: "0 0 6px", color: "var(--ink)", maxWidth: "752px", fontFamily: "var(--font-prose)" }).children(
           ...parts.map((fragment) => {
             if (fragment.kind === "text") return h.span(fragment.text)
             if (fragment.kind === "chip" && fragment.key === "subagentScope" && fragment.editable) {
-              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
+              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ScopeSelect(h)
                   .attr("aria-label", "Subagent scope")
                   .style({ display: "inline-flex", font: "inherit" })
@@ -503,7 +515,7 @@ export const Overview = OverviewDef.make({
               )
             }
             if (fragment.kind === "chip" && fragment.key === "mainScope") {
-              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
+              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ScopeSelect(h)
                   .attr("aria-label", "Main scope")
                   .style({ display: "inline-flex", font: "inherit" })
@@ -537,7 +549,7 @@ export const Overview = OverviewDef.make({
               )
             }
             if (fragment.kind === "chip" && fragment.key === "mainModel") {
-              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
+              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ModelSelect(h)
                   .attr("aria-label", "Main model")
                   .style({ display: "inline-flex", font: "inherit" })
@@ -573,7 +585,7 @@ export const Overview = OverviewDef.make({
                 .class("router-chip")
                 .attr("type", "button")
                 .attr("aria-label", "Edit " + fragment.key)
-                .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "4px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" })
+                .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" })
                 .on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }))
                 .children(
                   fragment.text,
@@ -584,7 +596,7 @@ export const Overview = OverviewDef.make({
               .class("router-chip")
               .attr("type", "button")
               .attr("aria-label", "Edit " + fragment.key)
-              .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "4px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" })
+              .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" })
               .on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }))
               .children(
                 fragment.text,

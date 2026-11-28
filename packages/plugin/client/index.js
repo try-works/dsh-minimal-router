@@ -82026,6 +82026,18 @@ var ScopeStyle = `.router-edit-input {
   height: 24px !important;
   min-height: 0 !important;
   max-height: 24px !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+.router-scope-chip ui-select-trigger > button {
+  width: auto !important;
+  min-width: 0 !important;
+  justify-content: flex-start !important;
+}
+.router-scope-chip ui-select-value {
+  width: auto !important;
+  min-width: 0 !important;
+  flex: 0 1 auto !important;
 }
 .router-scope-chip ui-select-indicator,
 .router-scope-chip ui-select-trigger > *:not(button) { display: none !important; }
@@ -82342,11 +82354,11 @@ var Overview = OverviewDef.make({
         h3.div.class("router-save-error").attr("role", "alert").attr("aria-live", "polite").style({ color: "var(--danger)", fontSize: "12px", lineHeight: "18px", margin: "0 0 10px" }).children(model.saveError)
       ],
       ...[...statements.entries()].map(
-        ([statement, parts2]) => h3.div.class("router-statement").style({ position: "relative", fontSize: "19px", lineHeight: "24px", letterSpacing: "-0.012em", margin: "0", color: "var(--ink)", maxWidth: "840px", fontFamily: "var(--font-prose)" }).children(
+        ([statement, parts2]) => h3.div.class("router-statement").style({ position: "relative", fontSize: "19px", lineHeight: "24px", letterSpacing: "-0.012em", margin: "0 0 6px", color: "var(--ink)", maxWidth: "752px", fontFamily: "var(--font-prose)" }).children(
           ...parts2.map((fragment) => {
             if (fragment.kind === "text") return h3.span(fragment.text);
             if (fragment.kind === "chip" && fragment.key === "subagentScope" && fragment.editable) {
-              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
+              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ScopeSelect(h3).attr("aria-label", "Subagent scope").style({ display: "inline-flex", font: "inherit" }).children(
                   h3.el("ui-select-label").children("Subagent scope")
                 ).items([
@@ -82377,7 +82389,7 @@ var Overview = OverviewDef.make({
               );
             }
             if (fragment.kind === "chip" && fragment.key === "mainScope") {
-              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
+              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ScopeSelect(h3).attr("aria-label", "Main scope").style({ display: "inline-flex", font: "inherit" }).children(
                   h3.el("ui-select-label").children("Main scope")
                 ).items([
@@ -82400,7 +82412,7 @@ var Overview = OverviewDef.make({
               );
             }
             if (fragment.kind === "chip" && fragment.key === "mainModel") {
-              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
+              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ModelSelect(h3).attr("aria-label", "Main model").style({ display: "inline-flex", font: "inherit" }).children(
                   h3.el("ui-select-label").children("Main model")
                 ).items(h3.props.models.map((id2) => ({ value: id2, label: id2 }))).value(String(model.policy.mainModel)).on("valuechange", ({ value: value4 }) => value4 === null ? void 0 : OverviewMessage.PickedOption({ key: "mainModel", value: value4 })).children(
@@ -82420,12 +82432,12 @@ var Overview = OverviewDef.make({
               );
             }
             if (!fragment.editable) {
-              return h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "4px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") })).children(
+              return h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") })).children(
                 fragment.text,
                 h3.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE")
               );
             }
-            return h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "4px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") })).children(
+            return h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") })).children(
               fragment.text,
               h3.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE")
             );
