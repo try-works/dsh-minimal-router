@@ -86,6 +86,12 @@ test("scene: activity filters the ledger, pages and joins the selected record", 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(ActivityPage, { payload: fixtureActivityPayload() })
     s.expect(Locator.text("Requests")).toExist()
+    // S4 acceptance: the joined record explains queue/prefill/decode/outcome.
+    s.expect(Locator.text("Queue")).toExist()
+    s.expect(Locator.text("Prefill")).toExist()
+    s.expect(Locator.text("Decode")).toExist()
+    s.expect(Locator.text("oMLX join")).toExist()
+    s.expect(Locator.text("join missing")).toExist()
     s.expect(Locator.text("5 rows · page 1 of 1")).toExist()
     s.click(HtmlLocator.role("button", { name: /Search index backfill/ }))
     s.expect(Locator.text("Joined record · 14:26 · Search index backfill")).toExist()

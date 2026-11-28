@@ -1016,6 +1016,24 @@ export const ActivityPage = Html.component({
     const start = (page - 1) * ACTIVITY_PAGE_SIZE
     const visible = rows.slice(start, start + ACTIVITY_PAGE_SIZE)
     const selected = rows.find((row) => row.id === model.selectedId) ?? visible[0] ?? null
+    const joinedRows =
+      selected === null
+        ? []
+        : [
+            ["Queue", `${selected.gate ?? "—"} · ${selected.decision}`],
+            ["Prefill", selected.contextTokens > 0 ? compact(selected.contextTokens) + " tok" : "not captured"],
+            ["Decode", `${Math.round(selected.latencyMs)} ms · ${selected.selectedModel ?? selected.model}`],
+            [
+              "Outcome",
+              selected.applied === true ? "applied" : "deferred · " + (selected.reason ?? "no reason recorded")
+            ],
+            [
+              "oMLX join",
+              selected.omlxRequestId === null || selected.omlxRequestId === undefined
+                ? "join missing"
+                : selected.omlxRequestId
+            ]
+          ]
     const gates = GATE_ORDER.filter((gate) => payload.evidence.ledger.rows.some((row) => row.gate === gate))
     const windowLabel = model.window === "24h" ? "last 24 h" : "all time"
     const decisionLabel =
@@ -1114,9 +1132,14 @@ export const ActivityPage = Html.component({
               h.span.children("open decision →")
             ),
             h.div.class("router-record-body").children(
-              selected === null
-                ? "No recorded decision to join."
-                : `policy r${selected.policyRev ?? "—"} · decision ${shortDecision(selected.id)} · gate ${selected.gate ?? "—"} · ${selected.applied === true ? "applied" : "deferred"} · latency ${Math.round(selected.latencyMs)} ms · context ${selected.contextTokens > 0 ? compact(selected.contextTokens) : "not captured"}`
+              ...(selected === null
+                ? ["No recorded decision to join."]
+                : joinedRows.map(([label, value]) =>
+                    h.div.class("router-record-row").children(
+                      h.span.class("router-record-label").children(label),
+                      h.span.children(value)
+                    )
+                  ))
             )
           )
         )

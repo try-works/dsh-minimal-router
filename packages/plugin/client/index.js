@@ -47463,6 +47463,19 @@ var ActivityPage = Html_exports.component({
     const start3 = (page - 1) * ACTIVITY_PAGE_SIZE;
     const visible = rows.slice(start3, start3 + ACTIVITY_PAGE_SIZE);
     const selected = rows.find((row) => row.id === model.selectedId) ?? visible[0] ?? null;
+    const joinedRows = selected === null ? [] : [
+      ["Queue", `${selected.gate ?? "\u2014"} \xB7 ${selected.decision}`],
+      ["Prefill", selected.contextTokens > 0 ? compact2(selected.contextTokens) + " tok" : "not captured"],
+      ["Decode", `${Math.round(selected.latencyMs)} ms \xB7 ${selected.selectedModel ?? selected.model}`],
+      [
+        "Outcome",
+        selected.applied === true ? "applied" : "deferred \xB7 " + (selected.reason ?? "no reason recorded")
+      ],
+      [
+        "oMLX join",
+        selected.omlxRequestId === null || selected.omlxRequestId === void 0 ? "join missing" : selected.omlxRequestId
+      ]
+    ];
     const gates2 = GATE_ORDER.filter((gate) => payload.evidence.ledger.rows.some((row) => row.gate === gate));
     const windowLabel = model.window === "24h" ? "last 24 h" : "all time";
     const decisionLabel = model.decision === "all" ? "All decisions" : model.decision === "local" ? "Local decisions" : "Remote decisions";
@@ -47540,7 +47553,12 @@ var ActivityPage = Html_exports.component({
               h3.span.children("open decision \u2192")
             ),
             h3.div.class("router-record-body").children(
-              selected === null ? "No recorded decision to join." : `policy r${selected.policyRev ?? "\u2014"} \xB7 decision ${shortDecision(selected.id)} \xB7 gate ${selected.gate ?? "\u2014"} \xB7 ${selected.applied === true ? "applied" : "deferred"} \xB7 latency ${Math.round(selected.latencyMs)} ms \xB7 context ${selected.contextTokens > 0 ? compact2(selected.contextTokens) : "not captured"}`
+              ...selected === null ? ["No recorded decision to join."] : joinedRows.map(
+                ([label, value3]) => h3.div.class("router-record-row").children(
+                  h3.span.class("router-record-label").children(label),
+                  h3.span.children(value3)
+                )
+              )
             )
           )
         )
