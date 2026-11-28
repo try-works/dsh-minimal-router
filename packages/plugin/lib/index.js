@@ -21,7 +21,7 @@ import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./hos
 import { createRoutingController } from "./routing.js"
 import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } from "./route-application.js"
 import { createEngineAdapter } from "./engine-adapter.js"
-import { capabilitySyncDecision } from "./capability-sync.js"
+import { createCapabilitySync } from "./capability-sync.js"
 import { createLocalBackend } from "./backend.js"
 import { DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
 import {
@@ -187,22 +187,16 @@ export function apply(ctx, config = {}) {
   // Whether DSH itself owns the configured local route (a pinned profile provider).
   let dshLocalPresent = config.localProvider !== undefined || process.env.DSH_ROUTER_LOCAL_PROVIDER !== undefined
   // Engine model load/unload changes the served set; refresh capabilities then.
-  let lastResidentSignature = null
-  const syncCapabilities = () => {
-    try {
-      const snapshot =
-        application !== null && application.cache !== null && typeof application.cache.snapshot === "function"
-          ? application.cache.snapshot()
-          : null
-      const decision = capabilitySyncDecision(lastResidentSignature, snapshot)
-      if (decision.signature === null) return
-      if (decision.changed) {
-        if (typeof engineAdapter.invalidateCapabilities === "function") engineAdapter.invalidateCapabilities()
-        void refreshCatalog()
-      }
-      lastResidentSignature = decision.signature
-    } catch {}
-  }
+  const syncCapabilities = createCapabilitySync({
+    snapshotOf: () =>
+      application !== null && application.cache !== null && typeof application.cache.snapshot === "function"
+        ? application.cache.snapshot()
+        : null,
+    invalidate: () => {
+      if (typeof engineAdapter.invalidateCapabilities === "function") engineAdapter.invalidateCapabilities()
+    },
+    refresh: () => void refreshCatalog()
+  })
   const refreshCatalog = async () => {
     const llm = ctx.llm
     if (llm === undefined || llm === null || typeof llm.listModels !== "function") return

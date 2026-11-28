@@ -10,3 +10,18 @@ export const capabilitySyncDecision = (previous, snapshot) => {
   if (signature === null) return { changed: false, signature: previous }
   return { changed: previous !== null && signature !== previous, signature }
 }
+
+/** Wire the sync: snapshotOf -> invalidate + refresh only when the set changed. */
+export const createCapabilitySync = ({ snapshotOf, invalidate, refresh }) => {
+  let previous = null
+  return () => {
+    const snapshot = typeof snapshotOf === "function" ? snapshotOf() : null
+    const decision = capabilitySyncDecision(previous, snapshot)
+    if (decision.signature === null) return
+    if (decision.changed) {
+      if (typeof invalidate === "function") invalidate()
+      if (typeof refresh === "function") refresh()
+    }
+    previous = decision.signature
+  }
+}

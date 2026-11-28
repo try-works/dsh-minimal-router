@@ -7,7 +7,7 @@
   "owner": "lead",
   "task": "T-014",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:39:05.257511+00:00",
+  "updated": "2026-11-28T05:40:24.578963+00:00",
   "goal": null,
   "paper": {
     "pageId": "p-K-0",
@@ -332,6 +332,11 @@
       "id": "E-09-06",
       "kind": "review",
       "value": "run9-reviewer APPROVE; P2/P3 repaired (health hoist + driftKeys, capability-sync tests). 253/253 tests, both typechecks clean."
+    },
+    {
+      "id": "E-09-07",
+      "kind": "review-repairs",
+      "value": "REV-09-02 findings: P2 health hoist fixed; P2 sync wiring now tested via createCapabilitySync; P3 driftKeys kept; P3 duplicate CSS removed; P3 reasoning-chunk note non-blocking (lead probe streamed reasoning-delta). Suite 254/254."
     }
   ],
   "notes": [
@@ -378,9 +383,10 @@
         "P3 image reasoning chunks"
       ],
       "repairs": [
-        "health hoists capability read and keeps driftKeys",
-        "capability-sync.js extracted with unit tests",
-        "duplicate CSS removed"
+        "health() hoists the capability read and keeps driftKeys",
+        "capability-sync.js extracted; createCapabilitySync wiring + decision covered by unit tests",
+        "duplicate .router-engine-capabilities CSS removed",
+        "image reasoning chunk note kept as non-blocking (lead probe did stream reasoning-delta)"
       ]
     }
   ],
