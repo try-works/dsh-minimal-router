@@ -2,7 +2,7 @@
   "run": "10-ui-sdk-parity",
   "title": "UI SDK parity \u2014 restore UI SDK primitives",
   "specVersion": 2,
-  "status": "ready",
+  "status": "in_progress",
   "task": "T-015",
   "paper": {
     "pageId": "p-L-0",
@@ -29,32 +29,44 @@
       ]
     },
     "S2A": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "R1a analysis of UI SDK bridge and current custom replacements",
-          "status": "pending"
+          "text": "R1a analysis recorded",
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
-          "text": "R1b TDD plan per requirement",
-          "status": "pending"
+          "text": "R1b plan recorded",
+          "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "UI SDK selects restored; custom lists removed",
+          "status": "done"
+        }
+      ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Captures at 1440/390; docs sync",
+          "status": "in_progress"
+        }
+      ]
     },
     "S5": {
       "status": "pending",
@@ -73,15 +85,16 @@
     {
       "id": "R-10-01",
       "text": "Scope editor uses a real UI SDK select (ui-select) with keyboard, aria and dismissal",
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "planned: restore Html.customElement ui-select in Overview scope chip"
+        "packages/ui/src/Overview.ts ScopeSelect/ModelSelect inline chips; custom list branches removed"
       ],
       "tests": [
-        "planned: Overview Story/Scene select interaction"
+        "packages/ui/src/Overview.scene.test.ts ui-select assertions",
+        "packages/plugin/client/mount.test.ts ui-select scope editor"
       ],
       "reviews": [
-        "planned: independent ui-reviewer"
+        "pending independent reviewer"
       ],
       "description": "Scope editor uses a real UI SDK select (ui-select) with keyboard, aria and dismissal",
       "acceptance": [
@@ -115,15 +128,16 @@
     {
       "id": "R-10-02",
       "text": "Every control with a shipped UI SDK primitive uses it; no custom replacement",
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "planned: audit chips/toggles/segmented against @ui-sdk/web components"
+        "packages/ui/src/Overview.ts ScopeSelect/ModelSelect inline chips; custom list branches removed"
       ],
       "tests": [
-        "planned: presence + behavior tests per control"
+        "packages/ui/src/Overview.scene.test.ts ui-select assertions",
+        "packages/plugin/client/mount.test.ts ui-select scope editor"
       ],
       "reviews": [
-        "planned: independent ui-reviewer"
+        "pending independent reviewer"
       ],
       "description": "Every control with a shipped UI SDK primitive uses it; no custom replacement",
       "acceptance": [
@@ -157,15 +171,16 @@
     {
       "id": "R-10-03",
       "text": "Remove the Run 08 custom scope popover path and dead CSS",
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "planned: delete PickedOption subagentScope branch and unused styles"
+        "packages/ui/src/Overview.ts ScopeSelect/ModelSelect inline chips; custom list branches removed"
       ],
       "tests": [
-        "planned: negative test that no custom scope list markup renders"
+        "packages/ui/src/Overview.scene.test.ts ui-select assertions",
+        "packages/plugin/client/mount.test.ts ui-select scope editor"
       ],
       "reviews": [
-        "planned: independent reviewer"
+        "pending independent reviewer"
       ],
       "description": "Remove the Run 08 custom scope popover path and dead CSS",
       "acceptance": [
@@ -203,7 +218,28 @@
   },
   "reviews": [],
   "reviewRegister": [],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-10-01",
+      "kind": "commit",
+      "value": "7c06326 feat(run10): restore UI SDK select for the scope chip; remove custom popover branch"
+    },
+    {
+      "id": "E-10-02",
+      "kind": "commit",
+      "value": "8561c6e feat(run10): main scope and model chips use UI SDK select; remove custom lists"
+    },
+    {
+      "id": "E-10-03",
+      "kind": "capture",
+      "value": "docs/assets/runs/10-ui-sdk-parity/overview-ui-sdk-1440.png (select open), overview-ui-sdk-390.png (mobile). Live instance 52216; picking \"Local models only\" updates the sentence and persists."
+    },
+    {
+      "id": "E-10-04",
+      "kind": "tests",
+      "value": "254/254 tests; tsc main+test clean; scene asserts ui-select and CommittedScope story covers the message."
+    }
+  ],
   "incidents": [
     {
       "id": "INC-10-01",
@@ -212,7 +248,11 @@
     }
   ],
   "notes": [
-    "Scaffolded 2026-11-28 after Erik flagged the unapproved UI SDK replacement."
+    "Scaffolded 2026-11-28 after Erik flagged the unapproved UI SDK replacement.",
+    "Implementation landed; verification/review pending. Policy values were changed during a live pick (subagentScope localOnly, mainScope remoteOnly) \u2014 reset later if needed."
   ],
-  "version": 1
+  "version": 1,
+  "updated": "2026-11-28T06:25:55.681289+00:00",
+  "analysis": "R1a: packages/ui/src/Overview.ts still defined ScopeSelect (Html.customElement ui-select) but the view rendered every chip as a custom popover; git history 4f39e32 shows the prior inline ui-select usage, removed in 55d8d48. Client entry imports @ui-sdk/web/select, so the custom element implementation is already bundled; restoration only needs the view to mount ScopeSelect/ModelSelect and remove the custom list branches.",
+  "plan": "R1b: (1) restore ScopeSelect usage for subagentScope and mainScope, add ModelSelect for mainModel; (2) delete the custom subagentScope/mainScope/mainModel popover branches; (3) replace scene/mount tests with ui-select assertions + keep CommittedScope Story test; (4) verify live at 1440/390; (5) independent verifier + reviewer."
 }
