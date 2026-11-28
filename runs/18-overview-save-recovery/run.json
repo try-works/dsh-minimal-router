@@ -1,0 +1,304 @@
+{
+  "run": "18-overview-save-recovery",
+  "title": "Overview save recovery, honest API errors, draft validation and page lifetime",
+  "version": 1,
+  "specVersion": 2,
+  "status": "ready",
+  "task": "T-022",
+  "paper": {
+    "pageId": "p-T-0",
+    "boards": {
+      "RT1": "QCJ-0",
+      "RT2": "QIP-0",
+      "RT3": "QKH-0",
+      "RT4": "QLJ-0",
+      "RT5": "QMK-0",
+      "RT6": "QNM-0",
+      "RT8": "QPJ-0",
+      "R1": "QQI-0"
+    },
+    "t1Column": "ready"
+  },
+  "goal": "Fix the four defects the DevTools audit found in the Router client: a failed save discards the draft, the API's validation reason is dropped at the boundary, drafts reach the API unvalidated, and a tab switch silently destroys the page and its editor.",
+  "sourceAudit": {
+    "path": "docs/AUDIT-2026-11-29-devtools.md",
+    "commit": "2abab42",
+    "findings": [
+      "F1",
+      "F2",
+      "F3",
+      "F4"
+    ]
+  },
+  "acceptance": [
+    "A failed save keeps the editor open with the draft intact and the error visible.",
+    "The API's error.field and error.message reach the model and the UI instead of a bare status.",
+    "SaveEditor rejects a draft that violates the policy rules before any request, with an inline reason.",
+    "A tab switch does not silently discard an open editor (page kept alive or editor persisted).",
+    "Every fix is covered by a Story test and verified through a DevTools session record."
+  ],
+  "requirements": [
+    {
+      "id": "R-18-01",
+      "text": "A failed save keeps the editor open with the draft intact",
+      "description": "PolicySaveFailed currently leaves editor null; restore the open editor and its draft, and surface the error next to it",
+      "finding": "F1",
+      "acceptance": [
+        "After an invalid save the editor stays open, the draft is unchanged and the error is visible",
+        "Story: send SaveEditor with a failing command, assert editor preserved"
+      ],
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "tests": [
+        "Overview.test.ts: PolicySaveFailed keeps the editor and its draft"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "Story asserts the editor closes, which is the current wrong behavior"
+                ],
+                "green": [
+                  "PolicySaveFailed keeps editor {key, draft} and sets saveError"
+                ],
+                "refactor": [
+                  "extract the shared mapping/validation helpers"
+                ]
+              },
+              "verification": [
+                "Overview.test.ts: PolicySaveFailed keeps the editor and its draft"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-18-02",
+      "text": "The API's field and message reach the model and the UI",
+      "description": "saveResult consumes only ok/policy/conflict; carry error.field and error.message into PolicySaveFailed and render them",
+      "finding": "F2",
+      "acceptance": [
+        "A 400 renders the server's message, not a bare status",
+        "Story: saveResult maps a 400 body to the message"
+      ],
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "tests": [
+        "Overview.test.ts: saveResult maps error.field and error.message"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "Story asserts the bare '(status 400)' text"
+                ],
+                "green": [
+                  "PolicySaveFailed carries field+message; view prefers them over the status fallback"
+                ],
+                "refactor": [
+                  "extract the shared mapping/validation helpers"
+                ]
+              },
+              "verification": [
+                "Overview.test.ts: saveResult maps error.field and error.message"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-18-03",
+      "text": "SaveEditor validates the draft before dispatching",
+      "description": "The policy rules (integer 1..100 floorTps, allowed scopes) live only in the domain; validate in the page so a bad draft never becomes a request",
+      "finding": "F4",
+      "acceptance": [
+        "An invalid draft dispatches no command and shows an inline reason",
+        "Story: SetDraft abc then SaveEditor produces no command"
+      ],
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "tests": [
+        "Overview.test.ts: invalid draft dispatches no SavePolicy"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "Story asserts a command is dispatched for abc"
+                ],
+                "green": [
+                  "SaveEditor runs the shared policy check and refuses with an inline reason"
+                ],
+                "refactor": [
+                  "extract the shared mapping/validation helpers"
+                ]
+              },
+              "verification": [
+                "Overview.test.ts: invalid draft dispatches no SavePolicy"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-18-04",
+      "text": "A tab switch does not silently discard an open editor",
+      "description": "RouterPage unmounts each page on tab change, so the Effect UI model (and any editor) is destroyed; keep pages alive or persist the editor",
+      "finding": "F3",
+      "acceptance": [
+        "Open an editor, switch tab, return: the editor and draft survive",
+        "Verified in the DevTools log with a single session"
+      ],
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "tests": [
+        "RouterPage scene: editor survives a tab round-trip"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "Scene: editor is gone after a tab round-trip"
+                ],
+                "green": [
+                  "Pages are kept alive (hidden, not unmounted) across tab switches"
+                ],
+                "refactor": [
+                  "extract the shared mapping/validation helpers"
+                ]
+              },
+              "verification": [
+                "RouterPage scene: editor survives a tab round-trip"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "R-18-01..04 recorded from the audit",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "R1a: read the save path, RouterPage tab mounting and policy rules; cite lines",
+          "status": "pending"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "R1b: TDD plan per requirement",
+          "status": "pending"
+        }
+      ]
+    },
+    "S3": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Implement the four fixes",
+          "status": "pending"
+        }
+      ]
+    },
+    "S4": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence: Story results, DevTools session record, 1440/390 captures",
+          "status": "pending"
+        }
+      ]
+    },
+    "S5": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Summary, decisions, sync rows",
+          "status": "pending"
+        }
+      ]
+    },
+    "S6": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Independent verification",
+          "status": "pending"
+        }
+      ]
+    },
+    "S7": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Review + Erik approval",
+          "status": "pending"
+        }
+      ]
+    }
+  },
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "closeout": null
+}
