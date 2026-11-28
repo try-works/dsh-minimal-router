@@ -1294,11 +1294,10 @@ const serializeKey = (value: unknown): string => {
   if (value === null || value === undefined) return ""
   if (typeof value === "string") return value
   try {
-    return typeof (value as { label?: string; value?: unknown }).value === "string"
-      ? (value as { value: string }).value
-      : String(value)
+    const recovered = Redacted.value(value as Parameters<typeof Redacted.value>[0])
+    return typeof recovered === "string" ? recovered : String(recovered)
   } catch {
-    return ""
+    return String(value)
   }
 }
 
@@ -1368,7 +1367,7 @@ export const EnginePage = Html.component({
             })
           ),
     RequestedProbe: ($) => $.evolve({ pending: true }).run(EngineProbe.make({})),
-    SaveSucceeded: ($, { saved }) => $.evolve({ pending: false }),
+    SaveSucceeded: ($, { saved }) => $.evolve({ pending: false, saveError: saved ? null : "Save failed." }),
     SaveFailed: ($, { message }) => $.evolve({ pending: false, saveError: message }),
     ProbeStarted: ($) => $.evolve({ pending: false })
   },

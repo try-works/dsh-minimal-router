@@ -351,8 +351,10 @@ export const RouterPage = () => {
     }
     if (target.closest("[data-router-save]") !== null) {
       // The Engine page owns endpoint/key in its model and sends them via its
-      // own Command; the shell only refetches evidence after the write.
-      retry()
+      // own Command; the shell refetches evidence after the write settles.
+      // Save completion is observed through the page's own saved/pending state,
+      // so the shell only needs a short settle delay, then a refetch.
+      setTimeout(retry, 500)
       return
     }
   }

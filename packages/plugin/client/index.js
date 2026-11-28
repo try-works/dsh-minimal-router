@@ -48230,9 +48230,10 @@ var serializeKey = (value3) => {
   if (value3 === null || value3 === void 0) return "";
   if (typeof value3 === "string") return value3;
   try {
-    return typeof value3.value === "string" ? value3.value : String(value3);
+    const recovered = Redacted_exports.value(value3);
+    return typeof recovered === "string" ? recovered : String(recovered);
   } catch {
-    return "";
+    return String(value3);
   }
 };
 var EngineSave = Command_exports.make(
@@ -48295,7 +48296,7 @@ var EnginePage = Html_exports.component({
       })
     ),
     RequestedProbe: ($) => $.evolve({ pending: true }).run(EngineProbe.make({})),
-    SaveSucceeded: ($, { saved }) => $.evolve({ pending: false }),
+    SaveSucceeded: ($, { saved }) => $.evolve({ pending: false, saveError: saved ? null : "Save failed." }),
     SaveFailed: ($, { message }) => $.evolve({ pending: false, saveError: message }),
     ProbeStarted: ($) => $.evolve({ pending: false })
   },
@@ -48654,7 +48655,7 @@ var RouterPage = () => {
       return;
     }
     if (target.closest("[data-router-save]") !== null) {
-      retry4();
+      setTimeout(retry4, 500);
       return;
     }
   };
