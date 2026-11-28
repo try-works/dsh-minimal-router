@@ -181,7 +181,7 @@ test("scene: shared notices label stale, offline and partial evidence", async ()
 })
 test("scene: routing shows a defined empty state", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const payload = structuredClone(fixtureRoutingPayload())
+    const payload = structuredClone(fixtureRoutingPayload()) as any
     payload.evidence.ledger.rows = []
     payload.view.current = null
     payload.view.counts = { local: 0, remote: 0, total: 0 }
@@ -193,7 +193,7 @@ test("scene: routing shows a defined empty state", async () => {
 
 test("scene: activity shows a defined empty state", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const payload = structuredClone(fixtureActivityPayload())
+    const payload = structuredClone(fixtureActivityPayload()) as any
     payload.evidence.ledger.rows = []
     payload.view.rows = []
     const s = yield* HtmlScene.make(ActivityPage, { payload })
@@ -203,7 +203,7 @@ test("scene: activity shows a defined empty state", async () => {
 })
 test("scene: models renders modalities and the capability source strip", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const payload = structuredClone(fixtureModelsPayload())
+    const payload = structuredClone(fixtureModelsPayload()) as any
     payload.view.residents[0].inputModalities = ["text", "image"]
     payload.view.residents[0].contextWindow = 1048576
     payload.view.capabilities = {

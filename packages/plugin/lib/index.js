@@ -120,6 +120,10 @@ export function apply(ctx, config = {}) {
       fs.writeFileSync(connectionFile, JSON.stringify({ endpoint: connection.endpoint, apiKey: connection.apiKey }), {
         mode: 0o600
       })
+      // mode only applies on creation; tighten pre-existing files too.
+      try {
+        fs.chmodSync(connectionFile, 0o600)
+      } catch {}
     } catch {}
   }
   // Per-session auto-routing: sessionId -> { enabled, mainModel }. Routing is
@@ -329,7 +333,14 @@ export function apply(ctx, config = {}) {
         if (row !== null && typeof row === "object") loaded.push(row)
       } catch {}
     }
-    for (const row of loaded) baseRecord(row)
+    const existing = new Set(
+      (runtime.list().rows ?? []).map((row) => (row !== null && typeof row === "object" ? row.id : undefined))
+    )
+    for (const row of loaded) {
+      if (row !== null && typeof row === "object" && existing.has(row.id)) continue
+      const result = baseRecord(row)
+      if (result !== null && typeof result === "object" && result.row !== undefined) existing.add(result.row.id)
+    }
   }
   loadLedgerRows()
   void application.refreshTelemetry()
