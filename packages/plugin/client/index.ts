@@ -97,6 +97,26 @@ const SettingsStub = () => {
     setStatus(null)
   }
 
+  const openOverview = () => {
+    const target = globalThis as unknown as {
+      window?: {
+        dispatchEvent: (event: unknown) => boolean
+        setTimeout: (callback: () => void, ms: number) => unknown
+      }
+      document?: { querySelector: (selector: string) => { closest?: (selector: string) => { dispatchEvent?: (event: unknown) => boolean } | null } | null }
+      CustomEvent?: new (type: string) => unknown
+      MouseEvent?: new (type: string, init?: { bubbles?: boolean }) => unknown
+    }
+    const globalWindow = target.window
+    const Custom = target.CustomEvent
+    const Mouse = target.MouseEvent
+    if (Custom !== undefined) globalWindow?.dispatchEvent(new Custom("router:open-overview"))
+    const icon = target.document?.querySelector("[data-router-icon]")
+    const entry = icon?.closest?.('button, [role="button"], a')
+    if (Mouse !== undefined) entry?.dispatchEvent?.(new Mouse("click", { bubbles: true }))
+    if (Custom !== undefined) globalWindow?.setTimeout(() => globalWindow.dispatchEvent(new Custom("router:open-overview")), 80)
+  }
+
   const inputStyle = {
     flex: "1 1 auto",
     padding: "6px 10px",
@@ -204,6 +224,27 @@ const SettingsStub = () => {
         "span",
         { style: { fontSize: "12px", opacity: 0.7 } },
         "Edit the sentence on Overview; this page never writes policy."
+      ),
+      createElement(
+        "button",
+        {
+          type: "button",
+          "data-router-open-overview": "",
+          onClick: openOverview,
+          style: {
+            alignSelf: "flex-start",
+            marginTop: "6px",
+            padding: "6px 14px",
+            borderRadius: "6px",
+            border: "1px solid rgba(127,127,127,0.35)",
+            background: "transparent",
+            color: "inherit",
+            font: "inherit",
+            fontSize: "13px",
+            cursor: "pointer"
+          }
+        },
+        "Open Overview"
       )
     )
   )

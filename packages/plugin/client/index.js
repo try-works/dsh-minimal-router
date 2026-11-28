@@ -14260,7 +14260,7 @@ var import_react3 = require("react");
 var import_react = require("react");
 var RouterIcon = () => (0, import_react.createElement)(
   "svg",
-  { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true" },
+  { width: 16, height: 16, viewBox: "0 0 16 16", fill: "none", "aria-hidden": "true", "data-router-icon": "" },
   (0, import_react.createElement)("rect", { x: 1.5, y: 1.5, width: 13, height: 13, rx: 3, stroke: "currentColor", strokeWidth: 1.2 }),
   (0, import_react.createElement)("path", { d: "M4.5 5.5h7M4.5 8h7M4.5 10.5h4", stroke: "currentColor", strokeWidth: 1.2, strokeLinecap: "round" })
 );
@@ -47825,6 +47825,12 @@ var RouterPage = () => {
     return () => globalWindow?.removeEventListener("keydown", onKeyDown);
   }, [settingsOpen]);
   (0, import_react2.useEffect)(() => {
+    const onOpen = () => setTab("overview");
+    const globalWindow = globalThis.window;
+    globalWindow?.addEventListener("router:open-overview", onOpen);
+    return () => globalWindow?.removeEventListener("router:open-overview", onOpen);
+  }, []);
+  (0, import_react2.useEffect)(() => {
     const onKeyDown = (event) => {
       if ((event.metaKey === true || event.ctrlKey === true) && (event.key === "r" || event.key === "R")) {
         event.preventDefault?.();
@@ -48064,6 +48070,17 @@ var SettingsStub = () => {
     setDirty(false);
     setStatus(null);
   };
+  const openOverview = () => {
+    const target = globalThis;
+    const globalWindow = target.window;
+    const Custom = target.CustomEvent;
+    const Mouse = target.MouseEvent;
+    if (Custom !== void 0) globalWindow?.dispatchEvent(new Custom("router:open-overview"));
+    const icon = target.document?.querySelector("[data-router-icon]");
+    const entry = icon?.closest?.('button, [role="button"], a');
+    if (Mouse !== void 0) entry?.dispatchEvent?.(new Mouse("click", { bubbles: true }));
+    if (Custom !== void 0) globalWindow?.setTimeout(() => globalWindow.dispatchEvent(new Custom("router:open-overview")), 80);
+  };
   const inputStyle = {
     flex: "1 1 auto",
     padding: "6px 10px",
@@ -48166,6 +48183,27 @@ var SettingsStub = () => {
         "span",
         { style: { fontSize: "12px", opacity: 0.7 } },
         "Edit the sentence on Overview; this page never writes policy."
+      ),
+      (0, import_react3.createElement)(
+        "button",
+        {
+          type: "button",
+          "data-router-open-overview": "",
+          onClick: openOverview,
+          style: {
+            alignSelf: "flex-start",
+            marginTop: "6px",
+            padding: "6px 14px",
+            borderRadius: "6px",
+            border: "1px solid rgba(127,127,127,0.35)",
+            background: "transparent",
+            color: "inherit",
+            font: "inherit",
+            fontSize: "13px",
+            cursor: "pointer"
+          }
+        },
+        "Open Overview"
       )
     )
   );

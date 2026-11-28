@@ -261,6 +261,14 @@ export const RouterPage = () => {
     return () => globalWindow?.removeEventListener("keydown", onKeyDown)
   }, [settingsOpen])
 
+  // "Open Overview" from Settings: switch the open Router panel to Overview.
+  useEffect(() => {
+    const onOpen = () => setTab("overview")
+    const globalWindow = globalThis.window
+    globalWindow?.addEventListener("router:open-overview", onOpen)
+    return () => globalWindow?.removeEventListener("router:open-overview", onOpen)
+  }, [])
+
   // S1 keyboard: Cmd/Ctrl+R focuses the Router overview; 1-5 switch tabs.
   useEffect(() => {
     const onKeyDown = (event: { key: string; metaKey?: boolean; ctrlKey?: boolean; preventDefault?: () => void }) => {
