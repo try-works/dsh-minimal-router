@@ -39,6 +39,19 @@ test("scene: the stale badge reads staleAt as a deadline, not a flag", async () 
   })))
 })
 
+test("scene: a failed policy save shows the conflict note in the editor", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, {
+      initialPolicy: fixturePolicy,
+      overview: null,
+      models: [],
+      policyError: "Policy changed elsewhere — reopen the editor"
+    })
+    s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.expect(Locator.text("Policy changed elsewhere — reopen the editor")).toExist()
+  })))
+})
+
 test("scene: the mainModel editor offers the discovered models", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, {

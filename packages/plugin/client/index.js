@@ -46211,6 +46211,14 @@ var mountRouter = (container, overview = null, extras = {}) => mountEffectPage(
   container
 );
 
+// packages/plugin/client/keys.ts
+var isTypingTarget = (target) => {
+  const element2 = target;
+  if (element2 === null || element2 === void 0 || typeof element2.tagName !== "string") return false;
+  const tag2 = element2.tagName.toUpperCase();
+  return tag2 === "INPUT" || tag2 === "TEXTAREA" || tag2 === "SELECT" || element2.isContentEditable === true;
+};
+
 // packages/domain/src/ledger.ts
 var LedgerDecisionSchema = Schema_exports.Literals(["local", "remote"]);
 var LedgerGateSchema = Schema_exports.Literals([
@@ -48059,14 +48067,8 @@ var RouterPage = () => {
     return () => globalWindow?.removeEventListener("router:open-overview", onOpen);
   }, []);
   (0, import_react2.useEffect)(() => {
-    const isTyping = (target) => {
-      const element2 = target;
-      if (element2 === null || typeof element2.tagName !== "string") return false;
-      const tag2 = element2.tagName.toUpperCase();
-      return tag2 === "INPUT" || tag2 === "TEXTAREA" || tag2 === "SELECT" || element2.isContentEditable === true;
-    };
     const onKeyDown = (event) => {
-      if (isTyping(event.target ?? null)) return;
+      if (isTypingTarget(event.target ?? null)) return;
       if ((event.metaKey === true || event.ctrlKey === true) && (event.key === "r" || event.key === "R")) {
         event.preventDefault?.();
         setTab("overview");

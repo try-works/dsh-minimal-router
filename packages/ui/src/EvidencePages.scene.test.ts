@@ -36,6 +36,7 @@ test("scene: models shows the local+remote catalog and the selected-model card",
     s.expect(Locator.text("3 of 5")).toExist()
     s.expect(Locator.text("PRESSURE OK")).toExist()
     s.expect(Locator.text("ENGINE MAX —")).toExist()
+    s.expect(Locator.text("Ttft")).toExist()
     s.expect(Locator.text("92 / 128")).toExist()
     s.expect(Locator.text("Llama 3.3 70B")).toExist()
     s.expect(Locator.text("deepseek-v4-pro")).toExist()

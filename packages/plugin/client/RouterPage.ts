@@ -1,5 +1,6 @@
 import { createElement as h, useEffect, useRef, useState } from "react"
 import { mountEffectPage, mountRouter } from "./mount.ts"
+import { isTypingTarget } from "./keys.ts"
 import {
   classifyEvidence,
   fetchEvidence,
@@ -312,12 +313,6 @@ export const RouterPage = () => {
 
   // S1 keyboard: Cmd/Ctrl+R focuses the Router overview; 1-5 switch tabs.
   useEffect(() => {
-    const isTyping = (target: EventTarget | null): boolean => {
-      const element = target as { tagName?: string; isContentEditable?: boolean } | null
-      if (element === null || typeof element.tagName !== "string") return false
-      const tag = element.tagName.toUpperCase()
-      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || element.isContentEditable === true
-    }
     const onKeyDown = (event: {
       key: string
       metaKey?: boolean
@@ -325,7 +320,7 @@ export const RouterPage = () => {
       preventDefault?: () => void
       target?: EventTarget | null
     }) => {
-      if (isTyping(event.target ?? null)) return
+      if (isTypingTarget(event.target ?? null)) return
       if ((event.metaKey === true || event.ctrlKey === true) && (event.key === "r" || event.key === "R")) {
         event.preventDefault?.()
         setTab("overview")
