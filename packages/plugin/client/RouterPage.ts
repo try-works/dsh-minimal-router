@@ -4,7 +4,6 @@ import { isTypingTarget } from "./keys.ts"
 import {
   classifyEvidence,
   fetchEvidence,
-  saveEngineConnection,
   type EvidencePagePayload,
   type EvidenceSurfaceState,
   type EvidenceTab
