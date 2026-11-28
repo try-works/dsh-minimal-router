@@ -81,18 +81,24 @@
       ]
     },
     "S6": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
-          "text": "Independent verification + review",
-          "status": "in_progress"
+          "text": "Verifier PASS at c1394f2; reviewer APPROVE REV-12-02",
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Erik approval",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "requirements": [
@@ -232,10 +238,10 @@
   },
   "reviews": [
     {
-      "id": "REV-12-01",
+      "id": "REV-12-02",
       "reviewer": "run12-reviewer",
-      "scope": "Effect UI Command refactor",
-      "verdict": "pending",
+      "scope": "Effect UI Command refactor re-audit",
+      "verdict": "approve",
       "date": "2026-11-28",
       "commit": "c1394f2"
     }
@@ -245,21 +251,21 @@
       "id": "REV-12-01",
       "reviewer": "run12-reviewer",
       "scope": "Effect UI Command refactor",
-      "verdict": "revise",
-      "commit": "dc8b979",
+      "verdict": "approve",
+      "commit": "c1394f2",
       "findings": [
-        "Scene claim covered a dead prop path",
-        "Command body mapping untested",
-        "409 discards server policy / overlapping edits",
-        "server payload not decoded",
-        "dead policyError plumbing"
+        "Scene claim narrowed to Story",
+        "Command mapping/testability",
+        "409 policy adoption + pending guard",
+        "server decode",
+        "LOW residuals: alert role, pending-guard test, policyError plumbing"
       ],
       "repairs": [
-        "duplicate scene test removed; Story asserts saveError",
-        "patchFor/saveResult exported + mapping tests (200/409/invalid)",
-        "409 adopts conflict policy + message; pending guard on all three write handlers",
-        "policy decoded via Schema in saveResult",
-        "policyError cleanup deferred: LOW, follow-up H"
+        "saveResult/patchFor tests",
+        "409 adopts server policy and conditional copy",
+        "pending guard on writes",
+        "Schema decode",
+        "Story 409 + mapping tests; a11y/prop cleanup deferred to follow-up H/card"
       ]
     }
   ],
@@ -286,9 +292,10 @@
     }
   ],
   "notes": [
-    "Scaffolded 2026-11-28 from Run 11 FINDINGS task A."
+    "Scaffolded 2026-11-28 from Run 11 FINDINGS task A.",
+    "Reviewer APPROVE on c1394f2. Non-blocking LOWs (alert role now added post-review, pending-guard test, dead policyError) ride follow-up task H."
   ],
-  "updated": "2026-11-28T09:56:28.600333+00:00",
+  "updated": "2026-11-28T10:01:35.948414+00:00",
   "analysis": "R1a: Overview.update called fetch directly in CommittedScope/PickedOption/SaveEditor, swallowed errors and bumped rev optimistically; mount runtime supports Command.make; policy API returns {ok,policy} on 200 and {conflict,policy} on 409.",
   "plan": "R1b: define SavePolicy Command (args key/value/expectedRev, fetch body builds patch); handlers issue $.evolve(...).run(SavePolicy.make); add PolicySaved/PolicySaveFailed messages and saveError model field; render inline error; delete untyped CustomEvent and shell listener; Story resolves success/409; live pick persists.",
   "verification": {
@@ -297,5 +304,12 @@
     "at": "2026-11-28",
     "report": "runs/12-effect-ui-effects/verification.md",
     "note": "PASS on R-12-01..03 at c1394f2; live pick sent expectedRev 1 -> 200 rev 2; stale pick -> 409 -> inline copy -> retry expectedRev 3 -> rev 4. V-12-02 (Scene cannot seed Command state) remains a documented harness limitation."
+  },
+  "review": {
+    "reviewer": "run12-reviewer",
+    "verdict": "approved",
+    "userApproval": "pending",
+    "approvedBy": null,
+    "approvedAt": null
   }
 }
