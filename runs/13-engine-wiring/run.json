@@ -81,18 +81,24 @@
       ]
     },
     "S6": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
-          "text": "Independent verification + review",
-          "status": "in_progress"
+          "text": "Verifier PASS; reviewer APPROVE (7661acf)",
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Erik approval",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "requirements": [
@@ -322,7 +328,7 @@
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 task B."
   ],
-  "updated": "2026-11-28T11:55:17.944094+00:00",
+  "updated": "2026-11-28T12:01:44.203804+00:00",
   "analysis": "R1a: EnginePage is an Effect UI component with only local flags (saved/probeRequested); the shell scrapes endpoint/key via querySelector and saves via saveEngineConnection; segments are aria-disabled with no handler; keyDraft is plain String; the component remounts on every evidence refresh, losing the draft.",
   "plan": "R1b: add SaveEngine/ProbeEngine Commands carrying endpoint/key; shell forwards Command results by passing server-driven props/callbacks instead of DOM scrape; keyDraft -> Schema.Redacted; segments native disabled + aria-pressed; Story + Scene tests; live verification.",
   "review": {
