@@ -72,6 +72,8 @@ test("scene: routing shows the current decision, gate order, bands and escapes",
     for (const source of ["policy", "adapter", "derived", "router"]) {
       s.expect(Locator.text(source)).toExist()
     }
+    s.expect(Locator.text("Contract limits")).toExist()
+    s.expect(Locator.text("Pinned")).toExist()
     s.expect(Locator.text("Decision order")).toExist()
     s.expect(Locator.text("Residency")).toExist()
     s.expect(Locator.text("Context bands")).toExist()

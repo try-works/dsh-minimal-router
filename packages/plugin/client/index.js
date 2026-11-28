@@ -47247,6 +47247,7 @@ var RoutingPage = Html_exports.component({
     const currentIndex = current?.gate === null || current?.gate === void 0 ? -1 : GATE_ORDER.indexOf(current.gate);
     const observed = current !== null && snapshot2 !== null && current.decision === "local" && snapshot2.observedTps !== null ? `${Math.round(snapshot2.observedTps)} tps` : snapshot2?.observedTps !== null && snapshot2 !== null ? `${Math.round(snapshot2.observedTps ?? 0)} tps pool` : "\u2014";
     const bands = bandRates(rows);
+    const pinned = snapshot2 === null ? [] : snapshot2.models.filter((model) => model.pinned);
     const escapes = [
       ["no headroom", counts.find((entry) => entry.gate === "headroom")?.count ?? 0],
       ["below floor", counts.find((entry) => entry.gate === "floor")?.count ?? 0],
@@ -47347,7 +47348,39 @@ var RoutingPage = Html_exports.component({
               }).children()
             ),
             h3.div.class("router-note").children(
-              `${policy.floorTps} tps floor \xB7 memory guard \u2014 \xB7 ${gb(used)} / ${gb(max6)} GB used`
+              `${policy.floorTps} tps floor \xB7 memory guard ${gb(max6)} GB \xB7 ${gb(used)} / ${gb(max6)} GB used`
+            )
+          ),
+          h3.div.class("router-card").children(
+            h3.div.class("router-card-head").children(
+              h3.span.class("router-card-label").children("Contract limits"),
+              h3.span.class("router-card-meta").children("adapter snapshot")
+            ),
+            h3.div.class("router-panel-row").children(
+              h3.span.children("Concurrent"),
+              h3.span.class("router-panel-value").children(
+                snapshot2?.engineMax === null || snapshot2?.engineMax === void 0 ? "\u2014" : String(snapshot2.engineMax)
+              )
+            ),
+            h3.div.class("router-panel-row").children(
+              h3.span.children("Memory guard"),
+              h3.span.class("router-panel-value").children(gb(max6) + " GB")
+            ),
+            h3.div.class("router-panel-row").children(
+              h3.span.children("Floor"),
+              h3.span.class("router-panel-value").children(policy.floorTps + " tps")
+            )
+          ),
+          h3.div.class("router-card").children(
+            h3.div.class("router-card-head").children(
+              h3.span.class("router-card-label").children("Pinned"),
+              h3.span.class("router-card-meta").children(pinned.length === 0 ? "none" : String(pinned.length))
+            ),
+            ...pinned.length === 0 ? [h3.div.class("router-note").children("No pinned models")] : pinned.map(
+              (model) => h3.div.class("router-panel-row").children(
+                h3.span.children(model.id),
+                h3.span.class("router-panel-value").children("pinned")
+              )
             )
           )
         )
