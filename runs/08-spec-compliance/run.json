@@ -6,7 +6,7 @@
   "status": "review",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T04:51:51.256624+00:00",
+  "updated": "2026-11-28T04:57:31.277550+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -732,6 +732,11 @@
       "id": "E-08-37",
       "kind": "post-review",
       "value": "Models page shows engine capabilities: row sub-line modalities (\"subagent \u00b7 text + image\"), detail rows Modalities/Context window, and a capability source strip (\"CAPABILITIES v1+admin \u00b7 7 advertised \u00b7 all advertised models have context\"). Live oMLX data; capture ui/post-review/models-capabilities-1440.png; commit 22c7b73."
+    },
+    {
+      "id": "E-08-38",
+      "kind": "post-review",
+      "value": "Models page capability source strip removed (user: slop); modalities stay in the model sub-line (e.g. \"subagent \u00b7 text + image\") and in the detail pane (Modalities, Context window). Capture ui/post-review/models-capabilities-1440.png from a fresh host; old running host shows \"\u2014\" until restart."
     }
   ],
   "notes": [
