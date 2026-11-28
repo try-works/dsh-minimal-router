@@ -6,7 +6,7 @@
   "status": "review",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:17:22.597622+00:00",
+  "updated": "2026-11-28T05:19:50.076295+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -747,6 +747,11 @@
       "id": "E-08-40",
       "kind": "review",
       "value": "Final independent UI re-check APPROVE on 49f394d..4010e5f (8 captures, 244/244, tsc clean); P2/P3 findings repaired in 89b8ef2 (test typecheck, chmod, ledger dedupe); slider stays 1..100 per user request."
+    },
+    {
+      "id": "E-08-41",
+      "kind": "fix",
+      "value": "Auto-routing persistence verified server-side: session-routing.json held {enabled:true} and GET returned enabled true after boot. The composer toggle could stay visually off because its 1.5s poller only synced currentModel; it now also syncs enabled from the server."
     }
   ],
   "notes": [
