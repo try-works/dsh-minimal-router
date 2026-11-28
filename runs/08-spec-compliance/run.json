@@ -102,7 +102,7 @@
       "reviews": [
         "REV-08-01"
       ],
-      "status": "partial"
+      "status": "covered"
     },
     {
       "id": "R-08-02",
@@ -165,7 +165,7 @@
       "reviews": [
         "REV-08-01"
       ],
-      "status": "partial"
+      "status": "covered"
     },
     {
       "id": "R-08-03",
@@ -431,7 +431,7 @@
       ]
     },
     "S3": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
@@ -445,7 +445,7 @@
         {
           "id": "S3-2",
           "text": "S1 Overview page regions",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S3-3",
@@ -459,47 +459,47 @@
         {
           "id": "S3-4",
           "text": "S2/S3/S4 alignment",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S4": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S4-1",
           "text": "Evidence",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S5": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S5-1",
           "text": "Summary",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S6": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
           "text": "Separate-instance verification",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S7-1",
           "text": "Review and closeout",
-          "status": "pending"
+          "status": "in_progress"
         }
       ]
     }
@@ -511,7 +511,7 @@
       "id": "REV-08-04",
       "reviewer": "run8-reviewer-d (independent subagent)",
       "scope": "S1-S5 code, tests, live endpoints and 10 UI captures",
-      "verdict": "APPROVE",
+      "verdict": "approve",
       "date": "2026-11-28",
       "commit": "49f394d",
       "findings": "all ten captures PASS; P2 follow-ups non-blocking (joined-record styling since fixed, untested branches, cache, chip 409 flow, slots clamp, headroomCeiling parity, S4 decode/join/nextCursor, band edges, bookkeeping)"
@@ -738,7 +738,7 @@
       "id": "REV-08-01",
       "reviewer": "self-audit (lead)",
       "scope": "S1-S5 code, tests, live endpoints",
-      "verdict": "REVISE",
+      "verdict": "revise",
       "commit": "d25ef44",
       "findings": [
         "independent reviewer unavailable: two child activations (run8-reviewer, run8-reviewer-b) failed without output, so no independent verdict exists",
@@ -755,7 +755,7 @@
       "id": "REV-08-02",
       "reviewer": "run8-reviewer-d (independent subagent)",
       "scope": "S1-S5 spec audit incl. live instance 52185",
-      "verdict": "REVISE",
+      "verdict": "revise",
       "commit": "fd9c253",
       "findings": [
         "P0: global 1-5 shortcut fires while typing in chip/engine inputs",
@@ -776,7 +776,7 @@
       "id": "REV-08-03",
       "reviewer": "run8-reviewer-d (re-audit, same reviewer)",
       "scope": "repairs cbd2d2b..2d609f1 + new commit",
-      "verdict": "REVISE (narrow)",
+      "verdict": "revise",
       "commit": "2d609f1",
       "findings": [
         "REV-2-01 models.view.staleAt always null (read telemetry envelope)",
@@ -792,7 +792,7 @@
       "id": "REV-08-04",
       "reviewer": "run8-reviewer-d (independent subagent)",
       "scope": "final captures + repaired code",
-      "verdict": "APPROVE",
+      "verdict": "approve",
       "commit": "49f394d",
       "findings": [
         "ten captures PASS at 1440/390",
