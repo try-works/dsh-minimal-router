@@ -1,17 +1,43 @@
 import { Effect, Fiber, Layer } from "effect"
 import { BrowserHost } from "@effect/ui/html"
+import { DevTools } from "@effect/ui-devtools"
 import { Overview } from "../../ui/src/Overview.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
 
+/**
+ * DevTools are opt-in per browser so ordinary captures stay clean. The DSH
+ * shell rewrites its URL (dropping query strings), so the durable switch is
+ * localStorage: `localStorage.routerDevtools = "1"`, then reload. A query flag
+ * still works for a direct page load, and a global works for tests.
+ */
+const devToolsEnabled = (): boolean => {
+  try {
+    const scope = globalThis as {
+      __ROUTER_DEVTOOLS__?: unknown
+      location?: { search?: unknown }
+      localStorage?: { getItem?: (key: string) => string | null }
+    }
+    if (scope.__ROUTER_DEVTOOLS__ === true) return true
+    if (scope.localStorage?.getItem?.("routerDevtools") === "1") return true
+    const search = scope.location?.search
+    return typeof search === "string" && /(?:^|[?&])devtools=1(?:&|$)/.test(search)
+  } catch {
+    return false
+  }
+}
+
+/** The DevTools overlay and MCP feed need a document; tests may not have one. */
+const hostLayer = (component: unknown, props: unknown, container: HTMLElement): Layer.Layer<never> => {
+  const host = BrowserHost.mount(component as never, props as never, container, { head: false })
+  if (!devToolsEnabled() || typeof document === "undefined") return host as Layer.Layer<never>
+  return host.pipe(
+    Layer.provide(DevTools.layer({ position: "BottomRight", server: "http://127.0.0.1:4774" }))
+  ) as Layer.Layer<never>
+}
+
 /** Mount one Effect UI page into a container and own its lifetime. */
 export const mountEffectPage = (component: unknown, props: unknown, container: HTMLElement) => {
-  const fiber = Effect.runFork(
-    Layer.launch(
-      BrowserHost.mount(component as never, props as never, container, {
-        head: false
-      })
-    )
-  )
+  const fiber = Effect.runFork(Layer.launch(hostLayer(component, props, container)))
   return {
     fiber,
     dispose: async () => {

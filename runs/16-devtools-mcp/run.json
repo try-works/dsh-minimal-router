@@ -1,0 +1,297 @@
+{
+  "run": "16-devtools-mcp",
+  "title": "Effect UI DevTools + MCP server for agent-driven verification",
+  "version": 1,
+  "specVersion": 2,
+  "status": "in_progress",
+  "task": "T-021",
+  "paper": {
+    "pageId": "p-R-0",
+    "boards": {
+      "RT1": "PL1-0",
+      "RT2": "PR7-0",
+      "RT3": "PSZ-0",
+      "RT4": "PU1-0",
+      "RT5": "PV2-0",
+      "RT6": "PW4-0",
+      "RT8": "PY1-0"
+    },
+    "t1Column": "in_progress"
+  },
+  "goal": "Enable @effect/ui-devtools for the Router client: overlay/message-log layer in the mount, the loopback MCP server on 4774 with dispatch, registration in the DSH profile, and an end-to-end agent loop (get_state -> dispatch -> diff_state) as verification evidence.",
+  "acceptance": [
+    "DevTools layer is provided at the app root so every mounted Effect UI page publishes its message log.",
+    "The DevTools MCP server runs on 127.0.0.1:4774 with dispatch enabled.",
+    "DSH profile registers the server (streamable-http) so the agent gets its tools natively.",
+    "Agent loop verified: list_sessions/get_state, dispatch a real message, diff_state shows the change; evidence saved.",
+    "Docs record how to start the server and use it for verification."
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "R-16-01..05 recorded",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "R1a analysis (devtools API, mount, profile)",
+          "status": "in_progress"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-16-01",
+      "text": "DevTools layer in the app mount",
+      "description": "Provide DevTools.layer at the root so pages publish the message log",
+      "acceptance": [
+        "layer provided"
+      ],
+      "implementation": [
+        "planned"
+      ],
+      "tests": [
+        "planned"
+      ],
+      "reviews": [
+        "planned"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no log"
+                ],
+                "green": [
+                  "log visible"
+                ],
+                "refactor": [
+                  "dedupe"
+                ]
+              },
+              "verification": [
+                "live"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-16-02",
+      "text": "MCP server running with dispatch",
+      "description": "effect-ui-devtools CLI on 4774 --dispatch",
+      "acceptance": [
+        "server up"
+      ],
+      "implementation": [
+        "planned"
+      ],
+      "tests": [
+        "planned"
+      ],
+      "reviews": [
+        "planned"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no server"
+                ],
+                "green": [
+                  "server responds"
+                ],
+                "refactor": [
+                  "cleanup"
+                ]
+              },
+              "verification": [
+                "curl"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-16-03",
+      "text": "DSH profile registration",
+      "description": "mcp-client entry with streamable-http url",
+      "acceptance": [
+        "tools appear"
+      ],
+      "implementation": [
+        "planned"
+      ],
+      "tests": [
+        "planned"
+      ],
+      "reviews": [
+        "planned"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no tools"
+                ],
+                "green": [
+                  "tools listed"
+                ],
+                "refactor": [
+                  "cleanup"
+                ]
+              },
+              "verification": [
+                "tool call"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-16-04",
+      "text": "End-to-end agent loop",
+      "description": "get_state -> dispatch -> diff_state with evidence",
+      "acceptance": [
+        "real state change observed"
+      ],
+      "implementation": [
+        "planned"
+      ],
+      "tests": [
+        "planned"
+      ],
+      "reviews": [
+        "planned"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no loop"
+                ],
+                "green": [
+                  "state diff"
+                ],
+                "refactor": [
+                  "cleanup"
+                ]
+              },
+              "verification": [
+                "capture"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-16-05",
+      "text": "Docs",
+      "description": "Document start/use for verification",
+      "acceptance": [
+        "docs updated"
+      ],
+      "implementation": [
+        "planned"
+      ],
+      "tests": [
+        "n/a"
+      ],
+      "reviews": [
+        "planned"
+      ],
+      "status": "uncovered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no docs"
+                ],
+                "green": [
+                  "docs"
+                ],
+                "refactor": [
+                  "cleanup"
+                ]
+              },
+              "verification": [
+                "read"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Dev tooling only."
+  },
+  "reviews": [],
+  "reviewRegister": [],
+  "evidence": [],
+  "notes": [
+    "Scaffolded 2026-11-29 at Erik's request: enable the Effect UI DevTools MCP server for better testing/verification."
+  ]
+}

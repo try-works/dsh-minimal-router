@@ -117,7 +117,7 @@ test("mounts UI SDK primitives with label, empty and indicator parts", async () 
   await mounted.dispose()
 })
 
-test("mounts Engine page with a ui-segmented-control adapter picker", async () => {
+test("mounts Engine page with the canonical non-interactive adapter chips", async () => {
   const container = win.document.createElement("div")
   win.document.body.append(container)
   const mounted = mountEffectPage(
@@ -126,8 +126,15 @@ test("mounts Engine page with a ui-segmented-control adapter picker", async () =
     container as unknown as HTMLElement
   )
   await new Promise((resolve) => setTimeout(resolve, 20))
-  assert.ok(container.querySelector("ui-segmented-control"), "adapter picker is a ui-segmented-control")
-  assert.ok(container.querySelectorAll("ui-segmented-control-item").length >= 2, "adapter items render")
+  // Run 15 review + follow-up: the vendor segmented control did not match the
+  // p-2-0 chip spec and overflowed at 390, so adapters are static chips now.
+  const chips = container.querySelectorAll(".router-segment-chip")
+  assert.ok(chips.length >= 2, "adapter chips render")
+  assert.equal(container.querySelectorAll("ui-segmented-control").length, 0, "no inert vendor control")
+  assert.ok(
+    [...chips].some((chip) => chip.getAttribute("data-current") === "true"),
+    "the current adapter is marked"
+  )
   await mounted.dispose()
 })
 
