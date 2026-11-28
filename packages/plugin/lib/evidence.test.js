@@ -936,3 +936,34 @@ test("host plugin: ledger rows persist across apply", async () => {
   assert.equal(body.view.rows.length, 1)
   assert.equal(body.view.rows[0].id, "persist-row-1")
 })
+test("host plugin: per-session auto-routing persists across apply", async () => {
+  const dataDir = testDataDir()
+  const open = () => {
+    const { ctx, injected } = toolContext()
+    apply(ctx, {
+      dataDir,
+      telemetry: async () => snapshot(),
+      telemetrySnapshot: snapshot(),
+      poll: false,
+      now: NOW
+    })
+    const routes = []
+    injected[0].callback(webContext(routes, undefined).webCtx)
+    return routes
+  }
+  const first = open()
+  const enabled = await invoke(first.find((route) => route.path === "/api/router/session-routing"), {
+    method: "POST",
+    headers: {},
+    body: { sessionId: "session-persist-a", enabled: true }
+  })
+  assert.equal(JSON.parse(enabled.body).enabled, true)
+
+  const second = open()
+  const read = await invoke(second.find((route) => route.path === "/api/router/session-routing"), {
+    method: "GET",
+    headers: {},
+    url: "/api/router/session-routing?sessionId=session-persist-a"
+  })
+  assert.equal(JSON.parse(read.body).enabled, true)
+})

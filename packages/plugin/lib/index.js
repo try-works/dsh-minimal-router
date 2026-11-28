@@ -114,6 +114,26 @@ export function apply(ctx, config = {}) {
   // OFF for every session until the user enables it in that session. A profile
   // may pre-enable a session list for tests/CI via config.routedSessions.
   const sessionRouting = new Map()
+  const sessionRoutingFile = path.join(dataDir, "session-routing.json")
+  const persistSessionRouting = () => {
+    try {
+      const entries = {}
+      for (const [id, value] of sessionRouting.entries()) entries[id] = value
+      fs.writeFileSync(sessionRoutingFile, JSON.stringify(entries))
+    } catch {}
+  }
+  try {
+    const raw = JSON.parse(fs.readFileSync(sessionRoutingFile, "utf8"))
+    if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) {
+      for (const [id, value] of Object.entries(raw)) {
+        if (typeof id !== "string" || value === null || typeof value !== "object") continue
+        sessionRouting.set(id, {
+          enabled: value.enabled === true,
+          mainModel: typeof value.mainModel === "string" ? value.mainModel : null
+        })
+      }
+    }
+  } catch {}
   if (Array.isArray(config.routedSessions)) {
     for (const sessionId of config.routedSessions) {
       if (typeof sessionId === "string" && sessionId.length > 0) {
@@ -622,6 +642,7 @@ export function apply(ctx, config = {}) {
           }
         }
         sessionRouting.set(sessionId, { enabled, mainModel })
+        persistSessionRouting()
         respondJson(res, 200, { sessionId, enabled, mainModel })
         return
       }
