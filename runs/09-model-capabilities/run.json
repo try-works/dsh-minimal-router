@@ -3,11 +3,11 @@
   "specVersion": "2026-11-28",
   "run": "09-model-capabilities",
   "title": "Model capability reconciliation follow-ups",
-  "status": "review",
+  "status": "done",
   "owner": "lead",
   "task": "T-014",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:40:24.578963+00:00",
+  "updated": "2026-11-28T05:42:05.517522+00:00",
   "goal": null,
   "paper": {
     "pageId": "p-K-0",
@@ -22,7 +22,8 @@
       "RT8": "MZ5-0",
       "t1Card": "MZW-0"
     },
-    "templateSource": "p-A-0 full set duplicated 2026-11-28"
+    "templateSource": "p-A-0 full set duplicated 2026-11-28",
+    "t1Column": "done"
   },
   "acceptance": [
     "Capability reconciliation is visible: Engine page shows sources (models/admin), advertised count and excluded models, with a health warning when a source is missing.",
@@ -263,12 +264,12 @@
       "todos": []
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
           "text": "Independent review + Erik approval",
-          "status": "in_progress"
+          "status": "done"
         }
       ]
     }
@@ -277,20 +278,20 @@
   "stageAudits": [],
   "reviews": [
     {
-      "id": "REV-09-01",
-      "reviewer": "pending",
-      "scope": "Run 09",
-      "verdict": "pending",
+      "id": "REV-09-03",
+      "reviewer": "run9-reviewer",
+      "scope": "Run 09 code/tests/verification",
+      "verdict": "approve",
       "date": "2026-11-28",
-      "commit": "pending"
+      "commit": "ea9b26b"
     }
   ],
   "review": {
     "reviewer": "run9-reviewer",
     "verdict": "approved",
-    "userApproval": "pending",
-    "approvedBy": null,
-    "approvedAt": null
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28"
   },
   "verification": {
     "result": "passed",
@@ -300,7 +301,18 @@
     "report": "runs/09-model-capabilities/verification.md"
   },
   "closeout": {
-    "status": "pending"
+    "status": "done",
+    "receipt": "T-014 closed Done 2026-11-28 by Erik approval after run9-verifier PASS and run9-reviewer APPROVE; 254/254 tests; both typechecks clean; Engine capture + image probe evidence.",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28",
+    "commits": [
+      "6d5c0b1",
+      "c3fb73a",
+      "110dff5",
+      "c43373a",
+      "ea9b26b",
+      "82366a8"
+    ]
   },
   "evidence": [
     {
@@ -344,14 +356,16 @@
     "Overlap: Models page modality/context display landed under Run 08 post-approval (22c7b73). R-09-01 remains Engine page + health surfacing; R-09-02..04 unchanged.",
     "Scaffolded 2026-11-28: RT1 identity filled, R1a on MZ5-0, R1c on MX8-0, R1b in run.json; status Ready, card T-014 in Ready.",
     "Started 2026-11-28; R-09-01 implemented with tests.",
-    "Review-ready: verifier PASS + reviewer APPROVE. Erik approval pending for Done. p-A-0 template pollution recorded as INC-09-01."
+    "Review-ready: verifier PASS + reviewer APPROVE. Erik approval pending for Done. p-A-0 template pollution recorded as INC-09-01.",
+    "Closed 2026-11-28 with Erik approval; T1 T-014 moved to Done."
   ],
   "blockers": [],
   "incidents": [
     {
       "id": "INC-09-01",
       "at": "2026-11-28",
-      "summary": "p-A-0 run templates contain Run 08 stage text (e.g. RT1 S7 row with REV-08-05), so Run 09 copies inherited it. Cause: Run 08 scaffolding/edits hit template nodes. Action: run page rows corrected for Run 09; p-A-0 needs cleanup before Run 10 and a template-freeze check."
+      "summary": "Correction: p-A-0 templates are clean. The pollution was caused by scaffolding with Run 08 board ids (M70-0) instead of Run 09 copies (MM5-0), which edited the closed Run 08 page. Both pages restored: Run 08 identity/S rows back to approved state; Run 09 identity/S1 fed from run.json. Verify template hash before Run 10.",
+      "status": "resolved"
     }
   ],
   "scopeCuts": [],

@@ -6,7 +6,7 @@
   "status": "done",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:23:10.756316+00:00",
+  "updated": "2026-11-28T05:42:05.517522+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -805,7 +805,8 @@
     "Reviewer fourth pass: chip contrast closed; only REV-3-02 (populated Routing/Activity + Settings captures) remains; the 409 scene test was renamed because it asserts the error prop, not the event.",
     "All five pages now have 1440 and 390 captures from live separate instances, including populated Routing/Activity (3 rows) and the Settings panel reflowed to 390.",
     "Persisted connection file was deliberately wiped earlier (test pollution); the oMLX-settings fallback now removes the manual re-entry step.",
-    "Closed 2026-11-28 with Erik approval; T1 T-013 moved to Done."
+    "Closed 2026-11-28 with Erik approval; T1 T-013 moved to Done.",
+    "2026-11-28: RT1 (M70-0) was accidentally edited during Run 09 scaffolding (wrong board ids) and then restored to its approved state."
   ],
   "blockers": [],
   "incidents": [],
