@@ -6,7 +6,7 @@
   "status": "review",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:09:52.197719+00:00",
+  "updated": "2026-11-28T05:17:22.597622+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -508,13 +508,13 @@
   "stageAudits": [],
   "reviews": [
     {
-      "id": "REV-08-04",
-      "reviewer": "run8-reviewer-d (independent subagent)",
-      "scope": "S1-S5 code, tests, live endpoints and 10 UI captures",
+      "id": "REV-08-05",
+      "reviewer": "run8-ui-reviewer-4 (independent subagent)",
+      "scope": "post-approval delta 49f394d..4010e5f + captures",
       "verdict": "approve",
       "date": "2026-11-28",
-      "commit": "49f394d",
-      "findings": "all ten captures PASS; P2 follow-ups non-blocking (joined-record styling since fixed, untested branches, cache, chip 409 flow, slots clamp, headroomCeiling parity, S4 decode/join/nextCursor, band edges, bookkeeping)"
+      "commit": "4010e5f",
+      "findings": "P2 test typecheck; P3 slider min, chmod on existing file, ledger replay dedupe, run.json wording"
     }
   ],
   "review": {
@@ -742,6 +742,11 @@
       "id": "E-08-39",
       "kind": "fix",
       "value": "Engine connects without manual key entry: when config/env/persisted connection carry no key, the plugin reads ~/.omlx/settings.json auth.api_key. Live check with all OMLX_* env unset and empty data dir: keyPresent true, endpoint 8000, residents [Inkling oQ8, Inkling oQ4e]."
+    },
+    {
+      "id": "E-08-40",
+      "kind": "review",
+      "value": "Final independent UI re-check APPROVE on 49f394d..4010e5f (8 captures, 244/244, tsc clean); P2/P3 findings repaired in 89b8ef2 (test typecheck, chmod, ledger dedupe); slider stays 1..100 per user request."
     }
   ],
   "notes": [
@@ -763,7 +768,8 @@
     "Reviewer fourth pass: chip contrast closed; only REV-3-02 (populated Routing/Activity + Settings captures) remains; the 409 scene test was renamed because it asserts the error prop, not the event.",
     "All five pages now have 1440 and 390 captures from live separate instances, including populated Routing/Activity (3 rows) and the Settings panel reflowed to 390.",
     "Review-ready: independent reviewer APPROVE (REV-08-04). Erik explicit approval is still required before T1 Done/closeout.",
-    "Persisted connection file was deliberately wiped earlier (test pollution); the oMLX-settings fallback now removes the manual re-entry step."
+    "Persisted connection file was deliberately wiped earlier (test pollution); the oMLX-settings fallback now removes the manual re-entry step.",
+    "Review-ready: APPROVE (REV-08-05) covers the post-approval delta. Erik explicit approval still required to move T1 to Done and write closeout."
   ],
   "blockers": [],
   "incidents": [],
@@ -837,6 +843,23 @@
       ],
       "repairs": [
         "joined-record row/label CSS + activity recapture"
+      ]
+    },
+    {
+      "id": "REV-08-05",
+      "reviewer": "run8-ui-reviewer-4 (independent subagent)",
+      "scope": "post-approval UI delta + 8 captures",
+      "verdict": "approve",
+      "commit": "4010e5f",
+      "findings": [
+        "P2: test tsconfig failed (readonly assignments)",
+        "P3: slider min 1 vs policy 0",
+        "P3: chmod on pre-existing connection file",
+        "P3: ledger replay could duplicate on ledgerDir patch",
+        "P3: run.json S1 wording mentions header"
+      ],
+      "repairs": [
+        "89b8ef2: test typecheck fixed; chmodSync after write; ledger replay dedupes by id"
       ]
     }
   ],
