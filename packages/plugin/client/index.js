@@ -46336,6 +46336,20 @@ var ModelsViewSchema = Schema_exports.Struct({
   preferredModel: Schema_exports.NullOr(Schema_exports.String),
   residents: Schema_exports.Array(ModelsResidentSchema),
   remoteModels: Schema_exports.Array(RemoteModelSchema),
+  pool: Schema_exports.optional(Schema_exports.Struct({ models: Schema_exports.Number, residents: Schema_exports.Number, remote: Schema_exports.Number })),
+  models: Schema_exports.optional(
+    Schema_exports.Array(
+      Schema_exports.Struct({
+        id: Schema_exports.String,
+        local: Schema_exports.Boolean,
+        preferred: Schema_exports.Boolean,
+        selected: Schema_exports.Boolean
+      })
+    )
+  ),
+  selected: Schema_exports.optional(Schema_exports.String),
+  pressure: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Literals(["ok", "soft", "hard"]))),
+  staleAt: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String)),
   kpis: Schema_exports.NullOr(ModelsKpisSchema)
 });
 var CurrentDecisionSchema = Schema_exports.Struct({
@@ -46356,9 +46370,48 @@ var RoutingViewSchema = Schema_exports.Struct({
     local: Schema_exports.Number,
     remote: Schema_exports.Number,
     total: Schema_exports.Number
-  })
+  }),
+  policy: Schema_exports.optional(
+    Schema_exports.Struct({
+      subagentScope: Schema_exports.String,
+      mainScope: Schema_exports.String,
+      floorTps: Schema_exports.Number,
+      mainModel: Schema_exports.String,
+      rev: Schema_exports.Number
+    })
+  ),
+  order: Schema_exports.optional(
+    Schema_exports.Array(
+      Schema_exports.Struct({ n: Schema_exports.Number, name: Schema_exports.String, description: Schema_exports.String, source: Schema_exports.String })
+    )
+  ),
+  escapes: Schema_exports.optional(Schema_exports.Array(Schema_exports.Struct({ gate: Schema_exports.String, count: Schema_exports.Number }))),
+  ceiling: Schema_exports.optional(
+    Schema_exports.NullOr(
+      Schema_exports.Struct({
+        model: Schema_exports.NullOr(Schema_exports.String),
+        observedTps: Schema_exports.NullOr(Schema_exports.Number),
+        active: Schema_exports.Number,
+        waiting: Schema_exports.Number
+      })
+    )
+  ),
+  contextBuckets: Schema_exports.optional(Schema_exports.Array(Schema_exports.Struct({ label: Schema_exports.String, admitted: Schema_exports.Number }))),
+  limits: Schema_exports.optional(
+    Schema_exports.Struct({
+      floorTps: Schema_exports.Number,
+      engineMax: Schema_exports.NullOr(Schema_exports.Number),
+      memoryMaxBytes: Schema_exports.NullOr(Schema_exports.Number)
+    })
+  ),
+  pinned: Schema_exports.optional(Schema_exports.Array(Schema_exports.String))
 });
 var ActivityViewSchema = Schema_exports.Struct({
+  nextCursor: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String)),
+  rows: Schema_exports.optional(Schema_exports.Array(Schema_exports.Unknown)),
+  joined: Schema_exports.optional(
+    Schema_exports.Struct({ total: Schema_exports.Number, linked: Schema_exports.Number, missing: Schema_exports.Number })
+  ),
   kpis: Schema_exports.Struct({
     total: Schema_exports.Number,
     local: Schema_exports.Number,

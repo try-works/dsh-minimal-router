@@ -196,6 +196,19 @@ test("evidence adapter: models, routing and activity payloads decode as one cont
     ]
   )
   assert.equal(models.view.kpis.observedTps, 64.5)
+  // S2 contract fields
+  assert.deepEqual(models.view.pool, { models: 2, residents: 2, remote: 1 })
+  assert.equal(models.view.selected, "local-a")
+  assert.equal(models.view.pressure, "ok")
+  assert.equal(typeof models.view.staleAt, "string")
+  assert.deepEqual(
+    models.view.models.map((entry) => [entry.id, entry.local, entry.selected]),
+    [
+      ["local-a", true, true],
+      ["local-b", true, false],
+      ["deepseek-v4-pro", false, false]
+    ]
+  )
 
   const routing = decodeRoutingPayload(host.routing())
   assert.equal(routing.kind, "routing")
@@ -204,10 +217,31 @@ test("evidence adapter: models, routing and activity payloads decode as one cont
   assert.equal(routing.view.current.decision, "remote")
   assert.equal(routing.view.policyRev, 1)
   assert.deepEqual(routing.view.counts, { local: 1, remote: 1, total: 2 })
+  // S3 contract fields
+  assert.deepEqual(
+    routing.view.order.map((entry) => [entry.n, entry.name, entry.source]),
+    [
+      [1, "scope", "policy"],
+      [2, "residency", "adapter"],
+      [3, "headroom", "adapter"],
+      [4, "floor", "derived"],
+      [5, "fallback", "router"]
+    ]
+  )
+  assert.deepEqual(
+    routing.view.escapes.map((entry) => entry.gate),
+    ["scope", "residency", "headroom", "floor", "fallback"]
+  )
+  assert.equal(routing.view.limits.floorTps, 50)
+  assert.equal(routing.view.policy.mainModel, "local-a")
+  assert.deepEqual(routing.view.pinned, [])
 
   const activity = decodeActivityPayload(host.activity())
   assert.equal(activity.kind, "activity")
   assert.equal(activity.view.nextCursor, null)
+  // S4 contract fields
+  assert.equal(activity.view.rows.length, 2)
+  assert.deepEqual(activity.view.joined, { total: 2, linked: 0, missing: 2 })
   assert.deepEqual(activity.view.kpis, {
     total: 2,
     local: 1,

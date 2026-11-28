@@ -15,6 +15,22 @@
 import { initialPolicy } from "./host.js"
 import { GATES, isPolicy } from "./routing.js"
 
+const GATE_DESCRIPTIONS = {
+  scope: "role scope allows local, remote, or both",
+  residency: "a resident local model is loaded",
+  headroom: "memory and concurrency headroom is available",
+  floor: "predicted local tps clears the floor",
+  fallback: "remote route, pin, or queue"
+}
+const GATE_SOURCES = { scope: "policy", residency: "adapter", headroom: "adapter", floor: "derived", fallback: "router" }
+const CONTEXT_BUCKETS = [
+  { label: "≤8k", min: 0, max: 8_192 },
+  { label: "≤32k", min: 8_192, max: 32_768 },
+  { label: "≤128k", min: 32_768, max: 131_072 },
+  { label: "≤256k", min: 131_072, max: 262_144 },
+  { label: ">256k", min: 262_144, max: Number.POSITIVE_INFINITY }
+]
+
 /** Exact read-only paths mounted on ctx.webServer. */
 export const EVIDENCE_ROUTES = Object.freeze({
   health: "/api/router/health",
@@ -295,6 +311,31 @@ export function createEvidenceAdapter(options = {}) {
               selected: id === selectedModel
             })),
       remoteModels: remoteModels(),
+      // S2 contract fields (kept alongside the legacy view fields).
+      pool: {
+        models: snapshot === null ? 0 : snapshot.residentModels.length,
+        residents: snapshot === null ? 0 : snapshot.residentModels.length,
+        remote: remoteModels().length
+      },
+      models: [
+        ...(snapshot === null
+          ? []
+          : snapshot.residentModels.map((id) => ({
+              id,
+              local: true,
+              preferred: id === snapshot.preferredModel,
+              selected: id === selectedModel
+            }))),
+        ...remoteModels().map((entry) => ({
+          id: entry.model,
+          local: false,
+          preferred: false,
+          selected: entry.model === selectedModel
+        }))
+      ],
+      selected: selectedModel,
+      pressure: snapshot === null ? null : snapshot.pressureLevel,
+      staleAt: model.telemetry.readAt ?? null,
       kpis:
         snapshot === null
           ? null
@@ -337,7 +378,51 @@ export function createEvidenceAdapter(options = {}) {
         local: rows.filter((row) => row.decision === "local").length,
         remote: rows.filter((row) => row.decision === "remote").length,
         total: rows.length
-      }
+      },
+      // S3 contract fields (kept alongside the legacy view fields).
+      policy: {
+        subagentScope: model.policy.subagentScope,
+        mainScope: model.policy.mainScope,
+        floorTps: model.policy.floorTps,
+        mainModel: model.policy.mainModel,
+        rev: model.policy.rev
+      },
+      order: [...GATES].map((gate, index) => ({
+        n: index + 1,
+        name: gate,
+        description: GATE_DESCRIPTIONS[gate] ?? gate,
+        source: GATE_SOURCES[gate] ?? "router"
+      })),
+      escapes: [...GATES].map((gate) => ({
+        gate,
+        count: rows.filter((row) => row.gate === gate).length
+      })),
+      ceiling:
+        model.telemetry.snapshot === null
+          ? null
+          : {
+              model: model.telemetry.snapshot.preferredModel,
+              observedTps: model.telemetry.snapshot.observedTps,
+              active: model.telemetry.snapshot.activity.activeRequests,
+              waiting: model.telemetry.snapshot.activity.waitingRequests
+            },
+      contextBuckets: CONTEXT_BUCKETS.map((bucket) => ({
+        label: bucket.label,
+        admitted: rows.filter((row) => row.contextTokens > bucket.min && row.contextTokens <= bucket.max).length
+      })),
+      limits: {
+        floorTps: model.policy.floorTps,
+        engineMax:
+          model.telemetry.snapshot === null || model.telemetry.snapshot.engineMax === undefined
+            ? null
+            : model.telemetry.snapshot.engineMax,
+        memoryMaxBytes:
+          model.telemetry.snapshot === null ? null : model.telemetry.snapshot.activity.memoryMaxBytes
+      },
+      pinned:
+        model.telemetry.snapshot === null
+          ? []
+          : model.telemetry.snapshot.models.filter((entry) => entry.pinned).map((entry) => entry.id)
     }
   }
 
@@ -346,6 +431,12 @@ export function createEvidenceAdapter(options = {}) {
     return {
       // S4 contract: the endpoint returns the full ledger, so there is no next page yet.
       nextCursor: null,
+      rows: rows,
+      joined: {
+        total: rows.length,
+        linked: rows.filter((row) => row.omlxRequestId !== null && row.omlxRequestId !== undefined).length,
+        missing: rows.filter((row) => row.omlxRequestId === null || row.omlxRequestId === undefined).length
+      },
       kpis: {
         total: rows.length,
         local: rows.filter((row) => row.decision === "local").length,

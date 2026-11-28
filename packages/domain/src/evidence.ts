@@ -164,6 +164,20 @@ export const ModelsViewSchema = Schema.Struct({
   preferredModel: Schema.NullOr(Schema.String),
   residents: Schema.Array(ModelsResidentSchema),
   remoteModels: Schema.Array(RemoteModelSchema),
+  pool: Schema.optional(Schema.Struct({ models: Schema.Number, residents: Schema.Number, remote: Schema.Number })),
+  models: Schema.optional(
+    Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        local: Schema.Boolean,
+        preferred: Schema.Boolean,
+        selected: Schema.Boolean
+      })
+    )
+  ),
+  selected: Schema.optional(Schema.String),
+  pressure: Schema.optional(Schema.NullOr(Schema.Literals(["ok", "soft", "hard"]))),
+  staleAt: Schema.optional(Schema.NullOr(Schema.String)),
   kpis: Schema.NullOr(ModelsKpisSchema)
 })
 
@@ -189,13 +203,51 @@ export const RoutingViewSchema = Schema.Struct({
     local: Schema.Number,
     remote: Schema.Number,
     total: Schema.Number
-  })
+  }),
+  policy: Schema.optional(
+    Schema.Struct({
+      subagentScope: Schema.String,
+      mainScope: Schema.String,
+      floorTps: Schema.Number,
+      mainModel: Schema.String,
+      rev: Schema.Number
+    })
+  ),
+  order: Schema.optional(
+    Schema.Array(
+      Schema.Struct({ n: Schema.Number, name: Schema.String, description: Schema.String, source: Schema.String })
+    )
+  ),
+  escapes: Schema.optional(Schema.Array(Schema.Struct({ gate: Schema.String, count: Schema.Number }))),
+  ceiling: Schema.optional(
+    Schema.NullOr(
+      Schema.Struct({
+        model: Schema.NullOr(Schema.String),
+        observedTps: Schema.NullOr(Schema.Number),
+        active: Schema.Number,
+        waiting: Schema.Number
+      })
+    )
+  ),
+  contextBuckets: Schema.optional(Schema.Array(Schema.Struct({ label: Schema.String, admitted: Schema.Number }))),
+  limits: Schema.optional(
+    Schema.Struct({
+      floorTps: Schema.Number,
+      engineMax: Schema.NullOr(Schema.Number),
+      memoryMaxBytes: Schema.NullOr(Schema.Number)
+    })
+  ),
+  pinned: Schema.optional(Schema.Array(Schema.String))
 })
 
 export type RoutingView = typeof RoutingViewSchema.Type
 
 export const ActivityViewSchema = Schema.Struct({
   nextCursor: Schema.optional(Schema.NullOr(Schema.String)),
+  rows: Schema.optional(Schema.Array(Schema.Unknown)),
+  joined: Schema.optional(
+    Schema.Struct({ total: Schema.Number, linked: Schema.Number, missing: Schema.Number })
+  ),
   kpis: Schema.Struct({
     total: Schema.Number,
     local: Schema.Number,
