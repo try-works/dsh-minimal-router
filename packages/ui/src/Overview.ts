@@ -1,6 +1,6 @@
 import { Html } from "@effect/ui/html"
-import { UiSchema } from "@effect/ui"
-import { Schema } from "effect"
+import { Command, UiSchema } from "@effect/ui"
+import { Effect, Schema } from "effect"
 import { PolicySchema, project, sentence, type Policy } from "../../domain/src/policy.ts"
 
 const ScopeStyle = `.router-edit-input {
@@ -103,8 +103,47 @@ export const OverviewMessage = UiSchema.TaggedEnum({
   OpenEditor: { key: Schema.String, value: Schema.String },
   CloseEditor: {},
   SetDraft: { value: Schema.String },
-  SaveEditor: {}
+  SaveEditor: {},
+  PolicySaved: { policy: PolicySchema },
+  PolicySaveFailed: { key: Schema.String, status: Schema.Number }
 })
+
+const patchFor = (key: string, value: string): Record<string, unknown> =>
+  key === "floorTps"
+    ? { floorTps: Number(value) }
+    : key === "mainScope"
+      ? { mainScope: value }
+      : key === "mainModel"
+        ? { mainModel: value }
+        : key === "subagentScope"
+          ? { subagentScope: value }
+          : {}
+
+export const SavePolicy = Command.make(
+  "SavePolicy",
+  { args: { key: Schema.String, value: Schema.String, expectedRev: Schema.Number } },
+  ({ key, value, expectedRev }) =>
+    Effect.gen(function*() {
+      const response = yield* Effect.tryPromise({
+        try: () =>
+          globalThis.fetch("/api/router/policy", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "content-type": "application/json", accept: "application/json" },
+            body: JSON.stringify({ expectedRev, patch: patchFor(key, value) })
+          }),
+        catch: () => null
+      }).pipe(Effect.orElseSucceed(() => null))
+      if (response === null) return OverviewMessage.PolicySaveFailed({ key, status: 0 })
+      const body = yield* Effect.tryPromise({ try: () => response.json(), catch: () => null }).pipe(
+        Effect.orElseSucceed(() => null)
+      )
+      if (response.ok && body !== null && typeof body === "object" && body.ok === true && body.policy !== undefined) {
+        return OverviewMessage.PolicySaved({ policy: body.policy })
+      }
+      return OverviewMessage.PolicySaveFailed({ key, status: response.status })
+    })
+)
 
 const OverviewViewSchema = Schema.NullOr(
   Schema.Struct({
@@ -138,7 +177,8 @@ const OverviewDef = Html.component({
   model: Schema.Struct({
     policy: PolicySchema,
     overview: OverviewViewSchema,
-    editor: Schema.NullOr(Schema.Struct({ key: Schema.String, draft: Schema.String }))
+    editor: Schema.NullOr(Schema.Struct({ key: Schema.String, draft: Schema.String })),
+    saveError: Schema.NullOr(Schema.String)
   }),
   message: OverviewMessage
 })
@@ -147,86 +187,39 @@ export const Overview = OverviewDef.make({
   init: ({ props }) => ({
     policy: props.initialPolicy,
     overview: props.overview,
-    editor: null
+    editor: null,
+    saveError: null
   }),
   update: {
-    CommittedScope: ($, { scope }) => {
-      const current = $.model.policy
-      // Persist the chip as one policy command (expectedRev guards conflicts).
-      void globalThis
-        .fetch("/api/router/policy", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "content-type": "application/json", accept: "application/json" },
-          body: JSON.stringify({ expectedRev: current.rev, patch: { subagentScope: scope } })
-        })
-        .catch(() => {})
-      return $.evolve({ policy: { ...current, subagentScope: scope, rev: current.rev + 1 } })
-    },
+    CommittedScope: ($, { scope }) =>
+      $.evolve({ saveError: null }).run(
+        SavePolicy.make({ key: "subagentScope", value: scope, expectedRev: $.model.policy.rev })
+      ),
     OpenEditor: ($, { key, value }) => $.evolve({ editor: { key, draft: value } }),
-    PickedOption: ($, { key, value }) => {
-      const policy = $.model.policy
-      const patch =
-        key === "floorTps"
-          ? { floorTps: Number(value) }
-          : key === "mainScope"
-            ? { mainScope: value }
-            : key === "mainModel"
-              ? { mainModel: value }
-              : key === "subagentScope"
-                ? { subagentScope: value }
-                : {}
-      void globalThis
-        .fetch("/api/router/policy", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "content-type": "application/json", accept: "application/json" },
-          body: JSON.stringify({ expectedRev: policy.rev, patch })
-        })
-        .catch(() => {})
-      return $.evolve({ policy: { ...policy, ...(patch as Partial<typeof policy>), rev: policy.rev + 1 }, editor: null })
-    },
+    PickedOption: ($, { key, value }) =>
+      $.evolve({ editor: null, saveError: null }).run(
+        SavePolicy.make({ key, value, expectedRev: $.model.policy.rev })
+      ),
     CloseEditor: ($) => $.evolve({ editor: null }),
     SetDraft: ($, { value }) =>
       $.model.editor === null ? $.model : $.evolve({ editor: { ...$.model.editor, draft: value } }),
     SaveEditor: ($) => {
       const editor = $.model.editor
       if (editor === null) return $.model
-      const policy = $.model.policy
-      const draft = editor.draft
-      const patch =
-        editor.key === "floorTps"
-          ? { floorTps: Number(draft) }
-          : editor.key === "mainScope"
-            ? { mainScope: draft }
-            : editor.key === "mainModel"
-              ? { mainModel: draft }
-              : {}
-      void globalThis
-        .fetch("/api/router/policy", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "content-type": "application/json", accept: "application/json" },
-          body: JSON.stringify({ expectedRev: policy.rev, patch })
-        })
-        .then((response) => {
-          if (response.status === 409 || response.ok === false) {
-            const target = globalThis as unknown as {
-              dispatchEvent?: (event: unknown) => boolean
-              CustomEvent?: new (type: string, init?: { detail?: unknown }) => unknown
-            }
-            if (target.CustomEvent !== undefined) {
-              target.dispatchEvent?.(
-                new target.CustomEvent("router:policy-save-failed", {
-                  detail: { key: editor.key, status: response.status }
-                })
-              )
-            }
-          }
-        })
-        .catch(() => {})
-      return $.evolve({ policy: { ...policy, ...(patch as Partial<typeof policy>), rev: policy.rev + 1 }, editor: null })
-    }
+      return $.evolve({ editor: null, saveError: null }).run(
+        SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev })
+      )
+    },
+    PolicySaved: ($, { policy }) => $.evolve({ policy, saveError: null }),
+    PolicySaveFailed: ($, { key, status }) =>
+      $.evolve({
+        saveError:
+          status === 409
+            ? "Policy changed elsewhere — reopen the editor"
+            : status === 0
+              ? "Could not reach the policy API"
+              : "Could not save " + key + " (status " + status + ")"
+      })
   },
   view: (h, model) => {
     const fragments = project(model.policy, { editableKeys: ["subagentScope"] })
@@ -379,6 +372,14 @@ export const Overview = OverviewDef.make({
           color: "#888888"
         })
         .children(stale ? "STALE · showing last known" : "LIVE"),
+      ...(model.saveError === null
+        ? []
+        : [
+            h.div
+              .class("router-save-error")
+              .style({ color: "#B42318", fontSize: "12px", lineHeight: "18px", margin: "0 0 10px" })
+              .children(model.saveError)
+          ]),
       ...[...statements.entries()].map(([statement, parts]) =>
         h.div.class("router-statement").style({ position: "relative", fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
           ...parts.map((fragment) => {

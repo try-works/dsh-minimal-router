@@ -4,7 +4,7 @@ import { Window } from "happy-dom"
 import { Effect } from "effect"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
 import { Locator } from "@effect/ui/testing"
-import { Overview, ScopeSelect } from "./Overview.ts"
+import { Overview, OverviewMessage, SavePolicy, ScopeSelect } from "./Overview.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
 
 const win = new Window()
@@ -107,5 +107,17 @@ test("scene: the floor bar follows the policy floor", async () => {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: policy, overview: null, models: [], policyError: null })
     s.expect(Locator.text("30 TPS FLOOR")).toExist()
     s.expect(Locator.text("above 30 tps requests stay local — anything slower escalates to remote")).toExist()
+  })))
+})
+test("scene: the inline error slot renders the conflict copy", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, {
+      initialPolicy: fixturePolicy,
+      overview: null,
+      models: [],
+      policyError: "Policy changed elsewhere — reopen the editor"
+    })
+    s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.expect(Locator.text("Policy changed elsewhere — reopen the editor")).toExist()
   })))
 })

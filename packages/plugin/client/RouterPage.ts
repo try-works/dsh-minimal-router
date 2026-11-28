@@ -295,14 +295,6 @@ export const RouterPage = () => {
     return () => globalWindow?.removeEventListener("keydown", onKeyDown)
   }, [settingsOpen])
 
-  // A failed policy command (e.g. 409) re-mounts the Overview with an error note.
-  useEffect(() => {
-    const onFailed = () => setPolicyError("Policy changed elsewhere — reopen the editor")
-    const globalWindow = globalThis.window
-    globalWindow?.addEventListener("router:policy-save-failed", onFailed)
-    return () => globalWindow?.removeEventListener("router:policy-save-failed", onFailed)
-  }, [])
-
   // "Open Overview" from Settings: switch the open Router panel to Overview.
   useEffect(() => {
     const onOpen = () => setTab("overview")

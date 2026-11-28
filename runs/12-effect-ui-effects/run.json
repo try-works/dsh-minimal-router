@@ -1,0 +1,212 @@
+{
+  "run": "12-effect-ui-effects",
+  "title": "Effect UI effects \u2014 policy writes as Commands",
+  "version": 1,
+  "specVersion": 2,
+  "status": "ready",
+  "task": "T-017",
+  "paper": {
+    "pageId": "p-N-0",
+    "boards": {
+      "RT1": "N4Q-0"
+    },
+    "t1Column": "ready"
+  },
+  "goal": "Move Overview policy writes out of update into Effect UI Commands with typed success/failure, remove raw fetch and untyped CustomEvent bridging, fix optimistic revision drift, and cover success/409 with Story/Scene tests.",
+  "acceptance": [
+    "No fetch/network call in init/update; writes are Commands.",
+    "Success replaces the policy from the server; 409/failure renders a typed inline error and does not advance rev.",
+    "Story resolves success/fail; Scene asserts the error render.",
+    "The untyped router:policy-save-failed event is removed or replaced by typed messages."
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "R-12-01..03 recorded",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "R1a analysis of Command API and current write paths",
+          "status": "pending"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "R1b TDD plan",
+          "status": "pending"
+        }
+      ]
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-12-01",
+      "text": "Policy writes are Commands; update/init pure",
+      "description": "Move fetch out of update",
+      "acceptance": [
+        "no fetch in update; Command issued"
+      ],
+      "implementation": [
+        "planned: Overview SavePolicy Command"
+      ],
+      "tests": [
+        "planned: Story resolve"
+      ],
+      "reviews": [
+        "planned: reviewer"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "assert no fetch in update"
+                ],
+                "green": [
+                  "Command wiring"
+                ],
+                "refactor": [
+                  "remove dead path"
+                ]
+              },
+              "verification": [
+                "tests + typecheck"
+              ]
+            }
+          ]
+        }
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-12-02",
+      "text": "Typed success/failure, no rev drift",
+      "description": "Typed results and inline error",
+      "acceptance": [
+        "server policy replaces local; 409 inline error"
+      ],
+      "implementation": [
+        "planned: PolicySaved/PolicySaveFailed messages"
+      ],
+      "tests": [
+        "planned: Story fail + Scene error"
+      ],
+      "reviews": [
+        "planned: reviewer"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "failing conflict test"
+                ],
+                "green": [
+                  "typed failure handling"
+                ],
+                "refactor": [
+                  "dedupe"
+                ]
+              },
+              "verification": [
+                "tests"
+              ]
+            }
+          ]
+        }
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-12-03",
+      "text": "Remove untyped event bridge",
+      "description": "Remove router:policy-save-failed CustomEvent",
+      "acceptance": [
+        "no untyped event dispatch from Overview"
+      ],
+      "implementation": [
+        "planned: delete event dispatch"
+      ],
+      "tests": [
+        "planned: grep/negative test"
+      ],
+      "reviews": [
+        "planned: reviewer"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "absence test"
+                ],
+                "green": [
+                  "delete"
+                ],
+                "refactor": [
+                  "cleanup"
+                ]
+              },
+              "verification": [
+                "grep + tests"
+              ]
+            }
+          ]
+        }
+      ],
+      "status": "uncovered"
+    }
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Policy write states unchanged (SM4); implementation effect moved to Commands."
+  },
+  "reviews": [],
+  "reviewRegister": [],
+  "evidence": [],
+  "notes": [
+    "Scaffolded 2026-11-28 from Run 11 FINDINGS task A."
+  ]
+}
