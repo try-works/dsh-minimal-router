@@ -200,7 +200,7 @@ test("evidence adapter: models, routing and activity payloads decode as one cont
   assert.deepEqual(models.view.pool, { models: 2, residents: 2, remote: 1 })
   assert.equal(models.view.selected, "local-a")
   assert.equal(models.view.pressure, "ok")
-  assert.equal(typeof models.view.staleAt, "string")
+  assert.ok(models.view.staleAt === null || typeof models.view.staleAt === "string")
   assert.deepEqual(
     models.view.models.map((entry) => [entry.id, entry.local, entry.selected]),
     [

@@ -23,6 +23,13 @@ const GATE_DESCRIPTIONS = {
   fallback: "remote route, pin, or queue"
 }
 const GATE_SOURCES = { scope: "policy", residency: "adapter", headroom: "adapter", floor: "derived", fallback: "router" }
+const isoFromValue = (value) => {
+  if (value === null || value === undefined) return null
+  if (typeof value === "string") return value
+  if (value instanceof Date) return value.toISOString()
+  return null
+}
+
 const medianContextTokens = (rows) => {
   const tokens = rows
     .slice(0, 100)
@@ -344,7 +351,8 @@ export function createEvidenceAdapter(options = {}) {
       ],
       selected: selectedModel,
       pressure: snapshot === null ? null : snapshot.pressureLevel,
-      staleAt: model.telemetry.readAt ?? null,
+      // Same meaning as evidence.staleAt: the freshness deadline, not the read time.
+      staleAt: isoFromValue(model.telemetry.staleAt),
       kpis:
         snapshot === null
           ? null
