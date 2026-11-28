@@ -295,7 +295,7 @@
       "reviewer": "run13-reviewer",
       "scope": "residuals fix re-audit",
       "verdict": "approve",
-      "commit": "PENDING",
+      "commit": "f84dc58",
       "findings": [
         "residual 1: 500ms heuristic refetch",
         "residual 2: EngineProbe no-op"
@@ -335,7 +335,7 @@
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 task B."
   ],
-  "updated": "2026-11-28T12:51:38.567187+00:00",
+  "updated": "2026-11-28T12:55:10.810026+00:00",
   "analysis": "R1a: EnginePage is an Effect UI component with only local flags (saved/probeRequested); the shell scrapes endpoint/key via querySelector and saves via saveEngineConnection; segments are aria-disabled with no handler; keyDraft is plain String; the component remounts on every evidence refresh, losing the draft.",
   "plan": "R1b: add SaveEngine/ProbeEngine Commands carrying endpoint/key; shell forwards Command results by passing server-driven props/callbacks instead of DOM scrape; keyDraft -> Schema.Redacted; segments native disabled + aria-pressed; Story + Scene tests; live verification.",
   "review": {
