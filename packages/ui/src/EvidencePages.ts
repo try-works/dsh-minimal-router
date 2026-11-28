@@ -1316,7 +1316,18 @@ export const EnginePage = Html.component({
     const capabilityGap = capabilitySources.models === false || capabilitySources.admin === false
     return h.section.class("router-page").children(
       Styles(h),
-      h.div.class("router-engine-capabilities").children(
+      h.div.class("router-engine-capabilities").style({
+        display: "flex",
+        alignItems: "center",
+        gap: "18px",
+        flexWrap: "wrap",
+        padding: "8px 0 12px",
+        borderBottom: "1px solid " + HAIRLINE,
+        fontFamily: MONO,
+        fontSize: "10px",
+        lineHeight: "14px",
+        color: "#666666"
+      }).children(
         h.span.children(
           "CAPABILITIES " +
             (capabilityReport === null

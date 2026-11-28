@@ -47958,7 +47958,18 @@ var EnginePage = Html_exports.component({
     const capabilityGap = capabilitySources.models === false || capabilitySources.admin === false;
     return h3.section.class("router-page").children(
       Styles(h3),
-      h3.div.class("router-engine-capabilities").children(
+      h3.div.class("router-engine-capabilities").style({
+        display: "flex",
+        alignItems: "center",
+        gap: "18px",
+        flexWrap: "wrap",
+        padding: "8px 0 12px",
+        borderBottom: "1px solid " + HAIRLINE,
+        fontFamily: MONO,
+        fontSize: "10px",
+        lineHeight: "14px",
+        color: "#666666"
+      }).children(
         h3.span.children(
           "CAPABILITIES " + (capabilityReport === null ? "unavailable" : `${capabilityReport.advertised ?? 0} advertised \xB7 ${Array.isArray(capabilityReport.excluded) ? capabilityReport.excluded.length : 0} excluded`)
         ),
