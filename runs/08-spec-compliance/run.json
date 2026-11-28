@@ -795,7 +795,14 @@
     "2026-11-28: RT1 (M70-0) was accidentally edited during Run 09 scaffolding (wrong board ids) and then restored to its approved state."
   ],
   "blockers": [],
-  "incidents": [],
+  "incidents": [
+    {
+      "id": "INC-08-02",
+      "at": "2026-11-28",
+      "summary": "The subagentScope UI SDK select was replaced by a custom popover list without Erik approval. Not an accepted decision; Run 10 (T-015, 10-ui-sdk-parity) restores the UI SDK component.",
+      "status": "open"
+    }
+  ],
   "scopeCuts": [],
   "task": "T-013",
   "reviewRegister": [
