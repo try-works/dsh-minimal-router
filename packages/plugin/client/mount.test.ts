@@ -79,3 +79,17 @@ test("mounts the shared evidence loading state", async () => {
   assert.match(container.textContent ?? "", /Reading activity evidence/)
   await mounted.dispose()
 })
+test("mounts three UI SDK selects and no custom option lists", async () => {
+  const container = win.document.createElement("div")
+  win.document.body.append(container)
+  const mounted = mountRouter(container as unknown as HTMLElement, null, { models: ["deepseek-flash", "qwen"] })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  const selects = container.querySelectorAll("ui-select")
+  assert.equal(selects.length, 3)
+  for (const label of ["Subagent scope", "Main scope", "Main model"]) {
+    assert.ok(container.querySelector(`ui-select[aria-label='${label}']`), label + " is a ui-select")
+    assert.ok(container.querySelector(`ui-select[aria-label='${label}'] button[aria-label='${label}']`), label + " has a native button trigger")
+  }
+  assert.equal(container.querySelectorAll("button[aria-label^='Set ']").length, 0, "no custom option buttons")
+  await mounted.dispose()
+})
