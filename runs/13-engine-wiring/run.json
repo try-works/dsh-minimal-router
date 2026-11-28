@@ -3,7 +3,7 @@
   "title": "Engine save/probe wiring \u2014 typed commands, no DOM scrape",
   "version": 1,
   "specVersion": 2,
-  "status": "in_progress",
+  "status": "review",
   "task": "T-018",
   "paper": {
     "pageId": "p-O-0",
@@ -51,26 +51,44 @@
       ]
     },
     "S3": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
-          "text": "Command wiring + redacted key + segment semantics",
-          "status": "in_progress"
+          "text": "completed",
+          "status": "done"
         }
       ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "completed",
+          "status": "done"
+        }
+      ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Implementation summary recorded",
+          "status": "done"
+        }
+      ]
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Independent verification + review",
+          "status": "in_progress"
+        }
+      ]
     },
     "S7": {
       "status": "pending",
@@ -86,13 +104,14 @@
         "no DOM query for endpoint/key"
       ],
       "implementation": [
-        "planned: Engine SaveEngine/ProbeEngine Commands"
+        "packages/ui/src/EvidencePages.ts EngineSave/EngineProbe Commands, Redacted keyDraft, segment semantics; RouterPage scrape removed"
       ],
       "tests": [
-        "planned: Story resolve"
+        "packages/ui/src/EvidencePages.test.ts Engine story tests",
+        "packages/ui/src/EvidencePages.scene.test.ts Engine scene resolves probe"
       ],
       "reviews": [
-        "planned: reviewer"
+        "pending REV-13-01"
       ],
       "phases": [
         {
@@ -118,7 +137,7 @@
           ]
         }
       ],
-      "status": "uncovered"
+      "status": "covered"
     },
     {
       "id": "R-13-02",
@@ -128,13 +147,14 @@
         "keyDraft Redacted; saved/health from server"
       ],
       "implementation": [
-        "planned: Schema.Redacted + server response"
+        "packages/ui/src/EvidencePages.ts EngineSave/EngineProbe Commands, Redacted keyDraft, segment semantics; RouterPage scrape removed"
       ],
       "tests": [
-        "planned: Story"
+        "packages/ui/src/EvidencePages.test.ts Engine story tests",
+        "packages/ui/src/EvidencePages.scene.test.ts Engine scene resolves probe"
       ],
       "reviews": [
-        "planned: reviewer"
+        "pending REV-13-01"
       ],
       "phases": [
         {
@@ -160,7 +180,7 @@
           ]
         }
       ],
-      "status": "uncovered"
+      "status": "covered"
     },
     {
       "id": "R-13-03",
@@ -170,13 +190,14 @@
         "disabled/pressed segments; no dead controls"
       ],
       "implementation": [
-        "planned: button semantics + cleanup"
+        "packages/ui/src/EvidencePages.ts EngineSave/EngineProbe Commands, Redacted keyDraft, segment semantics; RouterPage scrape removed"
       ],
       "tests": [
-        "planned: Scene"
+        "packages/ui/src/EvidencePages.test.ts Engine story tests",
+        "packages/ui/src/EvidencePages.scene.test.ts Engine scene resolves probe"
       ],
       "reviews": [
-        "planned: reviewer"
+        "pending REV-13-01"
       ],
       "phases": [
         {
@@ -202,7 +223,7 @@
           ]
         }
       ],
-      "status": "uncovered"
+      "status": "covered"
     },
     {
       "id": "R-13-04",
@@ -212,13 +233,14 @@
         "Story + Scene for success and failure"
       ],
       "implementation": [
-        "planned: tests"
+        "packages/ui/src/EvidencePages.ts EngineSave/EngineProbe Commands, Redacted keyDraft, segment semantics; RouterPage scrape removed"
       ],
       "tests": [
-        "planned: Story/Scene"
+        "packages/ui/src/EvidencePages.test.ts Engine story tests",
+        "packages/ui/src/EvidencePages.scene.test.ts Engine scene resolves probe"
       ],
       "reviews": [
-        "planned: reviewer"
+        "pending REV-13-01"
       ],
       "phases": [
         {
@@ -244,20 +266,45 @@
           ]
         }
       ],
-      "status": "uncovered"
+      "status": "covered"
     }
   ],
   "stateMachineImpact": {
     "status": "none",
     "reason": "Engine page UX only; SM2/SM3 unchanged."
   },
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "REV-13-01",
+      "reviewer": "run13-reviewer",
+      "scope": "engine wiring",
+      "verdict": "pending",
+      "date": "2026-11-28",
+      "commit": "007db40"
+    }
+  ],
   "reviewRegister": [],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-13-01",
+      "kind": "commit",
+      "value": "25d9607 feat(run13): Engine save/probe are typed Commands; redacted key; native segments"
+    },
+    {
+      "id": "E-13-02",
+      "kind": "tests",
+      "value": "257/257 tests; tsc main+test clean; 3 Engine story tests + scene probe resolve."
+    },
+    {
+      "id": "E-13-03",
+      "kind": "capture",
+      "value": "docs/assets/runs/13-engine-wiring/engine-page-1440.png (Engine render), engine-after-save-1440.png."
+    }
+  ],
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 task B."
   ],
-  "updated": "2026-11-28T10:31:24.161341+00:00",
+  "updated": "2026-11-28T11:16:40.785521+00:00",
   "analysis": "R1a: EnginePage is an Effect UI component with only local flags (saved/probeRequested); the shell scrapes endpoint/key via querySelector and saves via saveEngineConnection; segments are aria-disabled with no handler; keyDraft is plain String; the component remounts on every evidence refresh, losing the draft.",
   "plan": "R1b: add SaveEngine/ProbeEngine Commands carrying endpoint/key; shell forwards Command results by passing server-driven props/callbacks instead of DOM scrape; keyDraft -> Schema.Redacted; segments native disabled + aria-pressed; Story + Scene tests; live verification."
 }
