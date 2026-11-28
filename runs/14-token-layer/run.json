@@ -3,7 +3,7 @@
   "title": "Token layer \u2014 canonical p-4-0 CSS custom properties",
   "version": 1,
   "specVersion": 2,
-  "status": "review",
+  "status": "done",
   "task": "T-019",
   "paper": {
     "pageId": "p-P-0",
@@ -16,7 +16,7 @@
       "RT6": "P17-0",
       "RT8": "P34-0"
     },
-    "t1Column": "in_progress"
+    "t1Column": "done"
   },
   "goal": "Declare the p-4-0 design tokens as CSS custom properties and replace the 170 hex literals across the Router frontend with var(--token) references; one stroke role, one danger red, canonical type/spacing/radii/shadows, with Story/Scene tests still green and live computed-style verification.",
   "acceptance": [
@@ -102,12 +102,12 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
-          "text": "Erik approval",
-          "status": "in_progress"
+          "text": "Erik approval recorded",
+          "status": "done"
         }
       ]
     }
@@ -291,12 +291,22 @@
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 FINDINGS task C; implementation delegated to run14-implementer (lead audits)."
   ],
-  "updated": "2026-11-28T13:52:38.074190+00:00",
+  "updated": "2026-11-28T14:08:21.633183+00:00",
   "review": {
     "reviewer": "run14-reviewer",
     "verdict": "approved",
-    "userApproval": "pending",
-    "approvedBy": null,
-    "approvedAt": null
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28"
+  },
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28",
+    "commits": [
+      "ac96f67",
+      "8b1a31e"
+    ],
+    "receipt": "T-019 closed Done 2026-11-28 by Erik approval; token layer 25 declarations + literal replacement; 260/260 tests; computed styles verified; reviewer REV-14-01 APPROVE."
   }
 }
