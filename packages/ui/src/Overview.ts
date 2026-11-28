@@ -499,27 +499,37 @@ export const Overview = OverviewDef.make({
         h.span.style({ fontFamily: "Geist Mono, monospace" }).children(floorTps + " TPS FLOOR")
       ),
       h.div.style({ margin: "0 0 24px", fontFamily: "Geist Mono, monospace", fontSize: "10px", color: "#888888", maxWidth: "840px" }).children("at " + floorTps + " tps · a longer context lowers the ceiling"),
-      h.div.style({ display: "flex", alignItems: "center", gap: "14px", margin: "0 0 10px", maxWidth: "840px" }).children(
+      h.div.style({ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 10px", maxWidth: "840px", overflowWrap: "anywhere" }).children(
         ...(headroom === null
           ? []
-          : Array.from({ length: Math.min(5, Math.max(1, headroom.atFloor ?? 1)) }, (_, index) =>
+          : Array.from({ length: 3 }, (_, index) =>
               h.div
                 .style({
-                  width: "30px",
-                  height: "4px",
+                  backgroundColor: index < Math.min(3, Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0)))
+                    ? "#111111"
+                    : "#DDDDDD",
                   borderRadius: "1px",
-                  background: index < (headroom.used ?? 0) ? "#111111" : "#E3E3E1"
+                  flexShrink: "0",
+                  height: "5px",
+                  width: "18px"
                 })
                 .children()
             )),
-        h.span.style({ fontSize: "12px", color: "#555555" }).children(
+        h.span.style({
+          color: "#666666",
+          fontFamily: "Inter, system-ui, sans-serif",
+          fontSize: "10.5px",
+          lineHeight: "14px",
+          marginLeft: "4px"
+        }).children(
           headroom === null
             ? "headroom unavailable"
             : (headroom.used ?? 0) +
                 " of " +
-                (headroom.atFloor === null ? "—" : headroom.atFloor) +
-                " slots used · engine max " +
-                (headroom.engineMax === null ? "—" : headroom.engineMax)
+                (headroom.engineMax ?? headroom.atFloor ?? "—") +
+                " local slots used · " +
+                Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0)) +
+                " open at this context"
         )
       ),
       h.div.style({ borderTop: "1px solid #E3E3E1", margin: "20px 0 0" }).children(),

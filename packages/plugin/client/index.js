@@ -46239,18 +46239,25 @@ var Overview = OverviewDef.make({
         h3.span.style({ fontFamily: "Geist Mono, monospace" }).children(floorTps + " TPS FLOOR")
       ),
       h3.div.style({ margin: "0 0 24px", fontFamily: "Geist Mono, monospace", fontSize: "10px", color: "#888888", maxWidth: "840px" }).children("at " + floorTps + " tps \xB7 a longer context lowers the ceiling"),
-      h3.div.style({ display: "flex", alignItems: "center", gap: "14px", margin: "0 0 10px", maxWidth: "840px" }).children(
+      h3.div.style({ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 10px", maxWidth: "840px", overflowWrap: "anywhere" }).children(
         ...headroom === null ? [] : Array.from(
-          { length: Math.min(5, Math.max(1, headroom.atFloor ?? 1)) },
+          { length: 3 },
           (_, index2) => h3.div.style({
-            width: "30px",
-            height: "4px",
+            backgroundColor: index2 < Math.min(3, Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0))) ? "#111111" : "#DDDDDD",
             borderRadius: "1px",
-            background: index2 < (headroom.used ?? 0) ? "#111111" : "#E3E3E1"
+            flexShrink: "0",
+            height: "5px",
+            width: "18px"
           }).children()
         ),
-        h3.span.style({ fontSize: "12px", color: "#555555" }).children(
-          headroom === null ? "headroom unavailable" : (headroom.used ?? 0) + " of " + (headroom.atFloor === null ? "\u2014" : headroom.atFloor) + " slots used \xB7 engine max " + (headroom.engineMax === null ? "\u2014" : headroom.engineMax)
+        h3.span.style({
+          color: "#666666",
+          fontFamily: "Inter, system-ui, sans-serif",
+          fontSize: "10.5px",
+          lineHeight: "14px",
+          marginLeft: "4px"
+        }).children(
+          headroom === null ? "headroom unavailable" : (headroom.used ?? 0) + " of " + (headroom.engineMax ?? headroom.atFloor ?? "\u2014") + " local slots used \xB7 " + Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0)) + " open at this context"
         )
       ),
       h3.div.style({ borderTop: "1px solid #E3E3E1", margin: "20px 0 0" }).children(),

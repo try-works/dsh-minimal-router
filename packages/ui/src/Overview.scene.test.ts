@@ -96,7 +96,7 @@ test("scene: headroom and recent decisions come from the overview payload", asyn
       staleAt: null
     }
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview, models: [], policyError: null })
-    s.expect(Locator.text("1 of 2 slots used · engine max 8")).toExist()
+    s.expect(Locator.text("1 of 8 local slots used · 1 open at this context")).toExist()
     s.expect(Locator.text("session-1:1")).toExist()
     s.expect(Locator.text("local · q4 · floor")).toExist()
     s.expect(Locator.text("LIVE")).toExist()
