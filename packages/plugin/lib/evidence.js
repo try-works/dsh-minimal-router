@@ -601,7 +601,8 @@ export function createEvidenceAdapter(options = {}) {
               advertised: getModelCapabilities().report.advertised ?? 0,
               excluded: Array.isArray(getModelCapabilities().report.excluded)
                 ? getModelCapabilities().report.excluded.length
-                : 0
+                : 0,
+              drift: getModelCapabilities().report.drift !== null && getModelCapabilities().report.drift !== undefined
             }
           : null,
       routing: {

@@ -265,3 +265,37 @@ test("engine adapter: modelCapabilities overrides win over engine metadata", asy
   assert.deepEqual(models[0].context, { contextWindow: 262144 })
   assert.deepEqual(models[0].inputModalities, ["text", "image"])
 })
+test("engine adapter: schema drift keeps last-good capabilities and reports missing keys", async () => {
+  let phase = 0
+  let clock = 1000
+  const adapter = createEngineAdapter({
+    getConnection: () => ({ endpoint: "http://127.0.0.1:8000", apiKey: "k" }),
+    fetchImpl: async (url) => {
+      if (url.endsWith("/admin/api/models")) {
+        return jsonResponse(
+          phase === 0
+            ? { models: [{ id: "m", model_context_length: 262144 }] }
+            : { models: [{ id: "m" }] }
+        )
+      }
+      return jsonResponse(
+        phase === 0
+          ? { data: [{ id: "m", model_type: "vlm", max_model_len: 262144 }] }
+          : { data: [{ id: "m" }] }
+      )
+    },
+    now: () => clock
+  })
+  const first = await adapter.listModels("engine")
+  assert.deepEqual(first[0].inputModalities, ["text", "image"])
+  assert.deepEqual(first[0].context, { contextWindow: 262144 })
+
+  phase = 1
+  clock += 6000
+  const second = await adapter.listModels("engine")
+  assert.deepEqual(second.map((entry) => entry.id), ["m"])
+  assert.deepEqual(second[0].inputModalities, ["text", "image"])
+  const report = adapter.capabilitiesReport()
+  assert.equal(report.stale, true)
+  assert.deepEqual(report.drift.missingKeys.sort(), ["max_model_len", "model_context_length", "model_type"].sort())
+})

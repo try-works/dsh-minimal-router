@@ -7,7 +7,7 @@
   "owner": "lead",
   "task": "T-014",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:28:27.804080+00:00",
+  "updated": "2026-11-28T05:29:19.569142+00:00",
   "goal": null,
   "paper": {
     "pageId": "p-K-0",
@@ -74,7 +74,7 @@
     {
       "id": "R-09-02",
       "title": "Capability schema drift detection",
-      "status": "uncovered",
+      "status": "covered",
       "description": "Hash the keys the adapter depends on (model_type, max_model_len, model_context_length) and warn when a key disappears; keep last-good capabilities.",
       "rationale": "oMLX upgrades can rename fields; we must not silently degrade to text-only/no-context.",
       "acceptance": "Synthetic payload missing a key triggers warning and preserves previous catalog; test covers it.",
@@ -99,13 +99,16 @@
         "false-positive warnings when optional fields change"
       ],
       "implementation": [
-        "planned: implementation starts at S3"
+        "packages/plugin/lib/engine-adapter.js drift fingerprints + lastGoodModels",
+        "packages/plugin/lib/evidence.js health drift flag",
+        "packages/ui/src/EvidencePages.ts drift warning"
       ],
       "tests": [
-        "planned: named tests written at S3"
+        "packages/plugin/lib/engine-adapter.test.js schema drift keeps last-good",
+        "packages/ui/src/EvidencePages.scene.test.ts drift warning"
       ],
       "reviews": [
-        "planned: REV-09-01 at S6/S7"
+        "pending REV-09-01"
       ]
     },
     {
@@ -230,7 +233,7 @@
         {
           "id": "S3-2",
           "text": "R-09-02 schema drift detection",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S3-3",
@@ -288,6 +291,11 @@
       "id": "E-09-01",
       "kind": "commit+capture",
       "value": "R-09-01: engine/health carry capabilities report; Engine page strip shows \"CAPABILITIES 7 advertised \u00b7 0 excluded / SOURCES \u00b7 v1 ok \u00b7 admin ok / both engine surfaces answered\" plus red warning when a source is false. Capture docs/assets/runs/09-model-capabilities/engine-capabilities-1440.png; tests 246/246; commit 6d5c0b1 (+inline strip fix)."
+    },
+    {
+      "id": "E-09-02",
+      "kind": "commit",
+      "value": "R-09-02 schema drift: adapter fingerprints model_type/max_model_len/model_context_length, keeps lastGoodModels on drift, report.stale+drift.missingKeys; Engine warns drift. Tests engine 19/19, scene 12/12."
     }
   ],
   "notes": [

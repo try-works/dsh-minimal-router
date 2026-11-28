@@ -326,13 +326,16 @@ const CapabilityReportSchema = Schema.Struct({
     })
   ),
   advertised: Schema.optional(Schema.Number),
-  excluded: Schema.optional(Schema.Unknown)
+  excluded: Schema.optional(Schema.Unknown),
+  stale: Schema.optional(Schema.Boolean),
+  drift: Schema.optional(Schema.Unknown)
 })
 
 const HealthCapabilitySummarySchema = Schema.Struct({
   sources: Schema.Struct({ models: Schema.optional(Schema.Boolean), admin: Schema.optional(Schema.Boolean) }),
   advertised: Schema.Number,
-  excluded: Schema.Number
+  excluded: Schema.Number,
+  drift: Schema.optional(Schema.NullOr(Schema.Boolean))
 })
 
 export const EngineHealthSchema = Schema.Struct({

@@ -1314,6 +1314,8 @@ export const EnginePage = Html.component({
     const capabilityReport = payload.capabilities ?? null
     const capabilitySources = capabilityReport?.sources ?? {}
     const capabilityGap = capabilitySources.models === false || capabilitySources.admin === false
+    const capabilityDrift =
+      capabilityReport !== null && capabilityReport !== undefined && capabilityReport.drift !== null && capabilityReport.drift !== undefined
     return h.section.class("router-page").children(
       Styles(h),
       h.div.class("router-engine-capabilities").style({
@@ -1342,8 +1344,12 @@ export const EnginePage = Html.component({
             " · admin " +
             (capabilitySources.admin === true ? "ok" : "missing")
         ),
-        h.span.class("router-engine-warning").attr("data-on", String(capabilityGap)).children(
-          capabilityGap ? "WARNING · engine metadata incomplete; last-good capabilities may be stale" : "both engine surfaces answered"
+        h.span.class("router-engine-warning").attr("data-on", String(capabilityGap || capabilityDrift)).children(
+          capabilityDrift
+            ? "WARNING · engine metadata schema drift; last-good capabilities kept"
+            : capabilityGap
+              ? "WARNING · engine metadata incomplete; last-good capabilities may be stale"
+              : "both engine surfaces answered"
         )
       ),
       h.div.class("router-engine-grid").children(

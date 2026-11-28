@@ -46651,12 +46651,15 @@ var CapabilityReportSchema = Schema_exports.Struct({
     })
   ),
   advertised: Schema_exports.optional(Schema_exports.Number),
-  excluded: Schema_exports.optional(Schema_exports.Unknown)
+  excluded: Schema_exports.optional(Schema_exports.Unknown),
+  stale: Schema_exports.optional(Schema_exports.Boolean),
+  drift: Schema_exports.optional(Schema_exports.Unknown)
 });
 var HealthCapabilitySummarySchema = Schema_exports.Struct({
   sources: Schema_exports.Struct({ models: Schema_exports.optional(Schema_exports.Boolean), admin: Schema_exports.optional(Schema_exports.Boolean) }),
   advertised: Schema_exports.Number,
-  excluded: Schema_exports.Number
+  excluded: Schema_exports.Number,
+  drift: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Boolean))
 });
 var EngineHealthSchema = Schema_exports.Struct({
   status: Schema_exports.Literals(["healthy", "unreachable", "unknown"]),
@@ -47956,6 +47959,7 @@ var EnginePage = Html_exports.component({
     const capabilityReport = payload.capabilities ?? null;
     const capabilitySources = capabilityReport?.sources ?? {};
     const capabilityGap = capabilitySources.models === false || capabilitySources.admin === false;
+    const capabilityDrift = capabilityReport !== null && capabilityReport !== void 0 && capabilityReport.drift !== null && capabilityReport.drift !== void 0;
     return h3.section.class("router-page").children(
       Styles(h3),
       h3.div.class("router-engine-capabilities").style({
@@ -47976,8 +47980,8 @@ var EnginePage = Html_exports.component({
         h3.span.children(
           "SOURCES \xB7 v1 " + (capabilitySources.models === true ? "ok" : "missing") + " \xB7 admin " + (capabilitySources.admin === true ? "ok" : "missing")
         ),
-        h3.span.class("router-engine-warning").attr("data-on", String(capabilityGap)).children(
-          capabilityGap ? "WARNING \xB7 engine metadata incomplete; last-good capabilities may be stale" : "both engine surfaces answered"
+        h3.span.class("router-engine-warning").attr("data-on", String(capabilityGap || capabilityDrift)).children(
+          capabilityDrift ? "WARNING \xB7 engine metadata schema drift; last-good capabilities kept" : capabilityGap ? "WARNING \xB7 engine metadata incomplete; last-good capabilities may be stale" : "both engine surfaces answered"
         )
       ),
       h3.div.class("router-engine-grid").children(

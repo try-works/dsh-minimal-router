@@ -192,6 +192,12 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
   let cache = { at: Number.NEGATIVE_INFINITY, base: "", models: [] }
   // Last capability reconciliation: which sources answered, what was excluded.
   let capabilityReport = { fetchedAt: null, sources: { models: false, admin: false }, advertised: 0, excluded: [] }
+  // Keys the capability mapping depends on. A disappearing key means the
+  // engine payload changed shape; keep the last-good catalog instead of
+  // silently degrading to text-only / no-context models.
+  const requiredKeys = { models: ["model_type", "max_model_len"], admin: ["model_context_length"] }
+  let lastGoodKeys = { models: new Set(), admin: new Set() }
+  let lastGoodModels = []
   const connectionOf = () => (typeof getConnection === "function" ? getConnection() : { endpoint: "", apiKey: "" })
 
   const authorized = () => {
@@ -272,10 +278,38 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
           }
         } catch {}
       }
+      const modelRows = Array.isArray(body?.data) ? body.data : []
+      const currentKeys = { models: new Set(), admin: new Set() }
+      for (const row of modelRows) {
+        if (row === null || typeof row !== "object") continue
+        for (const key of requiredKeys.models) if (row[key] !== undefined) currentKeys.models.add(key)
+      }
+      for (const key of requiredKeys.admin) {
+        if (Array.from(adminContexts.keys()).length > 0) currentKeys.admin.add(key)
+      }
+      const missingKeys = []
+      for (const surface of ["models", "admin"]) {
+        for (const key of requiredKeys[surface]) {
+          if (lastGoodKeys[surface].has(key) && !currentKeys[surface].has(key)) missingKeys.push(key)
+        }
+      }
+      if (missingKeys.length > 0) {
+        capabilityReport = {
+          fetchedAt: now(),
+          sources: { models: true, admin: adminOk },
+          advertised: lastGoodModels.length,
+          excluded: capabilityReport.excluded,
+          stale: true,
+          drift: { missingKeys, at: now() }
+        }
+        cache = { at: now(), base: currentBase, models: lastGoodModels }
+        return lastGoodModels
+      }
+      lastGoodKeys = currentKeys
       const seen = new Set()
       const entries = []
       const excluded = []
-      for (const model of Array.isArray(body?.data) ? body.data : []) {
+      for (const model of modelRows) {
         const id = typeof model?.id === "string" ? model.id : ""
         if (id.length === 0 || seen.has(id)) continue
         seen.add(id)
@@ -321,8 +355,11 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
         fetchedAt: now(),
         sources: { models: true, admin: adminOk },
         advertised: models.length,
-        excluded
+        excluded,
+        stale: false,
+        drift: null
       }
+      lastGoodModels = models
       cache = { at: now(), base: currentBase, models }
       return models
     },
