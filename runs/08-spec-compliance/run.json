@@ -1,0 +1,484 @@
+{
+  "version": 1,
+  "specVersion": 3,
+  "run": "08-spec-compliance",
+  "title": "Spec compliance \u2014 p-2-0 S1\u2013S5",
+  "status": "ready",
+  "owner": "lead",
+  "created": "2026-11-28",
+  "updated": "2026-11-28T01:34:13.184360+00:00",
+  "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
+  "paper": {
+    "pageId": "p-J-0",
+    "pageName": "Run 08 \u2014 08-spec-compliance",
+    "boards": {
+      "RT1": "M70-0",
+      "RT2": "MD6-0",
+      "RT3": "MEY-0",
+      "RT4": "MG0-0",
+      "RT5": "MH1-0",
+      "RT6": "MI3-0",
+      "RT8": "MK0-0",
+      "t1Card": "ML9-0"
+    },
+    "templateSource": "p-A-0 full set duplicated 2026-11-28"
+  },
+  "acceptance": [
+    "p-2-0 S1 Overview implemented incl /api/router/overview and page regions",
+    "S5 Settings implemented incl GET/PUT settings, 409, no policy write",
+    "S2 Models contract + pressure + TTFT",
+    "S3 Routing five gates + ceiling by context",
+    "S4 Activity joined record + export",
+    "Tests per page; separate-instance verification"
+  ],
+  "requirements": [
+    {
+      "id": "R-08-01",
+      "title": "Overview spec (S1)",
+      "description": "GET /api/router/overview with policy, floorTps, headroom{used,atFloor,engineMax}, recent[], staleAt, ETag, 10s cache; Overview page header, sentence chips for all policy keys, floor bar, headroom, recent, loading/stale, keyboard.",
+      "rationale": "First screen must answer what the router is set to and what capacity allows.",
+      "priority": "must",
+      "acceptance": [
+        "overview endpoint contract + ETag",
+        "chips for subagentScope/mainScope/floorTps/mainModel",
+        "floor bar and headroom agree",
+        "recent decisions and stale state",
+        "keyboard 1-5 and Cmd+R"
+      ],
+      "dependencies": [],
+      "outOfScope": [
+        "routing algorithms"
+      ],
+      "risks": [
+        "headroom source shapes"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "new overview endpoint",
+          "overview page regions"
+        ],
+        "paperRows": [
+          "p-3-0"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "changed",
+        "screens": [
+          "Overview"
+        ],
+        "states": [
+          "loading",
+          "stale",
+          "empty"
+        ],
+        "captures": [],
+        "notes": []
+      },
+      "stack": {
+        "effectUi": [
+          "Html.component",
+          "Story/Scene"
+        ]
+      },
+      "implementation": [
+        "packages/plugin/lib/evidence.js (planned)"
+      ],
+      "tests": [
+        "spec-compliance tests (planned)"
+      ],
+      "reviews": [
+        "REV-08-01"
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-08-02",
+      "title": "Settings spec (S5)",
+      "description": "GET/PUT /api/router/settings with If-Match and 409; Settings page defaults panel + policy summary + Open Overview; never writes policy.",
+      "rationale": "Settings are operational defaults, not a policy editor.",
+      "priority": "must",
+      "acceptance": [
+        "GET/PUT settings",
+        "409 conflict",
+        "no policy write",
+        "no secrets"
+      ],
+      "dependencies": [],
+      "outOfScope": [],
+      "risks": [
+        "profile-managed config"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "new settings endpoint"
+        ],
+        "paperRows": [
+          "p-3-0"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "changed",
+        "screens": [
+          "Settings"
+        ],
+        "states": [
+          "loading",
+          "validation",
+          "conflict"
+        ],
+        "captures": [],
+        "notes": []
+      },
+      "stack": {
+        "effectUi": [
+          "Html.component"
+        ]
+      },
+      "implementation": [
+        "packages/plugin/lib/evidence.js (planned)"
+      ],
+      "tests": [
+        "spec-compliance tests (planned)"
+      ],
+      "reviews": [
+        "REV-08-01"
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-08-03",
+      "title": "Models spec (S2)",
+      "description": "Models contract {pool, models[], selected, pressure, staleAt}; KPI row, table with state/memory/KV/conc/tps/TTFT, detail, pressure strip.",
+      "rationale": "Models is evidence, not configuration.",
+      "priority": "must",
+      "acceptance": [
+        "contract shape",
+        "pressure strip",
+        "TTFT column",
+        "no policy writes"
+      ],
+      "dependencies": [
+        "R-08-01"
+      ],
+      "outOfScope": [],
+      "risks": [
+        "telemetry fields"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "models view shape"
+        ],
+        "paperRows": [
+          "p-3-0"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "changed",
+        "screens": [
+          "Models"
+        ],
+        "states": [
+          "loading",
+          "stale",
+          "empty",
+          "error"
+        ],
+        "captures": [],
+        "notes": []
+      },
+      "stack": {
+        "effectUi": [
+          "Html.component"
+        ]
+      },
+      "implementation": [
+        "packages/plugin/lib/evidence.js (planned)"
+      ],
+      "tests": [
+        "spec-compliance tests (planned)"
+      ],
+      "reviews": [
+        "REV-08-01"
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-08-04",
+      "title": "Routing spec (S3)",
+      "description": "Routing contract order/escapes/ceiling/contextBuckets/limits/pinned; five gates fixed order with sources; ceiling + by-context; pinned.",
+      "rationale": "Explain decisions and capacity, read-only.",
+      "priority": "must",
+      "acceptance": [
+        "five gates ordered",
+        "ceiling shared",
+        "context buckets"
+      ],
+      "dependencies": [
+        "R-08-01"
+      ],
+      "outOfScope": [],
+      "risks": [
+        "ceiling derivation"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "routing view shape"
+        ],
+        "paperRows": [
+          "p-3-0"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "changed",
+        "screens": [
+          "Routing"
+        ],
+        "states": [
+          "loading",
+          "stale",
+          "empty"
+        ],
+        "captures": [],
+        "notes": []
+      },
+      "stack": {
+        "effectUi": [
+          "Html.component"
+        ]
+      },
+      "implementation": [
+        "packages/plugin/lib/evidence.js (planned)"
+      ],
+      "tests": [
+        "spec-compliance tests (planned)"
+      ],
+      "reviews": [
+        "REV-08-01"
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-08-05",
+      "title": "Activity spec (S4)",
+      "description": "Activity contract kpis/rows/joined/nextCursor; filters, KPIs, ledger table, joined record, CSV export, join-missing badge.",
+      "rationale": "One row per decision with enough detail to explain local vs remote.",
+      "priority": "must",
+      "acceptance": [
+        "contract shape",
+        "joined record",
+        "export matches filter",
+        "no duplicate ids"
+      ],
+      "dependencies": [
+        "R-08-01"
+      ],
+      "outOfScope": [],
+      "retention": [],
+      "risks": [
+        "join availability"
+      ],
+      "architecture": {
+        "status": "changed",
+        "changes": [
+          "activity view shape"
+        ],
+        "paperRows": [
+          "p-3-0"
+        ],
+        "notes": []
+      },
+      "ui": {
+        "status": "changed",
+        "screens": [
+          "Activity"
+        ],
+        "states": [
+          "loading",
+          "empty",
+          "stale",
+          "error"
+        ],
+        "captures": [],
+        "notes": []
+      },
+      "stack": {
+        "effectUi": [
+          "Html.component"
+        ]
+      },
+      "implementation": [
+        "packages/plugin/lib/evidence.js (planned)"
+      ],
+      "tests": [
+        "spec-compliance tests (planned)"
+      ],
+      "reviews": [
+        "REV-08-01"
+      ],
+      "status": "uncovered"
+    }
+  ],
+  "analysis": {
+    "R1a": "Gap matrix from code audit: evidence.js exposes health/models/routing/activity/engine only; /api/router/overview and /api/router/settings are missing; no ETag/If-Match. Overview.ts has a subagentScope chip only. EvidencePages has KPIs/ceiling/escapes/export but no pressure strip/TTFT/five-gate table; models contract is status/selected/residents/kpis. SettingsStub writes floorTps/mainModel via /api/router/policy, which S5 forbids."
+  },
+  "plan": {
+    "R1b": "Phase 1 S1: overview endpoint (ETag, cache) + Overview page regions + tests. Phase 2 S5: settings endpoint with If-Match/409 + settings page + tests. Phase 3 S2/S3/S4 contract alignment + missing regions + tests. Phase 4 verification (separate instance) + review."
+  },
+  "stateMachines": [
+    {
+      "id": "SM7",
+      "name": "Spec compliance",
+      "canonicalBoard": "p-G-0",
+      "runBoard": "M70-0",
+      "states": [
+        "gap",
+        "implementing",
+        "tested",
+        "verified"
+      ],
+      "source": [
+        "packages/ui/src/Overview.ts",
+        "packages/ui/src/EvidencePages.ts",
+        "packages/plugin/lib/evidence.js"
+      ],
+      "tests": [
+        "spec tests"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Requirements and acceptance",
+          "status": "done",
+          "evidence": [
+            "RT6 MI3-0"
+          ]
+        }
+      ]
+    },
+    "S2A": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "Gap analysis",
+          "status": "done",
+          "evidence": [
+            "RT8 MK0-0"
+          ]
+        }
+      ]
+    },
+    "S2B": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "Plan",
+          "status": "done",
+          "evidence": [
+            "RT1 M70-0"
+          ]
+        }
+      ]
+    },
+    "S3": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "S1 Overview",
+          "status": "pending"
+        },
+        {
+          "id": "S3-2",
+          "text": "S5 Settings",
+          "status": "pending"
+        },
+        {
+          "id": "S3-3",
+          "text": "S2/S3/S4 alignment",
+          "status": "pending"
+        }
+      ]
+    },
+    "S4": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence",
+          "status": "pending"
+        }
+      ]
+    },
+    "S5": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Summary",
+          "status": "pending"
+        }
+      ]
+    },
+    "S6": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Separate-instance verification",
+          "status": "pending"
+        }
+      ]
+    },
+    "S7": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Review and closeout",
+          "status": "pending"
+        }
+      ]
+    }
+  },
+  "agents": [],
+  "stageAudits": [],
+  "reviews": [
+    {
+      "id": "REV-08-01",
+      "reviewer": "run8-reviewer",
+      "scope": "Run 08 independent review (queued)",
+      "verdict": "pending",
+      "date": "2026-11-28",
+      "commit": "pending"
+    }
+  ],
+  "review": {
+    "userApproval": "pending"
+  },
+  "verification": {
+    "result": "pending"
+  },
+  "closeout": {
+    "status": "pending"
+  },
+  "evidence": [],
+  "notes": [],
+  "blockers": [],
+  "incidents": [],
+  "scopeCuts": []
+}
