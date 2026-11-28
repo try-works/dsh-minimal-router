@@ -114,7 +114,12 @@ const OverviewViewSchema = Schema.NullOr(
 
 const OverviewDef = Html.component({
   name: "Overview",
-  props: Schema.Struct({ initialPolicy: PolicySchema, overview: OverviewViewSchema }),
+  props: Schema.Struct({
+    initialPolicy: PolicySchema,
+    overview: OverviewViewSchema,
+    models: Schema.Array(Schema.String),
+    policyError: Schema.NullOr(Schema.String)
+  }),
   model: Schema.Struct({
     policy: PolicySchema,
     overview: OverviewViewSchema,
@@ -124,7 +129,11 @@ const OverviewDef = Html.component({
 })
 
 export const Overview = OverviewDef.make({
-  init: ({ props }) => ({ policy: props.initialPolicy, overview: props.overview, editor: null }),
+  init: ({ props }) => ({
+    policy: props.initialPolicy,
+    overview: props.overview,
+    editor: null
+  }),
   update: {
     CommittedScope: ($, { scope }) => {
       const current = $.model.policy
@@ -162,6 +171,21 @@ export const Overview = OverviewDef.make({
           credentials: "same-origin",
           headers: { "content-type": "application/json", accept: "application/json" },
           body: JSON.stringify({ expectedRev: policy.rev, patch })
+        })
+        .then((response) => {
+          if (response.status === 409 || response.ok === false) {
+            const target = globalThis as unknown as {
+              dispatchEvent?: (event: unknown) => boolean
+              CustomEvent?: new (type: string, init?: { detail?: unknown }) => unknown
+            }
+            if (target.CustomEvent !== undefined) {
+              target.dispatchEvent?.(
+                new target.CustomEvent("router:policy-save-failed", {
+                  detail: { key: editor.key, status: response.status }
+                })
+              )
+            }
+          }
         })
         .catch(() => {})
       return $.evolve({ policy: { ...policy, ...(patch as Partial<typeof policy>), rev: policy.rev + 1 }, editor: null })
@@ -282,11 +306,32 @@ export const Overview = OverviewDef.make({
                           .children(label)
                       )
                     )
-                : h.input
-                    .class("router-edit-input")
-                    .attr("aria-label", "Edit " + model.editor.key)
-                    .value(model.editor.draft)
-                    .on("input", ({ value }) => OverviewMessage.SetDraft({ value: String(value ?? "") })),
+                : model.editor.key === "mainModel" && h.props.models.length > 0
+                  ? h.span
+                      .style({ display: "inline-flex", gap: "6px", flexWrap: "wrap" })
+                      .children(
+                        ...h.props.models.slice(0, 8).map((id) =>
+                          h.button
+                            .style({
+                              font: "inherit",
+                              padding: "4px 10px",
+                              borderRadius: "6px",
+                              border: "1px solid #DFDFDD",
+                              background: model.editor?.draft === id ? "#111111" : "#FFFFFF",
+                              color: model.editor?.draft === id ? "#FFFFFF" : "#111111",
+                              cursor: "pointer"
+                            })
+                            .attr("type", "button")
+                            .attr("aria-label", "Set mainModel to " + id)
+                            .on("click", OverviewMessage.SetDraft({ value: id }))
+                            .children(id)
+                        )
+                      )
+                  : h.input
+                      .class("router-edit-input")
+                      .attr("aria-label", "Edit " + model.editor.key)
+                      .value(model.editor.draft)
+                      .on("input", ({ value }) => OverviewMessage.SetDraft({ value: String(value ?? "") })),
               h.button
                 .style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#111111", color: "#FFFFFF", cursor: "pointer" })
                 .attr("type", "button")
@@ -296,7 +341,10 @@ export const Overview = OverviewDef.make({
                 .style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#FFFFFF", color: "#111111", cursor: "pointer" })
                 .attr("type", "button")
                 .on("click", OverviewMessage.CloseEditor())
-                .children("Cancel")
+                .children("Cancel"),
+              h.props.policyError === null
+                ? null
+                : h.span.style({ color: "#B42318", fontSize: "11px" }).children(h.props.policyError)
             ),
       h.div.style({ borderTop: "1px solid #E3E3E1", margin: "28px 0 18px" }).children(),
       h.p.style({ fontSize: "13px", lineHeight: "21px", color: "#555555", margin: "0 0 22px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),

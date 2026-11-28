@@ -45958,7 +45958,12 @@ var OverviewViewSchema = Schema_exports.NullOr(
 );
 var OverviewDef = Html_exports.component({
   name: "Overview",
-  props: Schema_exports.Struct({ initialPolicy: PolicySchema, overview: OverviewViewSchema }),
+  props: Schema_exports.Struct({
+    initialPolicy: PolicySchema,
+    overview: OverviewViewSchema,
+    models: Schema_exports.Array(Schema_exports.String),
+    policyError: Schema_exports.NullOr(Schema_exports.String)
+  }),
   model: Schema_exports.Struct({
     policy: PolicySchema,
     overview: OverviewViewSchema,
@@ -45967,7 +45972,11 @@ var OverviewDef = Html_exports.component({
   message: OverviewMessage
 });
 var Overview = OverviewDef.make({
-  init: ({ props }) => ({ policy: props.initialPolicy, overview: props.overview, editor: null }),
+  init: ({ props }) => ({
+    policy: props.initialPolicy,
+    overview: props.overview,
+    editor: null
+  }),
   update: {
     CommittedScope: ($, { scope: scope3 }) => {
       const current = $.model.policy;
@@ -45994,6 +46003,17 @@ var Overview = OverviewDef.make({
         credentials: "same-origin",
         headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify({ expectedRev: policy.rev, patch: patch2 })
+      }).then((response) => {
+        if (response.status === 409 || response.ok === false) {
+          const target = globalThis;
+          if (target.CustomEvent !== void 0) {
+            target.dispatchEvent?.(
+              new target.CustomEvent("router:policy-save-failed", {
+                detail: { key: editor.key, status: response.status }
+              })
+            );
+          }
+        }
       }).catch(() => {
       });
       return $.evolve({ policy: { ...policy, ...patch2, rev: policy.rev + 1 }, editor: null });
@@ -46083,9 +46103,22 @@ var Overview = OverviewDef.make({
               cursor: "pointer"
             }).attr("type", "button").attr("aria-label", "Set mainScope to " + scopeValue).on("click", OverviewMessage.SetDraft({ value: scopeValue })).children(label)
           )
+        ) : model.editor.key === "mainModel" && h3.props.models.length > 0 ? h3.span.style({ display: "inline-flex", gap: "6px", flexWrap: "wrap" }).children(
+          ...h3.props.models.slice(0, 8).map(
+            (id2) => h3.button.style({
+              font: "inherit",
+              padding: "4px 10px",
+              borderRadius: "6px",
+              border: "1px solid #DFDFDD",
+              background: model.editor?.draft === id2 ? "#111111" : "#FFFFFF",
+              color: model.editor?.draft === id2 ? "#FFFFFF" : "#111111",
+              cursor: "pointer"
+            }).attr("type", "button").attr("aria-label", "Set mainModel to " + id2).on("click", OverviewMessage.SetDraft({ value: id2 })).children(id2)
+          )
         ) : h3.input.class("router-edit-input").attr("aria-label", "Edit " + model.editor.key).value(model.editor.draft).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "") })),
         h3.button.style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#111111", color: "#FFFFFF", cursor: "pointer" }).attr("type", "button").on("click", OverviewMessage.SaveEditor()).children("Save"),
-        h3.button.style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#FFFFFF", color: "#111111", cursor: "pointer" }).attr("type", "button").on("click", OverviewMessage.CloseEditor()).children("Cancel")
+        h3.button.style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#FFFFFF", color: "#111111", cursor: "pointer" }).attr("type", "button").on("click", OverviewMessage.CloseEditor()).children("Cancel"),
+        h3.props.policyError === null ? null : h3.span.style({ color: "#B42318", fontSize: "11px" }).children(h3.props.policyError)
       ),
       h3.div.style({ borderTop: "1px solid #E3E3E1", margin: "28px 0 18px" }).children(),
       h3.p.style({ fontSize: "13px", lineHeight: "21px", color: "#555555", margin: "0 0 22px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
@@ -46165,7 +46198,16 @@ var mountEffectPage = (component2, props, container) => {
     }
   };
 };
-var mountRouter = (container, overview = null) => mountEffectPage(Overview, { initialPolicy: overview?.policy ?? fixturePolicy, overview: overview ?? null }, container);
+var mountRouter = (container, overview = null, extras = {}) => mountEffectPage(
+  Overview,
+  {
+    initialPolicy: overview?.policy ?? fixturePolicy,
+    overview: overview ?? null,
+    models: extras.models ?? [],
+    policyError: extras.policyError ?? null
+  },
+  container
+);
 
 // packages/domain/src/ledger.ts
 var LedgerDecisionSchema = Schema_exports.Literals(["local", "remote"]);
@@ -47867,6 +47909,8 @@ var RouterPage = () => {
   const [revision, setRevision] = (0, import_react2.useState)(0);
   const [settingsOpen, setSettingsOpen] = (0, import_react2.useState)(false);
   const [overview, setOverview] = (0, import_react2.useState)(null);
+  const [models, setModels] = (0, import_react2.useState)([]);
+  const [policyError, setPolicyError] = (0, import_react2.useState)(null);
   const host = (0, import_react2.useRef)(null);
   const lastGood = (0, import_react2.useRef)({});
   const probeWanted = (0, import_react2.useRef)(false);
@@ -47908,9 +47952,26 @@ var RouterPage = () => {
       cache: "no-store",
       headers: { accept: "application/json" }
     }).then((response) => response.json()).then((data) => {
-      if (!cancelled) setOverview(data);
+      if (!cancelled) {
+        setOverview(data);
+        setPolicyError(null);
+      }
     }).catch(() => {
       if (!cancelled) setOverview(null);
+    });
+    fetch("/api/router/models", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { accept: "application/json" }
+    }).then((response) => response.json()).then((data) => {
+      if (cancelled) return;
+      const ids = [
+        ...(data.view?.models ?? []).map((entry) => entry.id),
+        ...(data.view?.remoteModels ?? []).map((entry) => entry.model)
+      ];
+      setModels(Array.from(new Set(ids)));
+    }).catch(() => {
+      if (!cancelled) setModels([]);
     });
     return () => {
       cancelled = true;
@@ -47929,7 +47990,7 @@ var RouterPage = () => {
     if (tab === "overview") {
       const node = element2.ownerDocument.createElement("div");
       element2.append(node);
-      mounted.push(mountRouter(node, overview));
+      mounted.push(mountRouter(node, overview, { models, policyError }));
     } else if (view2.status === "ready") {
       const notice = noticeFor(tab, view2.payload, view2.surface);
       if (notice !== null) mount3(EvidenceNotice, notice);
@@ -47955,7 +48016,7 @@ var RouterPage = () => {
       element2.replaceChildren();
       for (const entry of mounted) void entry.dispose();
     };
-  }, [tab, view2, revision, overview]);
+  }, [tab, view2, revision, overview, models, policyError]);
   (0, import_react2.useEffect)(() => {
     if (!settingsOpen) return;
     const onKeyDown = (event) => {
@@ -47965,6 +48026,12 @@ var RouterPage = () => {
     globalWindow?.addEventListener("keydown", onKeyDown);
     return () => globalWindow?.removeEventListener("keydown", onKeyDown);
   }, [settingsOpen]);
+  (0, import_react2.useEffect)(() => {
+    const onFailed = () => setPolicyError("Policy changed elsewhere \u2014 reopen the editor");
+    const globalWindow = globalThis.window;
+    globalWindow?.addEventListener("router:policy-save-failed", onFailed);
+    return () => globalWindow?.removeEventListener("router:policy-save-failed", onFailed);
+  }, []);
   (0, import_react2.useEffect)(() => {
     const onOpen = () => setTab("overview");
     const globalWindow = globalThis.window;

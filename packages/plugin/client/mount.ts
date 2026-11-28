@@ -21,5 +21,18 @@ export const mountEffectPage = (component: unknown, props: unknown, container: H
   }
 }
 
-export const mountRouter = (container: HTMLElement, overview: unknown = null) =>
-  mountEffectPage(Overview, { initialPolicy: (overview as Record<string, unknown> | null)?.policy ?? fixturePolicy, overview: overview ?? null }, container)
+export const mountRouter = (
+  container: HTMLElement,
+  overview: unknown = null,
+  extras: { models?: string[]; policyError?: string | null } = {}
+) =>
+  mountEffectPage(
+    Overview,
+    {
+      initialPolicy: (overview as Record<string, unknown> | null)?.policy ?? fixturePolicy,
+      overview: overview ?? null,
+      models: extras.models ?? [],
+      policyError: extras.policyError ?? null
+    },
+    container
+  )

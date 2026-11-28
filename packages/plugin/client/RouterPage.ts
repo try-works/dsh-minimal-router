@@ -153,6 +153,8 @@ export const RouterPage = () => {
   const [revision, setRevision] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [overview, setOverview] = useState<Record<string, unknown> | null>(null)
+  const [models, setModels] = useState<string[]>([])
+  const [policyError, setPolicyError] = useState<string | null>(null)
   const host = useRef<HTMLDivElement | null>(null)
   const lastGood = useRef<Partial<Record<EvidenceTab, EvidencePagePayload>>>({})
   const probeWanted = useRef(false)
@@ -200,10 +202,30 @@ export const RouterPage = () => {
     })
       .then((response) => response.json())
       .then((data) => {
-        if (!cancelled) setOverview(data)
+        if (!cancelled) {
+          setOverview(data)
+          setPolicyError(null)
+        }
       })
       .catch(() => {
         if (!cancelled) setOverview(null)
+      })
+    fetch("/api/router/models", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { accept: "application/json" }
+    })
+      .then((response) => response.json())
+      .then((data: { view?: { models?: { id: string }[]; remoteModels?: { model: string }[]; residents?: { id: string }[] } }) => {
+        if (cancelled) return
+        const ids = [
+          ...(data.view?.models ?? []).map((entry) => entry.id),
+          ...(data.view?.remoteModels ?? []).map((entry) => entry.model)
+        ]
+        setModels(Array.from(new Set(ids)))
+      })
+      .catch(() => {
+        if (!cancelled) setModels([])
       })
     return () => {
       cancelled = true
@@ -223,7 +245,7 @@ export const RouterPage = () => {
     if (tab === "overview") {
       const node = element.ownerDocument.createElement("div")
       element.append(node)
-      mounted.push(mountRouter(node, overview))
+      mounted.push(mountRouter(node, overview, { models, policyError }))
     } else if (view.status === "ready") {
       const notice = noticeFor(tab, view.payload, view.surface)
       if (notice !== null) mount(EvidenceNotice, notice)
@@ -249,7 +271,7 @@ export const RouterPage = () => {
       element.replaceChildren()
       for (const entry of mounted) void entry.dispose()
     }
-  }, [tab, view, revision, overview])
+  }, [tab, view, revision, overview, models, policyError])
 
   useEffect(() => {
     if (!settingsOpen) return
@@ -260,6 +282,14 @@ export const RouterPage = () => {
     globalWindow?.addEventListener("keydown", onKeyDown)
     return () => globalWindow?.removeEventListener("keydown", onKeyDown)
   }, [settingsOpen])
+
+  // A failed policy command (e.g. 409) re-mounts the Overview with an error note.
+  useEffect(() => {
+    const onFailed = () => setPolicyError("Policy changed elsewhere — reopen the editor")
+    const globalWindow = globalThis.window
+    globalWindow?.addEventListener("router:policy-save-failed", onFailed)
+    return () => globalWindow?.removeEventListener("router:policy-save-failed", onFailed)
+  }, [])
 
   // "Open Overview" from Settings: switch the open Router panel to Overview.
   useEffect(() => {

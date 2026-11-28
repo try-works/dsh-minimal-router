@@ -19,16 +19,29 @@ Object.assign(globalThis, {
 
 test("scene: opens the scope select list and commits a choice", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null })
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.expect(Locator.tag("ui-select")).toExist()
       .fireElement(ScopeSelect, Locator.tag("ui-select"), "valuechange", { value: "remoteOnly" })
     assert.ok(s)
   })))
 })
 
+test("scene: the mainModel editor offers the discovered models", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, {
+      initialPolicy: fixturePolicy,
+      overview: null,
+      models: ["DeepSeek 4.1 Flash", "Qwen3.6 Plus"],
+      policyError: null
+    })
+    s.click(HtmlLocator.role("button", { name: /Edit mainModel/ }))
+    s.expect(HtmlLocator.role("button", { name: /Set mainModel to Qwen3\.6 Plus/ })).toExist()
+  })))
+})
+
 test("scene: the mainScope editor offers the two scope options", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null })
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.click(HtmlLocator.role("button", { name: /Edit mainScope/ }))
     s.expect(HtmlLocator.role("button", { name: /Set mainScope to localAndRemote/ })).toExist()
     s.expect(HtmlLocator.role("button", { name: /Set mainScope to remoteOnly/ })).toExist()
@@ -37,7 +50,7 @@ test("scene: the mainScope editor offers the two scope options", async () => {
 
 test("scene: a policy chip opens its anchored editor", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null })
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
     s.expect(Locator.text("Edit floorTps")).toExist()
   })))
@@ -52,7 +65,7 @@ test("scene: headroom and recent decisions come from the overview payload", asyn
       ],
       staleAt: null
     }
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview })
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview, models: [], policyError: null })
     s.expect(Locator.text("1 of 2 slots used · engine max 8")).toExist()
     s.expect(Locator.text("session-1:1")).toExist()
     s.expect(Locator.text("local · q4 · floor")).toExist()
@@ -63,7 +76,7 @@ test("scene: headroom and recent decisions come from the overview payload", asyn
 test("scene: the floor bar follows the policy floor", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const policy = { ...fixturePolicy, floorTps: 30 }
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: policy, overview: null })
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: policy, overview: null, models: [], policyError: null })
     s.expect(Locator.text("30 TPS FLOOR")).toExist()
     s.expect(Locator.text("above 30 tps requests stay local — anything slower escalates to remote")).toExist()
   })))
@@ -71,7 +84,7 @@ test("scene: the floor bar follows the policy floor", async () => {
 
 test("scene: the chip is a labelled select trigger", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null })
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.expect(Locator.tag("ui-select")).toExist()
   })))
 })
