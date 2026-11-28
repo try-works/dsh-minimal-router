@@ -7,6 +7,8 @@ import {
   ActivityPageMessage,
   EnginePage,
   EnginePageMessage,
+  EngineSave,
+  serializeKey,
   EvidenceNotice,
   EvidenceStatus,
   ModelsPage,
@@ -171,4 +173,34 @@ test("models catalog surfaces engine modalities and context window", () => {
   const row = modelCatalog(payload).find((entry) => entry.id === payload.view.residents[0].id)!
   assert.equal(row.modalities, "text + image")
   assert.equal(row.contextWindow, 1048576)
+})
+test("story: engine save success clears pending and the error", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(EnginePage, { payload: fixtureEnginePayload() })
+    s.send(EnginePageMessage.UpdatedKey({ key: "sk-new" }))
+    s.send(EnginePageMessage.RequestedSave())
+    assert.equal(s.model.pending, true)
+    s.resolve(EngineSave, EnginePageMessage.SaveSucceeded({ saved: true }))
+    assert.equal(s.model.pending, false)
+    assert.equal(s.model.saveError, null)
+  })))
+})
+
+test("story: engine save failure shows the server message", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(EnginePage, { payload: fixtureEnginePayload() })
+    s.send(EnginePageMessage.RequestedSave())
+    s.resolve(EngineSave, EnginePageMessage.SaveFailed({ message: "invalid endpoint" }))
+    assert.equal(s.model.pending, false)
+    assert.equal(s.model.saveError, "invalid endpoint")
+  })))
+})
+
+test("story: keyDraft is redacted in the model", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(EnginePage, { payload: fixtureEnginePayload() })
+    s.send(EnginePageMessage.UpdatedKey({ key: "sk-secret-123" }))
+    assert.equal(serializeKey(s.model.keyDraft), "sk-secret-123")
+    assert.equal(String(s.model.keyDraft), "<redacted>")
+  })))
 })

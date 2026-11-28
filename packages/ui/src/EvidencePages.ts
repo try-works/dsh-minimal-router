@@ -1290,7 +1290,7 @@ export const EnginePageMessage = UiSchema.TaggedEnum({
   ProbeStarted: {}
 })
 
-const serializeKey = (value: unknown): string => {
+export const serializeKey = (value: unknown): string => {
   if (value === null || value === undefined) return ""
   if (typeof value === "string") return value
   try {

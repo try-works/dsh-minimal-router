@@ -2,7 +2,8 @@
 
 Verifier: run13-verifier (independent subagent)
 Date: 2026-11-28 (Asia/Shanghai)
-Commit under verification: 356b8b0 (HEAD) — feat 25d9607 + fix 007db40 + docs 356b8b0
+Commit under verification: 356b8b0 — feat 25d9607 + fix 007db40 + docs 356b8b0
+Re-verified after repair: 0b564fa (HEAD) — fix 391fcd6 + docs 0b564fa
 Scope: packages/ui/src/EvidencePages.ts, packages/plugin/client/RouterPage.ts,
        packages/ui/src/EvidencePages.{test,scene.test}.ts, live isolated DSH instance.
 No code changes made by the verifier.
@@ -107,3 +108,47 @@ Findings (severity):
 3. [Low] SaveSucceeded.saved is carried but unread (handler ignores it).
 4. [Low] saveEngineConnection is dead code in RouterPage.ts (unused import) while
    still exported and tested.
+
+## 4. Re-verification after repair (391fcd6)
+
+Re-ran the isolated instance after repair commit 391fcd6 (+ docs 0b564fa, HEAD
+0b564fa) and captured the Engine page at 1440 and 390.
+
+### 4.1 Commands re-run
+    "$NODE" --experimental-strip-types --test <all 27 test files>   → 257/257 pass, exit 0
+    "$NODE" node_modules/typescript/bin/tsc -p tsconfig.json        → exit 0
+    "$NODE" node_modules/typescript/bin/tsc -p tsconfig.test.json   → exit 0
+    dsh --profile router-test --no-open --port 52224 (fresh DSH_ROUTER_DATA_DIR=/tmp/router-verify-run13b, OMLX_* unset)
+
+### 4.2 Repair confirmation (source + built bundle)
+- serializeKey now uses Redacted.value (EvidencePages.ts:1293-1303) — fixes the
+  P0 key round-trip; the built client/index.js carries the same Redacted.value path.
+- SaveSucceeded now reads `saved`: $.evolve({ pending: false, saveError: saved ? null : "Save failed." }) (:1370).
+- Shell save handler now delays the refetch: setTimeout(retry, 500) (RouterPage.ts:352-357).
+
+### 4.3 Live DOM (both viewports) — Engine render confirmed
+    engineVisible: true ("CURRENT · oMLX" present)
+    Segments: oMLX disabled=false aria-pressed="true"; mtplx + mlx-serve disabled=true
+              aria-disabled="true" aria-pressed="false"
+    Save button: "Save", disabled=false
+    Admin endpoint input: "http://127.0.0.1:8000" (server config)
+    API key input: type="password", value="", placeholder "•••••••••• (unchanged)"
+    Console errors / exceptions: none router-related (the 1440 run logged two
+    transient DSH-shell messages — SlotAssemblyError for scope 'session-maybe' and
+    a cancelled cordis-client-runner sync from the fresh boot; the 390 run was []/[]).
+
+### 4.4 Captures
+- /tmp/engine-verify-run13-1440b.png (88,820 bytes) — Engine render at 1440×900
+- /tmp/engine-verify-run13-390.png  (36,682 bytes) — Engine render at 390×844
+
+### 4.5 Remaining gaps after repair
+- R-13-04 Story gap is NOT closed by 391fcd6: the commit touches only source + the
+  built bundle, not the test files. EvidencePages.test.ts still imports EnginePage/
+  EnginePageMessage/fixtureEnginePayload without any Engine story test, and the test
+  count is unchanged at 257. run.json reviewRegister claims "3 Engine story tests
+  added (save success, failure, redacted key)" — that claim is not reflected in the
+  committed test files (last test-file commit is 007db40).
+- The dead import saveEngineConnection remains at RouterPage.ts:7 (run.json claims
+  "dead import removed", but it was not; it is still tree-shaken from the bundle).
+- EngineProbe remains a no-op Command (Effect.succeed(ProbeStarted)); the actual
+  probe is still driven by the React shell data-router-probe + probeWanted ref.
