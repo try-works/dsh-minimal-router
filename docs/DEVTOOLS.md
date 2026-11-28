@@ -71,5 +71,8 @@ node --experimental-strip-types scripts/devtools-overview-probe.mjs   # the real
    to `vendor/`. Two copies mean two `Context` tag instances, so the app's
    `MessageLog` key differs from the fanout's and entries silently go nowhere.
    `pnpm-workspace.yaml` pins them with `overrides: {effect: workspace:*}` etc.
-   Check with `readlink -f node_modules/@effect/ui-devtools/node_modules/effect`
-   — it must resolve to `vendor/effect`.
+
+   This is enforced, not remembered: [`scripts/check-single-instance.mjs`](../scripts/check-single-instance.mjs)
+   fails the build (before esbuild, and again on the emitted bundle) and fails the
+   test suite when a copy resolves outside `vendor/` or a `.pnpm` copy is inlined.
+   `pnpm run check:single` runs it alone and prints the remediation.

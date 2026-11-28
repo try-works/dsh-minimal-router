@@ -10,6 +10,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { tmpdir } from "node:os"
+import { checkBundle, checkResolution } from "./check-single-instance.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 
@@ -31,6 +32,18 @@ const outfile = join(root, "packages/plugin/client/index.js")
 console.log("esbuild:", esbuild)
 console.log("entry:  ", entry)
 
+// Refuse to build a bundle that would carry two copies of the framework: a
+// second copy means a second set of Context tags, and services provided through
+// one are invisible to the other (the DevTools log sink goes silent).
+const resolution = checkResolution(root)
+if (!resolution.ok) {
+  for (const problem of resolution.problems) {
+    console.error("duplicate " + problem.name + " at " + problem.found + " (expected " + problem.expected + ")")
+  }
+  console.error("Run pnpm install --offline after checking the overrides in pnpm-workspace.yaml.")
+  process.exit(1)
+}
+
 const result = spawnSync(
   process.execPath,
   [esbuild, entry, "--bundle", "--format=cjs", "--platform=browser", "--target=es2022", "--loader:.css=text", "--external:react",
@@ -40,6 +53,12 @@ const result = spawnSync(
 if (result.status !== 0) process.exit(result.status ?? 1)
 
 const body = readFileSync(tmp, "utf8")
+const bundled = checkBundle(body)
+if (!bundled.ok) {
+  console.error("bundle inlines a registry framework copy: " + bundled.hits.join(", "))
+  console.error("Run pnpm install --offline after checking the overrides in pnpm-workspace.yaml.")
+  process.exit(1)
+}
 const wrapped =
   'window.__ModuleLoader__.load({\n' +
   '  id: "@dsh-local-router/plugin",\n' +
