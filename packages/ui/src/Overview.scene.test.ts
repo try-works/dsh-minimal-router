@@ -26,6 +26,15 @@ test("scene: opens the scope select list and commits a choice", async () => {
   })))
 })
 
+test("scene: the floor bar follows the policy floor", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const policy = { ...fixturePolicy, floorTps: 30 }
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: policy })
+    s.expect(Locator.text("30 TPS FLOOR")).toExist()
+    s.expect(Locator.text("above 30 tps requests stay local — anything slower escalates to remote")).toExist()
+  })))
+})
+
 test("scene: the chip is a labelled select trigger", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy })

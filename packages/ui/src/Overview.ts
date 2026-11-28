@@ -99,6 +99,8 @@ export const Overview = OverviewDef.make({
       const current = statements.get(fragment.statement) ?? []
       statements.set(fragment.statement, [...current, fragment])
     }
+    const floorTps = model.policy.floorTps
+    const floorLeft = Math.min(100, Math.max(0, floorTps)) + "%"
     return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
       h.el("style").children(ScopeStyle),
       ...[...statements.values()].map((parts) =>
@@ -149,15 +151,15 @@ export const Overview = OverviewDef.make({
         h.span.style({ fontSize: "11px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children("0"),
         h.div.style({ flex: "1", position: "relative", height: "18px" }).children(
           h.div.style({ position: "absolute", left: "0", right: "0", top: "8px", height: "1px", background: "#111111" }).children(),
-          h.div.style({ position: "absolute", left: "50%", top: "4px", width: "9px", height: "9px", borderRadius: "50%", background: "#111111" }).children()
+          h.div.style({ position: "absolute", left: floorLeft, top: "4px", width: "9px", height: "9px", borderRadius: "50%", background: "#111111" }).children()
         ),
         h.span.style({ fontSize: "11px", color: "#888888", fontFamily: "Geist Mono, monospace" }).children("100 tps")
       ),
       h.div.style({ display: "flex", justifyContent: "space-between", fontSize: "10px", color: "#888888", margin: "0 0 2px", maxWidth: "840px" }).children(
-        h.span.children("above 50 tps requests stay local — anything slower escalates to remote"),
-        h.span.style({ fontFamily: "Geist Mono, monospace" }).children("50 TPS FLOOR")
+        h.span.children("above " + floorTps + " tps requests stay local — anything slower escalates to remote"),
+        h.span.style({ fontFamily: "Geist Mono, monospace" }).children(floorTps + " TPS FLOOR")
       ),
-      h.div.style({ margin: "0 0 24px", fontFamily: "Geist Mono, monospace", fontSize: "10px", color: "#888888", maxWidth: "840px" }).children("at 50 tps · a longer context lowers the ceiling to 2"),
+      h.div.style({ margin: "0 0 24px", fontFamily: "Geist Mono, monospace", fontSize: "10px", color: "#888888", maxWidth: "840px" }).children("at " + floorTps + " tps · a longer context lowers the ceiling"),
       h.div.style({ display: "flex", alignItems: "center", gap: "14px", margin: "0 0 10px", maxWidth: "840px" }).children(
         ...[1, 2, 3].map((n) =>
           h.div.style({ width: "30px", height: "4px", borderRadius: "1px", background: n === 3 ? "#E3E3E1" : "#111111" }).children()
