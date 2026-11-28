@@ -965,6 +965,34 @@ export const filterActivityRows = (
   })
 }
 
+const csvCell = (value: string): string =>
+  /[",\n]/.test(value) ? '"' + value.replaceAll('"', '""') + '"' : value
+
+const ACTIVITY_CSV_COLUMNS = [
+  "at",
+  "requestId",
+  "decision",
+  "gate",
+  "model",
+  "provider",
+  "selectedModel",
+  "contextTokens",
+  "latencyMs",
+  "applied",
+  "reason"
+] as const
+
+/** S4 export: the CSV is exactly the filtered rows the table shows. */
+export const activityCsv = (rows: ReadonlyArray<LedgerRow>): string =>
+  [
+    ACTIVITY_CSV_COLUMNS.join(","),
+    ...rows.map((row) =>
+      ACTIVITY_CSV_COLUMNS.map((column) =>
+        csvCell(String((row as unknown as Record<string, unknown>)[column] ?? ""))
+      ).join(",")
+    )
+  ].join("\n")
+
 export const activityKpis = (rows: ReadonlyArray<LedgerRow>) => ({
   total: rows.length,
   local: rows.filter((row) => row.decision === "local").length,
@@ -1047,7 +1075,11 @@ export const ActivityPage = Html.component({
         FilterChip(h, gateLabel, model.gate !== null, ActivityPageMessage.PickedActivityGate({ gate: nextGate(model.gate) })),
         h.div.class("router-filter-meta").children(
           h.span.class("router-filter-count").children(`${rows.length} rows`),
-          h.button.class("router-export").attr("type", "button").attr("disabled", "").children("csv")
+          h.el("a")
+            .attr("class", "router-export")
+            .attr("href", "data:text/csv;charset=utf-8," + encodeURIComponent(activityCsv(rows)))
+            .attr("download", "router-activity.csv")
+            .children("csv")
         )
       ),
       Kpis(h, [

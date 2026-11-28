@@ -47419,6 +47419,28 @@ var filterActivityRows = (rows, filters, fetchedAt) => {
     return true;
   });
 };
+var csvCell = (value3) => /[",\n]/.test(value3) ? '"' + value3.replaceAll('"', '""') + '"' : value3;
+var ACTIVITY_CSV_COLUMNS = [
+  "at",
+  "requestId",
+  "decision",
+  "gate",
+  "model",
+  "provider",
+  "selectedModel",
+  "contextTokens",
+  "latencyMs",
+  "applied",
+  "reason"
+];
+var activityCsv = (rows) => [
+  ACTIVITY_CSV_COLUMNS.join(","),
+  ...rows.map(
+    (row) => ACTIVITY_CSV_COLUMNS.map(
+      (column) => csvCell(String(row[column] ?? ""))
+    ).join(",")
+  )
+].join("\n");
 var activityKpis = (rows) => ({
   total: rows.length,
   local: rows.filter((row) => row.decision === "local").length,
@@ -47488,7 +47510,7 @@ var ActivityPage = Html_exports.component({
         FilterChip(h3, gateLabel, model.gate !== null, ActivityPageMessage.PickedActivityGate({ gate: nextGate(model.gate) })),
         h3.div.class("router-filter-meta").children(
           h3.span.class("router-filter-count").children(`${rows.length} rows`),
-          h3.button.class("router-export").attr("type", "button").attr("disabled", "").children("csv")
+          h3.el("a").attr("class", "router-export").attr("href", "data:text/csv;charset=utf-8," + encodeURIComponent(activityCsv(rows))).attr("download", "router-activity.csv").children("csv")
         )
       ),
       Kpis(h3, [

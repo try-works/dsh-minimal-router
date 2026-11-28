@@ -12,6 +12,7 @@ import {
   ModelsPage,
   ModelsPageMessage,
   RoutingPage,
+  activityCsv,
   activityKpis,
   bandRates,
   filterActivityRows,
@@ -26,6 +27,16 @@ import {
 } from "./evidence.fixtures.ts"
 
 const filters = { window: "24h" as const, decision: "all" as const, gate: null }
+
+test("activity csv exports exactly the filtered rows and a header", () => {
+  const rows = fixtureActivityPayload().evidence.ledger.rows
+  const lines = activityCsv(rows).split("\n")
+  assert.equal(lines.length, rows.length + 1)
+  assert.equal(
+    lines[0],
+    "at,requestId,decision,gate,model,provider,selectedModel,contextTokens,latencyMs,applied,reason"
+  )
+})
 
 test("story: models starts on the selected model and picks a catalog row", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
