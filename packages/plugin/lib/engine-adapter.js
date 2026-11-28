@@ -24,6 +24,8 @@ export const engineBaseUrl = (endpoint) => {
   const trimmed = raw.replace(/\/+$/u, "").replace(/\/admin(\/api)?$/u, "")
   return /\/v1$/u.test(trimmed) ? trimmed : trimmed + "/v1"
 }
+/** Engine admin base (model metadata such as context length lives here). */
+export const engineAdminBaseUrl = (endpoint) => engineBaseUrl(endpoint).replace(/\/v1$/u, "") + "/admin/api"
 
 /**
  * Serialize DSH request messages into OpenAI chat-completions messages.
@@ -203,14 +205,22 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now }
     }
   }
 
-  // No invented context/token limits: the engine does not report them, and a
-  // fake defaultMaxTokens would cap every request. Omitted metadata is honest.
-  const modelInfo = (provider, entry) => ({
-    id: entry.id,
-    name: entry.name,
-    provider,
-    inputModalities: ["text"]
-  })
+  // Context length comes from the engine's own admin metadata; when the engine
+  // does not report one it stays omitted rather than invented.
+  const modelInfo = (provider, entry) => {
+    const contextWindow = Number.isFinite(entry.contextWindow)
+      ? entry.contextWindow
+      : Number.isFinite(entry.context?.contextWindow)
+        ? entry.context.contextWindow
+        : null
+    return {
+      id: entry.id,
+      name: entry.name,
+      provider,
+      ...contextWindow === null ? {} : { context: { contextWindow } },
+      inputModalities: ["text"]
+    }
+  }
 
   return {
     providerInfo: (provider) => ({ id: provider, name: ENGINE_PROVIDER_NAME }),
@@ -233,13 +243,37 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now }
       } catch {
         return cache.base === currentBase ? cache.models : []
       }
+      // The engine's admin metadata carries model_context_length; DSH needs a
+      // contextWindow when it switches a session to this provider/model.
+      const contexts = new Map()
+      try {
+        const { headers: adminHeaders } = authorized()
+        const adminResponse = await doFetch(engineAdminBaseUrl(connectionOf()?.endpoint) + "/models", {
+          method: "GET",
+          headers: adminHeaders
+        })
+        if (adminResponse.ok) {
+          const adminBody = await adminResponse.json()
+          for (const entry of Array.isArray(adminBody?.models) ? adminBody.models : []) {
+            if (entry !== null && typeof entry === "object" && typeof entry.id === "string" && Number.isFinite(entry.model_context_length)) {
+              contexts.set(entry.id, entry.model_context_length)
+            }
+          }
+        }
+      } catch {}
       const seen = new Set()
       const models = []
       for (const model of Array.isArray(body?.data) ? body.data : []) {
         const id = typeof model?.id === "string" ? model.id : ""
         if (id.length === 0 || seen.has(id)) continue
         seen.add(id)
-        models.push({ id, name: typeof model.name === "string" && model.name.length > 0 ? model.name : id, provider })
+        const contextWindow = contexts.get(id)
+        models.push({
+          id,
+          name: typeof model.name === "string" && model.name.length > 0 ? model.name : id,
+          provider,
+          ...Number.isFinite(contextWindow) ? { context: { contextWindow } } : {}
+        })
       }
       cache = { at: now(), base: currentBase, models }
       return models
@@ -254,8 +288,9 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now }
       return modelInfo(provider, found)
     },
     prepareCall(provider, model) {
+      const cached = cache.models.find((entry) => entry.id === model)
       return {
-        model: modelInfo(provider, { id: model, name: model }),
+        model: modelInfo(provider, cached ?? { id: model, name: model }),
         stream: (options) => (async function* () {
           if (options?.signal?.aborted === true) throw engineError("engine request aborted", "ABORTED")
           const { base, headers } = authorized()

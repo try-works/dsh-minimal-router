@@ -203,3 +203,17 @@ test("engine adapter: tool calls without id or name are dropped", () => {
   assert.equal(chunks.at(-1).reason.kind, "stop")
 })
 
+test("engine adapter: reads context length from engine admin metadata", async () => {
+  const { adapter } = adapterWith((url) => {
+    if (url.endsWith("/admin/api/models")) {
+      return jsonResponse({ models: [{ id: "Inkling-2-Mini-oQ4e-mtp", model_context_length: 262144 }] })
+    }
+    return jsonResponse({ data: [{ id: "Inkling-2-Mini-oQ4e-mtp" }] })
+  })
+  const models = await adapter.listModels("engine")
+  assert.deepEqual(models[0].context, { contextWindow: 262144 })
+  const resolved = await adapter.resolveModel("engine", "Inkling-2-Mini-oQ4e-mtp")
+  assert.deepEqual(resolved.context, { contextWindow: 262144 })
+  const prepared = adapter.prepareCall("engine", "Inkling-2-Mini-oQ4e-mtp")
+  assert.deepEqual(prepared.model.context, { contextWindow: 262144 })
+})
