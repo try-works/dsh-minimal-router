@@ -216,3 +216,18 @@ test("scene: models renders modalities and the capability source strip", async (
     s.expect(Locator.text("text + image")).toExist()
   })))
 })
+test("scene: engine page shows capability sources and a warning when one is missing", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const payload = structuredClone(fixtureEnginePayload()) as any
+    payload.capabilities = {
+      fetchedAt: 1,
+      sources: { models: true, admin: false },
+      advertised: 5,
+      excluded: []
+    }
+    const s = yield* HtmlScene.make(EnginePage, { payload })
+    s.expect(Locator.text("CAPABILITIES 5 advertised · 0 excluded")).toExist()
+    s.expect(Locator.text("SOURCES · v1 ok · admin missing")).toExist()
+    s.expect(Locator.text("WARNING · engine metadata incomplete; last-good capabilities may be stale")).toExist()
+  })))
+})

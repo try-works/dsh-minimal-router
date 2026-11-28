@@ -46642,6 +46642,22 @@ var EngineConnectionSchema = Schema_exports.Struct({
   keyHint: Schema_exports.String,
   source: Schema_exports.Literals(["config", "environment", "default"])
 });
+var CapabilityReportSchema = Schema_exports.Struct({
+  fetchedAt: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
+  sources: Schema_exports.optional(
+    Schema_exports.Struct({
+      models: Schema_exports.optional(Schema_exports.Boolean),
+      admin: Schema_exports.optional(Schema_exports.Boolean)
+    })
+  ),
+  advertised: Schema_exports.optional(Schema_exports.Number),
+  excluded: Schema_exports.optional(Schema_exports.Unknown)
+});
+var HealthCapabilitySummarySchema = Schema_exports.Struct({
+  sources: Schema_exports.Struct({ models: Schema_exports.optional(Schema_exports.Boolean), admin: Schema_exports.optional(Schema_exports.Boolean) }),
+  advertised: Schema_exports.Number,
+  excluded: Schema_exports.Number
+});
 var EngineHealthSchema = Schema_exports.Struct({
   status: Schema_exports.Literals(["healthy", "unreachable", "unknown"]),
   httpStatus: Schema_exports.NullOr(Schema_exports.Number),
@@ -46660,6 +46676,7 @@ var EnginePayloadSchema = Schema_exports.Struct({
   adapter: EngineAdapterSchema,
   connection: EngineConnectionSchema,
   health: EngineHealthSchema,
+  capabilities: Schema_exports.optional(Schema_exports.NullOr(CapabilityReportSchema)),
   models: Schema_exports.Array(EngineModelSchema),
   discovery: Schema_exports.Struct({
     discovered: Schema_exports.Number,
@@ -46698,6 +46715,7 @@ var HealthSchema = Schema_exports.Struct({
   ledgerRows: Schema_exports.Number,
   telemetry: TelemetryStateNameSchema,
   staleAt: Schema_exports.NullOr(Schema_exports.String),
+  capabilities: Schema_exports.optional(Schema_exports.NullOr(HealthCapabilitySummarySchema)),
   routing: Schema_exports.Struct({
     enabled: Schema_exports.Boolean
   })
@@ -47044,7 +47062,10 @@ var PageCss = `
   .router-time { width: 44px; align-self: flex-start; padding-top: 2px; }
   .router-record { padding: 10px 12px; }
   .router-kv-value { max-width: 60%; }
-  .router-engine-grid { flex-direction: column; gap: 14px; }
+  .router-engine-capabilities { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 8px 0 12px; border-bottom: 1px solid ${HAIRLINE}; font-family: ${MONO}; font-size: 10px; line-height: 14px; color: #666666; }
+.router-engine-warning[data-on="true"] { color: #B42318; }
+.router-engine-warning[data-on="false"] { color: #888888; }
+.router-engine-grid { flex-direction: column; gap: 14px; }
   .router-engine-actions { flex-wrap: wrap; }
   .router-engine-note { margin-left: 0; width: 100%; }
   .router-health { flex-direction: column; }
@@ -47932,8 +47953,22 @@ var EnginePage = Html_exports.component({
     const { payload } = h3.props;
     const healthy = payload.health.status === "healthy";
     const tested = payload.health.checkedAt === null ? "not tested" : clock(payload.health.checkedAt);
+    const capabilityReport = payload.capabilities ?? null;
+    const capabilitySources = capabilityReport?.sources ?? {};
+    const capabilityGap = capabilitySources.models === false || capabilitySources.admin === false;
     return h3.section.class("router-page").children(
       Styles(h3),
+      h3.div.class("router-engine-capabilities").children(
+        h3.span.children(
+          "CAPABILITIES " + (capabilityReport === null ? "unavailable" : `${capabilityReport.advertised ?? 0} advertised \xB7 ${Array.isArray(capabilityReport.excluded) ? capabilityReport.excluded.length : 0} excluded`)
+        ),
+        h3.span.children(
+          "SOURCES \xB7 v1 " + (capabilitySources.models === true ? "ok" : "missing") + " \xB7 admin " + (capabilitySources.admin === true ? "ok" : "missing")
+        ),
+        h3.span.class("router-engine-warning").attr("data-on", String(capabilityGap)).children(
+          capabilityGap ? "WARNING \xB7 engine metadata incomplete; last-good capabilities may be stale" : "both engine surfaces answered"
+        )
+      ),
       h3.div.class("router-engine-grid").children(
         h3.div.class("router-card").children(
           h3.div.class("router-card-head").children(

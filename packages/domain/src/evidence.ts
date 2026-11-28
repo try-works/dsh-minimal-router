@@ -317,6 +317,24 @@ export const EngineConnectionSchema = Schema.Struct({
   source: Schema.Literals(["config", "environment", "default"])
 })
 
+const CapabilityReportSchema = Schema.Struct({
+  fetchedAt: Schema.optional(Schema.NullOr(Schema.Number)),
+  sources: Schema.optional(
+    Schema.Struct({
+      models: Schema.optional(Schema.Boolean),
+      admin: Schema.optional(Schema.Boolean)
+    })
+  ),
+  advertised: Schema.optional(Schema.Number),
+  excluded: Schema.optional(Schema.Unknown)
+})
+
+const HealthCapabilitySummarySchema = Schema.Struct({
+  sources: Schema.Struct({ models: Schema.optional(Schema.Boolean), admin: Schema.optional(Schema.Boolean) }),
+  advertised: Schema.Number,
+  excluded: Schema.Number
+})
+
 export const EngineHealthSchema = Schema.Struct({
   status: Schema.Literals(["healthy", "unreachable", "unknown"]),
   httpStatus: Schema.NullOr(Schema.Number),
@@ -337,6 +355,7 @@ export const EnginePayloadSchema = Schema.Struct({
   adapter: EngineAdapterSchema,
   connection: EngineConnectionSchema,
   health: EngineHealthSchema,
+  capabilities: Schema.optional(Schema.NullOr(CapabilityReportSchema)),
   models: Schema.Array(EngineModelSchema),
   discovery: Schema.Struct({
     discovered: Schema.Number,
@@ -386,6 +405,7 @@ export const HealthSchema = Schema.Struct({
   ledgerRows: Schema.Number,
   telemetry: TelemetryStateNameSchema,
   staleAt: Schema.NullOr(Schema.String),
+  capabilities: Schema.optional(Schema.NullOr(HealthCapabilitySummarySchema)),
   routing: Schema.Struct({
     enabled: Schema.Boolean
   })

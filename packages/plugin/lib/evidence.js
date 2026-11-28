@@ -555,6 +555,7 @@ export function createEvidenceAdapter(options = {}) {
   const engine = () => {
     const model = evidence()
     const snapshot = model.telemetry.snapshot
+    const engineCapabilities = getModelCapabilities !== null ? getModelCapabilities() : null
     const models =
       snapshot === null
         ? []
@@ -570,6 +571,8 @@ export function createEvidenceAdapter(options = {}) {
       connection: engineConnection(),
       health: engineHealth(model),
       models,
+      capabilities:
+        engineCapabilities !== null && isRecord(engineCapabilities.report) ? engineCapabilities.report : null,
       discovery: { discovered: models.length, resident: models.length },
       config: {
         writable: true,
@@ -591,6 +594,16 @@ export function createEvidenceAdapter(options = {}) {
       ledgerRows: model.ledger.rows.length,
       telemetry: telemetryState(model),
       staleAt: model.staleAt,
+      capabilities:
+        getModelCapabilities !== null && isRecord(getModelCapabilities()) && isRecord(getModelCapabilities().report)
+          ? {
+              sources: getModelCapabilities().report.sources ?? {},
+              advertised: getModelCapabilities().report.advertised ?? 0,
+              excluded: Array.isArray(getModelCapabilities().report.excluded)
+                ? getModelCapabilities().report.excluded.length
+                : 0
+            }
+          : null,
       routing: {
         enabled: typeof runtime.isEnabled === "function" ? runtime.isEnabled() : false
       }

@@ -3,11 +3,11 @@
   "specVersion": "2026-11-28",
   "run": "09-model-capabilities",
   "title": "Model capability reconciliation follow-ups",
-  "status": "ready",
+  "status": "in_progress",
   "owner": "lead",
   "task": "T-014",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:25:01.874634+00:00",
+  "updated": "2026-11-28T05:26:27.662345+00:00",
   "goal": null,
   "paper": {
     "pageId": "p-K-0",
@@ -34,7 +34,7 @@
     {
       "id": "R-09-01",
       "title": "Surface capability reconciliation",
-      "status": "uncovered",
+      "status": "covered",
       "description": "Engine page and health expose adapter.capabilitiesReport(): fetchedAt, sources.models, sources.admin, advertised, excluded.",
       "rationale": "A silent metadata regression must be visible before it becomes a failed model switch.",
       "acceptance": "Engine view renders the report; health warns when either source is false; scene test asserts the fields.",
@@ -59,13 +59,16 @@
       "outOfScope": [],
       "risks": [],
       "implementation": [
-        "planned: implementation starts at S3"
+        "packages/plugin/lib/evidence.js engine/health capabilities",
+        "packages/domain/src/evidence.ts capability schemas",
+        "packages/ui/src/EvidencePages.ts Engine capability strip"
       ],
       "tests": [
-        "planned: named tests written at S3"
+        "packages/plugin/lib/evidence.test.js engine/health capability report",
+        "packages/ui/src/EvidencePages.scene.test.ts engine strip + warning"
       ],
       "reviews": [
-        "planned: REV-09-01 at S6/S7"
+        "pending REV-09-01"
       ]
     },
     {
@@ -217,8 +220,29 @@
       ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "R-09-01 surface capabilities (engine view + Engine strip + health)",
+          "status": "done"
+        },
+        {
+          "id": "S3-2",
+          "text": "R-09-02 schema drift detection",
+          "status": "pending"
+        },
+        {
+          "id": "S3-3",
+          "text": "R-09-03 load/unload refresh",
+          "status": "pending"
+        },
+        {
+          "id": "S3-4",
+          "text": "R-09-04 image probe verification",
+          "status": "pending"
+        }
+      ]
     },
     "S4": {
       "status": "pending",
@@ -263,7 +287,8 @@
   "notes": [
     "Created at Ready: run page p-K-0 from p-A-0 templates; T1 card T-014 in Ready.",
     "Overlap: Models page modality/context display landed under Run 08 post-approval (22c7b73). R-09-01 remains Engine page + health surfacing; R-09-02..04 unchanged.",
-    "Scaffolded 2026-11-28: RT1 identity filled, R1a on MZ5-0, R1c on MX8-0, R1b in run.json; status Ready, card T-014 in Ready."
+    "Scaffolded 2026-11-28: RT1 identity filled, R1a on MZ5-0, R1c on MX8-0, R1b in run.json; status Ready, card T-014 in Ready.",
+    "Started 2026-11-28; R-09-01 implemented with tests."
   ],
   "blockers": [],
   "incidents": [],

@@ -229,7 +229,10 @@ const PageCss = `
   .router-time { width: 44px; align-self: flex-start; padding-top: 2px; }
   .router-record { padding: 10px 12px; }
   .router-kv-value { max-width: 60%; }
-  .router-engine-grid { flex-direction: column; gap: 14px; }
+  .router-engine-capabilities { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 8px 0 12px; border-bottom: 1px solid ${HAIRLINE}; font-family: ${MONO}; font-size: 10px; line-height: 14px; color: #666666; }
+.router-engine-warning[data-on="true"] { color: #B42318; }
+.router-engine-warning[data-on="false"] { color: #888888; }
+.router-engine-grid { flex-direction: column; gap: 14px; }
   .router-engine-actions { flex-wrap: wrap; }
   .router-engine-note { margin-left: 0; width: 100%; }
   .router-health { flex-direction: column; }
@@ -1308,8 +1311,30 @@ export const EnginePage = Html.component({
     const { payload } = h.props
     const healthy = payload.health.status === "healthy"
     const tested = payload.health.checkedAt === null ? "not tested" : clock(payload.health.checkedAt)
+    const capabilityReport = payload.capabilities ?? null
+    const capabilitySources = capabilityReport?.sources ?? {}
+    const capabilityGap = capabilitySources.models === false || capabilitySources.admin === false
     return h.section.class("router-page").children(
       Styles(h),
+      h.div.class("router-engine-capabilities").children(
+        h.span.children(
+          "CAPABILITIES " +
+            (capabilityReport === null
+              ? "unavailable"
+              : `${capabilityReport.advertised ?? 0} advertised · ${
+                  Array.isArray(capabilityReport.excluded) ? capabilityReport.excluded.length : 0
+                } excluded`)
+        ),
+        h.span.children(
+          "SOURCES · v1 " +
+            (capabilitySources.models === true ? "ok" : "missing") +
+            " · admin " +
+            (capabilitySources.admin === true ? "ok" : "missing")
+        ),
+        h.span.class("router-engine-warning").attr("data-on", String(capabilityGap)).children(
+          capabilityGap ? "WARNING · engine metadata incomplete; last-good capabilities may be stale" : "both engine surfaces answered"
+        )
+      ),
       h.div.class("router-engine-grid").children(
         h.div.class("router-card").children(
           h.div.class("router-card-head").children(

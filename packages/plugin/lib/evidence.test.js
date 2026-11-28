@@ -120,7 +120,8 @@ const adapter = (options = {}) => {
     now: options.now ?? NOW,
     cacheMaxAgeMs: options.cacheMaxAgeMs ?? 10_000,
     engine: engineInfo(options.engine),
-    probe: options.probe
+    probe: options.probe,
+    getModelCapabilities: options.getModelCapabilities
   })
 }
 
@@ -966,4 +967,25 @@ test("host plugin: per-session auto-routing persists across apply", async () => 
     url: "/api/router/session-routing?sessionId=session-persist-a"
   })
   assert.equal(JSON.parse(read.body).enabled, true)
+})
+
+test("evidence adapter: engine and health carry the capability report", () => {
+  const host = adapter({
+    getModelCapabilities: () => ({
+      models: {},
+      report: {
+        fetchedAt: 1,
+        sources: { models: true, admin: true },
+        advertised: 7,
+        excluded: [{ id: "x", reason: "no contextWindow from engine metadata" }]
+      }
+    })
+  })
+  const engine = decodeEnginePayload(host.engine())
+  assert.equal(engine.capabilities.advertised, 7)
+  assert.deepEqual(engine.capabilities.sources, { models: true, admin: true })
+  assert.equal(engine.capabilities.excluded.length, 1)
+  const health = decodeHealth(host.health())
+  assert.equal(health.capabilities.advertised, 7)
+  assert.equal(health.capabilities.excluded, 1)
 })
