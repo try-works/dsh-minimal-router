@@ -14,6 +14,9 @@
 // The client slot bundle (client/index.js) is a separate web module and stays
 // intact.
 
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
 import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
 import { createRoutingController } from "./routing.js"
 import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } from "./route-application.js"
@@ -35,6 +38,28 @@ export const inject = ["tools", "agents", "llm"]
 
 export function apply(ctx, config = {}) {
   const runtime = createRouterRuntime(config.policy ?? initialPolicy())
+  // Durable state lives outside the profile so restarts keep credentials and history.
+  const dataDir =
+    typeof config.dataDir === "string" && config.dataDir.length > 0
+      ? config.dataDir
+      : process.env.DSH_ROUTER_DATA_DIR ?? path.join(os.homedir(), ".dsh", "storages", "dsh-local-router")
+  try {
+    fs.mkdirSync(dataDir, { recursive: true })
+  } catch {}
+  const connectionFile = path.join(dataDir, "connection.json")
+  const readPersistedConnection = () => {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(connectionFile, "utf8"))
+      if (parsed !== null && typeof parsed === "object") {
+        return {
+          endpoint: typeof parsed.endpoint === "string" ? parsed.endpoint : null,
+          apiKey: typeof parsed.apiKey === "string" ? parsed.apiKey : null
+        }
+      }
+    } catch {}
+    return null
+  }
+  const persistedConnection = readPersistedConnection()
   // Routing defaults OFF and never selects a model until the user enables it.
   if (config.enabled === true) runtime.setEnabled(true)
   const localProvider =
@@ -60,9 +85,30 @@ export function apply(ctx, config = {}) {
       .replace(/\/+$/u, "")
       .replace(/\/admin\/api$/u, "")
       .replace(/\/admin$/u, "")
+  const envEndpoint =
+    config.oMLXBaseUrl ?? process.env.DSH_ROUTER_OMLX_URL ?? process.env.OMLX_BASE_URL
+  const envApiKey = config.oMLXApiKey ?? process.env.DSH_ROUTER_OMLX_API_KEY ?? process.env.OMLX_API_KEY
   let connection = {
-    endpoint: normalizeEndpoint(omlxBaseUrl),
-    apiKey: typeof omlxApiKey === "string" ? omlxApiKey : ""
+    endpoint: normalizeEndpoint(
+      envEndpoint !== undefined && envEndpoint !== null
+        ? envEndpoint
+        : persistedConnection !== null && persistedConnection.endpoint !== null
+          ? persistedConnection.endpoint
+          : omlxBaseUrl
+    ),
+    apiKey:
+      typeof envApiKey === "string" && envApiKey.length > 0
+        ? envApiKey
+        : persistedConnection !== null && persistedConnection.apiKey !== null
+          ? persistedConnection.apiKey
+          : ""
+  }
+  const persistConnection = () => {
+    try {
+      fs.writeFileSync(connectionFile, JSON.stringify({ endpoint: connection.endpoint, apiKey: connection.apiKey }), {
+        mode: 0o600
+      })
+    } catch {}
   }
   // Per-session auto-routing: sessionId -> { enabled, mainModel }. Routing is
   // OFF for every session until the user enables it in that session. A profile
@@ -187,6 +233,46 @@ export function apply(ctx, config = {}) {
   if (config.telemetrySnapshot !== undefined) {
     application.primeTelemetry(config.telemetrySnapshot)
   }
+
+  // Ledger history: JSONL under ledgerDir (defaults to the plugin data dir).
+  let ledgerDir =
+    typeof config.ledgerDir === "string" && config.ledgerDir.length > 0 ? config.ledgerDir : path.join(dataDir, "ledger")
+  let ledgerFile = path.join(ledgerDir, "ledger.jsonl")
+  const ensureLedgerDir = () => {
+    try {
+      fs.mkdirSync(ledgerDir, { recursive: true })
+    } catch {}
+  }
+  const baseRecord = runtime.record
+  const appendLedgerRow = (row) => {
+    try {
+      ensureLedgerDir()
+      fs.appendFileSync(ledgerFile, JSON.stringify(row) + "\n")
+    } catch {}
+  }
+  runtime.record = (row) => {
+    const result = baseRecord(row)
+    if (result !== null && typeof result === "object" && result.row !== undefined) appendLedgerRow(result.row)
+    return result
+  }
+  const loadLedgerRows = () => {
+    let text
+    try {
+      text = fs.readFileSync(ledgerFile, "utf8")
+    } catch {
+      return
+    }
+    const loaded = []
+    for (const line of text.split("\n")) {
+      if (line.trim().length === 0) continue
+      try {
+        const row = JSON.parse(line)
+        if (row !== null && typeof row === "object") loaded.push(row)
+      } catch {}
+    }
+    for (const row of loaded) baseRecord(row)
+  }
+  loadLedgerRows()
   void application.refreshTelemetry()
 
   // S5: pollSeconds is live — the settings endpoint reschedules this timer.
@@ -345,6 +431,7 @@ export function apply(ctx, config = {}) {
     const isMask = /^•+$/u.test(providedKey)
     const nextKey = providedKey.length > 0 && !isMask ? providedKey : connection.apiKey
     connection = { endpoint: base, apiKey: nextKey }
+    persistConnection()
     return { ok: true }
   }
   const readConnection = (webCtx) => {
@@ -378,7 +465,7 @@ export function apply(ctx, config = {}) {
     }
     // S5 operational defaults (no policy writes; the sentence is Overview's).
     const settingsState = {
-      ledgerDir: typeof config.ledgerDir === "string" ? config.ledgerDir : "",
+      ledgerDir,
       pollSeconds: Math.max(1, Math.round((typeof config.pollIntervalMs === "number" ? config.pollIntervalMs : 2000) / 1000)),
       advisory: config.advisory === true,
       version: 1
@@ -410,6 +497,9 @@ export function apply(ctx, config = {}) {
           return { ok: false, status: 400, error: { field: "ledgerDir", message: "ledgerDir must be a path string" } }
         }
         settingsState.ledgerDir = patch.ledgerDir
+        ledgerDir = patch.ledgerDir
+        ledgerFile = path.join(ledgerDir, "ledger.jsonl")
+        loadLedgerRows()
       }
       if (patch.pollSeconds !== undefined) {
         const value = Number(patch.pollSeconds)

@@ -1,4 +1,9 @@
 import assert from "node:assert/strict"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+
+const testDataDir = () => fs.mkdtempSync(path.join(os.tmpdir(), "router-evidence-"))
 import { test } from "node:test"
 import { apply } from "./index.js"
 import {
@@ -547,7 +552,7 @@ const webContext = (routes, connection) => {
 
 test("host plugin: injects webServer and mounts the eight exact routes", async () => {
   const { ctx, injected } = toolContext()
-  apply(ctx, {
+  apply(ctx, { dataDir: testDataDir(),
     telemetry: async () => snapshot(),
     telemetrySnapshot: snapshot(),
     poll: false,
@@ -611,7 +616,7 @@ test("host plugin: injects webServer and mounts the eight exact routes", async (
 
 test("host plugin: GET /api/router/overview returns the S1 projection with an ETag", async () => {
   const { ctx, injected } = toolContext()
-  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  apply(ctx, { dataDir: testDataDir(), telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
   const routes = []
   injected[0].callback(webContext(routes, undefined).webCtx)
   const route = routes.find((candidate) => candidate.path === "/api/router/overview")
@@ -631,7 +636,7 @@ test("host plugin: GET /api/router/overview returns the S1 projection with an ET
 
 test("host plugin: GET /api/router/settings returns the S5 defaults", async () => {
   const { ctx, injected } = toolContext()
-  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  apply(ctx, { dataDir: testDataDir(), telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
   const routes = []
   injected[0].callback(webContext(routes, undefined).webCtx)
   const route = routes.find((candidate) => candidate.path === "/api/router/settings")
@@ -640,7 +645,7 @@ test("host plugin: GET /api/router/settings returns the S5 defaults", async () =
   assert.equal(res.statusCode, 200)
   const body = JSON.parse(res.body)
   assert.equal(body.endpoint, "http://127.0.0.1:8000")
-  assert.equal(body.ledgerDir, "")
+  assert.ok(typeof body.ledgerDir === "string" && body.ledgerDir.length > 0)
   assert.equal(body.pollSeconds, 2)
   assert.equal(body.advisory, false)
   assert.equal(body.version, 1)
@@ -648,7 +653,7 @@ test("host plugin: GET /api/router/settings returns the S5 defaults", async () =
 
 test("host plugin: PUT /api/router/settings applies with If-Match and rejects a stale version", async () => {
   const { ctx, injected } = toolContext()
-  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  apply(ctx, { dataDir: testDataDir(), telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
   const routes = []
   injected[0].callback(webContext(routes, undefined).webCtx)
   const route = routes.find((candidate) => candidate.path === "/api/router/settings")
@@ -684,7 +689,7 @@ test("host plugin: PUT /api/router/settings applies with If-Match and rejects a 
 
 test("host plugin: GET /api/router/policy returns the current policy", async () => {
   const { ctx, injected } = toolContext()
-  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  apply(ctx, { dataDir: testDataDir(), telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
   const routes = []
   injected[0].callback(webContext(routes, undefined).webCtx)
   const route = routes.find((candidate) => candidate.path === "/api/router/policy")
@@ -698,7 +703,7 @@ test("host plugin: GET /api/router/policy returns the current policy", async () 
 
 test("host plugin: POST /api/router/policy updates floor and main model", async () => {
   const { ctx, injected } = toolContext()
-  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  apply(ctx, { dataDir: testDataDir(), telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
   const routes = []
   injected[0].callback(webContext(routes, undefined).webCtx)
   const route = routes.find((candidate) => candidate.path === "/api/router/policy")
@@ -718,7 +723,7 @@ test("host plugin: POST /api/router/policy updates floor and main model", async 
 
 test("host plugin: POST /api/router/policy rejects a stale revision", async () => {
   const { ctx, injected } = toolContext()
-  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  apply(ctx, { dataDir: testDataDir(), telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
   const routes = []
   injected[0].callback(webContext(routes, undefined).webCtx)
   const route = routes.find((candidate) => candidate.path === "/api/router/policy")
@@ -732,7 +737,7 @@ test("host plugin: POST /api/router/policy rejects a stale revision", async () =
 
 test("host plugin: GET /api/router/session-routing reports off by default", async () => {
   const { ctx, injected } = toolContext()
-  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  apply(ctx, { dataDir: testDataDir(), telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
   const routes = []
   injected[0].callback(webContext(routes, undefined).webCtx)
   const route = routes.find((candidate) => candidate.path === "/api/router/session-routing")
@@ -746,7 +751,7 @@ test("host plugin: POST /api/router/session-routing enables a session and captur
   const agents = new Map()
   agents.set("sess-1", { model: { current: () => ({ provider: "deepseek-official", model: "deepseek-flash" }) } })
   const { ctx, injected } = toolContext(agents)
-  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  apply(ctx, { dataDir: testDataDir(), telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
   const routes = []
   injected[0].callback(webContext(routes, undefined).webCtx)
   const route = routes.find((candidate) => candidate.path === "/api/router/session-routing")
@@ -766,7 +771,7 @@ test("host plugin: POST /api/router/session-routing enables a session and captur
 
 test("host plugin: POST /api/router/session-routing validates sessionId and enabled", async () => {
   const { ctx, injected } = toolContext()
-  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  apply(ctx, { dataDir: testDataDir(), telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
   const routes = []
   injected[0].callback(webContext(routes, undefined).webCtx)
   const route = routes.find((candidate) => candidate.path === "/api/router/session-routing")
@@ -782,7 +787,7 @@ test("host plugin: POST /api/router/session-routing validates sessionId and enab
 
 test("host plugin: POST /api/router/engine updates the connection and never echoes the key", async () => {
   const { ctx, injected } = toolContext()
-  apply(ctx, {
+  apply(ctx, { dataDir: testDataDir(),
     telemetry: async () => snapshot(),
     telemetrySnapshot: snapshot(),
     poll: false,
@@ -808,7 +813,7 @@ test("host plugin: POST /api/router/engine updates the connection and never echo
 
 test("host plugin: POST /api/router/engine rejects an invalid endpoint and key type", async () => {
   const { ctx, injected } = toolContext()
-  apply(ctx, {
+  apply(ctx, { dataDir: testDataDir(),
     telemetry: async () => snapshot(),
     telemetrySnapshot: snapshot(),
     poll: false,
@@ -844,7 +849,7 @@ test("host plugin: POST /api/router/engine rejects an invalid endpoint and key t
 test("host plugin: does not throw when the host has no webServer service", () => {
   const { ctx, warnings } = toolContext()
   delete ctx.inject
-  apply(ctx, {
+  apply(ctx, { dataDir: testDataDir(),
     telemetry: async () => snapshot(),
     telemetrySnapshot: snapshot(),
     poll: false,
@@ -854,4 +859,80 @@ test("host plugin: does not throw when the host has no webServer service", () =>
     warnings.some((warning) => /evidence routes not mounted/.test(warning)),
     true
   )
+})
+test("host plugin: engine connection persists across apply", async () => {
+  const dataDir = testDataDir()
+  const open = () => {
+    const { ctx, injected } = toolContext()
+    apply(ctx, {
+      dataDir,
+      telemetry: async () => snapshot(),
+      telemetrySnapshot: snapshot(),
+      poll: false,
+      now: NOW
+    })
+    const routes = []
+    injected[0].callback(webContext(routes, undefined).webCtx)
+    return routes
+  }
+  const first = open()
+  const saved = await invoke(first.find((route) => route.path === EVIDENCE_ROUTES.engine), {
+    method: "POST",
+    headers: {},
+    body: { endpoint: "http://127.0.0.1:9000", apiKey: "sk-persisted-value" }
+  })
+  assert.equal(saved.statusCode, 200)
+
+  const second = open()
+  const settings = await invoke(second.find((route) => route.path === EVIDENCE_ROUTES.settings), {
+    method: "GET",
+    headers: {}
+  })
+  const body = JSON.parse(settings.body)
+  assert.equal(body.endpoint, "http://127.0.0.1:9000")
+})
+
+test("host plugin: ledger rows persist across apply", async () => {
+  const dataDir = testDataDir()
+  const open = () => {
+    const { ctx, tools, injected } = toolContext()
+    apply(ctx, {
+      dataDir,
+      telemetry: async () => snapshot(),
+      telemetrySnapshot: snapshot(),
+      poll: false,
+      now: NOW
+    })
+    const routes = []
+    injected[0].callback(webContext(routes, undefined).webCtx)
+    return { tools, routes }
+  }
+  const first = open()
+  const ledger = first.tools.find((tool) => tool.name === "router_ledger")
+  const recorded = await ledger.execute({
+    action: "record",
+    row: {
+      id: "persist-row-1",
+      requestId: "session:1",
+      omlxRequestId: null,
+      agentId: null,
+      decision: "remote",
+      model: "deepseek-flash",
+      reason: "persistence test",
+      contextTokens: 0,
+      floorTps: 30,
+      latencyMs: 1,
+      at: "2026-11-28T00:00:00.000Z"
+    }
+  })
+  assert.equal(recorded.row.id, "persist-row-1")
+
+  const second = open()
+  const activity = await invoke(second.routes.find((route) => route.path === EVIDENCE_ROUTES.activity), {
+    method: "GET",
+    headers: {}
+  })
+  const body = JSON.parse(activity.body)
+  assert.equal(body.view.rows.length, 1)
+  assert.equal(body.view.rows[0].id, "persist-row-1")
 })

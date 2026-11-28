@@ -1,4 +1,7 @@
 import assert from "node:assert/strict"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
 import { test } from "node:test"
 import { apply, inject, name } from "./index.js"
 
@@ -68,6 +71,7 @@ const applyPlugin = (ctx, options = {}) =>
     telemetrySnapshot: snapshot,
     poll: false,
     now: () => new Date("2026-11-27T09:00:00.000Z"),
+    dataDir: fs.mkdtempSync(path.join(os.tmpdir(), "router-index-")),
     newId: () => "row-" + Math.random().toString(36).slice(2, 8),
     ...options
   })
