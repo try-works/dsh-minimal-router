@@ -7,6 +7,8 @@ import { Locator } from "@effect/ui/testing"
 import {
   ActivityPage,
   EnginePage,
+  EnginePageMessage,
+  EngineProbe,
   EvidenceNotice,
   EvidenceStatus,
   ModelsPage,
@@ -123,6 +125,7 @@ test("scene: engine shows adapter, endpoint, masked key, models and health", asy
     s.expect(Locator.text("3 of 3 models")).toExist()
     s.expect(Locator.text("3 resident")).toExist()
     s.click(HtmlLocator.role("button", { name: "Test connection" }))
+    s.resolve(EngineProbe, EnginePageMessage.ProbeStarted())
   })))
 })
 
