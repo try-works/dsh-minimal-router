@@ -163,13 +163,13 @@ const SettingsStub = () => {
       })
     ),
     row(
-      "Ledger directory",
+      "Ledger directory (stored only)",
       createElement("input", {
         value: draft.ledgerDir,
-        placeholder: "in-memory when empty",
+        placeholder: "in-memory (stored only — not used by the host yet)",
         "aria-label": "Ledger directory",
-        onChange: (event: { target: { value: string } }) => edit({ ledgerDir: event.target.value }),
-        style: inputStyle
+        disabled: true,
+        style: { ...inputStyle, opacity: 0.6 }
       })
     ),
     row(
@@ -185,12 +185,12 @@ const SettingsStub = () => {
       })
     ),
     row(
-      "Advisory",
+      "Advisory (stored only)",
       createElement("input", {
         type: "checkbox",
         checked: draft.advisory,
         "aria-label": "Advisory",
-        onChange: (event: { target: { checked: boolean } }) => edit({ advisory: event.target.checked })
+        disabled: true
       })
     ),
     createElement(

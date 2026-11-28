@@ -48359,13 +48359,13 @@ var SettingsStub = () => {
       })
     ),
     row(
-      "Ledger directory",
+      "Ledger directory (stored only)",
       (0, import_react3.createElement)("input", {
         value: draft.ledgerDir,
-        placeholder: "in-memory when empty",
+        placeholder: "in-memory (stored only \u2014 not used by the host yet)",
         "aria-label": "Ledger directory",
-        onChange: (event) => edit({ ledgerDir: event.target.value }),
-        style: inputStyle
+        disabled: true,
+        style: { ...inputStyle, opacity: 0.6 }
       })
     ),
     row(
@@ -48381,12 +48381,12 @@ var SettingsStub = () => {
       })
     ),
     row(
-      "Advisory",
+      "Advisory (stored only)",
       (0, import_react3.createElement)("input", {
         type: "checkbox",
         checked: draft.advisory,
         "aria-label": "Advisory",
-        onChange: (event) => edit({ advisory: event.target.checked })
+        disabled: true
       })
     ),
     (0, import_react3.createElement)(

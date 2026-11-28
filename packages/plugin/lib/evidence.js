@@ -352,7 +352,7 @@ export function createEvidenceAdapter(options = {}) {
       selected: selectedModel,
       pressure: snapshot === null ? null : snapshot.pressureLevel,
       // Same meaning as evidence.staleAt: the freshness deadline, not the read time.
-      staleAt: isoFromValue(model.telemetry.staleAt),
+      staleAt: isoFromValue(model.staleAt),
       kpis:
         snapshot === null
           ? null

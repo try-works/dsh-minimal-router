@@ -4,6 +4,7 @@
 - Scope: `runs/08-spec-compliance/reviews/reviewer-brief.md` — S1–S5 contracts, endpoints, page regions, tests, live behaviour
 - Commit reviewed: `fd9c253` (working tree clean, `git status --porcelain` empty)
 - Date: 2026-11-28
+- Re-audited: **2026-11-28, post-repair at `2d609f1`** — see [Re-audit after repairs](#re-audit-after-repairs-head-2d609f1) at the end. Verdict remains **REVISE**, now with two must-fix items.
 
 ## Verdict: **REVISE**
 
@@ -266,3 +267,124 @@ Also the brief's test command needs a PATH `node` to expand its own
   which was a lead self-audit (its `repairs` entry `fda4660` is what created the
   dead-payload problem described in P1-6).
 - The run cannot leave Review on this verdict, and Erik's approval still gates Done.
+
+---
+
+## Re-audit after repairs (HEAD `2d609f1`)
+
+Re-audit by `run8-reviewer-d` (independent). Commits reviewed: `cbd2d2b`
+(keyboard guard, stale deadline, context slots, contract-driven bands/escapes,
+live pollSeconds), `34d84db` (models `staleAt`), `2d609f1` (run.json bookkeeping).
+The round-1 sections above stay as written; this section supersedes the verdict.
+
+### Verdict after repairs: **REVISE (narrow)**
+
+Five of the seven blockers are genuinely fixed and I verified them live. Two
+must-fix items remain (one new code regression from the repair itself, one
+evidence gap), plus the acknowledged inert settings fields and the test debt.
+Nothing here is architectural — this is close.
+
+### Re-audit method
+
+```
+"$NODE" --experimental-strip-types --test <23 configured files>   -> 231/231 pass, 0 fail
+"$NODE" node_modules/typescript/bin/tsc -p tsconfig.json         -> exit 0 (clean)
+```
+
+Live instance `--profile router-test --port 52186` (oMLX 127.0.0.1:8000), killed
+afterwards; plus happy-dom mounts of the Overview and Routing pages against the
+recorded live payloads.
+
+### Per-finding status
+
+| Round-1 finding | Status | Evidence |
+| --- | --- | --- |
+| **P0-1** keyboard eats digits | **FIXED** (inspection + shipped bundle) | `RouterPage.ts:315-331` adds `isTyping` (INPUT/TEXTAREA/SELECT/contentEditable) before both branches; built bundle in sync (`client/index.js:48062-48069`). No test — REV-2-05. |
+| **P1-2** LIVE/STALE inverted | **FIXED, verified both directions** | `Overview.ts:207-213` compares parsed `fetchedAt > staleAt`; schema gained optional `fetchedAt` (`Overview.ts:111`). Instance 52186: `fetchedAt 03:10:11.564Z < staleAt 03:10:20.248Z` → page renders **LIVE**; synthetic past deadline → **STALE · showing last known**; `staleAt:null` → LIVE. Test added, LIVE branch only — REV-2-06. |
+| **P1-3** `atFloor` not the ceiling rule | **FIXED, live-verified** | `evidence.js` `headroomCeiling(ctxTokens)`; overview `headroom {used:0, atFloor:3, engineMax:8}` for ctxBucket `≤8k`; page prints "0 of 3 slots used · engine max 8". Caveats REV-2-07/08. |
+| **P1-4** S3 ceiling by context | **FIXED, live-verified** | `routing.view.ceiling {model:null, observedTps:38, active:0, waiting:0, slots:3, contextBucket:"≤8k"}`; page renders "Ceiling … pool · 3 slots"; context bands now the 5 contract labels ("≤8k … >256k", "N decisions"); escapes now the 5 gate names and the invented "evicted, retried 0" is gone. New branches untested — REV-2-09. |
+| **P1-5** S5 settings inert | **PARTIAL (pollSeconds fixed)** | `index.js:192-208` setTimeout scheduler + reschedule in `settingsSave` (`index.js:420-423`). Live: PUT `pollSeconds:60` → telemetry `readAt` frozen over 3 s; PUT `pollSeconds:1` → `readAt` advanced over 2.6 s; `version` 1→2→3→4. `advisory`/`ledgerDir` still inert — REV-2-03. |
+| **P1-6** contract fields dead | **MOSTLY FIXED** | Routing consumes `view.ceiling/contextBuckets/escapes`; Activity consumes `view.rows` (`EvidencePages.ts:1055`). Models page still reads only the legacy fields — REV-2-04. |
+| **P1-7** no UI captures | **OPEN** | still no `docs/assets/runs/08-spec-compliance/ui/` — REV-2-02. |
+| **P2** `staleAt` contract | **REGRESSED** | the fix reads the wrong path and now always yields `null` — REV-2-01. |
+
+### New / remaining findings
+
+**REV-2-01 (P1, new regression) — `models.view.staleAt` is now permanently `null`.**
+`34d84db` changed `evidence.js:355` to `staleAt: isoFromValue(model.telemetry.staleAt)`,
+but the deadline is on the evidence envelope, not inside `telemetry`
+(`evidence()` builds `{staleAt: telemetry.staleAt, telemetry: {snapshot, error, readAt}}`,
+`evidence.js:240`). So the lookup is always `undefined`. Live instance 52186:
+`view.staleAt = null` while `evidence.staleAt = "2026-11-28T03:10:20.248Z"` — the
+field is worse than before (it used to carry `readAt`). It passes because
+`evidence.test.js:203` was relaxed to `null || typeof === "string"`.
+Fix: `isoFromValue(model.staleAt)`, and assert
+`models.view.staleAt === models.evidence.staleAt` instead of the null-or-string check.
+
+**REV-2-02 (P1, unchanged P1-7) — no UI captures at 1440/390.**
+`docs/assets/runs/08-spec-compliance/` still holds only `decisions/`. The "page"
+half of S1–S5 has no acceptance evidence yet; my happy-dom mounts are code-level.
+Produce the captures in the running host (or record an approved scope cut in S5).
+
+**REV-2-03 (P1 remnant) — `advisory` and `ledgerDir` are still accepted and inert.**
+`grep` shows both only stored and echoed back (`index.js:388, 390, 412, 429`);
+nothing consumes them, and `advisory` has no effect on policy or routing. Since
+`pollSeconds` is now live, a settings row that looks identical but does nothing is
+worse, not better. Wire them (advisory → policy `advisoryModel` handling; ledgerDir →
+the ledger store) or render them read-only.
+
+**REV-2-04 (P2) — Models page still ignores its contract fields.** `pool`,
+`models[]`, `selected`, `pressure` are still returned but unread by `ModelsPage`
+(it renders from `view.residents`/`view.remoteModels`/`view.kpis`). Lower risk than
+before (values agree for the live data) but the S2 contract is still two
+implementations. Either wire the page or drop the fields.
+
+**REV-2-05 (P2) — the P0 keyboard fix has no test.** `RouterPage.ts` is still
+untested end to end; a regression of the guard would be silent again. A test that
+dispatches `keydown` on an `input` and asserts the tab did not change is cheap
+(and would need react-dom or a small extracted `isTyping` helper — extracting it
+also makes the guard testable without a DOM renderer).
+
+**REV-2-06 (P2) — only the LIVE branch of the badge is tested.** The new scene
+test covers a fresh `staleAt`; the branch that was broken (fetchedAt past the
+deadline) is still untested. Add the STALE case and the `staleAt:null` case.
+
+**REV-2-07 (P2) — slots are no longer clamped by `engineMax`.** `atFloor =
+headroomCeiling(ctxTokens)` (∈ {1,2,3}) ignores `engineMax`; the line still reads
+"… · engine max N". On this engine (8) it is harmless, but a 1–2-slot engine would
+print more slots than the engine has. Clamp (`Math.min(atFloor, engineMax)`) or
+separate the two words. Also: with no telemetry at all the page now claims
+"0 of 3 slots used" (previously `atFloor` was null) — say "capacity" so 0-used is
+not read as measured.
+
+**REV-2-08 (P2) — `headroomCeiling` is duplicated.** `evidence.js` ports the rule
+(`≤32 000 → 3, ≤128 000 → 2, else 1`) rather than importing/deriving it from the
+shared domain module; nothing asserts the two stay equal. A one-line parity test
+(or a shared constant) removes the drift risk.
+
+**REV-2-09 (P2) — the new contract-driven routing branches are untested.**
+`evidence.fixtures.ts` routing views carry no `contextBuckets`/`ceiling`/`escapes`,
+so `EvidencePages.scene.test.ts` exercises only the fallback path; the live path I
+verified by hand has no test.
+
+**REV-2-10 (P2, unchanged) — cache, RouterPage/keyboard, Ttft column, chip
+409/400 handling** still have no tests (round-1 P2-8/9/10/12).
+
+**REV-2-11 (P2, unchanged) — S4 "Decode" is decision latency, the oMLX join can
+never link, `nextCursor` is always null** (round-1 P2-13/14/15).
+
+### Fix list (after repairs)
+
+1. **REV-2-01** `isoFromValue(model.staleAt)` + assert equality with `evidence.staleAt`. (1 line + 1 assertion)
+2. **REV-2-02** Capture S1–S5 at 1440/390 in the running host (or an approved scope cut).
+3. **REV-2-03** Wire or read-only `advisory`/`ledgerDir`.
+4. **REV-2-05/06/09/10** The test debt: keyboard guard, STALE badge branch, contract routing branches, cache window, Ttft, chip errors.
+5. **REV-2-04/07/08/11** Contract consolidation, slot clamp/wording, rule parity, decode/join/cursor labels.
+
+### R6b note
+
+`2d609f1` records REV-08-02 (verdict REVISE, commit `fd9c253`) and the repair
+commits accurately. Add this re-audit as its own register row (same reviewer,
+commit `2d609f1`, verdict **REVISE**, open items REV-2-01/02/03) rather than editing
+REV-08-02 in place, and do not mark the run Done before Erik's approval.
+
