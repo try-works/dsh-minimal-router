@@ -60,8 +60,9 @@ test("engine adapter: resolveModel returns advertised info and rejects unknown i
   const resolved = await adapter.resolveModel("engine", "m1")
   assert.equal(resolved.id, "m1")
   assert.equal(resolved.provider, "engine")
-  assert.equal(resolved.context.contextWindow, 131072)
-  assert.equal(resolved.defaultMaxTokens, 8192)
+  // No invented limits: absent unless the engine reports them.
+  assert.equal(resolved.context, undefined)
+  assert.equal(resolved.defaultMaxTokens, undefined)
   await assert.rejects(() => adapter.resolveModel("engine", "nope"), /does not serve model/)
 })
 

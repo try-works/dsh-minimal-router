@@ -147,11 +147,13 @@ export const toChunks = (body) => {
     index += 1
   }
   const content = typeof message.content === "string" ? message.content : ""
+  let emitted = reasoning.length > 0 ? 1 : 0
   if (content.length > 0) {
     chunks.push({ type: "block-start", index, blockType: "text" })
     chunks.push({ type: "text-delta", index, text: content })
     chunks.push({ type: "block-end", index, block: { type: "text", text: content } })
     index += 1
+    emitted += 1
   }
   const toolCalls = Array.isArray(message.tool_calls) ? message.tool_calls : []
   for (const call of toolCalls) {
@@ -163,9 +165,10 @@ export const toChunks = (body) => {
     chunks.push({ type: "tool-call-delta", index, id, name, argumentsDelta: args })
     chunks.push({ type: "block-end", index, block: { type: "tool-call", id, name, arguments: args } })
     index += 1
+    emitted += 1
   }
   chunks.push({ type: "usage", usage: usageOf(body?.usage) })
-  chunks.push({ type: "finish", reason: finishReason(choice?.finish_reason, content.length > 0 || toolCalls.length > 0) })
+  chunks.push({ type: "finish", reason: finishReason(choice?.finish_reason, emitted > 0) })
   return chunks
 }
 
@@ -200,24 +203,23 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now }
     }
   }
 
+  // No invented context/token limits: the engine does not report them, and a
+  // fake defaultMaxTokens would cap every request. Omitted metadata is honest.
   const modelInfo = (provider, entry) => ({
     id: entry.id,
     name: entry.name,
     provider,
-    context: { contextWindow: 131072 },
-    defaultMaxTokens: 8192,
     inputModalities: ["text"]
   })
 
   return {
     providerInfo: (provider) => ({ id: provider, name: ENGINE_PROVIDER_NAME }),
     providerRetryPolicy: () => undefined,
-    attributionHeaders: () => ({}),
     imageRequestPricing: () => undefined,
     imageRequestTarget: (_provider, _model, image) => ({
       width: Number.isFinite(image?.width) ? image.width : 0,
       height: Number.isFinite(image?.height) ? image.height : 0,
-      maxBytes: Number.isFinite(image?.maxBytes) ? image.maxBytes : 0
+      maxBytes: Number.isFinite(image?.bytes) ? image.bytes : Number.isFinite(image?.maxBytes) ? image.maxBytes : 0
     }),
     async listModels(provider) {
       const currentBase = engineBaseUrl(connectionOf()?.endpoint)
@@ -273,7 +275,13 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now }
             if (options?.signal?.aborted === true) throw engineError("engine request aborted", "ABORTED")
             throw engineError("engine transport failed: " + (error?.message ?? String(error)), "TRANSPORT")
           }
-          const text = await response.text()
+          let text
+          try {
+            text = await response.text()
+          } catch (error) {
+            if (options?.signal?.aborted === true) throw engineError("engine request aborted", "ABORTED")
+            throw engineError("engine body read failed: " + (error?.message ?? String(error)), "TRANSPORT")
+          }
           if (!response.ok) {
             const code = response.status === 401 || response.status === 403 ? "AUTH" : response.status === 429 ? "RATE_LIMIT" : response.status >= 500 ? "SERVER" : "INVALID_REQUEST"
             throw engineError("engine chat request failed (" + response.status + "): " + text.slice(0, 240), code)

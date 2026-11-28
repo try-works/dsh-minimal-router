@@ -98,13 +98,16 @@ export function apply(ctx, config = {}) {
   // Unknown until the first successful read; "known" with an empty set means the
   // local provider is gone (deleted in DSH), so no local model may be selected.
   let catalogKnown = false
+  // Whether DSH itself owns the configured local route (a pinned profile provider).
+  let dshLocalPresent = config.localProvider !== undefined || process.env.DSH_ROUTER_LOCAL_PROVIDER !== undefined
   const refreshCatalog = async () => {
     const llm = ctx.llm
     if (llm === undefined || llm === null || typeof llm.listModels !== "function") return
     try {
       if (typeof llm.listProviders === "function") {
         const providers = await llm.listProviders()
-        if (Array.isArray(providers) && !providers.some((entry) => (entry?.id ?? entry) === localSelectionProvider)) {
+        dshLocalPresent = Array.isArray(providers) && providers.some((entry) => (entry?.id ?? entry) === localSelectionProvider)
+        if (Array.isArray(providers) && !providers.some((entry) => (entry?.id ?? entry) === localSelectionProvider) && !(localSelectionProvider === "engine" && engineRegistered)) {
           catalogModels.clear()
           catalogKnown = true
           return
@@ -130,10 +133,11 @@ export function apply(ctx, config = {}) {
     return { ...snapshot, residents }
   }
   const engineAdapter = createEngineAdapter({ getConnection: () => connection })
+  // Own only the engine route; a pinned profile provider stays DSH-owned.
   let engineRegistered = false
   try {
     if (typeof ctx.llm?.registerAdapter === "function") {
-      ctx.llm.registerAdapter([localSelectionProvider], engineAdapter)
+      ctx.llm.registerAdapter(["engine"], engineAdapter)
       engineRegistered = true
     }
   } catch (error) {
@@ -147,7 +151,7 @@ export function apply(ctx, config = {}) {
   const mapper = createRouteMapper({
     localProvider,
     localSelectionProvider,
-    localAvailable: () => engineRegistered,
+    localAvailable: () => dshLocalPresent || (localSelectionProvider === "engine" && engineRegistered),
     localProviders: config.localProviders,
     remoteProvider: config.remoteProvider,
     remoteModel: config.remoteModel,

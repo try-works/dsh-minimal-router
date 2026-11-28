@@ -105,6 +105,37 @@ test("host plugin: localProvider config maps the local decision to that provider
   assert.deepEqual(agent.calls, [{ provider: "custom-local", model: "local-a" }])
 })
 
+test("host plugin: a pinned DSH-owned local provider keeps local routing", async () => {
+  const { ctx, hooks, agents } = createContext()
+  ctx.llm.listProviders = async () => [{ id: "omlx", name: "oMLX" }]
+  ctx.llm.listModels = async () => [{ id: "local-a", name: "local-a", provider: "omlx" }]
+  ctx.llm.registerAdapter = () => {
+    throw new Error("an adapter for provider already registered")
+  }
+  const agent = makeAgent()
+  agents.set("session-1", agent)
+  applyPlugin(ctx, { localProvider: "omlx", routedSessions: ["session-1"] })
+  await new Promise((resolve) => setTimeout(resolve, 0))
+
+  hooks.find((hook) => hook.event === "agent/status").handler({ agent, status: "running" })
+  assert.deepEqual(agent.calls, [{ provider: "omlx", model: "local-a" }])
+})
+
+test("host plugin: an absent local provider falls back instead of selecting", async () => {
+  const { ctx, hooks, agents } = createContext()
+  ctx.llm.listProviders = async () => []
+  ctx.llm.listModels = async () => {
+    throw new Error("unknown provider")
+  }
+  const agent = makeAgent()
+  agents.set("session-1", agent)
+  applyPlugin(ctx, { localProvider: "ghost", routedSessions: ["session-1"] })
+  await new Promise((resolve) => setTimeout(resolve, 0))
+
+  hooks.find((hook) => hook.event === "agent/status").handler({ agent, status: "running" })
+  assert.deepEqual(agent.calls, [])
+})
+
 test("host plugin: registers the engine provider adapter", () => {
   const { ctx, adapters } = createContext()
   applyPlugin(ctx, {})
