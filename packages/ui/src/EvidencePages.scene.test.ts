@@ -64,6 +64,14 @@ test("scene: routing shows the current decision, gate order, bands and escapes",
     s.expect(Locator.text("Refactor auth tests")).toExist()
     s.expect(Locator.text("Local · Llama 3.3 70B · 54 tps")).toExist()
     s.expect(Locator.text("APPLIED")).toExist()
+    // S3 acceptance: the five gates render in fixed order with source labels.
+    s.expect(Locator.text("Decision order")).toExist()
+    for (const gate of ["Scope", "Residency", "Headroom", "Floor", "Fallback"]) {
+      s.expect(Locator.text(gate)).toExist()
+    }
+    for (const source of ["policy", "adapter", "derived", "router"]) {
+      s.expect(Locator.text(source)).toExist()
+    }
     s.expect(Locator.text("Decision order")).toExist()
     s.expect(Locator.text("Residency")).toExist()
     s.expect(Locator.text("Context bands")).toExist()
