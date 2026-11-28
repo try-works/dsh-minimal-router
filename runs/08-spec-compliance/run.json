@@ -670,6 +670,11 @@
       "id": "E-08-29",
       "kind": "tests",
       "value": "233/233: extracted isTypingTarget with unit test (P0 guard), Ttft header assertion, 409 conflict note scene test"
+    },
+    {
+      "id": "E-08-30",
+      "kind": "captures",
+      "value": "settings-router-1440.png: DSH Settings -> Router shows Endpoint editable, Ledger directory/Advisory disabled with stored-only labels, Poll interval 2, Save/Reset, Policy read-only (scope localAndRemote, floor 30, main deepseek-v4-pro), Open Overview. S5 evidenced at 1440."
     }
   ],
   "notes": [
@@ -689,7 +694,8 @@
     "Remaining blocker: REV-2-02 UI captures at 1440/390. Requires a browser automation pass against a live instance; cannot be produced from the host tools currently exercised.",
     "Capture set: S1 overview, S2 models evidenced at 1440/390; Routing/Activity captures are empty states; S5 Settings section capture missing (reviewer verified it via a CDP walk).",
     "Remaining REV-3-02: populated Routing/Activity captures (needs one driven routed turn in the isolated instance) and the S5 Settings dialog capture (entry point not reachable by the CDP automation used; reviewer walked it manually).",
-    "Reviewer fourth pass: chip contrast closed; only REV-3-02 (populated Routing/Activity + Settings captures) remains; the 409 scene test was renamed because it asserts the error prop, not the event."
+    "Reviewer fourth pass: chip contrast closed; only REV-3-02 (populated Routing/Activity + Settings captures) remains; the 409 scene test was renamed because it asserts the error prop, not the event.",
+    "S5 390 capture not produced (off-canvas nav at mobile); populated Routing/Activity captures still missing (routing was off in the isolated instance and no session id was reachable to enable it)."
   ],
   "blockers": [],
   "incidents": [],
