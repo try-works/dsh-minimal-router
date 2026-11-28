@@ -1,0 +1,1 @@
+{"policy":{"subagentScope":"localAndRemote","mainScope":"remoteOnly","floorTps":30,"mainModel":"deepseek-v4-pro","advisoryModel":null,"rev":1}}

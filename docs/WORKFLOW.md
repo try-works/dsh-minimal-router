@@ -105,6 +105,14 @@ Copy the page, rename it `Run NN — NN-slug`, fill the placeholders, and update
 the stage artifacts continuously. A blank run page is not acceptable; an empty
 stage at Done is a finding.
 
+**Stage-window rule.** At scaffold (Ready) only S1 (requirement & acceptance)
+and S2 (analysis & plan) are filled — they are the gate into the run. Move the T1
+card to **In progress** when S3 starts, and write each later stage's artifact
+(S3 implementation, S4 evidence/sync, S5 summary, S6 verification, S7 review)
+only inside that stage — at its start, during it, or at its end. Never pre-fill a
+later stage during scaffolding, and never batch several stages' artifacts at
+once; a checkbox is checked only when its stage is actually closed.
+
 The reusable template boards are RT1 (run overview + S1–S7 artifacts),
 RT2 (execution/index/log), RT6 (requirement spec R1c) and RT8 (analysis R1a),
 with RT4/RT5 as scratch. **Keep p-A-0 up to date in the same change whenever the

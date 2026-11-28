@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const pluginRoot = join(here, "..")
 const pkg = JSON.parse(readFileSync(join(pluginRoot, "package.json"), "utf8"))
 
-test("packaging: the plugin is a versioned, publishable package", () => {
+test("packaging: the plugin is a versioned, packable package", () => {
   assert.equal(pkg.name, "@dsh-local-router/plugin")
   assert.match(pkg.version, /^\d+\.\d+\.\d+$/)
   assert.notEqual(pkg.version, "0.0.0")
@@ -40,7 +40,7 @@ test("packaging: DSH discovers the bundle and client entry", () => {
   assert.equal(pkg.dsh.bundle.patch, "./cordis.patch.yml")
   assert.equal(pkg.dsh.client.platform, "web")
   const readme = readFileSync(join(pluginRoot, "README.md"), "utf8")
-  assert.match(readme, /npm pack/)
+  assert.match(readme, /pnpm pack/)
   assert.match(readme, /api\/router\/health/)
   assert.match(readme, /engine-provider/)
   assert.match(readme, /Optional deploy/)

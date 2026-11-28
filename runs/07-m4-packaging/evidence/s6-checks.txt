@@ -1,0 +1,102 @@
+# S6 evidence — Run 07 packaging — verifier: run7-verifier (independent of lead)
+# date: 2026-11-28T01:15:03Z  instance: http://127.0.0.1:52170  profile: packaging-test
+# tarball: /tmp/dsh-local-router-plugin-0.1.0.tgz  (sha256 43b32b7495b696cec0aed3739b47868458e1813fa57bc347f6651ed26dc6b5fa)
+
+## 1. auth + API probes
+$ curl -sS -i -c cookies.txt "http://127.0.0.1:52170/?token=<redacted>"
+HTTP 303
+set-cookie: dsh-auth-… (HttpOnly; SameSite=Strict; Max-Age=2592000)  [value redacted, not stored]
+$ curl -b cookies.txt -o health.json http://127.0.0.1:52170/api/router/health
+  -> HTTP 200  body: {"ok":true,"name":"router","now":"2026-11-28T01:13:53.060Z","backend":{"kind":"omlx"},"policyRev":1,"ledgerRows":0,"telemetry":"ok","staleAt":"2026-11-28T01:14:01.718Z","routing":{"enabled":true}}
+$ curl -b cookies.txt -o engine-provider.json http://127.0.0.1:52170/api/router/engine-provider
+  -> HTTP 200  body: {"provider":"engine","registered":true,"catalogOk":true,"models":["Dory-4B-q8","Inkling-2-Mini-Uncensored-oQ8-mtp","Inkling-2-Mini-oQ4e-mtp","NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16","Qwen3.8-27B-oQ4e-mtp","Sovereign-Inkling-2-Mini-12.8GB","Ternary-Bonsai-2.5-27B-mlx-2bit"],"runtimeModels":["Dory-4B-q8","Inkling-2-Mini-Uncensored-oQ8-mtp","Inkling-2-Mini-oQ4e-mtp","NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16","Qwen3.8-27B-oQ4e-mtp","Sovereign-Inkling-2-Mini-12.8GB","Ternary-Bonsai-2.5-27B-mlx-2bit"]}
+$ curl -b cookies.txt -o policy.json http://127.0.0.1:52170/api/router/policy
+  -> HTTP 200  body: {"policy":{"subagentScope":"localAndRemote","mainScope":"remoteOnly","floorTps":30,"mainModel":"deepseek-v4-pro","advisoryModel":null,"rev":1}}
+
+## 2. installed package content
+$ ls -l ~/.dsh/profiles/packaging-test/node_modules/@dsh-local-router/
+lrwxr-xr-x@ 1 erik  staff  142 Nov 28 09:07 plugin -> ../.pnpm/@dsh-local-router+plugin@file+..+..+..+..+..+tmp+dsh-local-router-plugin-0.1.0.tgz_react@18.3.1/node_modules/@dsh-local-router/plugin
+NOTE: plugin/ is a pnpm symlink into .pnpm, so 'find' needs -L to descend.
+$ find -L ~/.dsh/profiles/packaging-test/node_modules/@dsh-local-router/plugin -maxdepth 2 -type f
+  LICENSE
+  README.md
+  client/index.js
+  cordis.patch.yml
+  lib/backend.js
+  lib/engine-adapter.js
+  lib/evidence.js
+  lib/host.js
+  lib/index.js
+  lib/route-application.js
+  lib/routing.js
+  lib/telemetry.js
+  package.json
+  total files (maxdepth 2): 13
+  total files (any depth):  13
+  test/spec files or dirs:  0
+  PRESENT lib/index.js (25119 bytes)
+  PRESENT client/index.js (1630358 bytes)
+  PRESENT cordis.patch.yml (237 bytes)
+  PRESENT README.md (2368 bytes)
+  PRESENT package.json (829 bytes)
+
+## 3. client mount evidence (installed bundle)
+  'sidebar.panellist' occurrences in installed client/index.js: 2
+        "sidebar.panellist",
+          { name: "sidebar.panellist", id: "router", order: 20, label: "Router" },
+  'settings.section' occurrences in installed client/index.js: 2
+        "settings.section",
+          { name: "settings.section", id: "router", order: 70, label: "Router" },
+
+## 4. tarball contents
+$ tar -tzf /tmp/dsh-local-router-plugin-0.1.0.tgz
+  package/LICENSE
+  package/README.md
+  package/client/index.js
+  package/cordis.patch.yml
+  package/lib/backend.js
+  package/lib/engine-adapter.js
+  package/lib/evidence.js
+  package/lib/host.js
+  package/lib/index.js
+  package/lib/route-application.js
+  package/lib/routing.js
+  package/lib/telemetry.js
+  package/package.json
+  entries: 13   test entries: 0
+
+## 5. installed payload == tarball payload
+  diff -r: IDENTICAL (byte-equal)
+
+## 6. host-served client bundle (same code, served)
+$ curl "http://127.0.0.1:52170/plugins/??@dsh-local-router/plugin/client.js&rev=810715dcbaf6"
+  HTTP 200 bytes=1630439
+  sidebar.panellist: 2  settings.section: 2
+  diff vs installed client/index.js:
+       }
+     });
+    +;
+    +//# sourceMappingURL=??@dsh-local-router/plugin/client.js.map&rev=810715dcbaf6
+
+## 7. profile wiring
+$ cat ~/.dsh/profiles/packaging-test/package.json
+  {
+    "name": "dsh-profile-packaging-test",
+    "private": true,
+    "dependencies": {
+      "@dsh-local-router/plugin": "file:/tmp/dsh-local-router-plugin-0.1.0.tgz"
+    },
+    "dsh": {
+      "profile": {
+        "bundles": [
+          "@deepseek-ai/dsh-base",
+          "@deepseek-ai/dsh-web-app",
+          "@dsh-local-router/plugin"
+        ]
+      }
+    }
+  }
+
+## verdict
+  PASS — tarball runtime-only (13 files, 0 tests), clean profile installed from the tarball, host API health/engine-provider/policy 200, engine-provider registered+catalogOk with 7 models, client bundle registers router in sidebar.panellist and settings.section.
+  GAP (unchanged): Router page render itself not visually captured (SPA shell); mount evidence here is bundle-level + host-served bundle.

@@ -11,7 +11,7 @@ From a packed tarball:
 
 ```bash
 cd packages/plugin
-npm pack --pack-destination /tmp       # produces dsh-local-router-plugin-0.1.0.tgz
+pnpm pack --pack-destination /tmp      # produces dsh-local-router-plugin-0.1.0.tgz
 ```
 
 Add it to a DSH profile's `package.json` (replace the path with your tarball):
@@ -48,14 +48,18 @@ profile directory), then start DSH with that profile.
 
 ## Uninstall
 
-Remove the dependency from the profile `package.json` and run the profile
-install again; delete the `Router` settings section state if desired.
+Remove **both** install entries from the profile `package.json`: the
+`@dsh-local-router/plugin` dependency **and** its entry in
+`dsh.profile.bundles` (a leftover bundle entry makes the profile fail to
+resolve). Run the profile install again and restart DSH; delete the `Router`
+settings state if desired.
 
 ## Optional deploy
 
-An Alchemy deploy of the plugin is **documented only, not executed** by this
-package: it would require an Alchemy account, a deployed stack name and the
-usual credentials. Treat it as a separate decision, not part of the install.
+**Not designed and not executed in this release.** There is no deploy package
+and no recipe here; a deploy would require creating `packages/deploy` with an
+Alchemy stack (account, stack name, credentials) as a separate decision. Do not
+infer a deploy path from this README.
 
 ## Development
 
