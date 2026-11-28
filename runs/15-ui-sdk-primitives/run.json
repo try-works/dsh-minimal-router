@@ -3,7 +3,7 @@
   "title": "UI SDK primitives \u2014 tabs, popover/dialog, select parts, bars, pagination",
   "version": 1,
   "specVersion": 2,
-  "status": "review",
+  "status": "done",
   "task": "T-020",
   "paper": {
     "pageId": "p-Q-0",
@@ -16,7 +16,7 @@
       "RT6": "PHP-0",
       "RT8": "PJM-0"
     },
-    "t1Column": "review"
+    "t1Column": "done"
   },
   "goal": "Adopt the shipped @ui-sdk/web primitives (ui-tabs, ui-popover/ui-dialog, select parts, meter/progress, segmented-control/pagination semantics) in place of the hand-built controls flagged by Run 11 task D, with Story/Scene coverage, live 1440/390 verification and an independent review.",
   "acceptance": [
@@ -106,12 +106,12 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
-          "text": "Erik approval",
-          "status": "in_progress"
+          "text": "Erik approval recorded",
+          "status": "done"
         }
       ]
     }
@@ -512,7 +512,7 @@
   ],
   "analysis": "R1a (from Run 11 ui-sdk-audit \u00a72/\u00a74/\u00a77): the Router uses exactly one @ui-sdk/web primitive (ui-select, 3 instances via Html.customElement); everything else is hand-built. Hand-built families with a shipped like-for-like primitive: tabs (RouterPage.ts:384-401, role=tablist with no roving tabindex/arrow keys/aria-controls), Settings popover (RouterPage.ts:436-462, role=dialog with no focus trap/aria-modal/initial-return focus, ad-hoc Escape+outside click), Activity pagination (EvidencePages.ts:1221-1237, no nav landmark/aria-current), Engine adapter segments (EvidencePages.ts:1324-1333, inert buttons with aria-disabled as string), data bars (Overview.ts:492-518, EvidencePages.ts:895-941, decorative divs with no meter/progress semantics). Vendor ships tabs, popover, dialog, pagination, segmented-control, meter, progress, switch, toggle (56 entries, ui-sdk-audit \u00a71). Select gaps: no ui-select-empty/item-indicator/label parts (F-11-UI-06); app CSS fights vendor parts with !important while browser/web.css is not imported (F-11-UI-07); no registration guard so a missing element degrades to a silent empty chip (F-11-UI-05). Tests: 0 import the vendor; happy-dom 21 lacks ElementInternals so vendor elements cannot be constructed in the current test env (ui-sdk-audit \u00a76).",
   "plan": "R1b: (1) ui-tabs for the tab row (roving tabindex, Left/Right/Home/End, aria-controls, tab/tabpanel id pairing). (2) Settings panel -> ui-popover (anchored to gear) or ui-dialog (modal) with focus trap, aria-modal, initial/return focus. (3) ui-select: add ui-select-empty (model list), ui-select-item-indicator (selected marker), ui-select-label (naming). (4) Import vendor browser/web.css once in the client entry; keep only token-level overrides (drop the !important part fights). (5) Engine adapter segments -> real ui-segmented-control (selection already in payload.adapter.adapters) or non-button chips. (6) Data bars -> meter/progress roles + aria-valuenow; pagination -> nav landmark + aria-current. (7) Registration guard: mount-time customElements.get fallback (native select or labelled error) when a vendor element is undefined. (8) Tests: register vendor elements in test setup (or assert via a Play/Chrome script where happy-dom cannot construct them), assert item rendering + valuechange + keyboard. Each requirement gets Story/Scene coverage; live 1440/390 captures; independent verifier + reviewer.",
-  "updated": "2026-11-28T21:03:53.484185+00:00",
+  "updated": "2026-11-28T21:36:33.050153+00:00",
   "stageAudits": [
     {
       "stage": "S3",
@@ -552,8 +552,18 @@
   "review": {
     "reviewer": "run15-reviewer",
     "verdict": "approved",
-    "userApproval": "pending",
-    "approvedBy": null,
-    "approvedAt": null
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29"
+  },
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29",
+    "commits": [
+      "bd9331c",
+      "e2bc03b"
+    ],
+    "receipt": "T-020 closed Done 2026-11-29 by Erik approval; UI SDK primitives adopted (tabs/popover/select parts/segments/bars/pagination/guards); 264/264 tests; reviewer REV-15-01 APPROVE; F2 (guard scope) recorded as LOW deviation."
   }
 }
