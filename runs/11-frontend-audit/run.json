@@ -3,14 +3,14 @@
   "title": "Frontend audit \u2014 Effect UI, UI SDK, tokens, design system",
   "version": 1,
   "specVersion": 2,
-  "status": "review",
+  "status": "done",
   "task": "T-016",
   "paper": {
     "pageId": "p-M-0",
     "boards": {
       "RT1": "N3S-0"
     },
-    "t1Column": "ready"
+    "t1Column": "done"
   },
   "goal": "Audit the Router frontend with independent subagents for Effect UI and UI SDK correctness, design-token/theme consistency and design-system adherence, in code and visually; produce prioritized findings and proposed follow-up tasks without changing feature code.",
   "acceptance": [
@@ -107,12 +107,12 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
-          "text": "Erik approval of the audit deliverable",
-          "status": "in_progress"
+          "text": "Erik approval + DEC-11-01 recorded",
+          "status": "done"
         }
       ]
     }
@@ -370,7 +370,7 @@
     "Scaffolded 2026-11-28 from Erik's request: subagent-led frontend audit (Effect UI, UI SDK, tokens, design system), code + visual.",
     "Reviewer APPROVE at 0c13470 (REV-11-03). Four non-blocking residuals recorded in review.md \u00a78.3; canonical type/column decision still needs Erik."
   ],
-  "updated": "2026-11-28T07:53:47.169719+00:00",
+  "updated": "2026-11-28T09:40:03.815840+00:00",
   "analysis": "R1a: frontend surface = packages/ui/src/{Overview,EvidencePages}.ts, packages/plugin/client/{index,RouterPage,mount,keys}.ts, styles inline in components + ScopeStyle; UI SDK bridged via Html.customElement (ScopeSelect/ModelSelect, select import in client entry); tests = Overview.scene.test, Overview.test (Story), EvidencePages.scene.test/.test, mount.test, keys.test. Tokens live on Paper p-4-0; components mostly hardcode hex/rem values. Canonical screens p-2-0 D1\u2013D5; run 05/08 captures exist for comparison.",
   "plan": "R1b: three independent subagents in parallel \u2014 code-auditor (Effect UI patterns/tests), ui-sdk-auditor (primitive inventory + hand-built replacements), visual-auditor (1440/390 captures + computed styles vs p-2-0/p-4-0). Token inventory folded into ui-sdk-auditor report plus lead synthesis. Lead merges into FINDINGS.md with severity + proposed follow-up cards; no code changes in this run.",
   "findings": {
@@ -404,8 +404,29 @@
   "review": {
     "reviewer": "run11-reviewer",
     "verdict": "approved",
-    "userApproval": "pending",
-    "approvedBy": null,
-    "approvedAt": null
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28"
+  },
+  "decisions": [
+    {
+      "id": "DEC-11-01",
+      "decision": "Canonical typeface is Geist and Router content column is 752px (sentence Geist 19/24, -0.012em).",
+      "by": "Erik",
+      "at": "2026-11-28",
+      "impact": "Resolves p-2-0 vs DSH-UI-CANONICAL conflict; docs updated; token/visual repairs unblocked; p-2-0/p-4-0 token pages to be aligned in repairs."
+    }
+  ],
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28",
+    "commits": [
+      "9510238",
+      "042e0bf",
+      "0c13470",
+      "4989254"
+    ],
+    "receipt": "T-016 closed Done 2026-11-28 by Erik approval. Audit deliverable: 101 findings (2 P0), 4 reports + FINDINGS.md, 28 captures, reviewer APPROVE REV-11-03; decision DEC-11-01 recorded."
   }
 }

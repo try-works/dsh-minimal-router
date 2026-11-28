@@ -27,13 +27,14 @@ Rules: no gradients, no colour-coded routes, no second accent; charts use ink op
 
 ## 2. Typography
 
-Families: **Geist** (display/title), **Inter** (body/small/UI), **Geist Mono** (data/meta/numbers).
+Families: **Geist** (display/title/sentence/body), **Inter** (small/UI), **Geist Mono** (data/meta/numbers). Decision 2026-11-28: the sentence and prose use Geist, not Inter.
 
 | Token | Family | Size/line | Weight | Tracking | Use |
 |---|---|---|---|---|---|
 | display | Geist | 30 / 34 | 400 | -0.025em | page title — architecture boards only; app pages have none |
 | title | Geist | 20 / 24 | 500 | — | section heading |
-| body | Inter | 14 / 20 | 400 | — | sentence · prose |
+| sentence | Geist | 19 / 24 | 400 | -0.012em | Router Overview sentence |
+| body | Inter | 14 / 20 | 400 | — | prose (non-sentence) |
 | small | Inter | 13 / 18 | 400 | — | descriptions |
 | meta | Geist Mono | 12 / 16 | 400 | — | data · table meta |
 
@@ -61,14 +62,14 @@ Correct applied sizes (from the canonical 5-tab boards):
 Spacing scale (4px base): **4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48**.
 
 - Page padding: **32** each side.
-- Content max-width: **1180**.
+- Content max-width: **752** (decision 2026-11-28; p-2-0 sentence Geist 19/24).
 - Section gap: **28** + hairline rule between sections.
 - Row height: **36 / 44** (dense tables keep **44** for hit area).
 - Form row: **64**.
 - Tab row: **44** (the page top; no title block adds vertical space).
 - Column gutter: **24**.
 
-Grid: single **12-column** grid, content max 1180, left-aligned inside host padding. Tables scroll horizontally before type shrinks. Sections stack (single column) — no second sidebar / window frame.
+Grid: single **12-column** grid, content max 752, left-aligned inside host padding. Tables scroll horizontally before type shrinks. Sections stack (single column) — no second sidebar / window frame.
 
 [DRIFT] p-2-0 uses 40–44px page padding and ~1090 content width. Rebuild to 32 / 1180.
 
@@ -175,3 +176,9 @@ Accessibility: visible focus ring (2px ink + 2px offset); Tab/Shift+Tab/Enter/Sp
 5. Card stroke #E3E3E1 → #DFDFDD.
 6. Models 800/264 and Routing 660/340 → reconcile to 8/4 cols (787/393) on the 12-col grid.
 7. KPI sample data (pool memory 92/128 · guard 112) is a fixture, not a token.
+
+---
+
+## Decision log
+
+- 2026-11-28 (Erik): typeface is **Geist** for sentence/body; Router content column **752px** (sentence Geist 19/24, letter-spacing -0.012em). Resolves the Run 11 audit conflict between p-2-0 and this doc; p-2-0/p-4-0 token pages need aligning in the token/visual repair task.
