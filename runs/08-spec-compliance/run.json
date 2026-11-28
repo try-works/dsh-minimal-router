@@ -6,7 +6,7 @@
   "status": "review",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T04:29:59.895801+00:00",
+  "updated": "2026-11-28T04:45:22.241017+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -722,6 +722,11 @@
       "id": "E-08-35",
       "kind": "diagnosis",
       "value": "Engine models were advertised text-only, so routed subagents claimed no image support. oMLX /v1/models reports model_type \"vlm\" and max_model_len; adapter now sets inputModalities [\"text\",\"image\"] for vlm models and falls back to max_model_len for contextWindow. Live: Inkling oQ4e/oQ8, Qwen3.8, Sovereign inkling, Ternary Bonsai advertise image; Dory text-only."
+    },
+    {
+      "id": "E-08-36",
+      "kind": "design",
+      "value": "Model capability reconciliation: adapter reads /v1/models (model_type, max_model_len) and /admin/api/models (model_context_length) together, applies config.modelCapabilities overrides, advertises image input for vlm models, and excludes models with no known contextWindow when the engine reports context elsewhere; capabilitiesReport() exposes fetchedAt/sources/advertised/excluded. Live: 7 advertised, 0 excluded, admin+v1 both answered."
     }
   ],
   "notes": [
