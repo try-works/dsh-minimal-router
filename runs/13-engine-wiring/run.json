@@ -8,7 +8,13 @@
   "paper": {
     "pageId": "p-O-0",
     "boards": {
-      "RT1": "N5H-0"
+      "RT1": "OCD-0",
+      "RT2": "OIJ-0",
+      "RT3": "OKB-0",
+      "RT4": "OLD-0",
+      "RT5": "OME-0",
+      "RT6": "ONG-0",
+      "RT8": "OPD-0"
     },
     "t1Column": "done"
   },

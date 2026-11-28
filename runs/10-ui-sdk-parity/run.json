@@ -7,7 +7,13 @@
   "paper": {
     "pageId": "p-L-0",
     "boards": {
-      "RT1": "N2P-0"
+      "RT1": "N74-0",
+      "RT2": "NDA-0",
+      "RT3": "NF2-0",
+      "RT4": "NG4-0",
+      "RT5": "NH5-0",
+      "RT6": "NI7-0",
+      "RT8": "NK4-0"
     },
     "t1Column": "done"
   },
