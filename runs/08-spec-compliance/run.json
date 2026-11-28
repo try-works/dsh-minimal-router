@@ -6,7 +6,7 @@
   "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T03:15:35.996577+00:00",
+  "updated": "2026-11-28T03:22:28.879675+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -660,6 +660,11 @@
       "id": "E-08-27",
       "kind": "captures",
       "value": "Live Router page captures in a separate instance (52187) via headless Chrome/CDP at 1440x900 and 390x844: overview-1440/390, models-1440/390, routing-1440/390 (empty state), activity-1440/390; docs/assets/runs/08-spec-compliance/ui/"
+    },
+    {
+      "id": "E-08-28",
+      "kind": "captures",
+      "value": "REV-3-01 fixed: non-editable chips set color:#111111 (were white-on-white); overview-1440/390 recaptured showing \"remote models only\", \"30 tps\", \"deepseek-v4-pro\" chips"
     }
   ],
   "notes": [
@@ -677,7 +682,7 @@
     "Independent review was blocked by a real host bug, not just flaky children: the omlx provider alias fix is in and needs an app restart before reviewer children can run.",
     "Open after REV-08-02: settings advisory/ledgerDir still inert, UI captures missing, several P2 tests.",
     "Remaining blocker: REV-2-02 UI captures at 1440/390. Requires a browser automation pass against a live instance; cannot be produced from the host tools currently exercised.",
-    "REV-2-02 addressed for S1-S4; the S5 Settings section capture (DSH Settings -> Router) is still missing."
+    "Capture set: S1 overview, S2 models evidenced at 1440/390; Routing/Activity captures are empty states; S5 Settings section capture missing (reviewer verified it via a CDP walk)."
   ],
   "blockers": [],
   "incidents": [],
