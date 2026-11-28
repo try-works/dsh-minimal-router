@@ -6,7 +6,7 @@
   "status": "review",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T01:15:34.614901+00:00",
+  "updated": "2026-11-28T01:17:21.993308+00:00",
   "goal": "goal-42cf5ca6-de75-4604-a9a5-2fadddd820d8",
   "paper": {
     "pageId": "p-I-0",
@@ -133,7 +133,7 @@
     },
     {
       "id": "R-07-03",
-      "title": "Docs and optional deploy recipe",
+      "title": "Docs and deploy disclaimer",
       "description": "Document install/verify/uninstall in the plugin README; state that no deploy is designed or executed in this release.",
       "rationale": "Operators need the install path; the deploy is optional by intent.",
       "priority": "should",
@@ -317,7 +317,11 @@
         {
           "id": "S7-1",
           "text": "Independent review",
-          "status": "in_progress"
+          "status": "done",
+          "evidence": [
+            "REV-07-01 revise",
+            "REV-07-02 approve (63079e4)"
+          ]
         },
         {
           "id": "S7-2",
@@ -381,9 +385,16 @@
       "id": "REV-07-02",
       "reviewer": "run7-reviewer",
       "scope": "Re-review after F1-F5 repairs",
-      "verdict": "pending",
+      "verdict": "approve",
       "date": "2026-11-28",
-      "commit": "pending"
+      "commit": "63079e4",
+      "findings": [
+        "none blocking",
+        "tarball 43b32b74 was packed at 24870a5; HEAD repack differs only in README",
+        "R-07-03 title still mentions recipe",
+        "roadmap/README deploy wording differs",
+        "Router mount evidence is bundle-level"
+      ]
     }
   ],
   "review": {
@@ -437,7 +448,9 @@
       "value": "run7-verifier on port 52170: health ok true backend omlx telemetry ok; engine-provider registered true catalogOk true 7 models; installed 13 files, 0 tests; tarball sha256 43b32b74\u2026 byte-identical to installed payload"
     }
   ],
-  "notes": [],
+  "notes": [
+    "Tarball provenance: evidence hash 43b32b74\u2026 was packed from 24870a5; a HEAD repack differs only in README.md (no runtime delta). Reviewer approve REV-07-02 (63079e4); Erik approval and S7 closeout remain open."
+  ],
   "blockers": [],
   "incidents": [],
   "scopeCuts": []
