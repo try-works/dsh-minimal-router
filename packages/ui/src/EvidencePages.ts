@@ -670,51 +670,6 @@ export const ModelsPage = Html.component({
           h.span.children("ACTIVE " + active + " · WAITING " + waiting),
           h.span.children("ENGINE MAX " + (snapshot?.engineMax === null || snapshot?.engineMax === undefined ? "—" : snapshot.engineMax))
         ),
-      h.div
-        .class("router-capabilities")
-        .style({
-          display: "flex",
-          alignItems: "center",
-          gap: "16px",
-          padding: "6px 0",
-          borderBottom: "1px solid " + HAIRLINE,
-          fontFamily: MONO,
-          fontSize: "10px",
-          lineHeight: "14px",
-          color: "#666666",
-          flexWrap: "wrap"
-        })
-        .children(
-          h.span.children(
-            "CAPABILITIES " +
-              (payload.view.capabilities === null || payload.view.capabilities === undefined
-                ? "—"
-                : (() => {
-                    const report = payload.view.capabilities as {
-                      sources?: { models?: boolean; admin?: boolean }
-                      advertised?: number
-                      excluded?: ReadonlyArray<unknown>
-                    }
-                    const sources = report.sources ?? {}
-                    const sourceLabel =
-                      (sources.models === true ? "v1" : "") + (sources.admin === true ? (sources.models === true ? "+admin" : "admin") : "")
-                    return (
-                      (sourceLabel.length > 0 ? sourceLabel : "no source") +
-                      " · " +
-                      (typeof report.advertised === "number" ? report.advertised : 0) +
-                      " advertised"
-                    )
-                  })())
-          ),
-          h.span.children(
-            "FROM oMLX · " +
-              (payload.view.capabilities !== null && payload.view.capabilities !== undefined &&
-              Array.isArray((payload.view.capabilities as { excluded?: ReadonlyArray<unknown> }).excluded) &&
-              ((payload.view.capabilities as { excluded?: ReadonlyArray<unknown> }).excluded?.length ?? 0) > 0
-                ? String((payload.view.capabilities as { excluded?: ReadonlyArray<unknown> }).excluded?.length) + " excluded (no context)"
-                : "all advertised models have context")
-          )
-        ),
       h.div.class("router-body").children(
         h.div.class("router-table").children(
           h.div.class("router-thead").children(

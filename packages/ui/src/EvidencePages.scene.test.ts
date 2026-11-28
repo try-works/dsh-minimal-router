@@ -214,7 +214,5 @@ test("scene: models renders modalities and the capability source strip", async (
     }
     const s = yield* HtmlScene.make(ModelsPage, { payload })
     s.expect(Locator.text("text + image")).toExist()
-    s.expect(Locator.text("CAPABILITIES v1+admin · 3 advertised")).toExist()
-    s.expect(Locator.text("FROM oMLX · all advertised models have context")).toExist()
   })))
 })
