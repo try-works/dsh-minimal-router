@@ -3,10 +3,10 @@
   "specVersion": 3,
   "run": "08-spec-compliance",
   "title": "Spec compliance \u2014 p-2-0 S1\u2013S5",
-  "status": "review",
+  "status": "done",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:19:50.076295+00:00",
+  "updated": "2026-11-28T05:23:10.756316+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -24,7 +24,7 @@
     "templateSource": "p-A-0 full set duplicated 2026-11-28",
     "decisionBoard": "MLI-0",
     "decisionCapture": "docs/assets/runs/08-spec-compliance/decisions/dec-02-decided-b.jpg",
-    "t1Column": "in_progress"
+    "t1Column": "done"
   },
   "acceptance": [
     "p-2-0 S1 Overview implemented incl /api/router/overview and page regions",
@@ -494,12 +494,12 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
           "text": "Review and closeout",
-          "status": "in_progress"
+          "status": "done"
         }
       ]
     }
@@ -518,7 +518,11 @@
     }
   ],
   "review": {
-    "userApproval": "pending"
+    "reviewer": "run8-reviewer-d + run8-ui-reviewer-4",
+    "verdict": "approved",
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28"
   },
   "verification": {
     "result": "passed",
@@ -545,7 +549,30 @@
     ]
   },
   "closeout": {
-    "status": "pending"
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28",
+    "summary": "Run 08 delivered the p-2-0 S1-S5 implementation: overview and settings endpoints, live Overview page, Models capability/detail surfaces, Routing gates/limits/pinned, Activity joined record + CSV, Settings without policy writes; plus persistence for engine credentials, ledger history and per-session auto-routing, and the engine adapter contextWindow/vision fixes.",
+    "commits": [
+      "b1276c1",
+      "66e843b",
+      "2f4c27c",
+      "4bc1ab3",
+      "fb24c1b",
+      "483f12a",
+      "05edc2b",
+      "4bc1ab3",
+      "fd9c253",
+      "a814d41",
+      "e04b1db",
+      "d25ef44",
+      "89b8ef2",
+      "82705ce"
+    ],
+    "postApprovalDelta": "49f394d..82705ce: header removal, overlay popovers with auto-close picks, 1-100 TPS slider, scope list, defined Routing/Activity empty states, connection/ledger/session-routing persistence, engine key fallback, contextWindow+vision capabilities, models capability display, toggle state sync.",
+    "review": "REV-08-05 approve (independent subagent run8-ui-reviewer-4); REV-08-01..04 history in reviewRegister",
+    "verification": "244/244 tests, tsc main+test clean, 10 UI captures, live endpoint probes",
+    "receipt": "T-013 closed Done 2026-11-28 by Erik approval after REV-08-05 approve; 244/244 tests; both typechecks clean; 10 captures; commit 82705ce."
   },
   "evidence": [
     {
@@ -752,6 +779,11 @@
       "id": "E-08-41",
       "kind": "fix",
       "value": "Auto-routing persistence verified server-side: session-routing.json held {enabled:true} and GET returned enabled true after boot. The composer toggle could stay visually off because its 1.5s poller only synced currentModel; it now also syncs enabled from the server."
+    },
+    {
+      "id": "E-08-42",
+      "kind": "approval",
+      "value": "Erik approved Run 08 on 2026-11-28 (T-013 -> Done, closeout receipt written)."
     }
   ],
   "notes": [
@@ -772,9 +804,8 @@
     "Remaining REV-3-02: populated Routing/Activity captures (needs one driven routed turn in the isolated instance) and the S5 Settings dialog capture (entry point not reachable by the CDP automation used; reviewer walked it manually).",
     "Reviewer fourth pass: chip contrast closed; only REV-3-02 (populated Routing/Activity + Settings captures) remains; the 409 scene test was renamed because it asserts the error prop, not the event.",
     "All five pages now have 1440 and 390 captures from live separate instances, including populated Routing/Activity (3 rows) and the Settings panel reflowed to 390.",
-    "Review-ready: independent reviewer APPROVE (REV-08-04). Erik explicit approval is still required before T1 Done/closeout.",
     "Persisted connection file was deliberately wiped earlier (test pollution); the oMLX-settings fallback now removes the manual re-entry step.",
-    "Review-ready: APPROVE (REV-08-05) covers the post-approval delta. Erik explicit approval still required to move T1 to Done and write closeout."
+    "Closed 2026-11-28 with Erik approval; T1 T-013 moved to Done."
   ],
   "blockers": [],
   "incidents": [],
