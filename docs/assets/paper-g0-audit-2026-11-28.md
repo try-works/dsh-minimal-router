@@ -39,3 +39,8 @@ Created earlier in this cleanup (Run 09 gap). Covers fresh / partial / stale-dri
 ## Residual (not in this audit)
 - p-2-0 / p-4-0 design-system sync was not re-verified here.
 - T-003 on T5 has only a title; T-011/T-012 are undefined stubs (flagged on the cards).
+
+## Evidence-reference check (2026-11-28)
+- docs/assets/runs contains 01, 04, 05, 08, 09.
+- Runs 02, 03, 06, 07 have no capture directory because their run.json evidence is code/tests/commits, not images; checked entry by entry.
+- Run 10 has no evidence yet (status ready).
