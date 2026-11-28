@@ -17,12 +17,13 @@ Object.assign(globalThis, {
   customElements: win.customElements
 })
 
-test("scene: opens the scope select list and commits a choice", async () => {
+test("scene: the scope chip opens a list of the three scopes", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    s.expect(Locator.tag("ui-select")).toExist()
-      .fireElement(ScopeSelect, Locator.tag("ui-select"), "valuechange", { value: "remoteOnly" })
-    assert.ok(s)
+    s.click(HtmlLocator.role("button", { name: /Edit subagentScope/ }))
+    s.expect(HtmlLocator.role("button", { name: /Set subagentScope to localAndRemote/ })).toExist()
+    s.expect(HtmlLocator.role("button", { name: /Set subagentScope to localOnly/ })).toExist()
+    s.expect(HtmlLocator.role("button", { name: /Set subagentScope to remoteOnly/ })).toExist()
   })))
 })
 
@@ -79,6 +80,8 @@ test("scene: a policy chip opens its anchored editor", async () => {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
     s.expect(Locator.text("Floor")).toExist()
+    s.expect(HtmlLocator.role("slider", { name: /Edit floorTps/ })).toExist()
+    s.expect(Locator.text("50 tps")).toExist()
     s.expect(Locator.text("Save")).toExist()
   })))
 })
@@ -109,9 +112,9 @@ test("scene: the floor bar follows the policy floor", async () => {
   })))
 })
 
-test("scene: the chip is a labelled select trigger", async () => {
+test("scene: the scope chip is a labelled editor button", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    s.expect(Locator.tag("ui-select")).toExist()
+    s.expect(HtmlLocator.role("button", { name: /Edit subagentScope/ })).toExist()
   })))
 })

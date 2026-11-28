@@ -45934,6 +45934,7 @@ var ScopeSelect = Html_exports.customElement({
 });
 var OverviewMessage = UiSchema_exports.TaggedEnum({
   CommittedScope: { scope: ScopeSchema },
+  PickedOption: { key: Schema_exports.String, value: Schema_exports.String },
   OpenEditor: { key: Schema_exports.String, value: Schema_exports.String },
   CloseEditor: {},
   SetDraft: { value: Schema_exports.String },
@@ -45993,6 +45994,18 @@ var Overview = OverviewDef.make({
       return $.evolve({ policy: { ...current, subagentScope: scope3, rev: current.rev + 1 } });
     },
     OpenEditor: ($, { key: key5, value: value3 }) => $.evolve({ editor: { key: key5, draft: value3 } }),
+    PickedOption: ($, { key: key5, value: value3 }) => {
+      const policy = $.model.policy;
+      const patch2 = key5 === "floorTps" ? { floorTps: Number(value3) } : key5 === "mainScope" ? { mainScope: value3 } : key5 === "mainModel" ? { mainModel: value3 } : key5 === "subagentScope" ? { subagentScope: value3 } : {};
+      void globalThis.fetch("/api/router/policy", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ expectedRev: policy.rev, patch: patch2 })
+      }).catch(() => {
+      });
+      return $.evolve({ policy: { ...policy, ...patch2, rev: policy.rev + 1 }, editor: null });
+    },
     CloseEditor: ($) => $.evolve({ editor: null }),
     SetDraft: ($, { value: value3 }) => $.model.editor === null ? $.model : $.evolve({ editor: { ...$.model.editor, draft: value3 } }),
     SaveEditor: ($) => {
@@ -46085,7 +46098,30 @@ var Overview = OverviewDef.make({
           padding: "0 2px"
         }).attr("type", "button").attr("aria-label", "Close editor").on("click", OverviewMessage.CloseEditor()).children("\xD7")
       ),
-      ...model.editor.key === "mainScope" ? [
+      ...model.editor.key === "subagentScope" ? [
+        ["localAndRemote", "Local and remote models"],
+        ["localOnly", "Local models only"],
+        ["remoteOnly", "Remote models only"]
+      ].map(
+        ([value3, label]) => h3.button.style({
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          font: "inherit",
+          textAlign: "left",
+          padding: "6px 8px",
+          borderRadius: "6px",
+          border: "1px solid transparent",
+          background: model.editor?.draft === value3 ? "#F2F2F0" : "transparent",
+          color: "#111111",
+          cursor: "pointer"
+        }).attr("type", "button").attr("aria-label", "Set subagentScope to " + value3).on("click", OverviewMessage.PickedOption({ key: "subagentScope", value: value3 })).children(
+          h3.span.children(label),
+          h3.span.style({ color: "#888888", fontSize: "11px" }).children(
+            model.editor?.draft === value3 ? "\u2713" : ""
+          )
+        )
+      ) : model.editor.key === "mainScope" ? [
         ["localAndRemote", "Local and remote"],
         ["remoteOnly", "Remote models only"]
       ].map(
@@ -46101,7 +46137,7 @@ var Overview = OverviewDef.make({
           background: model.editor?.draft === value3 ? "#F2F2F0" : "transparent",
           color: "#111111",
           cursor: "pointer"
-        }).attr("type", "button").attr("aria-label", "Set mainScope to " + value3).on("click", OverviewMessage.SetDraft({ value: value3 })).children(
+        }).attr("type", "button").attr("aria-label", "Set mainScope to " + value3).on("click", OverviewMessage.PickedOption({ key: "mainScope", value: value3 })).children(
           h3.span.children(label),
           h3.span.style({ color: "#888888", fontSize: "11px" }).children(
             model.editor?.draft === value3 ? "\u2713" : ""
@@ -46120,14 +46156,22 @@ var Overview = OverviewDef.make({
           background: model.editor?.draft === id2 ? "#F2F2F0" : "transparent",
           color: "#111111",
           cursor: "pointer"
-        }).attr("type", "button").attr("aria-label", "Set mainModel to " + id2).on("click", OverviewMessage.SetDraft({ value: id2 })).children(
+        }).attr("type", "button").attr("aria-label", "Set mainModel to " + id2).on("click", OverviewMessage.PickedOption({ key: "mainModel", value: id2 })).children(
           h3.span.children(id2),
           h3.span.style({ color: "#888888", fontSize: "11px" }).children(
             model.editor?.draft === id2 ? "\u2713" : ""
           )
         )
       ) : [
-        h3.input.class("router-edit-input").attr("aria-label", "Edit " + model.editor.key).value(model.editor.draft).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "") })),
+        h3.div.style({ display: "flex", alignItems: "center", gap: "10px" }).children(
+          h3.input.attr("type", "range").attr("min", "1").attr("max", "100").attr("aria-label", "Edit floorTps").value(model.editor.draft).style({ flex: "1 1 auto", accentColor: "#111111" }).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "1") })),
+          h3.span.style({
+            fontFamily: "Geist Mono, monospace",
+            fontSize: "12px",
+            minWidth: "52px",
+            textAlign: "right"
+          }).children(model.editor.draft + " tps")
+        ),
         h3.div.style({ display: "flex", gap: "8px", paddingTop: "2px" }).children(
           h3.button.style({
             font: "inherit",
@@ -46172,25 +46216,9 @@ var Overview = OverviewDef.make({
                 h3.span.style({ fontSize: "9px", lineHeight: "1", color: "#777777" }).children("\u25BE")
               );
             }
-            return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
-              ScopeSelect(h3).attr("aria-label", "Subagent scope").style({ display: "inline-flex", font: "inherit" }).items([
-                { value: "localAndRemote", label: "Local and remote models" },
-                { value: "remoteOnly", label: "Remote models only" }
-              ]).value(model.policy.subagentScope).on(
-                "valuechange",
-                ({ value: value3 }) => value3 === null ? void 0 : OverviewMessage.CommittedScope({ scope: value3 })
-              ).children(
-                h3.el("ui-select-trigger").children(
-                  h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" }).attr("type", "button").attr("aria-label", "Subagent scope").children(
-                    h3.el("ui-select-value"),
-                    h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("\u25BE")
-                  )
-                ),
-                h3.el("ui-select-content").children(
-                  h3.el("ui-select-list"),
-                  h3.div.class("router-scope-help").children("Subagent tasks start on the local pool and escalate to remote when the local model runs slower than the floor.")
-                )
-              )
+            return h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", color: "#111111", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") })).children(
+              fragment.text,
+              h3.span.style({ fontSize: "9px", lineHeight: "1", color: "#777777" }).children("\u25BE")
             );
           }),
           ...statement === editorStatement && editorOverlay !== null ? [editorOverlay] : []
