@@ -626,6 +626,26 @@ export const ModelsPage = Html.component({
         },
         { label: "Evicted", value: "—", sub: "not captured" }
       ]),
+      h.div
+        .class("router-pressure")
+        .style({
+          display: "flex",
+          alignItems: "center",
+          gap: "16px",
+          padding: "10px 0",
+          borderBottom: "1px solid " + HAIRLINE,
+          fontFamily: MONO,
+          fontSize: "10px",
+          lineHeight: "14px",
+          color: "#666666",
+          flexWrap: "wrap"
+        })
+        .children(
+          h.span.children("PRESSURE " + (snapshot === null ? "—" : String(snapshot.pressureLevel).toUpperCase())),
+          h.span.children("HEADROOM " + (snapshot === null ? "—" : Math.round(snapshot.headroomRatio * 100) + "%")),
+          h.span.children("ACTIVE " + active + " · WAITING " + waiting),
+          h.span.children("ENGINE MAX " + (snapshot?.engineMax === null || snapshot?.engineMax === undefined ? "—" : snapshot.engineMax))
+        ),
       h.div.class("router-body").children(
         h.div.class("router-table").children(
           h.div.class("router-thead").children(
@@ -634,6 +654,7 @@ export const ModelsPage = Html.component({
             h.div.class("router-th router-role-cell").children("Role"),
             h.div.class("router-th router-num-cell").children("Tps"),
             h.div.class("router-th router-num-cell").children("Kv"),
+            h.div.class("router-th router-num-cell").children("Ttft"),
             h.div.class("router-th router-context-cell").children("Context")
           ),
           ...(catalog.length === 0
@@ -659,6 +680,7 @@ export const ModelsPage = Html.component({
                   h.div.class("router-cell router-role-cell").children(row.role),
                   h.div.class("router-cell router-num-cell").children(row.tps),
                   h.div.class("router-cell router-num-cell").children(row.kv),
+                  h.div.class("router-cell router-num-cell").children("—"),
                   h.div.class("router-cell router-context-cell").children(row.context),
                   h.div.class("router-mobile-only").children(
                     h.span.class("router-mobile-state").children(row.state),

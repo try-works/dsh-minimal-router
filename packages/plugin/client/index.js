@@ -46191,6 +46191,7 @@ var EvidenceTelemetrySchema = Schema_exports.Struct({
   observedTps: Schema_exports.NullOr(Schema_exports.Number),
   observedTpsSource: Schema_exports.NullOr(TpsSourceSchema),
   headroomRatio: Schema_exports.Number,
+  engineMax: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
   pressureLevel: PressureLevelSchema,
   residentModels: Schema_exports.Array(Schema_exports.String),
   models: Schema_exports.Array(EvidenceModelSchema),
@@ -46247,6 +46248,7 @@ var ModelsKpisSchema = Schema_exports.Struct({
   observedTps: Schema_exports.NullOr(Schema_exports.Number),
   observedTpsSource: Schema_exports.NullOr(TpsSourceSchema),
   headroomRatio: Schema_exports.Number,
+  engineMax: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
   pressureLevel: PressureLevelSchema,
   activeRequests: Schema_exports.Number,
   waitingRequests: Schema_exports.Number,
@@ -47058,6 +47060,23 @@ var ModelsPage = Html_exports.component({
         },
         { label: "Evicted", value: "\u2014", sub: "not captured" }
       ]),
+      h3.div.class("router-pressure").style({
+        display: "flex",
+        alignItems: "center",
+        gap: "16px",
+        padding: "10px 0",
+        borderBottom: "1px solid " + HAIRLINE,
+        fontFamily: MONO,
+        fontSize: "10px",
+        lineHeight: "14px",
+        color: "#666666",
+        flexWrap: "wrap"
+      }).children(
+        h3.span.children("PRESSURE " + (snapshot2 === null ? "\u2014" : String(snapshot2.pressureLevel).toUpperCase())),
+        h3.span.children("HEADROOM " + (snapshot2 === null ? "\u2014" : Math.round(snapshot2.headroomRatio * 100) + "%")),
+        h3.span.children("ACTIVE " + active2 + " \xB7 WAITING " + waiting),
+        h3.span.children("ENGINE MAX " + (snapshot2?.engineMax === null || snapshot2?.engineMax === void 0 ? "\u2014" : snapshot2.engineMax))
+      ),
       h3.div.class("router-body").children(
         h3.div.class("router-table").children(
           h3.div.class("router-thead").children(
@@ -47066,6 +47085,7 @@ var ModelsPage = Html_exports.component({
             h3.div.class("router-th router-role-cell").children("Role"),
             h3.div.class("router-th router-num-cell").children("Tps"),
             h3.div.class("router-th router-num-cell").children("Kv"),
+            h3.div.class("router-th router-num-cell").children("Ttft"),
             h3.div.class("router-th router-context-cell").children("Context")
           ),
           ...catalog.length === 0 ? [h3.div.class("router-empty-row").children("No models reported. Start a model in the backend, then Refresh.")] : catalog.map(
@@ -47083,6 +47103,7 @@ var ModelsPage = Html_exports.component({
               h3.div.class("router-cell router-role-cell").children(row.role),
               h3.div.class("router-cell router-num-cell").children(row.tps),
               h3.div.class("router-cell router-num-cell").children(row.kv),
+              h3.div.class("router-cell router-num-cell").children("\u2014"),
               h3.div.class("router-cell router-context-cell").children(row.context),
               h3.div.class("router-mobile-only").children(
                 h3.span.class("router-mobile-state").children(row.state),
