@@ -3,10 +3,10 @@
   "specVersion": 3,
   "run": "07-m4-packaging",
   "title": "M4 \u2014 packaging and optional deploy",
-  "status": "review",
+  "status": "done",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T01:17:21.993308+00:00",
+  "updated": "2026-11-28T01:28:45.360862+00:00",
   "goal": "goal-42cf5ca6-de75-4604-a9a5-2fadddd820d8",
   "paper": {
     "pageId": "p-I-0",
@@ -16,7 +16,8 @@
       "RT2": "LY1-0",
       "RT6": "LZT-0",
       "RT8": "M1Q-0",
-      "t1Card": "M2H-0"
+      "t1Card": "M2H-0",
+      "R8": "M2Q-0"
     },
     "templateSource": "p-A-0 (duplicated 2026-11-28)"
   },
@@ -312,21 +313,23 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
           "text": "Independent review",
           "status": "done",
           "evidence": [
-            "REV-07-01 revise",
-            "REV-07-02 approve (63079e4)"
+            "REV-07-02 approve"
           ]
         },
         {
           "id": "S7-2",
           "text": "Erik approval",
-          "status": "pending"
+          "status": "done",
+          "evidence": [
+            "Erik approval 2026-11-28"
+          ]
         }
       ]
     }
@@ -351,10 +354,28 @@
   ],
   "stageAudits": [
     {
+      "stage": "S3",
+      "actor": "lead",
+      "artifact": "package.json/README/LICENSE/packaging.test.js",
+      "verification": "packaging 4/4; tarball listed",
+      "acceptance": "pass",
+      "repairs": [
+        "README pnpm/uninstall/deploy after REV-07-01"
+      ]
+    },
+    {
+      "stage": "S4",
+      "actor": "lead",
+      "artifact": "evidence files",
+      "verification": "health/engine-provider/policy JSON saved",
+      "acceptance": "pass",
+      "repairs": []
+    },
+    {
       "stage": "S6",
       "actor": "lead",
-      "artifact": "clean-profile install + verifier evidence",
-      "verification": "independent run7-verifier: health ok, registered true, catalogOk true, 7 models, installed 13 files no tests, tarball byte-identical",
+      "artifact": "clean-profile install",
+      "verification": "independent run7-verifier on 52170: health ok, registered true, catalogOk true, 7 models",
       "acceptance": "pass",
       "repairs": []
     }
@@ -398,7 +419,9 @@
     }
   ],
   "review": {
-    "userApproval": "pending"
+    "userApproval": "approved",
+    "approvedAt": "2026-11-28",
+    "approvedBy": "Erik"
   },
   "verification": {
     "subagent": "run7-verifier (independent subagent)",
@@ -424,7 +447,43 @@
     ]
   },
   "closeout": {
-    "status": "pending"
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-28",
+    "receipt": {
+      "by": "Erik",
+      "at": "2026-11-28",
+      "channel": "explicit session approval",
+      "scope": "Run 07 07-m4-packaging"
+    },
+    "summary": "Packaged @dsh-local-router/plugin 0.1.0 as an installable tarball (files allowlist, README, LICENSE); verified a clean-profile install (Router, tools, engine provider, /api/router routes) with saved evidence; docs cover install/verify/uninstall and disclaim a deploy. Reviewer approved REV-07-02; Erik approved.",
+    "boards": {
+      "page": "p-I-0",
+      "RT1": "LRV-0",
+      "RT2": "LY1-0",
+      "RT6": "LZT-0",
+      "RT8": "M1Q-0",
+      "R8": "M2Q-0",
+      "t1Card": "M2H-0"
+    },
+    "sync": [
+      "T1 card to Done",
+      "RT1 S1-S7 filled",
+      "R8 closeout",
+      "run.json done",
+      "p-3-0 packaging row proposed (Erik-owned)"
+    ],
+    "evidence": [
+      "packaging 4/4",
+      "suite 221/221",
+      "tarball 13 runtime entries 0 tests",
+      "clean profile 52170 probes saved"
+    ],
+    "followUps": [
+      "Router DOM capture on a clean profile",
+      "ARCHITECTURE roadmap wording for M4 deploy",
+      "tarball hash refreshed at HEAD"
+    ]
   },
   "evidence": [
     {
@@ -449,7 +508,7 @@
     }
   ],
   "notes": [
-    "Tarball provenance: evidence hash 43b32b74\u2026 was packed from 24870a5; a HEAD repack differs only in README.md (no runtime delta). Reviewer approve REV-07-02 (63079e4); Erik approval and S7 closeout remain open."
+    "Tarball provenance: HEAD (407bf3e) pack sha256 6bc9bb95\u2026; the saved evidence hash 43b32b74\u2026 was packed from 24870a5 and differs only in README.md. Runtime payload identical."
   ],
   "blockers": [],
   "incidents": [],

@@ -169,4 +169,4 @@ agent tools ────┘        │
 - **M1** domain + policy API + ledger writer; agent tools.
 - **M2** plugin host routing (model selection at step preparation) with real oMLX data.
 - **M3** Models (local+remote), Engine (local engine config), Routing, Activity pages; Settings + verification handshake.
-- **M4** Alchemy deploy path (optional), packaging, install into the desktop profile.
+- **M4** Packaging shipped in Run 07 (versioned tarball, clean-profile install, docs). An Alchemy deploy path is **not designed and not executed** in this release; `deploy/` remains a placeholder for a future decision.
