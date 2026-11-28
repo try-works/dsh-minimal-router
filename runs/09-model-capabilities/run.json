@@ -7,7 +7,7 @@
   "owner": "lead",
   "task": "T-014",
   "created": "2026-11-28",
-  "updated": "2026-11-28T04:51:51.257850+00:00",
+  "updated": "2026-11-28T05:25:01.874634+00:00",
   "goal": null,
   "paper": {
     "pageId": "p-K-0",
@@ -179,8 +179,8 @@
       ]
     }
   ],
-  "analysis": null,
-  "plan": null,
+  "analysis": "R1a (MZ5-0): adapter reconciles /v1/models + /admin/api/models at catalog refresh; capabilitiesReport exists but no route/UI reads it; Engine page/health lack capability signals; schema drift silent; load/unload not a refresh trigger; image path unproven end-to-end.",
+  "plan": "R1b: (1) expose capabilities on GET /api/router/engine + EnginePage strip, health warning when a source is false; (2) fingerprint capability keys, keep last-good, report drift; (3) invalidate adapter cache on oMLX activity load/unload and refresh catalog; (4) separate-instance image probe (text + tiny image). TDD per task in run.json phases/tasks.",
   "stateMachines": [],
   "stages": {
     "S1": {
@@ -197,22 +197,22 @@
       ]
     },
     "S2A": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
           "text": "Gap analysis",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
           "text": "Plan",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
@@ -262,7 +262,8 @@
   "evidence": [],
   "notes": [
     "Created at Ready: run page p-K-0 from p-A-0 templates; T1 card T-014 in Ready.",
-    "Overlap: Models page modality/context display landed under Run 08 post-approval (22c7b73). R-09-01 remains Engine page + health surfacing; R-09-02..04 unchanged."
+    "Overlap: Models page modality/context display landed under Run 08 post-approval (22c7b73). R-09-01 remains Engine page + health surfacing; R-09-02..04 unchanged.",
+    "Scaffolded 2026-11-28: RT1 identity filled, R1a on MZ5-0, R1c on MX8-0, R1b in run.json; status Ready, card T-014 in Ready."
   ],
   "blockers": [],
   "incidents": [],
