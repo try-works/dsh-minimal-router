@@ -261,6 +261,24 @@ export const RouterPage = () => {
     return () => globalWindow?.removeEventListener("keydown", onKeyDown)
   }, [settingsOpen])
 
+  // S1 keyboard: Cmd/Ctrl+R focuses the Router overview; 1-5 switch tabs.
+  useEffect(() => {
+    const onKeyDown = (event: { key: string; metaKey?: boolean; ctrlKey?: boolean; preventDefault?: () => void }) => {
+      if ((event.metaKey === true || event.ctrlKey === true) && (event.key === "r" || event.key === "R")) {
+        event.preventDefault?.()
+        setTab("overview")
+        return
+      }
+      if (/^[1-5]$/.test(event.key)) {
+        const entry = TABS[Number(event.key) - 1]
+        if (entry !== undefined) setTab(entry.id)
+      }
+    }
+    const globalWindow = globalThis.window
+    globalWindow?.addEventListener("keydown", onKeyDown)
+    return () => globalWindow?.removeEventListener("keydown", onKeyDown)
+  }, [])
+
   const retry = () => setRevision((value) => value + 1)
   const onClick = (event: { target: EventTarget | null }) => {
     const target = event.target as HTMLElement | null
@@ -306,6 +324,37 @@ export const RouterPage = () => {
     "div",
     { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
     h("style", null, ShellCss),
+    h(
+      "header",
+      {
+        "data-router-header": "",
+        style: {
+          display: "flex",
+          flexDirection: "column",
+          gap: "2px",
+          padding: "18px 32px 0",
+          maxWidth: "1180px",
+          margin: "0 auto",
+          width: "100%",
+          boxSizing: "border-box"
+        }
+      },
+      h(
+        "span",
+        { style: { fontFamily: "Geist Mono, monospace", fontSize: "10px", lineHeight: "14px", color: "#888888" } },
+        "DSH / Router"
+      ),
+      h(
+        "h1",
+        { style: { margin: "0", fontSize: "22px", lineHeight: "28px", fontWeight: 600, color: "#111111" } },
+        "Router"
+      ),
+      h(
+        "p",
+        { style: { margin: "0", fontSize: "12px", lineHeight: "18px", color: "#666666" } },
+        "Local models first; remote when the floor says no."
+      )
+    ),
     h(
       "nav",
       { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },

@@ -47741,6 +47741,22 @@ var RouterPage = () => {
     globalWindow?.addEventListener("keydown", onKeyDown);
     return () => globalWindow?.removeEventListener("keydown", onKeyDown);
   }, [settingsOpen]);
+  (0, import_react2.useEffect)(() => {
+    const onKeyDown = (event) => {
+      if ((event.metaKey === true || event.ctrlKey === true) && (event.key === "r" || event.key === "R")) {
+        event.preventDefault?.();
+        setTab("overview");
+        return;
+      }
+      if (/^[1-5]$/.test(event.key)) {
+        const entry = TABS[Number(event.key) - 1];
+        if (entry !== void 0) setTab(entry.id);
+      }
+    };
+    const globalWindow = globalThis.window;
+    globalWindow?.addEventListener("keydown", onKeyDown);
+    return () => globalWindow?.removeEventListener("keydown", onKeyDown);
+  }, []);
   const retry4 = () => setRevision((value3) => value3 + 1);
   const onClick = (event) => {
     const target = event.target;
@@ -47783,6 +47799,37 @@ var RouterPage = () => {
     "div",
     { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
     (0, import_react2.createElement)("style", null, ShellCss),
+    (0, import_react2.createElement)(
+      "header",
+      {
+        "data-router-header": "",
+        style: {
+          display: "flex",
+          flexDirection: "column",
+          gap: "2px",
+          padding: "18px 32px 0",
+          maxWidth: "1180px",
+          margin: "0 auto",
+          width: "100%",
+          boxSizing: "border-box"
+        }
+      },
+      (0, import_react2.createElement)(
+        "span",
+        { style: { fontFamily: "Geist Mono, monospace", fontSize: "10px", lineHeight: "14px", color: "#888888" } },
+        "DSH / Router"
+      ),
+      (0, import_react2.createElement)(
+        "h1",
+        { style: { margin: "0", fontSize: "22px", lineHeight: "28px", fontWeight: 600, color: "#111111" } },
+        "Router"
+      ),
+      (0, import_react2.createElement)(
+        "p",
+        { style: { margin: "0", fontSize: "12px", lineHeight: "18px", color: "#666666" } },
+        "Local models first; remote when the floor says no."
+      )
+    ),
     (0, import_react2.createElement)(
       "nav",
       { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },
