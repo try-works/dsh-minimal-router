@@ -26,6 +26,14 @@ test("scene: opens the scope select list and commits a choice", async () => {
   })))
 })
 
+test("scene: a policy chip opens its anchored editor", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null })
+    s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.expect(Locator.text("Edit floorTps")).toExist()
+  })))
+})
+
 test("scene: headroom and recent decisions come from the overview payload", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const overview = {

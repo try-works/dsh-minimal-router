@@ -3,7 +3,16 @@ import { UiSchema } from "@effect/ui"
 import { Schema } from "effect"
 import { PolicySchema, project, sentence, type Policy } from "../../domain/src/policy.ts"
 
-const ScopeStyle = `.router-scope-chip ui-select { display: inline-flex; }
+const ScopeStyle = `.router-edit-input {
+  flex: 1 1 auto;
+  font: inherit;
+  padding: 4px 8px;
+  border: 1px solid #DFDFDD;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #111111;
+}
+.router-scope-chip ui-select { display: inline-flex; }
 .router-scope-chip ui-select-value { text-transform: lowercase; }
 .router-scope-chip ui-select-content {
   width: 360px;
@@ -77,6 +86,10 @@ export const ScopeSelect = Html.customElement({
 
 export const OverviewMessage = UiSchema.TaggedEnum({
   CommittedScope: { scope: ScopeSchema },
+  OpenEditor: { key: Schema.String, value: Schema.String },
+  CloseEditor: {},
+  SetDraft: { value: Schema.String },
+  SaveEditor: {}
 })
 
 const OverviewViewSchema = Schema.NullOr(
@@ -102,12 +115,16 @@ const OverviewViewSchema = Schema.NullOr(
 const OverviewDef = Html.component({
   name: "Overview",
   props: Schema.Struct({ initialPolicy: PolicySchema, overview: OverviewViewSchema }),
-  model: Schema.Struct({ policy: PolicySchema, overview: OverviewViewSchema }),
+  model: Schema.Struct({
+    policy: PolicySchema,
+    overview: OverviewViewSchema,
+    editor: Schema.NullOr(Schema.Struct({ key: Schema.String, draft: Schema.String }))
+  }),
   message: OverviewMessage
 })
 
 export const Overview = OverviewDef.make({
-  init: ({ props }) => ({ policy: props.initialPolicy, overview: props.overview }),
+  init: ({ props }) => ({ policy: props.initialPolicy, overview: props.overview, editor: null }),
   update: {
     CommittedScope: ($, { scope }) => {
       const current = $.model.policy
@@ -121,6 +138,33 @@ export const Overview = OverviewDef.make({
         })
         .catch(() => {})
       return $.evolve({ policy: { ...current, subagentScope: scope, rev: current.rev + 1 } })
+    },
+    OpenEditor: ($, { key, value }) => $.evolve({ editor: { key, draft: value } }),
+    CloseEditor: ($) => $.evolve({ editor: null }),
+    SetDraft: ($, { value }) =>
+      $.model.editor === null ? $.model : $.evolve({ editor: { ...$.model.editor, draft: value } }),
+    SaveEditor: ($) => {
+      const editor = $.model.editor
+      if (editor === null) return $.model
+      const policy = $.model.policy
+      const draft = editor.draft
+      const patch =
+        editor.key === "floorTps"
+          ? { floorTps: Number(draft) }
+          : editor.key === "mainScope"
+            ? { mainScope: draft }
+            : editor.key === "mainModel"
+              ? { mainModel: draft }
+              : {}
+      void globalThis
+        .fetch("/api/router/policy", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ expectedRev: policy.rev, patch })
+        })
+        .catch(() => {})
+      return $.evolve({ policy: { ...policy, ...(patch as Partial<typeof policy>), rev: policy.rev + 1 }, editor: null })
     }
   },
   view: (h, model) => {
@@ -153,10 +197,17 @@ export const Overview = OverviewDef.make({
           ...parts.map((fragment) => {
             if (fragment.kind === "text") return h.span(fragment.text)
             if (!fragment.editable) {
-              return h.span.class("router-chip").style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
-                fragment.text,
-                h.span.style({ fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾")
-              )
+              // Every chip maps to one policy key; clicking opens its editor.
+              return h.button
+                .class("router-chip")
+                .attr("type", "button")
+                .attr("aria-label", "Edit " + fragment.key)
+                .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap", cursor: "pointer" })
+                .on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }))
+                .children(
+                  fragment.text,
+                  h.span.style({ fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾")
+                )
             }
             return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
               ScopeSelect(h)
@@ -190,6 +241,39 @@ export const Overview = OverviewDef.make({
           })
         )
       ),
+      model.editor === null
+        ? null
+        : h.div
+            .style({
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              margin: "0 0 18px",
+              padding: "10px 12px",
+              border: "1px solid #E3E3E1",
+              borderRadius: "8px",
+              maxWidth: "840px",
+              fontFamily: "Geist Mono, monospace",
+              fontSize: "12px"
+            })
+            .children(
+              h.span.children("Edit " + model.editor.key),
+              h.input
+                .class("router-edit-input")
+                .attr("aria-label", "Edit " + model.editor.key)
+                .value(model.editor.draft)
+                .on("input", ({ value }) => OverviewMessage.SetDraft({ value: String(value ?? "") })),
+              h.button
+                .style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#111111", color: "#FFFFFF", cursor: "pointer" })
+                .attr("type", "button")
+                .on("click", OverviewMessage.SaveEditor())
+                .children("Save"),
+              h.button
+                .style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#FFFFFF", color: "#111111", cursor: "pointer" })
+                .attr("type", "button")
+                .on("click", OverviewMessage.CloseEditor())
+                .children("Cancel")
+            ),
       h.div.style({ borderTop: "1px solid #E3E3E1", margin: "28px 0 18px" }).children(),
       h.p.style({ fontSize: "13px", lineHeight: "21px", color: "#555555", margin: "0 0 22px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
       h.div.style({ display: "flex", alignItems: "center", gap: "16px", margin: "0 0 8px", maxWidth: "840px" }).children(
