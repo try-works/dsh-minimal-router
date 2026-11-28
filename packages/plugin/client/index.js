@@ -46837,6 +46837,8 @@ var PageCss = `
 .router-record { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; background: ${PANEL}; border: 1px solid ${HAIRLINE}; }
 .router-record-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: ${MONO}; font-size: 9px; line-height: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: ${FAINT}; }
 .router-record-body { font-family: ${MONO}; font-size: 9.5px; line-height: 14px; color: #333333; overflow-wrap: anywhere; }
+.router-record-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 3px 0; border-top: 1px solid ${HAIRLINE}; }
+.router-record-label { color: ${FAINT}; text-transform: uppercase; letter-spacing: 0.06em; }
 .router-pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .router-pager-text { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: #777777; }
 .router-pager-buttons { display: inline-flex; align-items: center; gap: 12px; }

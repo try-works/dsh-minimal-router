@@ -5,7 +5,8 @@
 - Commit reviewed: `fd9c253` (working tree clean, `git status --porcelain` empty)
 - Date: 2026-11-28
 - Re-audited: **2026-11-28, post-repair at `2d609f1`** — see [Re-audit after repairs](#re-audit-after-repairs-head-2d609f1).
-- Re-audited again: **2026-11-28, `026a01e` + capture set `149bc53`/`c1c3035`** — see [Third pass](#third-pass-after-026a01e-and-the-capture-set-head-c1c3035). Verdict remains **REVISE**: one live UI defect plus capture completion.
+- Re-audited again: **2026-11-28, `026a01e` + capture set `149bc53`/`c1c3035`** — see [Third pass](#third-pass-after-026a01e-and-the-capture-set-head-c1c3035).
+- Final: **2026-11-28, HEAD `49f394d`** — see [Fifth pass — final verdict](#fifth-pass--final-verdict-head-49f394d). **APPROVE**, with P2 follow-ups listed as non-blocking.
 
 ## Verdict: **REVISE**
 
@@ -527,4 +528,66 @@ round; do not rewrite it.
 **Condition for APPROVE from the review side:** the two capture families exist
 (populated Routing/Activity at 1440; Settings at 1440, 390 optional) and no new
 live defect appears in them. Erik's approval still gates Done.
+
+
+---
+
+## Fifth pass — final verdict (HEAD `49f394d`)
+
+Re-audit by `run8-reviewer-d` of commits `1e997c1` (S5 Settings 1440), `40ae099`
+(Settings 390 reflow + populated Routing/Activity), `49f394d` (record). Tree clean;
+233/233 tests and `tsc -p tsconfig.json` still clean as of the previous pass.
+
+### Verdict: **APPROVE**
+
+All ten captures were inspected with read_image and every S1–S5 acceptance region is
+now evidenced live, at both widths where the item needs it.
+
+| Spec | Capture evidence (live instance 52193/52187, real DSH shell) | Verdict |
+| --- | --- | --- |
+| **S1 Overview** | `overview-1440/390`: breadcrumb "DSH / Router", title + subtitle, tabs, healthy, LIVE, four chips now readable ("local and remote models", "remote models only", "30 tps", "deepseek-v4-pro"), floor bar "30 TPS FLOOR", "0 of 3 slots used · engine max 8", "No calls yet". | **PASS** |
+| **S2 Models** | `models-1440/390`: KPI row, pressure strip (PRESSURE OK · HEADROOM 93% · ACTIVE/WAITING · ENGINE MAX 8), table with the Ttft column, detail panel; 390 collapses to KPI 2×2 + mobile rows + detail below. | **PASS** |
+| **S3 Routing** | `routing-1440/390` **populated** (3 ledger rows): current decision "Remote · deepseek-flash · 38 tps pool" with APPLIED, five-step stepper, decision order with all five gates and sources policy/adapter/adapter/derived/router, "Escapes · 3 of 3 · 100%", Ceiling "pool · 3 slots", five contract context bands, Concurrency ceiling, "Contract limits" (Concurrent 8 · Memory guard 228 GB · Floor 30 tps). `Pinned` is below the 900 px fold at 1440 (covered by the scene test, not by a capture). | **PASS** |
+| **S4 Activity** | `activity-1440/390` **populated** (3 rows): filters (Last 24 h / All decisions / All gates), "3 rows" + csv, KPIs (Requests 3 · Remote 100% · Tokens 0 · P50 decode — · Evictions —), ledger table with one deferred row, joined record with Queue/Prefill/Decode/Outcome/oMLX join missing. | **PASS** |
+| **S5 Settings** | `settings-router-1440/390`: real DSH Settings dialog, Router section: Endpoint editable, "Ledger directory (stored only)" disabled, Poll interval 2, "Advisory (stored only)" disabled, Save/Reset, Policy (read-only) summary, Open Overview. | **PASS** |
+
+Functional correctness is backed by the earlier live probes in this report (ETag/304,
+10 s cache, settings If-Match 409/400, pollSeconds rescheduling, `atFloor` from the
+context rule, ceiling slots, `view.staleAt == evidence.staleAt`) and by 233/233 tests.
+
+### Non-blocking follow-ups (P2, to fix and record, not to hold Done)
+
+1. **Joined-record rows have no label/value separation** — visible in
+   `activity-1440.png`: "Queuescope · remote", "Prefillnot captured",
+   "Decode18 ms · deepseek-flash", "Outcomeapplied", "oMLX joinjoin missing", and
+   "OPEN DECISION →" stacks over three lines. Cause: the markup emits
+   `.router-record-row` / `.router-record-label`
+   (`EvidencePages.ts:1186-1187`) but the stylesheet defines only
+   `.router-record`, `-head`, `-body` (`EvidencePages.ts:138-140`). The five
+   fields render, so the acceptance item is met; the pairing is not legible. Fix:
+   `display:flex; align-items:baseline; justify-content:space-between; gap:12px` on
+   the row, a muted uppercase label, and `flex-wrap:wrap` on the head. Worth doing
+   before canonical promotion (p-2-0/p-4-0) and/or explaining on R7c.
+2. Contract-driven routing branches, badge STALE branch and the 10 s cache window
+   are still untested (fixtures carry no `contextBuckets`/`ceiling`/`escapes`).
+3. The "409 conflict note" scene test is a prop-render test, not the conflict flow
+   (rename it or mock `fetch` in `SaveEditor`).
+4. Slots are not clamped by `engineMax`; "0 of N slots used" reads as measured when
+   telemetry is absent.
+5. `headroomCeiling` is ported into `evidence.js` without a parity test against
+   `policy-rules.ts`.
+6. S4 copy/limits: "Decode" is decision latency, the oMLX join can never link,
+   `nextCursor` is always null, Models page does not read its contract fields.
+7. Context bands count `(min, max]` so 0-token rows land in no band ("—" beside
+   3 decisions) — label it "context reported" or switch to `[min, max)`.
+8. Bookkeeping: `run.json` requirements still list `planned:` capture paths that do
+   not match the committed filenames; cite `149bc53`/`40ae099` (not `4ef5b0e`,
+   which is not an object in this repo).
+
+### R6b note
+
+Record this pass as its own row (reviewer `run8-reviewer-d`, commit `49f394d`,
+verdict **APPROVE**, follow-ups above). Approval covers the review only — Erik's
+explicit approval is still required before the run moves to Done, and the P2 list
+should be written into S5 follow-ups rather than parked silently.
 
