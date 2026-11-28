@@ -1,25 +1,28 @@
 # Run 11 — independent review (audit completeness)
 
-**Verdict after re-audit of repair commit `042e0bf`: REVISE (narrow) — one blocker.**
-REV-11-01's five corrections are applied and verified; the remaining blocker is that **three P1 findings are
-still not traced to a follow-up task** (F-02, F-03, ui-sdk #3), one of them a regression introduced by the
-repair itself (ui-sdk #3 left task A). Everything else I raised is either fixed or recorded as a bounded
-erratum. Detail: §8.
+**FINAL VERDICT after re-audit of repair commits `042e0bf` + `0c13470`: APPROVE.**
+
+All 27 P1 findings are now traced to a follow-up task (`0c13470`), the severity split is `2/27/52/20` in
+`FINDINGS.md` and `run.json`, task G is P1 with its type/column items explicitly blocked on the recorded
+open decision, and the evidence errata are recorded. The round-2 blocker (B-11-02) is closed; four
+non-blocking residuals remain on record (§8.3). APPROVE here means the audit deliverable is complete and
+reviewable — it is **not** Erik approval, and the run still needs Erik's explicit sign-off before Done.
 
 - Reviewer: `run11-reviewer` (independent of the three auditors and of the lead).
-- Round 1: commit `9510238` → REVISE (REV-11-01, five findings, 152-line record below).
-- Round 2: commit `042e0bf` → this re-audit (REV-11-02).
-- Scope: the four audit reports, `FINDINGS.md`, `run.json`, the 28 captures and the repair diff.
+- Round 1: commit `9510238` → REVISE (REV-11-01, five findings; full record in §1–§6).
+- Round 2: commit `042e0bf` → REVISE (REV-11-02, one blocker: F-02/F-03/ui-sdk #3 untraced).
+- Round 3: commit `0c13470` → **APPROVE** (REV-11-03, blocker closed; §8).
+- Scope: the four audit reports, `FINDINGS.md`, `run.json`, the captures and the repair diffs.
   Read-only: no code, test, report or canonical page was modified by this review; only this file changed.
 
 ---
 
-## 0. Round-2 summary (what the repair changed, verified)
+## 0. Round 2–3 summary (what the repairs changed, verified)
 
 | REV-11-01 item | Claimed repair | Verified |
 |---|---|---|
 | RF-11-01 severity split wrong | 2/27/52/20 in FINDINGS + run.json | **FIXED** — FINDINGS.md:6 and `run.json.findings` now read 52/20, matching the mechanical parse (2+27+52+20 = 101) |
-| RF-11-02 P1s untraced | F-15/F-31→B, F-28→E, F-29/F-35→A+H, V-27–V-36→G | **PARTIAL** — all five named IDs now traced, but F-02, F-03 and ui-sdk #3 remain untraced (§8 blocker) |
+| RF-11-02 P1s untraced | F-15/F-31→B, F-28→E, F-29/F-35→A+H, V-27–V-36→G (round 2); F-02→B, F-03→H, ui-sdk #3→A (round 3, `0c13470`) | **FIXED** — all 27 P1 findings now cite a task (verified by parse at `0c13470`); see §8.2 |
 | RF-11-03 visual P1s downgraded | G relabelled P1, V-06–V-23 explicit | **FIXED** — G is P1 and names V-07/V-08/V-14/V-15/V-16/V-20 in the row |
 | RF-11-04 canonical conflict | "Open decision required" block, C blocked | **FIXED as a record** — block present (FINDINGS.md:36-41), C row marked blocked; Erik's ruling still needed before C/G type work |
 | RF-11-05 evidence imprecision | "Reviewer corrections" block | **RECORDED, not fixed in the reports** — FINDINGS.md:56-63 states the corrected facts, but `visual-audit.md` V-08/V-20 and `code-audit.md` F-15 still carry the original wording (erratum, not correction) |
@@ -118,7 +121,7 @@ in the affected findings, then a single frame/type target in the tasks.
 
 ## 4. Required corrections before APPROVE (bounded)
 
-*(Round-1 list. Status at `042e0bf`: items 1, 3, 4 and 5 are closed or recorded; item 2 is partial — see §8.2.)*
+*(Round-1 list. Status after `0c13470`: all five items are closed or recorded — item 2 closed in round 3. See §8.)*
 
 1. Fix the severity split in `FINDINGS.md` and `run.json` (RF-11-01).
 2. Extend the task table to trace F-02, F-14, F-15, F-27, F-28, F-29, F-35 and V-27–V-36; correct task B's
@@ -153,26 +156,40 @@ Nothing here invalidates an audit conclusion; no re-run of the audits is require
 
 ## 7. Register entries (for `run.json.reviewRegister` / R6b — lead to write)
 
-Round 1 (REV-11-01) is already recorded by the lead in `042e0bf`. Round 2 entry:
+Round 1 (REV-11-01) is recorded by the lead in `042e0bf`. Rounds 2 and 3:
 
 ```json
-{
-  "id": "REV-11-02",
-  "reviewer": "run11-reviewer",
-  "scope": "re-audit of repair commit 042e0bf (audit completeness and traceability)",
-  "verdict": "revise",
-  "commit": "042e0bf",
-  "date": "2026-11-28",
-  "findings": ["RF-11-02 residual: F-02, F-03, ui-sdk #3 still untraced; ui-sdk #3 dropped from task A"],
-  "blockers": 1,
-  "notes": "Counts, task-G severity, open decision and erratum verified; one coverage blocker remains."
-}
+[
+  {
+    "id": "REV-11-02",
+    "reviewer": "run11-reviewer",
+    "scope": "re-audit of repair commit 042e0bf (audit completeness and traceability)",
+    "verdict": "revise",
+    "commit": "042e0bf",
+    "date": "2026-11-28",
+    "findings": ["RF-11-02 residual: F-02, F-03, ui-sdk #3 untraced; ui-sdk #3 dropped from task A"],
+    "blockers": 1,
+    "notes": "Counts, task-G severity, open decision and erratum verified; one coverage blocker remained."
+  },
+  {
+    "id": "REV-11-03",
+    "reviewer": "run11-reviewer",
+    "scope": "final re-audit of repair commit 0c13470 (citation coverage)",
+    "verdict": "approve",
+    "commit": "0c13470",
+    "date": "2026-11-28",
+    "findings": [],
+    "blockers": 0,
+    "notes": "All 27 P1s traced (F-02→B, F-03→H, ui-sdk #3→A); G blocked-part marked. APPROVE is reviewer sign-off only — run stays in Review until Erik approves."
+  }
+]
 ```
 
-## 8. Re-audit (REV-11-02) — repair verification
+## 8. Re-audit (REV-11-02/03) — repair verification
 
-Verified against commit `042e0bf` (`git show --stat`: FINDINGS.md, run.json, review.md, review-brief.md;
-no report bodies, no code, no tests touched).
+Round 3 verified at commit `0c13470` (`git show --stat`: FINDINGS.md + review.md only; no report, code
+or test changed; the tree was clean when checked, so the lead's "commit pending" had in fact already landed).
+Only this review file changes in round 3.
 
 ### 8.1 Fixed and closed
 
@@ -189,27 +206,28 @@ no report bodies, no code, no tests touched).
 - Newly traced and correct: F-14→B, F-16→B, F-24→H, F-27→A, F-28→E+H, F-29→A+H, F-35→A+H, F-15→B,
   V-28→C+G, V-24→G, V-27/V-29–V-36→G.
 
-### 8.2 Remaining blocker (the reason for REVISE, not APPROVE)
+### 8.2 Blocker B-11-02 — opened in round 2, CLOSED in round 3 (`0c13470`)
 
-**B-11-02 — three P1 findings still have no follow-up task.**
-
-| Finding | Sev | Where it is now | Why it still matters |
+| Finding | Sev | Round-2 state | Round-3 state (verified) |
 |---|---|---|---|
-| **F-02** advisory chip opens the floor editor and saves an empty patch | P1 | bullet in "Notable individual findings" only; **no task cites it** | This was in my RF-11-02 table (flagged) and is still untraced after the repair |
-| **F-03** `overview` prop is a seed copied in `init`, not named `initial*` | P1 | **not present in FINDINGS.md at all** | Untraced since round 1; my round-1 list under-enumerated it — owning that here. It belongs in H (typed boundary/prop contract) |
-| **ui-sdk #3** `valuechange` commit is optimistic and silent (no rollback/409 reload) | P1/HIGH | **removed from task A** by this repair; only the headline says "ui-sdk #3" | Regression: round 1's task A covered it (`code-audit F-01/F-08/F-24; ui-sdk #3`). Task A is the natural home; restoring the citation is one edit |
+| **F-02** advisory chip opens the floor editor and saves an empty patch | P1 | bullet in "Notable individual findings" only; no task | **task B** cites it: "F-02 (advisory chip saves empty patch)" |
+| **F-03** `overview` prop is a seed copied in `init`, not named `initial*` | P1 | not present in FINDINGS.md at all | **task H** cites it: "F-03 (overview prop not initial*)" |
+| **ui-sdk #3** `valuechange` commit is optimistic and silent (no rollback/409 reload) | P1/HIGH | dropped from task A (regression) | **task A** cites it again: "ui-sdk #3 (optimistic silent valuechange)" |
 
-This directly contradicts the repair message's "all previously unmapped P1s now appear in task coverage"
-and `run.json` acceptance #5 ("every finding … a proposed follow-up task"). The fix is three citations,
-not a re-audit: F-02→B (editor/handler wiring) or A, F-03→H, ui-sdk #3→A.
+Verified at HEAD `0c13470` ("docs(run11): trace remaining P1 findings to follow-up tasks" — FINDINGS.md +
+review.md only; no report, code or test changed). Coverage re-parsed from the four reports against the eight
+task rows: **27 of 27 P1s cited** (F-01 A, F-02 B, F-03 H, F-08 A, F-14 B, F-15 B, F-24 H, F-27 A,
+F-28 E+H, F-29 A+H, F-35 A+H, F-39 B; ui-sdk #1 D, #2 D, #3 A; tokens #1–#4 C; V-03 D+E, V-04 D+E,
+V-07/V-08/V-14/V-15/V-16/V-20/V-24 G, V-28 C+G). The citations are in `0c13470`, not pending;
+`run.json` and the report bodies were untouched, as stated.
 
 ### 8.3 Non-blocking residuals (record, don't hold Review)
 
 1. **Task A scope vs citations.** A's prose ("move policy writes into Commands …") does not describe
    F-27 (DOM scrape) or F-35 (host-shell navigation), both now cited under A and H. Either widen A's prose
    or leave those two to H only — otherwise A walks into two different refactors.
-2. **"Part of G blocked" is asserted, not marked.** The section title says "blocks C and part of G"; only C's
-   row says blocked. Add the same marker to G's V-07/V-08/V-14 items (they depend on the column/type ruling).
+2. **"Part of G blocked" — closed in `0c13470`.** G's row now reads "type/column values blocked by the
+   decision below", matching the section title. (No longer a residual.)
 3. **Reports keep the old wording.** V-08 still says "No content max-width: inner column 1072" and V-20 still
    cites the run-08 capture as the proof; F-15 still says "no data attribute at all". An erratum in FINDINGS
    is a defensible way to preserve the auditors' artifacts, but add a one-line "see FINDINGS.md §Reviewer
@@ -219,17 +237,19 @@ not a re-audit: F-02→B (editor/handler wiring) or A, F-03→H, ui-sdk #3→A.
    open question), `AGENTS.md`/WORKFLOW require it on **R9** with a board capture under
    `docs/assets/runs/11-frontend-audit/decisions/` and shown in session — that directory does not exist.
    As a recorded open item for a later run this is fine; as a decision request it is incomplete.
-5. **Acceptance #5 read literally** would need a follow-up task for all 101 findings. The current grouping
-   covers all P1s except the three above; for P2/P3 either accept grouped tasks explicitly or record a
-   written DoD waiver (AGENTS: waivers must be written) rather than leaving #5 ambiguous.
+5. **Acceptance #5 read literally** would need a follow-up task for all 101 findings. All P1s are now
+   covered; for P2/P3, either accept grouped tasks explicitly or record a written DoD waiver (AGENTS:
+   waivers must be written) rather than leaving #5 ambiguous. Not a Review blocker; settle at closeout.
 
-### 8.4 Round-2 method
+### 8.4 Method (rounds 2–3)
 
-- Read `042e0bf` (stat + run.json diff), the full repaired `FINDINGS.md`, and re-ran the coverage parse:
-  for every P1 in the four reports, check that at least one task row cites it (ranges included). Result:
-  24 of 27 P1s traced; F-02, F-03, ui-sdk #3 not.
-- Re-checked the two report bodies for the erratum claims (they are unchanged — see 8.3.3).
-- Re-verified the severity parse and the counts after the edit (no drift).
-- No re-measurement of visual claims was needed: the repair changed no evidence, only the synthesis.
+- Round 2: read `042e0bf` (stat + run.json diff) and the full `FINDINGS.md`; parsed every P1 in the four
+  reports against the task rows → 24 of 27 traced (F-02, F-03, ui-sdk #3 missing) → REVISE.
+- Round 3: read `0c13470` (stat + task rows) and re-ran the same parse → **27 of 27 traced**; confirmed G's
+  blocked marker; confirmed the working tree is clean, so the three citations are committed, not pending;
+  confirmed no report/code/test changed between rounds.
+- Re-verified the severity parse after the edits (no drift: 2/27/52/20 = 101).
+- No re-measurement of visual claims was needed: the repairs changed only the synthesis, never the evidence.
 
-**Round-2 verdict: REVISE — close B-11-02 (three citations) and this review becomes APPROVE.**
+**Round-3 verdict: APPROVE (reviewer sign-off). Blocker B-11-02 closed; four non-blocking residuals in
+§8.3 stay on record. Erik's explicit approval is still required before the run goes to Done.**

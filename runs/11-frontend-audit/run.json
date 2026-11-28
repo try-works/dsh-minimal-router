@@ -97,18 +97,24 @@
       ]
     },
     "S6": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
-          "text": "Independent review of audit completeness",
-          "status": "pending"
+          "text": "Independent review APPROVE at 0c13470 (27/27 P1 traced)",
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Erik approval of the audit deliverable",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "requirements": [
@@ -287,12 +293,12 @@
   },
   "reviews": [
     {
-      "id": "REV-11-01",
+      "id": "REV-11-03",
       "reviewer": "run11-reviewer",
-      "scope": "audit completeness and traceability",
-      "verdict": "revise",
+      "scope": "audit completeness after corrections",
+      "verdict": "approve",
       "date": "2026-11-28",
-      "commit": "9510238"
+      "commit": "0c13470"
     }
   ],
   "reviewRegister": [
@@ -303,19 +309,39 @@
       "verdict": "revise",
       "commit": "9510238",
       "findings": [
-        "severity split wrong (P2 58/P3 14)",
-        "7 P1 findings without follow-up task",
-        "visual P1s downgraded in task G",
-        "unresolved canonical type/column conflict",
-        "evidence imprecision in V-08/V-20/F-15"
+        "severity split",
+        "unmapped P1s",
+        "G downgraded",
+        "canonical conflict",
+        "evidence imprecision"
       ],
       "repairs": [
-        "FINDINGS counts corrected to 2/27/52/20",
-        "tasks A/B/C/D/E/G/H now cite the previously unmapped P1s (F-15,F-28,F-29,F-35,V-27..V-36)",
-        "task G marked P1 with explicit V-06..V-23 list",
-        "open decision block added for p-2-0 19/24+752 vs canonical doc 14/20+1180",
-        "reviewer corrections section fixes V-08/V-20/F-15/built-bundle/JPEG-byte wording"
+        "FINDINGS counts 2/27/52/20; tasks A\u2013H cite P1s; G P1; decision block; errata"
       ]
+    },
+    {
+      "id": "REV-11-02",
+      "reviewer": "run11-reviewer",
+      "scope": "re-audit corrections",
+      "verdict": "revise",
+      "commit": "042e0bf",
+      "findings": [
+        "F-02, F-03, ui-sdk #3 untraced"
+      ],
+      "repairs": [
+        "citations added: F-02\u2192B, F-03\u2192H, ui-sdk #3\u2192A"
+      ]
+    },
+    {
+      "id": "REV-11-03",
+      "reviewer": "run11-reviewer",
+      "scope": "final audit review",
+      "verdict": "approve",
+      "commit": "0c13470",
+      "findings": [
+        "27/27 P1 traced; counts stable; no code/report drift"
+      ],
+      "repairs": []
     }
   ],
   "evidence": [
@@ -341,9 +367,10 @@
     }
   ],
   "notes": [
-    "Scaffolded 2026-11-28 from Erik's request: subagent-led frontend audit (Effect UI, UI SDK, tokens, design system), code + visual."
+    "Scaffolded 2026-11-28 from Erik's request: subagent-led frontend audit (Effect UI, UI SDK, tokens, design system), code + visual.",
+    "Reviewer APPROVE at 0c13470 (REV-11-03). Four non-blocking residuals recorded in review.md \u00a78.3; canonical type/column decision still needs Erik."
   ],
-  "updated": "2026-11-28T07:50:19.115235+00:00",
+  "updated": "2026-11-28T07:53:47.169719+00:00",
   "analysis": "R1a: frontend surface = packages/ui/src/{Overview,EvidencePages}.ts, packages/plugin/client/{index,RouterPage,mount,keys}.ts, styles inline in components + ScopeStyle; UI SDK bridged via Html.customElement (ScopeSelect/ModelSelect, select import in client entry); tests = Overview.scene.test, Overview.test (Story), EvidencePages.scene.test/.test, mount.test, keys.test. Tokens live on Paper p-4-0; components mostly hardcode hex/rem values. Canonical screens p-2-0 D1\u2013D5; run 05/08 captures exist for comparison.",
   "plan": "R1b: three independent subagents in parallel \u2014 code-auditor (Effect UI patterns/tests), ui-sdk-auditor (primitive inventory + hand-built replacements), visual-auditor (1440/390 captures + computed styles vs p-2-0/p-4-0). Token inventory folded into ui-sdk-auditor report plus lead synthesis. Lead merges into FINDINGS.md with severity + proposed follow-up cards; no code changes in this run.",
   "findings": {
@@ -373,5 +400,12 @@
       "artifact": "visual-audit.md",
       "result": "36 findings + 28 captures"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "run11-reviewer",
+    "verdict": "approved",
+    "userApproval": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  }
 }
