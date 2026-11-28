@@ -23,6 +23,17 @@ const GATE_DESCRIPTIONS = {
   fallback: "remote route, pin, or queue"
 }
 const GATE_SOURCES = { scope: "policy", residency: "adapter", headroom: "adapter", floor: "derived", fallback: "router" }
+const medianContextTokens = (rows) => {
+  const tokens = rows
+    .slice(0, 100)
+    .map((row) => (Number.isFinite(row.contextTokens) ? row.contextTokens : 0))
+    .sort((a, b) => a - b)
+  return tokens.length === 0 ? 0 : tokens[Math.floor(tokens.length / 2)]
+}
+
+/** Port of packages/domain/src/policy-rules.ts headroomCeiling (longer context, fewer slots). */
+const headroomCeiling = (contextTokens) => (contextTokens <= 32_000 ? 3 : contextTokens <= 128_000 ? 2 : 1)
+
 const CONTEXT_BUCKETS = [
   { label: "≤8k", min: 0, max: 8_192 },
   { label: "≤32k", min: 8_192, max: 32_768 },
@@ -254,14 +265,12 @@ export function createEvidenceAdapter(options = {}) {
       .map((row) => (Number.isFinite(row.contextTokens) ? row.contextTokens : 0))
       .sort((a, b) => a - b)
     const ctxTokens = tokens.length === 0 ? 0 : tokens[Math.floor(tokens.length / 2)]
-    const ctxBucket = ctxTokens <= 8000 ? "≤8k" : ctxTokens <= 32000 ? "8k–32k" : ">32k"
+    const ctxBucket = (CONTEXT_BUCKETS.find((bucket) => ctxTokens <= bucket.max) ?? CONTEXT_BUCKETS[CONTEXT_BUCKETS.length - 1]).label
     const used = snapshot === null ? null : snapshot.activity.activeRequests
     const floorTps = policy.floorTps
-    const observedTps = snapshot === null ? null : snapshot.observedTps
     const engineMax = snapshot !== null && Number.isFinite(snapshot.engineMax) ? snapshot.engineMax : null
-    const ceiling =
-      observedTps === null || !(floorTps > 0) ? null : Math.max(0, Math.floor(observedTps / floorTps))
-    const atFloor = ceiling === null ? null : engineMax === null ? ceiling : Math.min(engineMax, ceiling)
+    // Slots come from the context rule, not from observed throughput.
+    const atFloor = headroomCeiling(ctxTokens)
     return {
       policy,
       floorTps,
@@ -404,7 +413,10 @@ export function createEvidenceAdapter(options = {}) {
               model: model.telemetry.snapshot.preferredModel,
               observedTps: model.telemetry.snapshot.observedTps,
               active: model.telemetry.snapshot.activity.activeRequests,
-              waiting: model.telemetry.snapshot.activity.waitingRequests
+              waiting: model.telemetry.snapshot.activity.waitingRequests,
+              slots: headroomCeiling(medianContextTokens(rows)),
+              contextBucket: (CONTEXT_BUCKETS.find((bucket) => medianContextTokens(rows) <= bucket.max) ??
+                CONTEXT_BUCKETS[CONTEXT_BUCKETS.length - 1]).label
             },
       contextBuckets: CONTEXT_BUCKETS.map((bucket) => ({
         label: bucket.label,

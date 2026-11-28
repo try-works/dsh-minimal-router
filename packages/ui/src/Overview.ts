@@ -108,7 +108,8 @@ const OverviewViewSchema = Schema.NullOr(
         model: Schema.String
       })
     ),
-    staleAt: Schema.NullOr(Schema.String)
+    staleAt: Schema.NullOr(Schema.String),
+    fetchedAt: Schema.optional(Schema.NullOr(Schema.String))
   })
 )
 
@@ -203,6 +204,13 @@ export const Overview = OverviewDef.make({
     const overview = model.overview
     const headroom = overview === null ? null : overview.headroom
     const recent = overview === null ? [] : overview.recent
+    // staleAt is a freshness deadline: data is stale only once fetchedAt is past it.
+    const stale =
+      overview !== null &&
+      overview.staleAt !== null &&
+      overview.fetchedAt !== null &&
+      overview.fetchedAt !== undefined &&
+      Date.parse(overview.fetchedAt) > Date.parse(overview.staleAt)
     return h.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
       h.el("style").children(ScopeStyle),
       h.div
@@ -215,7 +223,7 @@ export const Overview = OverviewDef.make({
           fontSize: "10px",
           color: "#888888"
         })
-        .children(overview !== null && overview.staleAt !== null ? "STALE · showing last known" : "LIVE"),
+        .children(stale ? "STALE · showing last known" : "LIVE"),
       ...[...statements.values()].map((parts) =>
         h.div.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
           ...parts.map((fragment) => {

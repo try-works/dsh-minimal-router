@@ -45953,7 +45953,8 @@ var OverviewViewSchema = Schema_exports.NullOr(
         model: Schema_exports.String
       })
     ),
-    staleAt: Schema_exports.NullOr(Schema_exports.String)
+    staleAt: Schema_exports.NullOr(Schema_exports.String),
+    fetchedAt: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String))
   })
 );
 var OverviewDef = Html_exports.component({
@@ -46031,6 +46032,7 @@ var Overview = OverviewDef.make({
     const overview = model.overview;
     const headroom = overview === null ? null : overview.headroom;
     const recent = overview === null ? [] : overview.recent;
+    const stale = overview !== null && overview.staleAt !== null && overview.fetchedAt !== null && overview.fetchedAt !== void 0 && Date.parse(overview.fetchedAt) > Date.parse(overview.staleAt);
     return h3.div.class("router-overview").style({ position: "relative", background: "#FFFFFF", color: "#111111", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "Geist, Inter, sans-serif" }).children(
       h3.el("style").children(ScopeStyle),
       h3.div.style({
@@ -46041,7 +46043,7 @@ var Overview = OverviewDef.make({
         fontFamily: "Geist Mono, monospace",
         fontSize: "10px",
         color: "#888888"
-      }).children(overview !== null && overview.staleAt !== null ? "STALE \xB7 showing last known" : "LIVE"),
+      }).children(stale ? "STALE \xB7 showing last known" : "LIVE"),
       ...[...statements.values()].map(
         (parts2) => h3.div.class("router-statement").style({ fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
           ...parts2.map((fragment) => {
@@ -46449,7 +46451,9 @@ var RoutingViewSchema = Schema_exports.Struct({
         model: Schema_exports.NullOr(Schema_exports.String),
         observedTps: Schema_exports.NullOr(Schema_exports.Number),
         active: Schema_exports.Number,
-        waiting: Schema_exports.Number
+        waiting: Schema_exports.Number,
+        slots: Schema_exports.optional(Schema_exports.Number),
+        contextBucket: Schema_exports.optional(Schema_exports.String)
       })
     )
   ),
@@ -47357,13 +47361,11 @@ var RoutingPage = Html_exports.component({
     const currentIndex = current?.gate === null || current?.gate === void 0 ? -1 : GATE_ORDER.indexOf(current.gate);
     const observed = current !== null && snapshot2 !== null && current.decision === "local" && snapshot2.observedTps !== null ? `${Math.round(snapshot2.observedTps)} tps` : snapshot2?.observedTps !== null && snapshot2 !== null ? `${Math.round(snapshot2.observedTps ?? 0)} tps pool` : "\u2014";
     const bands = bandRates(rows);
+    const contractBuckets = payload.view.contextBuckets ?? [];
+    const contractEscapes = payload.view.escapes ?? [];
+    const ceilingSlots = payload.view.ceiling?.slots ?? null;
     const pinned = snapshot2 === null ? [] : snapshot2.models.filter((model) => model.pinned);
-    const escapes = [
-      ["no headroom", counts.find((entry) => entry.gate === "headroom")?.count ?? 0],
-      ["below floor", counts.find((entry) => entry.gate === "floor")?.count ?? 0],
-      ["scope \xB7 remote", counts.find((entry) => entry.gate === "scope")?.count ?? 0],
-      ["evicted, retried", 0]
-    ];
+    const escapes = contractEscapes.length === 0 ? counts.map((entry) => [GATE_COPY[entry.gate]?.name ?? entry.gate, entry.count]) : contractEscapes.map((entry) => [GATE_COPY[entry.gate]?.name ?? entry.gate, entry.count]);
     const active2 = snapshot2?.activity.activeRequests ?? 0;
     const waiting = snapshot2?.activity.waitingRequests ?? 0;
     const used = snapshot2?.activity.memoryUsedBytes ?? 0;
@@ -47435,11 +47437,18 @@ var RoutingPage = Html_exports.component({
             h3.div.class("router-card-head").children(
               h3.span.class("router-card-label").children("Ceiling"),
               h3.span.class("router-card-meta").children(
-                snapshot2 === null ? "\u2014" : `${snapshot2.preferredModel ?? "pool"} \xB7 0\u2013${Math.round((snapshot2.observedTps ?? 0) * 1.6)} tps`
+                snapshot2 === null ? "\u2014" : ceilingSlots === null ? `${snapshot2.preferredModel ?? "pool"} \xB7 slots \u2014` : `${snapshot2.preferredModel ?? "pool"} \xB7 ${ceilingSlots} slots`
               )
             ),
             h3.div.class("router-panel-label").children("Context bands"),
-            ...bands.map(
+            ...contractBuckets.length > 0 ? contractBuckets.map(
+              (bucket) => h3.div.class("router-panel-row").children(
+                h3.span.children(bucket.label),
+                h3.span.class("router-panel-value").children(
+                  bucket.admitted === 0 ? "\u2014" : `${bucket.admitted} decisions`
+                )
+              )
+            ) : bands.map(
               (band2) => h3.div.class("router-panel-row").children(
                 h3.span.children(band2.label),
                 h3.span.class("router-panel-value").children(
@@ -47588,7 +47597,8 @@ var ActivityPage = Html_exports.component({
   },
   view: (h3, model) => {
     const { payload } = h3.props;
-    const rows = filterActivityRows(payload.evidence.ledger.rows, model, payload.evidence.fetchedAt);
+    const sourceRows = payload.view.rows ?? payload.evidence.ledger.rows;
+    const rows = filterActivityRows(sourceRows, model, payload.evidence.fetchedAt);
     const kpis = activityKpis(rows);
     const pageCount = Math.max(1, Math.ceil(rows.length / ACTIVITY_PAGE_SIZE));
     const page = Math.min(Math.max(1, model.page), pageCount);
@@ -48049,7 +48059,14 @@ var RouterPage = () => {
     return () => globalWindow?.removeEventListener("router:open-overview", onOpen);
   }, []);
   (0, import_react2.useEffect)(() => {
+    const isTyping = (target) => {
+      const element2 = target;
+      if (element2 === null || typeof element2.tagName !== "string") return false;
+      const tag2 = element2.tagName.toUpperCase();
+      return tag2 === "INPUT" || tag2 === "TEXTAREA" || tag2 === "SELECT" || element2.isContentEditable === true;
+    };
     const onKeyDown = (event) => {
+      if (isTyping(event.target ?? null)) return;
       if ((event.metaKey === true || event.ctrlKey === true) && (event.key === "r" || event.key === "R")) {
         event.preventDefault?.();
         setTab("overview");

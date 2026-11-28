@@ -189,15 +189,23 @@ export function apply(ctx, config = {}) {
   }
   void application.refreshTelemetry()
 
-  if (config.poll !== false) {
-    const interval = setInterval(
-      () => void application.refreshTelemetry(),
-      typeof config.pollIntervalMs === "number" ? config.pollIntervalMs : 2000
-    )
-    interval.unref?.()
-    if (typeof ctx.effect === "function") {
-      ctx.effect(() => () => clearInterval(interval), "router.telemetryPoll()")
-    }
+  // S5: pollSeconds is live — the settings endpoint reschedules this timer.
+  let pollIntervalMs =
+    typeof config.pollIntervalMs === "number" && config.pollIntervalMs > 0 ? config.pollIntervalMs : 2000
+  let pollTimer = null
+  const schedulePoll = () => {
+    if (config.poll === false) return
+    pollTimer = setTimeout(() => {
+      void application.refreshTelemetry()
+      schedulePoll()
+    }, pollIntervalMs)
+    pollTimer.unref?.()
+  }
+  schedulePoll()
+  if (typeof ctx.effect === "function") {
+    ctx.effect(() => () => {
+      if (pollTimer !== null) clearTimeout(pollTimer)
+    }, "router.telemetryPoll()")
   }
 
   const catalogInterval = setInterval(() => void refreshCatalog(), 10000)
@@ -409,6 +417,10 @@ export function apply(ctx, config = {}) {
           return { ok: false, status: 400, error: { field: "pollSeconds", message: "pollSeconds must be 1..3600" } }
         }
         settingsState.pollSeconds = value
+        pollIntervalMs = value * 1000
+        if (pollTimer !== null) clearTimeout(pollTimer)
+        schedulePoll()
+        void application.refreshTelemetry()
       }
       if (patch.advisory !== undefined) {
         if (typeof patch.advisory !== "boolean") {

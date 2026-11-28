@@ -775,13 +775,15 @@ export const RoutingPage = Html.component({
           ? `${Math.round(snapshot.observedTps ?? 0)} tps pool`
           : "—"
     const bands = bandRates(rows)
+    // The router already computed the contract buckets/escapes; prefer them.
+    const contractBuckets = payload.view.contextBuckets ?? []
+    const contractEscapes = payload.view.escapes ?? []
+    const ceilingSlots = payload.view.ceiling?.slots ?? null
     const pinned = snapshot === null ? [] : snapshot.models.filter((model) => model.pinned)
-    const escapes: ReadonlyArray<readonly [string, number]> = [
-      ["no headroom", counts.find((entry) => entry.gate === "headroom")?.count ?? 0],
-      ["below floor", counts.find((entry) => entry.gate === "floor")?.count ?? 0],
-      ["scope · remote", counts.find((entry) => entry.gate === "scope")?.count ?? 0],
-      ["evicted, retried", 0]
-    ]
+    const escapes: ReadonlyArray<readonly [string, number]> =
+      contractEscapes.length === 0
+        ? counts.map((entry) => [GATE_COPY[entry.gate]?.name ?? entry.gate, entry.count] as const)
+        : contractEscapes.map((entry) => [GATE_COPY[entry.gate]?.name ?? entry.gate, entry.count] as const)
     const active = snapshot?.activity.activeRequests ?? 0
     const waiting = snapshot?.activity.waitingRequests ?? 0
     const used = snapshot?.activity.memoryUsedBytes ?? 0
@@ -855,18 +857,31 @@ export const RoutingPage = Html.component({
             h.div.class("router-card-head").children(
               h.span.class("router-card-label").children("Ceiling"),
               h.span.class("router-card-meta").children(
-                snapshot === null ? "—" : `${snapshot.preferredModel ?? "pool"} · 0–${Math.round((snapshot.observedTps ?? 0) * 1.6)} tps`
+                snapshot === null
+                  ? "—"
+                  : ceilingSlots === null
+                    ? `${snapshot.preferredModel ?? "pool"} · slots —`
+                    : `${snapshot.preferredModel ?? "pool"} · ${ceilingSlots} slots`
               )
             ),
             h.div.class("router-panel-label").children("Context bands"),
-            ...bands.map((band) =>
-              h.div.class("router-panel-row").children(
-                h.span.children(band.label),
-                h.span.class("router-panel-value").children(
-                  band.total === 0 ? "—" : `${band.admitted} concurrent`
+            ...(contractBuckets.length > 0
+              ? contractBuckets.map((bucket) =>
+                  h.div.class("router-panel-row").children(
+                    h.span.children(bucket.label),
+                    h.span.class("router-panel-value").children(
+                      bucket.admitted === 0 ? "—" : `${bucket.admitted} decisions`
+                    )
+                  )
                 )
-              )
-            ),
+              : bands.map((band) =>
+                  h.div.class("router-panel-row").children(
+                    h.span.children(band.label),
+                    h.span.class("router-panel-value").children(
+                      band.total === 0 ? "—" : `${band.admitted} concurrent`
+                    )
+                  )
+                )),
             h.div.class("router-panel-label").children("Concurrency ceiling"),
             h.div.class("router-ceiling").children(
               h.span.class("router-ceiling-value").children(snapshot === null ? "—" : String(active)),
@@ -1037,7 +1052,8 @@ export const ActivityPage = Html.component({
   },
   view: (h, model) => {
     const { payload } = h.props
-    const rows = filterActivityRows(payload.evidence.ledger.rows, model, payload.evidence.fetchedAt)
+    const sourceRows = (payload.view.rows as ReadonlyArray<LedgerRow> | undefined) ?? payload.evidence.ledger.rows
+    const rows = filterActivityRows(sourceRows, model, payload.evidence.fetchedAt)
     const kpis = activityKpis(rows)
     const pageCount = Math.max(1, Math.ceil(rows.length / ACTIVITY_PAGE_SIZE))
     const page = Math.min(Math.max(1, model.page), pageCount)

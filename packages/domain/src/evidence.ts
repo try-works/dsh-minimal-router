@@ -225,7 +225,9 @@ export const RoutingViewSchema = Schema.Struct({
         model: Schema.NullOr(Schema.String),
         observedTps: Schema.NullOr(Schema.Number),
         active: Schema.Number,
-        waiting: Schema.Number
+        waiting: Schema.Number,
+        slots: Schema.optional(Schema.Number),
+        contextBucket: Schema.optional(Schema.String)
       })
     )
   ),

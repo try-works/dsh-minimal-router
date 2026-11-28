@@ -312,7 +312,20 @@ export const RouterPage = () => {
 
   // S1 keyboard: Cmd/Ctrl+R focuses the Router overview; 1-5 switch tabs.
   useEffect(() => {
-    const onKeyDown = (event: { key: string; metaKey?: boolean; ctrlKey?: boolean; preventDefault?: () => void }) => {
+    const isTyping = (target: EventTarget | null): boolean => {
+      const element = target as { tagName?: string; isContentEditable?: boolean } | null
+      if (element === null || typeof element.tagName !== "string") return false
+      const tag = element.tagName.toUpperCase()
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || element.isContentEditable === true
+    }
+    const onKeyDown = (event: {
+      key: string
+      metaKey?: boolean
+      ctrlKey?: boolean
+      preventDefault?: () => void
+      target?: EventTarget | null
+    }) => {
+      if (isTyping(event.target ?? null)) return
       if ((event.metaKey === true || event.ctrlKey === true) && (event.key === "r" || event.key === "R")) {
         event.preventDefault?.()
         setTab("overview")

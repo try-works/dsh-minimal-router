@@ -26,6 +26,19 @@ test("scene: opens the scope select list and commits a choice", async () => {
   })))
 })
 
+test("scene: the stale badge reads staleAt as a deadline, not a flag", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const fresh = {
+      headroom: { used: 0, atFloor: 3, engineMax: 8 },
+      recent: [],
+      staleAt: "2026-11-28T03:02:00.000Z",
+      fetchedAt: "2026-11-28T03:01:52.000Z"
+    }
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: fresh, models: [], policyError: null })
+    s.expect(Locator.text("LIVE")).toExist()
+  })))
+})
+
 test("scene: the mainModel editor offers the discovered models", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, {

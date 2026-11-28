@@ -1,0 +1,268 @@
+# Run 08 — independent review (spec compliance, p-2-0 S1–S5)
+
+- Reviewer: `run8-reviewer-d` (independent: did not write this code)
+- Scope: `runs/08-spec-compliance/reviews/reviewer-brief.md` — S1–S5 contracts, endpoints, page regions, tests, live behaviour
+- Commit reviewed: `fd9c253` (working tree clean, `git status --porcelain` empty)
+- Date: 2026-11-28
+
+## Verdict: **REVISE**
+
+The endpoint contracts are in good shape — all five live surfaces answer with the
+required keys, the ETag/304 pair and the If-Match 409 path are real, the 10 s
+overview cache is real, and 230/230 tests plus `tsc -p tsconfig.json` pass.
+
+The pages are where the spec is not met. One S1 acceptance path is unusable in
+the shipped UI (the global 1–5 shortcut eats the digits the floorTps chip editor
+needs), the LIVE/STALE badge is inverted on real data, S1 headroom ignores the
+domain's own ceiling rule, S3's "ceiling by context" is not implemented at all,
+S5's settings values are accepted and then never used, and the S2/S3/S4 "contract"
+fields the run added are dead payload that the pages re-derive differently. No UI
+captures exist for this run, so the design half of every requirement is
+unevidenced.
+
+| Spec | Verdict | One-line reason |
+| --- | --- | --- |
+| S1 Overview | **PARTIAL** | endpoint + shapes + ETag/304/cache PASS; LIVE/STALE inverted (P1-2), headroom not the canonical ceiling (P1-3), keyboard breaks the floor chip editor (P0-1) |
+| S2 Models | **PASS** (2 × P2) | contract keys live-verified, KPI row / pressure strip / Ttft column render; Ttft column untested |
+| S3 Routing | **PARTIAL** | five gates + sources, escapes, contract limits, pinned render; ceiling-by-context missing and the invented 0–1.6× range (P1-4); contract vs page divergence (P1-6) |
+| S4 Activity | **PASS** (2 × P2) | contract, filters, KPIs, table, joined record, filter-parity CSV all present and tested; "Decode" is decision latency (P2-13), join can never link (P2-14) |
+| S5 Settings | **PARTIAL** | GET/PUT/409/no-policy-write all verified live; pollSeconds/advisory/ledgerDir are stored and never consumed (P1-5); Open Overview not verified in the real panel |
+
+## What I ran
+
+```
+NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+"$NODE" --experimental-strip-types --test <the 23 files listed in package.json scripts.test>   -> 230/230 pass, 0 fail
+"$NODE" node_modules/typescript/bin/tsc -p tsconfig.json                                     -> exit 0 (clean)
+```
+
+The brief's test command as written fails in this shell (`bash: node: command not
+found` — the inner `$(node -e ...)` substitution needs a PATH `node`); I ran the
+explicit list instead and got the same 230/230. That is a brief/tooling defect,
+not a code defect (P2-18).
+
+Live verification: separate DSH instance `--profile router-test --port 52185`
+(oMLX at `http://127.0.0.1:8000`, token cookie jar), instance killed afterwards.
+I also mounted the real page components against the recorded live payloads in
+happy-dom (the same harness the repo's own tests use) to see what the page would
+render for those payloads. I did **not** run a browser at 1440/390 — see P1-7.
+
+## Live evidence (instance 52185)
+
+| Probe | Result |
+| --- | --- |
+| `GET /api/router/overview` | 200, keys `ctxBucket,fetchedAt,floorTps,headroom,policy,recent,staleAt`; `headroom {used:0, atFloor:1, engineMax:8}`; `etag "2a811c50"` |
+| `GET overview` + `If-None-Match: "2a811c50"` | **304**, `etag` echoed |
+| 10 s cache | `POST /api/router/policy {expectedRev:1, patch:{floorTps:45}}` → 200 rev 2; immediate `GET overview` still `floorTps 30 rev 1` (etag "fbd05db5"); after 11 s `floorTps 45 rev 2` (etag "468de4f2") |
+| `HEAD overview` / `POST overview` | 200 / **405** |
+| `GET /api/router/settings` | 200 `{endpoint:"http://127.0.0.1:8000", ledgerDir:"", pollSeconds:2, advisory:false, version:1}` (no secret) |
+| `PUT settings` `if-match: 99` | **409** + current view |
+| `PUT settings` `if-match: 1` `{pollSeconds:5,advisory:true}` | 200 `version 2` |
+| `PUT settings` same `if-match: 1` again / no If-Match / `pollSeconds:9999` | **409** / **409** / **400** `pollSeconds must be 1..3600` |
+| `GET /api/router/models` | view keys `kpis,models,pool,preferredModel,pressure,remoteModels,residents,selected,selectedModel,staleAt`; `pool {models:1,residents:1,remote:2}`, `pressure "ok"` |
+| `GET /api/router/routing` | view keys `ceiling,contextBuckets,counts,current,escapes,gates,limits,order,pinned,policy,policyRev`; `order` = 5 gates with sources policy/adapter/adapter/derived/router; `contextBuckets` = 5; `limits {floorTps:30, engineMax:8, memoryMaxBytes:245503266318}` |
+| `GET /api/router/activity?range=24h` | view keys `joined,kpis,nextCursor,rows`; `nextCursor null` |
+| Any route without the session cookie | **401**, `x-router-auth: connection` (auth is enforced) |
+| happy-dom mount of the live payloads | Overview / Models / Routing / Activity all mount; Overview text begins `STALE · showing last known`; Models shows `PRESSURE OK … ENGINE MAX 8` and the Ttft column; Routing shows `Ceiling … pool · 0–61 tps` and `Concurrent 0 active · limit —` |
+
+## Findings
+
+### P0
+
+**P0-1 — The Router page's global 1–5 shortcut swallows the digits the S1 floor chip editor (and the Engine endpoint field) need.**
+`RouterPage.ts:314-329` registers `window.addEventListener("keydown", …)` with no
+`event.target` guard and no `defaultPrevented` check:
+
+```ts
+if (/^[1-5]$/.test(event.key)) { const entry = TABS[Number(event.key) - 1]; if (entry !== undefined) setTab(entry.id) }
+```
+
+The S1 floorTps editor is a text input rendered inside the same page
+(`Overview.ts:330-334`, `.router-edit-input`), and the Engine endpoint field is
+also an `<input>` in the same RouterPage subtree. Keydown is composed and bubbles:
+typing `3` in the floor editor switches to the Routing tab and destroys the editor.
+That makes two S1 acceptance items (`chips … editing policy` for `floorTps`, and
+the Engine connection form) unusable with a keyboard. The commit that added it
+(`483f12a`) also added no test for the shortcut, so nothing caught it.
+Fix: bail out when `event.defaultPrevented`, when the target is an
+`input/textarea/select` or `isContentEditable`, and when an editor is open; add a
+test that types a digit into the floor editor and asserts the tab did not change.
+(The brief does require 1–5, so keep the shortcut — just scope it.)
+
+### P1
+
+**P1-2 — Overview LIVE/STALE badge is inverted on real data.**
+`Overview.ts:218` renders STALE whenever `overview.staleAt !== null`. But
+`staleAt` is a *freshness deadline* (`readAt + cacheMaxAgeMs`, `evidence.js:205-207`),
+and the domain contract says so explicitly (`packages/domain/src/evidence.ts:15-17`:
+"the UI compares it with the envelope `fetchedAt`"). Live payload:
+`staleAt 2026-11-28T03:02:00.883Z` vs `fetchedAt 2026-11-28T03:01:52.476Z` — the data
+is *fresh*, and the mounted page still rendered **"STALE · showing last known"**.
+The only test (`Overview.scene.test.ts:59-74`) passes `staleAt: null`, so it asserts
+LIVE for the no-telemetry case and never exercises stale. Fix: `Date.parse(staleAt) <= Date.parse(fetchedAt)`,
+and add both cases with a fixed clock.
+
+**P1-3 — S1 `headroom.atFloor` is not the domain's ceiling rule.**
+`evidence.js:258-268` computes `ceiling = floor(observedTps / floorTps)` and
+`atFloor = min(engineMax, ceiling)`, then the page labels it "slots used"
+(`Overview.ts:377-385`). A throughput ratio is not a concurrency slot count, and
+the repo already owns the rule: `policy-rules.ts:13 headroomCeiling(contextTokens) -> 1|2|3`
+("Longer contexts reduce the number of local slots") — which is used *only* by its
+own test (`policy-rules.test.ts:11-16`), nowhere in the host or UI. Live: ctxBucket
+`≤8k` (canonical ceiling 3) yet the endpoint says `atFloor: 1`. Fix: derive
+`atFloor` from `headroomCeiling(ctxTokens)` clamped by `engineMax` (or rename the
+field and stop calling it slots); test both the rule and the projection.
+
+**P1-4 — S3 "ceiling by context" is not implemented; the ceiling card invents a range.**
+The acceptance is "five gates + ceiling by context". The Routing page's ceiling
+card shows `` `${snapshot.preferredModel ?? "pool"} · 0–${Math.round((snapshot.observedTps ?? 0) * 1.6)} tps` ``
+(`EvidencePages.ts:856-859`) — the 1.6 multiplier has no source anywhere in the
+repo — and "Concurrency ceiling … active · limit —" (`EvidencePages.ts:870-874`).
+`headroomCeiling` is never called, and `view.ceiling` / `view.contextBuckets` are
+not read by the page. Live render: "Ceiling … pool · 0–61 tps" (61 = 38 × 1.6).
+That contradicts the project's own "never invent a number" note in the same file
+(`EvidencePages.ts:20-25`). Fix: render the ceiling from the domain rule (per
+context band), or show "not captured" — never a fabricated multiplier.
+
+**P1-5 — S5 settings are accepted and then not used.**
+`index.js:372-421`: `settingsSave` validates `pollSeconds`, `advisory`, `ledgerDir`,
+stores them in `settingsState`, bumps `version`, and returns them on GET. Nothing
+else in the host reads them: the telemetry poll interval is fixed at boot
+(`index.js:192-201`), the ledger store is built once, and there is no persistence.
+So `PUT {pollSeconds:5, advisory:true}` → 200/version 2 (live) and the behaviour
+is unchanged; after a restart the values are back to boot config and `version`
+resets to 1. Only `endpoint` has an effect. Fix: wire pollSeconds/advisory/ledgerDir
+into their consumers (and persist `version`), or mark them read-only in the page
+and in R1c.
+
+**P1-6 — The S2/S3/S4 contract fields are dead payload; the pages re-derive them differently.**
+`fda4660` added `pool/models/selected/pressure/staleAt` (`evidence.js:314-338`),
+`policy/order/escapes/ceiling/contextBuckets/limits/pinned` (`evidence.js:382-426`) and
+`rows/joined/nextCursor` (`evidence.js:429-447`). No UI code reads any of them —
+`grep -rn "view\.(order|escapes|ceiling|contextBuckets|limits|pinned)" packages/ui packages/plugin/client`
+is empty; the pages read `evidence` and hardcode their own maps. They already disagree:
+
+- *Context bands*: contract = 5 buckets (`≤8k,≤32k,≤128k,≤256k,>256k`, `evidence.js:26-32`)
+  counting **all** rows in `(min,max]`; page = 3 bands (`0-8k,8-32k,32k+`, `EvidencePages.ts:737-748`)
+  counting only `applied === true` rows in `[min,max)`. A 8 000-token applied row is
+  "8-32k" on the page and "≤8k" in the contract.
+- *Escapes*: contract = per-gate counts for all five gates; page = three relabelled
+  gates plus a hardcoded `["evicted, retried", 0]` (`EvidencePages.ts:779-784`).
+- *`staleAt`*: `evidence.staleAt` is the deadline (`readAt+10s`); `view.staleAt` is
+  `readAt` itself (`evidence.js:338`) — same name, two meanings, and the documented
+  comparison against `fetchedAt` gives "stale" for the view on every read.
+- *`rows`*: the full ledger is serialised twice per `/activity` response.
+
+Fix: one source of truth. Either the pages consume the view contract (and the
+divergences above are bugs to fix), or the contract fields are dropped and R1c
+says the page derives from `evidence`. Do not ship both.
+
+**P1-7 — No UI captures for S1–S5, so the "page" half of every requirement is unevidenced.**
+`run.json` lists `planned: docs/assets/runs/08-spec-compliance/ui/r-08-0N-{1440,390}.png`
+for R-08-01…R-08-05. `docs/assets/runs/08-spec-compliance/` contains only
+`decisions/`; there is no `ui/` directory. Nothing in the run shows the pages
+running in the host at 1440/390, and nothing compares them with the p-2-0
+artboards. My happy-dom mount is code-level evidence, not acceptance evidence.
+This is a collection/DoR gap, not a code defect: either produce the captures or
+write an explicit scope cut in S5 with an approver.
+
+### P2
+
+**P2-8 — The 10 s cache has no test.** `evidence.test.js:612-630` asserts ETag + 304
+only. The cache window (which I verified live) is untested; a regression to
+"no cache" or "cache forever" would pass.
+
+**P2-9 — `RouterPage.ts` (header, tabs, keyboard, settings popover, Open Overview
+listener, policy-failure listener) has no tests at all.** S1 lists "header
+(breadcrumb, title)" and "Cmd+R and 1-5" as acceptance; neither is asserted
+anywhere (`mount.test.ts` only mounts the page content). This is why P0-1 slipped
+through.
+
+**P2-10 — S3 contract `ceiling` and `contextBuckets` are untested.**
+`evidence.test.js:213-237` asserts `order`, `escapes`, `limits`, `policy`, `pinned`;
+the two fields the brief names explicitly (`ceiling`, `contextBuckets`) are only
+observed live.
+
+**P2-11 — S2 Ttft column is untested.** The header exists (`EvidencePages.ts:657`)
+and every cell is hardcoded `"—"` (`EvidencePages.ts:683`); no scene test asserts
+it. Given the brief's wording ("— because oMLX exposes none") a test that the
+column is present and cell-wise dash is cheap and would lock the intent.
+
+**P2-12 — Chip write failures are only half-surfaced.** `CommittedScope`
+(`Overview.ts:138-150`) fires the POST, ignores the response, and bumps `rev`
+optimistically: a 409 leaves the sentence showing the value the server refused and
+the client's `rev` permanently ahead. `SaveEditor` (`Overview.ts:155-192`) treats
+*any* `!ok` as a conflict — the copy says "Policy changed elsewhere" even for a
+400 — and leaves the invalid draft in the model (e.g. `floorTps: NaN` renders
+"NaN TPS FLOOR"). Client-side validate + distinguish 400/409 + refetch on failure.
+
+**P2-13 — S4 "Decode" is the router decision latency.** `EvidencePages.ts:1053`
+renders `${Math.round(selected.latencyMs)} ms` under the label "Decode";
+`latencyMs` is measured around the decision itself (`routing.js:331`), and the KPI
+directly above says "P50 decode — not captured" (`EvidencePages.ts:1090`). Two
+lines of the same page disagree about whether decode time exists. Also
+`activityKpis.medianDecisionMs` is computed and never rendered.
+
+**P2-14 — The oMLX join can never link in production.** `omlxRequestId` is only
+taken from a caller of `decide` (`routing.js:340`); `route-application.js` never sets
+it, so every production row is `null` and the joined record always reads
+"oMLX join → join missing". The badge is honest, but S4's "joined record" is
+permanently degraded; either wire a producer or record it as a limitation in R1c.
+
+**P2-15 — `nextCursor` advertises pagination that does not exist.** `evidence.js:433`
+always returns `null`, while the page pages client-side at 5 rows
+(`ACTIVITY_PAGE_SIZE`) over the whole ledger. Drop the field or implement it.
+
+**P2-16 — `version` is in-memory only.** After a restart the server is at version 1
+while a client may hold 2 → permanent 409 until reload. The page reloads on mount
+so impact is low; document it or persist it (see P1-5).
+
+**P2-17 — `atFloor` / `slots` wording.** Even after P1-3, the Overview prints
+"0 of N slots used · engine max 8" where `used` is `activeRequests` and `N` came
+from tps math; the two numbers are not commensurable. One wording/plumbing pass.
+
+**P2-18 — Run-state drift and brief tooling.** `run.json` still says S3-2 and S3-4
+`pending`, S4/S5/S6/S7 `pending`, while the evidence list claims those commits and
+live probes; `requirements[0/1].status` is `partial` while the notes say the work
+is done. `reviews[0]` is still `verdict: pending` with `reviewer: run8-reviewer`.
+Also the brief's test command needs a PATH `node` to expand its own
+`$(node -e …)`. Reconcile before closeout; see the R6b note below.
+
+## What holds up (credit where due)
+
+- Endpoints: all five contracts answer with the required keys live, auth is
+  enforced (401 without the cookie, `x-router-auth: connection`), `POST overview`
+  is 405, `HEAD` keeps headers and drops the body.
+- ETag/304 + 10 s cache are real and behave exactly as spec'd (proved by the
+  policy-write/11-second probe above).
+- S5 If-Match/409/400 are correct, the 409 body is the current view (which the
+  page uses to recover), and the settings page genuinely never writes policy
+  (`grep api/router/policy packages/plugin/client/index.ts` → none; it reads
+  `/overview` for the read-only policy summary).
+- S2 and S4 pages render their required regions from live payloads, and S4's CSV
+  export is the filtered set (`activityCsv(rows)`, unit-tested), not the page.
+- 230/230 tests, clean `tsc -p tsconfig.json`, working tree clean, every commit
+  cited in run.json exists.
+- The committed client bundle `packages/plugin/client/index.js` is in sync with
+  the current TS for these changes (badge at line 46044, settings page at 48265+),
+  so the shipped surface is the reviewed one.
+
+## Fix list (ordered)
+
+1. **P0-1** Guard the 1–5 handler against inputs/contenteditable/editor-open + test. (S1)
+2. **P1-2** Fix the LIVE/STALE comparison (`staleAt` vs `fetchedAt`) + two scene cases. (S1)
+3. **P1-3** Derive `atFloor` from `headroomCeiling` (or rename it), and use the rule in the page copy + tests. (S1)
+4. **P1-4** Implement ceiling-by-context on Routing (or "not captured"); delete the 1.6× range. (S3)
+5. **P1-5** Wire or read-only `pollSeconds`/`advisory`/`ledgerDir`; persist `version`. (S5)
+6. **P1-6** Pick one source of truth for the S2/S3/S4 contracts and align band/escape/staleAt semantics. (S2/S3/S4)
+7. **P1-7** Capture S1–S5 at 1440/390 in the running host (or record the scope cut with an approver). (Evidence)
+8. **P2-8…P2-17** Test gaps (cache, RouterPage/keyboard, ceiling/contextBuckets, Ttft), chip failure handling, decode label, nextCursor, join producer, wording.
+9. **P2-18** Reconcile run.json stage/requirement/review state before S7.
+
+## R6b note for the lead
+
+- This review is independent (`run8-reviewer-d`). Record it as its own register
+  row with verdict **REVISE** at commit `fd9c253`; do not fold it into REV-08-01,
+  which was a lead self-audit (its `repairs` entry `fda4660` is what created the
+  dead-payload problem described in P1-6).
+- The run cannot leave Review on this verdict, and Erik's approval still gates Done.
