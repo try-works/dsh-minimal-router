@@ -45932,6 +45932,16 @@ var ScopeSelect = Html_exports.customElement({
     valuechange: Schema_exports.Struct({ value: Schema_exports.NullOr(ScopeSchema) })
   }
 });
+var ModelSelect = Html_exports.customElement({
+  tag: "ui-select",
+  properties: {
+    items: Schema_exports.Array(Schema_exports.Struct({ value: Schema_exports.String, label: Schema_exports.String })),
+    value: Schema_exports.NullOr(Schema_exports.String)
+  },
+  events: {
+    valuechange: Schema_exports.Struct({ value: Schema_exports.NullOr(Schema_exports.String) })
+  }
+});
 var OverviewMessage = UiSchema_exports.TaggedEnum({
   CommittedScope: { scope: ScopeSchema },
   PickedOption: { key: Schema_exports.String, value: Schema_exports.String },
@@ -46098,48 +46108,7 @@ var Overview = OverviewDef.make({
           padding: "0 2px"
         }).attr("type", "button").attr("aria-label", "Close editor").on("click", OverviewMessage.CloseEditor()).children("\xD7")
       ),
-      ...model.editor.key === "mainScope" ? [
-        ["localAndRemote", "Local and remote"],
-        ["remoteOnly", "Remote models only"]
-      ].map(
-        ([value3, label]) => h3.button.style({
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          font: "inherit",
-          textAlign: "left",
-          padding: "6px 8px",
-          borderRadius: "6px",
-          border: "1px solid transparent",
-          background: model.editor?.draft === value3 ? "#F2F2F0" : "transparent",
-          color: "#111111",
-          cursor: "pointer"
-        }).attr("type", "button").attr("aria-label", "Set mainScope to " + value3).on("click", OverviewMessage.PickedOption({ key: "mainScope", value: value3 })).children(
-          h3.span.children(label),
-          h3.span.style({ color: "#888888", fontSize: "11px" }).children(
-            model.editor?.draft === value3 ? "\u2713" : ""
-          )
-        )
-      ) : model.editor.key === "mainModel" && h3.props.models.length > 0 ? h3.props.models.slice(0, 8).map(
-        (id2) => h3.button.style({
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          font: "inherit",
-          textAlign: "left",
-          padding: "6px 8px",
-          borderRadius: "6px",
-          border: "1px solid transparent",
-          background: model.editor?.draft === id2 ? "#F2F2F0" : "transparent",
-          color: "#111111",
-          cursor: "pointer"
-        }).attr("type", "button").attr("aria-label", "Set mainModel to " + id2).on("click", OverviewMessage.PickedOption({ key: "mainModel", value: id2 })).children(
-          h3.span.children(id2),
-          h3.span.style({ color: "#888888", fontSize: "11px" }).children(
-            model.editor?.draft === id2 ? "\u2713" : ""
-          )
-        )
-      ) : [
+      ...[
         h3.div.style({ display: "flex", alignItems: "center", gap: "10px" }).children(
           h3.input.attr("type", "range").attr("min", "1").attr("max", "100").attr("aria-label", "Edit floorTps").value(model.editor.draft).style({ flex: "1 1 auto", accentColor: "#111111" }).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "1") })),
           h3.span.style({
@@ -46207,6 +46176,29 @@ var Overview = OverviewDef.make({
                     h3.el("ui-select-list"),
                     h3.div.class("router-scope-help").children("Subagent tasks start on the local pool and escalate to remote when the local model runs slower than the floor.")
                   )
+                )
+              );
+            }
+            if (fragment.kind === "chip" && fragment.key === "mainScope") {
+              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
+                ScopeSelect(h3).attr("aria-label", "Main scope").style({ display: "inline-flex", font: "inherit" }).items([
+                  { value: "localAndRemote", label: "Local and remote" },
+                  { value: "remoteOnly", label: "Remote models only" }
+                ]).value(model.policy.mainScope).on("valuechange", ({ value: value3 }) => value3 === null ? void 0 : OverviewMessage.PickedOption({ key: "mainScope", value: value3 })).children(
+                  h3.el("ui-select-trigger").children(
+                    h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" }).attr("type", "button").attr("aria-label", "Main scope").children(h3.el("ui-select-value"), h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("\u25BE"))
+                  ),
+                  h3.el("ui-select-content").children(h3.el("ui-select-list"))
+                )
+              );
+            }
+            if (fragment.kind === "chip" && fragment.key === "mainModel") {
+              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
+                ModelSelect(h3).attr("aria-label", "Main model").style({ display: "inline-flex", font: "inherit" }).items(h3.props.models.map((id2) => ({ value: id2, label: id2 }))).value(String(model.policy.mainModel)).on("valuechange", ({ value: value3 }) => value3 === null ? void 0 : OverviewMessage.PickedOption({ key: "mainModel", value: value3 })).children(
+                  h3.el("ui-select-trigger").children(
+                    h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" }).attr("type", "button").attr("aria-label", "Main model").children(h3.el("ui-select-value"), h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("\u25BE"))
+                  ),
+                  h3.el("ui-select-content").children(h3.el("ui-select-list"))
                 )
               );
             }

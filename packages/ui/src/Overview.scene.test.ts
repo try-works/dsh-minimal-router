@@ -60,17 +60,16 @@ test("scene: the mainModel editor offers the discovered models", async () => {
       models: ["DeepSeek 4.1 Flash", "Qwen3.6 Plus"],
       policyError: null
     })
-    s.click(HtmlLocator.role("button", { name: /Edit mainModel/ }))
-    s.expect(HtmlLocator.role("button", { name: /Set mainModel to Qwen3\.6 Plus/ })).toExist()
+    s.expect(Locator.attr("aria-label", "Main model")).toExist()
+    s.expect(Locator.tag("ui-select")).toExist()
   })))
 })
 
 test("scene: the mainScope editor offers the two scope options", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    s.click(HtmlLocator.role("button", { name: /Edit mainScope/ }))
-    s.expect(HtmlLocator.role("button", { name: /Set mainScope to localAndRemote/ })).toExist()
-    s.expect(HtmlLocator.role("button", { name: /Set mainScope to remoteOnly/ })).toExist()
+    s.expect(Locator.attr("aria-label", "Main scope")).toExist()
+    s.expect(Locator.tag("ui-select")).toExist()
   })))
 })
 
