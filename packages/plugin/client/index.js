@@ -46077,49 +46077,112 @@ var Overview = OverviewDef.make({
           })
         )
       ),
-      model.editor === null ? null : h3.div.style({
+      model.editor === null ? null : h3.div.class("router-editor-popover").style({
         display: "flex",
-        alignItems: "center",
-        gap: "10px",
-        margin: "0 0 18px",
-        padding: "10px 12px",
+        flexDirection: "column",
+        gap: "6px",
+        width: "320px",
+        margin: "2px 0 22px",
+        padding: "10px",
+        background: "#FFFFFF",
         border: "1px solid #E3E3E1",
-        borderRadius: "8px",
-        maxWidth: "840px",
-        fontFamily: "Geist Mono, monospace",
-        fontSize: "12px"
+        borderRadius: "10px",
+        boxShadow: "0 6px 20px rgba(17,17,17,0.08)",
+        fontFamily: "Geist, Inter, sans-serif",
+        fontSize: "12px",
+        lineHeight: "18px",
+        color: "#111111"
       }).children(
-        h3.span.children("Edit " + model.editor.key),
-        model.editor.key === "mainScope" ? h3.span.style({ display: "inline-flex", gap: "6px" }).children(
-          ...[
-            ["localAndRemote", "local and remote"],
-            ["remoteOnly", "remote only"]
-          ].map(
-            ([scopeValue, label]) => h3.button.style({
+        h3.div.style({
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 2px 2px"
+        }).children(
+          h3.span.style({
+            fontFamily: "Geist Mono, monospace",
+            fontSize: "9px",
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "#888888"
+          }).children(
+            model.editor.key === "floorTps" ? "Floor" : model.editor.key === "mainScope" ? "Main scope" : "Main model"
+          ),
+          h3.button.style({
+            border: "0",
+            background: "transparent",
+            color: "#888888",
+            font: "inherit",
+            fontSize: "14px",
+            lineHeight: "14px",
+            cursor: "pointer",
+            padding: "0 2px"
+          }).attr("type", "button").attr("aria-label", "Close editor").on("click", OverviewMessage.CloseEditor()).children("\xD7")
+        ),
+        ...model.editor.key === "mainScope" ? [
+          ["localAndRemote", "Local and remote"],
+          ["remoteOnly", "Remote models only"]
+        ].map(
+          ([value3, label]) => h3.button.style({
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            font: "inherit",
+            textAlign: "left",
+            padding: "6px 8px",
+            borderRadius: "6px",
+            border: "1px solid transparent",
+            background: model.editor?.draft === value3 ? "#F2F2F0" : "transparent",
+            color: "#111111",
+            cursor: "pointer"
+          }).attr("type", "button").attr("aria-label", "Set mainScope to " + value3).on("click", OverviewMessage.SetDraft({ value: value3 })).children(
+            h3.span.children(label),
+            h3.span.style({ color: "#888888", fontSize: "11px" }).children(
+              model.editor?.draft === value3 ? "\u2713" : ""
+            )
+          )
+        ) : model.editor.key === "mainModel" && h3.props.models.length > 0 ? h3.props.models.slice(0, 8).map(
+          (id2) => h3.button.style({
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            font: "inherit",
+            textAlign: "left",
+            padding: "6px 8px",
+            borderRadius: "6px",
+            border: "1px solid transparent",
+            background: model.editor?.draft === id2 ? "#F2F2F0" : "transparent",
+            color: "#111111",
+            cursor: "pointer"
+          }).attr("type", "button").attr("aria-label", "Set mainModel to " + id2).on("click", OverviewMessage.SetDraft({ value: id2 })).children(
+            h3.span.children(id2),
+            h3.span.style({ color: "#888888", fontSize: "11px" }).children(
+              model.editor?.draft === id2 ? "\u2713" : ""
+            )
+          )
+        ) : [
+          h3.input.class("router-edit-input").attr("aria-label", "Edit " + model.editor.key).value(model.editor.draft).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "") })),
+          h3.div.style({ display: "flex", gap: "8px", paddingTop: "2px" }).children(
+            h3.button.style({
               font: "inherit",
-              padding: "4px 10px",
+              padding: "5px 10px",
+              borderRadius: "6px",
+              border: "1px solid #111111",
+              background: "#111111",
+              color: "#FFFFFF",
+              cursor: "pointer"
+            }).attr("type", "button").on("click", OverviewMessage.SaveEditor()).children("Save"),
+            h3.button.style({
+              font: "inherit",
+              padding: "5px 10px",
               borderRadius: "6px",
               border: "1px solid #DFDFDD",
-              background: model.editor?.draft === scopeValue ? "#111111" : "#FFFFFF",
-              color: model.editor?.draft === scopeValue ? "#FFFFFF" : "#111111",
+              background: "#FFFFFF",
+              color: "#111111",
               cursor: "pointer"
-            }).attr("type", "button").attr("aria-label", "Set mainScope to " + scopeValue).on("click", OverviewMessage.SetDraft({ value: scopeValue })).children(label)
+            }).attr("type", "button").on("click", OverviewMessage.CloseEditor()).children("Cancel")
           )
-        ) : model.editor.key === "mainModel" && h3.props.models.length > 0 ? h3.span.style({ display: "inline-flex", gap: "6px", flexWrap: "wrap" }).children(
-          ...h3.props.models.slice(0, 8).map(
-            (id2) => h3.button.style({
-              font: "inherit",
-              padding: "4px 10px",
-              borderRadius: "6px",
-              border: "1px solid #DFDFDD",
-              background: model.editor?.draft === id2 ? "#111111" : "#FFFFFF",
-              color: model.editor?.draft === id2 ? "#FFFFFF" : "#111111",
-              cursor: "pointer"
-            }).attr("type", "button").attr("aria-label", "Set mainModel to " + id2).on("click", OverviewMessage.SetDraft({ value: id2 })).children(id2)
-          )
-        ) : h3.input.class("router-edit-input").attr("aria-label", "Edit " + model.editor.key).value(model.editor.draft).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "") })),
-        h3.button.style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#111111", color: "#FFFFFF", cursor: "pointer" }).attr("type", "button").on("click", OverviewMessage.SaveEditor()).children("Save"),
-        h3.button.style({ font: "inherit", padding: "4px 10px", borderRadius: "6px", border: "1px solid #DFDFDD", background: "#FFFFFF", color: "#111111", cursor: "pointer" }).attr("type", "button").on("click", OverviewMessage.CloseEditor()).children("Cancel"),
+        ],
         h3.props.policyError === null ? null : h3.span.style({ color: "#B42318", fontSize: "11px" }).children(h3.props.policyError)
       ),
       h3.div.style({ borderTop: "1px solid #E3E3E1", margin: "28px 0 18px" }).children(),
@@ -48127,37 +48190,6 @@ var RouterPage = () => {
     "div",
     { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
     (0, import_react2.createElement)("style", null, ShellCss),
-    (0, import_react2.createElement)(
-      "header",
-      {
-        "data-router-header": "",
-        style: {
-          display: "flex",
-          flexDirection: "column",
-          gap: "2px",
-          padding: "18px 32px 0",
-          maxWidth: "1180px",
-          margin: "0 auto",
-          width: "100%",
-          boxSizing: "border-box"
-        }
-      },
-      (0, import_react2.createElement)(
-        "span",
-        { style: { fontFamily: "Geist Mono, monospace", fontSize: "10px", lineHeight: "14px", color: "#888888" } },
-        "DSH / Router"
-      ),
-      (0, import_react2.createElement)(
-        "h1",
-        { style: { margin: "0", fontSize: "22px", lineHeight: "28px", fontWeight: 600, color: "#111111" } },
-        "Router"
-      ),
-      (0, import_react2.createElement)(
-        "p",
-        { style: { margin: "0", fontSize: "12px", lineHeight: "18px", color: "#666666" } },
-        "Local models first; remote when the floor says no."
-      )
-    ),
     (0, import_react2.createElement)(
       "nav",
       { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },

@@ -78,7 +78,8 @@ test("scene: a policy chip opens its anchored editor", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
-    s.expect(Locator.text("Edit floorTps")).toExist()
+    s.expect(Locator.text("Floor")).toExist()
+    s.expect(Locator.text("Save")).toExist()
   })))
 })
 

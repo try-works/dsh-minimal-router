@@ -382,37 +382,6 @@ export const RouterPage = () => {
     { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
     h("style", null, ShellCss),
     h(
-      "header",
-      {
-        "data-router-header": "",
-        style: {
-          display: "flex",
-          flexDirection: "column",
-          gap: "2px",
-          padding: "18px 32px 0",
-          maxWidth: "1180px",
-          margin: "0 auto",
-          width: "100%",
-          boxSizing: "border-box"
-        }
-      },
-      h(
-        "span",
-        { style: { fontFamily: "Geist Mono, monospace", fontSize: "10px", lineHeight: "14px", color: "#888888" } },
-        "DSH / Router"
-      ),
-      h(
-        "h1",
-        { style: { margin: "0", fontSize: "22px", lineHeight: "28px", fontWeight: 600, color: "#111111" } },
-        "Router"
-      ),
-      h(
-        "p",
-        { style: { margin: "0", fontSize: "12px", lineHeight: "18px", color: "#666666" } },
-        "Local models first; remote when the floor says no."
-      )
-    ),
-    h(
       "nav",
       { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },
       ...TABS.map((entry) =>
