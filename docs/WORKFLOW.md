@@ -63,6 +63,25 @@ Before writing any text into a new run page, assert that every id in
    Run 09 scaffolding); fix `run.json.paper.boards` first.
 
 
+## 2c. State-machine sync gate (mandatory)
+
+`p-G-0` is canonical: SM1 routing, SM2 host route application, SM3 evidence/UI,
+SM4 policy write, SM5 engine capability states. Whenever a run adds or changes a
+state, transition, guard, retry or persistence path:
+
+1. Update the matching SM board on `p-G-0` in the same run. Canonical edits need
+   Erik's approval; without it, record the pending change on the run page and
+   `run.json` and keep the run out of Done.
+2. Record `stateMachines[]` in `run.json`:
+   `{ id, boardId, status: "updated" | "none" | "not-updated", evidence }`.
+   `scripts/run-state.mjs` fails Review/Done when an entry is `not-updated` or an
+   `updated` entry has no evidence.
+3. Runs with no state impact record `stateMachineImpact { status: "none", reason }`
+   instead of an empty array.
+4. Closeout: node ids must be re-readable and evidence linked; a stale canonical
+   board means not Done.
+
+
 ## 3. Board columns and gates
 
 Intent backlog (T5) → Ready → In progress → Review → Done. **Blocked is a tag**,

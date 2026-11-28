@@ -191,28 +191,6 @@
   "plan": {
     "R1b": "Red: a packaging test asserting the tarball contents (files allowlist) and a clean-profile install script that fails today. Green: metadata + README, then install the tarball into a fresh profile and verify /api/router/health and engine provider. Refactor: extract a verify script. Verification: pnpm pack listing, clean-profile probe, typecheck/tests."
   },
-  "stateMachines": [
-    {
-      "id": "SM6",
-      "name": "Package install",
-      "canonicalBoard": "p-G-0",
-      "runBoard": "LRV-0",
-      "states": [
-        "unpackaged",
-        "versioned",
-        "packed",
-        "installed",
-        "verified"
-      ],
-      "source": [
-        "packages/plugin/package.json",
-        "scripts/build-client.mjs"
-      ],
-      "tests": [
-        "packaging.test.js"
-      ]
-    }
-  ],
   "stages": {
     "S1": {
       "status": "done",
@@ -515,5 +493,12 @@
   ],
   "blockers": [],
   "incidents": [],
-  "scopeCuts": []
+  "scopeCuts": [],
+  "stateMachines": [
+    {
+      "id": "SM3",
+      "boardId": "GKB-0",
+      "status": "none"
+    }
+  ]
 }

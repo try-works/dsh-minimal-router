@@ -191,7 +191,14 @@
   ],
   "analysis": "R1a (MZ5-0): adapter reconciles /v1/models + /admin/api/models at catalog refresh; capabilitiesReport exists but no route/UI reads it; Engine page/health lack capability signals; schema drift silent; load/unload not a refresh trigger; image path unproven end-to-end.",
   "plan": "R1b: (1) expose capabilities on GET /api/router/engine + EnginePage strip, health warning when a source is false; (2) fingerprint capability keys, keep last-good, report drift; (3) invalidate adapter cache on oMLX activity load/unload and refresh catalog; (4) separate-instance image probe (text + tiny image). TDD per task in run.json phases/tasks.",
-  "stateMachines": [],
+  "stateMachines": [
+    {
+      "id": "SM5",
+      "boardId": "N12-0",
+      "status": "updated",
+      "evidence": "p-G-0 SM5 board created 2026-11-28: capability fresh/partial/drift/invalidated/unavailable/image states"
+    }
+  ],
   "stages": {
     "S1": {
       "status": "done",

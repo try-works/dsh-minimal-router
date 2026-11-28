@@ -214,27 +214,6 @@
   "plan": {
     "R1b": "Red: adapter tests (listModels mapping, unknown-model error, serialization fixture, chunk order), router test (local decision engine provider). Green: engine adapter, router wiring, refresh on save. Refactor: extract serializer. Verify: typecheck, full suite, separate dsh web instance, live subagent on q4."
   },
-  "stateMachines": [
-    {
-      "id": "SM5",
-      "name": "Engine provider",
-      "canonicalBoard": "p-G-0",
-      "runBoard": "L9J-0",
-      "states": [
-        "unregistered",
-        "configured",
-        "listing",
-        "calling",
-        "error"
-      ],
-      "source": [
-        "packages/plugin/lib/engine-adapter.js"
-      ],
-      "tests": [
-        "engine-adapter.test.js"
-      ]
-    }
-  ],
   "stages": {
     "S1": {
       "status": "done",
@@ -587,6 +566,13 @@
       "cut": "No DSH attribution user-agent header on engine HTTP requests",
       "reason": "The adapter cannot import the private attribution module; the deviation is deliberate and documented",
       "approver": "Erik (approved 2026-11-28)"
+    }
+  ],
+  "stateMachines": [
+    {
+      "id": "SM3",
+      "boardId": "GKB-0",
+      "status": "none"
     }
   ]
 }

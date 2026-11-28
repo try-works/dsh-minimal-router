@@ -8,7 +8,7 @@
   "updated": "2026-11-27",
   "paper": {
     "pageId": "p-C-0",
-    "pageName": "Run 02 — 02-m1-policy-domain",
+    "pageName": "Run 02 \u2014 02-m1-policy-domain",
     "boards": {
       "R0": "F1X-0",
       "R1": "EZ0-0",
@@ -214,7 +214,7 @@
         "#Policy"
       ],
       "tests": [
-        "Policy.aggregate.test.ts — all seven stories exercise initial state/rev"
+        "Policy.aggregate.test.ts \u2014 all seven stories exercise initial state/rev"
       ],
       "reviews": [
         "REV-01",
@@ -231,7 +231,7 @@
         "#decide.SetSubagentScope"
       ],
       "tests": [
-        "Policy.aggregate.test.ts — subagent scope change and no-op"
+        "Policy.aggregate.test.ts \u2014 subagent scope change and no-op"
       ],
       "reviews": [
         "REV-01",
@@ -248,7 +248,7 @@
         "#decide.SetMainScope"
       ],
       "tests": [
-        "Policy.aggregate.test.ts — main scope change and no-op"
+        "Policy.aggregate.test.ts \u2014 main scope change and no-op"
       ],
       "reviews": [
         "REV-01",
@@ -267,10 +267,10 @@
         "#decide.SetFloorTps"
       ],
       "tests": [
-        "Policy.aggregate.test.ts — floor change commits, view folds, rev advances",
-        "Policy.aggregate.test.ts — floor boundaries 0 and 100 are accepted",
-        "Policy.aggregate.test.ts — floor -1, 101 and NaN are rejected without state change",
-        "Policy.aggregate.test.ts — floor no-op commits nothing and keeps rev"
+        "Policy.aggregate.test.ts \u2014 floor change commits, view folds, rev advances",
+        "Policy.aggregate.test.ts \u2014 floor boundaries 0 and 100 are accepted",
+        "Policy.aggregate.test.ts \u2014 floor -1, 101 and NaN are rejected without state change",
+        "Policy.aggregate.test.ts \u2014 floor no-op commits nothing and keeps rev"
       ],
       "reviews": [
         "REV-01",
@@ -287,7 +287,7 @@
         "#decide.SetModels"
       ],
       "tests": [
-        "Policy.aggregate.test.ts — models change, advisory null, and no-op"
+        "Policy.aggregate.test.ts \u2014 models change, advisory null, and no-op"
       ],
       "reviews": [
         "REV-01",
@@ -304,7 +304,7 @@
         "#RouterModel"
       ],
       "tests": [
-        "Policy.aggregate.test.ts — view assertions in floor/main/subagent/models stories"
+        "Policy.aggregate.test.ts \u2014 view assertions in floor/main/subagent/models stories"
       ],
       "reviews": [
         "REV-01",
@@ -321,8 +321,8 @@
         "#headroomCeiling"
       ],
       "tests": [
-        "policy-rules.test.ts — floor boundary",
-        "policy-rules.test.ts — headroom ceiling"
+        "policy-rules.test.ts \u2014 floor boundary",
+        "policy-rules.test.ts \u2014 headroom ceiling"
       ],
       "reviews": [
         "REV-02"
@@ -395,5 +395,9 @@
       ],
       "repairs": []
     }
-  ]
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Historical run finalized before the state gate; p-G-0 remains the canonical board and later runs record their own impact."
+  }
 }

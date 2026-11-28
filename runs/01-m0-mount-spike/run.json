@@ -8,7 +8,7 @@
   "updated": "2026-11-27",
   "paper": {
     "pageId": "p-B-0",
-    "pageName": "Run 01 — 01-m0-mount-spike",
+    "pageName": "Run 01 \u2014 01-m0-mount-spike",
     "boards": {
       "R1": "CGK-0",
       "R2": "CGL-0",
@@ -229,5 +229,9 @@
   "notes": [
     "Reviewer approval invalidated because the real UI was not reviewed against Paper.",
     "Remaining M1 items: model family labels, 390 row wrapping, deeper select interaction tests."
-  ]
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Historical run finalized before the state gate; p-G-0 remains the canonical board and later runs record their own impact."
+  }
 }

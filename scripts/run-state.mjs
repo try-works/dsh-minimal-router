@@ -70,6 +70,27 @@ if ((run.status === "review" || run.status === "done") && Array.isArray(run.requ
   else if (run.status === "done" && !run.reviews.some((r) => r.verdict === "approve")) errors.push("done requires an approve verdict")
 }
 
+// State-machine gate: Review/Done must record the p-G-0 impact and may not
+// carry an entry that still needs updating.
+if ((run.status === "review" || run.status === "done") && run.stateMachineGate !== "pre-policy") {
+  const machines = run.stateMachines
+  const impact = run.stateMachineImpact
+  const impactNone =
+    impact !== null && typeof impact === "object" && impact.status === "none" &&
+    typeof impact.reason === "string" && impact.reason.length > 0
+  if (!Array.isArray(machines) && !impactNone) {
+    errors.push("state gate: stateMachines[] or stateMachineImpact{none,reason} required")
+  }
+  if (Array.isArray(machines)) {
+    for (const entry of machines) {
+      if (!entry.id || !entry.boardId) errors.push("state gate: entry needs id + boardId")
+      if (!["updated", "none", "not-updated"].includes(entry.status)) errors.push("state gate: invalid entry status")
+      if (entry.status === "updated" && !entry.evidence) errors.push("state gate: updated entry needs evidence")
+      if (entry.status === "not-updated") errors.push("state gate: " + (entry.id ?? "SM") + " not updated on p-G-0")
+    }
+  }
+}
+
 if (run.status === "done") {
   if (run.review?.userApproval !== "approved") errors.push("done requires review.userApproval=approved")
   if (!run.review?.approvedAt || !run.review?.approvedBy) errors.push("done requires approvedAt/approvedBy")

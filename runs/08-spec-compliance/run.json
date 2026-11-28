@@ -370,24 +370,10 @@
   },
   "stateMachines": [
     {
-      "id": "SM7",
-      "name": "Spec compliance",
-      "canonicalBoard": "p-G-0",
-      "runBoard": "M70-0",
-      "states": [
-        "gap",
-        "implementing",
-        "tested",
-        "verified"
-      ],
-      "source": [
-        "packages/ui/src/Overview.ts",
-        "packages/ui/src/EvidencePages.ts",
-        "packages/plugin/lib/evidence.js"
-      ],
-      "tests": [
-        "spec tests"
-      ]
+      "id": "SM3",
+      "boardId": "GKB-0",
+      "status": "updated",
+      "evidence": "p-G-0 SM3 addendum 2026-11-28: session-routing persistence, Routing/Activity empty states, ledger replay"
     }
   ],
   "stages": {

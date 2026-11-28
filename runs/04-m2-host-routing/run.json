@@ -9,7 +9,7 @@
   "updated": "2026-11-27",
   "paper": {
     "pageId": "p-E-0",
-    "pageName": "Run 04 — 04-m2-host-routing",
+    "pageName": "Run 04 \u2014 04-m2-host-routing",
     "boards": {
       "R1": "FIP-0",
       "R1c-01": "FJO-0",
@@ -34,7 +34,7 @@
   },
   "acceptance": [
     "oMLX telemetry client with typed failure handling",
-    "Decision engine applies scope → residency → headroom → floor → fallback",
+    "Decision engine applies scope \u2192 residency \u2192 headroom \u2192 floor \u2192 fallback",
     "Host pre-step hook selects model from policy + telemetry",
     "One ledger row per routing decision with join keys",
     "Failure fallback explicit and tested",
@@ -117,7 +117,7 @@
               "status": "done",
               "tdd": {
                 "red": [
-                  "telemetry.test.ts — valid mapping / bad payload"
+                  "telemetry.test.ts \u2014 valid mapping / bad payload"
                 ],
                 "green": [
                   "telemetry.ts schema + mapper"
@@ -162,7 +162,7 @@
       ],
       "tdd": {
         "red": [
-          "telemetry.test.ts — valid mapping / bad payload",
+          "telemetry.test.ts \u2014 valid mapping / bad payload",
           "timeout and partial payload tests"
         ],
         "green": [
@@ -200,7 +200,7 @@
       "id": "R-04-02",
       "title": "Routing decision engine",
       "text": "Routing decision engine",
-      "description": "Pure decision function applying policy and telemetry in fixed order: scope → residency → headroom → floor → fallback.",
+      "description": "Pure decision function applying policy and telemetry in fixed order: scope \u2192 residency \u2192 headroom \u2192 floor \u2192 fallback.",
       "rationale": "The router must explain every decision and stay testable without DSH.",
       "priority": "must",
       "acceptance": [
@@ -271,7 +271,7 @@
               "status": "done",
               "tdd": {
                 "red": [
-                  "decision.test.ts — scope/residency/headroom/floor/fallback"
+                  "decision.test.ts \u2014 scope/residency/headroom/floor/fallback"
                 ],
                 "green": [
                   "decision.ts decide()"
@@ -316,7 +316,7 @@
       ],
       "tdd": {
         "red": [
-          "decision.test.ts — scope/residency/headroom/floor/fallback",
+          "decision.test.ts \u2014 scope/residency/headroom/floor/fallback",
           "boundary tests"
         ],
         "green": [
@@ -426,7 +426,7 @@
               "status": "done",
               "tdd": {
                 "red": [
-                  "host-routing.test.ts — hook calls decision"
+                  "host-routing.test.ts \u2014 hook calls decision"
                 ],
                 "green": [
                   "register pre-step hook"
@@ -471,7 +471,7 @@
       ],
       "tdd": {
         "red": [
-          "host-routing.test.ts — hook calls decision",
+          "host-routing.test.ts \u2014 hook calls decision",
           "selected model assertions"
         ],
         "green": [
@@ -579,7 +579,7 @@
               "status": "done",
               "tdd": {
                 "red": [
-                  "ledger-writer.test.ts — row fields"
+                  "ledger-writer.test.ts \u2014 row fields"
                 ],
                 "green": [
                   "writeDecision()"
@@ -624,7 +624,7 @@
       ],
       "tdd": {
         "red": [
-          "ledger-writer.test.ts — row fields",
+          "ledger-writer.test.ts \u2014 row fields",
           "failure test"
         ],
         "green": [
@@ -665,8 +665,8 @@
       "rationale": "A broken telemetry source must not block all agent work or hide the fallback.",
       "priority": "must",
       "acceptance": [
-        "Telemetry error → remote fallback",
-        "Policy error → documented fallback",
+        "Telemetry error \u2192 remote fallback",
+        "Policy error \u2192 documented fallback",
         "Fallback reason is in ledger"
       ],
       "dependencies": [
@@ -733,7 +733,7 @@
               "status": "done",
               "tdd": {
                 "red": [
-                  "fallback.test.ts — remote + reason"
+                  "fallback.test.ts \u2014 remote + reason"
                 ],
                 "green": [
                   "fallback branch"
@@ -778,7 +778,7 @@
       ],
       "tdd": {
         "red": [
-          "fallback.test.ts — remote + reason",
+          "fallback.test.ts \u2014 remote + reason",
           "host fallback test"
         ],
         "green": [
@@ -1011,7 +1011,8 @@
       "repairs": [
         "de7cc41",
         "7c53eed"
-      ]
+      ],
+      "date": "2026-11-27"
     },
     {
       "id": "REV-02",
@@ -1020,7 +1021,8 @@
       "verdict": "approve",
       "commit": "7c53eed",
       "findings": [],
-      "repairs": []
+      "repairs": [],
+      "date": "2026-11-27"
     },
     {
       "id": "REV-03",
@@ -1031,7 +1033,8 @@
       "findings": [
         "non-blocking nits only"
       ],
-      "repairs": []
+      "repairs": [],
+      "date": "2026-11-27"
     },
     {
       "id": "REV-04",
@@ -1042,7 +1045,8 @@
       "findings": [
         "non-blocking nits only"
       ],
-      "repairs": []
+      "repairs": [],
+      "date": "2026-11-27"
     }
   ],
   "review": {
@@ -1164,113 +1168,12 @@
       "note": "REV-04 APPROVE; Erik approved 2026-11-27."
     }
   ],
-  "stateMachines": [
-    {
-      "id": "routing-decision",
-      "name": "Routing decision",
-      "initialState": "requested",
-      "states": [
-        "requested",
-        "scope",
-        "residency",
-        "headroom",
-        "floor",
-        "localSelected",
-        "remoteSelected",
-        "fallback"
-      ],
-      "transitions": [
-        {
-          "from": "requested",
-          "to": "scope",
-          "trigger": "route(policy, telemetry)",
-          "guard": "always",
-          "sideEffect": "read policy scope"
-        },
-        {
-          "from": "scope",
-          "to": "remoteSelected",
-          "trigger": "scope gate",
-          "guard": "subagentScope=remoteOnly",
-          "sideEffect": "no telemetry read"
-        },
-        {
-          "from": "scope",
-          "to": "residency",
-          "trigger": "scope gate",
-          "guard": "scope allows local",
-          "sideEffect": "proceed"
-        },
-        {
-          "from": "residency",
-          "to": "remoteSelected",
-          "trigger": "residency gate",
-          "guard": "no resident model",
-          "sideEffect": "reason=no local resident"
-        },
-        {
-          "from": "residency",
-          "to": "headroom",
-          "trigger": "resident found",
-          "guard": "local model available",
-          "sideEffect": "select preferred/first"
-        },
-        {
-          "from": "headroom",
-          "to": "remoteSelected",
-          "trigger": "headroom gate",
-          "guard": "ratio<0.15 or pressure != ok",
-          "sideEffect": "reason=headroom"
-        },
-        {
-          "from": "headroom",
-          "to": "floor",
-          "trigger": "headroom ok",
-          "guard": "ratio>=0.15 and pressure ok",
-          "sideEffect": "proceed"
-        },
-        {
-          "from": "floor",
-          "to": "remoteSelected",
-          "trigger": "floor gate",
-          "guard": "no sample or tps<floor",
-          "sideEffect": "reason=floor"
-        },
-        {
-          "from": "floor",
-          "to": "localSelected",
-          "trigger": "floor gate",
-          "guard": "tps>=floor",
-          "sideEffect": "model=local resident"
-        },
-        {
-          "from": "requested",
-          "to": "fallback",
-          "trigger": "no telemetry",
-          "guard": "telemetry=null",
-          "sideEffect": "remote mainModel + reason"
-        }
-      ],
-      "source": [
-        "packages/domain/src/routing.ts#decide",
-        "packages/plugin/host/telemetry.ts"
-      ],
-      "tests": [
-        "packages/domain/src/routing.test.ts",
-        "packages/plugin/host/telemetry.test.ts"
-      ],
-      "paperBoard": "FZM-0",
-      "notes": [
-        "R-04-03/04 will add host pre-step and ledger-write states; update R1s when they land."
-      ]
-    }
-  ],
   "blockers": [
     {
       "id": "B-04-01",
       "requirement": "R-04-03",
       "summary": "DSH 0.2.2-rc.5 agent/pre-step cannot change provider/model; selection captured before hook; PreStepDecision has no model field.",
-      "needed": "DSH model-selection hook/API or policy→DSH route mapping before step preparation; Erik decision on waiver/redesign.",
+      "needed": "DSH model-selection hook/API or policy\u2192DSH route mapping before step preparation; Erik decision on waiver/redesign.",
       "paperBoard": "G33-0",
       "screenshot": "docs/assets/runs/04-m2-host-routing/decisions/open-decisions.png",
       "status": "resolved",
@@ -1295,7 +1198,7 @@
         "Patch DSH",
         "Select before step preparation via a new hook",
         "Waive R-04-03 acceptance",
-        "Policy→DSH route mapping"
+        "Policy\u2192DSH route mapping"
       ],
       "consequences": "R-04-03 remains unmet; R-04-01/02/04/05 can be verified independently.",
       "paperBoard": "G33-0",
@@ -1361,7 +1264,7 @@
       "apply at agent/status + inbox/claimed"
     ],
     "decisions": [
-      "B policy→DSH route mapping"
+      "B policy\u2192DSH route mapping"
     ],
     "findings": [
       "F1 mainScope",
@@ -1370,5 +1273,12 @@
       "F5 real oMLX endpoint",
       "backend-agnostic boundary required"
     ]
-  }
+  },
+  "stateMachines": [
+    {
+      "id": "SM2",
+      "boardId": "GKA-0",
+      "status": "none"
+    }
+  ]
 }

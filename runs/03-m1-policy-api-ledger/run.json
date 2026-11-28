@@ -8,7 +8,7 @@
   "updated": "2026-11-27",
   "paper": {
     "pageId": "p-D-0",
-    "pageName": "Run 03 — 03-m1-policy-api-ledger",
+    "pageName": "Run 03 \u2014 03-m1-policy-api-ledger",
     "boards": {
       "R0": "F82-0",
       "R1": "F62-0",
@@ -38,7 +38,7 @@
         "packages/domain/src/ledger.ts"
       ],
       "tests": [
-        "ledger.test.ts — schema roundtrip"
+        "ledger.test.ts \u2014 schema roundtrip"
       ],
       "reviews": [
         "REV-03",
@@ -47,10 +47,10 @@
       "status": "covered",
       "plan": {
         "red": [
-          "ledger.test.ts — schema roundtrip rejects bad decision/latency"
+          "ledger.test.ts \u2014 schema roundtrip rejects bad decision/latency"
         ],
         "green": [
-          "domain/src/ledger.ts — LedgerRowSchema, decodeLedgerRow"
+          "domain/src/ledger.ts \u2014 LedgerRowSchema, decodeLedgerRow"
         ],
         "refactor": [
           "extract field types"
@@ -67,7 +67,7 @@
         "packages/plugin/host/ledger-store.ts"
       ],
       "tests": [
-        "ledger-store.test.ts — append/list"
+        "ledger-store.test.ts \u2014 append/list"
       ],
       "reviews": [
         "REV-03",
@@ -76,10 +76,10 @@
       "status": "covered",
       "plan": {
         "red": [
-          "ledger-store.test.ts — newest-first list"
+          "ledger-store.test.ts \u2014 newest-first list"
         ],
         "green": [
-          "plugin/host/ledger-store.ts — createLedgerStore"
+          "plugin/host/ledger-store.ts \u2014 createLedgerStore"
         ],
         "refactor": [
           "LedgerStore interface; atomic Ref.update"
@@ -96,7 +96,7 @@
         "packages/plugin/host/policy-api.ts"
       ],
       "tests": [
-        "policy-api.test.ts — read"
+        "policy-api.test.ts \u2014 read"
       ],
       "reviews": [
         "REV-03",
@@ -105,10 +105,10 @@
       "status": "covered",
       "plan": {
         "red": [
-          "policy-api.test.ts — read initial policy"
+          "policy-api.test.ts \u2014 read initial policy"
         ],
         "green": [
-          "policy-api.ts — get"
+          "policy-api.ts \u2014 get"
         ],
         "refactor": [
           "PolicyApi interface"
@@ -125,7 +125,7 @@
         "packages/plugin/host/policy-api.ts"
       ],
       "tests": [
-        "policy-api.test.ts — write/conflict"
+        "policy-api.test.ts \u2014 write/conflict"
       ],
       "reviews": [
         "REV-03",
@@ -134,10 +134,10 @@
       "status": "covered",
       "plan": {
         "red": [
-          "policy-api.test.ts — write rev+1; stale conflict returns current"
+          "policy-api.test.ts \u2014 write rev+1; stale conflict returns current"
         ],
         "green": [
-          "policy-api.ts — write + PolicyConflict"
+          "policy-api.ts \u2014 write + PolicyConflict"
         ],
         "refactor": [
           "extract next-policy builder"
@@ -155,7 +155,7 @@
         "packages/domain/src/Policy.aggregate.ts#validFloor"
       ],
       "tests": [
-        "policy-api.test.ts — invalid floor"
+        "policy-api.test.ts \u2014 invalid floor"
       ],
       "reviews": [
         "REV-03",
@@ -164,7 +164,7 @@
       "status": "covered",
       "plan": {
         "red": [
-          "policy-api.test.ts — invalid floor/fields/unknown rejected, rev unchanged"
+          "policy-api.test.ts \u2014 invalid floor/fields/unknown rejected, rev unchanged"
         ],
         "green": [
           "PolicyPatchSchema + validFloor + PolicyInvalid"
@@ -193,7 +193,7 @@
       "status": "covered",
       "plan": {
         "red": [
-          "none — no UI in this run"
+          "none \u2014 no UI in this run"
         ],
         "green": [
           "Paper R7c"
@@ -215,7 +215,7 @@
         "packages/plugin/package.json#exports./host"
       ],
       "tests": [
-        "packages/plugin/lib/host.test.js — 10 host tests",
+        "packages/plugin/lib/host.test.js \u2014 10 host tests",
         "verify-plugin PASS in separate headless profile session-652ea555"
       ],
       "reviews": [
@@ -226,7 +226,7 @@
       "status": "covered",
       "plan": {
         "red": [
-          "host.test.js — get/write/conflict/invalid/ledger"
+          "host.test.js \u2014 get/write/conflict/invalid/ledger"
         ],
         "green": [
           "lib/index.js registers router_policy/router_ledger; lib/host.js runtime"
@@ -528,5 +528,9 @@
         "FAIL/BLOCKED at separate DSH port 51294: host API/ledger not mounted"
       ]
     }
-  ]
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Historical run finalized before the state gate; p-G-0 remains the canonical board and later runs record their own impact."
+  }
 }

@@ -1402,31 +1402,6 @@
     "Remote models now derive from configured remoteModels config; advisory fixture GPT 6.1 Sol removed (a189b4b).",
     "Erik approved layout pattern A (two-pane split) for all four pages; boards R7f A. Implementation to match."
   ],
-  "stateMachines": [
-    {
-      "id": "SM3",
-      "name": "Evidence and UI states",
-      "canonicalBoard": "GKB-0",
-      "runBoard": "GUE-0",
-      "states": [
-        "idle",
-        "loading",
-        "fresh",
-        "stale",
-        "empty",
-        "error",
-        "refreshing"
-      ],
-      "source": [
-        "packages/domain/src/evidence.ts",
-        "packages/plugin/lib/evidence.js"
-      ],
-      "tests": [
-        "evidence.test.ts",
-        "evidence.test.js"
-      ]
-    }
-  ],
   "uiDesign": {
     "status": "approved",
     "board": "GV2-0",
@@ -1621,5 +1596,12 @@
     "latest": "approve",
     "reviewer": "run5-reviewer",
     "commit": "13e524b"
-  }
+  },
+  "stateMachines": [
+    {
+      "id": "SM3",
+      "boardId": "GKB-0",
+      "status": "none"
+    }
+  ]
 }
