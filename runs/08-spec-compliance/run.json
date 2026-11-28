@@ -73,7 +73,10 @@
           "stale",
           "empty"
         ],
-        "captures": [],
+        "captures": [
+          "planned: docs/assets/runs/08-spec-compliance/ui/r-08-01-1440.png",
+          "planned: docs/assets/runs/08-spec-compliance/ui/r-08-01-390.png"
+        ],
         "notes": []
       },
       "stack": {
@@ -130,7 +133,10 @@
           "validation",
           "conflict"
         ],
-        "captures": [],
+        "captures": [
+          "planned: docs/assets/runs/08-spec-compliance/ui/r-08-02-1440.png",
+          "planned: docs/assets/runs/08-spec-compliance/ui/r-08-02-390.png"
+        ],
         "notes": []
       },
       "stack": {
@@ -189,7 +195,10 @@
           "empty",
           "error"
         ],
-        "captures": [],
+        "captures": [
+          "planned: docs/assets/runs/08-spec-compliance/ui/r-08-03-1440.png",
+          "planned: docs/assets/runs/08-spec-compliance/ui/r-08-03-390.png"
+        ],
         "notes": []
       },
       "stack": {
@@ -246,7 +255,10 @@
           "stale",
           "empty"
         ],
-        "captures": [],
+        "captures": [
+          "planned: docs/assets/runs/08-spec-compliance/ui/r-08-04-1440.png",
+          "planned: docs/assets/runs/08-spec-compliance/ui/r-08-04-390.png"
+        ],
         "notes": []
       },
       "stack": {
@@ -306,7 +318,10 @@
           "stale",
           "error"
         ],
-        "captures": [],
+        "captures": [
+          "planned: docs/assets/runs/08-spec-compliance/ui/r-08-05-1440.png",
+          "planned: docs/assets/runs/08-spec-compliance/ui/r-08-05-390.png"
+        ],
         "notes": []
       },
       "stack": {
