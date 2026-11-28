@@ -512,7 +512,7 @@
   ],
   "analysis": "R1a (from Run 11 ui-sdk-audit \u00a72/\u00a74/\u00a77): the Router uses exactly one @ui-sdk/web primitive (ui-select, 3 instances via Html.customElement); everything else is hand-built. Hand-built families with a shipped like-for-like primitive: tabs (RouterPage.ts:384-401, role=tablist with no roving tabindex/arrow keys/aria-controls), Settings popover (RouterPage.ts:436-462, role=dialog with no focus trap/aria-modal/initial-return focus, ad-hoc Escape+outside click), Activity pagination (EvidencePages.ts:1221-1237, no nav landmark/aria-current), Engine adapter segments (EvidencePages.ts:1324-1333, inert buttons with aria-disabled as string), data bars (Overview.ts:492-518, EvidencePages.ts:895-941, decorative divs with no meter/progress semantics). Vendor ships tabs, popover, dialog, pagination, segmented-control, meter, progress, switch, toggle (56 entries, ui-sdk-audit \u00a71). Select gaps: no ui-select-empty/item-indicator/label parts (F-11-UI-06); app CSS fights vendor parts with !important while browser/web.css is not imported (F-11-UI-07); no registration guard so a missing element degrades to a silent empty chip (F-11-UI-05). Tests: 0 import the vendor; happy-dom 21 lacks ElementInternals so vendor elements cannot be constructed in the current test env (ui-sdk-audit \u00a76).",
   "plan": "R1b: (1) ui-tabs for the tab row (roving tabindex, Left/Right/Home/End, aria-controls, tab/tabpanel id pairing). (2) Settings panel -> ui-popover (anchored to gear) or ui-dialog (modal) with focus trap, aria-modal, initial/return focus. (3) ui-select: add ui-select-empty (model list), ui-select-item-indicator (selected marker), ui-select-label (naming). (4) Import vendor browser/web.css once in the client entry; keep only token-level overrides (drop the !important part fights). (5) Engine adapter segments -> real ui-segmented-control (selection already in payload.adapter.adapters) or non-button chips. (6) Data bars -> meter/progress roles + aria-valuenow; pagination -> nav landmark + aria-current. (7) Registration guard: mount-time customElements.get fallback (native select or labelled error) when a vendor element is undefined. (8) Tests: register vendor elements in test setup (or assert via a Play/Chrome script where happy-dom cannot construct them), assert item rendering + valuechange + keyboard. Each requirement gets Story/Scene coverage; live 1440/390 captures; independent verifier + reviewer.",
-  "updated": "2026-11-28T21:45:15.383861+00:00",
+  "updated": "2026-11-28T21:58:50.873950+00:00",
   "stageAudits": [
     {
       "stage": "S3",
@@ -566,6 +566,19 @@
         "responsive non-button segment chips"
       ],
       "evidence": "docs/assets/runs/15-ui-sdk-primitives/post-fix/"
+    },
+    {
+      "stage": "S7-visual",
+      "auditor": "lead",
+      "date": "2026-11-29",
+      "verdict": "REVISE",
+      "findings": [
+        "select chips did not match canonical p-2-0 chip: 42px tall, 4px radius, 4/8 padding, double chevron (app span + vendor button::after)"
+      ],
+      "repairs": [
+        "chip 26px tall, radius 5, padding 0 7px, gap 4, per p-2-0 node 2Y1-0; inner parts neutralised (min-height/line-height/padding); vendor button::after chevron hidden so one chevron remains"
+      ],
+      "evidence": "docs/assets/runs/15-ui-sdk-primitives/canonical-chip/ (overview-1440.png, chip-zoom-2x.png); measured chip 222x28 (26+2 border), radius 5px, padding 0 7px"
     }
   ],
   "review": {
