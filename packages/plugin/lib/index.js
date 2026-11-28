@@ -88,6 +88,18 @@ export function apply(ctx, config = {}) {
   const envEndpoint =
     config.oMLXBaseUrl ?? process.env.DSH_ROUTER_OMLX_URL ?? process.env.OMLX_BASE_URL
   const envApiKey = config.oMLXApiKey ?? process.env.DSH_ROUTER_OMLX_API_KEY ?? process.env.OMLX_API_KEY
+  // The local engine keeps its own credential; use it when nothing more
+  // specific (config, env, or a saved connection) provides one, so a fresh
+  // install connects without re-entering the key.
+  const omlxSettingsKey = () => {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(path.join(os.homedir(), ".omlx", "settings.json"), "utf8"))
+      const key = parsed?.auth?.api_key
+      return typeof key === "string" && key.length > 0 ? key : ""
+    } catch {
+      return ""
+    }
+  }
   let connection = {
     endpoint: normalizeEndpoint(
       envEndpoint !== undefined && envEndpoint !== null
@@ -99,9 +111,9 @@ export function apply(ctx, config = {}) {
     apiKey:
       typeof envApiKey === "string" && envApiKey.length > 0
         ? envApiKey
-        : persistedConnection !== null && persistedConnection.apiKey !== null
+        : persistedConnection !== null && persistedConnection.apiKey !== null && persistedConnection.apiKey.length > 0
           ? persistedConnection.apiKey
-          : ""
+          : omlxSettingsKey()
   }
   const persistConnection = () => {
     try {
