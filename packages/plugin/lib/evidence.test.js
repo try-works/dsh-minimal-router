@@ -147,7 +147,8 @@ test("evidence routes: exact read-only paths and the auth limitation are declare
     routing: "/api/router/routing",
     activity: "/api/router/activity",
     engine: "/api/router/engine",
-    overview: "/api/router/overview"
+    overview: "/api/router/overview",
+    settings: "/api/router/settings"
   })
   assert.equal(AUTH_HEADER, "x-router-auth")
   assert.match(ROUTE_AUTH_LIMITATION, /registers no authentication/)
@@ -160,7 +161,8 @@ test("evidence routes: exact read-only paths and the auth limitation are declare
       ["exact", "/api/router/routing"],
       ["exact", "/api/router/activity"],
       ["exact", "/api/router/engine"],
-      ["exact", "/api/router/overview"]
+      ["exact", "/api/router/overview"],
+      ["exact", "/api/router/settings"]
     ]
   )
 })
@@ -542,6 +544,7 @@ test("host plugin: injects webServer and mounts the eight exact routes", async (
       ["exact", "/api/router/activity"],
       ["exact", "/api/router/engine"],
       ["exact", "/api/router/overview"],
+      ["exact", "/api/router/settings"],
       ["exact", "/api/router/session-routing"],
       ["exact", "/api/router/policy"],
       ["exact", "/api/router/engine-provider"]
@@ -554,6 +557,7 @@ test("host plugin: injects webServer and mounts the eight exact routes", async (
     "router: /api/router/activity",
     "router: /api/router/engine",
     "router: /api/router/overview",
+    "router: /api/router/settings",
     "router: /api/router/session-routing",
     "router: /api/router/policy",
     "router: /api/router/engine-provider"
@@ -588,6 +592,59 @@ test("host plugin: GET /api/router/overview returns the S1 projection with an ET
 
   const cached = await invoke(route, { method: "GET", headers: { "if-none-match": res.headers.etag } })
   assert.equal(cached.statusCode, 304)
+})
+
+test("host plugin: GET /api/router/settings returns the S5 defaults", async () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const route = routes.find((candidate) => candidate.path === "/api/router/settings")
+
+  const res = await invoke(route, { method: "GET", headers: {} })
+  assert.equal(res.statusCode, 200)
+  const body = JSON.parse(res.body)
+  assert.equal(body.endpoint, "http://127.0.0.1:8000")
+  assert.equal(body.ledgerDir, "")
+  assert.equal(body.pollSeconds, 2)
+  assert.equal(body.advisory, false)
+  assert.equal(body.version, 1)
+})
+
+test("host plugin: PUT /api/router/settings applies with If-Match and rejects a stale version", async () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, { telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const route = routes.find((candidate) => candidate.path === "/api/router/settings")
+
+  const ok = await invoke(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { pollSeconds: 5, advisory: true }
+  })
+  assert.equal(ok.statusCode, 200)
+  const updated = JSON.parse(ok.body)
+  assert.equal(updated.pollSeconds, 5)
+  assert.equal(updated.advisory, true)
+  assert.equal(updated.version, 2)
+
+  const stale = await invoke(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { pollSeconds: 3 }
+  })
+  assert.equal(stale.statusCode, 409)
+  const current = JSON.parse(stale.body)
+  assert.equal(current.version, 2)
+  assert.equal(current.pollSeconds, 5)
+
+  const bad = await invoke(route, {
+    method: "PUT",
+    headers: { "if-match": "2" },
+    body: { endpoint: "not-a-url" }
+  })
+  assert.equal(bad.statusCode, 400)
 })
 
 test("host plugin: GET /api/router/policy returns the current policy", async () => {

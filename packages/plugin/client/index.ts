@@ -17,62 +17,86 @@ try {
 }
 
 const SettingsStub = () => {
-  const [policy, setPolicy] = useState<{ floorTps: number; mainModel: string; rev: number } | null>(null)
-  const [remote, setRemote] = useState<{ provider: string; model: string }[]>([])
-  const [floor, setFloor] = useState("")
-  const [mainModel, setMainModel] = useState("")
+  const [draft, setDraft] = useState<{
+    endpoint: string
+    ledgerDir: string
+    pollSeconds: number
+    advisory: boolean
+    version: number
+  } | null>(null)
+  const [saved, setSaved] = useState<typeof draft>(null)
+  const [policy, setPolicy] = useState<Record<string, unknown> | null>(null)
   const [status, setStatus] = useState<string | null>(null)
+  const [dirty, setDirty] = useState(false)
 
-  useEffect(() => {
-    fetch("/api/router/policy", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } })
+  const load = () => {
+    fetch("/api/router/settings", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } })
       .then((response) => response.json())
-      .then((data: { policy?: { floorTps: number; mainModel: string; rev: number } }) => {
-        if (data.policy !== undefined) {
-          setPolicy(data.policy)
-          setFloor(String(data.policy.floorTps))
-          setMainModel(data.policy.mainModel)
-        }
+      .then((data) => {
+        setDraft(data)
+        setSaved(data)
+        setDirty(false)
+        setStatus(null)
+      })
+      .catch(() => setStatus("Could not load settings"))
+    fetch("/api/router/overview", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } })
+      .then((response) => response.json())
+      .then((data: { policy?: Record<string, unknown> }) => {
+        if (data.policy !== undefined) setPolicy(data.policy)
       })
       .catch(() => {})
-    fetch("/api/router/models", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } })
-      .then((response) => response.json())
-      .then((data: { remoteModels?: { provider: string; model: string }[] }) => {
-        if (Array.isArray(data.remoteModels)) setRemote(data.remoteModels)
-      })
-      .catch(() => {})
-  }, [])
+  }
+
+  useEffect(load, [])
+
+  const edit = (patch: Record<string, unknown>) => {
+    setDraft((current) => (current === null ? current : { ...current, ...patch }))
+    setDirty(true)
+  }
 
   const save = () => {
-    if (policy === null) return
-    const nextFloor = Number(floor)
-    if (!Number.isFinite(nextFloor)) {
-      setStatus("Floor must be a number")
-      return
-    }
-    fetch("/api/router/policy", {
-      method: "POST",
+    if (draft === null) return
+    fetch("/api/router/settings", {
+      method: "PUT",
       credentials: "same-origin",
-      headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ expectedRev: policy.rev, patch: { floorTps: nextFloor, mainModel } })
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json",
+        "if-match": String(draft.version)
+      },
+      body: JSON.stringify({
+        endpoint: draft.endpoint,
+        ledgerDir: draft.ledgerDir,
+        pollSeconds: draft.pollSeconds,
+        advisory: draft.advisory
+      })
     })
-      .then((response) => response.json())
-      .then((data: { ok?: boolean; policy?: typeof policy; conflict?: boolean; error?: { message: string } }) => {
-        if (data.ok === true && data.policy !== undefined && data.policy !== null) {
-          setPolicy(data.policy)
-          setFloor(String(data.policy.floorTps))
-          setMainModel(data.policy.mainModel)
+      .then(async (response) => ({ status: response.status, data: await response.json() }))
+      .then(({ status: code, data }) => {
+        if (code === 200) {
+          setDraft(data)
+          setSaved(data)
+          setDirty(false)
           setStatus("Saved")
-        } else if (data.conflict === true) {
-          setStatus("Policy changed elsewhere — reopen to retry")
+        } else if (code === 409) {
+          setDraft(data)
+          setSaved(data)
+          setDirty(false)
+          setStatus("Settings changed elsewhere — showing the server value")
         } else {
-          setStatus(data.error?.message ?? "Save failed")
+          setStatus(data?.error?.message ?? "Save failed")
         }
       })
       .catch(() => setStatus("Save failed"))
   }
 
-  const label = (text: string) =>
-    createElement("span", { style: { fontSize: "13px", lineHeight: "20px", color: "inherit", minWidth: "120px" } }, text)
+  const reset = () => {
+    if (saved === null) return
+    setDraft(saved)
+    setDirty(false)
+    setStatus(null)
+  }
+
   const inputStyle = {
     flex: "1 1 auto",
     padding: "6px 10px",
@@ -83,69 +107,104 @@ const SettingsStub = () => {
     font: "inherit",
     fontSize: "13px"
   }
-
-  if (policy === null) {
-    return createElement("div", { style: { padding: "16px", fontSize: "13px", opacity: 0.7 } }, "Loading router policy…")
+  const buttonStyle = {
+    padding: "6px 14px",
+    borderRadius: "6px",
+    border: "1px solid rgba(127,127,127,0.35)",
+    background: "transparent",
+    color: "inherit",
+    font: "inherit",
+    fontSize: "13px",
+    cursor: "pointer"
   }
+  const row = (caption: string, control: unknown) =>
+    createElement(
+      "div",
+      { style: { display: "flex", alignItems: "center", gap: "12px" } },
+      createElement("span", { style: { fontSize: "13px", lineHeight: "20px", minWidth: "140px" } }, caption),
+      control
+    )
 
-  const options = [...remote]
-  if (!options.some((entry) => entry.model === mainModel) && mainModel.length > 0) {
-    options.unshift({ provider: "policy", model: mainModel })
+  if (draft === null) {
+    return createElement("div", { style: { padding: "16px", fontSize: "13px", opacity: 0.7 } }, "Loading router settings…")
   }
 
   return createElement(
     "div",
-    { style: { display: "flex", flexDirection: "column", gap: "14px", padding: "8px 0", maxWidth: "560px" } },
-    createElement(
-      "div",
-      { style: { display: "flex", alignItems: "center", gap: "12px" } },
-      label("Floor (tps)"),
+    { style: { display: "flex", flexDirection: "column", gap: "14px", padding: "8px 0", maxWidth: "620px" } },
+    createElement("div", { style: { fontSize: "15px", lineHeight: "22px", fontWeight: 600 } }, "Router defaults"),
+    row(
+      "Endpoint",
+      createElement("input", {
+        value: draft.endpoint,
+        "aria-label": "Endpoint",
+        onChange: (event: { target: { value: string } }) => edit({ endpoint: event.target.value }),
+        style: inputStyle
+      })
+    ),
+    row(
+      "Ledger directory",
+      createElement("input", {
+        value: draft.ledgerDir,
+        placeholder: "in-memory when empty",
+        "aria-label": "Ledger directory",
+        onChange: (event: { target: { value: string } }) => edit({ ledgerDir: event.target.value }),
+        style: inputStyle
+      })
+    ),
+    row(
+      "Poll interval (s)",
       createElement("input", {
         type: "number",
-        min: 0,
-        max: 100,
-        value: floor,
-        "aria-label": "Floor TPS",
-        onChange: (event: { target: { value: string } }) => setFloor(event.target.value),
+        min: 1,
+        max: 3600,
+        value: String(draft.pollSeconds),
+        "aria-label": "Poll interval seconds",
+        onChange: (event: { target: { value: string } }) => edit({ pollSeconds: Number(event.target.value) }),
         style: inputStyle
+      })
+    ),
+    row(
+      "Advisory",
+      createElement("input", {
+        type: "checkbox",
+        checked: draft.advisory,
+        "aria-label": "Advisory",
+        onChange: (event: { target: { checked: boolean } }) => edit({ advisory: event.target.checked })
       })
     ),
     createElement(
       "div",
       { style: { display: "flex", alignItems: "center", gap: "12px" } },
-      label("Main model"),
-      createElement(
-        "select",
-        {
-          value: mainModel,
-          "aria-label": "Main model",
-          onChange: (event: { target: { value: string } }) => setMainModel(event.target.value),
-          style: inputStyle
-        },
-        ...options.map((entry) =>
-          createElement("option", { key: entry.provider + ":" + entry.model, value: entry.model }, entry.model)
-        )
-      )
+      createElement("button", { type: "button", "data-router-settings-save": "", onClick: save, style: buttonStyle }, "Save"),
+      createElement("button", { type: "button", "data-router-settings-reset": "", onClick: reset, style: buttonStyle }, "Reset"),
+      dirty ? createElement("span", { style: { fontSize: "12px", opacity: 0.7 } }, "Unsaved changes") : null,
+      status === null ? null : createElement("span", { style: { fontSize: "12px", opacity: 0.7 } }, status)
     ),
     createElement(
       "div",
-      { style: { display: "flex", alignItems: "center", gap: "12px" } },
-      createElement("button", {
-        type: "button",
-        "data-router-policy-save": "",
-        onClick: save,
+      {
         style: {
-          padding: "6px 14px",
-          borderRadius: "6px",
-          border: "1px solid rgba(127,127,127,0.35)",
-          background: "transparent",
-          color: "inherit",
-          font: "inherit",
-          fontSize: "13px",
-          cursor: "pointer"
+          display: "flex",
+          flexDirection: "column",
+          gap: "4px",
+          paddingTop: "10px",
+          borderTop: "1px solid rgba(127,127,127,0.25)"
         }
-      }, "Save"),
-      status === null ? null : createElement("span", { style: { fontSize: "12px", opacity: 0.7 } }, status)
+      },
+      createElement("span", { style: { fontSize: "13px", fontWeight: 600 } }, "Policy (read-only)"),
+      createElement(
+        "span",
+        { style: { fontSize: "12px", opacity: 0.8 } },
+        policy === null
+          ? "Overview unavailable"
+          : "scope " + String(policy.subagentScope) + " · floor " + String(policy.floorTps) + " tps · main " + String(policy.mainModel)
+      ),
+      createElement(
+        "span",
+        { style: { fontSize: "12px", opacity: 0.7 } },
+        "Edit the sentence on Overview; this page never writes policy."
+      )
     )
   )
 }

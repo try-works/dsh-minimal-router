@@ -359,7 +359,58 @@ export function apply(ctx, config = {}) {
       await application.refreshTelemetry()
       return { ok: true, payload: evidenceAdapter.engine() }
     }
-    for (const route of createRouterRoutes(evidenceAdapter, { authorize, authLabel, onSave })) {
+    // S5 operational defaults (no policy writes; the sentence is Overview's).
+    const settingsState = {
+      ledgerDir: typeof config.ledgerDir === "string" ? config.ledgerDir : "",
+      pollSeconds: Math.max(1, Math.round((typeof config.pollIntervalMs === "number" ? config.pollIntervalMs : 2000) / 1000)),
+      advisory: config.advisory === true,
+      version: 1
+    }
+    const settingsGet = () => ({
+      endpoint: connection.endpoint,
+      ledgerDir: settingsState.ledgerDir,
+      pollSeconds: settingsState.pollSeconds,
+      advisory: settingsState.advisory,
+      version: settingsState.version
+    })
+    const settingsSave = async (body, ifMatch) => {
+      const expected = Number.parseInt(String(ifMatch ?? ""), 10)
+      if (!Number.isInteger(expected) || expected !== settingsState.version) {
+        return { ok: false, status: 409, payload: settingsGet() }
+      }
+      const patch = body !== null && typeof body === "object" ? body : {}
+      if (patch.endpoint !== undefined) {
+        if (typeof patch.endpoint !== "string") {
+          return { ok: false, status: 400, error: { field: "endpoint", message: "endpoint must be a string" } }
+        }
+        const result = updateEngineConnection({ endpoint: patch.endpoint })
+        if (result.ok !== true) return { ok: false, status: 400, error: result.error }
+        await refreshCatalog()
+        await application.refreshTelemetry()
+      }
+      if (patch.ledgerDir !== undefined) {
+        if (typeof patch.ledgerDir !== "string" || patch.ledgerDir.length > 1024) {
+          return { ok: false, status: 400, error: { field: "ledgerDir", message: "ledgerDir must be a path string" } }
+        }
+        settingsState.ledgerDir = patch.ledgerDir
+      }
+      if (patch.pollSeconds !== undefined) {
+        const value = Number(patch.pollSeconds)
+        if (!Number.isInteger(value) || value < 1 || value > 3600) {
+          return { ok: false, status: 400, error: { field: "pollSeconds", message: "pollSeconds must be 1..3600" } }
+        }
+        settingsState.pollSeconds = value
+      }
+      if (patch.advisory !== undefined) {
+        if (typeof patch.advisory !== "boolean") {
+          return { ok: false, status: 400, error: { field: "advisory", message: "advisory must be a boolean" } }
+        }
+        settingsState.advisory = patch.advisory
+      }
+      settingsState.version += 1
+      return { ok: true, payload: settingsGet() }
+    }
+    for (const route of createRouterRoutes(evidenceAdapter, { authorize, authLabel, onSave, onSettingsGet: settingsGet, onSettingsSave: settingsSave })) {
       if (typeof webCtx.effect === "function") {
         webCtx.effect(() => webCtx.webServer.register(route), `router: ${route.path}`)
       } else {

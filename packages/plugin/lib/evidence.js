@@ -22,7 +22,8 @@ export const EVIDENCE_ROUTES = Object.freeze({
   routing: "/api/router/routing",
   activity: "/api/router/activity",
   engine: "/api/router/engine",
-  overview: "/api/router/overview"
+  overview: "/api/router/overview",
+  settings: "/api/router/settings"
 })
 
 /** The approved five-tab surfaces; Engine is the only writable-config-looking one. */
@@ -611,6 +612,8 @@ export function createRouterRoutes(adapter, options = {}) {
   const auth = { reject, label }
   const onSave = typeof options.onSave === "function" ? options.onSave : null
   const onToggle = typeof options.onToggle === "function" ? options.onToggle : null
+  const onSettingsGet = typeof options.onSettingsGet === "function" ? options.onSettingsGet : null
+  const onSettingsSave = typeof options.onSettingsSave === "function" ? options.onSettingsSave : null
 
   const rejectRequest = (req, res) => {
     if (auth.reject === null) return false
@@ -708,6 +711,47 @@ export function createRouterRoutes(adapter, options = {}) {
     )(req, res)
   }
 
+  // S5 operational defaults: GET/PUT with If-Match; the policy sentence is never written here.
+  const settingsHandler = async (req, res) => {
+    if (rejectRequest(req, res)) return
+    if (req.method === "GET" || req.method === "HEAD") {
+      const view =
+        onSettingsGet !== null
+          ? onSettingsGet()
+          : { endpoint: "", ledgerDir: "", pollSeconds: 2, advisory: false, version: 1 }
+      writeJson(res, 200, auth, view, req.method === "HEAD")
+      return
+    }
+    if (req.method !== "PUT") {
+      writeText(res, 405, auth, "", { allow: "GET, HEAD, PUT" })
+      return
+    }
+    if (onSettingsSave === null) {
+      writeText(res, 405, auth, "", { allow: "GET, HEAD" })
+      return
+    }
+    let body
+    try {
+      body = await readJsonBody(req)
+    } catch {
+      writeJson(res, 400, auth, { ok: false, error: { field: "body", message: "invalid JSON body" } })
+      return
+    }
+    const result = await onSettingsSave(body, req.headers?.["if-match"])
+    if (result.ok === true) {
+      writeJson(res, 200, auth, result.payload)
+      return
+    }
+    if (result.status === 409) {
+      writeJson(res, 409, auth, result.payload)
+      return
+    }
+    writeJson(res, result.status ?? 400, auth, {
+      ok: false,
+      error: result.error ?? { field: "settings", message: "invalid settings" }
+    })
+  }
+
   // S1 first-screen projection: ETag + 10s cache, 304 on a matching If-None-Match.
   let overviewCache = null
   const overviewHandler = (req, res) => {
@@ -749,6 +793,7 @@ export function createRouterRoutes(adapter, options = {}) {
     { kind: "exact", path: EVIDENCE_ROUTES.routing, handler: routingHandler },
     { kind: "exact", path: EVIDENCE_ROUTES.activity, handler: createHandler(() => adapter.activity(), auth) },
     { kind: "exact", path: EVIDENCE_ROUTES.engine, handler: engineHandler },
-    { kind: "exact", path: EVIDENCE_ROUTES.overview, handler: overviewHandler }
+    { kind: "exact", path: EVIDENCE_ROUTES.overview, handler: overviewHandler },
+    { kind: "exact", path: EVIDENCE_ROUTES.settings, handler: settingsHandler }
   ]
 }
