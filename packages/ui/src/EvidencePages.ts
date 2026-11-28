@@ -1335,19 +1335,7 @@ export const EnginePage = Html.component({
             `${payload.adapter.label} ${payload.adapter.version} · admin API · local backend · future adapters are aria-disabled`
           ),
           h.div.class("router-engine-status").children(
-            `admin API ${payload.health.httpStatus === null ? "—" : payload.health.httpStatus} · ${payload.discovery.discovered} of ${payload.discovery.resident} models · last test ${tested} · ${payload.connection.source}`,
-            h.span
-              .attr("data-capability-gap", String(capabilityGap || capabilityDrift))
-              .children(
-                "· capabilities " +
-                  (capabilityReport === null
-                    ? "—"
-                    : `${capabilityReport.advertised ?? 0} advertised · ${
-                        Array.isArray(capabilityReport.excluded) ? capabilityReport.excluded.length : 0
-                      } excluded · sources ${capabilitySources.models === true ? "v1" : "v1 missing"}/${
-                        capabilitySources.admin === true ? "admin" : "admin missing"
-                      }` + (capabilityDrift ? " · drift" : capabilityGap ? " · source missing" : ""))
-              )
+            `admin API ${payload.health.httpStatus === null ? "—" : payload.health.httpStatus} · ${payload.discovery.discovered} of ${payload.discovery.resident} models · last test ${tested} · ${payload.connection.source}`
           )
         ),
         h.div.class("router-card").children(

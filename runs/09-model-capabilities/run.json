@@ -7,7 +7,7 @@
   "owner": "lead",
   "task": "T-014",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:45:15.880425+00:00",
+  "updated": "2026-11-28T05:47:12.712836+00:00",
   "goal": null,
   "paper": {
     "pageId": "p-K-0",
@@ -358,7 +358,8 @@
     "Started 2026-11-28; R-09-01 implemented with tests.",
     "Review-ready: verifier PASS + reviewer APPROVE. Erik approval pending for Done. p-A-0 template pollution recorded as INC-09-01.",
     "Closed 2026-11-28 with Erik approval; T1 T-014 moved to Done.",
-    "Post-close UI fix (user feedback): removed the standalone CAPABILITIES block from Engine; capability summary now lives in the Adapter status line (\"capabilities N advertised \u00b7 M excluded \u00b7 sources v1/admin\"), with drift/source-missing markers. Host restart required for the capability report itself."
+    "Post-close UI fix (user feedback): removed the standalone CAPABILITIES block from Engine; capability summary now lives in the Adapter status line (\"capabilities N advertised \u00b7 M excluded \u00b7 sources v1/admin\"), with drift/source-missing markers. Host restart required for the capability report itself.",
+    "UX decision (2026-11-28): capability/modality information is shown only in the Models page model pane; removed from the Engine adapter status line. Engine/health APIs still carry the report for diagnostics."
   ],
   "blockers": [],
   "incidents": [

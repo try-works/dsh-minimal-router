@@ -47975,10 +47975,7 @@ var EnginePage = Html_exports.component({
             `${payload.adapter.label} ${payload.adapter.version} \xB7 admin API \xB7 local backend \xB7 future adapters are aria-disabled`
           ),
           h3.div.class("router-engine-status").children(
-            `admin API ${payload.health.httpStatus === null ? "\u2014" : payload.health.httpStatus} \xB7 ${payload.discovery.discovered} of ${payload.discovery.resident} models \xB7 last test ${tested} \xB7 ${payload.connection.source}`,
-            h3.span.attr("data-capability-gap", String(capabilityGap || capabilityDrift)).children(
-              "\xB7 capabilities " + (capabilityReport === null ? "\u2014" : `${capabilityReport.advertised ?? 0} advertised \xB7 ${Array.isArray(capabilityReport.excluded) ? capabilityReport.excluded.length : 0} excluded \xB7 sources ${capabilitySources.models === true ? "v1" : "v1 missing"}/${capabilitySources.admin === true ? "admin" : "admin missing"}` + (capabilityDrift ? " \xB7 drift" : capabilityGap ? " \xB7 source missing" : ""))
-            )
+            `admin API ${payload.health.httpStatus === null ? "\u2014" : payload.health.httpStatus} \xB7 ${payload.discovery.discovered} of ${payload.discovery.resident} models \xB7 last test ${tested} \xB7 ${payload.connection.source}`
           )
         ),
         h3.div.class("router-card").children(

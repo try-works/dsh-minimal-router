@@ -216,31 +216,5 @@ test("scene: models renders modalities and the capability source strip", async (
     s.expect(Locator.text("text + image")).toExist()
   })))
 })
-test("scene: engine page shows capability sources and a warning when one is missing", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const payload = structuredClone(fixtureEnginePayload()) as any
-    payload.capabilities = {
-      fetchedAt: 1,
-      sources: { models: true, admin: false },
-      advertised: 5,
-      excluded: []
-    }
-    const s = yield* HtmlScene.make(EnginePage, { payload })
-    s.expect(Locator.text("· capabilities 5 advertised · 0 excluded · sources v1/admin missing · source missing")).toExist()
-  })))
-})
-test("scene: engine page shows a schema-drift warning with last-good capabilities", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const payload = structuredClone(fixtureEnginePayload()) as any
-    payload.capabilities = {
-      fetchedAt: 1,
-      sources: { models: true, admin: true },
-      advertised: 7,
-      excluded: [],
-      stale: true,
-      drift: { missingKeys: ["model_type"], at: 1 }
-    }
-    const s = yield* HtmlScene.make(EnginePage, { payload })
-    s.expect(Locator.text("· capabilities 7 advertised · 0 excluded · sources v1/admin · drift")).toExist()
-  })))
-})
+
+
