@@ -47989,8 +47989,18 @@ var RouterPage = () => {
     };
     if (tab === "overview") {
       const node = element2.ownerDocument.createElement("div");
-      element2.append(node);
-      mounted.push(mountRouter(node, overview, { models, policyError }));
+      if (overview === null) {
+        node.setAttribute("data-router-overview-loading", "");
+        node.setAttribute(
+          "style",
+          "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:#888888;border-top:1px solid #E3E3E1;margin:8px 32px;"
+        );
+        node.textContent = "Loading overview\u2026";
+        element2.append(node);
+      } else {
+        element2.append(node);
+        mounted.push(mountRouter(node, overview, { models, policyError }));
+      }
     } else if (view2.status === "ready") {
       const notice = noticeFor(tab, view2.payload, view2.surface);
       if (notice !== null) mount3(EvidenceNotice, notice);

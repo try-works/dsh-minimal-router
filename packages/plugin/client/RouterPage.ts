@@ -244,8 +244,19 @@ export const RouterPage = () => {
     }
     if (tab === "overview") {
       const node = element.ownerDocument.createElement("div")
-      element.append(node)
-      mounted.push(mountRouter(node, overview, { models, policyError }))
+      if (overview === null) {
+        // S1 loading state: one hairline row while the first projection loads.
+        node.setAttribute("data-router-overview-loading", "")
+        node.setAttribute(
+          "style",
+          "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:#888888;border-top:1px solid #E3E3E1;margin:8px 32px;"
+        )
+        node.textContent = "Loading overview…"
+        element.append(node)
+      } else {
+        element.append(node)
+        mounted.push(mountRouter(node, overview, { models, policyError }))
+      }
     } else if (view.status === "ready") {
       const notice = noticeFor(tab, view.payload, view.surface)
       if (notice !== null) mount(EvidenceNotice, notice)
