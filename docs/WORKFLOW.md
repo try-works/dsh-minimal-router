@@ -105,6 +105,13 @@ Copy the page, rename it `Run NN — NN-slug`, fill the placeholders, and update
 the stage artifacts continuously. A blank run page is not acceptable; an empty
 stage at Done is a finding.
 
+The reusable template boards are RT1 (run overview + S1–S7 artifacts),
+RT2 (execution/index/log), RT6 (requirement spec R1c) and RT8 (analysis R1a),
+with RT4/RT5 as scratch. **Keep p-A-0 up to date in the same change whenever the
+workflow, stage fields or evidence requirements change**, and duplicate the
+template boards into every new run page before Ready (never create a run page by
+hand). Run 06's page carries RT1–RT2/RT6/RT8 duplicates under new board IDs.
+
 The support boards:
 
 | Board | Contents |

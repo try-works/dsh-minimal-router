@@ -25,8 +25,13 @@
       "R5": "LDW-0",
       "R7c": "LDX-0",
       "R7d": "LDY-0",
-      "R8": "LDZ-0"
-    }
+      "R8": "LDZ-0",
+      "RT1": "LH9-0",
+      "RT2": "LNF-0",
+      "RT6": "LP7-0",
+      "RT8": "LR4-0"
+    },
+    "templateSource": "p-A-0 (duplicated 2026-11-28; RT1 filled with run data)"
   },
   "acceptance": [
     "Connecting an engine registers provider engine and makes every served model routable with no provider or model config",
