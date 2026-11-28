@@ -1,9 +1,9 @@
 {
   "run": "11-frontend-audit",
-  "title": "Frontend audit — Effect UI, UI SDK, tokens, design system",
+  "title": "Frontend audit \u2014 Effect UI, UI SDK, tokens, design system",
   "version": 1,
   "specVersion": 2,
-  "status": "ready",
+  "status": "review",
   "task": "T-016",
   "paper": {
     "pageId": "p-M-0",
@@ -32,40 +32,79 @@
       ]
     },
     "S2A": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "R1a analysis (codebase read, audit method)",
-          "status": "pending"
+          "text": "R1a analysis recorded",
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
-          "text": "R1b plan with subagent roles",
-          "status": "pending"
+          "text": "R1b plan + subagent roles recorded",
+          "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "code-auditor report",
+          "status": "done"
+        },
+        {
+          "id": "S3-2",
+          "text": "ui-sdk-auditor report",
+          "status": "done"
+        },
+        {
+          "id": "S3-3",
+          "text": "visual-auditor report",
+          "status": "done"
+        },
+        {
+          "id": "S3-4",
+          "text": "FINDINGS synthesis",
+          "status": "done"
+        }
+      ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence: reports + 28 visual captures + code references",
+          "status": "done"
+        }
+      ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "FINDINGS.md synthesis with prioritized follow-ups",
+          "status": "done"
+        }
+      ]
     },
     "S6": {
       "status": "pending",
-      "todos": []
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Independent review of audit completeness",
+          "status": "pending"
+        }
+      ]
     },
     "S7": {
       "status": "pending",
@@ -77,18 +116,18 @@
       "id": "R-11-01",
       "text": "Effect UI correctness",
       "description": "Every component follows Html.component patterns and has meaningful Story + Scene tests; no ad-hoc state or untyped messages.",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "Every component follows Html.component patterns and has meaningful Story + Scene tests; no ad-hoc state or untyped messages."
       ],
       "implementation": [
-        "planned: audit report in docs/assets/runs/11-frontend-audit"
+        "runs/11-frontend-audit/code-audit.md"
       ],
       "tests": [
-        "planned: audit evidence (file/line + captures)"
+        "audit evidence: file:line references + captures"
       ],
       "reviews": [
-        "planned: independent synthesizer review"
+        "pending run11-reviewer"
       ],
       "phases": [
         {
@@ -119,18 +158,18 @@
       "id": "R-11-02",
       "text": "UI SDK correctness",
       "description": "Shipped @ui-sdk/web primitives are used wherever one exists, wired through Html.customElement; no hand-built replacements.",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "Shipped @ui-sdk/web primitives are used wherever one exists, wired through Html.customElement; no hand-built replacements."
       ],
       "implementation": [
-        "planned: audit report in docs/assets/runs/11-frontend-audit"
+        "runs/11-frontend-audit/ui-sdk-audit.md"
       ],
       "tests": [
-        "planned: audit evidence (file/line + captures)"
+        "audit evidence: file:line references + captures"
       ],
       "reviews": [
-        "planned: independent synthesizer review"
+        "pending run11-reviewer"
       ],
       "phases": [
         {
@@ -161,18 +200,18 @@
       "id": "R-11-03",
       "text": "Design tokens and theme",
       "description": "Hardcoded colors/fonts/spacing/radii are inventoried against p-4-0 tokens; theme consistency is checked.",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "Hardcoded colors/fonts/spacing/radii are inventoried against p-4-0 tokens; theme consistency is checked."
       ],
       "implementation": [
-        "planned: audit report in docs/assets/runs/11-frontend-audit"
+        "runs/11-frontend-audit/tokens-audit.md"
       ],
       "tests": [
-        "planned: audit evidence (file/line + captures)"
+        "audit evidence: file:line references + captures"
       ],
       "reviews": [
-        "planned: independent synthesizer review"
+        "pending run11-reviewer"
       ],
       "phases": [
         {
@@ -203,18 +242,18 @@
       "id": "R-11-04",
       "text": "Design-system and visual adherence",
       "description": "Running UI at 1440/390 matches p-2-0 canonical screens and p-4-0 rows, verified with captures and computed styles.",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "Running UI at 1440/390 matches p-2-0 canonical screens and p-4-0 rows, verified with captures and computed styles."
       ],
       "implementation": [
-        "planned: audit report in docs/assets/runs/11-frontend-audit"
+        "runs/11-frontend-audit/visual-audit.md"
       ],
       "tests": [
-        "planned: audit evidence (file/line + captures)"
+        "audit evidence: file:line references + captures"
       ],
       "reviews": [
-        "planned: independent synthesizer review"
+        "pending run11-reviewer"
       ],
       "phases": [
         {
@@ -248,8 +287,60 @@
   },
   "reviews": [],
   "reviewRegister": [],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-11-01",
+      "kind": "report",
+      "value": "code-audit.md 44 findings (2 P0: policy writes in update; engine save stubs)."
+    },
+    {
+      "id": "E-11-02",
+      "kind": "report",
+      "value": "ui-sdk-audit.md 10 findings (1/56 primitives; tabs/dialog hand-built) + tokens-audit.md 11 findings (170 hex, no tokens, contrast)."
+    },
+    {
+      "id": "E-11-03",
+      "kind": "report",
+      "value": "visual-audit.md 36 findings (10 P1) with 28 captures vs p-2-0 D1/D5/D6a/D7/D8 and run 08 baseline."
+    },
+    {
+      "id": "E-11-04",
+      "kind": "synthesis",
+      "value": "FINDINGS.md: 101 findings, 7 proposed follow-up tasks (A Effect UI effects, B engine save, C tokens, D UI SDK, E a11y, F tests, G visual chrome)."
+    }
+  ],
   "notes": [
     "Scaffolded 2026-11-28 from Erik's request: subagent-led frontend audit (Effect UI, UI SDK, tokens, design system), code + visual."
+  ],
+  "updated": "2026-11-28T07:45:01.639815+00:00",
+  "analysis": "R1a: frontend surface = packages/ui/src/{Overview,EvidencePages}.ts, packages/plugin/client/{index,RouterPage,mount,keys}.ts, styles inline in components + ScopeStyle; UI SDK bridged via Html.customElement (ScopeSelect/ModelSelect, select import in client entry); tests = Overview.scene.test, Overview.test (Story), EvidencePages.scene.test/.test, mount.test, keys.test. Tokens live on Paper p-4-0; components mostly hardcode hex/rem values. Canonical screens p-2-0 D1\u2013D5; run 05/08 captures exist for comparison.",
+  "plan": "R1b: three independent subagents in parallel \u2014 code-auditor (Effect UI patterns/tests), ui-sdk-auditor (primitive inventory + hand-built replacements), visual-auditor (1440/390 captures + computed styles vs p-2-0/p-4-0). Token inventory folded into ui-sdk-auditor report plus lead synthesis. Lead merges into FINDINGS.md with severity + proposed follow-up cards; no code changes in this run.",
+  "findings": {
+    "total": 101,
+    "p0": 2,
+    "p1": 27,
+    "p2": 58,
+    "p3": 14,
+    "report": "runs/11-frontend-audit/FINDINGS.md"
+  },
+  "stageAudits": [
+    {
+      "stage": "S3",
+      "auditor": "audit-effect-ui",
+      "artifact": "code-audit.md",
+      "result": "44 findings"
+    },
+    {
+      "stage": "S3",
+      "auditor": "audit-ui-sdk",
+      "artifact": "ui-sdk-audit.md + tokens-audit.md",
+      "result": "21 findings"
+    },
+    {
+      "stage": "S3",
+      "auditor": "audit-visual",
+      "artifact": "visual-audit.md",
+      "result": "36 findings + 28 captures"
+    }
   ]
 }
