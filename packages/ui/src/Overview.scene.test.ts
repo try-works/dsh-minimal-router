@@ -17,13 +17,12 @@ Object.assign(globalThis, {
   customElements: win.customElements
 })
 
-test("scene: the scope chip opens a list of the three scopes", async () => {
+test("scene: the scope chip is a UI SDK select, not a custom popover", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    s.click(HtmlLocator.role("button", { name: /Edit subagentScope/ }))
-    s.expect(HtmlLocator.role("button", { name: /Set subagentScope to localAndRemote/ })).toExist()
-    s.expect(HtmlLocator.role("button", { name: /Set subagentScope to localOnly/ })).toExist()
-    s.expect(HtmlLocator.role("button", { name: /Set subagentScope to remoteOnly/ })).toExist()
+    s.expect(Locator.text("LIVE")).toExist()
+    s.expect(Locator.tag("ui-select")).toExist()
+    s.expect(Locator.attr("aria-label", "Subagent scope")).toExist()
   })))
 })
 
@@ -109,12 +108,5 @@ test("scene: the floor bar follows the policy floor", async () => {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: policy, overview: null, models: [], policyError: null })
     s.expect(Locator.text("30 TPS FLOOR")).toExist()
     s.expect(Locator.text("above 30 tps requests stay local — anything slower escalates to remote")).toExist()
-  })))
-})
-
-test("scene: the scope chip is a labelled editor button", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    s.expect(HtmlLocator.role("button", { name: /Edit subagentScope/ })).toExist()
   })))
 })

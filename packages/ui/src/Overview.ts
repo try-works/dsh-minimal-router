@@ -305,37 +305,7 @@ export const Overview = OverviewDef.make({
                     .on("click", OverviewMessage.CloseEditor())
                     .children("×")
                 ),
-              ...(model.editor.key === "subagentScope"
-                ? [
-                    ["localAndRemote", "Local and remote models"],
-                    ["localOnly", "Local models only"],
-                    ["remoteOnly", "Remote models only"]
-                  ].map(([value, label]) =>
-                    h.button
-                      .style({
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        font: "inherit",
-                        textAlign: "left",
-                        padding: "6px 8px",
-                        borderRadius: "6px",
-                        border: "1px solid transparent",
-                        background: model.editor?.draft === value ? "#F2F2F0" : "transparent",
-                        color: "#111111",
-                        cursor: "pointer"
-                      })
-                      .attr("type", "button")
-                      .attr("aria-label", "Set subagentScope to " + value)
-                      .on("click", OverviewMessage.PickedOption({ key: "subagentScope", value }))
-                      .children(
-                        h.span.children(label),
-                        h.span.style({ color: "#888888", fontSize: "11px" }).children(
-                          model.editor?.draft === value ? "✓" : ""
-                        )
-                      )
-                  )
-                : model.editor.key === "mainScope"
+              ...(model.editor.key === "mainScope"
                 ? [
                     ["localAndRemote", "Local and remote"],
                     ["remoteOnly", "Remote models only"]
@@ -457,6 +427,38 @@ export const Overview = OverviewDef.make({
         h.div.class("router-statement").style({ position: "relative", fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(
           ...parts.map((fragment) => {
             if (fragment.kind === "text") return h.span(fragment.text)
+            if (fragment.kind === "chip" && fragment.key === "subagentScope" && fragment.editable) {
+              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "#FFFFFF", border: "1px solid #E6E6E6", borderRadius: "5px", padding: "3px 7px", fontSize: "13px", lineHeight: "18px", fontFamily: "Geist Mono, monospace", whiteSpace: "nowrap" }).children(
+                ScopeSelect(h)
+                  .attr("aria-label", "Subagent scope")
+                  .style({ display: "inline-flex", font: "inherit" })
+                  .items([
+                    { value: "localAndRemote", label: "Local and remote models" },
+                    { value: "localOnly", label: "Local models only" },
+                    { value: "remoteOnly", label: "Remote models only" }
+                  ])
+                  .value(model.policy.subagentScope)
+                  .on("valuechange", ({ value }) =>
+                    value === null ? undefined : OverviewMessage.CommittedScope({ scope: value })
+                  )
+                  .children(
+                    h.el("ui-select-trigger").children(
+                      h.button
+                        .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "Geist Mono, monospace" })
+                        .attr("type", "button")
+                        .attr("aria-label", "Subagent scope")
+                        .children(
+                          h.el("ui-select-value"),
+                          h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "#777777" }).children("▾")
+                        )
+                    ),
+                    h.el("ui-select-content").children(
+                      h.el("ui-select-list"),
+                      h.div.class("router-scope-help").children("Subagent tasks start on the local pool and escalate to remote when the local model runs slower than the floor.")
+                    )
+                  )
+              )
+            }
             if (!fragment.editable) {
               // Every chip maps to one policy key; clicking opens its editor.
               return h.button
