@@ -487,7 +487,8 @@ export const RouterPage = () => {
                     "⚙"
                   )
             )
-          )
+          ),
+        h("ui-tabs-panel", { ref: host, value: tab, "data-router-content": "" })
         )
       : h(
           "nav",
@@ -540,9 +541,9 @@ export const RouterPage = () => {
             )
           )
         ),
-    uiTabsRegistered
-      ? h("ui-tabs-panel", { ref: host, value: tab, "data-router-content": "" })
-      : h("div", { ref: host, role: "tabpanel", "aria-label": tab, "data-router-content": "" })
+    !uiTabsRegistered
+      ? h("div", { ref: host, role: "tabpanel", "aria-label": tab, "data-router-content": "" })
+      : null
   )
 }
 

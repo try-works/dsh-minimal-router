@@ -55944,7 +55944,8 @@ var RouterPage = () => {
             "\u2699"
           )
         )
-      )
+      ),
+      (0, import_react2.createElement)("ui-tabs-panel", { ref: host, value: tab, "data-router-content": "" })
     ) : (0, import_react2.createElement)(
       "nav",
       { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },
@@ -55996,7 +55997,7 @@ var RouterPage = () => {
         )
       )
     ),
-    uiTabsRegistered ? (0, import_react2.createElement)("ui-tabs-panel", { ref: host, value: tab, "data-router-content": "" }) : (0, import_react2.createElement)("div", { ref: host, role: "tabpanel", "aria-label": tab, "data-router-content": "" })
+    !uiTabsRegistered ? (0, import_react2.createElement)("div", { ref: host, role: "tabpanel", "aria-label": tab, "data-router-content": "" }) : null
   );
 };
 

@@ -458,8 +458,33 @@
     "status": "none",
     "reason": "Control swap; no routing/policy state transitions change."
   },
-  "reviews": [],
-  "reviewRegister": [],
+  "reviews": [
+    {
+      "id": "REV-15-01",
+      "reviewer": "run15-reviewer",
+      "scope": "UI SDK primitives",
+      "verdict": "pending-reconfirm",
+      "date": "2026-11-29",
+      "commit": "bd9331c"
+    }
+  ],
+  "reviewRegister": [
+    {
+      "id": "REV-15-01",
+      "reviewer": "run15-reviewer",
+      "scope": "UI SDK primitives",
+      "verdict": "revise",
+      "commit": "bd9331c",
+      "findings": [
+        "F1 MEDIUM: ui-tabs-panel sibling, no aria-controls/id pairing",
+        "F2 LOW: guard only for tabs/popover"
+      ],
+      "repairs": [
+        "F1: panel moved inside ui-tabs; live aria-controls=1 role=tabpanel=1 id paired",
+        "F2: documented deviation (ui-select import-time registered)"
+      ]
+    }
+  ],
   "evidence": [
     {
       "id": "E-15-01",
@@ -470,6 +495,11 @@
       "id": "E-15-02",
       "kind": "live",
       "value": "Repaired instance 52230: ui-tabs-panel count 1, 5 tabs aria-selected correct, tab switch works, no console errors; captures router-1440.png + router-390.png."
+    },
+    {
+      "id": "E-15-03",
+      "kind": "live",
+      "value": "F1 re-verify instance 52232: aria-controls=1, role=tabpanel=1, panel id ui-sdk-tabs-1-panel-overview paired to tab, panel is child of ui-tabs (children UI-TABS-LIST|UI-TABS-PANEL)."
     }
   ],
   "notes": [
@@ -477,7 +507,7 @@
   ],
   "analysis": "R1a (from Run 11 ui-sdk-audit \u00a72/\u00a74/\u00a77): the Router uses exactly one @ui-sdk/web primitive (ui-select, 3 instances via Html.customElement); everything else is hand-built. Hand-built families with a shipped like-for-like primitive: tabs (RouterPage.ts:384-401, role=tablist with no roving tabindex/arrow keys/aria-controls), Settings popover (RouterPage.ts:436-462, role=dialog with no focus trap/aria-modal/initial-return focus, ad-hoc Escape+outside click), Activity pagination (EvidencePages.ts:1221-1237, no nav landmark/aria-current), Engine adapter segments (EvidencePages.ts:1324-1333, inert buttons with aria-disabled as string), data bars (Overview.ts:492-518, EvidencePages.ts:895-941, decorative divs with no meter/progress semantics). Vendor ships tabs, popover, dialog, pagination, segmented-control, meter, progress, switch, toggle (56 entries, ui-sdk-audit \u00a71). Select gaps: no ui-select-empty/item-indicator/label parts (F-11-UI-06); app CSS fights vendor parts with !important while browser/web.css is not imported (F-11-UI-07); no registration guard so a missing element degrades to a silent empty chip (F-11-UI-05). Tests: 0 import the vendor; happy-dom 21 lacks ElementInternals so vendor elements cannot be constructed in the current test env (ui-sdk-audit \u00a76).",
   "plan": "R1b: (1) ui-tabs for the tab row (roving tabindex, Left/Right/Home/End, aria-controls, tab/tabpanel id pairing). (2) Settings panel -> ui-popover (anchored to gear) or ui-dialog (modal) with focus trap, aria-modal, initial/return focus. (3) ui-select: add ui-select-empty (model list), ui-select-item-indicator (selected marker), ui-select-label (naming). (4) Import vendor browser/web.css once in the client entry; keep only token-level overrides (drop the !important part fights). (5) Engine adapter segments -> real ui-segmented-control (selection already in payload.adapter.adapters) or non-button chips. (6) Data bars -> meter/progress roles + aria-valuenow; pagination -> nav landmark + aria-current. (7) Registration guard: mount-time customElements.get fallback (native select or labelled error) when a vendor element is undefined. (8) Tests: register vendor elements in test setup (or assert via a Play/Chrome script where happy-dom cannot construct them), assert item rendering + valuechange + keyboard. Each requirement gets Story/Scene coverage; live 1440/390 captures; independent verifier + reviewer.",
-  "updated": "2026-11-28T20:24:11.722678+00:00",
+  "updated": "2026-11-28T20:35:29.482204+00:00",
   "stageAudits": [
     {
       "stage": "S3",
@@ -499,6 +529,18 @@
       "findings": [],
       "repairs": [
         "ui-tabs-panel added (value=tab, ref=host); valuechange/openchange wired via addEventListener in useEffect; dead on* props removed"
+      ]
+    },
+    {
+      "stage": "S6-repair",
+      "auditor": "lead",
+      "date": "2026-11-29",
+      "verdict": "APPROVE",
+      "findings": [
+        "reviewer F1 (panel sibling -> no aria-controls) fixed: ui-tabs-panel moved inside ui-tabs; live aria-controls=1, role=tabpanel=1, id ui-sdk-tabs-1-panel-overview paired"
+      ],
+      "repairs": [
+        "panel moved inside ui-tabs as second child"
       ]
     }
   ]

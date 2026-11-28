@@ -43,9 +43,18 @@ $NODE scripts/build-client.mjs
 - tsc -p tsconfig.test.json: clean
 - build-client.mjs: wrote 1,887,258 chars
 
+## Event wiring (post-audit correction)
+
+React does not bridge custom-element CustomEvents via props. The shell wires both listeners with a ref + `addEventListener`:
+
+- `valuechange` on the `ui-tabs` root → `setTab` (the `onValueChange` React prop was removed; `value` is set as a property via the `value` attribute forwarded to the element)
+- `openchange` on the `ui-popover` root → `setSettingsOpen` (the `onOpenChange` React prop was removed; `ref={popoverRef}`)
+
+The inner `<button>` inside each `ui-tabs-tab` still calls `setTab` directly as a click fallback; the native `ui-popover-trigger` opens the popover natively. The popover state is the single source of truth for the settings dialog (React `settingsOpen` state) and the primitive owns Escape/outside dismissal.
+
 ## Live-only assertions (happy-dom 21 lacks ElementInternals; Story cannot construct ui-tabs/ui-popover/ui-segmented-control)
 
-- ui-tabs: native button inside each ui-tabs-tab; roving tabindex; aria-controls + tab/tabpanel id pairing
+- ui-tabs: native button inside each ui-tabs-tab; roving tabindex; the single active `ui-tabs-panel` (value = active tab id) is mounted as the content container — aria-controls + tab/tabpanel id pairing to be verified live
 - ui-popover: focus trap, initial/return focus, aria-modal
 - ui-segmented-control: selection from payload.adapter.adapters (default-value = current)
 - ui-pagination: nav landmark (implemented as native nav since ui-pagination needs a live browser)
