@@ -14,6 +14,8 @@ const ScopeStyle = `.router-edit-input {
 }
 .router-scope-chip ui-select { display: inline-flex; }
 .router-scope-chip ui-select-value { text-transform: lowercase; }
+.router-scope-chip ui-select-list { display: flex !important; flex-direction: column; gap: 2px; width: 100%; }
+.router-scope-chip ui-select-list > * { display: flex; width: 100%; box-sizing: border-box; justify-content: flex-start; }
 .router-scope-chip ui-select-content {
   width: 360px;
   height: auto;
