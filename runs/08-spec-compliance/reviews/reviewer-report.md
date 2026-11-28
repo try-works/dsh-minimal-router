@@ -483,3 +483,48 @@ Record this pass as its own row (same reviewer, `026a01e` + `149bc53`, verdict
 **REVISE**, open REV-3-01/02). REV-08-03 as recorded is accurate for the previous
 round; do not rewrite it.
 
+
+---
+
+## Fourth pass — after `d4701c7` / `8627aa7` (HEAD `322ce85`)
+
+**Verdict: REVISE — REV-3-02 is the only outstanding blocker.** No new code defects.
+
+1. **Chip contrast — FIXED.** `Overview.ts:237` (and the bundle at
+   `client/index.js:46052`) now sets `color: "#111111"` on the non-editable chip.
+   Refreshed `overview-1440.png` / `overview-390.png` (read_image, 1440×900 and
+   390×844) show "remote models only", "30 tps" and "deepseek-v4-pro" in dark text on
+   white, readable at both widths. REV-3-01 closed.
+2. **New tests — 233/233 pass, `tsc -p tsconfig.json` exit 0.** Judgment:
+   - `keys.test.ts` is real and useful: it pins `isTypingTarget` for
+     INPUT/TEXTAREA/SELECT/contentEditable plus null/undefined/{}/BUTTON/DIV, the
+     predicate is extracted (`keys.ts`) and wired at `RouterPage.ts:320`, and it is in
+     the `scripts.test` list. It tests the predicate, not that the handler changes
+     tabs — acceptable for the regression class.
+   - `Locator.text("Ttft")` is minimal but real: the column header is now asserted.
+   - The "409 conflict note" scene test is **mislabelled**: it injects
+     `policyError` as a prop and asserts the note renders. It never simulates a 409
+     or the `router:policy-save-failed` event, so the conflict flow (dispatch →
+     RouterPage sets `policyError` → note) is still untested. Rename it to what it
+     tests, or mock `fetch` in `SaveEditor` and assert the note appears after a 409.
+3. **REV-3-02 remains the only blocker** — populated Routing/Activity captures and
+   the committed S5 Settings capture:
+   - *Settings capture:* the automation failed because the sidebar's "Router" entry
+     matches first and navigates away. Open the account menu → "Settings ⌥⌘," → click
+     the `Router` nav cell **inside `[role=dialog]`**. My CDP walk rendered it
+     correctly: Endpoint editable, "Ledger directory (stored only)" disabled
+     (opacity 0.6), "Poll interval (s)" = 2, "Advisory (stored only)" disabled,
+     Policy (read-only) + "Open Overview".
+   - *Populated Routing/Activity:* one ledger row is enough — in the isolated
+     instance enable auto-routing for a session and drive one turn, or have an agent
+     there call `router_route`, then capture 1440 (390 optional for these two).
+4. **Still open P2s (unchanged):** badge STALE branch, contract-driven routing
+   branches (fixtures still carry no `contextBuckets`/`ceiling`/`escapes`), 10 s cache,
+   chip 400/409 flow, slots not clamped by `engineMax` and the "0 of N slots used"
+   wording, `headroomCeiling` parity, S4 decode/join/`nextCursor`, and `run.json`
+   requirements still listing `planned:` capture paths instead of the real files.
+
+**Condition for APPROVE from the review side:** the two capture families exist
+(populated Routing/Activity at 1440; Settings at 1440, 390 optional) and no new
+live defect appears in them. Erik's approval still gates Done.
+

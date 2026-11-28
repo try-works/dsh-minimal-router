@@ -39,7 +39,7 @@ test("scene: the stale badge reads staleAt as a deadline, not a flag", async () 
   })))
 })
 
-test("scene: a failed policy save shows the conflict note in the editor", async () => {
+test("scene: a policy error prop renders the conflict note in the editor", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, {
       initialPolicy: fixturePolicy,
