@@ -244,7 +244,9 @@ export const Overview = OverviewDef.make({
         pending: false,
         saveError:
           status === 409
-            ? "Policy changed elsewhere — the latest policy has been loaded"
+            ? policy === null
+              ? "Policy changed elsewhere — reopen the editor"
+              : "Policy changed elsewhere — the latest policy has been loaded"
             : status === 0
               ? "Could not reach the policy API"
               : "Could not save " + key + " (status " + status + ")"
@@ -406,6 +408,8 @@ export const Overview = OverviewDef.make({
         : [
             h.div
               .class("router-save-error")
+              .attr("role", "alert")
+              .attr("aria-live", "polite")
               .style({ color: "#B42318", fontSize: "12px", lineHeight: "18px", margin: "0 0 10px" })
               .children(model.saveError)
           ]),

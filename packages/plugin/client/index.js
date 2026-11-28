@@ -46368,7 +46368,7 @@ var Overview = OverviewDef.make({
     PolicySaveFailed: ($, { key: key5, status, policy }) => $.evolve({
       ...policy === null ? {} : { policy },
       pending: false,
-      saveError: status === 409 ? "Policy changed elsewhere \u2014 the latest policy has been loaded" : status === 0 ? "Could not reach the policy API" : "Could not save " + key5 + " (status " + status + ")"
+      saveError: status === 409 ? policy === null ? "Policy changed elsewhere \u2014 reopen the editor" : "Policy changed elsewhere \u2014 the latest policy has been loaded" : status === 0 ? "Could not reach the policy API" : "Could not save " + key5 + " (status " + status + ")"
     })
   },
   view: (h3, model) => {
@@ -46479,7 +46479,7 @@ var Overview = OverviewDef.make({
         color: "#888888"
       }).children(stale ? "STALE \xB7 showing last known" : "LIVE"),
       ...model.saveError === null ? [] : [
-        h3.div.class("router-save-error").style({ color: "#B42318", fontSize: "12px", lineHeight: "18px", margin: "0 0 10px" }).children(model.saveError)
+        h3.div.class("router-save-error").attr("role", "alert").attr("aria-live", "polite").style({ color: "#B42318", fontSize: "12px", lineHeight: "18px", margin: "0 0 10px" }).children(model.saveError)
       ],
       ...[...statements.entries()].map(
         ([statement, parts2]) => h3.div.class("router-statement").style({ position: "relative", fontSize: "16px", lineHeight: "32px", margin: "0", color: "#111111", maxWidth: "840px" }).children(

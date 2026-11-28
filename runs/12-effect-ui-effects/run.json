@@ -144,7 +144,7 @@
       "text": "Typed success/failure, no rev drift",
       "description": "Typed results and inline error",
       "acceptance": [
-        "Typed success/failure; 409 adopts the server policy and renders inline; Story asserts the error state (Scene cannot seed model state)."
+        "Typed success/failure; never advances rev optimistically; 409 re-syncs to the server policy and renders an alert-role inline message."
       ],
       "implementation": [
         "packages/ui/src/Overview.ts SavePolicy Command, PolicySaved/PolicySaveFailed, inline saveError; RouterPage listener removed"
@@ -234,10 +234,10 @@
     {
       "id": "REV-12-01",
       "reviewer": "run12-reviewer",
-      "scope": "code+tests+live",
+      "scope": "Effect UI Command refactor",
       "verdict": "pending",
       "date": "2026-11-28",
-      "commit": "dc8b979"
+      "commit": "c1394f2"
     }
   ],
   "reviewRegister": [
@@ -278,12 +278,24 @@
       "id": "E-12-03",
       "kind": "tests",
       "value": "258/258 tests; tsc main+test clean; Story asserts fetch not called in update and 409 keeps rev. No CustomEvent/fetch left in update; SavePolicy body is the only fetch."
+    },
+    {
+      "id": "E-12-04",
+      "kind": "live",
+      "value": "Verifier PASS: 258/258, one fetch in SavePolicy, no CustomEvent; live 200 rev 1\u21922 and 409\u2192inline alert\u2192retry rev 3\u21924 on separate instance 52222."
     }
   ],
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 FINDINGS task A."
   ],
-  "updated": "2026-11-28T09:52:34.384693+00:00",
+  "updated": "2026-11-28T09:56:28.600333+00:00",
   "analysis": "R1a: Overview.update called fetch directly in CommittedScope/PickedOption/SaveEditor, swallowed errors and bumped rev optimistically; mount runtime supports Command.make; policy API returns {ok,policy} on 200 and {conflict,policy} on 409.",
-  "plan": "R1b: define SavePolicy Command (args key/value/expectedRev, fetch body builds patch); handlers issue $.evolve(...).run(SavePolicy.make); add PolicySaved/PolicySaveFailed messages and saveError model field; render inline error; delete untyped CustomEvent and shell listener; Story resolves success/409; live pick persists."
+  "plan": "R1b: define SavePolicy Command (args key/value/expectedRev, fetch body builds patch); handlers issue $.evolve(...).run(SavePolicy.make); add PolicySaved/PolicySaveFailed messages and saveError model field; render inline error; delete untyped CustomEvent and shell listener; Story resolves success/409; live pick persists.",
+  "verification": {
+    "result": "passed",
+    "by": "run12-verifier",
+    "at": "2026-11-28",
+    "report": "runs/12-effect-ui-effects/verification.md",
+    "note": "PASS on R-12-01..03 at c1394f2; live pick sent expectedRev 1 -> 200 rev 2; stale pick -> 409 -> inline copy -> retry expectedRev 3 -> rev 4. V-12-02 (Scene cannot seed Command state) remains a documented harness limitation."
+  }
 }

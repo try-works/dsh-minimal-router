@@ -27,7 +27,7 @@ test("story: a 409 surfaces a typed save error without advancing rev", async () 
     s.send(OverviewMessage.CommittedScope({ scope: "remoteOnly" }))
     s.resolve(SavePolicy, OverviewMessage.PolicySaveFailed({ key: "subagentScope", status: 409, policy: null }))
     assert.equal(s.model.policy.rev, 1)
-    assert.equal(s.model.saveError, "Policy changed elsewhere — the latest policy has been loaded")
+    assert.equal(s.model.saveError, "Policy changed elsewhere — reopen the editor")
   })))
 })
 
