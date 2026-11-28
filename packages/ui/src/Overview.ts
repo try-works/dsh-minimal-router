@@ -109,8 +109,19 @@ const OverviewDef = Html.component({
 export const Overview = OverviewDef.make({
   init: ({ props }) => ({ policy: props.initialPolicy, overview: props.overview }),
   update: {
-    CommittedScope: ($, { scope }) =>
-      $.evolve({ policy: { ...$.model.policy, subagentScope: scope, rev: $.model.policy.rev + 1 } })
+    CommittedScope: ($, { scope }) => {
+      const current = $.model.policy
+      // Persist the chip as one policy command (expectedRev guards conflicts).
+      void globalThis
+        .fetch("/api/router/policy", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ expectedRev: current.rev, patch: { subagentScope: scope } })
+        })
+        .catch(() => {})
+      return $.evolve({ policy: { ...current, subagentScope: scope, rev: current.rev + 1 } })
+    }
   },
   view: (h, model) => {
     const fragments = project(model.policy, { editableKeys: ["subagentScope"] })

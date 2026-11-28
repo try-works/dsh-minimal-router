@@ -45952,7 +45952,17 @@ var OverviewDef = Html_exports.component({
 var Overview = OverviewDef.make({
   init: ({ props }) => ({ policy: props.initialPolicy, overview: props.overview }),
   update: {
-    CommittedScope: ($, { scope: scope3 }) => $.evolve({ policy: { ...$.model.policy, subagentScope: scope3, rev: $.model.policy.rev + 1 } })
+    CommittedScope: ($, { scope: scope3 }) => {
+      const current = $.model.policy;
+      void globalThis.fetch("/api/router/policy", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ expectedRev: current.rev, patch: { subagentScope: scope3 } })
+      }).catch(() => {
+      });
+      return $.evolve({ policy: { ...current, subagentScope: scope3, rev: current.rev + 1 } });
+    }
   },
   view: (h3, model) => {
     const fragments = project(model.policy, { editableKeys: ["subagentScope"] });
