@@ -1,6 +1,7 @@
 import { Html } from "@effect/ui/html"
+import { Command } from "@effect/ui"
 import { UiSchema } from "@effect/ui"
-import { Schema } from "effect"
+import { Effect, Redacted, Schema } from "effect"
 import {
   ActivityPayloadSchema,
   EnginePayloadSchema,
@@ -1274,17 +1275,73 @@ export const ActivityPage = Html.component({
 
 export const EnginePageModel = Schema.Struct({
   endpointDraft: Schema.String,
-  keyDraft: Schema.String,
-  saved: Schema.Boolean,
-  probeRequested: Schema.Boolean
+  keyDraft: Schema.Redacted(Schema.String),
+  pending: Schema.Boolean,
+  saveError: Schema.NullOr(Schema.String)
 })
 
 export const EnginePageMessage = UiSchema.TaggedEnum({
   UpdatedEndpoint: { endpoint: Schema.String },
   UpdatedKey: { key: Schema.String },
   RequestedSave: {},
-  RequestedProbe: {}
+  RequestedProbe: {},
+  SaveSucceeded: { saved: Schema.Boolean },
+  SaveFailed: { message: Schema.String },
+  ProbeStarted: {}
 })
+
+const serializeKey = (value: unknown): string => {
+  if (value === null || value === undefined) return ""
+  if (typeof value === "string") return value
+  try {
+    return typeof (value as { label?: string; value?: unknown }).value === "string"
+      ? (value as { value: string }).value
+      : String(value)
+  } catch {
+    return ""
+  }
+}
+
+export const EngineSave = Command.make(
+  "EngineSave",
+  { args: { endpoint: Schema.String, apiKey: Schema.String } },
+  ({ endpoint, apiKey }) =>
+    Effect.tryPromise(() =>
+      (async () => {
+        let response: Response
+        try {
+          response = await fetch("/api/router/engine", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "content-type": "application/json", accept: "application/json" },
+            body: JSON.stringify({ endpoint, apiKey })
+          })
+        } catch {
+          return EnginePageMessage.SaveFailed({ message: "Could not reach the router host." })
+        }
+        if (!response.ok) {
+          let message = "Save failed (status " + response.status + ")"
+          try {
+            const body = (await response.json()) as { error?: { message?: unknown } } | null
+            if (body !== null && typeof body === "object" && typeof body.error?.message === "string") {
+              message = body.error.message
+            }
+          } catch {}
+          return EnginePageMessage.SaveFailed({ message })
+        }
+        return EnginePageMessage.SaveSucceeded({ saved: true })
+      })()
+    ).pipe(
+      Effect.orElseSucceed(() => EnginePageMessage.SaveFailed({ message: "Could not reach the router host." }))
+    )
+)
+
+export const EngineProbe = Command.make(
+  "EngineProbe",
+  { args: {} },
+  () =>
+    Effect.succeed(EnginePageMessage.ProbeStarted())
+)
 
 export const EnginePage = Html.component({
   name: "EnginePage",
@@ -1294,15 +1351,26 @@ export const EnginePage = Html.component({
 }).make({
   init: ({ props }) => ({
     endpointDraft: props.payload.connection.endpoint,
-    keyDraft: "",
-    saved: false,
-    probeRequested: false
+    keyDraft: Redacted.make(""),
+    pending: false,
+    saveError: null
   }),
   update: {
-    UpdatedEndpoint: ($, { endpoint }) => $.evolve({ endpointDraft: endpoint, saved: false }),
-    UpdatedKey: ($, { key }) => $.evolve({ keyDraft: key, saved: false }),
-    RequestedSave: ($) => $.evolve({ saved: true }),
-    RequestedProbe: ($) => $.evolve({ probeRequested: true })
+    UpdatedEndpoint: ($, { endpoint }) => $.evolve({ endpointDraft: endpoint, saveError: null }),
+    UpdatedKey: ($, { key }) => $.evolve({ keyDraft: Redacted.make(key), saveError: null }),
+    RequestedSave: ($) =>
+      $.model.pending
+        ? $.model
+        : $.evolve({ pending: true, saveError: null }).run(
+            EngineSave.make({
+              endpoint: $.model.endpointDraft,
+              apiKey: serializeKey($.model.keyDraft)
+            })
+          ),
+    RequestedProbe: ($) => $.evolve({ pending: true }).run(EngineProbe.make({})),
+    SaveSucceeded: ($, { saved }) => $.evolve({ pending: false }),
+    SaveFailed: ($, { message }) => $.evolve({ pending: false, saveError: message }),
+    ProbeStarted: ($) => $.evolve({ pending: false })
   },
   view: (h, model) => {
     const { payload } = h.props
@@ -1327,7 +1395,9 @@ export const EnginePage = Html.component({
                 .class("router-segment-button")
                 .attr("type", "button")
                 .attr("data-current", String(entry.current))
+                .attr("disabled", entry.enabled ? undefined : "")
                 .attr("aria-disabled", entry.enabled ? undefined : "true")
+                .attr("aria-pressed", String(entry.current))
                 .children(`${entry.label} · ${entry.current ? "current" : "later"}`)
             )
           ),
@@ -1361,7 +1431,7 @@ export const EnginePage = Html.component({
                 .attr("type", "password")
                 .attr("aria-label", "API key")
                 .attr("placeholder", payload.connection.keyPresent ? "•••••••••• (unchanged)" : "paste API key")
-                .value(model.keyDraft)
+                .value(serializeKey(model.keyDraft))
                 .on("input", ({ value }) => EnginePageMessage.UpdatedKey({ key: value }))
             )
           ),
@@ -1378,7 +1448,7 @@ export const EnginePage = Html.component({
               .attr("data-variant", "primary")
               .attr("data-router-save", "")
               .on("click", EnginePageMessage.RequestedSave())
-              .children(model.saved ? "Saving…" : "Save"),
+              .children(model.pending ? "Saving…" : "Save"),
             h.span.class("router-test-result").children(
               healthy
                 ? `200 · ${tested}`
@@ -1386,7 +1456,15 @@ export const EnginePage = Html.component({
                   ? `failed · ${payload.health.message ?? "unreachable"}`
                   : "not tested"
             )
-          )
+          ),
+          ...(model.saveError === null
+            ? []
+            : [
+                h.div
+                  .attr("role", "alert")
+                  .style({ color: "#B42318", fontSize: "12px", lineHeight: "18px", margin: "10px 0 0" })
+                  .children(model.saveError)
+              ])
         ),
         h.div.class("router-card").children(
           h.div.class("router-card-head").children(

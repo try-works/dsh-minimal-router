@@ -1,0 +1,263 @@
+{
+  "run": "13-engine-wiring",
+  "title": "Engine save/probe wiring \u2014 typed commands, no DOM scrape",
+  "version": 1,
+  "specVersion": 2,
+  "status": "in_progress",
+  "task": "T-018",
+  "paper": {
+    "pageId": "p-O-0",
+    "boards": {
+      "RT1": "N5H-0"
+    },
+    "t1Column": "ready"
+  },
+  "goal": "Make Engine Save/Probe real Effect UI Commands: the page owns the endpoint/key drafts, sends typed args to the host, adopts the server response, and stops the React shell scraping DOM inputs; adapter segments get native disabled/pressed semantics and dead controls are removed.",
+  "acceptance": [
+    "Engine page has Commands (SaveEngine/ProbeEngine) carrying endpoint/key from model state; no React DOM query for those values.",
+    "keyDraft is Schema.Redacted; the server save/probe result drives UI state (saved/health), not local flags.",
+    "Adapter segment buttons are disabled when not enabled; segments have a handler or are visibly inert.",
+    "Story + Scene cover save success and probe/failure paths."
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "R-13-01..04 recorded",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "completed",
+          "status": "done"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "completed",
+          "status": "done"
+        }
+      ]
+    },
+    "S3": {
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Command wiring + redacted key + segment semantics",
+          "status": "in_progress"
+        }
+      ]
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-13-01",
+      "text": "Engine save/probe are Commands",
+      "description": "Typed args from model",
+      "acceptance": [
+        "no DOM query for endpoint/key"
+      ],
+      "implementation": [
+        "planned: Engine SaveEngine/ProbeEngine Commands"
+      ],
+      "tests": [
+        "planned: Story resolve"
+      ],
+      "reviews": [
+        "planned: reviewer"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "absence of Commands"
+                ],
+                "green": [
+                  "Command wiring"
+                ],
+                "refactor": [
+                  "remove DOM scrape"
+                ]
+              },
+              "verification": [
+                "tests"
+              ]
+            }
+          ]
+        }
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-13-02",
+      "text": "Redacted secret and server-driven status",
+      "description": "keyDraft Redacted",
+      "acceptance": [
+        "keyDraft Redacted; saved/health from server"
+      ],
+      "implementation": [
+        "planned: Schema.Redacted + server response"
+      ],
+      "tests": [
+        "planned: Story"
+      ],
+      "reviews": [
+        "planned: reviewer"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "plain-string check"
+                ],
+                "green": [
+                  "Redacted schema"
+                ],
+                "refactor": [
+                  "wire response"
+                ]
+              },
+              "verification": [
+                "tests"
+              ]
+            }
+          ]
+        }
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-13-03",
+      "text": "Honest Engine controls",
+      "description": "segment semantics and dead controls",
+      "acceptance": [
+        "disabled/pressed segments; no dead controls"
+      ],
+      "implementation": [
+        "planned: button semantics + cleanup"
+      ],
+      "tests": [
+        "planned: Scene"
+      ],
+      "reviews": [
+        "planned: reviewer"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "inert segment test"
+                ],
+                "green": [
+                  "native semantics"
+                ],
+                "refactor": [
+                  "dedupe"
+                ]
+              },
+              "verification": [
+                "Scene"
+              ]
+            }
+          ]
+        }
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-13-04",
+      "text": "Focused coverage",
+      "description": "Story/Scene save/probe",
+      "acceptance": [
+        "Story + Scene for success and failure"
+      ],
+      "implementation": [
+        "planned: tests"
+      ],
+      "tests": [
+        "planned: Story/Scene"
+      ],
+      "reviews": [
+        "planned: reviewer"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "missing tests"
+                ],
+                "green": [
+                  "add"
+                ],
+                "refactor": [
+                  "none"
+                ]
+              },
+              "verification": [
+                "suite"
+              ]
+            }
+          ]
+        }
+      ],
+      "status": "uncovered"
+    }
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Engine page UX only; SM2/SM3 unchanged."
+  },
+  "reviews": [],
+  "reviewRegister": [],
+  "evidence": [],
+  "notes": [
+    "Scaffolded 2026-11-28 from Run 11 task B."
+  ],
+  "updated": "2026-11-28T10:31:24.161341+00:00",
+  "analysis": "R1a: EnginePage is an Effect UI component with only local flags (saved/probeRequested); the shell scrapes endpoint/key via querySelector and saves via saveEngineConnection; segments are aria-disabled with no handler; keyDraft is plain String; the component remounts on every evidence refresh, losing the draft.",
+  "plan": "R1b: add SaveEngine/ProbeEngine Commands carrying endpoint/key; shell forwards Command results by passing server-driven props/callbacks instead of DOM scrape; keyDraft -> Schema.Redacted; segments native disabled + aria-pressed; Story + Scene tests; live verification."
+}

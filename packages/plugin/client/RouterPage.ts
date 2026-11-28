@@ -350,20 +350,9 @@ export const RouterPage = () => {
       return
     }
     if (target.closest("[data-router-save]") !== null) {
-      const element = host.current
-      const endpointInput = element?.querySelector('input[aria-label="Admin endpoint"]') as HTMLInputElement | null
-      const keyInput = element?.querySelector('input[aria-label="API key"]') as HTMLInputElement | null
-      const args = {
-        endpoint: endpointInput?.value ?? "",
-        apiKey: keyInput?.value ?? ""
-      }
-      setView({ status: "loading" })
-      void saveEngineConnection(args)
-        .then((result) => {
-          if (result.ok) retry()
-          else setView({ status: "error", message: result.message })
-        })
-        .catch(() => setView({ status: "error", message: "Cannot reach the router host." }))
+      // The Engine page owns endpoint/key in its model and sends them via its
+      // own Command; the shell only refetches evidence after the write.
+      retry()
       return
     }
   }

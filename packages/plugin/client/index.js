@@ -26023,6 +26023,16 @@ var tryDecodeURIComponent = (str) => {
   }
 };
 
+// vendor/effect/dist/Redacted.js
+var Redacted_exports = {};
+__export(Redacted_exports, {
+  isRedacted: () => isRedacted,
+  make: () => make13,
+  makeEquivalence: () => makeEquivalence5,
+  value: () => value2,
+  wipeUnsafe: () => wipeUnsafe
+});
+
 // vendor/effect/dist/internal/redacted.js
 var redactedRegistry = /* @__PURE__ */ new WeakMap();
 var value = (self) => {
@@ -26064,6 +26074,7 @@ var Proto5 = {
   }
 };
 var value2 = value;
+var wipeUnsafe = (self) => redactedRegistry.delete(self);
 var makeEquivalence5 = (isEquivalent) => make((x, y) => isEquivalent(value2(x), value2(y)));
 
 // vendor/effect/dist/http/MultipartParser/internal/contentType.js
@@ -47141,47 +47152,6 @@ var fetchEvidence = async (tab, options = {}) => {
     return { ok: false, status: null, message: "Cannot reach the router host." };
   }
 };
-var saveEngineConnection = async (args2, options = {}) => {
-  const request3 = options.fetchImpl ?? globalThis.fetch;
-  if (typeof request3 !== "function") {
-    return { ok: false, status: null, message: "No fetch implementation is available." };
-  }
-  try {
-    const response = await request3(evidencePath("engine"), {
-      method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
-      credentials: "same-origin",
-      cache: "no-store",
-      body: JSON.stringify(args2),
-      ...options.signal === void 0 ? {} : { signal: options.signal }
-    });
-    if (!response.ok) {
-      let message = evidenceStatusMessage(response.status);
-      try {
-        const errorBody = await response.json();
-        if (errorBody !== null && typeof errorBody === "object" && "error" in errorBody && errorBody.error?.message !== void 0 && typeof errorBody.error.message === "string") {
-          message = errorBody.error.message;
-        }
-      } catch {
-      }
-      return { ok: false, status: response.status, message };
-    }
-    let body;
-    try {
-      body = await response.json();
-    } catch {
-      return { ok: false, status: response.status, message: "Evidence response was not JSON." };
-    }
-    const decoded = decodeEngineSaveResponse(body);
-    if ("error" in decoded) {
-      return { ok: false, status: response.status, message: decoded.error.message };
-    }
-    return { ok: true, status: response.status, payload: decoded };
-  } catch (error) {
-    if (options.signal?.aborted === true) throw error;
-    return { ok: false, status: null, message: "Cannot reach the router host." };
-  }
-};
 
 // packages/ui/src/EvidencePages.ts
 var MONO = "'Geist Mono', ui-monospace, monospace";
@@ -48243,16 +48213,66 @@ var ActivityPage = Html_exports.component({
 });
 var EnginePageModel = Schema_exports.Struct({
   endpointDraft: Schema_exports.String,
-  keyDraft: Schema_exports.String,
-  saved: Schema_exports.Boolean,
-  probeRequested: Schema_exports.Boolean
+  keyDraft: Schema_exports.Redacted(Schema_exports.String),
+  pending: Schema_exports.Boolean,
+  saveError: Schema_exports.NullOr(Schema_exports.String)
 });
 var EnginePageMessage = UiSchema_exports.TaggedEnum({
   UpdatedEndpoint: { endpoint: Schema_exports.String },
   UpdatedKey: { key: Schema_exports.String },
   RequestedSave: {},
-  RequestedProbe: {}
+  RequestedProbe: {},
+  SaveSucceeded: { saved: Schema_exports.Boolean },
+  SaveFailed: { message: Schema_exports.String },
+  ProbeStarted: {}
 });
+var serializeKey = (value3) => {
+  if (value3 === null || value3 === void 0) return "";
+  if (typeof value3 === "string") return value3;
+  try {
+    return typeof value3.value === "string" ? value3.value : String(value3);
+  } catch {
+    return "";
+  }
+};
+var EngineSave = Command_exports.make(
+  "EngineSave",
+  { args: { endpoint: Schema_exports.String, apiKey: Schema_exports.String } },
+  ({ endpoint, apiKey }) => Effect_exports.tryPromise(
+    () => (async () => {
+      let response;
+      try {
+        response = await fetch("/api/router/engine", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ endpoint, apiKey })
+        });
+      } catch {
+        return EnginePageMessage.SaveFailed({ message: "Could not reach the router host." });
+      }
+      if (!response.ok) {
+        let message = "Save failed (status " + response.status + ")";
+        try {
+          const body = await response.json();
+          if (body !== null && typeof body === "object" && typeof body.error?.message === "string") {
+            message = body.error.message;
+          }
+        } catch {
+        }
+        return EnginePageMessage.SaveFailed({ message });
+      }
+      return EnginePageMessage.SaveSucceeded({ saved: true });
+    })()
+  ).pipe(
+    Effect_exports.orElseSucceed(() => EnginePageMessage.SaveFailed({ message: "Could not reach the router host." }))
+  )
+);
+var EngineProbe = Command_exports.make(
+  "EngineProbe",
+  { args: {} },
+  () => Effect_exports.succeed(EnginePageMessage.ProbeStarted())
+);
 var EnginePage = Html_exports.component({
   name: "EnginePage",
   props: Schema_exports.Struct({ payload: EnginePayloadSchema }),
@@ -48261,15 +48281,23 @@ var EnginePage = Html_exports.component({
 }).make({
   init: ({ props }) => ({
     endpointDraft: props.payload.connection.endpoint,
-    keyDraft: "",
-    saved: false,
-    probeRequested: false
+    keyDraft: Redacted_exports.make(""),
+    pending: false,
+    saveError: null
   }),
   update: {
-    UpdatedEndpoint: ($, { endpoint }) => $.evolve({ endpointDraft: endpoint, saved: false }),
-    UpdatedKey: ($, { key: key5 }) => $.evolve({ keyDraft: key5, saved: false }),
-    RequestedSave: ($) => $.evolve({ saved: true }),
-    RequestedProbe: ($) => $.evolve({ probeRequested: true })
+    UpdatedEndpoint: ($, { endpoint }) => $.evolve({ endpointDraft: endpoint, saveError: null }),
+    UpdatedKey: ($, { key: key5 }) => $.evolve({ keyDraft: Redacted_exports.make(key5), saveError: null }),
+    RequestedSave: ($) => $.model.pending ? $.model : $.evolve({ pending: true, saveError: null }).run(
+      EngineSave.make({
+        endpoint: $.model.endpointDraft,
+        apiKey: serializeKey($.model.keyDraft)
+      })
+    ),
+    RequestedProbe: ($) => $.evolve({ pending: true }).run(EngineProbe.make({})),
+    SaveSucceeded: ($, { saved }) => $.evolve({ pending: false }),
+    SaveFailed: ($, { message }) => $.evolve({ pending: false, saveError: message }),
+    ProbeStarted: ($) => $.evolve({ pending: false })
   },
   view: (h3, model) => {
     const { payload } = h3.props;
@@ -48289,7 +48317,7 @@ var EnginePage = Html_exports.component({
           ),
           h3.div.class("router-segment").children(
             ...payload.adapter.adapters.map(
-              (entry) => h3.button.class("router-segment-button").attr("type", "button").attr("data-current", String(entry.current)).attr("aria-disabled", entry.enabled ? void 0 : "true").children(`${entry.label} \xB7 ${entry.current ? "current" : "later"}`)
+              (entry) => h3.button.class("router-segment-button").attr("type", "button").attr("data-current", String(entry.current)).attr("disabled", entry.enabled ? void 0 : "").attr("aria-disabled", entry.enabled ? void 0 : "true").attr("aria-pressed", String(entry.current)).children(`${entry.label} \xB7 ${entry.current ? "current" : "later"}`)
             )
           ),
           h3.p.class("router-note").children(
@@ -48313,16 +48341,19 @@ var EnginePage = Html_exports.component({
             ),
             h3.label.class("router-field").children(
               h3.span.class("router-field-label").children("API key"),
-              h3.input.class("router-input").attr("type", "password").attr("aria-label", "API key").attr("placeholder", payload.connection.keyPresent ? "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (unchanged)" : "paste API key").value(model.keyDraft).on("input", ({ value: value3 }) => EnginePageMessage.UpdatedKey({ key: value3 }))
+              h3.input.class("router-input").attr("type", "password").attr("aria-label", "API key").attr("placeholder", payload.connection.keyPresent ? "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022 (unchanged)" : "paste API key").value(serializeKey(model.keyDraft)).on("input", ({ value: value3 }) => EnginePageMessage.UpdatedKey({ key: value3 }))
             )
           ),
           h3.div.class("router-test-row").children(
             h3.button.class("router-button").attr("type", "button").attr("data-router-probe", "").on("click", EnginePageMessage.RequestedProbe()).children("Test connection"),
-            h3.button.class("router-button").attr("type", "button").attr("data-variant", "primary").attr("data-router-save", "").on("click", EnginePageMessage.RequestedSave()).children(model.saved ? "Saving\u2026" : "Save"),
+            h3.button.class("router-button").attr("type", "button").attr("data-variant", "primary").attr("data-router-save", "").on("click", EnginePageMessage.RequestedSave()).children(model.pending ? "Saving\u2026" : "Save"),
             h3.span.class("router-test-result").children(
               healthy ? `200 \xB7 ${tested}` : payload.health.status === "unreachable" ? `failed \xB7 ${payload.health.message ?? "unreachable"}` : "not tested"
             )
-          )
+          ),
+          ...model.saveError === null ? [] : [
+            h3.div.attr("role", "alert").style({ color: "#B42318", fontSize: "12px", lineHeight: "18px", margin: "10px 0 0" }).children(model.saveError)
+          ]
         ),
         h3.div.class("router-card").children(
           h3.div.class("router-card-head").children(
@@ -48623,18 +48654,7 @@ var RouterPage = () => {
       return;
     }
     if (target.closest("[data-router-save]") !== null) {
-      const element2 = host.current;
-      const endpointInput = element2?.querySelector('input[aria-label="Admin endpoint"]');
-      const keyInput = element2?.querySelector('input[aria-label="API key"]');
-      const args2 = {
-        endpoint: endpointInput?.value ?? "",
-        apiKey: keyInput?.value ?? ""
-      };
-      setView({ status: "loading" });
-      void saveEngineConnection(args2).then((result3) => {
-        if (result3.ok) retry4();
-        else setView({ status: "error", message: result3.message });
-      }).catch(() => setView({ status: "error", message: "Cannot reach the router host." }));
+      retry4();
       return;
     }
   };
