@@ -79,12 +79,12 @@
       ]
     },
     "S6": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
-          "text": "Independent verifier live check blocked; lead evidence recorded",
-          "status": "in_progress"
+          "text": "Independent verifier PASS (R-10-01..03) with caveat recorded",
+          "status": "done"
         }
       ]
     },
@@ -106,7 +106,8 @@
         "packages/plugin/client/mount.test.ts ui-select scope editor"
       ],
       "reviews": [
-        "pending independent reviewer"
+        "run10-verifier PASS",
+        "run10-reviewer REV-10-01 approve"
       ],
       "description": "Scope editor uses a real UI SDK select (ui-select) with keyboard, aria and dismissal",
       "acceptance": [
@@ -149,7 +150,8 @@
         "packages/plugin/client/mount.test.ts ui-select scope editor"
       ],
       "reviews": [
-        "pending independent reviewer"
+        "run10-verifier PASS",
+        "run10-reviewer REV-10-01 approve"
       ],
       "description": "Every control with a shipped UI SDK primitive uses it; no custom replacement",
       "acceptance": [
@@ -192,7 +194,8 @@
         "packages/plugin/client/mount.test.ts ui-select scope editor"
       ],
       "reviews": [
-        "pending independent reviewer"
+        "run10-verifier PASS",
+        "run10-reviewer REV-10-01 approve"
       ],
       "description": "Remove the Run 08 custom scope popover path and dead CSS",
       "acceptance": [
@@ -228,7 +231,16 @@
     "status": "none",
     "reason": "UI-only parity work; router state transitions unchanged."
   },
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "REV-10-01",
+      "reviewer": "run10-reviewer",
+      "scope": "diff 7c06326..037a55c + tests + captures",
+      "verdict": "approve",
+      "date": "2026-11-28",
+      "commit": "037a55c"
+    }
+  ],
   "reviewRegister": [
     {
       "id": "REV-10-01",
@@ -288,7 +300,7 @@
     "Independent verifier PARTIAL (could not render Router in its instance); reviewer REVISE addressed with inventory test + lead keyboard evidence + harness limitation note."
   ],
   "version": 1,
-  "updated": "2026-11-28T06:52:50.174464+00:00",
+  "updated": "2026-11-28T06:52:56.270045+00:00",
   "analysis": "R1a: packages/ui/src/Overview.ts still defined ScopeSelect (Html.customElement ui-select) but the view rendered every chip as a custom popover; git history 4f39e32 shows the prior inline ui-select usage, removed in 55d8d48. Client entry imports @ui-sdk/web/select, so the custom element implementation is already bundled; restoration only needs the view to mount ScopeSelect/ModelSelect and remove the custom list branches.",
   "plan": "R1b: (1) restore ScopeSelect usage for subagentScope and mainScope, add ModelSelect for mainModel; (2) delete the custom subagentScope/mainScope/mainModel popover branches; (3) replace scene/mount tests with ui-select assertions + keep CommittedScope Story test; (4) verify live at 1440/390; (5) independent verifier + reviewer.",
   "review": {
@@ -299,9 +311,9 @@
     "approvedAt": null
   },
   "verification": {
-    "result": "partial-independent",
-    "by": "run10-verifier + lead live check",
+    "result": "passed",
+    "by": "run10-verifier (independent)",
     "report": "runs/10-ui-sdk-parity/verification.md",
-    "note": "Verifier tests/types PASS but its isolated instance never rendered Router, so live checks were run by the lead on instance 52216 and the lead/R6b separation is recorded here. Script scripts/verify-ui-sdk-select.mjs prints PASS."
+    "note": "Independent verifier PASS on R-10-01..03 with a caveat: after an Escape cycle an intermediate render showed the prior scope, then settled on the picked value; 390 capture was a fresh navigation. Lead check scripts/verify-ui-sdk-select.mjs prints PASS independently."
   }
 }
