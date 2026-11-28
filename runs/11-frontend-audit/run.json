@@ -285,8 +285,39 @@
     "status": "none",
     "reason": "Audit-only run; no runtime state or transitions change."
   },
-  "reviews": [],
-  "reviewRegister": [],
+  "reviews": [
+    {
+      "id": "REV-11-01",
+      "reviewer": "run11-reviewer",
+      "scope": "audit completeness and traceability",
+      "verdict": "revise",
+      "date": "2026-11-28",
+      "commit": "9510238"
+    }
+  ],
+  "reviewRegister": [
+    {
+      "id": "REV-11-01",
+      "reviewer": "run11-reviewer",
+      "scope": "audit completeness and traceability",
+      "verdict": "revise",
+      "commit": "9510238",
+      "findings": [
+        "severity split wrong (P2 58/P3 14)",
+        "7 P1 findings without follow-up task",
+        "visual P1s downgraded in task G",
+        "unresolved canonical type/column conflict",
+        "evidence imprecision in V-08/V-20/F-15"
+      ],
+      "repairs": [
+        "FINDINGS counts corrected to 2/27/52/20",
+        "tasks A/B/C/D/E/G/H now cite the previously unmapped P1s (F-15,F-28,F-29,F-35,V-27..V-36)",
+        "task G marked P1 with explicit V-06..V-23 list",
+        "open decision block added for p-2-0 19/24+752 vs canonical doc 14/20+1180",
+        "reviewer corrections section fixes V-08/V-20/F-15/built-bundle/JPEG-byte wording"
+      ]
+    }
+  ],
   "evidence": [
     {
       "id": "E-11-01",
@@ -312,15 +343,15 @@
   "notes": [
     "Scaffolded 2026-11-28 from Erik's request: subagent-led frontend audit (Effect UI, UI SDK, tokens, design system), code + visual."
   ],
-  "updated": "2026-11-28T07:45:01.639815+00:00",
+  "updated": "2026-11-28T07:50:19.115235+00:00",
   "analysis": "R1a: frontend surface = packages/ui/src/{Overview,EvidencePages}.ts, packages/plugin/client/{index,RouterPage,mount,keys}.ts, styles inline in components + ScopeStyle; UI SDK bridged via Html.customElement (ScopeSelect/ModelSelect, select import in client entry); tests = Overview.scene.test, Overview.test (Story), EvidencePages.scene.test/.test, mount.test, keys.test. Tokens live on Paper p-4-0; components mostly hardcode hex/rem values. Canonical screens p-2-0 D1\u2013D5; run 05/08 captures exist for comparison.",
   "plan": "R1b: three independent subagents in parallel \u2014 code-auditor (Effect UI patterns/tests), ui-sdk-auditor (primitive inventory + hand-built replacements), visual-auditor (1440/390 captures + computed styles vs p-2-0/p-4-0). Token inventory folded into ui-sdk-auditor report plus lead synthesis. Lead merges into FINDINGS.md with severity + proposed follow-up cards; no code changes in this run.",
   "findings": {
     "total": 101,
     "p0": 2,
     "p1": 27,
-    "p2": 58,
-    "p3": 14,
+    "p2": 52,
+    "p3": 20,
     "report": "runs/11-frontend-audit/FINDINGS.md"
   },
   "stageAudits": [
