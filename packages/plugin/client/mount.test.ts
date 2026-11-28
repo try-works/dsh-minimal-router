@@ -3,10 +3,19 @@ import { Cause, Effect, Exit, Fiber } from "effect"
 import { test } from "node:test"
 import { Window } from "happy-dom"
 import { mountEffectPage, mountRouter } from "./mount.ts"
-import { EnginePage, EvidenceStatus, ModelsPage } from "../../ui/src/EvidencePages.ts"
+import "@ui-sdk/web/select"
+import "@ui-sdk/web/tabs"
+import "@ui-sdk/web/popover"
+import "@ui-sdk/web/segmented-control"
+import "@ui-sdk/web/pagination"
+import "@ui-sdk/web/meter"
+import "@ui-sdk/web/progress"
+import { ActivityPage, EnginePage, EvidenceStatus, ModelsPage, RoutingPage } from "../../ui/src/EvidencePages.ts"
 import {
+  fixtureActivityPayload,
   fixtureEnginePayload,
-  fixtureModelsPayload
+  fixtureModelsPayload,
+  fixtureRoutingPayload
 } from "../../ui/src/evidence.fixtures.ts"
 
 const win = new Window()
@@ -93,5 +102,57 @@ test("mounts three UI SDK selects and no custom option lists", async () => {
   assert.equal(container.querySelectorAll("button[aria-label^='Set ']").length, 0, "no custom option buttons")
   const mainModel = container.querySelector("ui-select[aria-label='Main model']")
   assert.ok((mainModel?.textContent ?? "").trim().length > 0, "main model select renders the current policy value")
+  await mounted.dispose()
+})
+
+test("mounts UI SDK primitives with label, empty and indicator parts", async () => {
+  const container = win.document.createElement("div")
+  win.document.body.append(container)
+  const mounted = mountRouter(container as unknown as HTMLElement, null, { models: ["deepseek-flash", "qwen"] })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.ok(container.querySelector("ui-select[aria-label='Subagent scope'] ui-select-label"), "ui-select-label names the select")
+  assert.ok(container.querySelector("ui-select[aria-label='Subagent scope'] ui-select-empty"), "ui-select-empty present")
+  assert.ok(container.querySelector("ui-select[aria-label='Subagent scope'] template")?.innerHTML?.includes("✓"), "template indicator present")
+  assert.ok(container.querySelector("meter"), "native meter renders headroom")
+  await mounted.dispose()
+})
+
+test("mounts Engine page with a ui-segmented-control adapter picker", async () => {
+  const container = win.document.createElement("div")
+  win.document.body.append(container)
+  const mounted = mountEffectPage(
+    EnginePage,
+    { payload: fixtureEnginePayload() },
+    container as unknown as HTMLElement
+  )
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.ok(container.querySelector("ui-segmented-control"), "adapter picker is a ui-segmented-control")
+  assert.ok(container.querySelectorAll("ui-segmented-control-item").length >= 2, "adapter items render")
+  await mounted.dispose()
+})
+
+test("mounts Routing page with progress-styled escape bars", async () => {
+  const container = win.document.createElement("div")
+  win.document.body.append(container)
+  const mounted = mountEffectPage(
+    RoutingPage,
+    { payload: fixtureRoutingPayload() },
+    container as unknown as HTMLElement
+  )
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.ok(container.querySelector("progress"), "escape bars are native progress")
+  await mounted.dispose()
+})
+
+test("mounts Activity page with a nav landmark pagination", async () => {
+  const container = win.document.createElement("div")
+  win.document.body.append(container)
+  const mounted = mountEffectPage(
+    ActivityPage,
+    { payload: fixtureActivityPayload() },
+    container as unknown as HTMLElement
+  )
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  assert.ok(container.querySelector("nav.router-pager"), "pagination has a nav landmark")
   await mounted.dispose()
 })

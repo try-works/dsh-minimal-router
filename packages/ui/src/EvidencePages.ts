@@ -894,9 +894,7 @@ export const RoutingPage = Html.component({
               h.div.class("router-escape").children(
                 h.span.class("router-escape-name").children(name),
                 h.span.class("router-escape-count").children(count === 0 ? "—" : String(count)),
-                h.div.class("router-escape-track").children(
-                  h.div.class("router-escape-fill").style({ width: `${(count / maxCount) * 100}%` }).children()
-                )
+                h.el("progress").attr("style", "flex:1 1 0%;height:2px;").attr("max", String(maxCount)).attr("value", String(count)).attr("aria-label", name + " escapes").children()
               )
             )
           )
@@ -936,11 +934,7 @@ export const RoutingPage = Html.component({
               h.span.class("router-ceiling-value").children(snapshot === null ? "—" : String(active)),
               h.span.class("router-ceiling-unit").children(snapshot === null ? "active" : "active · limit —")
             ),
-            h.div.class("router-bar").children(
-              h.div.class("router-bar-fill").style({
-                width: snapshot === null ? "0%" : `${Math.min(100, Math.round((active / Math.max(1, active + waiting)) * 100))}%`
-              }).children()
-            ),
+            h.el("meter").attr("style", "width:100%;height:4px;").attr("max", String(Math.max(1, active + waiting))).attr("value", String(active)).attr("aria-label", "Concurrency ceiling").children(),
             h.div.class("router-note").children(
               `${policy.floorTps} tps floor · memory guard ${gb(max)} GB · ${gb(used)} / ${gb(max)} GB used`
             )
@@ -1220,7 +1214,7 @@ export const ActivityPage = Html.component({
                   )
                 ))
           ),
-          h.div.class("router-pager").children(
+          h.nav.class("router-pager").attr("aria-label", "Activity pagination").children(
             h.span.class("router-pager-text").children(`${rows.length} rows · page ${page} of ${pageCount}`),
             h.div.class("router-pager-buttons").children(
               h.button
@@ -1234,7 +1228,12 @@ export const ActivityPage = Html.component({
                 .attr("type", "button")
                 .attr("disabled", page >= pageCount ? "" : undefined)
                 .on("click", ActivityPageMessage.RequestedActivityPage({ page: page + 1 }))
-                .children("Next →")
+                .children("Next →"),
+              h.span
+                .class("router-pager-button")
+                .attr("aria-current", "page")
+                .attr("aria-label", `Page ${page} of ${pageCount}`)
+                .children(`page ${page} of ${pageCount}`)
             )
           )
         ),
@@ -1439,16 +1438,9 @@ export const EnginePage = Html.component({
             h.span.class("router-card-label").children("Adapter"),
             h.span.class("router-card-meta").children(`CURRENT · ${payload.adapter.label} ${payload.adapter.version}`)
           ),
-          h.div.class("router-segment").children(
+          h.el("ui-segmented-control").attr("aria-label", "Engine adapter").attr("default-value", (payload.adapter.adapters.find((entry) => entry.current) ?? payload.adapter.adapters[0])?.id ?? "").children(
             ...payload.adapter.adapters.map((entry) =>
-              h.button
-                .class("router-segment-button")
-                .attr("type", "button")
-                .attr("data-current", String(entry.current))
-                .attr("disabled", entry.enabled ? undefined : "")
-                .attr("aria-disabled", entry.enabled ? undefined : "true")
-                .attr("aria-pressed", String(entry.current))
-                .children(`${entry.label} · ${entry.current ? "current" : "later"}`)
+              h.el("ui-segmented-control-item").attr("value", entry.id).attr("disabled", entry.enabled ? undefined : "").children(`${entry.label} · ${entry.current ? "current" : "later"}`)
             )
           ),
           h.p.class("router-note").children(

@@ -1,4 +1,11 @@
 import "@ui-sdk/web/select"
+import "@ui-sdk/web/tabs"
+import "@ui-sdk/web/popover"
+import "@ui-sdk/web/segmented-control"
+import "@ui-sdk/web/pagination"
+import "@ui-sdk/web/meter"
+import "@ui-sdk/web/progress"
+import uiSdkBaseCss from "../../../vendor/ui-sdk-web/browser/web.css"
 import { createElement, useEffect, useState } from "react"
 import { RouterIcon } from "./RouterIcon.ts"
 import { RouterPage } from "./RouterPage.ts"
@@ -9,7 +16,7 @@ if (typeof document !== "undefined" && document.head !== null) {
   if (existing === null) {
     const style = document.createElement("style")
     style.setAttribute("data-router-tokens", "")
-    style.textContent = RouterTokensCss
+    style.textContent = uiSdkBaseCss + "\n" + RouterTokensCss
     document.head.appendChild(style)
   }
 }

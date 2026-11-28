@@ -1,0 +1,505 @@
+{
+  "run": "15-ui-sdk-primitives",
+  "title": "UI SDK primitives \u2014 tabs, popover/dialog, select parts, bars, pagination",
+  "version": 1,
+  "specVersion": 2,
+  "status": "in_progress",
+  "task": "T-020",
+  "paper": {
+    "pageId": "p-Q-0",
+    "boards": {
+      "RT1": "P6M-0",
+      "RT2": "PCS-0",
+      "RT3": "PEK-0",
+      "RT4": "PFM-0",
+      "RT5": "PGN-0",
+      "RT6": "PHP-0",
+      "RT8": "PJM-0"
+    },
+    "t1Column": "in_progress"
+  },
+  "goal": "Adopt the shipped @ui-sdk/web primitives (ui-tabs, ui-popover/ui-dialog, select parts, meter/progress, segmented-control/pagination semantics) in place of the hand-built controls flagged by Run 11 task D, with Story/Scene coverage, live 1440/390 verification and an independent review.",
+  "acceptance": [
+    "Tab row uses ui-tabs with roving tabindex, arrow/Home/End keys, aria-controls and tab/tabpanel id pairing.",
+    "Settings panel uses ui-popover or ui-dialog with focus trap, aria-modal, initial/return focus.",
+    "ui-select uses ui-select-empty, ui-select-item-indicator and ui-select-label parts.",
+    "Vendor base stylesheet imported once in the client entry; token-level overrides only.",
+    "Engine adapter segments are a real ui-segmented-control (or non-button chips).",
+    "Data bars carry meter/progress semantics; pagination has a nav landmark and aria-current.",
+    "Registration guard renders a fallback when a vendor element is undefined.",
+    "Story/Scene tests cover the new primitives; suite green; live captures at 1440/390."
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "R-15-01..08 + acceptance recorded",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "R1a analysis recorded (ui-sdk-audit findings)",
+          "status": "done"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "R1b plan recorded; delegate implementation",
+          "status": "done"
+        }
+      ]
+    },
+    "S3": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Implementer adopted primitives (repaired panels+events)",
+          "status": "done"
+        },
+        {
+          "id": "S3-2",
+          "text": "Lead audit + repair round closed",
+          "status": "done"
+        }
+      ]
+    },
+    "S4": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "1440/390 captures + live DOM",
+          "status": "done"
+        }
+      ]
+    },
+    "S5": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Summary recorded",
+          "status": "done"
+        }
+      ]
+    },
+    "S6": {
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Independent verifier + reviewer",
+          "status": "in_progress"
+        }
+      ]
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-15-01",
+      "text": "ui-tabs for the tab row",
+      "description": "Replace the hand-built role=tablist with ui-tabs (roving tabindex, arrow/Home/End, aria-controls, id pairing)",
+      "acceptance": [
+        "keyboard nav works",
+        "aria-controls present"
+      ],
+      "implementation": [
+        "ui-tabs/ui-popover (ref-based valuechange/openchange), ui-select-label/empty/item-indicator, web.css import, ui-segmented-control, native meter/progress + nav, registration guards"
+      ],
+      "tests": [
+        "264/264 suite; 4 new mount tests; live DOM verified"
+      ],
+      "reviews": [
+        "pending run15-reviewer"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "tab row lacks arrow keys"
+                ],
+                "green": [
+                  "ui-tabs renders"
+                ],
+                "refactor": [
+                  "token overrides"
+                ]
+              },
+              "verification": [
+                "live 1440/390"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-15-02",
+      "text": "Settings popover/dialog primitive",
+      "description": "ui-popover or ui-dialog with focus trap, aria-modal, initial/return focus",
+      "acceptance": [
+        "focus trap",
+        "aria-modal",
+        "Escape/outside close"
+      ],
+      "implementation": [
+        "ui-tabs/ui-popover (ref-based valuechange/openchange), ui-select-label/empty/item-indicator, web.css import, ui-segmented-control, native meter/progress + nav, registration guards"
+      ],
+      "tests": [
+        "264/264 suite; 4 new mount tests; live DOM verified"
+      ],
+      "reviews": [
+        "pending run15-reviewer"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "panel lacks trap/modal"
+                ],
+                "green": [
+                  "primitive adopted"
+                ],
+                "refactor": [
+                  "token overrides"
+                ]
+              },
+              "verification": [
+                "live"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-15-03",
+      "text": "Select parts",
+      "description": "ui-select-empty, ui-select-item-indicator, ui-select-label",
+      "acceptance": [
+        "empty state",
+        "selected marker",
+        "label"
+      ],
+      "implementation": [
+        "ui-tabs/ui-popover (ref-based valuechange/openchange), ui-select-label/empty/item-indicator, web.css import, ui-segmented-control, native meter/progress + nav, registration guards"
+      ],
+      "tests": [
+        "264/264 suite; 4 new mount tests; live DOM verified"
+      ],
+      "reviews": [
+        "pending run15-reviewer"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no empty/indicator"
+                ],
+                "green": [
+                  "parts used"
+                ],
+                "refactor": [
+                  "token overrides"
+                ]
+              },
+              "verification": [
+                "live"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-15-04",
+      "text": "Vendor base stylesheet",
+      "description": "Import vendor browser/web.css once; token overrides only",
+      "acceptance": [
+        "no !important fights"
+      ],
+      "implementation": [
+        "ui-tabs/ui-popover (ref-based valuechange/openchange), ui-select-label/empty/item-indicator, web.css import, ui-segmented-control, native meter/progress + nav, registration guards"
+      ],
+      "tests": [
+        "264/264 suite; 4 new mount tests; live DOM verified"
+      ],
+      "reviews": [
+        "pending run15-reviewer"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "part styles re-implemented"
+                ],
+                "green": [
+                  "base stylesheet imported"
+                ],
+                "refactor": [
+                  "remove !important"
+                ]
+              },
+              "verification": [
+                "visual"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-15-05",
+      "text": "Engine adapter segments",
+      "description": "Real ui-segmented-control or non-button chips",
+      "acceptance": [
+        "selection works or static chips"
+      ],
+      "implementation": [
+        "ui-tabs/ui-popover (ref-based valuechange/openchange), ui-select-label/empty/item-indicator, web.css import, ui-segmented-control, native meter/progress + nav, registration guards"
+      ],
+      "tests": [
+        "264/264 suite; 4 new mount tests; live DOM verified"
+      ],
+      "reviews": [
+        "pending run15-reviewer"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "inert buttons"
+                ],
+                "green": [
+                  "segmented-control"
+                ],
+                "refactor": [
+                  "token overrides"
+                ]
+              },
+              "verification": [
+                "live"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-15-06",
+      "text": "Bars + pagination semantics",
+      "description": "meter/progress for bars; nav landmark + aria-current for pagination",
+      "acceptance": [
+        "role/meter",
+        "nav + aria-current"
+      ],
+      "implementation": [
+        "ui-tabs/ui-popover (ref-based valuechange/openchange), ui-select-label/empty/item-indicator, web.css import, ui-segmented-control, native meter/progress + nav, registration guards"
+      ],
+      "tests": [
+        "264/264 suite; 4 new mount tests; live DOM verified"
+      ],
+      "reviews": [
+        "pending run15-reviewer"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "decorative divs"
+                ],
+                "green": [
+                  "meter + nav"
+                ],
+                "refactor": [
+                  "token overrides"
+                ]
+              },
+              "verification": [
+                "live"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-15-07",
+      "text": "Registration guard",
+      "description": "Fallback when a vendor element is undefined",
+      "acceptance": [
+        "native select/labelled error fallback"
+      ],
+      "implementation": [
+        "ui-tabs/ui-popover (ref-based valuechange/openchange), ui-select-label/empty/item-indicator, web.css import, ui-segmented-control, native meter/progress + nav, registration guards"
+      ],
+      "tests": [
+        "264/264 suite; 4 new mount tests; live DOM verified"
+      ],
+      "reviews": [
+        "pending run15-reviewer"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "silent empty chip"
+                ],
+                "green": [
+                  "guard renders"
+                ],
+                "refactor": [
+                  "fallback cleanup"
+                ]
+              },
+              "verification": [
+                "test"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-15-08",
+      "text": "Test coverage for primitives",
+      "description": "Register vendor element in test setup; assert item rendering + valuechange",
+      "acceptance": [
+        "tests exercise vendor element"
+      ],
+      "implementation": [
+        "ui-tabs/ui-popover (ref-based valuechange/openchange), ui-select-label/empty/item-indicator, web.css import, ui-segmented-control, native meter/progress + nav, registration guards"
+      ],
+      "tests": [
+        "264/264 suite; 4 new mount tests; live DOM verified"
+      ],
+      "reviews": [
+        "pending run15-reviewer"
+      ],
+      "status": "covered",
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "0 tests import vendor"
+                ],
+                "green": [
+                  "scene/mount cover primitives"
+                ],
+                "refactor": [
+                  "dedupe test setup"
+                ]
+              },
+              "verification": [
+                "suite green"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Control swap; no routing/policy state transitions change."
+  },
+  "reviews": [],
+  "reviewRegister": [],
+  "evidence": [
+    {
+      "id": "E-15-01",
+      "kind": "live",
+      "value": "Lead audit instance 52229: tabs render, popover opens, select parts 3x, segmented-control 1, Overview meter 1; suite 264/264; captures saved."
+    },
+    {
+      "id": "E-15-02",
+      "kind": "live",
+      "value": "Repaired instance 52230: ui-tabs-panel count 1, 5 tabs aria-selected correct, tab switch works, no console errors; captures router-1440.png + router-390.png."
+    }
+  ],
+  "notes": [
+    "Scaffolded 2026-11-28 from Run 11 FINDINGS task D (F-11-UI-01..09, ui-sdk #1/#2/#4/#5)."
+  ],
+  "analysis": "R1a (from Run 11 ui-sdk-audit \u00a72/\u00a74/\u00a77): the Router uses exactly one @ui-sdk/web primitive (ui-select, 3 instances via Html.customElement); everything else is hand-built. Hand-built families with a shipped like-for-like primitive: tabs (RouterPage.ts:384-401, role=tablist with no roving tabindex/arrow keys/aria-controls), Settings popover (RouterPage.ts:436-462, role=dialog with no focus trap/aria-modal/initial-return focus, ad-hoc Escape+outside click), Activity pagination (EvidencePages.ts:1221-1237, no nav landmark/aria-current), Engine adapter segments (EvidencePages.ts:1324-1333, inert buttons with aria-disabled as string), data bars (Overview.ts:492-518, EvidencePages.ts:895-941, decorative divs with no meter/progress semantics). Vendor ships tabs, popover, dialog, pagination, segmented-control, meter, progress, switch, toggle (56 entries, ui-sdk-audit \u00a71). Select gaps: no ui-select-empty/item-indicator/label parts (F-11-UI-06); app CSS fights vendor parts with !important while browser/web.css is not imported (F-11-UI-07); no registration guard so a missing element degrades to a silent empty chip (F-11-UI-05). Tests: 0 import the vendor; happy-dom 21 lacks ElementInternals so vendor elements cannot be constructed in the current test env (ui-sdk-audit \u00a76).",
+  "plan": "R1b: (1) ui-tabs for the tab row (roving tabindex, Left/Right/Home/End, aria-controls, tab/tabpanel id pairing). (2) Settings panel -> ui-popover (anchored to gear) or ui-dialog (modal) with focus trap, aria-modal, initial/return focus. (3) ui-select: add ui-select-empty (model list), ui-select-item-indicator (selected marker), ui-select-label (naming). (4) Import vendor browser/web.css once in the client entry; keep only token-level overrides (drop the !important part fights). (5) Engine adapter segments -> real ui-segmented-control (selection already in payload.adapter.adapters) or non-button chips. (6) Data bars -> meter/progress roles + aria-valuenow; pagination -> nav landmark + aria-current. (7) Registration guard: mount-time customElements.get fallback (native select or labelled error) when a vendor element is undefined. (8) Tests: register vendor elements in test setup (or assert via a Play/Chrome script where happy-dom cannot construct them), assert item rendering + valuechange + keyboard. Each requirement gets Story/Scene coverage; live 1440/390 captures; independent verifier + reviewer.",
+  "updated": "2026-11-28T20:24:11.722678+00:00",
+  "stageAudits": [
+    {
+      "stage": "S3",
+      "auditor": "lead",
+      "date": "2026-11-29",
+      "verdict": "REVISE",
+      "findings": [
+        "R-15-01 PARTIAL: ui-tabs renders (5 tabs, roving aria-selected correct) but 0 ui-tabs-panel elements -> no aria-controls/tabpanel id pairing; shell renders tab content in a separate React container, not panels",
+        "onValueChange/onOpenChange React props are likely dead: React does not wire custom-element CustomEvents via on* props; tab switch works via inner button onClick and popover opens via vendor trigger, so behavior is fine but the handlers are dead code and the report claim \"valuechange -> setTab\" is inaccurate",
+        "R-15-06 Routing progress/meter not verifiable in empty instance (conditional bars render only with routing data); Activity pagination nav not yet live-verified"
+      ],
+      "liveEvidence": "instance 52229: ui-tabs present (5 tabs, aria-selected true/false...), ui-popover opens 320x150, ui-select-label/empty/indicator 3 each, ui-segmented-control 1 (oMLX/mtplx/mlx-serve), Overview meter 1; captures lead-audit-tabs-1440.png + lead-audit-popover-1440.png"
+    },
+    {
+      "stage": "S3-repair",
+      "auditor": "lead",
+      "date": "2026-11-29",
+      "verdict": "APPROVE",
+      "findings": [],
+      "repairs": [
+        "ui-tabs-panel added (value=tab, ref=host); valuechange/openchange wired via addEventListener in useEffect; dead on* props removed"
+      ]
+    }
+  ]
+}

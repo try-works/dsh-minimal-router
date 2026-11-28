@@ -33,7 +33,8 @@
     "packages/plugin/client/index.ts",
     "packages/plugin/client/RouterPage.ts",
     "packages/plugin/host/**/*.ts",
-    "types/react.d.ts"
+    "types/react.d.ts",
+    "types/css.d.ts"
   ],
   "exclude": [
     "**/*.test.ts",

@@ -15,12 +15,12 @@ const ScopeStyle = `.router-edit-input {
 }
 .router-scope-chip ui-select { display: inline-flex; }
 .router-scope-chip ui-select-value { text-transform: lowercase; }
-.router-scope-chip ui-select-list { display: flex !important; flex-direction: column; gap: 2px; width: 100%; }
+.router-scope-chip ui-select-list { display: flex; flex-direction: column; gap: 2px; width: 100%; }
 .router-scope-chip ui-select-list > * { display: flex; width: 100%; box-sizing: border-box; justify-content: flex-start; }
 .router-scope-chip ui-select-content {
   width: 360px;
   height: auto;
-  overflow: visible !important;
+  overflow: visible;
   max-width: calc(100vw - 32px);
   padding: 12px 16px;
   background: var(--bg);
@@ -70,8 +70,8 @@ const ScopeStyle = `.router-edit-input {
   overflow: visible;
 }
 @media (max-width: 600px) {
-  .router-overview { padding: 16px 20px 32px !important; }
-  .router-statement { font-size: 17px !important; line-height: 24px !important; letter-spacing: -0.012em !important; }
+  .router-overview { padding: 16px 20px 32px; }
+  .router-statement { font-size: 17px; line-height: 24px; letter-spacing: -0.012em; }
 }`
 
 const ScopeSchema = Schema.Literals(["localAndRemote", "localOnly", "remoteOnly"])
@@ -423,6 +423,9 @@ export const Overview = OverviewDef.make({
                 ScopeSelect(h)
                   .attr("aria-label", "Subagent scope")
                   .style({ display: "inline-flex", font: "inherit" })
+                  .children(
+                    h.el("ui-select-label").children("Subagent scope")
+                  )
                   .items([
                     { value: "localAndRemote", label: "Local and remote models" },
                     { value: "localOnly", label: "Local models only" },
@@ -444,8 +447,14 @@ export const Overview = OverviewDef.make({
                         )
                     ),
                     h.el("ui-select-content").children(
+                      h.el("ui-select-empty").children("No matching scope."),
                       h.el("ui-select-list"),
                       h.div.class("router-scope-help").children("Subagent tasks start on the local pool and escalate to remote when the local model runs slower than the floor.")
+                    ),
+                    h.el("template").children(
+                      h.el("ui-select-item").children(
+                        h.el("ui-select-item-indicator").children("✓")
+                      )
                     )
                   )
               )
@@ -455,6 +464,9 @@ export const Overview = OverviewDef.make({
                 ScopeSelect(h)
                   .attr("aria-label", "Main scope")
                   .style({ display: "inline-flex", font: "inherit" })
+                  .children(
+                    h.el("ui-select-label").children("Main scope")
+                  )
                   .items([
                     { value: "localAndRemote", label: "Local and remote" },
                     { value: "remoteOnly", label: "Remote models only" }
@@ -469,7 +481,15 @@ export const Overview = OverviewDef.make({
                         .attr("aria-label", "Main scope")
                         .children(h.el("ui-select-value"), h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾"))
                     ),
-                    h.el("ui-select-content").children(h.el("ui-select-list"))
+                    h.el("ui-select-content").children(
+                      h.el("ui-select-empty").children("No matching scope."),
+                      h.el("ui-select-list")
+                    ),
+                    h.el("template").children(
+                      h.el("ui-select-item").children(
+                        h.el("ui-select-item-indicator").children("✓")
+                      )
+                    )
                   )
               )
             }
@@ -478,6 +498,9 @@ export const Overview = OverviewDef.make({
                 ModelSelect(h)
                   .attr("aria-label", "Main model")
                   .style({ display: "inline-flex", font: "inherit" })
+                  .children(
+                    h.el("ui-select-label").children("Main model")
+                  )
                   .items(h.props.models.map((id) => ({ value: id, label: id })))
                   .value(String(model.policy.mainModel))
                   .on("valuechange", ({ value }) => value === null ? undefined : OverviewMessage.PickedOption({ key: "mainModel", value }))
@@ -489,7 +512,15 @@ export const Overview = OverviewDef.make({
                         .attr("aria-label", "Main model")
                         .children(h.el("ui-select-value"), h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾"))
                     ),
-                    h.el("ui-select-content").children(h.el("ui-select-list"))
+                    h.el("ui-select-content").children(
+                      h.el("ui-select-empty").children("No matching model."),
+                      h.el("ui-select-list")
+                    ),
+                    h.el("template").children(
+                      h.el("ui-select-item").children(
+                        h.el("ui-select-item-indicator").children("✓")
+                      )
+                    )
                   )
               )
             }
@@ -536,21 +567,13 @@ export const Overview = OverviewDef.make({
       ),
       h.div.style({ margin: "0 0 24px", fontFamily: "var(--font-mono)", fontSize: "10px", color: "var(--muted)", maxWidth: "840px" }).children("at " + floorTps + " tps · a longer context lowers the ceiling"),
       h.div.style({ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 10px", maxWidth: "840px", overflowWrap: "anywhere" }).children(
-        ...(headroom === null
-          ? []
-          : Array.from({ length: 3 }, (_, index) =>
-              h.div
-                .style({
-                  backgroundColor: index < Math.min(3, Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0)))
-                    ? "var(--ink)"
-                    : "var(--line)",
-                  borderRadius: "4px",
-                  flexShrink: "0",
-                  height: "5px",
-                  width: "18px"
-                })
-                .children()
-            )),
+        h.el("meter")
+          .attr("value", String(headroom === null ? 0 : Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0))))
+          .attr("max", "3")
+          .attr("aria-label", "Local headroom")
+          .attr("aria-valuetext", headroom === null ? "headroom unavailable" : `${Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0))} of 3 slots open`)
+          .attr("style", "width:72px;height:5px;accent-color:var(--ink);")
+          .children(),
         h.span.style({
           color: "var(--muted-label-2)",
           fontFamily: "var(--font-ui)",

@@ -1,5 +1,11 @@
 import { createElement as h, useEffect, useRef, useState } from "react"
 import { RouterTokensCss } from "../../ui/src/tokens.ts"
+
+declare const customElements: { get: (name: string) => unknown } | undefined
+
+const uiTabsRegistered = typeof customElements !== "undefined" && customElements.get("ui-tabs") !== undefined
+const uiPopoverRegistered = typeof customElements !== "undefined" && customElements.get("ui-popover") !== undefined
+
 import { mountEffectPage, mountRouter } from "./mount.ts"
 import { isTypingTarget } from "./keys.ts"
 import {
@@ -158,7 +164,30 @@ export const RouterPage = () => {
   const [models, setModels] = useState<string[]>([])
   const [policyError, setPolicyError] = useState<string | null>(null)
   const host = useRef<HTMLDivElement | null>(null)
+  const tabsRef = useRef<HTMLElement | null>(null)
+  const popoverRef = useRef<HTMLElement | null>(null)
   const lastGood = useRef<Partial<Record<EvidenceTab, EvidencePagePayload>>>({})
+
+  useEffect(() => {
+    const el = tabsRef.current
+    if (el === null) return
+    const onValueChange = (event: Event) => {
+      const v = (event as { detail?: { value?: string } })?.detail?.value
+      if (v !== undefined) setTab(v as ShellTab)
+    }
+    el.addEventListener("valuechange", onValueChange)
+    return () => el.removeEventListener("valuechange", onValueChange)
+  }, [])
+
+  useEffect(() => {
+    const el = popoverRef.current
+    if (el === null) return
+    const onOpenChange = (event: Event) => {
+      const v = (event as { detail?: { value?: boolean } })?.detail?.value; if (v !== undefined) setSettingsOpen(v)
+    }
+    el.addEventListener("openchange", onOpenChange)
+    return () => el.removeEventListener("openchange", onOpenChange)
+  }, [])
 
   useEffect(() => {
     if (tab === "overview") return
@@ -340,8 +369,10 @@ export const RouterPage = () => {
   const onClick = (event: { target: EventTarget | null }) => {
     const target = event.target as HTMLElement | null
     if (target === null) return
-    if (target.closest("[data-router-settings-panel]") === null && target.closest("[data-router-settings-toggle]") === null) {
-      setSettingsOpen(false)
+    if (!uiPopoverRegistered) {
+      if (target.closest("[data-router-settings-panel]") === null && target.closest("[data-router-settings-toggle]") === null) {
+        setSettingsOpen(false)
+      }
     }
     if (target.closest("[data-router-retry]") !== null) {
       retry()
@@ -359,85 +390,159 @@ export const RouterPage = () => {
     "div",
     { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
     h("style", null, RouterTokensCss + "\n" + ShellCss),
-    h(
-      "nav",
-      { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },
-      ...TABS.map((entry) =>
-        h(
-          "button",
-          {
-            key: entry.id,
-            type: "button",
-            role: "tab",
-            "aria-selected": tab === entry.id,
-            "data-active": String(tab === entry.id),
-            className: "router-shell-tab",
-            onClick: () => setTab(entry.id)
-          },
-          entry.label
-        )
-      ),
-      h(
-        "span",
-        { className: "router-shell-status", "data-health": health.health },
-        h("span", { className: "router-shell-dot", "aria-hidden": true }),
-        health.label
-      ),
-      h(
-        "span",
-        { className: "router-shell-actions" },
-        h(
-          "button",
-          {
-            type: "button",
-            className: "router-shell-action",
-            "aria-label": "Refresh evidence",
-            onClick: retry
-          },
-          "Refresh"
-        ),
-        h(
-          "button",
-          {
-            type: "button",
-            className: "router-shell-action router-shell-gear",
-            "aria-label": "Router settings",
-            "aria-expanded": settingsOpen,
-            "aria-controls": "router-settings-popover",
-            "data-router-settings-toggle": "",
-            onClick: () => setSettingsOpen((open) => !open)
-          },
-          "⚙"
-        )
-      )
-    ),
-    settingsOpen
+    uiTabsRegistered
       ? h(
-          "div",
+          "ui-tabs",
           {
-            id: "router-settings-popover",
-            className: "router-shell-settings",
-            role: "dialog",
-            "aria-label": "Router settings",
-            "data-router-settings-panel": ""
+            ref: tabsRef,
+            "data-router-shell-tabs": "",
+            value: tab
           },
-          h("div", { className: "router-shell-settings-title" }, "Router settings"),
           h(
-            "div",
-            { className: "router-shell-settings-text" },
-            "Policy stays on Overview. Adapter configuration lives on Engine. DSH Settings → Router holds the remaining defaults."
-          ),
-          h(
-            "button",
-            {
-              type: "button",
-              className: "router-shell-settings-action",
-              "data-router-open-engine": ""
-            },
-            "Open Engine"
+            "ui-tabs-list",
+            { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },
+            ...TABS.map((entry) =>
+              h(
+                "ui-tabs-tab",
+                { key: entry.id, value: entry.id, "data-router-shell-tab": "" },
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    "data-active": String(tab === entry.id),
+                    className: "router-shell-tab",
+                    onClick: () => setTab(entry.id)
+                  },
+                  entry.label
+                )
+              )
+            ),
+            h(
+              "span",
+              { className: "router-shell-status", "data-health": health.health },
+              h("span", { className: "router-shell-dot", "aria-hidden": true }),
+              health.label
+            ),
+            h(
+              "span",
+              { className: "router-shell-actions" },
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "router-shell-action",
+                  "aria-label": "Refresh evidence",
+                  onClick: retry
+                },
+                "Refresh"
+              ),
+              uiPopoverRegistered
+                ? h(
+                    "ui-popover",
+                    { ref: popoverRef },
+                    h(
+                      "ui-popover-trigger",
+                      null,
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "router-shell-action router-shell-gear",
+                          "aria-label": "Router settings",
+                          "data-router-settings-toggle": ""
+                        },
+                        "⚙"
+                      )
+                    ),
+                    h(
+                      "ui-popover-content",
+                      { className: "router-shell-settings", role: "dialog", "aria-label": "Router settings", "data-router-settings-panel": "" },
+                      h("div", { className: "router-shell-settings-title" }, "Router settings"),
+                      h(
+                        "div",
+                        { className: "router-shell-settings-text" },
+                        "Policy stays on Overview. Adapter configuration lives on Engine. DSH Settings → Router holds the remaining defaults."
+                      ),
+                      h(
+                        "button",
+                        {
+                          type: "button",
+                          className: "router-shell-settings-action",
+                          "data-router-open-engine": ""
+                        },
+                        "Open Engine"
+                      )
+                    )
+                  )
+                : h(
+                    "button",
+                    {
+                      type: "button",
+                      className: "router-shell-action router-shell-gear",
+                      "aria-label": "Router settings",
+                      "aria-expanded": settingsOpen,
+                      "data-router-settings-toggle": "",
+                      onClick: () => setSettingsOpen((open) => !open)
+                    },
+                    "⚙"
+                  )
+            )
           )
         )
-      : null,
-    h("div", { ref: host, role: "tabpanel", "aria-label": tab, "data-router-content": "" })
+      : h(
+          "nav",
+          { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },
+          ...TABS.map((entry) =>
+            h(
+              "button",
+              {
+                key: entry.id,
+                type: "button",
+                role: "tab",
+                "aria-selected": tab === entry.id,
+                "data-active": String(tab === entry.id),
+                className: "router-shell-tab",
+                onClick: () => setTab(entry.id)
+              },
+              entry.label
+            )
+          ),
+          h(
+            "span",
+            { className: "router-shell-status", "data-health": health.health },
+            h("span", { className: "router-shell-dot", "aria-hidden": true }),
+            health.label
+          ),
+          h(
+            "span",
+            { className: "router-shell-actions" },
+            h(
+              "button",
+              {
+                type: "button",
+                className: "router-shell-action",
+                "aria-label": "Refresh evidence",
+                onClick: retry
+              },
+              "Refresh"
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "router-shell-action router-shell-gear",
+                "aria-label": "Router settings",
+                "aria-expanded": settingsOpen,
+                "data-router-settings-toggle": "",
+                onClick: () => setSettingsOpen((open) => !open)
+              },
+              "⚙"
+            )
+          )
+        ),
+    uiTabsRegistered
+      ? h("ui-tabs-panel", { ref: host, value: tab, "data-router-content": "" })
+      : h("div", { ref: host, role: "tabpanel", "aria-label": tab, "data-router-content": "" })
   )
 }
+
