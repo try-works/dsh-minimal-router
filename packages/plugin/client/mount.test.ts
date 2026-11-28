@@ -25,7 +25,7 @@ test("mounts the Overview and disposes it", async () => {
   const mounted = mountRouter(container as unknown as HTMLElement)
   await new Promise((resolve) => setTimeout(resolve, 20))
   assert.match(container.textContent ?? "", /Subagents can use/)
-  assert.ok(container.querySelector("ui-select"))
+  assert.ok(container.querySelector("button[aria-label='Edit subagentScope']"))
   await mounted.dispose()
   await new Promise((resolve) => setTimeout(resolve, 20))
   assert.equal(container.childElementCount, 0)
