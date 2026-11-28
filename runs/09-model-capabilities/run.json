@@ -7,7 +7,7 @@
   "owner": "lead",
   "task": "T-014",
   "created": "2026-11-28",
-  "updated": "2026-11-28T05:38:52.250667+00:00",
+  "updated": "2026-11-28T05:39:05.257511+00:00",
   "goal": null,
   "paper": {
     "pageId": "p-K-0",
@@ -338,10 +338,17 @@
     "Created at Ready: run page p-K-0 from p-A-0 templates; T1 card T-014 in Ready.",
     "Overlap: Models page modality/context display landed under Run 08 post-approval (22c7b73). R-09-01 remains Engine page + health surfacing; R-09-02..04 unchanged.",
     "Scaffolded 2026-11-28: RT1 identity filled, R1a on MZ5-0, R1c on MX8-0, R1b in run.json; status Ready, card T-014 in Ready.",
-    "Started 2026-11-28; R-09-01 implemented with tests."
+    "Started 2026-11-28; R-09-01 implemented with tests.",
+    "Review-ready: verifier PASS + reviewer APPROVE. Erik approval pending for Done. p-A-0 template pollution recorded as INC-09-01."
   ],
   "blockers": [],
-  "incidents": [],
+  "incidents": [
+    {
+      "id": "INC-09-01",
+      "at": "2026-11-28",
+      "summary": "p-A-0 run templates contain Run 08 stage text (e.g. RT1 S7 row with REV-08-05), so Run 09 copies inherited it. Cause: Run 08 scaffolding/edits hit template nodes. Action: run page rows corrected for Run 09; p-A-0 needs cleanup before Run 10 and a template-freeze check."
+    }
+  ],
   "scopeCuts": [],
   "reviewRegister": [
     {
