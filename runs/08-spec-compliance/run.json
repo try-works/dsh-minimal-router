@@ -6,7 +6,7 @@
   "status": "in_progress",
   "owner": "lead",
   "created": "2026-11-28",
-  "updated": "2026-11-28T02:53:15.191986+00:00",
+  "updated": "2026-11-28T02:57:42.691718+00:00",
   "goal": "goal-7c9f577a-840a-45a7-8ea6-7153c9974e50",
   "paper": {
     "pageId": "p-J-0",
@@ -650,6 +650,11 @@
       "id": "E-08-25",
       "kind": "environment",
       "value": "Retry after resume: subagent and subagent_fork both fail for a trivial \"reply PONG\" probe (ping-check, ping-fork inactive with no message). Independent review cannot be obtained from child agents in this environment."
+    },
+    {
+      "id": "E-08-26",
+      "kind": "diagnosis",
+      "value": "Subagent failures root cause: child session modelSelection.pending = {provider:\"omlx\", model:\"Inkling-2-Mini-oQ4e-mtp\"} while the plugin registered an adapter only for provider \"engine\" -> \"This turn failed: no adapter registered for provider omlx\". Fix: register the same engine adapter for [\"engine\",\"omlx\"] with an engine-only fallback; needs a DSH app restart to load."
     }
   ],
   "notes": [
@@ -663,7 +668,8 @@
     "REV-08-01 is a self-audit, not an independent approval: run stays in Review pending Erik approval and a later independent review when subagents work.",
     "S1 editors: mainScope and mainModel are menus; 409 conflicts show an error note. Loading hairlines remain.",
     "Decision needed from Erik: approve the self-audit (REV-08-01, REVISE repaired) or provide an independent reviewer; the run stays in Review and cannot move to Done without one.",
-    "Decision B was retried on resume: child agents are unavailable even for trivial probes, so an independent verdict is impossible today. Erik must either approve the self-audit (A) or supply an external reviewer."
+    "Decision B was retried on resume: child agents are unavailable even for trivial probes, so an independent verdict is impossible today. Erik must either approve the self-audit (A) or supply an external reviewer.",
+    "Independent review was blocked by a real host bug, not just flaky children: the omlx provider alias fix is in and needs an app restart before reviewer children can run."
   ],
   "blockers": [],
   "incidents": [],
