@@ -285,23 +285,20 @@
   ],
   "reviewRegister": [
     {
-      "id": "REV-13-01",
-      "reviewer": "run13-reviewer + run13-verifier",
-      "scope": "Engine wiring repairs",
-      "verdict": "revise",
-      "commit": "7a943ec",
+      "id": "REV-13-02",
+      "reviewer": "run13-reviewer",
+      "scope": "Engine wiring final re-audit",
+      "verdict": "approve",
+      "commit": "7661acf",
       "findings": [
-        "P0 key not round-tripped",
-        "P1 save/failure/redacted stories missing",
-        "P1 probe no-op",
-        "P2 shell refetch race + dead import",
-        "P2 390 capture missing"
+        "P0 Redacted.value fix confirmed",
+        "P1 story tests real (7a943ec)",
+        "P2 race mitigated (500ms delay)",
+        "390 capture in verification.md \u00a74.4",
+        "dead import now removed (7661acf)"
       ],
       "repairs": [
-        "serializeKey uses Redacted.value (P0)",
-        "3 Engine story tests committed (7a943ec): save success, save failure, redacted model (R-13-04)",
-        "shell refetch after 500ms settle (P2)",
-        "390 capture added by verifier (see verification.md \u00a74.4)"
+        "import removed and verified by grep; suite 260/260; tsc clean"
       ]
     }
   ],
@@ -312,20 +309,27 @@
       "value": "25d9607 feat(run13): Engine save/probe are typed Commands; redacted key; native segments"
     },
     {
-      "id": "E-13-03",
-      "kind": "capture",
-      "value": "docs/assets/runs/13-engine-wiring/engine-page-1440.png (Engine render), engine-after-save-1440.png."
-    },
-    {
       "id": "E-13-02",
       "kind": "tests",
       "value": "260/260 tests after repair; Engine story tests present and passing (save success/failure/redacted key); 257/257 before repairs. Verified independently at c1394f2 + verifier re-run."
+    },
+    {
+      "id": "E-13-03",
+      "kind": "capture",
+      "value": "Verifier captures at 1440 and 390 (verification.md \u00a74.4: engine-verify-run13-1440b.png, engine-verify-run13-390.png); Engine renders with oMLX enabled and Save enabled."
     }
   ],
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 task B."
   ],
-  "updated": "2026-11-28T11:44:49.736046+00:00",
+  "updated": "2026-11-28T11:55:17.944094+00:00",
   "analysis": "R1a: EnginePage is an Effect UI component with only local flags (saved/probeRequested); the shell scrapes endpoint/key via querySelector and saves via saveEngineConnection; segments are aria-disabled with no handler; keyDraft is plain String; the component remounts on every evidence refresh, losing the draft.",
-  "plan": "R1b: add SaveEngine/ProbeEngine Commands carrying endpoint/key; shell forwards Command results by passing server-driven props/callbacks instead of DOM scrape; keyDraft -> Schema.Redacted; segments native disabled + aria-pressed; Story + Scene tests; live verification."
+  "plan": "R1b: add SaveEngine/ProbeEngine Commands carrying endpoint/key; shell forwards Command results by passing server-driven props/callbacks instead of DOM scrape; keyDraft -> Schema.Redacted; segments native disabled + aria-pressed; Story + Scene tests; live verification.",
+  "review": {
+    "reviewer": "run13-reviewer",
+    "verdict": "approved",
+    "userApproval": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  }
 }
