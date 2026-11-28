@@ -144,14 +144,14 @@
       "text": "Typed success/failure, no rev drift",
       "description": "Typed results and inline error",
       "acceptance": [
-        "server policy replaces local; 409 inline error"
+        "Typed success/failure; 409 adopts the server policy and renders inline; Story asserts the error state (Scene cannot seed model state)."
       ],
       "implementation": [
         "packages/ui/src/Overview.ts SavePolicy Command, PolicySaved/PolicySaveFailed, inline saveError; RouterPage listener removed"
       ],
       "tests": [
-        "packages/ui/src/Overview.test.ts story success/409 + fetch-not-called",
-        "packages/ui/src/Overview.scene.test.ts inline error"
+        "Overview.test.ts 409 saveError + mapping tests",
+        "live capture shows the write path"
       ],
       "reviews": [
         "pending REV-12-01"
@@ -240,7 +240,29 @@
       "commit": "dc8b979"
     }
   ],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "REV-12-01",
+      "reviewer": "run12-reviewer",
+      "scope": "Effect UI Command refactor",
+      "verdict": "revise",
+      "commit": "dc8b979",
+      "findings": [
+        "Scene claim covered a dead prop path",
+        "Command body mapping untested",
+        "409 discards server policy / overlapping edits",
+        "server payload not decoded",
+        "dead policyError plumbing"
+      ],
+      "repairs": [
+        "duplicate scene test removed; Story asserts saveError",
+        "patchFor/saveResult exported + mapping tests (200/409/invalid)",
+        "409 adopts conflict policy + message; pending guard on all three write handlers",
+        "policy decoded via Schema in saveResult",
+        "policyError cleanup deferred: LOW, follow-up H"
+      ]
+    }
+  ],
   "evidence": [
     {
       "id": "E-12-01",
@@ -261,7 +283,7 @@
   "notes": [
     "Scaffolded 2026-11-28 from Run 11 FINDINGS task A."
   ],
-  "updated": "2026-11-28T09:48:48.040485+00:00",
+  "updated": "2026-11-28T09:52:34.384693+00:00",
   "analysis": "R1a: Overview.update called fetch directly in CommittedScope/PickedOption/SaveEditor, swallowed errors and bumped rev optimistically; mount runtime supports Command.make; policy API returns {ok,policy} on 200 and {conflict,policy} on 409.",
   "plan": "R1b: define SavePolicy Command (args key/value/expectedRev, fetch body builds patch); handlers issue $.evolve(...).run(SavePolicy.make); add PolicySaved/PolicySaveFailed messages and saveError model field; render inline error; delete untyped CustomEvent and shell listener; Story resolves success/409; live pick persists."
 }

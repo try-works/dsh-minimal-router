@@ -105,10 +105,10 @@ export const OverviewMessage = UiSchema.TaggedEnum({
   SetDraft: { value: Schema.String },
   SaveEditor: {},
   PolicySaved: { policy: PolicySchema },
-  PolicySaveFailed: { key: Schema.String, status: Schema.Number }
+  PolicySaveFailed: { key: Schema.String, status: Schema.Number, policy: Schema.NullOr(PolicySchema) }
 })
 
-const patchFor = (key: string, value: string): Record<string, unknown> =>
+export const patchFor = (key: string, value: string): Record<string, unknown> =>
   key === "floorTps"
     ? { floorTps: Number(value) }
     : key === "mainScope"
@@ -118,6 +118,29 @@ const patchFor = (key: string, value: string): Record<string, unknown> =>
         : key === "subagentScope"
           ? { subagentScope: value }
           : {}
+
+const decodePolicy = (value: unknown): { readonly policy: typeof PolicySchema.Type } | null => {
+  try {
+    return { policy: Schema.decodeUnknownSync(PolicySchema)(value) }
+  } catch {
+    return null
+  }
+}
+
+/** Pure mapping from the policy API response to a message (unit-tested). */
+export const saveResult = (key: string, status: number, ok: boolean, body: unknown) => {
+  const record = body !== null && typeof body === "object" ? (body as Record<string, unknown>) : null
+  if (ok && record !== null && record.ok === true) {
+    const decoded = decodePolicy(record.policy)
+    if (decoded !== null) return OverviewMessage.PolicySaved({ policy: decoded.policy })
+  }
+  const conflictPolicy = record !== null && record.conflict === true ? decodePolicy(record.policy) : null
+  return OverviewMessage.PolicySaveFailed({
+    key,
+    status,
+    policy: conflictPolicy === null ? null : conflictPolicy.policy
+  })
+}
 
 export const SavePolicy = Command.make(
   "SavePolicy",
@@ -134,14 +157,11 @@ export const SavePolicy = Command.make(
           }),
         catch: () => null
       }).pipe(Effect.orElseSucceed(() => null))
-      if (response === null) return OverviewMessage.PolicySaveFailed({ key, status: 0 })
+      if (response === null) return saveResult(key, 0, false, null)
       const body = yield* Effect.tryPromise({ try: () => response.json(), catch: () => null }).pipe(
         Effect.orElseSucceed(() => null)
       )
-      if (response.ok && body !== null && typeof body === "object" && body.ok === true && body.policy !== undefined) {
-        return OverviewMessage.PolicySaved({ policy: body.policy })
-      }
-      return OverviewMessage.PolicySaveFailed({ key, status: response.status })
+      return saveResult(key, response.status, response.ok, body)
     })
 )
 
@@ -178,7 +198,8 @@ const OverviewDef = Html.component({
     policy: PolicySchema,
     overview: OverviewViewSchema,
     editor: Schema.NullOr(Schema.Struct({ key: Schema.String, draft: Schema.String })),
-    saveError: Schema.NullOr(Schema.String)
+    saveError: Schema.NullOr(Schema.String),
+    pending: Schema.Boolean
   }),
   message: OverviewMessage
 })
@@ -188,34 +209,42 @@ export const Overview = OverviewDef.make({
     policy: props.initialPolicy,
     overview: props.overview,
     editor: null,
-    saveError: null
+    saveError: null,
+    pending: false
   }),
   update: {
     CommittedScope: ($, { scope }) =>
-      $.evolve({ saveError: null }).run(
-        SavePolicy.make({ key: "subagentScope", value: scope, expectedRev: $.model.policy.rev })
-      ),
+      $.model.pending
+        ? $.model
+        : $.evolve({ saveError: null, pending: true }).run(
+            SavePolicy.make({ key: "subagentScope", value: scope, expectedRev: $.model.policy.rev })
+          ),
     OpenEditor: ($, { key, value }) => $.evolve({ editor: { key, draft: value } }),
     PickedOption: ($, { key, value }) =>
-      $.evolve({ editor: null, saveError: null }).run(
-        SavePolicy.make({ key, value, expectedRev: $.model.policy.rev })
-      ),
+      $.model.pending
+        ? $.model
+        : $.evolve({ editor: null, saveError: null, pending: true }).run(
+            SavePolicy.make({ key, value, expectedRev: $.model.policy.rev })
+          ),
     CloseEditor: ($) => $.evolve({ editor: null }),
     SetDraft: ($, { value }) =>
       $.model.editor === null ? $.model : $.evolve({ editor: { ...$.model.editor, draft: value } }),
     SaveEditor: ($) => {
       const editor = $.model.editor
       if (editor === null) return $.model
-      return $.evolve({ editor: null, saveError: null }).run(
+      if ($.model.pending) return $.model
+      return $.evolve({ editor: null, saveError: null, pending: true }).run(
         SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev })
       )
     },
-    PolicySaved: ($, { policy }) => $.evolve({ policy, saveError: null }),
-    PolicySaveFailed: ($, { key, status }) =>
+    PolicySaved: ($, { policy }) => $.evolve({ policy, saveError: null, pending: false }),
+    PolicySaveFailed: ($, { key, status, policy }) =>
       $.evolve({
+        ...(policy === null ? {} : { policy }),
+        pending: false,
         saveError:
           status === 409
-            ? "Policy changed elsewhere — reopen the editor"
+            ? "Policy changed elsewhere — the latest policy has been loaded"
             : status === 0
               ? "Could not reach the policy API"
               : "Could not save " + key + " (status " + status + ")"

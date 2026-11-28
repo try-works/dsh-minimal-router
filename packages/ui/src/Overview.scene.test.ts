@@ -109,15 +109,4 @@ test("scene: the floor bar follows the policy floor", async () => {
     s.expect(Locator.text("above 30 tps requests stay local — anything slower escalates to remote")).toExist()
   })))
 })
-test("scene: the inline error slot renders the conflict copy", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(Overview, {
-      initialPolicy: fixturePolicy,
-      overview: null,
-      models: [],
-      policyError: "Policy changed elsewhere — reopen the editor"
-    })
-    s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
-    s.expect(Locator.text("Policy changed elsewhere — reopen the editor")).toExist()
-  })))
-})
+
