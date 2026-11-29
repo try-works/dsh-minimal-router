@@ -1,7 +1,7 @@
 {
   "version": 1,
   "specVersion": "1.0",
-  "status": "ready",
+  "status": "in_progress",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-29T07:22:17.138Z",
+  "updated": "2026-11-29T23:05:09.433Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -36,7 +36,7 @@
       "RT6": "TNM-0",
       "RT8": "TPJ-0"
     },
-    "t1Column": "ready",
+    "t1Column": "in_progress",
     "t1Card": "U41-0"
   },
   "acceptance": [
@@ -216,12 +216,24 @@
   ],
   "stages": {
     "S1": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "T-029 intake: the 12k budget and the head/tail order need measurement before any cap ships",
+          "status": "done"
+        }
+      ]
     },
     "S2A": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "Prefill scaling, the cache law and position-insensitive retrieval measured on Inkling; plugin arms B/C and the per-tool instrumentation still open",
+          "status": "in_progress"
+        }
+      ]
     },
     "S2B": {
       "status": "pending",
@@ -358,7 +370,13 @@
     "Why the shapes mismatched: the failing tensors are (4,1,1,143489) and (4,24,1,143490) - a batch of 4 rows where one row carries 1 token and another 24, and the cached length differs by one (143489 vs 143490). That is the signature of continuous batching meeting a restored prefix: rows restored from the paged/boundary snapshot sit at a block-aligned length (the log shows 'storing 141831/141984 tokens (tail terminal)'), and merging them into one batched KV with rows at a different length fails. TurboQuant converting 15 layers mid-flight and the boundary snapshot store make the restore path the likely trigger.",
     "This matches the engine's own warning for a sibling case (scheduler.py:1239): 'Run the server with --max-concurrent-requests 1 to honor the assumption'.",
     "Operational note: the router applies the policy per step, so a session that was already running on a local model keeps it; the policy cannot retro-move it. New spawns are remote with subagentScope=remoteOnly, which is why the local prefill stops for new work but the already-running sessions still occupy the GPU.",
-    "Operational constraint learned while trying to 'take over' running children: DSH cannot switch a model inside a running turn, and subagent_fork seeds a child from the *caller's* conversation, not from a sibling child's - so a stuck child cannot be forked into a remote one. The viable forms of takeover are a remote replacement briefed by reference (runs/<slug>/run.json plus git state), or cancelling the child and re-spawning; forking only helps for continuing the caller's own thread."
+    "Operational constraint learned while trying to 'take over' running children: DSH cannot switch a model inside a running turn, and subagent_fork seeds a child from the *caller's* conversation, not from a sibling child's - so a stuck child cannot be forked into a remote one. The viable forms of takeover are a remote replacement briefed by reference (runs/<slug>/run.json plus git state), or cancelling the child and re-spawning; forking only helps for continuing the caller's own thread.",
+    "MEASUREMENT 2026-11-30 (S2A spike, oMLX 127.0.0.1:8000 healthy, Inkling-2-Mini-Uncensored-oQ8-mtp, 1M window, warm, temperature 0, artificial tool-output filler of English words so each word ~1 token): prompt tokens are ground truth from usage, not estimated.",
+    "PREFILL DOMINATES AND IS LINEAR: 3,307 prompt tokens -> 2,230 ms (1,467 tok/s); 12,910 -> 3,830 ms (1,765 tok/s); 51,704 -> 26,050 ms (1,983 tok/s). Trimming a 51.7k tail to the 12k budget therefore saves about 18.2 s of prompt processing per turn (26.05 s -> 6.8-7.5 s), which is the whole justification for the 12k rule and is now measured rather than assumed.",
+    "CACHE LAW REPRODUCES: the identical 12,978-token prompt twice gave cached_tokens 42 -> 12,977, prefill 7,480 ms -> 530 ms (14.1x), TTFT 7.48 s -> 0.53 s. This matches the earlier 96-99% prefix-reuse observation and means a long session's steady-state cost is decode, not prefill.",
+    "RETRIEVAL WAS POSITION-INSENSITIVE AT ~12.9k: a canary at the head, middle or end was found in all three runs (finish=stop, content exactly CANARY-9F3A). So this sample does NOT justify a 'lost in the middle' ordering argument on its own; the head+tail order in docs/CONTEXT-BUDGET.md still needs a measurement at a much larger tail (>=50k) or a multi-needle task before it is claimed as a reason.",
+    "MEASUREMENT TRAP RECORDED: the first attempt produced empty completions on every run (finish_reason=length, content '') because Inkling is a reasoning model that spends its whole max_tokens budget on reasoning_content before emitting content. Any future measurement against it must set max_tokens well above the reasoning budget and read completion_tokens_details.reasoning_tokens. The failed run is preserved in evidence as ctx-experiment-v1.json.",
+    "NOT YET MEASURED: arms B (the pruning plugin actually running) and C (fork vs subagent), the tokens-added-per-tool-result instrumentation, and whether the gates still pass under a reduced tail. Those need the plugin from this run to exist first."
   ],
   "evidence": [
     {
@@ -375,6 +393,18 @@
       "id": "E-24-03",
       "kind": "live",
       "value": "Local work drained 2026-11-29: the last oMLX completion is 16:35:58 (Qwen3.8-27B at 5.4-7.3 tok/s) and there is no cache or completion activity in the following minutes. The sessions that were visibly slow are therefore finished rather than stuck; new subagent steps route remote under subagentScope=remoteOnly."
+    },
+    {
+      "id": "E-24-01",
+      "kind": "measurement",
+      "by": "lead",
+      "value": "runs/24-tool-result-pruning/evidence/ctx-experiment-v2.json - seven live requests against Inkling on a healthy oMLX: 2k/8k/32k tails with a canary at head/middle/end, plus an identical-prompt pair for the cache law. Numbers in analysis; every run returned its canary, finish=stop."
+    },
+    {
+      "id": "E-24-02",
+      "kind": "measurement",
+      "by": "lead",
+      "value": "First attempt failed cleanly and is kept: seven requests with max_tokens 24 returned empty content and finish_reason=length because Inkling burns the budget on reasoning_content. Recorded so the next measurement does not repeat it."
     }
   ],
   "reviews": [],
@@ -389,7 +419,7 @@
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — spike R-24-09; measure decode tok/s and cache-corruption frequency against concurrent local spawn count (the re-prefill is a corruption symptom, not steady state)",
+  "nextAction": "S2A — measure a >=50k tail with a multi-needle task, then specify the tokens-per-tool-result instrumentation",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"
