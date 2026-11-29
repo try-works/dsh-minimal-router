@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-29T18:13:19.248Z",
+  "updated": "2026-11-29T18:15:51.228Z",
   "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -211,6 +211,26 @@
       "id": "DEC-28-03",
       "decision": "Hairlines: one value per role - hairline (structure), card stroke (--stroke), disabled dashed (canonical #D6D6D3) - and no near-duplicate greys. That fixes F-27-04 (#DFDFDD -> #D6D6D3 for disabled) and the only true drift, --row-line #F0F0EE -> #F0F0F0.",
       "rationale": "F-22-13's 'three greys 1-2 RGB steps apart' is measurably wrong for two of the three pairs (E3E3E1->DFDFDD is 4/channel, EAEAEA->E3E3E1 is 7-9). The real defect is a blue-tinted row line and a disabled role using the card stroke."
+    },
+    {
+      "id": "DEC-28-04",
+      "decision": "Radius roles are canonical's five values plus a shape token: chip 4, input 6, card 8, popover 10, modal/frame 12, and --radius-round: 50% for the circular case. 'Pill' is withdrawn.",
+      "rationale": "The planner checked: canonical section 4 defines five distinct radii plus a 50% shape, not a 'pill' role. Inventing a name for a shape that is already a percentage would add a token nothing uses."
+    },
+    {
+      "id": "DEC-28-05",
+      "decision": "The dense-role exception list is a CLOSED enumerated set of named steps (8 names, each with its role), not a range like '9-10.5px'. The sources carry 18 distinct sizes, not 17: the analysis missed an inline 19px sentence, so the closed set is the only form a guard can enforce.",
+      "rationale": "A range would let any value inside it slip in, which is exactly how 17 loose sizes became 18. An enumerated set makes 'a new size appeared' a test failure."
+    },
+    {
+      "id": "DEC-28-06",
+      "decision": "15px collapses to 14px (the sentence step) and 22px stays as a named --type-ceiling step rather than being forced into the table.",
+      "rationale": "14 is the nearest canonical step for the empty-title and 15px is not a step; the 22px KPI ceiling exists on approved screens, so naming it as a step is honest where silently remapping it to 20 would change a screen nobody asked to change."
+    },
+    {
+      "id": "DEC-28-07",
+      "decision": "Mono-uppercase letter-spacing drift (0.04em / 0.06em) is recorded as a known delta (F-28-01) and NOT absorbed into this run.",
+      "rationale": "Tracking changes reflow mono labels across tables; doing it inside a token run would mix a visual change nobody asked for with a mechanical one."
     }
   ],
   "analysis": [
@@ -252,9 +272,15 @@
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
-  "followUps": [],
+  "followUps": [
+    {
+      "id": "F-28-01",
+      "severity": "low",
+      "text": "Mono-uppercase labels carry two tracking values (0.04em and 0.06em) while canonical specifies 0.06em. Recorded as a known delta; changing tracking reflows mono tables and deserves its own run."
+    }
+  ],
   "notes": [],
-  "nextAction": "S2B complete — plan in requirements[].plan + s2bPlan; next S3 in commit order P1 hairline -> P2 radius -> P3 type scale -> P4 bundle guard",
+  "nextAction": "S3 P1/P2 — hairlines and radii wiring (colour/radius only), then the type scale",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
     "card": "VGX-0"
