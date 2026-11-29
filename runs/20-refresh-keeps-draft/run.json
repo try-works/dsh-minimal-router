@@ -5,9 +5,9 @@
   "title": "Refresh with real data keeps the open draft",
   "task": "T-025",
   "owner": "lead",
-  "status": "ready",
+  "status": "review",
   "created": "2026-11-29",
-  "updated": "2026-11-29T05:20:37.131Z",
+  "updated": "2026-11-29T10:57:59.711Z",
   "goal": "Make a Refresh that observes a real change in the overview payload keep an open chip editor and its draft, instead of remounting the Overview tab and discarding both.",
   "origin": "F-19-01, carried from Run 19 (19-overview-ux-followups)",
   "source": {
@@ -26,7 +26,7 @@
       "RT6": "S32-0",
       "RT8": "S4Z-0"
     },
-    "t1Column": "ready",
+    "t1Column": "review",
     "t1Card": "SJH-0"
   },
   "requirements": [
@@ -50,7 +50,7 @@
         "Overview.test.ts: AnnounceEditorState resolves after OpenEditor/PolicySaved"
       ],
       "reviews": [
-        "pending"
+        "ver20 pass at 8b60cdc/d70b23e"
       ]
     }
   ],
@@ -132,12 +132,24 @@
       "todos": []
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "ver20 verified both live halves and the gates at 36ff479",
+          "status": "done"
+        }
+      ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "reviewer independent of ver20, Paper mirroring, then Erik approval",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "decisions": [
@@ -172,7 +184,13 @@
       "evidence": "vendor/effect-ui/src/Renderer.ts:523-540, 602-631; vendor/effect-ui/src/html/HtmlSubscription.ts:449-455; vendor/effect-ui/src/html/testing/HtmlScene.ts:275-280."
     }
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-20-04",
+      "kind": "verification",
+      "value": "ver20 live pairs on 52286/CDP 9360 with captures under docs/assets/runs/20-refresh-keeps-draft/verify/ (editor-open-before/after, and the editor-closed pair), plus the live-unmount addendum in d70b23e."
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
@@ -180,8 +198,18 @@
     {
       "id": "F-20-01",
       "severity": "medium",
-      "text": "Vendor teardown gap (still real, but avoided by the gated-subscription design): an UNCONDITIONAL HtmlSubscription.onCustomEvent document listener is not removed on dispose. Minimal repro (docs/assets/runs/20-refresh-keeps-draft/vendor-teardown-repro.mjs) prints added ['visibilitychange','probe:event'], removed ['visibilitychange'], leaked ['probe:event'] — the BrowserHost's own listener is removed (host.dispose) but the component subscription's detach (removeEventListener, subscriptionRun.ts stop -> running.detach) is not run on Effect.runFork + Fiber.interrupt. This run gates router:overview-refreshed on model.editor !== null, so mount.test.ts exits; the unconditional-subscription leak remains an upstream @effect/ui teardown bug to fix. Root cause is in @effect/ui subscription teardown for BrowserHost.mount + Effect.runFork + dispose, not in Overview.ts.",
+      "text": "Vendor teardown gap (still real, but avoided by the gated-subscription design): an UNCONDITIONAL HtmlSubscription.onCustomEvent document listener is not removed on dispose. Minimal repro (docs/assets/runs/20-refresh-keeps-draft/vendor-teardown-repro.mjs) prints added ['visibilitychange','probe:event'], removed ['visibilitychange'], leaked ['probe:event'] — the BrowserHost's own listener is removed (host.dispose) but the component subscription's detach (removeEventListener, subscriptionRun.ts stop -> running.detach) is not run on Effect.runFork + Fiber.interrupt. This run gates router:overview-refreshed on model.editor !== null, so mount.test.ts exits; the unconditional-subscription leak remains an upstream @effect/ui teardown bug to fix. Root cause is in @effect/ui subscription teardown for BrowserHost.mount + Effect.runFork + dispose, not in Overview.ts. NARROWED after independent verification (ver20, 2026-11-29): the leak is real but the shipped design does not reach it. Live getEventListeners(document) showed the refresh subscription 0 -> 1 when an editor opened and back to 0 after unmounting with the editor still open; happy-dom dispose with an open editor leaked nothing. The gap is demonstrated only by the uncontrolled repro (an unconditional mount-time subscription), so the wording should say 'vendor gap demonstrated by the unconditional repro; the gated design detaches on dispose'.",
       "evidence": "vendor/effect-ui/src/internal/subscriptionRun.ts:99-103 (closers), kernel.ts:899-915 (close), runtime.ts:427-440 (finalizer -> made.close). Repro added/removed/leaked above."
+    },
+    {
+      "id": "F-20-02",
+      "text": "The first editor-open after a mount dispatches one router:overview-refreshed with the unchanged payload because lastOverviewPayload starts null: harmless extra message and render, worth initialising from the first payload.",
+      "severity": "info"
+    },
+    {
+      "id": "F-20-03",
+      "text": "Two orphaned mount.test.ts processes (PIDs 75066/75070) from 18:12 were left running and held for 45 minutes; 75066 killed by the lead. Worth a timeout wrapper in the test script so a hanging test cannot sit unbounded.",
+      "severity": "medium"
     }
   ],
   "notes": [
@@ -190,7 +218,7 @@
     "Two independent causes measured in S2A: (1) the shell's document click handler closes the editor on the Refresh click; (2) the tab signature hashes projectOverview, so a real payload change disposes and remounts.",
     "S3 committed 55cd8d3e (implementation) + ef57e55 (gate) + 74361d1 (unconditional + follow-up). Final design (editor-state split): Overview emits router:editor-state on open/close; the shell remounts when no editor is open and dispatches router:overview-refreshed (gated subscription) when one is open. Live both pairs verified 2026-11-29 with the Run 23 struct (73fe481) live and the overview 10s cache expired: editor open -> draft 42 survives AND floor 44->30 renders; editor closed -> floor 30->44 renders. Full suite 308/308."
   ],
-  "nextAction": "Review — both live pairs verified (editor-open draft survives + value updates; editor-closed value updates); full suite green",
+  "nextAction": "S7 — reviewer, Paper mirroring, then Erik's approval",
   "agents": [],
   "run": "20-refresh-keeps-draft",
   "version": 1,
@@ -220,5 +248,16 @@
     "status": "pending",
     "nodes": 0
   },
-  "closeout": null
+  "closeout": null,
+  "verification": {
+    "report": "runs/20-refresh-keeps-draft/verification.md",
+    "verifier": "ver20",
+    "verdict": "pass",
+    "commits": [
+      "8b60cdc",
+      "d70b23e"
+    ],
+    "verifiedAt": "36ff479",
+    "note": "Both live halves reproduced in an independent instance: editor open + draft 42 + real policy write (rev 1->2) + Refresh kept the same popover DOM node with draft 42 while the rendered floor changed 30->44; editor closed + rev 2->3 + Refresh replaced the page root and rendered 30. Gates: tsc 0/0, build reproducible (2,315,108 chars), suite 308/308, mount.test.ts alone exits in 0.95s with 9/9."
+  }
 }
