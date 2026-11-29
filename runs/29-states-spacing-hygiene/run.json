@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T20:05:42.839Z",
+  "updated": "2026-11-29T20:07:53.504Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -272,6 +272,16 @@
       "id": "DEC-29-05",
       "decision": "Fix scripts/verify-ui.mjs: its empty-state guard must match the real EvidenceStatus empty wording (and be configurable per tab), and it must distinguish a designed empty state from a failed decode.",
       "rationale": "Our own gate silently misses empty models/engine today because its regex does not match the actual strings. A gate that cannot see the thing it guards is worse than none."
+    },
+    {
+      "id": "DEC-29-06",
+      "decision": "DEC-29-03 is realised as frame invariance, not as one persistent frame: a state keeps the same frame variant and footer as the tab it replaces, and it renders inside the frame's content slot. Lifting the frame above the pages is rejected because it would undo Run 27's ownership.",
+      "rationale": "The planner is right that a literal single persistent frame would require hosting the frame outside each page, which regresses DEC-27-01. What canonical section 7 actually requires is that the page does not change shape around a state - same gutter, same footer, same tab row - which frame invariance gives us without moving ownership."
+    },
+    {
+      "id": "DEC-29-07",
+      "decision": "Routing and Activity's richer inline empty copy is ported into EMPTY_COPY (or the equivalent shared copy map) before their special-case blocks are deleted, so removing RouterPage.ts:281 loses no tab-specific wording.",
+      "rationale": "DEC-29-02 removes the special-case; deleting the blocks without porting their copy would silently degrade two tabs' empty states to a generic sentence - the same class of regression as Run 26's field-less error."
     }
   ],
   "analysis": [
@@ -320,7 +330,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S3 — implement against the S2B plan (lead audit of the plan pending; recorded in stageAudits by the lead)",
+  "nextAction": "S3 P0-P2 — red tests, error fidelity, then the Overview branch",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"
