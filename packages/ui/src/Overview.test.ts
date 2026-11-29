@@ -56,6 +56,23 @@ test("story: a failed save keeps the editor and its draft", async () => {
   })))
 })
 
+test("story: a 400 write against a mismatched host says restart DSH, not the bare message", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null, buildMismatch: true })
+    s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
+    s.send(OverviewMessage.SetDraft({ value: "42" }))
+    s.send(OverviewMessage.SaveEditor())
+    s.resolve(
+      SavePolicy,
+      OverviewMessage.PolicySaveFailed({ key: "floorTps", status: 400, policy: null, field: "floorTps", message: "invalid policy value" })
+    )
+    // DEC-30-04: against a mismatched host the bare "invalid policy value" is
+    // replaced by the restart remedy; the matching-host case above keeps it.
+    assert.equal(s.model.saveError, "Host build differs from client build — restart DSH")
+  })))
+})
+
 test("story: an invalid draft dispatches no SavePolicy and sets saveError", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
