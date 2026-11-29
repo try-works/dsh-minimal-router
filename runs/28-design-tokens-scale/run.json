@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-29T19:38:25.864Z",
+  "updated": "2026-11-29T19:38:39.362Z",
   "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -195,8 +195,14 @@
       ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Summary and decisions recorded: DEC-28-01..08 including the scope cut, the pill shape and the withdrawn responsive exception",
+          "status": "done"
+        }
+      ]
     },
     "S6": {
       "status": "done",
