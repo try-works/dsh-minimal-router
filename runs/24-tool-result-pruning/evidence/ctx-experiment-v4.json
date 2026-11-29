@@ -1,0 +1,48 @@
+{
+ "payloadChars": 382497,
+ "reducedChars": 24026,
+ "summaryChars": 1094,
+ "A_full": {
+  "promptTokens": 96913,
+  "prefillMs": 58080,
+  "wallMs": 124212,
+  "finish": "length",
+  "found": 0,
+  "content": ""
+ },
+ "B_headTail": {
+  "promptTokens": 6150,
+  "wallMs": 18656,
+  "finish": "stop",
+  "found": 0,
+  "content": "NONE"
+ },
+ "S_summarise": {
+  "promptTokens": 96916,
+  "wallMs": 85227,
+  "finish": "stop",
+  "summaryChars": 1094,
+  "keysInSummary": 12,
+  "summaryHead": "The tool output is a single long stream of space-separated NATO-alphabet words (e.g., \"india\", \"oscar\", \"sierra\", \"mike\", \"quebec\", \"golf\", \"charlie\", \"yankee\", \"whiskey\", \"alpha\", \"kilo\", \"echo\", \"un"
+ },
+ "C_fromSummary": {
+  "promptTokens": 423,
+  "finish": "stop",
+  "found": 12,
+  "content": "KEY01, KEY02, KEY03, KEY04, KEY05, KEY06, KEY07, KEY08, KEY09, KEY10, KEY11, KEY12"
+ },
+ "keys": [
+  "KEY01",
+  "KEY02",
+  "KEY03",
+  "KEY04",
+  "KEY05",
+  "KEY06",
+  "KEY07",
+  "KEY08",
+  "KEY09",
+  "KEY10",
+  "KEY11",
+  "KEY12"
+ ]
+}

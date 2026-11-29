@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-29T23:05:09.433Z",
+  "updated": "2026-11-29T23:18:28.620Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -376,7 +376,13 @@
     "CACHE LAW REPRODUCES: the identical 12,978-token prompt twice gave cached_tokens 42 -> 12,977, prefill 7,480 ms -> 530 ms (14.1x), TTFT 7.48 s -> 0.53 s. This matches the earlier 96-99% prefix-reuse observation and means a long session's steady-state cost is decode, not prefill.",
     "RETRIEVAL WAS POSITION-INSENSITIVE AT ~12.9k: a canary at the head, middle or end was found in all three runs (finish=stop, content exactly CANARY-9F3A). So this sample does NOT justify a 'lost in the middle' ordering argument on its own; the head+tail order in docs/CONTEXT-BUDGET.md still needs a measurement at a much larger tail (>=50k) or a multi-needle task before it is claimed as a reason.",
     "MEASUREMENT TRAP RECORDED: the first attempt produced empty completions on every run (finish_reason=length, content '') because Inkling is a reasoning model that spends its whole max_tokens budget on reasoning_content before emitting content. Any future measurement against it must set max_tokens well above the reasoning budget and read completion_tokens_details.reasoning_tokens. The failed run is preserved in evidence as ctx-experiment-v1.json.",
-    "NOT YET MEASURED: arms B (the pruning plugin actually running) and C (fork vs subagent), the tokens-added-per-tool-result instrumentation, and whether the gates still pass under a reduced tail. Those need the plugin from this run to exist first."
+    "NOT YET MEASURED: arms B (the pruning plugin actually running) and C (fork vs subagent), the tokens-added-per-tool-result instrumentation, and whether the gates still pass under a reduced tail. Those need the plugin from this run to exist first.",
+    "REDUCTION FIDELITY 2026-11-30 (same instance, 382,497-char synthetic tool result, 60k words, 12 identifiers KEY01..KEY12 spread at 12 evenly spaced positions, question asks for all of them):",
+    "HEAD/TAIL AT THE PLANNED BUDGETS KEEPS NONE OF THEM. Head 20,000 chars + tail 4,000 chars = 24,026 chars of 382,497 (6.3%). Every identifier sat in the trimmed middle, so the reduced arm answered NONE - 0 of 12 - at 6,150 prompt tokens. That is a decisive result against head/tail as the default reduction for identifier-bearing output: it is cheap and fast and silently wrong.",
+    "SUMMARISE PRESERVES ALL OF THEM. One summarise pass over the full 96,916-token payload (finish=stop, 85.2 s wall, 1,094-char summary) kept 12 of 12 identifiers in the summary, and extracting from that summary (423 prompt tokens) returned all 12 correctly. That is a 229x prompt reduction (96,916 -> 423) with no identifier loss.",
+    "COST SHAPE OF SUMMARISE: it pays one full prefill (~58 s at 96,916 tokens) plus ~27 s of generation, then every later turn costs ~423 tokens instead of ~96,900. It breaks even on the second use; for a result cited once, reference mode (path + line) is cheaper than summarising.",
+    "BASELINE ARM IS UNRELIABLE AT THIS SIZE: the full-payload arm hit finish=length at max_tokens 2,400 (all budget spent on reasoning_content) and produced no content, so 'what would the model have answered from 97k' is unmeasured. Two attempts at 1,600 and 2,400 both failed this way; a baseline needs either a much larger budget or a smaller payload. Recorded rather than papered over.",
+    "IMPLICATION FOR THE MODE SET: the order in docs/CONTEXT-BUDGET.md puts head/tail before summarise. This measurement says that for large identifier-bearing results the safe default is reference (no copy) or summarise (identifier-preserving instruction), and head/tail should be reserved for prose where the head and the tail are the informative parts. That is a recommendation for Erik, not a decision I can make alone."
   ],
   "evidence": [
     {
@@ -405,6 +411,12 @@
       "kind": "measurement",
       "by": "lead",
       "value": "First attempt failed cleanly and is kept: seven requests with max_tokens 24 returned empty content and finish_reason=length because Inkling burns the budget on reasoning_content. Recorded so the next measurement does not repeat it."
+    },
+    {
+      "id": "E-24-03",
+      "kind": "measurement",
+      "by": "lead",
+      "value": "runs/24-tool-result-pruning/evidence/ctx-experiment-v4.json - three arms over a 382k-char payload with 12 evenly spaced identifiers: head/tail (24,026 chars kept) recalled 0/12 at 6,150 prompt tokens; summarise (1,094-char summary from the full 96,916-token read) retained 12/12 and extraction from it returned 12/12 at 423 tokens; the full-payload arm produced no content because reasoning consumed the 2,400-token budget."
     }
   ],
   "reviews": [],
@@ -419,7 +431,7 @@
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — measure a >=50k tail with a multi-needle task, then specify the tokens-per-tool-result instrumentation",
+  "nextAction": "S2A — Erik's call on the mode order (reference/summarise before head-trim), then specify the tokens-per-tool-result instrumentation",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"
