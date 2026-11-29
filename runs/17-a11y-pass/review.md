@@ -251,3 +251,93 @@ that a third verifier round is needed before "verified" reads at HEAD. **Do not
 move to Done / Erik approval until that round-3 run confirms the fdbfa72 state;**
 the three one-line record fields above can be swept in the same pass.
 
+---
+
+# Final sign-off (commit `d5585ed`)
+
+Reviewer: `run17-reviewer` (same reviewer; the lead fixed F-17-01 and F-R4-01,
+both verifier-confirmed, and requested final sign-off at `d5585ed`). I re-checked
+the two fixes in code and record and re-ran every gate myself.
+
+**Verdict: APPROVE** — both fixes are real in code and honestly recorded; all five
+requirements and both follow-ups hold at `d5585ed`. Only two one-line record
+sweeps remain (non-blocking).
+
+## The two fixes — verified in code
+
+**F-17-01 (focus return)** — fixed. The page-local `Html.ref` never resolved for a
+chip rendered inside an array, so the page cannot focus it. Instead:
+- `Overview.ts`: the keydown subscription now sends the new
+  `ClosedEditorWithEscape` (line 376), which closes the editor and runs
+  `AnnounceEditorClosed` (line 407). The command (line 273) dispatches
+  `router:editor-closed` with `{detail:{key}}` on the document, then returns
+  `EditorFocusReturned`.
+- `RouterPage.ts`: the shell owns the document and focuses the chip (lines
+  554-561): `onEditorClosed` reads `event.detail.key` and calls
+  `document.querySelector('[data-router-shell] [aria-label="Edit <key>"]').focus()`.
+The dead `HtmlCommand.focus` path is gone from the update handlers (it survives
+only in a comment at line 553). Verifier round 4 confirms one instrumented
+`focus()` call on the chip after Escape, popover 1→0.
+
+**F-R4-01 (restore stole focus)** — fixed. `CloseEditor` (pointer dismissal,
+line 404) now only evolves the editor closed — no announcement; only
+`ClosedEditorWithEscape` (keyboard, line 407) announces. So a pointer dismissal
+keeps whatever the user clicked focused. Verifier round 5 confirms: a gear click
+with the editor open keeps the sheet open (`aria-expanded=true`) with focus on the
+toggle; the main-scope select opens with focus on its trigger; Escape still
+restores to the chip; outside/inside/chip clicks don't steal focus.
+
+Both fixes match the recorded mechanism exactly.
+
+## Record — verified honest
+
+- `verification.verdict` is now "verified" with `rounds: 5`,
+  `finalCommit: d5585ed`, and a note walking all five rounds. Rounds 4
+  (`ddcc50d`) and 5 (`d5585ed`) are present in verification.md as independent,
+  detailed runs (own ports 52311/52317, instrumented `focus()`, seeded data,
+  gates re-run).
+- R-17-04 text/acceptance/tests restored to include focus return; the three scene
+  tests are named and all exist (23/23 scene tests pass, including
+  "closing the editor announces the key so the shell can restore focus").
+- F-17-01 and F-R4-01 are both recorded as `status: fixed` with live evidence and
+  the diagnosis; E-17-09/E-17-10 added.
+- My earlier non-blocking record items (R-17-02 implementation field, R-17-03
+  implementation field, top-level acceptance) are all corrected — R-17-02 now says
+  "min-height 24 applied…", R-17-03 says the chips are "non-interactive spans
+  inside a labelled role=group", and acceptance[3] now correctly scopes focus
+  return to the settings sheet and carries the chip-editor case as F-17-01.
+
+## Gates re-run at d5585ed (my run)
+
+| gate | result |
+| --- | --- |
+| tsc source / tsc test | exit 0 / exit 0 |
+| full suite (30 files after `--test ` in package.json) | 296 pass / 0 fail |
+| scene files (both) | 23/23 |
+| client build | exit 0, wrote 2,310,773 chars / 67,972 lines; git clean → reproducible |
+| run state | valid |
+| paper sync | paper matches run.json (23 nodes) |
+
+## Remaining findings (non-blocking, one-line record sweeps)
+
+1. **Summary still stale.** `summary` (line 549) ends "Focus return to the opening
+   chip is NOT delivered and is carried as F-17-01." That is no longer true: F-17-01
+   is fixed and delivered (the Escape path restores focus to the chip). One line.
+2. **R-17-04 `implementation` field stale.** It still says "CloseEditor issues
+   `HtmlCommand.focus` to the chip ref", but the fix replaced that with
+   `ClosedEditorWithEscape` → `AnnounceEditorClosed` → shell focus. One line.
+3. **Cosmetic dead code (informational).** `HtmlCommand` is still imported in
+   Overview.ts:1 but no longer used, and the `EditorChips` refs (line 356, 798) are
+   now inert (the focus path went through the shell). Harmless; optional cleanup.
+
+None of these affect the code behaviour, the tests or the gates; they are record
+sweeps that can land with the Done/closeout commit.
+
+## Sign-off
+
+At `d5585ed` the run is reviewable and approved by the independent reviewer.
+Sweep the two stale lines (summary, R-17-04 implementation) in the closeout commit;
+the remaining cosmetic dead code is optional. After that, the run is ready for
+Erik's approval to move to Done.
+
+

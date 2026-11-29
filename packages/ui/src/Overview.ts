@@ -1,4 +1,4 @@
-import { Html, HtmlCommand, HtmlSubscription } from "@effect/ui/html"
+import { Html, HtmlSubscription } from "@effect/ui/html"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
 import { PolicySchema, mainScopes, project, sentence, scopes, validFloor, type Policy } from "../../domain/src/policy.ts"
@@ -351,13 +351,6 @@ const OverviewDef = Html.component({
   }),
   message: OverviewMessage
 })
-
-/** One ref per editable chip, so closing the editor can return focus to it. */
-const EditorChips = {
-  floorTps: Html.ref("EditFloorTps", "button"),
-  mainScope: Html.ref("EditMainScope", "button"),
-  mainModel: Html.ref("EditMainModel", "button")
-} as const
 
 export const Overview = OverviewDef.make({
   init: ({ props }) => ({
@@ -791,12 +784,9 @@ export const Overview = OverviewDef.make({
                   h.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾")
                 )
             }
-            const chipRef = EditorChips[fragment.key as keyof typeof EditorChips]
-            // The ref is applied straight to the element builder: a ref attached
-            // after .children() does not resolve, and the focus command then
-            // reports found: false and silently does nothing (Run 17, R-17-04).
-            const chipBase = chipRef === undefined ? h.button : h.button.ref(chipRef)
-            const chip = chipBase
+            // Focus return is done by the shell, not by a page-local ref: a ref
+            // on a chip rendered inside an array never resolved (F-17-01).
+            const chip = h.button
               .class("router-chip")
               .attr("type", "button")
               .attr("aria-label", "Edit " + fragment.key)

@@ -198,7 +198,7 @@
         }
       ],
       "implementation": [
-        "Overview.ts: HtmlSubscription.onDocument keydown Escape closes the editor; CloseEditor issues HtmlCommand.focus to the chip ref"
+        "Overview.ts: the Escape subscription sends ClosedEditorWithEscape, which closes the editor and runs an AnnounceEditorClosed Command dispatching router:editor-closed with the chip key on the document; the shell focuses the chip by aria-label (RouterPage.ts). Pointer dismissals (outside click, the x button) close without announcing, so focus stays where the user clicked"
       ],
       "reviews": [
         "pending"
@@ -546,7 +546,7 @@
       ]
     }
   ],
-  "summary": "Run 11 task E closed with measurements first: the focus language is now one rule covering the shell controls, the UI SDK parts, the export link, the Engine inputs and the editor (three rings before); Escape and an outside click - including a click in the DSH sidebar - close the chip editor; the engine adapter row exposes its state without claiming to be a button; every rendered control measures at least 24x24 at both widths with data on every tab. Focus return to the opening chip is NOT delivered and is carried as F-17-01.",
+  "summary": "Run 11 task E closed with measurements first: the focus language is now one rule covering the shell controls, the UI SDK parts, the export link, the Engine inputs and the editor (three rings before); Escape closes the chip editor and returns focus to the chip, an outside click closes it (including from the DSH sidebar) without stealing focus from what the user clicked; the engine adapter row exposes its state without claiming to be a button; every rendered control measures at least 24x24 at both widths with data on every tab.",
   "captures": [
     {
       "id": "C-17-01",

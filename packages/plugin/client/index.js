@@ -64737,11 +64737,6 @@ var OverviewDef = Html_exports.component({
   }),
   message: OverviewMessage
 });
-var EditorChips = {
-  floorTps: Html_exports.ref("EditFloorTps", "button"),
-  mainScope: Html_exports.ref("EditMainScope", "button"),
-  mainModel: Html_exports.ref("EditMainModel", "button")
-};
 var Overview = OverviewDef.make({
   init: ({ props }) => ({
     policy: props.initialPolicy,
@@ -65047,9 +65042,7 @@ var Overview = OverviewDef.make({
                 h3.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE")
               );
             }
-            const chipRef = EditorChips[fragment.key];
-            const chipBase = chipRef === void 0 ? h3.button : h3.button.ref(chipRef);
-            const chip2 = chipBase.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }));
+            const chip2 = h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }));
             return chip2.children(
               fragment.text,
               h3.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE")
