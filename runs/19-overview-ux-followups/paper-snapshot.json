@@ -6,10 +6,10 @@
   "R0H-0": "lead",
   "R0E-0": "run19-reviewer — APPROVE 2026-11-29",
   "R0C-0": "bug + UI",
-  "R08-0": "Review",
+  "R08-0": "Done",
   "R02-0": "Close the five follow-ups that Run 18 recorded: a 409 leaves the sentence showing a newer policy under an open draft and reports the error at the page top, an injected draft disagrees with the clamped slider, the floor/scope rules are mirrored instead of shared, mainModel picks are unvalidated, and Refresh silently drops an open editor.",
   "QZZ-0": "A 409 keeps the open draft and tells the user in the editor that the policy moved, offering the reloaded value.\nAn injected out-of-range draft cannot disagree with the input: the draft is normalised or refused so the control and the text always agree.\nThe floor and scope rules exist once, in a browser-safe module, consumed by the Policy aggregate and the page.\nA mainModel pick is validated before dispatch like every other field.\nA Refresh that returns the same rendered facts does not remount the page or drop an open draft; a Refresh that observes a real data change still remounts by design, which is carried as F-19-01.\nEvery fix carries a named test and a DevTools session record.",
-  "QZW-0": "S7 — awaiting Erik approval",
+  "QZW-0": "Closed Done 2026-11-29; F-19-01 stays open for a later intent",
   "QZT-0": "p-5-0 T1 · p-U-0 · runs/18-overview-save-recovery/run.json (F-18-01..05)",
   "QZO-0": "✓ S1 Requirement",
   "QZN-0": "✓ S2 Analysis & impact",
@@ -17,11 +17,11 @@
   "QZL-0": "✓ S4 Evidence & sync",
   "QZK-0": "✓ S5 Summary & decisions",
   "QZJ-0": "✓ S6 Verification",
-  "QZI-0": "☐ S7 Review & closeout",
+  "QZI-0": "✓ S7 Review & closeout",
   "QZH-0": "✓ R8 agent rows reconciled",
   "R2B-0": "✓ run start",
   "R29-0": "✓ before delegation",
   "R27-0": "✓ stage change",
   "R25-0": "✓ review",
-  "R23-0": "☐ closeout"
+  "R23-0": "✓ closeout"
 }

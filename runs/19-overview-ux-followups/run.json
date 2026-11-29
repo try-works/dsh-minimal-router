@@ -3,7 +3,7 @@
   "title": "Overview save-domain polish: conflict UX, clamped drafts, shared rules, mainModel validation and Refresh",
   "version": 1,
   "specVersion": 2,
-  "status": "review",
+  "status": "done",
   "task": "T-023",
   "paper": {
     "pageId": "p-U-0",
@@ -18,7 +18,7 @@
       "R8": "R8Z-0",
       "R1c": "RC9-0"
     },
-    "t1Column": "review",
+    "t1Column": "done",
     "t1Card": "R8R-0"
   },
   "goal": "Close the five follow-ups that Run 18 recorded: a 409 leaves the sentence showing a newer policy under an open draft and reports the error at the page top, an injected draft disagrees with the clamped slider, the floor/scope rules are mirrored instead of shared, mainModel picks are unvalidated, and Refresh silently drops an open editor.",
@@ -338,12 +338,12 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
-          "text": "run19-reviewer APPROVE; Erik approval pending",
-          "status": "in_progress"
+          "text": "run19-reviewer APPROVE; Erik approved 2026-11-29",
+          "status": "done"
         }
       ]
     }
@@ -351,14 +351,14 @@
   "owner": "lead",
   "reviewer": "run19-reviewer — APPROVE 2026-11-29",
   "template": "bug + UI",
-  "nextAction": "S7 — awaiting Erik approval",
+  "nextAction": "Closed Done 2026-11-29; F-19-01 stays open for a later intent",
   "links": "p-5-0 T1 · p-U-0 · runs/18-overview-save-recovery/run.json (F-18-01..05)",
   "checkpoints": {
     "runStart": true,
     "beforeDelegation": true,
     "stageChange": true,
     "review": true,
-    "closeout": false
+    "closeout": true
   },
   "agentsReconciled": true,
   "evidence": [
@@ -437,10 +437,27 @@
     "snapshot": "paper-snapshot.json",
     "rule": "run.json is the source of truth; Paper must match exactly"
   },
-  "closeout": null,
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29",
+    "commits": [
+      "3d8b74f",
+      "3629ec3",
+      "20d2e77",
+      "489c701",
+      "fdc8cca"
+    ],
+    "receipt": "T-023 closed Done 2026-11-29 by Erik approval after five Run 18 follow-ups: in-editor 409 conflict with the reloaded value, floor drafts that cannot disagree with their control, one browser-safe definition of the floor/scope rules, a guarded mainModel pick, and a tab signature that ignores the volatile clocks. 290/290 tests, both typechecks clean, bundle reproducible, Paper matches run.json (25 nodes), reviewer APPROVE, verifier PASS on 52265 across three rounds.",
+    "evidence": [
+      "runs/19-overview-ux-followups/review.md",
+      "runs/19-overview-ux-followups/verification.md",
+      "docs/assets/runs/19-overview-ux-followups/closeout/r8-agent-team.jpg"
+    ]
+  },
   "started": "started 2026-11-29 — Ready",
   "updatedLabel": "updated 2026-11-29 — created from the Run 18 follow-ups",
-  "updated": "2026-11-29T02:35:29.345Z",
+  "updated": "2026-11-29T02:52:42.861Z",
   "analysis": {
     "doc": "R1a - Overview.ts (message enum 156-168, saveResult 218-240, SaveEditor 336-350, PolicySaveFailed 352-366, editor view 440-500, model select 612-624), tab-mounts.ts (signatureOf 56-63, signatureForTab 72-79), domain/src/policy.ts (1-3: imports only effect, owns scopes), Policy.aggregate.ts (1-3: imports @alchemy.run/domain)",
     "findings": [
@@ -593,9 +610,9 @@
   "review": {
     "reviewer": "run19-reviewer",
     "verdict": "approved",
-    "userApproval": "pending",
-    "approvedBy": null,
-    "approvedAt": null
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29"
   },
   "summary": "Five Run 18 follow-ups closed: a 409 now keeps the draft and offers the reloaded value inside the popover; a floor draft is clamped and rounded so the control and the label agree; validFloor, scopes and mainScopes live once in the browser-safe domain/policy.ts and both sides import them; mainModel picks are validated against the model list; and the tab signature projects the volatile clocks so a Refresh that returns the same facts no longer remounts the page.",
   "closeoutDraft": {
@@ -613,12 +630,5 @@
       "what": "R8 agent team board"
     }
   ],
-  "parked": {
-    "since": "2026-11-29",
-    "rounds": 3,
-    "waitingOn": [
-      "Erik approval of run 19 (review.userApproval)"
-    ],
-    "note": "S1-S6 done, S7 in_progress; all five requirements covered; validator valid; Paper matches run.json; every run-page board filled (RT1-RT8, R8, R1c). Only the human approval remains."
-  }
+  "parked": null
 }
