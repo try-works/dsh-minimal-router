@@ -140,39 +140,39 @@ const SettingsStub = () => {
   const inputStyle = {
     flex: "1 1 auto",
     padding: "6px 10px",
-    borderRadius: "6px",
+    borderRadius: "var(--radius-input)",
     border: "1px solid rgba(127,127,127,0.35)",
     background: "transparent",
     color: "inherit",
     font: "inherit",
-    fontSize: "13px"
+    fontSize: "var(--type-small-size)"
   }
   const buttonStyle = {
     padding: "6px 12px",
-    borderRadius: "6px",
+    borderRadius: "var(--radius-input)",
     border: "1px solid rgba(127,127,127,0.35)",
     background: "transparent",
     color: "inherit",
     font: "inherit",
-    fontSize: "13px",
+    fontSize: "var(--type-small-size)",
     cursor: "pointer"
   }
   const row = (caption: string, control: unknown) =>
     createElement(
       "div",
       { style: { display: "flex", alignItems: "center", gap: "12px" } },
-      createElement("span", { style: { fontSize: "13px", lineHeight: "20px", minWidth: "140px" } }, caption),
+      createElement("span", { style: { fontSize: "var(--type-small-size)", lineHeight: "var(--type-small-line)", minWidth: "140px" } }, caption),
       control
     )
 
   if (draft === null) {
-    return createElement("div", { style: { padding: "16px", fontSize: "13px", opacity: 0.7 } }, "Loading router settings…")
+    return createElement("div", { style: { padding: "16px", fontSize: "var(--type-small-size)", opacity: 0.7 } }, "Loading router settings…")
   }
 
   return createElement(
     "div",
     { style: { display: "flex", flexDirection: "column", gap: "12px", padding: "8px 0", maxWidth: "620px" } },
-    createElement("div", { style: { fontSize: "15px", lineHeight: "22px", fontWeight: 600 } }, "Router defaults"),
+    createElement("div", { style: { fontSize: "var(--type-body-size)", lineHeight: "var(--type-body-line)", fontWeight: 600 } }, "Router defaults"),
     row(
       "Endpoint",
       createElement("input", {
@@ -218,8 +218,8 @@ const SettingsStub = () => {
       { style: { display: "flex", alignItems: "center", gap: "12px" } },
       createElement("button", { type: "button", "data-router-settings-save": "", onClick: save, style: buttonStyle }, "Save"),
       createElement("button", { type: "button", "data-router-settings-reset": "", onClick: reset, style: buttonStyle }, "Reset"),
-      dirty ? createElement("span", { style: { fontSize: "12px", opacity: 0.7 } }, "Unsaved changes") : null,
-      status === null ? null : createElement("span", { style: { fontSize: "12px", opacity: 0.7 } }, status)
+      dirty ? createElement("span", { style: { fontSize: "var(--type-meta-size)", opacity: 0.7 } }, "Unsaved changes") : null,
+      status === null ? null : createElement("span", { style: { fontSize: "var(--type-meta-size)", opacity: 0.7 } }, status)
     ),
     createElement(
       "div",
@@ -232,17 +232,17 @@ const SettingsStub = () => {
           borderTop: "1px solid rgba(127,127,127,0.25)"
         }
       },
-      createElement("span", { style: { fontSize: "13px", fontWeight: 600 } }, "Policy (read-only)"),
+      createElement("span", { style: { fontSize: "var(--type-small-size)", fontWeight: 600 } }, "Policy (read-only)"),
       createElement(
         "span",
-        { style: { fontSize: "12px", opacity: 0.8 } },
+        { style: { fontSize: "var(--type-meta-size)", opacity: 0.8 } },
         policy === null
           ? "Overview unavailable"
           : "scope " + String(policy.subagentScope) + " · floor " + String(policy.floorTps) + " tps · main " + String(policy.mainModel)
       ),
       createElement(
         "span",
-        { style: { fontSize: "12px", opacity: 0.7 } },
+        { style: { fontSize: "var(--type-meta-size)", opacity: 0.7 } },
         "Edit the sentence on Overview; this page never writes policy."
       ),
       createElement(
@@ -255,12 +255,12 @@ const SettingsStub = () => {
             alignSelf: "flex-start",
             marginTop: "6px",
             padding: "6px 12px",
-            borderRadius: "6px",
+            borderRadius: "var(--radius-input)",
             border: "1px solid rgba(127,127,127,0.35)",
             background: "transparent",
             color: "inherit",
             font: "inherit",
-            fontSize: "13px",
+            fontSize: "var(--type-small-size)",
             cursor: "pointer"
           }
         },
@@ -363,7 +363,7 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
     createElement("span", null, "Auto routing"),
     createElement(
       "span",
-      { style: { fontSize: "11px", opacity: 0.7, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+      { style: { fontSize: "var(--type-meta-size)", opacity: 0.7, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
       mainModel === null ? "Main model follows the model picker" : "Main model · " + mainModel
     )
   )
@@ -385,7 +385,7 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
             width: "40px",
             height: "22px",
             padding: 0,
-            borderRadius: "999px",
+            borderRadius: "var(--radius-pill)",
             border: "none",
             background: enabled ? "var(--dsw-alias-bg-elevated, var(--bg))" : "rgba(127, 127, 127, 0.35)",
             position: "relative",
@@ -401,7 +401,7 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
             left: enabled ? "21px" : "3px",
             width: "16px",
             height: "16px",
-            borderRadius: "50%",
+            borderRadius: "var(--radius-round)",
             background: enabled ? "var(--ink)" : "var(--bg)",
             boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
             transition: "left 160ms ease, background 160ms ease"
@@ -423,8 +423,8 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
         boxSizing: "border-box",
         borderRadius: "var(--dsw-radius-md, 8px)",
         color: "var(--dsw-alias-label-primary, inherit)",
-        fontSize: "13px",
-        lineHeight: "20px",
+        fontSize: "var(--type-small-size)",
+        lineHeight: "var(--type-small-line)",
         fontFamily: "inherit"
       }
     },

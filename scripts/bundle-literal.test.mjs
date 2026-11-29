@@ -17,3 +17,37 @@ test("the built client bundle carries no fixed rail width", () => {
     assert.ok(!bundle.includes(literal), `bundle must not contain ${JSON.stringify(literal)}`)
   }
 })
+
+// Run 28 (R-28-01/02/03, P4 bundle consequence): the bundle carries the token
+// definitions verbatim and none of the router's forbidden raw literals. The
+// forbidden literals are router-specific (the deleted #E3E3E1 hairline, the
+// blue-tinted #F0F0EE row line, the renamed radius tokens, the 5px chip and the
+// font shorthand), so the vendor CSS bundled alongside cannot trip them.
+test("the built client bundle carries token definitions and no forbidden router literal", () => {
+  const bundle = readFileSync(join(root, "packages/plugin/client/index.js"), "utf8")
+  for (const literal of [
+    "--type-title-size: 20px",
+    "--type-meta-size: 12px",
+    "--radius-chip: 4px",
+    "--radius-modal: 12px",
+    "--radius-round: 50%",
+    "--radius-pill: 999px",
+    "--disabled: #D6D6D3",
+    "--row-line: #F0F0F0"
+  ]) {
+    assert.ok(bundle.includes(literal), `bundle must carry token definition ${JSON.stringify(literal)}`)
+  }
+  for (const literal of [
+    "#E3E3E1",
+    "#F0F0EE",
+    "var(--hairline)",
+    "--hairline:",
+    "--radius-button:",
+    "--radius-large:",
+    "font:12px/18px",
+    'borderRadius: "5px"',
+    'borderRadius: "999px"'
+  ]) {
+    assert.ok(!bundle.includes(literal), `bundle must not contain the router's forbidden ${JSON.stringify(literal)}`)
+  }
+})

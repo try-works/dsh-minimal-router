@@ -29,6 +29,7 @@ export const RouterTokensCss = `:root {
   --radius-popover: 10px;
   --radius-modal: 12px;
   --radius-round: 50%;
+  --radius-pill: 999px;   /* switch track / capsule (shape, not a step) */
   /* Type scale (p-4-0 D2 canonical): six steps, size + line. */
   --type-display-size: 30px;   /* page title — architecture boards only */
   --type-display-line: 34px;

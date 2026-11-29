@@ -21375,6 +21375,7 @@ var RouterTokensCss = `:root {
   --radius-popover: 10px;
   --radius-modal: 12px;
   --radius-round: 50%;
+  --radius-pill: 999px;   /* switch track / capsule (shape, not a step) */
   /* Type scale (p-4-0 D2 canonical): six steps, size + line. */
   --type-display-size: 30px;   /* page title \u2014 architecture boards only */
   --type-display-line: 34px;
@@ -64671,9 +64672,7 @@ var ScopeStyle = `.router-edit-input {
   overflow-wrap: anywhere;
   overflow: visible;
 }
-@media (max-width: 600px) {
-  .router-statement { font-size: var(--type-detail-size); line-height: var(--type-sentence-line); letter-spacing: -0.012em; }
-}`;
+`;
 var ScopeSchema = Schema_exports.Literals(["localAndRemote", "localOnly", "remoteOnly"]);
 var ScopeSelect = Html_exports.customElement({
   tag: "ui-select",
@@ -65115,6 +65114,7 @@ var Overview = OverviewDef.make({
             margin: "0 0 12px",
             fontFamily: "var(--font-mono)",
             fontSize: "var(--type-mono-meta-size)",
+            lineHeight: "var(--type-mono-meta-line)",
             color: "var(--muted)"
           }).children(stale ? "STALE \xB7 showing last known" : "LIVE"),
           ...model.saveError === null ? [] : [
@@ -65217,18 +65217,18 @@ var Overview = OverviewDef.make({
           h3.div.style({ borderTop: "1px solid var(--line)", margin: "28px 0 16px" }).children(),
           h3.p.style({ fontSize: "var(--type-body-size)", lineHeight: "var(--type-body-line)", fontFamily: "var(--font-prose)", color: "var(--body)", margin: "0 0 24px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
           h3.div.style({ display: "flex", alignItems: "center", gap: "16px", margin: "0 0 8px", maxWidth: "840px" }).children(
-            h3.span.style({ fontSize: "var(--type-meta-size)", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("0"),
+            h3.span.style({ fontSize: "var(--type-meta-size)", lineHeight: "var(--type-meta-line)", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("0"),
             h3.div.style({ flex: "1", position: "relative", height: "18px" }).children(
               h3.div.style({ position: "absolute", left: "0", right: "0", top: "8px", height: "1px", background: "var(--ink)" }).children(),
               h3.div.style({ position: "absolute", left: floorLeft, top: "4px", width: "9px", height: "9px", borderRadius: "var(--radius-round)", background: "var(--ink)" }).children()
             ),
-            h3.span.style({ fontSize: "var(--type-meta-size)", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("100 tps")
+            h3.span.style({ fontSize: "var(--type-meta-size)", lineHeight: "var(--type-meta-line)", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("100 tps")
           ),
-          h3.div.style({ display: "flex", justifyContent: "space-between", fontSize: "var(--type-mono-meta-size)", color: "var(--muted)", margin: "0 0 2px", maxWidth: "840px" }).children(
+          h3.div.style({ display: "flex", justifyContent: "space-between", fontSize: "var(--type-mono-meta-size)", lineHeight: "var(--type-mono-meta-line)", color: "var(--muted)", margin: "0 0 2px", maxWidth: "840px" }).children(
             h3.span.children("above " + floorTps + " tps requests stay local \u2014 anything slower escalates to remote"),
             h3.span.style({ fontFamily: "var(--font-mono)" }).children(floorTps + " TPS FLOOR")
           ),
-          h3.div.style({ margin: "0 0 24px", fontFamily: "var(--font-mono)", fontSize: "var(--type-mono-meta-size)", color: "var(--muted)", maxWidth: "840px" }).children("at " + floorTps + " tps \xB7 a longer context lowers the ceiling"),
+          h3.div.style({ margin: "0 0 24px", fontFamily: "var(--font-mono)", fontSize: "var(--type-mono-meta-size)", lineHeight: "var(--type-mono-meta-line)", color: "var(--muted)", maxWidth: "840px" }).children("at " + floorTps + " tps \xB7 a longer context lowers the ceiling"),
           h3.div.style({ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 10px", maxWidth: "840px", overflowWrap: "anywhere" }).children(
             h3.el("meter").attr("value", String(headroom === null ? 0 : Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0)))).attr("max", "3").attr("aria-label", "Local headroom").attr("aria-valuetext", headroom === null ? "headroom unavailable" : `${Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0))} of 3 slots open`).attr("style", "width:72px;height:5px;accent-color:var(--ink);").children(),
             h3.span.style({
@@ -67621,7 +67621,7 @@ var RouterPage = () => {
             ),
             (0, import_react2.createElement)(
               "ui-popover-content",
-              { className: "router-shell-settings", role: "dialog", "aria-label": "Router settings", "data-router-settings-panel": "" },
+              { class: "router-shell-settings", role: "dialog", "aria-label": "Router settings", "data-router-settings-panel": "" },
               (0, import_react2.createElement)("div", { className: "router-shell-settings-title" }, "Router settings"),
               (0, import_react2.createElement)(
                 "div",
@@ -67801,36 +67801,36 @@ var SettingsStub = () => {
   const inputStyle = {
     flex: "1 1 auto",
     padding: "6px 10px",
-    borderRadius: "6px",
+    borderRadius: "var(--radius-input)",
     border: "1px solid rgba(127,127,127,0.35)",
     background: "transparent",
     color: "inherit",
     font: "inherit",
-    fontSize: "13px"
+    fontSize: "var(--type-small-size)"
   };
   const buttonStyle = {
     padding: "6px 12px",
-    borderRadius: "6px",
+    borderRadius: "var(--radius-input)",
     border: "1px solid rgba(127,127,127,0.35)",
     background: "transparent",
     color: "inherit",
     font: "inherit",
-    fontSize: "13px",
+    fontSize: "var(--type-small-size)",
     cursor: "pointer"
   };
   const row = (caption, control2) => (0, import_react3.createElement)(
     "div",
     { style: { display: "flex", alignItems: "center", gap: "12px" } },
-    (0, import_react3.createElement)("span", { style: { fontSize: "13px", lineHeight: "20px", minWidth: "140px" } }, caption),
+    (0, import_react3.createElement)("span", { style: { fontSize: "var(--type-small-size)", lineHeight: "var(--type-small-line)", minWidth: "140px" } }, caption),
     control2
   );
   if (draft === null) {
-    return (0, import_react3.createElement)("div", { style: { padding: "16px", fontSize: "13px", opacity: 0.7 } }, "Loading router settings\u2026");
+    return (0, import_react3.createElement)("div", { style: { padding: "16px", fontSize: "var(--type-small-size)", opacity: 0.7 } }, "Loading router settings\u2026");
   }
   return (0, import_react3.createElement)(
     "div",
     { style: { display: "flex", flexDirection: "column", gap: "12px", padding: "8px 0", maxWidth: "620px" } },
-    (0, import_react3.createElement)("div", { style: { fontSize: "15px", lineHeight: "22px", fontWeight: 600 } }, "Router defaults"),
+    (0, import_react3.createElement)("div", { style: { fontSize: "var(--type-body-size)", lineHeight: "var(--type-body-line)", fontWeight: 600 } }, "Router defaults"),
     row(
       "Endpoint",
       (0, import_react3.createElement)("input", {
@@ -67876,8 +67876,8 @@ var SettingsStub = () => {
       { style: { display: "flex", alignItems: "center", gap: "12px" } },
       (0, import_react3.createElement)("button", { type: "button", "data-router-settings-save": "", onClick: save, style: buttonStyle }, "Save"),
       (0, import_react3.createElement)("button", { type: "button", "data-router-settings-reset": "", onClick: reset, style: buttonStyle }, "Reset"),
-      dirty ? (0, import_react3.createElement)("span", { style: { fontSize: "12px", opacity: 0.7 } }, "Unsaved changes") : null,
-      status === null ? null : (0, import_react3.createElement)("span", { style: { fontSize: "12px", opacity: 0.7 } }, status)
+      dirty ? (0, import_react3.createElement)("span", { style: { fontSize: "var(--type-meta-size)", opacity: 0.7 } }, "Unsaved changes") : null,
+      status === null ? null : (0, import_react3.createElement)("span", { style: { fontSize: "var(--type-meta-size)", opacity: 0.7 } }, status)
     ),
     (0, import_react3.createElement)(
       "div",
@@ -67890,15 +67890,15 @@ var SettingsStub = () => {
           borderTop: "1px solid rgba(127,127,127,0.25)"
         }
       },
-      (0, import_react3.createElement)("span", { style: { fontSize: "13px", fontWeight: 600 } }, "Policy (read-only)"),
+      (0, import_react3.createElement)("span", { style: { fontSize: "var(--type-small-size)", fontWeight: 600 } }, "Policy (read-only)"),
       (0, import_react3.createElement)(
         "span",
-        { style: { fontSize: "12px", opacity: 0.8 } },
+        { style: { fontSize: "var(--type-meta-size)", opacity: 0.8 } },
         policy === null ? "Overview unavailable" : "scope " + String(policy.subagentScope) + " \xB7 floor " + String(policy.floorTps) + " tps \xB7 main " + String(policy.mainModel)
       ),
       (0, import_react3.createElement)(
         "span",
-        { style: { fontSize: "12px", opacity: 0.7 } },
+        { style: { fontSize: "var(--type-meta-size)", opacity: 0.7 } },
         "Edit the sentence on Overview; this page never writes policy."
       ),
       (0, import_react3.createElement)(
@@ -67911,12 +67911,12 @@ var SettingsStub = () => {
             alignSelf: "flex-start",
             marginTop: "6px",
             padding: "6px 12px",
-            borderRadius: "6px",
+            borderRadius: "var(--radius-input)",
             border: "1px solid rgba(127,127,127,0.35)",
             background: "transparent",
             color: "inherit",
             font: "inherit",
-            fontSize: "13px",
+            fontSize: "var(--type-small-size)",
             cursor: "pointer"
           }
         },
@@ -68001,7 +68001,7 @@ var AutoRoutingItem = (props) => {
     (0, import_react3.createElement)("span", null, "Auto routing"),
     (0, import_react3.createElement)(
       "span",
-      { style: { fontSize: "11px", opacity: 0.7, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+      { style: { fontSize: "var(--type-meta-size)", opacity: 0.7, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
       mainModel === null ? "Main model follows the model picker" : "Main model \xB7 " + mainModel
     )
   );
@@ -68021,7 +68021,7 @@ var AutoRoutingItem = (props) => {
         width: "40px",
         height: "22px",
         padding: 0,
-        borderRadius: "999px",
+        borderRadius: "var(--radius-pill)",
         border: "none",
         background: enabled ? "var(--dsw-alias-bg-elevated, var(--bg))" : "rgba(127, 127, 127, 0.35)",
         position: "relative",
@@ -68037,7 +68037,7 @@ var AutoRoutingItem = (props) => {
         left: enabled ? "21px" : "3px",
         width: "16px",
         height: "16px",
-        borderRadius: "50%",
+        borderRadius: "var(--radius-round)",
         background: enabled ? "var(--ink)" : "var(--bg)",
         boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
         transition: "left 160ms ease, background 160ms ease"
@@ -68059,8 +68059,8 @@ var AutoRoutingItem = (props) => {
         boxSizing: "border-box",
         borderRadius: "var(--dsw-radius-md, 8px)",
         color: "var(--dsw-alias-label-primary, inherit)",
-        fontSize: "13px",
-        lineHeight: "20px",
+        fontSize: "var(--type-small-size)",
+        lineHeight: "var(--type-small-line)",
         fontFamily: "inherit"
       }
     },

@@ -122,9 +122,7 @@ const ScopeStyle = `.router-edit-input {
   overflow-wrap: anywhere;
   overflow: visible;
 }
-@media (max-width: 600px) {
-  .router-statement { font-size: var(--type-detail-size); line-height: var(--type-sentence-line); letter-spacing: -0.012em; }
-}`
+`
 
 const ScopeSchema = Schema.Literals(["localAndRemote", "localOnly", "remoteOnly"])
 
@@ -719,6 +717,7 @@ export const Overview = OverviewDef.make({
           margin: "0 0 12px",
           fontFamily: "var(--font-mono)",
           fontSize: "var(--type-mono-meta-size)",
+          lineHeight: "var(--type-mono-meta-line)",
           color: "var(--muted)"
         })
         .children(stale ? "STALE · showing last known" : "LIVE"),
@@ -880,18 +879,18 @@ export const Overview = OverviewDef.make({
       h.div.style({ borderTop: "1px solid var(--line)", margin: "28px 0 16px" }).children(),
       h.p.style({ fontSize: "var(--type-body-size)", lineHeight: "var(--type-body-line)", fontFamily: "var(--font-prose)", color: "var(--body)", margin: "0 0 24px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
       h.div.style({ display: "flex", alignItems: "center", gap: "16px", margin: "0 0 8px", maxWidth: "840px" }).children(
-        h.span.style({ fontSize: "var(--type-meta-size)", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("0"),
+        h.span.style({ fontSize: "var(--type-meta-size)", lineHeight: "var(--type-meta-line)", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("0"),
         h.div.style({ flex: "1", position: "relative", height: "18px" }).children(
           h.div.style({ position: "absolute", left: "0", right: "0", top: "8px", height: "1px", background: "var(--ink)" }).children(),
           h.div.style({ position: "absolute", left: floorLeft, top: "4px", width: "9px", height: "9px", borderRadius: "var(--radius-round)", background: "var(--ink)" }).children()
         ),
-        h.span.style({ fontSize: "var(--type-meta-size)", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("100 tps")
+        h.span.style({ fontSize: "var(--type-meta-size)", lineHeight: "var(--type-meta-line)", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("100 tps")
       ),
-      h.div.style({ display: "flex", justifyContent: "space-between", fontSize: "var(--type-mono-meta-size)", color: "var(--muted)", margin: "0 0 2px", maxWidth: "840px" }).children(
+      h.div.style({ display: "flex", justifyContent: "space-between", fontSize: "var(--type-mono-meta-size)", lineHeight: "var(--type-mono-meta-line)", color: "var(--muted)", margin: "0 0 2px", maxWidth: "840px" }).children(
         h.span.children("above " + floorTps + " tps requests stay local — anything slower escalates to remote"),
         h.span.style({ fontFamily: "var(--font-mono)" }).children(floorTps + " TPS FLOOR")
       ),
-      h.div.style({ margin: "0 0 24px", fontFamily: "var(--font-mono)", fontSize: "var(--type-mono-meta-size)", color: "var(--muted)", maxWidth: "840px" }).children("at " + floorTps + " tps · a longer context lowers the ceiling"),
+      h.div.style({ margin: "0 0 24px", fontFamily: "var(--font-mono)", fontSize: "var(--type-mono-meta-size)", lineHeight: "var(--type-mono-meta-line)", color: "var(--muted)", maxWidth: "840px" }).children("at " + floorTps + " tps · a longer context lowers the ceiling"),
       h.div.style({ display: "flex", alignItems: "center", gap: "8px", margin: "0 0 10px", maxWidth: "840px", overflowWrap: "anywhere" }).children(
         h.el("meter")
           .attr("value", String(headroom === null ? 0 : Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0))))

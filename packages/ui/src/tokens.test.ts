@@ -5,13 +5,13 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 /**
- * Run 28 (T-033) design-token guards. These read the four CSS sources as text
+ * Run 28 (T-033) design-token guards. These read the router sources as text
  * (like scripts/bundle-literal.test.mjs) so a raw hairline hex or raw radius
- * literal is a test failure, not a computed-style surprise. The four sources are
+ * literal is a test failure, not a computed-style surprise. The five sources are
  * the strings emitted verbatim into <style> by the shell and pages: PageFrameCss
  * (PageFrame.ts), EvidenceContentCss (EvidencePages.ts), ScopeStyle + inline
- * chips/editor (Overview.ts) and ShellCss (RouterPage.ts). tokens.ts is the
- * single definition site, so it is read separately.
+ * chips/editor (Overview.ts), ShellCss (RouterPage.ts) and the DSH Settings
+ * section (index.ts). tokens.ts is the single definition site, read separately.
  */
 const srcDir = dirname(fileURLToPath(import.meta.url))
 const read = (rel: string): string => readFileSync(join(srcDir, rel), "utf8")
@@ -21,7 +21,8 @@ const SOURCES: Readonly<Record<string, string>> = {
   "PageFrame.ts": read("PageFrame.ts"),
   "EvidencePages.ts": read("EvidencePages.ts"),
   "Overview.ts": read("Overview.ts"),
-  "RouterPage.ts": read("../../plugin/client/RouterPage.ts")
+  "RouterPage.ts": read("../../plugin/client/RouterPage.ts"),
+  "index.ts": read("../../plugin/client/index.ts")
 }
 const sourceText = Object.values(SOURCES).join("\n")
 
@@ -55,7 +56,7 @@ const RAW_RADIUS = [
   /borderRadius:\s*["']50%["']/
 ]
 
-test("every radius in the four CSS sources resolves to a named --radius-* token", () => {
+test("every radius in the router sources resolves to a named --radius-* token", () => {
   for (const [name, text] of Object.entries(SOURCES)) {
     for (const pattern of RAW_RADIUS) {
       assert.ok(!pattern.test(text), `${name} carries a raw radius matching ${pattern}`)
@@ -63,15 +64,18 @@ test("every radius in the four CSS sources resolves to a named --radius-* token"
   }
 })
 
-// R-28-02 (P2): the six canonical radius roles are named in tokens.ts and wired.
-test("tokens.ts names the six canonical radius roles", () => {
+// R-28-02 (P2): the canonical radius roles are named in tokens.ts and wired.
+// --radius-pill (999px, the switch track capsule) is a shape token like round,
+// re-added in the repair pass because the Settings section genuinely needs it.
+test("tokens.ts names the canonical radius roles", () => {
   const roles = {
     "--radius-chip": "4px",
     "--radius-input": "6px",
     "--radius-card": "8px",
     "--radius-popover": "10px",
     "--radius-modal": "12px",
-    "--radius-round": "50%"
+    "--radius-round": "50%",
+    "--radius-pill": "999px"
   }
   for (const [name, value] of Object.entries(roles)) {
     assert.ok(tokensText.includes(`${name}: ${value}`), `tokens.ts must name ${name}: ${value}`)
@@ -79,9 +83,21 @@ test("tokens.ts names the six canonical radius roles", () => {
   // The five roles the sources consume must be wired. --radius-modal is the
   // canonical frame/modal step (12px); no router surface renders a frame or
   // modal yet, so it is named but not reference-checked.
-  for (const name of ["--radius-chip", "--radius-input", "--radius-card", "--radius-popover", "--radius-round"]) {
+  for (const name of ["--radius-chip", "--radius-input", "--radius-card", "--radius-popover", "--radius-round", "--radius-pill"]) {
     assert.ok(sourceText.includes(`var(${name})`), `a CSS source must reference ${name}`)
   }
+})
+
+// F-28-03: the settings popover must expose a class attribute the shell selector
+// can match. React renders className as a lowercase classname attribute on custom
+// elements, so .router-shell-settings never matched and the panel computed 0px.
+test("the settings popover exposes a class the shell radius selector matches", () => {
+  const rp = SOURCES["RouterPage.ts"]
+  assert.ok(rp.includes('class: "router-shell-settings"'), "ui-popover-content must use class=, not className=")
+  assert.ok(
+    /\.router-shell-settings\s*\{[^}]*border-radius:\s*var\(--radius-popover\)/.test(rp),
+    ".router-shell-settings must resolve to --radius-popover (10px)"
+  )
 })
 
 // R-28-01 (P3): the type scale. A CLOSED set (DEC-28-05): six canonical steps
@@ -125,7 +141,7 @@ const varRefs = (text: string, suffix: "-size" | "-line"): Set<string> => {
   return refs
 }
 
-test("the four CSS sources carry no raw font-size outside the named type scale", () => {
+test("the router sources carry no raw font-size outside the named type scale", () => {
   for (const [name, text] of Object.entries(SOURCES)) {
     for (const pattern of RAW_FONT_SIZE) {
       assert.ok(!pattern.test(text), `${name} carries a raw font-size matching ${pattern}`)
@@ -139,7 +155,7 @@ test("the four CSS sources carry no raw font-size outside the named type scale",
   }
 })
 
-test("the four CSS sources carry no raw line-height outside the named type scale", () => {
+test("the router sources carry no raw line-height outside the named type scale", () => {
   for (const [name, text] of Object.entries(SOURCES)) {
     for (const pattern of RAW_LINE_HEIGHT) {
       assert.ok(!pattern.test(text), `${name} carries a raw line-height matching ${pattern}`)

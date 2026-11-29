@@ -709,7 +709,7 @@ export const RouterPage = () => {
                     ),
                     h(
                       "ui-popover-content",
-                      { className: "router-shell-settings", role: "dialog", "aria-label": "Router settings", "data-router-settings-panel": "" },
+                      { class: "router-shell-settings", role: "dialog", "aria-label": "Router settings", "data-router-settings-panel": "" },
                       h("div", { className: "router-shell-settings-title" }, "Router settings"),
                       h(
                         "div",
