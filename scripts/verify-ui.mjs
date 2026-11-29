@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+// Verify the Router UI on a NEW DSH instance, with Effect DevTools on, and record
+// the evidence. This is the mandatory verification step for any run that changes
+// packages/ui or packages/plugin/client.
+//
+//   node scripts/verify-ui.mjs --run runs/<slug>/run.json [--port 52280] [--legacy]
+//
+// It always: creates a fresh data dir, boots its own dsh instance (never reuses a
+// running one), seeds ledger rows so the tabs have content, starts the DevTools
+// server with --dispatch if it is not up, opens the page with routerDevtools=1,
+// clicks every evidence tab, fails on a schema/error string, writes 1440 captures,
+// and saves the DevTools sessions plus a report.json under the run's evidence.
+import { spawn } from "node:child_process"
+import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs"
+import { join } from "node:path"
+import { tmpdir } from "node:os"
+
+const args = process.argv.slice(2)
+const arg = (name, fallback) => {
+  const i = args.indexOf("--" + name)
+  return i >= 0 && args[i + 1] !== undefined ? args[i + 1] : fallback
+}
+const runPath = arg("run")
+if (runPath === undefined) {
+  console.error("usage: verify-ui.mjs --run runs/<slug>/run.json [--port 52280] [--legacy]")
+  process.exit(2)
+}
+const runSlug = runPath.split("/").filter(Boolean).slice(-2, -1)[0]
+const outDir = join("docs", "assets", "runs", runSlug, "verify-ui")
+mkdirSync(outDir, { recursive: true })
+
+const port = Number(arg("port", String(52280 + Math.floor(Math.random() * 8))))
+const cdpPort = Number(arg("cdp", String(9333 + Math.floor(Math.random() * 25))))
+const devtoolsPort = 4774
+const dataDir = join(tmpdir(), "verify-ui-" + Date.now())
+mkdirSync(join(dataDir, "ledger"), { recursive: true })
+const env = { ...process.env, DSH_ROUTER_DATA_DIR: dataDir }
+delete env.OMLX_API_KEY
+delete env.DSH_ROUTER_OMLX_API_KEY
+delete env.OMLX_BASE_URL
+delete env.DSH_ROUTER_OMLX_URL
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const log = (line) => console.log("[verify-ui] " + line)
+
+// 1. seed ledger rows at the directory the plugin resolves
+const rows = Array.from({ length: 5 }, (_, i) => ({
+  id: "verify-" + (i + 1), requestId: "verify-ui:" + (i + 1), at: new Date(Date.now() - (5 - i) * 60000).toISOString(),
+  turn: 1, step: 1, decision: i % 2 === 0 ? "remote" : "local", gate: i % 2 === 0 ? "scope" : "floor",
+  model: i % 2 === 0 ? "deepseek-flash" : "omlx-local", provider: i % 2 === 0 ? "deepseek-official" : "omlx",
+  selectedModel: i % 2 === 0 ? "deepseek-flash" : "omlx-local", reason: i % 2 === 0 ? "scope" : "floor",
+  contextTokens: 12000 + i * 1000, floorTps: 9, latencyMs: 120 + i, applied: true, appliedBy: "mapper"
+}))
+writeFileSync(join(dataDir, "ledger", "ledger.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n")
+const unusedPatchPath = join(dataDir, "patch.json")
+
+
+// 2. DevTools server (with --dispatch) if it is not already up
+const devtoolsUp = async () => {
+  try {
+    const r = await fetch("http://127.0.0.1:" + devtoolsPort + "/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "verify-ui", version: "1" } } }) })
+    return r.ok
+  } catch { return false }
+}
+if (!(await devtoolsUp())) {
+  const bin = "node_modules/@effect/ui-devtools/dist/node/internal/bin.js"
+  if (!existsSync(bin)) { console.error("devtools package missing; run pnpm vendor"); process.exit(2) }
+  spawn(process.execPath, [bin, "--port", String(devtoolsPort), "--dispatch"], { stdio: "ignore", detached: true }).unref()
+  for (let i = 0; i < 40 && !(await devtoolsUp()); i++) await sleep(300)
+  if (!(await devtoolsUp())) { console.error("devtools server did not come up"); process.exit(2) }
+}
+log("devtools up on " + devtoolsPort)
+
+// 3. its own dsh instance — never a running one
+const dsh = "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
+const logPath = join(dataDir, "dsh.log")
+const { openSync } = await import("node:fs")
+const fd = openSync(logPath, "w")
+const dshProc = spawn(dsh, ["--profile", "router-test", "--no-open", "--port", String(port), ], { detached: true, stdio: ["ignore", fd, fd], env })
+dshProc.unref()
+let token = null
+for (let i = 0; i < 120; i++) {
+  await sleep(500)
+  const text = existsSync(logPath) ? (await import("node:fs")).readFileSync(logPath, "utf8") : ""
+  const m = text.match(/token=([A-Za-z0-9_-]+)/)
+  if (m !== null) { token = m[1]; break }
+}
+if (token === null) { console.error("dsh instance did not print a token; see " + logPath); process.exit(1) }
+log("instance up on " + port)
+
+// 4. headless Chrome, fresh profile
+const { spawn: spawnChrome } = await import("node:child_process")
+const chrome = spawnChrome("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=" + cdpPort, "--user-data-dir=" + join(dataDir, "chrome"), "--no-first-run", "about:blank"], { stdio: "ignore", detached: true })
+chrome.unref()
+let target = null
+for (let i = 0; i < 60; i++) {
+  try { const l = await (await fetch("http://127.0.0.1:" + cdpPort + "/json/list")).json(); target = l.find((e) => e.type === "page"); if (target !== null) break } catch {}
+  await sleep(300)
+}
+if (target === null) { console.error("chrome did not start"); process.exit(1) }
+const ws = new WebSocket(target.webSocketDebuggerUrl)
+await new Promise((r, j) => { ws.addEventListener("open", r); ws.addEventListener("error", j) })
+let seq = 0; const pending = new Map(); const consoleErrors = []
+ws.addEventListener("message", (e) => {
+  const m = JSON.parse(e.data)
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id) }
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") consoleErrors.push((m.params.args ?? []).map((a) => a.value ?? a.description).join(" "))
+})
+const send = (method, params = {}) => new Promise((r) => { const i = ++seq; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })) })
+const ev = async (expression) => { const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }); return r.result?.exceptionDetails ? "ERR" : r.result?.result?.value }
+await send("Page.enable"); await send("Runtime.enable")
+await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+await send("Page.navigate", { url: "http://127.0.0.1:" + port + "/?token=" + token })
+await sleep(7000)
+await ev("localStorage.setItem('routerDevtools','1')")
+await send("Page.reload", {}); await sleep(8000)
+const devtoolsFlag = await ev("localStorage.getItem('routerDevtools')")
+await ev("(()=>{const n=[...document.querySelectorAll('button,a,li')].find(x=>(x.textContent||'').trim()==='Router');if(n){n.click();return 1}return 0})()")
+await sleep(4000)
+
+// 5. every evidence tab, captured and content-checked
+const results = {}
+const failures = []
+for (const tab of ["Routing", "Activity", "Engine"]) {
+  const clicked = await ev("(()=>{const t=[...document.querySelectorAll('button,[role=tab],a')].find(x=>(x.textContent||'').trim()==='" + tab + "');if(!t)return 0;t.click();return 1})()")
+  await sleep(2500)
+  const state = await ev("(()=>{const b=document.body.innerText.replace(/\\s+/g,' ');return {text:b,schemaError:/did not match the shared schema/i.test(b),unavailable:/evidence is unavailable/i.test(b)}})()")
+  const shot = await send("Page.captureScreenshot", { format: "png" })
+  const file = join(outDir, tab.toLowerCase() + "-1440.png")
+  if (shot.result?.data) writeFileSync(file, Buffer.from(shot.result.data, "base64"))
+  results[tab] = { clicked: clicked === 1, file, schemaError: Boolean(state?.schemaError), unavailable: Boolean(state?.unavailable), excerpt: (state?.text ?? "").slice(0, 300) }
+  if (clicked !== 1) failures.push("tab not found: " + tab)
+  if (state?.schemaError === true || state?.unavailable === true) failures.push("error state on " + tab)
+}
+
+// 6. devtools sessions as evidence
+const sessions = await fetch("http://127.0.0.1:" + devtoolsPort + "/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "list_sessions", arguments: {} } }) }).then((r) => r.json()).catch(() => null)
+let entryCount = 0
+let sessionId = null
+const listText = JSON.stringify(sessions ?? {})
+for (const m of listText.matchAll(/"session":"([^"]+)"/g)) { sessionId = sessionId ?? m[1]; entryCount++ }
+writeFileSync(join(outDir, "report.json"), JSON.stringify({ run: runSlug, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null }, ledgerRows: rows.length, results, consoleErrors, failures, at: new Date().toISOString() }, null, 2) + "\n")
+
+// 7. stop what we started
+ws.close()
+try { process.kill(-dshProc.pid, "SIGTERM") } catch {}
+try { process.kill(-chrome.pid, "SIGTERM") } catch {}
+
+log(failures.length === 0 ? "PASS — three tabs rendered on a new instance (report: " + join(outDir, "report.json") + ")" : "FAIL — " + failures.join("; "))
+process.exit(failures.length === 0 ? 0 : 1)
