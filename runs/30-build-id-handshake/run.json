@@ -386,6 +386,18 @@
       "value": "Forced mode overwrites report.json, so a forced run destroys the normal handshake record. Assigned as a repair; verification must not start until the two reports are separate files. FIXED at 5b3b2a5: the normal pass writes report.json with the full handshake object before the forced block, and the forced pass writes report-forced.json with the mismatch object; the PASS line prints both paths.",
       "status": "fixed",
       "fixedBy": "5b3b2a5"
+    },
+    {
+      "id": "E-30-03",
+      "kind": "verification",
+      "by": "ver30",
+      "value": "Independent live pair at 05287ed: 52330 (/tmp/r30v) reports buildId f7feba46... on /api/router/health equal to the served client stamp, no banner, five tabs with 5 seeded ledger rows; a second fresh host on 52331 with DSH_ROUTER_FORCE_BUILD_ID=forced-verifier-build renders the persistent non-dismissible banner naming both ids and the remedy, exactly one console.warn on a marked load, the Overview chip does not read 'no model selected', and the five tabs still render. Fail-open live checks (health without buildId; failed health fetch) render no banner and the page keeps working. DevTools: session mx2fn0lq-k3, dispatch CommittedScope bumped the live policy rev 1->2. Record: docs/assets/runs/30-build-id-handshake/verify/live-report.json + captures."
+    },
+    {
+      "id": "E-30-04",
+      "kind": "verification",
+      "by": "ver30",
+      "value": "Gates at 05287ed: tsc tsconfig.json + tsconfig.test.json exit 0; node scripts/build-client.mjs byte-identical (build-id.js ea819c48..., client/index.js 60b93819...); pnpm run test 403/403; run-state valid; paper-sync 8 nodes. Committed verify-ui harness PASS on its own instance 52340 (forced 52380): verify-ui/report.json handshake.result 'match' with problems [], verify-ui/report-forced.json mismatch.ok true with failures []; the two reports are separate files and the forced pass did not overwrite the normal handshake record."
     }
   ],
   "reviews": [],
@@ -505,6 +517,57 @@
       "DEC-30-01 noise: hashing domain .ts bytes means a comment-only edit inside a domain .ts bumps the id and, on any host/client skew, shows a benign, fail-open, direction-agnostic banner. Acceptable — domain code is exactly the Run 26 surface; there are no .md docs under packages/domain/src, so a 'docs-only domain edit' does NOT bump the id. Do NOT add comment-stripping or expand the list to .md files.",
       "Generated+committed lib/build-id.js has the same regeneration/merge-conflict cadence the repo already accepts for client/index.js; the freshness test forces rebuild+commit after any lib/domain edit.",
       "DEC-30-02/03/04/05 are workable. DEC-30-03 needs verify-ui to boot a second instance for the forced mismatch (extra tooling, not unworkable). DEC-30-04 threads buildMismatch from the React shell into the Effect UI Overview (a prop + signatureOf change across the boundary)."
+    ]
+  },
+  "verification": {
+    "report": "runs/30-build-id-handshake/verification.md",
+    "verifier": "ver30",
+    "independent": true,
+    "verdict": "pass",
+    "date": "2026-11-30",
+    "commit": "05287ed",
+    "verifiedAt": "05287ed",
+    "environment": "Fresh dsh --profile router-test instances: 52330 (/tmp/r30v, matching) and 52331 (/tmp/r30v-forced, DSH_ROUTER_FORCE_BUILD_ID=forced-verifier-build); OMLX_* unset; 5 seeded ledger rows each; CDP 9461 headless Chrome; DevTools MCP 4774 --dispatch; localStorage.routerDevtools=1. The committed harness ran separately on 52340/52380.",
+    "results": {
+      "R-30-01": "pass - independent recomputation f7feba46... over 9 lib + 6 domain; one-byte sensitivity in a lib file and in a domain source, stable for identical bytes; committed artifact == client stamp; the host imports the artifact and does not hash at boot",
+      "R-30-02": "pass - the live mismatch banner names both ids and the remedy and survives click/Escape/tab switch/reload; exactly one console.warn on the marked load; the chip does not read 'no model selected'; five tabs render; fail-open branches live-checked. The policy-write copy is covered by the Overview Story test only (accepted; see limits)",
+      "R-30-03": "pass - harness report.json handshake.result 'match' with the real host id === served client id; report-forced.json mismatch.ok true through a real second host; no CDP rewrite of /api/router/health was used for the mismatch"
+    },
+    "gates": {
+      "typecheck": "pass 0/0 (both tsconfigs)",
+      "buildClient": "byte-identical (build-id.js ea819c48..., client/index.js 60b93819...)",
+      "test": "403/403 pass",
+      "runState": "valid",
+      "paperSync": "8 nodes",
+      "verifyUi": "committed script PASS (port 52340, forced 52380)"
+    },
+    "uiEvidence": {
+      "report": "docs/assets/runs/30-build-id-handshake/verify/live-report.json",
+      "instancePort": 52330,
+      "devtoolsSession": "mx2fn0lq-k3",
+      "note": "Own pair 52330 (match) / 52331 (forced); DevTools dispatch CommittedScope bumped the live policy rev 1->2. The committed harness separately wrote verify-ui/report.json (handshake result match, port 52340) and verify-ui/report-forced.json (mismatch.ok true)."
+    },
+    "limits": [
+      "The forced id changes only the reported id, not the schema, so the policy-write 'restart DSH' copy is exercised by the Overview Story test (packages/ui/src/Overview.test.ts:59-75) and not live; a live 'invalid policy value' would require a genuinely pre-Run-23 host, which DEC-30-03/05 rejected as proof.",
+      "The fail-open no-buildId live check intercepts /api/router/health only to simulate a pre-handshake host; it is not mismatch proof. decodeHealth on the real payload minus buildId is checked offline with the actual domain decoder."
+    ],
+    "findings": [
+      "F-30V-01 low: verify-ui report.json devtools.sessionId can name a foreign connected session (list_sessions[0]); it recorded mx2f45do-k3 rather than the harness's own page. The handshake result is unaffected; my live-report records mx2fn0lq-k3.",
+      "F-30V-02 low: R-30-02 acceptance says 'Scene test' for the banner, but the committed banner test is happy-dom; reconcile the wording or add a Scene-level shell test before Done.",
+      "F-30V-03 info: harness warnOk accepts 'some warning', not exactly one; the independent count is 1.",
+      "F-30V-04 info: the harness chip check is substring-based and the hidden select content contains 'No matching model.'; the visible chip read and capture are the stronger check."
+    ],
+    "artifacts": [
+      "docs/assets/runs/30-build-id-handshake/verify/live-report.json",
+      "docs/assets/runs/30-build-id-handshake/verify/live-probe.mjs",
+      "docs/assets/runs/30-build-id-handshake/verify/live-normal-1440.png",
+      "docs/assets/runs/30-build-id-handshake/verify/live-forced-1440.png",
+      "docs/assets/runs/30-build-id-handshake/verify/live-forced-routing-1440.png",
+      "docs/assets/runs/30-build-id-handshake/verify/live-fail-open-no-buildid-1440.png",
+      "docs/assets/runs/30-build-id-handshake/verify/live-fail-open-fetch-failed-1440.png",
+      "docs/assets/runs/30-build-id-handshake/verify-ui/report.json",
+      "docs/assets/runs/30-build-id-handshake/verify-ui/report-forced.json",
+      "docs/assets/runs/30-build-id-handshake/verify-ui/build-identity.json"
     ]
   }
 }

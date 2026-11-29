@@ -24,9 +24,9 @@
     }
   },
   "instance": {
-    "port": 52281,
-    "cdpPort": 9348,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795991787556"
+    "port": 52340,
+    "cdpPort": 9335,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795992814663"
   },
   "devtools": {
     "flag": "1",
@@ -39,20 +39,9 @@
           "connected": true,
           "controllable": true,
           "instances": 2,
-          "entries": 3,
+          "entries": 11,
           "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx2f4cep-kf",
-          "app": "EnginePage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
+          "last": 11
         },
         {
           "session": "mx2f4k6d-kr",
@@ -99,7 +88,18 @@
           "last": 3
         },
         {
-          "session": "mx2f5d2x-k3",
+          "session": "mx2fp82m-k3",
+          "app": "Overview",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2frdn0-k3",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -110,7 +110,7 @@
           "last": 3
         },
         {
-          "session": "mx2f5g5b-k7",
+          "session": "mx2frgpn-k7",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -121,7 +121,7 @@
           "last": 3
         },
         {
-          "session": "mx2f5i40-kb",
+          "session": "mx2frio7-k9",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -132,7 +132,7 @@
           "last": 3
         },
         {
-          "session": "mx2f5k2t-kf",
+          "session": "mx2frkni-kd",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -143,7 +143,7 @@
           "last": 3
         },
         {
-          "session": "mx2f5m1r-kj",
+          "session": "mx2frmmc-kh",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -154,7 +154,7 @@
           "last": 3
         },
         {
-          "session": "mx2f5nze-kl",
+          "session": "mx2frojy-kj",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -165,7 +165,7 @@
           "last": 2
         },
         {
-          "session": "mx2f5nzh-kn",
+          "session": "mx2frok0-kl",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -176,7 +176,7 @@
           "last": 3
         },
         {
-          "session": "mx2f5pxf-kp",
+          "session": "mx2frqhy-kn",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -187,7 +187,7 @@
           "last": 3
         },
         {
-          "session": "mx2f5rul-kr",
+          "session": "mx2frsf7-kp",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -214,7 +214,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 7h Inkling Tinker training 21h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 1min Convert AGENTS.md to JSON config 15h Fix implementation session request failures 1d Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more session"
     },
     "Activity": {
       "clicked": true,
@@ -226,7 +226,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 7h Inkling Tinker training 21h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 1min Convert AGENTS.md to JSON config 15h Fix implementation session request failures 1d Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more session"
     },
     "Engine": {
       "clicked": true,
@@ -238,21 +238,21 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 7h Inkling Tinker training 21h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 1min Convert AGENTS.md to JSON config 15h Fix implementation session request failures 1d Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more session"
     }
   },
   "forced": {
     "network": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n7h\nInkling Tinker training\n21h\nLLMD concurrency "
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n1min\nConvert AGENTS.md to JSON config\n15h\nFix implementation session request failures\n1d\nPersi"
     },
     "http401": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n7h\nInkling Tinker training\n21h\nLLMD concurrency "
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n1min\nConvert AGENTS.md to JSON config\n15h\nFix implementation session request failures\n1d\nPersi"
     },
     "decode": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n7h\nInkling Tinker training\n21h\nLLMD concurrency "
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n1min\nConvert AGENTS.md to JSON config\n15h\nFix implementation session request failures\n1d\nPersi"
     }
   },
   "buildChecks": [],
@@ -265,5 +265,5 @@
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-11-29T22:37:11.555Z"
+  "at": "2026-11-29T22:54:18.719Z"
 }
