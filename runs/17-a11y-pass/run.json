@@ -25,7 +25,7 @@
     "Every interactive control shows the same focus-visible ring.",
     "No interactive target measures below 24x24.",
     "The pager, the bars and the segments expose their roles and states.",
-    "Escape and an outside click dismiss the chip editor; the settings sheet also dismisses on Escape and returns focus to its toggle (focus return for the chip editor is carried as F-17-01).",
+    "Escape closes the chip editor and returns focus to the chip; an outside click closes it without stealing focus; the settings sheet still returns focus to its toggle.",
     "Verified with 1440/390 captures and a DevTools session record, then reviewed by an agent that is not the author."
   ],
   "requirements": [
