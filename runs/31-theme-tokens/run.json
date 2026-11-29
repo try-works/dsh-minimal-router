@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-29T23:50:37.721Z",
+  "updated": "2026-11-29T23:59:47.428Z",
   "goal": "The Router UI follows DSH's theme setting (dark, light or system) instead of hardcoding a light palette, and its tokens are rebuilt on the Graphite reference (main) with Indigo used sparingly for accents. At least three complete proposals, each in both modes, are on this run's page for Erik to approve before any token ships.",
   "sourceFollowUps": [
     "T-036 (direct request)"
@@ -173,7 +173,8 @@
     "DOM PROJECTION: @deepseek-ai/dsh-client-ui-layout/src/client/theme-presenter.ts:69-93 sets html.style.colorScheme, html[data-ds-theme-source] and body[data-ds-dark-theme], and applies the active --dsw-* aliases as inline CSS vars on body. The palettes live in design-platform.css (light body :176-326, dark body[data-ds-dark-theme] :328-475). Boot applies the attributes pre-plugin (src/boot-theme.ts:41-42), so a CSS-only fallback is reliable even if ctx.theme is absent.",
     "HARDCODED LIGHT ASSUMPTIONS FOUND (the work): packages/ui/src/tokens.ts:8-25 is a light-only :root with no dark override; packages/plugin/client/index.ts:144/153/232/259/390/406 use raw rgba borders and a thumb shadow; packages/ui/src/Overview.ts:84/575 uses 0 18px 44px rgba(0,0,0,.12) which assumes a light page. Everything else already resolves through var(--token).",
     "BUG FOUND WHILE READING: packages/plugin/client/index.ts:390 uses var(--dsw-alias-bg-elevated, var(--bg)) but DSH has no --dsw-alias-bg-elevated (its layers are --dsw-alias-bg-layer-1/2/3), so it silently falls back to our light --bg. That is a latent dark-mode bug to fix under R-31-01.",
-    "CORRECTION 2026-11-30: Erik rejected the designer's six boards (redesign, not recolour) and then required the page background to follow DSH's own light/dark background. Both are now fixed: proposals are live-page captures with only tokens swapped, and --bg is read from--dsw-alias-bg-base (#FFFFFF light, #151517 dark). The first capture pass also exposed a coherence bug - capturing a dark plugin on a light shell - so the shell attribute is toggled with the proposal mode."
+    "CORRECTION 2026-11-30: Erik rejected the designer's six boards (redesign, not recolour) and then required the page background to follow DSH's own light/dark background. Both are now fixed: proposals are live-page captures with only tokens swapped, and --bg is read from--dsw-alias-bg-base (#FFFFFF light, #151517 dark). The first capture pass also exposed a coherence bug - capturing a dark plugin on a light shell - so the shell attribute is toggled with the proposal mode.",
+    "WHY THE FIRST THREE LOOKED IDENTICAL: on the Overview the only surfaces are the sentence, two chips and a list, so token deltas of one Graphite step and a hairline weight are invisible. The differences live in tables, the rail and KPI numerals, which is why the proposals are now captured across Models, Routing and Activity as well. A (focus-only) is deliberately the quietest; B changes the resting chrome on tables/rails; C changes data emphasis."
   ],
   "evidence": [
     {
@@ -199,6 +200,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Second capture pass: six 1440 captures of the real Overview page with the DSH shell in the matching mode (shell bg measured #fff light / #151517 dark via --dsw-alias-bg-base), --bg set to those values, Graphite for surface/text/muted/hairline. Files: docs/assets/runs/31-theme-tokens/proposals/{A,B,C}-{light,dark}-v2.png, mounted on p-16-0 (X2L-0 light, X2S-0 dark, X2Z-0, X36-0, X3D-0, X3K-0)."
+    },
+    {
+      "id": "E-31-05",
+      "kind": "design",
+      "by": "lead",
+      "value": "Third capture pass for comparability: each version now captured across four real pages (Overview, Models, Routing, Activity) in both modes = 18 captures, mounted as six 1440x3740 boards: X4R-0 A light, X59-0 A dark, X5R-0 B light, X69-0 B dark, X6R-0 C light, X79-0 C dark. Per-version accents applied through tokens plus one extra stylesheet rule (A focus ring only; B active-tab underline on aria-selected/current, row hover soft accent, KPI accent; C KPI value accent + wider KPI label tracking), so the differences show on tables, rails and KPIs rather than only on the Overview."
     }
   ],
   "reviews": [],
@@ -208,7 +215,7 @@
   "notes": [
     "Design proposals live on this page only; canonical p-2-0/p-4-0 stay untouched until Erik approves one."
   ],
-  "nextAction": "Awaiting Erik's pick: A Quiet, B Marked or C Warm editorial (both modes, page background now matches DSH)",
+  "nextAction": "Awaiting Erik's pick: A Quiet, B Marked or C Warm editorial",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-16-0",
     "card": "WN3-0"
