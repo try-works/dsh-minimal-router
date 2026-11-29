@@ -65846,6 +65846,16 @@ var evidenceStatusMessage = (status) => {
   if (status >= 500) return "The router host could not build this evidence view.";
   return `Evidence request failed with HTTP ${status}.`;
 };
+var emptyHint = (tab, payload) => {
+  const rev = payload.evidence.policy.rev;
+  if (tab === "routing" && payload.kind === "routing") {
+    return `policy r${rev} \xB7 ${payload.view.gates.length} gates \xB7 ledger ${payload.evidence.ledger.rows.length} rows`;
+  }
+  if (tab === "activity" && payload.kind === "activity") {
+    return `last 24 h \xB7 ${payload.evidence.ledger.rows.length} rows \xB7 policy r${rev}`;
+  }
+  return "";
+};
 var DECODE_COPY = "The host answered but its evidence body did not match the shared schema.";
 var schemaIssuePath = (error) => {
   if (error === null || typeof error !== "object") return null;
@@ -66188,7 +66198,8 @@ var EvidenceStatusSchema = Schema_exports.Struct({
   state: EvidenceStatusStateSchema,
   message: Schema_exports.String,
   field: Schema_exports.optional(Schema_exports.String),
-  retryable: Schema_exports.optional(Schema_exports.Boolean)
+  retryable: Schema_exports.optional(Schema_exports.Boolean),
+  hint: Schema_exports.optional(Schema_exports.String)
 });
 var EvidenceStatus = Html_exports.component({
   name: "EvidenceStatus",
@@ -66199,7 +66210,7 @@ var EvidenceStatus = Html_exports.component({
   init: () => ({}),
   update: ($) => $.model,
   view: (h3) => {
-    const { tab, state, message, field, retryable } = h3.props;
+    const { tab, state, message, field, retryable, hint } = h3.props;
     const title = state === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence` : state === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} evidence yet` : `${TAB_LABEL[tab]} evidence is unavailable`;
     const detail = message.length > 0 ? message : state === "loading" ? "The page keeps its filters and controls while the host answers." : state === "empty" ? "Nothing is invented; the empty state says what to do next." : "The last read failed. The recovery action is on this card.";
     return PageFrame(h3, {
@@ -66221,6 +66232,7 @@ var EvidenceStatus = Html_exports.component({
             h3.div.class("router-state-title").children(title),
             h3.p.class("router-state-message").children(detail),
             ...field === void 0 || field === "" ? [] : [h3.p.class("router-state-field").children(field)],
+            ...hint === void 0 || hint === "" ? [] : [h3.p.class("router-empty-hint").children(hint)],
             state === "error" ? h3.div.class("router-state-actions").children(
               retryable === false ? h3.button.class("router-button").attr("type", "button").attr("data-router-reload", "").children("Reload DSH") : h3.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
               tab === "engine" ? null : h3.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine")
@@ -67270,7 +67282,7 @@ var RouterPage = () => {
       lastGood.current[evidenceTab] = result3.payload;
       const surface = classifyEvidence(evidenceTab, result3.payload, Date.now());
       if (surface === "empty") {
-        write2({ status: "empty" });
+        write2({ status: "empty", hint: emptyHint(evidenceTab, result3.payload) });
         return;
       }
       write2({ status: "ready", payload: result3.payload, surface });
@@ -67384,7 +67396,7 @@ var RouterPage = () => {
         const page = pageFor(id2, view2.payload);
         if (page !== null) mount3(content, page.component, page.props);
       } else if (view2.status === "empty") {
-        mount3(content, EvidenceStatus, { tab: id2, state: "empty", message: EMPTY_COPY[id2] });
+        mount3(content, EvidenceStatus, { tab: id2, state: "empty", message: EMPTY_COPY[id2], hint: view2.hint });
       } else if (view2.status === "error") {
         mount3(content, EvidenceStatus, {
           tab: id2,

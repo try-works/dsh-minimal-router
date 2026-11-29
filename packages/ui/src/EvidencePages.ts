@@ -330,7 +330,8 @@ export const EvidenceStatusSchema = Schema.Struct({
   state: EvidenceStatusStateSchema,
   message: Schema.String,
   field: Schema.optional(Schema.String),
-  retryable: Schema.optional(Schema.Boolean)
+  retryable: Schema.optional(Schema.Boolean),
+  hint: Schema.optional(Schema.String)
 })
 
 export const EvidenceStatus = Html.component({
@@ -342,7 +343,7 @@ export const EvidenceStatus = Html.component({
   init: () => ({}),
   update: ($) => $.model,
   view: (h) => {
-    const { tab, state, message, field, retryable } = h.props
+    const { tab, state, message, field, retryable, hint } = h.props
     const title =
       state === "loading"
         ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence`
@@ -378,6 +379,7 @@ export const EvidenceStatus = Html.component({
         h.div.class("router-state-title").children(title),
         h.p.class("router-state-message").children(detail),
         ...(field === undefined || field === "" ? [] : [h.p.class("router-state-field").children(field)]),
+        ...(hint === undefined || hint === "" ? [] : [h.p.class("router-empty-hint").children(hint)]),
         state === "error"
           ? h.div.class("router-state-actions").children(
               retryable === false

@@ -19,6 +19,7 @@ import {
 } from "./tab-mounts.ts"
 import {
   classifyEvidence,
+  emptyHint,
   evidenceStatusMessage,
   fetchEvidence,
   type EvidencePagePayload,
@@ -53,7 +54,7 @@ type ShellTab = "overview" | EvidenceTab
 type View =
   | { readonly status: "loading" }
   | { readonly status: "ready"; readonly payload: EvidencePagePayload; readonly surface: EvidenceSurfaceState }
-  | { readonly status: "empty" }
+  | { readonly status: "empty"; readonly hint: string }
   | { readonly status: "error"; readonly message: string; readonly field?: string; readonly retryable: boolean }
   | { readonly status: "offline"; readonly payload: EvidencePagePayload | null }
 
@@ -288,7 +289,7 @@ export const RouterPage = () => {
         lastGood.current[evidenceTab] = result.payload
         const surface = classifyEvidence(evidenceTab, result.payload, Date.now())
         if (surface === "empty") {
-          write({ status: "empty" })
+          write({ status: "empty", hint: emptyHint(evidenceTab, result.payload) })
           return
         }
         write({ status: "ready", payload: result.payload, surface })
@@ -424,7 +425,7 @@ export const RouterPage = () => {
         const page = pageFor(id, view.payload)
         if (page !== null) mount(content, page.component, page.props)
       } else if (view.status === "empty") {
-        mount(content, EvidenceStatus, { tab: id, state: "empty", message: EMPTY_COPY[id] })
+        mount(content, EvidenceStatus, { tab: id, state: "empty", message: EMPTY_COPY[id], hint: view.hint })
       } else if (view.status === "error") {
         mount(content, EvidenceStatus, {
           tab: id,

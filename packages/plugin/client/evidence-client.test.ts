@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   classifyEvidence,
+  emptyHint,
   evidencePath,
   evidenceStatusMessage,
   fetchEvidence,
@@ -307,4 +308,15 @@ test("evidence client: engine save error decodes to a user message", async () =>
 test("evidence client: status messages stay stable", () => {
   assert.match(evidenceStatusMessage(405), /GET and HEAD/)
   assert.match(evidenceStatusMessage(418), /HTTP 418/)
+})
+
+test("evidence client: the empty hint carries the numeric payload summary", () => {
+  const routing = structuredClone(fixtureRoutingPayload()) as any
+  routing.evidence.ledger.rows = []
+  routing.view.current = null
+  assert.equal(emptyHint("routing", routing), "policy r7 · 5 gates · ledger 0 rows")
+  const activity = structuredClone(fixtureActivityPayload()) as any
+  activity.evidence.ledger.rows = []
+  assert.equal(emptyHint("activity", activity), "last 24 h · 0 rows · policy r7")
+  assert.equal(emptyHint("models", fixtureModelsPayload()), "")
 })

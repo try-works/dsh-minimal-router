@@ -132,7 +132,7 @@ primitives. Consolidate on one <code>Row</code> with a <code>variant</code> (den
 
 ### F-22-06 — Three empty/notice/error state paths (components, medium)
 
-- Routing/Activity render inline <code>.router-empty</code> + <code>.router-empty-title/copy/hint</code>.
+- Routing/Activity render inline <code>.router-empty</code> + <code>.router-empty-title/copy/hint</code> — resolved Run 29 (DEC-29-02): all five tabs share <code>EvidenceStatus</code>; the inline hint line moved into its <code>hint</code> slot.
 - <code>EvidenceStatus</code> component (loading/empty/error) with <code>.router-state</code> skeleton.
 - <code>EvidenceNotice</code> component (stale/offline/partial) with <code>.router-notice</code>.
 - Overview renders inline <code>.router-save-error</code> and <code>.router-conflict-notice</code>.
@@ -280,7 +280,7 @@ authoritative token count.
 | <code>.router-model-button</code> | yes | **no** | n/a | <code>.router-empty-row</code> | — |
 | <code>.router-pager-button</code> | yes | **no** | <code>:disabled</code> | — | — |
 | <code>.router-input</code> | yes | n/a | n/a | — | — |
-| page state | — | — | — | <code>.router-empty</code> / <code>EvidenceStatus</code> | <code>EvidenceStatus</code> / inline |
+| page state | — | — | — | <code>EvidenceStatus</code> | <code>EvidenceStatus</code> / inline |
 
 Focus is the one axis that is already unified: a single grouped
 <code>[data-router-shell] … :focus-visible</code> rule in <code>RouterPage.ts</code> (Run 17 R-17-01).

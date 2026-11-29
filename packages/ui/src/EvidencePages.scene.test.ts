@@ -197,17 +197,21 @@ test("scene: routing and activity empty states use the shared wording", async ()
     const routing = yield* HtmlScene.make(EvidenceStatus, {
       tab: "routing",
       state: "empty",
-      message: "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts."
+      message: "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts.",
+      hint: "policy r7 · 5 gates · ledger 0 rows"
     })
     routing.expect(Locator.text("No routing evidence yet")).toExist()
+    routing.expect(Locator.text("policy r7 · 5 gates · ledger 0 rows")).toExist()
   })))
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const activity = yield* HtmlScene.make(EvidenceStatus, {
       tab: "activity",
       state: "empty",
-      message: "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts."
+      message: "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts.",
+      hint: "last 24 h · 0 rows · policy r7"
     })
     activity.expect(Locator.text("No activity evidence yet")).toExist()
+    activity.expect(Locator.text("last 24 h · 0 rows · policy r7")).toExist()
   })))
 })
 

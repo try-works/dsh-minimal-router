@@ -137,6 +137,24 @@ export const evidenceStatusMessage = (status: number): string => {
 }
 
 /**
+ * Run 29 (DEC-29-08): the dynamic empty-state hint — the numeric payload
+ * summary the inline empty blocks used to render. It reports what the payload
+ * actually carries, so "nothing routed yet" reads differently from "the ledger
+ * is not being read". The static guidance stays in the shell's EMPTY_COPY; this
+ * is the mono numbers line the state renders beneath it.
+ */
+export const emptyHint = (tab: EvidenceTab, payload: EvidencePagePayload): string => {
+  const rev = payload.evidence.policy.rev
+  if (tab === "routing" && payload.kind === "routing") {
+    return `policy r${rev} · ${payload.view.gates.length} gates · ledger ${payload.evidence.ledger.rows.length} rows`
+  }
+  if (tab === "activity" && payload.kind === "activity") {
+    return `last 24 h · ${payload.evidence.ledger.rows.length} rows · policy r${rev}`
+  }
+  return ""
+}
+
+/**
  * Run 29 (T-034): the authored copy for a decode/contract failure. The raw
  * SchemaError wording ("Expected object | null at ...") never reaches the UI;
  * the diverging field is carried separately so the state can name it in a mono
