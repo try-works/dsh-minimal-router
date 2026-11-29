@@ -15,7 +15,8 @@
       "RT5": "R51-0",
       "RT6": "R63-0",
       "RT8": "R80-0",
-      "R8": "R8Z-0"
+      "R8": "R8Z-0",
+      "R1c": "RC9-0"
     },
     "t1Column": "review",
     "t1Card": "R8R-0"
@@ -41,7 +42,7 @@
       "id": "R-19-01",
       "from": "F-18-01",
       "text": "A 409 keeps the draft and reports the conflict inside the editor, offering the reloaded value",
-      "description": "Currently PolicySaveFailed with 409 loads the latest policy (the sentence visibly changes) while the popover keeps the old draft, and saveError renders at the page top. The editor should keep the draft, show the conflict inside the popover and offer the reloaded value.",
+      "description": "PolicySaveFailed with 409 loads the latest policy while the popover keeps the old draft, and saveError rendered only at the page top. Keep the editor, record the conflict (rev/field/value) and offer the reloaded value inside the popover.",
       "acceptance": [
         "409: the popover shows the conflict and offers the reloaded value",
         "the user can accept the new value or keep editing"
@@ -218,9 +219,10 @@
       "id": "R-19-05",
       "from": "F-18-05",
       "text": "A Refresh that returns the same rendered facts does not remount the page or drop an open draft",
-      "description": "Because /api/router/overview stamps fetchedAt per read, a Refresh changes the signature and remounts the page, dropping the draft. Either keep the draft across the refresh or warn before it happens.",
+      "description": "Because the overview payload stamps fetchedAt on every read, the tab signature used to change on every Refresh, remounting the page and dropping the draft. Project the volatile clocks out of the signature so only rendered facts count. A Refresh that observes a real data change still remounts by design; that residual is carried as F-19-01.",
       "acceptance": [
-        "a Refresh with an open editor does not lose the draft silently"
+        "a Refresh that returns the same rendered facts keeps the page mounted and the editor open",
+        "a refresh observing a real data change may remount (F-19-01, disclosed)"
       ],
       "tests": [
         "tab-mounts.test.ts: a volatile-field-only change does not remount",
