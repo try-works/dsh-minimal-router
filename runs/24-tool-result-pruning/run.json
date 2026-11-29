@@ -154,6 +154,25 @@
       "reviews": [
         "pending"
       ]
+    },
+    {
+      "id": "R-24-07",
+      "text": "The composition of the inherited head is measured, and the reducible parts are addressed where they live",
+      "status": "uncovered",
+      "acceptance": [
+        "the ~33,185-token shared head is broken down by component (base instructions, tool declarations, skills catalogue, memory blocks, per-agent text) with measured token counts",
+        "each component is marked reducible or fixed, with the mechanism named (a slimmer subagent preset, skills on demand, a memory block left out)",
+        "at least the largest reducible component has a measured before/after on one real spawn"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
     }
   ],
   "stages": {
@@ -264,7 +283,9 @@
   "analysis": [
     "Measured on 2026-11-29: four subagents carried prompts of 102,869 / 109,596 / 123,732 / 131,606 tokens, of which exactly 33,185 was the shared head (system prompt plus tool declarations). The rest is content a child carries into its first request.",
     "oMLX prefill throughput is roughly 300-400 tok/s on this machine, so 100k tokens costs minutes before the first generated token; the earlier context experiments measured 3,753 -> 1,276 tok/s as prompts grow, so the cost is superlinear at the top end.",
-    "The approved Context page copy (Erik, 2026-11-29): 'Compact sessions above this size before spawning subagent.' with a COMPACTION HISTORY card counting 'contexts pruned for new subagents'."
+    "The approved Context page copy (Erik, 2026-11-29): 'Compact sessions above this size before spawning subagent.' with a COMPACTION HISTORY card counting 'contexts pruned for new subagents'.",
+    "The 33,185-token head is NOT inherited conversation history: it is the same for four different subagents, so it is the child's system prompt - base instructions plus the full tool catalogue, the skills catalogue, and the per-agent memory/context blocks. Compaction modes cannot touch it; only a different subagent composition can.",
+    "Erik's question 2026-11-29: 'do we have to give the subagent the full 33k head?' The answer is no in principle - the levers are the subagent preset's tool set, whether the skills catalogue is injected, and which memory blocks are included - but none of it is measured yet, so the decomposition is R-24-07's first job."
   ],
   "evidence": [],
   "reviews": [],
@@ -272,7 +293,7 @@
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — measure one real spawn; then implement reference mode first, with the mode field in the policy",
+  "nextAction": "S2A — measure one real spawn (R-24-01) and decompose the head (R-24-07) before choosing what to cut",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"
