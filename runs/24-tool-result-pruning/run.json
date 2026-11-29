@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-29T23:18:28.620Z",
+  "updated": "2026-11-29T23:26:39.109Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -382,7 +382,13 @@
     "SUMMARISE PRESERVES ALL OF THEM. One summarise pass over the full 96,916-token payload (finish=stop, 85.2 s wall, 1,094-char summary) kept 12 of 12 identifiers in the summary, and extracting from that summary (423 prompt tokens) returned all 12 correctly. That is a 229x prompt reduction (96,916 -> 423) with no identifier loss.",
     "COST SHAPE OF SUMMARISE: it pays one full prefill (~58 s at 96,916 tokens) plus ~27 s of generation, then every later turn costs ~423 tokens instead of ~96,900. It breaks even on the second use; for a result cited once, reference mode (path + line) is cheaper than summarising.",
     "BASELINE ARM IS UNRELIABLE AT THIS SIZE: the full-payload arm hit finish=length at max_tokens 2,400 (all budget spent on reasoning_content) and produced no content, so 'what would the model have answered from 97k' is unmeasured. Two attempts at 1,600 and 2,400 both failed this way; a baseline needs either a much larger budget or a smaller payload. Recorded rather than papered over.",
-    "IMPLICATION FOR THE MODE SET: the order in docs/CONTEXT-BUDGET.md puts head/tail before summarise. This measurement says that for large identifier-bearing results the safe default is reference (no copy) or summarise (identifier-preserving instruction), and head/tail should be reserved for prose where the head and the tail are the informative parts. That is a recommendation for Erik, not a decision I can make alone."
+    "IMPLICATION FOR THE MODE SET: the order in docs/CONTEXT-BUDGET.md puts head/tail before summarise. This measurement says that for large identifier-bearing results the safe default is reference (no copy) or summarise (identifier-preserving instruction), and head/tail should be reserved for prose where the head and the tail are the informative parts. That is a recommendation for Erik, not a decision I can make alone.",
+    "RE-RUN WITHOUT A COMPLETION CAP 2026-11-30 (Erik: the reasoning budget should never have been set - my earlier arms passed max_tokens 1600/2400, which capped reasoning_content as well as content and truncated every answer). Passing no max_tokens at all, same payload and question:",
+    "SUMMARISE IS CLEAN AND FAST UNCAPPED: 96,916 prompt tokens -> 545 completion tokens (175 reasoning), finish=stop, 33.6 s wall, and the 1,094-char summary contains all 12 identifiers; extracting from that summary (423 prompt tokens -> 94 completion, 6.2 s) returned all 12 correctly. Same 229x prompt reduction as before, now without any truncation.",
+    "HEAD/TAIL STILL LOSES EVERYTHING: 6,150 prompt tokens -> 262 completion, finish=stop, answer NONE, 0 of 12. Uncapping did not rescue the arm - the identifiers were simply not in the kept text (24,026 of 382,497 chars, all keys in the trimmed middle).",
+    "DIRECT READ AT ~97k EXCEEDS THE MEASUREMENT WINDOW: even uncapped, the full-payload arm ran 300 s (my own safety abort) with no usage returned, so I cannot say whether it would have finished. What is measured is prefill at 96.9k = 56.97 s in the earlier arm; the remaining >4 minutes was generation/reasoning. A single-read arm at this size is not usable inside a 5-minute turn budget regardless of the cap.",
+    "CACHE CONFOUND RECORDED: the summarise arm's prefill reported 880 ms for 96,916 tokens because it reused the prefix the aborted direct arm had just prefilled (deterministic payload, same seed). That is the cache law again - and a caution that arms must be run in a randomised or cache-cleared order when prefill is the metric.",
+    "CORRECTION TO E-24-02: the earlier note blamed the truncated arms on Inkling's reasoning model needing a bigger budget. The honest statement is that the caller capped the completion, which is a measurement error on my side, now fixed by passing no max_tokens. The successful arms show the model stops on its own when the question is answerable from its context."
   ],
   "evidence": [
     {
@@ -417,6 +423,12 @@
       "kind": "measurement",
       "by": "lead",
       "value": "runs/24-tool-result-pruning/evidence/ctx-experiment-v4.json - three arms over a 382k-char payload with 12 evenly spaced identifiers: head/tail (24,026 chars kept) recalled 0/12 at 6,150 prompt tokens; summarise (1,094-char summary from the full 96,916-token read) retained 12/12 and extraction from it returned 12/12 at 423 tokens; the full-payload arm produced no content because reasoning consumed the 2,400-token budget."
+    },
+    {
+      "id": "E-24-04",
+      "kind": "measurement",
+      "by": "lead",
+      "value": "runs/24-tool-result-pruning/evidence/ctx-experiment-v5.json - the same three arms with no max_tokens: summarise 96,916 -> 545 tokens in 33.6 s with 12/12 identifiers retained, extraction from the summary 423 -> 94 tokens in 6.2 s returning 12/12; head/tail 6,150 tokens answered NONE (0/12); the direct ~97k arm was aborted at 300 s with no usage, so it is unmeasured beyond its 56.97 s prefill."
     }
   ],
   "reviews": [],
@@ -431,7 +443,7 @@
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — Erik's call on the mode order (reference/summarise before head-trim), then specify the tokens-per-tool-result instrumentation",
+  "nextAction": "S2A — Erik's call on the mode order; the plugin arms still need the pruning plugin to exist",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"

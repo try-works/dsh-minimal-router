@@ -1,0 +1,67 @@
+{
+ "noMaxTokens": true,
+ "payloadChars": 382497,
+ "reducedChars": 24026,
+ "A_full": {
+  "label": "A-full",
+  "wallMs": 300004,
+  "finish": null,
+  "promptTokens": null,
+  "completionTokens": null,
+  "reasoningTokens": null,
+  "prefillMs": null,
+  "content": "",
+  "reasoningChars": 0,
+  "found": 0
+ },
+ "B_headTail": {
+  "label": "B-headTail",
+  "wallMs": 18181,
+  "finish": "stop",
+  "promptTokens": 6150,
+  "completionTokens": 262,
+  "reasoningTokens": 255,
+  "prefillMs": 1200,
+  "content": "NONE",
+  "reasoningChars": 888,
+  "found": 0
+ },
+ "S_summarise": {
+  "label": "S-summarise",
+  "wallMs": 33575,
+  "finish": "stop",
+  "promptTokens": 96916,
+  "completionTokens": 545,
+  "reasoningTokens": 175,
+  "prefillMs": 880,
+  "content": "The tool output is a single long stream of space-separated NATO-alphabet words (e.g., \"india\", \"oscar\", \"sierra\", \"mike\", \"quebec\", \"golf\", \"charlie\", \"yankee\", \"whiskey\", \"alpha\", \"kilo\", \"echo\", \"uniform\", \"sierra\", \"charlie\", \"romeo\", \"juliet\", \"victor\", \"zulu\", \"foxtrot\", \"lima\", \"bravo\", \"papa\"",
+  "reasoningChars": 658,
+  "keysInSummary": 12
+ },
+ "C_fromSummary": {
+  "label": "C-fromSummary",
+  "wallMs": 6165,
+  "finish": "stop",
+  "promptTokens": 423,
+  "completionTokens": 94,
+  "reasoningTokens": 53,
+  "prefillMs": 1350,
+  "content": "KEY01, KEY02, KEY03, KEY04, KEY05, KEY06, KEY07, KEY08, KEY09, KEY10, KEY11, KEY12",
+  "reasoningChars": 246,
+  "found": 12
+ },
+ "keys": [
+  "KEY01",
+  "KEY02",
+  "KEY03",
+  "KEY04",
+  "KEY05",
+  "KEY06",
+  "KEY07",
+  "KEY08",
+  "KEY09",
+  "KEY10",
+  "KEY11",
+  "KEY12"
+ ]
+}
