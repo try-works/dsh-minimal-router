@@ -440,8 +440,46 @@
       "value": "Round 2 gates: scripts/run-state.mjs runs/27-one-page-skeleton/run.json -> valid; scripts/paper-sync.mjs check -> 'paper matches run.json (8 nodes)'. Verified against HEAD 8ad6caa with the behavioural repair at 91618e7."
     }
   ],
-  "reviews": [],
-  "reviewRegister": [],
+  "reviews": [
+    {
+      "reviewer": "pending — rev27 running",
+      "scope": "code + guards + verification + scope",
+      "verdict": "pending",
+      "date": "2026-11-30",
+      "commit": "878a744"
+    }
+  ],
+  "reviewRegister": [
+    {
+      "id": "REV-27-01",
+      "reviewer": "ver27",
+      "role": "verifier",
+      "verdict": "pass-with-findings",
+      "commit": "8326f4a",
+      "findings": [
+        "F-V27-01 Engine footer overflows its frame at 390 (409 vs 390)",
+        "F-V27-02 the new guards are not in the package.json test list (329 vs 344)",
+        "F-V27-03 verify-ui cannot show a rail: invalid seed rows, report written before the 390 pass, no MCP session header"
+      ],
+      "repairs": [
+        "footer wrap/ellipsis in PageFrameCss with a guard",
+        "test script now discovers every file (345 tests)",
+        "harness seeds real rows, measures the rail, fails on empty states, writes the report last"
+      ]
+    },
+    {
+      "id": "REV-27-02",
+      "reviewer": "ver27",
+      "role": "verifier",
+      "verdict": "verified",
+      "commit": "878a744",
+      "findings": [
+        "no findings open after round 2",
+        "F-27-03 remains: the harness rail locator matches the hidden Routing rail on a non-active tab"
+      ],
+      "repairs": []
+    }
+  ],
   "stageAudits": [
     {
       "stage": "S3 phase 1",
