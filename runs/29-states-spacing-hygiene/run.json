@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T21:06:41.000Z",
+  "updated": "2026-11-29T21:08:41.918Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -402,7 +402,25 @@
     ]
   },
   "reviews": [],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "REV-29-01",
+      "reviewer": "ver29",
+      "role": "verifier",
+      "verdict": "changes-required",
+      "commit": "6ad3051",
+      "findings": [
+        "BLOCKING F-29-V1: the committed scripts/verify-ui.mjs forced sweep evaluates (()=>document.body.innerText) without calling it, so text is a function and .includes throws - exit 1, no report. A two-character fix makes it PASS, and the suite never runs verify-ui, so 366/366 missed it",
+        "BLOCKING F-29-V2: R-29-02 not implemented - the audit still says 44/44/52px for F-22-05 with no min-height correction",
+        "F-29-V3 medium: no frame invariance - EvidenceStatus hardcodes railless and a placeholder footer, so Routing/Activity lose the split rail and live footer when a state renders",
+        "F-29-V4 low: no Scene test for retryable:false (Reload DSH, no Retry)",
+        "F-29-V5 low: the run record is stale at HEAD"
+      ],
+      "repairs": [
+        "repair round assigned: harness call syntax, F-22-05 doc correction, frame invariance, retryable:false test; lead adds a syntax gate for scripts and reconciles the record"
+      ]
+    }
+  ],
   "stageAudits": [],
   "followUps": [
     {
@@ -417,7 +435,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S6 verified at 95a85c5: changes required - F-29-V1 (committed verify-ui harness crashes), F-29-V2 (R-29-02 F-22-05 doc correction missing), F-29-V3 (frame invariance); repair then S7 review",
+  "nextAction": "S3 repair — F-29-V1..V4, then re-verification",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"
