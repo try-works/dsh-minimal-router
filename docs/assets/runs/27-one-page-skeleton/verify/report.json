@@ -1,0 +1,603 @@
+{
+  "instance": {
+    "port": 52330,
+    "cdpPort": 9390,
+    "dataDir": "/tmp/r27v"
+  },
+  "seededRows": 4,
+  "tabs": {
+    "Overview": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/overview-1440.png",
+      "visibleFrames": 1,
+      "totalFrames": 1,
+      "variant": "railless",
+      "activeTab": "Overview",
+      "paddingLeft": "32px",
+      "paddingRight": "32px",
+      "paddingTop": "32px",
+      "maxWidth": "1180px",
+      "frame": {
+        "left": 280,
+        "right": 1440,
+        "width": 1160,
+        "height": 856
+      },
+      "footer": {
+        "left": 312,
+        "right": 1408,
+        "width": 1096,
+        "height": 52
+      },
+      "footerRight": 1408,
+      "rail": null,
+      "railExists": false,
+      "detail": null,
+      "detailExists": false,
+      "main": null,
+      "pageBody": null,
+      "overflow": {
+        "bodyScrollW": 1440,
+        "bodyClientW": 1440,
+        "docScrollW": 1440,
+        "docClientW": 1440,
+        "innerW": 1440,
+        "overflows": false
+      },
+      "frameOverflow": {
+        "scrollW": 1160,
+        "clientW": 1160,
+        "overflows": false
+      },
+      "text": "LIVE Subagents can use Subagent scope local and remote models ▾ . Main agents can use Main scope remote models only ▾ . The minimum local speed is 30 tps ▾ before falling back to remote. Main model is Main model no model selected ▾ . Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote. 0 100 tps above 30 tps requests stay local — anything slower escalates to remote 30 TPS FLOOR at 30 tps · a longer context lowers the ceiling 0 of 8 local slots used · 3 open at this context 17:04 verify-27:4 remote · deepseek-flash · residency 17:03 verify-27:3 local · qwen3-coder-30b · floor 17:02 verify-27:2 local · qwen3-"
+    },
+    "Models": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/models-1440.png",
+      "visibleFrames": 1,
+      "totalFrames": 2,
+      "variant": "split",
+      "activeTab": "Models",
+      "paddingLeft": "32px",
+      "paddingRight": "32px",
+      "paddingTop": "32px",
+      "maxWidth": "1180px",
+      "frame": {
+        "left": 280,
+        "right": 1440,
+        "width": 1160,
+        "height": 856
+      },
+      "footer": {
+        "left": 312,
+        "right": 1408,
+        "width": 1096,
+        "height": 52
+      },
+      "footerRight": 1408,
+      "rail": null,
+      "railExists": false,
+      "detail": {
+        "left": 1050.66,
+        "right": 1408,
+        "width": 357.34,
+        "height": 436
+      },
+      "detailExists": true,
+      "main": {
+        "left": 312,
+        "right": 1026.66,
+        "width": 714.66,
+        "height": 249
+      },
+      "pageBody": {
+        "rect": {
+          "left": 312,
+          "right": 1408,
+          "width": 1096,
+          "height": 436
+        },
+        "gridTemplateColumns": "714.656px 357.344px",
+        "gap": "24px"
+      },
+      "overflow": {
+        "bodyScrollW": 1440,
+        "bodyClientW": 1440,
+        "docScrollW": 1440,
+        "docClientW": 1440,
+        "innerW": 1440,
+        "overflows": false
+      },
+      "frameOverflow": {
+        "scrollW": 1160,
+        "clientW": 1160,
+        "overflows": false
+      },
+      "text": "Pool 2 of 4 2 remote Memory 34.5 / 225.8 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model State ROLE Tps Kv Ttft Context Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image pinned SUBAGENT · PINNED — — — 1M Qwen3.8-27B-oQ4e-mtp default · subagent · text + image pinned DEFAULT · SUBAGENT — — — 262k deepseek-flash advisory · remote remote ADVISORY · REMOTE — — — — deepseek-v4-pro advisory · remote remote ADVISORY · REMOTE — — — — Selected model Qwen3.8-27B-oQ4e-mtp selected · default State pinned Role default · subagent Throughput — KV cache — Ceiling — Quantization — Context 262k Context window 262k"
+    },
+    "Routing": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/routing-1440.png",
+      "visibleFrames": 1,
+      "totalFrames": 3,
+      "variant": "split",
+      "activeTab": "Routing",
+      "paddingLeft": "32px",
+      "paddingRight": "32px",
+      "paddingTop": "32px",
+      "maxWidth": "1180px",
+      "frame": {
+        "left": 280,
+        "right": 1440,
+        "width": 1160,
+        "height": 1007
+      },
+      "footer": {
+        "left": 312,
+        "right": 1408,
+        "width": 1096,
+        "height": 52
+      },
+      "footerRight": 1408,
+      "rail": {
+        "left": 1050.66,
+        "right": 1408,
+        "width": 357.34,
+        "height": 685
+      },
+      "railExists": true,
+      "detail": null,
+      "detailExists": false,
+      "main": {
+        "left": 312,
+        "right": 1026.66,
+        "width": 714.66,
+        "height": 478
+      },
+      "pageBody": {
+        "rect": {
+          "left": 312,
+          "right": 1408,
+          "width": 1096,
+          "height": 685
+        },
+        "gridTemplateColumns": "714.656px 357.344px",
+        "gap": "24px"
+      },
+      "overflow": {
+        "bodyScrollW": 1440,
+        "bodyClientW": 1440,
+        "docScrollW": 1440,
+        "docClientW": 1440,
+        "innerW": 1440,
+        "overflows": false
+      },
+      "frameOverflow": {
+        "scrollW": 1160,
+        "clientW": 1160,
+        "overflows": false
+      },
+      "text": "Current decision policy r1 · rify274 verify-27:4 Remote · deepseek-flash · 8 tps pool DEFERRED 1 Scope ✓ 2 Residency ✓ 3 Headroom – 4 Floor – 5 Fallback – Decision order 1 Scope which role allows local, remote, or both policy 2 Residency is a model loaded, pinned, or on a TTL adapter 3 Headroom memory and concurrency left adapter 4 Floor predicted tps at or above 30 derived 5 Fallback remote, pin, or queue router Escapes · 2 of 4 · 50% Scope 1 Residency 1 Headroom — Floor 2 Fallback — Ceiling Qwen3.8-27B-oQ4e-mtp · 3 slots Context bands ≤8k — ≤32k 4 decisions ≤128k — ≤256k — >256k — Concurrency ceiling 0 active · limit — 30 tps floor · memory guard 225.8 GB · 34.5 / 225.8 GB used Contract li"
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/activity-1440.png",
+      "visibleFrames": 1,
+      "totalFrames": 4,
+      "variant": "split",
+      "activeTab": "Activity",
+      "paddingLeft": "32px",
+      "paddingRight": "32px",
+      "paddingTop": "32px",
+      "maxWidth": "1180px",
+      "frame": {
+        "left": 280,
+        "right": 1440,
+        "width": 1160,
+        "height": 856
+      },
+      "footer": {
+        "left": 312,
+        "right": 1408,
+        "width": 1096,
+        "height": 52
+      },
+      "footerRight": 1408,
+      "rail": {
+        "left": 1050.66,
+        "right": 1408,
+        "width": 357.34,
+        "height": 159
+      },
+      "railExists": true,
+      "detail": null,
+      "detailExists": false,
+      "main": {
+        "left": 312,
+        "right": 1026.66,
+        "width": 714.66,
+        "height": 281
+      },
+      "pageBody": {
+        "rect": {
+          "left": 312,
+          "right": 1408,
+          "width": 1096,
+          "height": 281
+        },
+        "gridTemplateColumns": "714.656px 357.344px",
+        "gap": "24px"
+      },
+      "overflow": {
+        "bodyScrollW": 1440,
+        "bodyClientW": 1440,
+        "docScrollW": 1440,
+        "docClientW": 1440,
+        "innerW": 1440,
+        "overflows": false
+      },
+      "frameOverflow": {
+        "scrollW": 1160,
+        "clientW": 1160,
+        "overflows": false
+      },
+      "text": "Last 24 h All decisions All gates 4 rows csv Requests 4 last 24 h Ran locally 50% 2 of 4 Remote 50% 2 of 4 Tokens 47k context reported P50 decode — not captured Evictions — not captured Time Request Model Gate Policy Outcome Decision 17:04 verify-27:4 deepseek-flash · gate residency · r1 · rify274 deepseek-flash residency r1 deferred rify274 17:03 verify-27:3 qwen3-coder-30b · gate floor · r1 · rify273 qwen3-coder-30b floor r1 applied rify273 17:02 verify-27:2 qwen3-coder-30b · gate floor · r1 · rify272 qwen3-coder-30b floor r1 applied rify272 17:01 verify-27:1 deepseek-flash · gate scope · r1 · rify271 deepseek-flash scope r1 deferred rify271 4 rows · page 1 of 1 ← Previous Next → page 1 of"
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/engine-1440.png",
+      "visibleFrames": 1,
+      "totalFrames": 5,
+      "variant": "railless",
+      "activeTab": "Engine",
+      "paddingLeft": "32px",
+      "paddingRight": "32px",
+      "paddingTop": "32px",
+      "maxWidth": "1180px",
+      "frame": {
+        "left": 280,
+        "right": 1440,
+        "width": 1160,
+        "height": 856
+      },
+      "footer": {
+        "left": 312,
+        "right": 1408,
+        "width": 1096,
+        "height": 52
+      },
+      "footerRight": 1408,
+      "rail": null,
+      "railExists": false,
+      "detail": null,
+      "detailExists": false,
+      "main": {
+        "left": 312,
+        "right": 1408,
+        "width": 1096,
+        "height": 526
+      },
+      "pageBody": null,
+      "overflow": {
+        "bodyScrollW": 1440,
+        "bodyClientW": 1440,
+        "docScrollW": 1440,
+        "docClientW": 1440,
+        "innerW": 1440,
+        "overflows": false
+      },
+      "frameOverflow": {
+        "scrollW": 1160,
+        "clientW": 1160,
+        "overflows": false
+      },
+      "text": "Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 17:16 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 17:16 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapshot 17:16 · local backend oMLX 0.8.3 read-only · five tabs"
+    }
+  },
+  "mobile": {
+    "Overview": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/overview-390.png",
+      "visibleFrames": 1,
+      "totalFrames": 5,
+      "variant": "railless",
+      "activeTab": "Overview",
+      "paddingLeft": "20px",
+      "paddingRight": "20px",
+      "paddingTop": "20px",
+      "maxWidth": "1180px",
+      "frame": {
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 808
+      },
+      "footer": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 52
+      },
+      "footerRight": 370,
+      "rail": null,
+      "railExists": false,
+      "detail": null,
+      "detailExists": false,
+      "main": null,
+      "pageBody": null,
+      "overflow": {
+        "bodyScrollW": 390,
+        "bodyClientW": 390,
+        "docScrollW": 390,
+        "docClientW": 390,
+        "innerW": 390,
+        "overflows": false
+      },
+      "frameOverflow": {
+        "scrollW": 390,
+        "clientW": 390,
+        "overflows": false
+      },
+      "text": "LIVE Subagents can use Subagent scope local and remote models ▾ . Main agents can use Main scope remote models only ▾ . The minimum local speed is 30 tps ▾ before falling back to remote. Main model is Main model no model selected ▾ . Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote. 0 100 tps above 30 tps requ"
+    },
+    "Models": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/models-390.png",
+      "visibleFrames": 1,
+      "totalFrames": 5,
+      "variant": "split",
+      "activeTab": "Models",
+      "paddingLeft": "20px",
+      "paddingRight": "20px",
+      "paddingTop": "20px",
+      "maxWidth": "1180px",
+      "frame": {
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 1164
+      },
+      "footer": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 52
+      },
+      "footerRight": 370,
+      "rail": null,
+      "railExists": false,
+      "detail": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 436
+      },
+      "detailExists": true,
+      "main": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 289
+      },
+      "pageBody": {
+        "rect": {
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 741
+        },
+        "gridTemplateColumns": "350px",
+        "gap": "16px"
+      },
+      "overflow": {
+        "bodyScrollW": 390,
+        "bodyClientW": 390,
+        "docScrollW": 390,
+        "docClientW": 390,
+        "innerW": 390,
+        "overflows": false
+      },
+      "frameOverflow": {
+        "scrollW": 390,
+        "clientW": 390,
+        "overflows": false
+      },
+      "text": "Pool 2 of 4 2 remote Memory 34.5 / 225.8 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image · tps — · KV — · 1M pinned Qwen3.8-27B-oQ4e-mtp default · subagent · text + image · tps — · KV — · 262k pinned deepseek-flash advisory · remote · no local metrics "
+    },
+    "Routing": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/routing-390.png",
+      "visibleFrames": 1,
+      "totalFrames": 5,
+      "variant": "split",
+      "activeTab": "Routing",
+      "paddingLeft": "20px",
+      "paddingRight": "20px",
+      "paddingTop": "20px",
+      "maxWidth": "1180px",
+      "frame": {
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 1548
+      },
+      "footer": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 52
+      },
+      "footerRight": 370,
+      "rail": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 699
+      },
+      "railExists": true,
+      "detail": null,
+      "detailExists": false,
+      "main": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 518
+      },
+      "pageBody": {
+        "rect": {
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 1233
+        },
+        "gridTemplateColumns": "350px",
+        "gap": "16px"
+      },
+      "overflow": {
+        "bodyScrollW": 390,
+        "bodyClientW": 390,
+        "docScrollW": 390,
+        "docClientW": 390,
+        "innerW": 390,
+        "overflows": false
+      },
+      "frameOverflow": {
+        "scrollW": 390,
+        "clientW": 390,
+        "overflows": false
+      },
+      "text": "Current decision policy r1 · rify274 verify-27:4 Remote · deepseek-flash · 8 tps pool DEFERRED 1 Scope ✓ 2 Residency ✓ 3 Headroom – 4 Floor – 5 Fallback – Decision order 1 Scope which role allows local, remote, or both policy 2 Residency is a model loaded, pinned, or on a TTL adapter 3 Headroom memory and concurrency left adapter 4 Floor predicted tps at or above 30 derived 5 Fallback remote, pin,"
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/activity-390.png",
+      "visibleFrames": 1,
+      "totalFrames": 5,
+      "variant": "split",
+      "activeTab": "Activity",
+      "paddingLeft": "20px",
+      "paddingRight": "20px",
+      "paddingTop": "20px",
+      "maxWidth": "1180px",
+      "frame": {
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 953
+      },
+      "footer": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 52
+      },
+      "footerRight": 370,
+      "rail": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 155
+      },
+      "railExists": true,
+      "detail": null,
+      "detailExists": false,
+      "main": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 268
+      },
+      "pageBody": {
+        "rect": {
+          "left": 20,
+          "right": 370,
+          "width": 350,
+          "height": 439
+        },
+        "gridTemplateColumns": "350px",
+        "gap": "16px"
+      },
+      "overflow": {
+        "bodyScrollW": 390,
+        "bodyClientW": 390,
+        "docScrollW": 390,
+        "docClientW": 390,
+        "innerW": 390,
+        "overflows": false
+      },
+      "frameOverflow": {
+        "scrollW": 390,
+        "clientW": 390,
+        "overflows": false
+      },
+      "text": "Last 24 h All decisions All gates 4 rows csv Requests 4 last 24 h Ran locally 50% 2 of 4 Remote 50% 2 of 4 Tokens 47k context reported P50 decode — not captured Evictions — not captured 17:04 verify-27:4 deepseek-flash · gate residency · r1 · rify274 deferred 17:03 verify-27:3 qwen3-coder-30b · gate floor · r1 · rify273 applied 17:02 verify-27:2 qwen3-coder-30b · gate floor · r1 · rify272 applied "
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/engine-390.png",
+      "visibleFrames": 1,
+      "totalFrames": 5,
+      "variant": "railless",
+      "activeTab": "Engine",
+      "paddingLeft": "20px",
+      "paddingRight": "20px",
+      "paddingTop": "20px",
+      "maxWidth": "1180px",
+      "frame": {
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 800
+      },
+      "footer": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 52
+      },
+      "footerRight": 370,
+      "rail": null,
+      "railExists": false,
+      "detail": null,
+      "detailExists": false,
+      "main": {
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 602
+      },
+      "pageBody": null,
+      "overflow": {
+        "bodyScrollW": 390,
+        "bodyClientW": 390,
+        "docScrollW": 390,
+        "docClientW": 390,
+        "innerW": 390,
+        "overflows": false
+      },
+      "frameOverflow": {
+        "scrollW": 409,
+        "clientW": 390,
+        "overflows": true
+      },
+      "text": "Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 17:16 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 17:16 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapsho"
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "report": {},
+  "devtoolsFlag": "1",
+  "probes": {
+    "activityProbe": {
+      "status": 200,
+      "rows": 4,
+      "kpis": null
+    },
+    "routingProbe": {
+      "status": 200,
+      "total": 4,
+      "current": "verify-27-4",
+      "policyRev": 1
+    }
+  }
+}

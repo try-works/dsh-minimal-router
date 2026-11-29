@@ -1,0 +1,341 @@
+{
+  "session": "mx23n6qb-k1",
+  "instance": 0,
+  "at0": 3,
+  "editor0": null,
+  "updateSeq": 4,
+  "at1": 10,
+  "editor1": {
+    "key": "floorTps",
+    "draft": "50"
+  },
+  "instances": [
+    {
+      "instance": 0,
+      "path": "/Overview",
+      "component": "Overview",
+      "mounted": 2
+    },
+    {
+      "instance": 1,
+      "path": "/Overview/PageFrame[]",
+      "component": "PageFrame",
+      "mounted": 3
+    }
+  ],
+  "sessions": [
+    {
+      "session": "mx23f0hs-k5",
+      "app": "ModelsPage",
+      "host": "browser",
+      "connected": false,
+      "controllable": false,
+      "instances": 2,
+      "entries": 3,
+      "first": 1,
+      "last": 3
+    },
+    {
+      "session": "mx23f2k5-k9",
+      "app": "RoutingPage",
+      "host": "browser",
+      "connected": false,
+      "controllable": false,
+      "instances": 2,
+      "entries": 3,
+      "first": 1,
+      "last": 3
+    },
+    {
+      "session": "mx23f4lu-kd",
+      "app": "ActivityPage",
+      "host": "browser",
+      "connected": false,
+      "controllable": false,
+      "instances": 2,
+      "entries": 3,
+      "first": 1,
+      "last": 3
+    },
+    {
+      "session": "mx23f6nf-kh",
+      "app": "EnginePage",
+      "host": "browser",
+      "connected": false,
+      "controllable": false,
+      "instances": 2,
+      "entries": 3,
+      "first": 1,
+      "last": 3
+    },
+    {
+      "session": "mx23mg5p-k1",
+      "app": "Overview",
+      "host": "browser",
+      "connected": false,
+      "controllable": false,
+      "instances": 2,
+      "entries": 10,
+      "first": 1,
+      "last": 10
+    },
+    {
+      "session": "mx23n6qb-k1",
+      "app": "Overview",
+      "host": "browser",
+      "connected": true,
+      "controllable": true,
+      "instances": 2,
+      "entries": 3,
+      "first": 1,
+      "last": 3
+    }
+  ],
+  "dispatch": {
+    "outcomes": [
+      {
+        "_tag": "Updated",
+        "seq": 4
+      }
+    ],
+    "applied": 1,
+    "of": 1
+  },
+  "wait": {
+    "settled": true,
+    "last": 10
+  },
+  "diff": {
+    "instance": 0,
+    "path": "/Overview",
+    "from": 3,
+    "to": 4,
+    "changes": [
+      {
+        "kind": "changed",
+        "path": [
+          "editor"
+        ],
+        "before": null,
+        "after": {
+          "key": "floorTps",
+          "draft": "50"
+        }
+      }
+    ]
+  },
+  "updateEntry": {
+    "_tag": "Update",
+    "seq": 4,
+    "at": 1795972483212,
+    "session": "mx23n6qb-k1",
+    "path": "/Overview",
+    "instance": 0,
+    "component": "Overview",
+    "source": {
+      "_tag": "Dispatch"
+    },
+    "message": {
+      "_tag": "OpenEditor",
+      "key": "floorTps",
+      "value": "50"
+    },
+    "props": {
+      "initialPolicy": {
+        "subagentScope": "localAndRemote",
+        "mainScope": "remoteOnly",
+        "floorTps": 30,
+        "mainModel": null,
+        "advisoryModel": null,
+        "rev": 1
+      },
+      "overview": {
+        "headroom": {
+          "used": 0,
+          "atFloor": 3,
+          "engineMax": 8
+        },
+        "recent": [
+          {
+            "at": "2026-11-29T17:04:21.102Z",
+            "requestId": "verify-27:4",
+            "decision": "remote",
+            "gate": "residency",
+            "model": "deepseek-flash"
+          },
+          {
+            "at": "2026-11-29T17:03:21.102Z",
+            "requestId": "verify-27:3",
+            "decision": "local",
+            "gate": "floor",
+            "model": "qwen3-coder-30b"
+          },
+          {
+            "at": "2026-11-29T17:02:21.102Z",
+            "requestId": "verify-27:2",
+            "decision": "local",
+            "gate": "floor",
+            "model": "qwen3-coder-30b"
+          },
+          {
+            "at": "2026-11-29T17:01:21.102Z",
+            "requestId": "verify-27:1",
+            "decision": "remote",
+            "gate": "scope",
+            "model": "deepseek-flash"
+          }
+        ],
+        "staleAt": "2026-11-29T17:14:49.720Z",
+        "fetchedAt": "2026-11-29T17:14:40.182Z"
+      },
+      "models": [
+        {
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "label": "DeepSeek-V4.1-Flash"
+        },
+        {
+          "provider": "deepseek-official",
+          "model": "deepseek-v4-pro",
+          "label": "DeepSeek-V4-Pro"
+        }
+      ],
+      "policyError": null
+    },
+    "model": {
+      "policy": {
+        "subagentScope": "localAndRemote",
+        "mainScope": "remoteOnly",
+        "floorTps": 30,
+        "mainModel": null,
+        "advisoryModel": null,
+        "rev": 1
+      },
+      "overview": {
+        "headroom": {
+          "used": 0,
+          "atFloor": 3,
+          "engineMax": 8
+        },
+        "recent": [
+          {
+            "at": "2026-11-29T17:04:21.102Z",
+            "requestId": "verify-27:4",
+            "decision": "remote",
+            "gate": "residency",
+            "model": "deepseek-flash"
+          },
+          {
+            "at": "2026-11-29T17:03:21.102Z",
+            "requestId": "verify-27:3",
+            "decision": "local",
+            "gate": "floor",
+            "model": "qwen3-coder-30b"
+          },
+          {
+            "at": "2026-11-29T17:02:21.102Z",
+            "requestId": "verify-27:2",
+            "decision": "local",
+            "gate": "floor",
+            "model": "qwen3-coder-30b"
+          },
+          {
+            "at": "2026-11-29T17:01:21.102Z",
+            "requestId": "verify-27:1",
+            "decision": "remote",
+            "gate": "scope",
+            "model": "deepseek-flash"
+          }
+        ],
+        "staleAt": "2026-11-29T17:14:49.720Z",
+        "fetchedAt": "2026-11-29T17:14:40.182Z"
+      },
+      "models": [
+        {
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "label": "DeepSeek-V4.1-Flash"
+        },
+        {
+          "provider": "deepseek-official",
+          "model": "deepseek-v4-pro",
+          "label": "DeepSeek-V4-Pro"
+        }
+      ],
+      "policyError": null,
+      "editor": {
+        "key": "floorTps",
+        "draft": "50"
+      },
+      "saveError": null,
+      "conflict": null,
+      "pending": false
+    },
+    "commands": [
+      {
+        "_tag": "Effect",
+        "name": "AnnounceEditorState",
+        "group": null,
+        "args": {
+          "open": true
+        }
+      }
+    ],
+    "events": [],
+    "lists": [],
+    "sends": []
+  },
+  "entries": {
+    "total": 5,
+    "rows": [
+      {
+        "seq": 2,
+        "tag": "Mounted",
+        "instance": 0,
+        "path": "/Overview",
+        "label": "Mounted",
+        "causedBy": 1
+      },
+      {
+        "seq": 4,
+        "tag": "Update",
+        "instance": 0,
+        "path": "/Overview",
+        "label": "OpenEditor",
+        "changed": true
+      },
+      {
+        "seq": 8,
+        "tag": "CommandStarted",
+        "instance": 0,
+        "path": "/Overview",
+        "label": "AnnounceEditorState started",
+        "causedBy": 4
+      },
+      {
+        "seq": 9,
+        "tag": "Update",
+        "instance": 0,
+        "path": "/Overview",
+        "label": "EditorStateAnnounced",
+        "changed": false
+      },
+      {
+        "seq": 10,
+        "tag": "CommandEnded",
+        "instance": 0,
+        "path": "/Overview",
+        "label": "AnnounceEditorState ended",
+        "causedBy": 9
+      }
+    ]
+  },
+  "domEditor": {
+    "found": true,
+    "text": [
+      "50"
+    ]
+  },
+  "screenshot": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/overview-editor-1440.png",
+  "at": "2026-11-29T17:14:44.077Z"
+}

@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T17:01:49.343Z",
+  "updated": "2026-11-29T17:18:13.000Z",
   "goal": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -348,6 +348,42 @@
       "kind": "devtools",
       "by": "lead",
       "value": "verify-ui on a fresh instance (port 52316, CDP 9386, DevTools 4774) after phase 3: served client contains the committed bundle at offset 1719725; PASS at 1440 and 390, no horizontal overflow. The 1440 Routing capture shows the frame footer ('snapshot 17:01 · policy r1' / 'read-only · five tabs') inside the frame; the rail is not exercised because that instance has no ledger rows - the verifier must seed rows to see the two-pane split."
+    },
+    {
+      "id": "E-27-07",
+      "kind": "live",
+      "by": "ver27",
+      "value": "Independent instance 52330, dataDir /tmp/r27v, CDP 9390, OMLX unset, 4 schema-valid seeded ledger rows. Proof rows reached the model: GET /api/router/activity 200 with 4 rows, GET /api/router/routing 200 total=4 current=verify-27-4 policyRev=1; the Routing page renders 'Current decision / verify-27:4 / Escapes 2 of 4 50%' and the .router-rail. 1440: computed padding-left 32px on all five tabs, frame width 1160, content/footer right 1408; Routing rail right 1408 (delta 0 vs footer), grid 714.656px/357.344px gap 24 (8/4). 390: padding-left 20px on all five, single-column grid 350px on the split tabs, body scrollWidth==clientWidth==390 everywhere."
+    },
+    {
+      "id": "E-27-08",
+      "kind": "devtools",
+      "by": "ver27",
+      "value": "DevTools session mx23n6qb-k1 instance 0 /Overview on the fresh mount: get_state at=3 editor=null; dispatch OpenEditor {key floorTps, value 50} -> outcomes Updated seq 4, applied 1/1; wait since 3 -> settled last 10; get_state at=10 editor={key floorTps, draft 50}; diff_state seq 4 from 3 -> changed ['editor'] null -> {key,draft}; get_entry seq 4 Update source Dispatch. Visual cross-check overview-editor-1440.png shows the Floor editor at 50 tps. Record devtools.json."
+    },
+    {
+      "id": "E-27-09",
+      "kind": "bundle",
+      "by": "ver27",
+      "value": "grep of packages/plugin/client/index.js: 'width: 340px' 0, 'width: 264px' 0, 'flex: 0 0 328px' 0, 'flex: 0 0 760px' 0, any '328px' 0. scripts/build-client.mjs rewrote 2,313,607 chars with sha256 50e073f4... identical before and after (byte-identical to the committed bundle)."
+    },
+    {
+      "id": "E-27-10",
+      "kind": "tests",
+      "by": "ver27",
+      "value": "tsc -p tsconfig.json 0, tsc -p tsconfig.test.json 0. Suite via package.json: 329 tests 329 pass 0 fail. All 33 test files (3 are not in the script) : 344 tests 344 pass 0 fail. The 3 unlisted files are packages/ui/src/PageFrame.test.ts (2), scripts/bundle-literal.test.mjs (1), scripts/ui-evidence.test.mjs (12) - F-V27-02; all pass when run explicitly."
+    },
+    {
+      "id": "E-27-11",
+      "kind": "gate",
+      "by": "ver27",
+      "value": "scripts/run-state.mjs runs/27-one-page-skeleton/run.json -> valid (S1/S2A/S2B done 1/1, S3 in_progress). scripts/paper-sync.mjs check -> 'paper matches run.json (8 nodes)', exit 0. Verification run against tree d6be7dd."
+    },
+    {
+      "id": "E-27-12",
+      "kind": "verify-finding",
+      "by": "ver27",
+      "value": "F-V27-01: at 390 on Engine the frame footer overflows its own content box. Frame scrollWidth 409 > clientWidth 390; the right .page-frame-footer-text span left 282.8 right 409.3 (frame right 390, content right 370) because both spans are white-space nowrap under justify-content space-between. The shell clips it (body 390/390, no page scroll) but the 'read-only - five tabs' label is cut. record probe-engine-footer.json + engine-footer-390.png. F-V27-03: verify-ui's seed rows omit omlxRequestId/agentId, rejected by host.js validateRow and dropped silently by loadLedgerRows (index.js:368), which is why the attached report shows an empty Routing page; the same report is written before its 390 pass (mobile always {}) and its list_sessions call lacks an MCP session header."
     }
   ],
   "reviews": [],
@@ -417,5 +453,97 @@
     "status": "pending",
     "nodes": 0
   },
-  "closeout": null
+  "closeout": null,
+  "verification": {
+    "report": "runs/27-one-page-skeleton/verification.md",
+    "verifier": "ver27",
+    "verdict": "pass-with-findings",
+    "date": "2026-11-29",
+    "at": "2026-11-29T17:18:13.000Z",
+    "commit": "d6be7dd",
+    "environment": "fresh dsh --profile router-test --no-open --port 52330; DSH_ROUTER_DATA_DIR=/tmp/r27v; CDP 9390 headless Chrome; OMLX_* unset; DevTools 4774 --dispatch (already up); localStorage.routerDevtools=1; 4 seeded ledger rows (schema-valid: omlxRequestId/agentId null)",
+    "measurements": {
+      "1440": {
+        "viewport": "1440x900",
+        "visibleFramesPerTab": 1,
+        "paddingLeft": "32px (identical on Overview, Models, Routing, Activity, Engine)",
+        "frameWidth": 1160,
+        "contentRight": 1408,
+        "footerRight": 1408,
+        "routingRailRight": 1408,
+        "routingRailDeltaVsFooter": 0,
+        "routingRailWidth": 357.34,
+        "routingMainWidth": 714.66,
+        "splitGrid": "714.656px 357.344px gap 24px (8/4 = 2.0)",
+        "modelsDetailRight": 1408,
+        "engineMainWidth": 1096,
+        "bodyOverflow": false
+      },
+      "390": {
+        "viewport": "390x844",
+        "paddingLeft": "20px (identical on all five)",
+        "frameWidth": 390,
+        "splitGrid": "350px (single column)",
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "bodyOverflow": false,
+        "engineFrameScrollWidth": 409,
+        "engineFrameClientWidth": 390,
+        "engineFrameOverflow": true
+      }
+    },
+    "devtools": {
+      "session": "mx23n6qb-k1",
+      "instance": 0,
+      "path": "/Overview",
+      "sequence": "get_state at=3 editor=null -> dispatch OpenEditor floorTps=50 -> Updated seq 4 applied 1/1 -> wait since 3 settled last 10 -> get_state at=10 editor {key floorTps, draft 50} -> diff_state seq 4 from 3 editor changed",
+      "capture": "docs/assets/runs/27-one-page-skeleton/verify/overview-editor-1440.png",
+      "record": "docs/assets/runs/27-one-page-skeleton/verify/devtools.json"
+    },
+    "gates": {
+      "tsc": "0 / 0",
+      "buildClient": "byte-identical (sha256 50e073f4b994f78d2f571161299f4d3ea32298f287e9981633bfa528b7f3be66 before and after, 2,313,607 chars)",
+      "suite": "329/329 via package.json; 344/344 across all 33 test files",
+      "runState": "valid",
+      "paperSync": "paper matches run.json (8 nodes)"
+    },
+    "acceptance": {
+      "allFiveTabsShareFrame1440": "pass",
+      "noContentBoxOverflow1440or390": "pass at body level; strict exception Engine@390 frame footer (F-V27-01)",
+      "verifyUiReportAttached": "pass but weak: report exists; rows rejected and no gutter/rail numbers (F-V27-03)"
+    },
+    "findings": [
+      "F-V27-01 medium: Engine@390 frame footer overflows the content box (frame scrollWidth 409 vs 390, right label ends 409.3); body does not scroll because the shell clips. Fix PageFrameCss footer wrap/shrink.",
+      "F-V27-02 medium: package.json test list omits packages/ui/src/PageFrame.test.ts and scripts/bundle-literal.test.mjs (and scripts/ui-evidence.test.mjs); pnpm test = 329, all files = 344; the R-27-02/R-27-03 guards never run in the suite and E-27-03's 342 matches neither.",
+      "F-V27-03 medium: scripts/verify-ui.mjs seeds invalid ledger rows (omlxRequestId/agentId missing -> host.js validateRow rejects, loadLedgerRows drops silently), writes report.json before its 390 pass (mobile always {}) and calls list_sessions without an MCP session header; its report therefore cannot show the rail."
+    ],
+    "captures": [
+      "docs/assets/runs/27-one-page-skeleton/verify/overview-1440.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/models-1440.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/routing-1440.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/activity-1440.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/engine-1440.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/routing-footer-1440.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/overview-editor-1440.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/overview-390.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/models-390.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/routing-390.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/activity-390.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/engine-390.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/routing-footer-390.png",
+      "docs/assets/runs/27-one-page-skeleton/verify/engine-footer-390.png"
+    ],
+    "records": [
+      "docs/assets/runs/27-one-page-skeleton/verify/report.json",
+      "docs/assets/runs/27-one-page-skeleton/verify/probe.json",
+      "docs/assets/runs/27-one-page-skeleton/verify/probe-engine-footer.json",
+      "docs/assets/runs/27-one-page-skeleton/verify/devtools.json"
+    ],
+    "limits": [
+      "Below-the-fold footer captured via scrollIntoView on the shell's inner scroller; no single full-page image.",
+      "Dispatch used OpenEditor (opens the editor) and did not POST a policy write; policy write is outside this run's acceptance.",
+      "390 content-box overflow is clipped by the DSH shell; not tested on a real device or other shell chrome.",
+      "Headless Chrome only."
+    ]
+  }
 }

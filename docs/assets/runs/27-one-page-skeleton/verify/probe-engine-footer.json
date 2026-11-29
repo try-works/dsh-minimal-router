@@ -1,0 +1,21 @@
+{
+  "rects": {
+    "frameRight": 390,
+    "contentRight": 370,
+    "frameScrollW": 409,
+    "frameClientW": 390,
+    "spans": [
+      {
+        "text": "snapshot 17:16 · local backend oMLX 0.8.3",
+        "left": 20,
+        "right": 266.8
+      },
+      {
+        "text": "read-only · five tabs",
+        "left": 282.8,
+        "right": 409.3
+      }
+    ]
+  },
+  "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/engine-footer-390.png"
+}

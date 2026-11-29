@@ -1,0 +1,77 @@
+{
+  "engine390": {
+    "frame": {
+      "left": 0,
+      "right": 390,
+      "width": 390
+    },
+    "paddingLeft": "20px",
+    "paddingRight": "20px",
+    "contentLeft": 20,
+    "contentRight": 370,
+    "frameScrollW": 409,
+    "frameClientW": 390,
+    "offenders": [
+      {
+        "tag": "STYLE",
+        "cls": "",
+        "left": 0,
+        "right": 0,
+        "width": 0,
+        "scrollW": 0,
+        "clientW": 0
+      },
+      {
+        "tag": "STYLE",
+        "cls": "",
+        "left": 0,
+        "right": 0,
+        "width": 0,
+        "scrollW": 0,
+        "clientW": 0
+      },
+      {
+        "tag": "SPAN",
+        "cls": "page-frame-footer-text",
+        "left": 282.8,
+        "right": 409.3,
+        "width": 126.4,
+        "scrollW": 126,
+        "clientW": 126
+      }
+    ],
+    "text": "Adapter\nCURRENT · oMLX 0.8.3\noMLX · current\nmtplx · later\nmlx- erve · later\n\noMLX 0.8.3 · admin API · local backend · future adapter  are aria-di abled\n\nadmin API 200 · 2 of 2 model  · la t te t 17:08"
+  },
+  "routingFooter": true,
+  "routingFooterRects": {
+    "footerRight": 1408,
+    "railRight": 1408,
+    "delta": 0,
+    "contentRight": 1408,
+    "footerVisible": true,
+    "scrollContainers": [
+      {
+        "tag": "DIV",
+        "cls": "PIRFFq_centerCol",
+        "scrollTop": 131
+      }
+    ]
+  },
+  "routingFooter1440": {
+    "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/routing-footer-1440.png",
+    "w": 1440,
+    "h": 900
+  },
+  "routingFooter390Rects": {
+    "footerRight": 370,
+    "railRight": 370,
+    "delta": 0,
+    "grid": "350px",
+    "footerVisible": true
+  },
+  "routingFooter390": {
+    "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/routing-footer-390.png",
+    "w": 390,
+    "h": 844
+  }
+}
