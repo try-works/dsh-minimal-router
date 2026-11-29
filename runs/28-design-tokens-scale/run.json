@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-29T18:15:51.228Z",
+  "updated": "2026-11-29T18:47:07.553Z",
   "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -38,7 +38,7 @@
     {
       "id": "R-28-01",
       "text": "One type scale with a documented minimum and a named exception list",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "the six canonical steps are the named scale in the token file",
         "dense-role exceptions are named with their role in the same file, not scattered",
@@ -46,10 +46,13 @@
         "a live computed-style table at 1440 and 390 lists the distinct sizes per tab"
       ],
       "implementation": [
-        "pending — S3"
+        "tokens.ts: six canonical steps (30/20/19/14/13/12) plus eight named roles (kpi 18, detail 17, table-name 12.5, caption 10.5, mono-meta 10, mono-sub 9.5, mono-fine 9, ceiling 22), 28 declarations in total",
+        "all raw font-size and line-height values in the four CSS sources replaced; the responsive 17/24 sentence and the unitless chevron lineHeight are documented exceptions"
       ],
       "tests": [
-        "pending — S2B"
+        "tokens.test.ts: the four CSS sources carry no raw font-size outside the named type scale",
+        "tokens.test.ts: the four CSS sources carry no raw line-height outside the named type scale",
+        "tokens.test.ts: tokens.ts names the six canonical type steps"
       ],
       "reviews": [
         "pending"
@@ -67,7 +70,7 @@
     {
       "id": "R-28-02",
       "text": "Radii come from the six canonical roles and are actually wired",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "every radius resolves to one of chip/input/card/popover/frame-modal/pill",
         "zero raw border-radius px values remain in the four CSS sources",
@@ -268,10 +271,37 @@
     },
     "LEAD AUDIT 2026-11-30: the analysis is right on the four points that matter. (a) tokens.ts ALREADY ships --radius-chip/button/card/popover/large and --font-*, but zero var(--radius-*) references exist - the work is wiring, not defining. (b) Canonical contradicts itself on type: the six-token table (min 12px, section 2:32-43) versus the 'correct applied sizes' list (9.5/10/10.5/12.5px, section 2:45-56). (c) F-22-13 overstated the grey drift: only #F0F0EE->#F0F0F0 is a 2-step blue drift; canonical has three distinct border roles, so 'one hairline' means one value per role. (d) R-28-02's 'control/card/pill' wording was my scaffold shorthand and does not match canonical's six radius roles."
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-28-01",
+      "kind": "source",
+      "by": "lead",
+      "value": "No raw px font-size remains in the four CSS sources (grep for font-size/fontSize/font: with a px value returns nothing); tokens.ts carries 28 --type-* declarations; suite 355/355, 0 fail."
+    },
+    {
+      "id": "E-28-02",
+      "kind": "devtools",
+      "by": "lead",
+      "value": "verify-ui on a fresh instance (port 52320, CDP 9392, DevTools 4774): served client contains the committed bundle at offset 1722997; PASS. With the harness's seeded ledger rows the Routing page renders the real two-pane surface - Current decision, Decision order rows 1-5, Escapes 3 of 5 60%, and the rail with Ceiling / Context bands / Concurrency ceiling / Contract limits / Pinned - and the rail's right edge aligns with the frame at 1440."
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
-  "stageAudits": [],
+  "stageAudits": [
+    {
+      "stage": "S3 P1-P3",
+      "auditor": "lead",
+      "verdict": "accepted-pending-verification",
+      "commit": "44a1b17",
+      "findings": [
+        "P1/P2 verified by grep and by the bundle: no raw radius or hairline literal survives in the four sources, --disabled #D6D6D3 and --radius-round are in the shipped bundle",
+        "P3 maps 18 distinct sizes onto 14 named roles with a CLOSED set guard (no ranges), and the two deliberate exceptions (the responsive 17/24 sentence, the unitless lineHeight 1 on chevron glyphs) are documented rather than smuggled",
+        "the line-height normalisation is a real visual change in dense spots (scope chip and tab labels 16->18, close/gear glyphs 14->20, gate-source 12->16, empty-title 15/22->14/20) - the verifier must measure exactly those elements, not just the aggregate set",
+        "letter-spacing is untouched as DEC-28-07 requires"
+      ],
+      "repairs": []
+    }
+  ],
   "followUps": [
     {
       "id": "F-28-01",
@@ -280,7 +310,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S3 P1/P2 — hairlines and radii wiring (colour/radius only), then the type scale",
+  "nextAction": "S6 — independent verification with the computed-style table at 1440 and 390",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
     "card": "VGX-0"
