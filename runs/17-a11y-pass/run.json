@@ -3,7 +3,7 @@
   "title": "Accessibility pass: focus language, targets, semantics and dismissal",
   "version": 1,
   "specVersion": 2,
-  "status": "review",
+  "status": "done",
   "task": "T-024",
   "paper": {
     "pageId": "p-S-0",
@@ -16,7 +16,7 @@
       "RT6": "ROV-0",
       "RT8": "RQS-0"
     },
-    "t1Column": "review",
+    "t1Column": "done",
     "t1Card": "RRJ-0"
   },
   "goal": "Close Run 11's task E: one focus language, every target at least 24x24, real semantics on the pager, the bars and the segments, Escape and outside-click dismissal for the chip editor, all verified live at 1440 and 390 and through a DevTools session.",
@@ -315,18 +315,18 @@
       "todos": [
         {
           "id": "S6-1",
-          "text": "Verifier round 1 FAILED three requirements; repairs re-verified PASS at 413f49e",
+          "text": "run17-verifier: round 1 FAILED three requirements, rounds 2-5 PASS (final d5585ed)",
           "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
-          "text": "reviewer APPROVE at fdbfa72, verifier round 3 PASS; Erik approval pending",
-          "status": "in_progress"
+          "text": "run17-reviewer APPROVE, Erik approved 2026-11-29",
+          "status": "done"
         }
       ]
     }
@@ -337,7 +337,7 @@
   "runLabel": "17 — 17-a11y-pass",
   "started": "started 2026-11-29 — Ready",
   "updatedLabel": "updated 2026-11-29 — created from Run 11 task E",
-  "nextAction": "Reviewer sign-off on d5585ed, then Erik approval",
+  "nextAction": "Closed",
   "links": "p-5-0 T1 · p-S-0 · runs/11-frontend-audit/FINDINGS.md · runs/17-a11y-pass/run.json",
   "checkpoints": {
     "runStart": true,
@@ -425,7 +425,34 @@
       ]
     }
   ],
-  "closeout": null,
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29",
+    "commits": [
+      "e43842b",
+      "a98e833",
+      "413f49e",
+      "6093a93",
+      "fdbfa72",
+      "831b9eb",
+      "a569beb",
+      "ddcc50d",
+      "d5585ed",
+      "b19270b",
+      "712c643"
+    ],
+    "receipt": "T-024 closed Done 2026-11-29 by Erik approval. Run 11's task E is closed with measurements: one focus language (a single grouped rule; the verifier measured one outline across 32 focused controls on five tabs where three languages existed before), every rendered control at least 24x24 with data on every tab at 1440 and 390, real semantics for tabs/bars/pager and honest non-interactive engine chips, Escape and outside-click dismissal for the chip editor with focus returned to the opening chip on the keyboard path only (so the restore never steals focus), and the accessibility contract written into docs/DSH-UI.md. Five verifier rounds: round 1 failed three requirements, rounds 2-5 passed after repairs; the reviewer first returned REVISE over record claims that contradicted the code and signed off at d5585ed. 296/296 tests, both typechecks, bundle reproducible, Paper matches run.json (23 nodes).",
+    "evidence": [
+      "runs/17-a11y-pass/review.md",
+      "runs/17-a11y-pass/verification.md",
+      "docs/assets/runs/17-a11y-pass/focus/focus-1440.png",
+      "docs/assets/runs/17-a11y-pass/focus/focus-390.png"
+    ],
+    "followUpsCarried": [
+      "F-17-02 (info): the Activity export link renders 34px tall where its min-height says 24"
+    ]
+  },
   "stateMachineImpact": {
     "status": "none",
     "none": true,
@@ -436,7 +463,7 @@
     "snapshot": "paper-snapshot.json",
     "rule": "run.json is the source of truth; Paper must match exactly"
   },
-  "updated": "2026-11-29T04:57:23.924Z",
+  "updated": "2026-11-29T05:14:59.997Z",
   "analysis": {
     "doc": "R1a - live measurement on port 52267 at 1440x900 and 390x844 (CDP Input.dispatchKeyEvent for real :focus-visible) plus code reads",
     "findings": [
@@ -605,8 +632,8 @@
   "review": {
     "reviewer": "run17-reviewer",
     "verdict": "approved",
-    "userApproval": "pending",
-    "approvedBy": null,
-    "approvedAt": null
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29"
   }
 }
