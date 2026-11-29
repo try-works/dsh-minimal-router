@@ -134,6 +134,25 @@
       "reviews": [
         "pending"
       ]
+    },
+    {
+      "id": "R-24-06",
+      "text": "The strategy is one active mode, switchable without a restart",
+      "status": "uncovered",
+      "acceptance": [
+        "PolicySchema holds one mode value; a patch sets it; the next spawn uses it",
+        "the runner honours exactly one strategy per spawn and says which in its ledger row",
+        "an invalid mode is a field error"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
     }
   ],
   "stages": {
@@ -211,6 +230,21 @@
       "decidedBy": "Erik",
       "decidedAt": "2026-11-29",
       "consequence": "The summariser route is pinned to the policy's remote provider/model reference (run 23's R-23-02/R-23-04). If no remote model is resolvable, the spawn falls back to reference-only - it never summarises locally."
+    },
+    {
+      "id": "DEC-24-04",
+      "decision": "The reduction strategy is a single-valued mode on the policy - reference | summarise | headTail - and only one is active at a time.",
+      "rationale": "Erik, 2026-11-29: all three options are configurable on the Context page, and one must be active. They are alternatives for the same job: reference-only replaces history with pointers, summarise replaces it with a summary, headTail replaces it with its first and last parts. Running two would either double-count the budget or produce a summary of a truncated conversation.",
+      "alternatives": [
+        "allow a priority list of strategies",
+        "allow summarise plus a head/tail budget on its output"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-11-29",
+      "notes": [
+        "head+tail fields (headChars/tailChars) are only meaningful in headTail mode; thresholdChars applies to all three as the trigger",
+        "summarise requires a resolvable remote model (R-24-05); with none it degrades to reference rather than running locally or silently doing nothing"
+      ]
     }
   ],
   "analysis": [
@@ -224,7 +258,7 @@
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — measure the inherited context and prefill time of one real spawn; then implement reference-only first, with summarise-on-spawn pinned to the policy's remote model",
+  "nextAction": "S2A — measure one real spawn; then implement reference mode first, with the mode field in the policy",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"

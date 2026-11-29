@@ -67,10 +67,14 @@
     },
     {
       "id": "R-25-02",
-      "text": "Context tab edits and resets the budget",
+      "text": "The Context tab edits the strategy mode and the budget",
       "status": "uncovered",
       "acceptance": [
-        "three editable numbers with units, reset to defaults, saved through the policy API, change visible without a restart"
+        "a single-choice Strategy control (reference / summarise / head & tail) with one line of consequence each and only one selectable",
+        "the numeric fields shown or enabled according to the active mode: threshold always, head/tail only for head & tail, summary target for summarise",
+        "summarise states that it uses the main agent's remote model and degrades to reference without one",
+        "reset to defaults",
+        "saved through the policy API, effective without a restart"
       ],
       "implementation": [
         "pending — S3"
@@ -191,6 +195,17 @@
       "decidedBy": "Erik (copy on the artboard)",
       "decidedAt": "2026-11-29",
       "openQuestion": null
+    },
+    {
+      "id": "DEC-25-03",
+      "decision": "The page exposes the strategy as a single-choice control above the budget fields, with fields varying by mode.",
+      "rationale": "Erik, 2026-11-29: all options configurable, only one active. Showing head/tail numbers while summarise is active would imply they matter.",
+      "alternatives": [
+        "show all fields always, disabled",
+        "one card per strategy"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-11-29"
     }
   ],
   "analysis": [
@@ -210,7 +225,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "S2B — ui-reviewer visual pass on the approved design; confirm the spawn-vs-append scope before implementation",
+  "nextAction": "S2B — update the artboard with the Strategy control, then ui-review",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
