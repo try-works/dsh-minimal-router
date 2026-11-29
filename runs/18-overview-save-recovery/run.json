@@ -14,7 +14,8 @@
       "RT4": "QLJ-0",
       "RT5": "QMK-0",
       "RT6": "QNM-0",
-      "RT8": "QPJ-0"
+      "RT8": "QPJ-0",
+      "R9": "QR9-0"
     },
     "t1Column": "review",
     "scaffold": "Seven template boards copied from p-A-0 onto p-T-0 and moved to root_node_p-T-0; RT1 identity/summary/checklist and the S1 row filled; RT2 carries the run-start log row; RT6 (R1c) fills at S2B, RT8 (R1a) at S2A, RT3/RT4/RT5 stay template text. Ticks use '✓ ' because the ballot glyph U+2611 is missing from the template font and renders as tofu; the empty box U+2610 renders."
@@ -601,5 +602,28 @@
     "question": "p-G-0 is Erik-owned; may the lead add the three rows above to SM3 and SM4 for this run?",
     "status": "awaiting Erik",
     "reason": "the run changes the evidence refresh lifecycle (SM3) and adds a pre-dispatch guard state (SM4)"
-  }
+  },
+  "decisionRequests": [
+    {
+      "id": "DR-18-01",
+      "board": "R9 · p-T-0 · QR9-0",
+      "capture": "docs/assets/runs/18-overview-save-recovery/decisions/r9-p-g-0-decision.jpg",
+      "question": "May the lead add the three proposed rows to the canonical state machines SM3 and SM4 on p-G-0?",
+      "options": [
+        {
+          "id": "A",
+          "label": "Approve the edit",
+          "detail": "lead adds exactly the three rows, records the board ids, validator turns green"
+        },
+        {
+          "id": "B",
+          "label": "Erik writes them later",
+          "detail": "run stays in Review with the state gate open and a written waiver"
+        }
+      ],
+      "recommended": "A",
+      "status": "awaiting Erik",
+      "raised": "2026-11-29"
+    }
+  ]
 }
