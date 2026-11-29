@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T20:07:53.504Z",
+  "updated": "2026-11-29T20:49:04.100Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -245,7 +245,11 @@
       "SM3 (p-G-0 node GKB-0) — seven states loading/ready/empty/error/offline/stale/partial do NOT change. Two guard/wiring edits:",
       "1. EMPTY transition guard removed — delete the guard that diverted Routing/Activity (tab ∈ {routing, activity}) into their own inline empty blocks (RouterPage.ts:281). New wording: classifyEvidence → empty ⇒ enter the shared empty state for all five tabs.",
       "2. OVERVIEW READ-ERROR transition added — 'loading → error' when the /api/router/overview fetch settles !ok (network / HTTP / JSON-parse), guard 'overview read settled !ok'; 'error → loading' on Retry (revision bump). Overview joins the existing loading/error nodes; no new node, no new transition name."
-    ]
+    ],
+    "mirrored": true,
+    "mirroredAt": "2026-11-30",
+    "paper": "p-G-0 GKB-0",
+    "note": "SM3 updated: the loading->empty row's guard now reads 'all evidence tabs - no shell special-case' with CODE/TEST 'Run 29 - shared EvidenceStatus' (GR8-0/GRA-0), and a new row (frame W93-0) records loading->error on an !ok overview read with 'no field; retryable', 'render EvidenceStatus error with Retry' and 'Run 29 - RouterPage.ts overviewError'. The stale footer 'Run 05 owns next update' was corrected to Run 29 (GSD-0). Lead eyeballed the board: rows align, no overlap, no clipping."
   },
   "decisions": [
     {
@@ -313,7 +317,14 @@
     },
     "LEAD AUDIT 2026-11-30: the analysis reframes the run correctly. EvidenceStatus/EvidenceNotice already exist (EvidencePages.ts:332-426) mounted by the shell fill branches (RouterPage.ts:406-425); loading and error are unified across the four evidence tabs; empty is split because RouterPage.ts:281 excludes Routing/Activity into their own .router-empty blocks; Overview has neither state and can sit on 'Loading overview...' forever after a failed fetch (RouterPage.ts:307-350). The Run 26 schema-mismatch sentence carries no field name (evidence-client.ts:241). All state spacing is literal - there is no spacing token layer. And verify-ui's empty guard regex does not even match the current EvidenceStatus empty wording, so models/engine empty already slips through our own gate."
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-29-05",
+      "kind": "paper",
+      "by": "lead",
+      "value": "SM3 mirror verified visually at 2026-11-30: the empty guard row and the new Overview row render in the table's own style; capture runs/29-states-spacing-hygiene/sm3-after.jpg."
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
@@ -330,7 +341,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S3 P0-P2 — red tests, error fidelity, then the Overview branch",
+  "nextAction": "S6 — verification running (0-row empty capture, forced failures, Overview error), then S7",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"
