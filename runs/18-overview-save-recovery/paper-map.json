@@ -93,8 +93,8 @@
     },
     {
       "node": "QH0-0",
-      "kind": "checkpoint",
-      "key": "agentsReconciled",
+      "kind": "flag",
+      "from": "agentsReconciled",
       "label": "R8 agent rows reconciled"
     },
     {

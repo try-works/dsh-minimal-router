@@ -26,6 +26,7 @@ export const RENDER = {
   reviewer: (d) => (d.reviewer === null || d.reviewer === undefined ? "pending — must differ from the author" : String(d.reviewer)),
   stage: (d, e) => (at(d, "stages." + e.stage + ".status") === "done" ? "✓ " : "☐ ") + e.label,
   checkpoint: (d, e) => ((at(d, "checkpoints." + e.key) === true ? "✓ " : "☐ ") + e.label),
+  flag: (d, e) => ((at(d, e.from) === true ? "✓ " : "☐ ") + e.label),
   reqText: (d, e) => {
     const requirement = (d.requirements ?? []).find((r) => r.id === e.id)
     return requirement === undefined ? "" : requirement.id + " · " + requirement.text

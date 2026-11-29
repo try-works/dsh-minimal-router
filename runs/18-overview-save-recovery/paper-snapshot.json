@@ -16,7 +16,7 @@
   "QH3-0": "✓ S5 Summary & decisions",
   "QH2-0": "✓ S6 Verification",
   "QH1-0": "☐ S7 Review & closeout",
-  "QH0-0": "☐ R8 agent rows reconciled",
+  "QH0-0": "✓ R8 agent rows reconciled",
   "QJU-0": "✓ run start",
   "QJS-0": "✓ before delegation",
   "QJQ-0": "☐ stage change",

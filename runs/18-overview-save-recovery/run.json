@@ -15,7 +15,8 @@
       "RT5": "QMK-0",
       "RT6": "QNM-0",
       "RT8": "QPJ-0",
-      "R9": "QR9-0"
+      "R9": "QR9-0",
+      "R8": "QSO-0"
     },
     "t1Column": "review",
     "scaffold": "Seven template boards copied from p-A-0 onto p-T-0 and moved to root_node_p-T-0; RT1 identity/summary/checklist and the S1 row filled; RT2 carries the run-start log row; RT6 (R1c) fills at S2B, RT8 (R1a) at S2A, RT3/RT4/RT5 stay template text. Ticks use '✓ ' because the ballot glyph U+2611 is missing from the template font and renders as tofu; the empty box U+2610 renders."
@@ -408,20 +409,40 @@
   },
   "agents": [
     {
+      "name": "lead",
+      "role": "owner / auditor",
+      "provider": "session-root",
+      "model": "n/a",
+      "stage": "S1-S7",
+      "continuable": true,
+      "scope": "all stages; audited the implementer, ran every gate independently, live-verified on 52261"
+    },
+    {
       "name": "run18-implementer",
       "role": "implementer",
       "provider": "deepseek-official",
       "model": "deepseek-flash",
       "stage": "S3",
-      "continuable": true
+      "continuable": true,
+      "scope": "Overview.ts, Overview.test.ts, RouterPage.ts, tab-mounts(.ts/.test.ts); two repair rounds (d225111, 427c864)"
+    },
+    {
+      "name": "run18-verifier",
+      "role": "verifier",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "stage": "S6",
+      "continuable": true,
+      "scope": "own instances 52262 and 52263; verification.md rounds 1-2; PASS on R-18-01..04 plus findings A/B"
     },
     {
       "name": "run18-reviewer",
       "role": "reviewer",
       "provider": "deepseek-official",
       "model": "deepseek-v4-pro",
-      "stage": "S6-S7",
-      "continuable": true
+      "stage": "S7",
+      "continuable": true,
+      "scope": "code, traceability and gates at 7f2bd78; review.md; APPROVE with four non-blocking findings"
     }
   ],
   "owner": "lead — implementation by run18-implementer",
@@ -436,7 +457,7 @@
     "review": false,
     "closeout": false
   },
-  "agentsReconciled": false,
+  "agentsReconciled": true,
   "paperSync": {
     "map": "paper-map.json",
     "snapshot": "paper-snapshot.json",
@@ -624,6 +645,27 @@
       "recommended": "A",
       "status": "awaiting Erik",
       "raised": "2026-11-29"
+    }
+  ],
+  "closeoutDraft": {
+    "receiptTemplate": "T-022 closed Done <date> by Erik approval after four DevTools-audit fixes: save recovery with the server's own reason, pre-dispatch draft/pick validation, and a hidden-not-unmounted tab page (planner + 9 tests). 282/282 tests, both typechecks clean, bundle reproducible, Paper matches run.json (23 nodes), reviewer APPROVE at 7f2bd78, verifier PASS on 52262/52263.",
+    "openBeforeDone": [
+      "Erik's decision on DR-18-01 (p-G-0 rows) or an option-B waiver",
+      "Erik approval of the run",
+      "WA-18-01 countersignature",
+      "T1 card to Done and counts updated"
+    ]
+  },
+  "captures": [
+    {
+      "id": "C-18-01",
+      "path": "docs/assets/runs/18-overview-save-recovery/decisions/r9-p-g-0-decision.jpg",
+      "what": "R9 decision request board"
+    },
+    {
+      "id": "C-18-02",
+      "path": "docs/assets/runs/18-overview-save-recovery/closeout/r8-agent-team.jpg",
+      "what": "R8 agent team board"
     }
   ]
 }
