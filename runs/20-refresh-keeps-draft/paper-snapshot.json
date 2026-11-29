@@ -14,7 +14,7 @@
   "RX7-0": "Review",
   "RX1-0": "Make a Refresh that observes a real change in the overview payload keep an open chip editor and its draft, instead of remounting the Overview tab and discarding both.",
   "RWY-0": "with an editor open and a payload whose data actually changed, the draft survives or the refresh is explicitly deferred\nno silent data loss: the user can finish the edit\ncovered by a Scene test",
-  "RWV-0": "S6 — ver20 confirmation of the lead live pass (checks a and b), check (c) optional, then S7",
+  "RWV-0": "S7 — rev20 final verdict on the recorded re-verification, then Erik's approval",
   "RWN-0": "✓ S1 Requirement",
   "RWM-0": "✓ S2 Analysis & impact",
   "RWL-0": "✓ S3 Implementation",
