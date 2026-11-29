@@ -1,9 +1,9 @@
 {
   "VZS-0": "✓ S1 Requirement",
   "VZR-0": "✓ S2 Analysis & impact",
-  "VZQ-0": "☐ S3 Implementation",
-  "VZP-0": "☐ S4 Evidence & sync",
-  "VZO-0": "☐ S5 Summary & decisions",
+  "VZQ-0": "✓ S3 Implementation",
+  "VZP-0": "✓ S4 Evidence & sync",
+  "VZO-0": "✓ S5 Summary & decisions",
   "VZN-0": "☐ S6 Verification",
   "VZM-0": "☐ S7 Review & closeout",
   "VZL-0": "☐ R8 agent rows reconciled"
