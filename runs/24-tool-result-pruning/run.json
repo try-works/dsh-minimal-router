@@ -350,15 +350,24 @@
     "Measured 2026-11-29 15:33-15:38: three long-lived sessions with prompts of 125,751 / 129,961 / 140,559 tokens reused 119,956 / 122,880 / 139,264 of their prefixes and re-prefilled only 5,795 / 7,081 / 3,111 suffix tokens. Prefix reuse is therefore working at 96-99% for a session that keeps its history; the minutes-long prefill is the FIRST request of a spawn, when nothing is stored yet. This sharpens R-24-04: the number to measure is first-token latency on a spawn's first request, not the steady-state turn cost.",
     "The real cost of these sessions is residency, not per-turn prefill: 120-140k tokens of KV held at once (oMLX dequantised 15 TurboQuant layers and added ~5-6GB per prompt), so three of them coexist at ~15-18GB. Compaction's value is less about any single turn and more about how much a child holds.",
     "Corrected reading of the 2026-11-29 15:33-15:38 window: the prefix was NOT re-prefilled (suffixes 3,111 / 7,081 / 5,795 tokens, restored in 0.59-0.76s including TurboQuant dequantisation). The minutes are elsewhere: (a) decode throughput collapsed to 6.4-7.7 tok/s on turns that took 119-474s for 758-3,628 tokens while four sessions with 120-140k KV were resident, against ~257 tok/s observed when fewer run; (b) per-turn cache bookkeeping - restore, dequant (+5-8GB per prompt), 'Reserved prefill capacity' taking 4-7s, and TurboQuant re-conversion.",
-    "The dominant cost is therefore residency and concurrency, not re-prefill: 120-140k tokens of KV per session on one GPU is memory-bandwidth bound, so four concurrent local subagents divide a throughput that is already small. Compaction still helps (smaller residency), but it is not sufficient on its own: serialising local spawns may buy more than shrinking them."
+    "The dominant cost is therefore residency and concurrency, not re-prefill: 120-140k tokens of KV per session on one GPU is memory-bandwidth bound, so four concurrent local subagents divide a throughput that is already small. Compaction still helps (smaller residency), but it is not sufficient on its own: serialising local spawns may buy more than shrinking them.",
+    "ROOT CAUSE of the 5-minute re-prefills (2026-11-29 15:39): oMLX raised 'Cache corruption not recoverable after retries: [broadcast_shapes] Shapes (4,1,1,143489) and (4,24,1,143490) cannot be broadcast.' Immediately after it, three requests reserved FULL prefill capacity - 125,751 / 129,961 / 142,375 tokens (+7.56 / +7.81 / +8.58 GB) - i.e. the scheduler discarded the cached prefix and re-prefilled everything. So the history is not lost by DSH; the KV cache was dropped by oMLX after a corrupted batch, and the retry pays full prefill.",
+    "The corruption involves a batch of 4 sequences with mismatched sequence-length dimensions (1 vs 24 tokens) on a 143,489-token context, with TurboQuant 4-bit layers being dequantised on every restore (+7-8GB each). Four concurrent local subagents on 120-142k contexts ask for ~30GB+ of KV on one GPU; that is the condition under which the paged cache corrupts.",
+    "Implications: (a) reducing per-session context lowers both the trigger probability and the re-prefill cost when it happens; (b) limiting concurrent local spawns is the cheaper lever; (c) this is an oMLX bug worth reporting with these exact log lines."
   ],
   "evidence": [],
   "reviews": [],
-  "followUps": [],
+  "followUps": [
+    {
+      "id": "F-24-01",
+      "text": "Report the oMLX cache-corruption failure to the oMLX project with the exact log lines: 'Cache corruption not recoverable after retries: [broadcast_shapes] Shapes (4,1,1,143489) and (4,24,1,143490) cannot be broadcast', followed by three full prefill reservations at 125-142k tokens and +7.6-8.6GB each, on 4 concurrent sessions with TurboQuant 4-bit layers.",
+      "severity": "high"
+    }
+  ],
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — spike R-24-09 and decompose the head; ALSO measure decode tok/s against concurrent local spawn count, because contention looks like the larger factor",
+  "nextAction": "S2A — spike R-24-09; measure decode tok/s and cache-corruption frequency against concurrent local spawn count (the re-prefill is a corruption symptom, not steady state)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"
