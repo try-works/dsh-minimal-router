@@ -358,13 +358,20 @@
     "Why the shapes mismatched: the failing tensors are (4,1,1,143489) and (4,24,1,143490) - a batch of 4 rows where one row carries 1 token and another 24, and the cached length differs by one (143489 vs 143490). That is the signature of continuous batching meeting a restored prefix: rows restored from the paged/boundary snapshot sit at a block-aligned length (the log shows 'storing 141831/141984 tokens (tail terminal)'), and merging them into one batched KV with rows at a different length fails. TurboQuant converting 15 layers mid-flight and the boundary snapshot store make the restore path the likely trigger.",
     "This matches the engine's own warning for a sibling case (scheduler.py:1239): 'Run the server with --max-concurrent-requests 1 to honor the assumption'."
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-24-01",
+      "kind": "external",
+      "value": "oMLX issue filed 2026-11-29: https://github.com/jundot/omlx/issues/5763 (oMLX 0.8.4, Qwen3.8-27B-oQ4e-mtp, 4 concurrent 125-142k prompts)."
+    }
+  ],
   "reviews": [],
   "followUps": [
     {
       "id": "F-24-01",
-      "text": "Report the oMLX cache-corruption failure to the oMLX project with the exact log lines: 'Cache corruption not recoverable after retries: [broadcast_shapes] Shapes (4,1,1,143489) and (4,24,1,143490) cannot be broadcast', followed by three full prefill reservations at 125-142k tokens and +7.6-8.6GB each, on 4 concurrent sessions with TurboQuant 4-bit layers. Add the source evidence: exceptions.py:607 matches 'cannot be broadcast'; scheduler.py:16290 resets the batch generator and reschedules all running requests; the off-by-one between the restored length (143,489) and the batch length (143,490) points at the boundary-snapshot restore path under continuous batching.",
-      "severity": "high"
+      "text": "Reported to oMLX: https://github.com/jundot/omlx/issues/5763 - 'Cache corruption under 4 concurrent ~140k-token sessions: batch offset off-by-one after boundary-snapshot restore re-prefills every request', with the failing shapes, the source references (exceptions.py patterns, scheduler.py:16290/15374/15532) and four suggested fixes.",
+      "severity": "high",
+      "status": "filed"
     }
   ],
   "notes": [
