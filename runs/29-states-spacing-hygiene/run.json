@@ -628,14 +628,14 @@
   "stateMachines": [
     {
       "id": "SM3",
-      "name": "Evidence and UI states",
-      "paper": "p-G-0 · GKB-0",
+      "boardId": "GKB-0",
+      "board": "p-G-0 · GKB-0 · Evidence and UI states",
       "status": "updated",
+      "evidence": "SM3 mirrored 2026-11-30: row GR4-0's guard now reads 'all evidence tabs · no shell special-case' (GR8-0) with code/test 'Run 29 · shared EvidenceStatus' (GRA-0), and the new row W93-0 records loading -> error on an !ok overview read ('no field; retryable', 'render EvidenceStatus error with Retry', 'Run 29 · RouterPage.ts overviewError'). Lead eyeballed the board capture docs/assets/runs/29-states-spacing-hygiene/sm3-after.jpg",
       "changes": [
-        "loading -> empty: guard is now 'all evidence tabs - no shell special-case' (row GR4-0, GR8-0/GRA-0)",
-        "loading -> error: new row W93-0 for an !ok overview read, guard 'no field; retryable', error -> loading on Retry"
-      ],
-      "mirroredAt": "2026-11-30"
+        "loading -> empty guard widened to all evidence tabs",
+        "loading -> error added for an !ok overview read, error -> loading on Retry"
+      ]
     }
   ]
 }
