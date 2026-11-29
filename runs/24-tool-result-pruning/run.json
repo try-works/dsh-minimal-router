@@ -167,11 +167,24 @@
       ],
       "decidedBy": "Erik",
       "decidedAt": "2026-11-29"
+    },
+    {
+      "id": "DEC-24-02",
+      "decision": "Scope open: prune tool results at append, or compact the inherited context at spawn, or both.",
+      "rationale": "The approved design copy says 'before spawning subagent'; the implementation plan says 'at append'. Recorded as an open question rather than silently choosing one.",
+      "alternatives": [
+        "append-time only",
+        "spawn-time only",
+        "both"
+      ],
+      "decidedBy": "pending",
+      "decidedAt": null
     }
   ],
   "analysis": [
     "docs/CONTEXT-BUDGET.md: four parallel subagents on 2026-11-29 carried prompts of 102,869/109,596/123,732/131,606 tokens with exactly 33,185 shared; the tail is accumulated tool output.",
-    "The shipped pruner is mounted globally and acts only under compaction pressure; its defaults are 8192/4096/1024 chars."
+    "The shipped pruner is mounted globally and acts only under compaction pressure; its defaults are 8192/4096/1024 chars.",
+    "The approved Context page copy (Erik, 2026-11-29) reframes the budget as 'Compact sessions above this size before spawning subagent', and its history card counts 'contexts pruned for new subagents'. This run's append-time tool-result reduction may be the mechanism for that, or a second mechanism; resolve before S3."
   ],
   "evidence": [],
   "reviews": [],

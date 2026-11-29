@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-11-29T07:12:40.821Z",
+  "updated": "2026-11-29T07:17:09.616Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -179,6 +179,18 @@
       ],
       "decidedBy": "Erik",
       "decidedAt": "2026-11-29"
+    },
+    {
+      "id": "DEC-25-02",
+      "decision": "The budget governs the context a subagent inherits at spawn: 'Compact sessions above this size before spawning subagent.', with the tool-result reduction as the mechanism inside the session.",
+      "rationale": "Erik's edited copy on the artboard (2026-11-29) says exactly this in the first field's helper line, and the history card is titled 'Last 5 contexts pruned for new subagents'. This is a reading of his words, recorded so it can be corrected in one place.",
+      "alternatives": [
+        "budget applies only to tool results inside a running subagent (the lead's earlier reading)",
+        "both: prune inherited context at spawn and tool results at append"
+      ],
+      "decidedBy": "Erik (copy on the artboard)",
+      "decidedAt": "2026-11-29",
+      "openQuestion": "Whether the cap also applies to tool results appended inside the subagent, or only to the context inherited at spawn"
     }
   ],
   "analysis": [
@@ -198,7 +210,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "S2B — ui-reviewer visual pass on the design, then S3 implementation",
+  "nextAction": "S2B — ui-reviewer visual pass on the approved design; confirm the spawn-vs-append scope before implementation",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
@@ -219,6 +231,46 @@
       "New capture path context-1440-v2.jpg: a changed artefact gets a new name so an old review image can never be mistaken for the current one."
     ],
     "shellSidebar": "U98-0",
-    "tabRow": "UAT-0"
+    "tabRow": "UAT-0",
+    "copy": {
+      "source": "Erik edited the artboard text directly in Paper on 2026-11-29; this is the authoritative copy, not the lead's draft",
+      "budgetMeta": [
+        "CONTEXT BUDGET FOR SPAWNED SUBAGENTS",
+        "Number of chars. Main session is never trimmed"
+      ],
+      "fields": [
+        {
+          "label": "Trim above (chars)",
+          "value": "20000",
+          "helper": "Compact sessions above this size before spawning subagent."
+        },
+        {
+          "label": "Keep the start (chars)",
+          "value": "10000",
+          "helper": "The first lines, which usually carry the shape of the result"
+        },
+        {
+          "label": "Keep the end (chars)",
+          "value": "4000",
+          "helper": "A failing build usually fails in the middle, so match lines are kept too"
+        }
+      ],
+      "actions": [
+        "Save",
+        "Reset to defaults",
+        "Saved to policy. Applies to the next tool result."
+      ],
+      "effectCard": {
+        "title": [
+          "COMPACTION HISTORY",
+          "Last 5 contexts pruned for new subagents."
+        ],
+        "rows": [
+          "run23 · 4 trimmed · 128k saved",
+          "run22 · 2 trimmed · 61k saved",
+          "run21 · 0 trimmed"
+        ]
+      }
+    }
   }
 }
