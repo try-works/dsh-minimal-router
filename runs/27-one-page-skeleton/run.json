@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T17:18:13.000Z",
+  "updated": "2026-11-29T17:35:12.508Z",
   "goal": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -384,6 +384,18 @@
       "kind": "verify-finding",
       "by": "ver27",
       "value": "F-V27-01: at 390 on Engine the frame footer overflows its own content box. Frame scrollWidth 409 > clientWidth 390; the right .page-frame-footer-text span left 282.8 right 409.3 (frame right 390, content right 370) because both spans are white-space nowrap under justify-content space-between. The shell clips it (body 390/390, no page scroll) but the 'read-only - five tabs' label is cut. record probe-engine-footer.json + engine-footer-390.png. F-V27-03: verify-ui's seed rows omit omlxRequestId/agentId, rejected by host.js validateRow and dropped silently by loadLedgerRows (index.js:368), which is why the attached report shows an empty Routing page; the same report is written before its 390 pass (mobile always {}) and its list_sessions call lacks an MCP session header."
+    },
+    {
+      "id": "E-27-13",
+      "kind": "repair",
+      "by": "run27-implementer",
+      "value": "F-V27-01 fixed in PageFrameCss (footer flex-wrap: wrap; footer text min-width: 0, max-width: 100%, overflow hidden, ellipsis) with a guard test 'the frame footer wraps and shrinks at narrow widths'. F-V27-03 fixed in scripts/verify-ui.mjs: seed rows now carry omlxRequestId/agentId/surface so validateRow keeps them; the 1440 pass records the rail rect and fails on an empty state; list_sessions does the real MCP initialize + session header; report.json is written after the 390 and build-identity passes. Live: Engine at 390 is 390/390 (was 409/390); Routing rail width 357.3, right 1408; ledgerRows 5, empty false; two runs identical."
+    },
+    {
+      "id": "E-27-14",
+      "kind": "tests",
+      "by": "lead",
+      "value": "Suite via the fixed package.json script: 345/345 pass. The three guards (PageFrame source guard, bundle literal, ui-evidence) now run inside pnpm test rather than only in hand-run globs."
     }
   ],
   "reviews": [],
@@ -426,6 +438,20 @@
         "the empty state hides the rail, so the split itself is still unobserved on a live page: the verifier must seed ledger rows or the acceptance item is not met"
       ],
       "repairs": []
+    },
+    {
+      "stage": "S3 repair",
+      "auditor": "lead",
+      "verdict": "accepted-pending-reverification",
+      "commit": "91618e7",
+      "findings": [
+        "the footer fix is in the frame, not in engine content, and it is pinned by a CSS guard since happy-dom cannot measure layout",
+        "the harness now fails on an empty state, which is the difference between 'three tabs rendered' and 'three tabs rendered content'",
+        "the Activity rail reads 0 because the locator matches the first .router-rail in document order (the hidden Routing one); the requirement only needed a non-empty Routing rail, which it has, but the quirk is recorded"
+      ],
+      "repairs": [
+        "ver27 round 2 requested for the two findings"
+      ]
     }
   ],
   "followUps": [
@@ -438,10 +464,15 @@
       "id": "F-27-02",
       "severity": "low",
       "text": "The rail ratio must come from the canonical 8/4 grid (787/393), not from a fraction chosen at implementation time."
+    },
+    {
+      "id": "F-27-03",
+      "severity": "low",
+      "text": "verify-ui's rail locator matches the first .router-rail in document order, so a non-active tab reports 0. Scope it to the active frame's tab content when the harness is next touched."
     }
   ],
   "notes": [],
-  "nextAction": "S6 — independent verification on a fresh instance with seeded ledger rows, then S7 review",
+  "nextAction": "S6 re-verification of the two findings, then S7 review",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
     "card": "V2Y-0"
@@ -463,6 +494,18 @@
     "commit": "d6be7dd",
     "environment": "fresh dsh --profile router-test --no-open --port 52330; DSH_ROUTER_DATA_DIR=/tmp/r27v; CDP 9390 headless Chrome; OMLX_* unset; DevTools 4774 --dispatch (already up); localStorage.routerDevtools=1; 4 seeded ledger rows (schema-valid: omlxRequestId/agentId null)",
     "measurements": {
+      "390": {
+        "viewport": "390x844",
+        "paddingLeft": "20px (identical on all five)",
+        "frameWidth": 390,
+        "splitGrid": "350px (single column)",
+        "bodyScrollWidth": 390,
+        "bodyClientWidth": 390,
+        "bodyOverflow": false,
+        "engineFrameScrollWidth": 409,
+        "engineFrameClientWidth": 390,
+        "engineFrameOverflow": true
+      },
       "1440": {
         "viewport": "1440x900",
         "visibleFramesPerTab": 1,
@@ -478,18 +521,6 @@
         "modelsDetailRight": 1408,
         "engineMainWidth": 1096,
         "bodyOverflow": false
-      },
-      "390": {
-        "viewport": "390x844",
-        "paddingLeft": "20px (identical on all five)",
-        "frameWidth": 390,
-        "splitGrid": "350px (single column)",
-        "bodyScrollWidth": 390,
-        "bodyClientWidth": 390,
-        "bodyOverflow": false,
-        "engineFrameScrollWidth": 409,
-        "engineFrameClientWidth": 390,
-        "engineFrameOverflow": true
       }
     },
     "devtools": {
