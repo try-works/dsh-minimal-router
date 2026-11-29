@@ -21,6 +21,6 @@
   "SAB-0": "✓ S4 Evidence & sync",
   "SAA-0": "✓ S5 Summary & decisions",
   "SA9-0": "✓ S6 Verification",
-  "SA8-0": "☐ S7 Review & closeout",
+  "SA8-0": "✓ S7 Review & closeout",
   "SA7-0": "☐ R8 agent rows reconciled"
 }
