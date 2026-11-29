@@ -175,7 +175,14 @@
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
-  "followUps": [],
+  "followUps": [
+    {
+      "id": "F-20-01",
+      "severity": "medium",
+      "text": "Vendor teardown gap: an unconditional HtmlSubscription.onCustomEvent document listener is not removed on dispose. Minimal repro (docs/assets/runs/20-refresh-keeps-draft/vendor-teardown-repro.mjs) prints added ['visibilitychange','probe:event'], removed ['visibilitychange'], leaked ['probe:event'] — the BrowserHost's own listener is removed (host.dispose) but the component subscription's detach (removeEventListener, subscriptionRun.ts stop -> running.detach) is not run on Effect.runFork + Fiber.interrupt. A single mount+dispose still exits, but the 9-test mount.test.ts process hangs because the listener survives. Root cause is in @effect/ui subscription teardown for BrowserHost.mount + Effect.runFork + dispose, not in Overview.ts.",
+      "evidence": "vendor/effect-ui/src/internal/subscriptionRun.ts:99-103 (closers), kernel.ts:899-915 (close), runtime.ts:427-440 (finalizer -> made.close). Repro added/removed/leaked above."
+    }
+  ],
   "notes": [
     "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-V-0 and card T-025 in T1 Ready. Runs 20 and 21 were started in parallel by Erik.",
     "Concurrency: Run 23 is mid-migration on policy.ts/Overview.ts/RouterPage.ts/host; this run is paused on Overview/RouterPage and keeps only tab-mounts.ts + its own run files until Run 23 commits green.",
