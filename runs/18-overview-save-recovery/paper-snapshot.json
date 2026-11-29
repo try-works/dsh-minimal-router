@@ -7,7 +7,7 @@
   "QHR-0": "Review",
   "QHL-0": "Fix the four defects the DevTools audit found in the Router client: a failed save discards the draft, the API's validation reason is dropped at the boundary, drafts reach the API unvalidated, and a tab switch silently destroys the page and its editor.",
   "QHI-0": "A failed save keeps the editor open with the draft intact and the error visible.\nThe API's error.field and error.message reach the model and the UI instead of a bare status.\nSaveEditor rejects a draft that violates the policy rules before any request, with an inline reason.\nA tab switch does not silently discard an open editor (page kept alive or editor persisted).\nEvery fix is covered by a Story test and verified through a DevTools session record.",
-  "QHF-0": "Awaiting Erik approval (reviewer APPROVE at 7f2bd78)",
+  "QHF-0": "Parked: awaiting Erik on DR-18-01 and approval; nothing else is actionable by the lead",
   "QHC-0": "p-5-0 T1 · p-T-0 · docs/AUDIT-2026-11-29-devtools.md (2abab42) · runs/18-overview-save-recovery/run.json",
   "QH7-0": "✓ S1 Requirement",
   "QH6-0": "✓ S2 Analysis & impact",

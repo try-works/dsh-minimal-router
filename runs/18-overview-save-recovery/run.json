@@ -448,7 +448,7 @@
   "owner": "lead — implementation by run18-implementer",
   "reviewer": null,
   "template": "bug + UI",
-  "nextAction": "Awaiting Erik approval (reviewer APPROVE at 7f2bd78)",
+  "nextAction": "Parked: awaiting Erik on DR-18-01 and approval; nothing else is actionable by the lead",
   "links": "p-5-0 T1 · p-T-0 · docs/AUDIT-2026-11-29-devtools.md (2abab42) · runs/18-overview-save-recovery/run.json",
   "checkpoints": {
     "runStart": true,
@@ -667,5 +667,15 @@
       "path": "docs/assets/runs/18-overview-save-recovery/closeout/r8-agent-team.jpg",
       "what": "R8 agent team board"
     }
-  ]
+  ],
+  "parked": {
+    "since": "2026-11-29",
+    "rounds": 3,
+    "waitingOn": [
+      "DR-18-01: Erik authorises the three SM3/SM4 rows on p-G-0 (Erik-owned, read-only for agents)",
+      "Erik approval of the run",
+      "WA-18-01 countersignature"
+    ],
+    "note": "everything else is done and verified; the validator's only remaining complaint is the state gate, which needs a write to p-G-0"
+  }
 }
