@@ -156,7 +156,7 @@ const ShellCss = `
 [data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; line-height: 12px; color: var(--dim); padding-bottom: 12px; white-space: nowrap; }
 [data-router-shell] .router-shell-status[data-health="degraded"] { color: var(--danger); }
 [data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 6px; margin-left: 4px; }
-[data-router-shell] .router-shell-action { font-family: var(--font-ui); font-size: 12px; line-height: 16px; color: var(--muted-label); background: transparent; border: 1px solid var(--stroke); border-radius: 6px; padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
+[data-router-shell] .router-shell-action { font-family: var(--font-ui); font-size: 12px; line-height: 16px; color: var(--muted-label); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
 [data-router-shell] .router-shell-action:hover { color: var(--ink); border-color: var(--stroke); }
 /* One focus language for the whole page (Run 17, R-17-01). The shell controls
    had a ring, but every UI SDK part rendered inside the shell and every editor
@@ -179,11 +179,11 @@ const ShellCss = `
   outline-offset: 2px;
 }
 [data-router-shell] .router-shell-gear { font-size: 14px; line-height: 14px; padding: 2px 8px; min-width: 28px; }
-[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--stroke); border-radius: 10px; box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
+[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-popover); box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
 [data-router-shell] .router-shell-settings-title { font-family: var(--font-ui); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink); }
 [data-router-shell] .router-shell-settings-text { font-family: var(--font-ui); font-size: 13px; line-height: 18px; color: var(--muted-label-2); }
-[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: var(--font-ui); font-size: 13px; line-height: 18px; color: var(--ink); background: var(--bg); border: 1px solid var(--stroke); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
-[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: var(--font-ui); font-size: 13px; line-height: 18px; color: var(--ink); background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; }
+[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: var(--radius-round); background: var(--ink); }
 [data-router-shell] [data-router-content] { min-height: 60vh; }
 @media (max-width: 760px) {
   [data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { height: auto !important; min-height: 44px; padding: 0 20px !important; gap: 12px !important; flex-wrap: wrap !important; }

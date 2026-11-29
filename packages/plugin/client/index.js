@@ -21370,10 +21370,11 @@ var RouterTokensCss = `:root {
   --body: #333333;
   --body-2: #444444;
   --radius-chip: 4px;
-  --radius-button: 6px;
+  --radius-input: 6px;
   --radius-card: 8px;
   --radius-popover: 10px;
-  --radius-large: 12px;
+  --radius-modal: 12px;
+  --radius-round: 50%;
   --font-prose: Geist, Inter, system-ui, sans-serif;
   --font-ui: Inter, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
@@ -64528,7 +64529,7 @@ var ScopeStyle = `.router-edit-input {
   font: inherit;
   padding: 4px 8px;
   border: 1px solid var(--stroke);
-  border-radius: 6px;
+  border-radius: var(--radius-input);
   background: var(--bg);
   color: var(--ink);
 }
@@ -64599,7 +64600,7 @@ var ScopeStyle = `.router-edit-input {
   padding: 12px 16px;
   background: var(--bg);
   border: 1px solid var(--stroke);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06);
   color: var(--ink);
 }
@@ -64608,13 +64609,13 @@ var ScopeStyle = `.router-edit-input {
   gap: 2px;
   padding: 2px;
   background: var(--subtle);
-  border-radius: 4px;
+  border-radius: var(--radius-chip);
 }
 .router-scope-chip ui-select-item {
   flex: 1;
   min-width: 0;
   padding: 4px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-chip);
   border: 1px solid transparent;
   font-size: 11px;
   line-height: 18px;
@@ -64971,7 +64972,7 @@ var Overview = OverviewDef.make({
       padding: "10px",
       background: "var(--bg)",
       border: "1px solid var(--line)",
-      borderRadius: "10px",
+      borderRadius: "var(--radius-popover)",
       boxShadow: "0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06)",
       fontFamily: "var(--font-prose)",
       fontSize: "12px",
@@ -65017,7 +65018,7 @@ var Overview = OverviewDef.make({
           justifyContent: "space-between",
           gap: "8px",
           padding: "4px 6px",
-          borderRadius: "6px",
+          borderRadius: "var(--radius-input)",
           border: "1px solid var(--line)",
           background: "var(--subtle)",
           fontSize: "11px",
@@ -65030,7 +65031,7 @@ var Overview = OverviewDef.make({
           h3.button.style({
             font: "inherit",
             padding: "2px 8px",
-            borderRadius: "6px",
+            borderRadius: "var(--radius-input)",
             border: "1px solid var(--ink)",
             background: "var(--ink)",
             color: "var(--bg)",
@@ -65053,7 +65054,7 @@ var Overview = OverviewDef.make({
           h3.button.style({
             font: "inherit",
             padding: "4px 10px",
-            borderRadius: "6px",
+            borderRadius: "var(--radius-input)",
             border: "1px solid var(--ink)",
             background: "var(--ink)",
             color: "var(--bg)",
@@ -65062,7 +65063,7 @@ var Overview = OverviewDef.make({
           h3.button.style({
             font: "inherit",
             padding: "4px 10px",
-            borderRadius: "6px",
+            borderRadius: "var(--radius-input)",
             border: "1px solid var(--stroke)",
             background: "var(--bg)",
             color: "var(--ink)",
@@ -65097,7 +65098,7 @@ var Overview = OverviewDef.make({
               ...parts2.map((fragment) => {
                 if (fragment.kind === "text") return h3.span(fragment.text);
                 if (fragment.kind === "chip" && fragment.key === "subagentScope" && fragment.editable) {
-                  return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
+                  return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "var(--radius-chip)", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                     ScopeSelect(h3).attr("aria-label", "Subagent scope").style({ display: "inline-flex", font: "inherit" }).children(
                       h3.el("ui-select-label").children("Subagent scope")
                     ).items([
@@ -65128,7 +65129,7 @@ var Overview = OverviewDef.make({
                   );
                 }
                 if (fragment.kind === "chip" && fragment.key === "mainScope") {
-                  return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
+                  return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "var(--radius-chip)", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                     ScopeSelect(h3).attr("aria-label", "Main scope").style({ display: "inline-flex", font: "inherit" }).children(
                       h3.el("ui-select-label").children("Main scope")
                     ).items([
@@ -65152,7 +65153,7 @@ var Overview = OverviewDef.make({
                 }
                 if (fragment.kind === "chip" && fragment.key === "mainModel") {
                   const needsChoice = model.policy.mainModel === null;
-                  return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid " + (needsChoice ? "var(--danger)" : "var(--stroke)"), borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", color: needsChoice ? "var(--danger)" : "inherit" }).children(
+                  return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid " + (needsChoice ? "var(--danger)" : "var(--stroke)"), borderRadius: "var(--radius-chip)", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", color: needsChoice ? "var(--danger)" : "inherit" }).children(
                     ModelSelect(h3).attr("aria-label", "Main model").style({ display: "inline-flex", font: "inherit" }).children(
                       h3.el("ui-select-label").children("Main model")
                     ).items(model.models.map((entry) => ({ value: entry.model, label: entry.label }))).value(model.policy.mainModel?.model ?? "").on("valuechange", ({ value: value3 }) => value3 === null ? void 0 : OverviewMessage.PickedOption({ key: "mainModel", value: value3 })).children(
@@ -65172,12 +65173,12 @@ var Overview = OverviewDef.make({
                   );
                 }
                 if (!fragment.editable) {
-                  return h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") })).children(
+                  return h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "var(--radius-chip)", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") })).children(
                     fragment.text,
                     h3.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE")
                   );
                 }
-                const chip2 = h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }));
+                const chip2 = h3.button.class("router-chip").attr("type", "button").attr("aria-label", "Edit " + fragment.key).style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "var(--radius-chip)", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" }).on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }));
                 return chip2.children(
                   fragment.text,
                   h3.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE")
@@ -65192,7 +65193,7 @@ var Overview = OverviewDef.make({
             h3.span.style({ fontSize: "11px", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("0"),
             h3.div.style({ flex: "1", position: "relative", height: "18px" }).children(
               h3.div.style({ position: "absolute", left: "0", right: "0", top: "8px", height: "1px", background: "var(--ink)" }).children(),
-              h3.div.style({ position: "absolute", left: floorLeft, top: "4px", width: "9px", height: "9px", borderRadius: "50%", background: "var(--ink)" }).children()
+              h3.div.style({ position: "absolute", left: floorLeft, top: "4px", width: "9px", height: "9px", borderRadius: "var(--radius-round)", background: "var(--ink)" }).children()
             ),
             h3.span.style({ fontSize: "11px", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("100 tps")
           ),
@@ -65949,11 +65950,11 @@ var EvidenceContentCss = `
 
 /* Activity */
 .router-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.router-chip { display: inline-flex; align-items: center; min-height: 24px; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; color: var(--body); background: var(--bg); border: 1px solid ${HAIRLINE}; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+.router-chip { display: inline-flex; align-items: center; min-height: 24px; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; color: var(--body); background: var(--bg); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 10px; cursor: pointer; }
 .router-chip[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
 .router-filter-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
 .router-filter-count { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted-label); }
-.router-export { box-sizing: border-box; min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); background: var(--bg); border: 1px solid ${CARD}; border-radius: 4px; padding: 4px 10px; }
+.router-export { box-sizing: border-box; min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); background: var(--bg); border: 1px solid ${CARD}; border-radius: var(--radius-chip); padding: 4px 10px; }
 .router-activity-head { display: flex; align-items: center; height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
 .router-activity-row { display: flex; align-items: center; min-height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
 .router-activity-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
@@ -65980,22 +65981,22 @@ var EvidenceContentCss = `
 .router-empty-row { font-family: ${INTER}; font-size: 11px; line-height: 16px; color: var(--muted); padding: 16px 10px; }
 
 /* Engine */
-.router-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--bg); border: 1px solid ${CARD}; border-radius: 8px; box-sizing: border-box; }
+.router-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--bg); border: 1px solid ${CARD}; border-radius: var(--radius-card); box-sizing: border-box; }
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-card-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
 .router-card-meta { font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${MUTED}; }
 .router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; width: 100%; }
-.router-segment-button, .router-segment-chip { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid ${HAIRLINE}; background: var(--bg); color: var(--muted); }
+.router-segment-button, .router-segment-chip { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: var(--radius-input); border: 1px solid ${HAIRLINE}; background: var(--bg); color: var(--muted); }
 .router-segment-button[data-current="true"], .router-segment-chip[data-current="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
 .router-segment-chip[data-future="true"] { border-style: dashed; color: var(--placeholder); }
 .router-segment-button[aria-disabled="true"] { border: 1px dashed ${DISABLED}; background: ${PANEL}; color: var(--dim); }
 .router-field { display: flex; flex-direction: column; gap: 6px; }
 .router-field-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; color: ${MUTED}; }
-.router-input { height: 38px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid ${CARD}; border-radius: 6px; background: var(--bg); font-family: ${MONO}; font-size: 11px; color: ${INK}; }
+.router-input { height: 38px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid ${CARD}; border-radius: var(--radius-input); background: var(--bg); font-family: ${MONO}; font-size: 11px; color: ${INK}; }
 .router-test-row { display: flex; align-items: center; gap: 12px; }
 .router-engine-columns { display: flex; gap: 16px; }
 .router-engine-columns > .router-field { flex: 1 1 0%; min-width: 0; }
-.router-button { font-family: ${INTER}; font-size: 11px; line-height: 14px; padding: 8px 12px; border-radius: 6px; border: 1px solid ${HAIRLINE}; background: var(--bg); color: ${INK}; cursor: pointer; }
+.router-button { font-family: ${INTER}; font-size: 11px; line-height: 14px; padding: 8px 12px; border-radius: var(--radius-input); border: 1px solid ${HAIRLINE}; background: var(--bg); color: ${INK}; cursor: pointer; }
 .router-button[data-variant="primary"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
 .router-button:disabled, .router-button[aria-disabled="true"] { color: var(--placeholder); cursor: not-allowed; background: var(--subtle); border-color: ${HAIRLINE}; }
 .router-test-result { font-family: ${MONO}; font-size: 10px; line-height: 12px; color: ${MUTED}; }
@@ -66014,15 +66015,15 @@ var EvidenceContentCss = `
 /* Shared states */
 .router-state { display: flex; flex-direction: column; gap: 8px; padding: 28px 0 8px; max-width: 620px; }
 .router-skeleton { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
-.router-skeleton-line { height: 8px; background: var(--line); border-radius: 4px; }
+.router-skeleton-line { height: 8px; background: var(--line); border-radius: var(--radius-chip); }
 .router-state-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: ${MUTED}; }
 .router-state-label[data-tone="error"] { color: var(--danger); }
-.router-state-box { border: 1px dashed var(--stroke); border-radius: 4px; height: 34px; display: flex; align-items: center; justify-content: center; font-family: ${MONO}; font-size: 10px; color: var(--placeholder); }
+.router-state-box { border: 1px dashed var(--stroke); border-radius: var(--radius-chip); height: 34px; display: flex; align-items: center; justify-content: center; font-family: ${MONO}; font-size: 10px; color: var(--placeholder); }
 .router-state-title { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; color: ${INK}; }
 .router-state-message { font-family: ${INTER}; font-size: 13px; line-height: 18px; color: var(--muted-label-2); margin: 0; }
 .router-state-actions { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
-.router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: 4px; background: var(--surface); }
-.router-notice-tag { font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0; text-transform: none; color: var(--muted); border: 1px solid ${HAIRLINE}; border-radius: 4px; padding: 4px 4px; flex-shrink: 0; }
+.router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); background: var(--surface); }
+.router-notice-tag { font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0; text-transform: none; color: var(--muted); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 4px; flex-shrink: 0; }
 .router-notice-title { font-family: ${INTER}; font-size: 11px; line-height: 14px; font-weight: 500; color: ${INK}; }
 .router-notice-message { font-family: ${INTER}; font-size: 10.5px; line-height: 14px; color: var(--muted-label-2); }
 .router-notice-actions { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
@@ -67138,7 +67139,7 @@ var ShellCss = `
 [data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10px; line-height: 12px; color: var(--dim); padding-bottom: 12px; white-space: nowrap; }
 [data-router-shell] .router-shell-status[data-health="degraded"] { color: var(--danger); }
 [data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 6px; margin-left: 4px; }
-[data-router-shell] .router-shell-action { font-family: var(--font-ui); font-size: 12px; line-height: 16px; color: var(--muted-label); background: transparent; border: 1px solid var(--stroke); border-radius: 6px; padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
+[data-router-shell] .router-shell-action { font-family: var(--font-ui); font-size: 12px; line-height: 16px; color: var(--muted-label); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
 [data-router-shell] .router-shell-action:hover { color: var(--ink); border-color: var(--stroke); }
 /* One focus language for the whole page (Run 17, R-17-01). The shell controls
    had a ring, but every UI SDK part rendered inside the shell and every editor
@@ -67161,11 +67162,11 @@ var ShellCss = `
   outline-offset: 2px;
 }
 [data-router-shell] .router-shell-gear { font-size: 14px; line-height: 14px; padding: 2px 8px; min-width: 28px; }
-[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--stroke); border-radius: 10px; box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
+[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-popover); box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
 [data-router-shell] .router-shell-settings-title { font-family: var(--font-ui); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink); }
 [data-router-shell] .router-shell-settings-text { font-family: var(--font-ui); font-size: 13px; line-height: 18px; color: var(--muted-label-2); }
-[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: var(--font-ui); font-size: 13px; line-height: 18px; color: var(--ink); background: var(--bg); border: 1px solid var(--stroke); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
-[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
+[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: var(--font-ui); font-size: 13px; line-height: 18px; color: var(--ink); background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; }
+[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: var(--radius-round); background: var(--ink); }
 [data-router-shell] [data-router-content] { min-height: 60vh; }
 @media (max-width: 760px) {
   [data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { height: auto !important; min-height: 44px; padding: 0 20px !important; gap: 12px !important; flex-wrap: wrap !important; }

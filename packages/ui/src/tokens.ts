@@ -24,10 +24,11 @@ export const RouterTokensCss = `:root {
   --body: #333333;
   --body-2: #444444;
   --radius-chip: 4px;
-  --radius-button: 6px;
+  --radius-input: 6px;
   --radius-card: 8px;
   --radius-popover: 10px;
-  --radius-large: 12px;
+  --radius-modal: 12px;
+  --radius-round: 50%;
   --font-prose: Geist, Inter, system-ui, sans-serif;
   --font-ui: Inter, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;

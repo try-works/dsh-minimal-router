@@ -23,6 +23,7 @@ const SOURCES: Readonly<Record<string, string>> = {
   "Overview.ts": read("Overview.ts"),
   "RouterPage.ts": read("../../plugin/client/RouterPage.ts")
 }
+const sourceText = Object.values(SOURCES).join("\n")
 
 // R-28-03 (P1): one hairline value per role, no near-duplicate grey.
 test("one hairline value per role; no near-duplicate grey", () => {
@@ -44,4 +45,41 @@ test("the disabled chip uses --disabled #D6D6D3", () => {
     SOURCES["EvidencePages.ts"].includes('const DISABLED = "var(--disabled)"'),
     "EvidencePages.ts DISABLED must point at var(--disabled), not var(--stroke)"
   )
+})
+
+// R-28-02 (P2): every raw radius in the four sources resolves to a named token.
+const RAW_RADIUS = [
+  /border-radius:\s*\d+(\.\d+)?px/,
+  /borderRadius:\s*["']\d+(\.\d+)?px["']/,
+  /border-radius:\s*50%/,
+  /borderRadius:\s*["']50%["']/
+]
+
+test("every radius in the four CSS sources resolves to a named --radius-* token", () => {
+  for (const [name, text] of Object.entries(SOURCES)) {
+    for (const pattern of RAW_RADIUS) {
+      assert.ok(!pattern.test(text), `${name} carries a raw radius matching ${pattern}`)
+    }
+  }
+})
+
+// R-28-02 (P2): the six canonical radius roles are named in tokens.ts and wired.
+test("tokens.ts names the six canonical radius roles", () => {
+  const roles = {
+    "--radius-chip": "4px",
+    "--radius-input": "6px",
+    "--radius-card": "8px",
+    "--radius-popover": "10px",
+    "--radius-modal": "12px",
+    "--radius-round": "50%"
+  }
+  for (const [name, value] of Object.entries(roles)) {
+    assert.ok(tokensText.includes(`${name}: ${value}`), `tokens.ts must name ${name}: ${value}`)
+  }
+  // The five roles the sources consume must be wired. --radius-modal is the
+  // canonical frame/modal step (12px); no router surface renders a frame or
+  // modal yet, so it is named but not reference-checked.
+  for (const name of ["--radius-chip", "--radius-input", "--radius-card", "--radius-popover", "--radius-round"]) {
+    assert.ok(sourceText.includes(`var(${name})`), `a CSS source must reference ${name}`)
+  }
 })
