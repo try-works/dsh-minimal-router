@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T11:21:02.882Z",
+  "updated": "2026-11-29T11:23:24.136Z",
   "goal": "Make the policy the single source of truth for the main model. The plugin config stops naming providers or models (it cannot know what the user has access to), the policy stores an applicable provider/model reference, the picker resolves a discovered model into it, and the remote decision applies exactly that reference with no override.",
   "sourceFollowUps": [
     "T-028",
@@ -314,8 +314,10 @@
   "checkpoints": [],
   "agentsReconciled": false,
   "paperSync": {
-    "status": "pending",
-    "nodes": 0
+    "status": "synced",
+    "nodes": 24,
+    "checkedAt": "2026-11-29",
+    "by": "paper-mirror"
   },
   "closeout": null,
   "agents": [

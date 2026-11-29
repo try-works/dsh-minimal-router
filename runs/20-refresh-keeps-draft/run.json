@@ -7,7 +7,7 @@
   "owner": "lead",
   "status": "review",
   "created": "2026-11-29",
-  "updated": "2026-11-29T10:57:59.711Z",
+  "updated": "2026-11-29T11:23:24.134Z",
   "goal": "Make a Refresh that observes a real change in the overview payload keep an open chip editor and its draft, instead of remounting the Overview tab and discarding both.",
   "origin": "F-19-01, carried from Run 19 (19-overview-ux-followups)",
   "source": {
@@ -253,8 +253,10 @@
     "reason": "no state, transition or guard changes: this run changes how an existing view survives an update (20) or how one control is sized (21)"
   },
   "paperSync": {
-    "status": "pending",
-    "nodes": 0
+    "status": "synced",
+    "nodes": 24,
+    "checkedAt": "2026-11-29",
+    "by": "paper-mirror"
   },
   "closeout": null,
   "verification": {

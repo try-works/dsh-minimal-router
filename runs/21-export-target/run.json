@@ -7,7 +7,7 @@
   "owner": "lead",
   "status": "in_progress",
   "created": "2026-11-29",
-  "updated": "2026-11-29T10:55:31.990Z",
+  "updated": "2026-11-29T11:23:24.136Z",
   "goal": "Make the Activity export link measure the 24px minimum it declares, so the recorded target rule holds without an exception.",
   "origin": "F-17-02 / O-R2-01, carried from Run 17 (17-a11y-pass)",
   "source": {
@@ -218,8 +218,10 @@
     "reason": "no state, transition or guard changes: this run changes how an existing view survives an update (20) or how one control is sized (21)"
   },
   "paperSync": {
-    "status": "pending",
-    "nodes": 0
+    "status": "synced",
+    "nodes": 24,
+    "checkedAt": "2026-11-29",
+    "by": "paper-mirror"
   },
   "closeout": null,
   "verification": {
