@@ -3,13 +3,13 @@
   "title": "The policy owns the main model; the plugin stops defining models",
   "version": 1,
   "specVersion": "1.0",
-  "status": "ready",
+  "status": "in_progress",
   "task": "T-028",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T05:40:26.048Z",
+  "updated": "2026-11-29T10:59:22.998Z",
   "goal": "Make the policy the single source of truth for the main model. The plugin config stops naming providers or models (it cannot know what the user has access to), the policy stores an applicable provider/model reference, the picker resolves a discovered model into it, and the remote decision applies exactly that reference with no override.",
   "sourceFollowUps": [
     "T-028",
@@ -27,7 +27,7 @@
       "RT6": "T97-0",
       "RT8": "TB4-0"
     },
-    "t1Column": "ready",
+    "t1Column": "in_progress",
     "t1Card": "TBV-0"
   },
   "acceptance": [
@@ -42,7 +42,7 @@
     {
       "id": "R-23-01",
       "text": "Plugin config carries no provider/model identity",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "cordis.patch.yml and the host defaults name no provider or model; a config that still does is ignored with a warning and covered by a test"
       ],
@@ -53,13 +53,13 @@
         "pending — S2B"
       ],
       "reviews": [
-        "pending"
+        "ver23: config.policy.mainModel seed is a bypass not covered by the stale-key guard"
       ]
     },
     {
       "id": "R-23-02",
       "text": "policy.mainModel stores an applicable provider/model reference plus its label",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "PolicySchema validates the reference; the sentence renders the label; the patch API accepts and validates it"
       ],
@@ -70,7 +70,7 @@
         "pending — S2B"
       ],
       "reviews": [
-        "pending"
+        "ver23 failed at 6d00498: null case renders a blank pill"
       ]
     },
     {
@@ -194,12 +194,39 @@
   "evidence": [],
   "reviews": [],
   "reviewRegister": [],
-  "stageAudits": [],
-  "followUps": [],
+  "stageAudits": [
+    {
+      "stage": "S6",
+      "auditor": "ver23",
+      "verdict": "changes-requested",
+      "commit": "6d00498",
+      "findings": [
+        "null model renders a blank pill (high)",
+        "config seed bypasses validation (medium)",
+        "the implementer's 'live ledger proof' is scripted and run.json did not describe it at all: evidence [], status ready, every requirement uncovered, stages 0/0",
+        "run-state passed only because the state was empty - a false green"
+      ],
+      "repairs": [
+        "sent back to the implementer: null-case rendering + Scene test, config seed guard, honest record with the verifier's real row, visible unresolved state, filled run.json"
+      ]
+    }
+  ],
+  "followUps": [
+    {
+      "id": "F-23-01",
+      "text": "config.policy.mainModel is honoured as the policy seed (index.js:41, host.js:34/91) and missing from the stale-key guard (index.js:46), so a profile can still name the main model unvalidated against discovery.",
+      "severity": "medium"
+    },
+    {
+      "id": "F-23-02",
+      "text": "Boot migration depends on the enumeration poll (with poll:false a legacy label never resolves) and its 'needs a choice' warning is invisible in the host log; the user sees the same blank field instead.",
+      "severity": "low"
+    }
+  ],
   "notes": [
     "Scaffolded 2026-11-29 after Erik chose option A. Audit and fix runs 20/21/22 are in flight; this run touches the same small file set as run 20 (tab/Overview wiring) only where props change, so coordinate before touching packages/ui/src/Overview.ts."
   ],
-  "nextAction": "S2A — inventory every place a model identity is defined or applied",
+  "nextAction": "S3 repair — null-model sentence, config seed guard, honest record, filled run state",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Y-0",
     "card": "TBV-0"
@@ -211,5 +238,14 @@
     "nodes": 0
   },
   "closeout": null,
-  "agents": []
+  "agents": [],
+  "verification": {
+    "report": "runs/23-policy-owns-model/verification.md",
+    "verifier": "ver23",
+    "verdict": "failed",
+    "commit": "6d00498",
+    "verifiedAt": "36ff479",
+    "failedRequirement": "R-23-02",
+    "note": "Four of five requirements verified: the config pin is gone and a stale --patch carrying all three keys is still ignored; a policy write round-trips as {provider, model, label} and bad references are 400 field errors; the mapper no longer reads session or config model and a real headless host forced a session from deepseek-v4-pro to deepseek-flash with a real ledger row; the legacy label migrates while an unknown label stays null. It FAILED on the null case: with mainModel null the sentence renders a blank pill instead of 'no model selected' (Overview.ts:814-843 discards the domain fallback at policy.ts:97)."
+  }
 }
