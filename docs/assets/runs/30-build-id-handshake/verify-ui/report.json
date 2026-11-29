@@ -1,0 +1,219 @@
+{
+  "run": "30-build-id-handshake",
+  "mobile": {
+    "Routing": {
+      "clicked": true,
+      "file": "docs/assets/runs/30-build-id-handshake/verify-ui/routing-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "docs/assets/runs/30-build-id-handshake/verify-ui/activity-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "docs/assets/runs/30-build-id-handshake/verify-ui/engine-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    }
+  },
+  "instance": {
+    "port": 52280,
+    "cdpPort": 9350,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795991141352"
+  },
+  "devtools": {
+    "flag": "1",
+    "sessions": {
+      "result": [
+        {
+          "session": "mx2eqbyp-k3",
+          "app": "Overview",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2erihs-k3",
+          "app": "Overview",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2erlkb-k7",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2ernjd-kb",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2erpim-kf",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2errhw-kj",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2ertfm-kl",
+          "app": "EvidenceNotice",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 1,
+          "entries": 2,
+          "first": 1,
+          "last": 2
+        },
+        {
+          "session": "mx2ertfo-kn",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2ervdt-kp",
+          "app": "EvidenceStatus",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2erxb2-kr",
+          "app": "EvidenceStatus",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        }
+      ]
+    },
+    "sessionCount": 10,
+    "sessionId": "mx2eqbyp-k3"
+  },
+  "ledgerRows": 5,
+  "results": {
+    "Routing": {
+      "clicked": true,
+      "file": "docs/assets/runs/30-build-id-handshake/verify-ui/routing-1440.png",
+      "rail": {
+        "width": 357.3,
+        "right": 1408
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 6h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "docs/assets/runs/30-build-id-handshake/verify-ui/activity-1440.png",
+      "rail": {
+        "width": 0,
+        "right": 0
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 6h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "docs/assets/runs/30-build-id-handshake/verify-ui/engine-1440.png",
+      "rail": {
+        "width": 0,
+        "right": 0
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 6h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+    }
+  },
+  "forced": {
+    "network": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n6h\nInkling Tinker training\n20h\nLLMD concurrency "
+    },
+    "http401": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n6h\nInkling Tinker training\n20h\nLLMD concurrency "
+    },
+    "decode": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n6h\nInkling Tinker training\n20h\nLLMD concurrency "
+    }
+  },
+  "buildChecks": [],
+  "handshakeChecks": [],
+  "mismatch": {
+    "bannerText": "Host build forced-stale-host-build and client build f7feba4645c02f5f3d11f699062a58feb659699579d4438e218f4913a9010b5e differ. Reload the page; if the mismatch persists, restart DSH.",
+    "chipText": "Main model▾No matching model.✓",
+    "consoleWarns": [
+      "Host build forced-stale-host-build and client build f7feba4645c02f5f3d11f699062a58feb659699579d4438e218f4913a9010b5e differ. Reload the page; if the mismatch persists, restart DSH."
+    ],
+    "bannerOk": true,
+    "warnOk": true,
+    "chipNotDanger": true,
+    "ok": true
+  },
+  "consoleErrors": [],
+  "failures": [],
+  "at": "2026-11-29T22:26:37.579Z"
+}

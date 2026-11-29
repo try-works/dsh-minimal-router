@@ -126,6 +126,13 @@ instrumentation.
   without any policy saying so.
 - **The ledger flip-flop is a symptom, not the disease** — it records the applied
   model, which is why it looks erratic.
+- **A stale host is a different cause of the same symptom.** A host process started
+  before Run 23 still serves `mainModel` as a label string, so the current client
+  reads `null` (an empty chip) and every policy write fails with "invalid policy
+  value". The Run 30 build-id handshake makes that skew visible — a persistent
+  "reload, then restart DSH" banner plus a console warning — instead of a silent
+  decode/write failure. The two-sources bug above is a logic defect the handshake
+  does not fix; it only surfaces a host/client version mismatch.
 
 ## Candidate fixes
 

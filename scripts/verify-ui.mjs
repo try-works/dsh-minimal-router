@@ -22,7 +22,7 @@ const arg = (name, fallback) => {
 }
 const runPath = arg("run")
 if (runPath === undefined) {
-  console.error("usage: verify-ui.mjs --run runs/<slug>/run.json [--port 52280] [--legacy]")
+  console.error("usage: verify-ui.mjs --run runs/<slug>/run.json [--port 52280] [--legacy] [--force-build-id <value>]")
   process.exit(2)
 }
 const runSlug = runPath.split("/").filter(Boolean).slice(-2, -1)[0]
@@ -32,6 +32,10 @@ mkdirSync(outDir, { recursive: true })
 const port = Number(arg("port", String(52280 + Math.floor(Math.random() * 8))))
 const cdpPort = Number(arg("cdp", String(9333 + Math.floor(Math.random() * 25))))
 const devtoolsPort = 4774
+// Run 30 (DEC-30-03): a controlled mismatch. When set, the harness boots a SECOND
+// instance whose host reports this forced id through the real /api/router/health
+// route, then asserts the banner/warn/chip on that live pair.
+const forceBuildId = arg("force-build-id")
 const dataDir = join(tmpdir(), "verify-ui-" + Date.now())
 mkdirSync(join(dataDir, "ledger"), { recursive: true })
 const env = { ...process.env, DSH_ROUTER_DATA_DIR: dataDir }
@@ -102,11 +106,12 @@ for (let i = 0; i < 60; i++) {
 if (target === null) { console.error("chrome did not start"); process.exit(1) }
 const ws = new WebSocket(target.webSocketDebuggerUrl)
 await new Promise((r, j) => { ws.addEventListener("open", r); ws.addEventListener("error", j) })
-let seq = 0; const pending = new Map(); const consoleErrors = []
+let seq = 0; const pending = new Map(); const consoleErrors = []; const consoleWarns = []
 ws.addEventListener("message", (e) => {
   const m = JSON.parse(e.data)
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id) }
   if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") consoleErrors.push((m.params.args ?? []).map((a) => a.value ?? a.description).join(" "))
+  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "warning") consoleWarns.push((m.params.args ?? []).map((a) => a.value ?? a.description).join(" "))
 })
 const send = (method, params = {}) => new Promise((r) => { const i = ++seq; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })) })
 const ev = async (expression) => { const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }); return r.result?.exceptionDetails ? "ERR" : r.result?.result?.value }
@@ -243,7 +248,9 @@ for (const tab of ["Routing", "Activity", "Engine"]) {
 }
 await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
 
-// 6b. build identity: the committed bundle must occur inside the served grouped body
+// 6b. client bundle identity: the committed bundle must occur inside the served
+// grouped body. This is a CLIENT-ONLY check (the page is running the bundle the
+// repo built); the host-vs-client handshake is the separate 6c block below.
 const committed = (await import("node:fs")).readFileSync("packages/plugin/client/index.js", "utf8")
 const { createHash } = await import("node:crypto")
 const committedHash = createHash("sha256").update(committed).digest("hex")
@@ -264,11 +271,107 @@ if (identity === null || identity === undefined || identity.url === null || iden
 } else {
   log("served client contains the committed bundle at offset " + identity.offset + " (body " + identity.bytes + " bytes)")
 }
-writeFileSync(join(outDir, "build-identity.json"), JSON.stringify({ committedSha256: committedHash.slice(0, 16), servedUrl: identity?.url ?? null, servedBytes: identity?.bytes ?? null, offset: identity?.offset ?? null, problems: buildChecks }, null, 2) + "\n")
+// 6c. host-vs-client handshake (Run 30 R-30-03): the live /api/router/health
+// buildId must equal the served client's stamped id. A missing host id or a
+// mismatch fails. This is distinct from the client-bundle-identity check above.
+const buildIdSource = (await import("node:fs")).readFileSync("packages/plugin/lib/build-id.js", "utf8")
+const committedBuildId = (/export const buildId = "([0-9a-f]{64})"/.exec(buildIdSource) ?? [])[1] ?? null
+const handshake = await ev(`(async () => {
+  const entries = performance.getEntriesByType("resource").map((e) => e.name)
+  const url = entries.find((u) => u.includes("@dsh-local-router/plugin/client"))
+  let hostBuildId = null
+  try {
+    const health = await (await fetch("/api/router/health", { credentials: "same-origin" })).json()
+    hostBuildId = typeof health.buildId === "string" ? health.buildId : null
+  } catch (e) {}
+  let clientBuildId = null
+  if (url !== undefined) {
+    try {
+      const body = await (await fetch(url, { credentials: "same-origin" })).text()
+      const m = /clientBuildId[ =]*[^;"]*"([0-9a-f]{64})"/.exec(body)
+      clientBuildId = m === null ? null : m[1]
+    } catch (e) {}
+  }
+  return { url: url ?? null, hostBuildId, clientBuildId }
+})()`)
+const handshakeChecks = []
+if (handshake?.hostBuildId == null) {
+  handshakeChecks.push("the live /api/router/health reported no buildId")
+} else if (handshake.clientBuildId == null) {
+  handshakeChecks.push("the served client bundle carries no stamped build id")
+} else if (handshake.hostBuildId !== handshake.clientBuildId) {
+  handshakeChecks.push("host build id " + handshake.hostBuildId + " differs from served client build id " + handshake.clientBuildId)
+}
+if (committedBuildId !== null && handshake?.clientBuildId != null && handshake.clientBuildId !== committedBuildId) {
+  handshakeChecks.push("the served client build id " + handshake.clientBuildId + " differs from the committed lib/build-id.js id " + committedBuildId)
+}
+const bannerNow = await ev("(()=>{const b=document.querySelector('[data-router-build-mismatch]');return b?b.textContent.trim():null})()")
+if (bannerNow !== null) handshakeChecks.push("a build-mismatch banner rendered on a matching build: " + bannerNow)
+for (const check of handshakeChecks) failures.push(check)
+if (handshakeChecks.length === 0) log("host build id " + handshake.hostBuildId + " === served client build id " + handshake.clientBuildId)
+writeFileSync(join(outDir, "build-identity.json"), JSON.stringify({
+  clientBundle: { committedSha256: committedHash.slice(0, 16), servedUrl: identity?.url ?? null, servedBytes: identity?.bytes ?? null, offset: identity?.offset ?? null, problems: buildChecks },
+  handshake: { committedBuildId, hostBuildId: handshake?.hostBuildId ?? null, clientBuildId: handshake?.clientBuildId ?? null, result: handshakeChecks.length === 0 ? "match" : "fail", problems: handshakeChecks }
+}, null, 2) + "\n")
 
-// report.json is written only after the 390 pass and the build-identity check,
-// so mobile and buildChecks are complete (not the empty {} the verifier saw).
-writeFileSync(join(outDir, "report.json"), JSON.stringify({ run: runSlug, mobile, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null, sessionCount: entryCount, sessionId }, ledgerRows: rows.length, results, forced, buildChecks, consoleErrors, failures, at: new Date().toISOString() }, null, 2) + "\n")
+// 6d. controlled mismatch (--force-build-id <value>): boot a SECOND instance
+// whose host reports a forced id through the real /api/router/health route and
+// assert the banner, console.warn and chip suppression. No CDP rewrite of the
+// route — the forced id is served by the real host (DEC-30-03/05).
+const mismatch = {}
+if (forceBuildId !== undefined) {
+  const forcedPort = port + 40
+  const forcedDataDir = join(tmpdir(), "verify-ui-forced-" + Date.now())
+  mkdirSync(join(forcedDataDir, "ledger"), { recursive: true })
+  const forcedEnv = { ...process.env, DSH_ROUTER_DATA_DIR: forcedDataDir, DSH_ROUTER_FORCE_BUILD_ID: forceBuildId }
+  delete forcedEnv.OMLX_API_KEY
+  delete forcedEnv.DSH_ROUTER_OMLX_API_KEY
+  delete forcedEnv.OMLX_BASE_URL
+  delete forcedEnv.DSH_ROUTER_OMLX_URL
+  const forcedLogPath = join(forcedDataDir, "dsh.log")
+  const forcedFd = openSync(forcedLogPath, "w")
+  const forcedProc = spawn(dsh, ["--profile", "router-test", "--no-open", "--port", String(forcedPort)], { detached: true, stdio: ["ignore", forcedFd, forcedFd], env: forcedEnv })
+  forcedProc.unref()
+  let forcedToken = null
+  for (let i = 0; i < 120; i++) {
+    await sleep(500)
+    const text = existsSync(forcedLogPath) ? (await import("node:fs")).readFileSync(forcedLogPath, "utf8") : ""
+    const m = text.match(/token=([A-Za-z0-9_-]+)/)
+    if (m !== null) { forcedToken = m[1]; break }
+  }
+  if (forcedToken === null) {
+    mismatch.error = "forced-mismatch instance did not print a token"
+    failures.push(mismatch.error)
+  } else {
+    log("forced-mismatch instance up on " + forcedPort + " (host reports buildId " + forceBuildId + ")")
+    const warnsBefore = consoleWarns.length
+    await send("Runtime.enable")
+    await send("Page.navigate", { url: "http://127.0.0.1:" + forcedPort + "/?token=" + forcedToken })
+    await sleep(7000)
+    await ev("(()=>{const n=[...document.querySelectorAll('button,a,li')].find(x=>(x.textContent||'').trim()==='Router');if(n){n.click();return 1}return 0})()")
+    await sleep(4000)
+    const bannerText = await ev("(()=>{const b=document.querySelector('[data-router-build-mismatch]');return b?b.textContent.trim():null})()")
+    const chipText = await ev("(()=>{const c=[...document.querySelectorAll('ui-select')].find(x=>x.getAttribute('aria-label')==='Main model');return c?(c.textContent||''):null})()")
+    const newWarns = consoleWarns.slice(warnsBefore)
+    mismatch.bannerText = bannerText
+    mismatch.chipText = chipText
+    mismatch.consoleWarns = newWarns
+    mismatch.bannerOk = bannerText !== null && bannerText.includes(forceBuildId) && bannerText.includes(committedBuildId ?? "") && bannerText.includes("Reload the page") && bannerText.includes("restart DSH")
+    mismatch.warnOk = newWarns.some((w) => w.includes(forceBuildId) && w.includes(committedBuildId ?? ""))
+    mismatch.chipNotDanger = chipText === null || !chipText.includes("no model selected")
+    if (mismatch.bannerOk !== true) failures.push("forced-mismatch banner missing ids or remedy: " + JSON.stringify(bannerText))
+    if (mismatch.warnOk !== true) failures.push("forced-mismatch console.warn did not name both ids: " + JSON.stringify(newWarns))
+    if (mismatch.chipNotDanger !== true) failures.push("forced-mismatch chip still reads 'no model selected'")
+    mismatch.ok = mismatch.bannerOk === true && mismatch.warnOk === true && mismatch.chipNotDanger === true
+    const shot = await send("Page.captureScreenshot", { format: "png" })
+    if (shot.result?.data) writeFileSync(join(outDir, "build-mismatch-1440.png"), Buffer.from(shot.result.data, "base64"))
+  }
+  try { process.kill(-forcedProc.pid, "SIGTERM") } catch {}
+}
+
+// report.json is written only after the 390 pass, the build-identity/handshake
+// checks and the forced-mismatch pass, so every field is complete.
+writeFileSync(join(outDir, "report.json"), JSON.stringify({ run: runSlug, mobile, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null, sessionCount: entryCount, sessionId }, ledgerRows: rows.length, results, forced, buildChecks, handshakeChecks, mismatch, consoleErrors, failures, at: new Date().toISOString() }, null, 2) + "\n")
 
 // 7. stop what we started
 ws.close()
