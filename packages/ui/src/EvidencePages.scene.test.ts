@@ -222,10 +222,11 @@ test("scene: models renders modalities and the capability source strip", async (
 
 
 
-test("scene: the current engine adapter exposes a pressed state", async () => {
+test("scene: the engine adapter row names its current entry and is a labelled group", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(EnginePage, { payload: fixtureEnginePayload() })
-    s.expect(Locator.attr("aria-pressed", "true")).toExist()
+    s.expect(Locator.attr("data-current", "true")).toExist()
+    s.expect(Locator.text("current", { exact: false })).toExist()
     s.expect(Locator.attr("role", "group")).toExist()
   })))
 })

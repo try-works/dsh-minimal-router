@@ -1,0 +1,172 @@
+# Run 17 review — T-024 (17-a11y-pass)
+
+Reviewer: `run17-reviewer` (independent of the author/lead and the verifier).
+Verdict: **REVISE** — the code and gates are sound and the five requirements are
+substantially met, but the run record contains false focus-return claims that
+contradict its own F-17-01, and the final repair commit was not independently
+re-verified (and is misattributed in the stage audit).
+
+Commit reviewed: `6093a93` (HEAD, tree clean before and after my rebuild).
+
+## What I verified myself (not taken from the record)
+
+- Git log and working tree: HEAD is `6093a93`; `e43842b` → `a98e833` →
+  `413f49e` → `6093a93`. Tree clean before and after my build.
+- Read the three source files and the two scene-test files in full; read the
+  diffs `b7d60d5..HEAD` for each source file (scope check).
+- Re-ran every gate with the same commands the verifier used.
+
+## Gates (my run)
+
+| gate | result |
+| --- | --- |
+| tsc source (`tsc -p tsconfig.json`) | exit 0 |
+| tsc test (`tsc -p tsconfig.test.json`) | exit 0 |
+| full suite (the 30 files after `--test ` in package.json) | 295 pass / 0 fail |
+| client build (`scripts/build-client.mjs`) | exit 0, wrote index.js 2,314,198 chars / 68,087 lines; `git status` clean afterward → committed bundle reproducible |
+| run state (`scripts/run-state.mjs runs/17-a11y-pass/run.json`) | `valid` (S6 done 1/1, S7 in_progress 0/1) |
+| paper sync (`scripts/paper-sync.mjs check runs/17-a11y-pass/run.json`) | `paper matches run.json (23 nodes)` |
+
+## Requirement assessment
+
+### R-17-01 — one focus language: **MET**
+The grouped rule (RouterPage.ts:163-178) covers the shell controls, the UI SDK
+parts (`ui-select-trigger > button`, `ui-tabs-tab > button`) and the editor
+controls, all resolving to `outline: 2px solid var(--ink); outline-offset: 2px`.
+The dead `.router-segment-button` selector the verifier flagged is gone from this
+rule. Caveat (non-blocking): a second, pre-existing focus rule remains at
+EvidencePages.ts:277 and still names dead selectors `.router-filter` and
+`.router-segment-button` (no element uses them). It emits the same ink ring, so
+the visual language is one, but "one grouped rule" is not literally true.
+
+### R-17-02 — every target ≥ 24×24: **MET (code), record stale**
+The sub-24 controls were actually fixed, not just measured:
+`.router-chip`, `.router-export`, `.router-pager-button` (EvidencePages.ts
+126/130/152) all gain `min-height: 24px`, and the editor Close button (24×24)
+and range (`min-height: 24px`) in Overview.ts 521-527 / 580-581. The verifier's
+round-2 table shows 0 below 24×24 with data at both widths. **However** the
+"tests" field names `scene: every control's bounding box is at least 24x24` —
+no such test exists; nothing in the suite asserts 24×24. And the implementation
+field + DEC-17-01 still say "delivered as measurement, not a fix list", which no
+longer matches the code (see findings).
+
+### R-17-03 — semantics: **MET (code), tests field overclaims**
+Live semantics are real and present in code: `role=tablist`/`role=tab` with
+`aria-selected` + `role=tabpanel` (RouterPage.ts 582-597 / 724); native
+`<progress aria-label>` and `<meter aria-label>` (EvidencePages.ts 897/937);
+`nav.router-pager[aria-label="Activity pagination"]` with `aria-current="page"`
+(EvidencePages.ts 1217-1236); engine adapter `role=group` + `aria-pressed`
+(EvidencePages.ts 1443-1451). The `aria-current` on the adapter row is gone. The
+"tests" field names `scene: roles and aria attributes on pager, bars and
+segments` but only the segment is asserted (EvidencePages.scene.test.ts 225-231);
+tabs/bars/pager are not asserted by any test.
+
+### R-17-04 — Escape + outside click: **MET as narrowed; descope not fully reconciled**
+Escape closes the editor (`HtmlSubscription.onDocument("keydown")`, Overview.ts
+349-353) and the outside click closes it via the shell's document-level listener
+dispatching `router:close-editor` (RouterPage.ts 529-546) received by
+`HtmlSubscription.onCustomEvent` (Overview.ts 357-358). `data-router-editor`
+and the `.router-chip` guard prevent self-dismissal. The tautological test is
+gone — the two new scene tests assert the editor *closes* (`Close editor` absent),
+not focus. Focus return is genuinely not delivered and F-17-01 records it
+accurately (the verifier independently confirmed `activeElement === BODY`, zero
+focus calls). **But** the record still contradicts itself (see blocking finding 1).
+
+### R-17-05 — captures + DevTools record: **MET**
+`focus-1440.png` (1440×900) and `focus-390.png` (390×844) exist and show the
+ink ring; the verifier produced its own DevTools session recording
+`OpenEditor` → `CloseEditor` → `HtmlCommand.focus` → `EditorFocusReturned`.
+
+## Decisions
+
+- **DEC-17-01 (R-17-02 as measurement + assertion)** — honest about the *miss* (the
+  too-narrow Overview-only measurement is recorded in notes, stageAudits S6 and the
+  verification findings), but the decision itself was not amended after the verifier
+  found real violations and the repair round applied real `min-height` fixes. The
+  decision's "not a fix list" framing and R-17-02's implementation/summary fields
+  are now inaccurate. The record of the missed measurement itself is adequate.
+- **DEC-17-02 (F-28 as tests + one improvement)** — honest and accurate: tabs/bars/
+  pager semantics were already present and are confirmed in code and live; the one
+  genuine improvement (segment `aria-pressed`) was made. Non-blocking: the
+  "tests" framing overstates coverage (only segments are asserted).
+
+## Process
+
+- **Unresponsive implementer** — recorded truthfully in S3 todo, `notes[0]` and
+  the S3 stage audit ("run17-implementer unresponsive for 35 minutes with zero
+  edits"; the lead implemented directly). No `agents[]` roster is present in
+  run.json (`agentsReconciled: false`), but authorship is disclosed.
+- **Verifier rounds** — two rounds are real and well-evidenced; round 1 correctly
+  caught the under-measurement, the false focus evidence, the tautological test and
+  the missing outside-click. The tautological test is confirmed deleted.
+- **Final commit not independently re-verified** — see blocking finding 2.
+
+## Scope
+
+No unrelated source changes. The four source files' diffs `b7d60d5..HEAD` are
+entirely within the run's five requirements (focus rule, Escape/outside-click
+dismissal, focus command, 24×24 minimums, segment `aria-pressed`). The committed
+`index.js` bundle is the build artifact and reproduces byte-for-byte. The only
+behaviour change beyond the five requirements is the document-level click listener
+dispatches `router:close-editor` on every outside click (harmless when the editor
+is closed — the page only subscribes while `editor !== null`).
+
+---
+
+## Blocking findings
+
+1. **False focus-return claims coexist with F-17-01.** The summary ("Escape closes
+   the chip editor and returns focus to it") and evidence E-17-02 ("Escape closes
+   it … and focus is back on that same chip") both assert focus return, which
+   F-17-01 and the verifier say is NOT delivered (`activeElement === BODY`, zero
+   focus calls). The `goal` field still names "focus restored". These were not
+   corrected after the verifier refuted them, so the run record contradicts itself
+   about exactly the requirement that was descoped. Fix: correct the summary and
+   E-17-02, and either update the goal to the narrowed acceptance or record the
+   focus-return descope as an explicit decision with an approver.
+
+2. **Final repair not independently verified, and misattributed in the stage
+   audit.** The F-R2-01 fix (the document-level listener) landed in `6093a93`,
+   one commit after the verifier's round-2 PASS at `413f49e`. `reVerifiedAt`
+   points at `413f49e`; the only evidence for the fix is E-17-08 (lead-authored,
+   port 52274). The third stageAudit labels this `stage: S6`,
+   `auditor: run17-verifier`, `verdict: closed`, `commit: 413f49e` — but the
+   repair was authored by the lead at `6093a93` and the verifier's own round-2
+   report still lists F-R2-01 as an open residual. Fix: have the verifier
+   re-verify `6093a93`, or correct the stageAudit to name the lead as repair
+   author and mark the closure as lead-conducted pending independent re-verification.
+
+## Non-blocking findings
+
+3. **DEC-17-01 / R-17-02 implementation field stale.** They say "delivered as a
+   recorded measurement, not a fix list", but the repair round applied real fixes
+   (min-height 24 on filter chips, export link, pager buttons, Close button, range).
+   The decision and the implementation/summary wording should reflect that fixes
+   were in fact made.
+
+4. **"tests" fields name tests that do not exist.** R-17-02 (`scene: every
+   control's bounding box is at least 24x24`) and R-17-03 (`scene: roles and aria
+   attributes on pager, bars and segments`) overclaim: there is no 24×24 assertion
+   anywhere in the suite, and only the segment is asserted — not the pager, bars or
+   tabs. Either add the assertions or correct the fields.
+
+5. **Segment semantics regression not carried forward.** The adapter chips are now
+   `span[role=button][aria-pressed]` with no `tabindex`, i.e. announced as
+   buttons but not keyboard-operable. This is recorded in verification.md (O-R2-02)
+   but is absent from run.json's `followUps`. The R-17-01 "one grouped rule" claim
+   is also slightly overstated: the pre-existing duplicate focus rule at
+   EvidencePages.ts:277 (with dead `.router-filter` / `.router-segment-button`
+   selectors) remains.
+
+## Three things I would fix next
+
+1. Reconcile the record: correct the summary, E-17-02 and the `goal` field; add a
+   DEC for the R-17-04 focus-return descope with an approver so the scope cut is a
+   written, approved decision rather than an implied one.
+2. Independently re-verify `6093a93` (or correct the stageAudit + `reVerifiedAt`
+   so the verification commit pointer matches HEAD and the repair authorship is
+   attributed to the lead).
+3. Add the missing test assertions (a 24×24 bounding-box scene test; pager/bars/
+   tabs semantics) or rewrite the run.json "tests" fields to match what is actually
+   tested, and promote the segment `role=button` keyboard-operability note to a
+   follow-up.

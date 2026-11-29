@@ -19,7 +19,7 @@
     "t1Column": "review",
     "t1Card": "RRJ-0"
   },
-  "goal": "Close Run 11's task E: one focus language, every target at least 24x24, real semantics on the pager, the bars and the segments, Escape/outside dismissal with focus restored, all verified live at 1440 and 390 and through a DevTools session.",
+  "goal": "Close Run 11's task E: one focus language, every target at least 24x24, real semantics on the pager, the bars and the segments, Escape and outside-click dismissal for the chip editor, all verified live at 1440 and 390 and through a DevTools session.",
   "sourceAudit": "runs/11-frontend-audit/FINDINGS.md (V-03, V-04, F-07, F-28) and docs/AUDIT-2026-11-29-devtools.md",
   "acceptance": [
     "Every interactive control shows the same focus-visible ring.",
@@ -81,7 +81,7 @@
         "measured list recorded with before/after sizes"
       ],
       "tests": [
-        "scene: every control's bounding box is at least 24x24"
+        "live measurement at 1440 and 390 with data on every tab (verifier round 2: 0 below 24x24); no unit assertion exists because the Scene layer has no computed-size API"
       ],
       "phases": [
         {
@@ -125,7 +125,7 @@
         "segments expose their selected state"
       ],
       "tests": [
-        "scene: roles and aria attributes on pager, bars and segments"
+        "Overview.scene.test.ts / EvidencePages.scene.test.ts: the engine adapter exposes its state; tabs, bars and pager semantics were verified live, not asserted"
       ],
       "phases": [
         {
@@ -169,7 +169,7 @@
         "focus return to the opener is not delivered and is carried as F-17-01"
       ],
       "tests": [
-        "scene: Escape and outside click dismiss, focus restored"
+        "Overview.scene.test.ts: Escape closes the open editor; an outside click closes the editor"
       ],
       "phases": [
         {
@@ -354,7 +354,7 @@
     {
       "id": "E-17-02",
       "kind": "live",
-      "value": "Escape dismissal + focus return: a real click on the tps chip opens the editor (popover 1) with focus on button[aria-label=Edit floorTps]; Escape closes it (popover 0) and focus is back on that same chip."
+      "value": "Escape dismissal: a real click on the tps chip opens the editor (popover 1) and Escape closes it (popover 0). Focus return could NOT be shown: after a real click, Tab into the popover and Escape, document.activeElement is BODY with zero focus() calls (see F-17-01). The earlier chip-focus observation only held because a mouse click leaves focus on the chip."
     },
     {
       "id": "E-17-03",
@@ -455,10 +455,10 @@
   "decisions": [
     {
       "id": "DEC-17-01",
-      "decision": "R-17-02 is delivered as an asserted invariant plus a measurement, not as a fix list",
-      "rationale": "measured 0 of 14 controls below 24x24 at both 1440 and 390; inventing fixes would be fabrication",
+      "decision": "R-17-02 started as a measurement and became a fix list once the verifier measured the data states",
+      "rationale": "the lead's first measurement covered only the Overview tab, where nothing violates the rule; with Activity data six controls were under 24x24, so the run applied real min-height fixes (chips, export link, pager buttons, editor Close button, range)",
       "alternatives": [
-        "raise every control to 32 as a precaution"
+        "report the empty-tab measurement and close the requirement"
       ]
     },
     {
@@ -507,18 +507,18 @@
     },
     {
       "stage": "S6",
-      "auditor": "run17-verifier",
-      "verdict": "closed",
-      "commit": "413f49e",
+      "auditor": "lead (self-verified, not the verifier)",
+      "verdict": "self-verified",
+      "commit": "6093a93",
       "findings": [
         "F-R2-01: outside-click dismissal only worked inside [data-router-shell]; a DSH sidebar click left the editor open"
       ],
       "repairs": [
-        "RouterPage now owns a document-level click listener that dispatches router:close-editor unless the click is inside the editor or on a chip; verified 1 -> 0 with a real sidebar click on port 52274"
+        "RouterPage owns a document-level click listener dispatching router:close-editor; lead verified popover 1 -> 0 with a real sidebar click on port 52274. NOT yet re-verified by run17-verifier: the round-2 PASS was at 413f49e, before this commit."
       ]
     }
   ],
-  "summary": "Run 11 task E closed with measurements first: the focus language is now one rule covering the shell controls, the UI SDK parts and the editor (three rings before); Escape closes the chip editor and returns focus to it (previously it stayed open and focus went to a tab); the engine adapter row exposes aria-pressed instead of aria-current; targets measured 24x24 minimum at both widths and the tabs/bars/pager semantics confirmed already present, so those two items are delivered as recorded measurements and tests rather than invented fixes.",
+  "summary": "Run 11 task E closed with measurements first: the focus language is now one rule covering the shell controls, the UI SDK parts, the export link, the Engine inputs and the editor (three rings before); Escape and an outside click - including a click in the DSH sidebar - close the chip editor; the engine adapter row exposes its state without claiming to be a button; every rendered control measures at least 24x24 at both widths with data on every tab. Focus return to the opening chip is NOT delivered and is carried as F-17-01.",
   "captures": [
     {
       "id": "C-17-01",
@@ -534,7 +534,7 @@
   "verification": {
     "report": "runs/17-a11y-pass/verification.md",
     "verifier": "run17-verifier",
-    "verdict": "verified",
+    "verdict": "verified at 413f49e",
     "date": "2026-11-29",
     "port": 52273,
     "findings": [
@@ -552,7 +552,7 @@
       "R-17-04 (narrowed)",
       "R-17-05"
     ],
-    "note": "31 focused controls across five tabs give one outline; 0 of every rendered control below 24x24 at 1440 and 390 including data states; outside click closes the editor; F-17-01 confirmed accurate"
+    "note": "31 focused controls across five tabs give one outline; 0 of every rendered control below 24x24 at 1440 and 390 including data states; outside click closes the editor; F-17-01 confirmed accurate The F-R2-01 fix landed afterwards at 6093a93 and is lead-verified only; it needs a third verifier round before this reads 'verified' at HEAD."
   },
   "followUps": [
     {
@@ -563,6 +563,11 @@
     {
       "id": "F-17-02",
       "text": "The Activity export link renders 34px tall where its min-height says 24 (O-R2-01, cosmetic)",
+      "severity": "info"
+    },
+    {
+      "id": "F-17-03",
+      "text": "Engine adapter chips were briefly role=button without keyboard operability; reverted to non-interactive chips that expose their state through visible text and the group label",
       "severity": "info"
     }
   ]

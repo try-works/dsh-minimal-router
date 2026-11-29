@@ -274,7 +274,10 @@ const PageCss = `
 .router-chip, .router-filter { border-radius: 4px; }
 .router-chip[aria-pressed="true"], .router-filter[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
 .router-button, .router-chip, .router-filter, .router-segment-button, .router-model-button, .router-pager-button { transition: opacity 120ms ease-out, transform 120ms ease-out; }
-.router-button:focus-visible, .router-chip:focus-visible, .router-filter:focus-visible, .router-segment-button:focus-visible, .router-model-button:focus-visible, .router-pager-button:focus-visible { outline: 2px solid ${INK}; outline-offset: 2px; }
+/* The focus ring for every page control lives in one place - the shell's
+   grouped [data-router-shell] ...:focus-visible rule in RouterPage.ts (Run 17,
+   R-17-01). A second rule here would reintroduce two focus languages, so this
+   page deliberately defines none. */
 .router-applied { background: ${INK}; color: var(--bg); }
 .router-deferred { color: ${DANGER}; border-color: ${HAIRLINE}; }
 .router-activity-outcome[data-deferred="true"] { color: ${DANGER}; }
@@ -1438,16 +1441,15 @@ export const EnginePage = Html.component({
             h.span.class("router-card-label").children("Adapter"),
             h.span.class("router-card-meta").children(`CURRENT · ${payload.adapter.label} ${payload.adapter.version}`)
           ),
-          // Run 17, R-17-03: the adapter row is a single-choice group, so the
-          // current entry carries aria-pressed rather than aria-current.
+          // Run 17, R-17-03: the adapter row is a labelled group of non-interactive
+          // chips. Each chip says "current" or "later" in its own text, so the
+          // state is readable without pretending the chip is an operable button.
           h.div.class("router-segment").attr("role", "group").attr("aria-label", "Engine adapter").children(
             ...payload.adapter.adapters.map((entry) =>
               h.span
                 .class("router-segment-chip")
                 .attr("data-current", String(entry.current))
                 .attr("data-future", entry.enabled ? undefined : "true")
-                .attr("aria-pressed", String(entry.current))
-                .attr("role", "button")
                 .children(`${entry.label} · ${entry.current ? "current" : "later"}`)
             )
           ),
