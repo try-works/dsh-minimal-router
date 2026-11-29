@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-29T23:28:58.813Z",
+  "updated": "2026-11-29T23:41:41.298Z",
   "goal": "The Router UI follows DSH's theme setting (dark, light or system) instead of hardcoding a light palette, and its tokens are rebuilt on the Graphite reference (main) with Indigo used sparingly for accents. At least three complete proposals, each in both modes, are on this run's page for Erik to approve before any token ships.",
   "sourceFollowUps": [
     "T-036 (direct request)"
@@ -80,20 +80,21 @@
     {
       "id": "R-31-03",
       "text": "Three or more themed proposals on this run page, dark and light each",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "at least three distinct directions, each rendered in both modes with the same sample content",
         "each proposal shows the palette steps it uses and states where Indigo enters",
         "each is captured and named on the page before approval"
       ],
       "implementation": [
-        "pending — S3"
+        "six proposal boards on p-16-0, three directions x two modes",
+        "proposals.md records the token tables"
       ],
       "tests": [
-        "pending — S2B"
+        "pending — nothing to test until a direction is approved"
       ],
       "reviews": [
-        "pending"
+        "pending Erik's pick"
       ]
     }
   ],
@@ -109,12 +110,12 @@
       ]
     },
     "S2A": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "how DSH exposes its theme setting and how the plugin can read it; where the current tokens hardcode light values",
-          "status": "in_progress"
+          "text": "DSH theme mechanism with file:line; system is resolved by DSH; hardcoded light assumptions listed; a bad --dsw token found",
+          "status": "done"
         }
       ]
     },
@@ -123,8 +124,14 @@
       "todos": []
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Three proposals x two modes on p-16-0; awaiting Erik's direction before any token implementation",
+          "status": "in_progress"
+        }
+      ]
     },
     "S4": {
       "status": "pending",
@@ -149,9 +156,33 @@
   },
   "decisions": [],
   "analysis": [
-    "Palette from the reference screenshots Erik attached: Graphite 50 #F8F7F4, 100 #ECEBE8, 200 #D9D7D4, 300 #BFBDBB, 400 #A3A19F, 500 #878683, 600 #6D6C69, 700 #535250, 800 #3B3A38, 900 #1F1E1C. Indigo 50 #F4F7FF, 100 #E4EBFE, 200 #C9D6FE, 300 #A5BBFF, 400 #7E9AFF, 500 #5B78FA, 600 #3A4FD1, 700 #3245AC, 800 #202E84, 900 #10175F."
+    "Palette from the reference screenshots Erik attached: Graphite 50 #F8F7F4, 100 #ECEBE8, 200 #D9D7D4, 300 #BFBDBB, 400 #A3A19F, 500 #878683, 600 #6D6C69, 700 #535250, 800 #3B3A38, 900 #1F1E1C. Indigo 50 #F4F7FF, 100 #E4EBFE, 200 #C9D6FE, 300 #A5BBFF, 400 #7E9AFF, 500 #5B78FA, 600 #3A4FD1, 700 #3245AC, 800 #202E84, 900 #10175F.",
+    "THEME MECHANISM (research, framework-relative to /Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh/): DSH exposes a Cordis client service ctx.theme (@deepseek-ai/dsh-client-ui-theme/src/client/index.ts:181 ThemeRuntime, provided at :609, injected type at :133-136) with getTheme() -> ThemeSnapshot (:229-231) and a 'theme/change' event (:144, published :435-439). ThemeSnapshot carries preference:'light'|'dark'|'system' (:102) and active.colorScheme:'light'|'dark' (:112).",
+    "SYSTEM IS RESOLVED BY DSH, NOT BY US: index.ts:400-402 computes resolvedId = preference==='system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : preference, so active.colorScheme is always light or dark. The plugin must read the resolved value and never resolve system itself, or we would create the second source of truth this project already fought (Run 23).",
+    "DOM PROJECTION: @deepseek-ai/dsh-client-ui-layout/src/client/theme-presenter.ts:69-93 sets html.style.colorScheme, html[data-ds-theme-source] and body[data-ds-dark-theme], and applies the active --dsw-* aliases as inline CSS vars on body. The palettes live in design-platform.css (light body :176-326, dark body[data-ds-dark-theme] :328-475). Boot applies the attributes pre-plugin (src/boot-theme.ts:41-42), so a CSS-only fallback is reliable even if ctx.theme is absent.",
+    "HARDCODED LIGHT ASSUMPTIONS FOUND (the work): packages/ui/src/tokens.ts:8-25 is a light-only :root with no dark override; packages/plugin/client/index.ts:144/153/232/259/390/406 use raw rgba borders and a thumb shadow; packages/ui/src/Overview.ts:84/575 uses 0 18px 44px rgba(0,0,0,.12) which assumes a light page. Everything else already resolves through var(--token).",
+    "BUG FOUND WHILE READING: packages/plugin/client/index.ts:390 uses var(--dsw-alias-bg-elevated, var(--bg)) but DSH has no --dsw-alias-bg-elevated (its layers are --dsw-alias-bg-layer-1/2/3), so it silently falls back to our light --bg. That is a latent dark-mode bug to fix under R-31-01."
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-31-01",
+      "kind": "design",
+      "by": "run31-designer",
+      "value": "Six 1440x900 proposal boards on p-16-0 (2 wide x 3 tall, dark left / light right): WNB-0 31 A dark, WNC-0 31 A light, WND-0 31 B dark, WNE-0 31 B light, WNF-0 31 C dark, WNG-0 31 C light. Palette and token tables written to runs/31-theme-tokens/proposals.md."
+    },
+    {
+      "id": "E-31-02",
+      "kind": "design",
+      "by": "run31-designer",
+      "value": "Contrast (WCAG 2.x sRGB, computed): text/bg A and B 15.55:1 both modes, C 13.97:1 light / 10.61:1 dark; muted/bg A and B 4.90:1 light / 6.47:1 dark, C 6.55:1 / 6.07:1; accent/bg A and B 6.09:1 light / 6.31:1 dark, C 5.47:1 / 6.03:1. All body text at or above 4.5:1."
+    },
+    {
+      "id": "E-31-03",
+      "kind": "design",
+      "by": "lead",
+      "value": "Lead visual check of two boards at 1440: A dark renders as a near-monochrome Graphite page with Indigo only on the scope chip focus border; B light shows the Indigo active-tab underline, a selected-row band and one Indigo primary button, with Graphite surfaces elsewhere. Neither uses blue as a large surface."
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
@@ -159,7 +190,7 @@
   "notes": [
     "Design proposals live on this page only; canonical p-2-0/p-4-0 stay untouched until Erik approves one."
   ],
-  "nextAction": "S2A — read how DSH exposes its theme setting, then generate three proposals in both modes",
+  "nextAction": "Awaiting Erik's pick: A Quiet, B Marked or C Warm editorial (all with dark and light)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-16-0",
     "card": "WN3-0"
