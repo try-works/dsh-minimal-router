@@ -3,13 +3,13 @@
   "title": "A stale host serving a fresh client is detected and reported instead of showing a generic decode failure: the plugin exposes a build id, the client compares it, and verify-ui fails on a mismatch.",
   "version": 1,
   "specVersion": "1.0",
-  "status": "in_progress",
+  "status": "review",
   "task": "T-035",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T22:38:58.924Z",
+  "updated": "2026-11-29T23:02:11.091Z",
   "goal": "A stale host serving a fresh client is detected and reported instead of showing a generic decode failure: the plugin exposes a build id, the client compares it, and verify-ui fails on a mismatch.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -26,7 +26,7 @@
       "RT6": "W67-0",
       "RT8": "W84-0"
     },
-    "t1Column": "in_progress",
+    "t1Column": "review",
     "t1Card": "W8V-0"
   },
   "acceptance": [
@@ -38,7 +38,7 @@
     {
       "id": "R-30-01",
       "text": "Host exposes its build id",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "/api/router/health reports a buildId derived from the plugin lib AND the domain contract sources, computed at boot",
         "the value changes when either set of files changes and is stable across restarts of the same build",
@@ -53,7 +53,7 @@
         "pending — S2B"
       ],
       "reviews": [
-        "pending"
+        "ver30 verified; R-30-02's Scene wording is F-30V-02"
       ],
       "plan": {
         "architecture": "none",
@@ -116,7 +116,7 @@
     {
       "id": "R-30-02",
       "text": "Client compares and reports",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "the client warns once when its build differs from the host's",
         "the warning names both ids and says what to do (restart the host)",
@@ -129,7 +129,7 @@
         "pending — S2B"
       ],
       "reviews": [
-        "pending"
+        "ver30 verified; R-30-02's Scene wording is F-30V-02"
       ],
       "plan": {
         "architecture": "none",
@@ -191,7 +191,7 @@
     {
       "id": "R-30-03",
       "text": "verify-ui fails on a mismatch",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "verify-ui compares the real host buildId with the real served-client id and fails on a mismatch",
         "a controlled forced mismatch (test-only host env override) is documented and exercised",
@@ -204,7 +204,7 @@
         "pending — S2B"
       ],
       "reviews": [
-        "pending"
+        "ver30 verified; R-30-02's Scene wording is F-30V-02"
       ],
       "plan": {
         "architecture": "none",
@@ -297,18 +297,24 @@
       ]
     },
     "S6": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
-          "text": "independent verification on a fresh instance with DevTools, including the forced mismatch through a real second host",
-          "status": "in_progress"
+          "text": "ver30 verified all eight items: independent recomputation (byte + domain sensitivity, comment-only bump, restore), build-time property, live equality with no banner, forced mismatch on a second real host, fail-open, separate reports, gates 403/403",
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "independent reviewer, then Erik's approval",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "stateMachineImpact": {
@@ -400,8 +406,33 @@
       "value": "Gates at 05287ed: tsc tsconfig.json + tsconfig.test.json exit 0; node scripts/build-client.mjs byte-identical (build-id.js ea819c48..., client/index.js 60b93819...); pnpm run test 403/403; run-state valid; paper-sync 8 nodes. Committed verify-ui harness PASS on its own instance 52340 (forced 52380): verify-ui/report.json handshake.result 'match' with problems [], verify-ui/report-forced.json mismatch.ok true with failures []; the two reports are separate files and the forced pass did not overwrite the normal handshake record."
     }
   ],
-  "reviews": [],
-  "reviewRegister": [],
+  "reviews": [
+    {
+      "reviewer": "pending — rev30 running",
+      "scope": "code + derivation + live mismatch + record",
+      "verdict": "pending",
+      "date": "2026-11-30",
+      "commit": "bf3a89c"
+    }
+  ],
+  "reviewRegister": [
+    {
+      "id": "REV-30-01",
+      "reviewer": "ver30",
+      "role": "verifier",
+      "verdict": "verified",
+      "commit": "bf3a89c",
+      "findings": [
+        "F-30V-01 low: verify-ui records list_sessions[0] rather than its own page's session",
+        "F-30V-02 low: R-30-02 says a Scene test asserts the warning; the committed test is happy-dom because the banner is shell-rendered - reconcile the wording or add a shell-level Scene test",
+        "F-30V-03 info: harness warnOk accepts some warning, not exactly one (verifier counted 1)",
+        "F-30V-04 info: the forced chip assertion is substring-based; the visible capture is the stronger check"
+      ],
+      "repairs": [
+        "recorded; F-30V-02 wording to be fixed before Done, the rest carried"
+      ]
+    }
+  ],
   "stageAudits": [],
   "followUps": [
     {
@@ -413,10 +444,20 @@
       "id": "F-30-02",
       "severity": "low",
       "text": "Evidence artifacts must be append-only and named per condition: a forced harness run overwrote the normal handshake report. The fix separates them, and the rule should hold for every harness that writes a report."
+    },
+    {
+      "id": "F-30-03",
+      "severity": "low",
+      "text": "verify-ui records list_sessions[0] as its evidence session, which can be a leftover page from an earlier run; choose the newest connected session for the page it drove."
+    },
+    {
+      "id": "F-30-04",
+      "severity": "low",
+      "text": "R-30-02's acceptance wording says a Scene test asserts the banner; the banner is shell-rendered so the test is happy-dom. Either the wording changes to 'shell render test' or a shell-level Scene test is added."
     }
   ],
   "notes": [],
-  "nextAction": "S6 — verification after the report split",
+  "nextAction": "S7 — independent review, then Erik's approval",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-15-0",
     "card": "W8V-0"
