@@ -3,7 +3,7 @@
   "title": "Overview save recovery, honest API errors, draft validation and page lifetime",
   "version": 1,
   "specVersion": 2,
-  "status": "review",
+  "status": "done",
   "task": "T-022",
   "paper": {
     "pageId": "p-T-0",
@@ -18,7 +18,7 @@
       "R9": "QR9-0",
       "R8": "QSO-0"
     },
-    "t1Column": "review",
+    "t1Column": "done",
     "scaffold": "Seven template boards copied from p-A-0 onto p-T-0 and moved to root_node_p-T-0; RT1 identity/summary/checklist and the S1 row filled; RT2 carries the run-start log row; RT6 (R1c) fills at S2B, RT8 (R1a) at S2A, RT3/RT4/RT5 stay template text. Ticks use '✓ ' because the ballot glyph U+2611 is missing from the template font and renders as tofu; the empty box U+2610 renders."
   },
   "goal": "Fix the four defects the DevTools audit found in the Router client: a failed save discards the draft, the API's validation reason is dropped at the boundary, drafts reach the API unvalidated, and a tab switch silently destroys the page and its editor.",
@@ -296,12 +296,12 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
-          "text": "run18-reviewer APPROVE at 7f2bd78; Erik approval pending",
-          "status": "in_progress"
+          "text": "run18-reviewer APPROVE at 7f2bd78; Erik approved 2026-11-29",
+          "status": "done"
         }
       ]
     }
@@ -362,8 +362,29 @@
       ]
     }
   ],
-  "closeout": null,
-  "updated": "2026-11-29T00:31:16.929Z",
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29",
+    "commits": [
+      "d225111",
+      "427c864",
+      "7f2bd78",
+      "53b6f1d",
+      "3af5337",
+      "3618f71"
+    ],
+    "receipt": "T-022 closed Done 2026-11-29 by Erik approval after four DevTools-audit fixes: save recovery with the server's own reason, pre-dispatch draft/pick validation, and a hidden-not-unmounted tab page (planner + 9 tests). 282/282 tests, both typechecks clean, bundle reproducible, Paper matches run.json (23 nodes), reviewer APPROVE at 7f2bd78, verifier PASS on 52262/52263.",
+    "canonical": "p-G-0 SM3 (rows QUF-0, QUM-0) and SM4 (row QUT-0) updated under DR-18-01 option A",
+    "evidence": [
+      "runs/18-overview-save-recovery/review.md",
+      "runs/18-overview-save-recovery/verification.md",
+      "docs/assets/runs/18-overview-save-recovery/canonical/",
+      "docs/assets/runs/18-overview-save-recovery/closeout/r8-agent-team.jpg",
+      "docs/assets/runs/18-overview-save-recovery/decisions/r9-p-g-0-decision.jpg"
+    ]
+  },
+  "updated": "2026-11-29T00:59:58.613Z",
   "analysis": {
     "doc": "R1a - packages/ui/src/Overview.ts, packages/plugin/client/RouterPage.ts, packages/domain/src/Policy.aggregate.ts, packages/plugin/lib/index.js",
     "findings": [
@@ -448,7 +469,7 @@
   "owner": "lead — implementation by run18-implementer",
   "reviewer": null,
   "template": "bug + UI",
-  "nextAction": "Awaiting Erik approval to close S7 and flip T-022 to Done",
+  "nextAction": "Closed Done 2026-11-29; follow-ups F-18-01..F-18-05 stay open for a later intent",
   "links": "p-5-0 T1 · p-T-0 · docs/AUDIT-2026-11-29-devtools.md (2abab42) · runs/18-overview-save-recovery/run.json",
   "checkpoints": {
     "runStart": true,
@@ -561,15 +582,16 @@
       "item": "acceptance 5 - every fix is covered by a Story test",
       "scope": "R-18-04",
       "reason": "the workspace has no React test dependency, so the tab-lifetime rule is covered by a dependency-free planner unit test (9 cases) plus a live DevTools session record; the other three requirements carry Story tests",
-      "approver": "Erik (pending at approval)"
+      "approver": "Erik",
+      "approval": "covered by the run approval on 2026-11-29; not restated word for word"
     }
   ],
   "review": {
     "reviewer": "run18-reviewer",
     "verdict": "approved",
-    "userApproval": "pending",
-    "approvedBy": null,
-    "approvedAt": null
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29"
   },
   "stateMachineImpact": {
     "none": false,
@@ -688,13 +710,5 @@
       "what": "SM4 after the run-18 row"
     }
   ],
-  "parked": {
-    "since": "2026-11-29",
-    "rounds": 4,
-    "waitingOn": [
-      "Erik approval of run 18 (review.userApproval)",
-      "WA-18-01 countersignature at the same approval"
-    ],
-    "note": "all stages S1-S6 done, S7 in_progress; validator valid; only the human approval remains"
-  }
+  "parked": null
 }
