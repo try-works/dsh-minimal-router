@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T21:53:41.997Z",
+  "updated": "2026-11-29T21:56:55.800Z",
   "goal": "A stale host serving a fresh client is detected and reported instead of showing a generic decode failure: the plugin exposes a build id, the client compares it, and verify-ui fails on a mismatch.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -42,7 +42,9 @@
       "acceptance": [
         "/api/router/health reports a buildId derived from the plugin lib AND the domain contract sources, computed at boot",
         "the value changes when either set of files changes and is stable across restarts of the same build",
-        "buildId is optional in HealthSchema so a pre-handshake host cannot become a decode failure"
+        "buildId is optional in HealthSchema so a pre-handshake host cannot become a decode failure",
+        "the id is generated at build time into a committed packages/plugin/lib/build-id.js with a staleness guard",
+        "a domain source change moves the id; a restart of the same build does not"
       ],
       "implementation": [
         "pending — S3"
@@ -259,39 +261,20 @@
       "todos": [
         {
           "id": "S2B-1",
-          "text": "TDD plan against DEC-30-01..05",
-          "status": "done"
-        },
-        {
-          "id": "S2B-2",
-          "text": "Build-id design: hashed file list, build-time stamp, client stamp, compare, fallback, generated artifact",
-          "status": "done"
-        },
-        {
-          "id": "S2B-3",
-          "text": "Red-first TDD per R-30-01..03 (named tests + guard-vs-live split)",
-          "status": "done"
-        },
-        {
-          "id": "S2B-4",
-          "text": "Fail-open contract + Overview/policy-write copy locations (DEC-30-04)",
-          "status": "done"
-        },
-        {
-          "id": "S2B-5",
-          "text": "verify-ui host-vs-client block + DSH_ROUTER_FORCE_BUILD_ID override (DEC-30-03/05)",
-          "status": "done"
-        },
-        {
-          "id": "S2B-6",
-          "text": "Phased commit order + unworkable-flags review (DEC-30-01 domain-at-boot)",
+          "text": "Plan recorded: 15-file build-time hash, committed artifact, fail-open branches, red tests named, phases P0-P5",
           "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "P0 red tests, P1 derivation, P2 host exposes the id, P3 client compare and banner",
+          "status": "in_progress"
+        }
+      ]
     },
     "S4": {
       "status": "pending",
@@ -339,6 +322,21 @@
       "id": "DEC-30-05",
       "decision": "verify-ui gains a host-vs-client comparison (distinct from its existing client-only bundle identity check, which must be labelled as such), while the negative path stays unit + Scene. No CDP rewrite of /api/router/health as proof.",
       "rationale": "The analysis is right that the existing forced-failure sweep proves only the render path. Proving the handshake needs both sides' real ids; the mismatch case is cheaper and more honest as a unit/Scene test plus a documented host override."
+    },
+    {
+      "id": "DEC-30-06",
+      "decision": "The id is computed at BUILD time over a fixed 15-file list (9 plugin lib files + 6 domain sources), written to a generated-and-committed packages/plugin/lib/build-id.js, and stamped into the client with esbuild --define. The host reads the file; it does not hash at boot.",
+      "rationale": "The planner is right that DEC-30-01's domain half is impossible at boot: packages/domain/src/*.ts are not in the plugin package's files list, so a booted host cannot see them. A build-time id over both sets is the only way to satisfy the requirement that a domain contract change moves the id - and a committed generated file means the host ships what was built, not what happens to be on disk."
+    },
+    {
+      "id": "DEC-30-07",
+      "decision": "build-id.js is generated and committed alongside client/index.js, with a freshness guard in scripts/build-id.test.mjs so a stale file fails the suite.",
+      "rationale": "The whole point is that the host's claim matches the code it was built from. A generated file that is not committed, or not checked for staleness, would let the id drift from the artifacts it describes."
+    },
+    {
+      "id": "DEC-30-08",
+      "decision": "A comment-only edit inside a domain source bumps the id; that is accepted, and no comment-stripping is added. The hash covers only the fixed 15 files - never .md, never a broader glob.",
+      "rationale": "Hashing raw sources is predictable and cheap; comment stripping would add a parser dependency and a second way for the id to be wrong. Benign over-sensitivity is better than a silent blind spot, and there are no docs under the hashed directories."
     }
   ],
   "analysis": [
@@ -353,7 +351,8 @@
     "Test plan split. Unit holds: buildId derivation stability (same lib bytes -> same id; a byte change -> different id; independent of mtime/restart); a pure compareBuildIds(hostId, clientId); the banner copy naming both ids + remedy; decodeHealth round-trips a body carrying buildId; the client stamped id equals what build-client writes (scripts/bundle-literal.test.mjs is the bundle-literal precedent). Story/Scene (P1 mandatory): the banner renders on mismatch and not otherwise. Live instance shows: the real host reporting buildId over real HTTP; the real client matching (no banner); a controlled forced mismatch rendering the banner in the running DSH. Unit tests cannot prove a real skew exists; the live capture is the acceptance item.",
     "State-machine impact. None of p-G-0 SM1-SM4 changes a state/transition/guard/retry. The handshake is a read-only client comparison that adds an orthogonal 'stale host' presentation flag to SM3 (evidence/UI)'s shell View (loading/ready/empty/error/offline, RouterPage.ts:54-59), not a new terminal state. SM4 (policy write) gains no new guard: writes still go through expectedRev If-Match (host.js:108-109, index.js:765-779) and fail host-side; the handshake warns but never blocks (fail-open so the page never breaks). Record stateMachineImpact 'none' (Run 26 precedent for a read-path change) unless a write-blocking guard is deliberately added — which the risk analysis argues against.",
     "Risks. (1) mtime-derived ids flap on install/copy/restart — use content hash, never mtime. (2) a file hash differs packaged vs dev unless the list/order/serialization is canonical and packaging ships lib verbatim (files array, package.json:13-21) — hash a fixed ordered list. (3) the banner becomes wallpaper if it is a dismissible toast — keep it persistent while mismatched. (4) the handshake itself must not break the page — buildId optional on HealthSchema; if /api/router/health fails or lacks buildId, compare fails open (no banner). (5) a lib-only hash misses a domain-schema skew that does not touch lib (the shared contract packages/domain/src/policy.ts is not shipped to the host). (6) a browser-cached OLD client bundle reports an OLD stamped id — a real mismatch but the wrong remedy ('restart DSH') — use direction-agnostic copy. (7) the client stamped id is only as fresh as the last build-client run — a lib change without a rebuild makes the client report the old id.",
-    "LEAD AUDIT 2026-11-30: the analysis is right on every flag, and one of its own proposals must be corrected - a lib-only hash misses the domain contract change that caused Run 26 (DEC-30-01). Also accepted: buildId optional and fail-open, acceptance reconciled to live-real + controlled-forced-mismatch, a persistent banner rather than a toast, and no CDP rewrite as proof."
+    "LEAD AUDIT 2026-11-30: the analysis is right on every flag, and one of its own proposals must be corrected - a lib-only hash misses the domain contract change that caused Run 26 (DEC-30-01). Also accepted: buildId optional and fail-open, acceptance reconciled to live-real + controlled-forced-mismatch, a persistent banner rather than a toast, and no CDP rewrite as proof.",
+    "LEAD AUDIT 2026-11-30 (S2B): the plan resolves DEC-30-01's domain half correctly - build-time rather than boot - and adds the two things a build id needs to be honest: a committed generated file and a freshness guard. Fail-open branches are explicit (missing id, failed fetch, differ-but-works), the Overview's real no-model state is untouched and the mismatch only suppresses the danger chip when the ids actually differ, and the forced mismatch boots a second instance through the real route via DSH_ROUTER_FORCE_BUILD_ID rather than rewriting health in the browser."
   ],
   "evidence": [],
   "reviews": [],
@@ -367,7 +366,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S3 — implement P0 red tests, then P1 build-id derivation",
+  "nextAction": "S3 P0-P3 — build id, host field, client comparison and banner",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-15-0",
     "card": "W8V-0"
