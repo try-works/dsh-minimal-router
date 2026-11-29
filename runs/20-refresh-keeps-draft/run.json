@@ -58,21 +58,61 @@
     "S2A": {
       "status": "done",
       "todos": [
-        "boot isolated instance (rm -rf /tmp/router-r20, DSH_ROUTER_DATA_DIR, OMLX_* unset, port 52280) and drive headless Chrome CDP 9350",
-        "open Router, open floor editor, set draft 42, POST a real policy change, click Refresh, record popover/draft loss",
-        "instrument router:close-editor to separate the outside-click close from the remount",
-        "confirm @effect/ui root props are fixed at mount (Renderer.Root API)"
+        {
+          "id": "S2A-1",
+          "text": "boot isolated instance (rm -rf /tmp/router-r20, DSH_ROUTER_DATA_DIR, OMLX_* unset, port 52280) and drive headless Chrome CDP 9350",
+          "status": "done"
+        },
+        {
+          "id": "S2A-2",
+          "text": "open Router, open floor editor, set draft 42, POST a real policy change, click Refresh, record popover/draft loss",
+          "status": "done"
+        },
+        {
+          "id": "S2A-3",
+          "text": "instrument router:close-editor to separate the outside-click close from the remount",
+          "status": "done"
+        },
+        {
+          "id": "S2A-4",
+          "text": "confirm @effect/ui root props are fixed at mount (Renderer.Root API)",
+          "status": "done"
+        }
       ]
     },
     "S2B": {
       "status": "done",
       "todos": [
-        "choose option (a) keep mounted: Erik’s decision + measurement shows it is viable",
-        "plan: stable overview signature (loading vs ready only) so a payload change never remounts the tab",
-        "plan: deliver the fresh payload as a router:overview-refreshed document event the page subscribes to (RefreshedOverview message), since a root cannot be re-propped",
-        "plan: scope the outside-click close to exempt the shell chrome (actions/tabbar/settings) so Refresh does not discard the editor",
-        "plan: move models + policyError into the Overview model (props are mount-fixed)",
-        "plan: Scene test in Overview.scene.test.ts (fireCustomEvent keeps the editor and updates the view) + tab-mounts.test.ts signature contract update"
+        {
+          "id": "S2B-1",
+          "text": "choose option (a) keep mounted: Erik’s decision + measurement shows it is viable",
+          "status": "done"
+        },
+        {
+          "id": "S2B-2",
+          "text": "plan: stable overview signature (loading vs ready only) so a payload change never remounts the tab",
+          "status": "done"
+        },
+        {
+          "id": "S2B-3",
+          "text": "plan: deliver the fresh payload as a router:overview-refreshed document event the page subscribes to (RefreshedOverview message), since a root cannot be re-propped",
+          "status": "done"
+        },
+        {
+          "id": "S2B-4",
+          "text": "plan: scope the outside-click close to exempt the shell chrome (actions/tabbar/settings) so Refresh does not discard the editor",
+          "status": "done"
+        },
+        {
+          "id": "S2B-5",
+          "text": "plan: move models + policyError into the Overview model (props are mount-fixed)",
+          "status": "done"
+        },
+        {
+          "id": "S2B-6",
+          "text": "plan: Scene test in Overview.scene.test.ts (fireCustomEvent keeps the editor and updates the view) + tab-mounts.test.ts signature contract update",
+          "status": "done"
+        }
       ]
     },
     "S3": {
