@@ -1,0 +1,133 @@
+{
+  "run": "26-evidence-pages-broken",
+  "title": "Evidence pages fail the shared schema",
+  "version": 1,
+  "specVersion": "1.0",
+  "status": "in_progress",
+  "task": "T-031",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-11-29",
+  "updatedLabel": "2026-11-29",
+  "updated": "2026-11-29T12:54:29.648Z",
+  "goal": "Routing, Activity and Engine must render again. The shell reports 'Evidence payload did not match the shared schema', so decodeEvidencePayload rejects the host response; find the diverging field between packages/plugin/lib/evidence.js and packages/domain/src/evidence.ts (Run 23 changed policy.mainModel to {provider,model,label} and added an optional label to RemoteModelSchema), fix it at the source, and prove all three tabs render live.",
+  "sourceFollowUps": [
+    "T-031"
+  ],
+  "paper": {
+    "pageId": "p-11-0",
+    "pageName": "Run 26 — 26-evidence-pages-broken",
+    "boards": {
+      "RT1": "UB8-0",
+      "RT2": "UHE-0",
+      "RT3": "UJ6-0",
+      "RT4": "UK8-0",
+      "RT5": "UL9-0",
+      "RT6": "UMB-0",
+      "RT8": "UO8-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "UOZ-0"
+  },
+  "acceptance": [
+    "The failing field is identified from the real response body, not guessed, and named in the record.",
+    "Host payload and domain schema agree; the fix is on whichever side is wrong, with a test that would have caught it.",
+    "Routing, Activity and Engine each render real content in a live instance with data seeded, captured at 1440.",
+    "Gates: both tsc, build-client, full suite, run-state."
+  ],
+  "requirements": [
+    {
+      "id": "R-26-01",
+      "text": "All three evidence tabs render again",
+      "status": "uncovered",
+      "acceptance": [
+        "live capture of each tab with content",
+        "a named test that fails on the pre-fix payload"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Erik reported the three tabs failing with the schema message",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "capture the real payload and diff it against the schema",
+          "status": "in_progress"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "no state change: a payload/schema mismatch on the evidence read path"
+  },
+  "decisions": [],
+  "analysis": [
+    "Unproven suspicion: Run 23 (c1a4fec) changed policy.mainModel to {provider,model,label} and made RemoteModelSchema.label optional, while packages/plugin/lib/evidence.js still emits policy.mainModel as a string and models with role; the client's decode error is generic so the offending key is unknown. My own attempt to capture the payload returned empty objects (auth), so the run must start from the real response body."
+  ],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [],
+  "notes": [
+    "Opened from Erik's report 2026-11-29; three tabs are broken, so this takes priority over the other runs' closeout."
+  ],
+  "nextAction": "S2A — capture the real /api/router/{routing,activity,engine} bodies from the page and diff against the schemas",
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-11-0",
+    "card": "UOZ-0"
+  },
+  "checkpoints": [],
+  "agents": [],
+  "agentsReconciled": false,
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "closeout": null
+}
