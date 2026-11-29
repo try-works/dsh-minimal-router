@@ -1,0 +1,163 @@
+{
+  "run": "27-one-page-skeleton",
+  "title": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
+  "version": 1,
+  "specVersion": "1.0",
+  "status": "ready",
+  "task": "T-032",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-11-29",
+  "updatedLabel": "2026-11-29",
+  "updated": "2026-11-29T15:12:15.351Z",
+  "goal": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
+  "sourceFollowUps": [
+    "Run 22 audit"
+  ],
+  "paper": {
+    "pageId": "p-12-0",
+    "pageName": "Run 27 — one-page-skeleton",
+    "boards": {
+      "RT1": "UP7-0",
+      "RT2": "UVD-0",
+      "RT3": "UX5-0",
+      "RT4": "UY7-0",
+      "RT5": "UZ8-0",
+      "RT6": "V0A-0",
+      "RT8": "V27-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "V2Y-0"
+  },
+  "acceptance": [
+    "All five tabs share the frame in a live 1440 capture",
+    "no tab overflows its content box at 1440 or 390",
+    "verify-ui report attached"
+  ],
+  "requirements": [
+    {
+      "id": "R-27-01",
+      "text": "One page frame used by all five tabs",
+      "status": "uncovered",
+      "acceptance": [
+        "a single PageFrame renders the gutter, content width, footer and rail",
+        "each tab exports content, not its own layout",
+        "a Story/Scene test asserts every tab mounts inside the frame"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-27-02",
+      "text": "No duplicated layout CSS blocks",
+      "status": "uncovered",
+      "acceptance": [
+        "the three overlapping blocks named in F-22-01 are unified",
+        "a test fails when a tab defines its own gutter or width"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-27-03",
+      "text": "The rail measures instead of assuming (F-22-17)",
+      "status": "uncovered",
+      "acceptance": [
+        "the rail width comes from layout, not a 328 px constant",
+        "at 1440 rail plus gutter never exceeds the content box",
+        "captured at 1440 and 390 on a fresh instance"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Intake from the Run 22 audit",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "stateMachineImpact": {
+    "status": "pending",
+    "reason": "S2A decides whether a state machine changes"
+  },
+  "decisions": [],
+  "analysis": [
+    "Run 22 audit: three overlapping CSS blocks (F-22-01); Overview is a separate system - 44 vs 32 px gutter, 1072 vs 1096 width, no footer (F-22-02); the hard-coded 328 px rail overflows the content box by 16 px (F-22-17).",
+    "The audit corrected its own measurement of F-22-05: 44 px is a min-height, not a height."
+  ],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [],
+  "notes": [],
+  "nextAction": "S2A — analysis against the real components before any plan",
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
+    "card": "V2Y-0"
+  },
+  "checkpoints": [],
+  "agents": [],
+  "agentsReconciled": false,
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "closeout": null
+}

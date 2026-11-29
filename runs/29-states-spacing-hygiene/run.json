@@ -1,0 +1,144 @@
+{
+  "run": "29-states-spacing-hygiene",
+  "title": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
+  "version": 1,
+  "specVersion": "1.0",
+  "status": "ready",
+  "task": "T-034",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-11-29",
+  "updatedLabel": "2026-11-29",
+  "updated": "2026-11-29T15:13:55.705Z",
+  "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
+  "sourceFollowUps": [
+    "Run 22 audit"
+  ],
+  "paper": {
+    "pageId": "p-14-0",
+    "pageName": "Run 29 — states-spacing-hygiene",
+    "boards": {
+      "RT1": "VH5-0",
+      "RT2": "VNB-0",
+      "RT3": "VP3-0",
+      "RT4": "VQ5-0",
+      "RT5": "VR6-0",
+      "RT6": "VS8-0",
+      "RT8": "VU5-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "VUW-0"
+  },
+  "acceptance": [
+    "All five tabs captured in empty, loading and error states",
+    "spacing table in the review",
+    "verify-ui report attached"
+  ],
+  "requirements": [
+    {
+      "id": "R-29-01",
+      "text": "Empty, loading and error states per tab",
+      "status": "uncovered",
+      "acceptance": [
+        "each of the five tabs renders a designed empty state, a loading state and an error state",
+        "each state is captured at 1440",
+        "a Story/Scene test asserts the state renders for a null payload and a failed fetch"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-29-02",
+      "text": "Spacing matches canonical",
+      "status": "uncovered",
+      "acceptance": [
+        "card padding and row heights use the canonical values, not per-page ones",
+        "the F-22-05 finding is corrected in the audit record (min-height, not height)"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Intake from the Run 22 audit",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "stateMachineImpact": {
+    "status": "pending",
+    "reason": "S2A decides whether a state machine changes"
+  },
+  "decisions": [],
+  "analysis": [
+    "Run 22 audit: no empty, loading or error state appears in any of the 12 captures, so F-22-06 rests on CSS evidence only (F-22-06); card padding is 16 vs canonical 18 px (F-22-08); F-22-05's 44 px was a min-height, not a height.",
+    "Run 26 then showed how costly an undesigned error state is: a decode failure surfaced as a generic sentence on three tabs at once."
+  ],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [],
+  "notes": [],
+  "nextAction": "S2A — analysis against the real components before any plan",
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
+    "card": "VUW-0"
+  },
+  "checkpoints": [],
+  "agents": [],
+  "agentsReconciled": false,
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "closeout": null
+}

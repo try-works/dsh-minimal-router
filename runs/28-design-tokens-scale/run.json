@@ -1,0 +1,162 @@
+{
+  "run": "28-design-tokens-scale",
+  "title": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
+  "version": 1,
+  "specVersion": "1.0",
+  "status": "ready",
+  "task": "T-033",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-11-29",
+  "updatedLabel": "2026-11-29",
+  "updated": "2026-11-29T15:12:58.325Z",
+  "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
+  "sourceFollowUps": [
+    "Run 22 audit"
+  ],
+  "paper": {
+    "pageId": "p-13-0",
+    "pageName": "Run 28 — design-tokens-scale",
+    "boards": {
+      "RT1": "V36-0",
+      "RT2": "V9C-0",
+      "RT3": "VB4-0",
+      "RT4": "VC6-0",
+      "RT5": "VD7-0",
+      "RT6": "VE9-0",
+      "RT8": "VG6-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "VGX-0"
+  },
+  "acceptance": [
+    "One computed-style table across the five tabs showing only scale values",
+    "captures at 1440 and 390",
+    "verify-ui report attached"
+  ],
+  "requirements": [
+    {
+      "id": "R-28-01",
+      "text": "One type scale",
+      "status": "uncovered",
+      "acceptance": [
+        "sizes come from a named scale with a documented minimum body size",
+        "no tab renders a size outside the scale",
+        "a computed-style table in the review lists every size per tab"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-28-02",
+      "text": "One radius set",
+      "status": "uncovered",
+      "acceptance": [
+        "radii are tokens (control, card, pill) and APPLIED/chips/cards use them",
+        "no element sits outside the set (F-22-12: 0/4/5/6/8/10 today)"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-28-03",
+      "text": "One hairline and border palette",
+      "status": "uncovered",
+      "acceptance": [
+        "one hairline value replaces the three greys 1-2 RGB steps apart (F-22-13)",
+        "the card-title role is one size across tabs (F-22-10)"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Intake from the Run 22 audit",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "stateMachineImpact": {
+    "status": "pending",
+    "reason": "S2A decides whether a state machine changes"
+  },
+  "decisions": [],
+  "analysis": [
+    "Run 22 audit: eight sub-15 px sizes render on screen with a 20 px plateau (F-22-11); radii 0/4/5/6/8/10 on one screen (F-22-12); three greys within 1-2 RGB steps (F-22-13); card-title role drifts 9.5/17/20 px (F-22-03/10).",
+    "The audit judged several of these invisible individually but glaring in aggregate - which is exactly the case for tokens rather than per-page fixes."
+  ],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [],
+  "notes": [],
+  "nextAction": "S2A — analysis against the real components before any plan",
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
+    "card": "VGX-0"
+  },
+  "checkpoints": [],
+  "agents": [],
+  "agentsReconciled": false,
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "closeout": null
+}
