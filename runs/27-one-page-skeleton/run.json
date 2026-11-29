@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T15:48:20.952Z",
+  "updated": "2026-11-29T16:27:25.162Z",
   "goal": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -38,17 +38,19 @@
     {
       "id": "R-27-01",
       "text": "One page frame used by all five tabs",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "a single PageFrame renders the gutter, content width, footer and rail",
         "each tab exports content, not its own layout",
         "a Story/Scene test asserts every tab mounts inside the frame"
       ],
       "implementation": [
-        "pending — S3"
+        "PageFrame.ts exports PageFrameCss (gutter 32/20, max-width 1180, footer) and the PageFrame component with a content slot and a variant prop",
+        "EvidencePages.ts wraps all seven render sites; Overview.ts wraps its root and its inline padding is gone"
       ],
       "tests": [
-        "pending — S2B"
+        "EvidencePages.scene.test.ts: scene: every evidence page mounts inside one shared page frame with the footer",
+        "Overview.scene.test.ts: scene: the overview mounts inside the same page frame"
       ],
       "reviews": [
         "pending"
@@ -308,10 +310,37 @@
     "Contradiction 2 (accepted, out of scope): 'no hard-coded column widths' in the run title is broader than R-27-03. Table cell widths (.router-state-cell 88, .router-role-cell 170, .router-num-cell 66, .router-context-cell 74) stay as they are; only the frame's rail is in scope.",
     "Contradiction 3 (accepted): F-22-17's own suggested fix, max-width: calc(760px + 24px + 328px), still contains the 328 px literal and would not satisfy R-27-03. The rail must come from a grid track (minmax(0,1fr)) instead."
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-27-01",
+      "kind": "devtools",
+      "by": "lead",
+      "value": "verify-ui on a fresh instance (port 52310, CDP 9380, DevTools up on 4774): served client contains the committed bundle at offset 1722644 (body 4344340 bytes); Routing, Activity and Engine rendered with no schema error. Captured 1440; the live Routing page shows the frame with its 32px gutter, a bottom footer reading 'snapshot 16:26 · policy r1' / 'read-only · five tabs', and the empty state inside it."
+    },
+    {
+      "id": "E-27-02",
+      "kind": "tests",
+      "by": "run27-implementer",
+      "value": "Two Scene tests red first (git stash of the source only) then green: 'scene: every evidence page mounts inside one shared page frame with the footer' and 'scene: the overview mounts inside the same page frame'. Suite 341/341; tsc 0."
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
-  "stageAudits": [],
+  "stageAudits": [
+    {
+      "stage": "S3 phase 1",
+      "auditor": "lead",
+      "verdict": "accepted-with-one-deviation",
+      "commit": "1e07907",
+      "findings": [
+        "the implementer deviated from the plan's assertion API: a parent's HtmlScene does not include a child component's own view, so the frame marker was invisible there; it switched to TestHost (full tree) and kept the exact test names - verified as a real constraint, not a shortcut",
+        "frame values match canonical: padding 32 (20 at <=760) and max-width 1180, which is exactly what DSH-UI-CANONICAL.md:174 prescribes (page padding 40/44 -> 32, content width -> max 1180)",
+        "no .router-page rule remains in EvidencePages.ts (the 13 grep hits are .router-pager), so the frame owns the page box and there is no double padding",
+        "Table cell widths, the RouterPage shell gutter and Activity's rail are untouched, as scoped"
+      ],
+      "repairs": []
+    }
+  ],
   "followUps": [
     {
       "id": "F-27-01",
@@ -325,7 +354,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S3 phase 1 — PageFrame component and its Scene tests",
+  "nextAction": "S3 phase 2 — CSS split (R-27-02)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
     "card": "V2Y-0"
