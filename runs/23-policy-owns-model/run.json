@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T10:59:22.998Z",
+  "updated": "2026-11-29T11:00:00.000Z",
   "goal": "Make the policy the single source of truth for the main model. The plugin config stops naming providers or models (it cannot know what the user has access to), the policy stores an applicable provider/model reference, the picker resolves a discovered model into it, and the remote decision applies exactly that reference with no override.",
   "sourceFollowUps": [
     "T-028",
@@ -42,121 +42,184 @@
     {
       "id": "R-23-01",
       "text": "Plugin config carries no provider/model identity",
-      "status": "partial",
+      "status": "covered",
       "acceptance": [
         "cordis.patch.yml and the host defaults name no provider or model; a config that still does is ignored with a warning and covered by a test"
       ],
       "implementation": [
-        "pending — S3"
+        "packages/plugin/cordis.patch.yml — remoteProvider/remoteModel pin removed",
+        "packages/plugin/lib/index.js — mapper no longer reads remoteProvider/remoteModel/remoteReasoningEffort; stale-key guard logs and ignores them; config.policy.mainModel seed is dropped and added to the guard",
+        "packages/plugin/lib/host.js — initialPolicy().mainModel is null (no model identity)"
       ],
       "tests": [
-        "pending — S2B"
+        "packages/plugin/lib/index.test.js — 'stale config model identity is ignored with one warning'"
       ],
       "reviews": [
-        "ver23: config.policy.mainModel seed is a bypass not covered by the stale-key guard"
+        "ver23 PASS* (config pin gone; stale keys ignored) — gap config.policy.mainModel seed fixed in repair"
       ]
     },
     {
       "id": "R-23-02",
       "text": "policy.mainModel stores an applicable provider/model reference plus its label",
-      "status": "partial",
+      "status": "covered",
       "acceptance": [
         "PolicySchema validates the reference; the sentence renders the label; the patch API accepts and validates it"
       ],
       "implementation": [
-        "pending — S3"
+        "packages/domain/src/policy.ts — MainModelSchema {provider, model, label}; PolicySchema.mainModel Schema.NullOr(MainModelSchema); project() renders label or 'no model selected'",
+        "packages/plugin/host/policy-api.ts — PolicyPatchSchema.mainModel Schema.NullOr(MainModelSchema) + non-empty field validation",
+        "packages/ui/src/Overview.ts — the mainModel chip renders the label, or 'no model selected' (danger colour) when null"
       ],
       "tests": [
-        "pending — S2B"
+        "packages/ui/src/Overview.scene.test.ts — 'a null mainModel renders the no model selected fallback'",
+        "packages/domain/src/routing.test.ts — remote decisions use mainModel",
+        "packages/plugin/host/policy-api.test.ts — invalid mainModel field rejected"
       ],
       "reviews": [
-        "ver23 failed at 6d00498: null case renders a blank pill"
+        "ver23 FAILED at 6d00498 (null blank pill) — repaired: sentence renders 'no model selected'"
       ]
     },
     {
       "id": "R-23-03",
       "text": "The picker writes the discovered model reference into the policy",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "options come from runtime discovery across providers; choosing one writes provider+model+label; an undiscoverable value is refused by the field"
       ],
       "implementation": [
-        "pending — S3"
+        "packages/ui/src/Overview.ts — patchFor resolves the picked value to {provider, model, label}; draftError refuses unknown ids",
+        "packages/plugin/client/RouterPage.ts — model options come from /api/router/models remoteModels (runtime discovery)"
       ],
       "tests": [
-        "pending — S2B"
+        "packages/ui/src/Overview.test.ts — 'picking a discovered model writes the provider/model/label reference' and patchFor assertions"
       ],
       "reviews": [
-        "pending"
+        "ver23 PASS (live pick wrote {provider, model, label})"
       ]
     },
     {
       "id": "R-23-04",
       "text": "The remote route applies the policy's reference with no override or pin",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "routeFor no longer rewrites decision.model; remoteFixed is gone; a remote decision maps to the policy's provider/model; a test proves a flash policy never yields another model"
       ],
       "implementation": [
-        "pending — S3"
+        "packages/plugin/lib/route-application.js — remoteFixed, captureRemote and the routeFor decision.model override are deleted; map() returns {provider: decision.provider, model: decision.model}",
+        "packages/domain/src/routing.ts + packages/plugin/lib/routing.js — remoteDecision emits provider/model from policy.mainModel"
       ],
       "tests": [
-        "pending — S2B"
+        "packages/plugin/lib/route-application.test.js — a flash policy never yields another remote model",
+        "packages/plugin/lib/route-application.test.js — a remote decision records the policy's model, not the session's"
       ],
       "reviews": [
-        "pending"
+        "ver23 PASS (real routed row: session v4-pro -> flash)"
       ]
     },
     {
       "id": "R-23-05",
       "text": "Existing label-only stores migrate without silent misrouting",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "boot resolves an unambiguous label; ambiguous or unknown values surface a field error and no remote route is applied on a guess"
       ],
       "implementation": [
-        "pending — S3"
+        "packages/plugin/lib/host.js — resolveMainModel resolves a legacy label against discovery; createRouterRuntime normalises a bare-string mainModel to null and preserves it for migration",
+        "packages/plugin/lib/index.js — migration runs on discovery; an unresolved label surfaces as the null 'no model selected' sentence state"
       ],
       "tests": [
-        "pending — S2B"
+        "packages/plugin/lib/host.test.js — resolveMainModel unique/ambiguous/unknown cases"
       ],
       "reviews": [
-        "pending"
+        "ver23 PARTIAL (unambiguous resolves; unknown stays null) — null now surfaces 'no model selected'"
       ]
     }
   ],
   "stages": {
     "S1": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-01",
+          "text": "Requirements and acceptance recorded",
+          "status": "done"
+        }
+      ]
     },
     "S2A": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2A-01",
+          "text": "Inventory model identity (analysis[])",
+          "status": "done"
+        }
+      ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2B-01",
+          "text": "Schema choice DEC-23-02",
+          "status": "done"
+        }
+      ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-01",
+          "text": "Implement struct, mapper, picker, migration",
+          "status": "done"
+        }
+      ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-01",
+          "text": "Evidence record",
+          "status": "done"
+        }
+      ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-01",
+          "text": "Summary and decisions",
+          "status": "done"
+        }
+      ]
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S6-01",
+          "text": "Repair null-case render + config seed guard",
+          "status": "in_progress"
+        },
+        {
+          "id": "S6-02",
+          "text": "Re-verify after repair",
+          "status": "pending"
+        }
+      ]
     },
     "S7": {
       "status": "pending",
-      "todos": []
+      "todos": [
+        {
+          "id": "S7-01",
+          "text": "Review and closeout",
+          "status": "pending"
+        }
+      ]
     }
   },
   "stateMachineImpact": {
@@ -191,7 +254,10 @@
     "docs/ISSUE-model-selection.md documents the defect: policy.mainModel is a display label that nothing maps to a provider/model, while the config pin deepseek-v4-pro is the only applicable value; routeFor then preserves whatever the session sits on. 20 of 144 ledger rows recorded v4-pro.",
     "S2A inventory — model identity defined/applied: (1) packages/plugin/cordis.patch.yml remoteProvider/remoteModel pin (removed); (2) packages/plugin/lib/index.js mapper construction passes config.remoteProvider/remoteModel/remoteReasoningEffort, plus pinnedRemoteModel role tagging and configuredRemoteModels evidence fallback (removed); (3) packages/plugin/lib/route-application.js createRouteMapper remoteFixed (was 173-187), map remote branch current/remoteFixed/remoteSelection (was 211-215), captureRemote + routeFor decision.model=current.model override (was 379-398) (removed); (4) packages/plugin/lib/host.js:22 initialPolicy mainModel 'deepseek-v4-pro' (third disagreeing seed -> now null); (5) packages/domain/src/policy.ts PolicySchema mainModel Schema.String + project chip; (6) packages/domain/src/routing.ts:78-95 remoteDecision model=policy.mainModel; (7) packages/plugin/host/policy-api.ts PolicyPatchSchema mainModel Schema.String; (8) packages/ui/src/Overview.ts model picker mainModel string (patchFor/draftError); (9) packages/plugin/lib/evidence.js:91 DEFAULT_REMOTE_MODELS deepseek-v4-pro display fallback (removed)."
   ],
-  "evidence": [],
+  "evidence": [
+    "REAL routed row (ver23, 6d00498): requestId session-49b3ff96-798a-4d4f-b83e-2eccfa8a81f0:2, at 2026-11-29T10:54:05.660Z, provider deepseek-official, selectedModel deepseek-flash, applied true, gate scope — a session on deepseek-v4-pro was stepped to the policy's deepseek-flash.",
+    "Harness decision (scripted session, /tmp/router-r23-livecheck.mjs): decision computed through the real runtime with a hand-built ctx/agent and fixed clock; the ledger row recorded model=deepseek-flash while the session sat on deepseek-v4-pro. This is a simulation, not a routed session — the real routed row above is the authoritative proof."
+  ],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [
@@ -226,7 +292,7 @@
   "notes": [
     "Scaffolded 2026-11-29 after Erik chose option A. Audit and fix runs 20/21/22 are in flight; this run touches the same small file set as run 20 (tab/Overview wiring) only where props change, so coordinate before touching packages/ui/src/Overview.ts."
   ],
-  "nextAction": "S3 repair — null-model sentence, config seed guard, honest record, filled run state",
+  "nextAction": "S6 re-verification after repair",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Y-0",
     "card": "TBV-0"

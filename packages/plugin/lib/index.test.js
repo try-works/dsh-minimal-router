@@ -238,3 +238,13 @@ test("host plugin: stale config model identity is ignored with one warning", () 
   assert.equal(stale.length, 1)
 })
 
+test("host plugin: config.policy.mainModel is dropped, not seeded", async () => {
+  const { ctx, tools, warnings } = createContext()
+  applyPlugin(ctx, { policy: { mainModel: { provider: "deepseek-official", model: "deepseek-v4-pro", label: "v4" } } })
+  const policyTool = tools.find((tool) => tool.name === "router_policy")
+  const body = await policyTool.execute({ action: "get" })
+  assert.equal(body.policy.mainModel, null)
+  const stale = warnings.filter((w) => /policy owns the main model/.test(w))
+  assert.equal(stale.length, 1)
+})
+

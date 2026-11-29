@@ -38,12 +38,24 @@ export const name = "router"
 export const inject = ["tools", "agents", "llm"]
 
 export function apply(ctx, config = {}) {
-  const runtime = createRouterRuntime(config.policy ?? initialPolicy())
+  // R-23-01 (DEC-23-01): the policy owns the main model and the plugin cannot
+  // know which model a user has access to. A config that still seeds
+  // policy.mainModel is therefore DROPPED (the seed is stripped, not validated
+  // against discovery) and logged exactly once below, alongside the other stale
+  // transport keys. Transport facts only (scopes, floorTps, rev) still seed.
+  const policySeed =
+    config.policy !== null && typeof config.policy === "object" && !Array.isArray(config.policy)
+      ? { ...config.policy, mainModel: undefined }
+      : config.policy
+  const runtime = createRouterRuntime(policySeed ?? initialPolicy())
 
   // R-23-01: the config may only carry transport facts. A stale install that
   // still names a provider/model is ignored (the policy owns the main model)
   // and logged exactly once, never honoured.
   const staleModelKeys = ["remoteProvider", "remoteModel", "remoteModels"].filter((key) => config[key] !== undefined)
+  if (config.policy !== null && typeof config.policy === "object" && !Array.isArray(config.policy) && config.policy.mainModel !== undefined) {
+    staleModelKeys.push("policy.mainModel")
+  }
   if (staleModelKeys.length > 0 && typeof ctx.logger?.warn === "function") {
     ctx.logger.warn("router: config names model identity (" + staleModelKeys.join(", ") + "); these keys are ignored because the policy owns the main model")
   }

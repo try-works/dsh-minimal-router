@@ -812,7 +812,12 @@ export const Overview = OverviewDef.make({
               )
             }
             if (fragment.kind === "chip" && fragment.key === "mainModel") {
-              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
+              // A null (or unresolved legacy) mainModel must read "no model selected",
+              // never a blank pill: the ui-select-value placeholder carries the domain
+              // fallback and the chip turns the danger colour so a choice is required
+              // unmistakably (R-23-02 / R-23-05 null path).
+              const needsChoice = model.policy.mainModel === null
+              return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid " + (needsChoice ? "var(--danger)" : "var(--stroke)"), borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", color: needsChoice ? "var(--danger)" : "inherit" }).children(
                 ModelSelect(h)
                   .attr("aria-label", "Main model")
                   .style({ display: "inline-flex", font: "inherit" })
@@ -828,7 +833,7 @@ export const Overview = OverviewDef.make({
                         .style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "var(--font-mono)" })
                         .attr("type", "button")
                         .attr("aria-label", "Main model")
-                        .children(h.el("ui-select-value"), h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾"))
+                        .children(h.el("ui-select-value").children(...(needsChoice ? ["no model selected"] : [])), h.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾"))
                     ),
                     h.el("ui-select-content").children(
                       h.el("ui-select-empty").children("No matching model."),

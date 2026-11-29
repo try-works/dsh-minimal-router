@@ -194,3 +194,16 @@ test("scene: closing the editor announces the key so the shell can restore focus
     s.expect(Locator.attr("aria-label", "Close editor")).toBeAbsent()
   })))
 })
+
+test("scene: a null mainModel renders the 'no model selected' fallback", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, {
+      initialPolicy: { ...fixturePolicy, mainModel: null },
+      overview: null,
+      models: [],
+      policyError: null
+    })
+    s.expect(Locator.text("no model selected")).toExist()
+  })))
+})
+

@@ -65076,12 +65076,13 @@ var Overview = OverviewDef.make({
               );
             }
             if (fragment.kind === "chip" && fragment.key === "mainModel") {
-              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
+              const needsChoice = model.policy.mainModel === null;
+              return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid " + (needsChoice ? "var(--danger)" : "var(--stroke)"), borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", color: needsChoice ? "var(--danger)" : "inherit" }).children(
                 ModelSelect(h3).attr("aria-label", "Main model").style({ display: "inline-flex", font: "inherit" }).children(
                   h3.el("ui-select-label").children("Main model")
                 ).items(model.models.map((entry) => ({ value: entry.model, label: entry.label }))).value(model.policy.mainModel?.model ?? "").on("valuechange", ({ value: value3 }) => value3 === null ? void 0 : OverviewMessage.PickedOption({ key: "mainModel", value: value3 })).children(
                   h3.el("ui-select-trigger").children(
-                    h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "var(--font-mono)" }).attr("type", "button").attr("aria-label", "Main model").children(h3.el("ui-select-value"), h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE"))
+                    h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "var(--font-mono)" }).attr("type", "button").attr("aria-label", "Main model").children(h3.el("ui-select-value").children(...needsChoice ? ["no model selected"] : []), h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE"))
                   ),
                   h3.el("ui-select-content").children(
                     h3.el("ui-select-empty").children("No matching model."),
