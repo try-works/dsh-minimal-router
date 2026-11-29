@@ -1,0 +1,185 @@
+{
+  "run": "22-ui-consistency-audit",
+  "title": "Frontend consistency audit — components, layout, styling",
+  "version": 1,
+  "specVersion": "1.0",
+  "status": "ready",
+  "task": "T-027",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-11-29",
+  "updatedLabel": "2026-11-29",
+  "updated": "2026-11-29T05:23:27.922Z",
+  "goal": "Audit the running Router UI for the inconsistencies Erik reports — pages not reusing the same components, layout and styling — and deliver a measured, prioritised list of what differs and what to consolidate, with no code changes.",
+  "sourceFollowUps": [],
+  "paper": {
+    "pageId": "p-X-0",
+    "pageName": "Run 22 — 22-ui-consistency-audit",
+    "boards": {
+      "RT1": "SJX-0",
+      "RT2": "SQ3-0",
+      "RT3": "SRV-0",
+      "RT4": "SSX-0",
+      "RT5": "STY-0",
+      "RT6": "SV0-0",
+      "RT8": "SWX-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "SXO-0"
+  },
+  "acceptance": [
+    "AUDIT deliverable: a findings document in the repo listing every measured inconsistency with selectors, computed values and node/artboard ids where relevant.",
+    "Coverage: all five tabs (Overview, Models, Routing, Activity, Engine) plus the Router settings sheet, at 1440 and 390.",
+    "Four axes reported separately: (1) parallel/duplicated components where one shared component should exist, (2) layout and spacing drift, (3) style-token drift (colours, type sizes, radii, borders), (4) interaction/state drift.",
+    "Each finding carries a severity, the canonical thing it should use, and a proposed consolidation step; a top-10 prioritisation closes the report.",
+    "No source changes: this run measures and recommends only; the fixes become their own runs."
+  ],
+  "requirements": [
+    {
+      "id": "R-22-01",
+      "text": "Inventory every component and style construct used by the five tabs and the settings sheet, and name the duplicated or parallel ones",
+      "status": "uncovered",
+      "acceptance": [
+        "table of component/style constructs with the pages that use each and the count of near-duplicate variants"
+      ],
+      "implementation": [
+        "pending — S2A/S3"
+      ],
+      "tests": [
+        "pending — evidence is the inventory itself"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-22-02",
+      "text": "Measure layout and spacing drift across the tabs with computed values",
+      "status": "uncovered",
+      "acceptance": [
+        "page padding, section gaps, card padding, control heights and label sizes measured per tab at 1440 and 390, with the differences called out numerically"
+      ],
+      "implementation": [
+        "pending — S2A"
+      ],
+      "tests": [
+        "pending — measurements recorded in the report"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-22-03",
+      "text": "Measure style-token drift: colours, type scale, radii, borders, shadows",
+      "status": "uncovered",
+      "acceptance": [
+        "every distinct colour/type-size/radius value in use per tab, mapped to whether it comes from --router tokens, vendor tokens or a literal"
+      ],
+      "implementation": [
+        "pending — S2A"
+      ],
+      "tests": [
+        "pending — measurements recorded in the report"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-22-04",
+      "text": "Report interaction/state drift: focus, hover, disabled, empty and error states across tabs",
+      "status": "uncovered",
+      "acceptance": [
+        "which states exist per control family and which tabs lack them"
+      ],
+      "implementation": [
+        "pending — S2A"
+      ],
+      "tests": [
+        "pending — measurements recorded in the report"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-22-05",
+      "text": "Prioritised consolidation plan",
+      "status": "uncovered",
+      "acceptance": [
+        "top-10 list ordered by user-visible impact and effort, each mapped to the finding ids it closes, ready to become runs"
+      ],
+      "implementation": [
+        "pending — S4/S5"
+      ],
+      "tests": [
+        "pending — report section"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "read-only audit: no states, transitions or guards change"
+  },
+  "decisions": [],
+  "analysis": [],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [],
+  "notes": [
+    "Scaffolded 2026-11-29 on Erik's report that the tabs do not reuse the same components, layout and styling. Audit-only run: fixes become separate runs from the prioritised list."
+  ],
+  "nextAction": "S2A — inventory and measure the five tabs plus the settings sheet",
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-X-0",
+    "card": "SXO-0"
+  },
+  "checkpoints": [],
+  "agentsReconciled": false,
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "closeout": null,
+  "agents": []
+}
