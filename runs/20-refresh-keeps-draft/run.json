@@ -469,8 +469,20 @@
       "d70b23e"
     ],
     "verifiedAt": "36ff479",
-    "note": "Both live halves reproduced in an independent instance: editor open + draft 42 + real policy write (rev 1->2) + Refresh kept the same popover DOM node with draft 42 while the rendered floor changed 30->44; editor closed + rev 2->3 + Refresh replaced the page root and rendered 30. Gates: tsc 0/0, build reproducible (2,315,108 chars), suite 308/308, mount.test.ts alone exits in 0.95s with 9/9. RE-VERIFICATION AT c695be6 IS OUTSTANDING (ver20 round 3, requested 2026-11-29): the DevTools session E-20-06 was recorded against the served bundle BEFORE the repair was built, so it documents the old shell's sequence. It must be re-recorded against c695be6 with a get_state -> dispatch -> wait -> diff_state cross-check before this run can claim wiring evidence. Lead live pass E-20-09 covers rev20's checks (a) and (b) on the repaired bundle at c695be6; check (c) (late /api/router/models) is still open and ver20 confirmation is requested.",
-    "reVerificationAt": null
+    "reVerifiedAt": "c695be6",
+    "note": "Both live halves reproduced in an independent instance: editor open + draft 42 + real policy write (rev 1->2) + Refresh kept the same popover DOM node with draft 42 while the rendered floor changed 30->44; editor closed + rev 2->3 + Refresh replaced the page root and rendered 30. Gates: tsc 0/0, build reproducible (2,315,108 chars), suite 308/308, mount.test.ts alone exits in 0.95s with 9/9. RE-VERIFIED at c695be6 (ver20 round 3, tree a9e80e9): the served client is the committed repaired bundle byte-for-byte; editor open kept the tab slot and the page root, draft 42, exactly one router:overview-refreshed and zero router:close-editor, floor 30->37; editor closed reused the slot but replaced the page root and rendered 37->30; the B2 late-models delta remounted again on the late response and the picker listed the late entry. Gates: tsc 0/0, build byte-identical (cd0c55c0), suite 315/315, run-state valid, paper-sync 24 nodes. Corroborates lead pass E-20-09 and closes the (c) item it left open. Details in verification.reVerification.",
+    "reVerification": {
+      "at": "c695be6",
+      "tree": "a9e80e9",
+      "environment": "52286, DSH_ROUTER_DATA_DIR=/tmp/r20v2, CDP 9360, OMLX_* unset; policy rev 1 floor 30 -> rev 2 floor 37 -> rev 3 floor 30 -> rev 4 floor 44",
+      "servedBundle": "committed packages/plugin/client/index.js (2,315,346 chars, sha256 cd0c55c0bdcc5a87...) occurs byte-for-byte inside the served settings-shell loader payload (offset 562,922); planOverviewRefresh x2, lastOverviewSignature x0 in both",
+      "editorOpen": "marked [data-router-tab=overview] slot and .router-overview page root: both the SAME node after Refresh; popover open with draft 42 and text FLOOR | x | 42 tps | Save | Cancel; exactly 1 router:overview-refreshed {floor 37, rev 2} after the click; 0 router:close-editor; rendered floor 30->37",
+      "editorClosed": "slot reused (same node), .router-overview page root REPLACED; popover absent; rendered floor 37->30; no router:overview-refreshed event after the click (remount path)",
+      "b2LateModels": "no editor; Fetch held /api/router/models for ~0.5s while the overview settled: root replaced and rendered 44 with the OLD two models in the picker; fulfilling the held request with the real body plus one declared synthetic Delayed Probe entry caused another remount and the picker listed DeepSeek-V4.1-Flash, DeepSeek-V4-Pro, Delayed Probe; no refresh/close events. The synthetic entry is declared; the real list is identical across a refresh, so it was needed to make the late sibling observable. This also observes F-20-06 double remount.",
+      "gates": "tsc source 0, tsc test 0, build byte-identical cd0c55c0 (2,315,346 chars, 68,048 lines), suite 315/315 pass 0 fail (677.83ms), run-state valid, paper-sync 24 nodes",
+      "devtools": "E-20-06 DevTools re-record with dispatch/diff at c695be6 remains outstanding; this round evidences the shell Refresh wiring from live DOM events instead"
+    },
+    "reVerificationAt": "c695be6"
   },
   "reviewer": "rev20 — REVISE (round 2), round 3 requested"
 }
