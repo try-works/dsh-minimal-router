@@ -120,14 +120,13 @@
     },
     {
       "id": "R-23-05",
-      "text": "Existing label-only stores migrate without silent misrouting",
-      "status": "partial",
+      "text": "Existing label-only stores migrate without silent misrouting (NOT APPLICABLE in this build: no input path exists)",
+      "status": "uncovered",
       "acceptance": [
-        "boot resolves an unambiguous label; ambiguous or unknown values surface a field error and no remote route is applied on a guess"
+        "If a persisted store or a legacy seed is ever introduced, R-23-05 must be re-opened with that source named; until then the fail-closed null path (sentence shows 'no model selected', no remote route applied on a guess) is the behaviour under test."
       ],
       "implementation": [
-        "packages/plugin/lib/host.js — resolveMainModel (pure, unit-tested) documents the migration contract; createRouterRuntime normalises a non-applicable mainModel to null at the boundary",
-        "RETIRED: the migration wiring is not shipped — the plugin has no persisted policy store and the config seed is dropped (b72b86f), so a legacy label never reaches a reachable input; the fail-closed null path (no route) is delivered by R-23-02"
+        "Retired by decision after the verification round: there is no persisted policy store and config.policy.mainModel is dropped before runtime creation, so no legacy label can reach the runtime. resolveMainModel remains a pure, unit-tested helper documenting the contract, with a NOT WIRED comment. Recorded as uncovered rather than covered so the run does not claim migration it cannot exercise."
       ],
       "tests": [
         "packages/plugin/lib/host.test.js — resolveMainModel unique/ambiguous/unknown cases (pure helper, not wired)"
