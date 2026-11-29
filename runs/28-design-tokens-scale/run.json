@@ -8,8 +8,8 @@
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
-  "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T18:05:00.660Z",
+  "updatedLabel": "2026-11-30",
+  "updated": "2026-11-29T18:13:19.248Z",
   "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -53,7 +53,16 @@
       ],
       "reviews": [
         "pending"
-      ]
+      ],
+      "plan": {
+        "red": [
+          "NEW file packages/ui/src/tokens.test.ts, test 'the four CSS sources carry no raw font-size outside the named type scale': reads PageFrame.ts / EvidencePages.ts / Overview.ts / RouterPage.ts as text (fs.readFileSync, like scripts/bundle-literal.test.mjs) and asserts none of the regexes font-size:\\s*\\d+(\\.\\d+)?px, fontSize:\\s*[\"']\\d+(\\.\\d+)?px[\"'], or font:\\s*\\d+(\\.\\d+)?px match. FAILS today on 18 distinct values: PageFrame.ts:42 (10), EvidencePages.ts:46-221 (8,8.5,9,9.5,10,10.5,11,11.5,12,12.5,13,15,17,18,20,22), Overview.ts:100,120,128 + inline 737,741,745,769,886,888,893,895,899,911 (11,10,17,12,19,13,9,14,11,10,10.5), RouterPage.ts:154,156,159,181,395 (13,10,12,14, shorthand font:12px/18px).",
+          "Same file, test 'tokens.ts names the six canonical type steps': asserts tokens.ts defines --type-title-size/--type-sentence-size/--type-body-size/--type-small-size/--type-meta-size/--type-display-size. FAILS today (none defined)."
+        ],
+        "green": "Add the six scale steps + the named dense-exception tokens to RouterTokensCss; re-point every raw font-size/line-height/font: literal in the four sources AND the Overview inline .style({}) objects to var(--type-*-size)/var(--type-*-line). The guard is all-or-nothing, so all 18 distinct sizes must be tokenised in one pass (no partial green).",
+        "refactor": "Collapse the long tail onto the named exceptions: 8/8.5px -> --type-mono-fine (9); 11/11.5px -> --type-meta (12); 12.5px -> --type-table-name; 15px empty-title -> --type-body (14, pending Erik) or keep --type-empty 15/22; the 17px @600 sentence (Overview.ts:128) is a responsive sentence, not the detail title -> flag as a named responsive step. Remove now-redundant letter-spacing:0/text-transform:none overrides only where the token already sets them.",
+        "verification": "GUARD (string) holds: no raw size + six steps named + closed-set cross-check (every var(--type-*-size) referenced in the four sources must be a defined token; no new token without a DEC). LIVE (getComputedStyle table at 1440 and 390) holds: the distinct computed fontSize set per tab is a subset of {9,9.5,10,10.5,12,12.5,13,14,17,18,19,20,22} with no 8/8.5/11/11.5/15, and the detail-title (card-title, F-22-10) is one size across the five tabs."
+      }
     },
     {
       "id": "R-28-02",
@@ -72,7 +81,16 @@
       ],
       "reviews": [
         "pending"
-      ]
+      ],
+      "plan": {
+        "red": [
+          "NEW file packages/ui/src/tokens.test.ts, test 'every radius in the four sources resolves to a named --radius-* token': asserts none of border-radius:\\s*\\d+(\\.\\d+)?px, borderRadius:\\s*[\"']\\d+(\\.\\d+)?px[\"'], or border-radius:\\s*50% match in the four sources. FAILS today: EvidencePages.ts:124,128,155,160,166,170,189,192,196,197 (4/6/8), Overview.ts:12,83,92,98,571 + inline 745,786,825,861,874 (6/8/4/10/5), RouterPage.ts:159,182,185,186 (6/10/50%).",
+          "Same file, test 'tokens.ts defines the six radius roles': asserts --radius-chip/--radius-input/--radius-card/--radius-popover/--radius-modal/--radius-round are defined and each is referenced by at least one source. FAILS today (none referenced; --radius-input/--radius-modal/--radius-round undefined)."
+        ],
+        "green": "In tokens.ts rename --radius-button -> --radius-input (6px) and --radius-large -> --radius-modal (12px); add --radius-round:50%; replace every raw border-radius/borderRadius literal in the four sources, including the inline 5px chip (-> var(--radius-chip) 4px) and the 50% dot (-> var(--radius-round)).",
+        "refactor": "Normalise: state-box/notice/skeleton 4px and segment/settings-action 6px collapse to --radius-chip/--radius-input; withdraw the 'pill' name (50% is a shape token --radius-round, not a radius step).",
+        "verification": "GUARD (string) holds: no raw radius literal + six radius tokens defined and referenced. LIVE (getComputedStyle table) holds: the distinct computed border-radius set per tab is a subset of {4,6,8,10,12,50%} with no 5px; the shell dot computes 50%; the Overview chip computes 4px."
+      }
     },
     {
       "id": "R-28-03",
@@ -90,7 +108,16 @@
       ],
       "reviews": [
         "pending"
-      ]
+      ],
+      "plan": {
+        "red": [
+          "NEW file packages/ui/src/tokens.test.ts, test 'one hairline value per role; no near-duplicate grey': asserts tokens.ts has no '--hairline:' declaration and no '#E3E3E1', has '--row-line: #F0F0F0', has '--disabled: #D6D6D3'; and the four sources contain no 'var(--hairline)', '#E3E3E1' or '#F0F0EE'. FAILS today: tokens.ts:20 --hairline #E3E3E1, :21 --row-line #F0F0EE; EvidencePages.ts:124,160,170,172,197 + Overview.ts:570,885,925 + RouterPage.ts:395 all reference var(--hairline).",
+          "Same file, test 'the disabled chip uses --disabled #D6D6D3': asserts EvidencePages.ts DISABLED const points at var(--disabled). FAILS today: EvidencePages.ts:41 DISABLED = \"var(--stroke)\"."
+        ],
+        "green": "tokens.ts: delete --hairline; --row-line -> #F0F0F0; add --disabled:#D6D6D3. EvidencePages.ts: DISABLED -> var(--disabled); every raw var(--hairline) -> ${HAIRLINE} (var(--line)). Overview.ts (570,885,925) + RouterPage.ts (395): var(--hairline) -> var(--line).",
+        "refactor": "HAIRLINE const stays var(--line) as the single structural hairline; no second grey remains; the dashed state-box (EvidencePages.ts:192) keeps var(--stroke) dashed (placeholder role, out of DEC-28-03's disabled-chip scope) — note it, do not silently recolor.",
+        "verification": "GUARD (string) holds: no #E3E3E1/#F0F0EE/var(--hairline) in sources, --disabled defined and referenced by the [aria-disabled] rule. LIVE (getComputedStyle table) holds: hairline/structure border-color rgb(234,234,234), card stroke rgb(223,223,221), disabled chip rgb(214,214,211) with border-style dashed, row separator rgb(240,240,240); no rgb(227,227,225) anywhere."
+      }
     }
   ],
   "stages": {
@@ -120,7 +147,27 @@
         {
           "id": "S2B-1",
           "text": "TDD plan per requirement against the audited decisions",
-          "status": "in_progress"
+          "status": "done"
+        },
+        {
+          "id": "S2B-2",
+          "text": "Token inventory written (s2bPlan.tokenInventory): six type steps + 8 named dense exceptions + six radius roles + one-hairline-per-role border palette, with exact names/values and the source strings to re-point",
+          "status": "done"
+        },
+        {
+          "id": "S2B-3",
+          "text": "TDD plan per requirement written (requirements[].plan): red guard test (fails today), smallest green, refactor, guard-vs-live verification for R-28-01/02/03",
+          "status": "done"
+        },
+        {
+          "id": "S2B-4",
+          "text": "Bundle consequence recorded (s2bPlan.bundleConsequence): raw literals disappear from index.js; companion assertion in bundle-literal.test.mjs that token values are present",
+          "status": "done"
+        },
+        {
+          "id": "S2B-5",
+          "text": "Phased task list + unworkable items recorded (s2bPlan.phases / s2bPlan.unworkable): P1 hairline -> P2 radius -> P3 type -> P4 bundle, with risk and live checks; four DEC-28-01..03 gaps flagged with alternatives",
+          "status": "done"
         }
       ]
     },
@@ -207,7 +254,7 @@
   "stageAudits": [],
   "followUps": [],
   "notes": [],
-  "nextAction": "S2B — TDD plan against DEC-28-01..03",
+  "nextAction": "S2B complete — plan in requirements[].plan + s2bPlan; next S3 in commit order P1 hairline -> P2 radius -> P3 type scale -> P4 bundle guard",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
     "card": "VGX-0"
@@ -219,5 +266,233 @@
     "status": "pending",
     "nodes": 0
   },
-  "closeout": null
+  "closeout": null,
+  "s2bPlan": {
+    "tokenInventory": {
+      "typeScale": [
+        {
+          "token": "--type-display-size/line",
+          "value": "30px/34px",
+          "family": "Geist",
+          "weight": "400",
+          "track": "-0.025em",
+          "note": "architecture boards only; unreferenced by the app (guard excludes it from the referenced-check)"
+        },
+        {
+          "token": "--type-title-size/line",
+          "value": "20px/24px",
+          "family": "Geist",
+          "weight": "500",
+          "track": "0"
+        },
+        {
+          "token": "--type-sentence-size/line",
+          "value": "19px/24px",
+          "family": "Geist",
+          "weight": "400",
+          "track": "-0.012em"
+        },
+        {
+          "token": "--type-body-size/line",
+          "value": "14px/20px",
+          "family": "Inter",
+          "weight": "400",
+          "track": "0"
+        },
+        {
+          "token": "--type-small-size/line",
+          "value": "13px/18px",
+          "family": "Inter",
+          "weight": "400",
+          "track": "0"
+        },
+        {
+          "token": "--type-meta-size/line",
+          "value": "12px/16px",
+          "family": "Geist Mono",
+          "weight": "400",
+          "track": "0"
+        }
+      ],
+      "denseExceptions": [
+        {
+          "token": "--type-kpi",
+          "value": "18px/22px",
+          "role": "KPI value (Geist tabular)"
+        },
+        {
+          "token": "--type-detail",
+          "value": "17px/22px",
+          "role": "detail/record title (Inter 500)"
+        },
+        {
+          "token": "--type-table-name",
+          "value": "12.5px/16px",
+          "role": "table name / request title (Inter 500)"
+        },
+        {
+          "token": "--type-caption",
+          "value": "10.5px/14px",
+          "role": "KPI caption · chip text · table cell"
+        },
+        {
+          "token": "--type-mono-meta",
+          "value": "10px/13px",
+          "role": "footer/meta line · mono labels · status"
+        },
+        {
+          "token": "--type-mono-sub",
+          "value": "9.5px/12px",
+          "role": "table sub/meta · badges · activity cells"
+        },
+        {
+          "token": "--type-mono-fine",
+          "value": "9px/12px",
+          "role": "deepest mono: chevron · index · note · record head"
+        },
+        {
+          "token": "--type-ceiling",
+          "value": "22px/25px",
+          "role": "ceiling value (Geist)"
+        }
+      ],
+      "collapses": [
+        "8px (gate-source @390) and 8.5px (notice-tag) -> --type-mono-fine 9px",
+        "11px (input/button/panel-row/escape-name/empty-row/engine-model/notice-title/select-item/floor labels) and 11.5px (gate-name @390) -> --type-meta 12px",
+        "15px empty-title -> --type-body 14px (recommended) OR keep --type-empty 15/22 (Erik call)"
+      ],
+      "radii": [
+        {
+          "token": "--radius-chip",
+          "value": "4px",
+          "role": "chip · notice · skeleton · state-box · export",
+          "change": "keep, wire"
+        },
+        {
+          "token": "--radius-input",
+          "value": "6px",
+          "role": "input/button · segment · settings action · edit-input",
+          "change": "rename --radius-button"
+        },
+        {
+          "token": "--radius-card",
+          "value": "8px",
+          "role": "card · select-content",
+          "change": "keep, wire"
+        },
+        {
+          "token": "--radius-popover",
+          "value": "10px",
+          "role": "popover · editor · settings panel",
+          "change": "keep, wire"
+        },
+        {
+          "token": "--radius-modal",
+          "value": "12px",
+          "role": "frame/modal",
+          "change": "rename --radius-large"
+        },
+        {
+          "token": "--radius-round",
+          "value": "50%",
+          "role": "dot / round indicator (shape, not a step)",
+          "change": "NEW (was raw 50%)"
+        }
+      ],
+      "borders": [
+        {
+          "token": "--line",
+          "value": "#EAEAEA",
+          "role": "hairline / structure · row separators",
+          "change": "keep"
+        },
+        {
+          "token": "--stroke",
+          "value": "#DFDFDD",
+          "role": "card stroke",
+          "change": "keep"
+        },
+        {
+          "token": "--disabled",
+          "value": "#D6D6D3",
+          "role": "dashed disabled chip",
+          "change": "NEW"
+        },
+        {
+          "token": "--row-line",
+          "value": "#F0F0F0",
+          "role": "light row separator",
+          "change": "fix value (was #F0F0EE)"
+        },
+        {
+          "token": "--hairline",
+          "value": null,
+          "role": "deleted",
+          "change": "DELETE (was #E3E3E1)"
+        }
+      ],
+      "sourceStrings": "tokens.ts: drop --hairline, fix --row-line, add --disabled; rename radius button->input & large->modal, add --radius-round; add all --type-* scale + exceptions. PageFrame.ts:42-43 footer 10px/13px -> --type-mono-meta. EvidencePages.ts: every font-size/line-height -> --type-*; every border-radius -> --radius-*; DISABLED const -> var(--disabled); raw var(--hairline) -> ${HAIRLINE}. Overview.ts: ScopeStyle 6/8/4px -> --radius-input/card/chip; inline chip borderRadius 5px -> var(--radius-chip); inline fontSize 19/13/14/12/11/10/10.5/9 -> sentence/small/body/meta/meta/mono-meta/caption/mono-fine; 17px@600 sentence -> named responsive sentence (flag); var(--hairline) 570,885,925 -> var(--line). RouterPage.ts: tab 13->small, status 10->mono-meta, action 12->meta, gear 14->body, settings 13->small; radius 6/10/50% -> input/popover/round; inline font:12px/18px -> --type-meta + font-family var(--font-mono); var(--hairline) 395 -> var(--line)."
+    },
+    "bundleConsequence": "After the build, packages/plugin/client/index.js no longer carries: the raw font-size px literals (8..22px across EvidenceContentCss/ScopeStyle/ShellCss/PageFrameCss), the shorthand font:12px/18px, the raw border-radius literals 4/5/6/8/10/50%, and #E3E3E1 (deleted) and #F0F0EE (fixed). It still carries the token DEFINITIONS (RouterTokensCss is bundled verbatim), so the token names+values are present. bundle-literal.test.mjs gets a companion test 'the built client bundle carries the token definitions and no raw size/radius literal': (positive) bundle contains --type-title-size: 20px, --type-meta-size: 12px, --radius-chip: 4px, --radius-modal: 12px, --radius-round: 50%, --disabled: #D6D6D3, --row-line: #F0F0F0; (negative) bundle does NOT contain font-size: 10px, border-radius: 5px, --hairline: #E3E3E1, #F0F0EE.",
+    "phases": [
+      {
+        "id": "P1",
+        "order": 1,
+        "name": "Hairline/border tokens (DEC-28-03)",
+        "commit": "Run 28: one hairline per role; disabled dashed #D6D6D3; row-line #F0F0F0",
+        "risk": "LOW (colour-only swap, no layout)",
+        "red": "R-28-03 two guard tests",
+        "liveChecks": "disabled chip border-color rgb(214,214,211) dashed; hairline rgb(234,234,234); card stroke rgb(223,223,221); row separator rgb(240,240,240); no rgb(227,227,225) in any tab"
+      },
+      {
+        "id": "P2",
+        "order": 2,
+        "name": "Radius wiring (DEC-28-02)",
+        "commit": "Run 28: wire the six radius roles; drop the inline 5px",
+        "risk": "MEDIUM (two unused-token renames are zero-risk; the 5px->4px chip is a deliberate 1px normalisation to flag in review)",
+        "red": "R-28-02 two guard tests",
+        "liveChecks": "distinct computed border-radius per tab ⊆ {4,6,8,10,12,50%}; no 5px; shell dot 50%; Overview chip 4px"
+      },
+      {
+        "id": "P3",
+        "order": 3,
+        "name": "Type scale tokens + re-point (DEC-28-01)",
+        "commit": "Run 28: six-step type scale + named dense exceptions (split 3a tokens+PageFrame+ShellCss, 3b EvidenceContentCss, 3c Overview inline if diffs get large)",
+        "risk": "HIGH (18 sizes -> 6 scale + 8 exceptions; sentence 19/-0.012em, title 20/500, KPI 18/22, detail 17/22, body 14/20 must map unchanged per A5; collapses re-lay-out dense tables and need Erik sign-off)",
+        "red": "R-28-01 two guard tests",
+        "liveChecks": "distinct computed fontSize per tab at 1440 and 390 ⊆ {9,9.5,10,10.5,12,12.5,13,14,17,18,19,20,22}; no 8/8.5/11/11.5/15; detail-title one size across the five tabs (F-22-10)"
+      },
+      {
+        "id": "P4",
+        "order": 4,
+        "name": "Bundle guard + full suite",
+        "commit": "Run 28: bundle guard asserts token presence and literal absence",
+        "risk": "LOW",
+        "red": "companion test in bundle-literal.test.mjs",
+        "liveChecks": "pnpm test + pnpm typecheck green; bundle-literal companion passes on the built index.js"
+      }
+    ],
+    "unworkable": [
+      {
+        "item": "DEC-28-02 'pill' as the sixth radius role",
+        "reason": "Canonical section 4 has no 'pill' role: its six rows are chip 4 / input-button 6 / card 8 / popover 10 / page-frame 12 / modal 12, where page-frame and modal are BOTH 12. There are five distinct radius values, not six. 'pill' is not a canonical radius; the only 50% in the sources is the 6x6 shell dot (a circle, not a pill) and the floor-slider dot.",
+        "alternative": "Define five radius roles (chip/input/card/popover/frame-modal) + one SHAPE token --radius-round: 50% for dots, explicitly outside the radius scale. Reword R-28-02 acceptance to 'chip/input/card/popover/frame-modal/round' and withdraw 'pill' exactly as 'control/card/pill' was withdrawn."
+      },
+      {
+        "item": "DEC-28-01 exception list is a RANGE and hides regressions",
+        "reason": "'mono metadata at 9-10.5px' + 'table cell 10.5px' + '22px ceiling' does not enumerate 8, 8.5, 11, 11.5, 15 — all present in the sources. A guard that accepts an open '9-10.5px' band would pass any new size in that band, so a regression hides inside the exception list. The sources actually carry 18 distinct font-sizes (A1 said 17 because the inline 19px sentence lives outside the CSS-string count).",
+        "alternative": "Make the exception list a CLOSED, enumerated set of named tokens (the 8 dense tokens above), and make the guard assert closure: every var(--type-*-size) referenced must be a defined token, and the token file's size set may only grow by a new DEC. Document each collapse (8/8.5->9, 11/11.5->12, 15->14, 12.5->table-name) as a per-px normalisation requiring Erik approval because it re-lays-out the dense tables."
+      },
+      {
+        "item": "22px ceiling and 15px empty-title have no canonical step",
+        "reason": "DEC-28-01 names 'the 22px ceiling' as an exception but gives it no family/weight; the 15px empty-title (EvidencePages.ts:46) has no canonical step at all and A2/A5 flag it. Leaving them unclassified would make the live check reject a size the design actually ships.",
+        "alternative": "22px -> --type-ceiling 22/25 (Geist 400). 15px -> collapse to --type-body 14/20 (recommended; the empty-title is a single visible element, not a dense table) or keep --type-empty 15/22 as an explicit named exception — Erik's call, recorded in S5."
+      },
+      {
+        "item": "mono-uppercase drift (0.04em/0.06em letter-spacing) is out of scope but will keep rendering 'sizes outside the scale'",
+        "reason": "The 9-10.5px mono-uppercase labels (role/record-head/applied/deferred badges) carry letter-spacing 0.04em/0.06em and uppercase — canonical drift item 2 says rebuild them as small/title. DEC-28-01..03 only tokenise font-size/radius/border, so R-28-01's 'no raw font-size' guard will NOT catch this drift, and the live table will report those labels as dense exceptions.",
+        "alternative": "State explicitly in the plan/S5 that letter-spacing and uppercase are deferred to a later run (canonical drift item 2), and have the live check record them as a KNOWN delta, not a failure. This prevents the exception list from silently absorbing the label drift."
+      }
+    ]
+  }
 }
