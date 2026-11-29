@@ -1,0 +1,362 @@
+{
+  "run": "17-a11y-pass",
+  "title": "Accessibility pass: focus language, targets, semantics and dismissal",
+  "version": 1,
+  "specVersion": 2,
+  "status": "ready",
+  "task": "T-024",
+  "paper": {
+    "pageId": "p-S-0",
+    "boards": {
+      "RT1": "RDS-0",
+      "RT2": "RJY-0",
+      "RT3": "RLQ-0",
+      "RT4": "RMS-0",
+      "RT5": "RNT-0",
+      "RT6": "ROV-0",
+      "RT8": "RQS-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "RRJ-0"
+  },
+  "goal": "Close Run 11's task E: one focus language, every target at least 24x24, real semantics on the pager, the bars and the segments, Escape/outside dismissal with focus restored, all verified live at 1440 and 390 and through a DevTools session.",
+  "sourceAudit": "runs/11-frontend-audit/FINDINGS.md (V-03, V-04, F-07, F-28) and docs/AUDIT-2026-11-29-devtools.md",
+  "acceptance": [
+    "Every interactive control shows the same focus-visible ring.",
+    "No interactive target measures below 24x24.",
+    "The pager, the bars and the segments expose their roles and states.",
+    "Escape and an outside click dismiss the popover and the settings sheet, restoring focus to the opener.",
+    "Verified with 1440/390 captures and a DevTools session record, then reviewed by an agent that is not the author."
+  ],
+  "requirements": [
+    {
+      "id": "R-17-01",
+      "text": "One focus language across every interactive control",
+      "description": "Run 11 found two focus conventions (V-03): some controls show the UA ring, some a custom outline. Define one focus-visible treatment and apply it to chips, selects, tabs, buttons, pagination, segments and the settings controls, so keyboard focus always looks the same.",
+      "acceptance": [
+        "every interactive control shows the same focus-visible ring",
+        "the ring is visible against both surfaces and at 1440 and 390"
+      ],
+      "tests": [
+        "RouterPage/Router UI scene: focus ring class applied on focus-visible"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "scene: two controls with different focus styles"
+                ],
+                "green": [
+                  "one token + one rule applied by all controls"
+                ],
+                "refactor": [
+                  "delete per-control outline rules"
+                ]
+              },
+              "verification": [
+                "scene test + live 1440/390 capture"
+              ]
+            }
+          ]
+        }
+      ],
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-17-02",
+      "text": "Every target is at least 24×24",
+      "description": "V-04: several controls are smaller than the 24×24 minimum (chips are 26 tall but their inner buttons are smaller; some icon buttons and pagination controls are below it). Measure every interactive element and raise the small ones.",
+      "acceptance": [
+        "no interactive element is below 24×24",
+        "measured list recorded with before/after sizes"
+      ],
+      "tests": [
+        "scene: every control's bounding box is at least 24x24"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "scene asserts a minimum 24x24 target"
+                ],
+                "green": [
+                  "small controls padded to 24"
+                ],
+                "refactor": [
+                  "shared minTarget token"
+                ]
+              },
+              "verification": [
+                "scene test + measured table"
+              ]
+            }
+          ]
+        }
+      ],
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-17-03",
+      "text": "Pagination, meters and segments expose their semantics",
+      "description": "V-04/F-28: the pager, the meter/progress bars and the engine segment row need names and roles for assistive tech — nav landmark with labels for the pager, meter/progressbar with aria-valuenow, and a segmented group with the selected state exposed.",
+      "acceptance": [
+        "pager is a labelled navigation landmark",
+        "bars expose aria-valuenow/min/max",
+        "segments expose their selected state"
+      ],
+      "tests": [
+        "scene: roles and aria attributes on pager, bars and segments"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "scene: no roles/aria"
+                ],
+                "green": [
+                  "roles and aria attributes present"
+                ],
+                "refactor": [
+                  "one helper for the three patterns"
+                ]
+              },
+              "verification": [
+                "scene test + devtools DOM read"
+              ]
+            }
+          ]
+        }
+      ],
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-17-04",
+      "text": "Popovers and the settings sheet dismiss on Escape and outside click",
+      "description": "F-07: the chip editor and the settings popover must close on Escape and on an outside click, return focus to the control that opened them, and never trap focus on the page.",
+      "acceptance": [
+        "Escape closes both",
+        "an outside click closes both",
+        "focus returns to the opener"
+      ],
+      "tests": [
+        "scene: Escape and outside click dismiss, focus restored"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "scene: Escape leaves it open"
+                ],
+                "green": [
+                  "dismiss handlers + focus restore"
+                ],
+                "refactor": [
+                  "shared dismissal hook"
+                ]
+              },
+              "verification": [
+                "scene test + devtools dispatch record"
+              ]
+            }
+          ]
+        }
+      ],
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered"
+    },
+    {
+      "id": "R-17-05",
+      "text": "The accessibility pass is verified live and with a DevTools session",
+      "description": "Acceptance for the whole run: 1440 and 390 captures of the focus states, a DevTools session showing the dismissal messages, and a reviewer independent of the author.",
+      "acceptance": [
+        "captures at both widths",
+        "devtools record of OpenEditor/CloseEditor and the settings toggle"
+      ],
+      "tests": [
+        "live capture set + session record"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no captures"
+                ],
+                "green": [
+                  "captures + session record"
+                ],
+                "refactor": [
+                  "reuse the run-16 verification script"
+                ]
+              },
+              "verification": [
+                "live 1440/390 + devtools list_entries"
+              ]
+            }
+          ]
+        }
+      ],
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered"
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "R-17-01..05 recorded from Run 11 task E",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "R1a: measure the live controls, read the focus/target rules and the dismissal paths",
+          "status": "pending"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "R1b: TDD plan per requirement",
+          "status": "pending"
+        }
+      ]
+    },
+    "S3": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Implement",
+          "status": "pending"
+        }
+      ]
+    },
+    "S4": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence + sync",
+          "status": "pending"
+        }
+      ]
+    },
+    "S5": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Summary/decisions",
+          "status": "pending"
+        }
+      ]
+    },
+    "S6": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Verification",
+          "status": "pending"
+        }
+      ]
+    },
+    "S7": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Review + Erik approval",
+          "status": "pending"
+        }
+      ]
+    }
+  },
+  "owner": "lead",
+  "reviewer": null,
+  "template": "bug + UI",
+  "runLabel": "17 — 17-a11y-pass",
+  "started": "started 2026-11-29 — Ready",
+  "updatedLabel": "updated 2026-11-29 — created from Run 11 task E",
+  "nextAction": "S2A — measure the live controls and read the focus, target and dismissal paths",
+  "links": "p-5-0 T1 · p-S-0 · runs/11-frontend-audit/FINDINGS.md · runs/17-a11y-pass/run.json",
+  "checkpoints": {
+    "runStart": true,
+    "beforeDelegation": false,
+    "stageChange": false,
+    "review": false,
+    "closeout": false
+  },
+  "agentsReconciled": false,
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "closeout": null,
+  "stateMachineImpact": {
+    "status": "none",
+    "none": true,
+    "reason": "accessibility attributes, focus styles and dismissal handlers only; no canonical state, transition, guard or retry change"
+  },
+  "paperSync": {
+    "map": "paper-map.json",
+    "snapshot": "paper-snapshot.json",
+    "rule": "run.json is the source of truth; Paper must match exactly"
+  }
+}

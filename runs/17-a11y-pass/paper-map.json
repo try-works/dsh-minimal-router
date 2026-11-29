@@ -1,0 +1,133 @@
+{
+  "run": "17-a11y-pass",
+  "page": "p-S-0",
+  "nodes": [
+    {
+      "node": "RJF-0",
+      "kind": "text",
+      "from": "runLabel"
+    },
+    {
+      "node": "RJC-0",
+      "kind": "text",
+      "from": "task"
+    },
+    {
+      "node": "RJ9-0",
+      "kind": "text",
+      "from": "owner"
+    },
+    {
+      "node": "RJ6-0",
+      "kind": "reviewer"
+    },
+    {
+      "node": "RJ3-0",
+      "kind": "text",
+      "from": "template"
+    },
+    {
+      "node": "RJ0-0",
+      "kind": "status"
+    },
+    {
+      "node": "RIU-0",
+      "kind": "text",
+      "from": "goal"
+    },
+    {
+      "node": "RIR-0",
+      "kind": "lines",
+      "from": "acceptance"
+    },
+    {
+      "node": "RIO-0",
+      "kind": "text",
+      "from": "nextAction"
+    },
+    {
+      "node": "RIL-0",
+      "kind": "text",
+      "from": "links"
+    },
+    {
+      "node": "RIG-0",
+      "kind": "stage",
+      "stage": "S1",
+      "label": "S1 Requirement"
+    },
+    {
+      "node": "RIF-0",
+      "kind": "stage",
+      "stage": "S2A",
+      "label": "S2 Analysis & impact"
+    },
+    {
+      "node": "RIE-0",
+      "kind": "stage",
+      "stage": "S3",
+      "label": "S3 Implementation"
+    },
+    {
+      "node": "RID-0",
+      "kind": "stage",
+      "stage": "S4",
+      "label": "S4 Evidence & sync"
+    },
+    {
+      "node": "RIC-0",
+      "kind": "stage",
+      "stage": "S5",
+      "label": "S5 Summary & decisions"
+    },
+    {
+      "node": "RIB-0",
+      "kind": "stage",
+      "stage": "S6",
+      "label": "S6 Verification"
+    },
+    {
+      "node": "RIA-0",
+      "kind": "stage",
+      "stage": "S7",
+      "label": "S7 Review & closeout"
+    },
+    {
+      "node": "RI9-0",
+      "kind": "flag",
+      "from": "agentsReconciled",
+      "label": "R8 agent rows reconciled"
+    },
+    {
+      "node": "RL3-0",
+      "kind": "checkpoint",
+      "key": "runStart",
+      "label": "run start"
+    },
+    {
+      "node": "RL1-0",
+      "kind": "checkpoint",
+      "key": "beforeDelegation",
+      "label": "before delegation"
+    },
+    {
+      "node": "RKZ-0",
+      "kind": "checkpoint",
+      "key": "stageChange",
+      "label": "stage change"
+    },
+    {
+      "node": "RKX-0",
+      "kind": "checkpoint",
+      "key": "review",
+      "label": "review"
+    },
+    {
+      "node": "RKV-0",
+      "kind": "checkpoint",
+      "key": "closeout",
+      "label": "closeout"
+    }
+  ],
+  "note": "Identity strip (RJQ-0..RJK-0) is decorative prose; the R1 table, summary and checklist are mapped."
+}
