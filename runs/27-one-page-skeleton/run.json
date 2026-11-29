@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T17:51:05.119Z",
+  "updated": "2026-11-29T17:53:11.098Z",
   "goal": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -442,11 +442,11 @@
   ],
   "reviews": [
     {
-      "reviewer": "pending — rev27 running",
+      "reviewer": "rev27",
       "scope": "code + guards + verification + scope",
-      "verdict": "pending",
+      "verdict": "approve",
       "date": "2026-11-30",
-      "commit": "878a744"
+      "commit": "8a06f57"
     }
   ],
   "reviewRegister": [
@@ -495,6 +495,19 @@
       "repairs": [
         "uiEvidence declared, which is what the blocking finding asked for; the other four are recorded as follow-ups and belong to Run 28 or a guard-hardening task"
       ]
+    },
+    {
+      "id": "REV-27-04",
+      "reviewer": "rev27",
+      "role": "reviewer",
+      "verdict": "approve",
+      "commit": "8a06f57",
+      "findings": [
+        "B1 closed: verification.uiEvidence declared with an existing report, numeric port and a DevTools session; the ui-evidence subtests pass; suite 347/347",
+        "F-27-05 does not block: the string-scoped guards are honest regression pins, and frame ownership is additionally held by the Scene/TestHost tests, the live 1440/390 measurements and diff inspection",
+        "the minimum structural check if it ever blocks: scan every .ts/.mjs under packages/ui/src and packages/plugin/client for frame-level padding/max-width/margin auto/min-height calc/flex basis/rail widths, whitelisting PageFrame.ts and the content column widths, and rebuild before the bundle check"
+      ],
+      "repairs": []
     }
   ],
   "stageAudits": [
@@ -584,7 +597,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S7 — independent reviewer, Paper mirror, then Erik's approval",
+  "nextAction": "Awaiting Erik's approval (rev27 APPROVE at 8a06f57)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
     "card": "V2Y-0"
@@ -826,5 +839,6 @@
       "devtoolsSession": "mx2458b1-kd",
       "note": "the verifier's own verify-ui run: ledgerRows 5, empty false, rail 357.3 right 1408, 18 DevTools sessions, mobile populated"
     }
-  }
+  },
+  "reviewer": "rev27 — APPROVE 2026-11-30"
 }
