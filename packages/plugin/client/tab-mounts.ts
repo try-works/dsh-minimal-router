@@ -81,6 +81,31 @@ export const signatureForTab = (id: string, inputs: TabInputs): string =>
       : "overview:ready:" + inputs.mountKey
     : String(inputs.revision) + "|" + signatureOf(inputs.view)
 
+/** How an overview refresh should reach the page. */
+export type OverviewRefresh = {
+  /** Remount the tab (no editor, no draft to lose). */
+  readonly bumpKey: boolean
+  /** Re-render the mounted page in place (editor open, keep the draft). */
+  readonly deliverEvent: boolean
+}
+
+/**
+ * The overview refresh decision for a payload-key change: remount (bump the key)
+ * when no editor is open, or deliver an in-place event when one is. An unchanged
+ * key is neither. The key is the same {overview, models, policyError} triple the
+ * mount receives, so a models/policyError-only change counts too (Run 20, B2).
+ */
+export const planOverviewRefresh = (
+  previousKey: string | null,
+  nextKey: string,
+  editorOpen: boolean
+): OverviewRefresh => {
+  if (nextKey === previousKey) return { bumpKey: false, deliverEvent: false }
+  return editorOpen
+    ? { bumpKey: false, deliverEvent: true }
+    : { bumpKey: true, deliverEvent: false }
+}
+
 /**
  * The decisions for one render: hide every inactive wrapper, then make the
  * active tab visible. The active tab is mounted on first activation, activated

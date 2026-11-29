@@ -64409,14 +64409,6 @@ var PolicySchema = Schema_exports.Struct({
   advisoryModel: Schema_exports.NullOr(Schema_exports.String),
   rev: Schema_exports.Number
 });
-var fixturePolicy = {
-  subagentScope: "localAndRemote",
-  mainScope: "remoteOnly",
-  floorTps: 50,
-  mainModel: { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" },
-  advisoryModel: "GPT 6.1 Sol",
-  rev: 1
-};
 var scopeText = (scope3) => scope3 === "localAndRemote" ? "local and remote models" : scope3 === "localOnly" ? "local models only" : "remote models only";
 var mainScopeText = (scope3) => scope3 === "localAndRemote" ? "local and remote" : "remote models only";
 var chip = (statement, key5, text3, variant, editable) => ({ kind: "chip", statement, key: key5, text: text3, variant, editable });
@@ -65201,10 +65193,18 @@ var mountEffectPage = (component2, props, container) => {
     }
   };
 };
+var noModelPolicy = {
+  subagentScope: "localAndRemote",
+  mainScope: "remoteOnly",
+  floorTps: 50,
+  mainModel: null,
+  advisoryModel: null,
+  rev: 1
+};
 var mountRouter = (container, overview = null, extras = {}) => mountEffectPage(
   Overview,
   {
-    initialPolicy: overview?.policy ?? fixturePolicy,
+    initialPolicy: overview?.policy ?? noModelPolicy,
     overview: overview ?? null,
     models: extras.models ?? [],
     policyError: extras.policyError ?? null
@@ -65229,6 +65229,10 @@ var signatureOf = (value3) => {
   }
 };
 var signatureForTab = (id2, inputs) => id2 === "overview" ? inputs.overview === null ? "overview:loading" : "overview:ready:" + inputs.mountKey : String(inputs.revision) + "|" + signatureOf(inputs.view);
+var planOverviewRefresh = (previousKey, nextKey, editorOpen) => {
+  if (nextKey === previousKey) return { bumpKey: false, deliverEvent: false };
+  return editorOpen ? { bumpKey: false, deliverEvent: true } : { bumpKey: true, deliverEvent: false };
+};
 var planTabs = (previous, activeId, activeSignature) => {
   const actions = [];
   for (const id2 of Object.keys(previous)) {
@@ -67160,7 +67164,6 @@ var RouterPage = () => {
   const fetchedRevision = (0, import_react2.useRef)({});
   const lastOverviewPayload = (0, import_react2.useRef)(null);
   const overviewMountKey = (0, import_react2.useRef)(0);
-  const lastOverviewSignature = (0, import_react2.useRef)(null);
   const viewFor = (id2) => views[id2] ?? LOADING_VIEW;
   (0, import_react2.useEffect)(() => {
     const el = tabsRef.current;
@@ -67328,12 +67331,13 @@ var RouterPage = () => {
         mount3(content, EvidenceStatus, { tab: id2, state: "loading", message: "" });
       }
     };
+    let deliverOverview = false;
     if (tab === "overview" && overview !== null) {
-      const overviewSignature = signatureOf(overview);
-      if (overviewSignature !== lastOverviewSignature.current) {
-        lastOverviewSignature.current = overviewSignature;
-        if (!editorOpen) overviewMountKey.current += 1;
-      }
+      const payloadKey = signatureOf({ overview, models, policyError });
+      const decision = planOverviewRefresh(lastOverviewPayload.current, payloadKey, editorOpen);
+      if (decision.bumpKey || decision.deliverEvent) lastOverviewPayload.current = payloadKey;
+      if (decision.bumpKey) overviewMountKey.current += 1;
+      if (decision.deliverEvent) deliverOverview = true;
     }
     const inputs = {
       revision,
@@ -67367,16 +67371,12 @@ var RouterPage = () => {
         fill(content, id2);
       }
     }
-    if (tab === "overview" && overview !== null && editorOpen) {
-      const payloadKey = signatureOf({ overview, models, policyError });
-      if (payloadKey !== lastOverviewPayload.current) {
-        lastOverviewPayload.current = payloadKey;
-        const CustomEventCtor = globalThis.CustomEvent;
-        if (CustomEventCtor !== void 0) {
-          doc.dispatchEvent(
-            new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError } })
-          );
-        }
+    if (deliverOverview) {
+      const CustomEventCtor = globalThis.CustomEvent;
+      if (CustomEventCtor !== void 0) {
+        doc.dispatchEvent(
+          new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError } })
+        );
       }
     }
   }, [tab, views, revision, overview, models, policyError, editorOpen]);

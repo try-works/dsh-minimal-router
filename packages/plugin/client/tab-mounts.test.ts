@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { planDispose, planTabs, signatureForTab, signatureOf } from "./tab-mounts.ts"
+import { planDispose, planOverviewRefresh, planTabs, signatureForTab, signatureOf } from "./tab-mounts.ts"
 import type { TabInputs } from "./tab-mounts.ts"
 
 const inputs = (overrides: Partial<TabInputs> = {}): TabInputs => ({
@@ -114,16 +114,11 @@ test("plan: a disposed registry is disposed exactly once", () => {
   assert.deepEqual(disposal.actions, [])
   assert.deepEqual(disposal.registry, {})
 })
-test("signature: a fetchedAt-only change does not change the signature", () => {
-  const first = signatureForTab("overview", inputs({ overview: { headroom: { used: 1 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:01:00Z" } }))
-  const later = signatureForTab("overview", inputs({ overview: { headroom: { used: 1 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:02:00Z" } }))
-  assert.equal(first, later)
-})
-
-test("signature: a headroom change does not change the overview signature", () => {
-  const first = signatureForTab("overview", inputs({ overview: { headroom: { used: 1 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:01:00Z" } }))
-  const later = signatureForTab("overview", inputs({ overview: { headroom: { used: 2 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:01:00Z" } }))
-  assert.equal(first, later)
+test("signature: the pure tab signature is payload-independent (only loading and the mount key matter)", () => {
+  const base = { headroom: { used: 1 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:01:00Z" }
+  const first = signatureForTab("overview", inputs({ overview: base }))
+  assert.equal(first, signatureForTab("overview", inputs({ overview: { ...base, fetchedAt: "2026-11-28T03:02:00Z" } })))
+  assert.equal(first, signatureForTab("overview", inputs({ overview: { ...base, headroom: { used: 2 } } })))
 })
 
 test("signature: a mountKey bump changes the overview signature (editor-closed refresh remounts)", () => {
@@ -134,11 +129,36 @@ test("signature: a mountKey bump changes the overview signature (editor-closed r
   assert.notEqual(first, bumped)
 })
 
-test("plan: a real overview payload change activates the mounted tab, never remounts", () => {
+test("plan: an unchanged mount key activates the mounted tab (editor-open refresh, no remount)", () => {
   const mounted = signatureForTab("overview", inputs({ overview: { policy: { rev: 1 } } }))
   const changed = signatureForTab("overview", inputs({ overview: { policy: { rev: 2 } } }))
   const plan = planTabs({ overview: { signature: mounted } }, "overview", changed)
   assert.deepEqual(plan.actions, [{ kind: "activate", id: "overview" }])
   assert.equal(plan.actions.some((action) => action.kind === "dispose"), false)
   assert.equal(plan.actions.some((action) => action.kind === "mount"), false)
+})
+
+test("refresh: a models-only payload change bumps the key with no editor and delivers with one", () => {
+  const keyOf = (models: readonly { provider: string; model: string; label: string }[]) =>
+    signatureOf({ overview: { policy: { rev: 1 } }, models, policyError: null })
+  const before = keyOf([])
+  const after = keyOf([{ provider: "p", model: "m", label: "m" }])
+  assert.notEqual(before, after, "the payload key includes models")
+  // editor closed -> remount
+  assert.deepEqual(planOverviewRefresh(before, after, false), { bumpKey: true, deliverEvent: false })
+  // editor open -> in-place event (keep the draft)
+  assert.deepEqual(planOverviewRefresh(before, after, true), { bumpKey: false, deliverEvent: true })
+})
+
+test("refresh: an unchanged payload key does nothing", () => {
+  const key = "k"
+  assert.deepEqual(planOverviewRefresh(key, key, false), { bumpKey: false, deliverEvent: false })
+  assert.deepEqual(planOverviewRefresh(key, key, true), { bumpKey: false, deliverEvent: false })
+})
+
+test("refresh: a fetchedAt-only change still counts as a payload change (the shell remounts on it)", () => {
+  const before = signatureOf({ overview: { headroom: { used: 1 }, fetchedAt: "a" }, models: [], policyError: null })
+  const after = signatureOf({ overview: { headroom: { used: 1 }, fetchedAt: "b" }, models: [], policyError: null })
+  assert.notEqual(before, after)
+  assert.deepEqual(planOverviewRefresh(before, after, false), { bumpKey: true, deliverEvent: false })
 })

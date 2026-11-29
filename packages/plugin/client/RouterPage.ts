@@ -10,6 +10,7 @@ import { mountEffectPage, mountRouter } from "./mount.ts"
 import { isTypingTarget } from "./keys.ts"
 import {
   planDispose,
+  planOverviewRefresh,
   planTabs,
   signatureForTab,
   signatureOf,
@@ -230,10 +231,9 @@ export const RouterPage = () => {
   const fetchedRevision = useRef<Partial<Record<ShellTab, number>>>({})
   // The overview payload last delivered to the mounted page (Run 20, R-20-01).
   const lastOverviewPayload = useRef<string | null>(null)
-  // The overview remount knob, bumped when a fresh overview arrives with no
+  // The overview remount knob, bumped when a fresh payload arrives with no
   // editor open (Run 20, R-20-01).
   const overviewMountKey = useRef(0)
-  const lastOverviewSignature = useRef<string | null>(null)
   const viewFor = (id: EvidenceTab): View => views[id] ?? LOADING_VIEW
 
   useEffect(() => {
@@ -429,17 +429,19 @@ export const RouterPage = () => {
     // The rule lives in ./tab-mounts.ts so it is testable without React: a tab
     // loads on first activation, is activated when its signature is unchanged,
     // and is disposed and mounted again only when its own data changed.
-    // A fresh overview with no editor open bumps the overview mount key, so the
-    // tab remounts with the new props (no draft to lose); with an editor open the
-    // key stays put and the page re-renders via the event dispatched below. The
-    // bump keys off the overview payload (not the revision), so the remount always
-    // sees the fetched data rather than the stale pre-fetch state.
+    // The remount/dispatch keys off the same {overview, models, policyError}
+    // triple the mount receives, so a models/policyError-only change also
+    // remounts (no editor) or re-renders (editor open), and the two fetch halves
+    // cannot leave a stale sibling behind (Run 20, B2). No editor open bumps the
+    // mount key before planTabs so the remount uses the new key; an editor open
+    // sets a flag delivered after the loop.
+    let deliverOverview = false
     if (tab === "overview" && overview !== null) {
-      const overviewSignature = signatureOf(overview)
-      if (overviewSignature !== lastOverviewSignature.current) {
-        lastOverviewSignature.current = overviewSignature
-        if (!editorOpen) overviewMountKey.current += 1
-      }
+      const payloadKey = signatureOf({ overview, models, policyError })
+      const decision = planOverviewRefresh(lastOverviewPayload.current, payloadKey, editorOpen)
+      if (decision.bumpKey || decision.deliverEvent) lastOverviewPayload.current = payloadKey
+      if (decision.bumpKey) overviewMountKey.current += 1
+      if (decision.deliverEvent) deliverOverview = true
     }
     const inputs: TabInputs = {
       revision,
@@ -476,20 +478,16 @@ export const RouterPage = () => {
       }
     }
 
-    // A Refresh that changed the overview payload reaches the already-mounted
-    // page as a document event it subscribes to (Run 20, R-20-01): the page's
-    // root props are fixed at mount, so a re-render is delivered by message
-    // instead of a remount, which keeps an open editor and its draft.
-    if (tab === "overview" && overview !== null && editorOpen) {
-      const payloadKey = signatureOf({ overview, models, policyError })
-      if (payloadKey !== lastOverviewPayload.current) {
-        lastOverviewPayload.current = payloadKey
-        const CustomEventCtor = (globalThis as { CustomEvent?: new (type: string, init?: { detail?: unknown }) => Event }).CustomEvent
-        if (CustomEventCtor !== undefined) {
-          doc.dispatchEvent(
-            new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError } })
-          )
-        }
+    // A Refresh that changed the payload reaches the already-mounted page as a
+    // document event it subscribes to (Run 20, R-20-01): the page's root props are
+    // fixed at mount, so a re-render is delivered by message instead of a remount,
+    // which keeps an open editor and its draft.
+    if (deliverOverview) {
+      const CustomEventCtor = (globalThis as { CustomEvent?: new (type: string, init?: { detail?: unknown }) => Event }).CustomEvent
+      if (CustomEventCtor !== undefined) {
+        doc.dispatchEvent(
+          new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError } })
+        )
       }
     }
   }, [tab, views, revision, overview, models, policyError, editorOpen])
