@@ -3,13 +3,13 @@
   "title": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "version": 1,
   "specVersion": "1.0",
-  "status": "ready",
+  "status": "in_progress",
   "task": "T-032",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T15:12:15.351Z",
+  "updated": "2026-11-29T15:31:20.968Z",
   "goal": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -26,7 +26,7 @@
       "RT6": "V0A-0",
       "RT8": "V27-0"
     },
-    "t1Column": "ready",
+    "t1Column": "in_progress",
     "t1Card": "V2Y-0"
   },
   "acceptance": [
@@ -74,12 +74,13 @@
     },
     {
       "id": "R-27-03",
-      "text": "The rail measures instead of assuming (F-22-17)",
+      "text": "The rail is laid out by the frame, never by a constant (F-22-17)",
       "status": "uncovered",
       "acceptance": [
-        "the rail width comes from layout, not a 328 px constant",
-        "at 1440 rail plus gutter never exceeds the content box",
-        "captured at 1440 and 390 on a fresh instance"
+        "the rail track comes from the frame's grid (minmax(0,1fr) or equivalent), with no 328 px literal in the source or the built bundle",
+        "the rail is an optional variant: Models/Routing/Activity use it, Engine and Overview do not",
+        "at 1440 the rail's right edge aligns with the footer and never exceeds the content box",
+        "captured at 1440 and 390 on a fresh instance with DevTools"
       ],
       "implementation": [
         "pending — S3"
@@ -107,30 +108,21 @@
       "status": "done",
       "todos": [
         {
-          "id": "s2a-1",
-          "text": "Read run 22 audit + ui-review + AUDIT doc (F-22-01/02/17) and the real layout code (EvidencePages.ts, Overview.ts, RouterPage.ts, tokens.ts)",
-          "status": "done"
-        },
-        {
-          "id": "s2a-2",
-          "text": "Prove the three overlapping PageCss blocks and locate the 328px rail constant",
-          "status": "done"
-        },
-        {
-          "id": "s2a-3",
-          "text": "Name affected files, approach + rejected alternatives, test plan, shared risks",
-          "status": "done"
-        },
-        {
-          "id": "s2a-4",
-          "text": "Decide state-machine impact (none) and write the R1a summary on the RT1 S2A card",
+          "id": "S2A-1",
+          "text": "Analysis with file:line citations, three contradictions accepted, lead spot-check",
           "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "TDD plan per requirement: red test, green code, refactor, verification",
+          "status": "in_progress"
+        }
+      ]
     },
     "S3": {
       "status": "pending",
@@ -155,9 +147,20 @@
   },
   "stateMachineImpact": {
     "status": "none",
-    "reason": "S2A verified against the real layout code: this is a presentational refactor (gutter/width/footer/rail into one PageFrame). No state, transition, guard, retry, side effect or invariant changes in SM1 routing, SM2 host route application, SM3 evidence/UI states, SM4 policy write or SM5 engine capability; SM3's loading/ready/empty/error/offline/stale/partial states are unchanged - only the wrapper that renders them is refactored."
+    "reason": "SM1-SM5 keep their states, transitions, guards and retries; SM3's loading/ready/empty/error/offline/stale/partial states are untouched - only the wrapper that renders them is refactored."
   },
-  "decisions": [],
+  "decisions": [
+    {
+      "id": "DEC-27-01",
+      "decision": "One Effect UI PageFrame owns the gutter, content width, footer and an optional rail; every tab exports content only.",
+      "rationale": "The audit found three independent layout systems (PageCss, ScopeStyle + inline padding, ShellCss) and two gutters (44 vs 32). A shared CSS string would dedupe text without assigning ownership, so drift would recur and no Story test could catch it; a shell-level slot was rejected because it moves the frame outside Story/Scene and contradicts RouterPage.ts:43-48 ('the pages own their approved layout')."
+    },
+    {
+      "id": "DEC-27-02",
+      "decision": "The rail is an optional frame variant for Models/Routing/Activity; Engine stays full-width and Overview stays railless. Hard-coded table cell widths are out of scope.",
+      "rationale": "Engine uses .router-engine-grid full-width cards and Overview has no rail, so a mandatory rail would be a regression. Table cell widths are content-level layout, not the frame, and changing them would widen a P0 layout run into a redesign."
+    }
+  ],
   "analysis": [
     {
       "id": "A1",
@@ -198,7 +201,11 @@
       "id": "A8",
       "axis": "assumption-corrections",
       "summary": "Two run assumptions need scoping. (1) 'the rail' is not universal: Engine uses full-width cards (.router-engine-grid, EvidencePages.ts:320-321) and Overview has no rail - the frame's rail is an optional variant for Models/Routing/Activity. (2) 'no hard-coded column widths' in the run title is broader than R-27-03's rail scope: table cell widths (.router-state-cell 88px :68, .router-role-cell 170px :69, .router-num-cell 66px :70, .router-context-cell 74px :71, gate/activity columns :104-143) are content columns and remain hard-coded unless the run extends to them. F-22-17's own 'max-width: calc(760px + 24px + 328px)' fix would NOT satisfy R-27-03 (still a 328px constant); only the grid minmax(0,1fr) alternative removes it."
-    }
+    },
+    "LEAD AUDIT 2026-11-29: spot-checked the citations and they hold - 328 px at EvidencePages.ts:73/:303/:305/:306, an inline padding: 40px 44px 48px on .router-overview at Overview.ts:712 with no max-width or footer, and a 32 px shell gutter at RouterPage.ts:153. Three layout systems do own the frame.",
+    "Contradiction 1 (accepted): the rail is not universal. Engine renders full-width cards (.router-engine-grid) and Overview has no rail, so the rail must be an optional variant of the frame used by Models/Routing/Activity only.",
+    "Contradiction 2 (accepted, out of scope): 'no hard-coded column widths' in the run title is broader than R-27-03. Table cell widths (.router-state-cell 88, .router-role-cell 170, .router-num-cell 66, .router-context-cell 74) stay as they are; only the frame's rail is in scope.",
+    "Contradiction 3 (accepted): F-22-17's own suggested fix, max-width: calc(760px + 24px + 328px), still contains the 328 px literal and would not satisfy R-27-03. The rail must come from a grid track (minmax(0,1fr)) instead."
   ],
   "evidence": [],
   "reviews": [],
@@ -206,7 +213,7 @@
   "stageAudits": [],
   "followUps": [],
   "notes": [],
-  "nextAction": "S2B — plan (R1b) citing S2A/R1a analysis",
+  "nextAction": "S2B — TDD plan per requirement, then implementation",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
     "card": "V2Y-0"
