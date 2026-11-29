@@ -21363,8 +21363,8 @@ var RouterTokensCss = `:root {
   --meta: #5F5F5F;
   --placeholder: #AAAAAA;
   --stroke: #DFDFDD;
-  --hairline: #E3E3E1;
-  --row-line: #F0F0EE;
+  --disabled: #D6D6D3;
+  --row-line: #F0F0F0;
   --subtle: #F2F2F0;
   --dim: #767676;
   --body: #333333;
@@ -64970,7 +64970,7 @@ var Overview = OverviewDef.make({
       maxWidth: "calc(100vw - 48px)",
       padding: "10px",
       background: "var(--bg)",
-      border: "1px solid var(--hairline)",
+      border: "1px solid var(--line)",
       borderRadius: "10px",
       boxShadow: "0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06)",
       fontFamily: "var(--font-prose)",
@@ -65018,7 +65018,7 @@ var Overview = OverviewDef.make({
           gap: "8px",
           padding: "4px 6px",
           borderRadius: "6px",
-          border: "1px solid var(--hairline)",
+          border: "1px solid var(--line)",
           background: "var(--subtle)",
           fontSize: "11px",
           lineHeight: "15px",
@@ -65186,7 +65186,7 @@ var Overview = OverviewDef.make({
               ...statement === editorStatement && editorOverlay !== null ? [editorOverlay] : []
             )
           ),
-          h3.div.style({ borderTop: "1px solid var(--hairline)", margin: "28px 0 16px" }).children(),
+          h3.div.style({ borderTop: "1px solid var(--line)", margin: "28px 0 16px" }).children(),
           h3.p.style({ fontSize: "14px", lineHeight: "20px", fontFamily: "var(--font-prose)", color: "var(--body)", margin: "0 0 24px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
           h3.div.style({ display: "flex", alignItems: "center", gap: "16px", margin: "0 0 8px", maxWidth: "840px" }).children(
             h3.span.style({ fontSize: "11px", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("0"),
@@ -65213,7 +65213,7 @@ var Overview = OverviewDef.make({
               headroom === null ? "headroom unavailable" : (headroom.used ?? 0) + " of " + (headroom.engineMax ?? headroom.atFloor ?? "\u2014") + " local slots used \xB7 " + Math.max(0, (headroom.atFloor ?? 0) - (headroom.used ?? 0)) + " open at this context"
             )
           ),
-          h3.div.style({ borderTop: "1px solid var(--hairline)", margin: "20px 0 0" }).children(),
+          h3.div.style({ borderTop: "1px solid var(--line)", margin: "20px 0 0" }).children(),
           ...recent.length === 0 ? [
             h3.div.style({
               borderTop: "1px solid var(--row-line)",
@@ -65868,7 +65868,7 @@ var HAIRLINE = "var(--line)";
 var ROW_LINE = "var(--row-line)";
 var PANEL = "var(--surface)";
 var CARD = "var(--stroke)";
-var DISABLED = "var(--stroke)";
+var DISABLED = "var(--disabled)";
 var EvidenceContentCss = `
 .router-empty { display: flex; flex-direction: column; gap: 8px; padding: 28px 0 12px; max-width: 620px; }
 .router-empty-title { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); }
@@ -65949,7 +65949,7 @@ var EvidenceContentCss = `
 
 /* Activity */
 .router-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.router-chip { display: inline-flex; align-items: center; min-height: 24px; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; color: var(--body); background: var(--bg); border: 1px solid var(--hairline); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+.router-chip { display: inline-flex; align-items: center; min-height: 24px; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; color: var(--body); background: var(--bg); border: 1px solid ${HAIRLINE}; border-radius: 4px; padding: 4px 10px; cursor: pointer; }
 .router-chip[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
 .router-filter-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
 .router-filter-count { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted-label); }
@@ -65985,7 +65985,7 @@ var EvidenceContentCss = `
 .router-card-label { font-family: ${SANS}; font-size: 20px; line-height: 24px; font-weight: 500; letter-spacing: 0; text-transform: none; color: ${INK}; }
 .router-card-meta { font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${MUTED}; }
 .router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; width: 100%; }
-.router-segment-button, .router-segment-chip { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--bg); color: var(--muted); }
+.router-segment-button, .router-segment-chip { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; font-family: ${MONO}; font-size: 10px; line-height: 12px; padding: 6px 4px; border-radius: 6px; border: 1px solid ${HAIRLINE}; background: var(--bg); color: var(--muted); }
 .router-segment-button[data-current="true"], .router-segment-chip[data-current="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
 .router-segment-chip[data-future="true"] { border-style: dashed; color: var(--placeholder); }
 .router-segment-button[aria-disabled="true"] { border: 1px dashed ${DISABLED}; background: ${PANEL}; color: var(--dim); }
@@ -65995,9 +65995,9 @@ var EvidenceContentCss = `
 .router-test-row { display: flex; align-items: center; gap: 12px; }
 .router-engine-columns { display: flex; gap: 16px; }
 .router-engine-columns > .router-field { flex: 1 1 0%; min-width: 0; }
-.router-button { font-family: ${INTER}; font-size: 11px; line-height: 14px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--hairline); background: var(--bg); color: ${INK}; cursor: pointer; }
+.router-button { font-family: ${INTER}; font-size: 11px; line-height: 14px; padding: 8px 12px; border-radius: 6px; border: 1px solid ${HAIRLINE}; background: var(--bg); color: ${INK}; cursor: pointer; }
 .router-button[data-variant="primary"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
-.router-button:disabled, .router-button[aria-disabled="true"] { color: var(--placeholder); cursor: not-allowed; background: var(--subtle); border-color: var(--hairline); }
+.router-button:disabled, .router-button[aria-disabled="true"] { color: var(--placeholder); cursor: not-allowed; background: var(--subtle); border-color: ${HAIRLINE}; }
 .router-test-result { font-family: ${MONO}; font-size: 10px; line-height: 12px; color: ${MUTED}; }
 .router-engine-actions { display: flex; align-items: center; gap: 10px; }
 .router-engine-note { margin-left: auto; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); }
@@ -66022,7 +66022,7 @@ var EvidenceContentCss = `
 .router-state-message { font-family: ${INTER}; font-size: 13px; line-height: 18px; color: var(--muted-label-2); margin: 0; }
 .router-state-actions { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
 .router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: 4px; background: var(--surface); }
-.router-notice-tag { font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0; text-transform: none; color: var(--muted); border: 1px solid var(--hairline); border-radius: 4px; padding: 4px 4px; flex-shrink: 0; }
+.router-notice-tag { font-family: ${MONO}; font-size: 8.5px; line-height: 12px; letter-spacing: 0; text-transform: none; color: var(--muted); border: 1px solid ${HAIRLINE}; border-radius: 4px; padding: 4px 4px; flex-shrink: 0; }
 .router-notice-title { font-family: ${INTER}; font-size: 11px; line-height: 14px; font-weight: 500; color: ${INK}; }
 .router-notice-message { font-family: ${INTER}; font-size: 10.5px; line-height: 14px; color: var(--muted-label-2); }
 .router-notice-actions { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
@@ -67338,7 +67338,7 @@ var RouterPage = () => {
           node.setAttribute("data-router-overview-loading", "");
           node.setAttribute(
             "style",
-            "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:var(--muted);border-top:1px solid var(--hairline);margin:8px 32px;"
+            "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:var(--muted);border-top:1px solid var(--line);margin:8px 32px;"
           );
           node.textContent = "Loading overview\u2026";
           content.wrapper.append(node);

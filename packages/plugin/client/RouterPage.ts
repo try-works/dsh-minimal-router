@@ -392,7 +392,7 @@ export const RouterPage = () => {
           node.setAttribute("data-router-overview-loading", "")
           node.setAttribute(
             "style",
-            "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:var(--muted);border-top:1px solid var(--hairline);margin:8px 32px;"
+            "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:var(--muted);border-top:1px solid var(--line);margin:8px 32px;"
           )
           node.textContent = "Loading overview…"
           content.wrapper.append(node)

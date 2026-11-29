@@ -567,7 +567,7 @@ export const Overview = OverviewDef.make({
               maxWidth: "calc(100vw - 48px)",
               padding: "10px",
               background: "var(--bg)",
-              border: "1px solid var(--hairline)",
+              border: "1px solid var(--line)",
               borderRadius: "10px",
               boxShadow: "0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06)",
               fontFamily: "var(--font-prose)",
@@ -631,7 +631,7 @@ export const Overview = OverviewDef.make({
                         gap: "8px",
                         padding: "4px 6px",
                         borderRadius: "6px",
-                        border: "1px solid var(--hairline)",
+                        border: "1px solid var(--line)",
                         background: "var(--subtle)",
                         fontSize: "11px",
                         lineHeight: "15px",
@@ -882,7 +882,7 @@ export const Overview = OverviewDef.make({
           ...(statement === editorStatement && editorOverlay !== null ? [editorOverlay] : []),
         )
       ),
-      h.div.style({ borderTop: "1px solid var(--hairline)", margin: "28px 0 16px" }).children(),
+      h.div.style({ borderTop: "1px solid var(--line)", margin: "28px 0 16px" }).children(),
       h.p.style({ fontSize: "14px", lineHeight: "20px", fontFamily: "var(--font-prose)", color: "var(--body)", margin: "0 0 24px", maxWidth: "840px" }).children("Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote."),
       h.div.style({ display: "flex", alignItems: "center", gap: "16px", margin: "0 0 8px", maxWidth: "840px" }).children(
         h.span.style({ fontSize: "11px", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children("0"),
@@ -922,7 +922,7 @@ export const Overview = OverviewDef.make({
                 " open at this context"
         )
       ),
-      h.div.style({ borderTop: "1px solid var(--hairline)", margin: "20px 0 0" }).children(),
+      h.div.style({ borderTop: "1px solid var(--line)", margin: "20px 0 0" }).children(),
       ...(recent.length === 0
         ? [
             h.div

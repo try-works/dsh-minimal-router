@@ -17,8 +17,8 @@ export const RouterTokensCss = `:root {
   --meta: #5F5F5F;
   --placeholder: #AAAAAA;
   --stroke: #DFDFDD;
-  --hairline: #E3E3E1;
-  --row-line: #F0F0EE;
+  --disabled: #D6D6D3;
+  --row-line: #F0F0F0;
   --subtle: #F2F2F0;
   --dim: #767676;
   --body: #333333;
