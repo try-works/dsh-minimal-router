@@ -83,3 +83,86 @@ test("tokens.ts names the six canonical radius roles", () => {
     assert.ok(sourceText.includes(`var(${name})`), `a CSS source must reference ${name}`)
   }
 })
+
+// R-28-01 (P3): the type scale. A CLOSED set (DEC-28-05): six canonical steps
+// plus eight named dense-role exceptions — no ranges, no raw px.
+const TYPE_SCALE_STEPS = [
+  "--type-display-size",
+  "--type-title-size",
+  "--type-sentence-size",
+  "--type-body-size",
+  "--type-small-size",
+  "--type-meta-size"
+]
+const TYPE_EXCEPTION_SIZES = [
+  "--type-kpi-size",
+  "--type-detail-size",
+  "--type-table-name-size",
+  "--type-caption-size",
+  "--type-mono-meta-size",
+  "--type-mono-sub-size",
+  "--type-mono-fine-size",
+  "--type-ceiling-size"
+]
+const TYPE_SIZES = [...TYPE_SCALE_STEPS, ...TYPE_EXCEPTION_SIZES]
+const TYPE_LINES = TYPE_SIZES.map((name) => name.replace("-size", "-line"))
+
+const RAW_FONT_SIZE = [
+  /font-size:\s*\d+(\.\d+)?px/,
+  /fontSize:\s*["']\d+(\.\d+)?px["']/,
+  /font:\s*\d+(\.\d+)?px/
+]
+const RAW_LINE_HEIGHT = [
+  /line-height:\s*\d+(\.\d+)?px/,
+  /lineHeight:\s*["']\d+(\.\d+)?px["']/
+]
+
+const varRefs = (text: string, suffix: "-size" | "-line"): Set<string> => {
+  const refs = new Set<string>()
+  for (const m of text.matchAll(new RegExp(`var\\((--type-[a-z-]+-\\w+)\\)`, "g"))) {
+    if (m[1].endsWith(suffix)) refs.add(m[1])
+  }
+  return refs
+}
+
+test("the four CSS sources carry no raw font-size outside the named type scale", () => {
+  for (const [name, text] of Object.entries(SOURCES)) {
+    for (const pattern of RAW_FONT_SIZE) {
+      assert.ok(!pattern.test(text), `${name} carries a raw font-size matching ${pattern}`)
+    }
+  }
+  // Closed set: every referenced --type-*-size token must be a named step.
+  for (const text of Object.values(SOURCES)) {
+    for (const ref of varRefs(text, "-size")) {
+      assert.ok(TYPE_SIZES.includes(ref), `unknown size token ${ref}`)
+    }
+  }
+})
+
+test("the four CSS sources carry no raw line-height outside the named type scale", () => {
+  for (const [name, text] of Object.entries(SOURCES)) {
+    for (const pattern of RAW_LINE_HEIGHT) {
+      assert.ok(!pattern.test(text), `${name} carries a raw line-height matching ${pattern}`)
+    }
+  }
+  // Closed set: every referenced --type-*-line token must be a named step.
+  for (const text of Object.values(SOURCES)) {
+    for (const ref of varRefs(text, "-line")) {
+      assert.ok(TYPE_LINES.includes(ref), `unknown line token ${ref}`)
+    }
+  }
+})
+
+test("tokens.ts names the six canonical type steps", () => {
+  const steps = {
+    "--type-display-size": "30px",
+    "--type-title-size": "20px",
+    "--type-sentence-size": "19px",
+    "--type-body-size": "14px",
+    "--type-small-size": "13px",
+    "--type-meta-size": "12px"
+  }
+  for (const [name, value] of Object.entries(steps)) {
+    assert.ok(tokensText.includes(`${name}: ${value}`), `tokens.ts must name ${name}: ${value}`)
+  }
+})

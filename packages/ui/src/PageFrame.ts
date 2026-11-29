@@ -39,8 +39,7 @@ export const PageFrameCss = `
 }
 .page-frame-footer-text {
   font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 13px;
+  font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line);
   color: var(--dim);
   white-space: nowrap;
 }

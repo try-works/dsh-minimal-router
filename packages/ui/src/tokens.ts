@@ -29,6 +29,36 @@ export const RouterTokensCss = `:root {
   --radius-popover: 10px;
   --radius-modal: 12px;
   --radius-round: 50%;
+  /* Type scale (p-4-0 D2 canonical): six steps, size + line. */
+  --type-display-size: 30px;   /* page title — architecture boards only */
+  --type-display-line: 34px;
+  --type-title-size: 20px;     /* section heading (Geist 500) */
+  --type-title-line: 24px;
+  --type-sentence-size: 19px;  /* Router Overview sentence (Geist, -0.012em) */
+  --type-sentence-line: 24px;
+  --type-body-size: 14px;      /* prose / non-sentence (Inter) */
+  --type-body-line: 20px;
+  --type-small-size: 13px;     /* descriptions (Inter) */
+  --type-small-line: 18px;
+  --type-meta-size: 12px;      /* data · table meta (Geist Mono) */
+  --type-meta-line: 16px;
+  /* Dense-role exceptions (DEC-28-01/05/06): a CLOSED set, one token per role. */
+  --type-kpi-size: 18px;        /* KPI value (Geist tabular) */
+  --type-kpi-line: 22px;
+  --type-detail-size: 17px;     /* detail / record title (Inter 500) */
+  --type-detail-line: 22px;
+  --type-table-name-size: 12.5px; /* table name / request title (Inter 500) */
+  --type-table-name-line: 16px;
+  --type-caption-size: 10.5px;  /* KPI caption · chip text · table cell */
+  --type-caption-line: 14px;
+  --type-mono-meta-size: 10px;  /* footer / meta line · mono labels · status */
+  --type-mono-meta-line: 13px;
+  --type-mono-sub-size: 9.5px;  /* table sub/meta · badges · activity cells */
+  --type-mono-sub-line: 12px;
+  --type-mono-fine-size: 9px;   /* deepest mono: chevron · index · note · record head */
+  --type-mono-fine-line: 12px;
+  --type-ceiling-size: 22px;    /* ceiling value (Geist) */
+  --type-ceiling-line: 25px;
   --font-prose: Geist, Inter, system-ui, sans-serif;
   --font-ui: Inter, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
