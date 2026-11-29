@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T15:31:20.968Z",
+  "updated": "2026-11-29T15:48:20.952Z",
   "goal": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -131,8 +131,9 @@
       "text": "The rail is laid out by the frame, never by a constant (F-22-17)",
       "status": "uncovered",
       "acceptance": [
-        "the rail track comes from the frame's grid (minmax(0,1fr) or equivalent), with no 328 px literal in the source or the built bundle",
-        "the rail is an optional variant: Models/Routing/Activity use it, Engine and Overview do not",
+        "the rail track comes from the frame's grid (minmax(0,1fr) plus a fractional side track), with no 328/760/340/264 px literal in the source or the built bundle",
+        "the split variant's ratio is the canonical 8/4 (787/393 at 1440), documented next to the frame",
+        "Overview is railless; Engine is full-width; Models and Routing use the split variant; Activity keeps its current rail and the canonical divergence is carried as F-27-01",
         "at 1440 the rail's right edge aligns with the footer and never exceeds the content box",
         "captured at 1440 and 390 on a fresh instance with DevTools"
       ],
@@ -203,24 +204,20 @@
       "todos": [
         {
           "id": "S2B-1",
-          "text": "TDD plan per requirement: red test, green code, refactor, verification (recorded in requirements[].plan)",
-          "status": "done"
-        },
-        {
-          "id": "S2B-2",
-          "text": "Phased task list in implementation order with commit boundaries: (1) PageFrame + R-27-01 red/green, (2) R-27-02 CSS unification, (3) R-27-03 rail-by-grid + bundle rebuild, (4) S4/S6 evidence",
-          "status": "done"
-        },
-        {
-          "id": "S2B-3",
-          "text": "Live checks for the verifier: 1440+390 computed gutter equal across tabs; rail right edge aligns with the footer; no 328px in the built bundle; DevTools get_state→dispatch→wait→diff_state",
+          "text": "TDD plan per requirement recorded; rail pinned to canonical 8/4 after the planner's flag",
           "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Phase 1: PageFrame + R-27-01 red/green",
+          "status": "in_progress"
+        }
+      ]
     },
     "S4": {
       "status": "pending",
@@ -253,6 +250,16 @@
       "id": "DEC-27-02",
       "decision": "The rail is an optional frame variant for Models/Routing/Activity; Engine stays full-width and Overview stays railless. Hard-coded table cell widths are out of scope.",
       "rationale": "Engine uses .router-engine-grid full-width cards and Overview has no rail, so a mandatory rail would be a regression. Table cell widths are content-level layout, not the frame, and changing them would widen a P0 layout run into a redesign."
+    },
+    {
+      "id": "DEC-27-03",
+      "decision": "The frame has three variants pinned to the canonical design, not to invented constants: railless (Overview), split with a right rail (Models, Routing) at the 12-col 8/4 ratio from DSH-UI-CANONICAL.md:138 (787/393), and full-width single table with a bottom record strip (Activity, canonical :123; Engine already full-width per :129).",
+      "rationale": "The planner showed that 328 is an invented constant: canonical splits Models 800/264 and Routing 660/340 and normalises both to 8/4 columns (787/393), so removing '328' is necessary but not sufficient - without pinning the fraction, the frame would replace one arbitrary width with another. Canonical:123 also specifies Activity as a single full-width table, while the code currently renders .router-rail at EvidencePages.ts:1243; that divergence predates this run."
+    },
+    {
+      "id": "DEC-27-04",
+      "decision": "Run 27 keeps Activity's current rail in this refactor and records the canonical divergence as a design decision for Erik (F-27-01). Switching Activity to the canonical full-width table is a visible layout change and is not smuggled into a layout-unification run.",
+      "rationale": "R-27-03 covers the rail mechanism; changing what a page looks like needs the design gate, not an implementation convenience."
     }
   ],
   "analysis": [
@@ -305,9 +312,20 @@
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
-  "followUps": [],
+  "followUps": [
+    {
+      "id": "F-27-01",
+      "severity": "medium",
+      "text": "Canonical DSH-UI-CANONICAL.md:123 specifies Activity as a single full-width table plus a bottom record strip, but the code renders .router-rail at EvidencePages.ts:1243. Needs Erik's design decision; out of scope for the layout refactor (DEC-27-04)."
+    },
+    {
+      "id": "F-27-02",
+      "severity": "low",
+      "text": "The rail ratio must come from the canonical 8/4 grid (787/393), not from a fraction chosen at implementation time."
+    }
+  ],
   "notes": [],
-  "nextAction": "S3 — implement PageFrame + migrate the five tabs per the S2B plan",
+  "nextAction": "S3 phase 1 — PageFrame component and its Scene tests",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
     "card": "V2Y-0"
