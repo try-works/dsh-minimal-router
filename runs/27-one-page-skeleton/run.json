@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T16:27:25.162Z",
+  "updated": "2026-11-29T16:49:55.876Z",
   "goal": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -89,16 +89,16 @@
     {
       "id": "R-27-02",
       "text": "No duplicated layout CSS blocks",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "the three overlapping blocks named in F-22-01 are unified",
         "a test fails when a tab defines its own gutter or width"
       ],
       "implementation": [
-        "pending — S3"
+        "EvidencePages.ts now exports one EvidenceContentCss with one rule per selector; the base block, the canonical-override block and the R7f two-pane block are deleted; frame selectors and frame gutter/width exist only in PageFrame.ts"
       ],
       "tests": [
-        "pending — S2B"
+        "PageFrame.test.ts: content CSS defines no page frame, gutter, width or rail layout (red first: 'EvidenceContentCss must not hard-code the non-canonical split 760px')"
       ],
       "reviews": [
         "pending"
@@ -322,6 +322,18 @@
       "kind": "tests",
       "by": "run27-implementer",
       "value": "Two Scene tests red first (git stash of the source only) then green: 'scene: every evidence page mounts inside one shared page frame with the footer' and 'scene: the overview mounts inside the same page frame'. Suite 341/341; tsc 0."
+    },
+    {
+      "id": "E-27-03",
+      "kind": "tests",
+      "by": "lead",
+      "value": "Suite re-run by the lead: 342/342 pass, 0 fail (the implementer reported 330 - its count was wrong, the tree is intact; 13 EvidencePages scene tests, 15 Overview scene tests, 1 PageFrame guard)."
+    },
+    {
+      "id": "E-27-04",
+      "kind": "devtools",
+      "by": "lead",
+      "value": "verify-ui on a fresh instance (port 52314, CDP 9384, DevTools 4774): served client contains the committed bundle at offset 1719756; PASS. The harness now also captures every tab at 390x844 and fails on horizontal overflow - none at 390 (body scrollWidth == clientWidth); the 390 Routing capture shows the frame at 20px gutter with the tab row intact."
     }
   ],
   "reviews": [],
@@ -339,6 +351,19 @@
         "Table cell widths, the RouterPage shell gutter and Activity's rail are untouched, as scoped"
       ],
       "repairs": []
+    },
+    {
+      "stage": "S3 phase 2",
+      "auditor": "lead",
+      "verdict": "accepted-with-watch",
+      "commit": "ec85c2f",
+      "findings": [
+        "the three overlapping blocks are gone and the surviving rules carry canonical values; the guard pins the fixed flex basis (760/328) rather than the canonical 264/340 the content still legitimately uses before the grid lands",
+        "the guard's bare '760px' check would false-match the @media (max-width: 760px) breakpoint - the implementer caught that and scoped it, good",
+        "typography changed across all tabs (kpi/th/row/detail sizes). That is Run 28's territory; folding canonical values here is acceptable because the blocks disagreed, but Run 28 must now tokenise rather than re-measure",
+        "the implementer's reported suite count (330) was wrong; the real count is 342 and nothing was lost"
+      ],
+      "repairs": []
     }
   ],
   "followUps": [
@@ -354,7 +379,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S3 phase 2 — CSS split (R-27-02)",
+  "nextAction": "S3 phase 3 — rail laid out by the frame grid (R-27-03)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
     "card": "V2Y-0"
