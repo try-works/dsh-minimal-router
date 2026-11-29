@@ -180,10 +180,11 @@
         "Verified in the DevTools log with a single session"
       ],
       "implementation": [
-        "R-18-04 implemented and audited"
+        "tab-mounts.ts planner consumed by RouterPage.ts; per-tab wrappers hidden not unmounted; loads on first activation and Refresh"
       ],
       "tests": [
-        "RouterPage scene: editor survives a tab round-trip"
+        "packages/plugin/client/tab-mounts.test.ts (planner: hide without dispose, activate without remount, dispose+mount on change, dispose all on unmount)",
+        "live DevTools session record: one Overview session across Overview -> Models -> Overview"
       ],
       "reviews": [
         "pending"
@@ -397,7 +398,7 @@
   "owner": "lead — implementation by run18-implementer",
   "reviewer": null,
   "template": "bug + UI",
-  "nextAction": "S6 re-verification of findings A and B, then S7 independent review; Erik approval last",
+  "nextAction": "S7 independent review, then Erik approval",
   "links": "p-5-0 T1 · p-T-0 · docs/AUDIT-2026-11-29-devtools.md (2abab42) · runs/18-overview-save-recovery/run.json",
   "checkpoints": {
     "runStart": true,
@@ -458,8 +459,8 @@
     }
   ],
   "notes": [
-    "Known limitation: no RouterPage unit test exists and the workspace has no React dependency; the tab-lifetime fix is verified by the live DevTools session record (one session) plus a DOM check on 1440.",
-    "Follow-up: extract the floor/scope rules into a dependency-free module consumed by both the aggregate and the page."
+    "R-18-04 is covered by a planner-level unit test (tab-mounts.test.ts, 9 tests) plus a live DevTools observation: the DOM behaviour itself is exercised in a real browser, because the workspace has no React test dependency.",
+    "Follow-up F-18-03: extract the floor/scope rules into a browser-safe shared module consumed by both the Policy aggregate and the page (currently mirrored)."
   ],
   "verification": {
     "report": "runs/18-overview-save-recovery/verification.md",
@@ -491,6 +492,11 @@
     {
       "id": "F-18-03",
       "text": "Extract the floor/scope rules into a browser-safe shared module consumed by both the Policy aggregate and the page (currently mirrored)",
+      "severity": "low"
+    },
+    {
+      "id": "F-18-04",
+      "text": "draftError returns null for unknown keys such as mainModel, so that pick is not validated client-side; the server accepts any string, so no 400 is reachable",
       "severity": "low"
     }
   ]

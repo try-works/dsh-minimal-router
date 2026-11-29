@@ -109,3 +109,98 @@ No second Overview session was created; the Models tab created exactly one `mx13
 ## 6. Verdict
 
 All four requirements are **implemented and behave as claimed in a separate instance** (own DSH on 52262, own Chrome profile, own DevTools session `mx13wkfu-k1`), gates are green (0/0/272-272/0 plus valid run state and exact Paper sync). The only material defect is traceability, not behaviour: **R-18-04 has no test despite being recorded as "covered"** — fix or waive before Review.
+
+---
+
+# Re-verification (commit `427c864`)
+
+- **Verifier:** run18-verifier, again in a fresh instance (not the lead's, not the previous verifier instance)
+- **Commit:** `427c864` "fix(run18): extract the tab-mount planner with tests; guard PickedOption (#T-022)" on top of `d225111`
+- **Scope:** finding A (tab-lifetime planner + tests), finding B (`PickedOption` guard), the R-18-03 prose fix, and one R-18-01 regression repeat. Nothing else re-litigated.
+- **Verdict:** **finding A PASS · finding B PASS · R-18-01 regression PASS**, with one new traceability nit (N1) and one behaviour observation (N3).
+
+## Environment (fresh, mine)
+
+| Piece | Value |
+|---|---|
+| Git | HEAD `427c864`, working tree clean before and after my runs; `package.json` test list now ends with `packages/plugin/client/tab-mounts.test.ts` |
+| DSH | `DSH_ROUTER_DATA_DIR=/tmp/router-r18-verify3`, `--profile router-test --no-open --port 52263` (new port, new data dir; previous verifier instance on 52262 stopped) |
+| DevTools | server already on `127.0.0.1:4774` (`--dispatch`), unchanged |
+| Browser | headless Chrome 158, `--remote-debugging-port=9335`, fresh `--user-data-dir=/tmp/r18v2-chrome` |
+| Session (mine) | **`mx14a7xb-k1`** — Overview, /Overview (2 entries at mount, 6 after the tab round-trip) |
+| Other sessions | `mx14bebn-k5` ModelsPage (created by the Models tab), later `mx14c043-k7` (ModelsPage after Refresh) and `mx14c1tp-k9` (Overview after the Refresh test) — see N3. All lead/previous sessions in the registry are `connected:false` and are excluded from every count below |
+
+## Gates (all re-run by me at `427c864`)
+
+| Gate | Exit | Output |
+|---|---|---|
+| `grep ^import packages/plugin/client/tab-mounts.ts` | – | **NO IMPORTS** (the module is dependency-free as claimed) |
+| `tsc -p tsconfig.json` | **0** | clean |
+| `tsc -p tsconfig.test.json` | **0** | clean |
+| `node --experimental-strip-types --test packages/plugin/client/tab-mounts.test.ts` | **0** | `tests 9 / pass 9 / fail 0` |
+| Full suite (the list after `--test` in scripts.test, now 29 files) | **0** | `tests 282 / pass 282 / fail 0` (272 + 9 planner + 1 new Story = 282) |
+| `node scripts/build-client.mjs` | **0** | `index.js 2299259 chars, 67711 lines`; `git status` clean afterwards (rebuilt bundle identical to the committed one); the bundle contains `signatureForTab`/`planTabs` (3 markers) |
+| `node scripts/run-state.mjs runs/18-overview-save-recovery/run.json` | **0** | `valid`; S1–S5 done, S6/S7 pending |
+| `node scripts/paper-sync.mjs check runs/18-overview-save-recovery/run.json` | **0** | `paper matches run.json (23 nodes)` |
+
+The new Story test ("story: a picked option is validated before SavePolicy") is present and green in the full suite.
+
+## Code check of the extraction
+
+- `tab-mounts.ts` exports `signatureOf`, `signatureForTab`, `planTabs`, `planDispose` and **imports nothing**.
+- Encodings match the rule the page used at `d225111`: overview → `signatureOf({overview, models, policyError})` (revision and the evidence view ignored, same literal key order); evidence tab → `String(revision) + "|" + signatureOf(view)`.
+- `RouterPage.ts` builds the same inputs (`view: tab === "overview" ? LOADING_VIEW : views[tab] ?? LOADING_VIEW`) and keeps the DOM guard the planner cannot know about: the `activate` branch still re-creates and re-fills a wrapper when `!content.wrapper.isConnected`, and unmount disposal goes through `planDispose`.
+- The overview/evidence fetch effects are **byte-identical** to `d225111` (same `[tab, revision]` deps) — `diff` of the two files' effect bodies printed `OVERVIEW-EFFECT-IDENTICAL`.
+- `PickedOption` now runs `draftError(key, value)` before dispatching and returns `$.evolve({ saveError: invalid })` on a bad value; the mis-stated comment was corrected.
+
+## Finding A — tab-lifetime planner + tests: **PASS**
+
+Live, with the floor editor open (draft `42`, marked in the DOM) in my instance: Overview → **Models** → **Overview**.
+
+| Check | After Models | After Overview |
+|---|---|---|
+| `[data-router-tab="overview"]` | `hidden:true`, `display:none` | `hidden:false`, `display:block` |
+| popover / range in the overview wrapper | 1 / 1 | 1 / 1 |
+| markers `data-vmark` | "v2-pop" | "v2-range", "v2-pop" |
+| same `.router-overview` node | – | **true** |
+| connected Overview sessions | 1 (`mx14a7xb-k1`) | 1 (`mx14a7xb-k1`, entries 2 → 6) |
+
+The editor and its draft survived; no second Overview session; the Models visit created exactly one ModelsPage session (`mx14bebn-k5`). Capture: `verification/14-after-tab-roundtrip.png`.
+
+Planner paths exercised live: **hide** (overview), **mount** (models, first activation), **activate** (models re-opened without a new session on the second visit — `mx14bebn-k5` was still the only live ModelsPage before Refresh), and **dispose+mount** (Refresh changed the data revision → `mx14bebn-k5` dead, `mx14c043-k7` live). So the extraction did not turn "activate" into "remount" or vice versa.
+
+## Finding B — `PickedOption` guarded: **PASS**
+
+Live, with the floor editor open (draft `42`) and the subagent-scope `ui-select` clicked open, I dispatched
+`{"_tag":"PickedOption","key":"mainScope","value":"localOnly"}` (invalid for `mainScope`, valid for `subagentScope`):
+
+```
+seq 6  Update  PickedOption  (changed)
+count-before {Update:3, CommandStarted:0} -> count-after {Update:4, CommandStarted:0}
+```
+
+`list_entries filter=commands` → **total 0** (no command at all in this session before or after). Model: `policy` unchanged (`mainScope:"remoteOnly"`, `rev:1`), `saveError:"Main scope must be local and remote, or remote only"`, `pending:false`; the open floor editor kept `{key:"floorTps", draft:"42"}` and the DOM kept popover = 1, range = "42". The inline reason is visible (`.router-save-error`, `role=alert`). Captures: `verification/12-invalid-pick.png`, `verification/13-invalid-pick-editor.png`.
+
+Not over-blocking: a *valid* pick `{key:"mainScope", value:"localAndRemote"}` still dispatched (`CommandStarted`, 6 commands total after), the policy advanced to `rev 3`, and `saveError` cleared.
+
+Note: clicking the `ui-select` chip did not visibly open its listbox in headless Chrome (the popup needs pointer events), so "select state unchanged" is evidenced by the unchanged chip text, the `ui-select` count and the model state rather than by an open dropdown.
+
+## R-18-01 regression repeat: **PASS**
+
+With the editor open (draft `42`), a second writer bumped the server revision (`POST /api/router/policy {expectedRev:1, patch:{floorTps:55}}` → 200, rev 2), then `SaveEditor`:
+
+```
+7  Update          SaveEditor
+8  CommandStarted  SavePolicy started  (causedBy 7)
+9  Update          PolicySaveFailed
+10 CommandEnded    SavePolicy ended
+```
+
+Model: `editor {key:"floorTps", draft:"42"}` kept, `pending:false`, `saveError:"Policy changed elsewhere — the latest policy has been loaded"`, policy loaded to rev 2. DOM: popover 1, range "42", error visible. Capture: `verification/15-conflict.png`. Same behaviour as at `d225111`.
+
+## New findings
+
+1. **N1 (traceability, still open) — run.json R-18-04 still names a test that does not exist.** `tests: ["RouterPage scene: editor survives a tab round-trip"]` is unchanged at `427c864`; the test that now exists is `packages/plugin/client/tab-mounts.test.ts` (9 planner tests), and `notes` still says "no RouterPage unit test exists". The substance is repaired, the pointer is not: the R-18-04 row should cite `tab-mounts.test.ts: …` (planner-level) and the `notes` line should be dropped or rewritten, otherwise Review is still reading a phantom test name.
+2. **N2 (cosmetic, prose) — R-18-03 description fixed.** Now "whole number 0..100 floorTps", matching `validFloor` and the client mirror. Confirmed, no further action.
+3. **N3 (observation, not a regression) — a Refresh remounts the Overview on its next activation.** After the R-18-01 repeat I dispatched a valid pick (which closes the editor by design), clicked Models, clicked **Refresh**, then returned to Overview: a **new** Overview session `mx14c1tp-k9` appeared (and `mx14a7xb-k1` went dead), i.e. the data revision changed, the overview refetched on activation, its signature changed and the planner chose dispose+mount. Because the editor had already been closed by the valid pick, this step says nothing about editor loss; the effects involved are byte-identical to `d225111`, so the behaviour is unchanged, not introduced by the extraction. Still worth knowing for R-18-04's spirit: an explicit Refresh after a data change is a remount, and only that.
+4. **N4 (scope of the guard, note only).** `draftError` returns `null` for keys it does not know (e.g. `mainModel`), so `PickedOption{key:"mainModel"}` is still not client-validated; the server accepts any string for `mainModel`, so no 400 is reachable there. `CommittedScope` remains enum-guarded by its message schema (I re-confirmed the dispatch layer rejects a bad scope before the update runs). No action requested.
