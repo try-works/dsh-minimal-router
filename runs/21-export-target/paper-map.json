@@ -1,0 +1,131 @@
+{
+  "run": "21-export-target",
+  "page": "p-W-0",
+  "nodes": [
+    {
+      "node": "SBO-0",
+      "kind": "text",
+      "from": "run"
+    },
+    {
+      "node": "SBN-0",
+      "kind": "text",
+      "from": "task"
+    },
+    {
+      "node": "SBM-0",
+      "kind": "text",
+      "from": "owner"
+    },
+    {
+      "node": "SBL-0",
+      "kind": "reviewer"
+    },
+    {
+      "node": "SBK-0",
+      "kind": "text",
+      "from": "template"
+    },
+    {
+      "node": "SBJ-0",
+      "kind": "text",
+      "from": "started"
+    },
+    {
+      "node": "SBI-0",
+      "kind": "text",
+      "from": "updatedLabel"
+    },
+    {
+      "node": "SBD-0",
+      "kind": "run"
+    },
+    {
+      "node": "SBA-0",
+      "kind": "text",
+      "from": "task"
+    },
+    {
+      "node": "SB7-0",
+      "kind": "text",
+      "from": "owner"
+    },
+    {
+      "node": "SB4-0",
+      "kind": "reviewer"
+    },
+    {
+      "node": "SB1-0",
+      "kind": "text",
+      "from": "template"
+    },
+    {
+      "node": "SAY-0",
+      "kind": "status"
+    },
+    {
+      "node": "SAS-0",
+      "kind": "text",
+      "from": "goal"
+    },
+    {
+      "node": "SAP-0",
+      "kind": "lines",
+      "from": "acceptance"
+    },
+    {
+      "node": "SAM-0",
+      "kind": "text",
+      "from": "nextAction"
+    },
+    {
+      "node": "SAE-0",
+      "kind": "stage",
+      "stage": "S1",
+      "label": "S1 Requirement"
+    },
+    {
+      "node": "SAD-0",
+      "kind": "stage",
+      "stage": "S2A",
+      "label": "S2 Analysis & impact"
+    },
+    {
+      "node": "SAC-0",
+      "kind": "stage",
+      "stage": "S3",
+      "label": "S3 Implementation"
+    },
+    {
+      "node": "SAB-0",
+      "kind": "stage",
+      "stage": "S4",
+      "label": "S4 Evidence & sync"
+    },
+    {
+      "node": "SAA-0",
+      "kind": "stage",
+      "stage": "S5",
+      "label": "S5 Summary & decisions"
+    },
+    {
+      "node": "SA9-0",
+      "kind": "stage",
+      "stage": "S6",
+      "label": "S6 Verification"
+    },
+    {
+      "node": "SA8-0",
+      "kind": "stage",
+      "stage": "S7",
+      "label": "S7 Review & closeout"
+    },
+    {
+      "node": "SA7-0",
+      "kind": "flag",
+      "from": "agentsReconciled",
+      "label": "R8 agent rows reconciled"
+    }
+  ],
+  "note": "RT1 only: the identity strip, the R1 identity & summary cards, and the R1 stage checklist. The Links row is left as template prose because run.json links is an object and none of the paper-sync renderers formats it; it is not a mirrored node. Stage ticks follow paper-sync's rule (only a done stage gets a tick), so S6/S7 (pending) are unticked."
+}
