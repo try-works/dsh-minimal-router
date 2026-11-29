@@ -5,9 +5,9 @@
   "title": "Refresh with real data keeps the open draft",
   "task": "T-025",
   "owner": "lead",
-  "status": "in_progress",
+  "status": "review",
   "created": "2026-11-29",
-  "updated": "2026-11-29T11:47:15.546Z",
+  "updated": "2026-11-29T11:54:35.146Z",
   "goal": "Make a Refresh that observes a real change in the overview payload keep an open chip editor and its draft, instead of remounting the Overview tab and discarding both.",
   "origin": "F-19-01, carried from Run 19 (19-overview-ux-followups)",
   "source": {
@@ -26,7 +26,7 @@
       "RT6": "S32-0",
       "RT8": "S4Z-0"
     },
-    "t1Column": "in_progress",
+    "t1Column": "review",
     "t1Card": "SJH-0"
   },
   "requirements": [
@@ -45,9 +45,10 @@
         "RouterPage.ts: tracks editorOpen from router:editor-state; editor-closed refresh bumps the mount key (remount with fresh props); editor-open refresh dispatches router:overview-refreshed; shell chrome exempt from the outside-click close"
       ],
       "tests": [
-        "tab-mounts.test.ts: signature ignores payload data; loading vs ready; mountKey bump changes the signature; a real payload change activates never remounts",
-        "Overview.scene.test.ts: scene: a refreshed payload keeps the open editor and its draft (plus AnnounceEditorState resolves across the editor-open/close scenes)",
-        "Overview.test.ts: AnnounceEditorState resolves after OpenEditor/PolicySaved"
+        "tab-mounts.test.ts: the overview signature ignores revision, evidence view and payload data",
+        "tab-mounts.test.ts: a models-only change bumps the key with no editor open and emits an event with one (planOverviewRefresh)",
+        "Overview.scene.test.ts: a refreshed payload keeps the open editor and its draft",
+        "S6 live pairs (ver20) for editor-open and editor-closed"
       ],
       "reviews": [
         "rev20 revise at 021ceee — repair round (atomic remount, run state, test honesty, DevTools session)"
@@ -252,7 +253,7 @@
     {
       "id": "E-20-06",
       "kind": "devtools",
-      "value": "Lead-verified Effect DevTools session mx1rrvxa-k1 (server on 4774 with --dispatch, read with scripts/devtools-mcp-call.mjs list_entries): 18 entries showing SessionStarted -> Mounted -> OpenEditor -> three document subscriptions started (keydown, router:close-editor, router:overview-refreshed) -> AnnounceEditorState CommandStarted/EditorStateAnnounced/CommandEnded -> SetDraft -> RefreshedOverview (changed:true) -> CloseEditor -> the same three subscriptions stopped. This is the wiring the reviewer said had no automated test: the refresh payload arrives as a message while the editor is open, and the subscriptions exist only for the life of the editor (started on open, stopped on close), which is also why no listener outlives the mount. Limitation: this log covers the editor-open path only; the editor-closed remount is evidenced by the live pair (root replaced) rather than by DevTools."
+      "value": "Lead-verified Effect DevTools session mx1rrvxa-k1 (server on 4774 with --dispatch, read with scripts/devtools-mcp-call.mjs list_entries): 18 entries showing SessionStarted -> Mounted -> OpenEditor -> three document subscriptions started (keydown, router:close-editor, router:overview-refreshed) -> AnnounceEditorState CommandStarted/EditorStateAnnounced/CommandEnded -> SetDraft -> RefreshedOverview (changed:true) -> CloseEditor -> the same three subscriptions stopped. This is the wiring the reviewer said had no automated test: the refresh payload arrives as a message while the editor is open, and the subscriptions exist only for the life of the editor (started on open, stopped on close), which is also why no listener outlives the mount. Limitation: this log covers the editor-open path only; the editor-closed remount is evidenced by the live pair (root replaced) rather than by DevTools. LIMITATION (rev20 round 2): captured while the served bundle lacked the repair, so it records the old shell's sequence; re-record against c695be6 with the dispatch/diff cross-check."
     }
   ],
   "reviews": [
@@ -290,7 +291,7 @@
       "stage": "S3",
       "auditor": "lead",
       "verdict": "closed",
-      "commit": "pending",
+      "commit": "c695be6",
       "findings": [
         "B2: the remount key hashed signatureOf(overview) alone while the mount receives the {overview,models,policyError} triple, so a late models fetch left the picker stale",
         "B1: the run state was not at Review (S1/S3/S4/S5 pending, no register, agents empty)",
@@ -313,8 +314,9 @@
     },
     {
       "id": "F-20-02",
-      "text": "The first editor-open after a mount dispatches one router:overview-refreshed with the unchanged payload because lastOverviewPayload starts null: harmless extra message and render, worth initialising from the first payload.",
-      "severity": "info"
+      "text": "FIXED: the first editor-open no longer dispatches a redundant refreshed-overview message; lastOverviewSignature is initialised so the unchanged payload is not re-emitted.",
+      "severity": "closed",
+      "status": "fixed"
     },
     {
       "id": "F-20-03",
@@ -330,6 +332,11 @@
       "id": "F-20-05",
       "text": "The outside-click exemption now covers the tab bar and the settings gear, so they no longer dismiss an open editor: R-17-04's dismissal semantics were broadened by this run, recorded as an implementation note.",
       "severity": "low"
+    },
+    {
+      "id": "F-20-06",
+      "text": "Because the remount key is now the triple {overview, models, policyError}, a refresh whose two fetches resolve separately remounts twice with no editor open: correct end state but one extra mount, and the picker can briefly show the old or empty list. Consider bumping only after both fetches settle (e.g. a fetchedRevision).",
+      "severity": "low"
     }
   ],
   "notes": [
@@ -338,7 +345,7 @@
     "Two independent causes measured in S2A: (1) the shell's document click handler closes the editor on the Refresh click; (2) the tab signature hashes projectOverview, so a real payload change disposes and remounts.",
     "S3 committed 55cd8d3e (implementation) + ef57e55 (gate) + 74361d1 (unconditional + follow-up). Final design (editor-state split): Overview emits router:editor-state on open/close; the shell remounts when no editor is open and dispatches router:overview-refreshed (gated subscription) when one is open. Live both pairs verified 2026-11-29 with the Run 23 struct (73fe481) live and the overview 10s cache expired: editor open -> draft 42 survives AND floor 44->30 renders; editor closed -> floor 30->44 renders. Full suite 308/308."
   ],
-  "nextAction": "Review — repair round complete (atomic remount key, filled run state, DevTools session, honest tests)",
+  "nextAction": "S7 — rev20 round 3 on the committed repair + re-recorded DevTools session",
   "agents": [
     {
       "name": "lead",
@@ -416,7 +423,8 @@
       "8b60cdc",
       "d70b23e"
     ],
-    "verifiedAt": "36ff479",
-    "note": "Both live halves reproduced in an independent instance: editor open + draft 42 + real policy write (rev 1->2) + Refresh kept the same popover DOM node with draft 42 while the rendered floor changed 30->44; editor closed + rev 2->3 + Refresh replaced the page root and rendered 30. Gates: tsc 0/0, build reproducible (2,315,108 chars), suite 308/308, mount.test.ts alone exits in 0.95s with 9/9."
-  }
+    "verifiedAt": "c695be6",
+    "note": "Both live halves reproduced in an independent instance: editor open + draft 42 + real policy write (rev 1->2) + Refresh kept the same popover DOM node with draft 42 while the rendered floor changed 30->44; editor closed + rev 2->3 + Refresh replaced the page root and rendered 30. Gates: tsc 0/0, build reproducible (2,315,108 chars), suite 308/308, mount.test.ts alone exits in 0.95s with 9/9. RE-VERIFICATION PENDING at the repair commit: the DevTools session E-20-06 was recorded against the served bundle BEFORE the repair was built, so it documents the old shell's sequence. It must be re-recorded against c695be6 with a get_state -> dispatch -> wait -> diff_state cross-check before this run can claim wiring evidence."
+  },
+  "reviewer": "rev20 — REVISE (round 2), round 3 requested"
 }
