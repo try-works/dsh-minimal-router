@@ -64775,7 +64775,9 @@ var Overview = OverviewDef.make({
     // A Refresh delivers a fresh payload as a document event the shell dispatches
     // (Run 20, R-20-01): the mounted root's props are fixed at mount, so the page
     // re-renders through this message instead of a remount, keeping an open editor.
-    HtmlSubscription_exports.onCustomEvent("router:overview-refreshed", ({ detail }) => {
+    // Gated on the open editor, like the Escape/close handlers: a subscription that
+    // exists only while an editor is open cannot hold the runtime alive after dispose.
+    model.editor !== null && HtmlSubscription_exports.onCustomEvent("router:overview-refreshed", ({ detail }) => {
       const raw = detail;
       if (raw === null || typeof raw !== "object") return void 0;
       const overviewRaw = raw.overview;
