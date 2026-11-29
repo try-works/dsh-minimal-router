@@ -66089,6 +66089,7 @@ var EvidenceContentCss = `
 .router-state-title { font-family: ${SANS}; font-size: var(--type-title-size); line-height: var(--type-title-line); font-weight: 500; color: ${INK}; }
 .router-state-message { font-family: ${INTER}; font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label-2); margin: 0; }
 .router-state-field { font-family: ${MONO}; font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+.router-state-reload { font-family: var(--font-ui); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--muted); margin: 0; max-width: 560px; }
 .router-state-actions { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
 .router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); background: var(--surface); }
 .router-notice-tag { font-family: ${MONO}; font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); letter-spacing: 0; text-transform: none; color: var(--muted); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 4px; flex-shrink: 0; }
@@ -66193,6 +66194,7 @@ var TAB_LABEL = {
   overview: "Overview"
 };
 var EvidenceStatusStateSchema = Schema_exports.Literals(["loading", "empty", "error"]);
+var RELOAD_HINT = "Reloading only re-reads this client bundle \u2014 if the mismatch persists, restart DSH.";
 var EvidenceStatusSchema = Schema_exports.Struct({
   tab: EvidenceTabSchema,
   state: EvidenceStatusStateSchema,
@@ -66234,9 +66236,10 @@ var EvidenceStatus = Html_exports.component({
             h3.div.class("router-state-title").children(title),
             h3.p.class("router-state-message").children(detail),
             ...field === void 0 || field === "" ? [] : [h3.p.class("router-state-field").children(field)],
+            ...retryable === false ? [h3.p.class("router-state-reload").children(RELOAD_HINT)] : [],
             ...hint === void 0 || hint === "" ? [] : [h3.p.class("router-empty-hint").children(hint)],
             state === "error" ? h3.div.class("router-state-actions").children(
-              retryable === false ? h3.button.class("router-button").attr("type", "button").attr("data-router-reload", "").children("Reload DSH") : h3.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
+              retryable === false ? h3.button.class("router-button").attr("type", "button").attr("data-router-reload", "").children("Reload page") : h3.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
               tab === "engine" ? null : h3.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine")
             ) : state === "empty" && tab === "models" ? h3.div.class("router-state-actions").children(
               h3.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine"),

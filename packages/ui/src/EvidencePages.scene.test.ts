@@ -185,7 +185,7 @@ test("scene: the error state names the field that diverged and offers Retry", as
   })))
 })
 
-test("scene: a non-retryable error offers Reload DSH, not Retry, and names the field", async () => {
+test("scene: a non-retryable error offers Reload page, not Retry, and names the field", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(EvidenceStatus, {
       tab: "routing",
@@ -194,9 +194,10 @@ test("scene: a non-retryable error offers Reload DSH, not Retry, and names the f
       field: "evidence.policy.mainModel",
       retryable: false
     })
-    s.expect(HtmlLocator.role("button", { name: "Reload DSH" })).toExist()
+    s.expect(HtmlLocator.role("button", { name: "Reload page" })).toExist()
     s.expect(HtmlLocator.role("button", { name: "Retry" })).toBeAbsent()
     s.expect(Locator.text("evidence.policy.mainModel")).toExist()
+    s.expect(Locator.text("Reloading only re-reads this client bundle — if the mismatch persists, restart DSH.")).toExist()
   })))
 })
 

@@ -172,7 +172,7 @@ const FORCED_SCENARIOS = [
     ok: async () => {
       const text = await ev("(()=>document.body.innerText)()")
       const field = await ev("(()=>{const f=document.querySelector('.router-state-field');return f?f.textContent.trim():null})()")
-      return text.includes("did not match the shared schema") && text.includes("Reload DSH") && !text.includes("Retry") && (field ?? "") !== ""
+      return text.includes("did not match the shared schema") && text.includes("Reload page") && !text.includes("Retry") && (field ?? "") !== ""
     }
   }
 ]

@@ -193,6 +193,7 @@ export const EvidenceContentCss = `
 .router-state-title { font-family: ${SANS}; font-size: var(--type-title-size); line-height: var(--type-title-line); font-weight: 500; color: ${INK}; }
 .router-state-message { font-family: ${INTER}; font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label-2); margin: 0; }
 .router-state-field { font-family: ${MONO}; font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+.router-state-reload { font-family: var(--font-ui); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--muted); margin: 0; max-width: 560px; }
 .router-state-actions { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
 .router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); background: var(--surface); }
 .router-notice-tag { font-family: ${MONO}; font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); letter-spacing: 0; text-transform: none; color: var(--muted); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 4px; flex-shrink: 0; }
@@ -325,6 +326,13 @@ const TAB_LABEL: Record<EvidenceTab, string> = {
 
 export const EvidenceStatusStateSchema = Schema.Literals(["loading", "empty", "error"])
 
+/**
+ * Run 29 (F-29-V7): honest copy for a non-retryable decode mismatch. A page
+ * reload only re-reads this client bundle, so a host-side schema skew loops;
+ * restarting DSH re-reads the host's evidence modules.
+ */
+const RELOAD_HINT = "Reloading only re-reads this client bundle — if the mismatch persists, restart DSH."
+
 export const EvidenceStatusSchema = Schema.Struct({
   tab: EvidenceTabSchema,
   state: EvidenceStatusStateSchema,
@@ -381,11 +389,12 @@ export const EvidenceStatus = Html.component({
         h.div.class("router-state-title").children(title),
         h.p.class("router-state-message").children(detail),
         ...(field === undefined || field === "" ? [] : [h.p.class("router-state-field").children(field)]),
+        ...(retryable === false ? [h.p.class("router-state-reload").children(RELOAD_HINT)] : []),
         ...(hint === undefined || hint === "" ? [] : [h.p.class("router-empty-hint").children(hint)]),
         state === "error"
           ? h.div.class("router-state-actions").children(
               retryable === false
-                ? h.button.class("router-button").attr("type", "button").attr("data-router-reload", "").children("Reload DSH")
+                ? h.button.class("router-button").attr("type", "button").attr("data-router-reload", "").children("Reload page")
                 : h.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
               tab === "engine"
                 ? null
