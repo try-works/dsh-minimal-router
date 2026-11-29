@@ -3,7 +3,7 @@
   "title": "Effect UI DevTools + MCP server for agent-driven verification",
   "version": 1,
   "specVersion": 2,
-  "status": "review",
+  "status": "done",
   "task": "T-021",
   "paper": {
     "pageId": "p-R-0",
@@ -16,9 +16,10 @@
       "RT6": "PW4-0",
       "RT8": "PY1-0"
     },
-    "t1Column": "review"
+    "t1Column": "done",
+    "t1Card": "PKD-0"
   },
-  "goal": "Enable @effect/ui-devtools for the Router client: overlay/message-log layer in the mount, the loopback MCP server on 4774 with dispatch, registration in the DSH profile, and an end-to-end agent loop (get_state -> dispatch -> diff_state) as verification evidence.",
+  "goal": "Enable @effect/ui-devtools for the Router client: overlay/message-log layer in the mount, the loopback MCP server on 4774 with dispatch, registration in the DSH profile, and an end-to-end agent loop (get_state → dispatch → diff_state) as verification evidence.",
   "acceptance": [
     "DevTools layer is provided at the app root so every mounted Effect UI page publishes its message log.",
     "The DevTools MCP server runs on 127.0.0.1:4774 with dispatch enabled.",
@@ -108,12 +109,12 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
-          "text": "Erik approval",
-          "status": "in_progress"
+          "text": "run16-reviewer APPROVE at c971732; Erik approved 2026-11-29",
+          "status": "done"
         }
       ]
     }
@@ -405,12 +406,42 @@
   "notes": [
     "Scaffolded 2026-11-29 at Erik's request. Vendor patch applied then reverted after a probe disproved the theory; no upstream report filed because the reported bug does not exist."
   ],
-  "updated": "2026-11-28T23:25:51.730Z",
+  "updated": "2026-11-29T02:54:32.771Z",
   "review": {
     "reviewer": "run16-reviewer",
     "verdict": "approved",
-    "userApproval": "pending",
-    "approvedBy": null,
-    "approvedAt": null
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29"
+  },
+  "owner": "lead — implementation by run16-implementer",
+  "reviewer": "run16-reviewer — APPROVE 2026-11-29 at c971732",
+  "template": "setup",
+  "runLabel": "Run 16 — 16-devtools-mcp",
+  "nextAction": "Closed Done 2026-11-29; the DevTools MCP is part of the verification workflow (docs/DEVTOOLS.md)",
+  "links": "p-5-0 T1 · p-R-0 · docs/DEVTOOLS.md · runs/16-devtools-mcp/review.md",
+  "checkpoints": {
+    "runStart": true,
+    "beforeDelegation": true,
+    "stageChange": true,
+    "review": true,
+    "closeout": true
+  },
+  "agentsReconciled": true,
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29",
+    "commits": [
+      "bd9331c",
+      "c971732",
+      "427c864"
+    ],
+    "receipt": "T-021 closed Done 2026-11-29 by Erik approval. The Router client publishes its Effect UI message log to @effect/ui-devtools on 4774 and an agent drives it over MCP: list_sessions/get_state/dispatch/diff_state verified end to end, with the WebSocketConstructor and single-instance defects fixed. Reviewer APPROVE at c971732; docs/DEVTOOLS.md records the workflow and the two traps."
+  },
+  "paperSync": {
+    "map": "paper-map.json",
+    "snapshot": "paper-snapshot.json",
+    "rule": "run.json is the source of truth; Paper must match exactly"
   }
 }

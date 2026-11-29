@@ -1,0 +1,95 @@
+{
+  "run": "16-devtools-mcp",
+  "page": "p-R-0",
+  "nodes": [
+    {
+      "node": "PQO-0",
+      "kind": "text",
+      "from": "runLabel"
+    },
+    {
+      "node": "PQL-0",
+      "kind": "text",
+      "from": "task"
+    },
+    {
+      "node": "PQI-0",
+      "kind": "text",
+      "from": "owner"
+    },
+    {
+      "node": "PQF-0",
+      "kind": "text",
+      "from": "reviewer"
+    },
+    {
+      "node": "PQ3-0",
+      "kind": "text",
+      "from": "goal"
+    },
+    {
+      "node": "PQ0-0",
+      "kind": "lines",
+      "from": "acceptance"
+    },
+    {
+      "node": "PPX-0",
+      "kind": "text",
+      "from": "nextAction"
+    },
+    {
+      "node": "PPU-0",
+      "kind": "text",
+      "from": "links"
+    },
+    {
+      "node": "PPP-0",
+      "kind": "stage",
+      "stage": "S1",
+      "label": "S1 Requirement"
+    },
+    {
+      "node": "PPO-0",
+      "kind": "stage",
+      "stage": "S2A",
+      "label": "S2 Analysis & impact"
+    },
+    {
+      "node": "PPN-0",
+      "kind": "stage",
+      "stage": "S3",
+      "label": "S3 Implementation"
+    },
+    {
+      "node": "PPM-0",
+      "kind": "stage",
+      "stage": "S4",
+      "label": "S4 Evidence & sync"
+    },
+    {
+      "node": "PPL-0",
+      "kind": "stage",
+      "stage": "S5",
+      "label": "S5 Summary & decisions"
+    },
+    {
+      "node": "PPK-0",
+      "kind": "stage",
+      "stage": "S6",
+      "label": "S6 Verification"
+    },
+    {
+      "node": "PPJ-0",
+      "kind": "stage",
+      "stage": "S7",
+      "label": "S7 Review & closeout"
+    },
+    {
+      "node": "PPI-0",
+      "kind": "flag",
+      "from": "agentsReconciled",
+      "label": "R8 agent rows reconciled"
+    }
+  ],
+  "note": "The identity strip (PQZ-0..PQT-0) is decorative prose; the R1 table and the checklist are mapped."
+}

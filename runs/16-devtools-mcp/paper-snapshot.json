@@ -1,0 +1,18 @@
+{
+  "PQO-0": "Run 16 — 16-devtools-mcp",
+  "PQL-0": "T-021",
+  "PQI-0": "lead — implementation by run16-implementer",
+  "PQF-0": "run16-reviewer — APPROVE 2026-11-29 at c971732",
+  "PQ3-0": "Enable @effect/ui-devtools for the Router client: overlay/message-log layer in the mount, the loopback MCP server on 4774 with dispatch, registration in the DSH profile, and an end-to-end agent loop (get_state → dispatch → diff_state) as verification evidence.",
+  "PQ0-0": "DevTools layer is provided at the app root so every mounted Effect UI page publishes its message log.\nThe DevTools MCP server runs on 127.0.0.1:4774 with dispatch enabled.\nDSH profile registers the server (streamable-http) so the agent gets its tools natively.\nAgent loop verified: list_sessions/get_state, dispatch a real message, diff_state shows the change; evidence saved.\nDocs record how to start the server and use it for verification.",
+  "PPX-0": "Closed Done 2026-11-29; the DevTools MCP is part of the verification workflow (docs/DEVTOOLS.md)",
+  "PPU-0": "p-5-0 T1 · p-R-0 · docs/DEVTOOLS.md · runs/16-devtools-mcp/review.md",
+  "PPP-0": "✓ S1 Requirement",
+  "PPO-0": "✓ S2 Analysis & impact",
+  "PPN-0": "✓ S3 Implementation",
+  "PPM-0": "✓ S4 Evidence & sync",
+  "PPL-0": "✓ S5 Summary & decisions",
+  "PPK-0": "✓ S6 Verification",
+  "PPJ-0": "✓ S7 Review & closeout",
+  "PPI-0": "✓ R8 agent rows reconciled"
+}
