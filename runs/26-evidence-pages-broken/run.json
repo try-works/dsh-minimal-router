@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T14:54:57.620Z",
+  "updated": "2026-11-29T14:57:35.023Z",
   "goal": "Routing, Activity and Engine must render again. The shell reports 'Evidence payload did not match the shared schema', so decodeEvidencePayload rejects the host response; find the diverging field between packages/plugin/lib/evidence.js and packages/domain/src/evidence.ts (Run 23 changed policy.mainModel to {provider,model,label} and added an optional label to RemoteModelSchema), fix it at the source, and prove all three tabs render live.",
   "sourceFollowUps": [
     "T-031"
@@ -335,8 +335,10 @@
   "agents": [],
   "agentsReconciled": false,
   "paperSync": {
-    "status": "pending",
-    "nodes": 0
+    "status": "synced",
+    "nodes": 8,
+    "checkedAt": "2026-11-29",
+    "note": "the stage checklist rows are mapped; the stage-card bodies are filled but not yet mapped because no renderer reproduces their composed text - the same gap as runs 20/21/23, tracked for the composed renderer"
   },
   "closeout": null,
   "verification": {
