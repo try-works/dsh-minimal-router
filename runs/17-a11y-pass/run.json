@@ -337,7 +337,7 @@
   "runLabel": "17 — 17-a11y-pass",
   "started": "started 2026-11-29 — Ready",
   "updatedLabel": "updated 2026-11-29 — created from Run 11 task E",
-  "nextAction": "Final verifier confirmation of the F-R4-01 fix, then Erik approval",
+  "nextAction": "Reviewer sign-off on d5585ed, then Erik approval",
   "links": "p-5-0 T1 · p-S-0 · runs/11-frontend-audit/FINDINGS.md · runs/17-a11y-pass/run.json",
   "checkpoints": {
     "runStart": true,
@@ -392,6 +392,11 @@
       "id": "E-17-09",
       "kind": "live",
       "value": "F-17-01 fix on port 52275: instrumented HTMLElement.prototype.focus shows exactly one call, on button[aria-label=Edit floorTps]; before Escape focus was on button[aria-label=Close editor]; the popover is gone afterwards and activeElement is the chip."
+    },
+    {
+      "id": "E-17-10",
+      "kind": "verification",
+      "value": "Round 5 (port 52317): F-R4-01 fixed - a gear click with the editor open leaves the sheet open (aria-expanded true) and focus on the toggle; the main-scope select opens with focus on its trigger; Escape still restores focus to the chip with exactly one focus() call; outside clicks no longer steal focus; gates 296/296, run-state valid, paper-sync 23 nodes."
     }
   ],
   "reviews": [
@@ -431,7 +436,7 @@
     "snapshot": "paper-snapshot.json",
     "rule": "run.json is the source of truth; Paper must match exactly"
   },
-  "updated": "2026-11-29T04:49:03.080Z",
+  "updated": "2026-11-29T04:57:23.924Z",
   "analysis": {
     "doc": "R1a - live measurement on port 52267 at 1440x900 and 390x844 (CDP Input.dispatchKeyEvent for real :focus-visible) plus code reads",
     "findings": [
@@ -558,17 +563,19 @@
     "report": "runs/17-a11y-pass/verification.md",
     "verifier": "run17-verifier",
     "verdict": "verified",
-    "rounds": 4,
-    "finalCommit": "ddcc50d",
+    "rounds": 5,
+    "finalCommit": "d5585ed",
     "pass": [
       "R-17-01",
       "R-17-02",
       "R-17-03",
-      "R-17-04 (narrowed)",
+      "R-17-04 (Escape + outside click + focus return)",
       "R-17-05",
-      "F-R2-01 fix"
+      "F-R2-01",
+      "F-17-01",
+      "F-R4-01"
     ],
-    "note": "Round 4 PASSed the F-17-01 focus-return fix (Escape and outside-click paths) and its no-regression list; it also found F-R4-01, which the lead fixed afterwards (keyboard-only restore) and verified live on port 52276."
+    "note": "Round 1 FAILED three requirements; round 2 PASSed the repairs; round 3 PASSed the sidebar outside-click fix and the post-review corrections; round 4 PASSed the focus-return fix and found F-R4-01; round 5 PASSed the keyboard-only restore. Round 5 was a short round: it did not repeat the full five-tab ring/target sweeps from rounds 3-4 because the diff only touches the CloseEditor/Escape wiring, which it exercised directly."
   },
   "followUps": [
     {

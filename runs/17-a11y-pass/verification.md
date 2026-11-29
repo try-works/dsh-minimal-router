@@ -653,3 +653,86 @@ the "Main model" trigger actually hit the popover (the click target was a `DIV`
 inside `[data-router-editor]`); every assertion above was taken from an
 `elementFromPoint`-checked, unobstructed target.
 
+---
+
+# Round 5 — commit `d5585ed` (F-R4-01: restore focus only on a keyboard dismissal)
+
+Independent verifier: `run17-verifier`. Verdict: **PASS** — F-R4-01 fixed on both
+named paths; Escape still restores to the chip; outside/inside/chip clicks behave
+as before; gates green.
+
+Commit verified: `d5585ed0d0ed8e1fab900e3fd2b89065e54c1e06` (HEAD, tree clean).
+Mechanism as described: `CloseEditor` now only evolves the editor closed (pointer
+dismissal keeps focus where the user clicked); the Escape subscription sends the
+new `ClosedEditorWithEscape`, which closes the editor and runs
+`AnnounceEditorClosed`, so the shell restores focus only on a keyboard dismissal.
+
+## Environment (round 5)
+
+| item | value |
+| --- | --- |
+| repo / commit | `/Users/erik/DEV/dsh-local-router` @ `d5585ed` (HEAD, tree clean) |
+| node | v24.21.0 (same runtime) |
+| DSH instance | **port 52317**, profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/router-r17-verify5`, `OMLX_*` unset |
+| browser | headless Chrome 158.0.8127.89, CDP 9341, fresh profile `/tmp/r17-chrome5` |
+| activity data | 7 rows seeded (`r17v5-0`…`r17v5-6`) via the documented startup load |
+
+## Gates (round 5)
+
+| gate | result |
+| --- | --- |
+| tsc source | `tsc-source-exit=0` |
+| tsc test | `tsc-test-exit=0` |
+| full suite | `tests 296 / pass 296 / fail 0` |
+| client build | `wrote …/index.js 2310773 chars, 67972 lines`; `git status --porcelain` empty afterwards |
+| run state | `valid` |
+| paper sync | `paper matches run.json (23 nodes)` |
+
+## F-R4-01 — pointer dismissal keeps focus: **PASS**
+
+With the chip editor open (real click on the tps chip), a real click on the
+settings gear (hit confirmed: `button[aria-label="Router settings"]`, not inside
+the editor):
+
+| observation | value |
+| --- | --- |
+| editor popover | 1 → 0 (closed) |
+| settings sheet | `aria-expanded=true`, panel visible — **stays open** (was `true → false` at `ddcc50d`) |
+| focus after the click | the settings toggle itself (`button.router-shell-settings-action`), **not** the chip |
+| instrumented focus() calls | 1, the settings toggle |
+
+Then Escape closes the sheet and returns focus to `Router settings` — the clean
+settings path is unchanged.
+
+Main scope select (unobstructed, elementFromPoint checked): with the editor
+open, a real click on the select closes the editor **and** the listbox opens with
+focus on the select trigger (`button[aria-label="Main scope"]`, 2 visible popups,
+zero focus() calls) — the round-4 "editor closes, focus pulled to the chip"
+behaviour is gone.
+
+## Escape focus return: **PASS**
+
+Real chip click → one real Tab (focus on `Close editor`) → real Escape:
+popover 1 → 0, `document.activeElement` = `button.router-chip[aria-label="Edit floorTps"]`,
+**one** instrumented focus() call for `Edit floorTps` — the keyboard path
+still restores to the chip.
+
+## No regression
+
+| item | result |
+| --- | --- |
+| outside click on the page background | popover 1 → 0; focus stays where clicked (`BODY` for the span hit), zero focus() calls — no restore on a pointer dismissal |
+| DSH sidebar click | popover 1 → 0; focus stays where clicked (`BODY`), zero focus() calls |
+| click inside the editor | 1 → 1, stays open |
+| click on the chip | 1 → 1, stays open |
+
+The Escape-only restore is exactly the scope the round-4 finding asked for;
+everything else from rounds 3-4 (one focus ring, 0 below 24x24, settings sheet
+behaviour) is unchanged and was not re-swept this round.
+
+## Round-5 limitation
+
+Short round as requested: the full five-tab focus-ring and target-size sweeps from
+rounds 3-4 were not repeated; the change only touches the CloseEditor/Escape
+wiring, which was exercised directly.
+
