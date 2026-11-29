@@ -146,3 +146,89 @@ not called out in the record.
 The lead should record this verdict in run.json `reviewRegister` (reviewer rev23,
 commit bc47eb0, verdict APPROVE) per R6b; `agentsReconciled` is still false and
 closeout/Paper architecture remain for S7/Done.
+
+---
+
+## Re-review (repair round, after rev23 APPROVE)
+
+Reviewed: 7a06381 ("retire unreachable migration, add invalid-mainModel tests,
+de-model the client placeholder") and the follow-up run.json edits through HEAD
+8f0b735. Source unchanged between bc47eb0 and HEAD except the repair files.
+
+### Verdict: APPROVE stands
+
+All five repair points are correctly implemented and do not invalidate the
+approval. Gates re-run green at HEAD (see below).
+
+### Point-by-point confirmation
+
+1. **R-23-05 retired — correct.** index.js no longer imports `resolveMainModel`
+   and the discovery migration block is deleted; host.js drops the
+   `legacyMainModel` getter and normalises any non-applicable mainModel to null
+   with a "no persisted store / dropped config seed" comment; `resolveMainModel`
+   remains an exported pure helper with an explicit "NOT WIRED" comment.
+   Grep confirms `legacyMainModel` appears nowhere and `resolveMainModel` is
+   referenced only in host.js:61 (definition) + host.test.js (tests). F-23-02 is
+   corrected from "poll-dependent" to "no reachable input … wiring retired".
+
+2. **Invalid-mainModel tests — correct.** policy-api.test.ts and host.test.js now
+   each exercise four invalid mainModel shapes (bare string, label-less ref,
+   empty-label ref, empty provider/model/label); host.test.js adds a per-case
+   assertion message. R-23-02 tests[] now cites the two asserting tests.
+
+3. **De-model — correct, and present in the committed bundle.** mount.ts replaces
+   the `fixturePolicy` fallback with a model-agnostic `noModelPolicy`
+   (mainModel null) and drops the fixturePolicy import. Committed
+   `packages/plugin/client/index.js` contains `noModelPolicy` (2×) and zero
+   occurrences of `fixturePolicy`, "DeepSeek 4.1 Flash", "deepseek-official" or
+   "deepseek-flash"; `build-client.mjs` reproduces it byte-identically
+   (git status clean after rebuild), so the earlier bundle caveat is resolved.
+   policy.ts:56 and Policy.aggregate.ts:17 still hardcode deepseek-flash, but these
+   are domain fixtures that never reach the client bundle or `decide()` — acceptable.
+
+4. **remoteReasoningEffort guard — correct.** index.js stale-key list now includes
+   `remoteReasoningEffort`, and the stale-config test asserts it (one warning).
+
+5. **Counts — correct.** verification.md §12.1 and run.json verification.note read
+   313/313 with the +3 explanation; the suite at HEAD is now 315/315 (other runs'
+   tests) and green.
+
+### On the R-23-05 status
+
+`uncovered` / "NOT APPLICABLE in this build" is the honest status — better than
+`partial`, which implied a delivered resolve-half that was in fact unreachable.
+The rewritten acceptance ("if a persisted store or legacy seed is ever introduced,
+re-open with that source named; until then the fail-closed null path is the
+behaviour under test") is accurate: the fail-closed safety property is genuinely
+delivered by R-23-02, and the run no longer claims migration it cannot exercise.
+
+One remaining record-completeness note (non-blocking): retiring R-23-05 is a scope
+cut from the original option-A plan (whose ISSUE analysis included migration).
+Per the workflow ("every scope cut is written into S5 with reason and approver"),
+it should also be recorded as an S5/R5 scope cut with Erik as approver (ideally a
+DEC-23-03), not only in the R-23-05 fields and F-23-02. The reviewer register entry
+REV-23-01 already cites finding 1 and the repair, so traceability back to this
+review is intact.
+
+### Gates (own run, HEAD 8f0b735)
+
+```
+tsc -p tsconfig.json          -> exit 0
+tsc -p tsconfig.test.json     -> exit 0
+node scripts/build-client.mjs  -> exit 0 (git status clean — bundle matches source)
+node --experimental-strip-types --test <30 files>
+                              -> 315 tests, 315 pass, 0 fail, exit 0
+node scripts/run-state.mjs runs/23-policy-owns-model/run.json
+                              -> exit 0, "valid" (status review; S1–S5 done 1/1,
+                                  S6 in_progress 0/2, S7 pending 0/1)
+```
+
+### Remaining non-blocking items for S7/Done
+
+1. Record the R-23-05 retirement as an S5/R5 scope cut with Erik as approver
+   (DEC-23-03), not just in the requirement fields + F-23-02.
+2. `agentsReconciled` is still false; the reviewer row should be added to R8 and
+   reconciled before Done.
+3. (Optional) Drop the deepseek-flash name from the two domain fixtures
+   (policy.ts:56, Policy.aggregate.ts:17) if fixture purity matters; it is not a
+   client or routing leak.

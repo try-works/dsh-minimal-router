@@ -7,7 +7,7 @@
   "owner": "lead",
   "status": "review",
   "created": "2026-11-29",
-  "updated": "2026-11-29T12:47:47.538Z",
+  "updated": "2026-11-29T12:54:51.418Z",
   "goal": "Make a Refresh that observes a real change in the overview payload keep an open chip editor and its draft, instead of remounting the Overview tab and discarding both.",
   "origin": "F-19-01, carried from Run 19 (19-overview-ux-followups)",
   "source": {
@@ -390,7 +390,7 @@
     "Two independent causes measured in S2A: (1) the shell's document click handler closes the editor on the Refresh click; (2) the tab signature hashes projectOverview, so a real payload change disposes and remounts.",
     "S3 committed 55cd8d3e (implementation) + ef57e55 (gate) + 74361d1 (unconditional + follow-up). Final design (editor-state split): Overview emits router:editor-state on open/close; the shell remounts when no editor is open and dispatches router:overview-refreshed (gated subscription) when one is open. Live both pairs verified 2026-11-29 with the Run 23 struct (73fe481) live and the overview 10s cache expired: editor open -> draft 42 survives AND floor 44->30 renders; editor closed -> floor 30->44 renders. Full suite 308/308."
   ],
-  "nextAction": "S6 — ver20 confirmation of the lead live pass (checks a and b), check (c) optional, then S7",
+  "nextAction": "S7 — rev20 final verdict on the recorded re-verification, then Erik's approval",
   "agents": [
     {
       "name": "lead",
@@ -470,7 +470,7 @@
     ],
     "verifiedAt": "36ff479",
     "reVerifiedAt": "c695be6",
-    "note": "Both live halves reproduced in an independent instance: editor open + draft 42 + real policy write (rev 1->2) + Refresh kept the same popover DOM node with draft 42 while the rendered floor changed 30->44; editor closed + rev 2->3 + Refresh replaced the page root and rendered 30. Gates: tsc 0/0, build reproducible (2,315,108 chars), suite 308/308, mount.test.ts alone exits in 0.95s with 9/9. RE-VERIFIED at c695be6 (ver20 round 3, tree a9e80e9): the served client is the committed repaired bundle byte-for-byte; editor open kept the tab slot and the page root, draft 42, exactly one router:overview-refreshed and zero router:close-editor, floor 30->37; editor closed reused the slot but replaced the page root and rendered 37->30; the B2 late-models delta remounted again on the late response and the picker listed the late entry. Gates: tsc 0/0, build byte-identical (cd0c55c0), suite 315/315, run-state valid, paper-sync 24 nodes. Corroborates lead pass E-20-09 and closes the (c) item it left open. Details in verification.reVerification.",
+    "note": "Both live halves reproduced in an independent instance: editor open + draft 42 + real policy write (rev 1->2) + Refresh kept the same popover DOM node with draft 42 while the rendered floor changed 30->44; editor closed + rev 2->3 + Refresh replaced the page root and rendered 30. Gates: tsc 0/0, build reproducible (2,315,108 chars), suite 308/308, mount.test.ts alone exits in 0.95s with 9/9. RE-VERIFIED at c695be6 (ver20 round 3, tree a9e80e9): the served client is the committed repaired bundle byte-for-byte; editor open kept the tab slot and the page root, draft 42, exactly one router:overview-refreshed and zero router:close-editor, floor 30->37; editor closed reused the slot but replaced the page root and rendered 37->30; the B2 late-models delta remounted again on the late response and the picker listed the late entry. Gates: tsc 0/0, build byte-identical (cd0c55c0), suite 315/315, run-state valid, paper-sync 24 nodes. Corroborates lead pass E-20-09 and closes the (c) item it left open. Details in verification.reVerification. ver20 re-verification at c695be6 PASSED all three checks: the served client contains the committed bundle byte-for-byte (sha256 cd0c55c0…, planOverviewRefresh x2); editor OPEN kept the page root with draft 42 and floor 30->37 with exactly one refreshed event and zero close events; editor CLOSED replaced the page root and rendered 37->30; the late-models delta was exercised with a declared synthetic entry and observed the double remount (F-20-06). The node that decides remounted? is .router-overview - the [data-router-tab] slot is reused by design.",
     "reVerification": {
       "at": "c695be6",
       "tree": "a9e80e9",
