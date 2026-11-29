@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T21:56:55.800Z",
+  "updated": "2026-11-29T22:33:25.949Z",
   "goal": "A stale host serving a fresh client is detected and reported instead of showing a generic decode failure: the plugin exposes a build id, the client compares it, and verify-ui fails on a mismatch.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -267,26 +267,44 @@
       ]
     },
     "S3": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
-          "text": "P0 red tests, P1 derivation, P2 host exposes the id, P3 client compare and banner",
-          "status": "in_progress"
+          "text": "Build id generated at build time over 15 files and committed; host reports it on health; client compares on mount and renders the banner; mismatch suppresses the Overview danger chip and maps a 400 write to restart-DSH",
+          "status": "done"
         }
       ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence: harness normal and forced runs with the banner + console.warn + chip assertions, bundle carry check, docs updated",
+          "status": "done"
+        }
+      ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Decisions DEC-30-01..08 recorded, including the build-time correction and the accepted comment-bump sensitivity",
+          "status": "done"
+        }
+      ]
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "independent verification on a fresh instance with DevTools, including the forced mismatch through a real second host",
+          "status": "in_progress"
+        }
+      ]
     },
     "S7": {
       "status": "pending",
@@ -354,7 +372,20 @@
     "LEAD AUDIT 2026-11-30: the analysis is right on every flag, and one of its own proposals must be corrected - a lib-only hash misses the domain contract change that caused Run 26 (DEC-30-01). Also accepted: buildId optional and fail-open, acceptance reconciled to live-real + controlled-forced-mismatch, a persistent banner rather than a toast, and no CDP rewrite as proof.",
     "LEAD AUDIT 2026-11-30 (S2B): the plan resolves DEC-30-01's domain half correctly - build-time rather than boot - and adds the two things a build id needs to be honest: a committed generated file and a freshness guard. Fail-open branches are explicit (missing id, failed fetch, differ-but-works), the Overview's real no-model state is untouched and the mismatch only suppresses the danger chip when the ids actually differ, and the forced mismatch boots a second instance through the real route via DSH_ROUTER_FORCE_BUILD_ID rather than rewriting health in the browser."
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-30-01",
+      "kind": "devtools",
+      "by": "lead",
+      "value": "Lead audit at bf83c1d..7168a93: committed lib/build-id.js and the stamped client id agree (f7feba46...), host imports the artifact instead of hashing, DSH_ROUTER_FORCE_BUILD_ID present, rebuild byte-identical, suite 403/403. Normal harness run PASSed with host id === client id; forced run PASSed with the banner naming both ids and the remedy, one console.warn, chipNotDanger true, failures []."
+    },
+    {
+      "id": "E-30-02",
+      "kind": "finding",
+      "by": "lead",
+      "value": "Forced mode overwrites report.json, so a forced run destroys the normal handshake record. Assigned as a repair; verification must not start until the two reports are separate files."
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
@@ -366,7 +397,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S3 P0-P3 — build id, host field, client comparison and banner",
+  "nextAction": "S6 — verification after the report split",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-15-0",
     "card": "W8V-0"
