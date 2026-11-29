@@ -1,0 +1,203 @@
+{
+  "run": "23-policy-owns-model",
+  "title": "The policy owns the main model; the plugin stops defining models",
+  "version": 1,
+  "specVersion": "1.0",
+  "status": "ready",
+  "task": "T-028",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-11-29",
+  "updatedLabel": "2026-11-29",
+  "updated": "2026-11-29T05:40:26.048Z",
+  "goal": "Make the policy the single source of truth for the main model. The plugin config stops naming providers or models (it cannot know what the user has access to), the policy stores an applicable provider/model reference, the picker resolves a discovered model into it, and the remote decision applies exactly that reference with no override.",
+  "sourceFollowUps": [
+    "T-028",
+    "F-model-flip"
+  ],
+  "paper": {
+    "pageId": "p-Y-0",
+    "pageName": "Run 23 — 23-policy-owns-model",
+    "boards": {
+      "RT1": "SY4-0",
+      "RT2": "T4A-0",
+      "RT3": "T62-0",
+      "RT4": "T74-0",
+      "RT5": "T85-0",
+      "RT6": "T97-0",
+      "RT8": "TB4-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "TBV-0"
+  },
+  "acceptance": [
+    "The plugin config no longer names any provider or model; it may only carry transport facts (which provider ids are local, the local selection provider, endpoints).",
+    "policy.mainModel carries an applicable identity: a provider and a model id, plus the display label the sentence shows.",
+    "The model picker lists the models discovered at runtime and writes the chosen provider/model into the policy; an unknown or undiscovered model is rejected with a field error.",
+    "A remote decision applies exactly the policy's main model. The config pin and the 'preserve the session's model' override are gone, so 100% of remote rows record the policy's model.",
+    "An existing store whose mainModel is a bare label migrates: resolved against discovery at boot when unambiguous, otherwise the field reports that it needs a choice rather than silently routing elsewhere.",
+    "Story/unit coverage proves a flash policy can never yield a different remote model, and that removing the config model changes nothing about a local decision."
+  ],
+  "requirements": [
+    {
+      "id": "R-23-01",
+      "text": "Plugin config carries no provider/model identity",
+      "status": "uncovered",
+      "acceptance": [
+        "cordis.patch.yml and the host defaults name no provider or model; a config that still does is ignored with a warning and covered by a test"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-23-02",
+      "text": "policy.mainModel stores an applicable provider/model reference plus its label",
+      "status": "uncovered",
+      "acceptance": [
+        "PolicySchema validates the reference; the sentence renders the label; the patch API accepts and validates it"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-23-03",
+      "text": "The picker writes the discovered model reference into the policy",
+      "status": "uncovered",
+      "acceptance": [
+        "options come from runtime discovery across providers; choosing one writes provider+model+label; an undiscoverable value is refused by the field"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-23-04",
+      "text": "The remote route applies the policy's reference with no override or pin",
+      "status": "uncovered",
+      "acceptance": [
+        "routeFor no longer rewrites decision.model; remoteFixed is gone; a remote decision maps to the policy's provider/model; a test proves a flash policy never yields another model"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-23-05",
+      "text": "Existing label-only stores migrate without silent misrouting",
+      "status": "uncovered",
+      "acceptance": [
+        "boot resolves an unambiguous label; ambiguous or unknown values surface a field error and no remote route is applied on a guess"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "the five gates and their order are unchanged; this run changes where the remote model identity comes from, not when a route is taken"
+  },
+  "decisions": [
+    {
+      "id": "DEC-23-01",
+      "decision": "Option A: the policy owns the main model and the plugin defines no providers or models.",
+      "rationale": "Erik's ruling on 2026-11-29: the plugin cannot know which providers or models a user has access to, so naming them in config is a bug. The policy is the only runtime-writable object and the sentence must be true by construction. Two sources of truth caused 20 of 144 ledger rows to record deepseek-v4-pro while the policy said flash.",
+      "alternatives": [
+        "B: keep the install-level pin authoritative and render it read-only",
+        "C: keep both and log the disagreement"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-11-29"
+    }
+  ],
+  "analysis": [
+    "docs/ISSUE-model-selection.md documents the defect: policy.mainModel is a display label that nothing maps to a provider/model, while the config pin deepseek-v4-pro is the only applicable value; routeFor then preserves whatever the session sits on. 20 of 144 ledger rows recorded v4-pro."
+  ],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [],
+  "notes": [
+    "Scaffolded 2026-11-29 after Erik chose option A. Audit and fix runs 20/21/22 are in flight; this run touches the same small file set as run 20 (tab/Overview wiring) only where props change, so coordinate before touching packages/ui/src/Overview.ts."
+  ],
+  "nextAction": "S2A — inventory every place a model identity is defined or applied",
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Y-0",
+    "card": "TBV-0"
+  },
+  "checkpoints": [],
+  "agentsReconciled": false,
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "closeout": null,
+  "agents": []
+}
