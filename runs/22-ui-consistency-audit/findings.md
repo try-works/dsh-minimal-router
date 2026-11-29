@@ -17,7 +17,7 @@ By severity: high 6 · medium 9 · low 1.
 | F-22-08 | layout | med | card/detail padding 16 vs canonical 18 |
 | F-22-09 | layout | med | KPI 20px vs 18px; detail 328px vs 264px |
 | F-22-10 | layout | med | button 11px; labels 9/12/12.5/13/20 across tabs |
-| F-22-11 | tokens | high | 15 literal font sizes, no type tokens (scale defines 6) |
+| F-22-11 | tokens | high | 17 distinct font-size literals in EvidencePages CSS (18 union across 4 files; 0 type tokens) |
 | F-22-12 | tokens | med | radius tokens unused; literals 4/5/6/8/10/50% |
 | F-22-13 | tokens | med | 3 hairline grays: --line / --hairline / --stroke |
 | F-22-14 | tokens | low | 2 shadow systems + 2 blacks (vendor oklch leaks) |
@@ -25,12 +25,12 @@ By severity: high 6 · medium 9 · low 1.
 | F-22-16 | states | med | disabled 3 ways (:disabled / [aria-disabled] / [data-future]) |
 
 Three worst: **F-22-01** (3-block CSS duplication, root cause), **F-22-02** (two
-styling systems), **F-22-11** (15 literal font sizes).
+styling systems), **F-22-11** (17 literal font sizes in EvidencePages CSS).
 
 Already consistent: focus ring (one grouped rule), core 6 colour tokens, font
 families, evidence-tab shell (Kpis/Footer/32/28/1180), tab row, popover elevation,
 reduced-motion, honest empty states.
 
 Evidence: 12 screenshots in <code>docs/assets/runs/22-ui-consistency-audit/</code> (1440+390
-× 5 tabs + settings). Could not eyeball images (model has no image input);
+× 5 tabs + settings). This auditor could not eyeball images (its model has no image input); a vision-capable reviewer (deepseek-flash) is assigned for the visual pass;
 measurements are computed-style + source parse.

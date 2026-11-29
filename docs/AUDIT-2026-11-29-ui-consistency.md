@@ -52,18 +52,24 @@ concatenating three sequential blocks that target the same class names:
 2. <code>/* Canonical design system overrides */</code> (<code>.router-page { padding:32px; gap:28px }</code>, Inter 13px labels),
 3. <code>/* R7f two-pane split */</code> (<code>.router-detail { flex:0 0 328px }</code>, <code>.router-kpi-value { font-size:20px }</code>, <code>.router-model-name { font-size:14px }</code> …).
 
-The cascade order is the only thing that decides the rendered value. Counting
-distinct declarations per class in <code>PageCss</code> alone:
+The cascade order is the only thing that decides the rendered value. Two counts,
+both over the <code>PageCss</code> literal in <code>EvidencePages.ts</code> (259 top-level +
+<code>@media</code> rules):
 
-- <code>.router-kpi</code> ×6, <code>.router-segment-button</code> ×5, <code>.router-body</code> ×4,
-  <code>.router-button</code> ×4, <code>.router-detail</code> ×4, <code>.router-kv-value</code> ×4, <code>.router-panel</code> ×4
-- ×3: <code>.router-page</code>, <code>.router-row</code>, <code>.router-chip</code>, <code>.router-activity-row</code>,
-  <code>.router-state-cell</code>, <code>.router-role-cell</code>, <code>.router-num-cell</code>,
-  <code>.router-context-cell</code>, <code>.router-mobile-sub</code>, <code>.router-model-name</code>,
-  <code>.router-gate-name</code>, <code>.router-gate-meaning</code>, <code>.router-gate-source</code>,
-  <code>.router-thead</code>, <code>.router-th</code>, <code>.router-engine-grid</code>, <code>.router-activity-head</code>
-- ×2: <code>.router-model-sub</code>, <code>.router-main</code>, <code>.router-rail</code>, <code>.router-kpis</code>, …
-  (40+ classes in total)
+- **Distinct rule blocks** (brace-depth-aware walk; class matched as a token, so
+  <code>.router-kpi</code> does not also match <code>.router-kpis</code>/<code>.router-kpi-label</code>):
+  <code>.router-segment-button</code> ×8, <code>.router-detail</code> ×7, <code>.router-kpi</code> ×6,
+  <code>.router-chip</code> ×6, <code>.router-panel</code> ×6, <code>.router-button</code> ×5,
+  <code>.router-row</code> ×5, <code>.router-page</code> ×4, <code>.router-body</code> ×4, and ×3:
+  <code>.router-kpis</code>, <code>.router-model-name</code>, <code>.router-th</code>, <code>.router-gate</code>.
+- **Raw substring occurrences** (what a plain <code>grep -o</code> counts): <code>.router-kpi</code> 18,
+  <code>.router-detail</code> 13, <code>.router-page</code> 11, <code>.router-segment-button</code> 8,
+  <code>.router-button</code> 6. The <code>.router-kpi</code> 18 and <code>.router-gate</code> 17 include
+  substring matches (<code>.router-kpis</code>, <code>.router-kpi-label/value/sub</code>,
+  <code>.router-gate-name/meaning/source</code>, <code>.router-gates-head</code>), not the class itself.
+
+The earlier “×6, ×5” figures came from a flat-brace regex that miscounted the
+nested <code>@media</code> block; they are superseded by the rule-block counts above.
 
 Because the three blocks disagree on the same properties, the “winner” is not a
 token or a design decision — it is source order. This is the root cause of most
@@ -160,14 +166,27 @@ Canonical §5 card anatomy: **padding 18**.
 uppercase (base, dead), 13px Inter (canonical override), 20px <code>SANS</code> (R7f
 <code>.router-gates-head</code>/<code>.router-panel-label</code>). Same “label” job, three sizes.
 
-### F-22-11 — 15 literal font sizes, no type tokens (tokens, high)
+### F-22-11 — 17 distinct font-size literals in EvidencePages CSS, no type tokens (tokens, high)
 
-Parsing all four CSS sources yields **15 distinct <code>font-size</code> values, every one a
-literal**: <code>8, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 15, 17, 18, 20 px</code>.
-The canonical scale defines **6** (display 30 · title 20 · sentence 19 · body 14 ·
-small 13 · meta 12). The 11 non-scale sizes (8–12.5, 15, 17, 18) are drift that
-canonical §2/§9 #2 already names (“7.5–9px mono-uppercase → ≥12px”). No
-<code>--font-size-*</code> tokens exist, so there is no enforceable type scale.
+Method: regex <code>font-size:\s*([\d.]+)px</code> over the raw <code>.ts</code> source (CSS
+template literals) and <code>fontSize:\s*"([\d.]+)px"</code> for inline <code>.style({…})</code>
+objects, counted per file, then the union of distinct values.
+
+| File | CSS <code>font-size</code> decls | distinct CSS values | inline <code>fontSize</code> decls | distinct inline values |
+|---|---|---|---|---|
+| EvidencePages.ts | 111 | 17 (8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 15, 17, 18, 20, 22px) | 2 | 2 (10, 12px) |
+| Overview.ts | 3 | 3 (10, 11, 17px) | 27 | 8 (9, 10, 10.5, 11, 12, 13, 14, 19px) |
+| RouterPage.ts | 10 | 4 (10, 12, 13, 14px) | 0 | 0 |
+| tokens.ts | 0 | 0 | 0 | 0 |
+
+Union across the four files (CSS + inline): **18 distinct px values** (adds 8.5,
+19, 22 to the earlier 15). Every value is a literal; <code>tokens.ts</code> defines
+**0** <code>--font-size-*</code> tokens. The canonical scale defines **6** (display 30 ·
+title 20 · sentence 19 · body 14 · small 13 · meta 12); the non-scale sizes
+(8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12.5, 15, 17, 18, 22) are drift canonical
+§2/§9 #2 already names (“7.5–9px mono-uppercase → ≥12px”). The run’s review
+register (run22-ui-reviewer) records that only a subset of these render, the rest
+being overridden in the cascade.
 
 ### F-22-12 — Radius tokens defined but unused (tokens, medium)
 
@@ -301,10 +320,12 @@ largest and should be its own run with a Paper design gate.
 
 ## 5. What could not be measured
 
-- **Visual pixel inspection by this auditor.** The audit model does not accept image
+- **Visual pixel inspection by this auditor.** This auditor's model does not accept image
   input, so the 12 screenshots could not be eyeballed here; the report relies on
   computed-style and source measurements instead. The PNGs are saved under
-  <code>docs/assets/runs/22-ui-consistency-audit/</code> for the lead/human reviewer.
+  <code>docs/assets/runs/22-ui-consistency-audit/</code>. **Visual inspection is still
+  required by a ui-reviewer** (assigned: run22-ui-reviewer, verdict REVISE at
+  b21bad8); its 13 new visible defects are in the run’s review register.
 - **Vendor default tokens.** <code>&lt;ui-select&gt;</code>, <code>&lt;ui-popover&gt;</code> and <code>&lt;ui-tabs&gt;</code> inject
   their own CSS (oklch colors, a second shadow, 5px radius); these were observed
   in the rendered sweep but their exact source lines live in <code>@ui-sdk/web</code>/

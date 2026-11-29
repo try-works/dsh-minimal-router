@@ -232,7 +232,7 @@
     {
       "id": "A3",
       "axis": "tokens",
-      "summary": "15 literal font sizes (scale defines 6); radius literals 4/5/6/8/10/50% (tokens unused); 3 hairline grays; 2 shadows + 2 blacks — F-22-11..14"
+      "summary": "17 distinct font-size literals in EvidencePages CSS + 8 inline in Overview (18 union across 4 files, 0 type tokens); radius literals 4/5/6/8/10/50% (tokens unused); 3 hairline grays; 2 shadows + 2 blacks — F-22-11..14"
     },
     {
       "id": "A4",
@@ -298,7 +298,8 @@
   "stageAudits": [],
   "followUps": [],
   "notes": [
-    "Scaffolded 2026-11-29 on Erik's report that the tabs do not reuse the same components, layout and styling. Audit-only run: fixes become separate runs from the prioritised list."
+    "Scaffolded 2026-11-29 on Erik's report that the tabs do not reuse the same components, layout and styling. Audit-only run: fixes become separate runs from the prioritised list.",
+    "Visual inspection is still required by a ui-reviewer: this auditor's computed-style + source measurements do not substitute for it (assigned run22-ui-reviewer, verdict REVISE at b21bad8)."
   ],
   "nextAction": "S6 — the visual review returned REVISE; the two high defects (rail overflow, Overview 390 gutter) plus the audit's F-22-01/02/11 become fix runs; this audit run stays in Review until those are carded",
   "links": {
