@@ -3,13 +3,13 @@
   "title": "Evidence pages fail the shared schema",
   "version": 1,
   "specVersion": "1.0",
-  "status": "review",
+  "status": "done",
   "task": "T-031",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T14:57:35.023Z",
+  "updated": "2026-11-29T15:08:49.079Z",
   "goal": "Routing, Activity and Engine must render again. The shell reports 'Evidence payload did not match the shared schema', so decodeEvidencePayload rejects the host response; find the diverging field between packages/plugin/lib/evidence.js and packages/domain/src/evidence.ts (Run 23 changed policy.mainModel to {provider,model,label} and added an optional label to RemoteModelSchema), fix it at the source, and prove all three tabs render live.",
   "sourceFollowUps": [
     "T-031"
@@ -26,7 +26,7 @@
       "RT6": "UMB-0",
       "RT8": "UO8-0"
     },
-    "t1Column": "review",
+    "t1Column": "done",
     "t1Card": "UOZ-0"
   },
   "acceptance": [
@@ -189,12 +189,12 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
-          "text": "independent reviewer, Paper p-11-0 mirror, then Erik's approval",
-          "status": "in_progress"
+          "text": "rev26 APPROVE; Erik approved 2026-11-29",
+          "status": "done"
         }
       ]
     }
@@ -326,21 +326,48 @@
     "Paper p-11-0 is not mirrored yet (paperSync pending); run.json and Paper must be reconciled at S7.",
     "F-26V-01 disposition (DEC-26-02): the engine-save upgrade stays as dormant protection; the live fix is GET-only. saveEngineConnection has no app call site and the live Engine save ignores the POST body, so the POST path is unit-tested, not live-verified. Wiring EngineSave through the helper or deleting the dormant branch is a follow-up."
   ],
-  "nextAction": "S7 — independent reviewer, p-11-0 mirror, then Erik's approval",
+  "nextAction": "Closed",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-11-0",
     "card": "UOZ-0"
   },
   "checkpoints": [],
   "agents": [],
-  "agentsReconciled": false,
+  "agentsReconciled": true,
   "paperSync": {
     "status": "synced",
     "nodes": 8,
     "checkedAt": "2026-11-29",
     "note": "the stage checklist rows are mapped; the stage-card bodies are filled but not yet mapped because no renderer reproduces their composed text - the same gap as runs 20/21/23, tracked for the composed renderer"
   },
-  "closeout": null,
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29",
+    "commits": [
+      "22d3503",
+      "581a062",
+      "9dbff24",
+      "8e6d8cc",
+      "c0a8688",
+      "8810e90",
+      "337c7ac",
+      "4c43b72"
+    ],
+    "receipt": "T-031 closed Done 2026-11-29 by Erik approval. Three tabs (Routing, Activity, Engine) rendered 'Evidence payload did not match the shared schema'. The cause was NOT the payload builder: a DSH host process started before Run 23 (c035335) served a pre-Run-23 evidence payload while the client bundle is served from disk on every load, so the browser ran the new client against the old host, and exactly one field diverged - evidence.policy.mainModel as a label string. Fixed at the client decode boundary (upgradeLegacyEvidencePayload): the host contract stays strict, the client tolerates the older shape, '' reads as no model selected, an unknown shape still fails. Proven live on a fresh instance with four seeded ledger rows at 1440 (three tabs with content, no error), and by replaying the legacy frame at the HTTP boundary with CDP Fetch. Two gates were added because nothing caught this class: verify-ui.mjs (fresh instance + DevTools + 1440 captures + served-bundle identity) and a UI-evidence gate at Review/Done. Engine-save upgrade is dormant (DEC-26-02, scope note). 338/338 tests.",
+    "evidence": [
+      "runs/26-evidence-pages-broken/verification.md",
+      "runs/26-evidence-pages-broken/review.md",
+      "docs/assets/runs/26-evidence-pages-broken/verify-ui/report.json",
+      "docs/assets/runs/26-evidence-pages-broken/evidence/verification/routing-1440.png"
+    ],
+    "followUpsCarried": [
+      "F-26V-01 wire or delete the dormant engine-save upgrade",
+      "F-26V-02 wrong failure message on a schema mismatch in saveEngineConnection",
+      "F-26V-05 /api/router/overview has no upgrade, blank chip on a legacy string",
+      "host-client build-id handshake (proposed run 27)"
+    ]
+  },
   "verification": {
     "verifier": "ver26",
     "verdict": "pass",
@@ -364,5 +391,12 @@
       "note": "scripts/verify-ui.mjs run on a fresh instance with DevTools; served client contains the committed bundle at offset 1720951"
     }
   },
-  "reviewer": "pending"
+  "reviewer": "pending",
+  "review": {
+    "reviewer": "rev26",
+    "verdict": "approved",
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29"
+  }
 }
