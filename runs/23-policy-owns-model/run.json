@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T11:23:24.136Z",
+  "updated": "2026-11-29T11:31:23.357Z",
   "goal": "Make the policy the single source of truth for the main model. The plugin config stops naming providers or models (it cannot know what the user has access to), the policy stores an applicable provider/model reference, the picker resolves a discovered model into it, and the remote decision applies exactly that reference with no override.",
   "sourceFollowUps": [
     "T-028",
@@ -261,14 +261,31 @@
   ],
   "reviews": [
     {
-      "reviewer": "pending",
-      "scope": "code + policy route + null case + record honesty",
-      "verdict": "pending",
+      "reviewer": "rev23",
+      "scope": "code + policy route + record honesty + gates",
+      "verdict": "approve",
       "date": "2026-11-29",
-      "commit": "c475a7a"
+      "commit": "bc47eb0"
     }
   ],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "REV-23-01",
+      "reviewer": "rev23",
+      "verdict": "approve",
+      "commit": "bc47eb0",
+      "findings": [
+        "MEDIUM: R-23-05 migration is unreachable after the repair - b72b86f strips config.policy.mainModel and there is no persisted policy store, so legacyMainModel() is always null in a real boot and index.js:475-484 never runs; its evidence predates the repair and used the deleted config-seed path; F-23-02 mischaracterises the gap as poll-dependence",
+        "LOW: R-23-02's cited test exercises only subagentScope/mainScope/advisoryModel, never an invalid mainModel",
+        "LOW: a model-naming default still ships in the client (mount.ts:64 fixturePolicy fallback; policy.ts:56; Policy.aggregate.ts:17) - display only, never reaches decide(), but contrary to DEC-23-01",
+        "LOW: remoteReasoningEffort is no longer read yet absent from the stale-key guard",
+        "LOW: record says 310/310 where the suite is 313/313"
+      ],
+      "repairs": [
+        "repair round opened: re-wire or retire R-23-05 and correct F-23-02; add invalid-mainModel unit tests; de-model the client placeholder; guard remoteReasoningEffort; fix the counts"
+      ]
+    }
+  ],
   "stageAudits": [
     {
       "stage": "S6",
@@ -301,12 +318,22 @@
       "id": "F-23-03",
       "text": "R-23-01 tests[] omits the new 'config.policy.mainModel is dropped, not seeded' test (traceability only); the stale-key warning is proven at the runtime boundary but not visible in live dsh web output at default logging; the label renders lowercased by the chip's pre-existing text-transform.",
       "severity": "low"
+    },
+    {
+      "id": "F-23-04",
+      "text": "A model-naming default ships in the client: mount.ts:64 falls back to fixturePolicy (deepseek-official/deepseek-flash) as the Overview loading placeholder, and policy.ts:56 / Policy.aggregate.ts:17 hardcode it. Display-only, never reaches decide().",
+      "severity": "low"
+    },
+    {
+      "id": "F-23-05",
+      "text": "remoteReasoningEffort is no longer read but is missing from the stale-key guard in index.js:55, so a stale config value is silently ignored.",
+      "severity": "low"
     }
   ],
   "notes": [
     "Scaffolded 2026-11-29 after Erik chose option A. Audit and fix runs 20/21/22 are in flight; this run touches the same small file set as run 20 (tab/Overview wiring) only where props change, so coordinate before touching packages/ui/src/Overview.ts."
   ],
-  "nextAction": "S7 — reviewer independent of ver23, Paper mirroring, then Erik's approval",
+  "nextAction": "S3 repair — R-23-05 coverage, invalid-mainModel tests, de-model the client placeholder, stale-key guard, counts",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Y-0",
     "card": "TBV-0"
