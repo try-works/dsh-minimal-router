@@ -475,3 +475,67 @@ round-3 verdict need rows before S7 closes).
   committed bundle exactly, so no restoration was needed.
 - Paper was read through the committed `paper-map.json`/`paper-snapshot.json`; no
   Paper MCP read.
+
+---
+
+# Final verdict — round 4 (2026-11-29)
+
+Reviewer: `rev20`. At HEAD `1f444e0` (docs-only after `a9e80e9`; `git diff
+8f0b735..HEAD -- packages/ scripts/` is empty, so the code and bundle are the
+round-3 artefact). I read `verification.md` (re-verification section),
+`run.json` (`verification.reVerification`), the five new captures, and spot-ran
+the gates rather than repeating the live work.
+
+## VERDICT: APPROVE — Run 20 goes to Erik for approval
+
+Both round-3 blockers are closed with evidence I can check:
+
+1. **Record honesty — closed.** `verifiedAt` is back to `36ff479`,
+   `reVerifiedAt: c695be6`, and `verification.reVerification` carries the
+   structured round (environment, served bundle, editor-open, editor-closed, B2
+   delta, gates). The committed `verification.md` section (§ "Re-verification at
+   c695be6") matches it. The report's own nuance is right: the
+   `[data-router-tab=overview]` slot is reused by design, so the node that
+   answers "remounted?" is `.router-overview` — same root in A, replaced in B.
+   Five distinct reverify captures (hashes differ; I viewed the B2 picker capture:
+   floor 44, picker lists DeepSeek-V4.1-Flash / DeepSeek-V4-Pro / the declared
+   `Delayed Probe`, "no model selected" in the chip).
+2. **Wiring evidence — closed.** ver20 confirmed the served loader payload
+   contains the committed `index.js` byte-for-byte (sha256 `cd0c55c0…`,
+   `planOverviewRefresh` ×2, `lastOverviewSignature` ×0); editor open → same page
+   root, draft 42, exactly one `router:overview-refreshed`, zero
+   `router:close-editor`, floor 30→37; editor closed → page root replaced, floor
+   37→30, no refresh event; B2 late `/api/router/models` held with CDP Fetch →
+   the picker renders the late entry after a second remount, and the double
+   remount is directly observed (F-20-06). This is exactly the three-check pass I
+   named in round 3, and the synthetic entry is declared so the proof is not
+   overstated.
+
+Final spot-check at HEAD: suite **315/315 pass, 0 fail**; `paper-sync check` →
+`paper matches run.json (24 nodes)`; `run-state` valid; working tree clean apart
+from the pre-existing `.scratch/`. tsc 0/0 and the byte-identical build were
+verified on the same code in round 3 and re-verified by ver20 at `a9e80e9`.
+
+## Remaining (non-blocking; do them as the run closes, not as repairs)
+
+1. `s6.md`'s last sentence still says the editor-closed remount "keys off the
+   overview payload change" — it keys off the `{overview, models, policyError}`
+   triple now. The S6 todo text likewise still says "at 36ff479"; the verification
+   block carries the re-verification, so this is a wording fix only.
+2. `reVerification.devtools` records the E-20-06 DevTools re-record at
+   `c695be6` as outstanding. I accept the live DOM-event + capture evidence in
+   its place for this run's wiring; keep the note as a residual rather than a
+   blocker.
+3. Before Erik approves / the run goes Done: add this APPROVE as a lowercase
+   `verdict:"approve"` row in `reviews[]` and `reviewRegister` (REV-20-04),
+   update `reviewer` and the Paper reviewer/next-action rows to the final
+   verdict, and keep `S7` in progress until Erik's explicit approval — my
+   APPROVE is not Erik's approval.
+
+## Limitations (round 4)
+
+- I did not re-execute the live pairs myself; I read ver20's committed report,
+  the structured `reVerification` block, the run record and the captures, and
+  re-ran the automated gates at HEAD.
+- Paper was read through the committed `paper-map.json`/`paper-snapshot.json`
+  plus `paper-sync check`; no Paper MCP read.
