@@ -334,6 +334,7 @@
     "report": "runs/22-ui-consistency-audit/ui-review.md",
     "reviewer": "run22-ui-reviewer",
     "verdict": "revise",
-    "captures": "docs/assets/runs/22-ui-consistency-audit/ui-review/ (nine labelled montages)"
+    "captures": "docs/assets/runs/22-ui-consistency-audit/ui-review/ (nine labelled montages)",
+    "uiWaiver": "Audit only: this run records findings about visual consistency and changes no Effect UI component, state or event, so there is no message path to exercise. The fix-runs will carry their own verify-ui evidence."
   }
 }

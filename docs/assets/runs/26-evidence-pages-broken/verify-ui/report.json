@@ -1,9 +1,9 @@
 {
   "run": "26-evidence-pages-broken",
   "instance": {
-    "port": 52300,
-    "cdpPort": 9372,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795964546758"
+    "port": 52304,
+    "cdpPort": 9376,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795964732721"
   },
   "devtools": {
     "flag": "1",
@@ -24,24 +24,24 @@
       "file": "docs/assets/runs/26-evidence-pages-broken/verify-ui/routing-1440.png",
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 4min Convert AGENTS.md to JSON config 7h Fix implementation session request failures 16h Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more session"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation now Convert AGENTS.md to JSON config 8h Fix implementation session request failures 16h Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more sessions"
     },
     "Activity": {
       "clicked": true,
       "file": "docs/assets/runs/26-evidence-pages-broken/verify-ui/activity-1440.png",
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 4min Convert AGENTS.md to JSON config 7h Fix implementation session request failures 16h Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more session"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation now Convert AGENTS.md to JSON config 8h Fix implementation session request failures 16h Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more sessions"
     },
     "Engine": {
       "clicked": true,
       "file": "docs/assets/runs/26-evidence-pages-broken/verify-ui/engine-1440.png",
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 4min Convert AGENTS.md to JSON config 7h Fix implementation session request failures 16h Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more session"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation now Convert AGENTS.md to JSON config 8h Fix implementation session request failures 16h Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more sessions"
     }
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-11-29T15:02:54.925Z"
+  "at": "2026-11-29T15:06:00.851Z"
 }

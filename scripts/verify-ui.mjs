@@ -141,6 +141,29 @@ const listText = JSON.stringify(sessions ?? {})
 for (const m of listText.matchAll(/"session":"([^"]+)"/g)) { sessionId = sessionId ?? m[1]; entryCount++ }
 writeFileSync(join(outDir, "report.json"), JSON.stringify({ run: runSlug, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null }, ledgerRows: rows.length, results, consoleErrors, failures, at: new Date().toISOString() }, null, 2) + "\n")
 
+// 6b. build identity: the committed bundle must occur inside the served grouped body
+const committed = (await import("node:fs")).readFileSync("packages/plugin/client/index.js", "utf8")
+const { createHash } = await import("node:crypto")
+const committedHash = createHash("sha256").update(committed).digest("hex")
+const probe = committed.slice(Math.floor(committed.length / 2), Math.floor(committed.length / 2) + 400)
+const identity = await ev(`(async () => {
+  const entries = performance.getEntriesByType("resource").map((e) => e.name)
+  const url = entries.find((u) => u.includes("@dsh-local-router/plugin/client"))
+  if (url === undefined) return { url: null }
+  const body = await (await fetch(url, { credentials: "same-origin" })).text()
+  const offset = body.indexOf(` + JSON.stringify(probe) + `)
+  return { url, bytes: body.length, offset, probe: ` + JSON.stringify(probe.slice(0, 40)) + ` }
+})()`)
+const buildChecks = []
+if (identity === null || identity === undefined || identity.url === null || identity.url === undefined) {
+  buildChecks.push("could not locate the served plugin client URL in the page's resource entries")
+} else if (identity.offset < 0) {
+  buildChecks.push("the committed bundle does not occur inside the served client body: the page is running a stale bundle")
+} else {
+  log("served client contains the committed bundle at offset " + identity.offset + " (body " + identity.bytes + " bytes)")
+}
+writeFileSync(join(outDir, "build-identity.json"), JSON.stringify({ committedSha256: committedHash.slice(0, 16), servedUrl: identity?.url ?? null, servedBytes: identity?.bytes ?? null, offset: identity?.offset ?? null, problems: buildChecks }, null, 2) + "\n")
+
 // 7. stop what we started
 ws.close()
 try { process.kill(-dshProc.pid, "SIGTERM") } catch {}

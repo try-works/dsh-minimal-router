@@ -602,7 +602,13 @@
       "F-17-01",
       "F-R4-01"
     ],
-    "note": "Round 1 FAILED three requirements; round 2 PASSed the repairs; round 3 PASSed the sidebar outside-click fix and the post-review corrections; round 4 PASSed the focus-return fix and found F-R4-01; round 5 PASSed the keyboard-only restore. Round 5 was a short round: it did not repeat the full five-tab ring/target sweeps from rounds 3-4 because the diff only touches the CloseEditor/Escape wiring, which it exercised directly."
+    "note": "Round 1 FAILED three requirements; round 2 PASSed the repairs; round 3 PASSed the sidebar outside-click fix and the post-review corrections; round 4 PASSed the focus-return fix and found F-R4-01; round 5 PASSed the keyboard-only restore. Round 5 was a short round: it did not repeat the full five-tab ring/target sweeps from rounds 3-4 because the diff only touches the CloseEditor/Escape wiring, which it exercised directly.",
+    "uiEvidence": {
+      "report": "runs/17-a11y-pass/verification.md",
+      "instancePort": 52270,
+      "devtoolsSession": "run17",
+      "note": "a11y run: DevTools message log recorded in verification.md; captures under docs/assets/runs/17-a11y-pass"
+    }
   },
   "followUps": [
     {

@@ -356,7 +356,13 @@
     ],
     "followUps": [
       "F-26V-01 / DEC-26-02: wire EnginePage's EngineSave through saveEngineConnection (so the POST upgrade and its error mapping are exercised) or delete the dormant save-branch upgrade; decide when the save path is next touched."
-    ]
+    ],
+    "uiEvidence": {
+      "report": "docs/assets/runs/26-evidence-pages-broken/verify-ui/report.json",
+      "instancePort": 52304,
+      "devtoolsSession": "verify-ui",
+      "note": "scripts/verify-ui.mjs run on a fresh instance with DevTools; served client contains the committed bundle at offset 1720951"
+    }
   },
   "reviewer": "pending"
 }

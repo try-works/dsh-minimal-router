@@ -522,7 +522,13 @@
       "gates": "tsc source 0, tsc test 0, build byte-identical cd0c55c0 (2,315,346 chars, 68,048 lines), suite 315/315 pass 0 fail (677.83ms), run-state valid, paper-sync 24 nodes",
       "devtools": "E-20-06 DevTools re-record with dispatch/diff at c695be6 remains outstanding; this round evidences the shell Refresh wiring from live DOM events instead"
     },
-    "reVerificationAt": "c695be6"
+    "reVerificationAt": "c695be6",
+    "uiEvidence": {
+      "report": "docs/assets/runs/20-refresh-keeps-draft/verify/reverify-editor-open-after.png",
+      "instancePort": 52286,
+      "devtoolsSession": "mx1rrvxa-k1",
+      "note": "ver20 re-verification plus the lead live pass E-20-09"
+    }
   },
   "reviewer": "rev20 — APPROVE 2026-11-29",
   "review": {

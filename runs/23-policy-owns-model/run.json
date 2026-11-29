@@ -410,7 +410,13 @@
     "failedRequirement": "R-23-02",
     "note": "Four of five requirements verified: the config pin is gone and a stale --patch carrying all three keys is still ignored; a policy write round-trips as {provider, model, label} and bad references are 400 field errors; the mapper no longer reads session or config model and a real headless host forced a session from deepseek-v4-pro to deepseek-flash with a real ledger row; the legacy-label migration was later retired (no persisted store / dropped config seed), leaving the fail-closed null path. It FAILED on the null case: with mainModel null the sentence renders a blank pill instead of 'no model selected' (Overview.ts:814-843 discards the domain fallback at policy.ts:97). Re-verification at b72b86f PASSED all four items: the null case now reads 'Main model is [no model selected]' with danger-coloured chip (rgb(180,35,24)) confirmed by capture and DOM; the normal case shows the label; the config seed is stripped before runtime creation (a live boot with all three stale keys ran mainModel null, one warning, zero without them); the record labels the scripted proof as scripted and cites the real routed row; gates 313/313, run-state valid with real counts.",
     "reVerifiedAt": "b72b86f",
-    "reVerificationCommit": "c475a7a"
+    "reVerificationCommit": "c475a7a",
+    "uiEvidence": {
+      "report": "runs/23-policy-owns-model/evidence/overview-main-model-null-repaired-1440.png",
+      "instancePort": 52288,
+      "devtoolsSession": "mx1sl7lw-k1",
+      "note": "null-case capture plus the lead DevTools get_state (E-23-06)"
+    }
   },
   "review": {
     "reviewer": "rev23",

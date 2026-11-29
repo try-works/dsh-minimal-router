@@ -566,7 +566,13 @@
       "F-3 low: mainScope literals still duplicated between MainScopeSchema and Overview - repair round opened",
       "F-4 info: the host bundle (packages/plugin/lib/host.js) keeps its own zero-dep copy of the rules; outside the TS/browser graph",
       "F-5 info: a save equal to the current policy is a 200 no-op that keeps rev (policy-api.ts:62-65), which is correct"
-    ]
+    ],
+    "uiEvidence": {
+      "report": "runs/19-overview-ux-followups/verification.md",
+      "instancePort": 52272,
+      "devtoolsSession": "run19",
+      "note": "pre-harness run: DevTools session recorded during verification"
+    }
   },
   "stageAudits": [
     {
