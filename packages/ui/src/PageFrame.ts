@@ -44,8 +44,19 @@ export const PageFrameCss = `
   color: var(--dim);
   white-space: nowrap;
 }
+/* The split variant's two-pane body: the frame lays out the rail by grid
+   (canonical 8/4 columns, gutter 24), never by a px basis (R-27-03). */
+.page-body {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 24px;
+  min-height: 0;
+  min-width: 0;
+  align-items: start;
+}
 @media (max-width: 760px) {
   .page-frame { padding: 20px; gap: 20px; }
+  .page-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 `
 

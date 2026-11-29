@@ -64478,8 +64478,19 @@ var PageFrameCss = `
   color: var(--dim);
   white-space: nowrap;
 }
+/* The split variant's two-pane body: the frame lays out the rail by grid
+   (canonical 8/4 columns, gutter 24), never by a px basis (R-27-03). */
+.page-body {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 24px;
+  min-height: 0;
+  min-width: 0;
+  align-items: start;
+}
 @media (max-width: 760px) {
   .page-frame { padding: 20px; gap: 20px; }
+  .page-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 }
 `;
 var PageFrameVariantSchema = Schema_exports.Literals(["railless", "split"]);
@@ -65867,10 +65878,10 @@ var EvidenceContentCss = `
 .router-kpi-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--muted-label); white-space: nowrap; }
 .router-kpi-value { font-family: ${SANS}; font-size: 18px; line-height: 22px; font-weight: 400; font-variant-numeric: tabular-nums; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-kpi-sub { font-family: ${INTER}; font-size: 10.5px; line-height: 14px; color: var(--muted-label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-body { display: flex; gap: 24px; min-height: 0; min-width: 0; align-items: flex-start; }
-.router-main { flex: 1 1 auto; min-width: 0; }
-.router-rail { flex: 0 0 340px; width: 340px; min-width: 0; }
-.router-table { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+
+.router-main { min-width: 0; }
+.router-rail { min-width: 0; }
+.router-table { min-width: 0; display: flex; flex-direction: column; }
 .router-thead { display: flex; align-items: center; height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
 .router-th { font-family: ${MONO}; font-size: 12px; line-height: 16px; letter-spacing: 0; text-transform: none; color: ${FAINT}; }
 .router-row { display: flex; align-items: center; min-height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
@@ -65886,7 +65897,7 @@ var EvidenceContentCss = `
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: 10.5px; line-height: 14px; color: var(--body); }
 .router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: 10.5px; line-height: 14px; color: var(--body); }
 .router-mobile-only { display: none; }
-.router-detail { flex: 0 0 264px; width: 264px; max-width: 100%; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: ${PANEL}; border: 1px solid ${CARD}; }
+.router-detail { min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: ${PANEL}; border: 1px solid ${CARD}; }
 .router-detail-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; letter-spacing: 0; text-transform: none; color: var(--muted-label); }
 .router-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-detail-title { font-family: ${INTER}; font-size: 17px; line-height: 22px; font-weight: 500; color: ${INK}; }
@@ -66019,8 +66030,6 @@ var EvidenceContentCss = `
   .router-kpis { flex-wrap: wrap; padding-block: 12px; }
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
   .router-kpi:nth-child(odd) { padding-right: 12px; }
-  .router-body { flex-direction: column; align-items: stretch; gap: 16px; }
-  .router-detail { flex: 1 1 auto; width: auto; }
   .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
   .router-row { flex-wrap: wrap; padding: 8px 10px 8px 10px; gap: 2px; }
   .router-mobile-only { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; flex-shrink: 0; }
@@ -66053,7 +66062,6 @@ var EvidenceContentCss = `
   .router-health { flex-direction: column; }
   .router-health-item { border-left: 0; padding: 8px 0; border-top: 1px solid ${ROW_LINE}; }
   .router-health-item:first-child { border-top: 0; padding-top: 0; }
-  .router-main, .router-rail, .router-table, .router-detail { flex: 1 1 auto; width: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -66327,7 +66335,7 @@ var ModelsPage = Html_exports.component({
             h3.span.children("ACTIVE " + active2 + " \xB7 WAITING " + waiting),
             h3.span.children("ENGINE MAX " + (snapshot2?.engineMax === null || snapshot2?.engineMax === void 0 ? "\u2014" : snapshot2.engineMax))
           ),
-          h3.div.class("router-body").children(
+          h3.div.class("page-body").children(
             h3.div.class("router-table").children(
               h3.div.class("router-thead").children(
                 h3.div.class("router-th").style({ flex: "1", minWidth: "0" }).children("Model"),
@@ -66506,7 +66514,7 @@ var RoutingPage = Html_exports.component({
               )
             )
           ),
-          h3.div.class("router-body").children(
+          h3.div.class("page-body").children(
             h3.div.class("router-main").children(
               h3.div.class("router-gates").children(
                 h3.div.class("router-gates-head").children("Decision order"),
@@ -66764,7 +66772,7 @@ var ActivityPage = Html_exports.component({
             { label: "P50 decode", value: "\u2014", sub: "not captured" },
             { label: "Evictions", value: "\u2014", sub: "not captured" }
           ]),
-          h3.div.class("router-body").children(
+          h3.div.class("page-body").children(
             h3.div.class("router-main").children(
               h3.div.class("router-table").children(
                 h3.div.class("router-activity-head").children(

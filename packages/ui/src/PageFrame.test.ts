@@ -33,3 +33,14 @@ test("content CSS defines no page frame, gutter, width or rail layout", () => {
     assert.ok(PageFrameCss.includes(literal), `PageFrameCss must own ${JSON.stringify(literal)}`)
   }
 })
+test("the frame CSS lays out the rail by grid with no hard-coded rail width", () => {
+  // The split variant's frame owns the canonical 8/4 split (DEC-27-03): two
+  // fractional tracks and no px rail/detail basis.
+  assert.ok(
+    /grid-template-columns:\s*minmax\(0,\s*8fr\)\s+minmax\(0,\s*4fr\)/.test(PageFrameCss),
+    "PageFrameCss must own the 8/4 split grid"
+  )
+  assert.ok(!/flex:\s*0\s*0\s*\d+px/.test(PageFrameCss), "PageFrameCss must not carry a fixed px flex-basis")
+  assert.ok(!/width:\s*(328|340|264)px/.test(PageFrameCss), "PageFrameCss must not carry a fixed px rail/detail width")
+})
+
