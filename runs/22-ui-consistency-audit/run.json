@@ -38,15 +38,15 @@
     {
       "id": "R-22-01",
       "text": "Inventory every component and style construct used by the five tabs and the settings sheet, and name the duplicated or parallel ones",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "table of component/style constructs with the pages that use each and the count of near-duplicate variants"
       ],
       "implementation": [
-        "pending — S2A/S3"
+        "S2A — component/style inventory across packages/ui/src/*.ts + packages/plugin/client/RouterPage.ts; findings F-22-01..06"
       ],
       "tests": [
-        "pending — evidence is the inventory itself"
+        "docs/AUDIT-2026-11-29-ui-consistency.md §1 findings table (F-22-01..06)"
       ],
       "reviews": [
         "pending"
@@ -55,15 +55,15 @@
     {
       "id": "R-22-02",
       "text": "Measure layout and spacing drift across the tabs with computed values",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "page padding, section gaps, card padding, control heights and label sizes measured per tab at 1440 and 390, with the differences called out numerically"
       ],
       "implementation": [
-        "pending — S2A"
+        "S2A — getComputedStyle per tab at 1440/390 (page padding, section gap, card padding, control heights, label sizes, row heights)"
       ],
       "tests": [
-        "pending — measurements recorded in the report"
+        "docs/AUDIT-2026-11-29-ui-consistency.md §2 layout table; findings F-22-07..10"
       ],
       "reviews": [
         "pending"
@@ -72,15 +72,15 @@
     {
       "id": "R-22-03",
       "text": "Measure style-token drift: colours, type scale, radii, borders, shadows",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "every distinct colour/type-size/radius value in use per tab, mapped to whether it comes from --router tokens, vendor tokens or a literal"
       ],
       "implementation": [
-        "pending — S2A"
+        "S2A — parsed CSS template literals (tokens.ts, Overview.ts, EvidencePages.ts, RouterPage.ts) for distinct colours/type sizes/radii/borders/shadows, var vs literal"
       ],
       "tests": [
-        "pending — measurements recorded in the report"
+        "docs/AUDIT-2026-11-29-ui-consistency.md §2 tokens table; findings F-22-11..14"
       ],
       "reviews": [
         "pending"
@@ -89,15 +89,15 @@
     {
       "id": "R-22-04",
       "text": "Report interaction/state drift: focus, hover, disabled, empty and error states across tabs",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "which states exist per control family and which tabs lack them"
       ],
       "implementation": [
-        "pending — S2A"
+        "S2A — CSSOM pseudo-class scan + source grep for focus/hover/disabled/empty/error"
       ],
       "tests": [
-        "pending — measurements recorded in the report"
+        "docs/AUDIT-2026-11-29-ui-consistency.md §2 interaction table; findings F-22-15..16"
       ],
       "reviews": [
         "pending"
@@ -106,15 +106,15 @@
     {
       "id": "R-22-05",
       "text": "Prioritised consolidation plan",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "top-10 list ordered by user-visible impact and effort, each mapped to the finding ids it closes, ready to become runs"
       ],
       "implementation": [
-        "pending — S4/S5"
+        "S2B/S5 — top-10 consolidation ordered by user-visible impact and effort, each mapped to finding ids"
       ],
       "tests": [
-        "pending — report section"
+        "docs/AUDIT-2026-11-29-ui-consistency.md §4 top-10"
       ],
       "reviews": [
         "pending"
@@ -127,16 +127,74 @@
       "todos": []
     },
     "S2A": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "s2a-1",
+          "text": "Boot real instance (profile router-test, port 52282, DSH_ROUTER_DATA_DIR=/tmp/router-r22), seed 7 ledger rows",
+          "status": "done"
+        },
+        {
+          "id": "s2a-2",
+          "text": "Inventory components per tab; count parallel/duplicated implementations (F-22-01..06)",
+          "status": "done"
+        },
+        {
+          "id": "s2a-3",
+          "text": "Measure layout/spacing computed values per tab at 1440 and 390",
+          "status": "done"
+        },
+        {
+          "id": "s2a-4",
+          "text": "Parse source CSS for token drift (font sizes, colours, radii, borders, shadows) with var-vs-literal",
+          "status": "done"
+        },
+        {
+          "id": "s2a-5",
+          "text": "Record interaction/state drift (hover/focus/disabled/empty/error)",
+          "status": "done"
+        }
+      ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "s2b-1",
+          "text": "Map each measurement to the canonical thing (docs/DSH-UI-CANONICAL.md)",
+          "status": "done"
+        },
+        {
+          "id": "s2b-2",
+          "text": "Assign severity + a proposed consolidation step per finding",
+          "status": "done"
+        },
+        {
+          "id": "s2b-3",
+          "text": "Produce the top-10 prioritised consolidation list",
+          "status": "done"
+        }
+      ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "s3-1",
+          "text": "Write docs/AUDIT-2026-11-29-ui-consistency.md (findings + per-tab tables + top-10 + consistent + not-measured)",
+          "status": "done"
+        },
+        {
+          "id": "s3-2",
+          "text": "Write runs/22-ui-consistency-audit/findings.md (under a page)",
+          "status": "done"
+        },
+        {
+          "id": "s3-3",
+          "text": "Save 12 screenshots under docs/assets/runs/22-ui-consistency-audit/ (1440+390 x 5 tabs + settings)",
+          "status": "done"
+        }
+      ]
     },
     "S4": {
       "status": "pending",
@@ -160,8 +218,48 @@
     "reason": "read-only audit: no states, transitions or guards change"
   },
   "decisions": [],
-  "analysis": [],
-  "evidence": [],
+  "analysis": [
+    {
+      "id": "A1",
+      "axis": "components",
+      "summary": "3 separate CSS systems (ShellCss, Overview ScopeStyle+inline, EvidencePages PageCss) and 3 sequential PageCss blocks redefining 40+ classes (F-22-01..06)"
+    },
+    {
+      "id": "A2",
+      "axis": "layout",
+      "summary": "page padding 2 values (40/44/48 vs 32); card padding 16 (canonical 18); row height 2 (44/52); label size >=5 (9..20px); control height 5 (24/26/28/32/38) — F-22-07..10"
+    },
+    {
+      "id": "A3",
+      "axis": "tokens",
+      "summary": "15 literal font sizes (scale defines 6); radius literals 4/5/6/8/10/50% (tokens unused); 3 hairline grays; 2 shadows + 2 blacks — F-22-11..14"
+    },
+    {
+      "id": "A4",
+      "axis": "states",
+      "summary": "hover missing on page controls (only shell action); focus unified (1 grouped rule); disabled 3 mechanisms; empty/error 4 paths — F-22-15..16"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "capture",
+      "path": "docs/assets/runs/22-ui-consistency-audit/",
+      "files": "1440-{overview,models,routing,activity,engine,settings}.png + 390-{...}.png (12 PNGs)"
+    },
+    {
+      "kind": "measure",
+      "path": "/tmp/measure.json",
+      "note": "computed styles per tab (1440/390) + rendered-DOM token sweep + CSSOM (43 rules)"
+    },
+    {
+      "kind": "report",
+      "path": "docs/AUDIT-2026-11-29-ui-consistency.md"
+    },
+    {
+      "kind": "summary",
+      "path": "runs/22-ui-consistency-audit/findings.md"
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
@@ -169,7 +267,7 @@
   "notes": [
     "Scaffolded 2026-11-29 on Erik's report that the tabs do not reuse the same components, layout and styling. Audit-only run: fixes become separate runs from the prioritised list."
   ],
-  "nextAction": "S2A — inventory and measure the five tabs plus the settings sheet",
+  "nextAction": "S6 — verification/review: lead + independent ui-reviewer open the running instance and the 12 screenshots; each finding's fix becomes its own run (top-10 §4). No source was changed (audit-only).",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-X-0",
     "card": "SXO-0"
