@@ -191,7 +191,15 @@
       "value": "ver20 live pairs on 52286/CDP 9360 with captures under docs/assets/runs/20-refresh-keeps-draft/verify/ (editor-open-before/after, and the editor-closed pair), plus the live-unmount addendum in d70b23e."
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "reviewer": "pending",
+      "scope": "code + live pairs + gates",
+      "verdict": "pending",
+      "date": "2026-11-29",
+      "commit": "aa1cd64"
+    }
+  ],
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [
