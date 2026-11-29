@@ -330,7 +330,7 @@
     }
   },
   "owner": "lead",
-  "reviewer": null,
+  "reviewer": "run17-reviewer — APPROVE 2026-11-29",
   "template": "bug + UI",
   "runLabel": "17 — 17-a11y-pass",
   "started": "started 2026-11-29 — Ready",
