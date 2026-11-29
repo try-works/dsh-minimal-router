@@ -135,12 +135,13 @@ test("scene: Escape closes the open editor", async () => {
   })))
 })
 
-test("scene: closing the editor returns focus to the chip that opened it", async () => {
+test("scene: an outside click closes the editor", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
-    s.fireDocument("keydown", { key: "Escape" })
+    s.expect(Locator.attr("aria-label", "Close editor")).toExist()
+    s.fireCustomEvent("router:close-editor", { detail: null })
     s.resolve(HtmlCommand.Focus, { found: true })
-    s.expect(Locator.attr("aria-label", "Edit floorTps")).toExist()
+    s.expect(Locator.attr("aria-label", "Close editor")).toBeAbsent()
   })))
 })

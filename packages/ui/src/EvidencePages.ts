@@ -123,11 +123,11 @@ const PageCss = `
 
 /* Activity */
 .router-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.router-chip { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; color: var(--body); background: var(--bg); border: 1px solid var(--hairline); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
+.router-chip { display: inline-flex; align-items: center; min-height: 24px; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; letter-spacing: 0.04em; color: var(--body); background: var(--bg); border: 1px solid var(--hairline); border-radius: 4px; padding: 4px 10px; cursor: pointer; }
 .router-chip[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: var(--bg); }
 .router-filter-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
 .router-filter-count { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); }
-.router-export { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--hairline); border-radius: 4px; padding: 4px 10px; }
+.router-export { min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); background: var(--bg); border: 1px solid var(--hairline); border-radius: 4px; padding: 4px 10px; }
 .router-activity-head { display: flex; align-items: center; height: 30px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
 .router-activity-row { display: flex; align-items: center; min-height: 50px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
 .router-activity-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
@@ -149,7 +149,7 @@ const PageCss = `
 .router-pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .router-pager-text { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--muted); }
 .router-pager-buttons { display: inline-flex; align-items: center; gap: 12px; }
-.router-pager-button { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--body); background: transparent; border: 0; cursor: pointer; padding: 0; }
+.router-pager-button { min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: var(--body); background: transparent; border: 0; cursor: pointer; padding: 0; }
 .router-pager-button:disabled { color: var(--placeholder); cursor: default; }
 .router-empty-row { font-family: ${INTER}; font-size: 11px; line-height: 16px; color: var(--muted); padding: 16px 10px; }
 

@@ -350,7 +350,12 @@ export const Overview = OverviewDef.make({
     model.editor !== null &&
       HtmlSubscription.onDocument("keydown", ({ key }) =>
         key === "Escape" ? OverviewMessage.CloseEditor() : undefined
-      )
+      ),
+    // The shell owns the pointer, so an outside click reaches the page as a
+    // custom event instead of a document listener with a target (Run 17,
+    // R-17-04): the shell dispatches it when a click lands outside the editor.
+    model.editor !== null &&
+      HtmlSubscription.onCustomEvent("router:close-editor", () => OverviewMessage.CloseEditor())
   ],
   update: {
     CommittedScope: ($, { scope }) =>
@@ -460,6 +465,7 @@ export const Overview = OverviewDef.make({
     ? null
     : h.div
             .class("router-editor-popover")
+            .attr("data-router-editor", "")
             .style({
               display: "flex",
               flexDirection: "column",
@@ -512,6 +518,12 @@ export const Overview = OverviewDef.make({
                       fontSize: "14px",
                       lineHeight: "14px",
                       cursor: "pointer",
+                      // 24x24 minimum target (Run 17, R-17-02)
+                      minWidth: "24px",
+                      minHeight: "24px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                       padding: "0 2px"
                     })
                     .attr("type", "button")
@@ -565,7 +577,8 @@ export const Overview = OverviewDef.make({
                           .attr("max", "100")
                           .attr("aria-label", "Edit floorTps")
                           .value(floorSliderValue(model.editor.draft, model.policy.floorTps))
-                          .style({ flex: "1 1 auto", accentColor: "var(--ink)" })
+                          // 24px minimum target height (Run 17, R-17-02)
+                          .style({ flex: "1 1 auto", minHeight: "24px", accentColor: "var(--ink)" })
                           .on("input", ({ value }) => OverviewMessage.SetDraft({ value: String(value ?? "0") })),
                         h.span.style({
                           fontFamily: "var(--font-mono)",
@@ -754,13 +767,17 @@ export const Overview = OverviewDef.make({
                 )
             }
             const chipRef = EditorChips[fragment.key as keyof typeof EditorChips]
-            const chip = h.button
+            // The ref is applied straight to the element builder: a ref attached
+            // after .children() does not resolve, and the focus command then
+            // reports found: false and silently does nothing (Run 17, R-17-04).
+            const chipBase = chipRef === undefined ? h.button : h.button.ref(chipRef)
+            const chip = chipBase
               .class("router-chip")
               .attr("type", "button")
               .attr("aria-label", "Edit " + fragment.key)
               .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" })
               .on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }))
-            return (chipRef === undefined ? chip : chip.ref(chipRef))
+            return chip
               .children(
                 fragment.text,
                 h.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾")

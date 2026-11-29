@@ -168,7 +168,9 @@ const ShellCss = `
 [data-router-shell] .router-button:focus-visible,
 [data-router-shell] .router-pager button:focus-visible,
 [data-router-shell] .router-pager a:focus-visible,
-[data-router-shell] .router-segment-button:focus-visible,
+[data-router-shell] .router-export:focus-visible,
+[data-router-shell] .router-input:focus-visible,
+[data-router-shell] .router-model-button:focus-visible,
 [data-router-shell] .router-editor-popover button:focus-visible,
 [data-router-shell] .router-editor-popover input[type="range"]:focus-visible {
   outline: 2px solid var(--ink);
@@ -526,6 +528,18 @@ export const RouterPage = () => {
     if (!uiPopoverRegistered) {
       if (target.closest("[data-router-settings-panel]") === null && target.closest("[data-router-settings-toggle]") === null) {
         setSettingsOpen(false)
+      }
+    }
+    // A click outside the chip editor closes it (Run 17, R-17-04). The editor's
+    // state lives in the Effect UI page, so the shell signals it by event.
+    if (target.closest("[data-router-editor]") === null && target.closest(".router-chip") === null) {
+      // onCustomEvent listens on the document, so the event must be dispatched
+      // there rather than on the window.
+      const scope = globalThis as { document?: { dispatchEvent?: (event: unknown) => boolean }; CustomEvent?: new (type: string) => unknown }
+      const CustomEventCtor = scope.CustomEvent
+      const doc = scope.document
+      if (typeof doc?.dispatchEvent === "function" && CustomEventCtor !== undefined) {
+        doc.dispatchEvent(new CustomEventCtor("router:close-editor"))
       }
     }
     if (target.closest("[data-router-retry]") !== null) {
