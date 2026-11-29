@@ -250,6 +250,18 @@
       ],
       "decidedBy": "run23-implementer (within Erik's option A ruling)",
       "decidedAt": "2026-11-29"
+    },
+    {
+      "id": "DEC-23-03",
+      "decision": "Scope cut: R-23-05 (label-only migration) is retired as not-applicable rather than delivered, because this build has no persisted policy store and the config seed is dropped before runtime creation.",
+      "rationale": "Established during verification: with no input path a legacy label cannot reach the runtime, so the migration code was unreachable and its earlier evidence depended on a config path the repair removed. resolveMainModel stays as a tested pure helper documenting the contract.",
+      "alternatives": [
+        "keep unreachable wiring and claim coverage",
+        "introduce a persisted store just to exercise migration"
+      ],
+      "decidedBy": "pending Erik",
+      "decidedAt": null,
+      "consequence": "R-23-05 is uncovered; the fail-closed null path is tested under R-23-02; the requirement re-opens if a persisted store or legacy seed is introduced."
     }
   ],
   "analysis": [
@@ -337,7 +349,8 @@
     }
   ],
   "notes": [
-    "Scaffolded 2026-11-29 after Erik chose option A. Audit and fix runs 20/21/22 are in flight; this run touches the same small file set as run 20 (tab/Overview wiring) only where props change, so coordinate before touching packages/ui/src/Overview.ts."
+    "Scaffolded 2026-11-29 after Erik chose option A. Audit and fix runs 20/21/22 are in flight; this run touches the same small file set as run 20 (tab/Overview wiring) only where props change, so coordinate before touching packages/ui/src/Overview.ts.",
+    "Rev23 confirmed the approval stands after the repair, including that noModelPolicy is in the committed bundle with zero occurrences of fixturePolicy or the deepseek names, and that 'uncovered / not applicable' is the honest status for R-23-05."
   ],
   "nextAction": "S7 — reviewer independent of ver23, Paper mirroring, then Erik's approval",
   "links": {
@@ -345,7 +358,7 @@
     "card": "TBV-0"
   },
   "checkpoints": [],
-  "agentsReconciled": false,
+  "agentsReconciled": true,
   "paperSync": {
     "status": "synced",
     "nodes": 24,
