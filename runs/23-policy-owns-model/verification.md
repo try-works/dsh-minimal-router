@@ -259,3 +259,142 @@ v4-pro, the null-policy "no select" row, and all four gates (308/308).
 5. **[Low]** Boot migration is enumeration-timing dependent (`poll:false` never
    migrates) and its warning is invisible in the live host log; the ambiguous/
    unknown case is only visible as a blank field (finding 1).
+
+---
+
+## 12. Re-verification at b72b86f (repair round)
+
+Verifier: ver23 (same independent subagent). Date 2026-11-29.
+Commit: b72b86f — "render 'no model selected' for null mainModel, drop the
+config seed, fill run state". Repair scope in the diff: `packages/ui/src/Overview.ts`,
+`packages/ui/src/Overview.scene.test.ts`, `packages/plugin/lib/index.js`,
+`packages/plugin/lib/index.test.js`, the rebuilt `packages/plugin/client/index.js`
+and `runs/23-policy-owns-model/run.json`. `route-application.js`, `routing.js`,
+`host.js`, `policy-api.ts` and `domain/src/routing.ts` are untouched
+(`git diff --name-only 6d00498..HEAD`).
+
+### 12.1 Gates on the repair commit
+
+    tsc -p tsconfig.json         exit 0
+    tsc -p tsconfig.test.json    exit 0
+    node scripts/build-client.mjs exit 0 (rewrote client/index.js; git status unchanged — committed bundle matches source)
+    node --experimental-strip-types --test <31 files>   310 tests, 310 pass, exit 0
+    node scripts/run-state.mjs runs/23-policy-owns-model/run.json   exit 0, "valid"
+
+Run-state is now genuinely filled, not a green empty file: status `in_progress`,
+S1/S2A/S2B/S3/S4/S5 `done 1/1`, S6 `in_progress 0/2` (S6-01 repair, S6-02
+re-verify), S7 `pending 0/1`, and it prints `next S6: S6-01` / `next S7: S7-01`.
+
+### 12.2 R-23-02 null case — PASS (the previous failure is gone)
+
+Fresh instance (`rm -rf /tmp/r23v`, `DSH_ROUTER_DATA_DIR=/tmp/r23v`, OMLX_*
+unset, `--profile router-test --no-open --port 52288`), policy fresh
+`mainModel:null, rev 1`, live Overview at 1440 (Chrome CDP):
+
+    sentence row innerText:  "Main model is \nMain model\nno model selected\n▾\n."
+    ui-select-value text:    "no model selected"
+    chip computed color:     rgb(180, 35, 24)      (= --danger #B42318)
+    chip computed border:    1px rgb(180, 35, 24)  (--stroke is #DFDFDD)
+    body.innerText includes "no model selected": true
+
+What I SEE in `evidence/overview-main-model-null-repaired-1440.png`: the sentence
+reads "Main model is [no model selected ▾]." with the chip outlined and lettered
+in red — readable, and visually distinct from the neutral stroke chips beside it.
+The blank pill from 6d00498 is gone.
+
+Normal case (POST `mainModel {provider:"deepseek-official", model:"deepseek-flash",
+label:"DeepSeek-V4.1-Flash"}` → 200, rev 2, identical GET), reloaded page:
+
+    ui-select-value text:    "DeepSeek-V4.1-Flash"   (rendered lowercased by the chip's text-transform)
+    chip computed border:    1px rgb(223, 223, 221)  (= --stroke, danger state cleared)
+    body has fallback:       false
+
+Capture `evidence/overview-main-model-label-1440.png` shows "Main model is
+deepseek-v4.1-flash." — the label is still what the sentence renders. (The
+lowercasing is the pre-existing chip style, not a regression.)
+
+### 12.3 F-23-01 config seed — PASS (dropped, not merely warned)
+
+Code: `packages/plugin/lib/index.js:41-47` strips `mainModel` from
+`config.policy` *before* `createRouterRuntime` (`{...config.policy, mainModel:
+undefined}`) and appends `"policy.mainModel"` to the one-shot stale-key warning.
+Transport fields still seed.
+
+Live boot carrying the key: `--patch` with
+`remoteProvider: deepseek-official`, `remoteModel: deepseek-v4-pro`,
+`policy: {…, mainModel:{provider:"deepseek-official", model:"deepseek-v4-pro",
+label:"Legacy Pin"}}`. `--dump-config` confirms all of it was composed into the
+router entry, yet the running policy is:
+
+    {"subagentScope":"localAndRemote","mainScope":"remoteOnly","floorTps":30,
+     "mainModel":null,"advisoryModel":null,"rev":1}
+
+i.e. `mainModel` was dropped (not seeded, no legacy migration from config) while
+`floorTps: 30` still seeded. Warning count, independent harness (apply() with a
+capturing `ctx.logger`, not the repo test):
+
+    seededPolicy: {floorTps:30, mainModel:null, rev:1}
+    warningsWithSeed: 1
+    warningText: "router: config names model identity (remoteProvider, remoteModel,
+                  policy.mainModel); these keys are ignored because the policy owns the main model"
+    warningsWithoutSeed: 0
+
+The live host still does not print `logger.warn` lines to stdout (same host
+logging behaviour noted in round 1), so "logged once" is proven at the runtime
+boundary and by the unit test, not in the boot log.
+
+### 12.4 Honesty of the record — PASS
+
+`runs/23-policy-owns-model/run.json` now:
+- `status: "in_progress"`, `paper.t1Column: "in_progress"`, stages filled as above;
+- `evidence` (previously `[]`) is non-empty and **labels the scripted proof as
+  scripted**: "Harness decision (scripted session, /tmp/router-r23-livecheck.mjs):
+  … This is a simulation, not a routed session — the real routed row above is the
+  authoritative proof";
+- cites my real row: "requestId
+  session-49b3ff96-798a-4d4f-b83e-2eccfa8a81f0:2, at 2026-11-29T10:54:05.660Z,
+  provider deepseek-official, selectedModel deepseek-flash, applied true, gate
+  scope — a session on deepseek-v4-pro was stepped to the policy's deepseek-flash";
+- R-23-05 is `partial` with the reason "unambiguous resolves; unknown stays null"
+  and follow-up F-23-02 for the poll-dependent migration — that matches what was
+  measured, so partial is justified (unknown labels do not get a literal field
+  error, and migration is enumeration-timing dependent);
+- stageAudits records the round-1 "changes-requested" verdict at 6d00498;
+- F-23-01 and F-23-02 are filed.
+
+### 12.5 R-23-04 on the repair commit (unchanged, reproducibility caveat)
+
+The repair does not touch the mapper or the decision engine (diff names above), so
+the real routed row cited in run.json and §6 still describes this code. Caveat
+worth recording: that row's policy was seeded through `config.policy.mainModel`,
+the path the repair now drops, and the web instance exposes no HTTP surface that
+triggers an agent step (the headless host has no policy API and no usable LLM
+credential), so a *new* routed row cannot be reproduced on this commit without a
+working provider. The evidence is the unchanged code plus the pre-repair real row.
+
+### 12.6 Verdict
+
+**VERIFIED** — the repair closes the round-1 failure: with `mainModel` null the
+sentence reads "no model selected" in the danger colour; the normal case still
+shows the label; `config.policy.mainModel` is dropped before runtime creation and
+the stale-key warning is issued once; the record is honest about the scripted
+proof and cites the real routed row; gates are 310/310 with a genuinely filled
+run state. R-23-05 stays partial honestly.
+
+### 12.7 Findings (repair round)
+
+1. **[Low]** `run.json` R-23-01 `tests[]` does not cite the new
+   `index.test.js` "config.policy.mainModel is dropped, not seeded" test, although
+   the acceptance says the config case is covered by a test. Traceability only.
+2. **[Low]** The stale-key warning is issued once at the runtime boundary but is
+   not visible in the live host output (`logger.warn` is not surfaced by
+   `dsh web` at default logging), so an operator cannot see that an ignored model
+   key was present.
+3. **[Low]** `agents[]` is still empty in `run.json` and `paperSync.status` is
+   still `pending`; the workflow expects the agent roster on R8 before Review.
+4. **[Low]** The model label is rendered lowercased (`deepseek-v4.1-flash`) by the
+   chip's `text-transform`, so the label's casing is not preserved on screen —
+   pre-existing style, not a repair regression.
+5. **[Low]** Route-proof reproducibility: the only real routed row predates the
+   dropped config seed and cannot be regenerated on this commit without a working
+   provider credential (see §12.5).
