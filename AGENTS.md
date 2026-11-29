@@ -12,28 +12,22 @@ design; packages are still empty; the plugin name is a working name.
 
 Read, in order:
 
-1. README.md — short orientation.
-2. docs/STORY-UX.md — the sentence, fragments, editing states, agent contract,
-   tests.
-3. docs/ARCHITECTURE.md — stack table, packages, policy flow, agent surface,
-   risks, milestones.
-4. docs/VENDORING.md — pinned artifacts, commands, caveats.
-5. docs/DSH-UI.md — the page inside DSH: sidebar entry, main page, settings
-   section, slot contract and interaction rules.
-6. .agents/skills/architecture-blueprint/SKILL.md — how to maintain the
-   architecture blueprint in Paper (never in Markdown).
-7. docs/WORKFLOW.md — the approved Paper-core run workflow: task gates, seven
-   stages, R1–R8 run pages, review/repair loops, UI/architecture sync.
-8. docs/AGENT-BRIDGE.md — how DSH subagents and shared tasks appear on R8.
+| Read | For |
+|---|---|
+| README.md | short orientation |
+| docs/STORY-UX.md | the sentence, fragments, editing states, agent contract, tests |
+| docs/ARCHITECTURE.md | stack table, packages, policy flow, agent surface, risks, milestones |
+| docs/VENDORING.md | pinned artifacts, commands, caveats |
+| docs/DSH-UI.md | the page inside DSH: sidebar entry, main page, settings section, slot contract and interaction rules |
+| .agents/skills/architecture-blueprint/SKILL.md | how to maintain the architecture blueprint in Paper (never in Markdown) |
+| docs/WORKFLOW.md | the approved Paper-core run workflow: task gates, seven stages, R1–R8 run pages, review/repair loops, UI/architecture sync |
+| docs/AGENT-BRIDGE.md | how DSH subagents and shared tasks appear on R8 |
 
 ## Stack
 
-Vendored under vendor/ with SHA-256 pins and a reproducible script:
-
-- effect@4.1.6
-- @effect/ui + @effect/ui-kit + @effect/ui-devtools snapshot fb618d4
-- @alchemy.run/domain@2.0.0-beta.87
-- @ui-sdk/core + @ui-sdk/web@0.1.0-beta.17
+Vendored under vendor/ with SHA-256 pins and a reproducible script: effect,
+@effect/ui + @effect/ui-kit + @effect/ui-devtools, @alchemy.run/domain,
+@ui-sdk/core + @ui-sdk/web. Versions, sources and hashes: `vendor/VENDOR.json`.
 
 alchemy@2.0.0-beta.87 is an npm peer, not vendored. oMLX 0.8.3 admin API is the
 telemetry source. DSH client is React 18; Effect UI mounts into a DOM container;
@@ -48,12 +42,12 @@ Commands:
 
 ## Packages (empty, to build)
 
-    packages/domain/   Policy aggregate/commands/events/rejections, story
-                       projection, ceiling function, ledger schema, oMLX client
-    packages/ui/       Effect UI Story UX, then Models/Routing/Activity/Settings
-    packages/plugin/   cordis host (pre-step model selection, tools, policy API,
-                       ledger writer, oMLX polling) and DSH slot client
-    packages/deploy/   optional Alchemy stack
+| Package | Contents |
+|---|---|
+| packages/domain/ | Policy aggregate/commands/events/rejections, story projection, ceiling function, ledger schema, oMLX client |
+| packages/ui/ | Effect UI Story UX, then Models/Routing/Activity/Settings |
+| packages/plugin/ | cordis host (pre-step model selection, tools, policy API, ledger writer, oMLX polling) and DSH slot client |
+| packages/deploy/ | optional Alchemy stack |
 
 Decision order: scope -> residency -> headroom -> floor -> fallback. The policy
 is the only writable object; agents use typed tools/commands, never edit the
@@ -63,17 +57,12 @@ sentence.
 
 Installed in DSH, loaded through the skill catalog:
 
-- dsh-alchemy-domain — policy domain, commands/events, Story tests, hosting.
-  Start with alchemy-domain-overview; modeling for the Policy aggregate;
-  testing for given/when/then.
-- dsh-effect-ui — the UI. Start with effect-ui-overview or effect-ui-handbook;
-  effect-ui-story-scene is P1 and required; effect-ui-kit has all 48 kit modules.
-- dsh-ui-sdk — chips/editors and agent-ready controls. Start with
-  ui-sdk-overview; ui-sdk-components has all 55 components; ui-sdk-agents covers
-  agent key/permissions.
-- dsh-effect-ts — runtime, services, Schema, errors, observability, platform.
-  Start with effect-ts; effect-api for exact signatures; effect-observability is
-  P1 required.
+| Plugin | For | Start → then |
+|---|---|---|
+| dsh-alchemy-domain | policy domain, commands/events, Story tests, hosting | alchemy-domain-overview; modeling for the Policy aggregate, testing for given/when/then |
+| dsh-effect-ui | the UI | effect-ui-overview or effect-ui-handbook; effect-ui-story-scene is P1 and required, effect-ui-kit has all 48 kit modules |
+| dsh-ui-sdk | chips/editors and agent-ready controls | ui-sdk-overview; ui-sdk-components has all 55 components, ui-sdk-agents covers agent key/permissions |
+| dsh-effect-ts | runtime, services, Schema, errors, observability, platform | effect-ts; effect-api for exact signatures, effect-observability is P1 required |
 
 Do not read whole reference trees. Load the overview, then one task skill, then
 only the referenced pages.
@@ -186,11 +175,17 @@ setup pages are **Process 01–04** (archived reference, not runs).
   when its run page exists. A rejected run reopens the same card as the next run.
   Runs are global `NN-slug` from `01` and each gets its own Paper page
   `Run NN — NN-slug` with R1–R8.
-- **Gates:** T5 intent → Ready (run page from p-A-0, acceptance, template, links,
-  card on T1) → In progress (owner, analysis, baseline) → Review (S1, S2A,
-  S2B, S3–S6, brief, reviewer ≠ author) → Done (S7, approved review, sync verified,
-  closeout, R8 reconciled). Blocked is a tag. S1/S2A/S2B/S3–S7 are scaffolded,
-  filled continuously, and
+- **Gates:**
+
+  | Gate | Needs |
+  |---|---|
+  | T5 intent | — |
+  | Ready | run page from p-A-0, acceptance, template, links, card on T1 |
+  | In progress | owner, analysis, baseline |
+  | Review | S1, S2A, S2B, S3–S6, brief, reviewer ≠ author |
+  | Done | S7, approved review, sync verified, closeout, R8 reconciled |
+
+  Blocked is a tag. S1/S2A/S2B/S3–S7 are scaffolded, filled continuously, and
   never empty at Done. A T1 card without a run page/link is invalid.
 - **Stages:** S1 requirements/acceptance · S2A analysis (R1a) · S2B plan
   (R1b) · S3 implementation · S4 evidence/sync · S5 summary/decisions · S6
@@ -241,9 +236,8 @@ setup pages are **Process 01–04** (archived reference, not runs).
   run start and closeout. Freeze accepted captures; no silent edits after Done.
 
 P0 corrections are in force: gate 3 is **Definition of Reviewable** (not Done);
-an intent without a run page stays on T5; a T1 card is invalid without its run
-page; T-002 is now In progress with Run 01 (01-m0-mount-spike); DoR/DoD
-waivers must be written.
+T-002 is now In progress with Run 01 (01-m0-mount-spike); DoR/DoD waivers must be
+written.
 
 ## Architecture blueprint
 
