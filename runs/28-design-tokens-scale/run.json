@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-29T19:12:00.000Z",
+  "updated": "2026-11-29T19:12:02.708Z",
   "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -55,7 +55,7 @@
         "tokens.test.ts: tokens.ts names the six canonical type steps"
       ],
       "reviews": [
-        "pending"
+        "ver28 pass-with-findings (F-1 open)"
       ],
       "plan": {
         "red": [
@@ -83,7 +83,7 @@
         "pending — S2B"
       ],
       "reviews": [
-        "pending"
+        "ver28 pass-with-findings (F-2 open)"
       ],
       "plan": {
         "red": [
@@ -98,7 +98,7 @@
     {
       "id": "R-28-03",
       "text": "One hairline and border palette",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "one hairline value replaces the three greys 1-2 RGB steps apart (F-22-13)",
         "the card-title role is one size across tabs (F-22-10)"
@@ -110,7 +110,7 @@
         "pending — S2B"
       ],
       "reviews": [
-        "pending"
+        "ver28 pass-with-findings (F-3/F-4)"
       ],
       "plan": {
         "red": [
@@ -337,10 +337,35 @@
       "id": "F-28-01",
       "severity": "low",
       "text": "Mono-uppercase labels carry two tracking values (0.04em and 0.06em) while canonical specifies 0.06em. Recorded as a known delta; changing tracking reflows mono tables and deserves its own run."
+    },
+    {
+      "id": "F-28-02",
+      "severity": "medium",
+      "text": "packages/plugin/client/index.ts (the DSH Settings Router section, 474 lines) still carries 13 raw font sizes (11/12/13/15), 5 raw radii (6px/50%/999px) and 3 raw line-heights. 'Router defaults' is still 15/22 where DEC-28-06 collapsed it elsewhere, and neither the four-source guard nor the five-tab table covers it."
+    },
+    {
+      "id": "F-28-03",
+      "severity": "low",
+      "text": "The settings panel's popover never gets --radius-popover: the bridge emits classname= rather than class= on ui-popover-content, so .router-shell-settings never applies and the live panel computes the vendor 0px."
+    },
+    {
+      "id": "F-28-04",
+      "severity": "low",
+      "text": "Overview LIVE and floor labels set 10px with no line-height, inheriting the host 1.5 (15px) instead of --type-mono-meta-line 13px; and the responsive .router-statement 17px rule is dead because the inline 19px wins at 390, so P3's documented 17/24 exception never renders."
+    },
+    {
+      "id": "F-28-05",
+      "severity": "low",
+      "text": "The P4 bundle companion guard was not implemented: bundle-literal.test.mjs still checks only rail width, so the token presence and forbidden-hex assertions were verified by hand (bundle-check.json) rather than gated."
+    },
+    {
+      "id": "F-28-06",
+      "severity": "low",
+      "text": "Tracking inventory is four declarations, not three: the canonical sentence -0.012em and an editor caption inline 0.08em (Overview.ts:587, pre-existing) sit outside DEC-28-07's list."
     }
   ],
   "notes": [],
-  "nextAction": "S6 verified with findings (F-1..F-5 recorded in verification.md); S7 review next",
+  "nextAction": "S3 repair — F-28-02..05, then re-verification",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
     "card": "VGX-0"
@@ -356,33 +381,416 @@
   "verification": {
     "report": "runs/28-design-tokens-scale/verification.md",
     "verifier": "ver28",
-    "verdict": "verified-with-findings",
+    "verdict": "pass-with-findings",
     "date": "2026-11-30",
     "at": "2026-11-29T19:12:00.000Z",
-    "commit": "961c134",
+    "commit": "42ca3ea",
     "environment": "fresh dsh --profile router-test --no-open --port 52346; DSH_ROUTER_DATA_DIR=/tmp/r28v (rm -rf'd first); OMLX_* unset; CDP 9412 headless Chrome; DevTools 4774 --dispatch; localStorage.routerDevtools=1; 6 seeded ledger rows with the host schema; a second empty-ledger instance on 52347 for the empty title; verify-ui on its own instance (port 52348, CDP 9413).",
     "measurements": {
-      "1440": {
-        "Overview": { "fontSizes": ["9", "10", "10.5", "12", "13", "14", "19"], "lineHeights": ["9", "13", "14", "15", "16", "18", "20", "24"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.52px (0.04em)", "-0.228px (-0.012em)"], "radii": ["4px", "6px", "50%"] },
-        "Models": { "fontSizes": ["9", "10", "10.5", "12", "12.5", "13", "14", "17", "18"], "lineHeights": ["12", "13", "14", "16", "18", "20", "22"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.42px (0.04em)"], "radii": ["6px", "50%"] },
-        "Routing": { "fontSizes": ["9", "9.5", "10", "10.5", "12", "12.5", "13", "14", "20", "22"], "lineHeights": ["12", "13", "14", "16", "18", "20", "24", "25"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.38px (0.04em)"], "radii": ["6px", "8px", "50%"] },
-        "Activity": { "fontSizes": ["9", "9.5", "10", "10.5", "12", "12.5", "13", "14", "18"], "lineHeights": ["12", "13", "14", "16", "18", "20", "22"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.38px (0.04em)", "0.54px", "0.57px (0.06em)"], "radii": ["4px", "6px", "50%"] },
-        "Engine": { "fontSizes": ["9", "9.5", "10", "12", "13", "14", "20"], "lineHeights": ["12", "13", "16", "18", "20", "24"], "fontWeights": ["400", "500"], "letterSpacings": ["0"], "radii": ["6px", "8px", "50%"] }
-      },
       "390": {
-        "Overview": { "fontSizes": ["9", "10", "10.5", "12", "13", "14", "19"], "lineHeights": ["9", "13", "14", "15", "16", "18", "20", "24"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.52px (0.04em)", "-0.228px (-0.012em)"], "radii": ["4px", "6px", "50%"] },
-        "Models": { "fontSizes": ["9", "9.5", "10", "10.5", "12", "12.5", "13", "17", "18"], "lineHeights": ["12", "13", "14", "16", "18", "20", "22"], "fontWeights": ["400", "500"], "letterSpacings": ["0"], "radii": ["6px", "50%"] },
-        "Routing": { "fontSizes": ["9", "9.5", "10", "12", "13", "18", "20", "22"], "lineHeights": ["12", "13", "16", "18", "20", "22", "24", "25"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.38px (0.04em)"], "radii": ["6px", "8px", "50%"] },
-        "Activity": { "fontSizes": ["9", "9.5", "10", "10.5", "12", "12.5", "13", "18"], "lineHeights": ["12", "13", "14", "16", "18", "20", "22"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.38px (0.04em)", "0.54px", "0.57px (0.06em)"], "radii": ["4px", "6px", "50%"] },
-        "Engine": { "fontSizes": ["9", "9.5", "10", "12", "13", "20"], "lineHeights": ["12", "13", "16", "18", "20", "24"], "fontWeights": ["400", "500"], "letterSpacings": ["0"], "radii": ["6px", "8px", "50%"] }
+        "Overview": {
+          "fontSizes": [
+            "9",
+            "10",
+            "10.5",
+            "12",
+            "13",
+            "14",
+            "19"
+          ],
+          "lineHeights": [
+            "9",
+            "13",
+            "14",
+            "15",
+            "16",
+            "18",
+            "20",
+            "24"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0",
+            "0.52px (0.04em)",
+            "-0.228px (-0.012em)"
+          ],
+          "radii": [
+            "4px",
+            "6px",
+            "50%"
+          ]
+        },
+        "Models": {
+          "fontSizes": [
+            "9",
+            "9.5",
+            "10",
+            "10.5",
+            "12",
+            "12.5",
+            "13",
+            "17",
+            "18"
+          ],
+          "lineHeights": [
+            "12",
+            "13",
+            "14",
+            "16",
+            "18",
+            "20",
+            "22"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0"
+          ],
+          "radii": [
+            "6px",
+            "50%"
+          ]
+        },
+        "Routing": {
+          "fontSizes": [
+            "9",
+            "9.5",
+            "10",
+            "12",
+            "13",
+            "18",
+            "20",
+            "22"
+          ],
+          "lineHeights": [
+            "12",
+            "13",
+            "16",
+            "18",
+            "20",
+            "22",
+            "24",
+            "25"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0",
+            "0.38px (0.04em)"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "50%"
+          ]
+        },
+        "Activity": {
+          "fontSizes": [
+            "9",
+            "9.5",
+            "10",
+            "10.5",
+            "12",
+            "12.5",
+            "13",
+            "18"
+          ],
+          "lineHeights": [
+            "12",
+            "13",
+            "14",
+            "16",
+            "18",
+            "20",
+            "22"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0",
+            "0.38px (0.04em)",
+            "0.54px",
+            "0.57px (0.06em)"
+          ],
+          "radii": [
+            "4px",
+            "6px",
+            "50%"
+          ]
+        },
+        "Engine": {
+          "fontSizes": [
+            "9",
+            "9.5",
+            "10",
+            "12",
+            "13",
+            "20"
+          ],
+          "lineHeights": [
+            "12",
+            "13",
+            "16",
+            "18",
+            "20",
+            "24"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "50%"
+          ]
+        }
+      },
+      "1440": {
+        "Overview": {
+          "fontSizes": [
+            "9",
+            "10",
+            "10.5",
+            "12",
+            "13",
+            "14",
+            "19"
+          ],
+          "lineHeights": [
+            "9",
+            "13",
+            "14",
+            "15",
+            "16",
+            "18",
+            "20",
+            "24"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0",
+            "0.52px (0.04em)",
+            "-0.228px (-0.012em)"
+          ],
+          "radii": [
+            "4px",
+            "6px",
+            "50%"
+          ]
+        },
+        "Models": {
+          "fontSizes": [
+            "9",
+            "10",
+            "10.5",
+            "12",
+            "12.5",
+            "13",
+            "14",
+            "17",
+            "18"
+          ],
+          "lineHeights": [
+            "12",
+            "13",
+            "14",
+            "16",
+            "18",
+            "20",
+            "22"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0",
+            "0.42px (0.04em)"
+          ],
+          "radii": [
+            "6px",
+            "50%"
+          ]
+        },
+        "Routing": {
+          "fontSizes": [
+            "9",
+            "9.5",
+            "10",
+            "10.5",
+            "12",
+            "12.5",
+            "13",
+            "14",
+            "20",
+            "22"
+          ],
+          "lineHeights": [
+            "12",
+            "13",
+            "14",
+            "16",
+            "18",
+            "20",
+            "24",
+            "25"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0",
+            "0.38px (0.04em)"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "50%"
+          ]
+        },
+        "Activity": {
+          "fontSizes": [
+            "9",
+            "9.5",
+            "10",
+            "10.5",
+            "12",
+            "12.5",
+            "13",
+            "14",
+            "18"
+          ],
+          "lineHeights": [
+            "12",
+            "13",
+            "14",
+            "16",
+            "18",
+            "20",
+            "22"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0",
+            "0.38px (0.04em)",
+            "0.54px",
+            "0.57px (0.06em)"
+          ],
+          "radii": [
+            "4px",
+            "6px",
+            "50%"
+          ]
+        },
+        "Engine": {
+          "fontSizes": [
+            "9",
+            "9.5",
+            "10",
+            "12",
+            "13",
+            "14",
+            "20"
+          ],
+          "lineHeights": [
+            "12",
+            "13",
+            "16",
+            "18",
+            "20",
+            "24"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "50%"
+          ]
+        }
       },
       "union": {
-        "fontSizes": ["9", "9.5", "10", "10.5", "12", "12.5", "13", "14", "17", "18", "19", "20", "22"],
-        "lineHeights": ["9", "12", "13", "14", "15", "16", "18", "20", "22", "24", "25"],
-        "fontWeights": ["400", "500", "600 (empty-title only)"],
-        "radii": ["4px", "6px", "8px", "50%", "10px (editor popover)", "12px declared only"],
-        "borderColors": ["rgb(17, 17, 17)", "rgb(180, 35, 24)", "rgb(223, 223, 221)", "rgb(234, 234, 234)", "rgb(240, 240, 240)", "rgba(0, 0, 0, 0)"],
-        "letterSpacings": ["0", "0.04em", "0.06em", "-0.012em (canonical sentence)", "0.08em (editor caption only)"]
+        "fontSizes": [
+          "9",
+          "9.5",
+          "10",
+          "10.5",
+          "12",
+          "12.5",
+          "13",
+          "14",
+          "17",
+          "18",
+          "19",
+          "20",
+          "22"
+        ],
+        "lineHeights": [
+          "9",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "18",
+          "20",
+          "22",
+          "24",
+          "25"
+        ],
+        "fontWeights": [
+          "400",
+          "500",
+          "600 (empty-title only)"
+        ],
+        "radii": [
+          "4px",
+          "6px",
+          "8px",
+          "50%",
+          "10px (editor popover)",
+          "12px declared only"
+        ],
+        "borderColors": [
+          "rgb(17, 17, 17)",
+          "rgb(180, 35, 24)",
+          "rgb(223, 223, 221)",
+          "rgb(234, 234, 234)",
+          "rgb(240, 240, 240)",
+          "rgba(0, 0, 0, 0)"
+        ],
+        "letterSpacings": [
+          "0",
+          "0.04em",
+          "0.06em",
+          "-0.012em (canonical sentence)",
+          "0.08em (editor caption only)"
+        ]
       },
       "assertions": {
         "fontSizesInClosedSet": "pass (no 8/8.5/11/11.5/15 at either viewport)",
@@ -472,7 +880,9 @@
       "devtoolsSession": "mx27d691-k1",
       "verifyUiReport": "docs/assets/runs/28-design-tokens-scale/verify-ui/report.json",
       "note": "Fresh dsh --profile router-test on port 52346 with DSH_ROUTER_DATA_DIR=/tmp/r28v and OMLX_* unset; six seeded ledger rows; localStorage.routerDevtools=1; computed-style table at 1440 and 390 on all five tabs; DevTools get_state/dispatch/wait/diff_state documented in runs/28-design-tokens-scale/verification.md."
-    }
+    },
+    "by": "ver28",
+    "note": "Fresh instance 52346, /tmp/r28v, six seeded rows, DevTools 4774, live flag. Computed-style table at 1440 and 390: all 13 distinct sizes are in the closed set (no 8/8.5/11/11.5/15), radii only 4/6/8/50% plus the 10px editor popover, no rgb(227,227,225)/rgb(240,240,238), row-line rgb(240,240,240), tracking 0/0.04em/0.06em plus the canonical sentence -0.012em. P3 element checks: scope chip 13/18, tab labels 13/18, close glyph 14/20, gate-source 12/16, empty-title 14/20/600. The disabled rule computes rgb(214,214,211) dashed when forced. DevTools session mx27d691-k1 with get_state -> dispatch -> wait -> diff_state. Gates: tsc 0/0, build byte-identical, 355/355, run-state valid, paper-sync 8 nodes."
   },
   "s2bPlan": {
     "tokenInventory": {
