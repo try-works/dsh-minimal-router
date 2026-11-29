@@ -86,10 +86,15 @@
   },
   "decisions": [
     {
-      "id": "DEC-20-OPEN",
-      "decision": "none yet — S2A must settle keep-mounted vs lift-the-draft vs defer-the-refresh with measurements",
-      "rationale": "three viable options; the tab signature and the page's props path decide which is cheap",
-      "alternatives": []
+      "id": "DEC-20-01",
+      "decision": "Keep the Overview tab mounted across a real payload change and deliver the new payload as props, so the page re-renders and the open editor survives (option a).",
+      "rationale": "Erik chose it directly on 2026-11-29 after the three options were recorded: it keeps one truth for the payload (props from the host) instead of duplicating the draft in the shell, and it removes the remount rather than working around it.",
+      "alternatives": [
+        "lift the draft into the shell and rehydrate it after a remount",
+        "defer the refresh while a draft is dirty and surface the deferral"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-11-29"
     }
   ],
   "analysis": [],
