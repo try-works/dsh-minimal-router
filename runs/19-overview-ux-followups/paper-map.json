@@ -1,0 +1,142 @@
+{
+  "run": "19-overview-ux-followups",
+  "page": "p-U-0",
+  "nodes": [
+    {
+      "node": "R0T-0",
+      "kind": "text",
+      "from": "started"
+    },
+    {
+      "node": "R0S-0",
+      "kind": "text",
+      "from": "updatedLabel"
+    },
+    {
+      "node": "R0N-0",
+      "kind": "run"
+    },
+    {
+      "node": "R0K-0",
+      "kind": "text",
+      "from": "task"
+    },
+    {
+      "node": "R0H-0",
+      "kind": "text",
+      "from": "owner"
+    },
+    {
+      "node": "R0E-0",
+      "kind": "reviewer"
+    },
+    {
+      "node": "R0C-0",
+      "kind": "text",
+      "from": "template"
+    },
+    {
+      "node": "R08-0",
+      "kind": "status"
+    },
+    {
+      "node": "R02-0",
+      "kind": "text",
+      "from": "goal"
+    },
+    {
+      "node": "QZZ-0",
+      "kind": "lines",
+      "from": "acceptance"
+    },
+    {
+      "node": "QZW-0",
+      "kind": "text",
+      "from": "nextAction"
+    },
+    {
+      "node": "QZT-0",
+      "kind": "text",
+      "from": "links"
+    },
+    {
+      "node": "QZO-0",
+      "kind": "stage",
+      "stage": "S1",
+      "label": "S1 Requirement"
+    },
+    {
+      "node": "QZN-0",
+      "kind": "stage",
+      "stage": "S2A",
+      "label": "S2 Analysis & impact"
+    },
+    {
+      "node": "QZM-0",
+      "kind": "stage",
+      "stage": "S3",
+      "label": "S3 Implementation"
+    },
+    {
+      "node": "QZL-0",
+      "kind": "stage",
+      "stage": "S4",
+      "label": "S4 Evidence & sync"
+    },
+    {
+      "node": "QZK-0",
+      "kind": "stage",
+      "stage": "S5",
+      "label": "S5 Summary & decisions"
+    },
+    {
+      "node": "QZJ-0",
+      "kind": "stage",
+      "stage": "S6",
+      "label": "S6 Verification"
+    },
+    {
+      "node": "QZI-0",
+      "kind": "stage",
+      "stage": "S7",
+      "label": "S7 Review & closeout"
+    },
+    {
+      "node": "QZH-0",
+      "kind": "flag",
+      "from": "agentsReconciled",
+      "label": "R8 agent rows reconciled"
+    },
+    {
+      "node": "R2B-0",
+      "kind": "checkpoint",
+      "key": "runStart",
+      "label": "run start"
+    },
+    {
+      "node": "R29-0",
+      "kind": "checkpoint",
+      "key": "beforeDelegation",
+      "label": "before delegation"
+    },
+    {
+      "node": "R27-0",
+      "kind": "checkpoint",
+      "key": "stageChange",
+      "label": "stage change"
+    },
+    {
+      "node": "R25-0",
+      "kind": "checkpoint",
+      "key": "review",
+      "label": "review"
+    },
+    {
+      "node": "R23-0",
+      "kind": "checkpoint",
+      "key": "closeout",
+      "label": "closeout"
+    }
+  ],
+  "note": "The identity strip above the table is decorative prose; the authoritative identity is the R1 table (mapped). Only mapped nodes are required to match run.json exactly."
+}

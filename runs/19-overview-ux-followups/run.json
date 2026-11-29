@@ -1,0 +1,369 @@
+{
+  "run": "19-overview-ux-followups",
+  "title": "Overview save-domain polish: conflict UX, clamped drafts, shared rules, mainModel validation and Refresh",
+  "version": 1,
+  "specVersion": 2,
+  "status": "ready",
+  "task": "T-023",
+  "paper": {
+    "pageId": "p-U-0",
+    "boards": {
+      "RT1": "QV0-0",
+      "RT2": "R16-0",
+      "RT3": "R2Y-0",
+      "RT4": "R40-0",
+      "RT5": "R51-0",
+      "RT6": "R63-0",
+      "RT8": "R80-0"
+    },
+    "t1Column": "ready"
+  },
+  "goal": "Close the five follow-ups that Run 18 recorded: a 409 leaves the sentence showing a newer policy under an open draft and reports the error at the page top, an injected draft disagrees with the clamped slider, the floor/scope rules are mirrored instead of shared, mainModel picks are unvalidated, and Refresh silently drops an open editor.",
+  "sourceFollowUps": [
+    "F-18-01",
+    "F-18-02",
+    "F-18-03",
+    "F-18-04",
+    "F-18-05 from run 18-overview-save-recovery"
+  ],
+  "acceptance": [
+    "A 409 keeps the open draft and tells the user in the editor (not only at the page top) that the policy moved, offering the reloaded value.",
+    "An injected out-of-range draft cannot disagree with the input: the draft is normalised or refused so the control and the text always agree.",
+    "The floor and scope rules exist once, in a browser-safe module, consumed by the Policy aggregate and the page.",
+    "A mainModel pick is validated before dispatch like every other field.",
+    "Refresh does not silently discard an open editor (the draft survives, or the user is warned before the remount).",
+    "Every fix carries a named test and a DevTools session record."
+  ],
+  "requirements": [
+    {
+      "id": "R-19-01",
+      "from": "F-18-01",
+      "text": "A 409 is reported in the editor and does not leave a newer sentence under an open draft",
+      "description": "Currently PolicySaveFailed with 409 loads the latest policy (the sentence visibly changes) while the popover keeps the old draft, and saveError renders at the page top. The editor should keep the draft, show the conflict inside the popover and offer the reloaded value.",
+      "acceptance": [
+        "409: the popover shows the conflict and offers the reloaded value",
+        "the user can accept the new value or keep editing"
+      ],
+      "tests": [
+        "Overview.test.ts: a 409 renders the conflict inside the editor"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "Story: 409 leaves no in-editor conflict"
+                ],
+                "green": [
+                  "conflict banner in the popover with the reloaded value"
+                ],
+                "refactor": [
+                  "single conflict branch"
+                ]
+              },
+              "verification": [
+                "Overview.test.ts: a 409 renders the conflict inside the editor"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-19-02",
+      "from": "F-18-02",
+      "text": "The draft and the control cannot disagree",
+      "description": "An injected draft such as 999 passes the message path today and the range input clamps to 100 while the text says 999 tps. Normalise the draft on entry (or refuse it) so the slider and the label always describe the same value.",
+      "acceptance": [
+        "an injected draft cannot produce a slider/label mismatch"
+      ],
+      "tests": [
+        "Overview.test.ts: SetDraft normalises out-of-range input"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "Story: draft 999 leaves slider 100 and label 999"
+                ],
+                "green": [
+                  "draft clamped on SetDraft"
+                ],
+                "refactor": [
+                  "shared clamp helper"
+                ]
+              },
+              "verification": [
+                "Overview.test.ts: SetDraft normalises out-of-range input"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-19-03",
+      "from": "F-18-03",
+      "text": "The floor and scope rules live in one browser-safe module",
+      "description": "draftError mirrors validFloor and the scope literals because Policy.aggregate.ts imports @alchemy.run/domain (a second Effect copy the bundle guard rejects). Extract the rules into a dependency-free module consumed by both sides.",
+      "acceptance": [
+        "one definition of the floor rule and the scope literals",
+        "the aggregate and the page import it",
+        "no second effect copy in the bundle"
+      ],
+      "tests": [
+        "packages/domain/src/policy-limits.test.ts",
+        "scripts/single-instance.test.mjs still green"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "no shared module"
+                ],
+                "green": [
+                  "policy-limits.ts imported by both"
+                ],
+                "refactor": [
+                  "delete the mirror"
+                ]
+              },
+              "verification": [
+                "policy-limits.test.ts"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-19-04",
+      "from": "F-18-04",
+      "text": "mainModel picks are validated before dispatch",
+      "description": "draftError returns null for unknown keys, so a mainModel pick goes straight to the API. Validate it against the model list the page already receives (props.models).",
+      "acceptance": [
+        "an unknown mainModel dispatches no command and shows a reason"
+      ],
+      "tests": [
+        "Overview.test.ts: an unknown mainModel is refused"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "Story: unknown model dispatches"
+                ],
+                "green": [
+                  "guard against props.models"
+                ],
+                "refactor": [
+                  "single key->validator map"
+                ]
+              },
+              "verification": [
+                "Overview.test.ts: an unknown mainModel is refused"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R-19-05",
+      "from": "F-18-05",
+      "text": "Refresh does not silently discard an open editor",
+      "description": "Because /api/router/overview stamps fetchedAt per read, a Refresh changes the signature and remounts the page, dropping the draft. Either keep the draft across the refresh or warn before it happens.",
+      "acceptance": [
+        "a Refresh with an open editor does not lose the draft silently"
+      ],
+      "tests": [
+        "tab-mounts.test.ts: a volatile-field-only change does not remount",
+        "or a Story proving the draft survives"
+      ],
+      "reviews": [
+        "pending"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending (Ready)"
+      ],
+      "phases": [
+        {
+          "id": "P1",
+          "tasks": [
+            {
+              "id": "T1",
+              "tdd": {
+                "red": [
+                  "planner test: fetchedAt change remounts"
+                ],
+                "green": [
+                  "signature ignores volatile clocks"
+                ],
+                "refactor": [
+                  "project rendered facts only"
+                ]
+              },
+              "verification": [
+                "tab-mounts.test.ts"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "R-19-01..05 recorded from the Run 18 follow-ups",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "R1a: read the conflict path, the range input, the domain rules import graph and the signature inputs",
+          "status": "pending"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "R1b: TDD plan per requirement",
+          "status": "pending"
+        }
+      ]
+    },
+    "S3": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Implement",
+          "status": "pending"
+        }
+      ]
+    },
+    "S4": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence + sync",
+          "status": "pending"
+        }
+      ]
+    },
+    "S5": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Summary/decisions",
+          "status": "pending"
+        }
+      ]
+    },
+    "S6": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Verification",
+          "status": "pending"
+        }
+      ]
+    },
+    "S7": {
+      "status": "pending",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Review + Erik approval",
+          "status": "pending"
+        }
+      ]
+    }
+  },
+  "owner": "lead",
+  "reviewer": null,
+  "template": "bug + UI",
+  "nextAction": "S2A — analyse the five surfaces; then S2B plan",
+  "links": "p-5-0 T1 · p-U-0 · runs/18-overview-save-recovery/run.json (F-18-01..05)",
+  "checkpoints": {
+    "runStart": true,
+    "beforeDelegation": false,
+    "stageChange": false,
+    "review": false,
+    "closeout": false
+  },
+  "agentsReconciled": false,
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stateMachineImpact": {
+    "none": true,
+    "reason": "client-side conflict/draft/validation polish; no canonical state, transition, guard or retry change (SM3/SM4 already updated by run 18)"
+  },
+  "paperSync": {
+    "map": "paper-map.json",
+    "snapshot": "paper-snapshot.json",
+    "rule": "run.json is the source of truth; Paper must match exactly"
+  },
+  "closeout": null,
+  "started": "started 2026-11-29 — Ready",
+  "updatedLabel": "updated 2026-11-29 — created from the Run 18 follow-ups"
+}
