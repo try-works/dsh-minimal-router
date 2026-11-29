@@ -1,0 +1,128 @@
+{
+  "liveCapturedLegacyBodies": {
+    "routing": {
+      "inputMainModel": "deepseek-v4-pro",
+      "head": {
+        "decoded": true,
+        "upgraded": {
+          "provider": "",
+          "model": "deepseek-v4-pro",
+          "label": "deepseek-v4-pro"
+        },
+        "viewMainModel": ""
+      },
+      "prefix": {
+        "decoded": false,
+        "name": "SchemaError",
+        "error": "Expected object | null |   at [\"evidence\"][\"policy\"][\"mainModel\"]",
+        "namesPath": true
+      }
+    },
+    "activity": {
+      "inputMainModel": "deepseek-v4-pro",
+      "head": {
+        "decoded": true,
+        "upgraded": {
+          "provider": "",
+          "model": "deepseek-v4-pro",
+          "label": "deepseek-v4-pro"
+        }
+      },
+      "prefix": {
+        "decoded": false,
+        "name": "SchemaError",
+        "error": "Expected object | null |   at [\"evidence\"][\"policy\"][\"mainModel\"]",
+        "namesPath": true
+      }
+    },
+    "engine": {
+      "inputMainModel": "deepseek-v4-pro",
+      "head": {
+        "decoded": true,
+        "upgraded": {
+          "provider": "",
+          "model": "deepseek-v4-pro",
+          "label": "deepseek-v4-pro"
+        }
+      },
+      "prefix": {
+        "decoded": false,
+        "name": "SchemaError",
+        "error": "Expected object | null |   at [\"evidence\"][\"policy\"][\"mainModel\"]",
+        "namesPath": true
+      }
+    }
+  },
+  "authorLegacyHostBodies": {
+    "routing": {
+      "inputMainModel": "deepseek-v4-pro",
+      "head": {
+        "decoded": true,
+        "upgraded": {
+          "provider": "",
+          "model": "deepseek-v4-pro",
+          "label": "deepseek-v4-pro"
+        }
+      },
+      "prefix": {
+        "decoded": false,
+        "name": "SchemaError",
+        "error": "Expected object | null |   at [\"evidence\"][\"policy\"][\"mainModel\"]"
+      }
+    },
+    "activity": {
+      "inputMainModel": "deepseek-v4-pro",
+      "head": {
+        "decoded": true,
+        "upgraded": {
+          "provider": "",
+          "model": "deepseek-v4-pro",
+          "label": "deepseek-v4-pro"
+        }
+      },
+      "prefix": {
+        "decoded": false,
+        "name": "SchemaError",
+        "error": "Expected object | null |   at [\"evidence\"][\"policy\"][\"mainModel\"]"
+      }
+    },
+    "engine": {
+      "inputMainModel": "deepseek-v4-pro",
+      "head": {
+        "decoded": true,
+        "upgraded": {
+          "provider": "",
+          "model": "deepseek-v4-pro",
+          "label": "deepseek-v4-pro"
+        }
+      },
+      "prefix": {
+        "decoded": false,
+        "name": "SchemaError",
+        "error": "Expected object | null |   at [\"evidence\"][\"policy\"][\"mainModel\"]"
+      }
+    }
+  },
+  "soleField": {
+    "withStructInsteadOfString": "pre-fix decoder accepts the same body"
+  },
+  "engineSave": {
+    "head": {
+      "ok": true,
+      "kind": "engine",
+      "mainModel": {
+        "provider": "",
+        "model": "deepseek-v4-pro",
+        "label": "deepseek-v4-pro"
+      }
+    },
+    "prefix": {
+      "ok": false,
+      "message": "Cannot reach the router host."
+    }
+  },
+  "emptyAndInvalid": {
+    "emptyLabel": null,
+    "unknownShape": "rejected: true :: Expected object | null |   at [\"evidence\"][\"policy\"][\"mainModel\"]"
+  }
+}

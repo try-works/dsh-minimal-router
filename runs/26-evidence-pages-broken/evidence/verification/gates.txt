@@ -1,0 +1,44 @@
+Run 26 independent verification — gates (ver26)
+Commit under verification: 7b011fc (HEAD). Fix commit: 22d3503.
+Ran at 2026-11-29T22:44Z (Asia/Shanghai 2026-11-30 06:44) in /Users/erik/DEV/dsh-local-router.
+
+$ node_modules/typescript/bin/tsc -p tsconfig.json
+exit 0
+
+$ node_modules/typescript/bin/tsc -p tsconfig.test.json
+exit 0
+
+$ git hash-object packages/plugin/client/index.js
+9b6fd02a9b166352f01d8f7dcd9229c91229f154   (before build)
+$ node scripts/build-client.mjs
+wrote: packages/plugin/client/index.js 2316058 chars, 68069 lines
+$ git hash-object packages/plugin/client/index.js
+9b6fd02a9b166352f01d8f7dcd9229c91229f154   (after build; identical)
+$ git status --porcelain packages/plugin/client/index.js
+(empty) — the committed bundle is exactly what the build produces
+
+$ node scripts/run-state.mjs runs/26-evidence-pages-broken/run.json
+26-evidence-pages-broken — Evidence pages fail the shared schema
+status: in_progress · paper: p-11-0
+S1 done 2/2 · S2A done 4/4 · S2B done 3/3 · S3 done 3/3 · S4 done 3/3 · S5 done 1/1
+S6 pending 0/1 · S7 pending 0/1
+valid
+exit 0
+
+$ node --experimental-strip-types --test <the 31 files in package.json "test">
+ℹ tests 325
+ℹ suites 0
+ℹ pass 325
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+exit 0
+
+$ node scripts/paper-sync.mjs check runs/20-refresh-keeps-draft/run.json
+paper matches run.json (24 nodes)                    exit 0
+$ node scripts/paper-sync.mjs check runs/21-export-target/run.json
+paper matches run.json (24 nodes)                    exit 0
+$ node scripts/paper-sync.mjs check runs/23-policy-owns-model/run.json
+paper matches run.json (24 nodes)                    exit 0
+$ runs/26-evidence-pages-broken/paper-map.json — absent (run.json paperSync.status = pending)

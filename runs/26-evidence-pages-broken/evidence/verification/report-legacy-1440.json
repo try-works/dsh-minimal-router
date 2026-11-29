@@ -1,0 +1,122 @@
+{
+  "capturedAt": "2026-11-29T14:50:39.292Z",
+  "viewport": [
+    1440,
+    900,
+    1
+  ],
+  "opened": true,
+  "intercepts": [
+    {
+      "tab": "routing",
+      "status": 200,
+      "priorMainModel": null,
+      "rewrittenMainModel": "deepseek-v4-pro",
+      "marker": "req-R26V-LEGACY"
+    },
+    {
+      "tab": "routing",
+      "status": 200,
+      "priorMainModel": null,
+      "rewrittenMainModel": "deepseek-v4-pro",
+      "marker": "req-R26V-LEGACY"
+    },
+    {
+      "tab": "activity",
+      "status": 200,
+      "priorMainModel": null,
+      "rewrittenMainModel": "deepseek-v4-pro",
+      "marker": "req-R26V-ACT-LEGACY"
+    },
+    {
+      "tab": "activity",
+      "status": 200,
+      "priorMainModel": null,
+      "rewrittenMainModel": "deepseek-v4-pro",
+      "marker": "req-R26V-ACT-LEGACY"
+    },
+    {
+      "tab": "engine",
+      "status": 200,
+      "priorMainModel": null,
+      "rewrittenMainModel": "deepseek-v4-pro",
+      "marker": "0.8.3-legacy-probe"
+    },
+    {
+      "tab": "engine",
+      "status": 200,
+      "priorMainModel": null,
+      "rewrittenMainModel": "deepseek-v4-pro",
+      "marker": "0.8.3-legacy-probe"
+    }
+  ],
+  "results": {
+    "routing": {
+      "clicked": true,
+      "refreshed": true,
+      "visible": true,
+      "schemaMessage": false,
+      "errorState": false,
+      "bytes": 123681,
+      "chars": 893,
+      "markerVisible": true,
+      "head": [
+        "partial",
+        "Adapter metrics unavailable",
+        "Gates and decisions render; adapter metrics are missing.",
+        "Retry",
+        "Current decision",
+        "policy r1 · lr26v4",
+        "req-R26V-LEGACY",
+        "Remote · deepseek-v4-pro · —",
+        "DEFERRED",
+        "1 Scope"
+      ]
+    },
+    "activity": {
+      "clicked": true,
+      "refreshed": true,
+      "visible": true,
+      "schemaMessage": false,
+      "errorState": false,
+      "bytes": 116191,
+      "chars": 951,
+      "markerVisible": true,
+      "head": [
+        "Last 24 h",
+        "All decisions",
+        "All gates",
+        "4 rows",
+        "csv",
+        "Requests",
+        "4",
+        "last 24 h",
+        "Ran locally",
+        "50%"
+      ]
+    },
+    "engine": {
+      "clicked": true,
+      "refreshed": true,
+      "visible": true,
+      "schemaMessage": false,
+      "errorState": false,
+      "bytes": 90999,
+      "chars": 506,
+      "markerVisible": true,
+      "head": [
+        "Adapter",
+        "CURRENT · oMLX 0.8.3-legacy-probe",
+        "oMLX · current",
+        "mtplx · later",
+        "mlx-serve · later",
+        "",
+        "oMLX 0.8.3-legacy-probe · admin API · local backend · future adapters are aria-disabled",
+        "",
+        "admin API — · 0 of 0 models · last test not tested · config",
+        "Connection"
+      ]
+    }
+  },
+  "consoleErrors": []
+}

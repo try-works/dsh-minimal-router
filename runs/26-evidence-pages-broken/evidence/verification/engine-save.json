@@ -1,0 +1,95 @@
+{
+  "open": true,
+  "shell": true,
+  "tabs": [
+    "Overview",
+    "Models",
+    "Routing",
+    "Activity",
+    "Engine"
+  ],
+  "clickedTab": true,
+  "before": {
+    "chars": 467,
+    "head": [
+      "Adapter",
+      "CURRENT · oMLX 0.8.3",
+      "oMLX · current",
+      "mtplx · later",
+      "mlx-serve · later",
+      "",
+      "oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled",
+      ""
+    ]
+  },
+  "saveButton": [
+    "Test connection",
+    "Save"
+  ],
+  "clicked": true,
+  "after": {
+    "chars": 467,
+    "head": [
+      "Adapter",
+      "CURRENT · oMLX 0.8.3",
+      "oMLX · current",
+      "mtplx · later",
+      "mlx-serve · later",
+      "",
+      "oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled",
+      "",
+      "admin API — · 0 of 0 models · last test not tested · config",
+      "Connection",
+      "bearer auth · config",
+      "Admin endpoint",
+      "API key",
+      "Test connection"
+    ],
+    "schemaMessage": false,
+    "alerts": []
+  },
+  "network": [
+    {
+      "method": "GET",
+      "url": "/api/router/overview",
+      "status": 200,
+      "bytes": 1108
+    },
+    {
+      "method": "GET",
+      "url": "/api/router/models",
+      "status": 200,
+      "bytes": 2865,
+      "kind": "models"
+    },
+    {
+      "method": "GET",
+      "url": "/api/router/engine",
+      "status": 200,
+      "bytes": 3029,
+      "kind": "engine",
+      "healthStatus": "unreachable"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:52294/api/router/engine",
+      "status": 200,
+      "error": "Error: Network.getResponseBody: {\"code\":-32000,\"message\":\"No data found for resource with given identifier\"}"
+    },
+    {
+      "method": "GET",
+      "url": "/api/router/engine",
+      "status": 200,
+      "bytes": 3029,
+      "kind": "engine",
+      "healthStatus": "unreachable"
+    }
+  ],
+  "direct": {
+    "status": 200,
+    "bytes": 3029,
+    "kind": "engine",
+    "healthStatus": "unreachable",
+    "policyMainModel": null
+  }
+}

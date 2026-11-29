@@ -1,0 +1,179 @@
+{
+ "kind": "engine",
+ "backend": {
+  "kind": "omlx"
+ },
+ "adapter": {
+  "kind": "omlx",
+  "label": "oMLX",
+  "version": "0.8.3",
+  "adapters": [
+   {
+    "id": "omlx",
+    "label": "oMLX",
+    "current": true,
+    "enabled": true
+   },
+   {
+    "id": "mtplx",
+    "label": "mtplx",
+    "current": false,
+    "enabled": false
+   },
+   {
+    "id": "mlx-serve",
+    "label": "mlx-serve",
+    "current": false,
+    "enabled": false
+   }
+  ]
+ },
+ "connection": {
+  "endpoint": "http://127.0.0.1:8000",
+  "authKind": "bearer",
+  "keyPresent": true,
+  "keyHint": "••••••••••",
+  "source": "config"
+ },
+ "health": {
+  "status": "unreachable",
+  "httpStatus": null,
+  "latencyMs": null,
+  "checkedAt": null,
+  "message": "oMLX <backend>/admin/api/stats request failed: fetch failed"
+ },
+ "models": [],
+ "capabilities": {
+  "fetchedAt": null,
+  "sources": {
+   "models": false,
+   "admin": false
+  },
+  "advertised": 0,
+  "excluded": []
+ },
+ "discovery": {
+  "discovered": 0,
+  "resident": 0
+ },
+ "config": {
+  "writable": true,
+  "note": "Connection endpoint and API key can be updated; the adapter kind is fixed by the profile."
+ },
+ "evidence": {
+  "fetchedAt": "2026-11-29T14:40:58.357Z",
+  "staleAt": null,
+  "policy": {
+   "subagentScope": "localAndRemote",
+   "mainScope": "remoteOnly",
+   "floorTps": 30,
+   "mainModel": null,
+   "advisoryModel": null,
+   "rev": 1
+  },
+  "ledger": {
+   "rows": [
+    {
+     "id": "l-r26v-4",
+     "requestId": "req-r26v-4",
+     "omlxRequestId": null,
+     "agentId": "agent-r26v",
+     "decision": "remote",
+     "model": "deepseek-v4-pro",
+     "reason": "scope pins remote for this subagent",
+     "contextTokens": 96000,
+     "floorTps": 30,
+     "latencyMs": 210,
+     "at": "2026-11-29T13:47:00Z",
+     "gate": "scope",
+     "scope": "remoteOnly",
+     "policyRev": 2,
+     "turn": 4,
+     "step": 1,
+     "applied": false,
+     "surface": "pre-step",
+     "limitation": "selection is fixed before pre-step",
+     "deferredTo": "next-step",
+     "provider": "deepseek-official",
+     "selectedModel": "deepseek-v4-pro"
+    },
+    {
+     "id": "l-r26v-3",
+     "requestId": "req-r26v-3",
+     "omlxRequestId": "omlx-r26v-3",
+     "agentId": null,
+     "decision": "local",
+     "model": "deepseek-flash",
+     "reason": "resident model with headroom",
+     "contextTokens": 24000,
+     "floorTps": 30,
+     "latencyMs": 640,
+     "at": "2026-11-29T13:44:00Z",
+     "gate": "residency",
+     "scope": "localAndRemote",
+     "policyRev": 2,
+     "turn": 3,
+     "step": 1,
+     "applied": true,
+     "surface": "agent/inbox/claimed",
+     "provider": "engine",
+     "selectedModel": "deepseek-flash"
+    },
+    {
+     "id": "l-r26v-2",
+     "requestId": "req-r26v-2",
+     "omlxRequestId": null,
+     "agentId": null,
+     "decision": "remote",
+     "model": "deepseek-v4-pro",
+     "reason": "predicted local tps below floor",
+     "contextTokens": 48000,
+     "floorTps": 30,
+     "latencyMs": 135,
+     "at": "2026-11-29T13:41:00Z",
+     "gate": "floor",
+     "scope": "localAndRemote",
+     "policyRev": 2,
+     "turn": 2,
+     "step": 1,
+     "applied": true,
+     "surface": "pre-step",
+     "provider": "deepseek-official",
+     "selectedModel": "deepseek-v4-pro"
+    },
+    {
+     "id": "l-r26v-1",
+     "requestId": "req-r26v-1",
+     "omlxRequestId": "omlx-r26v-1",
+     "agentId": null,
+     "decision": "local",
+     "model": "deepseek-flash",
+     "reason": "local tps above floor",
+     "contextTokens": 12000,
+     "floorTps": 30,
+     "latencyMs": 812,
+     "at": "2026-11-29T13:38:00Z",
+     "gate": "floor",
+     "scope": "localAndRemote",
+     "policyRev": 2,
+     "turn": 1,
+     "step": 1,
+     "applied": true,
+     "surface": "pre-step",
+     "provider": "engine",
+     "selectedModel": "deepseek-flash"
+    }
+   ]
+  },
+  "telemetry": {
+   "snapshot": null,
+   "error": {
+    "kind": "network",
+    "message": "oMLX <backend>/admin/api/stats request failed: fetch failed",
+    "status": null,
+    "retryable": true
+   },
+   "readAt": null
+  }
+ }
+}

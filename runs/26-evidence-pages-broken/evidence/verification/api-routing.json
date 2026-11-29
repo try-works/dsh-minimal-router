@@ -1,0 +1,237 @@
+{
+ "kind": "routing",
+ "backend": {
+  "kind": "omlx"
+ },
+ "evidence": {
+  "fetchedAt": "2026-11-29T14:40:52.235Z",
+  "staleAt": null,
+  "policy": {
+   "subagentScope": "localAndRemote",
+   "mainScope": "remoteOnly",
+   "floorTps": 30,
+   "mainModel": null,
+   "advisoryModel": null,
+   "rev": 1
+  },
+  "ledger": {
+   "rows": [
+    {
+     "id": "l-r26v-4",
+     "requestId": "req-r26v-4",
+     "omlxRequestId": null,
+     "agentId": "agent-r26v",
+     "decision": "remote",
+     "model": "deepseek-v4-pro",
+     "reason": "scope pins remote for this subagent",
+     "contextTokens": 96000,
+     "floorTps": 30,
+     "latencyMs": 210,
+     "at": "2026-11-29T13:47:00Z",
+     "gate": "scope",
+     "scope": "remoteOnly",
+     "policyRev": 2,
+     "turn": 4,
+     "step": 1,
+     "applied": false,
+     "surface": "pre-step",
+     "limitation": "selection is fixed before pre-step",
+     "deferredTo": "next-step",
+     "provider": "deepseek-official",
+     "selectedModel": "deepseek-v4-pro"
+    },
+    {
+     "id": "l-r26v-3",
+     "requestId": "req-r26v-3",
+     "omlxRequestId": "omlx-r26v-3",
+     "agentId": null,
+     "decision": "local",
+     "model": "deepseek-flash",
+     "reason": "resident model with headroom",
+     "contextTokens": 24000,
+     "floorTps": 30,
+     "latencyMs": 640,
+     "at": "2026-11-29T13:44:00Z",
+     "gate": "residency",
+     "scope": "localAndRemote",
+     "policyRev": 2,
+     "turn": 3,
+     "step": 1,
+     "applied": true,
+     "surface": "agent/inbox/claimed",
+     "provider": "engine",
+     "selectedModel": "deepseek-flash"
+    },
+    {
+     "id": "l-r26v-2",
+     "requestId": "req-r26v-2",
+     "omlxRequestId": null,
+     "agentId": null,
+     "decision": "remote",
+     "model": "deepseek-v4-pro",
+     "reason": "predicted local tps below floor",
+     "contextTokens": 48000,
+     "floorTps": 30,
+     "latencyMs": 135,
+     "at": "2026-11-29T13:41:00Z",
+     "gate": "floor",
+     "scope": "localAndRemote",
+     "policyRev": 2,
+     "turn": 2,
+     "step": 1,
+     "applied": true,
+     "surface": "pre-step",
+     "provider": "deepseek-official",
+     "selectedModel": "deepseek-v4-pro"
+    },
+    {
+     "id": "l-r26v-1",
+     "requestId": "req-r26v-1",
+     "omlxRequestId": "omlx-r26v-1",
+     "agentId": null,
+     "decision": "local",
+     "model": "deepseek-flash",
+     "reason": "local tps above floor",
+     "contextTokens": 12000,
+     "floorTps": 30,
+     "latencyMs": 812,
+     "at": "2026-11-29T13:38:00Z",
+     "gate": "floor",
+     "scope": "localAndRemote",
+     "policyRev": 2,
+     "turn": 1,
+     "step": 1,
+     "applied": true,
+     "surface": "pre-step",
+     "provider": "engine",
+     "selectedModel": "deepseek-flash"
+    }
+   ]
+  },
+  "telemetry": {
+   "snapshot": null,
+   "error": {
+    "kind": "network",
+    "message": "oMLX <backend>/admin/api/stats request failed: fetch failed",
+    "status": null,
+    "retryable": true
+   },
+   "readAt": null
+  }
+ },
+ "view": {
+  "gates": [
+   "scope",
+   "residency",
+   "headroom",
+   "floor",
+   "fallback"
+  ],
+  "policyRev": 1,
+  "current": {
+   "id": "l-r26v-4",
+   "requestId": "req-r26v-4",
+   "decision": "remote",
+   "gate": "scope",
+   "model": "deepseek-v4-pro",
+   "reason": "scope pins remote for this subagent",
+   "at": "2026-11-29T13:47:00Z",
+   "applied": false
+  },
+  "counts": {
+   "local": 2,
+   "remote": 2,
+   "total": 4
+  },
+  "policy": {
+   "subagentScope": "localAndRemote",
+   "mainScope": "remoteOnly",
+   "floorTps": 30,
+   "mainModel": "",
+   "rev": 1
+  },
+  "order": [
+   {
+    "n": 1,
+    "name": "scope",
+    "description": "role scope allows local, remote, or both",
+    "source": "policy"
+   },
+   {
+    "n": 2,
+    "name": "residency",
+    "description": "a resident local model is loaded",
+    "source": "adapter"
+   },
+   {
+    "n": 3,
+    "name": "headroom",
+    "description": "memory and concurrency headroom is available",
+    "source": "adapter"
+   },
+   {
+    "n": 4,
+    "name": "floor",
+    "description": "predicted local tps clears the floor",
+    "source": "derived"
+   },
+   {
+    "n": 5,
+    "name": "fallback",
+    "description": "remote route, pin, or queue",
+    "source": "router"
+   }
+  ],
+  "escapes": [
+   {
+    "gate": "scope",
+    "count": 1
+   },
+   {
+    "gate": "residency",
+    "count": 1
+   },
+   {
+    "gate": "headroom",
+    "count": 0
+   },
+   {
+    "gate": "floor",
+    "count": 2
+   },
+   {
+    "gate": "fallback",
+    "count": 0
+   }
+  ],
+  "ceiling": null,
+  "contextBuckets": [
+   {
+    "label": "≤8k",
+    "admitted": 0
+   },
+   {
+    "label": "≤32k",
+    "admitted": 2
+   },
+   {
+    "label": "≤128k",
+    "admitted": 2
+   },
+   {
+    "label": "≤256k",
+    "admitted": 0
+   },
+   {
+    "label": ">256k",
+    "admitted": 0
+   }
+  ],
+  "limits": {
+   "floorTps": 30,
+   "engineMax": null,
+   "memoryMaxBytes": null
+  },
+  "pinned": []
+ }
+}

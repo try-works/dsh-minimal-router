@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T14:35:29.578Z",
+  "updated": "2026-11-29T15:00:00.000Z",
   "goal": "Routing, Activity and Engine must render again. The shell reports 'Evidence payload did not match the shared schema', so decodeEvidencePayload rejects the host response; find the diverging field between packages/plugin/lib/evidence.js and packages/domain/src/evidence.ts (Run 23 changed policy.mainModel to {provider,model,label} and added an optional label to RemoteModelSchema), fix it at the source, and prove all three tabs render live.",
   "sourceFollowUps": [
     "T-031"
@@ -250,6 +250,12 @@
       "kind": "live",
       "by": "lead",
       "value": "Lead check on the current build (instance 52290, CDP 9362, token from the boot log): Router opened, then each tab clicked in turn. Routing, Activity and Engine all rendered their real surfaces with NO schema error - 'No routing decisions yet. Enable Auto routing for this session...', 'No activity yet. Decisions appear here once routing records a request.', 'Adapter CURRENT - oMLX 0.8.3 ... mtplx - later mlx-serve'. The empty states are because this instance has no ledger rows; the decode is what was in question and it now succeeds on all three tabs. Not captured at 1440 here, and not the legacy-host configuration - those are the verifier's checks."
+    },
+    {
+      "id": "E-26-07",
+      "kind": "verification",
+      "by": "ver26",
+      "value": "Independent verification at 7b011fc (separate instance 52294, data dir /tmp/r26v, 4 seeded ledger rows, own headless Chrome on 9366). Routing/Activity/Engine each rendered real content at 1440x900 with no schema error (tabs 888/933/467 chars; API 3541/4119/3029 B); 0 console errors. Pre-Run-23 frame replayed at the HTTP response boundary with the served bundle (contains upgradeLegacyEvidencePayload; build 2,316,058 chars byte-identical): intercepting each evidence GET and setting evidence.policy.mainModel to 'deepseek-v4-pro' upgraded at the decode boundary and all three tabs rendered the intercepted body (markers req-R26V-LEGACY / req-R26V-ACT-LEGACY / 0.8.3-legacy-probe), including the author's three real legacy-host bodies; the pre-fix decoder rejects the same bodies with SchemaError 'Expected object | null' at [\"evidence\"][\"policy\"][\"mainModel\"], empty label -> null, 42 still rejected. Engine POST: live Save 200 + GET re-read 200; client saveEngineConnection passes on legacy input (unused by the live UI — F-26V-01). Gates: tsc 0/0, build byte-identical, suite 325/325, run-state valid, paper-sync 20/21/23 match, 26 has no map. Details: runs/26-evidence-pages-broken/verification.md; captures/data under evidence/verification/."
     }
   ],
   "reviews": [],
@@ -274,5 +280,20 @@
     "status": "pending",
     "nodes": 0
   },
-  "closeout": null
+  "closeout": null,
+  "verification": {
+    "report": "runs/26-evidence-pages-broken/verification.md",
+    "verifier": "ver26",
+    "verdict": "pass",
+    "commit": "7b011fc",
+    "verifiedAt": "7b011fc",
+    "findings": [
+      "F-26V-01 MEDIUM: the engine-save upgrade is not on the live path — saveEngineConnection has no app call site; EnginePage's EngineSave ignores the POST body, so only the follow-up GET (also upgraded) renders. Live legacy-shaped POST changed nothing. Non-blocking for the three tabs.",
+      "F-26V-02 LOW: a schema mismatch in saveEngineConnection is reported as 'Cannot reach the router host.' (pre-existing; the new test pins only success).",
+      "F-26V-03 LOW: commit 22d3503's message contains literal \\n escapes instead of newlines.",
+      "F-26V-04 INFO: no second old-host boot; the pre-Run-23 frame was replayed at the HTTP/decode boundary with the served bundle, and the old shape confirmed from c035335 source and the author's real captured bodies.",
+      "F-26V-05 INFO: /api/router/overview is fetched raw; a legacy policy string renders without error but the main-model chip is blank (same as null). Out of scope."
+    ],
+    "note": "Claim verified independently: on a fresh HEAD instance with four seeded ledger rows, Routing/Activity/Engine render at 1440 with no schema message; the served bundle upgrades a pre-Run-23 evidence.policy.mainModel label string to {provider:'',model,label} for all three evidence GETs (live interception) and for the author's real legacy bodies, while the pre-fix decoder rejects exactly at [\"evidence\"][\"policy\"][\"mainModel\"]. Gates: tsc source/test 0, build 2,316,058 chars byte-identical (9b6fd02a…), suite 325/325, run-state valid, paper-sync runs 20/21/23 match (24 nodes), run 26 has no map yet (paperSync pending). Run stays in_progress in Review; S6/S7 left for the lead."
+  }
 }
