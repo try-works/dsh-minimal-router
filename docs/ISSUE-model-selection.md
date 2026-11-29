@@ -1,83 +1,98 @@
-# Issue — why a remote decision used deepseek-v4-pro, not the policy's main model
+# Issue — remote decisions flip between deepseek-flash and deepseek-v4-pro
 
-Investigated 2026-11-29 from a live ledger row in Erik's app. Verdict: **the router
-did not pick v4-pro as a fallback. It escalated to remote (correctly) and then
-kept the session's existing remote model, overriding `policy.mainModel`.**
+Investigated 2026-11-29 from Erik's live ledger. Verdict: **there are two sources of
+truth for the remote model, and which one wins depends on what the session happened
+to be on. Erik is right that the logic is inconsistent.**
 
 ## The evidence
 
-Row `route-mx1e8qzb-l9aj6k` in `~/.dsh/storages/dsh-local-router/ledger/ledger.jsonl`
-(the 05:23 entry in Activity):
+Ledger (`~/.dsh/storages/dsh-local-router/ledger/ledger.jsonl`, 144 rows):
 
-```json
-{"requestId":"7956ee61-…:1","decision":"remote","model":"deepseek-v4-pro",
- "reason":"local 6.9 tps is below floor 9.0 tps","gate":"floor",
- "scope":"localAndRemote","policyRev":3,"applied":true,
- "surface":"agent/status","appliedBy":"agent/status",
- "provider":"deepseek-official","selectedModel":"deepseek-v4-pro"}
-```
+| count | decision · model · gate |
+| --- | --- |
+| 67 | remote · deepseek-flash · scope |
+| 30 | remote · deepseek-flash · floor |
+| 23 | local · Inkling-2-Mini · floor |
+| **11** | **remote · deepseek-v4-pro · floor** |
+| **9** | **remote · deepseek-v4-pro · scope** |
+| 5 | local · Qwen3.8-27B · floor |
 
-So the two halves of the question have different answers:
+So the split is real and interleaved (…flash, flash, v4-pro, flash, flash…), not a
+one-off. Erik's picker was set to `DeepSeek-V4.1-Flash`, and the policy's
+`mainModel` is flash.
 
-1. **Why remote at all** — `gate: floor`, `reason: local 6.9 tps is below floor
-   9.0 tps`. The local model measured 6.9 tps against the 9 tps floor, so the
-   engine escalated. That is exactly what the Overview sentence says, and the
-   reason string is the engine's own.
-2. **Why `deepseek-v4-pro`** — because of `routeFor` in
-   `packages/plugin/lib/route-application.js:379-393`:
+## The mechanism (read from the code)
+
+`packages/plugin/lib/route-application.js:205-215` — the remote branch of the
+mapper, in order:
 
 ```js
-// The session's own model is the router's main model. When the decision is
-// remote and the session already sits on a concrete remote model (e.g.
-// deepseek-flash), record that model instead of the policy's stale default.
-if (decision.target === "remote" && current !== null &&
-    current.provider !== "router" && !mapper.isLocalProvider(current.provider)) {
-  decision.model = current.model
-  decision.provider = current.provider
-}
+// 1. the session's own remote selection wins
+if (current !== null && current.provider !== "router" && !isLocalProvider(current.provider)) return current
+// 2. otherwise the CONFIGURED REMOTE PIN
+if (remoteFixed !== null) return remoteFixed
+// 3. otherwise the remote baseline captured before the first router selection
+return input.remoteSelection ?? null
 ```
 
-The session was on `deepseek-v4-pro`, so the decision was rewritten to v4-pro and
-that is what the ledger recorded and what was applied. The pure engine
-(`packages/domain/src/routing.ts:78-95`) names `policy.mainModel` — flash — so
-the override happens in the host, not in the decision engine. There is no
-fallback chain and no cost or capability ranking anywhere in the path.
+`remoteFixed` is built from the plugin config, not from the policy:
+`packages/plugin/cordis.patch.yml` holds
 
-## What this means
+```yaml
+remoteProvider: deepseek-official
+remoteModel: deepseek-v4-pro        # <- the pin
+localSelectionProvider: engine
+```
 
-- **The sentence overstates the policy.** "Main model is deepseek-flash" is the
-  default for a session that has no remote model of its own; a session already on
-  v4-pro keeps v4-pro for every remote decision. The comment's own example says
-  "(e.g. deepseek-flash)", i.e. the rule was written to preserve flash, but it
-  preserves whatever is there.
-- **It is self-reinforcing.** Once a session has been on v4-pro, every remote
-  decision keeps it, so the policy's main model is effectively never applied to
-  that session.
-- **No capability or cost gate.** Nothing in the route checks that the chosen
-  model accepts the request's content (v4-pro does not accept image input) or
-  that it is the cheaper of the remote models. The first is a correctness risk
-  for image turns, the second is a billing risk.
-- **The escalation itself was right.** 6.9 tps < 9 tps floor; nothing to fix in
-  the engine.
+and `packages/plugin/lib/index.js:286-288` passes exactly that into the mapper.
 
-## Candidate fixes (not implemented)
+The pure engine names `policy.mainModel` (`packages/domain/src/routing.ts:78-95`),
+but `routeFor` overwrites the decision with the session's current model before
+mapping (`route-application.js:379-393`), and then the mapper replaces it again
+with the pin when the current selection is local or synthetic.
 
-| Option | What it means | Risk |
+**Consequence.** When the session sits on a real remote model (flash), a remote
+decision keeps it — that is the 97 flash rows. When the session sits on a local
+model (23 Inkling + 5 Qwen rows) or on the synthetic `router` provider, the next
+remote decision falls through to the **pin, v4-pro** — those are the 20 v4-pro
+rows. The session is then on v4-pro, which gets captured and preserved until
+something changes it (Erik's picker, a local route, a new session).
+
+So `policy.mainModel` is never the applied value in that path; it is only what the
+pure decision would have said. There is a third disagreeing seed too:
+`packages/plugin/lib/host.js:22` defaults the policy to `mainModel: "deepseek-v4-pro"`.
+
+## Why this matters
+
+- **The Overview sentence is false in the common case.** "Main model is
+  deepseek-flash" is not what a remote step uses when the session is on a local
+  model at that moment. That is precisely the inconsistency Erik observed.
+- **Capability risk.** v4-pro does not accept image input. A request that needs
+  images can be routed to it whenever the pin wins, and nothing in the path checks
+  capabilities.
+- **Cost risk.** v4-pro is more expensive than flash, and the pin can select it
+  without any policy saying so.
+- **The ledger flip-flop is a symptom, not the disease** — it records the applied
+  model, which is why it looks erratic.
+
+## Candidate fixes
+
+| Option | Change | Risk |
 | --- | --- | --- |
-| A. Enforce `policy.mainModel` on every remote decision | the router stops preserving the session's remote model; the sentence becomes literally true | overrides a deliberate user pick of another remote model |
-| B. Preserve only when it matches the policy, otherwise pin to `mainModel` | keeps a user pick when it agrees with policy, corrects drift | a user pick that disagrees is silently replaced |
-| C. Keep preserving, and say so in the Overview | change the sentence to "Main model is flash, unless the session already uses another remote model" | the ledger stays truthful but the policy stays advisory |
-| D. Add a capability gate | refuse a remote model that cannot serve the request (image input) and fall to one that can | needs a capability source per remote model; v4-pro/flash metadata is not in the policy today |
+| **A. One source of truth: policy** | resolve `policy.mainModel` (a display name) to a provider/model pair and drop `remoteModel` from the config (keep it only to seed the store); the pin becomes derived | the config pin stops being declarative |
+| **B. One source of truth: config** | the Policy UI writes the pin; keep `remoteModel` authoritative and render it (not a second field) in the sentence | mainModel display name vs model id mapping remains |
+| **C. Keep three, make the conflict loud** | when pin, policy and session disagree, log a warning row and show it in Activity | still two authorities, just visible |
+| **D. Capability + cost gate** | refuse a remote model that cannot serve the request (image input) or that costs more, when an eligible cheaper one exists | needs per-model capability/cost metadata |
 
-A and D are the two with user-visible value; C is the honest minimum if the
-current behaviour is intended. The choice is a product decision, so it is
-recorded as intent T-028 on T5 rather than fixed here.
+Recommended: **A + D**, with C's warning row as the interim instrumentation. A makes
+the Overview sentence true by construction; D closes the image and cost hazards that
+prompted the report.
 
 ## Where to look
 
-- `packages/plugin/lib/route-application.js:379-398` — the override.
+- `packages/plugin/cordis.patch.yml` — the pin (`remoteModel: deepseek-v4-pro`).
+- `packages/plugin/lib/route-application.js:205-215` — selection order.
+- `packages/plugin/lib/route-application.js:379-398` — decision override.
+- `packages/plugin/lib/index.js:286-288` — mapper construction from config.
+- `packages/plugin/lib/host.js:22` — the policy default seed.
 - `packages/domain/src/routing.ts:78-95` — `remoteDecision` uses `policy.mainModel`.
-- `packages/plugin/lib/route-application.js:266-267` — main agents are narrowed to
-  `mainScope` before the engine runs.
-- The ledger already records `provider`, `selectedModel`, `applied`, `appliedBy` and
-  `surface`, so the evidence needed to prove any fix is already captured.
