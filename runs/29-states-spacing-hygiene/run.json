@@ -3,13 +3,13 @@
   "title": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "version": 1,
   "specVersion": "1.0",
-  "status": "ready",
+  "status": "in_progress",
   "task": "T-034",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T15:13:55.705Z",
+  "updated": "2026-11-29T19:48:36.280Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -26,7 +26,7 @@
       "RT6": "VS8-0",
       "RT8": "VU5-0"
     },
-    "t1Column": "ready",
+    "t1Column": "in_progress",
     "t1Card": "VUW-0"
   },
   "acceptance": [
@@ -85,8 +85,14 @@
       ]
     },
     "S2A": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "enumerate what each tab renders on loading/empty/error and where the state spacing comes from",
+          "status": "in_progress"
+        }
+      ]
     },
     "S2B": {
       "status": "pending",
