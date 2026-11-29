@@ -1,0 +1,175 @@
+{
+  "run": "31-theme-tokens",
+  "title": "Theme tokens: dark/light/system, Graphite main, Indigo accents",
+  "version": 1,
+  "specVersion": "1.0",
+  "status": "in_progress",
+  "task": "T-036",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-11-30",
+  "updatedLabel": "2026-11-30",
+  "updated": "2026-11-29T23:28:58.813Z",
+  "goal": "The Router UI follows DSH's theme setting (dark, light or system) instead of hardcoding a light palette, and its tokens are rebuilt on the Graphite reference (main) with Indigo used sparingly for accents. At least three complete proposals, each in both modes, are on this run's page for Erik to approve before any token ships.",
+  "sourceFollowUps": [
+    "T-036 (direct request)"
+  ],
+  "paper": {
+    "pageId": "p-16-0",
+    "pageName": "Run 31 — 31-theme-tokens",
+    "boards": {
+      "RT1": "W9C-0",
+      "RT2": "WFI-0",
+      "RT3": "WHA-0",
+      "RT4": "WIC-0",
+      "RT5": "WJD-0",
+      "RT6": "WKF-0",
+      "RT8": "WMC-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "WN3-0"
+  },
+  "acceptance": [
+    "the UI renders in dark, light and system modes, and system follows DSH's own setting rather than a second toggle of its own",
+    "tokens derive from the Graphite scale as the main colours; Indigo appears only as an accent (selection, focus, active, one emphasis) and is not used for large surfaces",
+    "at least three proposals exist on this run page, each with a dark and a light rendering of the same content, before implementation",
+    "WCAG AA contrast for body text and interactive elements in both modes",
+    "the token layer has one source: no raw hex outside tokens.ts, on any tab"
+  ],
+  "requirements": [
+    {
+      "id": "R-31-01",
+      "text": "The theme follows DSH: dark, light or system",
+      "status": "uncovered",
+      "acceptance": [
+        "the plugin resolves the effective mode from DSH's setting, with no second toggle in the Router UI",
+        "system resolves to dark or light from the host's preference",
+        "a Story/Scene test asserts the resolved mode for each of the three settings",
+        "a live instance shows both modes on the same content"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-31-02",
+      "text": "Tokens are Graphite-first with Indigo accents",
+      "status": "uncovered",
+      "acceptance": [
+        "every surface, text and hairline token maps to a Graphite step",
+        "Indigo is limited to accents (selection, focus, active, one emphasis) and never a large surface",
+        "no raw hex outside tokens.ts",
+        "a computed-style table lists the resolved values per mode"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-31-03",
+      "text": "Three or more themed proposals on this run page, dark and light each",
+      "status": "uncovered",
+      "acceptance": [
+        "at least three distinct directions, each rendered in both modes with the same sample content",
+        "each proposal shows the palette steps it uses and states where Indigo enters",
+        "each is captured and named on the page before approval"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Erik's request: dark/light/system following DSH, Graphite main + Indigo accents, three proposals with both modes",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "how DSH exposes its theme setting and how the plugin can read it; where the current tokens hardcode light values",
+          "status": "in_progress"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "stateMachineImpact": {
+    "status": "pending",
+    "reason": "S2A decides; theme mode is presentation, so likely none"
+  },
+  "decisions": [],
+  "analysis": [
+    "Palette from the reference screenshots Erik attached: Graphite 50 #F8F7F4, 100 #ECEBE8, 200 #D9D7D4, 300 #BFBDBB, 400 #A3A19F, 500 #878683, 600 #6D6C69, 700 #535250, 800 #3B3A38, 900 #1F1E1C. Indigo 50 #F4F7FF, 100 #E4EBFE, 200 #C9D6FE, 300 #A5BBFF, 400 #7E9AFF, 500 #5B78FA, 600 #3A4FD1, 700 #3245AC, 800 #202E84, 900 #10175F."
+  ],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [],
+  "notes": [
+    "Design proposals live on this page only; canonical p-2-0/p-4-0 stay untouched until Erik approves one."
+  ],
+  "nextAction": "S2A — read how DSH exposes its theme setting, then generate three proposals in both modes",
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-16-0",
+    "card": "WN3-0"
+  },
+  "checkpoints": [],
+  "agents": [],
+  "agentsReconciled": false,
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "closeout": null
+}
