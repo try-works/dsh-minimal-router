@@ -1046,17 +1046,17 @@ function measureViewport(view2, viewport) {
 }
 function shareViewport(view2, viewport) {
   const followers = /* @__PURE__ */ new Set();
-  const measure2 = (event) => {
+  const measure = (event) => {
     const size6 = measureViewport(view2, viewport);
     for (const follow2 of followers) {
       follow2(size6, event);
     }
   };
-  viewport.addEventListener("resize", measure2);
-  viewport.addEventListener("scroll", measure2);
+  viewport.addEventListener("resize", measure);
+  viewport.addEventListener("scroll", measure);
   const stop2 = () => {
-    viewport.removeEventListener("resize", measure2);
-    viewport.removeEventListener("scroll", measure2);
+    viewport.removeEventListener("resize", measure);
+    viewport.removeEventListener("scroll", measure);
     followersByViewport.delete(viewport);
   };
   const shared3 = { followers, stop: stop2 };
@@ -2796,7 +2796,7 @@ function attachSheet(el, input) {
     return config;
   }
   let measured3 = false;
-  function measure2() {
+  function measure() {
     measured3 = true;
     const nextSide = resolveSide(options.side(), el);
     if (nextSide !== side) {
@@ -2995,7 +2995,7 @@ function attachSheet(el, input) {
   }
   function relayout(immediate) {
     const first2 = !measured3;
-    if (measure2() && !first2) {
+    if (measure() && !first2) {
       driver.relayout(
         immediate,
         resolved[findSnapIndex(resolved, options.snapPoint())]?.id
@@ -3017,7 +3017,7 @@ function attachSheet(el, input) {
       for (let parent = options.parent(); parent; parent = parent.parent()) {
         ancestors.push(parent.element);
       }
-      measure2();
+      measure();
       readConfig();
       if (options.themeColor()) {
         theme ??= dimThemeColor(doc, physics.dim);
@@ -4878,9 +4878,9 @@ var pendingResets = /* @__PURE__ */ new WeakMap();
 function animateIn(el, done5) {
   pendingResets.get(el)?.();
   const running3 = el.getAnimations?.({ subtree: true }).filter(isTransition);
-  const settled2 = running3?.every((animation2) => targetOf(animation2) !== el);
+  const settled = running3?.every((animation2) => targetOf(animation2) !== el);
   el.setAttribute("data-starting-style", "");
-  if (running3 && settled2) {
+  if (running3 && settled) {
     for (const animation2 of el.getAnimations({ subtree: true })) {
       if (isTransition(animation2) && !running3.some((moving2) => continues(animation2, moving2))) {
         animation2.finish();
@@ -5556,7 +5556,7 @@ function createPopupLayer(options) {
     );
     trackInput();
     let modal = options.modal();
-    const blur2 = behavior.blur;
+    const blur = behavior.blur;
     const persistent2 = options.persistent?.() ?? [];
     const pressedBackdrop = (target2, event) => target2 === el && !!event && "clientX" in event && outsideBox(
       { x: event.clientX, y: event.clientY },
@@ -5607,7 +5607,7 @@ function createPopupLayer(options) {
           options.close("escape-key", { event, focus: true });
         }
       },
-      onBlur: blur2 === "never" ? void 0 : blur2 === "always" ? (event) => options.close("window-blur", { event, focus: false }) : (
+      onBlur: blur === "never" ? void 0 : blur === "always" ? (event) => options.close("window-blur", { event, focus: false }) : (
         // A click into an iframe never reaches the page.
         ((event) => setTimeout(() => {
           const active2 = focusedFrom(el) ?? el.ownerDocument.activeElement;
@@ -7496,15 +7496,15 @@ function createListboxEngine(config, filtering2) {
       };
     }
   }
-  function reveal(el, focus2) {
-    if (focusMode() === "real" && focus2 && config.active()) {
+  function reveal(el, focus) {
+    if (focusMode() === "real" && focus && config.active()) {
       el.focus({ preventScroll: true });
     }
     if (config.keepInView?.() !== false) {
       revealInList(el, (config.scrollRoot ?? config.container)?.());
     }
   }
-  function highlight(key5, { focus: focus2 = true, event } = {}) {
+  function highlight(key5, { focus = true, event } = {}) {
     store.set({ highlighted: key5 });
     const list = entries3();
     const index2 = key5 === null ? -1 : list.findIndex((entry) => entry.key === key5);
@@ -7523,7 +7523,7 @@ function createListboxEngine(config, filtering2) {
     }
     const el = registry2.get(key5)?.el;
     if (el?.isConnected) {
-      reveal(el, focus2);
+      reveal(el, focus);
     }
   }
   function stepKey(step2, { loop = config.loop() && Math.abs(Number(step2)) === 1 } = {}) {
@@ -9033,9 +9033,9 @@ function bind(part, el, host = { by: "core" }) {
   }
   if (dev) {
     checkShared(part, part.el, el);
-    const { focus: focus2 } = definitionOf(part);
+    const { focus } = definitionOf(part);
     checkFocus(
-      typeof focus2 === "function" ? focus2(part.store.get(), view(part, part.props)) : focus2,
+      typeof focus === "function" ? focus(part.store.get(), view(part, part.props)) : focus,
       part.slot,
       el,
       {
@@ -9476,9 +9476,9 @@ function toggledAll(api, key5) {
   }
   return [...selection.values(), ...added.map((item) => listbox.valueOf(item))];
 }
-function selectAllFeature({ focus: focus2 }) {
+function selectAllFeature({ focus }) {
   return {
-    slots: { "select-all": selectAllPart({ focus: focus2 }) },
+    slots: { "select-all": selectAllPart({ focus }) },
     extend(api) {
       api.internal.hooks.choose = (key5, event) => {
         const value3 = toggledAll(api, key5);
@@ -9489,12 +9489,12 @@ function selectAllFeature({ focus: focus2 }) {
     }
   };
 }
-function selectAllPart({ focus: focus2 }) {
+function selectAllPart({ focus }) {
   return {
     present: (state) => state.multiple,
     state: (state, { api, key: key5 }) => selectAllState(api, key5, state.highlighted),
     role: "option",
-    focus: focus2,
+    focus,
     attrs: (state, { id: id2, api, key: key5 }) => {
       const { checked: checked2, indeterminate, disabled } = selectAllState(
         api,
@@ -9503,7 +9503,7 @@ function selectAllPart({ focus: focus2 }) {
       );
       return {
         id: optionId(id2, key5),
-        tabindex: focus2 === "roving" || state.focusInList ? "-1" : void 0,
+        tabindex: focus === "roving" || state.focusInList ? "-1" : void 0,
         "aria-selected": String(checked2),
         "aria-checked": checked2 ? "true" : indeterminate ? "mixed" : "false",
         "aria-disabled": disabled ? "true" : void 0,
@@ -10040,18 +10040,18 @@ function keepsValueOnReset(value3, defaultValue) {
 // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/forms/form.js
 var internalsOf = /* @__PURE__ */ new WeakMap();
 var focusOf = /* @__PURE__ */ new WeakMap();
-function focusWith(el, focus2) {
-  focusOf.set(el, focus2);
+function focusWith(el, focus) {
+  focusOf.set(el, focus);
   return () => {
-    if (focusOf.get(el) === focus2) {
+    if (focusOf.get(el) === focus) {
       focusOf.delete(el);
     }
   };
 }
 function focusControl(el) {
-  const focus2 = focusOf.get(el);
-  if (focus2) {
-    focus2();
+  const focus = focusOf.get(el);
+  if (focus) {
+    focus();
   } else {
     el.focus();
   }
@@ -11360,7 +11360,7 @@ function createOpenSteps(config) {
     }
     const payloadReason = request3.reason ?? (event ? triggerPress : imperative);
     const reason = openReason ?? payloadReason;
-    const settled2 = { ...request3, reason, payloadReason };
+    const settled = { ...request3, reason, payloadReason };
     let opened = false;
     const open3 = (by = request3.by ?? "imperative") => {
       openAnchor = request3.anchor;
@@ -11386,11 +11386,11 @@ function createOpenSteps(config) {
       if (request3.trigger === void 0 && config.payload?.reopening(request3, { reason: payloadReason }) && request3.anchor) {
         openAnchor = request3.anchor;
       }
-      rules2.reopen?.(settled2, open3);
+      rules2.reopen?.(settled, open3);
       return { opened, result: result3(signal) };
     }
     if (rules2.open) {
-      rules2.open(settled2, open3);
+      rules2.open(settled, open3);
     } else {
       open3();
     }
@@ -11538,7 +11538,7 @@ function createPopup(primitiveContext, config) {
   const press2 = preset.press?.(core);
   const group = preset.group?.(core);
   const hover = preset.hover?.(core, group);
-  const focus2 = preset.focus?.(core);
+  const focus = preset.focus?.(core);
   const triggerName2 = preset.triggerName?.(core);
   preset.resetStyles?.prepare(context4.label, contentSlot);
   preset.placement?.prepare();
@@ -11588,7 +11588,7 @@ function createPopup(primitiveContext, config) {
         return;
       }
       hover?.clear();
-      focus2?.clear();
+      focus?.clear();
     },
     onOpenChangeComplete(open3, closed) {
       rules2?.onOpenChangeComplete?.(open3, closed);
@@ -11655,7 +11655,7 @@ function createPopup(primitiveContext, config) {
     press: press2,
     group,
     hover,
-    focus: focus2,
+    focus,
     triggerName: triggerName2,
     rules: rules2
   };
@@ -11885,10 +11885,10 @@ function createSelectKeyboard({
         return;
       }
     }
-    const focus2 = initialHighlightFor(event.key);
-    if (focus2) {
+    const focus = initialHighlightFor(event.key);
+    if (focus) {
       event.preventDefault();
-      show({ event, by: "keyboard", focus: focus2 });
+      show({ event, by: "keyboard", focus });
       return;
     }
     const nativeButton = trigger?.tagName === "BUTTON";
@@ -12208,12 +12208,12 @@ function selectApiBody(context4) {
   const kit = createPopup(context4, {
     preset: selectPreset,
     rules: () => ({
-      dismiss(reason, { event, focus: focus2 }) {
+      dismiss(reason, { event, focus }) {
         if (reason === "focus-out") {
           triggerElement()?.focus({ preventScroll: true });
           return hide({ reason, event, focus: false });
         }
-        hide({ reason, event, focus: focus2 });
+        hide({ reason, event, focus });
       },
       onOpenChange(open3) {
         if (open3) {
@@ -15917,7 +15917,7 @@ function tabsApiBody(context4) {
     roving.check();
     reveal(state.value);
   });
-  function select5(value3, { reason = "imperative", event } = {}) {
+  function select4(value3, { reason = "imperative", event } = {}) {
     if (value3 !== null && props("tab", value3)?.disabled) {
       return false;
     }
@@ -15925,8 +15925,8 @@ function tabsApiBody(context4) {
   }
   const api = {
     getValue: () => store.get().value,
-    setValue: select5,
-    select: select5,
+    setValue: select4,
+    select: select4,
     // Moves focus to the tab that holds the tab stop, the selected one unless it left.
     focus: () => roving.focus(),
     internal: {
@@ -15986,7 +15986,7 @@ function tabsApiBody(context4) {
           if (el.matches("a[href]")) {
             el.click();
           } else if (enabled(current3)) {
-            select5(current3.key, { reason: "item-press", event });
+            select4(current3.key, { reason: "item-press", event });
           }
           return;
         }
@@ -16003,7 +16003,7 @@ function tabsApiBody(context4) {
             navigation = void 0;
           }
         } else {
-          select5(next3.key, { reason: "list-navigation", event });
+          select4(next3.key, { reason: "list-navigation", event });
         }
       }
     }
@@ -16366,8 +16366,8 @@ function popupTrigger(slot2) {
     // What the trigger says it opens comes from the feature that opens it: a
     // press's button, or a hover's link that a tooltip describes.
     attrs: (state, { id: id2, key: key5, props, api }) => {
-      const { press: press2, focus: focus2, role } = api.internal;
-      return (press2 ?? focus2)?.triggerAttrs(state, id2, key5, props, role) ?? {};
+      const { press: press2, focus, role } = api.internal;
+      return (press2 ?? focus)?.triggerAttrs(state, id2, key5, props, role) ?? {};
     },
     on: {
       pointerenter: (event, { api, key: key5, props }) => !props.disabled && api.internal.hover?.enter(event, key5, props.payload),
@@ -54389,18 +54389,6 @@ var still = {
   listen: () => () => {
   }
 };
-var nextFrame = /* @__PURE__ */ AnimationFrames.use((source) => callback2((resume) => {
-  let fired2 = false;
-  let off2 = void 0;
-  off2 = source.listen(() => {
-    if (fired2) return;
-    fired2 = true;
-    off2?.();
-    resume(void_3);
-  });
-  if (fired2) off2();
-  return sync3(off2);
-}));
 var frame = /* @__PURE__ */ Symbol.for("@effect/ui/html/HtmlSubscription/animationFrame");
 var handlerOf = (subscription) => subscription[frame];
 
@@ -56231,27 +56219,6 @@ var TaggedEnum = (casesByTag) => {
 var is3 = (tag2) => (u) => isTagged(u, tag2);
 
 // vendor/effect-ui/dist/html/HtmlCommand.js
-var HtmlCommand_exports = {};
-__export(HtmlCommand_exports, {
-  Blur: () => Blur,
-  Focus: () => Focus,
-  Measure: () => Measure,
-  RequestSubmit: () => RequestSubmit,
-  ScrollIntoView: () => ScrollIntoView,
-  Select: () => Select,
-  ShowPicker: () => ShowPicker,
-  WaitForAnimations: () => WaitForAnimations,
-  WaitForPaint: () => WaitForPaint,
-  blur: () => blur,
-  focus: () => focus,
-  measure: () => measure,
-  requestSubmit: () => requestSubmit,
-  scrollIntoView: () => scrollIntoView,
-  select: () => select3,
-  showPicker: () => showPicker,
-  waitForAnimations: () => waitForAnimations,
-  waitForPaint: () => waitForPaint
-});
 var lookup2 = (ref4) => Refs2.use((refs) => refs.lookup(ref4));
 var withElement = (ref4, f) => flatMap5(lookup2(ref4), (element2) => isNone2(element2) ? succeed6(none5()) : Host2.useSync((host) => some2(f(host, element2.value))));
 var found2 = (ref4, f) => map7(withElement(ref4, f), (done5) => ({
@@ -56259,11 +56226,6 @@ var found2 = (ref4, f) => map7(withElement(ref4, f), (done5) => ({
 }));
 var FocusOptionsSchema = /* @__PURE__ */ Struct({
   preventScroll: /* @__PURE__ */ optional2(Boolean3)
-});
-var ScrollOptionsSchema = /* @__PURE__ */ Struct({
-  behavior: /* @__PURE__ */ optional2(/* @__PURE__ */ Literals(["auto", "instant", "smooth"])),
-  block: /* @__PURE__ */ optional2(/* @__PURE__ */ Literals(["center", "end", "nearest", "start"])),
-  inline: /* @__PURE__ */ optional2(/* @__PURE__ */ Literals(["center", "end", "nearest", "start"]))
 });
 var Focus = /* @__PURE__ */ make31("HtmlCommand.focus", {
   args: {
@@ -56274,113 +56236,6 @@ var Focus = /* @__PURE__ */ make31("HtmlCommand.focus", {
   options,
   ref: ref4
 }) => found2(ref4, (host, element2) => host.focus(element2, options ?? {})));
-var Blur = /* @__PURE__ */ make31("HtmlCommand.blur", {
-  args: {
-    ref: Ref
-  }
-}, ({
-  ref: ref4
-}) => found2(ref4, (host, element2) => host.blur(element2)));
-var ScrollIntoView = /* @__PURE__ */ make31("HtmlCommand.scrollIntoView", {
-  args: {
-    ref: Ref,
-    options: /* @__PURE__ */ optional2(ScrollOptionsSchema)
-  }
-}, ({
-  options,
-  ref: ref4
-}) => found2(ref4, (host, element2) => host.scrollIntoView(element2, options ?? {})));
-var Measure = /* @__PURE__ */ make31("HtmlCommand.measure", {
-  args: {
-    ref: Ref
-  }
-}, ({
-  ref: ref4
-}) => withElement(ref4, (host, element2) => host.measure(element2)));
-var Select = /* @__PURE__ */ make31("HtmlCommand.select", {
-  args: {
-    ref: Ref
-  }
-}, ({
-  ref: ref4
-}) => found2(ref4, (host, element2) => host.select(element2)));
-var RequestSubmit = /* @__PURE__ */ make31("HtmlCommand.requestSubmit", {
-  args: {
-    ref: Ref
-  }
-}, ({
-  ref: ref4
-}) => map7(withElement(ref4, (host, element2) => host.requestSubmit(element2)), (done5) => ({
-  found: isSome2(done5),
-  submitted: getOrElse(done5, () => false)
-})));
-var focus = (ref4, f, options) => map13(Focus.make(options === void 0 ? {
-  ref: ref4
-} : {
-  ref: ref4,
-  options
-}), f);
-var blur = (ref4, f) => map13(Blur.make({
-  ref: ref4
-}), f);
-var scrollIntoView = (ref4, f, options) => map13(ScrollIntoView.make(options === void 0 ? {
-  ref: ref4
-} : {
-  ref: ref4,
-  options
-}), f);
-var measure = (ref4, f) => map13(Measure.make({
-  ref: ref4
-}), f);
-var select3 = (ref4, f) => map13(Select.make({
-  ref: ref4
-}), f);
-var requestSubmit = (ref4, f) => map13(RequestSubmit.make({
-  ref: ref4
-}), f);
-var ShowPicker = /* @__PURE__ */ make31("HtmlCommand.showPicker", {
-  args: {
-    ref: Ref
-  }
-}, ({
-  ref: ref4
-}) => map7(withElement(ref4, (host, element2) => host.showPicker(element2)), (done5) => ({
-  found: isSome2(done5),
-  opened: getOrElse(done5, () => false)
-})));
-var showPicker = (ref4, f) => map13(ShowPicker.make({
-  ref: ref4
-}), f);
-var WaitForPaint = /* @__PURE__ */ make31("HtmlCommand.waitForPaint", {
-  args: {}
-}, () => andThen2(nextFrame, nextFrame));
-var waitForPaint = (f) => map13(WaitForPaint.make({}), f);
-var finite3 = (animation2) => {
-  const end4 = animation2.effect?.getComputedTiming().endTime;
-  return typeof end4 === "number" && Number.isFinite(end4);
-};
-var settled = {
-  found: true
-};
-var animationsSettled = (element2) => suspend3(() => {
-  const running3 = element2.isConnected && typeof element2.getAnimations === "function" ? element2.getAnimations({
-    subtree: true
-  }).filter(finite3) : [];
-  if (running3.length === 0) return succeed6(settled);
-  return flatMap5(promise2(() => Promise.all(running3.map((animation2) => animation2.finished)).then(() => true, () => false)), (finished) => finished || !element2.isConnected ? succeed6(settled) : andThen2(nextFrame, animationsSettled(element2)));
-});
-var WaitForAnimations = /* @__PURE__ */ make31("HtmlCommand.waitForAnimations", {
-  args: {
-    ref: Ref
-  }
-}, ({
-  ref: ref4
-}) => flatMap5(lookup2(ref4), (element2) => isNone2(element2) ? succeed6({
-  found: false
-}) : animationsSettled(element2.value)));
-var waitForAnimations = (ref4, f) => map13(WaitForAnimations.make({
-  ref: ref4
-}), f);
 
 // vendor/effect-ui/dist/html/HtmlKeyboard.js
 var shortcuts2 = (table) => (payload) => {
@@ -59039,7 +58894,7 @@ var watchDirection = (node, send3, signal) => {
 var keyed = (part) => wrapPart(part, (element2, value3, ...rest) => part(element2.key(value3), value3, ...rest));
 
 // vendor/effect-ui-kit/dist/internal/transition.js
-var finite4 = (animation2) => {
+var finite3 = (animation2) => {
   const end4 = animation2.effect?.getComputedTiming().endTime;
   return typeof end4 === "number" && Number.isFinite(end4);
 };
@@ -59049,7 +58904,7 @@ var frameOf = (view2) => (f) => {
 };
 var whenFinished2 = (elements2, frame2, live2, done5) => {
   if (!live2()) return;
-  const running3 = elements2().flatMap((element2) => element2?.getAnimations?.() ?? []).filter(finite4);
+  const running3 = elements2().flatMap((element2) => element2?.getAnimations?.() ?? []).filter(finite3);
   Promise.all(running3.map((animation2) => animation2.finished)).then(() => {
     if (live2()) done5();
   }, () => frame2(() => whenFinished2(elements2, frame2, live2, done5)));
@@ -59446,7 +59301,7 @@ var TrackIndicator = /* @__PURE__ */ makeStream("TrackIndicator", {
   let args2 = initial2;
   let observed = null;
   let sized = null;
-  const measure2 = () => {
+  const measure = () => {
     const tab = args2.tab === null ? null : document2.getElementById(args2.tab);
     const next3 = view2 !== null && list !== null && isHTMLElement(tab) && place4(node, tab, list, view2);
     if (!next3) {
@@ -59461,7 +59316,7 @@ var TrackIndicator = /* @__PURE__ */ makeStream("TrackIndicator", {
     }
     sized = next3;
   };
-  const resizeObserver = view2 === null || typeof view2.ResizeObserver === "undefined" ? null : new view2.ResizeObserver(measure2);
+  const resizeObserver = view2 === null || typeof view2.ResizeObserver === "undefined" ? null : new view2.ResizeObserver(measure);
   const observe2 = (tabs2) => {
     if (resizeObserver === null) return;
     resizeObserver.disconnect();
@@ -59478,7 +59333,7 @@ var TrackIndicator = /* @__PURE__ */ makeStream("TrackIndicator", {
       observed = next3.tabs;
       observe2(next3.tabs);
     }
-    measure2();
+    measure();
   })).pipe(forkScoped2);
 })));
 var releasedPointer = [/* @__PURE__ */ onDocument("pointerup", /* @__PURE__ */ TabsMessage.ReleasedPointer()), /* @__PURE__ */ onDocument("pointercancel", /* @__PURE__ */ TabsMessage.ReleasedPointer())];
@@ -60387,7 +60242,7 @@ var TrackVirtualList = /* @__PURE__ */ makeStream("TrackVirtualList", {
     scrolling = true;
     sendMetrics(metrics());
   };
-  const measure2 = () => {
+  const measure = () => {
     if (hidden2()) return;
     const rect = list.getBoundingClientRect();
     const zero3 = origin();
@@ -60545,7 +60400,7 @@ var TrackVirtualList = /* @__PURE__ */ makeStream("TrackVirtualList", {
       capture();
       report4(null);
     }
-    measure2();
+    measure();
   };
   const go = ({
     index: index2,
@@ -63595,7 +63450,7 @@ var Wait = /* @__PURE__ */ read3(/* @__PURE__ */ make43("wait", {
   failure: ToolError
 }));
 var Tools = /* @__PURE__ */ make44(ListSessions, ListInstances, ListEntries, CountEntries, GetEntry, GetChain, GetState, DiffState, ShowEntry, Resume, GetMessageSchema, Dispatch, Wait);
-var select4 = (value3, path) => {
+var select3 = (value3, path) => {
   let at = value3;
   for (const key5 of path ?? []) {
     if (typeof at !== "object" || at === null || !Object.hasOwn(at, key5)) {
@@ -63626,7 +63481,7 @@ var outline = (value3) => {
   });
   return Array.isArray(value3) ? children3.map(([, child]) => child) : Object.fromEntries(children3);
 };
-var fit = (value3, path) => map7(select4(value3, path), (selected) => sizeOf(selected) <= budget ? selected : {
+var fit = (value3, path) => map7(select3(value3, path), (selected) => sizeOf(selected) <= budget ? selected : {
   "~outline": outline(selected),
   note: "Over " + budget + " bytes: pass path to read a subtree."
 });
@@ -64809,6 +64664,18 @@ var saveResult = (key5, status, ok2, body) => {
     message: error !== null && typeof error.message === "string" ? error.message : null
   });
 };
+var AnnounceEditorClosed = Command_exports.make(
+  "AnnounceEditorClosed",
+  { args: { key: Schema_exports.String } },
+  ({ key: key5 }) => Effect_exports.sync(() => {
+    const scope3 = globalThis;
+    const Ctor = scope3.CustomEvent;
+    if (typeof scope3.document?.dispatchEvent === "function" && Ctor !== void 0) {
+      scope3.document.dispatchEvent(new Ctor("router:editor-closed", { detail: { key: key5 } }));
+    }
+    return OverviewMessage.EditorFocusReturned();
+  })
+);
 var SavePolicy = Command_exports.make(
   "SavePolicy",
   { args: { key: Schema_exports.String, value: Schema_exports.String, expectedRev: Schema_exports.Number } },
@@ -64913,8 +64780,7 @@ var Overview = OverviewDef.make({
     CloseEditor: ($) => {
       const key5 = $.model.editor?.key;
       const next3 = $.evolve({ editor: null, conflict: null });
-      const ref4 = key5 === null || key5 === void 0 ? void 0 : EditorChips[key5];
-      return ref4 === void 0 ? next3 : next3.run(HtmlCommand_exports.focus(ref4, () => OverviewMessage.EditorFocusReturned()));
+      return key5 === null || key5 === void 0 ? next3 : next3.run(AnnounceEditorClosed.make({ key: key5 }));
     },
     EditorFocusReturned: ($) => $.model,
     SetDraft: ($, { value: value3 }) => {
@@ -67302,7 +67168,7 @@ var RouterPage = () => {
     if (fetchedRevision.current.overview === revision) return;
     let cancelled = false;
     let pending5 = 2;
-    const settled2 = () => {
+    const settled = () => {
       if (cancelled) return;
       pending5 -= 1;
       if (pending5 === 0) fetchedRevision.current.overview = revision;
@@ -67315,11 +67181,11 @@ var RouterPage = () => {
       if (cancelled) return;
       setOverview(data);
       setPolicyError(null);
-      settled2();
+      settled();
     }).catch(() => {
       if (cancelled) return;
       setOverview(null);
-      settled2();
+      settled();
     });
     fetch("/api/router/models", {
       credentials: "same-origin",
@@ -67332,11 +67198,11 @@ var RouterPage = () => {
         ...(data.view?.remoteModels ?? []).map((entry) => entry.model)
       ];
       setModels(Array.from(new Set(ids)));
-      settled2();
+      settled();
     }).catch(() => {
       if (cancelled) return;
       setModels([]);
-      settled2();
+      settled();
     });
     return () => {
       cancelled = true;
@@ -67506,8 +67372,18 @@ var RouterPage = () => {
       if (target2.closest(".router-chip") !== null) return;
       doc.dispatchEvent?.(new CustomEventCtor("router:close-editor"));
     };
+    const onEditorClosed = (event) => {
+      const key5 = event.detail?.key;
+      if (typeof key5 !== "string" || key5.length === 0) return;
+      const target2 = doc.querySelector?.(`[data-router-shell] [aria-label="Edit ${key5}"]`);
+      target2?.focus?.();
+    };
     doc.addEventListener("click", onDocumentClick);
-    return () => doc.removeEventListener?.("click", onDocumentClick);
+    doc.addEventListener("router:editor-closed", onEditorClosed);
+    return () => {
+      doc.removeEventListener?.("click", onDocumentClick);
+      doc.removeEventListener?.("router:editor-closed", onEditorClosed);
+    };
   }, []);
   const onClick = (event) => {
     const target2 = event.target;

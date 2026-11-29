@@ -263,6 +263,29 @@ export const saveResult = (key: string, status: number, ok: boolean, body: unkno
   })
 }
 
+/**
+ * Announces that the editor closed, naming the chip that opened it. Focus is
+ * restored by the shell, which owns the document: the page cannot reach an
+ * element by itself, and a page-local Html.ref does not resolve for a chip
+ * rendered inside an array (Run 17, F-17-01).
+ */
+export const AnnounceEditorClosed = Command.make(
+  "AnnounceEditorClosed",
+  { args: { key: Schema.String } },
+  ({ key }) =>
+    Effect.sync(() => {
+      const scope = globalThis as {
+        document?: { dispatchEvent?: (event: unknown) => boolean }
+        CustomEvent?: new (type: string, init?: { detail?: unknown }) => unknown
+      }
+      const Ctor = scope.CustomEvent
+      if (typeof scope.document?.dispatchEvent === "function" && Ctor !== undefined) {
+        scope.document.dispatchEvent(new Ctor("router:editor-closed", { detail: { key } }))
+      }
+      return OverviewMessage.EditorFocusReturned()
+    })
+)
+
 export const SavePolicy = Command.make(
   "SavePolicy",
   { args: { key: Schema.String, value: Schema.String, expectedRev: Schema.Number } },
@@ -379,10 +402,7 @@ export const Overview = OverviewDef.make({
     CloseEditor: ($) => {
       const key = $.model.editor?.key
       const next = $.evolve({ editor: null, conflict: null })
-      const ref = key === null || key === undefined ? undefined : EditorChips[key as keyof typeof EditorChips]
-      return ref === undefined
-        ? next
-        : next.run(HtmlCommand.focus(ref, () => OverviewMessage.EditorFocusReturned()))
+      return key === null || key === undefined ? next : next.run(AnnounceEditorClosed.make({ key }))
     },
     EditorFocusReturned: ($) => $.model,
     SetDraft: ($, { value }) => {

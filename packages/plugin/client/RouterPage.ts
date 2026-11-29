@@ -527,22 +527,42 @@ export const RouterPage = () => {
   // document event; a document listener is needed because the DSH sidebar sits
   // outside [data-router-shell], where the shell's own onClick never fires.
   useEffect(() => {
+    type AnyEvent = { target?: EventTarget | null; detail?: { key?: string } }
     const scope = globalThis as {
-      document?: { addEventListener?: (type: string, handler: (event: { target: EventTarget | null }) => void) => void; removeEventListener?: (type: string, handler: (event: { target: EventTarget | null }) => void) => void; dispatchEvent?: (event: unknown) => boolean }
+      document?: {
+        addEventListener?: (type: string, handler: (event: AnyEvent) => void) => void
+        removeEventListener?: (type: string, handler: (event: AnyEvent) => void) => void
+        dispatchEvent?: (event: unknown) => boolean
+        querySelector?: (selector: string) => { focus?: () => void } | null
+      }
       CustomEvent?: new (type: string) => unknown
     }
     const doc = scope.document
     const CustomEventCtor = scope.CustomEvent
     if (typeof doc?.addEventListener !== "function" || CustomEventCtor === undefined) return
-    const onDocumentClick = (event: { target: EventTarget | null }) => {
+    const onDocumentClick = (event: AnyEvent) => {
       const target = event.target as { closest?: (selector: string) => unknown } | null
       if (target === null || typeof target.closest !== "function") return
       if (target.closest("[data-router-editor]") !== null) return
       if (target.closest(".router-chip") !== null) return
       doc.dispatchEvent?.(new CustomEventCtor("router:close-editor"))
     }
+    // The page announces a closed editor with the chip that opened it; the shell
+    // owns the document, so it restores focus (Run 17, F-17-01). A page-local
+    // Html.ref does not resolve for a chip rendered inside an array, which is
+    // why HtmlCommand.focus could not do this from the page.
+    const onEditorClosed = (event: AnyEvent) => {
+      const key = event.detail?.key
+      if (typeof key !== "string" || key.length === 0) return
+      const target = doc.querySelector?.(`[data-router-shell] [aria-label="Edit ${key}"]`) as { focus?: () => void } | null
+      target?.focus?.()
+    }
     doc.addEventListener("click", onDocumentClick)
-    return () => doc.removeEventListener?.("click", onDocumentClick)
+    doc.addEventListener("router:editor-closed", onEditorClosed)
+    return () => {
+      doc.removeEventListener?.("click", onDocumentClick)
+      doc.removeEventListener?.("router:editor-closed", onEditorClosed)
+    }
   }, [])
 
   const onClick = (event: { target: EventTarget | null }) => {

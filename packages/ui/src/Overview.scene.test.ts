@@ -5,7 +5,7 @@ import { Effect } from "effect"
 import { HtmlCommand } from "@effect/ui/html"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
 import { Locator } from "@effect/ui/testing"
-import { Overview, OverviewMessage, SavePolicy, ScopeSelect } from "./Overview.ts"
+import { AnnounceEditorClosed, Overview, OverviewMessage, SavePolicy, ScopeSelect } from "./Overview.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
 
 const win = new Window()
@@ -130,7 +130,7 @@ test("scene: Escape closes the open editor", async () => {
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
     s.expect(Locator.attr("aria-label", "Close editor")).toExist()
     s.fireDocument("keydown", { key: "Escape" })
-    s.resolve(HtmlCommand.Focus, { found: true })
+    s.resolve(AnnounceEditorClosed, OverviewMessage.EditorFocusReturned())
     s.expect(Locator.attr("aria-label", "Close editor")).toBeAbsent()
   })))
 })
@@ -141,7 +141,19 @@ test("scene: an outside click closes the editor", async () => {
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
     s.expect(Locator.attr("aria-label", "Close editor")).toExist()
     s.fireCustomEvent("router:close-editor", { detail: null })
-    s.resolve(HtmlCommand.Focus, { found: true })
+    s.resolve(AnnounceEditorClosed, OverviewMessage.EditorFocusReturned())
+    s.expect(Locator.attr("aria-label", "Close editor")).toBeAbsent()
+  })))
+})
+
+test("scene: closing the editor announces the key so the shell can restore focus", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
+    s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.fireDocument("keydown", { key: "Escape" })
+    // CloseEditor runs AnnounceEditorClosed, which ends with EditorFocusReturned;
+    // the shell listens for router:editor-closed and focuses the chip.
+    s.resolve(AnnounceEditorClosed, OverviewMessage.EditorFocusReturned())
     s.expect(Locator.attr("aria-label", "Close editor")).toBeAbsent()
   })))
 })

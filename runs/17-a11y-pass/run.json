@@ -161,15 +161,17 @@
     },
     {
       "id": "R-17-04",
-      "text": "Escape and an outside click close the chip editor (focus return carried as F-17-01)",
+      "text": "Escape and an outside click close the chip editor and focus returns to the chip that opened it",
       "description": "F-07: the chip editor and the settings popover must close on Escape and on an outside click, return focus to the control that opened them, and never trap focus on the page.",
       "acceptance": [
-        "Escape closes the editor",
+        "Escape closes the editor and returns focus to the chip",
         "an outside click closes the editor",
-        "focus return to the opener is not delivered and is carried as F-17-01"
+        "the settings sheet still returns focus to its toggle"
       ],
       "tests": [
-        "Overview.scene.test.ts: Escape closes the open editor; an outside click closes the editor"
+        "Overview.scene.test.ts: Escape closes the open editor",
+        "Overview.scene.test.ts: an outside click closes the editor",
+        "Overview.scene.test.ts: closing the editor announces the key so the shell can restore focus"
       ],
       "phases": [
         {
@@ -335,7 +337,7 @@
   "runLabel": "17 — 17-a11y-pass",
   "started": "started 2026-11-29 — Ready",
   "updatedLabel": "updated 2026-11-29 — created from Run 11 task E",
-  "nextAction": "Awaiting Erik approval (reviewer APPROVE, verifier round 3 PASS at fdbfa72)",
+  "nextAction": "S6 — round 4 confirmation of the F-17-01 fix, then Erik approval",
   "links": "p-5-0 T1 · p-S-0 · runs/11-frontend-audit/FINDINGS.md · runs/17-a11y-pass/run.json",
   "checkpoints": {
     "runStart": true,
@@ -385,6 +387,11 @@
       "id": "E-17-08",
       "kind": "live",
       "value": "F-R2-01 fix: a real click on the DSH sidebar (outside [data-router-shell]) closes the open editor, popover 1 -> 0, port 52274."
+    },
+    {
+      "id": "E-17-09",
+      "kind": "live",
+      "value": "F-17-01 fix on port 52275: instrumented HTMLElement.prototype.focus shows exactly one call, on button[aria-label=Edit floorTps]; before Escape focus was on button[aria-label=Close editor]; the popover is gone afterwards and activeElement is the chip."
     }
   ],
   "reviews": [
@@ -424,7 +431,7 @@
     "snapshot": "paper-snapshot.json",
     "rule": "run.json is the source of truth; Paper must match exactly"
   },
-  "updated": "2026-11-29T04:27:03.664Z",
+  "updated": "2026-11-29T04:41:23.949Z",
   "analysis": {
     "doc": "R1a - live measurement on port 52267 at 1440x900 and 390x844 (CDP Input.dispatchKeyEvent for real :focus-visible) plus code reads",
     "findings": [
@@ -566,9 +573,10 @@
   "followUps": [
     {
       "id": "F-17-01",
-      "text": "Focus return to the opening chip after Escape is not delivered. Root cause narrowed with a probe: the chip ref does not resolve even inside HtmlScene - the probe test passes when it resolves the Focus command with {found:false}, so the renderer never registered the ref (the chip is built as an array child). The browser behaviour follows from that: the command ends without calling focus(). Fix needs a ref that the renderer registers for a chip rendered inside an array, or a different focus mechanism (e.g. HtmlCommand.Focus with a ref declared on a wrapper element).",
-      "severity": "medium",
-      "diagnosis": "ref unresolved in Scene (found:false probe), not a BrowserHost focus problem"
+      "text": "Focus return to the opening chip after Escape is delivered. A page-local Html.ref never resolved for a chip rendered inside an array (a Scene probe that acknowledged the Focus command with {found:false} passed, which showed that acknowledgement was not evidence), so the page now announces router:editor-closed with the key from an AnnounceEditorClosed Command and the shell - which owns the document - focuses the chip by aria-label. Verified live on port 52275: focus on the Close button, Escape, focus back on the Edit floorTps chip, exactly one focus() call.",
+      "severity": "closed",
+      "diagnosis": "ref unresolved in Scene (found:false probe), not a BrowserHost focus problem",
+      "status": "fixed"
     },
     {
       "id": "F-17-02",
