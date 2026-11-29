@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-29T19:12:02.708Z",
+  "updated": "2026-11-29T19:26:31.327Z",
   "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -217,7 +217,7 @@
     },
     {
       "id": "DEC-28-04",
-      "decision": "Radius roles are canonical's five values plus a shape token: chip 4, input 6, card 8, popover 10, modal/frame 12, and --radius-round: 50% for the circular case. 'Pill' is withdrawn.",
+      "decision": "Radius roles are canonical's five values plus a shape token: chip 4, input 6, card 8, popover 10, modal/frame 12, and --radius-round: 50% for the circular case. 'Pill' is withdrawn. A seventh shape token --radius-pill: 999px was added on the repair round for the fallback switch track: 50% on a 40x22 rectangle renders an ellipse, so a capsule cannot reuse the round role. It is a shape, not a radius step (DEC-28-08).",
       "rationale": "The planner checked: canonical section 4 defines five distinct radii plus a 50% shape, not a 'pill' role. Inventing a name for a shape that is already a percentage would add a token nothing uses."
     },
     {
@@ -227,13 +227,18 @@
     },
     {
       "id": "DEC-28-06",
-      "decision": "15px collapses to 14px (the sentence step) and 22px stays as a named --type-ceiling step rather than being forced into the table.",
+      "decision": "15px collapses to 14px (the sentence step) and 22px stays as a named --type-ceiling step rather than being forced into the table. The responsive 17/24 sentence exception was withdrawn on the repair round: the rule was dead (an inline 19px always won), so it was deleted rather than made effective, and the sentence stays at 19/24 at every width.",
       "rationale": "14 is the nearest canonical step for the empty-title and 15px is not a step; the 22px KPI ceiling exists on approved screens, so naming it as a step is honest where silently remapping it to 20 would change a screen nobody asked to change."
     },
     {
       "id": "DEC-28-07",
-      "decision": "Mono-uppercase letter-spacing drift (0.04em / 0.06em) is recorded as a known delta (F-28-01) and NOT absorbed into this run.",
+      "decision": "Mono-uppercase letter-spacing drift (0.04em / 0.06em, plus the canonical sentence -0.012em and a pre-existing editor caption 0.08em) is recorded as a known delta (F-28-01) and NOT absorbed into this run.",
       "rationale": "Tracking changes reflow mono labels across tables; doing it inside a token run would mix a visual change nobody asked for with a mechanical one."
+    },
+    {
+      "id": "DEC-28-08",
+      "decision": "The radius role set is seven names: chip 4, input 6, card 8, popover 10, modal 12, round 50%, pill 999px. Pill is a shape for capsule controls, not a step in the radius scale.",
+      "rationale": "ver28 found the DSH Settings switch track using a raw 999px; 50% on a 40x22 rectangle draws an ellipse, so reusing --radius-round would have been wrong. Naming it keeps the closed-set guard honest instead of leaving one raw value."
     }
   ],
   "analysis": [
@@ -313,6 +318,18 @@
       "kind": "gate",
       "by": "ver28",
       "value": "Gates at 961c134: tsc 0/0; build-client byte-identical (sha256 d8fa436b1007c0f9be5d4ece9f201e159390d0fbe59507bb7fefe8af67aeb025, 2320151 chars); pnpm test 355/355 pass 0 fail via the package.json script; run-state valid; paper-sync 8 nodes."
+    },
+    {
+      "id": "E-28-03",
+      "kind": "repair",
+      "by": "run28-implementer",
+      "value": "276f62a: the guard now covers five sources (PageFrame, EvidencePages, Overview, RouterPage, index.ts); index.ts has zero raw fontSize/lineHeight/borderRadius (15px Router defaults -> body 14 per DEC-28-06); the settings popover emits class: not classname: so .router-shell-settings applies with --radius-popover; five Overview labels got explicit line-height tokens; the dead responsive statement rule and its 17/24 exception were deleted; bundle-literal.test.mjs gained the token-presence and forbidden-literal assertions."
+    },
+    {
+      "id": "E-28-04",
+      "kind": "devtools",
+      "by": "lead",
+      "value": "Lead audit: grep finds no raw px fontSize/borderRadius/lineHeight in the five sources except var(--type-mono-fine-size) and the documented unitless lineHeight 1 on chevron glyphs; seven radius roles incl. --radius-pill; suite 357/357; verify-ui on a fresh instance (52322, CDP 9394) PASS with the served client containing the committed bundle at offset 1723240."
     }
   ],
   "reviews": [],
@@ -330,6 +347,21 @@
         "letter-spacing is untouched as DEC-28-07 requires"
       ],
       "repairs": []
+    },
+    {
+      "stage": "S3 repair",
+      "auditor": "lead",
+      "verdict": "accepted-pending-reverification",
+      "commit": "276f62a",
+      "findings": [
+        "F-28-02 closed by widening the guard to the settings section rather than filing it as a follow-up, which is what the run's 'everywhere' claim required",
+        "the one new value (--radius-pill 999px) is justified: 50% on a rectangle is an ellipse, so a capsule needs its own shape token",
+        "the popover fix was the attribute, not the selector: a custom element renders className as classname:, so the selector could never match",
+        "deleting the dead responsive rule is the honest resolution of a documented exception that never rendered; the sentence now stays at 19/24 at every width"
+      ],
+      "repairs": [
+        "ver28 round 2 requested"
+      ]
     }
   ],
   "followUps": [
@@ -365,7 +397,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S3 repair — F-28-02..05, then re-verification",
+  "nextAction": "S6 re-verification of the five findings, then S7 review",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
     "card": "VGX-0"
