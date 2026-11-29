@@ -14,7 +14,8 @@
       "RT4": "R40-0",
       "RT5": "R51-0",
       "RT6": "R63-0",
-      "RT8": "R80-0"
+      "RT8": "R80-0",
+      "R8": "R8Z-0"
     },
     "t1Column": "review",
     "t1Card": "R8R-0"
@@ -357,7 +358,7 @@
     "review": true,
     "closeout": false
   },
-  "agentsReconciled": false,
+  "agentsReconciled": true,
   "evidence": [
     {
       "id": "E-19-01",
@@ -484,12 +485,40 @@
   },
   "agents": [
     {
+      "name": "lead",
+      "role": "owner / auditor",
+      "provider": "session-root",
+      "model": "n/a",
+      "stage": "S1-S7",
+      "continuable": true,
+      "scope": "all stages; audited every diff, re-ran the gates, live-checked on 52264 and 52266, fixed the record findings"
+    },
+    {
       "name": "run19-implementer",
       "role": "implementer",
       "provider": "deepseek-official",
       "model": "deepseek-flash",
       "stage": "S3",
-      "continuable": true
+      "continuable": true,
+      "scope": "the five fixes plus two repair rounds (F-1/F-3/F-6); commits 3d8b74f, 3629ec3"
+    },
+    {
+      "name": "run19-verifier",
+      "role": "verifier",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "stage": "S6",
+      "continuable": true,
+      "scope": "own instance 52265, three rounds; verification.md rounds 1-2; VERIFIED all five plus F-1/F-3/F-6"
+    },
+    {
+      "name": "run19-reviewer",
+      "role": "reviewer",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "stage": "S7",
+      "continuable": true,
+      "scope": "code, traceability and gates; review.md; APPROVE with five non-blocking findings, all fixed before commit"
     }
   ],
   "notes": [
@@ -566,5 +595,20 @@
     "approvedBy": null,
     "approvedAt": null
   },
-  "summary": "Five Run 18 follow-ups closed: a 409 now keeps the draft and offers the reloaded value inside the popover; a floor draft is clamped and rounded so the control and the label agree; validFloor, scopes and mainScopes live once in the browser-safe domain/policy.ts and both sides import them; mainModel picks are validated against the model list; and the tab signature projects the volatile clocks so a Refresh that returns the same facts no longer remounts the page."
+  "summary": "Five Run 18 follow-ups closed: a 409 now keeps the draft and offers the reloaded value inside the popover; a floor draft is clamped and rounded so the control and the label agree; validFloor, scopes and mainScopes live once in the browser-safe domain/policy.ts and both sides import them; mainModel picks are validated against the model list; and the tab signature projects the volatile clocks so a Refresh that returns the same facts no longer remounts the page.",
+  "closeoutDraft": {
+    "receiptTemplate": "T-023 closed Done <date> by Erik approval after five Run 18 follow-ups: in-editor 409 conflict with the reloaded value, floor drafts that cannot disagree with their control, one browser-safe definition of the floor/scope rules, a guarded mainModel pick, and a tab signature that ignores the volatile clocks. 290/290 tests, both typechecks clean, bundle reproducible, Paper matches run.json (25 nodes), reviewer APPROVE, verifier PASS on 52265 across three rounds.",
+    "openBeforeDone": [
+      "Erik approval of the run",
+      "T1 card to Done and counts updated",
+      "F-19-01 carried as a follow-up"
+    ]
+  },
+  "captures": [
+    {
+      "id": "C-19-01",
+      "path": "docs/assets/runs/19-overview-ux-followups/closeout/r8-agent-team.jpg",
+      "what": "R8 agent team board"
+    }
+  ]
 }
