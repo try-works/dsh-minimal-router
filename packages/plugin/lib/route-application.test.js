@@ -60,9 +60,12 @@ const makeAgent = (initial = { provider: "deepseek-official", model: "deepseek-v
   return { agent, calls, current: () => ({ ...current }) }
 }
 
+const MAIN_MODEL = { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }
+const flashPolicy = () => ({ ...initialPolicy(), mainModel: MAIN_MODEL })
+
 let rowSequence = 0
 const makeApp = (options = {}) => {
-  const runtime = options.runtime ?? createRouterRuntime(options.policy ?? initialPolicy())
+  const runtime = options.runtime ?? createRouterRuntime(options.policy ?? flashPolicy())
   const reads = []
   const warnings = []
   const app = createRouteApplication({
@@ -74,14 +77,12 @@ const makeApp = (options = {}) => {
         reads.push(1)
         return options.snapshot ?? snapshot
       }),
-    fallbackPolicy: options.fallbackPolicy ?? initialPolicy(),
+    fallbackPolicy: options.fallbackPolicy ?? flashPolicy(),
     mapper:
       options.mapper ??
       createRouteMapper({
         localProvider: options.localProvider ?? "omlx",
-        ...options.localSelectionProvider === undefined ? {} : { localSelectionProvider: options.localSelectionProvider },
-        remoteProvider: options.remoteProvider ?? "deepseek-official",
-        remoteModel: options.remoteModel ?? "deepseek-v4-pro"
+        ...options.localSelectionProvider === undefined ? {} : { localSelectionProvider: options.localSelectionProvider }
       }),
     resolveAgent: options.resolveAgent,
     now: options.now ?? fixedNow,
@@ -111,59 +112,35 @@ const preStepPayload = (agent, turn, step, modelSelection) => ({
 const enter = { kind: "enter", messages: [] }
 const nextEnter = async () => enter
 
-test("route mapping: local uses configured provider, remote uses baseline or fixed config", () => {
-  const baseline = { provider: "deepseek-official", model: "deepseek-v4-pro" }
+test("route mapping: local uses configured provider, remote applies the policy provider/model", () => {
   const mapper = createRouteMapper({ localProvider: "omlx" })
 
+  assert.deepEqual(mapper.map({ target: "local", model: "local-a" }), { provider: "omlx", model: "local-a" })
   assert.deepEqual(
-    mapper.map({ target: "local", model: "local-a" }, { currentSelection: baseline, remoteSelection: baseline }),
-    { provider: "omlx", model: "local-a" }
+    mapper.map({ target: "remote", provider: "deepseek-official", model: "deepseek-flash" }),
+    { provider: "deepseek-official", model: "deepseek-flash" }
   )
-  assert.deepEqual(
-    mapper.map({ target: "remote", model: "DeepSeek 4.1 Flash" }, { currentSelection: baseline, remoteSelection: baseline }),
-    baseline
-  )
-
-  const fixed = createRouteMapper({
-    localProvider: "omlx",
-    remoteProvider: "remote-provider",
-    remoteModel: "remote-model"
-  })
-  assert.deepEqual(
-    fixed.map({ target: "remote", model: "DeepSeek 4.1 Flash" }, { remoteSelection: baseline }),
-    { provider: "remote-provider", model: "remote-model" }
-  )
+  // A remote decision without an applicable reference maps to null (never a guess).
+  assert.equal(mapper.map({ target: "remote", provider: null, model: null }), null)
 })
 
-test("route mapping: a non-omlx local provider is never treated as the remote route", () => {
-  const baseline = { provider: "deepseek-official", model: "deepseek-v4-pro" }
+test("route mapping: a remote decision ignores the session selection and applies the policy ref", () => {
   const localSelection = { provider: "mtplx-inkling", model: "mtplx-inkling-2-mini-optimized-quality" }
   const mapper = createRouteMapper({ localProvider: "omlx" })
 
-  // With a remote baseline available, a remote decision resolves to it, never
-  // to the local provider the session is currently on.
+  // Even with the session sitting on a local model, the policy provider/model wins.
   assert.deepEqual(
-    mapper.map({ target: "remote", model: "DeepSeek 4.1 Flash" }, { currentSelection: localSelection, remoteSelection: baseline }),
-    baseline
-  )
-
-  // Without a remote baseline, the local provider is not returned as a remote route.
-  assert.equal(
-    mapper.map({ target: "remote", model: "DeepSeek 4.1 Flash" }, { currentSelection: localSelection, remoteSelection: null }),
-    null
+    mapper.map({ target: "remote", provider: "deepseek-official", model: "deepseek-flash" }, { currentSelection: localSelection }),
+    { provider: "deepseek-official", model: "deepseek-flash" }
   )
 })
 
-test("route mapping: a session's own remote selection is preserved over the configured remote pin", () => {
-  const mapper = createRouteMapper({
-    localProvider: "omlx",
-    remoteProvider: "deepseek-official",
-    remoteModel: "deepseek-v4-pro"
-  })
-  const flash = { provider: "deepseek-official", model: "deepseek-flash" }
+test("route mapping: a flash policy never yields the session's other remote model", () => {
+  const mapper = createRouteMapper({ localProvider: "omlx" })
+  // The policy says flash; the session happens to be on another remote model. The policy wins.
   assert.deepEqual(
-    mapper.map({ target: "remote", model: "deepseek-v4-pro" }, { currentSelection: flash }),
-    flash
+    mapper.map({ target: "remote", provider: "deepseek-official", model: "deepseek-flash" }, { currentSelection: { provider: "deepseek-official", model: "deepseek-v4-pro" } }),
+    { provider: "deepseek-official", model: "deepseek-flash" }
   )
 })
 
@@ -182,8 +159,9 @@ test("route application: a session with routing disabled is passed through", asy
   assert.equal(runtime.list().rows.length, 0)
 })
 
-test("route application: a remote decision records the session's own model, not the policy default", async () => {
-  const { agent } = makeAgent({ provider: "deepseek-official", model: "deepseek-flash" })
+test("route application: a remote decision records the policy's model, not the session's", async () => {
+  // The session sits on v4-pro; the policy's main model is flash. The policy wins.
+  const { agent } = makeAgent({ provider: "deepseek-official", model: "deepseek-v4-pro" })
   const { app, runtime } = makeApp({ snapshot: remoteSnapshot, resolveAgent: () => agent })
 
   app.handleStatus({ agent, status: "running" })
@@ -193,6 +171,7 @@ test("route application: a remote decision records the session's own model, not 
   const row = runtime.list().rows[0]
   assert.equal(row.model, "deepseek-flash")
   assert.equal(row.provider, "deepseek-official")
+  assert.equal(row.selectedModel, "deepseek-flash")
 })
 
 test("route application: isRouted receives the agent so subagents can inherit the parent session", async () => {
@@ -354,7 +333,7 @@ test("route application: main agents obey mainScope remoteOnly even when subagen
   const { app, runtime } = makeApp({ resolveAgent: () => agent })
 
   app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-v4-pro" }])
+  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
   assert.equal(app.pendingFor("main-1").decision.scope, "remoteOnly")
 
   app.handleTurnStart(...turnStart(1, "main-1"))
@@ -372,7 +351,7 @@ test("route application: mainScope localAndRemote permits local main-agent steps
   const { agent, calls } = makeAgent(undefined, { sessionId: "main-2", header: {} })
   const { app, runtime } = makeApp({
     resolveAgent: () => agent,
-    policy: { ...initialPolicy(), mainScope: "localAndRemote" }
+    policy: { ...flashPolicy(), mainScope: "localAndRemote" }
   })
 
   app.handleStatus({ agent, status: "running" })
@@ -404,26 +383,26 @@ test("route application: local decisions select the configured engine provider",
   assert.equal(row.model, "local-a")
 })
 
-test("route application: remote decision selects the agent baseline and records the selected model", async () => {
+test("route application: a remote decision applies the policy model and records it", async () => {
   const { agent, calls } = makeAgent()
   const { app, runtime } = makeApp({ snapshot: remoteSnapshot, resolveAgent: () => agent })
 
   app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-v4-pro" }])
+  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
   app.handleTurnStart(...turnStart(1))
   await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
 
   const row = runtime.list().rows[0]
   assert.equal(row.decision, "remote")
   assert.equal(row.gate, "residency")
-  assert.equal(row.model, "deepseek-v4-pro")
+  assert.equal(row.model, "deepseek-flash")
   assert.equal(row.provider, "deepseek-official")
-  assert.equal(row.selectedModel, "deepseek-v4-pro")
+  assert.equal(row.selectedModel, "deepseek-flash")
   assert.equal(row.applied, true)
 })
 
 
-test("route application: after a local turn, remote uses the captured baseline (not the local selection)", async () => {
+test("route application: after a local turn, remote applies the policy model (not the session's)", async () => {
   const { agent, calls } = makeAgent()
   const { app, runtime } = makeApp({ resolveAgent: () => agent })
 
@@ -437,22 +416,17 @@ test("route application: after a local turn, remote uses the captured baseline (
   app.handleTurnStart(...turnStart(2))
   await app.handlePreStep(preStepPayload(agent, 2, 1), nextEnter)
 
-  assert.deepEqual(calls[1], { provider: "deepseek-official", model: "deepseek-v4-pro" })
+  assert.deepEqual(calls[1], { provider: "deepseek-official", model: "deepseek-flash" })
   const rows = runtime.list().rows
   assert.equal(rows.length, 2)
   assert.equal(rows[0].decision, "remote")
   assert.equal(rows[0].provider, "deepseek-official")
-  assert.equal(rows[0].selectedModel, "deepseek-v4-pro")
+  assert.equal(rows[0].selectedModel, "deepseek-flash")
 })
 
-test("route application: a routed remote session preserves its own selection over the configured pin", async () => {
-  const { agent, calls } = makeAgent({ provider: "deepseek-official", model: "deepseek-flash" })
-  const { app, runtime } = makeApp({
-    snapshot: remoteSnapshot,
-    resolveAgent: () => agent,
-    remoteProvider: "remote-provider",
-    remoteModel: "remote-model"
-  })
+test("route application: a routed remote session applies the policy over its own selection", async () => {
+  const { agent, calls } = makeAgent({ provider: "deepseek-official", model: "deepseek-v4-pro" })
+  const { app, runtime } = makeApp({ snapshot: remoteSnapshot, resolveAgent: () => agent })
 
   app.handleStatus({ agent, status: "running" })
   assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
@@ -469,8 +443,6 @@ test("route application: routing disabled preserves a concrete remote selection"
   const { app, runtime } = makeApp({
     snapshot: remoteSnapshot,
     resolveAgent: () => agent,
-    remoteProvider: "deepseek-official",
-    remoteModel: "deepseek-v4-pro",
     isRouted: () => false
   })
 
@@ -482,12 +454,12 @@ test("route application: routing disabled preserves a concrete remote selection"
   assert.equal(runtime.list().rows.length, 0)
 })
 
-test("route application: no telemetry cache falls back remote and still applies the baseline", async () => {
+test("route application: no telemetry cache falls back remote and applies the policy model", async () => {
   const { agent, calls } = makeAgent()
   const { app, runtime } = makeApp({ prime: null, resolveAgent: () => agent })
 
   app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-v4-pro" }])
+  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
   app.handleTurnStart(...turnStart(1))
   await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
 
@@ -513,7 +485,7 @@ test("route application: cached telemetry failure falls back remote with the fai
   await app.refreshTelemetry()
 
   app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-v4-pro" }])
+  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
   app.handleTurnStart(...turnStart(1))
   await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
 
@@ -529,7 +501,7 @@ test("route application: remoteOnly scope reason wins over cached telemetry fail
   const { app, runtime } = makeApp({
     prime: null,
     resolveAgent: () => agent,
-    policy: { ...initialPolicy(), mainScope: "remoteOnly" },
+    policy: { ...flashPolicy(), mainScope: "remoteOnly" },
     readTelemetry: async () => {
       const error = new Error("connection refused")
       error.kind = "network"
@@ -539,7 +511,7 @@ test("route application: remoteOnly scope reason wins over cached telemetry fail
   await app.refreshTelemetry()
 
   app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-v4-pro" }])
+  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
   app.handleTurnStart(...turnStart(1))
   await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
 
@@ -604,7 +576,7 @@ test("route application: policy failure falls back to remote with an explicit re
     readPolicy: () => {
       throw new Error("policy store offline")
     },
-    fallbackPolicy: { ...initialPolicy(), mainModel: "Remote Fallback", rev: 7 }
+    fallbackPolicy: { ...flashPolicy(), mainModel: { provider: "deepseek-official", model: "remote-fallback", label: "Remote Fallback" }, rev: 7 }
   })
 
   app.handleStatus({ agent, status: "running" })
@@ -614,7 +586,7 @@ test("route application: policy failure falls back to remote with an explicit re
   const row = runtime.list().rows[0]
   assert.equal(row.decision, "remote")
   assert.equal(row.gate, "fallback")
-  assert.equal(row.model, "Remote Fallback")
+  assert.equal(row.model, "remote-fallback")
   assert.equal(row.policyRev, 7)
   assert.match(row.reason, /policy read failed \(policy store offline\)/)
   assert.equal(row.applied, true)

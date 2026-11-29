@@ -174,10 +174,22 @@
       ],
       "decidedBy": "Erik",
       "decidedAt": "2026-11-29"
+    },
+    {
+      "id": "DEC-23-02",
+      "decision": "policy.mainModel becomes a single nullable struct {provider, model, label}, not mainModel (label) + mainModelRef ({provider, model}).",
+      "rationale": "A single struct keeps the label and the applicable identity in one atomic value, so the sentence text and the applied route can never disagree — the exact two-copies defect this run removes. Churn is lower: PolicyKey stays 'mainModel' (one chip, one PATCH_KEYS entry, one command/event field), the sentence projection changes one line (policy.mainModel?.label), and the remote decision adds provider/model in one line. A separate mainModelRef would be a second field inside the policy that must stay in sync — the same bug at a smaller scale. Nullable (Schema.NullOr) represents 'no model chosen' on a fresh install, and isPolicy accepts null so a model-less policy still routes locally while remote routes fail closed (mapper maps a null ref to null).",
+      "alternatives": [
+        "mainModel (label) + mainModelRef ({provider, model}) — rejected: two fields to keep in sync inside the policy",
+        "required (non-null) struct — rejected: a fresh install has no discovered model, so the honest seed is null"
+      ],
+      "decidedBy": "run23-implementer (within Erik's option A ruling)",
+      "decidedAt": "2026-11-29"
     }
   ],
   "analysis": [
-    "docs/ISSUE-model-selection.md documents the defect: policy.mainModel is a display label that nothing maps to a provider/model, while the config pin deepseek-v4-pro is the only applicable value; routeFor then preserves whatever the session sits on. 20 of 144 ledger rows recorded v4-pro."
+    "docs/ISSUE-model-selection.md documents the defect: policy.mainModel is a display label that nothing maps to a provider/model, while the config pin deepseek-v4-pro is the only applicable value; routeFor then preserves whatever the session sits on. 20 of 144 ledger rows recorded v4-pro.",
+    "S2A inventory — model identity defined/applied: (1) packages/plugin/cordis.patch.yml remoteProvider/remoteModel pin (removed); (2) packages/plugin/lib/index.js mapper construction passes config.remoteProvider/remoteModel/remoteReasoningEffort, plus pinnedRemoteModel role tagging and configuredRemoteModels evidence fallback (removed); (3) packages/plugin/lib/route-application.js createRouteMapper remoteFixed (was 173-187), map remote branch current/remoteFixed/remoteSelection (was 211-215), captureRemote + routeFor decision.model=current.model override (was 379-398) (removed); (4) packages/plugin/lib/host.js:22 initialPolicy mainModel 'deepseek-v4-pro' (third disagreeing seed -> now null); (5) packages/domain/src/policy.ts PolicySchema mainModel Schema.String + project chip; (6) packages/domain/src/routing.ts:78-95 remoteDecision model=policy.mainModel; (7) packages/plugin/host/policy-api.ts PolicyPatchSchema mainModel Schema.String; (8) packages/ui/src/Overview.ts model picker mainModel string (patchFor/draftError); (9) packages/plugin/lib/evidence.js:91 DEFAULT_REMOTE_MODELS deepseek-v4-pro display fallback (removed)."
   ],
   "evidence": [],
   "reviews": [],

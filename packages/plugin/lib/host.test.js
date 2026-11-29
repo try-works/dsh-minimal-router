@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
+import { createRouterRuntime, createToolDefinitions, initialPolicy, resolveMainModel } from "./host.js"
 
 const row = (id) => ({
   id,
@@ -268,3 +268,35 @@ test("host tools: router_route reports decision, row and ledgerError", async () 
   assert.equal(requests[1].requestId, "join-1")
   assert.equal(explicit.ok, true)
 })
+
+test("host migration: a valid reference passes through unchanged", () => {
+  const ref = { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }
+  assert.deepEqual(resolveMainModel(ref, []), { ok: true, ref })
+})
+
+test("host migration: a legacy label resolves to a unique discovered match", () => {
+  const discovered = [
+    { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" },
+    { provider: "deepseek-official", model: "deepseek-v4-pro", label: "DeepSeek V4 Pro" }
+  ]
+  assert.deepEqual(resolveMainModel("DeepSeek 4.1 Flash", discovered), {
+    ok: true,
+    ref: { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }
+  })
+  // Also resolves by model id.
+  assert.deepEqual(resolveMainModel("deepseek-v4-pro", discovered).ok, true)
+})
+
+test("host migration: an ambiguous label reports ambiguous and never guesses", () => {
+  const discovered = [
+    { provider: "a", model: "m", label: "Shared" },
+    { provider: "b", model: "n", label: "Shared" }
+  ]
+  assert.deepEqual(resolveMainModel("Shared", discovered), { ok: false, reason: "ambiguous", ref: null })
+})
+
+test("host migration: an unknown label and a null mainModel report unknown", () => {
+  assert.deepEqual(resolveMainModel("Not Real", [{ provider: "a", model: "m", label: "M" }]), { ok: false, reason: "unknown", ref: null })
+  assert.deepEqual(resolveMainModel(null, [{ provider: "a", model: "m", label: "M" }]), { ok: false, reason: "unknown", ref: null })
+})
+

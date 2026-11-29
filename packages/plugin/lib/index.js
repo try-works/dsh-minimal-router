@@ -461,8 +461,9 @@ export function apply(ctx, config = {}) {
         // An unambiguous match becomes the applicable reference; otherwise the
         // field reports that it needs a choice and no remote route is applied.
         const currentPolicy = runtime.get()
-        if (typeof currentPolicy.mainModel === "string") {
-          const resolved = resolveMainModel(currentPolicy.mainModel, discovered)
+        const legacy = typeof runtime.legacyMainModel === "function" ? runtime.legacyMainModel() : null
+        if (legacy !== null) {
+          const resolved = resolveMainModel(legacy, discovered)
           if (resolved.ok && resolved.ref !== null) {
             runtime.write({ mainModel: resolved.ref }, currentPolicy.rev)
           } else {

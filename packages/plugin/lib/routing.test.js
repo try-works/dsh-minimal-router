@@ -3,7 +3,8 @@ import { test } from "node:test"
 import { createRouterRuntime, initialPolicy } from "./host.js"
 import { createRoutingController, decide, MIN_HEADROOM_RATIO } from "./routing.js"
 
-const policy = (overrides = {}) => ({ ...initialPolicy(), ...overrides })
+const mainModel = { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }
+const policy = (overrides = {}) => ({ ...initialPolicy(), mainModel, ...overrides })
 
 const telemetry = (overrides = {}) => ({
   observedTps: 60,
@@ -17,7 +18,7 @@ const telemetry = (overrides = {}) => ({
 const fixedNow = () => new Date("2026-11-27T09:00:00.000Z")
 
 const create = (options = {}) => {
-  const runtime = options.runtime ?? createRouterRuntime(options.policy ?? initialPolicy())
+  const runtime = options.runtime ?? createRouterRuntime(options.policy ?? policy())
   let policyReads = 0
   let telemetryReads = 0
   const readTelemetry =
@@ -36,7 +37,7 @@ const create = (options = {}) => {
         return runtime.get()
       }),
     readTelemetry,
-    fallbackPolicy: options.fallbackPolicy ?? initialPolicy(),
+    fallbackPolicy: options.fallbackPolicy ?? policy(),
     now: options.now ?? fixedNow,
     newId: options.newId ?? (() => "row-1"),
     logger: options.logger
@@ -54,7 +55,7 @@ test("routing host: decide mirrors the typed gate order", () => {
       const d = decide(policy({ subagentScope: "remoteOnly" }), telemetry())
       return [d.target, d.gate, d.model]
     })(),
-    ["remote", "scope", initialPolicy().mainModel]
+    ["remote", "scope", mainModel.model]
   )
   assert.equal(decide(policy(), telemetry()).gate, "floor")
   assert.equal(decide(policy(), telemetry({ residentModels: [] })).gate, "residency")
@@ -170,7 +171,7 @@ test("routing host: telemetry failure falls back remote with an explicit reason 
   assert.equal(result.ok, true)
   assert.equal(result.decision.target, "remote")
   assert.equal(result.decision.gate, "fallback")
-  assert.equal(result.decision.model, initialPolicy().mainModel)
+  assert.equal(result.decision.model, mainModel.model)
   assert.match(result.decision.reason, /telemetry unavailable \(network: connect ECONNREFUSED\)/)
   assert.match(result.decision.reason, /falling back to remote/)
   assert.equal(result.telemetryError.kind, "network")
@@ -192,13 +193,13 @@ test("routing host: policy failure falls back to the configured remote model and
       telemetryReads += 1
       return telemetry()
     },
-    fallbackPolicy: policy({ mainModel: "Remote Fallback", rev: 7 })
+    fallbackPolicy: policy({ mainModel: { provider: "deepseek-official", model: "remote-fallback", label: "Remote Fallback" }, rev: 7 })
   })
   const result = await controller.route({ requestId: "policy-fallback", agentId: "agent-1", turn: 1, step: 1 })
 
   assert.equal(result.decision.target, "remote")
   assert.equal(result.decision.gate, "fallback")
-  assert.equal(result.decision.model, "Remote Fallback")
+  assert.equal(result.decision.model, "remote-fallback")
   assert.equal(result.decision.policyRev, 7)
   assert.match(result.decision.reason, /policy read failed \(policy store offline\)/)
   assert.match(result.decision.reason, /Remote Fallback/)
@@ -207,7 +208,7 @@ test("routing host: policy failure falls back to the configured remote model and
 
   const rows = runtime.list().rows
   assert.equal(rows.length, 1)
-  assert.equal(rows[0].model, "Remote Fallback")
+  assert.equal(rows[0].model, "remote-fallback")
   assert.equal(rows[0].policyRev, 7)
 })
 
@@ -227,7 +228,7 @@ test("routing host: invalid telemetry is a typed failure and a remote fallback",
 test("routing host: ledger rejection keeps the decision and exposes ledgerError", async () => {
   const runtime = {
     record: () => ({ invalid: true, field: "id", value: "" }),
-    get: initialPolicy
+    get: () => policy()
   }
   const warnings = []
   const { controller } = create({
@@ -249,7 +250,7 @@ test("routing host: a throwing ledger keeps the decision and exposes ledgerError
     record: () => {
       throw new Error("disk full")
     },
-    get: initialPolicy
+    get: () => policy()
   }
   const { controller } = create({ runtime })
   const result = await controller.route({ requestId: "ledger-throw" })

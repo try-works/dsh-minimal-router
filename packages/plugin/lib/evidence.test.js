@@ -29,7 +29,7 @@ const policy = () => ({
   subagentScope: "localAndRemote",
   mainScope: "remoteOnly",
   floorTps: 50,
-  mainModel: "local-a",
+  mainModel: { provider: "deepseek-official", model: "local-a", label: "local-a" },
   advisoryModel: "gpt-6.1-sol",
   rev: 1
 })
@@ -121,7 +121,8 @@ const adapter = (options = {}) => {
     cacheMaxAgeMs: options.cacheMaxAgeMs ?? 10_000,
     engine: engineInfo(options.engine),
     probe: options.probe,
-    getModelCapabilities: options.getModelCapabilities
+    getModelCapabilities: options.getModelCapabilities,
+    getRemoteModels: options.getRemoteModels ?? (() => [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main", label: "deepseek-v4-pro" }])
   })
 }
 
@@ -626,6 +627,9 @@ test("host plugin: GET /api/router/overview returns the S1 projection with an ET
   assert.equal(res.statusCode, 200)
   const body = JSON.parse(res.body)
   assert.equal(body.floorTps, 50)
+  // The policy's mainModel is a {provider, model, label} struct or null — never a
+  // bare label string (Run 23). A fresh store round-trips as null.
+  assert.equal(body.policy.mainModel, null)
   assert.equal(body.headroom.used, snapshot().activity.activeRequests)
   assert.equal(typeof body.headroom.atFloor, "number")
   assert.ok(Array.isArray(body.recent))
@@ -633,6 +637,29 @@ test("host plugin: GET /api/router/overview returns the S1 projection with an ET
 
   const cached = await invoke(route, { method: "GET", headers: { "if-none-match": res.headers.etag } })
   assert.equal(cached.statusCode, 304)
+})
+
+test("host plugin: overview emits the mainModel struct after a policy write", async () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, { dataDir: testDataDir(), telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const policyRoute = routes.find((candidate) => candidate.path === "/api/router/policy")
+  const overviewRoute = routes.find((candidate) => candidate.path === "/api/router/overview")
+
+  const before = JSON.parse((await invoke(policyRoute, { method: "GET", headers: {} })).body).policy
+  const ref = { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }
+  const wrote = await invoke(policyRoute, {
+    method: "POST",
+    headers: {},
+    body: { expectedRev: before.rev, patch: { mainModel: ref } }
+  })
+  assert.equal(wrote.statusCode, 200)
+
+  const res = await invoke(overviewRoute, { method: "GET", headers: {} })
+  assert.equal(res.statusCode, 200)
+  const body = JSON.parse(res.body)
+  assert.deepEqual(body.policy.mainModel, ref)
 })
 
 test("host plugin: GET /api/router/settings returns the S5 defaults", async () => {
@@ -713,12 +740,12 @@ test("host plugin: POST /api/router/policy updates floor and main model", async 
   const res = await invoke(route, {
     method: "POST",
     headers: {},
-    body: { expectedRev: before.rev, patch: { floorTps: 30, mainModel: "deepseek-flash" } }
+    body: { expectedRev: before.rev, patch: { floorTps: 30, mainModel: { provider: "deepseek-official", model: "deepseek-flash", label: "deepseek-flash" } } }
   })
   assert.equal(res.statusCode, 200)
   const body = JSON.parse(res.body)
   assert.equal(body.policy.floorTps, 30)
-  assert.equal(body.policy.mainModel, "deepseek-flash")
+  assert.deepEqual(body.policy.mainModel, { provider: "deepseek-official", model: "deepseek-flash", label: "deepseek-flash" })
   assert.equal(body.policy.rev, before.rev + 1)
 })
 

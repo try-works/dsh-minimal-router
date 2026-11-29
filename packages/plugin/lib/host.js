@@ -83,6 +83,16 @@ export function createRouterRuntime(initial = initialPolicy()) {
     ...source,
     rev: Number.isInteger(source.rev) ? source.rev : seed.rev
   }
+  // A legacy bare-string mainModel is normalised to null at the boundary so no
+  // serialisation path ever emits a non-applicable string. The original label is
+  // preserved for the boot migration (resolveMainModel against discovery).
+  let legacyMainModel = null
+  if (typeof policy.mainModel === "string" && policy.mainModel.length > 0) {
+    legacyMainModel = policy.mainModel
+    policy.mainModel = null
+  } else if (!validMainModel(policy.mainModel)) {
+    policy.mainModel = null
+  }
   let rows = []
   // Routing is opt-in: it never selects a model until the user enables it.
   let enabled = true
@@ -173,7 +183,7 @@ export function createRouterRuntime(initial = initialPolicy()) {
 
   const list = () => ({ rows: rows.slice() })
 
-  return { get, write, record, list, isEnabled, setEnabled }
+  return { get, write, record, list, isEnabled, setEnabled, legacyMainModel: () => legacyMainModel }
 }
 
 const renderJson = (_args, value) => [{ type: "text", text: JSON.stringify(value, null, 2) }]

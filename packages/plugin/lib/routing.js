@@ -152,7 +152,7 @@ export const isPolicy = (policy) =>
   policy !== null &&
   typeof policy === "object" &&
   SCOPES.includes(policy.subagentScope) &&
-  isMainModelRef(policy.mainModel) &&
+  (policy.mainModel === null || isMainModelRef(policy.mainModel)) &&
   typeof policy.floorTps === "number" &&
   Number.isFinite(policy.floorTps) &&
   typeof policy.rev === "number" &&

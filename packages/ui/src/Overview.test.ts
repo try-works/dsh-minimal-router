@@ -202,3 +202,16 @@ test("story: an unknown mainModel dispatches no command and sets saveError", asy
     assert.equal(s.model.policy.mainModel?.label, "DeepSeek 4.1 Flash")
   })))
 })
+
+test("story: picking a discovered model writes the provider/model/label reference", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const ref = { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }
+    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [ref], policyError: null })
+    s.send(OverviewMessage.PickedOption({ key: "mainModel", value: "deepseek-flash" }))
+    assert.equal(s.model.pending, true)
+    s.resolve(SavePolicy, OverviewMessage.PolicySaved({ policy: { ...fixturePolicy, mainModel: ref, rev: 2 } }))
+    assert.deepEqual(s.model.policy.mainModel, ref)
+    assert.equal(s.model.pending, false)
+  })))
+})
+

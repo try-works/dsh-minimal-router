@@ -226,3 +226,15 @@ test("host plugin: router_route returns the decision and row for the calling age
   assert.equal(result.row.applied, false)
   assert.match(result.row.limitation, /router_route reports the decision/)
 })
+
+test("host plugin: stale config model identity is ignored with one warning", () => {
+  const { ctx, warnings } = createContext()
+  applyPlugin(ctx, {
+    remoteProvider: "deepseek-official",
+    remoteModel: "deepseek-v4-pro",
+    remoteModels: [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" }]
+  })
+  const stale = warnings.filter((w) => /policy owns the main model/.test(w))
+  assert.equal(stale.length, 1)
+})
+
