@@ -248,3 +248,168 @@ visible; Escape → `aria-expanded="false"`, panel hidden, focus on
   the run's own 390 capture).
 - I rebuilt the client bundle; it reproduced the committed file exactly, so the
   tree stayed clean.
+
+---
+
+# Re-verification — round 2 (commit `413f49e`)
+
+Independent verifier: `run17-verifier` (same verifier as round 1, still not the author).
+Verdict: **PASS for R-17-01, R-17-02 and R-17-04 as narrowed; F-17-01 confirmed
+accurate.** Gates green. One new residual finding (F-R2-01: an outside click only
+dismisses inside the router shell).
+
+Commit verified: `413f49e88d09e476e138b33d685c5ee87db7fddd` (HEAD, tree clean;
+round-1 report is part of this commit).
+
+## Environment (round 2)
+
+| item | value |
+| --- | --- |
+| repo / commit | `/Users/erik/DEV/dsh-local-router` @ `413f49e` (HEAD, tree clean) |
+| node | `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
+| DSH instance | **port 52273** (52272 was already taken by another process), profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/router-r17-verify2`, `OMLX_*` unset |
+| devtools server | started by me on 4774 with `--dispatch` for the F-17-01 confirmation |
+| browser | headless Chrome 158.0.8127.89, CDP 9341, fresh profile `/tmp/r17-chrome2` |
+| activity data | 7 rows seeded into `/tmp/router-r17-verify2/ledger/ledger.jsonl` (`r17v2-0`…`r17v2-6`, gates scope/residency/headroom/floor/fallback, mixed decisions) via the documented startup load, as in round 1. With those rows the Routing page also renders a current decision, so the escape bars mount live |
+| devtools session | `mx1bktf7-k1` (Overview) |
+
+## Gates (round 2, my run)
+
+| gate | result |
+| --- | --- |
+| tsc source | `tsc-source-exit=0` |
+| tsc test | `tsc-test-exit=0` |
+| full suite | `tests 295 / pass 295 / fail 0` |
+| client build | `wrote …/index.js 2313855 chars, 68080 lines`; `git status --porcelain` empty afterwards → committed bundle current/reproducible |
+| run state | `valid` (S6 in_progress 0/1) |
+| paper sync | `paper matches run.json (23 nodes)` |
+
+The deleted tautological test is gone; `scene: an outside click closes the editor`
+exists and passes (11/11 in `Overview.scene.test.ts`).
+
+## Requirement results
+
+### R-17-01 — one focus language: **PASS**
+
+Real Tab presses on all five tabs; 31 distinct shell controls focused and read.
+**One distinct outline set:** `solid 2px rgb(17, 17, 17)`, `outline-offset: 2px`.
+The new/covered controls all reproduce it:
+
+| control | where | outline |
+| --- | --- | --- |
+| `a.router-export` ("csv") | Activity | solid 2px rgb(17,17,17), offset 2px (was vendor blue, offset 0) |
+| `input.router-input` "Admin endpoint" | Engine | solid 2px rgb(17,17,17), offset 2px (was UA blue, offset 0) |
+| `input.router-input` "API key" | Engine | solid 2px rgb(17,17,17), offset 2px (was UA blue, offset 0) |
+| `button.router-model-button` | Models/Activity | solid 2px rgb(17,17,17), offset 2px |
+| `button.router-button` Retry/Test connection/Save | Models/Engine | solid 2px rgb(17,17,17), offset 2px |
+| editor Close / range / Save / Cancel | Overview | solid 2px rgb(17,17,17), offset 2px |
+| pager "Next →", filter chips, tabs, Refresh, gear, select triggers | all tabs | solid 2px rgb(17,17,17), offset 2px |
+
+The dead `.router-segment-button` selector is gone from the rule. (The live Engine
+adapter chips are still `span.router-segment-chip[role=button]` with
+`tabIndex -1`, so they are not focusable — unchanged from round 1, not part of
+this repair.)
+
+### R-17-02 — every interactive target ≥24×24: **PASS**
+
+Measured with data on every tab, at 1440 and 390 (the same selector as round 1:
+native interactive elements plus `[role=button|tab|combobox]` and tabbable
+elements inside `[data-router-shell]`).
+
+| state | width | rendered controls | below 24×24 |
+| --- | --- | --- | --- |
+| Overview | 1440 | 11 | 0 |
+| Models | 1440 | 11 | 0 |
+| Routing (with a current decision) | 1440 | 7 | 0 |
+| Activity (7 rows) | 1440 | 18 | **0** |
+| Engine | 1440 | 14 | 0 |
+| Activity (7 rows) | 390 | 18 | **0** |
+| Overview editor open | 1440 / 390 | 16 | **0** |
+
+The six round-1 violations and the two editor controls, re-measured:
+
+| control | round 1 | round 2 |
+| --- | --- | --- |
+| `button.router-chip` "Last 24 h" / "All decisions" / "All gates" | 76.9×22 / 101.3×22 / 76.9×22 | **76.9×24 / 101.3×24 / 76.9×24** |
+| `a.router-export` "csv" | 39.2×22 | **39.2×34** (min-height 24 plus the inline-flex padding) |
+| `button.router-pager-button` "← Previous" / "Next →" | 57.2×12 / 34.3×12 | **57.2×24 / 34.3×24** |
+| editor `button[aria-label="Close editor"]` | 13×14 | **24×24** |
+| editor `input[type=range]` | 254×16 | **254×24** |
+
+No horizontal overflow at 390: `document.documentElement.scrollWidth === innerWidth
+=== 390` with the router page at its full 390 width (Activity and the editor-open
+Overview both checked after a fresh load at 390). The round-1 observation persists
+and is unchanged by this commit: on Engine one text node
+(`span.router-footer-text`) still has its right edge at 409 (19px clipped by an
+ancestor; the document itself does not scroll).
+
+### R-17-04 — Escape and outside click close the editor: **PASS (narrowed scope)**, with residual finding
+
+- **Escape** closes the editor from inside it (tested with focus on Cancel and on
+  the range): popover 1 → 0. **PASS.**
+- **Outside click inside the router shell** closes it: with the editor open, a real
+  click on the page background (point 700,600 on a `span` inside
+  `[data-router-shell]`) gives popover 1 → 0. **PASS — the round-1 defect is
+  fixed.**
+- Clicking **inside** the editor (the range) and clicking **the chip itself** do
+  not close it (1 → 1), which is the right behaviour.
+- A real click on the **DSH sidebar** (outside `[data-router-shell]`, point
+  150,760 on `.kB3qhq_scrollArea`) leaves the editor open (1 → 1). The
+  `router:close-editor` dispatch lives on the shell's root `onClick`, so clicks in
+  the DSH chrome never reach it. See F-R2-01.
+- Switching tabs while the editor is open closes it (1 → 0) and the tab switch
+  works (Models selected).
+- Settings sheet: Escape still closes it (`aria-expanded` true → false, panel
+  hidden, focus on `button[aria-label="Router settings"]`). **PASS.**
+- Focus is still not restored to the opener; the acceptance now carries that as
+  F-17-01. Confirmed below.
+
+### F-17-01 — focus return not delivered: **record confirmed accurate**
+
+With the ref moved onto the chip builder, after a real chip click, Tab into the
+popover, then Escape: popover 0, `document.activeElement` is **`BODY`**, and with
+`HTMLElement.prototype.focus` instrumented **zero focus calls** occur (also zero
+`focusin` events). DevTools session `mx1bktf7-k1` shows the command still runs:
+
+```
+seq3  Update            OpenEditor
+seq4  SubscriptionStarted  document ["keydown"]
+seq5  SubscriptionStarted  document ["router:close-editor"]
+seq6  Update            CloseEditor
+seq7  SubscriptionStopped  document ["keydown"]
+seq8  SubscriptionStopped  document ["router:close-editor"]
+seq9  CommandStarted    HtmlCommand.focus started
+seq10 Update            EditorFocusReturned
+seq11 CommandEnded      HtmlCommand.focus ended
+```
+
+So F-17-01's wording ("`HtmlCommand.focus(ref)` runs and ends without moving focus
+(activeElement stays body)") matches what I observe. The tautological scene test is
+gone.
+
+### R-17-03 — semantics (regression check): **PASS, unchanged**
+
+Live at this commit: 5 `[role=tab][aria-selected]` with roving tabindex and a
+`[role=tabpanel]` carrying `aria-labelledby`; five real
+`<progress aria-label="{Scope|Residency|Headroom|Floor|Fallback} escapes">` with
+values once Routing has a decision; two real `<meter>` ("Local headroom",
+"Concurrency ceiling"); `nav[aria-label="Activity pagination"]` with
+`aria-current="page"`; Engine adapter `aria-pressed` true/false and no
+`aria-current` on the adapter row (the only `aria-current` in the shell is the
+pager's). No regression from the CSS changes.
+
+## New / residual findings
+
+| id | severity | finding |
+| --- | --- | --- |
+| F-R2-01 | medium-low | Outside-click dismissal only covers clicks that land inside `[data-router-shell]`. A real click on the DSH sidebar/top bar (outside the shell root) leaves the chip editor open (popover 1 → 1), although the page does subscribe to `router:close-editor` on the document while the editor is open. A document/window-level pointer listener, or dispatching from a capture listener, would close the remaining gap. If the intended scope is "any outside click", this is a residual R-17-04 acceptance gap; if the scope is "outside the editor, within the router page", it is met |
+| O-R2-01 | info | The export link measures 34px tall, not the 24px its `min-height` implies (inline-flex + padding), so the repair is correct in effect but the recorded value would be 34 |
+| O-R2-02 | info | Unchanged from round 1 and out of this repair's scope: the Engine adapter chips are `role=button` spans with `tabIndex -1` (announced as buttons, not keyboard operable); DSH chrome outside the shell still shows the vendor blue ring |
+
+## Round-2 limitation
+
+The outside-click test used real CDP mouse events at 1440; the DSH sidebar click
+point was chosen in empty sidebar space (`.kB3qhq_scrollArea`) so no navigation was
+triggered. The instance and browser were mine (52273 / 9341, fresh profile), not
+the lead's 52271.
+

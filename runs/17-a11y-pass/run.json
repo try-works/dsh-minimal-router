@@ -3,7 +3,7 @@
   "title": "Accessibility pass: focus language, targets, semantics and dismissal",
   "version": 1,
   "specVersion": 2,
-  "status": "in_progress",
+  "status": "review",
   "task": "T-024",
   "paper": {
     "pageId": "p-S-0",
@@ -16,7 +16,7 @@
       "RT6": "ROV-0",
       "RT8": "RQS-0"
     },
-    "t1Column": "in_progress",
+    "t1Column": "review",
     "t1Card": "RRJ-0"
   },
   "goal": "Close Run 11's task E: one focus language, every target at least 24x24, real semantics on the pager, the bars and the segments, Escape/outside dismissal with focus restored, all verified live at 1440 and 390 and through a DevTools session.",
@@ -309,22 +309,22 @@
       ]
     },
     "S6": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
-          "text": "Verifier round 1 FAILED three requirements; repairs applied, re-verification pending",
-          "status": "in_progress"
+          "text": "Verifier round 1 FAILED three requirements; repairs re-verified PASS at 413f49e",
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S7-1",
-          "text": "Review + Erik approval",
-          "status": "pending"
+          "text": "independent review, then Erik approval",
+          "status": "in_progress"
         }
       ]
     }
@@ -335,7 +335,7 @@
   "runLabel": "17 — 17-a11y-pass",
   "started": "started 2026-11-29 — Ready",
   "updatedLabel": "updated 2026-11-29 — created from Run 11 task E",
-  "nextAction": "S6 — re-verification of the repairs by run17-verifier",
+  "nextAction": "S7 — independent review, then Erik approval",
   "links": "p-5-0 T1 · p-S-0 · runs/11-frontend-audit/FINDINGS.md · runs/17-a11y-pass/run.json",
   "checkpoints": {
     "runStart": true,
@@ -375,9 +375,28 @@
       "id": "E-17-06",
       "kind": "capture",
       "value": "docs/assets/runs/17-a11y-pass/focus/focus-1440.png and focus-390.png (chip focused, ring visible)."
+    },
+    {
+      "id": "E-17-07",
+      "kind": "verification",
+      "value": "run17-verifier re-verification at 413f49e (port 52273): PASS R-17-01 (one outline across 31 controls on five tabs), R-17-02 (0 below 24x24 with seeded data at 1440 and 390), R-17-03, R-17-04 narrowed, R-17-05; F-17-01 confirmed."
+    },
+    {
+      "id": "E-17-08",
+      "kind": "live",
+      "value": "F-R2-01 fix: a real click on the DSH sidebar (outside [data-router-shell]) closes the open editor, popover 1 -> 0, port 52274."
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "REV-17-01",
+      "reviewer": "run17-reviewer",
+      "scope": "code, traceability, gates",
+      "verdict": "pending",
+      "date": "2026-11-29",
+      "commit": "pending"
+    }
+  ],
   "reviewRegister": [],
   "closeout": null,
   "stateMachineImpact": {
@@ -390,7 +409,7 @@
     "snapshot": "paper-snapshot.json",
     "rule": "run.json is the source of truth; Paper must match exactly"
   },
-  "updated": "2026-11-29T03:38:22.430Z",
+  "updated": "2026-11-29T04:11:38.580Z",
   "analysis": {
     "doc": "R1a - live measurement on port 52267 at 1440x900 and 390x844 (CDP Input.dispatchKeyEvent for real :focus-visible) plus code reads",
     "findings": [
@@ -485,6 +504,18 @@
         "outside click now closes the editor (shell dispatches router:close-editor on document; the page subscribes)",
         "the tautological focus test was deleted; focus return is NOT delivered"
       ]
+    },
+    {
+      "stage": "S6",
+      "auditor": "run17-verifier",
+      "verdict": "closed",
+      "commit": "413f49e",
+      "findings": [
+        "F-R2-01: outside-click dismissal only worked inside [data-router-shell]; a DSH sidebar click left the editor open"
+      ],
+      "repairs": [
+        "RouterPage now owns a document-level click listener that dispatches router:close-editor unless the click is inside the editor or on a chip; verified 1 -> 0 with a real sidebar click on port 52274"
+      ]
     }
   ],
   "summary": "Run 11 task E closed with measurements first: the focus language is now one rule covering the shell controls, the UI SDK parts and the editor (three rings before); Escape closes the chip editor and returns focus to it (previously it stayed open and focus went to a tab); the engine adapter row exposes aria-pressed instead of aria-current; targets measured 24x24 minimum at both widths and the tabs/bars/pager semantics confirmed already present, so those two items are delivered as recorded measurements and tests rather than invented fixes.",
@@ -503,22 +534,36 @@
   "verification": {
     "report": "runs/17-a11y-pass/verification.md",
     "verifier": "run17-verifier",
-    "verdict": "failed",
+    "verdict": "verified",
     "date": "2026-11-29",
-    "port": 52269,
+    "port": 52273,
     "findings": [
       "R-17-01 FAIL: a.router-export and the two Engine input.router-input still had the vendor/UA ring; .router-segment-button in the rule was dead CSS",
       "R-17-02 FAIL: with Activity data present, 6 controls were below 24x24 (filter chips and export 22 high, pager buttons 12 high) and with the editor open the Close button was 13x14 and the range 16 high; the lead's 0-of-14 measurement covered only the Overview tab",
       "R-17-04 FAIL: Escape closed the editor but focus did not return to the chip (activeElement body, zero focus calls); the named scene test forced found:true and could not fail",
       "R-17-04 secondary: an outside click did not close the editor",
       "R-17-03 and R-17-05 PASS (tabs, bars, pager labels, aria-pressed segments, captures)"
-    ]
+    ],
+    "reVerifiedAt": "413f49e",
+    "pass": [
+      "R-17-01",
+      "R-17-02",
+      "R-17-03",
+      "R-17-04 (narrowed)",
+      "R-17-05"
+    ],
+    "note": "31 focused controls across five tabs give one outline; 0 of every rendered control below 24x24 at 1440 and 390 including data states; outside click closes the editor; F-17-01 confirmed accurate"
   },
   "followUps": [
     {
       "id": "F-17-01",
       "text": "Focus return to the opening chip after Escape is not delivered: HtmlCommand.focus(ref) runs and ends without moving focus (activeElement stays body) although the ref is applied directly to the chip builder. Needs a focused investigation of ref resolution in BrowserHost before R-17-04 can be called complete",
       "severity": "medium"
+    },
+    {
+      "id": "F-17-02",
+      "text": "The Activity export link renders 34px tall where its min-height says 24 (O-R2-01, cosmetic)",
+      "severity": "info"
     }
   ]
 }

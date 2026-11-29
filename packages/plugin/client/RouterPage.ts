@@ -522,24 +522,35 @@ export const RouterPage = () => {
     return () => globalWindow?.removeEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh)
   }, [])
 
+  // A click anywhere outside the chip editor closes it (Run 17, R-17-04). The
+  // editor's state lives in the Effect UI page, so the shell signals it by a
+  // document event; a document listener is needed because the DSH sidebar sits
+  // outside [data-router-shell], where the shell's own onClick never fires.
+  useEffect(() => {
+    const scope = globalThis as {
+      document?: { addEventListener?: (type: string, handler: (event: { target: EventTarget | null }) => void) => void; removeEventListener?: (type: string, handler: (event: { target: EventTarget | null }) => void) => void; dispatchEvent?: (event: unknown) => boolean }
+      CustomEvent?: new (type: string) => unknown
+    }
+    const doc = scope.document
+    const CustomEventCtor = scope.CustomEvent
+    if (typeof doc?.addEventListener !== "function" || CustomEventCtor === undefined) return
+    const onDocumentClick = (event: { target: EventTarget | null }) => {
+      const target = event.target as { closest?: (selector: string) => unknown } | null
+      if (target === null || typeof target.closest !== "function") return
+      if (target.closest("[data-router-editor]") !== null) return
+      if (target.closest(".router-chip") !== null) return
+      doc.dispatchEvent?.(new CustomEventCtor("router:close-editor"))
+    }
+    doc.addEventListener("click", onDocumentClick)
+    return () => doc.removeEventListener?.("click", onDocumentClick)
+  }, [])
+
   const onClick = (event: { target: EventTarget | null }) => {
     const target = event.target as HTMLElement | null
     if (target === null) return
     if (!uiPopoverRegistered) {
       if (target.closest("[data-router-settings-panel]") === null && target.closest("[data-router-settings-toggle]") === null) {
         setSettingsOpen(false)
-      }
-    }
-    // A click outside the chip editor closes it (Run 17, R-17-04). The editor's
-    // state lives in the Effect UI page, so the shell signals it by event.
-    if (target.closest("[data-router-editor]") === null && target.closest(".router-chip") === null) {
-      // onCustomEvent listens on the document, so the event must be dispatched
-      // there rather than on the window.
-      const scope = globalThis as { document?: { dispatchEvent?: (event: unknown) => boolean }; CustomEvent?: new (type: string) => unknown }
-      const CustomEventCtor = scope.CustomEvent
-      const doc = scope.document
-      if (typeof doc?.dispatchEvent === "function" && CustomEventCtor !== undefined) {
-        doc.dispatchEvent(new CustomEventCtor("router:close-editor"))
       }
     }
     if (target.closest("[data-router-retry]") !== null) {

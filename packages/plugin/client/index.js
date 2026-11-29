@@ -67490,20 +67490,27 @@ var RouterPage = () => {
     globalWindow?.addEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh);
     return () => globalWindow?.removeEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh);
   }, []);
+  (0, import_react2.useEffect)(() => {
+    const scope3 = globalThis;
+    const doc = scope3.document;
+    const CustomEventCtor = scope3.CustomEvent;
+    if (typeof doc?.addEventListener !== "function" || CustomEventCtor === void 0) return;
+    const onDocumentClick = (event) => {
+      const target2 = event.target;
+      if (target2 === null || typeof target2.closest !== "function") return;
+      if (target2.closest("[data-router-editor]") !== null) return;
+      if (target2.closest(".router-chip") !== null) return;
+      doc.dispatchEvent?.(new CustomEventCtor("router:close-editor"));
+    };
+    doc.addEventListener("click", onDocumentClick);
+    return () => doc.removeEventListener?.("click", onDocumentClick);
+  }, []);
   const onClick = (event) => {
     const target2 = event.target;
     if (target2 === null) return;
     if (!uiPopoverRegistered) {
       if (target2.closest("[data-router-settings-panel]") === null && target2.closest("[data-router-settings-toggle]") === null) {
         setSettingsOpen(false);
-      }
-    }
-    if (target2.closest("[data-router-editor]") === null && target2.closest(".router-chip") === null) {
-      const scope3 = globalThis;
-      const CustomEventCtor = scope3.CustomEvent;
-      const doc = scope3.document;
-      if (typeof doc?.dispatchEvent === "function" && CustomEventCtor !== void 0) {
-        doc.dispatchEvent(new CustomEventCtor("router:close-editor"));
       }
     }
     if (target2.closest("[data-router-retry]") !== null) {
