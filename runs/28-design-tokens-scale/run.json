@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T17:53:51.350Z",
+  "updated": "2026-11-29T18:05:00.660Z",
   "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -37,12 +37,13 @@
   "requirements": [
     {
       "id": "R-28-01",
-      "text": "One type scale",
+      "text": "One type scale with a documented minimum and a named exception list",
       "status": "uncovered",
       "acceptance": [
-        "sizes come from a named scale with a documented minimum body size",
-        "no tab renders a size outside the scale",
-        "a computed-style table in the review lists every size per tab"
+        "the six canonical steps are the named scale in the token file",
+        "dense-role exceptions are named with their role in the same file, not scattered",
+        "no CSS source carries a raw font-size outside the scale or the exception list",
+        "a live computed-style table at 1440 and 390 lists the distinct sizes per tab"
       ],
       "implementation": [
         "pending — S3"
@@ -56,11 +57,12 @@
     },
     {
       "id": "R-28-02",
-      "text": "One radius set",
+      "text": "Radii come from the six canonical roles and are actually wired",
       "status": "uncovered",
       "acceptance": [
-        "radii are tokens (control, card, pill) and APPLIED/chips/cards use them",
-        "no element sits outside the set (F-22-12: 0/4/5/6/8/10 today)"
+        "every radius resolves to one of chip/input/card/popover/frame-modal/pill",
+        "zero raw border-radius px values remain in the four CSS sources",
+        "a guard test fails on a raw radius"
       ],
       "implementation": [
         "pending — S3"
@@ -103,18 +105,24 @@
       ]
     },
     "S2A": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "enumerate every size/radius/hairline in the four CSS sources and map them to canonical; analysis running",
-          "status": "in_progress"
+          "text": "Analysis delivered with counts and file:line; lead audited and resolved the three contradictions in DEC-28-01..03",
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "TDD plan per requirement against the audited decisions",
+          "status": "in_progress"
+        }
+      ]
     },
     "S3": {
       "status": "pending",
@@ -138,13 +146,60 @@
     }
   },
   "stateMachineImpact": {
-    "status": "pending",
-    "reason": "S2A decides whether a state machine changes"
+    "status": "none",
+    "reason": "Run 28 only centralises CSS custom properties (type scale, radius, hairline/border tokens) and re-points the four CSS sources at them. SM1 routing, SM2 host route application, SM3 evidence/UI and SM4 policy write keep their states, transitions, guards and retries; SM3's loading/ready/empty/error/offline/stale/partial DOM classes are untouched - only the values they resolve to change."
   },
-  "decisions": [],
+  "decisions": [
+    {
+      "id": "DEC-28-01",
+      "decision": "The type scale is canonical's six-token table (min 12px) as the named scale, plus a short, explicit exception list for dense roles that legitimately render smaller: mono metadata at 9-10.5px, table cell text at 10.5px, and the 22px ceiling. Exceptions are named in the token file with their role, not scattered as loose numbers.",
+      "rationale": "Canonical contradicts itself (table vs applied sizes). Removing the dense sizes outright would re-lay-out every table and contradict the screens that were approved with them; leaving 17 loose sizes would not be a scale. A scale plus a named exception list is the only option that is both enforceable and honest. Erik should confirm this at approval; if he prefers the table to win outright, the exception list is the single place to delete."
+    },
+    {
+      "id": "DEC-28-02",
+      "decision": "R-28-02 uses canonical's six radius roles (chip 4, input 6, card 8, popover 10, frame/modal 12, pill), wiring the tokens that tokens.ts already exports and that nothing currently references. The 'control/card/pill' three-role phrasing is withdrawn.",
+      "rationale": "The analysis proved the tokens exist but are unused; collapsing to three roles would throw away values canonical already defines and would need a design decision that nothing in this run justifies."
+    },
+    {
+      "id": "DEC-28-03",
+      "decision": "Hairlines: one value per role - hairline (structure), card stroke (--stroke), disabled dashed (canonical #D6D6D3) - and no near-duplicate greys. That fixes F-27-04 (#DFDFDD -> #D6D6D3 for disabled) and the only true drift, --row-line #F0F0EE -> #F0F0F0.",
+      "rationale": "F-22-13's 'three greys 1-2 RGB steps apart' is measurably wrong for two of the three pairs (E3E3E1->DFDFDD is 4/channel, EAEAEA->E3E3E1 is 7-9). The real defect is a blue-tinted row line and a disabled role using the card stroke."
+    }
+  ],
   "analysis": [
     "Run 22 audit: eight sub-15 px sizes render on screen with a 20 px plateau (F-22-11); radii 0/4/5/6/8/10 on one screen (F-22-12); three greys within 1-2 RGB steps (F-22-13); card-title role drifts 9.5/17/20 px (F-22-03/10).",
-    "The audit judged several of these invisible individually but glaring in aggregate - which is exactly the case for tokens rather than per-page fixes."
+    "The audit judged several of these invisible individually but glaring in aggregate - which is exactly the case for tokens rather than per-page fixes.",
+    {
+      "id": "A1",
+      "axis": "current-state",
+      "summary": "17 distinct font-size values across the four CSS sources, 3 weights, 4 letter-spacings, 5 radii, 4 hairline/border neutrals. Sizes by source: PageFrameCss 10px footer (PageFrame.ts:42); EvidenceContentCss 8.5/8/9/9.5/10/10.5/11/11.5/12/12.5/13/15/17/18/20/22 (EvidencePages.ts:46-199); ScopeStyle 10/11/17 (Overview.ts:100,120,128); ShellCss 10/12/13/14 (RouterPage.ts:154,156,159,181). Line-heights: 12 distinct (12/13/14/15/16/18/19/22/23/24/25/26). Weights 400/500/600 (600 only at EvidencePages.ts:46 .router-empty-title). Letter-spacing 0/0.04em/0.06em/-0.012em (0.04em+0.06em are the mono-uppercase drift at EvidencePages.ts:70,92,93,124,143,146). Radii in the four sources 4/6/8/10/50% (50% = shell dot, RouterPage.ts:186); inline 5px Overview chip (Overview.ts:745,786,825,861,874) and 12px --radius-large defined-but-unused (tokens.ts:30). Border neutrals: --line #EAEAEA, --hairline #E3E3E1, --stroke #DFDFDD (also aliased DISABLED at EvidencePages.ts:41), --row-line #F0F0EE (tokens.ts:11,19-21)."
+    },
+    {
+      "id": "A2",
+      "axis": "canonical-vs-current",
+      "summary": "Canonical (docs/DSH-UI-CANONICAL.md) type scale = display 30/34, title 20/24/500, sentence 19/24/-0.012em, body 14/20, small 13/18, meta 12/16, floor 12px (section 2 lines 32-43; drift item 2 line 173). Canonical radius set = chip 4 / input-button 6 / card 8 / popover 10 / page-frame+modal 12 (section 4 lines 80-87). Canonical borders = hairline 1px #EAEAEA, card stroke 1px #DFDFDD, dashed disabled #D6D6D3, active chip #111111 (line 89). Canonical does NOT support: any size below 12px (8/8.5/9/9.5/10/10.5/11/11.5 and the 9.5-10px mono-uppercase labels are drift); weight 600; letter-spacing 0.04/0.06em; radius 5px; --hairline #E3E3E1; --row-line #F0F0EE (canonical #F0F0F0, 2 blue steps); --meta #5F5F5F (canonical metadata #999999); --subtle #F2F2F0 and --body-2 #444444 (not in canonical grays). F-27-04 is Run 28's to fix (unambiguous): the disabled dashed chip uses DISABLED=var(--stroke) #DFDFDD (EvidencePages.ts:41,163) but canonical line 89 prescribes #D6D6D3. Also Run 28's: --row-line #F0F0EE->#F0F0F0 and collapsing --hairline into the hairline/card-stroke roles. Design decisions (not Run 28's alone): whether the scale bottom is 12px (then 10.5/12.5 chip/cell sizes remap) or includes 10.5/12.5 as documented steps; whether the radius set collapses to control/card/pill (3 roles) vs the 6 canonical roles; the 22px ceiling value (EvidencePages.ts:111) and 15px empty-title (EvidencePages.ts:46) have no canonical step."
+    },
+    {
+      "id": "A3",
+      "axis": "approach",
+      "summary": "Add a named token layer in tokens.ts and re-point the four sources at it. Shape = CSS custom properties (var(--...)) for values, plus TS string constants only where a template must interpolate (the EvidencePages MONO/SANS/INTER/INK/HAIRLINE/CARD pattern at EvidencePages.ts:30-42 already does this) - not a separate typed TS object. Reason: the four CSS strings are emitted verbatim into <style> (PageFrame.ts:97, RouterPage.ts:645) and the suite reads them as strings, so var(--token) keeps one source of truth and matches how --radius-*/--font-* already exist but are unused (tokens.ts:26-33). Tokens to add: a type scale (size+line-height+weight+letter-spacing per role), radii control/card/pill (reconciled with 4/6/8/10/12), one hairline + border palette (hairline #EAEAEA, card-stroke #DFDFDD, disabled-dashed #D6D6D3, row-line #F0F0F0), and delete --hairline #E3E3E1. Rejected alternative: a typed TS constants object (export const TYPE = {...}) interpolated into the CSS - it duplicates every value in two places (TS + emitted string), the guard test would have to parse both, and it diverges from the existing var(--token) convention."
+    },
+    {
+      "id": "A4",
+      "axis": "test-plan",
+      "summary": "Split. Guard (string-scoped, run in the suite): (a) no font-size literal outside the named scale appears in PageFrameCss/EvidenceContentCss/ScopeStyle/ShellCss; (b) border-radius only from the token set (no 5px/50% literal); (c) exactly one hairline colour and no #E3E3E1/#DFDFDD/#EAEAEA/#F0F0EE hex in a border declaration; (d) --radius-*/--type-*/--line tokens are actually referenced. These catch the four CSS strings but CANNOT see inline style({...}) (Overview.ts:571,745,786,825,861,874,886,908; RouterPage.ts:395) or vendor parts (ui-tabs-list, ui-select), and they read source strings only - F-27-05's hardening (build-then-compare + structural check) applies. Live computed-style table at 1440 and 390 on a fresh instance with DevTools (Run 27's pattern): the verifier walks every text-node class via getComputedStyle and reports the distinct fontSize/lineHeight/fontWeight/letterSpacing/borderRadius/borderColor sets per tab - the only thing that proves R-28-01/02/03 acceptance ('no tab renders a size outside the scale', 'no element outside the radius set', 'one hairline') in the real DOM including vendor shadow/part styles the string guard cannot reach."
+    },
+    {
+      "id": "A5",
+      "axis": "risks",
+      "summary": "(1) Shell vendor parts: ui-tabs-list part styles are inline and need !important to win (RouterPage.ts:151-153); a token change to the tab label must keep that and the 13/16 tab (RouterPage.ts:154), and the vendor button may not inherit var(--font-ui). (2) Settings section is shell-level (RouterPage.ts:182-185, radius 10, 13/18 text) and must consume the tokens too or it stays a literal outlier. (3) Overview chip text-transform lowercase (Overview.ts ScopeStyle line 17) is deliberate (camelCase policy value reads lowercase) - a sweep must not strip it; the chip is a 5px-radius 13/16 mono inline style (Overview.ts:745+) the string guard would miss. (4) Activity's rail is a pre-existing canonical divergence (F-27-01, .router-rail at EvidencePages.ts:1243) - tokenising the shared .router-detail/.router-kv roles is fine but must not silently normalise Activity's rail typography as if it is staying. (5) Deliberate sizes a naive collapse would wrongly change: sentence 19/24, title 20/24/500, KPI 18/22, detail title 17/22, body 14/20 - these must map to named steps unchanged; the 22px ceiling value (EvidencePages.ts:111) and 15px empty-title (EvidencePages.ts:46) need a design call before touching."
+    },
+    {
+      "id": "A6",
+      "axis": "state-machine",
+      "summary": "None. Run 28 renames/centralises CSS custom properties and re-points the four CSS strings; it changes no state, transition, guard, retry or loading/ready/empty/error/offline/stale/partial DOM class (SM3's states keep their classes, only the values they resolve to change). Same reasoning as Run 27 stateMachineImpact (runs/27-one-page-skeleton/run.json)."
+    },
+    "LEAD AUDIT 2026-11-30: the analysis is right on the four points that matter. (a) tokens.ts ALREADY ships --radius-chip/button/card/popover/large and --font-*, but zero var(--radius-*) references exist - the work is wiring, not defining. (b) Canonical contradicts itself on type: the six-token table (min 12px, section 2:32-43) versus the 'correct applied sizes' list (9.5/10/10.5/12.5px, section 2:45-56). (c) F-22-13 overstated the grey drift: only #F0F0EE->#F0F0F0 is a 2-step blue drift; canonical has three distinct border roles, so 'one hairline' means one value per role. (d) R-28-02's 'control/card/pill' wording was my scaffold shorthand and does not match canonical's six radius roles."
   ],
   "evidence": [],
   "reviews": [],
@@ -152,7 +207,7 @@
   "stageAudits": [],
   "followUps": [],
   "notes": [],
-  "nextAction": "S2A — analysis against the real components before any plan",
+  "nextAction": "S2B — TDD plan against DEC-28-01..03",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
     "card": "VGX-0"
