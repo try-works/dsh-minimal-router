@@ -88,8 +88,8 @@ const TABS: ReadonlyArray<{ readonly id: ShellTab; readonly label: string }> = [
 
 const EMPTY_COPY: Record<EvidenceTab, string> = {
   models: "Start a model in the backend, then Refresh.",
-  routing: "Send a subagent request to create one.",
-  activity: "Widen the time filter; no rows invented.",
+  routing: "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts.",
+  activity: "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts.",
   engine: "Choose an adapter, then test the connection."
 }
 
@@ -287,7 +287,7 @@ export const RouterPage = () => {
         }
         lastGood.current[evidenceTab] = result.payload
         const surface = classifyEvidence(evidenceTab, result.payload, Date.now())
-        if (surface === "empty" && evidenceTab !== "routing" && evidenceTab !== "activity") {
+        if (surface === "empty") {
           write({ status: "empty" })
           return
         }

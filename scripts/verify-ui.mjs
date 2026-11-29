@@ -121,6 +121,12 @@ await ev("(()=>{const n=[...document.querySelectorAll('button,a,li')].find(x=>(x
 await sleep(4000)
 
 // 5. every evidence tab, captured and content-checked
+const EMPTY_STATE_TEXT = {
+  Models: "No models evidence yet",
+  Routing: "No routing evidence yet",
+  Activity: "No activity evidence yet",
+  Engine: "No engine evidence yet"
+}
 const results = {}
 const mobile = {}
 const failures = []
@@ -129,15 +135,71 @@ for (const tab of ["Routing", "Activity", "Engine"]) {
   await sleep(2500)
   const state = await ev("(()=>{const b=document.body.innerText.replace(/\\s+/g,' ');return {text:b,schemaError:/did not match the shared schema/i.test(b),unavailable:/evidence is unavailable/i.test(b)}})()")
   const rail = await ev("(()=>{const el=document.querySelector('.router-rail, .router-detail'); if(!el) return null; const r=el.getBoundingClientRect(); return {width:Math.round(r.width*10)/10, right:Math.round(r.right*10)/10} })()")
-  const empty = /No activity yet|No routing decisions yet|ledger 0 rows|No rows match/i.test(state?.text ?? "")
+  // A designed empty state (the shared EvidenceStatus wording for this tab) is
+  // expected, not a failure; a decode/read error is the failure (checked below).
+  const empty = (state?.text ?? "").includes(EMPTY_STATE_TEXT[tab])
   const shot = await send("Page.captureScreenshot", { format: "png" })
   const file = join(outDir, tab.toLowerCase() + "-1440.png")
   if (shot.result?.data) writeFileSync(file, Buffer.from(shot.result.data, "base64"))
   results[tab] = { clicked: clicked === 1, file, rail, empty, schemaError: Boolean(state?.schemaError), unavailable: Boolean(state?.unavailable), excerpt: (state?.text ?? "").slice(0, 300) }
   if (clicked !== 1) failures.push("tab not found: " + tab)
   if (state?.schemaError === true || state?.unavailable === true) failures.push("error state on " + tab)
-  if (empty === true) failures.push("empty state on " + tab)
+  // A decode failure must name the diverging field (Run 29 T-034); a schema
+  // mismatch without a .router-state-field line is a fidelity regression.
+  if (state?.schemaError === true) {
+    const decodeField = await ev("(()=>{const f=document.querySelector('.router-state-field');return f?f.textContent.trim():null})()")
+    if ((decodeField ?? "") === "") failures.push("decode error without a field name on " + tab)
+  }
 }
+
+// 5b. forced-failure sweep — intercept the Models evidence fetch and assert the
+// error card for a network reject, an HTTP 401 and a 200 with a wrong body.
+const b64 = (value) => Buffer.from(value, "utf8").toString("base64")
+const FORCED_SCENARIOS = [
+  {
+    id: "network",
+    respond: (requestId) => send("Fetch.failRequest", { requestId, errorReason: "Failed" }),
+    ok: (text) => text.includes("Retry") && text.includes("offline")
+  },
+  {
+    id: "http401",
+    respond: (requestId) => send("Fetch.fulfillRequest", { requestId, responseCode: 401, responseHeaders: [{ name: "content-type", value: "application/json" }], body: b64("{}") }),
+    ok: (text) => text.includes("Unauthorized") && text.includes("Retry")
+  },
+  {
+    id: "decode",
+    respond: (requestId) => send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "application/json" }], body: b64(JSON.stringify({ kind: "models" })) }),
+    ok: async () => {
+      const text = await ev("(()=>document.body.innerText)")
+      const field = await ev("(()=>{const f=document.querySelector('.router-state-field');return f?f.textContent.trim():null})()")
+      return text.includes("did not match the shared schema") && text.includes("Reload DSH") && !text.includes("Retry") && (field ?? "") !== ""
+    }
+  }
+]
+const forced = {}
+// Activate Models so the intercepted route is its evidence fetch, not the
+// overview's models-list read.
+await ev("(()=>{const t=[...document.querySelectorAll('button,[role=tab],a')].find(x=>(x.textContent||'').trim()==='Models');if(!t)return 0;t.click();return 1})()")
+await sleep(2500)
+await send("Fetch.enable", { patterns: [{ urlPattern: "*api/router/models*" }] })
+let activeScenario = null
+const onPaused = (event) => {
+  const m = JSON.parse(event.data)
+  if (m.method === "Fetch.requestPaused" && activeScenario !== null) activeScenario.respond(m.params.requestId)
+}
+ws.addEventListener("message", onPaused)
+for (const scenario of FORCED_SCENARIOS) {
+  activeScenario = scenario
+  await ev("(()=>{const b=document.querySelector('.router-shell-actions .router-shell-action');if(!b)return 0;b.click();return 1})()")
+  await sleep(2500)
+  const text = await ev("(()=>document.body.innerText)")
+  const ok = await scenario.ok(text ?? "")
+  forced[scenario.id] = { ok, excerpt: (text ?? "").slice(0, 220) }
+  if (!ok) failures.push("forced failure (" + scenario.id + ") did not render as expected")
+}
+activeScenario = null
+ws.removeEventListener("message", onPaused)
+await send("Fetch.disable", {})
 
 // 6. devtools sessions as evidence — a proper MCP handshake: initialize,
 // capture the session header, send notifications/initialized, then call
@@ -206,7 +268,7 @@ writeFileSync(join(outDir, "build-identity.json"), JSON.stringify({ committedSha
 
 // report.json is written only after the 390 pass and the build-identity check,
 // so mobile and buildChecks are complete (not the empty {} the verifier saw).
-writeFileSync(join(outDir, "report.json"), JSON.stringify({ run: runSlug, mobile, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null, sessionCount: entryCount, sessionId }, ledgerRows: rows.length, results, buildChecks, consoleErrors, failures, at: new Date().toISOString() }, null, 2) + "\n")
+writeFileSync(join(outDir, "report.json"), JSON.stringify({ run: runSlug, mobile, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null, sessionCount: entryCount, sessionId }, ledgerRows: rows.length, results, forced, buildChecks, consoleErrors, failures, at: new Date().toISOString() }, null, 2) + "\n")
 
 // 7. stop what we started
 ws.close()

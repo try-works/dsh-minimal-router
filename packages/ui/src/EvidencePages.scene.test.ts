@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { readFileSync } from "node:fs"
 import { Window } from "happy-dom"
 import { Effect } from "effect"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
@@ -185,15 +186,18 @@ test("scene: the error state names the field that diverged and offers Retry", as
 })
 
 test("scene: routing and activity empty states use the shared wording", async () => {
-  // TODO(P3): this asserts the shared EvidenceStatus wording for routing and
-  // activity. It passes today because the component already renders it; the
-  // shell still diverts those two tabs to the inline .router-empty blocks, and
-  // that divergence is removed in P3 (RouterPage.ts:281 + the inline blocks).
+  // P3 (Run 29, DEC-29-02/DEC-29-07): routing and activity reach the shared
+  // EvidenceStatus empty state — the shell no longer special-cases them into
+  // inline .router-empty blocks. Assert both the rendered shared wording AND
+  // that RouterPage.ts no longer branches those two tabs away (a source guard
+  // so the special-case cannot silently return).
+  const routerSource = readFileSync(new URL("../../plugin/client/RouterPage.ts", import.meta.url), "utf8")
+  assert.doesNotMatch(routerSource, /evidenceTab !== "routing" && evidenceTab !== "activity"/)
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const routing = yield* HtmlScene.make(EvidenceStatus, {
       tab: "routing",
       state: "empty",
-      message: "Send a subagent request to create one."
+      message: "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts."
     })
     routing.expect(Locator.text("No routing evidence yet")).toExist()
   })))
@@ -201,7 +205,7 @@ test("scene: routing and activity empty states use the shared wording", async ()
     const activity = yield* HtmlScene.make(EvidenceStatus, {
       tab: "activity",
       state: "empty",
-      message: "Widen the time filter; no rows invented."
+      message: "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts."
     })
     activity.expect(Locator.text("No activity evidence yet")).toExist()
   })))
@@ -233,28 +237,6 @@ test("scene: shared notices label stale, offline and partial evidence", async ()
       message: "Model list and policy loaded."
     })
     partial.expect(Locator.text("partial")).toExist()
-  })))
-})
-test("scene: routing shows a defined empty state", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const payload = structuredClone(fixtureRoutingPayload()) as any
-    payload.evidence.ledger.rows = []
-    payload.view.current = null
-    payload.view.counts = { local: 0, remote: 0, total: 0 }
-    const s = yield* HtmlScene.make(RoutingPage, { payload })
-    s.expect(Locator.text("No routing decisions yet")).toExist()
-    s.expect(Locator.text("ledger 0 rows")).toExist()
-  })))
-})
-
-test("scene: activity shows a defined empty state", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const payload = structuredClone(fixtureActivityPayload()) as any
-    payload.evidence.ledger.rows = []
-    payload.view.rows = []
-    const s = yield* HtmlScene.make(ActivityPage, { payload })
-    s.expect(Locator.text("No activity yet")).toExist()
-    s.expect(Locator.text("0 rows")).toExist()
   })))
 })
 test("scene: models renders modalities and the capability source strip", async () => {

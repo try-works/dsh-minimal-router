@@ -66518,28 +66518,6 @@ var RoutingPage = Html_exports.component({
     const waiting = snapshot2?.activity.waitingRequests ?? 0;
     const used = snapshot2?.activity.memoryUsedBytes ?? 0;
     const max6 = snapshot2?.activity.memoryMaxBytes ?? 0;
-    if (rows.length === 0 && current3 === null) {
-      return PageFrame(h3, {
-        props: {
-          variant: "split",
-          footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 policy r${policy.rev}`, right: "read-only \xB7 five tabs" }
-        },
-        slots: {
-          content: [
-            Styles(h3),
-            h3.div.class("router-empty").children(
-              h3.div.class("router-empty-title").children("No routing decisions yet"),
-              h3.div.class("router-empty-copy").children(
-                "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts."
-              ),
-              h3.div.class("router-empty-hint").children(
-                `policy r${policy.rev} \xB7 ${GATE_ORDER.length} gates \xB7 ledger 0 rows`
-              )
-            )
-          ]
-        }
-      });
-    }
     return PageFrame(h3, {
       props: {
         variant: "split",
@@ -66766,29 +66744,6 @@ var ActivityPage = Html_exports.component({
     const { payload } = h3.props;
     const sourceRows = payload.view.rows ?? payload.evidence.ledger.rows;
     const rows = filterActivityRows(sourceRows, model, payload.evidence.fetchedAt);
-    if (sourceRows.length === 0) {
-      const policy = payload.evidence.policy;
-      return PageFrame(h3, {
-        props: {
-          variant: "split",
-          footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 policy r${policy.rev}`, right: "read-only \xB7 five tabs" }
-        },
-        slots: {
-          content: [
-            Styles(h3),
-            h3.div.class("router-empty").children(
-              h3.div.class("router-empty-title").children("No activity yet"),
-              h3.div.class("router-empty-copy").children(
-                "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts."
-              ),
-              h3.div.class("router-empty-hint").children(
-                `${model.window === "24h" ? "last 24 h" : "all time"} \xB7 0 rows \xB7 policy r${policy.rev}`
-              )
-            )
-          ]
-        }
-      });
-    }
     const kpis = activityKpis(rows);
     const pageCount = Math.max(1, Math.ceil(rows.length / ACTIVITY_PAGE_SIZE));
     const page = Math.min(Math.max(1, model.page), pageCount);
@@ -67141,8 +67096,8 @@ var TABS = [
 ];
 var EMPTY_COPY = {
   models: "Start a model in the backend, then Refresh.",
-  routing: "Send a subagent request to create one.",
-  activity: "Widen the time filter; no rows invented.",
+  routing: "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts.",
+  activity: "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts.",
   engine: "Choose an adapter, then test the connection."
 };
 var OFFLINE_COPY = {
@@ -67314,7 +67269,7 @@ var RouterPage = () => {
       }
       lastGood.current[evidenceTab] = result3.payload;
       const surface = classifyEvidence(evidenceTab, result3.payload, Date.now());
-      if (surface === "empty" && evidenceTab !== "routing" && evidenceTab !== "activity") {
+      if (surface === "empty") {
         write2({ status: "empty" });
         return;
       }
