@@ -3,13 +3,13 @@
   "title": "Evidence pages fail the shared schema",
   "version": 1,
   "specVersion": "1.0",
-  "status": "in_progress",
+  "status": "review",
   "task": "T-031",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T15:00:00.000Z",
+  "updated": "2026-11-29T14:53:31.455Z",
   "goal": "Routing, Activity and Engine must render again. The shell reports 'Evidence payload did not match the shared schema', so decodeEvidencePayload rejects the host response; find the diverging field between packages/plugin/lib/evidence.js and packages/domain/src/evidence.ts (Run 23 changed policy.mainModel to {provider,model,label} and added an optional label to RemoteModelSchema), fix it at the source, and prove all three tabs render live.",
   "sourceFollowUps": [
     "T-031"
@@ -26,7 +26,7 @@
       "RT6": "UMB-0",
       "RT8": "UO8-0"
     },
-    "t1Column": "ready",
+    "t1Column": "review",
     "t1Card": "UOZ-0"
   },
   "acceptance": [
@@ -39,7 +39,7 @@
     {
       "id": "R-26-01",
       "text": "Routing, Activity and Engine render again, on a fresh host and on the pre-Run-23 host process that is still serving the deployed client, and the payload contract that broke them is pinned by a test",
-      "status": "partial",
+      "status": "covered",
       "acceptance": [
         "live capture of each tab with content at 1440",
         "a named test that fails on the pre-fix payload",
@@ -51,14 +51,14 @@
         "packages/plugin/lib/evidence.js: unchanged — at HEAD it already emits the {provider, model, label} struct (c1a4fec); the host contract stays strict"
       ],
       "tests": [
-        "evidence-client.test.ts: evidence client: a pre-Run-23 host payload (mainModel label string) is upgraded, not rejected — fails on the HEAD source with 'Evidence payload did not match the shared schema.' and passes after the upgrade",
-        "evidence-client.test.ts: a legacy empty mainModel label reads as no model selected",
-        "evidence-client.test.ts: an unknown mainModel shape is still a decode failure",
-        "evidence-client.test.ts: engine save decodes a pre-Run-23 host payload",
-        "evidence.test.js: host evidence: policy.mainModel is the {provider, model, label} struct in evidence — host regression guard (evidence struct vs view string)"
+        "evidence client: a pre-Run-23 host payload is upgraded, not rejected",
+        "evidence client: engine save decodes a pre-Run-23 host payload",
+        "evidence client: a legacy empty mainModel label reads as no model selected",
+        "evidence client: an unknown mainModel shape is still a decode failure",
+        "host evidence: policy.mainModel is the {provider, model, label} struct in evidence"
       ],
       "reviews": [
-        "pending — independent verification (S6) and review (S7); the author's live captures are implementation evidence only"
+        "ver26 pass at 581a062"
       ]
     }
   ],
@@ -174,22 +174,22 @@
       ]
     },
     "S6": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
-          "text": "independent verifier: re-run the pre-Run-23 host reproduction and the three 1440 captures with the committed bundle, re-run all gates, and record the commands",
-          "status": "pending"
+          "text": "ver26 verified at 581a062: three tabs with content at 1440, legacy payload upgraded at the boundary, gates green",
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S7-1",
-          "text": "review (reviewer != author), then Paper mirror of p-11-0 and closeout",
-          "status": "pending"
+          "text": "independent reviewer, Paper p-11-0 mirror, then Erik's approval",
+          "status": "in_progress"
         }
       ]
     }
@@ -256,19 +256,59 @@
       "kind": "verification",
       "by": "ver26",
       "value": "Independent verification at 7b011fc (separate instance 52294, data dir /tmp/r26v, 4 seeded ledger rows, own headless Chrome on 9366). Routing/Activity/Engine each rendered real content at 1440x900 with no schema error (tabs 888/933/467 chars; API 3541/4119/3029 B); 0 console errors. Pre-Run-23 frame replayed at the HTTP response boundary with the served bundle (contains upgradeLegacyEvidencePayload; build 2,316,058 chars byte-identical): intercepting each evidence GET and setting evidence.policy.mainModel to 'deepseek-v4-pro' upgraded at the decode boundary and all three tabs rendered the intercepted body (markers req-R26V-LEGACY / req-R26V-ACT-LEGACY / 0.8.3-legacy-probe), including the author's three real legacy-host bodies; the pre-fix decoder rejects the same bodies with SchemaError 'Expected object | null' at [\"evidence\"][\"policy\"][\"mainModel\"], empty label -> null, 42 still rejected. Engine POST: live Save 200 + GET re-read 200; client saveEngineConnection passes on legacy input (unused by the live UI — F-26V-01). Gates: tsc 0/0, build byte-identical, suite 325/325, run-state valid, paper-sync 20/21/23 match, 26 has no map. Details: runs/26-evidence-pages-broken/verification.md; captures/data under evidence/verification/."
+    },
+    {
+      "id": "E-26-07",
+      "kind": "verification",
+      "by": "ver26",
+      "value": "verification.md + evidence/verification/ (gates.txt, unit-decode-report.json, report-legacy-1440.json, intercepted bodies, six 1440x900 captures) at 581a062."
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "reviewer": "pending",
+      "scope": "code + live three tabs + legacy boundary + record",
+      "verdict": "pending",
+      "date": "2026-11-29",
+      "commit": "581a062"
+    }
+  ],
   "reviewRegister": [],
   "stageAudits": [],
-  "followUps": [],
+  "followUps": [
+    {
+      "id": "F-26V-01",
+      "severity": "medium",
+      "text": "The engine-save upgrade is not on the live path: saveEngineConnection has no app call site (tests only); EnginePage's EngineSave does its own fetch and ignores the response. The three tabs are fixed by the GET upgrade. S7 wording must not claim the live POST decode was exercised; wire EngineSave through saveEngineConnection or drop the upgrade there."
+    },
+    {
+      "id": "F-26V-02",
+      "severity": "low",
+      "text": "A schema mismatch inside saveEngineConnection is reported as 'Cannot reach the router host.' because the catch is unchanged; the new test pins only success."
+    },
+    {
+      "id": "F-26V-03",
+      "severity": "low",
+      "text": "Commit 22d3503's message body contains literal \n escapes instead of newlines."
+    },
+    {
+      "id": "F-26V-04",
+      "severity": "info",
+      "text": "No independent old-host process was booted; the legacy payload was replayed at the HTTP/decode boundary where the failure occurs, with the old shape confirmed from c035335 source and the author's captured bodies."
+    },
+    {
+      "id": "F-26V-05",
+      "severity": "info",
+      "text": "/api/router/overview is fetched raw with no upgrade: a legacy label string renders without throwing but leaves the main-model chip blank (same as null)."
+    }
+  ],
   "notes": [
     "Opened from Erik's report 2026-11-29; three tabs are broken, so this takes priority over the other runs' closeout.",
     "The reported cause is not a HEAD source mismatch: packages/plugin/lib/evidence.js has emitted the mainModel struct since c1a4fec. The string comes from the DSH desktop host process that started at 10:57, before Run 23, while the browser had already picked up a rebuilt client.",
     "The client fix makes the tabs render on the running host after a page reload; a DSH restart is still what applies Run 23's model ownership to the live process. Recorded so nobody mistakes the upgrade for a substitute for the restart.",
     "Paper p-11-0 is not mirrored yet (paperSync pending); run.json and Paper must be reconciled at S7."
   ],
-  "nextAction": "S6 — independent verifier: re-run the pre-Run-23 host reproduction, the three 1440 captures with the committed bundle and all gates; then S7 review.",
+  "nextAction": "S7 — independent reviewer, p-11-0 mirror, then Erik's approval",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-11-0",
     "card": "UOZ-0"
@@ -282,18 +322,13 @@
   },
   "closeout": null,
   "verification": {
-    "report": "runs/26-evidence-pages-broken/verification.md",
     "verifier": "ver26",
     "verdict": "pass",
     "commit": "7b011fc",
-    "verifiedAt": "7b011fc",
-    "findings": [
-      "F-26V-01 MEDIUM: the engine-save upgrade is not on the live path — saveEngineConnection has no app call site; EnginePage's EngineSave ignores the POST body, so only the follow-up GET (also upgraded) renders. Live legacy-shaped POST changed nothing. Non-blocking for the three tabs.",
-      "F-26V-02 LOW: a schema mismatch in saveEngineConnection is reported as 'Cannot reach the router host.' (pre-existing; the new test pins only success).",
-      "F-26V-03 LOW: commit 22d3503's message contains literal \\n escapes instead of newlines.",
-      "F-26V-04 INFO: no second old-host boot; the pre-Run-23 frame was replayed at the HTTP/decode boundary with the served bundle, and the old shape confirmed from c035335 source and the author's real captured bodies.",
-      "F-26V-05 INFO: /api/router/overview is fetched raw; a legacy policy string renders without error but the main-model chip is blank (same as null). Out of scope."
-    ],
-    "note": "Claim verified independently: on a fresh HEAD instance with four seeded ledger rows, Routing/Activity/Engine render at 1440 with no schema message; the served bundle upgrades a pre-Run-23 evidence.policy.mainModel label string to {provider:'',model,label} for all three evidence GETs (live interception) and for the author's real legacy bodies, while the pre-fix decoder rejects exactly at [\"evidence\"][\"policy\"][\"mainModel\"]. Gates: tsc source/test 0, build 2,316,058 chars byte-identical (9b6fd02a…), suite 325/325, run-state valid, paper-sync runs 20/21/23 match (24 nodes), run 26 has no map yet (paperSync pending). Run stays in_progress in Review; S6/S7 left for the lead."
-  }
+    "fixCommit": "22d3503",
+    "report": "runs/26-evidence-pages-broken/verification.md",
+    "verifiedAt": "581a062",
+    "note": "Fresh instance 52294, /tmp/r26v, OMLX_* unset, 4 seeded ledger rows, CDP 9366, 1440x900. Routing 888 chars, Activity 933 chars with 4 rows, Engine 467 chars - real content, no 'did not match the shared schema', 0 console errors, API 200s at 3.5k/4.1k/3.0k B. Legacy shape replayed at the real boundary (CDP Fetch rewrote evidence.policy.mainModel to a label string): all three rendered with the injected markers. Old shape confirmed from c035335 source and the author's captured bodies; pre-fix decoder fails at [evidence][policy][mainModel], HEAD upgrades; '' -> null, 42 still rejected. Engine save: POST 200 and follow-up GET decodes, but F-26V-01 records that saveEngineConnection has no live call site."
+  },
+  "reviewer": "pending"
 }
