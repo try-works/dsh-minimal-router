@@ -43,4 +43,12 @@ test("the frame CSS lays out the rail by grid with no hard-coded rail width", ()
   assert.ok(!/flex:\s*0\s*0\s*\d+px/.test(PageFrameCss), "PageFrameCss must not carry a fixed px flex-basis")
   assert.ok(!/width:\s*(328|340|264)px/.test(PageFrameCss), "PageFrameCss must not carry a fixed px rail/detail width")
 })
+test("the frame footer wraps and shrinks at narrow widths", () => {
+  // Engine@390 (F-V27-01): the two nowrap footer labels overflowed the frame
+  // box (right label ended at x=409 vs a 390 frame). A Scene cannot measure
+  // computed layout, so pin the narrow-width rule the fix relies on.
+  assert.ok(/.page-frame-footer\s*\{[^}]*flex-wrap:\s*wrap/.test(PageFrameCss), "frame footer must wrap at narrow widths")
+  assert.ok(/.page-frame-footer-text\s*\{[^}]*text-overflow:\s*ellipsis/.test(PageFrameCss), "frame footer text must ellipsize")
+})
+
 

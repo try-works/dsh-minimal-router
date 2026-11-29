@@ -57,6 +57,8 @@ export const PageFrameCss = `
 @media (max-width: 760px) {
   .page-frame { padding: 20px; gap: 20px; }
   .page-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .page-frame-footer { flex-wrap: wrap; }
+  .page-frame-footer-text { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
 `
 

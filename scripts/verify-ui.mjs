@@ -46,9 +46,11 @@ const log = (line) => console.log("[verify-ui] " + line)
 // 1. seed ledger rows at the directory the plugin resolves
 const rows = Array.from({ length: 5 }, (_, i) => ({
   id: "verify-" + (i + 1), requestId: "verify-ui:" + (i + 1), at: new Date(Date.now() - (5 - i) * 60000).toISOString(),
+  omlxRequestId: null, agentId: null,
   turn: 1, step: 1, decision: i % 2 === 0 ? "remote" : "local", gate: i % 2 === 0 ? "scope" : "floor",
   model: i % 2 === 0 ? "deepseek-flash" : "omlx-local", provider: i % 2 === 0 ? "deepseek-official" : "omlx",
   selectedModel: i % 2 === 0 ? "deepseek-flash" : "omlx-local", reason: i % 2 === 0 ? "scope" : "floor",
+  surface: "router_route",
   contextTokens: 12000 + i * 1000, floorTps: 9, latencyMs: 120 + i, applied: true, appliedBy: "mapper"
 }))
 writeFileSync(join(dataDir, "ledger", "ledger.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n")
@@ -126,21 +128,43 @@ for (const tab of ["Routing", "Activity", "Engine"]) {
   const clicked = await ev("(()=>{const t=[...document.querySelectorAll('button,[role=tab],a')].find(x=>(x.textContent||'').trim()==='" + tab + "');if(!t)return 0;t.click();return 1})()")
   await sleep(2500)
   const state = await ev("(()=>{const b=document.body.innerText.replace(/\\s+/g,' ');return {text:b,schemaError:/did not match the shared schema/i.test(b),unavailable:/evidence is unavailable/i.test(b)}})()")
+  const rail = await ev("(()=>{const el=document.querySelector('.router-rail, .router-detail'); if(!el) return null; const r=el.getBoundingClientRect(); return {width:Math.round(r.width*10)/10, right:Math.round(r.right*10)/10} })()")
+  const empty = /No activity yet|No routing decisions yet|ledger 0 rows|No rows match/i.test(state?.text ?? "")
   const shot = await send("Page.captureScreenshot", { format: "png" })
   const file = join(outDir, tab.toLowerCase() + "-1440.png")
   if (shot.result?.data) writeFileSync(file, Buffer.from(shot.result.data, "base64"))
-  results[tab] = { clicked: clicked === 1, file, schemaError: Boolean(state?.schemaError), unavailable: Boolean(state?.unavailable), excerpt: (state?.text ?? "").slice(0, 300) }
+  results[tab] = { clicked: clicked === 1, file, rail, empty, schemaError: Boolean(state?.schemaError), unavailable: Boolean(state?.unavailable), excerpt: (state?.text ?? "").slice(0, 300) }
   if (clicked !== 1) failures.push("tab not found: " + tab)
   if (state?.schemaError === true || state?.unavailable === true) failures.push("error state on " + tab)
+  if (empty === true) failures.push("empty state on " + tab)
 }
 
-// 6. devtools sessions as evidence
-const sessions = await fetch("http://127.0.0.1:" + devtoolsPort + "/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "list_sessions", arguments: {} } }) }).then((r) => r.json()).catch(() => null)
-let entryCount = 0
-let sessionId = null
-const listText = JSON.stringify(sessions ?? {})
-for (const m of listText.matchAll(/"session":"([^"]+)"/g)) { sessionId = sessionId ?? m[1]; entryCount++ }
-writeFileSync(join(outDir, "report.json"), JSON.stringify({ run: runSlug, mobile, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null }, ledgerRows: rows.length, results, consoleErrors, failures, at: new Date().toISOString() }, null, 2) + "\n")
+// 6. devtools sessions as evidence — a proper MCP handshake: initialize,
+// capture the session header, send notifications/initialized, then call
+// list_sessions with that header (the devtools server requires it).
+const mcpUrl = "http://127.0.0.1:" + devtoolsPort + "/mcp"
+const mcpHeaders = { "content-type": "application/json", accept: "application/json, text/event-stream" }
+const parseMcp = async (response) => {
+  const type = response.headers.get("content-type") ?? ""
+  if (type.includes("text/event-stream")) {
+    const text = await response.text()
+    const line = text.split("\n").find((l) => l.startsWith("data:"))
+    return line === undefined ? { raw: text.slice(0, 200) } : JSON.parse(line.slice(5).trim())
+  }
+  return response.json()
+}
+const initRes = await fetch(mcpUrl, { method: "POST", headers: mcpHeaders, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "verify-ui", version: "1" } } }) }).catch(() => null)
+const mcpSessionId = initRes === null ? null : initRes.headers.get("mcp-session-id")
+if (initRes !== null) await initRes.text().catch(() => {})
+const mcpWithSession = mcpSessionId === null ? mcpHeaders : { ...mcpHeaders, "mcp-session-id": mcpSessionId }
+await fetch(mcpUrl, { method: "POST", headers: mcpWithSession, body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) }).catch(() => {})
+const sessionsRaw = await fetch(mcpUrl, { method: "POST", headers: mcpWithSession, body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "list_sessions", arguments: {} } }) }).then(parseMcp).catch(() => null)
+const sessionsText = sessionsRaw?.result?.content?.[0]?.text
+let sessions = sessionsRaw
+if (typeof sessionsText === "string") { try { sessions = JSON.parse(sessionsText) } catch { sessions = sessionsText } }
+const sessionList = Array.isArray(sessions?.result) ? sessions.result : Array.isArray(sessions) ? sessions : []
+const entryCount = sessionList.length
+const sessionId = sessionList[0]?.session ?? null
 
 // 390 capture pass: the same tabs at the mobile width
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
@@ -179,6 +203,10 @@ if (identity === null || identity === undefined || identity.url === null || iden
   log("served client contains the committed bundle at offset " + identity.offset + " (body " + identity.bytes + " bytes)")
 }
 writeFileSync(join(outDir, "build-identity.json"), JSON.stringify({ committedSha256: committedHash.slice(0, 16), servedUrl: identity?.url ?? null, servedBytes: identity?.bytes ?? null, offset: identity?.offset ?? null, problems: buildChecks }, null, 2) + "\n")
+
+// report.json is written only after the 390 pass and the build-identity check,
+// so mobile and buildChecks are complete (not the empty {} the verifier saw).
+writeFileSync(join(outDir, "report.json"), JSON.stringify({ run: runSlug, mobile, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null, sessionCount: entryCount, sessionId }, ledgerRows: rows.length, results, buildChecks, consoleErrors, failures, at: new Date().toISOString() }, null, 2) + "\n")
 
 // 7. stop what we started
 ws.close()
