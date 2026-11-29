@@ -4,7 +4,7 @@ import { Window } from "happy-dom"
 import { Effect } from "effect"
 import { HtmlCommand } from "@effect/ui/html"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
-import { Locator } from "@effect/ui/testing"
+import { Locator, TestHost } from "@effect/ui/testing"
 import { AnnounceEditorClosed, AnnounceEditorState, Overview, OverviewMessage, SavePolicy, ScopeSelect } from "./Overview.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
 
@@ -206,4 +206,19 @@ test("scene: a null mainModel renders the 'no model selected' fallback", async (
     s.expect(Locator.text("no model selected")).toExist()
   })))
 })
+test("scene: the overview mounts inside the same page frame", async () => {
+  await Effect.runPromise(
+    Effect.scoped(
+      Effect.gen(function*() {
+        // The Overview page's Scene shows only the slot content it passes, so
+        // the shared frame is asserted on the full tree TestHost renders.
+        const root = yield* TestHost.mount(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
+        yield* TestHost.settle
+        assert.equal(root.all(Locator.attr("data-page-frame", "")).length, 1)
+        assert.equal(root.all(Locator.text("read-only · five tabs")).length, 1)
+      }).pipe(Effect.provide(TestHost.layer()))
+    ) as unknown as Effect.Effect<void, never, never>
+  )
+})
+
 

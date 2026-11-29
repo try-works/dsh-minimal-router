@@ -3,7 +3,7 @@ import { test } from "node:test"
 import { Window } from "happy-dom"
 import { Effect } from "effect"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
-import { Locator } from "@effect/ui/testing"
+import { Locator, TestHost } from "@effect/ui/testing"
 import {
   ActivityPage,
   EnginePage,
@@ -245,3 +245,23 @@ test("scene: the engine adapter row names its current entry and is a labelled gr
     s.expect(Locator.attr("role", "group")).toExist()
   })))
 })
+test("scene: every evidence page mounts inside one shared page frame with the footer", async () => {
+  // A parent's Scene shows only the slot content it passes, not the child
+  // frame's own view, so the shared PageFrame is asserted on the full tree
+  // TestHost renders: every tab mounts inside one frame with exactly one footer.
+  const inFrame = (component: any, props: any): Effect.Effect<void, never, never> =>
+    Effect.scoped(
+      Effect.gen(function*() {
+        const root = yield* TestHost.mount(component, props)
+        yield* TestHost.settle
+        assert.equal(root.all(Locator.attr("data-page-frame", "")).length, 1)
+        assert.equal(root.all(Locator.text("read-only · five tabs")).length, 1)
+      }).pipe(Effect.provide(TestHost.layer()))
+    ) as unknown as Effect.Effect<void, never, never>
+  await Effect.runPromise(inFrame(ModelsPage, { payload: fixtureModelsPayload() }))
+  await Effect.runPromise(inFrame(RoutingPage, { payload: fixtureRoutingPayload() }))
+  await Effect.runPromise(inFrame(ActivityPage, { payload: fixtureActivityPayload() }))
+  await Effect.runPromise(inFrame(EnginePage, { payload: fixtureEnginePayload() }))
+  await Effect.runPromise(inFrame(EvidenceStatus, { tab: "models", state: "empty", message: "" }))
+})
+

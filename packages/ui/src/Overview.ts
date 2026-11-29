@@ -2,7 +2,7 @@ import { Html, HtmlSubscription } from "@effect/ui/html"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
 import { MainModelSchema, PolicySchema, mainScopes, project, sentence, scopes, validFloor, type MainModel, type Policy } from "../../domain/src/policy.ts"
-import { RouterTokensCss } from "./tokens.ts"
+import { PageFrame } from "./PageFrame.ts"
 
 const ScopeStyle = `.router-edit-input {
   flex: 1 1 auto;
@@ -125,7 +125,6 @@ const ScopeStyle = `.router-edit-input {
   overflow: visible;
 }
 @media (max-width: 600px) {
-  .router-overview { padding: 16px 20px 32px; }
   .router-statement { font-size: 17px; line-height: 24px; letter-spacing: -0.012em; }
 }`
 
@@ -709,8 +708,14 @@ export const Overview = OverviewDef.make({
                 ? null
                 : h.span.style({ color: "var(--danger)", fontSize: "11px" }).children(model.policyError)
             )
-    return h.div.class("router-overview").style({ position: "relative", background: "var(--bg)", color: "var(--ink)", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "var(--font-prose)" }).children(
-      h.el("style").children(RouterTokensCss + "\n" + ScopeStyle),
+    return PageFrame(h, {
+      props: {
+        variant: "railless",
+        footer: { left: "router policy", right: "read-only · five tabs" }
+      },
+      slots: { content:
+        h.div.class("router-overview").style({ position: "relative", fontFamily: "var(--font-prose)", color: "var(--ink)" }).children(
+          h.el("style").children(ScopeStyle),
       h.div
         .style({
           display: "flex",
@@ -951,7 +956,9 @@ export const Overview = OverviewDef.make({
                 )
               )
           ))
-    )
+        )
+      }
+    })
   }
 })
 

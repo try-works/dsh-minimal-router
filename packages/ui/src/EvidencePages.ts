@@ -13,7 +13,7 @@ import {
   type RoutingPayload
 } from "../../domain/src/evidence.ts"
 import type { LedgerRow } from "../../domain/src/ledger.ts"
-import { RouterTokensCss } from "./tokens.ts"
+import { PageFrame } from "./PageFrame.ts"
 
 /**
  * Approved Run 05 evidence pages (R7e repair 3): Models, Routing, Activity and
@@ -46,7 +46,6 @@ const PageCss = `
 .router-empty-title { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); }
 .router-empty-copy { font-size: 12.5px; line-height: 19px; color: var(--muted-label); max-width: 560px; }
 .router-empty-hint { font-family: var(--font-mono); font-size: 10px; line-height: 14px; color: var(--muted); padding-top: 2px; }
-.router-page { display: flex; flex-direction: column; gap: 16px; padding: 16px 32px 0; box-sizing: border-box; background: var(--bg); color: ${INK}; width: 100%; max-width: 1180px; margin: 0 auto; min-width: 0; min-height: calc(100vh - 70px); font-family: ${SANS}; overflow-wrap: anywhere; }
 .router-kpis { display: flex; flex-wrap: wrap; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 12px; }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 4px; padding-inline: 16px; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
@@ -80,8 +79,6 @@ const PageCss = `
 .router-kv-value { font-family: ${INTER}; font-size: 11px; line-height: 14px; color: ${INK}; text-align: right; max-width: 100%; overflow-wrap: anywhere; }
 .router-note { font-family: ${MONO}; font-size: 9px; line-height: 14px; color: var(--muted); margin: 0; }
 .router-rule { border-top: 1px solid ${INK}; }
-.router-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: auto; padding: 10px 0 28px; border-top: 1px solid ${HAIRLINE}; }
-.router-footer-text { font-family: ${MONO}; font-size: 9.5px; line-height: 12px; color: ${FOOT}; white-space: nowrap; }
 
 /* Routing */
 .router-decision { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
@@ -199,7 +196,6 @@ const PageCss = `
 .router-notice-actions { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
 
 @media (max-width: 760px) {
-  .router-page { padding: 16px 20px 0; min-height: calc(100vh - 52px); gap: 12px; }
   .router-kpis { flex-wrap: wrap; padding-block: 12px; }
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
   .router-kpi:nth-child(odd) { padding-right: 12px; }
@@ -240,7 +236,6 @@ const PageCss = `
 }
 
 /* === Canonical design system overrides (docs/DSH-UI-CANONICAL.md §1-§9) === */
-.router-page { padding: 32px; gap: 28px; max-width: 1180px; margin: 0 auto; min-height: calc(100vh - 44px); }
 .router-kpis { gap: 24px; padding-block: 20px; }
 .router-kpi { padding-inline: 0; gap: 6px; }
 .router-kpi:first-child { padding-left: 0; }
@@ -267,7 +262,6 @@ const PageCss = `
 .router-state-label { font-family: ${INTER}; font-size: 13px; line-height: 18px; text-transform: none; letter-spacing: 0; color: ${MUTED}; }
 .router-state-label[data-tone="error"] { color: ${DANGER}; }
 .router-state-message { font-size: 13px; line-height: 18px; }
-.router-footer-text { font-size: 10px; line-height: 13px; color: ${FOOT}; }
 .router-panel { flex: 0 0 340px; width: 340px; }
 .router-segment-button { border-radius: 6px; }
 .router-segment-button[aria-disabled="true"] { border: 1px dashed ${DISABLED}; background: ${PANEL}; color: var(--dim); }
@@ -289,7 +283,6 @@ const PageCss = `
 .router-filter-count { color: ${MUTED}; }
 .router-test-result { color: ${MUTED}; }
 @media (max-width: 760px) {
-  .router-page { padding: 20px; gap: 20px; }
   .router-panel { flex: 1 1 auto; width: auto; }
   .router-detail { flex: 1 1 auto; width: auto; }
 }
@@ -328,7 +321,7 @@ const PageCss = `
 }
 `
 
-const Styles = <Msg>(h: Html.H<Msg>) => h.el("style").children(RouterTokensCss + "\n" + PageCss)
+const Styles = <Msg>(h: Html.H<Msg>) => h.el("style").children(PageCss)
 
 const Kpis = <Msg>(
   h: Html.H<Msg>,
@@ -342,12 +335,6 @@ const Kpis = <Msg>(
         h.div.class("router-kpi-sub").children(item.sub)
       )
     )
-  )
-
-const Footer = <Msg>(h: Html.H<Msg>, left: string, right: string) =>
-  h.div.class("router-footer").children(
-    h.span.class("router-footer-text").children(left),
-    h.span.class("router-footer-text").children(right)
   )
 
 const num = (value: number | null, fallback = "—"): string =>
@@ -444,10 +431,15 @@ export const EvidenceStatus = Html.component({
           : state === "empty"
             ? "Nothing is invented; the empty state says what to do next."
             : "The last read failed. The recovery action is on this card."
-    return h.section.class("router-page").attr("data-evidence-state", state).children(
+    return PageFrame(h, {
+      props: {
+        variant: "railless",
+        footer: { left: "snapshot — · policy —", right: "read-only · five tabs" }
+      },
+      slots: { content: [
       Styles(h),
 
-      h.div.class("router-state").children(
+      h.div.class("router-state").attr("data-evidence-state", state).children(
         state === "loading"
           ? h.div.class("router-skeleton").children(
               h.div.class("router-skeleton-line").style({ width: "62%" }).children(),
@@ -473,8 +465,9 @@ export const EvidenceStatus = Html.component({
               )
             : null
       ),
-      Footer(h, "snapshot — · policy —", "read-only · five tabs")
-    )
+      ]
+      }
+    })
   }
 })
 
@@ -635,7 +628,12 @@ export const ModelsPage = Html.component({
     const max = snapshot?.activity.memoryMaxBytes ?? 0
     const active = snapshot?.activity.activeRequests ?? 0
     const waiting = snapshot?.activity.waitingRequests ?? 0
-    return h.section.class("router-page").children(
+    return PageFrame(h, {
+      props: {
+        variant: "split",
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right: "read-only · five tabs" }
+      },
+      slots: { content: [
       Styles(h),
       Kpis(h, [
         {
@@ -754,12 +752,9 @@ export const ModelsPage = Html.component({
           )
         )
       ),
-      Footer(
-        h,
-        `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`,
-        "read-only · five tabs"
-      )
-    )
+      ]
+      }
+    })
   }
 })
 
@@ -822,7 +817,12 @@ export const RoutingPage = Html.component({
     const used = snapshot?.activity.memoryUsedBytes ?? 0
     const max = snapshot?.activity.memoryMaxBytes ?? 0
     if (rows.length === 0 && current === null) {
-      return h.section.class("router-page").children(
+      return PageFrame(h, {
+        props: {
+          variant: "split",
+          footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${policy.rev}`, right: "read-only · five tabs" }
+        },
+        slots: { content: [
         Styles(h),
         h.div.class("router-empty").children(
           h.div.class("router-empty-title").children("No routing decisions yet"),
@@ -833,14 +833,16 @@ export const RoutingPage = Html.component({
             `policy r${policy.rev} · ${GATE_ORDER.length} gates · ledger 0 rows`
           )
         ),
-        Footer(
-          h,
-          `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${policy.rev}`,
-          "read-only · five tabs"
-        )
-      )
+        ]
+        }
+      })
     }
-    return h.section.class("router-page").children(
+    return PageFrame(h, {
+      props: {
+        variant: "split",
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${policy.rev}`, right: "read-only · five tabs" }
+      },
+      slots: { content: [
       Styles(h),
       h.div.class("router-card").children(
         h.div.class("router-card-head").children(
@@ -978,12 +980,9 @@ export const RoutingPage = Html.component({
           )
         )
       ),
-      Footer(
-        h,
-        `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${policy.rev}`,
-        "read-only · five tabs"
-      )
-    )
+      ]
+      }
+    })
   }
 })
 
@@ -1102,7 +1101,12 @@ export const ActivityPage = Html.component({
     const rows = filterActivityRows(sourceRows, model, payload.evidence.fetchedAt)
     if (sourceRows.length === 0) {
       const policy = payload.evidence.policy
-      return h.section.class("router-page").children(
+      return PageFrame(h, {
+        props: {
+          variant: "split",
+          footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${policy.rev}`, right: "read-only · five tabs" }
+        },
+        slots: { content: [
         Styles(h),
         h.div.class("router-empty").children(
           h.div.class("router-empty-title").children("No activity yet"),
@@ -1113,12 +1117,9 @@ export const ActivityPage = Html.component({
             `${model.window === "24h" ? "last 24 h" : "all time"} · 0 rows · policy r${policy.rev}`
           )
         ),
-        Footer(
-          h,
-          `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${policy.rev}`,
-          "read-only · five tabs"
-        )
-      )
+        ]
+        }
+      })
     }
     const kpis = activityKpis(rows)
     const pageCount = Math.max(1, Math.ceil(rows.length / ACTIVITY_PAGE_SIZE))
@@ -1149,7 +1150,12 @@ export const ActivityPage = Html.component({
     const decisionLabel =
       model.decision === "all" ? "All decisions" : model.decision === "local" ? "Local decisions" : "Remote decisions"
     const gateLabel = model.gate === null ? "All gates" : GATE_COPY[model.gate]?.name ?? model.gate
-    return h.section.class("router-page").children(
+    return PageFrame(h, {
+      props: {
+        variant: "split",
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right: "read-only · five tabs" }
+      },
+      slots: { content: [
       Styles(h),
       h.div.class("router-filters").children(
         FilterChip(h, model.window === "24h" ? "Last 24 h" : "All time", model.window === "24h", ActivityPageMessage.PickedActivityWindow({ window: model.window === "24h" ? "all" : "24h" })),
@@ -1263,12 +1269,9 @@ export const ActivityPage = Html.component({
           )
         )
       ),
-      Footer(
-        h,
-        `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`,
-        "read-only · five tabs"
-      )
-    )
+      ]
+      }
+    })
   }
 })
 
@@ -1433,7 +1436,12 @@ export const EnginePage = Html.component({
     const capabilityGap = capabilitySources.models === false || capabilitySources.admin === false
     const capabilityDrift =
       capabilityReport !== null && capabilityReport !== undefined && capabilityReport.drift !== null && capabilityReport.drift !== undefined
-    return h.section.class("router-page").children(
+    return PageFrame(h, {
+      props: {
+        variant: "railless",
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · local backend ${payload.adapter.label} ${payload.adapter.version}`, right: "read-only · five tabs" }
+      },
+      slots: { content: [
       Styles(h),
       h.div.class("router-engine-grid").children(
         h.div.class("router-card").children(
@@ -1533,12 +1541,9 @@ export const EnginePage = Html.component({
               ))
         )
       ),
-      Footer(
-        h,
-        `snapshot ${clock(payload.evidence.telemetry.readAt)} · local backend ${payload.adapter.label} ${payload.adapter.version}`,
-        "read-only · five tabs"
-      )
-    )
+      ]
+      }
+    })
   }
 })
 
