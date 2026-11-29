@@ -5,7 +5,7 @@ import { Effect } from "effect"
 import { HtmlCommand } from "@effect/ui/html"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
 import { Locator } from "@effect/ui/testing"
-import { AnnounceEditorClosed, Overview, OverviewMessage, SavePolicy, ScopeSelect } from "./Overview.ts"
+import { AnnounceEditorClosed, AnnounceEditorState, Overview, OverviewMessage, SavePolicy, ScopeSelect } from "./Overview.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
 
 const win = new Window()
@@ -49,6 +49,7 @@ test("scene: a policy error prop renders the conflict note in the editor", async
       policyError: "Policy changed elsewhere — reopen the editor"
     })
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.expect(Locator.text("Policy changed elsewhere — reopen the editor")).toExist()
   })))
 })
@@ -78,6 +79,7 @@ test("scene: a policy chip opens its anchored editor", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.expect(Locator.text("Floor")).toExist()
     s.expect(HtmlLocator.role("slider", { name: /Edit floorTps/ })).toExist()
     s.expect(Locator.text("50 tps")).toExist()
@@ -116,6 +118,7 @@ test("scene: the floor range input spans 0..100 and matches the label", async ()
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     const slider = HtmlLocator.role("slider", { name: /Edit floorTps/ })
     s.expect(slider).toHaveAttribute("min", "0")
     s.expect(slider).toHaveAttribute("max", "100")
@@ -128,8 +131,10 @@ test("scene: Escape closes the open editor", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.expect(Locator.attr("aria-label", "Close editor")).toExist()
     s.fireDocument("keydown", { key: "Escape" })
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.resolve(AnnounceEditorClosed, OverviewMessage.EditorFocusReturned())
     s.expect(Locator.attr("aria-label", "Close editor")).toBeAbsent()
   })))
@@ -139,8 +144,10 @@ test("scene: an outside click closes the editor", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.expect(Locator.attr("aria-label", "Close editor")).toExist()
     s.fireCustomEvent("router:close-editor", { detail: null })
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.expect(Locator.attr("aria-label", "Close editor")).toBeAbsent()
   })))
 })
@@ -149,6 +156,7 @@ test("scene: a refreshed payload keeps the open editor and its draft", async () 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.expect(HtmlLocator.role("slider", { name: /Edit floorTps/ })).toExist()
     s.expect(Locator.text("50 tps")).toExist()
     // A Refresh delivers a real payload change as a document event the shell
@@ -177,7 +185,9 @@ test("scene: closing the editor announces the key so the shell can restore focus
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.fireDocument("keydown", { key: "Escape" })
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     // CloseEditor runs AnnounceEditorClosed, which ends with EditorFocusReturned;
     // the shell listens for router:editor-closed and focuses the chip.
     s.resolve(AnnounceEditorClosed, OverviewMessage.EditorFocusReturned())

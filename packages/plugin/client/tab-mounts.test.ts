@@ -9,6 +9,7 @@ const inputs = (overrides: Partial<TabInputs> = {}): TabInputs => ({
   overview: null,
   models: [],
   policyError: null,
+  mountKey: 0,
   ...overrides
 })
 
@@ -27,7 +28,7 @@ test("signature: the overview distinguishes loading from ready only", () => {
   const loading = signatureForTab("overview", inputs({ overview: null }))
   const ready = signatureForTab("overview", inputs({ overview: { policy: { rev: 1 } } }))
   assert.equal(loading, "overview:loading")
-  assert.equal(ready, "overview:ready")
+  assert.equal(ready, "overview:ready:0")
   assert.notEqual(loading, ready)
 })
 
@@ -123,6 +124,14 @@ test("signature: a headroom change does not change the overview signature", () =
   const first = signatureForTab("overview", inputs({ overview: { headroom: { used: 1 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:01:00Z" } }))
   const later = signatureForTab("overview", inputs({ overview: { headroom: { used: 2 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:01:00Z" } }))
   assert.equal(first, later)
+})
+
+test("signature: a mountKey bump changes the overview signature (editor-closed refresh remounts)", () => {
+  const first = signatureForTab("overview", inputs({ overview: { policy: { rev: 1 } }, mountKey: 0 }))
+  const bumped = signatureForTab("overview", inputs({ overview: { policy: { rev: 1 } }, mountKey: 1 }))
+  assert.equal(first, "overview:ready:0")
+  assert.equal(bumped, "overview:ready:1")
+  assert.notEqual(first, bumped)
 })
 
 test("plan: a real overview payload change activates the mounted tab, never remounts", () => {

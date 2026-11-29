@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { Effect } from "effect"
 import { Story } from "@effect/ui/testing"
-import { Overview, OverviewMessage, SavePolicy, floorSliderValue, patchFor, saveResult, sentence } from "./Overview.ts"
+import { AnnounceEditorState, Overview, OverviewMessage, SavePolicy, floorSliderValue, patchFor, saveResult, sentence } from "./Overview.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
 
 test("story: the scope write is a Command, not an optimistic mutation", async () => {
@@ -16,6 +16,7 @@ test("story: the scope write is a Command, not an optimistic mutation", async ()
       SavePolicy,
       OverviewMessage.PolicySaved({ policy: { ...fixturePolicy, subagentScope: "remoteOnly", rev: 2 } })
     )
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     assert.equal(s.model.policy.rev, 2)
     assert.match(sentence(s.model.policy), /Subagents can use remote models only\./)
   })))
@@ -38,6 +39,7 @@ test("story: a failed save keeps the editor and its draft", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.send(OverviewMessage.SetDraft({ value: "42" }))
     s.send(OverviewMessage.SaveEditor())
     // The editor stays open while the Command is in flight.
@@ -58,6 +60,7 @@ test("story: an invalid draft dispatches no SavePolicy and sets saveError", asyn
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.send(OverviewMessage.SetDraft({ value: "abc" }))
     s.send(OverviewMessage.SaveEditor())
     // Nothing is pending, and the story's end check fails on a Command it
@@ -66,6 +69,7 @@ test("story: an invalid draft dispatches no SavePolicy and sets saveError", asyn
     assert.equal(s.model.saveError, "Floor must be a whole number between 0 and 100")
     assert.deepEqual(s.model.editor, { key: "floorTps", draft: "abc" })
     s.send(OverviewMessage.OpenEditor({ key: "subagentScope", value: "localAndRemote" }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.send(OverviewMessage.SetDraft({ value: "everything" }))
     s.send(OverviewMessage.SaveEditor())
     assert.equal(s.model.pending, false)
@@ -89,6 +93,7 @@ test("story: a picked option is validated before SavePolicy", async () => {
       SavePolicy,
       OverviewMessage.PolicySaved({ policy: { ...fixturePolicy, mainScope: "localAndRemote", rev: 2 } })
     )
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     assert.equal(s.model.pending, false)
     assert.equal(s.model.saveError, null)
     assert.equal(s.model.policy.mainScope, "localAndRemote")
@@ -105,6 +110,7 @@ test("story: issuing CommittedScope does not call fetch", async () => {
       s.send(OverviewMessage.CommittedScope({ scope: "remoteOnly" }))
       assert.equal(calls, 0)
       s.resolve(SavePolicy, OverviewMessage.PolicySaved({ policy: { ...fixturePolicy, subagentScope: "remoteOnly", rev: 2 } }))
+      s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     } finally {
       globalThis.fetch = original
     }
@@ -156,6 +162,7 @@ test("story: a 409 keeps the editor and shows the in-editor conflict notice", as
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.send(OverviewMessage.SetDraft({ value: "42" }))
     s.send(OverviewMessage.SaveEditor())
     s.resolve(
@@ -176,6 +183,7 @@ test("story: SetDraft normalises the floor draft and keeps non-numeric text verb
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     s.send(OverviewMessage.SetDraft({ value: "999" }))
     assert.equal(s.model.editor?.draft, "100")
     s.send(OverviewMessage.SetDraft({ value: "abc" }))
@@ -210,6 +218,7 @@ test("story: picking a discovered model writes the provider/model/label referenc
     s.send(OverviewMessage.PickedOption({ key: "mainModel", value: "deepseek-flash" }))
     assert.equal(s.model.pending, true)
     s.resolve(SavePolicy, OverviewMessage.PolicySaved({ policy: { ...fixturePolicy, mainModel: ref, rev: 2 } }))
+    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
     assert.deepEqual(s.model.policy.mainModel, ref)
     assert.equal(s.model.pending, false)
   })))

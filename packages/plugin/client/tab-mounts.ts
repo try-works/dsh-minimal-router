@@ -20,6 +20,8 @@ export type TabInputs = {
   readonly overview: unknown
   readonly models: readonly { provider: string; model: string; label: string }[]
   readonly policyError: string | null
+  /** The overview remount knob, bumped by the shell when a refresh happens with no editor open. */
+  readonly mountKey: number
 }
 
 /** One mounted wrapper. The signature is what its content was mounted from. */
@@ -65,19 +67,18 @@ export const signatureOf = (value: unknown): string => {
 /**
  * The signature a tab's content is mounted from.
  *
- * The overview's signature records only whether the first payload has arrived:
- * "loading" (no page mounted yet) vs "ready" (a page is mounted). Once ready,
- * the page re-renders on the fresh payload the shell delivers, so a genuine
- * data change never remounts it and never discards an open editor (Run 20,
- * R-20-01). It ignores the evidence view and the revision. An evidence tab
- * follows its own view and the shared revision (Refresh), never another tab's
- * data.
+ * The overview's signature is "loading" until the first payload arrives, then
+ * "ready" plus a mount key. The mount key only changes when the shell bumps it
+ * (a Refresh with no editor open), so an open editor is never remounted: the
+ * page re-renders on the fresh payload the shell delivers instead. It ignores
+ * the evidence view, the revision and the payload data. An evidence tab follows
+ * its own view and the shared revision (Refresh), never another tab's data.
  */
 export const signatureForTab = (id: string, inputs: TabInputs): string =>
   id === "overview"
     ? inputs.overview === null
       ? "overview:loading"
-      : "overview:ready"
+      : "overview:ready:" + inputs.mountKey
     : String(inputs.revision) + "|" + signatureOf(inputs.view)
 
 /**

@@ -215,6 +215,8 @@ export const RouterPage = () => {
   const [overview, setOverview] = useState<Record<string, unknown> | null>(null)
   const [models, setModels] = useState<{ provider: string; model: string; label: string }[]>([])
   const [policyError, setPolicyError] = useState<string | null>(null)
+  // Whether the Overview chip editor is open, as the page announces it (Run 20).
+  const [editorOpen, setEditorOpen] = useState(false)
   const host = useRef<HTMLDivElement | null>(null)
   const tabsRef = useRef<HTMLElement | null>(null)
   const popoverRef = useRef<HTMLElement | null>(null)
@@ -228,6 +230,10 @@ export const RouterPage = () => {
   const fetchedRevision = useRef<Partial<Record<ShellTab, number>>>({})
   // The overview payload last delivered to the mounted page (Run 20, R-20-01).
   const lastOverviewPayload = useRef<string | null>(null)
+  // The overview remount knob, bumped when a fresh overview arrives with no
+  // editor open (Run 20, R-20-01).
+  const overviewMountKey = useRef(0)
+  const lastOverviewSignature = useRef<string | null>(null)
   const viewFor = (id: EvidenceTab): View => views[id] ?? LOADING_VIEW
 
   useEffect(() => {
@@ -423,12 +429,25 @@ export const RouterPage = () => {
     // The rule lives in ./tab-mounts.ts so it is testable without React: a tab
     // loads on first activation, is activated when its signature is unchanged,
     // and is disposed and mounted again only when its own data changed.
+    // A fresh overview with no editor open bumps the overview mount key, so the
+    // tab remounts with the new props (no draft to lose); with an editor open the
+    // key stays put and the page re-renders via the event dispatched below. The
+    // bump keys off the overview payload (not the revision), so the remount always
+    // sees the fetched data rather than the stale pre-fetch state.
+    if (tab === "overview" && overview !== null) {
+      const overviewSignature = signatureOf(overview)
+      if (overviewSignature !== lastOverviewSignature.current) {
+        lastOverviewSignature.current = overviewSignature
+        if (!editorOpen) overviewMountKey.current += 1
+      }
+    }
     const inputs: TabInputs = {
       revision,
       view: tab === "overview" ? LOADING_VIEW : views[tab] ?? LOADING_VIEW,
       overview,
       models,
-      policyError
+      policyError,
+      mountKey: overviewMountKey.current
     }
     const plan = planTabs(tabRegistry.current, tab, signatureForTab(tab, inputs))
     tabRegistry.current = plan.registry
@@ -461,7 +480,7 @@ export const RouterPage = () => {
     // page as a document event it subscribes to (Run 20, R-20-01): the page's
     // root props are fixed at mount, so a re-render is delivered by message
     // instead of a remount, which keeps an open editor and its draft.
-    if (tab === "overview" && overview !== null) {
+    if (tab === "overview" && overview !== null && editorOpen) {
       const payloadKey = signatureOf({ overview, models, policyError })
       if (payloadKey !== lastOverviewPayload.current) {
         lastOverviewPayload.current = payloadKey
@@ -473,7 +492,7 @@ export const RouterPage = () => {
         }
       }
     }
-  }, [tab, views, revision, overview, models, policyError])
+  }, [tab, views, revision, overview, models, policyError, editorOpen])
 
   // The tab content outlives tab switches; it is disposed only when this page
   // unmounts (or the app tears the shell down).
@@ -550,7 +569,7 @@ export const RouterPage = () => {
   // document event; a document listener is needed because the DSH sidebar sits
   // outside [data-router-shell], where the shell's own onClick never fires.
   useEffect(() => {
-    type AnyEvent = { target?: EventTarget | null; detail?: { key?: string } }
+    type AnyEvent = { target?: EventTarget | null; detail?: { key?: string; open?: boolean } }
     const scope = globalThis as {
       document?: {
         addEventListener?: (type: string, handler: (event: AnyEvent) => void) => void
@@ -586,11 +605,19 @@ export const RouterPage = () => {
       const target = doc.querySelector?.(`[data-router-shell] [aria-label="Edit ${key}"]`) as { focus?: () => void } | null
       target?.focus?.()
     }
+    // The page announces whether an editor is open, so the shell can remount
+    // (no editor) or deliver an in-place refresh event (editor open) on Refresh.
+    const onEditorState = (event: AnyEvent) => {
+      const open = event.detail?.open
+      if (typeof open === "boolean") setEditorOpen(open)
+    }
     doc.addEventListener("click", onDocumentClick)
     doc.addEventListener("router:editor-closed", onEditorClosed)
+    doc.addEventListener("router:editor-state", onEditorState)
     return () => {
       doc.removeEventListener?.("click", onDocumentClick)
       doc.removeEventListener?.("router:editor-closed", onEditorClosed)
+      doc.removeEventListener?.("router:editor-state", onEditorState)
     }
   }, [])
 

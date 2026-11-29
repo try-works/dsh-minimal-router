@@ -64641,7 +64641,8 @@ var OverviewMessage = UiSchema_exports.TaggedEnum({
     policy: PolicySchema,
     models: Schema_exports.Array(MainModelSchema),
     policyError: Schema_exports.NullOr(Schema_exports.String)
-  }
+  },
+  EditorStateAnnounced: {}
 });
 var patchFor = (key5, value3, models = []) => key5 === "floorTps" ? { floorTps: Number(value3) } : key5 === "mainScope" ? { mainScope: value3 } : key5 === "mainModel" ? { mainModel: models.find((model) => model.model === value3) ?? null } : key5 === "subagentScope" ? { subagentScope: value3 } : {};
 var normaliseFloorDraft = (value3) => {
@@ -64706,6 +64707,18 @@ var AnnounceEditorClosed = Command_exports.make(
       scope3.document.dispatchEvent(new Ctor("router:editor-closed", { detail: { key: key5 } }));
     }
     return OverviewMessage.EditorFocusReturned();
+  })
+);
+var AnnounceEditorState = Command_exports.make(
+  "AnnounceEditorState",
+  { args: { open: Schema_exports.Boolean } },
+  ({ open: open3 }) => Effect_exports.sync(() => {
+    const scope3 = globalThis;
+    const Ctor = scope3.CustomEvent;
+    if (typeof scope3.document?.dispatchEvent === "function" && Ctor !== void 0) {
+      scope3.document.dispatchEvent(new Ctor("router:editor-state", { detail: { open: open3 } }));
+    }
+    return OverviewMessage.EditorStateAnnounced();
   })
 );
 var SavePolicy = Command_exports.make(
@@ -64775,8 +64788,10 @@ var Overview = OverviewDef.make({
     // A Refresh delivers a fresh payload as a document event the shell dispatches
     // (Run 20, R-20-01): the mounted root's props are fixed at mount, so the page
     // re-renders through this message instead of a remount, keeping an open editor.
-    // Unconditional: a Refresh must update the page even with no editor open.
-    HtmlSubscription_exports.onCustomEvent("router:overview-refreshed", ({ detail }) => {
+    // Gated on the open editor: the shell remounts (fresh props) when no editor is
+    // open, so this subscription exists only while an editor is open and cannot hold
+    // the runtime alive after dispose.
+    model.editor !== null && HtmlSubscription_exports.onCustomEvent("router:overview-refreshed", ({ detail }) => {
       const raw = detail;
       if (raw === null || typeof raw !== "object") return void 0;
       const overviewRaw = raw.overview;
@@ -64802,7 +64817,7 @@ var Overview = OverviewDef.make({
     CommittedScope: ($, { scope: scope3 }) => $.model.pending ? $.model : $.evolve({ saveError: null, pending: true }).run(
       SavePolicy.make({ key: "subagentScope", value: scope3, expectedRev: $.model.policy.rev, models: $.model.models })
     ),
-    OpenEditor: ($, { key: key5, value: value3 }) => $.evolve({ editor: { key: key5, draft: value3 }, conflict: null }),
+    OpenEditor: ($, { key: key5, value: value3 }) => $.evolve({ editor: { key: key5, draft: value3 }, conflict: null }).run(AnnounceEditorState.make({ open: true })),
     PickedOption: ($, { key: key5, value: value3 }) => {
       if ($.model.pending) return $.model;
       const invalid5 = draftError(key5, value3, $.model.models);
@@ -64816,13 +64831,14 @@ var Overview = OverviewDef.make({
     // A pointer dismissal keeps whatever the user clicked focused; only a
     // keyboard dismissal returns focus to the chip, otherwise the restore would
     // steal focus from the control that closed the editor (F-R4-01).
-    CloseEditor: ($) => $.evolve({ editor: null, conflict: null }),
+    CloseEditor: ($) => $.evolve({ editor: null, conflict: null }).run(AnnounceEditorState.make({ open: false })),
     ClosedEditorWithEscape: ($) => {
       const key5 = $.model.editor?.key;
-      const next3 = $.evolve({ editor: null, conflict: null });
+      const next3 = $.evolve({ editor: null, conflict: null }).run(AnnounceEditorState.make({ open: false }));
       return key5 === null || key5 === void 0 ? next3 : next3.run(AnnounceEditorClosed.make({ key: key5 }));
     },
     EditorFocusReturned: ($) => $.model,
+    EditorStateAnnounced: ($) => $.model,
     SetDraft: ($, { value: value3 }) => {
       const editor = $.model.editor;
       if (editor === null) return $.model;
@@ -64840,7 +64856,9 @@ var Overview = OverviewDef.make({
         SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev, models: $.model.models })
       );
     },
-    PolicySaved: ($, { policy }) => $.evolve({ editor: null, policy, saveError: null, conflict: null, pending: false }),
+    PolicySaved: ($, { policy }) => $.evolve({ editor: null, policy, saveError: null, conflict: null, pending: false }).run(
+      AnnounceEditorState.make({ open: false })
+    ),
     PolicySaveFailed: ($, { key: key5, status, policy, field, message }) => {
       const isConflict = status === 409 && policy !== null;
       return $.evolve({
@@ -65209,7 +65227,7 @@ var signatureOf = (value3) => {
     return "unserializable";
   }
 };
-var signatureForTab = (id2, inputs) => id2 === "overview" ? inputs.overview === null ? "overview:loading" : "overview:ready" : String(inputs.revision) + "|" + signatureOf(inputs.view);
+var signatureForTab = (id2, inputs) => id2 === "overview" ? inputs.overview === null ? "overview:loading" : "overview:ready:" + inputs.mountKey : String(inputs.revision) + "|" + signatureOf(inputs.view);
 var planTabs = (previous, activeId, activeSignature) => {
   const actions = [];
   for (const id2 of Object.keys(previous)) {
@@ -67131,6 +67149,7 @@ var RouterPage = () => {
   const [overview, setOverview] = (0, import_react2.useState)(null);
   const [models, setModels] = (0, import_react2.useState)([]);
   const [policyError, setPolicyError] = (0, import_react2.useState)(null);
+  const [editorOpen, setEditorOpen] = (0, import_react2.useState)(false);
   const host = (0, import_react2.useRef)(null);
   const tabsRef = (0, import_react2.useRef)(null);
   const popoverRef = (0, import_react2.useRef)(null);
@@ -67139,6 +67158,8 @@ var RouterPage = () => {
   const tabRegistry = (0, import_react2.useRef)({});
   const fetchedRevision = (0, import_react2.useRef)({});
   const lastOverviewPayload = (0, import_react2.useRef)(null);
+  const overviewMountKey = (0, import_react2.useRef)(0);
+  const lastOverviewSignature = (0, import_react2.useRef)(null);
   const viewFor = (id2) => views[id2] ?? LOADING_VIEW;
   (0, import_react2.useEffect)(() => {
     const el = tabsRef.current;
@@ -67306,12 +67327,20 @@ var RouterPage = () => {
         mount3(content, EvidenceStatus, { tab: id2, state: "loading", message: "" });
       }
     };
+    if (tab === "overview" && overview !== null) {
+      const overviewSignature = signatureOf(overview);
+      if (overviewSignature !== lastOverviewSignature.current) {
+        lastOverviewSignature.current = overviewSignature;
+        if (!editorOpen) overviewMountKey.current += 1;
+      }
+    }
     const inputs = {
       revision,
       view: tab === "overview" ? LOADING_VIEW : views[tab] ?? LOADING_VIEW,
       overview,
       models,
-      policyError
+      policyError,
+      mountKey: overviewMountKey.current
     };
     const plan = planTabs(tabRegistry.current, tab, signatureForTab(tab, inputs));
     tabRegistry.current = plan.registry;
@@ -67337,7 +67366,7 @@ var RouterPage = () => {
         fill(content, id2);
       }
     }
-    if (tab === "overview" && overview !== null) {
+    if (tab === "overview" && overview !== null && editorOpen) {
       const payloadKey = signatureOf({ overview, models, policyError });
       if (payloadKey !== lastOverviewPayload.current) {
         lastOverviewPayload.current = payloadKey;
@@ -67349,7 +67378,7 @@ var RouterPage = () => {
         }
       }
     }
-  }, [tab, views, revision, overview, models, policyError]);
+  }, [tab, views, revision, overview, models, policyError, editorOpen]);
   (0, import_react2.useEffect)(() => {
     return () => {
       const disposal = planDispose(tabRegistry.current);
@@ -67423,11 +67452,17 @@ var RouterPage = () => {
       const target2 = doc.querySelector?.(`[data-router-shell] [aria-label="Edit ${key5}"]`);
       target2?.focus?.();
     };
+    const onEditorState = (event) => {
+      const open3 = event.detail?.open;
+      if (typeof open3 === "boolean") setEditorOpen(open3);
+    };
     doc.addEventListener("click", onDocumentClick);
     doc.addEventListener("router:editor-closed", onEditorClosed);
+    doc.addEventListener("router:editor-state", onEditorState);
     return () => {
       doc.removeEventListener?.("click", onDocumentClick);
       doc.removeEventListener?.("router:editor-closed", onEditorClosed);
+      doc.removeEventListener?.("router:editor-state", onEditorState);
     };
   }, []);
   const onClick = (event) => {

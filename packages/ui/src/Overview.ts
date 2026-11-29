@@ -197,7 +197,8 @@ export const OverviewMessage = UiSchema.TaggedEnum({
     policy: PolicySchema,
     models: Schema.Array(MainModelSchema),
     policyError: Schema.NullOr(Schema.String)
-  }
+  },
+  EditorStateAnnounced: {}
 })
 
 export const patchFor = (key: string, value: string, models: ReadonlyArray<MainModel> = []): Record<string, unknown> =>
@@ -314,6 +315,28 @@ export const AnnounceEditorClosed = Command.make(
     })
 )
 
+/**
+ * Announces whether an editor is open, so the shell can choose a remount (no
+ * editor, no draft to lose) or an in-place refresh event (editor open) on
+ * Refresh (Run 20, R-20-01).
+ */
+export const AnnounceEditorState = Command.make(
+  "AnnounceEditorState",
+  { args: { open: Schema.Boolean } },
+  ({ open }) =>
+    Effect.sync(() => {
+      const scope = globalThis as {
+        document?: { dispatchEvent?: (event: unknown) => boolean }
+        CustomEvent?: new (type: string, init?: { detail?: unknown }) => unknown
+      }
+      const Ctor = scope.CustomEvent
+      if (typeof scope.document?.dispatchEvent === "function" && Ctor !== undefined) {
+        scope.document.dispatchEvent(new Ctor("router:editor-state", { detail: { open } }))
+      }
+      return OverviewMessage.EditorStateAnnounced()
+    })
+)
+
 export const SavePolicy = Command.make(
   "SavePolicy",
   { args: { key: Schema.String, value: Schema.String, expectedRev: Schema.Number, models: Schema.Array(MainModelSchema) } },
@@ -386,8 +409,11 @@ export const Overview = OverviewDef.make({
     // A Refresh delivers a fresh payload as a document event the shell dispatches
     // (Run 20, R-20-01): the mounted root's props are fixed at mount, so the page
     // re-renders through this message instead of a remount, keeping an open editor.
-    // Unconditional: a Refresh must update the page even with no editor open.
-    HtmlSubscription.onCustomEvent("router:overview-refreshed", ({ detail }) => {
+    // Gated on the open editor: the shell remounts (fresh props) when no editor is
+    // open, so this subscription exists only while an editor is open and cannot hold
+    // the runtime alive after dispose.
+    model.editor !== null &&
+      HtmlSubscription.onCustomEvent("router:overview-refreshed", ({ detail }) => {
       const raw = detail as { overview?: unknown; models?: unknown; policyError?: unknown } | null
       if (raw === null || typeof raw !== "object") return undefined
       const overviewRaw = raw.overview
@@ -419,7 +445,8 @@ export const Overview = OverviewDef.make({
         : $.evolve({ saveError: null, pending: true }).run(
             SavePolicy.make({ key: "subagentScope", value: scope, expectedRev: $.model.policy.rev, models: $.model.models })
           ),
-    OpenEditor: ($, { key, value }) => $.evolve({ editor: { key, draft: value }, conflict: null }),
+    OpenEditor: ($, { key, value }) =>
+      $.evolve({ editor: { key, draft: value }, conflict: null }).run(AnnounceEditorState.make({ open: true })),
     PickedOption: ($, { key, value }) => {
       if ($.model.pending) return $.model
       // A pick is validated like a draft: an invalid value never dispatches.
@@ -434,13 +461,14 @@ export const Overview = OverviewDef.make({
     // A pointer dismissal keeps whatever the user clicked focused; only a
     // keyboard dismissal returns focus to the chip, otherwise the restore would
     // steal focus from the control that closed the editor (F-R4-01).
-    CloseEditor: ($) => $.evolve({ editor: null, conflict: null }),
+    CloseEditor: ($) => $.evolve({ editor: null, conflict: null }).run(AnnounceEditorState.make({ open: false })),
     ClosedEditorWithEscape: ($) => {
       const key = $.model.editor?.key
-      const next = $.evolve({ editor: null, conflict: null })
+      const next = $.evolve({ editor: null, conflict: null }).run(AnnounceEditorState.make({ open: false }))
       return key === null || key === undefined ? next : next.run(AnnounceEditorClosed.make({ key }))
     },
     EditorFocusReturned: ($) => $.model,
+    EditorStateAnnounced: ($) => $.model,
     SetDraft: ($, { value }) => {
       const editor = $.model.editor
       if (editor === null) return $.model
@@ -465,7 +493,10 @@ export const Overview = OverviewDef.make({
         SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev, models: $.model.models })
       )
     },
-    PolicySaved: ($, { policy }) => $.evolve({ editor: null, policy, saveError: null, conflict: null, pending: false }),
+    PolicySaved: ($, { policy }) =>
+      $.evolve({ editor: null, policy, saveError: null, conflict: null, pending: false }).run(
+        AnnounceEditorState.make({ open: false })
+      ),
     PolicySaveFailed: ($, { key, status, policy, field, message }) => {
       const isConflict = status === 409 && policy !== null
       return $.evolve({
