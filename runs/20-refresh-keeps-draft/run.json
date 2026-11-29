@@ -56,12 +56,24 @@
       "todos": []
     },
     "S2A": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        "boot isolated instance (rm -rf /tmp/router-r20, DSH_ROUTER_DATA_DIR, OMLX_* unset, port 52280) and drive headless Chrome CDP 9350",
+        "open Router, open floor editor, set draft 42, POST a real policy change, click Refresh, record popover/draft loss",
+        "instrument router:close-editor to separate the outside-click close from the remount",
+        "confirm @effect/ui root props are fixed at mount (Renderer.Root API)"
+      ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        "choose option (a) keep mounted: Erik’s decision + measurement shows it is viable",
+        "plan: stable overview signature (loading vs ready only) so a payload change never remounts the tab",
+        "plan: deliver the fresh payload as a router:overview-refreshed document event the page subscribes to (RefreshedOverview message), since a root cannot be re-propped",
+        "plan: scope the outside-click close to exempt the shell chrome (actions/tabbar/settings) so Refresh does not discard the editor",
+        "plan: move models + policyError into the Overview model (props are mount-fixed)",
+        "plan: Scene test in Overview.scene.test.ts (fireCustomEvent keeps the editor and updates the view) + tab-mounts.test.ts signature contract update"
+      ]
     },
     "S3": {
       "status": "pending",
@@ -87,26 +99,46 @@
   "decisions": [
     {
       "id": "DEC-20-01",
-      "decision": "Keep the Overview tab mounted across a real payload change and deliver the new payload as props, so the page re-renders and the open editor survives (option a).",
-      "rationale": "Erik chose it directly on 2026-11-29 after the three options were recorded: it keeps one truth for the payload (props from the host) instead of duplicating the draft in the shell, and it removes the remount rather than working around it.",
+      "decision": "Option (a) keep mounted, delivered as: the tab stays mounted and the fresh payload reaches the page as a document event (router:overview-refreshed) rather than as new props, because an @effect/ui root's props are fixed at mount and there is no prop-update API.",
+      "rationale": "Erik chose it directly on 2026-11-29 after the three options were recorded, and the S2A measurement confirmed it is viable and sufficient when the outside-click close is also scoped. Live on 52280 (CDP 9350): clicking Refresh with the floor editor open dispatched router:close-editor exactly once and closed the popover (draft \"42\" lost) before any remount; the tab signature still includes the payload (tab-mounts.ts projectOverview), so a genuine policy change (floor 30->44, rev 3->4) also remounts the page. Option (a) keeps the Overview tab mounted (signature ignores payload data) and delivers the fresh payload as a message/event to the mounted page; it keeps one truth for the payload instead of duplicating the draft in the shell, and removes the remount rather than working around it. Amendment 2026-11-29: the framework cannot deliver 'payload as props' to a mounted root - mount() takes props once (vendor/effect-ui/dist/Renderer.d.ts:526) and no update path exists - so the same decision is realised with an event the page subscribes to, which is also Scene-testable via fireCustomEvent.",
       "alternatives": [
         "lift the draft into the shell and rehydrate it after a remount",
-        "defer the refresh while a draft is dirty and surface the deferral"
+        "defer the refresh while a draft is dirty and surface the deferral",
+        "remount on change (the current defect)",
+        "rebuild the page on every payload (rejected: loses the editor)"
       ],
       "decidedBy": "Erik",
       "decidedAt": "2026-11-29"
     }
   ],
-  "analysis": [],
+  "analysis": [
+    {
+      "id": "A-20-01",
+      "finding": "The Overview tab remount path is real: tab-mounts.ts signatureForTab hashes projectOverview(overview) (everything except fetchedAt/staleAt), so a genuine policy change changes the signature and planTabs emits dispose+mount; RouterPage disposeContent interrupts the page fiber and fill re-mounts, which re-runs Overview.init and rebuilds editor/draft.",
+      "evidence": "tab-mounts.ts:72-94, RouterPage.ts:427-451, Overview.ts:356-363; built bundle packages/plugin/client/index.js contains the same projectOverview (grep)."
+    },
+    {
+      "id": "A-20-02",
+      "finding": "Live (52280, CDP 9350): opening the floor editor, setting draft 42, POSTing a real policy change (floor 44->30, rev 2->3) and clicking Refresh closed the popover and dropped the draft. Instrumenting router:close-editor showed it fired exactly once on the Refresh click, so the shell’s outside-click close (RouterPage.ts:543-549) discards the editor independently of the remount.",
+      "evidence": "docs/assets/runs/20-refresh-keeps-draft/s2a-before-refresh.png, s2a-after-refresh.png; closeEvents:1 popAfter:false rangeAfter:null."
+    },
+    {
+      "id": "A-20-03",
+      "finding": "An @effect/ui root’s props are fixed at mount: Renderer.Root exposes only path/session/model()/send()/adopted (Renderer.ts:523-540) and runtime.mount runs props once before init (Renderer.ts:569-573, 602-631). So \"pass the new payload as props\" cannot re-prop a mounted root; the fresh payload must reach the page as a message/event. The page already receives shell facts as document events (router:close-editor), so a router:overview-refreshed event is the consistent channel and is Scene-testable via HtmlScene.fireCustomEvent.",
+      "evidence": "vendor/effect-ui/src/Renderer.ts:523-540, 602-631; vendor/effect-ui/src/html/HtmlSubscription.ts:449-455; vendor/effect-ui/src/html/testing/HtmlScene.ts:275-280."
+    }
+  ],
   "evidence": [],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [],
   "notes": [
-    "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-V-0 and card T-025 in T1 Ready. Runs 20 and 21 were started in parallel by Erik."
+    "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-V-0 and card T-025 in T1 Ready. Runs 20 and 21 were started in parallel by Erik.",
+    "Concurrency: Run 23 is mid-migration on policy.ts/Overview.ts/RouterPage.ts/host; this run is paused on Overview/RouterPage and keeps only tab-mounts.ts + its own run files until Run 23 commits green.",
+    "Two independent causes measured in S2A: (1) the shell's document click handler closes the editor on the Refresh click; (2) the tab signature hashes projectOverview, so a real payload change disposes and remounts."
   ],
-  "nextAction": "S2A — measure the remount path and choose between the three options",
+  "nextAction": "S3 — implement option (a): stable overview signature, RefreshedOverview event/message, shell-chrome exempt from the outside-click close",
   "agents": [],
   "run": "20-refresh-keeps-draft",
   "version": 1,
