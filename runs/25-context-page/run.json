@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-11-29T06:58:18.051Z",
+  "updated": "2026-11-29T07:05:51.745Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -123,12 +123,24 @@
       "todos": []
     },
     "S2A": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "Read the p-2-0 shell artboards and the token layer; designed the Context page on the run page first, per the UI gate",
+          "status": "done"
+        }
+      ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "Design on p-10-0: D9 artboard, shell frame plus content body",
+          "status": "done"
+        }
+      ]
     },
     "S3": {
       "status": "pending",
@@ -170,17 +182,37 @@
     }
   ],
   "analysis": [
-    "docs/CONTEXT-BUDGET.md documents the numbers, the reduction matrix and the page spec. The five-tab contract lives in docs/DSH-UI.md and AGENTS.md."
+    "docs/CONTEXT-BUDGET.md documents the numbers, the reduction matrix and the page spec. The five-tab contract lives in docs/DSH-UI.md and AGENTS.md.",
+    "Design derived from the p-2-0 shell artboards (D7 Activity card/row language) and the token values in packages/ui/src/tokens.ts: ink #111111, body #333333, muted #777777, hairline #E3E3E1, row-line #F0F0EE, chip radius 4px, card radius 8px, mono labels 9.5px."
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-25-01",
+      "kind": "design",
+      "value": "Context page artboard U6M-0 on p-10-0, captured at 1440: docs/assets/runs/25-context-page/design/context-1440.jpg"
+    }
+  ],
   "reviews": [],
   "followUps": [],
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "S2A — read the token layer, the policy API and the tabs mount before planning",
+  "nextAction": "S2B — ui-reviewer visual pass on the design, then S3 implementation",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
+  },
+  "design": {
+    "artboard": "U6M-0",
+    "shell": "U6N-0",
+    "body": "U7A-0",
+    "page": "p-10-0",
+    "capture": "docs/assets/runs/25-context-page/design/context-1440.jpg",
+    "notes": [
+      "Sixth tab 'Context' added to the tabbar in the design, so the five-tab contract change is visible in the mock rather than discovered at implementation.",
+      "Three editable numbers (20000/10000/4000) with units and a consequence line each; the tail line states the match-lines caveat honestly.",
+      "Scope badge 'SUBAGENTS ONLY' at the title and the sentence 'The main session is never trimmed' in the copy.",
+      "Effect card reads from the ledger: recent subagent sessions, trimmed counts and bytes saved."
+    ]
   }
 }
