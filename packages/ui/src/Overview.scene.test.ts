@@ -141,7 +141,6 @@ test("scene: an outside click closes the editor", async () => {
     s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
     s.expect(Locator.attr("aria-label", "Close editor")).toExist()
     s.fireCustomEvent("router:close-editor", { detail: null })
-    s.resolve(AnnounceEditorClosed, OverviewMessage.EditorFocusReturned())
     s.expect(Locator.attr("aria-label", "Close editor")).toBeAbsent()
   })))
 })

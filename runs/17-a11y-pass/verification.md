@@ -549,3 +549,107 @@ session view replaced the Router page with no click of mine); I reopened it and
 every test above ran on the live Router page. It did not reproduce in the rest of
 the round.
 
+---
+
+# Round 4 — commit `ddcc50d` (F-17-01 focus return)
+
+Independent verifier: `run17-verifier` (same verifier, still not the author).
+Verdict: **PASS** — focus return to the opening chip works on both the Escape and
+the outside-click paths; the no-regression list holds; gates green. One new
+interaction side effect is recorded as F-R4-01.
+
+Commit verified: `ddcc50d6996d215e83059633c1d1e11143a3ff92` (HEAD, tree clean).
+Mechanism as described: `CloseEditor` runs `AnnounceEditorClosed`, which
+dispatches `router:editor-closed` with `{detail:{key}}` on the document and sends
+`EditorFocusReturned`; the shell's document listener focuses
+`[data-router-shell] [aria-label="Edit <key>"]`. The old `HtmlCommand.focus` call
+and the chip refs are gone.
+
+## Environment (round 4)
+
+| item | value |
+| --- | --- |
+| repo / commit | `/Users/erik/DEV/dsh-local-router` @ `ddcc50d` (HEAD, tree clean) |
+| node | `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
+| DSH instance | **port 52311** (52273/52275 were taken), profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/router-r17-verify4`, `OMLX_*` unset |
+| browser | headless Chrome 158.0.8127.89, CDP 9341, fresh profile `/tmp/r17-chrome4` |
+| activity data | 7 rows seeded into `/tmp/router-r17-verify4/ledger/ledger.jsonl` (`r17v4-0`…`r17v4-6`) via the documented startup load |
+
+## Gates (round 4)
+
+| gate | result |
+| --- | --- |
+| tsc source | `tsc-source-exit=0` |
+| tsc test | `tsc-test-exit=0` |
+| full suite | `tests 296 / pass 296 / fail 0` (the new announcement test included) |
+| client build | `wrote …/index.js 2310427 chars, 67967 lines`; `git status --porcelain` empty afterwards → committed bundle current/reproducible |
+| run state | `valid` (S7 in_progress; nextAction still says "reviewer APPROVE at fdbfa72, verifier round 3 PASS") |
+| paper sync | `paper matches run.json (23 nodes)` |
+| scene files | `23/23` (`Overview.scene.test.ts` + `EvidencePages.scene.test.ts`), incl. `scene: closing the editor announces the key so the shell can restore focus` |
+
+## F-17-01 — Escape restores focus to the chip: **PASS**
+
+Real click on the tps chip (focus lands on the chip), one real Tab (focus on
+`button[aria-label="Close editor"]`), then a real Escape. `HTMLElement.prototype.focus`
+was instrumented and its log reset immediately before the key press:
+
+| observation | value |
+| --- | --- |
+| popover | 1 → 0 |
+| `document.activeElement` | `BUTTON`, `aria-label="Edit floorTps"`, class `router-chip` |
+| `focus()` calls after reset | **1**, argument `Edit floorTps` |
+| `focusin` events | 1, target `Edit floorTps` |
+
+The focus therefore comes from the shell's restore, not from the earlier click.
+
+## F-17-01 — outside-click path: **PASS**
+
+With the editor open and focus inside it (range), a real click on the page
+background (700,600, a `span` inside the shell, not editor/chip): popover 1 → 0,
+`document.activeElement` = `button.router-chip[aria-label="Edit floorTps"]`, one
+instrumented `focus()` call for `Edit floorTps`. The same holds for the DSH sidebar
+click (150,760 on `.kB3qhq_scrollArea`, outside the shell): 1 → 0 and focus on the
+chip. Escape at 390 also restores to the chip (spot-check).
+
+## No-regression check: **PASS**
+
+| item | result |
+| --- | --- |
+| outside click from the DSH sidebar closes the editor | 1 → 0, focus to the chip |
+| click inside the editor keeps it open | 1 → 1, focus stays on the range |
+| click on the chip keeps it open | 1 → 1, focus on the chip |
+| settings sheet returns focus to its toggle | clean path: opens (`aria-expanded=true`, panel visible), Escape closes it and focus is `button[aria-label="Router settings"]` — PASS |
+| one focus ring | 22 distinct focused shell controls across five tabs → one distinct outline: `solid 2px rgb(17,17,17)`, offset 2px |
+| 0 controls below 24×24 | 1440: Overview 11, Models 11, Routing 7, Activity 18, Engine 11 rendered — 0 below; 390: Activity 18 rendered, 0 below, `scrollWidth = innerWidth = 390`; editor controls 24×24 / 254×24 / 49.2×28 / 60.8×28 |
+
+The one new behaviour found while checking the settings path is F-R4-01 below. It
+does not contradict the listed checks (the clean settings path passes), but it is a
+real interaction side effect of the new focus restore and should be a recorded
+follow-up.
+
+## New finding
+
+| id | severity | finding |
+| --- | --- | --- |
+| F-R4-01 | medium-low | **The focus restore steals focus from the control the user clicked to dismiss the editor.** With the chip editor open, a real click on the settings gear makes the sheet open and immediately close: `aria-expanded` goes `true → false`, and the focus log is `Router settings → Edit floorTps` (the settings popover closes when focus leaves it — verified directly: opening settings and calling `chip.focus()` sets `aria-expanded=false`). A second click is needed to open settings. Same class on the Main scope select: the editor closes and its listbox opens, but focus is pulled to the chip, so the listbox cannot be keyboard-driven. The restore should probably run only for a keyboard (Escape) dismissal, or be skipped when the click target is itself a focusable control. Escape dismissal, the page-background click and the sidebar click are all correct |
+
+| id | severity | note |
+| --- | --- | --- |
+| O-R4-01 | info | The restore selector `[aria-label="Edit <key>"]` matches only the floorTps chip in the live page: the Main scope / Main model statement chips are UI SDK selects labelled "Main scope" / "Main model" and never open the popover editor, so no other key is reachable today. If those editors ever become reachable, the restore needs matching labels |
+| O-R4-02 | info | The new scene test asserts that the announcement command is resolved and the editor closes; it does not (and cannot, without mounting the shell) assert that the chip receives focus. That integration is covered by this live round |
+
+## Record note
+
+`run.json`'s `nextAction` still reads "reviewer APPROVE at fdbfa72, verifier round 3
+PASS; Erik approval pending" and its `verification.note` still says the F-R2-01 fix
+needs a verifier round; both are stale after this round (F-17-01 is now verified
+delivered). F-17-01's follow-up entry (and the F-R2-01 refusal) can be closed, with
+F-R4-01 added as the remaining interaction follow-up.
+
+## Round-4 limitation
+
+The chip editor popover overlays the statement below it, so one early probe aimed at
+the "Main model" trigger actually hit the popover (the click target was a `DIV`
+inside `[data-router-editor]`); every assertion above was taken from an
+`elementFromPoint`-checked, unobstructed target.
+

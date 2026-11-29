@@ -337,7 +337,7 @@
   "runLabel": "17 — 17-a11y-pass",
   "started": "started 2026-11-29 — Ready",
   "updatedLabel": "updated 2026-11-29 — created from Run 11 task E",
-  "nextAction": "S6 — round 4 confirmation of the F-17-01 fix, then Erik approval",
+  "nextAction": "Final verifier confirmation of the F-R4-01 fix, then Erik approval",
   "links": "p-5-0 T1 · p-S-0 · runs/11-frontend-audit/FINDINGS.md · runs/17-a11y-pass/run.json",
   "checkpoints": {
     "runStart": true,
@@ -431,7 +431,7 @@
     "snapshot": "paper-snapshot.json",
     "rule": "run.json is the source of truth; Paper must match exactly"
   },
-  "updated": "2026-11-29T04:41:23.949Z",
+  "updated": "2026-11-29T04:49:03.080Z",
   "analysis": {
     "doc": "R1a - live measurement on port 52267 at 1440x900 and 390x844 (CDP Input.dispatchKeyEvent for real :focus-visible) plus code reads",
     "findings": [
@@ -558,8 +558,8 @@
     "report": "runs/17-a11y-pass/verification.md",
     "verifier": "run17-verifier",
     "verdict": "verified",
-    "rounds": 3,
-    "finalCommit": "fdbfa72",
+    "rounds": 4,
+    "finalCommit": "ddcc50d",
     "pass": [
       "R-17-01",
       "R-17-02",
@@ -568,7 +568,7 @@
       "R-17-05",
       "F-R2-01 fix"
     ],
-    "note": "Round 1 FAILED R-17-01/02/04; round 2 PASSed after the repairs at 413f49e; round 3 PASSed the F-R2-01 fix and the post-review corrections at fdbfa72 (one outline across 32 controls, 0 controls below 24x24 with data on every tab, outside click from the DSH sidebar closes the editor, segments non-interactive as corrected)."
+    "note": "Round 4 PASSed the F-17-01 focus-return fix (Escape and outside-click paths) and its no-regression list; it also found F-R4-01, which the lead fixed afterwards (keyboard-only restore) and verified live on port 52276."
   },
   "followUps": [
     {
@@ -587,6 +587,12 @@
       "id": "F-17-03",
       "text": "Engine adapter chips were briefly role=button without keyboard operability; reverted to non-interactive chips that expose their state through visible text and the group label",
       "severity": "info"
+    },
+    {
+      "id": "F-R4-01",
+      "text": "The focus restore stole focus from the control used to dismiss the editor: clicking the settings gear while the chip editor was open closed the sheet again, and the main-scope select could not be keyboard-driven. Fixed by restoring focus only for a keyboard dismissal (Escape) - CloseEditor no longer announces, ClosedEditorWithEscape does. Verified live: gear click keeps the sheet open (aria-expanded true) while the editor closes, and Escape still returns focus to the chip.",
+      "severity": "closed",
+      "status": "fixed"
     }
   ],
   "review": {

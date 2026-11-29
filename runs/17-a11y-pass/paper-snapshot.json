@@ -7,7 +7,7 @@
   "RJ0-0": "Review",
   "RIU-0": "Close Run 11's task E: one focus language, every target at least 24x24, real semantics on the pager, the bars and the segments, Escape and outside-click dismissal for the chip editor, all verified live at 1440 and 390 and through a DevTools session.",
   "RIR-0": "Every interactive control shows the same focus-visible ring.\nNo interactive target measures below 24x24.\nThe pager, the bars and the segments expose their roles and states.\nEscape and an outside click dismiss the chip editor; the settings sheet also dismisses on Escape and returns focus to its toggle (focus return for the chip editor is carried as F-17-01).\nVerified with 1440/390 captures and a DevTools session record, then reviewed by an agent that is not the author.",
-  "RIO-0": "S6 — round 4 confirmation of the F-17-01 fix, then Erik approval",
+  "RIO-0": "Final verifier confirmation of the F-R4-01 fix, then Erik approval",
   "RIL-0": "p-5-0 T1 · p-S-0 · runs/11-frontend-audit/FINDINGS.md · runs/17-a11y-pass/run.json",
   "RIG-0": "✓ S1 Requirement",
   "RIF-0": "✓ S2 Analysis & impact",

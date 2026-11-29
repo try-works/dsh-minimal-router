@@ -64600,6 +64600,7 @@ var OverviewMessage = UiSchema_exports.TaggedEnum({
   CloseEditor: {},
   SetDraft: { value: Schema_exports.String },
   UseReloadedValue: {},
+  ClosedEditorWithEscape: {},
   EditorFocusReturned: {},
   SaveEditor: {},
   PolicySaved: { policy: PolicySchema },
@@ -64755,7 +64756,7 @@ var Overview = OverviewDef.make({
   subscriptions: ({ model }) => [
     model.editor !== null && HtmlSubscription_exports.onDocument(
       "keydown",
-      ({ key: key5 }) => key5 === "Escape" ? OverviewMessage.CloseEditor() : void 0
+      ({ key: key5 }) => key5 === "Escape" ? OverviewMessage.ClosedEditorWithEscape() : void 0
     ),
     // The shell owns the pointer, so an outside click reaches the page as a
     // custom event instead of a document listener with a target (Run 17,
@@ -64777,7 +64778,11 @@ var Overview = OverviewDef.make({
     },
     // Closing the editor returns focus to the chip that opened it (Run 17,
     // R-17-04): the ref belongs to the editable key that was open.
-    CloseEditor: ($) => {
+    // A pointer dismissal keeps whatever the user clicked focused; only a
+    // keyboard dismissal returns focus to the chip, otherwise the restore would
+    // steal focus from the control that closed the editor (F-R4-01).
+    CloseEditor: ($) => $.evolve({ editor: null, conflict: null }),
+    ClosedEditorWithEscape: ($) => {
       const key5 = $.model.editor?.key;
       const next3 = $.evolve({ editor: null, conflict: null });
       return key5 === null || key5 === void 0 ? next3 : next3.run(AnnounceEditorClosed.make({ key: key5 }));
