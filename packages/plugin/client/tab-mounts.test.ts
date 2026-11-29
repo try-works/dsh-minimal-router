@@ -9,6 +9,7 @@ const inputs = (overrides: Partial<TabInputs> = {}): TabInputs => ({
   overview: null,
   models: [],
   policyError: null,
+  overviewError: null,
   mountKey: 0,
   ...overrides
 })
@@ -30,6 +31,16 @@ test("signature: the overview distinguishes loading from ready only", () => {
   assert.equal(loading, "overview:loading")
   assert.equal(ready, "overview:ready:0")
   assert.notEqual(loading, ready)
+})
+
+test("signature: an overview read error is its own state and remounts on change", () => {
+  const loading = signatureForTab("overview", inputs({ overview: null, overviewError: null }))
+  const error = signatureForTab("overview", inputs({ overview: null, overviewError: "Cannot reach the router host." }))
+  const otherError = signatureForTab("overview", inputs({ overview: null, overviewError: "Unauthorized — reload." }))
+  assert.equal(loading, "overview:loading")
+  assert.equal(error, "overview:error:Cannot reach the router host.")
+  assert.notEqual(loading, error)
+  assert.notEqual(error, otherError)
 })
 
 test("signature: an evidence tab follows its own view and the revision", () => {

@@ -19,6 +19,7 @@ import {
 } from "./tab-mounts.ts"
 import {
   classifyEvidence,
+  evidenceStatusMessage,
   fetchEvidence,
   type EvidencePagePayload,
   type EvidenceSurfaceState,
@@ -53,7 +54,7 @@ type View =
   | { readonly status: "loading" }
   | { readonly status: "ready"; readonly payload: EvidencePagePayload; readonly surface: EvidenceSurfaceState }
   | { readonly status: "empty" }
-  | { readonly status: "error"; readonly message: string }
+  | { readonly status: "error"; readonly message: string; readonly field?: string; readonly retryable: boolean }
   | { readonly status: "offline"; readonly payload: EvidencePagePayload | null }
 
 /** Identity-stable placeholder so a tab that never loaded compares equal to itself. */
@@ -216,6 +217,9 @@ export const RouterPage = () => {
   const [overview, setOverview] = useState<Record<string, unknown> | null>(null)
   const [models, setModels] = useState<{ provider: string; model: string; label: string }[]>([])
   const [policyError, setPolicyError] = useState<string | null>(null)
+  // Run 29 (T-034): a read error for the Overview tab, distinct from
+  // overview === null (the in-flight loading state). Cleared on success/retry.
+  const [overviewError, setOverviewError] = useState<string | null>(null)
   // Whether the Overview chip editor is open, as the page announces it (Run 20).
   const [editorOpen, setEditorOpen] = useState(false)
   const host = useRef<HTMLDivElement | null>(null)
@@ -272,7 +276,12 @@ export const RouterPage = () => {
           if (result.status === null) {
             write({ status: "offline", payload: lastGood.current[evidenceTab] ?? null })
           } else {
-            write({ status: "error", message: result.message })
+            write({
+              status: "error",
+              message: result.message,
+              retryable: result.retryable,
+              ...(result.field === undefined ? {} : { field: result.field })
+            })
           }
           return
         }
@@ -304,21 +313,31 @@ export const RouterPage = () => {
       pending -= 1
       if (pending === 0) fetchedRevision.current.overview = revision
     }
+    // error → loading on Retry (SM3): clear any prior read error before re-reading.
+    setOverviewError(null)
     fetch("/api/router/overview", {
       credentials: "same-origin",
       cache: "no-store",
       headers: { accept: "application/json" }
     })
-      .then((response) => response.json())
-      .then((data) => {
+      .then(async (response): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; status: number }> => {
+        if (!response.ok) return { ok: false, status: response.status }
+        return { ok: true, data: (await response.json()) as Record<string, unknown> }
+      })
+      .then((result) => {
         if (cancelled) return
-        setOverview(data)
-        setPolicyError(null)
+        if (result.ok) {
+          setOverview(result.data)
+          setOverviewError(null)
+          setPolicyError(null)
+        } else {
+          setOverviewError(evidenceStatusMessage(result.status))
+        }
         settled()
       })
       .catch(() => {
         if (cancelled) return
-        setOverview(null)
+        setOverviewError("Cannot reach the router host.")
         settled()
       })
     fetch("/api/router/models", {
@@ -386,17 +405,13 @@ export const RouterPage = () => {
     // approved ones from before; the wrapper is the only per-tab addition.
     const fill = (content: TabContent, id: ShellTab) => {
       if (id === "overview") {
-        const node = doc.createElement("div")
-        if (overview === null) {
-          // S1 loading state: one hairline row while the first projection loads.
-          node.setAttribute("data-router-overview-loading", "")
-          node.setAttribute(
-            "style",
-            "padding:24px 32px;font-family:var(--font-mono);font-size:var(--type-meta-size);line-height:var(--type-meta-line);color:var(--muted);border-top:1px solid var(--line);margin:8px 32px;"
-          )
-          node.textContent = "Loading overview…"
-          content.wrapper.append(node)
+        if (overviewError !== null) {
+          mount(content, EvidenceStatus, { tab: "overview", state: "error", message: overviewError, retryable: true })
+        } else if (overview === null) {
+          // Initial in-flight read renders the shared loading state, not a raw text node.
+          mount(content, EvidenceStatus, { tab: "overview", state: "loading", message: "" })
         } else {
+          const node = doc.createElement("div")
           content.wrapper.append(node)
           content.mounted.push(mountRouter(node, overview, { models, policyError }))
         }
@@ -411,7 +426,13 @@ export const RouterPage = () => {
       } else if (view.status === "empty") {
         mount(content, EvidenceStatus, { tab: id, state: "empty", message: EMPTY_COPY[id] })
       } else if (view.status === "error") {
-        mount(content, EvidenceStatus, { tab: id, state: "error", message: view.message })
+        mount(content, EvidenceStatus, {
+          tab: id,
+          state: "error",
+          message: view.message,
+          retryable: view.retryable,
+          ...(view.field === undefined ? {} : { field: view.field })
+        })
       } else if (view.status === "offline") {
         const [title, message] = OFFLINE_COPY[id]
         mount(content, EvidenceNotice, { state: "offline", title, message })
@@ -449,6 +470,7 @@ export const RouterPage = () => {
       overview,
       models,
       policyError,
+      overviewError,
       mountKey: overviewMountKey.current
     }
     const plan = planTabs(tabRegistry.current, tab, signatureForTab(tab, inputs))
@@ -490,7 +512,7 @@ export const RouterPage = () => {
         )
       }
     }
-  }, [tab, views, revision, overview, models, policyError, editorOpen])
+  }, [tab, views, revision, overview, models, policyError, overviewError, editorOpen])
 
   // The tab content outlives tab switches; it is disposed only when this page
   // unmounts (or the app tears the shell down).
@@ -626,6 +648,11 @@ export const RouterPage = () => {
       if (target.closest("[data-router-settings-panel]") === null && target.closest("[data-router-settings-toggle]") === null) {
         setSettingsOpen(false)
       }
+    }
+    if (target.closest("[data-router-reload]") !== null) {
+      const scope = globalThis as { location?: { reload?: () => void } }
+      scope.location?.reload?.()
+      return
     }
     if (target.closest("[data-router-retry]") !== null) {
       retry()

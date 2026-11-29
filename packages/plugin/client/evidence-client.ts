@@ -24,7 +24,15 @@ export type EvidencePagePayload = ModelsPayload | RoutingPayload | ActivityPaylo
 
 export type EvidenceFetchResult =
   | { readonly ok: true; readonly status: number; readonly payload: EvidencePagePayload }
-  | { readonly ok: false; readonly status: number | null; readonly message: string }
+  | {
+      readonly ok: false
+      readonly status: number | null
+      readonly message: string
+      /** The dotted path of the field that diverged (decode failures only). */
+      readonly field?: string
+      /** Whether a plain re-read can recover; false for contract mismatches. */
+      readonly retryable: boolean
+    }
 
 export const evidencePath = (tab: EvidenceTab, probe = false): string =>
   `/api/router/${tab}${probe ? "?probe=1" : ""}`
@@ -128,6 +136,47 @@ export const evidenceStatusMessage = (status: number): string => {
   return `Evidence request failed with HTTP ${status}.`
 }
 
+/**
+ * Run 29 (T-034): the authored copy for a decode/contract failure. The raw
+ * SchemaError wording ("Expected object | null at ...") never reaches the UI;
+ * the diverging field is carried separately so the state can name it in a mono
+ * line and offer a reconcile action instead of a Retry.
+ */
+const DECODE_COPY = "The host answered but its evidence body did not match the shared schema."
+
+/**
+ * Walk a thrown SchemaError's issue tree to the first failing path and join it
+ * with "." (e.g. "evidence.policy.mainModel"). It follows the verified shape —
+ * SchemaError.issue, then Pointer nodes carrying `path` plus a nested `issue`,
+ * or Composite/AnyOf nodes carrying `issues` — and never parses error.message.
+ */
+export const schemaIssuePath = (error: unknown): string | null => {
+  if (error === null || typeof error !== "object") return null
+  const root = (error as { issue?: unknown }).issue
+  const segments: Array<string | number> = []
+  let node: unknown = root
+  while (node !== null && typeof node === "object") {
+    const record = node as Record<string, unknown>
+    if (record._tag === "Pointer" && Array.isArray(record.path)) {
+      for (const segment of record.path) {
+        if (typeof segment === "string" || typeof segment === "number") segments.push(segment)
+      }
+      node = record.issue
+      continue
+    }
+    if (Array.isArray(record.issues) && record.issues.length > 0) {
+      node = record.issues[0]
+      continue
+    }
+    if (record.issue !== null && typeof record.issue === "object") {
+      node = record.issue
+      continue
+    }
+    break
+  }
+  return segments.length === 0 ? null : segments.map(String).join(".")
+}
+
 export interface HealthFetchResult {
   readonly ok: true
   readonly status: number
@@ -212,7 +261,7 @@ export const fetchEvidence = async (
 ): Promise<EvidenceFetchResult> => {
   const request = options.fetchImpl ?? globalThis.fetch
   if (typeof request !== "function") {
-    return { ok: false, status: null, message: "No fetch implementation is available." }
+    return { ok: false, status: null, message: "No fetch implementation is available.", retryable: false }
   }
   try {
     const response = await request(evidencePath(tab, options.probe === true), {
@@ -223,28 +272,31 @@ export const fetchEvidence = async (
       ...(options.signal === undefined ? {} : { signal: options.signal })
     })
     if (!response.ok) {
-      return { ok: false, status: response.status, message: evidenceStatusMessage(response.status) }
+      return { ok: false, status: response.status, message: evidenceStatusMessage(response.status), retryable: true }
     }
     let body: unknown
     try {
       body = await response.json()
     } catch {
-      return { ok: false, status: response.status, message: "Evidence response was not JSON." }
+      return { ok: false, status: response.status, message: "Evidence response was not JSON.", retryable: false }
     }
     let payload: EvidencePagePayload
     try {
       payload = decodeEvidencePayload(tab, body)
-    } catch {
+    } catch (error) {
+      const field = schemaIssuePath(error)
       return {
         ok: false,
         status: response.status,
-        message: "Evidence payload did not match the shared schema."
+        message: DECODE_COPY,
+        retryable: false,
+        ...(field === null ? {} : { field })
       }
     }
     return { ok: true, status: response.status, payload }
   } catch (error) {
     if (options.signal?.aborted === true) throw error
-    return { ok: false, status: null, message: "Cannot reach the router host." }
+    return { ok: false, status: null, message: "Cannot reach the router host.", retryable: true }
   }
 }
 
@@ -259,7 +311,7 @@ export const saveEngineConnection = async (
 ): Promise<EvidenceFetchResult> => {
   const request = options.fetchImpl ?? globalThis.fetch
   if (typeof request !== "function") {
-    return { ok: false, status: null, message: "No fetch implementation is available." }
+    return { ok: false, status: null, message: "No fetch implementation is available.", retryable: false }
   }
   try {
     const response = await request(evidencePath("engine"), {
@@ -286,21 +338,21 @@ export const saveEngineConnection = async (
       } catch {
         // fall back to the status message
       }
-      return { ok: false, status: response.status, message }
+      return { ok: false, status: response.status, message, retryable: false }
     }
     let body: unknown
     try {
       body = await response.json()
     } catch {
-      return { ok: false, status: response.status, message: "Evidence response was not JSON." }
+      return { ok: false, status: response.status, message: "Evidence response was not JSON.", retryable: false }
     }
     const decoded = decodeEngineSaveResponse(upgradeLegacyEvidencePayload(body))
     if ("error" in decoded) {
-      return { ok: false, status: response.status, message: decoded.error.message }
+      return { ok: false, status: response.status, message: decoded.error.message, retryable: false }
     }
     return { ok: true, status: response.status, payload: decoded }
   } catch (error) {
     if (options.signal?.aborted === true) throw error
-    return { ok: false, status: null, message: "Cannot reach the router host." }
+    return { ok: false, status: null, message: "Cannot reach the router host.", retryable: true }
   }
 }

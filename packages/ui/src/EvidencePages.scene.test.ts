@@ -169,6 +169,44 @@ test("scene: shared status states show copy and recovery actions", async () => {
   })))
 })
 
+test("scene: the error state names the field that diverged and offers Retry", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(EvidenceStatus, {
+      tab: "routing",
+      state: "error",
+      message: "The host answered but its evidence body did not match the shared schema.",
+      field: "evidence.policy.mainModel",
+      retryable: true
+    })
+    s.expect(Locator.text("Routing evidence is unavailable")).toExist()
+    s.expect(Locator.text("evidence.policy.mainModel")).toExist()
+    s.expect(HtmlLocator.role("button", { name: "Retry" })).toExist()
+  })))
+})
+
+test("scene: routing and activity empty states use the shared wording", async () => {
+  // TODO(P3): this asserts the shared EvidenceStatus wording for routing and
+  // activity. It passes today because the component already renders it; the
+  // shell still diverts those two tabs to the inline .router-empty blocks, and
+  // that divergence is removed in P3 (RouterPage.ts:281 + the inline blocks).
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const routing = yield* HtmlScene.make(EvidenceStatus, {
+      tab: "routing",
+      state: "empty",
+      message: "Send a subagent request to create one."
+    })
+    routing.expect(Locator.text("No routing evidence yet")).toExist()
+  })))
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const activity = yield* HtmlScene.make(EvidenceStatus, {
+      tab: "activity",
+      state: "empty",
+      message: "Widen the time filter; no rows invented."
+    })
+    activity.expect(Locator.text("No activity evidence yet")).toExist()
+  })))
+})
+
 test("scene: shared notices label stale, offline and partial evidence", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const stale = yield* HtmlScene.make(EvidenceNotice, {

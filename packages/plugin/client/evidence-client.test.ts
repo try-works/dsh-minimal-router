@@ -204,6 +204,34 @@ test("evidence client: an unknown mainModel shape is still a decode failure", as
   if (!result.ok) assert.match(result.message, /shared schema/)
 })
 
+test("evidence client: a decode failure carries the diverging field and is not retryable", async () => {
+  const result = await fetchEvidence("routing", {
+    fetchImpl: fakeFetch([], legacyMainModelPayload(42))
+  })
+  assert.equal(result.ok, false)
+  if (!result.ok) {
+    assert.equal(result.retryable, false)
+    assert.equal(result.field, "evidence.policy.mainModel")
+    // Authored copy only: the raw SchemaError wording never leaks into the message.
+    assert.doesNotMatch(result.message, /Expected/)
+  }
+})
+
+test("evidence client: a network failure is retryable and carries no field", async () => {
+  const result = await fetchEvidence("routing", {
+    fetchImpl: (async () => {
+      throw new TypeError("fetch failed")
+    }) as unknown as typeof fetch
+  })
+  assert.equal(result.ok, false)
+  if (!result.ok) {
+    assert.equal(result.status, null)
+    assert.equal(result.retryable, true)
+    assert.equal(result.field, undefined)
+    assert.match(result.message, /Cannot reach/)
+  }
+})
+
 test("evidence client: engine save decodes a pre-Run-23 host payload", async () => {
   const engine = fixtureEnginePayload()
   const legacyEngine = {

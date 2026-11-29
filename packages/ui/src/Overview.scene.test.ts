@@ -6,6 +6,7 @@ import { HtmlCommand } from "@effect/ui/html"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
 import { Locator, TestHost } from "@effect/ui/testing"
 import { AnnounceEditorClosed, AnnounceEditorState, Overview, OverviewMessage, SavePolicy, ScopeSelect } from "./Overview.ts"
+import { EvidenceStatus } from "./EvidencePages.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
 
 const win = new Window()
@@ -219,6 +220,25 @@ test("scene: the overview mounts inside the same page frame", async () => {
       }).pipe(Effect.provide(TestHost.layer()))
     ) as unknown as Effect.Effect<void, never, never>
   )
+})
+
+test("scene: the overview shows loading then an error when the read fails", async () => {
+  // Component surface. The React shell (RouterPage.ts) mounts EvidenceStatus
+  // for the Overview tab's loading/error branches; that wiring is verified live.
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const loading = yield* HtmlScene.make(EvidenceStatus, { tab: "overview", state: "loading", message: "" })
+    loading.expect(Locator.text("Reading overview evidence")).toExist()
+  })))
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const error = yield* HtmlScene.make(EvidenceStatus, {
+      tab: "overview",
+      state: "error",
+      message: "Cannot reach the router host.",
+      retryable: true
+    })
+    error.expect(Locator.text("Overview evidence is unavailable")).toExist()
+    error.expect(HtmlLocator.role("button", { name: "Retry" })).toExist()
+  })))
 })
 
 

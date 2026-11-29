@@ -20,6 +20,8 @@ export type TabInputs = {
   readonly overview: unknown
   readonly models: readonly { provider: string; model: string; label: string }[]
   readonly policyError: string | null
+  /** A read error for the overview tab, or null (Run 29 T-034). */
+  readonly overviewError: string | null
   /** The overview remount knob, bumped by the shell when a refresh happens with no editor open. */
   readonly mountKey: number
 }
@@ -76,9 +78,11 @@ export const signatureOf = (value: unknown): string => {
  */
 export const signatureForTab = (id: string, inputs: TabInputs): string =>
   id === "overview"
-    ? inputs.overview === null
-      ? "overview:loading"
-      : "overview:ready:" + inputs.mountKey
+    ? inputs.overviewError !== null
+      ? "overview:error:" + inputs.overviewError
+      : inputs.overview === null
+        ? "overview:loading"
+        : "overview:ready:" + inputs.mountKey
     : String(inputs.revision) + "|" + signatureOf(inputs.view)
 
 /** How an overview refresh should reach the page. */

@@ -192,6 +192,7 @@ export const EvidenceContentCss = `
 .router-state-box { border: 1px dashed var(--stroke); border-radius: var(--radius-chip); height: 34px; display: flex; align-items: center; justify-content: center; font-family: ${MONO}; font-size: var(--type-mono-meta-size); color: var(--placeholder); }
 .router-state-title { font-family: ${SANS}; font-size: var(--type-title-size); line-height: var(--type-title-line); font-weight: 500; color: ${INK}; }
 .router-state-message { font-family: ${INTER}; font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label-2); margin: 0; }
+.router-state-field { font-family: ${MONO}; font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--muted); margin: 0; overflow-wrap: anywhere; }
 .router-state-actions { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
 .router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); background: var(--surface); }
 .router-notice-tag { font-family: ${MONO}; font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); letter-spacing: 0; text-transform: none; color: var(--muted); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 4px; flex-shrink: 0; }
@@ -311,14 +312,15 @@ const GATE_ORDER = ["scope", "residency", "headroom", "floor", "fallback"] as co
 /* Shared states                                                       */
 /* ------------------------------------------------------------------ */
 
-export const EvidenceTabSchema = Schema.Literals(["models", "routing", "activity", "engine"])
+export const EvidenceTabSchema = Schema.Literals(["models", "routing", "activity", "engine", "overview"])
 export type EvidenceTab = typeof EvidenceTabSchema.Type
 
 const TAB_LABEL: Record<EvidenceTab, string> = {
   models: "Models",
   routing: "Routing",
   activity: "Activity",
-  engine: "Engine"
+  engine: "Engine",
+  overview: "Overview"
 }
 
 export const EvidenceStatusStateSchema = Schema.Literals(["loading", "empty", "error"])
@@ -326,7 +328,9 @@ export const EvidenceStatusStateSchema = Schema.Literals(["loading", "empty", "e
 export const EvidenceStatusSchema = Schema.Struct({
   tab: EvidenceTabSchema,
   state: EvidenceStatusStateSchema,
-  message: Schema.String
+  message: Schema.String,
+  field: Schema.optional(Schema.String),
+  retryable: Schema.optional(Schema.Boolean)
 })
 
 export const EvidenceStatus = Html.component({
@@ -338,7 +342,7 @@ export const EvidenceStatus = Html.component({
   init: () => ({}),
   update: ($) => $.model,
   view: (h) => {
-    const { tab, state, message } = h.props
+    const { tab, state, message, field, retryable } = h.props
     const title =
       state === "loading"
         ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence`
@@ -373,9 +377,12 @@ export const EvidenceStatus = Html.component({
         h.div.class("router-state-label").attr("data-tone", state === "error" ? "error" : "muted").children(state),
         h.div.class("router-state-title").children(title),
         h.p.class("router-state-message").children(detail),
+        ...(field === undefined || field === "" ? [] : [h.p.class("router-state-field").children(field)]),
         state === "error"
           ? h.div.class("router-state-actions").children(
-              h.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
+              retryable === false
+                ? h.button.class("router-button").attr("type", "button").attr("data-router-reload", "").children("Reload DSH")
+                : h.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
               tab === "engine"
                 ? null
                 : h.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine")

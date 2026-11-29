@@ -65341,7 +65341,7 @@ var signatureOf = (value3) => {
     return "unserializable";
   }
 };
-var signatureForTab = (id2, inputs) => id2 === "overview" ? inputs.overview === null ? "overview:loading" : "overview:ready:" + inputs.mountKey : String(inputs.revision) + "|" + signatureOf(inputs.view);
+var signatureForTab = (id2, inputs) => id2 === "overview" ? inputs.overviewError !== null ? "overview:error:" + inputs.overviewError : inputs.overview === null ? "overview:loading" : "overview:ready:" + inputs.mountKey : String(inputs.revision) + "|" + signatureOf(inputs.view);
 var planOverviewRefresh = (previousKey, nextKey, editorOpen) => {
   if (nextKey === previousKey) return { bumpKey: false, deliverEvent: false };
   return editorOpen ? { bumpKey: false, deliverEvent: true } : { bumpKey: true, deliverEvent: false };
@@ -65846,10 +65846,37 @@ var evidenceStatusMessage = (status) => {
   if (status >= 500) return "The router host could not build this evidence view.";
   return `Evidence request failed with HTTP ${status}.`;
 };
+var DECODE_COPY = "The host answered but its evidence body did not match the shared schema.";
+var schemaIssuePath = (error) => {
+  if (error === null || typeof error !== "object") return null;
+  const root = error.issue;
+  const segments2 = [];
+  let node = root;
+  while (node !== null && typeof node === "object") {
+    const record3 = node;
+    if (record3._tag === "Pointer" && Array.isArray(record3.path)) {
+      for (const segment2 of record3.path) {
+        if (typeof segment2 === "string" || typeof segment2 === "number") segments2.push(segment2);
+      }
+      node = record3.issue;
+      continue;
+    }
+    if (Array.isArray(record3.issues) && record3.issues.length > 0) {
+      node = record3.issues[0];
+      continue;
+    }
+    if (record3.issue !== null && typeof record3.issue === "object") {
+      node = record3.issue;
+      continue;
+    }
+    break;
+  }
+  return segments2.length === 0 ? null : segments2.map(String).join(".");
+};
 var fetchEvidence = async (tab, options = {}) => {
   const request3 = options.fetchImpl ?? globalThis.fetch;
   if (typeof request3 !== "function") {
-    return { ok: false, status: null, message: "No fetch implementation is available." };
+    return { ok: false, status: null, message: "No fetch implementation is available.", retryable: false };
   }
   try {
     const response = await request3(evidencePath(tab, options.probe === true), {
@@ -65860,28 +65887,31 @@ var fetchEvidence = async (tab, options = {}) => {
       ...options.signal === void 0 ? {} : { signal: options.signal }
     });
     if (!response.ok) {
-      return { ok: false, status: response.status, message: evidenceStatusMessage(response.status) };
+      return { ok: false, status: response.status, message: evidenceStatusMessage(response.status), retryable: true };
     }
     let body;
     try {
       body = await response.json();
     } catch {
-      return { ok: false, status: response.status, message: "Evidence response was not JSON." };
+      return { ok: false, status: response.status, message: "Evidence response was not JSON.", retryable: false };
     }
     let payload;
     try {
       payload = decodeEvidencePayload2(tab, body);
-    } catch {
+    } catch (error) {
+      const field = schemaIssuePath(error);
       return {
         ok: false,
         status: response.status,
-        message: "Evidence payload did not match the shared schema."
+        message: DECODE_COPY,
+        retryable: false,
+        ...field === null ? {} : { field }
       };
     }
     return { ok: true, status: response.status, payload };
   } catch (error) {
     if (options.signal?.aborted === true) throw error;
-    return { ok: false, status: null, message: "Cannot reach the router host." };
+    return { ok: false, status: null, message: "Cannot reach the router host.", retryable: true };
   }
 };
 
@@ -66048,6 +66078,7 @@ var EvidenceContentCss = `
 .router-state-box { border: 1px dashed var(--stroke); border-radius: var(--radius-chip); height: 34px; display: flex; align-items: center; justify-content: center; font-family: ${MONO}; font-size: var(--type-mono-meta-size); color: var(--placeholder); }
 .router-state-title { font-family: ${SANS}; font-size: var(--type-title-size); line-height: var(--type-title-line); font-weight: 500; color: ${INK}; }
 .router-state-message { font-family: ${INTER}; font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label-2); margin: 0; }
+.router-state-field { font-family: ${MONO}; font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--muted); margin: 0; overflow-wrap: anywhere; }
 .router-state-actions { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
 .router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); background: var(--surface); }
 .router-notice-tag { font-family: ${MONO}; font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); letter-spacing: 0; text-transform: none; color: var(--muted); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 4px; flex-shrink: 0; }
@@ -66143,18 +66174,21 @@ var GATE_COPY = {
   fallback: { name: "Fallback", meaning: "remote, pin, or queue", source: "router" }
 };
 var GATE_ORDER = ["scope", "residency", "headroom", "floor", "fallback"];
-var EvidenceTabSchema = Schema_exports.Literals(["models", "routing", "activity", "engine"]);
+var EvidenceTabSchema = Schema_exports.Literals(["models", "routing", "activity", "engine", "overview"]);
 var TAB_LABEL = {
   models: "Models",
   routing: "Routing",
   activity: "Activity",
-  engine: "Engine"
+  engine: "Engine",
+  overview: "Overview"
 };
 var EvidenceStatusStateSchema = Schema_exports.Literals(["loading", "empty", "error"]);
 var EvidenceStatusSchema = Schema_exports.Struct({
   tab: EvidenceTabSchema,
   state: EvidenceStatusStateSchema,
-  message: Schema_exports.String
+  message: Schema_exports.String,
+  field: Schema_exports.optional(Schema_exports.String),
+  retryable: Schema_exports.optional(Schema_exports.Boolean)
 });
 var EvidenceStatus = Html_exports.component({
   name: "EvidenceStatus",
@@ -66165,7 +66199,7 @@ var EvidenceStatus = Html_exports.component({
   init: () => ({}),
   update: ($) => $.model,
   view: (h3) => {
-    const { tab, state, message } = h3.props;
+    const { tab, state, message, field, retryable } = h3.props;
     const title = state === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence` : state === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} evidence yet` : `${TAB_LABEL[tab]} evidence is unavailable`;
     const detail = message.length > 0 ? message : state === "loading" ? "The page keeps its filters and controls while the host answers." : state === "empty" ? "Nothing is invented; the empty state says what to do next." : "The last read failed. The recovery action is on this card.";
     return PageFrame(h3, {
@@ -66186,8 +66220,9 @@ var EvidenceStatus = Html_exports.component({
             h3.div.class("router-state-label").attr("data-tone", state === "error" ? "error" : "muted").children(state),
             h3.div.class("router-state-title").children(title),
             h3.p.class("router-state-message").children(detail),
+            ...field === void 0 || field === "" ? [] : [h3.p.class("router-state-field").children(field)],
             state === "error" ? h3.div.class("router-state-actions").children(
-              h3.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
+              retryable === false ? h3.button.class("router-button").attr("type", "button").attr("data-router-reload", "").children("Reload DSH") : h3.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
               tab === "engine" ? null : h3.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine")
             ) : state === "empty" && tab === "models" ? h3.div.class("router-state-actions").children(
               h3.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine"),
@@ -67222,6 +67257,7 @@ var RouterPage = () => {
   const [overview, setOverview] = (0, import_react2.useState)(null);
   const [models, setModels] = (0, import_react2.useState)([]);
   const [policyError, setPolicyError] = (0, import_react2.useState)(null);
+  const [overviewError, setOverviewError] = (0, import_react2.useState)(null);
   const [editorOpen, setEditorOpen] = (0, import_react2.useState)(false);
   const host = (0, import_react2.useRef)(null);
   const tabsRef = (0, import_react2.useRef)(null);
@@ -67267,7 +67303,12 @@ var RouterPage = () => {
         if (result3.status === null) {
           write2({ status: "offline", payload: lastGood.current[evidenceTab] ?? null });
         } else {
-          write2({ status: "error", message: result3.message });
+          write2({
+            status: "error",
+            message: result3.message,
+            retryable: result3.retryable,
+            ...result3.field === void 0 ? {} : { field: result3.field }
+          });
         }
         return;
       }
@@ -67295,18 +67336,27 @@ var RouterPage = () => {
       pending5 -= 1;
       if (pending5 === 0) fetchedRevision.current.overview = revision;
     };
+    setOverviewError(null);
     fetch("/api/router/overview", {
       credentials: "same-origin",
       cache: "no-store",
       headers: { accept: "application/json" }
-    }).then((response) => response.json()).then((data) => {
+    }).then(async (response) => {
+      if (!response.ok) return { ok: false, status: response.status };
+      return { ok: true, data: await response.json() };
+    }).then((result3) => {
       if (cancelled) return;
-      setOverview(data);
-      setPolicyError(null);
+      if (result3.ok) {
+        setOverview(result3.data);
+        setOverviewError(null);
+        setPolicyError(null);
+      } else {
+        setOverviewError(evidenceStatusMessage(result3.status));
+      }
       settled();
     }).catch(() => {
       if (cancelled) return;
-      setOverview(null);
+      setOverviewError("Cannot reach the router host.");
       settled();
     });
     fetch("/api/router/models", {
@@ -67361,16 +67411,12 @@ var RouterPage = () => {
     };
     const fill = (content, id2) => {
       if (id2 === "overview") {
-        const node = doc.createElement("div");
-        if (overview === null) {
-          node.setAttribute("data-router-overview-loading", "");
-          node.setAttribute(
-            "style",
-            "padding:24px 32px;font-family:var(--font-mono);font-size:var(--type-meta-size);line-height:var(--type-meta-line);color:var(--muted);border-top:1px solid var(--line);margin:8px 32px;"
-          );
-          node.textContent = "Loading overview\u2026";
-          content.wrapper.append(node);
+        if (overviewError !== null) {
+          mount3(content, EvidenceStatus, { tab: "overview", state: "error", message: overviewError, retryable: true });
+        } else if (overview === null) {
+          mount3(content, EvidenceStatus, { tab: "overview", state: "loading", message: "" });
         } else {
+          const node = doc.createElement("div");
           content.wrapper.append(node);
           content.mounted.push(mountRouter(node, overview, { models, policyError }));
         }
@@ -67385,7 +67431,13 @@ var RouterPage = () => {
       } else if (view2.status === "empty") {
         mount3(content, EvidenceStatus, { tab: id2, state: "empty", message: EMPTY_COPY[id2] });
       } else if (view2.status === "error") {
-        mount3(content, EvidenceStatus, { tab: id2, state: "error", message: view2.message });
+        mount3(content, EvidenceStatus, {
+          tab: id2,
+          state: "error",
+          message: view2.message,
+          retryable: view2.retryable,
+          ...view2.field === void 0 ? {} : { field: view2.field }
+        });
       } else if (view2.status === "offline") {
         const [title, message] = OFFLINE_COPY[id2];
         mount3(content, EvidenceNotice, { state: "offline", title, message });
@@ -67413,6 +67465,7 @@ var RouterPage = () => {
       overview,
       models,
       policyError,
+      overviewError,
       mountKey: overviewMountKey.current
     };
     const plan = planTabs(tabRegistry.current, tab, signatureForTab(tab, inputs));
@@ -67447,7 +67500,7 @@ var RouterPage = () => {
         );
       }
     }
-  }, [tab, views, revision, overview, models, policyError, editorOpen]);
+  }, [tab, views, revision, overview, models, policyError, overviewError, editorOpen]);
   (0, import_react2.useEffect)(() => {
     return () => {
       const disposal = planDispose(tabRegistry.current);
@@ -67541,6 +67594,11 @@ var RouterPage = () => {
       if (target2.closest("[data-router-settings-panel]") === null && target2.closest("[data-router-settings-toggle]") === null) {
         setSettingsOpen(false);
       }
+    }
+    if (target2.closest("[data-router-reload]") !== null) {
+      const scope3 = globalThis;
+      scope3.location?.reload?.();
+      return;
     }
     if (target2.closest("[data-router-retry]") !== null) {
       retry4();
