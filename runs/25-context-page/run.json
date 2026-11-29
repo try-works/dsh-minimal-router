@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "specVersion": "1.0",
+  "status": "ready",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-11-29",
+  "updatedLabel": "2026-11-29",
+  "agents": [],
+  "checkpoints": [],
+  "agentsReconciled": false,
+  "closeout": null,
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "reviewRegister": [],
+  "stageAudits": [],
+  "run": "25-context-page",
+  "title": "Context page: user-editable pruning budget in the policy",
+  "task": "T-030",
+  "updated": "2026-11-29T06:58:18.051Z",
+  "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
+  "sourceFollowUps": [
+    "T-030"
+  ],
+  "paper": {
+    "pageId": "p-10-0",
+    "pageName": "Run 25 — 25-context-page",
+    "boards": {
+      "RT1": "TQA-0",
+      "RT2": "TWG-0",
+      "RT3": "TY8-0",
+      "RT4": "TZA-0",
+      "RT5": "U0B-0",
+      "RT6": "U1D-0",
+      "RT8": "U3A-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "U49-0"
+  },
+  "acceptance": [
+    "The policy gains contextBudget with thresholdChars 20000, headChars 10000, tailChars 4000 and scope subagents; patches validate with field errors.",
+    "A sixth Context tab presents the three numbers as editable fields with units and a plain-language consequence line each, the scope stated as subagents-only, the measured effect, and a reset to defaults.",
+    "The plugin reads the budget from the policy per turn, so a saved change applies without a restart.",
+    "Scene tests cover editing, validation, reset and the read-only scope statement.",
+    "docs/DSH-UI.md and the AGENTS.md UI-entry-points line move from five tabs to six in the same change.",
+    "Live review at 1440 and 390 with captures; the page reuses the existing components and focus rules."
+  ],
+  "requirements": [
+    {
+      "id": "R-25-01",
+      "text": "contextBudget lives in the policy with validated defaults",
+      "status": "uncovered",
+      "acceptance": [
+        "defaults 20000/10000/4000, scope subagents, rev-checked patch, invalid values rejected with a field error"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-25-02",
+      "text": "Context tab edits and resets the budget",
+      "status": "uncovered",
+      "acceptance": [
+        "three editable numbers with units, reset to defaults, saved through the policy API, change visible without a restart"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-25-03",
+      "text": "The tab shows the effect of the setting",
+      "status": "uncovered",
+      "acceptance": [
+        "recent subagent sessions with prompt tokens, results trimmed and bytes saved, from the ledger"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-25-04",
+      "text": "Six-tab contract documented",
+      "status": "uncovered",
+      "acceptance": [
+        "docs/DSH-UI.md and AGENTS.md state six tabs and the Context page purpose"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "no state machines change: a new tab and a new policy field, no new route or transition"
+  },
+  "decisions": [
+    {
+      "id": "DEC-25-01",
+      "decision": "The pruning budget lives in the policy and is edited on a sixth Context tab; plugin config does not hold it.",
+      "rationale": "Erik, 2026-11-29, consistent with DEC-23-01: the policy is the only runtime-writable object with rev-checked patches. A sixth tab follows the pattern of the other four being evidence about router behaviour.",
+      "alternatives": [
+        "plugin config",
+        "a Settings sheet section",
+        "read-only display"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-11-29"
+    }
+  ],
+  "analysis": [
+    "docs/CONTEXT-BUDGET.md documents the numbers, the reduction matrix and the page spec. The five-tab contract lives in docs/DSH-UI.md and AGENTS.md."
+  ],
+  "evidence": [],
+  "reviews": [],
+  "followUps": [],
+  "notes": [
+    "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
+  ],
+  "nextAction": "S2A — read the token layer, the policy API and the tabs mount before planning",
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
+    "card": "U49-0"
+  }
+}

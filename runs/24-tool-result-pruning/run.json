@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "specVersion": "1.0",
+  "status": "ready",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-11-29",
+  "updatedLabel": "2026-11-29",
+  "agents": [],
+  "checkpoints": [],
+  "agentsReconciled": false,
+  "closeout": null,
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "reviewRegister": [],
+  "stageAudits": [],
+  "run": "24-tool-result-pruning",
+  "title": "Subagent tool-result pruning on the tool/result hook",
+  "task": "T-029",
+  "updated": "2026-11-29T06:58:18.051Z",
+  "goal": "Cut the tail of subagent context by pruning oversized tool results before the model sees them: register on the harness tool/result hook, act only for subagents, and prove with measurement that the cap keeps the gates passing before it ships.",
+  "sourceFollowUps": [
+    "T-029"
+  ],
+  "paper": {
+    "pageId": "p-Z-0",
+    "pageName": "Run 24 — 24-tool-result-pruning",
+    "boards": {
+      "RT1": "TCJ-0",
+      "RT2": "TIP-0",
+      "RT3": "TKH-0",
+      "RT4": "TLJ-0",
+      "RT5": "TMK-0",
+      "RT6": "TNM-0",
+      "RT8": "TPJ-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "U41-0"
+  },
+  "acceptance": [
+    "The instrument exists first: tokens added per tool result, by tool name and session origin, in a JSONL audit that is the evidence for everything after it.",
+    "A three-arm measurement on an idle oMLX (A today, B pruning at 20000/10000/4000 chars, C fork) records prompt tokens per turn, reused vs re-prefilled, tail growth and gate results.",
+    "Pruning happens on tool/result at append time only, and only when the session origin is subagent; the main session's tool output is untouched.",
+    "Reduction follows the documented order: dedupe by hash, then error-line extraction plus head, then structural summary with a spill pointer.",
+    "The original result stays reachable (spill path or session log) so the model can ask again; nothing is silently lost.",
+    "Gates pass with pruning on (both tsc, full suite, build) and the comparison shows a materially smaller tail, otherwise the cap does not ship."
+  ],
+  "requirements": [
+    {
+      "id": "R-24-01",
+      "text": "Tokens per tool result are measured and auditable",
+      "status": "uncovered",
+      "acceptance": [
+        "each result records tool name, chars, estimated tokens, session origin and whether it was pruned"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-24-02",
+      "text": "Pruning is registered on tool/result and scoped to subagents",
+      "status": "uncovered",
+      "acceptance": [
+        "a main-agent session's results are byte-identical with pruning mounted; a subagent's oversized result is reduced"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-24-03",
+      "text": "Reduction follows the matrix",
+      "status": "uncovered",
+      "acceptance": [
+        "dedupe first, then match extraction, then structural summary, naming the spill path in the replacement"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-24-04",
+      "text": "The three-arm measurement decides whether the cap ships",
+      "status": "uncovered",
+      "acceptance": [
+        "arm table with prompt per turn, reuse ratio, tail growth, wall time and gate results, plus a written decision"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "no routing state changes: this run changes what text a subagent's tool result carries, not when a route is taken"
+  },
+  "decisions": [
+    {
+      "id": "DEC-24-01",
+      "decision": "Prune in our own plugin on tool/result, subagents only, at 20000/10000/4000 chars, with the shipped pruner as the floor for comparison.",
+      "rationale": "Erik, 2026-11-29: subagent-only scope is not expressible with the global shipped pruner, and the matrix needs our own handler. The hook is proven to exist.",
+      "alternatives": [
+        "configure the shipped pruner globally",
+        "fork it",
+        "tail-only truncation"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-11-29"
+    }
+  ],
+  "analysis": [
+    "docs/CONTEXT-BUDGET.md: four parallel subagents on 2026-11-29 carried prompts of 102,869/109,596/123,732/131,606 tokens with exactly 33,185 shared; the tail is accumulated tool output.",
+    "The shipped pruner is mounted globally and acts only under compaction pressure; its defaults are 8192/4096/1024 chars."
+  ],
+  "evidence": [],
+  "reviews": [],
+  "followUps": [],
+  "notes": [
+    "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
+  ],
+  "nextAction": "S2A — build the per-result instrument and record a baseline arm",
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
+    "card": "U41-0"
+  }
+}
