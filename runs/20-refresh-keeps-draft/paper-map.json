@@ -127,5 +127,8 @@
       "label": "R8 agent rows reconciled"
     }
   ],
-  "note": "RT1 only: the identity strip, the R1 identity & summary cards, and the R1 stage checklist. The Links row is left as template prose because run.json links is an object and none of the paper-sync renderers formats it; it is not a mirrored node. Stage ticks follow paper-sync's rule (only a done stage gets a tick), so S7 (in_progress) is unticked."
+  "note": "RT1 only: the identity strip, the R1 identity & summary cards, and the R1 stage checklist. The Links row is left as template prose because run.json links is an object and none of the paper-sync renderers formats it; it is not a mirrored node. Stage ticks follow paper-sync's rule (only a done stage gets a tick), so S7 (in_progress) is unticked.",
+  "waivedStages": {
+    "S2B": "the RT1 template has a single S2 card row mapped to S2A, so S2B has no node of its own; its plan is recorded in run.json and summarised on S2A"
+  }
 }

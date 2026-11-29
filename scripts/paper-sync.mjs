@@ -63,6 +63,55 @@ export const compare = (doc, map, snapshot) => {
   return problems
 }
 
+// --- coverage: the map is the contract, and filled values must be records ---
+// Every stage in run.json.stages must have at least one mapped Paper node (the stage
+// checklist row), and no mapped node may still hold template boilerplate unless its map
+// entry carries a waiver reason. check fails otherwise, so an incomplete mirror or an
+// unfilled page is a gate failure rather than a silent pass.
+const PLACEHOLDER_PATTERNS = [
+  /^(?:—|–|-|n\/a|none|tbd|todo|\?+|)$/i,
+  /^NN — NN-slug$/,
+  /^T-###$/,
+  /^(?:run NN-slug|task T-###|owner|reviewer|template feature\/bug\/spike\/setup|started|updated) —$/,
+  /^Backlog \/ In progress \/ Review \/ Done$/,
+  /^Copy this page for every run/
+]
+
+export const isPlaceholder = (value) =>
+  value === null || value === undefined || PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(String(value).trim()))
+
+/** Coverage problems: the map does not account for every stage, or a page is unfilled. */
+export const coverageProblems = (doc, map, snapshot) => {
+  const problems = []
+  const stages = Object.keys(doc.stages ?? {})
+  const covered = new Set(map.nodes.filter((entry) => entry.kind === "stage").map((entry) => entry.stage))
+  const waivedStages = map.waivedStages ?? {}
+  for (const stage of stages) {
+    if (covered.has(stage)) continue
+    const reason = waivedStages[stage]
+    if (typeof reason === "string" && reason.trim().length >= 8) continue
+    if (reason !== undefined) {
+      problems.push({ node: stage, kind: "waiver-without-reason", expected: "a reason of at least 8 characters", actual: reason })
+      continue
+    }
+    problems.push({ node: stage, kind: "stage-unmapped", expected: "a mapped stage row for " + stage + ", or waivedStages." + stage, actual: null })
+  }
+  for (const entry of map.nodes) {
+    if (entry.waived !== undefined) {
+      if (typeof entry.waived !== "string" || entry.waived.trim().length < 8) {
+        problems.push({ node: entry.node, kind: "waiver-without-reason", expected: "a reason of at least 8 characters", actual: entry.waived })
+      }
+      continue
+    }
+    const value = snapshot[entry.node]
+    if (value === undefined) continue
+    if (isPlaceholder(value)) {
+      problems.push({ node: entry.node, kind: "placeholder", expected: "a filled value, or a waiver reason on the map entry", actual: value })
+    }
+  }
+  return problems
+}
+
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"))
 
 const main = () => {
@@ -84,7 +133,8 @@ const main = () => {
       console.error("missing " + snapshotPath + " — read the mapped nodes from Paper and save them first")
       process.exit(2)
     }
-    const problems = compare(doc, map, readJson(snapshotPath))
+    const snapshot = readJson(snapshotPath)
+            const problems = compare(doc, map, snapshot).concat(coverageProblems(doc, map, snapshot))
     if (problems.length === 0) {
       console.log("paper matches run.json (" + map.nodes.length + " nodes)")
       return
