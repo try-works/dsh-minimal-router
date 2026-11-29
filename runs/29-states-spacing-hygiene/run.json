@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T21:35:56.266Z",
+  "updated": "2026-11-29T21:45:30.569Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -244,6 +244,11 @@
           "id": "S5-1",
           "text": "Summary and decisions DEC-29-01..08 incl. the scope cut, frame invariance and the scope-creep guard",
           "status": "done"
+        },
+        {
+          "id": "S5-2",
+          "text": "SCOPE CUT with reason (approver: Erik at approval): R-29-01's 'all five tabs captured' is unmet for Models-empty (unreachable while the remote catalog lists models - classifyEvidence returns partial) and Engine states (not captured). The shared component covers both; that is an argument, not evidence. Carried as F-29-05.",
+          "status": "done"
         }
       ]
     },
@@ -316,6 +321,11 @@
       "id": "DEC-29-07",
       "decision": "Routing and Activity's richer inline empty copy is ported into EMPTY_COPY (or the equivalent shared copy map) before their special-case blocks are deleted, so removing RouterPage.ts:281 loses no tab-specific wording.",
       "rationale": "DEC-29-02 removes the special-case; deleting the blocks without porting their copy would silently degrade two tabs' empty states to a generic sentence - the same class of regression as Run 26's field-less error."
+    },
+    {
+      "id": "DEC-29-08",
+      "decision": "The dropped empty-state metadata line is restored: EvidenceStatus gains an optional hint slot and View.empty carries the payload summary (Routing 'policy rN · 5 gates · ledger N rows', Activity 'last 24h · N rows · policy rN').",
+      "rationale": "The static EMPTY_COPY map cannot hold a dynamic line, and View.empty dropped the payload. Losing it would make the empty state tell you less than the block it replaced - the same regression class as a generic error sentence. 'ledger 0 rows' distinguishes 'nothing routed yet' from 'the ledger is not being read'."
     }
   ],
   "analysis": [
@@ -472,23 +482,21 @@
       {
         "id": "F-29-V5",
         "closure": "resolved by the lead's record reconcile at 1525326 (S3/S4/S5 done, evidence E-29-06/07, paperSync 8 nodes)."
-      }
-    ],
-    "findings": [
+      },
       {
         "id": "F-29-V6",
-        "severity": "low",
-        "summary": "Audit summary row prefixes the gate's fixed 52px with 'min-height': .router-gate is height:52 (renders 53) at >760, min-height 44 only at <=760. Suggest 'min-height 44/44 · height 52'."
+        "closure": "fixed at 1940df4: the audit reads 'min-height 44/44 · height 52 — rendered heights vary', matching the reviewer's correction (the gate is height:52 at >760 and min-height:44 below it)."
       }
-    ]
+    ],
+    "findings": []
   },
   "reviews": [
     {
-      "reviewer": "pending — rev29 running",
+      "reviewer": "rev29",
       "scope": "code + states + harness + record",
-      "verdict": "pending",
+      "verdict": "approve",
       "date": "2026-11-30",
-      "commit": "df7da40"
+      "commit": "bda07e6"
     }
   ],
   "reviewRegister": [
@@ -522,6 +530,23 @@
       "repairs": [
         "F-29-V1..V5 closed; sweep proven non-trivial by an instrumented run; the retryable:false test is mutation-proven"
       ]
+    },
+    {
+      "id": "REV-29-03",
+      "reviewer": "rev29",
+      "role": "reviewer",
+      "verdict": "approve",
+      "commit": "bda07e6",
+      "findings": [
+        "DEC-29-08 was implemented and tested but missing from decisions[]",
+        "followUps[] skipped F-29-03/F-29-04",
+        "F-29-V6 was fixed but still listed open and absent from closedFindings",
+        "the Reload DSH action is a page reload, not a host reconcile - the label overpromises",
+        "R-29-01's partial status lacked an explicit S5 scope cut with reason and approver"
+      ],
+      "repairs": [
+        "all five recorded here; the Reload label change is assigned to the implementer as F-29-07"
+      ]
     }
   ],
   "stageAudits": [],
@@ -545,10 +570,25 @@
       "id": "F-29-06",
       "severity": "low",
       "text": "verify-ui records the first DevTools session rather than the instance's own session id, so its devtools.sessionId can be stale."
+    },
+    {
+      "id": "F-29-03",
+      "severity": "low",
+      "text": "EvidenceStatus has no generic hint slot beyond the empty-state case; if a later run needs hint text elsewhere, generalise the prop rather than adding a second one."
+    },
+    {
+      "id": "F-29-04",
+      "severity": "low",
+      "text": "Two Scene tests were deleted with the inline empty blocks ('routing shows a defined empty state', 'activity shows a defined empty state'); the shared-status tests plus the source guard replace them. The net suite count (389) reflects that deletion."
+    },
+    {
+      "id": "F-29-07",
+      "severity": "low",
+      "text": "The 'Reload DSH' action is a page reload (location.reload()), not a host reconcile: against a host-side schema skew a reload loops. Label and copy must say 'Reload page' and mention restarting the host if the mismatch persists; a real reconcile signal belongs with Run 30's handshake."
     }
   ],
   "notes": [],
-  "nextAction": "S7 — independent review, then Erik's approval",
+  "nextAction": "S7 — Reload label fix, then awaiting Erik's approval",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"
@@ -637,5 +677,6 @@
         "loading -> error added for an !ok overview read, error -> loading on Retry"
       ]
     }
-  ]
+  ],
+  "reviewer": "rev29 — APPROVE 2026-11-30"
 }
