@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T21:47:04.082Z",
+  "updated": "2026-11-29T21:53:41.997Z",
   "goal": "A stale host serving a fresh client is detected and reported instead of showing a generic decode failure: the plugin exposes a build id, the client compares it, and verify-ui fails on a mismatch.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -52,7 +52,64 @@
       ],
       "reviews": [
         "pending"
-      ]
+      ],
+      "plan": {
+        "architecture": "none",
+        "ui": "none",
+        "stack": {
+          "effect": [
+            "Schema.Struct",
+            "Schema.optional",
+            "Schema.String"
+          ]
+        },
+        "tdd": [
+          {
+            "test": "computeBuildId is deterministic for identical bytes",
+            "file": "scripts/build-id.test.mjs",
+            "failsToday": "scripts/build-id.mjs does not exist, so the import fails",
+            "green": "add computeBuildId(files) with the canonical serialization",
+            "refactor": "export BUILD_ID_FILES + serializeFile as named exports"
+          },
+          {
+            "test": "computeBuildId changes when any listed file changes by one byte",
+            "file": "scripts/build-id.test.mjs",
+            "failsToday": "no module",
+            "green": "same computeBuildId (content-hash, never mtime)",
+            "refactor": "none"
+          },
+          {
+            "test": "the canonical BUILD_ID_FILES list is exactly the 9 lib and 6 domain sources, in order, and excludes build-id.js and all test files",
+            "file": "scripts/build-id.test.mjs",
+            "failsToday": "no list",
+            "green": "define BUILD_ID_FILES",
+            "refactor": "none"
+          },
+          {
+            "test": "the committed lib/build-id.js equals recomputing over the current bytes (freshness guard)",
+            "file": "scripts/build-id.test.mjs",
+            "failsToday": "no artifact and no compute",
+            "green": "scripts/build-id.mjs writes the artifact",
+            "refactor": "invoke from build-client.mjs so host artifact and client stamp stay in one run"
+          },
+          {
+            "test": "health includes buildId when the adapter is given one and omits it otherwise",
+            "file": "packages/plugin/lib/evidence.test.js",
+            "failsToday": "health() (evidence.js:591-614) returns no buildId field",
+            "green": "createEvidenceAdapter({buildId}) + conditional buildId field in health()",
+            "refactor": "none"
+          },
+          {
+            "test": "HealthSchema accepts a string buildId, omits it when absent, and rejects a non-string buildId",
+            "file": "packages/domain/src/evidence.test.ts",
+            "failsToday": "HealthSchema (evidence.ts:404-417) has no buildId key",
+            "green": "buildId: Schema.optional(Schema.String)",
+            "refactor": "none"
+          }
+        ],
+        "guardVsLive": "guard (offline, deterministic): derivation determinism + byte-change sensitivity + canonical list + freshness + optionality. live: the real host reporting buildId over real HTTP (verify-ui host-vs-client block).",
+        "verification": "pnpm test (build-id + evidence suites) + verify-ui shows the real host buildId."
+      }
     },
     {
       "id": "R-30-02",
@@ -71,7 +128,63 @@
       ],
       "reviews": [
         "pending"
-      ]
+      ],
+      "plan": {
+        "architecture": "none",
+        "ui": "changed — persistent non-dismissible mismatch banner in the React shell (RouterPage.ts); Overview chip suppression + policy-write copy in the Effect UI Overview page",
+        "stack": {
+          "effectUi": [
+            "Overview",
+            "SavePolicy",
+            "saveResult"
+          ],
+          "uiSdk": [
+            "ui-select chip"
+          ],
+          "other": [
+            "react useEffect (shell banner)"
+          ]
+        },
+        "tdd": [
+          {
+            "test": "compareBuildIds returns match when equal, mismatch when different, and unknown when either id is absent",
+            "file": "packages/plugin/client/evidence-client.test.ts",
+            "failsToday": "no compareBuildIds export",
+            "green": "implement compareBuildIds (3-branch discriminated union)",
+            "refactor": "none"
+          },
+          {
+            "test": "buildMismatchCopy names both ids and the direction-agnostic remedy 'reload, then restart DSH'",
+            "file": "packages/plugin/client/evidence-client.test.ts",
+            "failsToday": "no copy helper",
+            "green": "implement buildMismatchCopy(hostId, clientId)",
+            "refactor": "none"
+          },
+          {
+            "test": "the mismatch banner renders when host and client ids differ",
+            "file": "packages/plugin/client/build-mismatch.test.ts",
+            "failsToday": "no banner and no mount-side health fetch",
+            "green": "RouterPage mount effect calls fetchHealth, compares, renders a persistent banner (happy-dom, stubbed fetch)",
+            "refactor": "extract BuildMismatchBanner"
+          },
+          {
+            "test": "the banner does not render when ids match or when health has no buildId",
+            "file": "packages/plugin/client/build-mismatch.test.ts",
+            "failsToday": "no banner",
+            "green": "the same effect's fail-open branches (match/unknown -> no banner)",
+            "refactor": "none"
+          },
+          {
+            "test": "the built client bundle carries the stamped client build id equal to lib/build-id.js",
+            "file": "scripts/bundle-literal.test.mjs",
+            "failsToday": "no --define stamping",
+            "green": "build-client.mjs --define:__ROUTER_BUILD_ID__",
+            "refactor": "none"
+          }
+        ],
+        "guardVsLive": "guard (offline): compare branches + copy + banner render (happy-dom) + stamped-id-in-bundle. live: the real host/client pair shows no banner on a match; the forced-mismatch override shows the banner + console.warn.",
+        "verification": "verify-ui forced-mismatch renders the banner + console.warn; the chip does not read 'no model selected'; a policy write surfaces 'restart DSH'."
+      }
     },
     {
       "id": "R-30-03",
@@ -90,7 +203,34 @@
       ],
       "reviews": [
         "pending"
-      ]
+      ],
+      "plan": {
+        "architecture": "none",
+        "ui": "none (verify-ui tooling only)",
+        "stack": {
+          "other": [
+            "scripts/verify-ui.mjs (plain node script: child_process + CDP over WebSocket); no Effect primitive"
+          ]
+        },
+        "tdd": [
+          {
+            "test": "verify-ui reports host buildId == served client id and fails on mismatch",
+            "file": "scripts/verify-ui.mjs (harness assertion)",
+            "failsToday": "no host-vs-client block (only the client-only bundle identity at :246-267)",
+            "green": "add the host-vs-client block + fail rule + build-identity.json fields",
+            "refactor": "relabel the existing block 'client bundle identity' (client-only)"
+          },
+          {
+            "test": "verify-ui forced-mismatch mode renders the banner through the real route (no CDP rewrite)",
+            "file": "scripts/verify-ui.mjs (harness assertion)",
+            "failsToday": "no override and no second-instance mode",
+            "green": "DSH_ROUTER_FORCE_BUILD_ID host override + --force-build-id mode asserting the banner renders",
+            "refactor": "none"
+          }
+        ],
+        "guardVsLive": "guard: R-30-02's banner tests carry the render path; the forced mismatch is a LIVE route (real host + real client), never a browser rewrite of /api/router/health.",
+        "verification": "node scripts/verify-ui.mjs --run ... (match) + --force-build-id (mismatch); confirm no Fetch.fulfillRequest of /api/router/health in the mismatch path."
+      }
     }
   ],
   "stages": {
@@ -115,12 +255,37 @@
       ]
     },
     "S2B": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
           "text": "TDD plan against DEC-30-01..05",
-          "status": "in_progress"
+          "status": "done"
+        },
+        {
+          "id": "S2B-2",
+          "text": "Build-id design: hashed file list, build-time stamp, client stamp, compare, fallback, generated artifact",
+          "status": "done"
+        },
+        {
+          "id": "S2B-3",
+          "text": "Red-first TDD per R-30-01..03 (named tests + guard-vs-live split)",
+          "status": "done"
+        },
+        {
+          "id": "S2B-4",
+          "text": "Fail-open contract + Overview/policy-write copy locations (DEC-30-04)",
+          "status": "done"
+        },
+        {
+          "id": "S2B-5",
+          "text": "verify-ui host-vs-client block + DSH_ROUTER_FORCE_BUILD_ID override (DEC-30-03/05)",
+          "status": "done"
+        },
+        {
+          "id": "S2B-6",
+          "text": "Phased commit order + unworkable-flags review (DEC-30-01 domain-at-boot)",
+          "status": "done"
         }
       ]
     },
@@ -202,7 +367,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S2B — TDD plan against DEC-30-01..05",
+  "nextAction": "S3 — implement P0 red tests, then P1 build-id derivation",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-15-0",
     "card": "W8V-0"
@@ -214,5 +379,95 @@
     "status": "pending",
     "nodes": 0
   },
-  "closeout": null
+  "closeout": null,
+  "s2b": {
+    "status": "done",
+    "summary": "One sha256 build id, computed at BUILD time over 15 fixed files (9 plugin lib + 6 domain contract sources), emitted to a generated+committed packages/plugin/lib/build-id.js, stamped into the client bundle via esbuild --define, reported by the host in health.buildId (optional) and compared on mount. Mismatch -> persistent direction-agnostic banner + console.warn; fail-open otherwise. verify-ui compares the real host id against the real served-client id and fails on mismatch; a test-only DSH_ROUTER_FORCE_BUILD_ID host override exercises the mismatch through the real route.",
+    "buildIdDesign": {
+      "filesHashed": [
+        "packages/plugin/lib/index.js",
+        "packages/plugin/lib/host.js",
+        "packages/plugin/lib/evidence.js",
+        "packages/plugin/lib/routing.js",
+        "packages/plugin/lib/route-application.js",
+        "packages/plugin/lib/backend.js",
+        "packages/plugin/lib/engine-adapter.js",
+        "packages/plugin/lib/capability-sync.js",
+        "packages/plugin/lib/telemetry.js",
+        "packages/domain/src/policy.ts",
+        "packages/domain/src/policy-rules.ts",
+        "packages/domain/src/routing.ts",
+        "packages/domain/src/ledger.ts",
+        "packages/domain/src/evidence.ts",
+        "packages/domain/src/Policy.aggregate.ts"
+      ],
+      "when": "BUILD time, not host boot. The domain sources are not shipped to the host (packages/plugin/package.json files = [\"lib\",\"client/index.js\",...]), so a boot-time host hash cannot see them. One id is computed in the checkout where both file sets exist, satisfying DEC-30-01's lib+domain requirement.",
+      "artifact": "packages/plugin/lib/build-id.js — GENERATED by scripts/build-id.mjs (invoked from build-client.mjs) AND COMMITTED (like client/index.js) so a fresh checkout boots the host with a correct id; shipped via the 'lib' files entry.",
+      "serialization": "sha256 over the fixed ordered list, each file serialized as relPath + '\\u0000' + byteLength + '\\u0000' + utf8 bytes (mtime-independent, order-stable).",
+      "clientGetsOwnId": "build-client.mjs passes esbuild --define:__ROUTER_BUILD_ID__=<id>; packages/plugin/client/build-id.ts declares `declare const __ROUTER_BUILD_ID__: string | undefined` and exports clientBuildId = __ROUTER_BUILD_ID__ ?? ''.",
+      "comparison": "RouterPage.ts mount effect calls fetchHealth once; compareBuildIds(clientBuildId, health.buildId) returns match | mismatch | unknown.",
+      "fallback": "either id absent OR fetchHealth fails -> 'unknown' -> no banner, no console.warn (fail-open).",
+      "envOverride": "DSH_ROUTER_FORCE_BUILD_ID (test-only, default off/unset) makes the host report a forced id through the real /api/router/health route."
+    },
+    "failOpenContract": {
+      "noBuildId": "HealthSchema.buildId is Schema.optional (packages/domain/src/evidence.ts). A pre-handshake host decodes cleanly and compareBuildIds returns 'unknown' — no banner, nothing blocks (DEC-30-02).",
+      "fetchFails": "fetchHealth (packages/plugin/client/evidence-client.ts) returns {ok:false}; the mount effect short-circuits to 'unknown' — no banner; the existing offline/error states own the failure.",
+      "differButWorks": "both ids present and unequal -> persistent non-dismissible banner + console.warn naming both ids and the direction-agnostic remedy 'Reload the page; if the mismatch persists, restart DSH'; the chip does not show the 'no model selected' danger and a policy-write failure says 'restart DSH'; everything else keeps working (never blocks)."
+    },
+    "overviewPolicyWrite": {
+      "chip": "Overview.ts:813-835 `needsChoice = model.policy.mainModel === null` is the REAL no-model case (R-23-02/R-23-05) and is NOT changed. The shell passes buildMismatch into mountRouter/Overview (the {overview, models, policyError} triple becomes {overview, models, policyError, buildMismatch}); the chip suppresses the danger 'no model selected' ONLY when buildMismatch is true, because the null is then a decode artifact of the skew, not a choice-required state.",
+      "policyWriteCopy": "Overview.ts saveResult (268-288) + PolicySaveFailed mapping (500-518). A stale host returns {\"ok\":false,\"error\":{\"message\":\"invalid policy value\"}} (index.js:774-776); when buildMismatch is active the saveError becomes 'Host build differs from client build — restart DSH' instead of the bare message. The bare 'invalid policy value' for a genuine invalid value against a MATCHING host is unchanged.",
+      "bannerCopy": "RouterPage.ts: persistent non-dismissible banner + console.warn; direction-agnostic copy names both ids."
+    },
+    "verifyUi": {
+      "relabel": "the existing build-identity block (scripts/verify-ui.mjs:246-267) is relabelled 'client bundle identity' (client-only) and kept.",
+      "hostVsClient": "a new block reads the committed packages/plugin/lib/build-id.js, fetches the live /api/router/health buildId, extracts the served client's stamped id, asserts equality, prints both, and writes build-identity.json with hostBuildId/clientBuildId/result.",
+      "failRule": "missing health.buildId -> fail; hostId !== clientId -> fail; equal -> pass (R-30-03).",
+      "forcedMismatch": "a --force-build-id mode boots a second instance with DSH_ROUTER_FORCE_BUILD_ID set to a differing value and asserts the banner renders through the real route — no CDP Fetch.fulfillRequest rewrite of /api/router/health (DEC-30-03/05)."
+    },
+    "phases": [
+      {
+        "phase": "P0 red",
+        "risk": "low",
+        "commit": "add failing tests only",
+        "desc": "scripts/build-id.test.mjs, extend packages/plugin/lib/evidence.test.js + packages/domain/src/evidence.test.ts + packages/plugin/client/evidence-client.test.ts + scripts/bundle-literal.test.mjs, add packages/plugin/client/build-mismatch.test.ts. Nothing green; suite red."
+      },
+      {
+        "phase": "P1 build-id derivation",
+        "risk": "moderate",
+        "commit": "build-id derivation",
+        "desc": "scripts/build-id.mjs (compute + canonical list) writes packages/plugin/lib/build-id.js; build-client.mjs adds --define. Green: build-id.test.mjs + bundle-literal.test.mjs."
+      },
+      {
+        "phase": "P2 host exposes id",
+        "risk": "moderate",
+        "commit": "host buildId",
+        "desc": "evidence.js health() gains buildId via createEvidenceAdapter({buildId}); index.js imports lib/build-id.js, applies DSH_ROUTER_FORCE_BUILD_ID override, passes buildId; HealthSchema adds Schema.optional(Schema.String). Green: evidence tests."
+      },
+      {
+        "phase": "P3 client compares + banner",
+        "risk": "moderate",
+        "commit": "client handshake + banner",
+        "desc": "client/build-id.ts (constant/compare/copy); RouterPage.ts mount effect + banner + console.warn + buildMismatch threading; Overview chip suppression + policy-write copy. Green: evidence-client + build-mismatch tests."
+      },
+      {
+        "phase": "P4 verify-ui + harness",
+        "risk": "moderate",
+        "commit": "verify-ui",
+        "desc": "verify-ui.mjs host-vs-client block + relabel client-only identity + --force-build-id mode (DSH_ROUTER_FORCE_BUILD_ID)."
+      },
+      {
+        "phase": "P5 docs + closeout",
+        "risk": "low",
+        "commit": "docs",
+        "desc": "docs, run.json R0/R6b, paper-sync, closeout."
+      }
+    ],
+    "flags": [
+      "DEC-30-01 'hash domain sources at boot' is impossible as literally stated: packages/domain/src/*.ts are not shipped to the host (packages/plugin/package.json files excludes them), so a boot-time host hash cannot see them. Resolution (not a rejection): compute ONE buildId at BUILD time over lib+domain, emit to lib/build-id.js (shipped via lib) and stamp the client. The host reads; it does not hash at boot. The analysis's 'hash lib at boot' is superseded for the domain half.",
+      "DEC-30-01 noise: hashing domain .ts bytes means a comment-only edit inside a domain .ts bumps the id and, on any host/client skew, shows a benign, fail-open, direction-agnostic banner. Acceptable — domain code is exactly the Run 26 surface; there are no .md docs under packages/domain/src, so a 'docs-only domain edit' does NOT bump the id. Do NOT add comment-stripping or expand the list to .md files.",
+      "Generated+committed lib/build-id.js has the same regeneration/merge-conflict cadence the repo already accepts for client/index.js; the freshness test forces rebuild+commit after any lib/domain edit.",
+      "DEC-30-02/03/04/05 are workable. DEC-30-03 needs verify-ui to boot a second instance for the forced mismatch (extra tooling, not unworkable). DEC-30-04 threads buildMismatch from the React shell into the Effect UI Overview (a prop + signatureOf change across the boundary)."
+    ]
+  }
 }
