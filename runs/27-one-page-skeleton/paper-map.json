@@ -1,0 +1,57 @@
+{
+  "run": "27-one-page-skeleton",
+  "board": "UP7-0",
+  "nodes": [
+    {
+      "node": "UTV-0",
+      "kind": "stage",
+      "stage": "S1",
+      "label": "S1 Requirement"
+    },
+    {
+      "node": "UTU-0",
+      "kind": "stage",
+      "stage": "S2A",
+      "label": "S2 Analysis & impact"
+    },
+    {
+      "node": "UTT-0",
+      "kind": "stage",
+      "stage": "S3",
+      "label": "S3 Implementation"
+    },
+    {
+      "node": "UTS-0",
+      "kind": "stage",
+      "stage": "S4",
+      "label": "S4 Evidence & sync"
+    },
+    {
+      "node": "UTR-0",
+      "kind": "stage",
+      "stage": "S5",
+      "label": "S5 Summary & decisions"
+    },
+    {
+      "node": "UTQ-0",
+      "kind": "stage",
+      "stage": "S6",
+      "label": "S6 Verification"
+    },
+    {
+      "node": "UTP-0",
+      "kind": "stage",
+      "stage": "S7",
+      "label": "S7 Review & closeout"
+    },
+    {
+      "node": "UTO-0",
+      "kind": "flag",
+      "from": "agentsReconciled",
+      "label": "R8 agent rows reconciled"
+    }
+  ],
+  "waivedStages": {
+    "S2B": "the RT1 template has a single S2 card row mapped to S2A, so S2B has no node of its own"
+  }
+}
