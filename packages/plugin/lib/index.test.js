@@ -76,7 +76,7 @@ const applyPlugin = (ctx, options = {}) =>
     ...options
   })
 
-test("host plugin: registers three tools and the five route-application hooks", () => {
+test("host plugin: registers three tools and the six host hooks", () => {
   const { ctx, tools, hooks } = createContext()
   applyPlugin(ctx)
 
@@ -93,7 +93,8 @@ test("host plugin: registers three tools and the five route-application hooks", 
       "session/event",
       "session/disposed",
       "agent/inbox/claimed",
-      "agent/pre-step"
+      "agent/pre-step",
+      "tools/post-execute"
     ]
   )
 })
@@ -249,3 +250,59 @@ test("host plugin: config.policy.mainModel is dropped, not seeded", async () => 
   assert.equal(stale.length, 1)
 })
 
+test("host plugin: tools/post-execute prunes a subagent result and writes an audit row", async () => {
+  const { ctx, hooks } = createContext()
+  const collected = []
+  applyPlugin(ctx, {
+    prune: { mode: "headTail" },
+    toolResultsWriter: (row) => collected.push(row)
+  })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  assert.ok(hook, "registers the tools/post-execute hook")
+
+  const exec = {
+    name: "read",
+    callId: "call-1",
+    agent: { session: { id: "session-child-1", header: { origin: "subagent" } } }
+  }
+  const result = { content: [{ type: "text", text: "x".repeat(30000) }] }
+  const decision = await hook.handler(exec, result, async () => ({ kind: "accept" }))
+
+  assert.equal(decision.kind, "accept")
+  const pruned = decision.content.find((block) => block.type === "text")
+  assert.ok(pruned, "returns a text block")
+  assert.ok(pruned.text.length < 30000, "shrinks the text")
+  assert.ok(pruned.text.startsWith("x".repeat(10000)), "keeps the head")
+
+  assert.equal(collected.length, 1, "writes exactly one audit row")
+  const row = collected[0]
+  assert.equal(row.tool, "read")
+  assert.equal(row.sessionId, "session-child-1")
+  assert.equal(row.subagent, true)
+  assert.equal(row.mode, "headTail")
+  assert.ok(row.charsAfter < row.charsBefore)
+})
+
+test("host plugin: tools/post-execute leaves a main-session result untouched", async () => {
+  const { ctx, hooks } = createContext()
+  const collected = []
+  applyPlugin(ctx, {
+    prune: { mode: "headTail" },
+    toolResultsWriter: (row) => collected.push(row)
+  })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const exec = {
+    name: "read",
+    callId: "call-2",
+    agent: { session: { id: "session-main-1", header: {} } }
+  }
+  const original = [{ type: "text", text: "y".repeat(30000) }]
+  const decision = await hook.handler(exec, { content: original }, async () => ({ kind: "accept" }))
+
+  assert.equal(decision.kind, "accept")
+  assert.equal(decision.content, undefined, "does not replace the content")
+  assert.equal(collected.length, 1, "still records an audit row")
+  assert.equal(collected[0].mode, "skipped")
+})

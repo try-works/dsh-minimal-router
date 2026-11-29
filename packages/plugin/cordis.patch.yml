@@ -5,3 +5,9 @@
         localSelectionProvider: engine
         policy:
           floorTps: 30
+        # Run 24 (DEC-24-03/04): tool-result pruning, OFF until the cap is approved.
+        prune:
+          mode: off
+          maxChars: 20000
+          headChars: 10000
+          tailChars: 4000
