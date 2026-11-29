@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-29T23:26:39.109Z",
+  "updated": "2026-11-29T23:31:28.354Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -226,18 +226,24 @@
       ]
     },
     "S2A": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "Prefill scaling, the cache law and position-insensitive retrieval measured on Inkling; plugin arms B/C and the per-tool instrumentation still open",
-          "status": "in_progress"
+          "text": "Measurement done: prefill scaling, cache law, reduction fidelity (head/tail loses identifiers, summarise keeps them)",
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "TDD plan for the bundled pruner: hook discovery, modes, subagent gating, fail-open, audit rows",
+          "status": "in_progress"
+        }
+      ]
     },
     "S3": {
       "status": "pending",
@@ -349,6 +355,21 @@
         "tools.call must validate arguments against the resolved schema and return a structured error the model can correct, because the protocol's own validation is gone for gateway-routed tools.",
         "Feasibility is unverified and is the first spike: whether a plugin can replace or filter the declared tool list for a subagent, and whether the gateway can invoke a tool that is not declared in the request."
       ]
+    },
+    {
+      "id": "DEC-24-07",
+      "decision": "The tool-result pruner ships INSIDE the dsh-local-router plugin (a lib module wired in index.js), not as a separate cordis plugin.",
+      "rationale": "Erik's instruction: bundle it with the main plugin. One plugin also means one config surface and one lifecycle, and the pruner needs the same session/subagent context the host already tracks."
+    },
+    {
+      "id": "DEC-24-08",
+      "decision": "Mode order for large results follows the measurement: reference (no copy) then summarise (identifier-preserving instruction) then headTail (prose only). headTail stays available because it is the cheapest and is correct when the head and tail are the informative parts.",
+      "rationale": "Run 24 evidence: over a 382k-char payload with 12 evenly spaced identifiers, head/tail at 20k+4k chars kept 0 of 12 while summarise kept 12 of 12 and extraction from the summary returned 12/12 at 423 prompt tokens (229x reduction). Defaulting to head/tail would silently drop facts."
+    },
+    {
+      "id": "DEC-24-09",
+      "decision": "The pruner records an audit row per tool result: tool name, chars before, chars after, the mode applied, and whether the session was a subagent. Rows append to a JSONL file under the plugin data dir.",
+      "rationale": "docs/CONTEXT-BUDGET.md names the tokens-per-tool-result instrumentation as the first slice of T-029, because no cap ships on intuition. Chars are what the pruner actually controls; the audit lets a later turn correlate size with gate failures."
     }
   ],
   "analysis": [
@@ -388,7 +409,8 @@
     "HEAD/TAIL STILL LOSES EVERYTHING: 6,150 prompt tokens -> 262 completion, finish=stop, answer NONE, 0 of 12. Uncapping did not rescue the arm - the identifiers were simply not in the kept text (24,026 of 382,497 chars, all keys in the trimmed middle).",
     "DIRECT READ AT ~97k EXCEEDS THE MEASUREMENT WINDOW: even uncapped, the full-payload arm ran 300 s (my own safety abort) with no usage returned, so I cannot say whether it would have finished. What is measured is prefill at 96.9k = 56.97 s in the earlier arm; the remaining >4 minutes was generation/reasoning. A single-read arm at this size is not usable inside a 5-minute turn budget regardless of the cap.",
     "CACHE CONFOUND RECORDED: the summarise arm's prefill reported 880 ms for 96,916 tokens because it reused the prefix the aborted direct arm had just prefilled (deterministic payload, same seed). That is the cache law again - and a caution that arms must be run in a randomised or cache-cleared order when prefill is the metric.",
-    "CORRECTION TO E-24-02: the earlier note blamed the truncated arms on Inkling's reasoning model needing a bigger budget. The honest statement is that the caller capped the completion, which is a measurement error on my side, now fixed by passing no max_tokens. The successful arms show the model stops on its own when the question is answerable from its context."
+    "CORRECTION TO E-24-02: the earlier note blamed the truncated arms on Inkling's reasoning model needing a bigger budget. The honest statement is that the caller capped the completion, which is a measurement error on my side, now fixed by passing no max_tokens. The successful arms show the model stops on its own when the question is answerable from its context.",
+    "LEAD DECISION 2026-11-30: implementation starts as a bundled lib module with the measured mode order (DEC-24-07..09). The pruner must be subagent-only, fail-open (any error returns the original result), and must not touch results already under the first threshold."
   ],
   "evidence": [
     {
@@ -443,7 +465,7 @@
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — Erik's call on the mode order; the plugin arms still need the pruning plugin to exist",
+  "nextAction": "S2B/S3 — implement the bundled pruner with tests",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"
