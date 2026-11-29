@@ -28,3 +28,7 @@ Session `mx1rsnyg-k3` (Overview, browser, 2 entries):
 2. Mounted /Overview
 
 The editor-closed refresh produced a NEW session (the mount-key remount) with no OpenEditor/CloseEditor/RefreshedOverview messages - the page was replaced, not updated in place.
+
+## dispatch/diff cross-check (repair commit c695be6)
+
+Fresh controllable session `mx1sehj1-k1` (server 4774 --dispatch). `get_state` showed `editor: null`; `dispatch OpenEditor {key:"floorTps",value:"50"}` returned `{"outcomes":[{"_tag":"Updated","seq":3}],"applied":1,"of":1}`; `diff_state seq 3` returned `{"changes":[{"kind":"changed","path":["editor"],"before":null,"after":{"key":"floorTps","draft":"50"}}]}`. This is the live model transition the reviewer wanted, captured against the repaired bundle (grep confirms `planOverviewRefresh` is in the committed `packages/plugin/client/index.js`).
