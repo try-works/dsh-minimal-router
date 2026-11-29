@@ -4,7 +4,7 @@
   "VLR-0": "✓ S3 Implementation",
   "VLQ-0": "✓ S4 Evidence & sync",
   "VLP-0": "✓ S5 Summary & decisions",
-  "VLO-0": "☐ S6 Verification",
+  "VLO-0": "✓ S6 Verification",
   "VLN-0": "☐ S7 Review & closeout",
   "VLM-0": "☐ R8 agent rows reconciled"
 }

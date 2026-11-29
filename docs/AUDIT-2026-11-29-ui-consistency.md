@@ -30,7 +30,7 @@ for Overview/Models/Routing/Activity/Engine/settings).
 | F-22-02 | Overview and the evidence tabs are two separate styling systems | components | **high** | one shared page/section/chip component set |
 | F-22-03 | Two parallel chip implementations (5px vs 4px) | components | **high** | one <code>Chip</code> component |
 | F-22-04 | Two button styles (<code>.router-button</code> vs <code>.router-shell-action</code>) | components | medium | one <code>Button</code> component |
-| F-22-05 | Three table/row primitives (min-height 44/44/52 — rendered heights vary) | components | medium | one <code>Row</code> primitive |
+| F-22-05 | Three table/row primitives (min-height 44/44 · height 52 — rendered heights vary) | components | medium | one <code>Row</code> primitive |
 | F-22-06 | Three empty/notice/error state paths | components | medium | one <code>Notice</code> + one <code>EmptyState</code> |
 | F-22-07 | Page padding 40/44/48 (Overview) vs 32 (evidence) | layout | **high** | page padding 32 |
 | F-22-08 | Card/detail padding 16px vs canonical 18px | layout | medium | padding 18 |

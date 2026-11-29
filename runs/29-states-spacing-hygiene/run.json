@@ -3,13 +3,13 @@
   "title": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "version": 1,
   "specVersion": "1.0",
-  "status": "in_progress",
+  "status": "review",
   "task": "T-034",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T21:34:41.000Z",
+  "updated": "2026-11-29T21:35:56.266Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -26,7 +26,7 @@
       "RT6": "VS8-0",
       "RT8": "VU5-0"
     },
-    "t1Column": "in_progress",
+    "t1Column": "review",
     "t1Card": "VUW-0"
   },
   "acceptance": [
@@ -53,7 +53,7 @@
         "scene and unit tests named in the S2B plan"
       ],
       "reviews": [
-        "pending"
+        "ver29 verified round 2; empty/loading/error surfaces proven for Routing/Activity/Overview, Models empty unreachable while the remote catalog is configured, Engine states not captured"
       ],
       "plan": {
         "tdd": [
@@ -119,7 +119,7 @@
     {
       "id": "R-29-02",
       "text": "The audit's own measurements are corrected in the record",
-      "status": "partial",
+      "status": "covered",
       "acceptance": [
         "F-22-05 is corrected as a documentation change (the 44px was a min-height, not a height)",
         "F-22-08 (card padding 16 -> 18) is moved to F-29-02 with the reason recorded",
@@ -132,7 +132,7 @@
         "scene and unit tests named in the S2B plan"
       ],
       "reviews": [
-        "pending"
+        "ver29 verified round 2"
       ],
       "plan": {
         "tdd": [
@@ -248,12 +248,24 @@
       ]
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "ver29 verified twice: round 1 changes-required, round 2 verified; F-29-V1..V5 closed, F-29-V6 (wording) fixed",
+          "status": "done"
+        }
+      ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "independent reviewer, then Paper mirror and Erik approval",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "stateMachineImpact": {
@@ -470,7 +482,15 @@
       }
     ]
   },
-  "reviews": [],
+  "reviews": [
+    {
+      "reviewer": "pending — rev29 running",
+      "scope": "code + states + harness + record",
+      "verdict": "pending",
+      "date": "2026-11-30",
+      "commit": "df7da40"
+    }
+  ],
   "reviewRegister": [
     {
       "id": "REV-29-01",
@@ -488,6 +508,20 @@
       "repairs": [
         "repair round assigned: harness call syntax, F-22-05 doc correction, frame invariance, retryable:false test; lead adds a syntax gate for scripts and reconciles the record"
       ]
+    },
+    {
+      "id": "REV-29-02",
+      "reviewer": "ver29",
+      "role": "verifier",
+      "verdict": "verified",
+      "commit": "df7da40",
+      "findings": [
+        "F-29-V6 low: the audit's text called the gate's fixed 52px a min-height; corrected to 'min-height 44/44 · height 52'",
+        "observations: verify-ui's sessionId is the first session, not the instance's; Models/Engine empty captures are environment-limited"
+      ],
+      "repairs": [
+        "F-29-V1..V5 closed; sweep proven non-trivial by an instrumented run; the retryable:false test is mutation-proven"
+      ]
     }
   ],
   "stageAudits": [],
@@ -501,10 +535,20 @@
       "id": "F-29-02",
       "severity": "low",
       "text": "F-22-08: card padding is 16 where canonical says 18. Deferred because it ripples through every .router-card/.router-detail/.router-record and belongs with the spacing tokens (F-29-01)."
+    },
+    {
+      "id": "F-29-05",
+      "severity": "low",
+      "text": "Capture coverage is environment-limited: Models empty needs an empty remote catalog (unreachable in the router-test profile while the DeepSeek key lists two models) and Engine states were not captured. The shared component covers both, but neither was proven live."
+    },
+    {
+      "id": "F-29-06",
+      "severity": "low",
+      "text": "verify-ui records the first DevTools session rather than the instance's own session id, so its devtools.sessionId can be stale."
     }
   ],
   "notes": [],
-  "nextAction": "S6 verified at 1525326 (code c1a6a10): all four round-1 findings closed, record reconciled; only F-29-V6 (low, audit wording) remains. S7 review next.",
+  "nextAction": "S7 — independent review, then Erik's approval",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"
