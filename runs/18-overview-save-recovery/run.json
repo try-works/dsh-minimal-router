@@ -3,7 +3,7 @@
   "title": "Overview save recovery, honest API errors, draft validation and page lifetime",
   "version": 1,
   "specVersion": 2,
-  "status": "in_progress",
+  "status": "review",
   "task": "T-022",
   "paper": {
     "pageId": "p-T-0",
@@ -16,7 +16,7 @@
       "RT6": "QNM-0",
       "RT8": "QPJ-0"
     },
-    "t1Column": "in_progress",
+    "t1Column": "review",
     "scaffold": "Seven template boards copied from p-A-0 onto p-T-0 and moved to root_node_p-T-0; RT1 identity/summary/checklist and the S1 row filled; RT2 carries the run-start log row; RT6 (R1c) fills at S2B, RT8 (R1a) at S2A, RT3/RT4/RT5 stay template text. Ticks use '✓ ' because the ballot glyph U+2611 is missing from the template font and renders as tofu; the empty box U+2610 renders."
   },
   "goal": "Fix the four defects the DevTools audit found in the Router client: a failed save discards the draft, the API's validation reason is dropped at the boundary, drafts reach the API unvalidated, and a tab switch silently destroys the page and its editor.",
@@ -54,7 +54,7 @@
         "Overview.test.ts: PolicySaveFailed keeps the editor and its draft"
       ],
       "reviews": [
-        "pending"
+        "REV-18-01"
       ],
       "status": "covered",
       "phases": [
@@ -98,7 +98,7 @@
         "Overview.test.ts: saveResult maps error.field and error.message"
       ],
       "reviews": [
-        "pending"
+        "REV-18-01"
       ],
       "status": "covered",
       "phases": [
@@ -142,7 +142,7 @@
         "Overview.test.ts: invalid draft dispatches no SavePolicy"
       ],
       "reviews": [
-        "pending"
+        "REV-18-01"
       ],
       "status": "covered",
       "phases": [
@@ -187,7 +187,7 @@
         "live DevTools session record: one Overview session across Overview -> Models -> Overview"
       ],
       "reviews": [
-        "pending"
+        "REV-18-01"
       ],
       "status": "covered",
       "phases": [
@@ -208,7 +208,8 @@
                 ]
               },
               "verification": [
-                "RouterPage scene: editor survives a tab round-trip"
+                "packages/plugin/client/tab-mounts.test.ts",
+                "live DevTools session record (one Overview session across the round trip)"
               ]
             }
           ]
@@ -283,22 +284,22 @@
       ]
     },
     "S6": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
-          "text": "Independent verification",
-          "status": "pending"
+          "text": "run18-verifier verified on 52262 and re-verified findings A/B on 52263",
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S7-1",
-          "text": "Review + Erik approval",
-          "status": "pending"
+          "text": "run18-reviewer APPROVE at 7f2bd78; Erik approval pending",
+          "status": "in_progress"
         }
       ]
     }
@@ -330,8 +331,35 @@
       "value": "run18-verifier on port 52262, session mx13wkfu-k1: VERIFIED all four requirements; gates re-run independently (272/272, both tsc, build reproducible, paper-sync 23 nodes)"
     }
   ],
-  "reviews": [],
-  "reviewRegister": [],
+  "reviews": [
+    {
+      "id": "REV-18-01",
+      "reviewer": "run18-reviewer",
+      "scope": "code, traceability, gates",
+      "verdict": "approve",
+      "date": "2026-11-29",
+      "commit": "7f2bd78"
+    }
+  ],
+  "reviewRegister": [
+    {
+      "id": "REV-18-01",
+      "reviewer": "run18-reviewer",
+      "scope": "code, traceability, gates",
+      "verdict": "approve",
+      "commit": "7f2bd78",
+      "findings": [
+        "non-blocking: phases[0].tasks[0].verification still named a phantom RouterPage scene test (fixed in this commit)",
+        "non-blocking: acceptance item 5 says Story test while R-18-04 is covered by a planner node:test plus a live record (waiver WA-18-01 recorded)",
+        "non-blocking: mirrored validation drift risk (F-18-03)",
+        "non-blocking: Refresh drops an open editor (follow-up F-18-05)"
+      ],
+      "repairs": [
+        "phantom pointer fixed",
+        "waiver recorded"
+      ]
+    }
+  ],
   "closeout": null,
   "updated": "2026-11-29T00:31:16.929Z",
   "analysis": {
@@ -398,7 +426,7 @@
   "owner": "lead — implementation by run18-implementer",
   "reviewer": null,
   "template": "bug + UI",
-  "nextAction": "S7 independent review, then Erik approval",
+  "nextAction": "Awaiting Erik approval (reviewer APPROVE at 7f2bd78)",
   "links": "p-5-0 T1 · p-T-0 · docs/AUDIT-2026-11-29-devtools.md (2abab42) · runs/18-overview-save-recovery/run.json",
   "checkpoints": {
     "runStart": true,
@@ -498,6 +526,80 @@
       "id": "F-18-04",
       "text": "draftError returns null for unknown keys such as mainModel, so that pick is not validated client-side; the server accepts any string, so no 400 is reachable",
       "severity": "low"
+    },
+    {
+      "id": "F-18-05",
+      "text": "Refresh remounts the overview because fetchedAt changes the signature, silently dropping an open editor",
+      "severity": "low"
     }
-  ]
+  ],
+  "waivers": [
+    {
+      "id": "WA-18-01",
+      "item": "acceptance 5 - every fix is covered by a Story test",
+      "scope": "R-18-04",
+      "reason": "the workspace has no React test dependency, so the tab-lifetime rule is covered by a dependency-free planner unit test (9 cases) plus a live DevTools session record; the other three requirements carry Story tests",
+      "approver": "Erik (pending at approval)"
+    }
+  ],
+  "review": {
+    "reviewer": "run18-reviewer",
+    "verdict": "approved",
+    "userApproval": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  },
+  "stateMachineImpact": {
+    "none": false,
+    "reason": "SM4 policy write gains a client-side guard state (draft rejected before dispatch) and the UI keeps its editor open on failure; SM3 evidence/UI changes page lifetime from unmount-on-tab-switch to hide-not-unmount. Both are recorded below and must be mirrored on p-G-0 before Done.",
+    "boards": [
+      "SM3 evidence/UI",
+      "SM4 policy write"
+    ]
+  },
+  "stateMachines": [
+    {
+      "id": "SM3",
+      "boardId": "p-G-0",
+      "status": "not-updated",
+      "change": "tab activation: mount on first visit, hide on leave, remount only on a signature change; dispose only on unmount"
+    },
+    {
+      "id": "SM4",
+      "boardId": "p-G-0",
+      "status": "not-updated",
+      "change": "draft/pick validated before the command; failure keeps the editor and surfaces the server reason"
+    }
+  ],
+  "proposedStateMachineRows": [
+    {
+      "machine": "SM3 evidence and UI states",
+      "from": "hidden",
+      "to": "visible",
+      "trigger": "tab activated again",
+      "guard": "the tab's semantic signature is unchanged",
+      "sideEffect": "no fetch, no mount (page model and editor preserved)"
+    },
+    {
+      "machine": "SM3 evidence and UI states",
+      "from": "visible",
+      "to": "hidden",
+      "trigger": "another tab activated",
+      "guard": "none",
+      "sideEffect": "wrapper hidden, content not disposed"
+    },
+    {
+      "machine": "SM4 policy write",
+      "from": "draft",
+      "to": "rejected-client",
+      "trigger": "save or pick with an invalid value",
+      "guard": "floorTps is an integer 0..100; scope is one of the literals",
+      "sideEffect": "no command dispatched; the editor stays open with the reason"
+    }
+  ],
+  "stateMachineDecision": {
+    "question": "p-G-0 is Erik-owned; may the lead add the three rows above to SM3 and SM4 for this run?",
+    "status": "awaiting Erik",
+    "reason": "the run changes the evidence refresh lifecycle (SM3) and adds a pre-dispatch guard state (SM4)"
+  }
 }
