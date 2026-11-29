@@ -3,13 +3,13 @@
   "title": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "version": 1,
   "specVersion": "1.0",
-  "status": "in_progress",
+  "status": "review",
   "task": "T-032",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T17:40:41.000Z",
+  "updated": "2026-11-29T17:42:11.938Z",
   "goal": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -26,7 +26,7 @@
       "RT6": "V0A-0",
       "RT8": "V27-0"
     },
-    "t1Column": "in_progress",
+    "t1Column": "review",
     "t1Card": "V2Y-0"
   },
   "acceptance": [
@@ -38,7 +38,7 @@
     {
       "id": "R-27-01",
       "text": "One page frame used by all five tabs",
-      "status": "partial",
+      "status": "covered",
       "acceptance": [
         "a single PageFrame renders the gutter, content width, footer and rail",
         "each tab exports content, not its own layout",
@@ -53,7 +53,7 @@
         "Overview.scene.test.ts: scene: the overview mounts inside the same page frame"
       ],
       "reviews": [
-        "pending"
+        "ver27 verified (round 2)"
       ],
       "plan": [
         {
@@ -101,7 +101,7 @@
         "PageFrame.test.ts: content CSS defines no page frame, gutter, width or rail layout (red first: 'EvidenceContentCss must not hard-code the non-canonical split 760px')"
       ],
       "reviews": [
-        "pending"
+        "ver27 verified (round 2)"
       ],
       "plan": [
         {
@@ -131,7 +131,7 @@
     {
       "id": "R-27-03",
       "text": "The rail is laid out by the frame, never by a constant (F-22-17)",
-      "status": "partial",
+      "status": "covered",
       "acceptance": [
         "the rail track comes from the frame's grid (minmax(0,1fr) plus a fractional side track), with no 328/760/340/264 px literal in the source or the built bundle",
         "the split variant's ratio is the canonical 8/4 (787/393 at 1440), documented next to the frame",
@@ -148,7 +148,7 @@
         "scripts/bundle-literal.test.mjs: the built client bundle carries no fixed rail width"
       ],
       "reviews": [
-        "pending"
+        "ver27 verified (round 2)"
       ],
       "plan": [
         {
@@ -214,30 +214,48 @@
       ]
     },
     "S3": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
-          "text": "Phase 1: PageFrame + R-27-01 red/green",
-          "status": "in_progress"
+          "text": "PageFrame, CSS split and grid rail in three phases plus the footer and harness repairs",
+          "status": "done"
         }
       ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence: bundle greps, DevTools sessions, 1440/390 captures, verify-ui reports",
+          "status": "done"
+        }
+      ]
     },
     "S5": {
       "status": "pending",
       "todos": []
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "ver27 verified twice; all three round-1 findings closed at 878a744",
+          "status": "done"
+        }
+      ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "independent reviewer, then Paper mirror and Erik approval",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "stateMachineImpact": {
@@ -496,7 +514,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S6 re-verification of the two findings, then S7 review",
+  "nextAction": "S7 — independent reviewer, Paper mirror, then Erik's approval",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
     "card": "V2Y-0"
@@ -726,6 +744,11 @@
     "openFindings": [],
     "followUps": [
       "F-27-03 low (harness): scope the rail locator to the visible [data-page-frame]; Activity/Engine report rail 0 from the hidden Routing rail. Not acceptance-affecting."
+    ],
+    "by": "ver27",
+    "commits": [
+      "91618e7",
+      "878a744"
     ]
   }
 }
