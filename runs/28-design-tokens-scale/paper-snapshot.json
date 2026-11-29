@@ -1,10 +1,10 @@
 {
   "V7U-0": "✓ S1 Requirement",
   "V7T-0": "✓ S2 Analysis & impact",
-  "V7S-0": "☐ S3 Implementation",
-  "V7R-0": "☐ S4 Evidence & sync",
-  "V7Q-0": "☐ S5 Summary & decisions",
-  "V7P-0": "☐ S6 Verification",
+  "V7S-0": "✓ S3 Implementation",
+  "V7R-0": "✓ S4 Evidence & sync",
+  "V7Q-0": "✓ S5 Summary & decisions",
+  "V7P-0": "✓ S6 Verification",
   "V7O-0": "☐ S7 Review & closeout",
   "V7N-0": "☐ R8 agent rows reconciled"
 }

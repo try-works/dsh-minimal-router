@@ -3,13 +3,13 @@
   "title": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "version": 1,
   "specVersion": "1.0",
-  "status": "in_progress",
+  "status": "review",
   "task": "T-033",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-29T19:50:00.000Z",
+  "updated": "2026-11-29T19:38:25.864Z",
   "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -26,7 +26,7 @@
       "RT6": "VE9-0",
       "RT8": "VG6-0"
     },
-    "t1Column": "in_progress",
+    "t1Column": "review",
     "t1Card": "VGX-0"
   },
   "acceptance": [
@@ -38,7 +38,7 @@
     {
       "id": "R-28-01",
       "text": "One type scale with a documented minimum and a named exception list",
-      "status": "partial",
+      "status": "covered",
       "acceptance": [
         "the six canonical steps are the named scale in the token file",
         "dense-role exceptions are named with their role in the same file, not scattered",
@@ -55,7 +55,7 @@
         "tokens.test.ts: tokens.ts names the six canonical type steps"
       ],
       "reviews": [
-        "ver28 pass-with-findings (F-1 open)"
+        "ver28 verified (round 2, 4ba41e7)"
       ],
       "plan": {
         "red": [
@@ -83,7 +83,7 @@
         "pending — S2B"
       ],
       "reviews": [
-        "ver28 pass-with-findings (F-2 open)"
+        "ver28 verified (round 2, 4ba41e7)"
       ],
       "plan": {
         "red": [
@@ -98,7 +98,7 @@
     {
       "id": "R-28-03",
       "text": "One hairline and border palette",
-      "status": "partial",
+      "status": "covered",
       "acceptance": [
         "one hairline value replaces the three greys 1-2 RGB steps apart (F-22-13)",
         "the card-title role is one size across tabs (F-22-10)"
@@ -110,7 +110,7 @@
         "pending — S2B"
       ],
       "reviews": [
-        "ver28 pass-with-findings (F-3/F-4)"
+        "ver28 verified (round 2, 4ba41e7)"
       ],
       "plan": {
         "red": [
@@ -175,24 +175,48 @@
       ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "P1 hairlines, P2 radii, P3 type scale, plus the repair round across five sources",
+          "status": "done"
+        }
+      ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence: source greps, bundle checks, computed-style tables, 1440/390 captures, DevTools sessions",
+          "status": "done"
+        }
+      ]
     },
     "S5": {
       "status": "pending",
       "todos": []
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "ver28 verified twice; five findings closed at 276f62a",
+          "status": "done"
+        }
+      ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "independent reviewer, then Paper mirror and Erik approval",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "stateMachineImpact": {
@@ -362,8 +386,45 @@
       "value": "Round 2 gates at 276f62a: tsc 0/0; build-client byte-identical (sha256 e137ed607ff919a3b725bbbdcf04e310db110b09bde6bd09c746b61d86dcf7ec, 2320637 chars); pnpm test 357/357 pass 0 fail; run-state valid; paper-sync 8 nodes; verifier-run verify-ui PASS (port 52350, CDP 9414, offset 1723240); DevTools session mx28mxen-k1."
     }
   ],
-  "reviews": [],
-  "reviewRegister": [],
+  "reviews": [
+    {
+      "reviewer": "pending — rev28 running",
+      "scope": "code + tokens + guards + verification",
+      "verdict": "pending",
+      "date": "2026-11-30",
+      "commit": "4ba41e7"
+    }
+  ],
+  "reviewRegister": [
+    {
+      "id": "REV-28-01",
+      "reviewer": "ver28",
+      "role": "verifier",
+      "verdict": "pass-with-findings",
+      "commit": "42ca3ea",
+      "findings": [
+        "F-28-02 settings section out of scope (13 raw sizes, 15px)",
+        "F-28-03 popover class attribute never matches",
+        "F-28-04 inherited line-heights and a dead responsive rule",
+        "F-28-05 bundle companion guard missing",
+        "F-28-06 tracking inventory understated"
+      ],
+      "repairs": [
+        "guard widened to five sources; --radius-pill added (DEC-28-08); class attribute fixed; explicit line-heights; dead rule deleted; bundle guard implemented"
+      ]
+    },
+    {
+      "id": "REV-28-02",
+      "reviewer": "ver28",
+      "role": "verifier",
+      "verdict": "verified",
+      "commit": "276f62a",
+      "findings": [
+        "all five closed: settings 14/20/600 and 6px radii live, panel computes 10px, labels 10/13, sentence 19/24 at both widths, bundle guard provably fails when a token is removed, tracking byte-identical"
+      ],
+      "repairs": []
+    }
+  ],
   "stageAudits": [
     {
       "stage": "S3 P1-P3",
@@ -443,7 +504,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S6 round 2: all five findings verified closed at 276f62a; S7 review next",
+  "nextAction": "S7 — independent review, Paper mirror, then Erik's approval",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
     "card": "VGX-0"
@@ -465,6 +526,178 @@
     "commit": "276f62a",
     "environment": "Round 2 (repair 276f62a): fresh dsh --profile router-test --no-open --port 52346; DSH_ROUTER_DATA_DIR=/tmp/r28v (rm -rf'd); OMLX_* unset; CDP 9412 headless Chrome; DevTools 4774 --dispatch; localStorage.routerDevtools=1; 6 seeded ledger rows; the DSH Settings -> Router section opened live from the account menu; verify-ui on its own fresh instance (port 52350, CDP 9414). Round 1 record: verify/report-round1.json.",
     "measurements": {
+      "390": {
+        "Overview": {
+          "fontSizes": [
+            "9px",
+            "10px",
+            "10.5px",
+            "12px",
+            "13px",
+            "14px",
+            "19px"
+          ],
+          "lineHeights": [
+            "9px",
+            "13px",
+            "14px",
+            "16px",
+            "18px",
+            "20px",
+            "24px"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "-0.228px (-0.012em)",
+            "-0.228px (-0.019em)",
+            "0px",
+            "0.52px (0.04em)",
+            "0.52px (0.0578em)"
+          ],
+          "radii": [
+            "4px",
+            "6px",
+            "50%"
+          ]
+        },
+        "Models": {
+          "fontSizes": [
+            "9px",
+            "9.5px",
+            "10px",
+            "10.5px",
+            "12px",
+            "12.5px",
+            "13px",
+            "17px",
+            "18px"
+          ],
+          "lineHeights": [
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "18px",
+            "20px",
+            "22px"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0px"
+          ],
+          "radii": [
+            "6px",
+            "50%"
+          ]
+        },
+        "Routing": {
+          "fontSizes": [
+            "9px",
+            "9.5px",
+            "10px",
+            "12px",
+            "13px",
+            "18px",
+            "20px",
+            "22px"
+          ],
+          "lineHeights": [
+            "12px",
+            "13px",
+            "16px",
+            "18px",
+            "20px",
+            "22px",
+            "24px",
+            "25px"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0px",
+            "0.38px (0.04em)"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "50%"
+          ]
+        },
+        "Activity": {
+          "fontSizes": [
+            "9px",
+            "9.5px",
+            "10px",
+            "10.5px",
+            "12px",
+            "12.5px",
+            "13px",
+            "18px"
+          ],
+          "lineHeights": [
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "18px",
+            "20px",
+            "22px"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0px",
+            "0.38px (0.04em)",
+            "0.54px (0.06em)",
+            "0.57px (0.06em)"
+          ],
+          "radii": [
+            "4px",
+            "6px",
+            "50%"
+          ]
+        },
+        "Engine": {
+          "fontSizes": [
+            "9px",
+            "9.5px",
+            "10px",
+            "12px",
+            "13px",
+            "20px"
+          ],
+          "lineHeights": [
+            "12px",
+            "13px",
+            "16px",
+            "18px",
+            "20px",
+            "24px"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "50%"
+          ]
+        }
+      },
       "1440": {
         "Overview": {
           "fontSizes": [
@@ -642,178 +875,6 @@
           ]
         }
       },
-      "390": {
-        "Overview": {
-          "fontSizes": [
-            "9px",
-            "10px",
-            "10.5px",
-            "12px",
-            "13px",
-            "14px",
-            "19px"
-          ],
-          "lineHeights": [
-            "9px",
-            "13px",
-            "14px",
-            "16px",
-            "18px",
-            "20px",
-            "24px"
-          ],
-          "fontWeights": [
-            "400",
-            "500"
-          ],
-          "letterSpacings": [
-            "-0.228px (-0.012em)",
-            "-0.228px (-0.019em)",
-            "0px",
-            "0.52px (0.04em)",
-            "0.52px (0.0578em)"
-          ],
-          "radii": [
-            "4px",
-            "6px",
-            "50%"
-          ]
-        },
-        "Models": {
-          "fontSizes": [
-            "9px",
-            "9.5px",
-            "10px",
-            "10.5px",
-            "12px",
-            "12.5px",
-            "13px",
-            "17px",
-            "18px"
-          ],
-          "lineHeights": [
-            "12px",
-            "13px",
-            "14px",
-            "16px",
-            "18px",
-            "20px",
-            "22px"
-          ],
-          "fontWeights": [
-            "400",
-            "500"
-          ],
-          "letterSpacings": [
-            "0px"
-          ],
-          "radii": [
-            "6px",
-            "50%"
-          ]
-        },
-        "Routing": {
-          "fontSizes": [
-            "9px",
-            "9.5px",
-            "10px",
-            "12px",
-            "13px",
-            "18px",
-            "20px",
-            "22px"
-          ],
-          "lineHeights": [
-            "12px",
-            "13px",
-            "16px",
-            "18px",
-            "20px",
-            "22px",
-            "24px",
-            "25px"
-          ],
-          "fontWeights": [
-            "400",
-            "500"
-          ],
-          "letterSpacings": [
-            "0px",
-            "0.38px (0.04em)"
-          ],
-          "radii": [
-            "6px",
-            "8px",
-            "50%"
-          ]
-        },
-        "Activity": {
-          "fontSizes": [
-            "9px",
-            "9.5px",
-            "10px",
-            "10.5px",
-            "12px",
-            "12.5px",
-            "13px",
-            "18px"
-          ],
-          "lineHeights": [
-            "12px",
-            "13px",
-            "14px",
-            "16px",
-            "18px",
-            "20px",
-            "22px"
-          ],
-          "fontWeights": [
-            "400",
-            "500"
-          ],
-          "letterSpacings": [
-            "0px",
-            "0.38px (0.04em)",
-            "0.54px (0.06em)",
-            "0.57px (0.06em)"
-          ],
-          "radii": [
-            "4px",
-            "6px",
-            "50%"
-          ]
-        },
-        "Engine": {
-          "fontSizes": [
-            "9px",
-            "9.5px",
-            "10px",
-            "12px",
-            "13px",
-            "20px"
-          ],
-          "lineHeights": [
-            "12px",
-            "13px",
-            "16px",
-            "18px",
-            "20px",
-            "24px"
-          ],
-          "fontWeights": [
-            "400",
-            "500"
-          ],
-          "letterSpacings": [
-            "0px"
-          ],
-          "radii": [
-            "6px",
-            "8px",
-            "50%"
-          ]
-        }
-      },
       "settingsSection": {
         "fontSizes": [
           "12px",
@@ -866,17 +927,17 @@
         "width390": 358
       },
       "statement": {
-        "1440": {
-          "fontSize": "19px",
-          "lineHeight": "24px",
-          "letterSpacing": "-0.228px",
-          "height": 28
-        },
         "390": {
           "fontSize": "19px",
           "lineHeight": "24px",
           "letterSpacing": "-0.228px",
           "height": 52
+        },
+        "1440": {
+          "fontSize": "19px",
+          "lineHeight": "24px",
+          "letterSpacing": "-0.228px",
+          "height": 28
         }
       },
       "overviewLabels": {
