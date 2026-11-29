@@ -5,9 +5,9 @@
   "title": "Refresh with real data keeps the open draft",
   "task": "T-025",
   "owner": "lead",
-  "status": "review",
+  "status": "done",
   "created": "2026-11-29",
-  "updated": "2026-11-29T12:58:38.132Z",
+  "updated": "2026-11-29T13:06:37.742Z",
   "goal": "Make a Refresh that observes a real change in the overview payload keep an open chip editor and its draft, instead of remounting the Overview tab and discarding both.",
   "origin": "F-19-01, carried from Run 19 (19-overview-ux-followups)",
   "source": {
@@ -26,7 +26,7 @@
       "RT6": "S32-0",
       "RT8": "S4Z-0"
     },
-    "t1Column": "review",
+    "t1Column": "done",
     "t1Card": "SJH-0"
   },
   "requirements": [
@@ -197,12 +197,12 @@
       ]
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S7-1",
-          "text": "reviewer independent of ver20, Paper mirroring, then Erik approval",
-          "status": "in_progress"
+          "text": "rev20 APPROVE at 1f444e0; Erik approved 2026-11-29",
+          "status": "done"
         }
       ]
     }
@@ -404,7 +404,7 @@
     "Two independent causes measured in S2A: (1) the shell's document click handler closes the editor on the Refresh click; (2) the tab signature hashes projectOverview, so a real payload change disposes and remounts.",
     "S3 committed 55cd8d3e (implementation) + ef57e55 (gate) + 74361d1 (unconditional + follow-up). Final design (editor-state split): Overview emits router:editor-state on open/close; the shell remounts when no editor is open and dispatches router:overview-refreshed (gated subscription) when one is open. Live both pairs verified 2026-11-29 with the Run 23 struct (73fe481) live and the overview 10s cache expired: editor open -> draft 42 survives AND floor 44->30 renders; editor closed -> floor 30->44 renders. Full suite 308/308."
   ],
-  "nextAction": "Awaiting Erik's approval (rev20 APPROVE at 1f444e0)",
+  "nextAction": "Closed",
   "agents": [
     {
       "name": "lead",
@@ -473,7 +473,33 @@
     "checkedAt": "2026-11-29",
     "by": "paper-mirror"
   },
-  "closeout": null,
+  "closeout": {
+    "status": "done",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29",
+    "commits": [
+      "55cd8d3",
+      "36ff479",
+      "c695be6",
+      "60659f9",
+      "564d9c0",
+      "1f444e0",
+      "65b6a4d"
+    ],
+    "receipt": "T-025 closed Done 2026-11-29 by Erik approval. A Refresh that observes a real change no longer loses an open draft: the tab stays mounted and the payload arrives as a router:overview-refreshed document event while an editor is open, and the tab remounts with fresh props when none is, keyed on the same {overview, models, policyError} triple the mount receives so the picker cannot lag a fetch. Two independent causes were measured, and a vendor teardown gap was narrowed to the unconditional repro only (F-20-01). Verified at 36ff479 and re-verified at c695be6 with the served bundle byte-identical, approved by a reviewer independent of the author, then by Erik after a lead live pass reproduced both halves. 315/315 tests.",
+    "evidence": [
+      "runs/20-refresh-keeps-draft/verification.md",
+      "runs/20-refresh-keeps-draft/review.md",
+      "runs/20-refresh-keeps-draft/devtools.md",
+      "docs/assets/runs/20-refresh-keeps-draft/verify/reverify-editor-open-after.png"
+    ],
+    "followUpsCarried": [
+      "F-20-03 no test timeout",
+      "F-20-04 failed overview fetch drops an open draft",
+      "F-20-05 dismissal semantics broadened to shell chrome",
+      "F-20-06 double remount when the two fetches settle separately"
+    ]
+  },
   "verification": {
     "report": "runs/20-refresh-keeps-draft/verification.md",
     "verifier": "ver20",
@@ -498,5 +524,12 @@
     },
     "reVerificationAt": "c695be6"
   },
-  "reviewer": "rev20 — APPROVE 2026-11-29"
+  "reviewer": "rev20 — APPROVE 2026-11-29",
+  "review": {
+    "reviewer": "rev20",
+    "verdict": "approved",
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-11-29"
+  }
 }
