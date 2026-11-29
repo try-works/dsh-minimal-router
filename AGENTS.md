@@ -161,6 +161,7 @@ setup pages are **Process 01–04** (archived reference, not runs).
   browser captures; never call a preview harness or a static screenshot acceptance
   evidence. Deferrals are not free: acceptance items cannot be parked, and every
   scope cut is written into S5 with reason and approver.
+- **Paper sync is continuous and content-verified:** stage cards must carry composed mappings and every board node must be declared in paper-coverage.json; scripts/paper-content.test.mjs fails a run at Review whose page is still template placeholders. A matching stage checklist is not a synced page.
 - **run.json is the source of truth, Paper must match exactly:** every mirrored
   Paper node is named in `runs/<slug>/paper-map.json`, read back into
   `paper-snapshot.json`, and compared by `scripts/paper-sync.mjs check` (also run

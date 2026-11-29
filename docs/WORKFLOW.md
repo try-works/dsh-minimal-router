@@ -831,3 +831,32 @@ say so explicitly and attach the board artifact instead.
 
 Paper can be edited by anyone; the reviewer and verifier are the guards. Do not
 claim a host-level lock that Paper cannot provide.
+
+## Paper sync is continuous and content-verified
+
+A run page is not synced when the stage checklist matches. Erik caught three times that
+run.json was complete while the page still showed template placeholders, and the old
+8-node map let that pass: the gate compared the checklist rows and nothing else.
+
+Rules, in force from Run 27 onward:
+
+1. **Sync as you go.** After every stage the lead updates the run page's stage cards in the
+   same turn the stage is recorded - not in a batch at Review.
+2. **Stage cards are mapped, not just filled.** Each stage card must contribute at least one
+   composed mapping in paper-map.json: a node whose text is exactly a list of run.json paths
+   joined by newlines (see RENDER.composed in scripts/paper-sync.mjs). Without that,
+   paper-sync cannot tell a filled card from a placeholder.
+3. **Every board text node is declared.** runs/<slug>/paper-coverage.json lists each RT1 text
+   node with its text; static template labels are waived with a reason, value nodes are mapped.
+   Generate it with node scripts/paper-coverage-gen.mjs <inventory.json>, where the inventory
+   comes from mcp__paper__get_tree_summary on the run's board.
+4. **The gate fails closed.** scripts/paper-content.test.mjs fails any run at Review whose page
+   has no coverage inventory, fewer than one composed mapping per stage, or a value node still
+   holding template boilerplate. Runs approved before the gate existed are not retro-fitted;
+   anything at Review must comply.
+5. **A page is evidence, so it is append-only per condition.** Do not let one capture or report
+   overwrite another (see the verify-ui forced/normal split); name files by condition.
+
+Checklist before asking Erik to approve a run: paper-sync check green, paper-content green,
+every stage card visible on the page with its real content, and the run's own record naming
+the same commits.
