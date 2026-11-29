@@ -5,7 +5,7 @@
   "title": "Activity export link meets the 24px target",
   "task": "T-026",
   "owner": "lead",
-  "status": "ready",
+  "status": "in_progress",
   "created": "2026-11-29",
   "updated": "2026-11-29T05:20:37.133Z",
   "goal": "Make the Activity export link measure the 24px minimum it declares, so the recorded target rule holds without an exception.",
@@ -33,47 +33,63 @@
     {
       "id": "R-21-01",
       "text": "The Activity export link's rendered box is consistent with the 24px minimum target it declares",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "the link's height is at least 24px and no larger than the rule implies, measured at 1440 and 390",
         "the unified focus ring still applies to it",
         "covered by a Scene assertion where the API allows, otherwise recorded as a measurement"
       ],
       "implementation": [
-        "pending — S3"
+        "packages/ui/src/EvidencePages.ts:130 — added box-sizing: border-box to .router-export so the declared min-height 24px includes its 1px borders and 4px padding; the anchor (UA content-box) now matches its button sibling .router-chip (UA border-box). The unified focus rule in packages/plugin/client/RouterPage.ts:171 is untouched."
       ],
       "tests": [
-        "pending — S2B plan"
+        "packages/ui/src/EvidencePages.scene.test.ts — scene: activity export link carries the class and attributes the CSV rule relies on (role=link name=csv, class router-export, download router-activity.csv, href data:text/csv). The Scene layer has no computed-size API, so the 24px box is asserted live at 1440/390 instead."
       ],
       "reviews": [
-        "pending"
+        "pending — lead reviewer"
       ]
     }
   ],
   "stages": {
     "S1": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        { "id": "S1-1", "text": "Requirement R-21-01 and acceptance scaffolded (carried from F-17-02 / O-R2-01)", "status": "done" }
+      ]
     },
     "S2A": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        { "id": "S2A-1", "text": "Measure the export link box model on a live instance at 1440", "status": "done" },
+        { "id": "S2A-2", "text": "Confirm root cause: content-box min-height 24 + 8 padding + 2 border = 34px", "status": "done" }
+      ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        { "id": "S2B-1", "text": "Choose the smallest honest fix: box-sizing: border-box (sibling controls already use it)", "status": "done" },
+        { "id": "S2B-2", "text": "Plan: Scene pins class/href/download; live re-measure at 1440 and 390", "status": "done" }
+      ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        { "id": "S3-1", "text": "Add box-sizing: border-box to .router-export in EvidencePages.ts", "status": "done" },
+        { "id": "S3-2", "text": "Keep the unified focus ring intact (no new rule added)", "status": "done" }
+      ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        { "id": "S4-1", "text": "Scene assertion for the export link class/href/download", "status": "done" },
+        { "id": "S4-2", "text": "Live captures export-after-1440.png and export-after-390.png", "status": "done" }
+      ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        { "id": "S5-1", "text": "Record before/after measurements and the fix rationale", "status": "done" }
+      ]
     },
     "S6": {
       "status": "pending",
@@ -84,11 +100,18 @@
       "todos": []
     }
   },
-  "decisions": [],
-  "analysis": [
-    "Box-model hypothesis from a stood-down replacement agent (run21-remote, 2026-11-29): .router-export at packages/ui/src/EvidencePages.ts:130 declares min-height 24 with padding 4px 10px and a 1px border, and measures 34 px = 24 content-box + 8 padding + 2 border, i.e. it is content-box while sibling controls are border-box. .router-chip uses the same min-height and measures 24. Fix to verify live: set box-sizing: border-box on .router-export (or drop min-height to 16 content-box), then re-measure at 1440 and 390."
+  "decisions": [
+    "Chosen fix: add box-sizing: border-box to .router-export. It is the smallest honest change (one property), matches the sibling .router-chip/.router-detail/.router-kpi/.router-input/.router-card which already declare it, keeps min-height 24 as the rendered box height (24px) without shrinking below 24, and leaves the unified focus rule untouched."
   ],
-  "evidence": [],
+  "analysis": [
+    "Box-model hypothesis from a stood-down replacement agent (run21-remote, 2026-11-29): .router-export at packages/ui/src/EvidencePages.ts:130 declares min-height 24 with padding 4px 10px and a 1px border, and measures 34 px = 24 content-box + 8 padding + 2 border, i.e. it is content-box while sibling controls are border-box. .router-chip uses the same min-height and measures 24. Fix to verify live: set box-sizing: border-box on .router-export (or drop min-height to 16 content-box), then re-measure at 1440 and 390.",
+    "S2A measured live (run21-implementer, 2026-11-29): on a fresh instance (port 52281, DSH_ROUTER_DATA_DIR=/tmp/router-r21, 6 seeded ledger rows), getComputedStyle(a.router-export) reported box-sizing content-box, height 24px (min-height), padding-top/bottom 4px, border-top/bottom 1px, line-height 12px, font-size 9.5px, display flex; getBoundingClientRect().height = 34px = 24 content-box + 8 padding + 2 border. Root cause confirmed."
+  ],
+  "evidence": [
+    { "id": "E-21-01", "kind": "measurement", "label": "before/after box model", "data": { "before1440": "getBoundingClientRect 34px (content-box: 24 min-height + 8 padding + 2 border)", "after1440": "getBoundingClientRect 24px, box-sizing border-box", "after390": "getBoundingClientRect 24px, box-sizing border-box", "focusRing": "keyboard Tab lands on a.router-export with :focus-visible, outline solid 2px rgb(17,17,17), offset 2px (matches the grouped rule)" } },
+    { "id": "E-21-02", "kind": "capture", "label": "after captures", "paths": ["docs/assets/runs/21-export-target/export-after-1440.png", "docs/assets/runs/21-export-target/export-after-390.png"] },
+    { "id": "E-21-03", "kind": "test", "label": "scene assertion", "data": "scene: activity export link carries the class and attributes the CSV rule relies on (12/12 in EvidencePages.scene.test.ts)" }
+  ],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
@@ -97,7 +120,7 @@
     "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-W-0 and card T-026 in T1 Ready. Small scope: the link measured 34px tall while declaring min-height 24 (Run 17, O-R2-01).",
     "Working tree note: before this run resumed, git status was already dirty with runs/22-ui-consistency-audit/findings.md, docs/AUDIT-2026-11-29-ui-consistency.md (one line each) and .scratch/ - not this run's edits."
   ],
-  "nextAction": "S2A — measure the box model and pick the smallest honest fix",
+  "nextAction": "S6 — lead verifier re-measures on a separate instance at 1440/390 and reviews S3/S4/S5",
   "agents": [],
   "run": "21-export-target",
   "version": 1,

@@ -108,6 +108,21 @@ test("scene: activity filters the ledger, pages and joins the selected record", 
   })))
 })
 
+test("scene: activity export link carries the class and attributes the CSV rule relies on", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(ActivityPage, { payload: fixtureActivityPayload() })
+    const link = HtmlLocator.role("link", { name: "csv" })
+    // The Scene layer has no computed-size API (happy-dom), so the 24px
+    // box is verified live at 1440/390; here we pin the class the
+    // .router-export { box-sizing: border-box; min-height: 24px } rule
+    // targets, plus the href/download the link must keep to stay usable.
+    s.expect(link).toExist()
+    s.expect(link).toHaveAttribute("class", /router-export/)
+    s.expect(link).toHaveAttribute("download", "router-activity.csv")
+    s.expect(link).toHaveAttribute("href", /^data:text\/csv/)
+  })))
+})
+
 test("scene: engine shows adapter, endpoint, masked key, models and health", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(EnginePage, { payload: fixtureEnginePayload() })
