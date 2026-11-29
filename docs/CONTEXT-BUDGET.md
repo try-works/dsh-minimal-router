@@ -79,6 +79,37 @@ the stored KV prefix and forces a full re-prefill — the exact pattern observed
 - retroactive trimming: a deliberate compaction event, paid for once, and it should
   be recorded as such.
 
+## The Context page and where the settings live (decided 2026-11-29, Erik)
+
+The pruning settings are **user-configurable in the Router UI**, exposed on a new
+**Context** page, and the numbers above (20000/10000/4000 chars) are its defaults.
+
+**They belong in the policy, not in plugin config** — the same rule Run 23 settles for
+the main model: the policy is the only runtime-writable object, it has rev-checked
+patches and field errors, and what the user reads must be what is applied. The policy
+grows a `contextBudget` field with `thresholdChars: 20000`, `headChars: 10000`,
+`tailChars: 4000` and `scope: "subagents"`. The plugin's `tool/result` handler reads it
+per turn, so a change takes effect without a restart rather than being copied at boot.
+
+### What the page shows
+
+1. **The three numbers as editable fields**, defaults pre-filled, each with its unit
+   (characters) and a plain-language line of what it does — including the honest note
+   that a tail cut can discard the informative middle of a build log.
+2. **The scope**, fixed to subagents and stated as such: the main session is never
+   trimmed. This is the part users will worry about, so it is written down, not implied.
+3. **The effect, measured**: recent subagent sessions with prompt tokens, the number of
+   results trimmed and the bytes saved, read from the same ledger the Activity tab uses.
+   Without it the page is settings with no feedback.
+4. **Reset to defaults**.
+
+### Page placement
+
+A sixth Router tab, `Context`, next to Overview/Models/Routing/Activity/Engine: it is
+evidence about what the router does to subagent context, the same reason the other four
+exist. Consequence to record: `docs/DSH-UI.md` and the "UI entry points" section of
+`AGENTS.md` currently say five tabs and must be updated when it ships.
+
 ## The measurement (T-029 — start here, before any cap ships)
 
 Three arms, same task, on an idle oMLX:
