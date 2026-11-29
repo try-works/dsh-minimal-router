@@ -120,6 +120,7 @@ await sleep(4000)
 
 // 5. every evidence tab, captured and content-checked
 const results = {}
+const mobile = {}
 const failures = []
 for (const tab of ["Routing", "Activity", "Engine"]) {
   const clicked = await ev("(()=>{const t=[...document.querySelectorAll('button,[role=tab],a')].find(x=>(x.textContent||'').trim()==='" + tab + "');if(!t)return 0;t.click();return 1})()")
@@ -139,7 +140,22 @@ let entryCount = 0
 let sessionId = null
 const listText = JSON.stringify(sessions ?? {})
 for (const m of listText.matchAll(/"session":"([^"]+)"/g)) { sessionId = sessionId ?? m[1]; entryCount++ }
-writeFileSync(join(outDir, "report.json"), JSON.stringify({ run: runSlug, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null }, ledgerRows: rows.length, results, consoleErrors, failures, at: new Date().toISOString() }, null, 2) + "\n")
+writeFileSync(join(outDir, "report.json"), JSON.stringify({ run: runSlug, mobile, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null }, ledgerRows: rows.length, results, consoleErrors, failures, at: new Date().toISOString() }, null, 2) + "\n")
+
+// 390 capture pass: the same tabs at the mobile width
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+await sleep(1200)
+for (const tab of ["Routing", "Activity", "Engine"]) {
+  const clicked = await ev("(()=>{const t=[...document.querySelectorAll('button,[role=tab],a')].find(x=>(x.textContent||'').trim()==='" + tab + "');if(!t)return 0;t.click();return 1})()")
+  await sleep(1500)
+  const shot = await send("Page.captureScreenshot", { format: "png" })
+  const file = join(outDir, tab.toLowerCase() + "-390.png")
+  if (shot.result?.data) writeFileSync(file, Buffer.from(shot.result.data, "base64"))
+  const overflow = await ev("(()=>{const b=document.body;return {scrollW:b.scrollWidth,clientW:b.clientWidth,overflows:b.scrollWidth > b.clientWidth + 1}})()")
+  mobile[tab] = { clicked: clicked === 1, file, ...(overflow ?? {}) }
+  if (overflow?.overflows === true) failures.push("horizontal overflow at 390 on " + tab + ": " + overflow.scrollW + " > " + overflow.clientW)
+}
+await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
 
 // 6b. build identity: the committed bundle must occur inside the served grouped body
 const committed = (await import("node:fs")).readFileSync("packages/plugin/client/index.js", "utf8")

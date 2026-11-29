@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T16:49:55.876Z",
+  "updated": "2026-11-29T17:01:49.343Z",
   "goal": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -131,7 +131,7 @@
     {
       "id": "R-27-03",
       "text": "The rail is laid out by the frame, never by a constant (F-22-17)",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "the rail track comes from the frame's grid (minmax(0,1fr) plus a fractional side track), with no 328/760/340/264 px literal in the source or the built bundle",
         "the split variant's ratio is the canonical 8/4 (787/393 at 1440), documented next to the frame",
@@ -140,10 +140,12 @@
         "captured at 1440 and 390 on a fresh instance with DevTools"
       ],
       "implementation": [
-        "pending — S3"
+        "PageFrameCss owns .page-body: grid-template-columns minmax(0,8fr) minmax(0,4fr) with a 24px gap, collapsing to minmax(0,1fr) under 760px",
+        "every content rule dropped its px rail/detail basis; children fill their track with min-width: 0"
       ],
       "tests": [
-        "pending — S2B"
+        "PageFrame.test.ts: the frame CSS lays out the rail by grid with no hard-coded rail width",
+        "scripts/bundle-literal.test.mjs: the built client bundle carries no fixed rail width"
       ],
       "reviews": [
         "pending"
@@ -334,6 +336,18 @@
       "kind": "devtools",
       "by": "lead",
       "value": "verify-ui on a fresh instance (port 52314, CDP 9384, DevTools 4774): served client contains the committed bundle at offset 1719756; PASS. The harness now also captures every tab at 390x844 and fails on horizontal overflow - none at 390 (body scrollWidth == clientWidth); the 390 Routing capture shows the frame at 20px gutter with the tab row intact."
+    },
+    {
+      "id": "E-27-05",
+      "kind": "bundle",
+      "by": "lead",
+      "value": "grep of packages/plugin/client/index.js for 'width: 340px', 'width: 264px', 'flex: 0 0 328px' and 'flex: 0 0 760px' returns 0 matches - the rail has no px basis in the shipped bundle."
+    },
+    {
+      "id": "E-27-06",
+      "kind": "devtools",
+      "by": "lead",
+      "value": "verify-ui on a fresh instance (port 52316, CDP 9386, DevTools 4774) after phase 3: served client contains the committed bundle at offset 1719725; PASS at 1440 and 390, no horizontal overflow. The 1440 Routing capture shows the frame footer ('snapshot 17:01 · policy r1' / 'read-only · five tabs') inside the frame; the rail is not exercised because that instance has no ledger rows - the verifier must seed rows to see the two-pane split."
     }
   ],
   "reviews": [],
@@ -364,6 +378,18 @@
         "the implementer's reported suite count (330) was wrong; the real count is 342 and nothing was lost"
       ],
       "repairs": []
+    },
+    {
+      "stage": "S3 phase 3",
+      "auditor": "lead",
+      "verdict": "accepted",
+      "commit": "45bd019",
+      "findings": [
+        "the two-pane grid lives in PageFrameCss with fractional tracks only (minmax(0,8fr) minmax(0,4fr), gap 24) and collapses to one column under 760",
+        "every px basis is gone from the content rules (detail 264, rail 340, main/table flex bases) and the bundle grep is clean",
+        "the empty state hides the rail, so the split itself is still unobserved on a live page: the verifier must seed ledger rows or the acceptance item is not met"
+      ],
+      "repairs": []
     }
   ],
   "followUps": [
@@ -379,7 +405,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S3 phase 3 — rail laid out by the frame grid (R-27-03)",
+  "nextAction": "S6 — independent verification on a fresh instance with seeded ledger rows, then S7 review",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
     "card": "V2Y-0"
