@@ -182,15 +182,15 @@
     },
     {
       "id": "DEC-25-02",
-      "decision": "The budget governs the context a subagent inherits at spawn: 'Compact sessions above this size before spawning subagent.', with the tool-result reduction as the mechanism inside the session.",
-      "rationale": "Erik's edited copy on the artboard (2026-11-29) says exactly this in the first field's helper line, and the history card is titled 'Last 5 contexts pruned for new subagents'. This is a reading of his words, recorded so it can be corrected in one place.",
+      "decision": "The budget bounds the context a subagent inherits at spawn, so the prefill on spawn stays small.",
+      "rationale": "Erik, 2026-11-29: subagents were spawned with ~100k tokens and oMLX spent minutes prefilling; the page exists to make that bound visible and adjustable.",
       "alternatives": [
         "budget applies only to tool results inside a running subagent (the lead's earlier reading)",
         "both: prune inherited context at spawn and tool results at append"
       ],
       "decidedBy": "Erik (copy on the artboard)",
       "decidedAt": "2026-11-29",
-      "openQuestion": "Whether the cap also applies to tool results appended inside the subagent, or only to the context inherited at spawn"
+      "openQuestion": null
     }
   ],
   "analysis": [

@@ -17,10 +17,10 @@
   "reviewRegister": [],
   "stageAudits": [],
   "run": "24-tool-result-pruning",
-  "title": "Subagent tool-result pruning on the tool/result hook",
+  "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-29T06:58:18.051Z",
-  "goal": "Cut the tail of subagent context by pruning oversized tool results before the model sees them: register on the harness tool/result hook, act only for subagents, and prove with measurement that the cap keeps the gates passing before it ships.",
+  "updated": "2026-11-29T07:19:21.373Z",
+  "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
   ],
@@ -50,10 +50,10 @@
   "requirements": [
     {
       "id": "R-24-01",
-      "text": "Tokens per tool result are measured and auditable",
+      "text": "The inherited context of a spawned subagent is measured before its first request",
       "status": "uncovered",
       "acceptance": [
-        "each result records tool name, chars, estimated tokens, session origin and whether it was pruned"
+        "each subagent spawn records the character and estimated token size of what it inherits, plus the first request's prefill time from the oMLX log"
       ],
       "implementation": [
         "pending — S3"
@@ -67,10 +67,10 @@
     },
     {
       "id": "R-24-02",
-      "text": "Pruning is registered on tool/result and scoped to subagents",
+      "text": "What a child inherits is bounded by the policy's budget",
       "status": "uncovered",
       "acceptance": [
-        "a main-agent session's results are byte-identical with pruning mounted; a subagent's oversized result is reduced"
+        "with the budget at 20000/10000/4000, a spawn whose inherited context is larger arrives at the model within the budget; the effect is only for subagents"
       ],
       "implementation": [
         "pending — S3"
@@ -84,10 +84,10 @@
     },
     {
       "id": "R-24-03",
-      "text": "Reduction follows the matrix",
+      "text": "Reduction keeps what a child cannot re-derive and points at the rest",
       "status": "uncovered",
       "acceptance": [
-        "dedupe first, then match extraction, then structural summary, naming the spill path in the replacement"
+        "the task brief, the working directory, run/task references and the failure-relevant lines survive; anything dropped is named by reference (file path, run page, session id) so the child can fetch it"
       ],
       "implementation": [
         "pending — S3"
@@ -101,10 +101,10 @@
     },
     {
       "id": "R-24-04",
-      "text": "The three-arm measurement decides whether the cap ships",
+      "text": "Prefill time at spawn drops and the gates still pass",
       "status": "uncovered",
       "acceptance": [
-        "arm table with prompt per turn, reuse ratio, tail growth, wall time and gate results, plus a written decision"
+        "armed comparison at spawn: inherited tokens and first-token prefill seconds with and without the budget; the same task still completes and its gates pass; the run records the before/after numbers"
       ],
       "implementation": [
         "pending — S3"
@@ -170,21 +170,21 @@
     },
     {
       "id": "DEC-24-02",
-      "decision": "Scope open: prune tool results at append, or compact the inherited context at spawn, or both.",
-      "rationale": "The approved design copy says 'before spawning subagent'; the implementation plan says 'at append'. Recorded as an open question rather than silently choosing one.",
+      "decision": "Spawn-time compaction, not append-time pruning: the budget bounds the context a subagent inherits at spawn.",
+      "rationale": "Erik, 2026-11-29: 'the problem we were trying to solve is that subagents were spawned with 100k token context, which took several minutes for the omlx model to prefill. I am trying to reduce this prefill time on spawn.' Prefill cost is paid once per spawn and scales with the inherited prompt, so the lever is what the child is handed, not what it appends later.",
       "alternatives": [
-        "append-time only",
-        "spawn-time only",
-        "both"
+        "append-time tool-result pruning inside the running subagent",
+        "both",
+        "summarise the inherited context with a model call"
       ],
-      "decidedBy": "pending",
-      "decidedAt": null
+      "decidedBy": "Erik",
+      "decidedAt": "2026-11-29"
     }
   ],
   "analysis": [
-    "docs/CONTEXT-BUDGET.md: four parallel subagents on 2026-11-29 carried prompts of 102,869/109,596/123,732/131,606 tokens with exactly 33,185 shared; the tail is accumulated tool output.",
-    "The shipped pruner is mounted globally and acts only under compaction pressure; its defaults are 8192/4096/1024 chars.",
-    "The approved Context page copy (Erik, 2026-11-29) reframes the budget as 'Compact sessions above this size before spawning subagent', and its history card counts 'contexts pruned for new subagents'. This run's append-time tool-result reduction may be the mechanism for that, or a second mechanism; resolve before S3."
+    "Measured on 2026-11-29: four subagents carried prompts of 102,869 / 109,596 / 123,732 / 131,606 tokens, of which exactly 33,185 was the shared head (system prompt plus tool declarations). The rest is content a child carries into its first request.",
+    "oMLX prefill throughput is roughly 300-400 tok/s on this machine, so 100k tokens costs minutes before the first generated token; the earlier context experiments measured 3,753 -> 1,276 tok/s as prompts grow, so the cost is superlinear at the top end.",
+    "The approved Context page copy (Erik, 2026-11-29): 'Compact sessions above this size before spawning subagent.' with a COMPACTION HISTORY card counting 'contexts pruned for new subagents'."
   ],
   "evidence": [],
   "reviews": [],
@@ -192,7 +192,7 @@
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — build the per-result instrument and record a baseline arm",
+  "nextAction": "S2A — measure the inherited context and prefill time of a real spawn, then choose head/tail vs reference-only vs summarise",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"
