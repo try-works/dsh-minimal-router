@@ -7,7 +7,7 @@
   "owner": "lead",
   "status": "in_progress",
   "created": "2026-11-29",
-  "updated": "2026-11-29T05:20:37.133Z",
+  "updated": "2026-11-29T10:55:31.990Z",
   "goal": "Make the Activity export link measure the 24px minimum it declares, so the recorded target rule holds without an exception.",
   "origin": "F-17-02 / O-R2-01, carried from Run 17 (17-a11y-pass)",
   "source": {
@@ -33,7 +33,7 @@
     {
       "id": "R-21-01",
       "text": "The Activity export link's rendered box is consistent with the 24px minimum target it declares",
-      "status": "partial",
+      "status": "covered",
       "acceptance": [
         "the link's height is at least 24px and no larger than the rule implies, measured at 1440 and 390",
         "the unified focus ring still applies to it",
@@ -46,7 +46,7 @@
         "packages/ui/src/EvidencePages.scene.test.ts — scene: activity export link carries the class and attributes the CSV rule relies on (role=link name=csv, class router-export, download router-activity.csv, href data:text/csv). The Scene layer has no computed-size API, so the 24px box is asserted live at 1440/390 instead."
       ],
       "reviews": [
-        "pending — lead reviewer"
+        "ver21 pass at 059f723"
       ]
     }
   ],
@@ -54,41 +54,81 @@
     "S1": {
       "status": "done",
       "todos": [
-        { "id": "S1-1", "text": "Requirement R-21-01 and acceptance scaffolded (carried from F-17-02 / O-R2-01)", "status": "done" }
+        {
+          "id": "S1-1",
+          "text": "Requirement R-21-01 and acceptance scaffolded (carried from F-17-02 / O-R2-01)",
+          "status": "done"
+        }
       ]
     },
     "S2A": {
       "status": "done",
       "todos": [
-        { "id": "S2A-1", "text": "Measure the export link box model on a live instance at 1440", "status": "done" },
-        { "id": "S2A-2", "text": "Confirm root cause: content-box min-height 24 + 8 padding + 2 border = 34px", "status": "done" }
+        {
+          "id": "S2A-1",
+          "text": "Measure the export link box model on a live instance at 1440",
+          "status": "done"
+        },
+        {
+          "id": "S2A-2",
+          "text": "Confirm root cause: content-box min-height 24 + 8 padding + 2 border = 34px",
+          "status": "done"
+        }
       ]
     },
     "S2B": {
       "status": "done",
       "todos": [
-        { "id": "S2B-1", "text": "Choose the smallest honest fix: box-sizing: border-box (sibling controls already use it)", "status": "done" },
-        { "id": "S2B-2", "text": "Plan: Scene pins class/href/download; live re-measure at 1440 and 390", "status": "done" }
+        {
+          "id": "S2B-1",
+          "text": "Choose the smallest honest fix: box-sizing: border-box (sibling controls already use it)",
+          "status": "done"
+        },
+        {
+          "id": "S2B-2",
+          "text": "Plan: Scene pins class/href/download; live re-measure at 1440 and 390",
+          "status": "done"
+        }
       ]
     },
     "S3": {
       "status": "done",
       "todos": [
-        { "id": "S3-1", "text": "Add box-sizing: border-box to .router-export in EvidencePages.ts", "status": "done" },
-        { "id": "S3-2", "text": "Keep the unified focus ring intact (no new rule added)", "status": "done" }
+        {
+          "id": "S3-1",
+          "text": "Add box-sizing: border-box to .router-export in EvidencePages.ts",
+          "status": "done"
+        },
+        {
+          "id": "S3-2",
+          "text": "Keep the unified focus ring intact (no new rule added)",
+          "status": "done"
+        }
       ]
     },
     "S4": {
       "status": "done",
       "todos": [
-        { "id": "S4-1", "text": "Scene assertion for the export link class/href/download", "status": "done" },
-        { "id": "S4-2", "text": "Live captures export-after-1440.png and export-after-390.png", "status": "done" }
+        {
+          "id": "S4-1",
+          "text": "Scene assertion for the export link class/href/download",
+          "status": "done"
+        },
+        {
+          "id": "S4-2",
+          "text": "Live captures export-after-1440.png and export-after-390.png",
+          "status": "done"
+        }
       ]
     },
     "S5": {
       "status": "done",
       "todos": [
-        { "id": "S5-1", "text": "Record before/after measurements and the fix rationale", "status": "done" }
+        {
+          "id": "S5-1",
+          "text": "Record before/after measurements and the fix rationale",
+          "status": "done"
+        }
       ]
     },
     "S6": {
@@ -108,11 +148,42 @@
     "S2A measured live (run21-implementer, 2026-11-29): on a fresh instance (port 52281, DSH_ROUTER_DATA_DIR=/tmp/router-r21, 6 seeded ledger rows), getComputedStyle(a.router-export) reported box-sizing content-box, height 24px (min-height), padding-top/bottom 4px, border-top/bottom 1px, line-height 12px, font-size 9.5px, display flex; getBoundingClientRect().height = 34px = 24 content-box + 8 padding + 2 border. Root cause confirmed."
   ],
   "evidence": [
-    { "id": "E-21-01", "kind": "measurement", "label": "before/after box model", "data": { "before1440": "getBoundingClientRect 34px (content-box: 24 min-height + 8 padding + 2 border)", "after1440": "getBoundingClientRect 24px, box-sizing border-box", "after390": "getBoundingClientRect 24px, box-sizing border-box", "focusRing": "keyboard Tab lands on a.router-export with :focus-visible, outline solid 2px rgb(17,17,17), offset 2px (matches the grouped rule)" } },
-    { "id": "E-21-02", "kind": "capture", "label": "after captures", "paths": ["docs/assets/runs/21-export-target/export-after-1440.png", "docs/assets/runs/21-export-target/export-after-390.png"] },
-    { "id": "E-21-03", "kind": "test", "label": "scene assertion", "data": "scene: activity export link carries the class and attributes the CSV rule relies on (12/12 in EvidencePages.scene.test.ts)" }
+    {
+      "id": "E-21-01",
+      "kind": "measurement",
+      "label": "before/after box model",
+      "data": {
+        "before1440": "getBoundingClientRect 34px (content-box: 24 min-height + 8 padding + 2 border)",
+        "after1440": "getBoundingClientRect 24px, box-sizing border-box",
+        "after390": "getBoundingClientRect 24px, box-sizing border-box",
+        "focusRing": "keyboard Tab lands on a.router-export with :focus-visible, outline solid 2px rgb(17,17,17), offset 2px (matches the grouped rule)"
+      }
+    },
+    {
+      "id": "E-21-02",
+      "kind": "capture",
+      "label": "after captures",
+      "paths": [
+        "docs/assets/runs/21-export-target/export-after-1440.png",
+        "docs/assets/runs/21-export-target/export-after-390.png"
+      ]
+    },
+    {
+      "id": "E-21-03",
+      "kind": "test",
+      "label": "scene assertion",
+      "data": "scene: activity export link carries the class and attributes the CSV rule relies on (12/12 in EvidencePages.scene.test.ts)"
+    }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "reviewer": "pending",
+      "scope": "code + live measurement + captures",
+      "verdict": "pending",
+      "date": "2026-11-29",
+      "commit": "059f723"
+    }
+  ],
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [],
@@ -120,7 +191,7 @@
     "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-W-0 and card T-026 in T1 Ready. Small scope: the link measured 34px tall while declaring min-height 24 (Run 17, O-R2-01).",
     "Working tree note: before this run resumed, git status was already dirty with runs/22-ui-consistency-audit/findings.md, docs/AUDIT-2026-11-29-ui-consistency.md (one line each) and .scratch/ - not this run's edits."
   ],
-  "nextAction": "S6 — lead verifier re-measures on a separate instance at 1440/390 and reviews S3/S4/S5",
+  "nextAction": "S7 — reviewer (independent of ver21), then Paper mirroring and Erik's approval",
   "agents": [],
   "run": "21-export-target",
   "version": 1,
@@ -150,5 +221,13 @@
     "status": "pending",
     "nodes": 0
   },
-  "closeout": null
+  "closeout": null,
+  "verification": {
+    "report": "runs/21-export-target/verification.md",
+    "verifier": "ver21",
+    "verdict": "pass",
+    "commit": "059f723",
+    "verifiedAt": "36ff479",
+    "note": "Measured in an independent instance on 52287 with its own Chrome: the export link is 39.17 x 24 at 1440 and 390 with border-box; forcing content-box on the same node reproduces 34, which proves the diagnosis rather than assuming it. The sibling chips stay 24, the single grouped focus ring applies to the link (solid 2px rgb(17,17,17), offset 2px), and the two committed captures were visually reviewed with image input for the first time: the link is a visual peer of the chips and the 390 wrap is the designed filter rule, not a sizing defect. Gates: tsc 0/0, build reproducible, suite 308/308, run-state valid."
+  }
 }
