@@ -11,6 +11,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { tmpdir } from "node:os"
 import { checkBundle, checkResolution } from "./check-single-instance.mjs"
+import { writeBuildIdArtifact } from "./build-id.mjs"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
 
@@ -44,10 +45,17 @@ if (!resolution.ok) {
   process.exit(1)
 }
 
+// Run 30 (DEC-30-06/07): regenerate the committed lib/build-id.js from the
+// canonical 15-file list and stamp the same id into the client bundle, so the
+// host artifact and the client stamp stay in one run.
+const buildId = writeBuildIdArtifact()
+console.log("build-id:", buildId)
+
 const result = spawnSync(
   process.execPath,
   [esbuild, entry, "--bundle", "--format=cjs", "--platform=browser", "--target=es2022", "--loader:.css=text", "--external:react",
-    "--external:@deepseek-ai/dsh-client-ui-primitives", "--outfile=" + tmp, "--log-level=warning"],
+    "--external:@deepseek-ai/dsh-client-ui-primitives", "--outfile=" + tmp, "--log-level=warning",
+    "--define:__ROUTER_BUILD_ID__=\"" + buildId + "\""],
   { cwd: root, stdio: "inherit" }
 )
 if (result.status !== 0) process.exit(result.status ?? 1)

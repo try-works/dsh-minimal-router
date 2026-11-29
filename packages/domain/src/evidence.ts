@@ -404,6 +404,7 @@ export type EvidencePayload = typeof EvidencePayloadSchema.Type
 export const HealthSchema = Schema.Struct({
   ok: Schema.Boolean,
   name: Schema.String,
+  buildId: Schema.optional(Schema.String),
   now: Schema.String,
   backend: BackendSchema,
   policyRev: Schema.Number,

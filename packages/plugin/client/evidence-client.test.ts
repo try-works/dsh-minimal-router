@@ -22,6 +22,7 @@ import {
   decodeEnginePayload,
   decodeModelsPayload
 } from "../../domain/src/evidence.ts"
+import { buildMismatchCopy, compareBuildIds } from "./build-id.ts"
 
 interface Call {
   readonly url: string
@@ -319,4 +320,23 @@ test("evidence client: the empty hint carries the numeric payload summary", () =
   activity.evidence.ledger.rows = []
   assert.equal(emptyHint("activity", activity), "last 24 h · 0 rows · policy r7")
   assert.equal(emptyHint("models", fixtureModelsPayload()), "")
+})
+
+test("compareBuildIds returns match when equal, mismatch when different, and unknown when either id is absent", () => {
+  assert.equal(compareBuildIds("abc", "abc"), "match")
+  assert.equal(compareBuildIds("abc", "def"), "mismatch")
+  assert.equal(compareBuildIds(undefined, "def"), "unknown")
+  assert.equal(compareBuildIds("abc", undefined), "unknown")
+  assert.equal(compareBuildIds("abc", null), "unknown")
+  assert.equal(compareBuildIds(null, null), "unknown")
+  assert.equal(compareBuildIds("", "abc"), "unknown")
+  assert.equal(compareBuildIds("abc", ""), "unknown")
+})
+
+test("buildMismatchCopy names both ids and the direction-agnostic remedy 'reload, then restart DSH'", () => {
+  const copy = buildMismatchCopy("host-abc", "client-def")
+  assert.match(copy, /host-abc/)
+  assert.match(copy, /client-def/)
+  assert.match(copy, /Reload the page/)
+  assert.match(copy, /restart DSH/)
 })

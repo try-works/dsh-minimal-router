@@ -263,3 +263,9 @@ test("evidence health: decodes its compact payload and is not an evidence payloa
   assert.equal(health.telemetry, "ok")
   assert.throws(() => decodeEvidencePayload(healthPayload()))
 })
+
+test("HealthSchema accepts a string buildId, omits it when absent, and rejects a non-string buildId", () => {
+  assert.equal(decodeHealth({ ...healthPayload(), buildId: "abc123" }).buildId, "abc123")
+  assert.equal(decodeHealth(healthPayload()).buildId, undefined)
+  assert.throws(() => decodeHealth({ ...healthPayload(), buildId: 42 }))
+})

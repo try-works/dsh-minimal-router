@@ -68,7 +68,7 @@ const noModelPolicy: Policy = {
 export const mountRouter = (
   container: HTMLElement,
   overview: unknown = null,
-  extras: { models?: MainModel[]; policyError?: string | null } = {}
+  extras: { models?: MainModel[]; policyError?: string | null; buildMismatch?: boolean } = {}
 ) =>
   mountEffectPage(
     Overview,
@@ -76,7 +76,8 @@ export const mountRouter = (
       initialPolicy: (overview as Record<string, unknown> | null)?.policy ?? noModelPolicy,
       overview: overview ?? null,
       models: extras.models ?? [],
-      policyError: extras.policyError ?? null
+      policyError: extras.policyError ?? null,
+      buildMismatch: extras.buildMismatch === true
     },
     container
   )

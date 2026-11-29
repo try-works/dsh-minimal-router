@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -50,4 +50,14 @@ test("the built client bundle carries token definitions and no forbidden router 
   ]) {
     assert.ok(!bundle.includes(literal), `bundle must not contain the router's forbidden ${JSON.stringify(literal)}`)
   }
+})
+
+test("the built client bundle carries the stamped client build id equal to lib/build-id.js", () => {
+  const artifact = join(root, "packages/plugin/lib/build-id.js")
+  assert.ok(existsSync(artifact), "build-id.js must be committed before the bundle can be stamped")
+  const committed = readFileSync(artifact, "utf8")
+  const match = /export const buildId = "([0-9a-f]{64})"/.exec(committed)
+  assert.ok(match, "build-id.js must export a 64-hex buildId")
+  const bundle = readFileSync(join(root, "packages/plugin/client/index.js"), "utf8")
+  assert.ok(bundle.includes(match[1]), "the bundle must carry the stamped client build id")
 })

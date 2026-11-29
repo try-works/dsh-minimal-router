@@ -124,6 +124,9 @@ export function createEvidenceAdapter(options = {}) {
   const getRemoteModels = typeof options.getRemoteModels === "function" ? options.getRemoteModels : null
   const getModelCapabilities =
     typeof options.getModelCapabilities === "function" ? options.getModelCapabilities : null
+  // Run 30 (DEC-30-02): the host's build id is optional — an adapter without one
+  // simply omits the field, so a pre-handshake host can never fail decodeHealth.
+  const buildId = typeof options.buildId === "string" && options.buildId.length > 0 ? options.buildId : null
   const remoteModels = () =>
     normalizeRemoteModels(getRemoteModels !== null ? getRemoteModels() : options.remoteModels)
 
@@ -591,6 +594,7 @@ export function createEvidenceAdapter(options = {}) {
     return {
       ok: true,
       name: "router",
+      ...(buildId === null ? {} : { buildId }),
       now: model.fetchedAt,
       backend: backendView(),
       policyRev: model.policy.rev,

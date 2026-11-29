@@ -119,6 +119,7 @@ const adapter = (options = {}) => {
     cache: options.cache === undefined ? cache(options) : options.cache,
     now: options.now ?? NOW,
     cacheMaxAgeMs: options.cacheMaxAgeMs ?? 10_000,
+    buildId: options.buildId,
     engine: engineInfo(options.engine),
     probe: options.probe,
     getModelCapabilities: options.getModelCapabilities,
@@ -282,6 +283,13 @@ test("evidence adapter: health decodes and reports telemetry state", () => {
   assert.equal(health.ledgerRows, 1)
   assert.equal(health.telemetry, "ok")
   assert.equal(health.staleAt, "2026-11-27T09:00:10.000Z")
+})
+
+test("health includes buildId when the adapter is given one and omits it otherwise", () => {
+  const withId = decodeHealth(adapter({ buildId: "abc123" }).health())
+  assert.equal(withId.buildId, "abc123")
+  const withoutId = decodeHealth(adapter().health())
+  assert.equal(withoutId.buildId, undefined)
 })
 
 test("evidence adapter: a stale snapshot keeps data and moves staleAt into the past", () => {

@@ -191,7 +191,8 @@ export const OverviewMessage = UiSchema.TaggedEnum({
     overview: OverviewViewSchema,
     policy: PolicySchema,
     models: Schema.Array(MainModelSchema),
-    policyError: Schema.NullOr(Schema.String)
+    policyError: Schema.NullOr(Schema.String),
+    buildMismatch: Schema.Boolean
   },
   EditorStateAnnounced: {}
 })
@@ -361,13 +362,15 @@ const OverviewDef = Html.component({
     initialPolicy: PolicySchema,
     overview: OverviewViewSchema,
     models: Schema.Array(MainModelSchema),
-    policyError: Schema.NullOr(Schema.String)
+    policyError: Schema.NullOr(Schema.String),
+    buildMismatch: Schema.optional(Schema.Boolean)
   }),
   model: Schema.Struct({
     policy: PolicySchema,
     overview: OverviewViewSchema,
     models: Schema.Array(MainModelSchema),
     policyError: Schema.NullOr(Schema.String),
+    buildMismatch: Schema.Boolean,
     editor: Schema.NullOr(Schema.Struct({ key: Schema.String, draft: Schema.String })),
     saveError: Schema.NullOr(Schema.String),
     conflict: Schema.NullOr(
@@ -384,6 +387,7 @@ export const Overview = OverviewDef.make({
     overview: props.overview,
     models: props.models,
     policyError: props.policyError,
+    buildMismatch: props.buildMismatch ?? false,
     editor: null,
     saveError: null,
     conflict: null,
@@ -409,7 +413,7 @@ export const Overview = OverviewDef.make({
     // the runtime alive after dispose.
     model.editor !== null &&
       HtmlSubscription.onCustomEvent("router:overview-refreshed", ({ detail }) => {
-      const raw = detail as { overview?: unknown; models?: unknown; policyError?: unknown } | null
+      const raw = detail as { overview?: unknown; models?: unknown; policyError?: unknown; buildMismatch?: unknown } | null
       if (raw === null || typeof raw !== "object") return undefined
       const overviewRaw = raw.overview
       const policy =
@@ -430,7 +434,8 @@ export const Overview = OverviewDef.make({
         models = []
       }
       const policyError = typeof raw.policyError === "string" ? raw.policyError : null
-      return OverviewMessage.RefreshedOverview({ overview, policy: policy.policy, models, policyError })
+      const buildMismatch = raw.buildMismatch === true
+      return OverviewMessage.RefreshedOverview({ overview, policy: policy.policy, models, policyError, buildMismatch })
     })
   ],
   update: {
@@ -511,14 +516,16 @@ export const Overview = OverviewDef.make({
             : status === 0
               ? "Could not reach the policy API"
               : message !== null && message !== ""
-                ? message
+                ? $.model.buildMismatch && message === "invalid policy value"
+                  ? "Host build differs from client build — restart DSH"
+                  : message
                 : field !== null
                   ? "Could not save " + field + " (status " + status + ")"
                   : "Could not save " + key + " (status " + status + ")"
       })
     },
-    RefreshedOverview: ($, { overview, policy, models, policyError }) =>
-      $.evolve({ overview, policy, models, policyError })
+    RefreshedOverview: ($, { overview, policy, models, policyError, buildMismatch }) =>
+      $.evolve({ overview, policy, models, policyError, buildMismatch })
   },
   view: (h, model) => {
     const fragments = project(model.policy, { editableKeys: ["subagentScope"] })
@@ -815,7 +822,11 @@ export const Overview = OverviewDef.make({
               // never a blank pill: the ui-select-value placeholder carries the domain
               // fallback and the chip turns the danger colour so a choice is required
               // unmistakably (R-23-02 / R-23-05 null path).
-              const needsChoice = model.policy.mainModel === null
+              // Run 30 (DEC-30-04): suppress that danger state ONLY when the
+              // host/client build differs — the null is then a decode artifact of
+              // the skew, not a choice-required state. The real null case (a
+              // matching host) stays exactly as it is.
+              const needsChoice = model.policy.mainModel === null && !model.buildMismatch
               return h.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid " + (needsChoice ? "var(--danger)" : "var(--stroke)"), borderRadius: "var(--radius-chip)", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "var(--type-small-size)", lineHeight: "var(--type-small-line)", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", color: needsChoice ? "var(--danger)" : "inherit" }).children(
                 ModelSelect(h)
                   .attr("aria-label", "Main model")

@@ -22,10 +22,13 @@ import {
   emptyHint,
   evidenceStatusMessage,
   fetchEvidence,
+  fetchHealth,
   type EvidencePagePayload,
   type EvidenceSurfaceState,
   type EvidenceTab
 } from "./evidence-client.ts"
+import { buildMismatchCopy, clientBuildId, compareBuildIds } from "./build-id.ts"
+import { renderBuildMismatchBanner, type BuildMismatch } from "./build-mismatch.ts"
 import {
   ActivityPage,
   ENGINE_REFRESH_EVENT,
@@ -242,7 +245,11 @@ export const RouterPage = () => {
   const [overviewError, setOverviewError] = useState<string | null>(null)
   // Whether the Overview chip editor is open, as the page announces it (Run 20).
   const [editorOpen, setEditorOpen] = useState(false)
+  // Run 30 (DEC-30-04): a host/client build mismatch, detected once on mount.
+  // null means match or unknown — the handshake fails open and shows no banner.
+  const [buildMismatch, setBuildMismatch] = useState<BuildMismatch | null>(null)
   const host = useRef<HTMLDivElement | null>(null)
+  const buildMismatchHost = useRef<HTMLDivElement | null>(null)
   const tabsRef = useRef<HTMLElement | null>(null)
   const popoverRef = useRef<HTMLElement | null>(null)
   const lastGood = useRef<Partial<Record<EvidenceTab, EvidencePagePayload>>>({})
@@ -259,6 +266,37 @@ export const RouterPage = () => {
   // editor open (Run 20, R-20-01).
   const overviewMountKey = useRef(0)
   const viewFor = (id: EvidenceTab): View => views[id] ?? LOADING_VIEW
+
+  // Run 30 (R-30-02): compare the stamped client build id against the host's
+  // reported build id exactly once on mount. A mismatch renders a persistent
+  // banner and warns; a missing id on either side, an equal id, or a failed
+  // fetch fails open (no banner, no warning) — DEC-30-02.
+  useEffect(() => {
+    let cancelled = false
+    fetchHealth()
+      .then((result) => {
+        if (cancelled) return
+        if (!result.ok) return
+        if (compareBuildIds(result.health.buildId, clientBuildId) !== "mismatch") return
+        const hostId = result.health.buildId as string
+        console.warn(buildMismatchCopy(hostId, clientBuildId))
+        setBuildMismatch({ hostId, clientId: clientBuildId })
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Populate the banner host only while the ids differ; clear it otherwise.
+  useEffect(() => {
+    const hostEl = buildMismatchHost.current
+    if (hostEl === null) return
+    hostEl.replaceChildren()
+    if (buildMismatch === null) return
+    const banner = renderBuildMismatchBanner(buildMismatch.hostId, buildMismatch.clientId, hostEl.ownerDocument)
+    if (banner !== null) hostEl.append(banner)
+  }, [buildMismatch])
 
   useEffect(() => {
     const el = tabsRef.current
@@ -434,7 +472,7 @@ export const RouterPage = () => {
         } else {
           const node = doc.createElement("div")
           content.wrapper.append(node)
-          content.mounted.push(mountRouter(node, overview, { models, policyError }))
+          content.mounted.push(mountRouter(node, overview, { models, policyError, buildMismatch: buildMismatch !== null }))
         }
         return
       }
@@ -481,7 +519,7 @@ export const RouterPage = () => {
     // sets a flag delivered after the loop.
     let deliverOverview = false
     if (tab === "overview" && overview !== null) {
-      const payloadKey = signatureOf({ overview, models, policyError })
+      const payloadKey = signatureOf({ overview, models, policyError, buildMismatch: buildMismatch !== null })
       const decision = planOverviewRefresh(lastOverviewPayload.current, payloadKey, editorOpen)
       if (decision.bumpKey || decision.deliverEvent) lastOverviewPayload.current = payloadKey
       if (decision.bumpKey) overviewMountKey.current += 1
@@ -531,11 +569,11 @@ export const RouterPage = () => {
       const CustomEventCtor = (globalThis as { CustomEvent?: new (type: string, init?: { detail?: unknown }) => Event }).CustomEvent
       if (CustomEventCtor !== undefined) {
         doc.dispatchEvent(
-          new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError } })
+          new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError, buildMismatch: buildMismatch !== null } })
         )
       }
     }
-  }, [tab, views, revision, overview, models, policyError, overviewError, editorOpen])
+  }, [tab, views, revision, overview, models, policyError, overviewError, editorOpen, buildMismatch])
 
   // The tab content outlives tab switches; it is disposed only when this page
   // unmounts (or the app tears the shell down).
@@ -693,6 +731,7 @@ export const RouterPage = () => {
     "div",
     { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
     h("style", null, RouterTokensCss + "\n" + ShellCss),
+    h("div", { ref: buildMismatchHost, "data-router-build-mismatch-host": "" }),
     uiTabsRegistered
       ? h(
           "ui-tabs",

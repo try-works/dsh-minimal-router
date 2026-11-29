@@ -64736,7 +64736,8 @@ var OverviewMessage = UiSchema_exports.TaggedEnum({
     overview: OverviewViewSchema,
     policy: PolicySchema,
     models: Schema_exports.Array(MainModelSchema),
-    policyError: Schema_exports.NullOr(Schema_exports.String)
+    policyError: Schema_exports.NullOr(Schema_exports.String),
+    buildMismatch: Schema_exports.Boolean
   },
   EditorStateAnnounced: {}
 });
@@ -64843,13 +64844,15 @@ var OverviewDef = Html_exports.component({
     initialPolicy: PolicySchema,
     overview: OverviewViewSchema,
     models: Schema_exports.Array(MainModelSchema),
-    policyError: Schema_exports.NullOr(Schema_exports.String)
+    policyError: Schema_exports.NullOr(Schema_exports.String),
+    buildMismatch: Schema_exports.optional(Schema_exports.Boolean)
   }),
   model: Schema_exports.Struct({
     policy: PolicySchema,
     overview: OverviewViewSchema,
     models: Schema_exports.Array(MainModelSchema),
     policyError: Schema_exports.NullOr(Schema_exports.String),
+    buildMismatch: Schema_exports.Boolean,
     editor: Schema_exports.NullOr(Schema_exports.Struct({ key: Schema_exports.String, draft: Schema_exports.String })),
     saveError: Schema_exports.NullOr(Schema_exports.String),
     conflict: Schema_exports.NullOr(
@@ -64865,6 +64868,7 @@ var Overview = OverviewDef.make({
     overview: props.overview,
     models: props.models,
     policyError: props.policyError,
+    buildMismatch: props.buildMismatch ?? false,
     editor: null,
     saveError: null,
     conflict: null,
@@ -64906,7 +64910,8 @@ var Overview = OverviewDef.make({
         models = [];
       }
       const policyError = typeof raw.policyError === "string" ? raw.policyError : null;
-      return OverviewMessage.RefreshedOverview({ overview, policy: policy.policy, models, policyError });
+      const buildMismatch = raw.buildMismatch === true;
+      return OverviewMessage.RefreshedOverview({ overview, policy: policy.policy, models, policyError, buildMismatch });
     })
   ],
   update: {
@@ -64963,10 +64968,10 @@ var Overview = OverviewDef.make({
         ...policy === null ? {} : { policy },
         conflict: isConflict && policy !== null ? { rev: policy.rev, field: key5, value: String(policy[key5] ?? "") } : null,
         pending: false,
-        saveError: status === 409 ? policy === null ? "Policy changed elsewhere \u2014 reopen the editor" : "Policy changed elsewhere \u2014 the latest policy has been loaded" : status === 0 ? "Could not reach the policy API" : message !== null && message !== "" ? message : field !== null ? "Could not save " + field + " (status " + status + ")" : "Could not save " + key5 + " (status " + status + ")"
+        saveError: status === 409 ? policy === null ? "Policy changed elsewhere \u2014 reopen the editor" : "Policy changed elsewhere \u2014 the latest policy has been loaded" : status === 0 ? "Could not reach the policy API" : message !== null && message !== "" ? $.model.buildMismatch && message === "invalid policy value" ? "Host build differs from client build \u2014 restart DSH" : message : field !== null ? "Could not save " + field + " (status " + status + ")" : "Could not save " + key5 + " (status " + status + ")"
       });
     },
-    RefreshedOverview: ($, { overview, policy, models, policyError }) => $.evolve({ overview, policy, models, policyError })
+    RefreshedOverview: ($, { overview, policy, models, policyError, buildMismatch }) => $.evolve({ overview, policy, models, policyError, buildMismatch })
   },
   view: (h3, model) => {
     const fragments = project(model.policy, { editableKeys: ["subagentScope"] });
@@ -65179,7 +65184,7 @@ var Overview = OverviewDef.make({
                   );
                 }
                 if (fragment.kind === "chip" && fragment.key === "mainModel") {
-                  const needsChoice = model.policy.mainModel === null;
+                  const needsChoice = model.policy.mainModel === null && !model.buildMismatch;
                   return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid " + (needsChoice ? "var(--danger)" : "var(--stroke)"), borderRadius: "var(--radius-chip)", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "var(--type-small-size)", lineHeight: "var(--type-small-line)", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", color: needsChoice ? "var(--danger)" : "inherit" }).children(
                     ModelSelect(h3).attr("aria-label", "Main model").style({ display: "inline-flex", font: "inherit" }).children(
                       h3.el("ui-select-label").children("Main model")
@@ -65320,7 +65325,8 @@ var mountRouter = (container, overview = null, extras = {}) => mountEffectPage(
     initialPolicy: overview?.policy ?? noModelPolicy,
     overview: overview ?? null,
     models: extras.models ?? [],
-    policyError: extras.policyError ?? null
+    policyError: extras.policyError ?? null,
+    buildMismatch: extras.buildMismatch === true
   },
   container
 );
@@ -65756,6 +65762,7 @@ var EvidencePayloadSchema = Schema_exports.Union([
 var HealthSchema = Schema_exports.Struct({
   ok: Schema_exports.Boolean,
   name: Schema_exports.String,
+  buildId: Schema_exports.optional(Schema_exports.String),
   now: Schema_exports.String,
   backend: BackendSchema,
   policyRev: Schema_exports.Number,
@@ -65883,6 +65890,29 @@ var schemaIssuePath = (error) => {
   }
   return segments2.length === 0 ? null : segments2.map(String).join(".");
 };
+var fetchHealth = async (options = {}) => {
+  const request3 = options.fetchImpl ?? globalThis.fetch;
+  if (typeof request3 !== "function") {
+    return { ok: false, status: null, message: "No fetch implementation is available." };
+  }
+  try {
+    const response = await request3("/api/router/health", {
+      method: "GET",
+      headers: { accept: "application/json" },
+      credentials: "same-origin",
+      cache: "no-store",
+      ...options.signal === void 0 ? {} : { signal: options.signal }
+    });
+    if (!response.ok) {
+      return { ok: false, status: response.status, message: evidenceStatusMessage(response.status) };
+    }
+    const body = await response.json();
+    return { ok: true, status: response.status, health: decodeHealth(body) };
+  } catch (error) {
+    if (options.signal?.aborted === true) throw error;
+    return { ok: false, status: null, message: "Cannot reach the router host." };
+  }
+};
 var fetchEvidence = async (tab, options = {}) => {
   const request3 = options.fetchImpl ?? globalThis.fetch;
   if (typeof request3 !== "function") {
@@ -65923,6 +65953,43 @@ var fetchEvidence = async (tab, options = {}) => {
     if (options.signal?.aborted === true) throw error;
     return { ok: false, status: null, message: "Cannot reach the router host.", retryable: true };
   }
+};
+
+// packages/plugin/client/build-id.ts
+var clientBuildId = true ? "f7feba4645c02f5f3d11f699062a58feb659699579d4438e218f4913a9010b5e" : "";
+var compareBuildIds = (hostId, clientId) => {
+  const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
+  const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
+  if (host === null || client === null) return "unknown";
+  return host === client ? "match" : "mismatch";
+};
+var buildMismatchCopy = (hostId, clientId) => "Host build " + hostId + " and client build " + clientId + " differ. Reload the page; if the mismatch persists, restart DSH.";
+
+// packages/plugin/client/build-mismatch.ts
+var renderBuildMismatchBanner = (hostId, clientId, document2) => {
+  if (compareBuildIds(hostId, clientId) !== "mismatch") return null;
+  const banner = document2.createElement("div");
+  banner.setAttribute("role", "alert");
+  banner.setAttribute("aria-live", "assertive");
+  banner.setAttribute("data-router-build-mismatch", "");
+  banner.textContent = buildMismatchCopy(hostId, clientId);
+  banner.setAttribute(
+    "style",
+    [
+      "display:flex",
+      "align-items:center",
+      "margin:12px 32px",
+      "padding:10px 14px",
+      "border:1px solid var(--danger)",
+      "border-radius:var(--radius-input)",
+      "background:var(--subtle)",
+      "color:var(--ink)",
+      "font-family:var(--font-ui)",
+      "font-size:var(--type-meta-size)",
+      "line-height:var(--type-meta-line)"
+    ].join(";")
+  );
+  return banner;
 };
 
 // packages/ui/src/EvidencePages.ts
@@ -67242,7 +67309,9 @@ var RouterPage = () => {
   const [policyError, setPolicyError] = (0, import_react2.useState)(null);
   const [overviewError, setOverviewError] = (0, import_react2.useState)(null);
   const [editorOpen, setEditorOpen] = (0, import_react2.useState)(false);
+  const [buildMismatch, setBuildMismatch] = (0, import_react2.useState)(null);
   const host = (0, import_react2.useRef)(null);
+  const buildMismatchHost = (0, import_react2.useRef)(null);
   const tabsRef = (0, import_react2.useRef)(null);
   const popoverRef = (0, import_react2.useRef)(null);
   const lastGood = (0, import_react2.useRef)({});
@@ -67252,6 +67321,29 @@ var RouterPage = () => {
   const lastOverviewPayload = (0, import_react2.useRef)(null);
   const overviewMountKey = (0, import_react2.useRef)(0);
   const viewFor = (id2) => views[id2] ?? LOADING_VIEW;
+  (0, import_react2.useEffect)(() => {
+    let cancelled = false;
+    fetchHealth().then((result3) => {
+      if (cancelled) return;
+      if (!result3.ok) return;
+      if (compareBuildIds(result3.health.buildId, clientBuildId) !== "mismatch") return;
+      const hostId = result3.health.buildId;
+      console.warn(buildMismatchCopy(hostId, clientBuildId));
+      setBuildMismatch({ hostId, clientId: clientBuildId });
+    }).catch(() => {
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  (0, import_react2.useEffect)(() => {
+    const hostEl = buildMismatchHost.current;
+    if (hostEl === null) return;
+    hostEl.replaceChildren();
+    if (buildMismatch === null) return;
+    const banner = renderBuildMismatchBanner(buildMismatch.hostId, buildMismatch.clientId, hostEl.ownerDocument);
+    if (banner !== null) hostEl.append(banner);
+  }, [buildMismatch]);
   (0, import_react2.useEffect)(() => {
     const el = tabsRef.current;
     if (el === null) return;
@@ -67402,7 +67494,7 @@ var RouterPage = () => {
         } else {
           const node = doc.createElement("div");
           content.wrapper.append(node);
-          content.mounted.push(mountRouter(node, overview, { models, policyError }));
+          content.mounted.push(mountRouter(node, overview, { models, policyError, buildMismatch: buildMismatch !== null }));
         }
         return;
       }
@@ -67439,7 +67531,7 @@ var RouterPage = () => {
     };
     let deliverOverview = false;
     if (tab === "overview" && overview !== null) {
-      const payloadKey = signatureOf({ overview, models, policyError });
+      const payloadKey = signatureOf({ overview, models, policyError, buildMismatch: buildMismatch !== null });
       const decision = planOverviewRefresh(lastOverviewPayload.current, payloadKey, editorOpen);
       if (decision.bumpKey || decision.deliverEvent) lastOverviewPayload.current = payloadKey;
       if (decision.bumpKey) overviewMountKey.current += 1;
@@ -67482,11 +67574,11 @@ var RouterPage = () => {
       const CustomEventCtor = globalThis.CustomEvent;
       if (CustomEventCtor !== void 0) {
         doc.dispatchEvent(
-          new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError } })
+          new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError, buildMismatch: buildMismatch !== null } })
         );
       }
     }
-  }, [tab, views, revision, overview, models, policyError, overviewError, editorOpen]);
+  }, [tab, views, revision, overview, models, policyError, overviewError, editorOpen, buildMismatch]);
   (0, import_react2.useEffect)(() => {
     return () => {
       const disposal = planDispose(tabRegistry.current);
@@ -67601,6 +67693,7 @@ var RouterPage = () => {
     "div",
     { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
     (0, import_react2.createElement)("style", null, RouterTokensCss + "\n" + ShellCss),
+    (0, import_react2.createElement)("div", { ref: buildMismatchHost, "data-router-build-mismatch-host": "" }),
     uiTabsRegistered ? (0, import_react2.createElement)(
       "ui-tabs",
       {
