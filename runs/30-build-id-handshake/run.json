@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T22:33:25.949Z",
+  "updated": "2026-11-29T22:38:58.924Z",
   "goal": "A stale host serving a fresh client is detected and reported instead of showing a generic decode failure: the plugin exposes a build id, the client compares it, and verify-ui fails on a mismatch.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -383,7 +383,9 @@
       "id": "E-30-02",
       "kind": "finding",
       "by": "lead",
-      "value": "Forced mode overwrites report.json, so a forced run destroys the normal handshake record. Assigned as a repair; verification must not start until the two reports are separate files."
+      "value": "Forced mode overwrites report.json, so a forced run destroys the normal handshake record. Assigned as a repair; verification must not start until the two reports are separate files. FIXED at 5b3b2a5: the normal pass writes report.json with the full handshake object before the forced block, and the forced pass writes report-forced.json with the mismatch object; the PASS line prints both paths.",
+      "status": "fixed",
+      "fixedBy": "5b3b2a5"
     }
   ],
   "reviews": [],
@@ -394,6 +396,11 @@
       "id": "F-30-01",
       "severity": "high",
       "text": "Overview policy read and policy writes are not skew-tolerant: against a pre-Run-23 host the chip renders empty and writes fail with 'invalid policy value'. Until the handshake ships, a host restart after any schema change is mandatory and must be stated in the release note."
+    },
+    {
+      "id": "F-30-02",
+      "severity": "low",
+      "text": "Evidence artifacts must be append-only and named per condition: a forced harness run overwrote the normal handshake report. The fix separates them, and the rule should hold for every harness that writes a report."
     }
   ],
   "notes": [],
