@@ -117,11 +117,22 @@ logAfterDispose:  … remove keydown, router:close-editor, router:overview-refre
 leaked: []   CLEAN   childCount: 0
 ```
 
-So in the paths I exercised, the gated subscription detaches on dispose even
-with the editor open, and I did **not** find a production path to the leak with
-the current design. The leak needs the unconditional mount-time subscription the
-repro uses; the gate removes that exposure. Limits of this check: happy-dom, not
-a real browser teardown, and I did not patch the tree to force the
+I then repeated the production unmount path in the real browser, on a second
+fresh instance (same port, `DSH_ROUTER_DATA_DIR=/tmp/r20v-leak`), reading the
+document listeners with the CDP console API (`getEventListeners(document)`):
+
+| point | refresh subs | close-editor subs | keydown subs | shell |
+| --- | --- | --- | --- | --- |
+| Router mounted, no editor | 0 | 0 | 1 | present |
+| floor editor open | **1** | **1** | 2 | present |
+| click "Plugins" with the editor still open (RouterPage unmounts) | **0** | **0** | 1 | absent |
+| back to Router | 0 | 0 | 1 | present, no stale popover |
+
+So in the paths I exercised — including the real page unmount with an editor
+open — the gated subscription detaches cleanly, and I did **not** find a
+production path to the leak with the current design. The leak needs the
+unconditional mount-time subscription the repro uses; the gate removes that
+exposure. Limits of this check: I did not patch the tree to force the
 unconditional counterfactual.
 
 ## Findings / discrepancies (none blocks R-20-01)
@@ -130,10 +141,11 @@ unconditional counterfactual.
    draft kept and value updated. Editor-closed: value updated.
 2. **F-20-01 production reachability is narrower than its wording.** The repro
    confirms the vendor bug, but the gated subscription was created only after an
-   editor opened and was removed on dispose while still open (leaked `[]` above).
-   "Still real, but avoided by the gated-subscription design" holds for the live
-   trigger; the follow-up should say the leak is demonstrated only by the
-   unconditional repro.
+   editor opened and was removed on dispose while still open — both in happy-dom
+   (leaked `[]`) and in the real browser unmount (refresh subs 1→0 on leaving
+   Router). "Still real, but avoided by the gated-subscription design" holds for
+   the live trigger; the follow-up should say the leak is demonstrated only by
+   the unconditional repro.
 3. **Hygiene, pre-existing:** two orphaned `mount.test.ts` processes (PIDs
    `75066`/`75070`, parent 1, state S) started **2026-11-29 18:12:49** are still
    running; commit `74361d1` ("keep the refresh subscription unconditional")
@@ -159,3 +171,6 @@ unconditional counterfactual.
 - I did not exercise saving the surviving draft; the Save button and draft were
   present and the model/server revs matched (rev 2), but that is inspection, not
   a save run.
+- The live teardown check in the F-20-01 section ran on a second fresh instance
+  (`/tmp/r20v-leak`, same port/profile, `OMLX_*` unset), after the two pairs;
+  the F-20-01 conversation is a follow-up note, not a Run 20 requirement.
