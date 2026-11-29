@@ -64506,9 +64506,33 @@ var OverviewMessage = UiSchema_exports.TaggedEnum({
   SetDraft: { value: Schema_exports.String },
   SaveEditor: {},
   PolicySaved: { policy: PolicySchema },
-  PolicySaveFailed: { key: Schema_exports.String, status: Schema_exports.Number, policy: Schema_exports.NullOr(PolicySchema) }
+  PolicySaveFailed: {
+    key: Schema_exports.String,
+    status: Schema_exports.Number,
+    policy: Schema_exports.NullOr(PolicySchema),
+    field: Schema_exports.NullOr(Schema_exports.String),
+    message: Schema_exports.NullOr(Schema_exports.String)
+  }
 });
 var patchFor = (key5, value3) => key5 === "floorTps" ? { floorTps: Number(value3) } : key5 === "mainScope" ? { mainScope: value3 } : key5 === "mainModel" ? { mainModel: value3 } : key5 === "subagentScope" ? { subagentScope: value3 } : {};
+var validFloorDraft = (draft) => {
+  const value3 = Number(draft);
+  return Number.isFinite(value3) && Number.isInteger(value3) && value3 >= 0 && value3 <= 100;
+};
+var validSubagentScopeDraft = (draft) => draft === "localAndRemote" || draft === "localOnly" || draft === "remoteOnly";
+var validMainScopeDraft = (draft) => draft === "localAndRemote" || draft === "remoteOnly";
+var draftError = (key5, draft) => {
+  if (key5 === "floorTps") {
+    return validFloorDraft(draft) ? null : "Floor must be a whole number between 0 and 100";
+  }
+  if (key5 === "subagentScope") {
+    return validSubagentScopeDraft(draft) ? null : "Scope must be local and remote, local only, or remote only";
+  }
+  if (key5 === "mainScope") {
+    return validMainScopeDraft(draft) ? null : "Main scope must be local and remote, or remote only";
+  }
+  return null;
+};
 var decodePolicy = (value3) => {
   try {
     return { policy: Schema_exports.decodeUnknownSync(PolicySchema)(value3) };
@@ -64523,10 +64547,13 @@ var saveResult = (key5, status, ok2, body) => {
     if (decoded !== null) return OverviewMessage.PolicySaved({ policy: decoded.policy });
   }
   const conflictPolicy = record3 !== null && record3.conflict === true ? decodePolicy(record3.policy) : null;
+  const error = record3 !== null && record3.error !== null && typeof record3.error === "object" ? record3.error : null;
   return OverviewMessage.PolicySaveFailed({
     key: key5,
     status,
-    policy: conflictPolicy === null ? null : conflictPolicy.policy
+    policy: conflictPolicy === null ? null : conflictPolicy.policy,
+    field: error !== null && typeof error.field === "string" ? error.field : null,
+    message: error !== null && typeof error.message === "string" ? error.message : null
   });
 };
 var SavePolicy = Command_exports.make(
@@ -64608,15 +64635,18 @@ var Overview = OverviewDef.make({
       const editor = $.model.editor;
       if (editor === null) return $.model;
       if ($.model.pending) return $.model;
-      return $.evolve({ editor: null, saveError: null, pending: true }).run(
+      const invalid5 = draftError(editor.key, editor.draft);
+      if (invalid5 !== null) return $.evolve({ saveError: invalid5 });
+      return $.evolve({ saveError: null, pending: true }).run(
         SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev })
       );
     },
-    PolicySaved: ($, { policy }) => $.evolve({ policy, saveError: null, pending: false }),
-    PolicySaveFailed: ($, { key: key5, status, policy }) => $.evolve({
+    PolicySaved: ($, { policy }) => $.evolve({ editor: null, policy, saveError: null, pending: false }),
+    PolicySaveFailed: ($, { key: key5, status, policy, field, message }) => $.evolve({
+      // The draft editor (when one is open) is left exactly as it was.
       ...policy === null ? {} : { policy },
       pending: false,
-      saveError: status === 409 ? policy === null ? "Policy changed elsewhere \u2014 reopen the editor" : "Policy changed elsewhere \u2014 the latest policy has been loaded" : status === 0 ? "Could not reach the policy API" : "Could not save " + key5 + " (status " + status + ")"
+      saveError: status === 409 ? policy === null ? "Policy changed elsewhere \u2014 reopen the editor" : "Policy changed elsewhere \u2014 the latest policy has been loaded" : status === 0 ? "Could not reach the policy API" : message !== null && message !== "" ? message : field !== null ? "Could not save " + field + " (status " + status + ")" : "Could not save " + key5 + " (status " + status + ")"
     })
   },
   view: (h3, model) => {
@@ -66689,6 +66719,14 @@ var EnginePage = Html_exports.component({
 // packages/plugin/client/RouterPage.ts
 var uiTabsRegistered = typeof customElements !== "undefined" && customElements.get("ui-tabs") !== void 0;
 var uiPopoverRegistered = typeof customElements !== "undefined" && customElements.get("ui-popover") !== void 0;
+var LOADING_VIEW = { status: "loading" };
+var signatureOf = (value3) => {
+  try {
+    return JSON.stringify(value3) ?? "undefined";
+  } catch {
+    return "unserializable";
+  }
+};
 var TABS = [
   { id: "overview", label: "Overview" },
   { id: "models", label: "Models" },
@@ -66789,7 +66827,7 @@ var healthFor = (view2, tab) => {
 };
 var RouterPage = () => {
   const [tab, setTab] = (0, import_react2.useState)("overview");
-  const [view2, setView] = (0, import_react2.useState)({ status: "loading" });
+  const [views, setViews] = (0, import_react2.useState)({});
   const [revision, setRevision] = (0, import_react2.useState)(0);
   const [settingsOpen, setSettingsOpen] = (0, import_react2.useState)(false);
   const [overview, setOverview] = (0, import_react2.useState)(null);
@@ -66799,6 +66837,9 @@ var RouterPage = () => {
   const tabsRef = (0, import_react2.useRef)(null);
   const popoverRef = (0, import_react2.useRef)(null);
   const lastGood = (0, import_react2.useRef)({});
+  const tabMounts = (0, import_react2.useRef)({});
+  const fetchedRevision = (0, import_react2.useRef)({});
+  const viewFor = (id2) => views[id2] ?? LOADING_VIEW;
   (0, import_react2.useEffect)(() => {
     const el = tabsRef.current;
     if (el === null) return;
@@ -66821,46 +66862,59 @@ var RouterPage = () => {
   }, []);
   (0, import_react2.useEffect)(() => {
     if (tab === "overview") return;
+    if (fetchedRevision.current[tab] === revision) return;
     const controller = new AbortController();
-    setView({ status: "loading" });
-    fetchEvidence(tab, { signal: controller.signal }).then((result3) => {
+    const evidenceTab = tab;
+    const write2 = (next3) => setViews((current3) => ({ ...current3, [evidenceTab]: next3 }));
+    write2(LOADING_VIEW);
+    fetchEvidence(evidenceTab, { signal: controller.signal }).then((result3) => {
       if (controller.signal.aborted) return;
+      fetchedRevision.current[evidenceTab] = revision;
       if (!result3.ok) {
         if (result3.status === null) {
-          setView({ status: "offline", payload: lastGood.current[tab] ?? null });
+          write2({ status: "offline", payload: lastGood.current[evidenceTab] ?? null });
         } else {
-          setView({ status: "error", message: result3.message });
+          write2({ status: "error", message: result3.message });
         }
         return;
       }
-      lastGood.current[tab] = result3.payload;
-      const surface = classifyEvidence(tab, result3.payload, Date.now());
-      if (surface === "empty" && tab !== "routing" && tab !== "activity") {
-        setView({ status: "empty" });
+      lastGood.current[evidenceTab] = result3.payload;
+      const surface = classifyEvidence(evidenceTab, result3.payload, Date.now());
+      if (surface === "empty" && evidenceTab !== "routing" && evidenceTab !== "activity") {
+        write2({ status: "empty" });
         return;
       }
-      setView({ status: "ready", payload: result3.payload, surface });
+      write2({ status: "ready", payload: result3.payload, surface });
     }).catch(() => {
-      if (!controller.signal.aborted) {
-        setView({ status: "offline", payload: lastGood.current[tab] ?? null });
-      }
+      if (controller.signal.aborted) return;
+      fetchedRevision.current[evidenceTab] = revision;
+      write2({ status: "offline", payload: lastGood.current[evidenceTab] ?? null });
     });
     return () => controller.abort();
   }, [tab, revision]);
   (0, import_react2.useEffect)(() => {
     if (tab !== "overview") return;
+    if (fetchedRevision.current.overview === revision) return;
     let cancelled = false;
+    let pending5 = 2;
+    const settled = () => {
+      if (cancelled) return;
+      pending5 -= 1;
+      if (pending5 === 0) fetchedRevision.current.overview = revision;
+    };
     fetch("/api/router/overview", {
       credentials: "same-origin",
       cache: "no-store",
       headers: { accept: "application/json" }
     }).then((response) => response.json()).then((data) => {
-      if (!cancelled) {
-        setOverview(data);
-        setPolicyError(null);
-      }
+      if (cancelled) return;
+      setOverview(data);
+      setPolicyError(null);
+      settled();
     }).catch(() => {
-      if (!cancelled) setOverview(null);
+      if (cancelled) return;
+      setOverview(null);
+      settled();
     });
     fetch("/api/router/models", {
       credentials: "same-origin",
@@ -66873,8 +66927,11 @@ var RouterPage = () => {
         ...(data.view?.remoteModels ?? []).map((entry) => entry.model)
       ];
       setModels(Array.from(new Set(ids)));
+      settled();
     }).catch(() => {
-      if (!cancelled) setModels([]);
+      if (cancelled) return;
+      setModels([]);
+      settled();
     });
     return () => {
       cancelled = true;
@@ -66883,53 +66940,103 @@ var RouterPage = () => {
   (0, import_react2.useEffect)(() => {
     const element2 = host.current;
     if (element2 === null) return;
-    element2.replaceChildren();
-    const mounted = [];
-    const mount3 = (component2, props) => {
-      const node = element2.ownerDocument.createElement("div");
-      element2.append(node);
-      mounted.push(mountEffectPage(component2, props, node));
+    const doc = element2.ownerDocument;
+    const registry2 = tabMounts.current;
+    const createEntry2 = (id2) => {
+      const wrapper = doc.createElement("div");
+      wrapper.setAttribute("data-router-tab", id2);
+      const entry = { wrapper, mounted: [], signature: null };
+      element2.append(wrapper);
+      registry2[id2] = entry;
+      return entry;
     };
-    if (tab === "overview") {
-      const node = element2.ownerDocument.createElement("div");
-      if (overview === null) {
-        node.setAttribute("data-router-overview-loading", "");
-        node.setAttribute(
-          "style",
-          "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:var(--muted);border-top:1px solid var(--hairline);margin:8px 32px;"
-        );
-        node.textContent = "Loading overview\u2026";
-        element2.append(node);
-      } else {
-        element2.append(node);
-        mounted.push(mountRouter(node, overview, { models, policyError }));
+    const clearEntry = (entry) => {
+      for (const mounted of entry.mounted) void mounted.dispose();
+      entry.mounted = [];
+      entry.wrapper.replaceChildren();
+      entry.signature = null;
+    };
+    const mount3 = (entry, component2, props) => {
+      const node = doc.createElement("div");
+      entry.wrapper.append(node);
+      entry.mounted.push(mountEffectPage(component2, props, node));
+    };
+    const fillEntry = (entry, id2) => {
+      if (id2 === "overview") {
+        const node = doc.createElement("div");
+        if (overview === null) {
+          node.setAttribute("data-router-overview-loading", "");
+          node.setAttribute(
+            "style",
+            "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:var(--muted);border-top:1px solid var(--hairline);margin:8px 32px;"
+          );
+          node.textContent = "Loading overview\u2026";
+          entry.wrapper.append(node);
+        } else {
+          entry.wrapper.append(node);
+          entry.mounted.push(mountRouter(node, overview, { models, policyError }));
+        }
+        return;
       }
-    } else if (view2.status === "ready") {
-      const notice = noticeFor(tab, view2.payload, view2.surface);
-      if (notice !== null) mount3(EvidenceNotice, notice);
-      const page = pageFor(tab, view2.payload);
-      if (page !== null) mount3(page.component, page.props);
-    } else if (view2.status === "empty") {
-      mount3(EvidenceStatus, { tab, state: "empty", message: EMPTY_COPY[tab] });
-    } else if (view2.status === "error") {
-      mount3(EvidenceStatus, { tab, state: "error", message: view2.message });
-    } else if (view2.status === "offline") {
-      const [title, message] = OFFLINE_COPY[tab];
-      mount3(EvidenceNotice, { state: "offline", title, message });
-      if (view2.payload !== null) {
-        const page = pageFor(tab, view2.payload);
-        if (page !== null) mount3(page.component, page.props);
+      const view2 = views[id2] ?? LOADING_VIEW;
+      if (view2.status === "ready") {
+        const notice = noticeFor(id2, view2.payload, view2.surface);
+        if (notice !== null) mount3(entry, EvidenceNotice, notice);
+        const page = pageFor(id2, view2.payload);
+        if (page !== null) mount3(entry, page.component, page.props);
+      } else if (view2.status === "empty") {
+        mount3(entry, EvidenceStatus, { tab: id2, state: "empty", message: EMPTY_COPY[id2] });
+      } else if (view2.status === "error") {
+        mount3(entry, EvidenceStatus, { tab: id2, state: "error", message: view2.message });
+      } else if (view2.status === "offline") {
+        const [title, message] = OFFLINE_COPY[id2];
+        mount3(entry, EvidenceNotice, { state: "offline", title, message });
+        if (view2.payload !== null) {
+          const page = pageFor(id2, view2.payload);
+          if (page !== null) mount3(entry, page.component, page.props);
+        } else {
+          mount3(entry, EvidenceStatus, { tab: id2, state: "error", message });
+        }
       } else {
-        mount3(EvidenceStatus, { tab, state: "error", message });
+        mount3(entry, EvidenceStatus, { tab: id2, state: "loading", message: "" });
       }
-    } else {
-      mount3(EvidenceStatus, { tab, state: "loading", message: "" });
+    };
+    const signatureFor = (id2) => id2 === "overview" ? signatureOf({ overview, models, policyError }) : revision + "|" + signatureOf(views[id2] ?? LOADING_VIEW);
+    for (const entry of TABS) {
+      const id2 = entry.id;
+      const active2 = id2 === tab;
+      const existing = registry2[id2];
+      if (!active2) {
+        if (existing !== void 0) {
+          existing.wrapper.hidden = true;
+          existing.wrapper.style.display = "none";
+        }
+        continue;
+      }
+      const record3 = existing === void 0 || !existing.wrapper.isConnected ? createEntry2(id2) : existing;
+      record3.wrapper.hidden = false;
+      record3.wrapper.style.display = "";
+      const signature = signatureFor(id2);
+      if (record3.signature !== signature) {
+        clearEntry(record3);
+        fillEntry(record3, id2);
+        record3.signature = signature;
+      }
     }
+  }, [tab, views, revision, overview, models, policyError]);
+  (0, import_react2.useEffect)(() => {
+    const registry2 = tabMounts.current;
     return () => {
-      element2.replaceChildren();
-      for (const entry of mounted) void entry.dispose();
+      for (const entry of Object.values(registry2)) {
+        if (entry === void 0) continue;
+        for (const mounted of entry.mounted) void mounted.dispose();
+        entry.mounted = [];
+        entry.wrapper.replaceChildren();
+        entry.wrapper.remove();
+      }
+      tabMounts.current = {};
     };
-  }, [tab, view2, revision, overview, models, policyError]);
+  }, []);
   (0, import_react2.useEffect)(() => {
     if (!settingsOpen) return;
     const onKeyDown = (event) => {
@@ -66987,7 +67094,7 @@ var RouterPage = () => {
       return;
     }
   };
-  const health = healthFor(view2, tab);
+  const health = healthFor(tab === "overview" ? LOADING_VIEW : viewFor(tab), tab);
   return (0, import_react2.createElement)(
     "div",
     { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },

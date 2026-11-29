@@ -47,6 +47,40 @@ type View =
   | { readonly status: "error"; readonly message: string }
   | { readonly status: "offline"; readonly payload: EvidencePagePayload | null }
 
+/** Identity-stable placeholder so a tab that never loaded compares equal to itself. */
+const LOADING_VIEW: View = { status: "loading" }
+
+type TabDisposable = { dispose: () => Promise<void> }
+
+/**
+ * A semantic signature of a tab's data inputs.
+ *
+ * Every read answers with fresh objects that hold the same values (and the API
+ * stamps each response with a new fetchedAt), so comparing references would
+ * remount the page and drop its Model — an open editor, a session. The
+ * payloads are decoded JSON, and JSON keeps their key order, so equal data
+ * gives an equal string.
+ */
+const signatureOf = (value: unknown): string => {
+  try {
+    return JSON.stringify(value) ?? "undefined"
+  } catch {
+    // Unreachable for JSON data; a constant avoids remounting forever.
+    return "unserializable"
+  }
+}
+
+/**
+ * One wrapper per tab. The wrapper is the tab's slot in the panel: a tab
+ * switch only toggles `hidden`, so the mounted Effect UI page keeps its Model.
+ */
+type TabMount = {
+  readonly wrapper: HTMLDivElement
+  mounted: Array<TabDisposable>
+  /** Signature of the inputs the wrapper's content was mounted from. */
+  signature: string | null
+}
+
 const TABS: ReadonlyArray<{ readonly id: ShellTab; readonly label: string }> = [
   { id: "overview", label: "Overview" },
   { id: "models", label: "Models" },
@@ -159,7 +193,9 @@ const healthFor = (view: View, tab: ShellTab): { label: string; health: "ok" | "
 
 export const RouterPage = () => {
   const [tab, setTab] = useState<ShellTab>("overview")
-  const [view, setView] = useState<View>({ status: "loading" })
+  // One view per evidence tab: a tab switch must not overwrite the data of the
+  // tab being hidden (the overview page watches its own inputs, not this).
+  const [views, setViews] = useState<Partial<Record<EvidenceTab, View>>>({})
   const [revision, setRevision] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [overview, setOverview] = useState<Record<string, unknown> | null>(null)
@@ -169,6 +205,13 @@ export const RouterPage = () => {
   const tabsRef = useRef<HTMLElement | null>(null)
   const popoverRef = useRef<HTMLElement | null>(null)
   const lastGood = useRef<Partial<Record<EvidenceTab, EvidencePagePayload>>>({})
+  const tabMounts = useRef<Partial<Record<ShellTab, TabMount>>>({})
+  // The revision a tab's data was loaded at. A tab loads on first activation
+  // and after Refresh, never merely because it became active again: every
+  // response carries a fresh fetchedAt stamp, so a redundant read would look
+  // like changed data and remount the tab.
+  const fetchedRevision = useRef<Partial<Record<ShellTab, number>>>({})
+  const viewFor = (id: EvidenceTab): View => views[id] ?? LOADING_VIEW
 
   useEffect(() => {
     const el = tabsRef.current
@@ -193,38 +236,51 @@ export const RouterPage = () => {
 
   useEffect(() => {
     if (tab === "overview") return
+    if (fetchedRevision.current[tab] === revision) return
     const controller = new AbortController()
-    setView({ status: "loading" })
-    fetchEvidence(tab, { signal: controller.signal })
+    const evidenceTab: EvidenceTab = tab
+    const write = (next: View) => setViews((current) => ({ ...current, [evidenceTab]: next }))
+    write(LOADING_VIEW)
+    fetchEvidence(evidenceTab, { signal: controller.signal })
       .then((result) => {
         if (controller.signal.aborted) return
+        fetchedRevision.current[evidenceTab] = revision
         if (!result.ok) {
           if (result.status === null) {
-            setView({ status: "offline", payload: lastGood.current[tab] ?? null })
+            write({ status: "offline", payload: lastGood.current[evidenceTab] ?? null })
           } else {
-            setView({ status: "error", message: result.message })
+            write({ status: "error", message: result.message })
           }
           return
         }
-        lastGood.current[tab] = result.payload
-        const surface = classifyEvidence(tab, result.payload, Date.now())
-        if (surface === "empty" && tab !== "routing" && tab !== "activity") {
-          setView({ status: "empty" })
+        lastGood.current[evidenceTab] = result.payload
+        const surface = classifyEvidence(evidenceTab, result.payload, Date.now())
+        if (surface === "empty" && evidenceTab !== "routing" && evidenceTab !== "activity") {
+          write({ status: "empty" })
           return
         }
-        setView({ status: "ready", payload: result.payload, surface })
+        write({ status: "ready", payload: result.payload, surface })
       })
       .catch(() => {
-        if (!controller.signal.aborted) {
-          setView({ status: "offline", payload: lastGood.current[tab] ?? null })
-        }
+        if (controller.signal.aborted) return
+        fetchedRevision.current[evidenceTab] = revision
+        write({ status: "offline", payload: lastGood.current[evidenceTab] ?? null })
       })
     return () => controller.abort()
   }, [tab, revision])
 
   useEffect(() => {
     if (tab !== "overview") return
+    if (fetchedRevision.current.overview === revision) return
     let cancelled = false
+    // Mark the revision only once both reads settled, so a switch made
+    // mid-flight leaves the tab to retry when it is next shown.
+    let pending = 2
+    const settled = () => {
+      if (cancelled) return
+      pending -= 1
+      if (pending === 0) fetchedRevision.current.overview = revision
+    }
     fetch("/api/router/overview", {
       credentials: "same-origin",
       cache: "no-store",
@@ -232,13 +288,15 @@ export const RouterPage = () => {
     })
       .then((response) => response.json())
       .then((data) => {
-        if (!cancelled) {
-          setOverview(data)
-          setPolicyError(null)
-        }
+        if (cancelled) return
+        setOverview(data)
+        setPolicyError(null)
+        settled()
       })
       .catch(() => {
-        if (!cancelled) setOverview(null)
+        if (cancelled) return
+        setOverview(null)
+        settled()
       })
     fetch("/api/router/models", {
       credentials: "same-origin",
@@ -253,9 +311,12 @@ export const RouterPage = () => {
           ...(data.view?.remoteModels ?? []).map((entry) => entry.model)
         ]
         setModels(Array.from(new Set(ids)))
+        settled()
       })
       .catch(() => {
-        if (!cancelled) setModels([])
+        if (cancelled) return
+        setModels([])
+        settled()
       })
     return () => {
       cancelled = true
@@ -265,54 +326,122 @@ export const RouterPage = () => {
   useEffect(() => {
     const element = host.current
     if (element === null) return
-    element.replaceChildren()
-    const mounted: Array<{ dispose: () => Promise<void> }> = []
-    const mount = (component: unknown, props: unknown) => {
-      const node = element.ownerDocument.createElement("div")
-      element.append(node)
-      mounted.push(mountEffectPage(component, props, node))
+    const doc = element.ownerDocument
+    const registry = tabMounts.current
+
+    const createEntry = (id: ShellTab): TabMount => {
+      const wrapper = doc.createElement("div")
+      wrapper.setAttribute("data-router-tab", id)
+      const entry: TabMount = { wrapper, mounted: [], signature: null }
+      element.append(wrapper)
+      registry[id] = entry
+      return entry
     }
-    if (tab === "overview") {
-      const node = element.ownerDocument.createElement("div")
-      if (overview === null) {
-        // S1 loading state: one hairline row while the first projection loads.
-        node.setAttribute("data-router-overview-loading", "")
-        node.setAttribute(
-          "style",
-          "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:var(--muted);border-top:1px solid var(--hairline);margin:8px 32px;"
-        )
-        node.textContent = "Loading overview…"
-        element.append(node)
-      } else {
-        element.append(node)
-        mounted.push(mountRouter(node, overview, { models, policyError }))
-      }
-    } else if (view.status === "ready") {
-      const notice = noticeFor(tab, view.payload, view.surface)
-      if (notice !== null) mount(EvidenceNotice, notice)
-      const page = pageFor(tab, view.payload)
-      if (page !== null) mount(page.component, page.props)
-    } else if (view.status === "empty") {
-      mount(EvidenceStatus, { tab, state: "empty", message: EMPTY_COPY[tab] })
-    } else if (view.status === "error") {
-      mount(EvidenceStatus, { tab, state: "error", message: view.message })
-    } else if (view.status === "offline") {
-      const [title, message] = OFFLINE_COPY[tab]
-      mount(EvidenceNotice, { state: "offline", title, message })
-      if (view.payload !== null) {
-        const page = pageFor(tab, view.payload)
-        if (page !== null) mount(page.component, page.props)
-      } else {
-        mount(EvidenceStatus, { tab, state: "error", message })
-      }
-    } else {
-      mount(EvidenceStatus, { tab, state: "loading", message: "" })
+
+    const clearEntry = (entry: TabMount) => {
+      for (const mounted of entry.mounted) void mounted.dispose()
+      entry.mounted = []
+      entry.wrapper.replaceChildren()
+      entry.signature = null
     }
+
+    const mount = (entry: TabMount, component: unknown, props: unknown) => {
+      const node = doc.createElement("div")
+      entry.wrapper.append(node)
+      entry.mounted.push(mountEffectPage(component, props, node))
+    }
+
+    // Fill one active tab wrapper. The notices and the page composition are the
+    // approved ones from before; only the container is per tab now.
+    const fillEntry = (entry: TabMount, id: ShellTab) => {
+      if (id === "overview") {
+        const node = doc.createElement("div")
+        if (overview === null) {
+          // S1 loading state: one hairline row while the first projection loads.
+          node.setAttribute("data-router-overview-loading", "")
+          node.setAttribute(
+            "style",
+            "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:var(--muted);border-top:1px solid var(--hairline);margin:8px 32px;"
+          )
+          node.textContent = "Loading overview…"
+          entry.wrapper.append(node)
+        } else {
+          entry.wrapper.append(node)
+          entry.mounted.push(mountRouter(node, overview, { models, policyError }))
+        }
+        return
+      }
+      const view = views[id] ?? LOADING_VIEW
+      if (view.status === "ready") {
+        const notice = noticeFor(id, view.payload, view.surface)
+        if (notice !== null) mount(entry, EvidenceNotice, notice)
+        const page = pageFor(id, view.payload)
+        if (page !== null) mount(entry, page.component, page.props)
+      } else if (view.status === "empty") {
+        mount(entry, EvidenceStatus, { tab: id, state: "empty", message: EMPTY_COPY[id] })
+      } else if (view.status === "error") {
+        mount(entry, EvidenceStatus, { tab: id, state: "error", message: view.message })
+      } else if (view.status === "offline") {
+        const [title, message] = OFFLINE_COPY[id]
+        mount(entry, EvidenceNotice, { state: "offline", title, message })
+        if (view.payload !== null) {
+          const page = pageFor(id, view.payload)
+          if (page !== null) mount(entry, page.component, page.props)
+        } else {
+          mount(entry, EvidenceStatus, { tab: id, state: "error", message })
+        }
+      } else {
+        mount(entry, EvidenceStatus, { tab: id, state: "loading", message: "" })
+      }
+    }
+
+    // Overview remounts only when its own data changes; an evidence tab when
+    // its own fetch result or the revision changes. A tab that was merely
+    // hidden and shown again keeps its content.
+    const signatureFor = (id: ShellTab): string =>
+      id === "overview"
+        ? signatureOf({ overview, models, policyError })
+        : revision + "|" + signatureOf(views[id] ?? LOADING_VIEW)
+
+    for (const entry of TABS) {
+      const id = entry.id
+      const active = id === tab
+      const existing = registry[id]
+      if (!active) {
+        // A tab switch hides the inactive tab; its page stays mounted.
+        if (existing !== undefined) {
+          existing.wrapper.hidden = true
+          existing.wrapper.style.display = "none"
+        }
+        continue
+      }
+      const record = existing === undefined || !existing.wrapper.isConnected ? createEntry(id) : existing
+      record.wrapper.hidden = false
+      record.wrapper.style.display = ""
+      const signature = signatureFor(id)
+      if (record.signature !== signature) {
+        clearEntry(record)
+        fillEntry(record, id)
+        record.signature = signature
+      }
+    }
+  }, [tab, views, revision, overview, models, policyError])
+
+  // The tab content outlives tab switches; it is disposed only when this page
+  // unmounts (or the app tears the shell down).
+  useEffect(() => {
+    const registry = tabMounts.current
     return () => {
-      element.replaceChildren()
-      for (const entry of mounted) void entry.dispose()
+      for (const entry of Object.values(registry)) {
+        if (entry === undefined) continue
+        for (const mounted of entry.mounted) void mounted.dispose()
+        entry.mounted = []
+        entry.wrapper.replaceChildren()
+        entry.wrapper.remove()
+      }
+      tabMounts.current = {}
     }
-  }, [tab, view, revision, overview, models, policyError])
+  }, [])
 
   useEffect(() => {
     if (!settingsOpen) return
@@ -387,7 +516,7 @@ export const RouterPage = () => {
     }
   }
 
-  const health = healthFor(view, tab)
+  const health = healthFor(tab === "overview" ? LOADING_VIEW : viewFor(tab), tab)
   return h(
     "div",
     { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },

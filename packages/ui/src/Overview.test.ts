@@ -25,9 +25,52 @@ test("story: a 409 surfaces a typed save error without advancing rev", async () 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.send(OverviewMessage.CommittedScope({ scope: "remoteOnly" }))
-    s.resolve(SavePolicy, OverviewMessage.PolicySaveFailed({ key: "subagentScope", status: 409, policy: null }))
+    s.resolve(
+      SavePolicy,
+      OverviewMessage.PolicySaveFailed({ key: "subagentScope", status: 409, policy: null, field: null, message: null })
+    )
     assert.equal(s.model.policy.rev, 1)
     assert.equal(s.model.saveError, "Policy changed elsewhere — reopen the editor")
+  })))
+})
+
+test("story: a failed save keeps the editor and its draft", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
+    s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
+    s.send(OverviewMessage.SetDraft({ value: "42" }))
+    s.send(OverviewMessage.SaveEditor())
+    // The editor stays open while the Command is in flight.
+    assert.deepEqual(s.model.editor, { key: "floorTps", draft: "42" })
+    assert.equal(s.model.pending, true)
+    s.resolve(
+      SavePolicy,
+      OverviewMessage.PolicySaveFailed({ key: "floorTps", status: 400, policy: null, field: "floorTps", message: "invalid policy value" })
+    )
+    // A rejection leaves the draft to retry and shows the server's reason.
+    assert.deepEqual(s.model.editor, { key: "floorTps", draft: "42" })
+    assert.equal(s.model.pending, false)
+    assert.equal(s.model.saveError, "invalid policy value")
+  })))
+})
+
+test("story: an invalid draft dispatches no SavePolicy and sets saveError", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
+    s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
+    s.send(OverviewMessage.SetDraft({ value: "101" }))
+    s.send(OverviewMessage.SaveEditor())
+    // Nothing is pending, and the story's end check fails on a Command it
+    // never acknowledged, so a dispatched SavePolicy would fail here.
+    assert.equal(s.model.pending, false)
+    assert.equal(s.model.saveError, "Floor must be a whole number between 0 and 100")
+    assert.deepEqual(s.model.editor, { key: "floorTps", draft: "101" })
+    s.send(OverviewMessage.OpenEditor({ key: "subagentScope", value: "localAndRemote" }))
+    s.send(OverviewMessage.SetDraft({ value: "everything" }))
+    s.send(OverviewMessage.SaveEditor())
+    assert.equal(s.model.pending, false)
+    assert.equal(s.model.saveError, "Scope must be local and remote, local only, or remote only")
+    assert.deepEqual(s.model.editor, { key: "subagentScope", draft: "everything" })
   })))
 })
 
@@ -63,6 +106,26 @@ test("command mapping: patchFor and saveResult cover success, conflict and inval
   }
   const invalid = saveResult("floorTps", 200, true, { ok: true, policy: { nope: true } })
   assert.equal(invalid._tag, "PolicySaveFailed")
+})
+
+test("command mapping: a rejected value carries the server field and message", () => {
+  const rejected = saveResult("floorTps", 400, false, {
+    ok: false,
+    error: { field: "floorTps", message: "invalid policy value" }
+  })
+  assert.equal(rejected._tag, "PolicySaveFailed")
+  if (rejected._tag === "PolicySaveFailed") {
+    assert.equal(rejected.status, 400)
+    assert.equal(rejected.field, "floorTps")
+    assert.equal(rejected.message, "invalid policy value")
+  }
+  // A transport failure has no body, so both fields default to null.
+  const unreachable = saveResult("floorTps", 0, false, null)
+  assert.equal(unreachable._tag, "PolicySaveFailed")
+  if (unreachable._tag === "PolicySaveFailed") {
+    assert.equal(unreachable.field, null)
+    assert.equal(unreachable.message, null)
+  }
 })
 
 

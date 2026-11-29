@@ -161,7 +161,13 @@ export const OverviewMessage = UiSchema.TaggedEnum({
   SetDraft: { value: Schema.String },
   SaveEditor: {},
   PolicySaved: { policy: PolicySchema },
-  PolicySaveFailed: { key: Schema.String, status: Schema.Number, policy: Schema.NullOr(PolicySchema) }
+  PolicySaveFailed: {
+    key: Schema.String,
+    status: Schema.Number,
+    policy: Schema.NullOr(PolicySchema),
+    field: Schema.NullOr(Schema.String),
+    message: Schema.NullOr(Schema.String)
+  }
 })
 
 export const patchFor = (key: string, value: string): Record<string, unknown> =>
@@ -174,6 +180,37 @@ export const patchFor = (key: string, value: string): Record<string, unknown> =>
         : key === "subagentScope"
           ? { subagentScope: value }
           : {}
+
+// A draft is checked before SavePolicy dispatches, so an invalid value never
+// reaches the write endpoint. The rules mirror the domain aggregate
+// (validFloor and the Scope/MainScope literals in
+// packages/domain/src/Policy.aggregate.ts). That module is not imported here:
+// it pulls the Alchemy Domain runtime (and its own Effect copy) into the
+// browser bundle, which the client build guard rejects.
+const validFloorDraft = (draft: string): boolean => {
+  const value = Number(draft)
+  return Number.isFinite(value) && Number.isInteger(value) && value >= 0 && value <= 100
+}
+
+const validSubagentScopeDraft = (draft: string): boolean =>
+  draft === "localAndRemote" || draft === "localOnly" || draft === "remoteOnly"
+
+const validMainScopeDraft = (draft: string): boolean =>
+  draft === "localAndRemote" || draft === "remoteOnly"
+
+/** The refusal for an invalid draft, or null when the draft may be saved. */
+const draftError = (key: string, draft: string): string | null => {
+  if (key === "floorTps") {
+    return validFloorDraft(draft) ? null : "Floor must be a whole number between 0 and 100"
+  }
+  if (key === "subagentScope") {
+    return validSubagentScopeDraft(draft) ? null : "Scope must be local and remote, local only, or remote only"
+  }
+  if (key === "mainScope") {
+    return validMainScopeDraft(draft) ? null : "Main scope must be local and remote, or remote only"
+  }
+  return null
+}
 
 const decodePolicy = (value: unknown): { readonly policy: typeof PolicySchema.Type } | null => {
   try {
@@ -191,10 +228,18 @@ export const saveResult = (key: string, status: number, ok: boolean, body: unkno
     if (decoded !== null) return OverviewMessage.PolicySaved({ policy: decoded.policy })
   }
   const conflictPolicy = record !== null && record.conflict === true ? decodePolicy(record.policy) : null
+  // The write endpoint answers a rejected value with
+  // {"ok":false,"error":{"field":"floorTps","message":"invalid policy value"}}.
+  const error =
+    record !== null && record.error !== null && typeof record.error === "object"
+      ? (record.error as Record<string, unknown>)
+      : null
   return OverviewMessage.PolicySaveFailed({
     key,
     status,
-    policy: conflictPolicy === null ? null : conflictPolicy.policy
+    policy: conflictPolicy === null ? null : conflictPolicy.policy,
+    field: error !== null && typeof error.field === "string" ? error.field : null,
+    message: error !== null && typeof error.message === "string" ? error.message : null
   })
 }
 
@@ -289,13 +334,20 @@ export const Overview = OverviewDef.make({
       const editor = $.model.editor
       if (editor === null) return $.model
       if ($.model.pending) return $.model
-      return $.evolve({ editor: null, saveError: null, pending: true }).run(
+      // An invalid draft never dispatches: the editor stays open with the
+      // draft intact and the reason replaces any earlier error.
+      const invalid = draftError(editor.key, editor.draft)
+      if (invalid !== null) return $.evolve({ saveError: invalid })
+      // The editor stays open while the Command runs, so a rejected save
+      // leaves the user's draft in place. PolicySaved closes it.
+      return $.evolve({ saveError: null, pending: true }).run(
         SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev })
       )
     },
-    PolicySaved: ($, { policy }) => $.evolve({ policy, saveError: null, pending: false }),
-    PolicySaveFailed: ($, { key, status, policy }) =>
+    PolicySaved: ($, { policy }) => $.evolve({ editor: null, policy, saveError: null, pending: false }),
+    PolicySaveFailed: ($, { key, status, policy, field, message }) =>
       $.evolve({
+        // The draft editor (when one is open) is left exactly as it was.
         ...(policy === null ? {} : { policy }),
         pending: false,
         saveError:
@@ -305,7 +357,11 @@ export const Overview = OverviewDef.make({
               : "Policy changed elsewhere — the latest policy has been loaded"
             : status === 0
               ? "Could not reach the policy API"
-              : "Could not save " + key + " (status " + status + ")"
+              : message !== null && message !== ""
+                ? message
+                : field !== null
+                  ? "Could not save " + field + " (status " + status + ")"
+                  : "Could not save " + key + " (status " + status + ")"
       })
   },
   view: (h, model) => {
