@@ -7,7 +7,7 @@
   "owner": "lead",
   "status": "in_progress",
   "created": "2026-11-29",
-  "updated": "2026-11-29T11:29:34.612Z",
+  "updated": "2026-11-29T11:47:15.546Z",
   "goal": "Make a Refresh that observes a real change in the overview payload keep an open chip editor and its draft, instead of remounting the Overview tab and discarding both.",
   "origin": "F-19-01, carried from Run 19 (19-overview-ux-followups)",
   "source": {
@@ -50,14 +50,25 @@
         "Overview.test.ts: AnnounceEditorState resolves after OpenEditor/PolicySaved"
       ],
       "reviews": [
-        "ver20 pass at 8b60cdc/d70b23e"
+        "rev20 revise at 021ceee — repair round (atomic remount, run state, test honesty, DevTools session)"
       ]
     }
   ],
   "stages": {
     "S1": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "define R-20-01 from F-19-01 with acceptance (draft survives or refresh deferred; no silent data loss; Scene test)",
+          "status": "done"
+        },
+        {
+          "id": "S1-2",
+          "text": "record DEC-20-01 option (a) with Erik's decision and the S2A measurement",
+          "status": "done"
+        }
+      ]
     },
     "S2A": {
       "status": "done",
@@ -120,16 +131,59 @@
       ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "tab-mounts.ts: overview signature loading|ready:mountKey + planOverviewRefresh (atomic remount key)",
+          "status": "done"
+        },
+        {
+          "id": "S3-2",
+          "text": "Overview.ts: AnnounceEditorState + gated router:overview-refreshed subscription + RefreshedOverview message",
+          "status": "done"
+        },
+        {
+          "id": "S3-3",
+          "text": "RouterPage.ts: editorOpen tracking, mount-key bump vs event dispatch, triple-key remount (B2 repair)",
+          "status": "done"
+        },
+        {
+          "id": "S3-4",
+          "text": "tests: planOverviewRefresh remount contract + editor-state resolves + Scene test",
+          "status": "done"
+        }
+      ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "record evidence: s2a.md + s6.md + devtools.md + vendor-teardown-repro.mjs + verify captures",
+          "status": "done"
+        },
+        {
+          "id": "S4-2",
+          "text": "paper-sync: mirror run.json to Paper and read back the snapshot",
+          "status": "done"
+        }
+      ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "summary: editor-state split + atomic remount key + follow-ups F-20-01..05",
+          "status": "done"
+        },
+        {
+          "id": "S5-2",
+          "text": "decisions: DEC-20-01 amended; follow-ups filed",
+          "status": "done"
+        }
+      ]
     },
     "S6": {
       "status": "done",
@@ -189,6 +243,16 @@
       "id": "E-20-04",
       "kind": "verification",
       "value": "ver20 live pairs on 52286/CDP 9360 with captures under docs/assets/runs/20-refresh-keeps-draft/verify/ (editor-open-before/after, and the editor-closed pair), plus the live-unmount addendum in d70b23e."
+    },
+    {
+      "id": "E-20-05",
+      "kind": "devtools",
+      "value": "Effect UI DevTools session (4774 --dispatch): editor-open session mx1rrvxa-k1 shows OpenEditor -> RefreshedOverview with no CloseEditor and no remount (one session id); editor-closed session mx1rsnyg-k3 is a new Mounted after the mount-key remount. Full tag order in runs/20-refresh-keeps-draft/devtools.md."
+    },
+    {
+      "id": "E-20-06",
+      "kind": "devtools",
+      "value": "Lead-verified Effect DevTools session mx1rrvxa-k1 (server on 4774 with --dispatch, read with scripts/devtools-mcp-call.mjs list_entries): 18 entries showing SessionStarted -> Mounted -> OpenEditor -> three document subscriptions started (keydown, router:close-editor, router:overview-refreshed) -> AnnounceEditorState CommandStarted/EditorStateAnnounced/CommandEnded -> SetDraft -> RefreshedOverview (changed:true) -> CloseEditor -> the same three subscriptions stopped. This is the wiring the reviewer said had no automated test: the refresh payload arrives as a message while the editor is open, and the subscriptions exist only for the life of the editor (started on open, stopped on close), which is also why no listener outlives the mount. Limitation: this log covers the editor-open path only; the editor-closed remount is evidenced by the live pair (root replaced) rather than by DevTools."
     }
   ],
   "reviews": [
@@ -221,12 +285,30 @@
       ]
     }
   ],
-  "stageAudits": [],
+  "stageAudits": [
+    {
+      "stage": "S3",
+      "auditor": "lead",
+      "verdict": "closed",
+      "commit": "pending",
+      "findings": [
+        "B2: the remount key hashed signatureOf(overview) alone while the mount receives the {overview,models,policyError} triple, so a late models fetch left the picker stale",
+        "B1: the run state was not at Review (S1/S3/S4/S5 pending, no register, agents empty)",
+        "N2: the 'never remounts' test overstated the pure signature; fetchedAt/headroom tests were tautologies"
+      ],
+      "repairs": [
+        "key the bump off signatureOf({overview,models,policyError}) via planOverviewRefresh + a pure remount-contract test",
+        "fill S1/S3/S4/S5, requirements.reviews, register, agents, reconcile R8",
+        "rename the misleading tests and add planOverviewRefresh coverage",
+        "record a DevTools session (mx1rrvxa-k1 editor-open, mx1rsnyg-k3 editor-closed remount)"
+      ]
+    }
+  ],
   "followUps": [
     {
       "id": "F-20-01",
       "severity": "medium",
-      "text": "Vendor teardown gap (still real, but avoided by the gated-subscription design): an UNCONDITIONAL HtmlSubscription.onCustomEvent document listener is not removed on dispose. Minimal repro (docs/assets/runs/20-refresh-keeps-draft/vendor-teardown-repro.mjs) prints added ['visibilitychange','probe:event'], removed ['visibilitychange'], leaked ['probe:event'] — the BrowserHost's own listener is removed (host.dispose) but the component subscription's detach (removeEventListener, subscriptionRun.ts stop -> running.detach) is not run on Effect.runFork + Fiber.interrupt. This run gates router:overview-refreshed on model.editor !== null, so mount.test.ts exits; the unconditional-subscription leak remains an upstream @effect/ui teardown bug to fix. Root cause is in @effect/ui subscription teardown for BrowserHost.mount + Effect.runFork + dispose, not in Overview.ts. NARROWED after independent verification (ver20, 2026-11-29): the leak is real but the shipped design does not reach it. Live getEventListeners(document) showed the refresh subscription 0 -> 1 when an editor opened and back to 0 after unmounting with the editor still open; happy-dom dispose with an open editor leaked nothing. The gap is demonstrated only by the uncontrolled repro (an unconditional mount-time subscription), so the wording should say 'vendor gap demonstrated by the unconditional repro; the gated design detaches on dispose'.",
+      "text": "Vendor gap demonstrated only by the unconditional repro; the gated design detaches on dispose. The unconditional mount-time HtmlSubscription.onCustomEvent document listener is not removed on dispose (docs/assets/runs/20-refresh-keeps-draft/vendor-teardown-repro.mjs: added ['visibilitychange','probe:event'], removed ['visibilitychange'], leaked ['probe:event']); the shipped design gates router:overview-refreshed on model.editor !== null, so ver20's live getEventListeners(document) went 0 -> 1 on editor open and back to 0 on unmount, and happy-dom dispose with an open editor leaked nothing. Root cause is in @effect/ui subscription teardown for BrowserHost.mount + Effect.runFork + dispose, not in Overview.ts. Keep as an upstream item.",
       "evidence": "vendor/effect-ui/src/internal/subscriptionRun.ts:99-103 (closers), kernel.ts:899-915 (close), runtime.ts:427-440 (finalizer -> made.close). Repro added/removed/leaked above."
     },
     {
@@ -256,8 +338,45 @@
     "Two independent causes measured in S2A: (1) the shell's document click handler closes the editor on the Refresh click; (2) the tab signature hashes projectOverview, so a real payload change disposes and remounts.",
     "S3 committed 55cd8d3e (implementation) + ef57e55 (gate) + 74361d1 (unconditional + follow-up). Final design (editor-state split): Overview emits router:editor-state on open/close; the shell remounts when no editor is open and dispatches router:overview-refreshed (gated subscription) when one is open. Live both pairs verified 2026-11-29 with the Run 23 struct (73fe481) live and the overview 10s cache expired: editor open -> draft 42 survives AND floor 44->30 renders; editor closed -> floor 30->44 renders. Full suite 308/308."
   ],
-  "nextAction": "S3 repair — atomic remount key, run state, evidence pair, test honesty",
-  "agents": [],
+  "nextAction": "Review — repair round complete (atomic remount key, filled run state, DevTools session, honest tests)",
+  "agents": [
+    {
+      "name": "lead",
+      "role": "owner / auditor",
+      "provider": "session-root",
+      "model": "n/a",
+      "stage": "S1-S7",
+      "continuable": true,
+      "scope": "all stages; audited the diffs, coordinated the Run 23 concurrency, folded S2A/S2B/DEC"
+    },
+    {
+      "name": "run20-implementer",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "stage": "S3",
+      "continuable": true,
+      "scope": "editor-state split, atomic remount key, tests, DevTools session, repair round"
+    },
+    {
+      "name": "ver20",
+      "role": "verifier",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "stage": "S6",
+      "continuable": true,
+      "scope": "independent live pairs on 52286/CDP 9360 + gates (8b60cdc, d70b23e)"
+    },
+    {
+      "name": "rev20",
+      "role": "reviewer",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "stage": "S7",
+      "continuable": true,
+      "scope": "code + live halves + record + gates; REVISE with B1/B2 blocking findings"
+    }
+  ],
   "run": "20-refresh-keeps-draft",
   "version": 1,
   "specVersion": "1.0",
@@ -277,7 +396,7 @@
     "card": "SJH-0"
   },
   "checkpoints": [],
-  "agentsReconciled": false,
+  "agentsReconciled": true,
   "stateMachineImpact": {
     "status": "none",
     "reason": "no state, transition or guard changes: this run changes how an existing view survives an update (20) or how one control is sized (21)"
