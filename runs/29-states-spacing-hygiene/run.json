@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T21:48:49.835Z",
+  "updated": "2026-11-29T21:50:51.770Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -439,7 +439,7 @@
     "gates": {
       "typecheck": "pass 0/0",
       "buildClient": "byte-identical sha256 5bfba03a...48e4",
-      "test": "387/387 pass",
+      "test": "389/389 pass",
       "runState": "valid",
       "paperSync": "8 nodes",
       "verifyUi": "committed script PASS (port 52362/CDP 9420)"
@@ -568,16 +568,6 @@
       "text": "F-22-08: card padding is 16 where canonical says 18. Deferred because it ripples through every .router-card/.router-detail/.router-record and belongs with the spacing tokens (F-29-01)."
     },
     {
-      "id": "F-29-05",
-      "severity": "low",
-      "text": "Capture coverage is environment-limited: Models empty needs an empty remote catalog (unreachable in the router-test profile while the DeepSeek key lists two models) and Engine states were not captured. The shared component covers both, but neither was proven live."
-    },
-    {
-      "id": "F-29-06",
-      "severity": "low",
-      "text": "verify-ui records the first DevTools session rather than the instance's own session id, so its devtools.sessionId can be stale."
-    },
-    {
       "id": "F-29-03",
       "severity": "low",
       "text": "EvidenceStatus has no generic hint slot beyond the empty-state case; if a later run needs hint text elsewhere, generalise the prop rather than adding a second one."
@@ -586,6 +576,16 @@
       "id": "F-29-04",
       "severity": "low",
       "text": "Two Scene tests were deleted with the inline empty blocks ('routing shows a defined empty state', 'activity shows a defined empty state'); the shared-status tests plus the source guard replace them. The net suite count (389) reflects that deletion."
+    },
+    {
+      "id": "F-29-05",
+      "severity": "low",
+      "text": "Capture coverage is environment-limited: Models empty needs an empty remote catalog (unreachable in the router-test profile while the DeepSeek key lists two models) and Engine states were not captured. The shared component covers both, but neither was proven live."
+    },
+    {
+      "id": "F-29-06",
+      "severity": "low",
+      "text": "verify-ui records the first DevTools session rather than the instance's own session id, so its devtools.sessionId can be stale."
     },
     {
       "id": "F-29-07",
