@@ -138,13 +138,21 @@
   "decisions": [],
   "analysis": [
     "rev26 finding: the original breakage was a deployed version skew - a host process started before Run 23 served a label-string mainModel while the client bundle is served from disk per load. No source-level contract test can see that, because both generations are internally consistent and only the pair is wrong.",
-    "Run 26's fix tolerates the old shape at the client boundary; this run makes the skew visible instead of silent."
+    "Run 26's fix tolerates the old shape at the client boundary; this run makes the skew visible instead of silent.",
+    "Live evidence 2026-11-29 23:20: Erik's running GUI shows 'invalid policy value' in red above the Overview sentence and a BLANK 'Main model is [ ]' chip. That is the same host/client skew seen in Run 26, now on the write and policy-decode paths: the client is HEAD (post-Run-23, expects mainModel as {provider, model, label}) while the host process is still c035335 (pre-Run-23, expects a label string). The host rejects a struct mainModel write with a 400 field error ('invalid policy value'), and the client cannot decode the host's label-string policy, so the chip renders empty.",
+    "Consequence for this run: a build-id mismatch surfaced in the UI would have told Erik 'restart the host' instead of showing a red field error and an empty chip. The tolerating shim from Run 26 covers reads on the four evidence tabs only; the Overview read and every policy write still require a matching host, which is why the handshake (or a restart discipline) is the missing piece."
   ],
   "evidence": [],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
-  "followUps": [],
+  "followUps": [
+    {
+      "id": "F-30-01",
+      "severity": "high",
+      "text": "Overview policy read and policy writes are not skew-tolerant: against a pre-Run-23 host the chip renders empty and writes fail with 'invalid policy value'. Until the handshake ships, a host restart after any schema change is mandatory and must be stated in the release note."
+    }
+  ],
   "notes": [],
   "nextAction": "S2A — analysis against the real components before any plan",
   "links": {
