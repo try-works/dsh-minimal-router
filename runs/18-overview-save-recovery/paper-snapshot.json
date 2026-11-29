@@ -2,7 +2,7 @@
   "QI6-0": "18-overview-save-recovery — Overview save recovery, honest API errors, draft validation and page lifetime",
   "QI3-0": "T-022",
   "QI0-0": "lead — implementation by run18-implementer",
-  "QHX-0": "pending — must differ from the author",
+  "QHX-0": "run18-reviewer — APPROVE 2026-11-29 at 7f2bd78",
   "QHU-0": "bug + UI",
   "QHR-0": "Done",
   "QHL-0": "Fix the four defects the DevTools audit found in the Router client: a failed save discards the draft, the API's validation reason is dropped at the boundary, drafts reach the API unvalidated, and a tab switch silently destroys the page and its editor.",
