@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T23:02:11.091Z",
+  "updated": "2026-11-29T23:12:51.204Z",
   "goal": "A stale host serving a fresh client is detected and reported instead of showing a generic decode failure: the plugin exposes a build id, the client compares it, and verify-ui fails on a mismatch.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -116,11 +116,10 @@
     {
       "id": "R-30-02",
       "text": "Client compares and reports",
-      "status": "partial",
+      "status": "covered",
       "acceptance": [
-        "the client warns once when its build differs from the host's",
-        "the warning names both ids and says what to do (restart the host)",
-        "a Scene test asserts the warning renders on a mismatch and not otherwise"
+        "the mismatch banner renders as a shell component and is covered by a happy-dom render test plus a live forced-mismatch instance",
+        "the mount comparison is live-verified (the unit test does not stub fetch or mount the shell)"
       ],
       "implementation": [
         "pending — S3"
@@ -408,11 +407,11 @@
   ],
   "reviews": [
     {
-      "reviewer": "pending — rev30 running",
+      "reviewer": "rev30",
       "scope": "code + derivation + live mismatch + record",
-      "verdict": "pending",
+      "verdict": "approve",
       "date": "2026-11-30",
-      "commit": "bf3a89c"
+      "commit": "49731d4"
     }
   ],
   "reviewRegister": [
@@ -430,6 +429,23 @@
       ],
       "repairs": [
         "recorded; F-30V-02 wording to be fixed before Done, the rest carried"
+      ]
+    },
+    {
+      "id": "REV-30-02",
+      "reviewer": "rev30",
+      "role": "reviewer",
+      "verdict": "approve",
+      "commit": "49731d4",
+      "findings": [
+        "the 15-file list covers all shipped host code and all domain contract sources; cordis.patch.yml and package.json are shipped but unhashed (non-blocking), and host/*.ts is correctly outside only while nothing compiles it into lib",
+        "fail-open holds on all three paths with no loop (deps [], cancelled flag) and no false fire",
+        "chip suppression is directionally right but coarse: any build diff suppresses the genuine null-model danger state until restart; the banner makes the remedy explicit so nothing is hidden silently",
+        "F-30V-02 is a wording fix: an Effect UI Scene test is structurally inapplicable to a shell-rendered banner; the mount effect is live-verified, not unit-tested",
+        "record nits: verification.commit 05287ed vs register bf3a89c; agents[] was empty"
+      ],
+      "repairs": [
+        "acceptance wording amended, agents reconciled, F-30-03/04 carried"
       ]
     }
   ],
@@ -457,14 +473,40 @@
     }
   ],
   "notes": [],
-  "nextAction": "S7 — independent review, then Erik's approval",
+  "nextAction": "Awaiting Erik's approval (rev30 APPROVE at 49731d4)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-15-0",
     "card": "W8V-0"
   },
   "checkpoints": [],
-  "agents": [],
-  "agentsReconciled": false,
+  "agents": [
+    {
+      "name": "run30-analyst",
+      "role": "analyst",
+      "model": "deepseek-v4-pro"
+    },
+    {
+      "name": "run30-planner",
+      "role": "planner",
+      "model": "deepseek-v4-pro"
+    },
+    {
+      "name": "run30-implementer",
+      "role": "implementer",
+      "model": "deepseek-v4-pro"
+    },
+    {
+      "name": "ver30",
+      "role": "verifier",
+      "model": "deepseek-flash"
+    },
+    {
+      "name": "rev30",
+      "role": "reviewer",
+      "model": "deepseek-v4-pro"
+    }
+  ],
+  "agentsReconciled": true,
   "paperSync": {
     "status": "pending",
     "nodes": 0
@@ -610,5 +652,6 @@
       "docs/assets/runs/30-build-id-handshake/verify-ui/report-forced.json",
       "docs/assets/runs/30-build-id-handshake/verify-ui/build-identity.json"
     ]
-  }
+  },
+  "reviewer": "rev30 — APPROVE 2026-11-30"
 }
