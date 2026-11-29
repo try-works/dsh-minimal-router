@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-29T07:19:21.373Z",
+  "updated": "2026-11-29T07:22:17.138Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -115,6 +115,25 @@
       "reviews": [
         "pending"
       ]
+    },
+    {
+      "id": "R-24-05",
+      "text": "A summarisation at spawn runs on the main agent's remote model and never on a local one",
+      "status": "uncovered",
+      "acceptance": [
+        "the summariser request is recorded in the ledger with its provider/model; that provider is remote and equals the policy's main model reference",
+        "when no remote model resolves, the spawn falls back to reference-only and says so, rather than summarising locally",
+        "local providers are never selected for the summariser even when a local model would be eligible by the routing gates"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
     }
   ],
   "stages": {
@@ -179,6 +198,19 @@
       ],
       "decidedBy": "Erik",
       "decidedAt": "2026-11-29"
+    },
+    {
+      "id": "DEC-24-03",
+      "decision": "Reduction order at spawn: reference-only by default (Erik: '1 is good'), summarise-on-spawn as the opt-in for spawns that need history ('3 is fine as well'), head+tail only as the mechanical fallback. A summarisation call must use the main agent's remote model, never a local one.",
+      "rationale": "Erik, 2026-11-29. Local inference is the slow path we are trying to escape: a local summarisation call would spend the very prefill minutes the run exists to remove. Reference-only is the default because 33,185 of the ~100k inherited tokens is the shared system head, so the cheapest win is not carrying the tool output a child will mostly re-read.",
+      "alternatives": [
+        "summarise with the routed model (may be local)",
+        "head+tail only",
+        "reference-only with no opt-in"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-11-29",
+      "consequence": "The summariser route is pinned to the policy's remote provider/model reference (run 23's R-23-02/R-23-04). If no remote model is resolvable, the spawn falls back to reference-only - it never summarises locally."
     }
   ],
   "analysis": [
@@ -192,9 +224,12 @@
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — measure the inherited context and prefill time of a real spawn, then choose head/tail vs reference-only vs summarise",
+  "nextAction": "S2A — measure the inherited context and prefill time of one real spawn; then implement reference-only first, with summarise-on-spawn pinned to the policy's remote model",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"
-  }
+  },
+  "dependsOn": [
+    "23-policy-owns-model: the summariser needs an applicable provider/model reference (R-23-02, R-23-04) before it can pin a remote model"
+  ]
 }
