@@ -1,0 +1,284 @@
+{
+  "run": "29-states-spacing-hygiene",
+  "mobile": {
+    "Routing": {
+      "clicked": true,
+      "file": "/tmp/r29-verify-ui-instr/routing-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "/tmp/r29-verify-ui-instr/activity-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "/tmp/r29-verify-ui-instr/engine-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    }
+  },
+  "instance": {
+    "port": 52364,
+    "cdpPort": 9421,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795987612743"
+  },
+  "devtools": {
+    "flag": "1",
+    "sessions": {
+      "result": [
+        {
+          "session": "mx2495dl-k1",
+          "app": "Overview",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2498gs-k5",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx249ag4-k9",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx249cf7-kd",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2cmxe4-kv",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2cnvt1-k3",
+          "app": "Overview",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2cnyvm-k7",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2co0ub-kb",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2co2tb-kf",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2co4sm-kj",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2co6qd-kl",
+          "app": "EvidenceNotice",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 1,
+          "entries": 2,
+          "first": 1,
+          "last": 2
+        },
+        {
+          "session": "mx2co6qi-kn",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2co8om-kp",
+          "app": "EvidenceStatus",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2coals-kr",
+          "app": "EvidenceStatus",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        }
+      ]
+    },
+    "sessionCount": 14,
+    "sessionId": "mx2495dl-k1"
+  },
+  "ledgerRows": 5,
+  "results": {
+    "Routing": {
+      "clicked": true,
+      "file": "/tmp/r29-verify-ui-instr/routing-1440.png",
+      "rail": {
+        "width": 357.3,
+        "right": 1408
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "/tmp/r29-verify-ui-instr/activity-1440.png",
+      "rail": {
+        "width": 0,
+        "right": 0
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "/tmp/r29-verify-ui-instr/engine-1440.png",
+      "rail": {
+        "width": 0,
+        "right": 0
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+    }
+  },
+  "forced": {
+    "network": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n20h\nLLMD concurrency ",
+      "paused": [
+        "http://127.0.0.1:52364/api/router/models"
+      ],
+      "markers": {
+        "retry": true,
+        "offline": true,
+        "unauthorized": false,
+        "schema": false,
+        "reload": false,
+        "field": null
+      }
+    },
+    "http401": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n20h\nLLMD concurrency ",
+      "paused": [
+        "http://127.0.0.1:52364/api/router/models"
+      ],
+      "markers": {
+        "retry": true,
+        "offline": false,
+        "unauthorized": true,
+        "schema": false,
+        "reload": false,
+        "field": null
+      }
+    },
+    "decode": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n20h\nLLMD concurrency ",
+      "paused": [
+        "http://127.0.0.1:52364/api/router/models"
+      ],
+      "markers": {
+        "retry": false,
+        "offline": false,
+        "unauthorized": false,
+        "schema": true,
+        "reload": true,
+        "field": "backend"
+      }
+    }
+  },
+  "buildChecks": [],
+  "consoleErrors": [],
+  "failures": [],
+  "at": "2026-11-29T21:27:36.851Z"
+}

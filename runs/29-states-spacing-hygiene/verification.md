@@ -1,256 +1,199 @@
-# Run 29 — states-spacing-hygiene · independent verification (S6)
+# Run 29 — states-spacing-hygiene · independent verification (S6, round 2)
 
-Verifier: **ver29** (not the author, not the lead). Verified **95a85c5**
-(`docs(run29): mirror the SM3 guards and record the visual check`) on a fresh
-instance; the code under test is unchanged from **10ed0c2** (HEAD moved during
-the run with a docs-only commit: `sm3-after.jpg` + `run.json`). Data dir
-`/tmp/r29v`, instance port **52352**, CDP 9415, DevTools 4774 (`--dispatch`),
-DevTools session **mx2bla3n-k3**.
+Verifier: **ver29** (not the author, not the lead). Round 2 re-checks the repair
+commit **c1a6a10** at HEAD **1525326** (the HEAD commit is docs/run.json only;
+`git diff --name-only c1a6a10..1525326` = run.json + paper-snapshot.json).
+Fresh instance port **52366** / CDP 9422 (`/tmp/r29v`), DevTools 4774
+(`--dispatch`), DevTools session **mx2cuvl1-k3**. Round 1 (95a85c5, code
+10ed0c2) is preserved in §6.
 
-**Verdict: changes required — 2 blocking and 3 non-blocking findings.** The
-empty state with its dynamic hint line and the three error fidelities all work
-live; the committed `verify-ui` harness crashes, and R-29-02's documentation
-correction was not made.
+**Verdict: verified — all four round-1 findings are closed and the record is
+reconciled. One low wording finding (F-29-V6) remains; the capture-coverage item
+stays environment-limited.**
 
-## 1. Verdict per acceptance item
+## 1. Round-1 findings → round-2 closure
+
+| Finding | Round 1 | Round 2 |
+|---|---|---|
+| **F-29-V1** blocking — committed verify-ui crashed | `TypeError: text.includes is not a function` at :162 from :196, exit 1, no report | **closed** — both call sites are invoked (lines 173/195); committed run **PASS** on my own port 52362/CDP 9420 (ledgerRows 5, `failures: []`, forced network/http401/decode `ok: true`); an instrumented copy shows the sweep really exercises the three scenarios (§2.1) |
+| **F-29-V2** blocking — F-22-05 correction missing | doc still read `44/44/52px` / `height 52px`, no citation | **closed with a wording note** — the row now reads `min-height 44/44/52 — rendered heights vary` and a paragraph cites the rendered heights + `ui-review.md:154`; the 44s really are min-heights, but the 52 is a fixed gate height, not a min-height (F-29-V6) |
+| **F-29-V3** medium — no frame invariance | every state forced `railless` + `snapshot — · policy —` | **closed** — `EvidenceStatus` takes `variant`/`footer`; `frameFor(tab, payload)` supplies the tab's frame. Live: empty/401/decode Routing are `split` + **snapshot 21:29 · policy r1**; Overview states are `railless` + **router policy**; ready Routing is the same split/live frame (§2.3). I accept the implementer's reading that the two-pane content grid is content a state replaces (DEC-29-03). |
+| **F-29-V4** low — no non-retryable Scene test | branch only live-covered | **closed** — new test at `EvidencePages.scene.test.ts:188`; control PASS, two mutations FAIL, and it asserts Reload DSH present, Retry absent and the field (§2.4) |
+| **F-29-V5** low — stale run record | S3/S4/S6 pending, evidence empty, paperSync 0 | **resolved** by the lead at 1525326: S3/S4/S5 done, S6 pending, evidence E-29-06/07, paperSync synced 8 nodes; I leave the S6 stage row for the lead to flip with Paper |
+
+## 2. Round-2 evidence
+
+### 2.1 F-29-V1 — the committed sweep passes and is not trivial
+
+```
+node scripts/verify-ui.mjs --run runs/29-states-spacing-hygiene/run.json --port 52362 --cdp 9420
+[verify-ui] served client contains the committed bundle at offset 1724501
+[verify-ui] PASS — three tabs rendered on a new instance
+```
+
+An instrumented copy of the committed script (only added logging + a /tmp output
+dir: `verify/verify-ui-instrumented.mjs`) shows each scenario intercepts the
+Models evidence route once and renders the expected state:
+
+| Scenario | Paused request | Markers (from body innerText + field) | ok |
+|---|---|---|---|
+| network | `http://127.0.0.1:52364/api/router/models` | Retry ✓, offline ✓, schema ✗ | true |
+| http401 | `http://127.0.0.1:52364/api/router/models` | Retry ✓, Unauthorized ✓, offline ✗ | true |
+| decode | `http://127.0.0.1:52364/api/router/models` | schema ✓, Reload DSH ✓, Retry ✗, field `backend` | true |
+
+Raw record: `verify/verify-ui-instrumented.json`. (The decode body is
+`{kind:"models"}`, so the harness's non-empty-field assertion names `backend`;
+the `evidence.policy.mainModel` field is proven by my forced Routing test and by
+the unit test.) The committed report is `verify-ui/report.json`; a new
+`scripts/syntax.test.mjs` now parses every script, so a call-site typo cannot
+ship green again.
+
+### 2.2 F-29-V2 — wording vs my measurements
+
+The audit now says (line 33) `min-height 44/44/52 — rendered heights vary` and
+adds a correction paragraph citing `22-ui-consistency-audit/ui-review.md:154`.
+I re-measured the rows at 1440 on the repaired code:
+
+| Row | CSS | Rendered (this instance) | Run 22 citation |
+|---|---|---|---|
+| Models `.router-row` | `min-height: 44px` (computed height 64/48/44/44) | 65 / 49 / 45 / 45 | 73 / 53 / 45 / 45 |
+| Activity `.router-activity-row` | `min-height: 44px` (height 52) | 53 / 53 / 53 / 53 / 53 | 45 |
+| Routing `.router-gate` | **`height: 52px`**, `min-height: auto` (≤760: `height:auto; min-height:44`) | 53 × 5 | 53 |
+| Overview recent rows | inline `padding 8px 0`, 12/16 | 35 × 5 | 35 |
+
+The substantive correction is accurate: the 44px values are min-heights and the
+rendered heights vary (Models). The citation reproduces Routing 53 and Overview
+35; the current Models/Activity numbers differ only because the row content
+differs from Run 22 — the citation is correctly attributed to the Run 22 review.
+The remaining inaccuracy is F-29-V6: the prefix `min-height` is wrong for the
+gate's fixed 52px.
+
+### 2.3 F-29-V3 — frame invariance, live
+
+| Surface | Variant | Footer left | Evidence |
+|---|---|---|---|
+| Routing empty (0 rows) | **split** | **snapshot 21:28 · policy r1** | `verify/round2-empty.json`, `round2-empty-routing-1440.png` |
+| Routing ready (5 rows) | split | snapshot 21:29 · policy r1 | `verify/seeded.json` |
+| Routing 401 error | **split** | **snapshot 21:29 · policy r1** | `verify/forced.json`, `forced-http401-1440.png` |
+| Routing decode error (1440 + 390) | **split** | **snapshot 21:29 · policy r1** | `forced-decode-1440.png`, `forced-decode-390.png` |
+| Routing network offline | split | snapshot 21:29 · policy r1 | `forced-network-1440.png` |
+| Overview loading / error / ready | railless | **router policy** | `verify/forced.json`, `overview-390.json` |
+
+![Empty Routing at 1440 with the tab frame](../../docs/assets/runs/29-states-spacing-hygiene/verify/round2-empty-routing-1440.png)
+![Routing decode error at 1440 with the live footer](../../docs/assets/runs/29-states-spacing-hygiene/verify/forced-decode-1440.png)
+
+Accepting the implementer's reading: DEC-29-03 says a state replaces the tab's
+table/content area, and DEC-29-06 asks for the same **frame** variant and footer.
+The rail/two-pane grid is page content (the `page-body` inside the tab), so a
+state that keeps `data-variant="split"`, the gutter and the live footer while
+omitting the rail is frame-invariant as specified. The frame is no longer swapped
+for a placeholder; I no longer consider this a defect.
+
+### 2.4 F-29-V4 — the new Scene test can fail
+
+`scene: a non-retryable error offers Reload DSH, not Retry, and names the field`
+(`packages/ui/src/EvidencePages.scene.test.ts:188`) asserts all three:
+
+- control (unmutated): **PASS**, exit 0;
+- mutation M-A — force the error action to render Retry (`retryable === false` →
+  `false`): the test **FAILS** at `Reload DSH` `toExist`;
+- mutation M-B — drop the `.router-state-field` line: the test **FAILS**
+  (exit 1) on the field `toExist`.
+
+Both mutations were applied to a backup copy and restored byte-for-byte;
+`git status` for the file is clean.
+
+### 2.5 Gates
+
+| Gate | Result |
+|---|---|
+| `tsc -p tsconfig.json` / `tsc -p tsconfig.test.json` | **0 / 0** |
+| `scripts/build-client.mjs` | **byte-identical** — sha256 `5bfba03a…48e4` before and after |
+| `pnpm test` (package.json script) | **387/387 pass, 0 fail**, exit 0 |
+| `scripts/run-state.mjs` | **valid** |
+| `scripts/paper-sync.mjs check` | **paper matches run.json (8 nodes)** |
+| `scripts/verify-ui.mjs` | **PASS** (committed; port 52362/CDP 9420) |
+
+## 3. Final verdict per acceptance item
 
 ### Run acceptance
 
-| Run acceptance | Verdict |
+| Acceptance | Verdict |
 |---|---|
-| All five tabs captured in empty, loading and error states | **partial** — Routing and Activity empty (1440/390), Overview loading + error (1440/390), Routing error (network/401/decode) captured live. Models error is live-covered by the patched verify-ui sweep; Models empty is unreachable in this profile (a remote catalog makes Models `partial`, not empty), Engine states were not captured. |
-| spacing table in the review | **pass** — §5, `verify/report.json` field `spacing`. |
-| verify-ui report attached | **fail as committed** — the committed script throws `TypeError` in the forced sweep (F-29-V1) and writes no report; a verifier-local copy with the two missing invocations PASSES and its report is in `verify-ui/` with `NOTE.md`. |
+| All five tabs captured in empty, loading and error states | **partial (environment-limited)** — Routing/Activity empty, Overview loading+error, Routing error, Models error (verify-ui) are live; Models empty is unreachable while the remote catalog is configured, Engine states are not captured. The shared component covers the mounts and Scene tests pin the states. |
+| spacing table in the review | **pass** — §6.3, unchanged by the repairs. |
+| verify-ui report attached | **pass** — committed harness PASS on 52362/9420, report + 6 captures; instrumented proof it exercises the sweep. |
 
 ### R-29-01
 
 | Acceptance | Verdict |
 |---|---|
-| all five tabs, including Overview, render EvidenceStatus for loading, empty and error | **partial** — Overview renders the shared loading + error (live); it has no empty surface (no Overview empty exists; `s2b.verifyUi` says so). Models/Engine mounts were not captured live; they use the same component and Scene tests. |
-| Routing and Activity no longer special-case their empty state | **pass** — live zero-row Routing/Activity render the shared `.router-state` card; `RouterPage.ts:281` guard gone; source guard in `EvidencePages.scene.test.ts:195`; inline `.router-empty` blocks deleted. |
-| a decode failure names the field that diverged and reads differently from a network failure | **pass** — decode: field line `evidence.policy.mainModel`, authored copy, Reload DSH; network: offline notice ("No current decision" / "Offline: routing falls back to remote. No edits.") with Retry. |
-| a state replaces the tab content, not the whole page | **fail** — see F-29-V3: the tab row and shell stay, but the state swaps the page skeleton (variant `railless`, footer `snapshot — · policy —`) instead of keeping the tab's frame (split + live snapshot footer), contrary to DEC-29-06. |
-| Story/Scene tests cover null payload, rejected fetch and schema mismatch; the live instance exercises a forced failure | **pass with gap** — tests exist and 366/366 pass; forced failures exercised live. Gap: the `retryable:false` → Reload DSH branch has no Scene test (F-29-V4). |
+| all five tabs, including Overview, render EvidenceStatus for loading, empty and error | **partial** — Overview has loading+error (no empty surface by design); Models/Engine empty not captured (environment); all mounts use the shared component. |
+| Routing and Activity no longer special-case their empty state | **pass** — live shared empty; guard and inline blocks gone. |
+| a decode failure names the field and reads differently from a network failure | **pass** — field `evidence.policy.mainModel` + Reload DSH; network reads as the offline notice. |
+| a state replaces the tab content, not the whole page | **pass** — frame variant + live footer preserved; the content grid/rail is content (accepted reading). |
+| Story/Scene tests cover null payload, rejected fetch and schema mismatch; live forced failure | **pass** — plus the non-retryable branch, mutation-verified. |
 
 ### R-29-02
 
 | Acceptance | Verdict |
 |---|---|
-| F-22-05 is corrected as a documentation change (min-height, not height) | **fail** — `docs/AUDIT-2026-11-29-ui-consistency.md` is unchanged at F-22-05: line 33 still reads `44/44/52px`, §F-22-05 (126-131) still says `.router-gate` `height 52px`; no rendered-heights correction or `ui-review.md:154` citation (F-29-V2). |
-| F-22-08 is moved to F-29-02 with the reason recorded | **pass (record only)** — `run.json` followUp F-29-02 carries the reason; the audit doc still lists F-22-08 as open rather than deferred. |
-| no spacing value changes in this run beyond the state cards it touches | **pass** — `tokens.ts` and `PageFrame.ts` are untouched between f4f5ad2..95a85c5; the CSS diff is the new `.router-state-field` line plus deletion of the inline-empty blocks. |
+| F-22-05 corrected as a documentation change | **pass with F-29-V6** — the 44px values are now correctly min-heights with rendered heights; the `44/44/52` prefix mislabels the gate's fixed 52px. |
+| F-22-08 moved to F-29-02 with the reason | **pass** (run.json followUp F-29-02). |
+| no spacing changes beyond the state cards | **pass** — tokens/PageFrame untouched; only state props/CSS. |
 
-## 2. Environment and commands
+## 4. Residual finding and observations
 
-| Fact | Value |
-|---|---|
-| Instance | fresh `dsh --profile router-test --no-open --port 52352` (pid from `/tmp/r29v/state.json`) |
-| Data dir | `DSH_ROUTER_DATA_DIR=/tmp/r29v`, rm -rf'd; `OMLX_*` unset. First boot had **zero** ledger rows |
-| Browser | headless Chrome, CDP 9415, fresh profile; `localStorage.routerDevtools="1"` then reload |
-| DevTools | 4774 already up with `--dispatch` |
-| Seeds | 0 rows at first boot; then 5 rows with the host schema and a host restart (the ledger is read once at startup, `index.js:374`) |
-| verify-ui | committed script on ports 52354/9416 (**crash**); verifier-local copy on 52360/9419 (**PASS**) |
+**F-29-V6 (low, documentation).** The audit summary row reads
+`Three table/row primitives (min-height 44/44/52 — rendered heights vary)`.
+`.router-gate` is `height: 52px` (renders 53) at >760 and only becomes
+`height:auto; min-height:44` at ≤760, so the gate is not a min-height. Suggested
+wording: `min-height 44/44 · height 52`. The correction paragraph itself is
+accurate.
 
-```bash
-NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
-cd /Users/erik/DEV/dsh-local-router
-rm -rf /tmp/r29v
-$NODE docs/assets/runs/29-states-spacing-hygiene/verify/boot.mjs --port 52352 --cdp 9415
-$NODE docs/assets/runs/29-states-spacing-hygiene/verify/empty.mjs            # zero-row empty state
-$NODE docs/assets/runs/29-states-spacing-hygiene/verify/seed-restart.mjs     # 5 rows, empty gone
-$NODE docs/assets/runs/29-states-spacing-hygiene/verify/forced.mjs           # network / 401 / decode + overview
-$NODE docs/assets/runs/29-states-spacing-hygiene/verify/overview-390.mjs     # overview 390
-$NODE docs/assets/runs/29-states-spacing-hygiene/verify/devtools.mjs         # get_state -> dispatch -> diff_state
-$NODE scripts/verify-ui.mjs --run runs/29-states-spacing-hygiene/run.json --port 52354 --cdp 9416   # FAILS (F-29-V1)
-```
+Observations (not findings): verify-ui's report still records a stale
+`devtools.sessionId` (it takes the first session, not the run's instance);
+capture coverage for Models/Engine empty remains environment-limited.
 
-## 3. The empty state — first boot with zero ledger rows
+## 5. Round-1 record (preserved)
 
-`fetch('/api/router/health')` answered `{"ledgerRows":0,"policyRev":1}` before
-the captures. Routing and Activity render the shared `EvidenceStatus` empty
-card **and** the dynamic hint line:
+Round 1 verified **95a85c5** (code 10ed0c2) and filed F-29-V1..V5. The core
+behaviour was already correct; the round-1 evidence remains valid for the
+unchanged parts:
 
-| Tab | Title | Hint (rendered) | Class | Computed style |
-|---|---|---|---|---|
-| Routing | No routing evidence yet | `policy r1 · 5 gates · ledger 0 rows` | `.router-empty-hint` | "Geist Mono", ui-monospace, monospace · 10px/13px · rgb(119,119,119) · padding-top 2px |
-| Activity | No activity evidence yet | `last 24 h · 0 rows · policy r1` | `.router-empty-hint` | same |
+- **Empty state, zero rows**: Routing `policy r1 · 5 gates · ledger 0 rows`,
+  Activity `last 24 h · 0 rows · policy r1`, shared `EvidenceStatus` card, mono
+  hint ("Geist Mono", 10px/13px); 12/12 checks at 1440 and 390. Then 5 host-schema
+  rows + restart removed the empty state (Routing 1 decision/5 gates, Activity 5
+  rows).
+- **Forced failures**: network → offline notice + Retry; 401 → "Unauthorized — …"
+  + Retry; 200 wrong body → authored copy + field `evidence.policy.mainModel` +
+  Reload DSH, no Retry; Overview paused → "Reading overview evidence" → error +
+  Retry → recovery.
+- **Spacing (literals)**: `.router-state` padding 28 0 8 0, gap 8, max-width 620,
+  min-height auto; box 36; actions gap 10/pad-top 2; frame 32/28/856 at 1440 and
+  20/20/800 at 390; no overflow/clipping at 390.
+- **DevTools round 2**: session `mx2cuvl1-k3`; `OpenEditor floorTps=50` →
+  `Updated seq 4`; `diff_state` `editor null → {key:"floorTps",draft:"50"}`;
+  DOM cross-check popover + close glyph. (`verify/devtools.json`)
+- Round-1 gates: tsc 0/0, build byte-identical, suite 366, run-state valid,
+  paper-sync 8 nodes; verify-ui failed then (F-29-V1).
 
-All 12 empty-state checks pass at 1440 and 390 (shared card, shared title, hint
-present + matching, hint mono 10/13, inside a page frame, five tabs, no page
-overflow, nothing clipped): `verify/empty.json` → `checks`.
+Round-1 captures remain under `verify/` (empty, seeded, forced, overview,
+devtools) and `verify-ui/`; `verify/report-round1.json` is the round-1 machine
+record.
 
-![Empty Routing at 1440](../../docs/assets/runs/29-states-spacing-hygiene/verify/empty-routing-1440.png)
+## 6. Records
 
-**Two seeds, identical code.** After seeding 5 rows with the host schema and
-restarting the host, the empty state is gone: Routing shows 1 decision + 5 gates
-and "verify-29:5"; Activity shows 5 rows ("5 rows · page 1 of 1"), "verify-29:1";
-`pageHealth.ledgerRows = 5`. The ready frame is `split` with footer
-`snapshot 20:53 · policy r1` — the empty/error frame is `railless` with
-`snapshot — · policy —` (F-29-V3).
+- `verify/report.json` (round 2, consolidated), `verify/report-round1.json`
+- `verify/round2-empty.json`, `verify/round2-rows.json`,
+  `verify/round2-empty-routing-1440.png`
+- `verify/forced.json`, `verify/seeded.json`, `verify/overview-390.json`,
+  `verify/devtools.json` (round 2)
+- `verify/verify-ui-instrumented.json` + `verify-ui-instrumented.mjs`
+- `verify-ui/report.json` + captures (round 2, committed harness)
+- Round-1 captures listed in §5.
 
-## 4. Forced failures (CDP Fetch interception)
-
-| Scenario | Interception | Rendered | Recovery |
-|---|---|---|---|
-| (a) network reject | `Fetch.failRequest` on `*api/router/routing*` | offline notice: tag `offline`, title **No current decision**, "Offline: routing falls back to remote. No edits."; cached routing content stays | **Retry** + Open Engine; reads differently from a decode failure |
-| (b) HTTP 401 | `Fetch.fulfillRequest` 401 `{}` | shared error card: **Routing evidence is unavailable**, "Unauthorized — reload the DSH page to restore the browser session." | **Retry** + Open Engine; no Reload DSH |
-| (c) 200, wrong body | 200 with the real routing payload and only `evidence.policy.mainModel = 42` | shared error card: authored copy "The host answered but its evidence body did not match the shared schema.", **non-empty mono field line `evidence.policy.mainModel`** | **Reload DSH** + Open Engine; **no Retry**; 390 has no clipping |
-| Overview read fails | `Fetch.requestPaused` on `*api/router/overview*` (paused), then `Fetch.failRequest` | first **Reading overview evidence** (shared loading, hairline skeleton), then **Overview evidence is unavailable** / "Cannot reach the router host." | **Retry** re-reads and recovers to the real Overview page |
-
-The shell maps a null status to SM3's **offline** state (cached rows + notice +
-Retry), not to the error card — so (a) is retryable, but its card is the offline
-notice. That is a designed state, and it reads differently from (c), which is what
-Run 26 lacked.
-
-![Decode error at 1440](../../docs/assets/runs/29-states-spacing-hygiene/verify/forced-decode-1440.png)
-![Overview error at 1440](../../docs/assets/runs/29-states-spacing-hygiene/verify/overview-error-1440.png)
-
-## 5. State-card spacing (measured, 1440 and 390)
-
-All values are **literals** — there is still no spacing token layer (F-29-01).
-`.router-state` has no min-height of its own (`auto`); the dashed
-`.router-state-box` renders 36px (34px CSS + 1px border each side); the
-`.page-frame` supplies the page min-height.
-
-| State / viewport | `.router-state` rect | padding | gap | max-width | min-height | box | actions gap / pad-top | frame | frame padding / gap / min-height |
-|---|---|---|---|---|---|---|---|---|---|
-| empty Routing 1440 | 620 × 217 @ (312, 88) | 28 0 8 0 | 8 | 620 | auto | 36 | — | railless | 32 / 28 / 856 |
-| empty Activity 1440 | 620 × 217 @ (312, 88) | 28 0 8 0 | 8 | 620 | auto | 36 | — | railless | 32 / 28 / 856 |
-| empty Routing 390 | 350 × 235 @ (20, 157) | 28 0 8 0 | 8 | 620 | auto | 36 | — | railless | 20 / 20 / 800 |
-| empty Activity 390 | 350 × 235 @ (20, 157) | 28 0 8 0 | 8 | 620 | auto | 36 | — | railless | 20 / 20 / 800 |
-| loading Overview 1440 | 620 × 162 | 28 0 8 0 | 8 | 620 | auto | — | — | railless | 32 / 28 / 856 |
-| loading Overview 390 | 350 × 162 | 28 0 8 0 | 8 | 620 | auto | — | — | railless | 20 / 20 / 800 |
-| error Overview 1440 | 620 × 156 | 28 0 8 0 | 8 | 620 | auto | — | 10 / 2 | railless | 32 / 28 / 856 |
-| error Overview 390 | 350 × 156 | 28 0 8 0 | 8 | 620 | auto | — | 10 / 2 | railless | 20 / 20 / 800 |
-| error 401 Routing 1440 | 620 × 156 | 28 0 8 0 | 8 | 620 | auto | — | 10 / 2 | railless | 32 / 28 / 856 |
-| error decode Routing 1440 | 620 × 177 | 28 0 8 0 | 8 | 620 | auto | — | 10 / 2 | railless | 32 / 28 / 856 |
-| error decode Routing 390 | 350 × 195 | 28 0 8 0 | 8 | 620 | auto | — | 10 / 2 | railless | 20 / 20 / 800 |
-
-At 390 every measured state has `documentElement.scrollWidth === clientWidth ===
-390` and no element extends past the viewport (`clipped: []` in all captures).
-The 620px card becomes 350px inside the 20px gutter; nothing clips.
-
-## 6. DevTools (get_state → dispatch → wait → diff_state)
-
-Session **mx2bla3n-k3** (fresh, app Overview, browser). `get_state` at=3,
-editor null. Dispatched `{_tag:"OpenEditor", key:"floorTps", value:"50"}`
-(1 applied, `Updated seq 4`), `wait` since 3 settled, `get_state` at=10 →
-`{key:"floorTps", draft:"50"}`. `diff_state` seq 4 from 3:
-
-```json
-{"instance":0,"path":"/Overview","from":3,"to":4,"changes":[{"kind":"changed","path":["editor"],"before":null,"after":{"key":"floorTps","draft":"50"}}]}
-```
-
-DOM cross-check: the editor popover is visible ("Floor × 50 tps Save Cancel") and
-the close glyph is visible; captured in `verify/devtools-editor-1440.png` and
-`verify/devtools.json`.
-
-## 7. Gates
-
-| Gate | Result |
-|---|---|
-| `tsc -p tsconfig.json` / `tsc -p tsconfig.test.json` | **0 / 0** |
-| `scripts/build-client.mjs` | **byte-identical** — sha256 `47fa1a2e…a748d` before and after; 2,322,064 chars |
-| `pnpm test` (package.json script) | **366/366 pass, 0 fail**, exit 0 |
-| `scripts/run-state.mjs runs/29-states-spacing-hygiene/run.json` | **valid** |
-| `scripts/paper-sync.mjs check runs/29-states-spacing-hygiene/run.json` | **paper matches run.json (8 nodes)** |
-| `scripts/verify-ui.mjs` (committed) | **FAIL, exit 1** — F-29-V1 |
-| `verify-ui` verifier-local copy | **PASS** — 5 ledger rows, no failures, report + 6 captures |
-
-`run.json`'s S3/S4/S6 stage records were still `pending` at HEAD (F-29-V5); I
-did not touch the Paper-mapped fields (`stages.*.status`, `agentsReconciled`) so
-the 8-node paper-sync gate stays green. The lead must flip the stage rows on
-Paper and in `run.json` together.
-
-## 8. Findings
-
-### F-29-V1 — blocking · the committed verify-ui failed-failure sweep crashes; no report
-
-`scripts/verify-ui.mjs:173,175,195` evaluate `(()=>document.body.innerText)`
-without the trailing `()`. CDP evaluates the arrow function itself
-(`Runtime.evaluate` raw: `{"type":"function","value":{}}`), so `text` is a
-function and `text.includes` throws at line 162:
-
-```
-TypeError: text.includes is not a function
-    at Object.ok (scripts/verify-ui.mjs:162:24)
-    at scripts/verify-ui.mjs:196:29
-exit 1 — no report.json
-```
-
-Repair: append `()` at the two occurrences. With only that change the same
-command **PASSES** (port 52360/CDP 9419, 5 ledger rows, `failures: []`, forced
-network/401/decode all `ok: true`). The patched report is in
-`verify-ui/report.json` with `verify-ui/NOTE.md`; the committed harness remains
-broken, so the "verify-ui report attached" acceptance is not met as committed.
-Also note the suite never executes `verify-ui.mjs`, so 366/366 did not catch this.
-
-### F-29-V2 — blocking · R-29-02's F-22-05 correction was not made
-
-The required documentation change is absent from f4f5ad2..95a85c5:
-`docs/AUDIT-2026-11-29-ui-consistency.md` line 33 still lists
-"Three table/row primitives (44/44/52px)" and §F-22-05 (126-131) still calls
-`.router-gate` `height 52px`, with no "min-height 44/44/52 — rendered heights
-vary (Models 73/53/45/45, Activity 45, Routing 53)" correction and no
-`runs/22-ui-consistency-audit/ui-review.md:154` citation. F-22-08's deferral is
-recorded only in `run.json` followUps (F-29-02), not in the audit doc. R-29-02
-should stay `partial`.
-
-### F-29-V3 — medium · no frame invariance (DEC-29-06 / "not the whole page")
-
-`EvidenceStatus` hardcodes `variant: "railless"` and footer
-`"snapshot — · policy —"` for **every** state (`packages/ui/src/EvidencePages.ts:361-365`).
-Live, the state therefore swaps the tab's page skeleton:
-
-| Surface | Variant | Footer left |
-|---|---|---|
-| Routing empty / error | railless | snapshot — · policy — |
-| Routing ready (5 rows) | **split** | **snapshot 20:53 · policy r1** |
-| Activity empty | railless | snapshot — · policy — |
-| Activity ready | split | snapshot 20:53 · policy r1 |
-| Overview loading / error | railless | snapshot — · policy — |
-| Overview ready | railless | router policy |
-
-The tab row and shell survive (good), but the rail disappears and the footer
-degrades to placeholders — a visible fidelity loss vs the deleted inline-empty
-footer. DEC-29-06 asked the state to keep the tab's variant + footer; the
-component takes no variant/footer props and the frame scene test only counts one
-frame + "read-only · five tabs" (`EvidencePages.scene.test.ts:272-290`). Fix:
-pass the tab's variant + footer (or mount the card inside the page's own frame).
-
-### F-29-V4 — low · the Reload-DSH branch has no Scene test
-
-`EvidencePages.scene.test.ts:173-186` mounts the decode state with
-`retryable: true` and asserts **Retry**. The `retryable === false` →
-`Reload DSH`, no-Retry branch is covered only by the live CDP check (and by the
-broken verify-ui sweep), so the plan's T3 red/green is not pinned by a test.
-Add both branches to the scene (and assert no Retry in the false branch).
-
-### F-29-V5 — low · the run record is stale at HEAD
-
-`run.json` still says `status: in_progress`, S3/S4/S6 `pending`, requirement
-`implementation: ["pending — S3"]`, `tests: ["pending — S2B"]`,
-`reviews: []`, `paperSync: {status:"pending", nodes:0}`, and DEC-29-08 (named in
-the HEAD code commit) is not in `decisions`. Also "all five tabs ... empty"
-overstates coverage: Overview has no empty surface, and Models cannot be empty
-while a remote catalog is configured. Reconcile at S5/S7; the paper-sync gate
-passes only because no mapped field was touched.
-
-## 9. Captures and records
-
-- `verify/{empty,seeded,forced,overview-390}.json`, `verify/devtools.json`,
-  `verify/report.json` (consolidated)
-- `verify/empty-{routing,activity}-{1440,390}.png`
-- `verify/seeded-{routing,activity}-1440.png`
-- `verify/forced-{network,http401,decode}-1440.png`, `verify/forced-decode-390.png`
-- `verify/overview-{loading,error,recovered}-1440.png`,
-  `verify/overview-{loading,error}-390.png`
-- `verify/devtools-editor-1440.png`
-- `verify-ui/report.json` + `NOTE.md` (verifier-local copy; committed script fails)
-- `verify-ui/{routing,activity,engine}-{1440,390}.png`
-
-Limits: Models empty is unreachable in this profile (remote catalog ⇒
-`partial`), so the "all five tabs in empty" acceptance cannot be exercised live;
-Engine empty was not captured. The verify-ui report is from a patched copy and is
-labelled as such. The instance and Chrome were left running only until the
-captures were complete.
+Limits: Models empty is unreachable in this profile (remote catalog ⇒ partial);
+Engine empty not captured; the "all five tabs × three states" acceptance remains
+environment-limited. The instance and Chrome are stopped after the captures.

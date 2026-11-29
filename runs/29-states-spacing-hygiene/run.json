@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T21:24:16.795Z",
+  "updated": "2026-11-29T21:34:41.000Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -377,57 +377,96 @@
       "kind": "devtools",
       "by": "lead",
       "value": "Lead audit at 387/387 and a fresh harness run (port 52330, CDP 9402): PASS, served client contains the committed bundle at offset 1724501, and the report's forced block shows network/http401/decode all ok with failures []. Grep confirms both innerText call sites are invoked, the audit records 'min-height 44/44/52 - rendered heights vary', and frameFor returns split for the evidence tabs."
+    },
+    {
+      "id": "E-29-V8",
+      "kind": "verification",
+      "by": "ver29",
+      "value": "Round 2 at 1525326 (code c1a6a10): committed verify-ui PASS on port 52362/CDP 9420 (ledgerRows 5, failures [], forced ok); instrumented copy proves the three scenarios (verify/verify-ui-instrumented.json); frame invariance live (empty/401/decode split + live footer); non-retryable Scene test mutation-fails; gates 0/0, byte-identical, 387/387, run-state valid, paper-sync 8. Only F-29-V6 (low, audit wording) remains."
+    },
+    {
+      "id": "E-29-V9",
+      "kind": "captures",
+      "by": "ver29",
+      "value": "Round-2 captures: verify/round2-empty-routing-1440.png (split + snapshot 21:28 · policy r1 + dynamic hint), refreshed forced-{network,http401,decode}-1440.png and forced-decode-390.png (split + live footer), overview-{loading,error}-390.png, devtools-editor-1440.png; verify/round2-empty.json and verify/round2-rows.json."
     }
   ],
   "verification": {
-    "status": "changes-required",
+    "status": "verified",
     "verifier": "ver29",
     "independent": true,
-    "verifiedAt": "2026-11-29T21:06:41.000Z",
-    "commit": "95a85c5",
-    "codeCommit": "10ed0c2",
+    "round": 2,
+    "verifiedAt": "2026-11-29T21:34:41.000Z",
+    "commit": "1525326",
+    "codeCommit": "c1a6a10",
     "report": "runs/29-states-spacing-hygiene/verification.md",
-    "instancePort": 52352,
-    "devtoolsSession": "mx2bla3n-k3",
+    "instancePort": 52366,
+    "devtoolsSession": "mx2cuvl1-k3",
     "uiEvidence": {
       "report": "docs/assets/runs/29-states-spacing-hygiene/verify/report.json",
-      "instancePort": 52352,
-      "devtoolsSession": "mx2bla3n-k3",
-      "note": "Live S6 verification on the verifier's own instance: zero-row empty state with the dynamic mono hint, forced network/401/decode, Overview loading/error/retry, spacing at 1440 and 390, DevTools get_state/dispatch/wait/diff_state. Findings in runs/29-states-spacing-hygiene/verification.md."
+      "instancePort": 52366,
+      "devtoolsSession": "mx2cuvl1-k3",
+      "note": "Round-2 live verification at c1a6a10: committed verify-ui PASS (52362/9420) with instrumented proof of the three forced scenarios; frame invariance (split + live footer for evidence states, railless + router policy for Overview); F-22-05 wording checked against measured row heights; the non-retryable Scene test mutation-fails; gates green. See runs/29-states-spacing-hygiene/verification.md."
     },
     "gates": {
       "typecheck": "pass 0/0",
-      "buildClient": "byte-identical sha256 47fa1a2e...a748d",
-      "test": "366/366 pass",
+      "buildClient": "byte-identical sha256 5bfba03a...48e4",
+      "test": "387/387 pass",
       "runState": "valid",
       "paperSync": "8 nodes",
-      "verifyUi": "committed script fails (F-29-V1); verifier-local copy passes"
+      "verifyUi": "committed script PASS (port 52362/CDP 9420)"
     },
-    "findings": [
+    "rounds": [
+      {
+        "round": 1,
+        "commit": "95a85c5",
+        "codeCommit": "10ed0c2",
+        "verdict": "changes-required",
+        "findings": [
+          "F-29-V1",
+          "F-29-V2",
+          "F-29-V3",
+          "F-29-V4",
+          "F-29-V5"
+        ]
+      },
+      {
+        "round": 2,
+        "commit": "1525326",
+        "codeCommit": "c1a6a10",
+        "verdict": "verified",
+        "findings": [
+          "F-29-V6"
+        ]
+      }
+    ],
+    "closedFindings": [
       {
         "id": "F-29-V1",
-        "severity": "blocking",
-        "summary": "scripts/verify-ui.mjs forced sweep evaluates (()=>document.body.innerText) without the trailing (), so text is a function and text.includes throws (TypeError at :162 from :196); the committed run exits 1 and writes no report. The same command passes after the two invocations are added."
+        "closure": "committed verify-ui PASS on 52362/9420; instrumented copy shows each scenario paused /api/router/models once and produced its markers (network retry+offline, 401 unauthorized+retry, decode schema+Reload DSH+no Retry+field)."
       },
       {
         "id": "F-29-V2",
-        "severity": "blocking",
-        "summary": "R-29-02 not implemented: docs/AUDIT-2026-11-29-ui-consistency.md F-22-05 still reads 44/44/52px and height 52px, with no rendered-heights/min-height correction or ui-review.md:154 citation."
+        "closure": "audit F-22-05 now says min-height 44/44 with rendered heights and cites ui-review.md:154; my measurements confirm the 44s are min-heights (Models 65/49/45/45, Routing gate 53, Overview 35); gate 52 wording is F-29-V6."
       },
       {
         "id": "F-29-V3",
-        "severity": "medium",
-        "summary": "No frame invariance (DEC-29-06): EvidenceStatus hardcodes variant railless and footer 'snapshot - - policy -', so Routing/Activity/Models/Engine states lose the split rail and the live snapshot footer."
+        "closure": "EvidenceStatus takes variant/footer and frameFor supplies the tab frame: empty/401/decode Routing are split + 'snapshot 21:29 · policy r1'; Overview is railless + 'router policy'; ready Routing matches. Two-pane rail is content (DEC-29-03), accepted."
       },
       {
         "id": "F-29-V4",
-        "severity": "low",
-        "summary": "No Scene test for retryable:false -> Reload DSH; the scene test passes retryable:true and asserts Retry, so the decode action branch is only covered live."
+        "closure": "EvidencePages.scene.test.ts:188 asserts Reload DSH present, Retry absent and the field; control PASS, mutations (always Retry, drop field) FAIL."
       },
       {
         "id": "F-29-V5",
+        "closure": "resolved by the lead's record reconcile at 1525326 (S3/S4/S5 done, evidence E-29-06/07, paperSync 8 nodes)."
+      }
+    ],
+    "findings": [
+      {
+        "id": "F-29-V6",
         "severity": "low",
-        "summary": "run.json record stale at HEAD: S3/S4/S6 pending, implementation/tests pending, reviews empty, paperSync 0 nodes, DEC-29-08 absent from decisions."
+        "summary": "Audit summary row prefixes the gate's fixed 52px with 'min-height': .router-gate is height:52 (renders 53) at >760, min-height 44 only at <=760. Suggest 'min-height 44/44 · height 52'."
       }
     ]
   },
@@ -465,7 +504,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S6 re-verification of F-29-V1..V4, then S7 review",
+  "nextAction": "S6 verified at 1525326 (code c1a6a10): all four round-1 findings closed, record reconciled; only F-29-V6 (low, audit wording) remains. S7 review next.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"

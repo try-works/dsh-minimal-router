@@ -12,7 +12,7 @@
     "frame": {
       "variant": "railless",
       "footer": [
-        "snapshot — · policy —",
+        "router policy",
         "read-only · five tabs"
       ]
     },
@@ -27,7 +27,7 @@
     },
     "notice": null,
     "actions": [],
-    "bodyText": "Workspaces Overview Models Routing Activity Engine healthy Refresh ⚙ loading Reading overview evidence The page keeps its filters and controls while the host answers. snapshot — · policy — read-only · five tabs"
+    "bodyText": "Workspaces Overview Models Routing Activity Engine healthy Refresh ⚙ loading Reading overview evidence The page keeps its filters and controls while the host answers. router policy read-only · five tabs"
   },
   "loadingMeasure": {
     "viewport": {
@@ -101,7 +101,7 @@
     "frame": {
       "variant": "railless",
       "footer": [
-        "snapshot — · policy —",
+        "router policy",
         "read-only · five tabs"
       ]
     },
@@ -127,7 +127,7 @@
         "retry": false
       }
     ],
-    "bodyText": "Workspaces Overview Models Routing Activity Engine healthy Refresh ⚙ error Overview evidence is unavailable Cannot reach the router host. Retry Open Engine snapshot — · policy — read-only · five tabs"
+    "bodyText": "Workspaces Overview Models Routing Activity Engine healthy Refresh ⚙ error Overview evidence is unavailable Cannot reach the router host. Retry Open Engine router policy read-only · five tabs"
   },
   "errorMeasure": {
     "viewport": {
@@ -207,5 +207,5 @@
     "no page overflow": true,
     "nothing clipped": true
   },
-  "at": "2026-11-29T21:02:52.335Z"
+  "at": "2026-11-29T21:33:17.245Z"
 }

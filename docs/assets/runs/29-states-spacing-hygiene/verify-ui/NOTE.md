@@ -1,25 +1,19 @@
-# verify-ui report provenance (Run 29 verification)
+# verify-ui report provenance (Run 29 verification, round 2)
 
-`report.json` in this directory was produced by a **verifier-local copy** of
-`scripts/verify-ui.mjs`, not by the committed script.
-
-The committed script crashes before it writes the report:
+`report.json` in this directory was produced by the **committed**
+`scripts/verify-ui.mjs` on the verifier's own fresh instance:
 
 ```
-node scripts/verify-ui.mjs --run runs/29-states-spacing-hygiene/run.json --port 52354 --cdp 9416
-TypeError: text.includes is not a function
-    at Object.ok (scripts/verify-ui.mjs:162:24)
-    at scripts/verify-ui.mjs:196:29
-exit 1 — no report.json
+node scripts/verify-ui.mjs --run runs/29-states-spacing-hygiene/run.json --port 52362 --cdp 9420
+[verify-ui] PASS — three tabs rendered on a new instance
 ```
 
-Cause: lines 173, 175 and 195 evaluate `(()=>document.body.innerText)` **without**
-the trailing `()`, so CDP evaluates an arrow function, not its body
-(`Runtime.evaluate` raw: `{"type":"function","value":{}}`).
+Round 1 recorded this harness crashing (`TypeError: text.includes is not a
+function`) because the two `document.body.innerText` call sites were not
+invoked; that is fixed in c1a6a10 (lines 173/195). See
+[../../../../runs/29-states-spacing-hygiene/verification.md](../../../../runs/29-states-spacing-hygiene/verification.md).
 
-Local fix applied only to the copy: append `()` at the two occurrences. With
-that, the same command PASSES on port 52360 / CDP 9419 and writes this report.
-
-This is **F-29-V1** in [../../../../runs/29-states-spacing-hygiene/verification.md](../../../../runs/29-states-spacing-hygiene/verification.md).
-The report proves the sweep's logic works; it is not evidence that the committed
-harness works.
+A verifier-local instrumented copy (same script plus logging, output to /tmp) is
+kept at `../verify/verify-ui-instrumented.mjs` with its report at
+`../verify/verify-ui-instrumented.json`; it shows each forced scenario paused
+`/api/router/models` once and rendered the expected markers.

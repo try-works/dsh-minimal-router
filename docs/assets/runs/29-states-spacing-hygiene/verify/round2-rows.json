@@ -1,0 +1,146 @@
+{
+  "instance": {
+    "port": 52366,
+    "cdpPort": 9422
+  },
+  "opened": true,
+  "models": {
+    "rows": [
+      {
+        "h": 65,
+        "minHeight": "44px",
+        "height": "64px",
+        "text": "Inkling-2-Mini-Uncensored-oQ8-mtpsubagent · pinned"
+      },
+      {
+        "h": 49,
+        "minHeight": "44px",
+        "height": "48px",
+        "text": "Qwen3.8-27B-oQ4e-mtpdefault · subagent · text + im"
+      },
+      {
+        "h": 45,
+        "minHeight": "44px",
+        "height": "44px",
+        "text": "deepseek-flashadvisory · remoteadvisory · remote ·"
+      },
+      {
+        "h": 45,
+        "minHeight": "44px",
+        "height": "44px",
+        "text": "deepseek-v4-proadvisory · remoteadvisory · remote "
+      }
+    ],
+    "css": {
+      "minHeight": "44px",
+      "height": "64px"
+    },
+    "count": 4
+  },
+  "activity": {
+    "rows": [
+      {
+        "h": 53,
+        "minHeight": "44px",
+        "height": "52px",
+        "text": "20:28verify-29:5qwen3-coder-30b · gate headroom · "
+      },
+      {
+        "h": 53,
+        "minHeight": "44px",
+        "height": "52px",
+        "text": "19:28verify-29:4deepseek-flash · gate residency · "
+      },
+      {
+        "h": 53,
+        "minHeight": "44px",
+        "height": "52px",
+        "text": "18:28verify-29:3qwen3-coder-30b · gate floor · r1 "
+      },
+      {
+        "h": 53,
+        "minHeight": "44px",
+        "height": "52px",
+        "text": "17:28verify-29:2qwen3-coder-30b · gate floor · r1 "
+      },
+      {
+        "h": 53,
+        "minHeight": "44px",
+        "height": "52px",
+        "text": "16:28verify-29:1deepseek-flash · gate scope · r1 ·"
+      }
+    ],
+    "css": {
+      "minHeight": "44px",
+      "height": "52px"
+    },
+    "count": 5
+  },
+  "routing": {
+    "gates": [
+      {
+        "h": 53,
+        "minHeight": "auto",
+        "height": "52px",
+        "text": "1Scopewhich role allows local, remote, or bothpoli"
+      },
+      {
+        "h": 53,
+        "minHeight": "auto",
+        "height": "52px",
+        "text": "2Residencyis a model loaded, pinned, or on a TTLad"
+      },
+      {
+        "h": 53,
+        "minHeight": "auto",
+        "height": "52px",
+        "text": "3Headroommemory and concurrency leftadapter"
+      },
+      {
+        "h": 53,
+        "minHeight": "auto",
+        "height": "52px",
+        "text": "4Floorpredicted tps at or above 30derived"
+      },
+      {
+        "h": 53,
+        "minHeight": "auto",
+        "height": "52px",
+        "text": "5Fallbackremote, pin, or queuerouter"
+      }
+    ],
+    "css": {
+      "minHeight": "auto",
+      "height": "52px"
+    }
+  },
+  "overview": [
+    {
+      "h": 35,
+      "text": "20:28verify-29:5local · qwen3-coder-30b "
+    },
+    {
+      "h": 35,
+      "text": "19:28verify-29:4remote · deepseek-flash "
+    },
+    {
+      "h": 35,
+      "text": "18:28verify-29:3local · qwen3-coder-30b "
+    },
+    {
+      "h": 35,
+      "text": "17:28verify-29:2local · qwen3-coder-30b "
+    },
+    {
+      "h": 35,
+      "text": "16:28verify-29:1remote · deepseek-flash "
+    }
+  ],
+  "routing390": {
+    "css": {
+      "height": "44px",
+      "minHeight": "44px",
+      "rendered": 61
+    }
+  }
+}

@@ -24,9 +24,9 @@
     }
   },
   "instance": {
-    "port": 52291,
-    "cdpPort": 9341,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795986900487"
+    "port": 52362,
+    "cdpPort": 9420,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795987542099"
   },
   "devtools": {
     "flag": "1",
@@ -77,18 +77,18 @@
           "last": 3
         },
         {
-          "session": "mx2bonh6-kl",
-          "app": "EvidenceNotice",
+          "session": "mx2cjxhs-kv",
+          "app": "EnginePage",
           "host": "browser",
           "connected": false,
           "controllable": false,
-          "instances": 1,
-          "entries": 2,
+          "instances": 2,
+          "entries": 3,
           "first": 1,
-          "last": 2
+          "last": 3
         },
         {
-          "session": "mx2c8m8d-k3",
+          "session": "mx2cmdb8-k3",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -99,7 +99,7 @@
           "last": 3
         },
         {
-          "session": "mx2c8pau-k7",
+          "session": "mx2cmgdr-k7",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -110,7 +110,7 @@
           "last": 3
         },
         {
-          "session": "mx2c8ra7-kb",
+          "session": "mx2cmics-k9",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -121,7 +121,7 @@
           "last": 3
         },
         {
-          "session": "mx2c8t9l-kf",
+          "session": "mx2cmkbr-kd",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -132,7 +132,7 @@
           "last": 3
         },
         {
-          "session": "mx2c8v8u-kj",
+          "session": "mx2cmmah-kh",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -143,7 +143,7 @@
           "last": 3
         },
         {
-          "session": "mx2c8x6n-kl",
+          "session": "mx2cmo8c-kj",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -154,7 +154,7 @@
           "last": 2
         },
         {
-          "session": "mx2c8x6p-kn",
+          "session": "mx2cmo8e-kl",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -165,7 +165,7 @@
           "last": 3
         },
         {
-          "session": "mx2c8z4q-kp",
+          "session": "mx2cmq6f-kn",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -176,7 +176,7 @@
           "last": 3
         },
         {
-          "session": "mx2c9124-kr",
+          "session": "mx2cms3r-kp",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -247,5 +247,5 @@
   "buildChecks": [],
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-11-29T21:15:44.664Z"
+  "at": "2026-11-29T21:26:26.213Z"
 }

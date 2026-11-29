@@ -1,0 +1,41 @@
+{
+  "opened": true,
+  "empty": {
+    "mounted": true,
+    "tabs": [
+      "Overview",
+      "Models",
+      "Routing",
+      "Activity",
+      "Engine"
+    ],
+    "activeTab": "Routing",
+    "frame": {
+      "variant": "split",
+      "footer": [
+        "snapshot 21:28 · policy r1",
+        "read-only · five tabs"
+      ]
+    },
+    "state": {
+      "evidenceState": "empty",
+      "label": "empty",
+      "title": "No routing evidence yet",
+      "message": "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts.",
+      "field": null,
+      "hint": "policy r1 · 5 gates · ledger 0 rows",
+      "boxHeight": 36
+    },
+    "notice": null,
+    "actions": [],
+    "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine healthy Refresh ⚙ — empty No routing evidence yet Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts. policy r1 · 5 gates · ledger 0 rows snapshot 21:28 · policy r1 read-only · five tabs"
+  },
+  "checks": {
+    "empty observed": true,
+    "variant split": true,
+    "live footer": true
+  },
+  "failed": [],
+  "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/round2-empty-routing-1440.png",
+  "at": "2026-11-29T21:28:15.798Z"
+}

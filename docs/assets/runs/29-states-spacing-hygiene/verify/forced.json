@@ -1,7 +1,7 @@
 {
   "instance": {
-    "port": 52352,
-    "cdpPort": 9415,
+    "port": 52366,
+    "cdpPort": 9422,
     "dataDir": "/tmp/r29v"
   },
   "scenarios": {
@@ -9,8 +9,8 @@
       "clicked": 1,
       "paused": [
         {
-          "requestId": "interception-job-46.0",
-          "url": "http://127.0.0.1:52352/api/router/routing"
+          "requestId": "interception-job-1.0",
+          "url": "http://127.0.0.1:52366/api/router/routing"
         }
       ],
       "snap": {
@@ -26,7 +26,7 @@
         "frame": {
           "variant": "split",
           "footer": [
-            "snapshot 20:55 · policy r1",
+            "snapshot 21:29 · policy r1",
             "read-only · five tabs"
           ]
         },
@@ -49,7 +49,7 @@
             "retry": false
           }
         ],
-        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 19h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine offline Refresh ⚙ offline No current decision Offline: routing falls back to remote. No edits. Retry Open Engine Current decision policy r1 · rify295 verify-29:5 Local · qwen3-coder-30b · 8 tps APPLIED 1 Scope ✓ 2 Residency ✓ 3 Headroom ✓ 4 Floor – 5 Fallback – Decision order 1 Scope which role allows local, remote, or both policy 2 Residency is a model loaded, pinned, or on a TTL adapter 3 Headroom memory and concurrency left adapter 4 Floor predicted tps at or above 30 derived 5 Fallback remote, pin, or queue router Escapes · 2 of 5 · 40% Scope 1 Residency 1 Headroom 1 Floor 2 Fallback — Ceiling Qwen3.8-27B-oQ4e-mtp · 3 slots Context bands ≤8k — ≤32k 5 decisions ≤128k — ≤256k — >256k — Concurrency ceiling 0 active · limit — 30 tps floor · memory guard 225.4 GB · 34.5 / 225.4 GB used Contract limits adapter snapshot Concurrent 8 Memory guard 225.4 GB Floor 30 tps Pinned 2 Inkling-2-Mini-Uncensored-oQ8-mtp pinned Qwen3.8-27B-oQ4e-mtp pinned snapshot 20:55 · policy r1 read-only · five tabs"
+        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine offline Refresh ⚙ offline No current decision Offline: routing falls back to remote. No edits. Retry Open Engine Current decision policy r1 · rify295 verify-29:5 Local · qwen3-coder-30b · 8 tps APPLIED 1 Scope ✓ 2 Residency ✓ 3 Headroom ✓ 4 Floor – 5 Fallback – Decision order 1 Scope which role allows local, remote, or both policy 2 Residency is a model loaded, pinned, or on a TTL adapter 3 Headroom memory and concurrency left adapter 4 Floor predicted tps at or above 30 derived 5 Fallback remote, pin, or queue router Escapes · 2 of 5 · 40% Scope 1 Residency 1 Headroom 1 Floor 2 Fallback — Ceiling Qwen3.8-27B-oQ4e-mtp · 3 slots Context bands ≤8k — ≤32k 5 decisions ≤128k — ≤256k — >256k — Concurrency ceiling 0 active · limit — 30 tps floor · memory guard 225.6 GB · 34.5 / 225.6 GB used Contract limits adapter snapshot Concurrent 8 Memory guard 225.6 GB Floor 30 tps Pinned 2 Inkling-2-Mini-Uncensored-oQ8-mtp pinned Qwen3.8-27B-oQ4e-mtp pinned snapshot 21:29 · policy r1 read-only · five tabs"
       },
       "measure": {
         "viewport": {
@@ -97,8 +97,8 @@
       "clicked": 1,
       "paused": [
         {
-          "requestId": "interception-job-47.0",
-          "url": "http://127.0.0.1:52352/api/router/routing"
+          "requestId": "interception-job-2.0",
+          "url": "http://127.0.0.1:52366/api/router/routing"
         }
       ],
       "snap": {
@@ -112,9 +112,9 @@
         ],
         "activeTab": "Routing",
         "frame": {
-          "variant": "railless",
+          "variant": "split",
           "footer": [
-            "snapshot — · policy —",
+            "snapshot 21:29 · policy r1",
             "read-only · five tabs"
           ]
         },
@@ -140,7 +140,7 @@
             "retry": false
           }
         ],
-        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 19h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine unreachable Refresh ⚙ error Routing evidence is unavailable Unauthorized — reload the DSH page to restore the browser session. Retry Open Engine snapshot — · policy — read-only · five tabs"
+        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine unreachable Refresh ⚙ error Routing evidence is unavailable Unauthorized — reload the DSH page to restore the browser session. Retry Open Engine snapshot 21:29 · policy r1 read-only · five tabs"
       },
       "measure": {
         "viewport": {
@@ -183,7 +183,7 @@
           }
         },
         "frame": {
-          "variant": "railless",
+          "variant": "split",
           "rect": {
             "x": 280,
             "y": 56,
@@ -219,12 +219,12 @@
       "clicked": 1,
       "paused": [
         {
-          "requestId": "interception-job-48.0",
-          "url": "http://127.0.0.1:52352/api/router/routing"
+          "requestId": "interception-job-3.0",
+          "url": "http://127.0.0.1:52366/api/router/routing"
         },
         {
-          "requestId": "interception-job-49.0",
-          "url": "http://127.0.0.1:52352/api/router/routing"
+          "requestId": "interception-job-4.0",
+          "url": "http://127.0.0.1:52366/api/router/routing"
         }
       ],
       "snap": {
@@ -238,9 +238,9 @@
         ],
         "activeTab": "Routing",
         "frame": {
-          "variant": "railless",
+          "variant": "split",
           "footer": [
-            "snapshot — · policy —",
+            "snapshot 21:29 · policy r1",
             "read-only · five tabs"
           ]
         },
@@ -266,7 +266,7 @@
             "retry": false
           }
         ],
-        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 19h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine unreachable Refresh ⚙ error Routing evidence is unavailable The host answered but its evidence body did not match the shared schema. evidence.policy.mainModel Reload DSH Open Engine snapshot — · policy — read-only · five tabs"
+        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine unreachable Refresh ⚙ error Routing evidence is unavailable The host answered but its evidence body did not match the shared schema. evidence.policy.mainModel Reload DSH Open Engine snapshot 21:29 · policy r1 read-only · five tabs"
       },
       "measure": {
         "viewport": {
@@ -309,7 +309,7 @@
           }
         },
         "frame": {
-          "variant": "railless",
+          "variant": "split",
           "rect": {
             "x": 280,
             "y": 56,
@@ -353,9 +353,9 @@
         ],
         "activeTab": "Routing",
         "frame": {
-          "variant": "railless",
+          "variant": "split",
           "footer": [
-            "snapshot — · policy —",
+            "snapshot 21:29 · policy r1",
             "read-only · five tabs"
           ]
         },
@@ -381,7 +381,7 @@
             "retry": false
           }
         ],
-        "bodyText": "Workspaces Overview Models Routing Activity Engine unreachable Refresh ⚙ error Routing evidence is unavailable The host answered but its evidence body did not match the shared schema. evidence.policy.mainModel Reload DSH Open Engine snapshot — · policy — read-only · five tabs"
+        "bodyText": "Workspaces Overview Models Routing Activity Engine unreachable Refresh ⚙ error Routing evidence is unavailable The host answered but its evidence body did not match the shared schema. evidence.policy.mainModel Reload DSH Open Engine snapshot 21:29 · policy r1 read-only · five tabs"
       },
       "measure": {
         "viewport": {
@@ -424,7 +424,7 @@
           }
         },
         "frame": {
-          "variant": "railless",
+          "variant": "split",
           "rect": {
             "x": 0,
             "y": 137,
@@ -473,7 +473,7 @@
         "frame": {
           "variant": "railless",
           "footer": [
-            "snapshot — · policy —",
+            "router policy",
             "read-only · five tabs"
           ]
         },
@@ -488,7 +488,7 @@
         },
         "notice": null,
         "actions": [],
-        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 19h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine healthy Refresh ⚙ loading Reading overview evidence The page keeps its filters and controls while the host answers. snapshot — · policy — read-only · five tabs"
+        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine healthy Refresh ⚙ loading Reading overview evidence The page keeps its filters and controls while the host answers. router policy read-only · five tabs"
       },
       "measure": {
         "viewport": {
@@ -566,7 +566,7 @@
         "frame": {
           "variant": "railless",
           "footer": [
-            "snapshot — · policy —",
+            "router policy",
             "read-only · five tabs"
           ]
         },
@@ -592,7 +592,7 @@
             "retry": false
           }
         ],
-        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 19h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine healthy Refresh ⚙ error Overview evidence is unavailable Cannot reach the router host. Retry Open Engine snapshot — · policy — read-only · five tabs"
+        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine healthy Refresh ⚙ error Overview evidence is unavailable Cannot reach the router host. Retry Open Engine router policy read-only · five tabs"
       },
       "measure": {
         "viewport": {
@@ -689,7 +689,7 @@
         "state": null,
         "notice": null,
         "actions": [],
-        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 19h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine healthy Refresh ⚙ LIVE Subagents can use Subagent scope local and remote models ▾ . Main agents can use Main scope remote models only ▾ . The minimum local speed is 30 tps ▾ before falling back to remote. Main model is Main model no model selected ▾ . Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote. 0 100 tps above 30 tps requests stay local — anything slower escalates to remote 30 TPS FLOOR at 30 tps · a longer context lowers the ceiling 0 of 8 local slots used · 3 open at this context 19:52 verify-29:5 local · qwen3-coder-30b · headroom 18:52 verify-29:4 remote · deepseek-flash · residency 17:52 verify-29:3 local · qwen3-coder-30b · floor 16:52 verify-29:2 local · qwen3-coder-30b · floor 15:52 verify-29:1 remote · deepseek-flash · scope router policy read-only · five tabs"
+        "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 20h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine healthy Refresh ⚙ LIVE Subagents can use Subagent scope local and remote models ▾ . Main agents can use Main scope remote models only ▾ . The minimum local speed is 30 tps ▾ before falling back to remote. Main model is Main model no model selected ▾ . Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote. 0 100 tps above 30 tps requests stay local — anything slower escalates to remote 30 TPS FLOOR at 30 tps · a longer context lowers the ceiling 0 of 8 local slots used · 3 open at this context 20:28 verify-29:5 local · qwen3-coder-30b · headroom 19:28 verify-29:4 remote · deepseek-flash · residency 18:28 verify-29:3 local · qwen3-coder-30b · floor 17:28 verify-29:2 local · qwen3-coder-30b · floor 16:28 verify-29:1 remote · deepseek-flash · scope router policy read-only · five tabs"
       },
       "measure": {
         "viewport": {
@@ -734,6 +734,6 @@
       "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-recovered-1440.png"
     }
   },
-  "at": "2026-11-29T20:56:03.181Z",
+  "at": "2026-11-29T21:29:43.806Z",
   "failures": []
 }

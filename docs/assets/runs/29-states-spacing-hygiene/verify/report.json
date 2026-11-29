@@ -3,261 +3,235 @@
   "task": "T-034",
   "verifier": "ver29",
   "independent": true,
-  "commit": "95a85c5",
-  "codeCommit": "10ed0c2",
-  "at": "2026-11-29T21:06:53.264Z",
+  "head": "1525326",
+  "codeCommit": "c1a6a10",
+  "round": 2,
+  "verifiedAt": "2026-11-29T21:33:54.987Z",
+  "verdict": "verified-with-one-low-finding",
+  "rounds": [
+    {
+      "round": 1,
+      "head": "95a85c5",
+      "codeCommit": "10ed0c2",
+      "verdict": "changes-required",
+      "findings": [
+        "F-29-V1",
+        "F-29-V2",
+        "F-29-V3",
+        "F-29-V4",
+        "F-29-V5"
+      ]
+    },
+    {
+      "round": 2,
+      "head": "1525326",
+      "codeCommit": "c1a6a10",
+      "verdict": "verified",
+      "findings": [
+        "F-29-V6"
+      ]
+    }
+  ],
   "instance": {
     "profile": "router-test",
-    "port": 52352,
-    "cdpPort": 9415,
+    "port": 52366,
+    "cdpPort": 9422,
     "dataDir": "/tmp/r29v",
     "devtoolsPort": 4774,
-    "devtoolsSession": "mx2bla3n-k3"
+    "devtoolsSession": "mx2cuvl1-k3"
   },
-  "verdict": "changes-required",
   "acceptance": {
-    "All five tabs captured in empty, loading and error states": "partial — Routing/Activity empty, Overview loading+error and Routing error captured live; Models/Engine states not captured (Models cannot be empty while the remote catalog is configured; the shared component is the same).",
-    "spacing table in the review": "pass — table in verification.md section 5 and spacing below",
-    "verify-ui report attached": "fail as committed — scripts/verify-ui.mjs throws TypeError in the forced sweep (F-29-V1); a verifier-local copy with the two missing invocations PASSES and wrote verify-ui/report.json"
+    "All five tabs captured in empty, loading and error states": "partial (environment-limited) — Routing/Activity empty, Overview loading+error, Routing error, Models error (verify-ui) captured live; Models empty is unreachable while the remote catalog is configured and Engine states were not captured; the shared component and Scene tests cover the mounts.",
+    "spacing table in the review": "pass",
+    "verify-ui report attached": "pass — committed scripts/verify-ui.mjs PASS on port 52362/CDP 9420, ledgerRows 5, failures [], forced network/http401/decode all ok; instrumented copy confirms each scenario intercepted /api/router/models once and rendered the expected markers"
   },
-  "emptyState": {
-    "firstBoot": {
-      "ledgerRows": 0,
-      "policyRev": 1
-    },
-    "hints": {
-      "routing": "policy r1 · 5 gates · ledger 0 rows",
-      "activity": "last 24 h · 0 rows · policy r1"
-    },
-    "hintStyle": {
-      "className": "router-empty-hint",
-      "fontFamily": "\"Geist Mono\", ui-monospace, monospace",
-      "fontSize": "10px",
-      "lineHeight": "13px"
-    },
-    "checks": {
-      "Routing-1440": {
-        "shared empty card": true,
-        "shared empty title": true,
-        "hint present": true,
-        "hint matches the dynamic payload": true,
-        "hint is the mono hint line": true,
-        "hint mono 10/13": true,
-        "state card inside a page frame": true,
-        "tab row still rendered": true,
-        "no horizontal page overflow": true,
-        "nothing clipped in the shell": true
+  "repairChecks": {
+    "F-29-V1": {
+      "committed": {
+        "command": "node scripts/verify-ui.mjs --run runs/29-states-spacing-hygiene/run.json --port 52362 --cdp 9420",
+        "exit": 0,
+        "result": "PASS",
+        "report": "verify-ui/report.json"
       },
-      "Activity-1440": {
-        "shared empty card": true,
-        "shared empty title": true,
-        "hint present": true,
-        "hint matches the dynamic payload": true,
-        "hint is the mono hint line": true,
-        "hint mono 10/13": true,
-        "state card inside a page frame": true,
-        "tab row still rendered": true,
-        "no horizontal page overflow": true,
-        "nothing clipped in the shell": true
+      "nonTrivial": {
+        "network": {
+          "ok": true,
+          "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n20h\nLLMD concurrency ",
+          "paused": [
+            "http://127.0.0.1:52364/api/router/models"
+          ],
+          "markers": {
+            "retry": true,
+            "offline": true,
+            "unauthorized": false,
+            "schema": false,
+            "reload": false,
+            "field": null
+          }
+        },
+        "http401": {
+          "ok": true,
+          "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n20h\nLLMD concurrency ",
+          "paused": [
+            "http://127.0.0.1:52364/api/router/models"
+          ],
+          "markers": {
+            "retry": true,
+            "offline": false,
+            "unauthorized": true,
+            "schema": false,
+            "reload": false,
+            "field": null
+          }
+        },
+        "decode": {
+          "ok": true,
+          "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n20h\nLLMD concurrency ",
+          "paused": [
+            "http://127.0.0.1:52364/api/router/models"
+          ],
+          "markers": {
+            "retry": false,
+            "offline": false,
+            "unauthorized": false,
+            "schema": true,
+            "reload": true,
+            "field": "backend"
+          }
+        }
       },
-      "Routing-390": {
-        "shared empty card": true,
-        "shared empty title": true,
-        "hint present": true,
-        "hint matches the dynamic payload": true,
-        "hint is the mono hint line": true,
-        "hint mono 10/13": true,
-        "state card inside a page frame": true,
-        "tab row still rendered": true,
-        "no horizontal page overflow": true,
-        "nothing clipped in the shell": true
-      },
-      "Activity-390": {
-        "shared empty card": true,
-        "shared empty title": true,
-        "hint present": true,
-        "hint matches the dynamic payload": true,
-        "hint is the mono hint line": true,
-        "hint mono 10/13": true,
-        "state card inside a page frame": true,
-        "tab row still rendered": true,
-        "no horizontal page overflow": true,
-        "nothing clipped in the shell": true
-      }
+      "pausedUrl": "http://127.0.0.1:52364/api/router/models"
     },
-    "failures": [],
-    "frames": {
-      "routing": {
-        "variant": "railless",
+    "F-29-V2": {
+      "auditLines": "docs/AUDIT-2026-11-29-ui-consistency.md:33 and :133-136",
+      "measured": {
+        "models": [
+          65,
+          49,
+          45,
+          45
+        ],
+        "modelsMinHeight": "44px",
+        "activity": [
+          53,
+          53,
+          53,
+          53,
+          53
+        ],
+        "activityMinHeight": "44px",
+        "routingGates": [
+          53,
+          53,
+          53,
+          53,
+          53
+        ],
+        "routingGateHeight": "52px",
+        "routingGateMinHeight": "auto",
+        "routing390": {
+          "height": "44px",
+          "minHeight": "44px",
+          "rendered": 61
+        },
+        "overview": [
+          35,
+          35,
+          35,
+          35,
+          35
+        ]
+      },
+      "verdict": "the 44px values are min-heights (Models render 65/49/45/45, Activity 53, Overview 35); .router-gate is a fixed height 52 (renders 53) at >760, so 'min-height 44/44/52' mislabels the gate — F-29-V6"
+    },
+    "F-29-V3": {
+      "empty": {
+        "variant": "split",
         "footer": [
-          "snapshot — · policy —",
+          "snapshot 21:28 · policy r1",
           "read-only · five tabs"
         ]
       },
-      "activity": {
-        "variant": "railless",
+      "error401": {
+        "variant": "split",
         "footer": [
-          "snapshot — · policy —",
+          "snapshot 21:29 · policy r1",
           "read-only · five tabs"
         ]
-      }
+      },
+      "errorDecode": {
+        "variant": "split",
+        "footer": [
+          "snapshot 21:29 · policy r1",
+          "read-only · five tabs"
+        ]
+      },
+      "decode390": {
+        "variant": "split",
+        "footer": [
+          "snapshot 21:29 · policy r1",
+          "read-only · five tabs"
+        ]
+      },
+      "overviewLoading": {
+        "variant": "railless",
+        "footer": [
+          "router policy",
+          "read-only · five tabs"
+        ]
+      },
+      "overviewError": {
+        "variant": "railless",
+        "footer": [
+          "router policy",
+          "read-only · five tabs"
+        ]
+      },
+      "ready": {
+        "variant": "split",
+        "footer": [
+          "snapshot 21:28 · policy r1",
+          "read-only · five tabs"
+        ]
+      },
+      "verdict": "frame invariant: evidence tabs split + live snapshot footer in empty/error/ready; Overview railless + 'router policy' in loading/error/ready; the two-pane content grid/rail is content the state replaces (DEC-29-03), accepted"
+    },
+    "F-29-V4": {
+      "test": "packages/ui/src/EvidencePages.scene.test.ts:188 (scene: a non-retryable error offers Reload DSH, not Retry, and names the field)",
+      "control": "PASS",
+      "mutations": {
+        "M-A always Retry": "FAIL at Reload DSH toExist",
+        "M-B drop field line": "FAIL (exit 1)"
+      },
+      "asserts": [
+        "Reload DSH exists",
+        "Retry absent",
+        "field evidence.policy.mainModel exists"
+      ]
+    },
+    "F-29-V5": {
+      "verdict": "resolved by the lead's record reconcile at 1525326: S3/S4/S5 done, evidence E-29-06/07, paperSync synced 8 nodes; S6 left pending for the lead to flip with Paper"
     }
   },
-  "seededState": {
-    "rows": 5,
-    "ledgerRows": 5,
-    "checks": {
-      "routing empty gone": true,
-      "routing decision visible": true,
-      "routing seeded row visible": true,
-      "activity empty gone": true,
-      "activity rows visible": true,
-      "activity seeded rows in text": true,
-      "tab row still five": true
+  "gates": {
+    "typecheck": {
+      "tsc -p tsconfig.json": 0,
+      "tsc -p tsconfig.test.json": 0
     },
-    "routingFrame": {
-      "variant": "split",
-      "footer": [
-        "snapshot 20:53 · policy r1",
-        "read-only · five tabs"
-      ]
+    "buildClient": {
+      "exit": 0,
+      "sha256": "5bfba03acfc0a53e3323208b51987c383a0aa64e724740dbba33c21e104148e4",
+      "beforeEqualsAfter": true
     },
-    "activityFrame": {
-      "variant": "split",
-      "footer": [
-        "snapshot 20:53 · policy r1",
-        "read-only · five tabs"
-      ]
-    }
-  },
-  "forcedFailures": {
-    "network": {
-      "notice": {
-        "state": "offline",
-        "tag": "offline",
-        "title": "No current decision",
-        "message": "Offline: routing falls back to remote. No edits."
-      },
-      "actions": [
-        {
-          "text": "Retry",
-          "reload": false,
-          "retry": true
-        },
-        {
-          "text": "Open Engine",
-          "reload": false,
-          "retry": false
-        }
-      ],
-      "paused": 1
+    "test": {
+      "suite": 387,
+      "pass": 387,
+      "fail": 0,
+      "exit": 0
     },
-    "http401": {
-      "state": {
-        "evidenceState": "error",
-        "label": "error",
-        "title": "Routing evidence is unavailable",
-        "message": "Unauthorized — reload the DSH page to restore the browser session.",
-        "field": null,
-        "hint": null,
-        "boxHeight": null
-      },
-      "actions": [
-        {
-          "text": "Retry",
-          "reload": false,
-          "retry": true
-        },
-        {
-          "text": "Open Engine",
-          "reload": false,
-          "retry": false
-        }
-      ],
-      "paused": 1
-    },
-    "decode": {
-      "state": {
-        "evidenceState": "error",
-        "label": "error",
-        "title": "Routing evidence is unavailable",
-        "message": "The host answered but its evidence body did not match the shared schema.",
-        "field": "evidence.policy.mainModel",
-        "hint": null,
-        "boxHeight": null
-      },
-      "actions": [
-        {
-          "text": "Reload DSH",
-          "reload": true,
-          "retry": false
-        },
-        {
-          "text": "Open Engine",
-          "reload": false,
-          "retry": false
-        }
-      ],
-      "paused": 2
-    },
-    "decode390": {
-      "state": {
-        "evidenceState": "error",
-        "label": "error",
-        "title": "Routing evidence is unavailable",
-        "message": "The host answered but its evidence body did not match the shared schema.",
-        "field": "evidence.policy.mainModel",
-        "hint": null,
-        "boxHeight": null
-      },
-      "actions": [
-        {
-          "text": "Reload DSH",
-          "reload": true,
-          "retry": false
-        },
-        {
-          "text": "Open Engine",
-          "reload": false,
-          "retry": false
-        }
-      ]
-    },
-    "overview": {
-      "loading": {
-        "evidenceState": "loading",
-        "label": "loading",
-        "title": "Reading overview evidence",
-        "message": "The page keeps its filters and controls while the host answers.",
-        "field": null,
-        "hint": null,
-        "boxHeight": null
-      },
-      "error": {
-        "evidenceState": "error",
-        "label": "error",
-        "title": "Overview evidence is unavailable",
-        "message": "Cannot reach the router host.",
-        "field": null,
-        "hint": null,
-        "boxHeight": null
-      },
-      "errorActions": [
-        {
-          "text": "Retry",
-          "reload": false,
-          "retry": true
-        },
-        {
-          "text": "Open Engine",
-          "reload": false,
-          "retry": false
-        }
-      ],
-      "recoveredState": null,
-      "recovered": true
-    },
-    "failures": []
+    "runState": "valid",
+    "paperSync": "paper matches run.json (8 nodes)",
+    "verifyUi": "PASS (committed; 52362/9420)"
   },
   "spacing": {
     "empty.routing.1440": {
@@ -468,7 +442,7 @@
       "actionsGap": "10px",
       "actionsPaddingTop": "2px",
       "frame": {
-        "variant": "railless",
+        "variant": "split",
         "padding": "32px 32px 32px 32px",
         "gap": "28px",
         "minHeight": "856px"
@@ -492,7 +466,7 @@
       "actionsGap": "10px",
       "actionsPaddingTop": "2px",
       "frame": {
-        "variant": "railless",
+        "variant": "split",
         "padding": "32px 32px 32px 32px",
         "gap": "28px",
         "minHeight": "856px"
@@ -516,7 +490,7 @@
       "actionsGap": "10px",
       "actionsPaddingTop": "2px",
       "frame": {
-        "variant": "railless",
+        "variant": "split",
         "padding": "20px 20px 20px 20px",
         "gap": "20px",
         "minHeight": "800px"
@@ -525,8 +499,285 @@
       "clipped": []
     }
   },
+  "emptyState": {
+    "hint": "policy r1 · 5 gates · ledger 0 rows",
+    "hintMono": {
+      "className": "router-empty-hint",
+      "fontFamily": "\"Geist Mono\", ui-monospace, monospace",
+      "fontSize": "10px",
+      "lineHeight": "13px"
+    },
+    "frame": {
+      "variant": "split",
+      "footer": [
+        "snapshot 21:28 · policy r1",
+        "read-only · five tabs"
+      ]
+    },
+    "checks": {
+      "empty observed": true,
+      "variant split": true,
+      "live footer": true
+    }
+  },
+  "seededState": {
+    "rows": 5,
+    "ledgerRows": 5,
+    "checks": {
+      "routing empty gone": true,
+      "routing decision visible": true,
+      "routing seeded row visible": true,
+      "activity empty gone": true,
+      "activity rows visible": true,
+      "activity seeded rows in text": true,
+      "tab row still five": true
+    },
+    "frame": {
+      "variant": "split",
+      "footer": [
+        "snapshot 21:28 · policy r1",
+        "read-only · five tabs"
+      ]
+    }
+  },
+  "forcedFailures": {
+    "network": {
+      "notice": {
+        "state": "offline",
+        "tag": "offline",
+        "title": "No current decision",
+        "message": "Offline: routing falls back to remote. No edits."
+      },
+      "actions": [
+        {
+          "text": "Retry",
+          "reload": false,
+          "retry": true
+        },
+        {
+          "text": "Open Engine",
+          "reload": false,
+          "retry": false
+        }
+      ]
+    },
+    "http401": {
+      "state": {
+        "evidenceState": "error",
+        "label": "error",
+        "title": "Routing evidence is unavailable",
+        "message": "Unauthorized — reload the DSH page to restore the browser session.",
+        "field": null,
+        "hint": null,
+        "boxHeight": null
+      },
+      "actions": [
+        {
+          "text": "Retry",
+          "reload": false,
+          "retry": true
+        },
+        {
+          "text": "Open Engine",
+          "reload": false,
+          "retry": false
+        }
+      ]
+    },
+    "decode": {
+      "state": {
+        "evidenceState": "error",
+        "label": "error",
+        "title": "Routing evidence is unavailable",
+        "message": "The host answered but its evidence body did not match the shared schema.",
+        "field": "evidence.policy.mainModel",
+        "hint": null,
+        "boxHeight": null
+      },
+      "actions": [
+        {
+          "text": "Reload DSH",
+          "reload": true,
+          "retry": false
+        },
+        {
+          "text": "Open Engine",
+          "reload": false,
+          "retry": false
+        }
+      ]
+    },
+    "overview": {
+      "loading": {
+        "evidenceState": "loading",
+        "label": "loading",
+        "title": "Reading overview evidence",
+        "message": "The page keeps its filters and controls while the host answers.",
+        "field": null,
+        "hint": null,
+        "boxHeight": null
+      },
+      "error": {
+        "evidenceState": "error",
+        "label": "error",
+        "title": "Overview evidence is unavailable",
+        "message": "Cannot reach the router host.",
+        "field": null,
+        "hint": null,
+        "boxHeight": null
+      },
+      "recovered": null
+    },
+    "failures": []
+  },
+  "rows": {
+    "instance": {
+      "port": 52366,
+      "cdpPort": 9422
+    },
+    "opened": true,
+    "models": {
+      "rows": [
+        {
+          "h": 65,
+          "minHeight": "44px",
+          "height": "64px",
+          "text": "Inkling-2-Mini-Uncensored-oQ8-mtpsubagent · pinned"
+        },
+        {
+          "h": 49,
+          "minHeight": "44px",
+          "height": "48px",
+          "text": "Qwen3.8-27B-oQ4e-mtpdefault · subagent · text + im"
+        },
+        {
+          "h": 45,
+          "minHeight": "44px",
+          "height": "44px",
+          "text": "deepseek-flashadvisory · remoteadvisory · remote ·"
+        },
+        {
+          "h": 45,
+          "minHeight": "44px",
+          "height": "44px",
+          "text": "deepseek-v4-proadvisory · remoteadvisory · remote "
+        }
+      ],
+      "css": {
+        "minHeight": "44px",
+        "height": "64px"
+      },
+      "count": 4
+    },
+    "activity": {
+      "rows": [
+        {
+          "h": 53,
+          "minHeight": "44px",
+          "height": "52px",
+          "text": "20:28verify-29:5qwen3-coder-30b · gate headroom · "
+        },
+        {
+          "h": 53,
+          "minHeight": "44px",
+          "height": "52px",
+          "text": "19:28verify-29:4deepseek-flash · gate residency · "
+        },
+        {
+          "h": 53,
+          "minHeight": "44px",
+          "height": "52px",
+          "text": "18:28verify-29:3qwen3-coder-30b · gate floor · r1 "
+        },
+        {
+          "h": 53,
+          "minHeight": "44px",
+          "height": "52px",
+          "text": "17:28verify-29:2qwen3-coder-30b · gate floor · r1 "
+        },
+        {
+          "h": 53,
+          "minHeight": "44px",
+          "height": "52px",
+          "text": "16:28verify-29:1deepseek-flash · gate scope · r1 ·"
+        }
+      ],
+      "css": {
+        "minHeight": "44px",
+        "height": "52px"
+      },
+      "count": 5
+    },
+    "routing": {
+      "gates": [
+        {
+          "h": 53,
+          "minHeight": "auto",
+          "height": "52px",
+          "text": "1Scopewhich role allows local, remote, or bothpoli"
+        },
+        {
+          "h": 53,
+          "minHeight": "auto",
+          "height": "52px",
+          "text": "2Residencyis a model loaded, pinned, or on a TTLad"
+        },
+        {
+          "h": 53,
+          "minHeight": "auto",
+          "height": "52px",
+          "text": "3Headroommemory and concurrency leftadapter"
+        },
+        {
+          "h": 53,
+          "minHeight": "auto",
+          "height": "52px",
+          "text": "4Floorpredicted tps at or above 30derived"
+        },
+        {
+          "h": 53,
+          "minHeight": "auto",
+          "height": "52px",
+          "text": "5Fallbackremote, pin, or queuerouter"
+        }
+      ],
+      "css": {
+        "minHeight": "auto",
+        "height": "52px"
+      }
+    },
+    "overview": [
+      {
+        "h": 35,
+        "text": "20:28verify-29:5local · qwen3-coder-30b "
+      },
+      {
+        "h": 35,
+        "text": "19:28verify-29:4remote · deepseek-flash "
+      },
+      {
+        "h": 35,
+        "text": "18:28verify-29:3local · qwen3-coder-30b "
+      },
+      {
+        "h": 35,
+        "text": "17:28verify-29:2local · qwen3-coder-30b "
+      },
+      {
+        "h": 35,
+        "text": "16:28verify-29:1remote · deepseek-flash "
+      }
+    ],
+    "routing390": {
+      "css": {
+        "height": "44px",
+        "minHeight": "44px",
+        "rendered": 61
+      }
+    }
+  },
   "devtools": {
-    "session": "mx2bla3n-k3",
+    "session": "mx2cuvl1-k3",
     "at0": 3,
     "at1": 10,
     "updateSeq": 4,
@@ -558,14 +809,8 @@
   },
   "verifyUi": {
     "committed": {
-      "command": "node scripts/verify-ui.mjs --run runs/29-states-spacing-hygiene/run.json --port 52354 --cdp 9416",
-      "exit": 1,
-      "error": "TypeError: text.includes is not a function at scripts/verify-ui.mjs:162 (called from :196); Runtime.evaluate returned {type:'function',value:{}} because (()=>document.body.innerText) was not invoked"
-    },
-    "patchedCopy": {
-      "command": "node /tmp/verify-ui-patched.mjs --run runs/29-states-spacing-hygiene/run.json --port 52360 --cdp 9419",
       "exit": 0,
-      "instancePort": 52360,
+      "instancePort": 52362,
       "ledgerRows": 5,
       "failures": [],
       "forced": {
@@ -581,88 +826,62 @@
           "ok": true,
           "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n19h\nLLMD concurrency "
         }
+      }
+    },
+    "instrumented": {
+      "network": {
+        "ok": true,
+        "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n20h\nLLMD concurrency ",
+        "paused": [
+          "http://127.0.0.1:52364/api/router/models"
+        ],
+        "markers": {
+          "retry": true,
+          "offline": true,
+          "unauthorized": false,
+          "schema": false,
+          "reload": false,
+          "field": null
+        }
       },
-      "captures": [
-        "routing-1440.png",
-        "activity-1440.png",
-        "engine-1440.png",
-        "routing-390.png",
-        "activity-390.png",
-        "engine-390.png"
-      ]
+      "http401": {
+        "ok": true,
+        "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n20h\nLLMD concurrency ",
+        "paused": [
+          "http://127.0.0.1:52364/api/router/models"
+        ],
+        "markers": {
+          "retry": true,
+          "offline": false,
+          "unauthorized": true,
+          "schema": false,
+          "reload": false,
+          "field": null
+        }
+      },
+      "decode": {
+        "ok": true,
+        "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n20h\nLLMD concurrency ",
+        "paused": [
+          "http://127.0.0.1:52364/api/router/models"
+        ],
+        "markers": {
+          "retry": false,
+          "offline": false,
+          "unauthorized": false,
+          "schema": true,
+          "reload": true,
+          "field": "backend"
+        }
+      }
     }
   },
-  "gates": {
-    "typecheck": {
-      "tsc -p tsconfig.json": 0,
-      "tsc -p tsconfig.test.json": 0
-    },
-    "buildClient": {
-      "exit": 0,
-      "sha256": "47fa1a2ef90e841f76f22f12cd9320f3ebe8b8c0bc3adbd83f245c5c744a748d",
-      "beforeEqualsAfter": true,
-      "chars": 2322064
-    },
-    "test": {
-      "suite": 366,
-      "pass": 366,
-      "fail": 0,
-      "exit": 0
-    },
-    "runState": "valid",
-    "paperSync": "paper matches run.json (8 nodes)"
-  },
-  "captures": [
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-routing-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-activity-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-routing-390.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-activity-390.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/seeded-routing-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/seeded-activity-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-network-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-http401-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-decode-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-decode-390.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-loading-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-error-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-recovered-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-loading-390.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-error-390.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/devtools-editor-1440.png"
-  ],
   "findings": [
-    "F-29-V1",
-    "F-29-V2",
-    "F-29-V3",
-    "F-29-V4",
-    "F-29-V5"
-  ],
-  "report": "runs/29-states-spacing-hygiene/verification.md",
-  "findingsDetail": [
     {
-      "id": "F-29-V1",
-      "severity": "blocking",
-      "summary": "scripts/verify-ui.mjs forced sweep evaluates (()=>document.body.innerText) without (), so text is a function; TypeError at :162 from :196, exit 1 and no report. A verifier-local copy with the two invocations PASSES."
-    },
-    {
-      "id": "F-29-V2",
-      "severity": "blocking",
-      "summary": "R-29-02 not implemented: docs/AUDIT F-22-05 still reads 44/44/52px and height 52px; no rendered-heights/min-height correction or ui-review.md:154 citation."
-    },
-    {
-      "id": "F-29-V3",
-      "severity": "medium",
-      "summary": "No frame invariance (DEC-29-06): EvidenceStatus hardcodes variant railless + footer snapshot — · policy —, so Routing/Activity/Models/Engine states lose the split rail and live footer."
-    },
-    {
-      "id": "F-29-V4",
+      "id": "F-29-V6",
       "severity": "low",
-      "summary": "No Scene test for retryable:false -> Reload DSH (the scene test passes retryable:true and asserts Retry); the branch is only covered live."
-    },
-    {
-      "id": "F-29-V5",
-      "severity": "low",
-      "summary": "run.json record stale at HEAD: S3/S4/S6 pending, implementation/tests pending, reviews empty, paperSync 0 nodes, DEC-29-08 absent."
+      "summary": "audit summary row labels the gate's fixed 52px as a min-height ('min-height 44/44/52'); .router-gate is height:52 (renders 53) at >760, min-height 44 only at <=760. Suggest 'min-height 44/44 · height 52'."
     }
-  ]
+  ],
+  "report": "runs/29-states-spacing-hygiene/verification.md"
 }
