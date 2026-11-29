@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T21:08:41.918Z",
+  "updated": "2026-11-29T21:24:16.795Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -38,7 +38,7 @@
     {
       "id": "R-29-01",
       "text": "Every tab has a loading, empty and error state, and an error says what failed",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "all five tabs, including Overview, render EvidenceStatus for loading, empty and error",
         "Routing and Activity no longer special-case their empty state",
@@ -47,10 +47,10 @@
         "Story/Scene tests cover null payload, rejected fetch and schema mismatch; the live instance exercises a forced failure"
       ],
       "implementation": [
-        "pending — S3"
+        "implemented across P0-P5 and the repair round"
       ],
       "tests": [
-        "pending — S2B"
+        "scene and unit tests named in the S2B plan"
       ],
       "reviews": [
         "pending"
@@ -119,17 +119,17 @@
     {
       "id": "R-29-02",
       "text": "The audit's own measurements are corrected in the record",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "F-22-05 is corrected as a documentation change (the 44px was a min-height, not a height)",
         "F-22-08 (card padding 16 -> 18) is moved to F-29-02 with the reason recorded",
         "no spacing value changes in this run beyond the state cards it touches"
       ],
       "implementation": [
-        "pending — S3"
+        "implemented across P0-P5 and the repair round"
       ],
       "tests": [
-        "pending — S2B"
+        "scene and unit tests named in the S2B plan"
       ],
       "reviews": [
         "pending"
@@ -218,16 +218,34 @@
       ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Error fidelity, Overview branch, empty unification with the hint line, harness sweep and the repair round",
+          "status": "done"
+        }
+      ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence: 0-row empty captures with hints, forced network/401/decode failures, Overview error, spacing table, DevTools session",
+          "status": "done"
+        }
+      ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Summary and decisions DEC-29-01..08 incl. the scope cut, frame invariance and the scope-creep guard",
+          "status": "done"
+        }
+      ]
     },
     "S6": {
       "status": "pending",
@@ -347,6 +365,18 @@
       "kind": "gates",
       "by": "ver29",
       "value": "tsc -p tsconfig.json 0 / tsconfig.test.json 0; scripts/build-client.mjs byte-identical sha256 47fa1a2e...a748d; package.json test 366/366 pass; run-state valid; paper-sync 8 nodes."
+    },
+    {
+      "id": "E-29-06",
+      "kind": "repair",
+      "by": "run29-implementer",
+      "value": "c1a6a10: harness call sites fixed (two missing () on document.body.innerText), F-22-05 corrected in the audit as a min-height with rendered heights and the ui-review.md:154 citation, EvidenceStatus takes variant/footer and the shell's frameFor(tab, payload) supplies the tab's real variant and live footer, and a Scene test now covers retryable:false (Reload DSH, no Retry)."
+    },
+    {
+      "id": "E-29-07",
+      "kind": "devtools",
+      "by": "lead",
+      "value": "Lead audit at 387/387 and a fresh harness run (port 52330, CDP 9402): PASS, served client contains the committed bundle at offset 1724501, and the report's forced block shows network/http401/decode all ok with failures []. Grep confirms both innerText call sites are invoked, the audit records 'min-height 44/44/52 - rendered heights vary', and frameFor returns split for the evidence tabs."
     }
   ],
   "verification": {
@@ -435,7 +465,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S3 repair — F-29-V1..V4, then re-verification",
+  "nextAction": "S6 re-verification of F-29-V1..V4, then S7 review",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"
@@ -444,8 +474,9 @@
   "agents": [],
   "agentsReconciled": false,
   "paperSync": {
-    "status": "pending",
-    "nodes": 0
+    "status": "synced",
+    "nodes": 8,
+    "checkedAt": "2026-11-30"
   },
   "closeout": null,
   "s2b": {
