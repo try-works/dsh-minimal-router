@@ -295,7 +295,23 @@
       ]
     }
   ],
-  "stageAudits": [],
+  "stageAudits": [
+    {
+      "stage": "S3-record",
+      "auditor": "lead",
+      "verdict": "verified",
+      "commit": "933bf1a",
+      "findings": [
+        "the three corrected numbers were re-measured independently and all reproduce",
+        "one apparent mismatch (RouterPage.ts CSS literals) was the lead's own path error: the file is packages/plugin/client/RouterPage.ts and it has 4 distinct CSS literals (10, 12, 13, 14px), as claimed"
+      ],
+      "measurements": [
+        "font-size literals by the stated regex: EvidencePages.ts 17 CSS + 2 inline; Overview.ts 3 CSS + 8 inline; RouterPage.ts 4 CSS + 0 inline; tokens.ts 0 --font-size tokens; union across the four files = 18 distinct values (8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 15, 17, 18, 19, 20, 22px)",
+        ".router-kpi: 6 rule blocks by token match (3 x '.router-kpi {' plus 3 x '.router-kpi:'), which is what the corrected text claims",
+        "the auditor left another run's uncommitted edits unstaged (packages/ui/src/EvidencePages.ts, EvidencePages.scene.test.ts, packages/plugin/client/index.js) - correct discipline"
+      ]
+    }
+  ],
   "followUps": [],
   "notes": [
     "Scaffolded 2026-11-29 on Erik's report that the tabs do not reuse the same components, layout and styling. Audit-only run: fixes become separate runs from the prioritised list.",
