@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T19:48:36.280Z",
+  "updated": "2026-11-29T19:58:34.880Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -37,12 +37,14 @@
   "requirements": [
     {
       "id": "R-29-01",
-      "text": "Empty, loading and error states per tab",
+      "text": "Every tab has a loading, empty and error state, and an error says what failed",
       "status": "uncovered",
       "acceptance": [
-        "each of the five tabs renders a designed empty state, a loading state and an error state",
-        "each state is captured at 1440",
-        "a Story/Scene test asserts the state renders for a null payload and a failed fetch"
+        "all five tabs, including Overview, render EvidenceStatus for loading, empty and error",
+        "Routing and Activity no longer special-case their empty state",
+        "a decode failure names the field that diverged and reads differently from a network failure",
+        "a state replaces the tab content, not the whole page",
+        "Story/Scene tests cover null payload, rejected fetch and schema mismatch; the live instance exercises a forced failure"
       ],
       "implementation": [
         "pending — S3"
@@ -56,11 +58,12 @@
     },
     {
       "id": "R-29-02",
-      "text": "Spacing matches canonical",
+      "text": "The audit's own measurements are corrected in the record",
       "status": "uncovered",
       "acceptance": [
-        "card padding and row heights use the canonical values, not per-page ones",
-        "the F-22-05 finding is corrected in the audit record (min-height, not height)"
+        "F-22-05 is corrected as a documentation change (the 44px was a min-height, not a height)",
+        "F-22-08 (card padding 16 -> 18) is moved to F-29-02 with the reason recorded",
+        "no spacing value changes in this run beyond the state cards it touches"
       ],
       "implementation": [
         "pending — S3"
@@ -85,18 +88,24 @@
       ]
     },
     "S2A": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "enumerate what each tab renders on loading/empty/error and where the state spacing comes from",
-          "status": "in_progress"
+          "text": "Analysis with file:line; lead audited and rescoped the run (DEC-29-01..05)",
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "TDD plan per requirement against the rescoped decisions",
+          "status": "in_progress"
+        }
+      ]
     },
     "S3": {
       "status": "pending",
@@ -120,21 +129,83 @@
     }
   },
   "stateMachineImpact": {
-    "status": "pending",
-    "reason": "S2A decides whether a state machine changes"
+    "status": "updated",
+    "reason": "SM3's guards move: the routing/activity empty special-case (RouterPage.ts:281) is removed and an Overview read-error transition is added. No state or transition name changes; p-G-0 SM3 must be updated alongside this run (DEC-29-04)."
   },
-  "decisions": [],
+  "decisions": [
+    {
+      "id": "DEC-29-01",
+      "decision": "Run 29 is state coverage and error fidelity, NOT a spacing-token layer. F-22-08 (card padding 16 -> 18) is moved out to F-29-02, and R-29-02 narrows to the F-22-05 documentation correction plus the state-card spacing actually touched by this run.",
+      "rationale": "A spacing token layer overlaps Run 28's token work and ripples through every card; folding it in would make this diff unreviewable and would repeat the scope bleed Run 28 had to repair. F-22-05 is a documentation correction (44px was a min-height), not a code change."
+    },
+    {
+      "id": "DEC-29-02",
+      "decision": "All five tabs use the shared EvidenceStatus, including Overview: add an Overview read-error branch and remove the RouterPage.ts:281 special-case so Routing and Activity stop rendering their own empty blocks. Errors carry a field or detail name where the source knows one, so a contract failure reads differently from a network failure.",
+      "rationale": "The gap is coverage and fidelity, not components. A generic sentence on three tabs was Run 26's user-visible failure; the state must be able to say which field diverged."
+    },
+    {
+      "id": "DEC-29-03",
+      "decision": "A state replaces the tab's table/content area, not the whole page (canonical section 7). EvidenceStatus currently mounts a full PageFrame (EvidencePages.ts:356-392); it renders inside the frame's content slot instead.",
+      "rationale": "A full-page state would drop the tab row, the footer and the frame ownership that Run 27 just established. Canonical is explicit, and the frame now exists to make this cheap."
+    },
+    {
+      "id": "DEC-29-04",
+      "decision": "SM3's guards change, so p-G-0 SM3 must be updated with the run and stateMachineImpact becomes 'updated' (remove the routing/activity empty special-case, add the Overview read-error transition). No state or transition name changes.",
+      "rationale": "Two guards on SM3 move. Recording 'none' would leave the canonical state machine stale, which the workflow treats as not reviewable."
+    },
+    {
+      "id": "DEC-29-05",
+      "decision": "Fix scripts/verify-ui.mjs: its empty-state guard must match the real EvidenceStatus empty wording (and be configurable per tab), and it must distinguish a designed empty state from a failed decode.",
+      "rationale": "Our own gate silently misses empty models/engine today because its regex does not match the actual strings. A gate that cannot see the thing it guards is worse than none."
+    }
+  ],
   "analysis": [
     "Run 22 audit: no empty, loading or error state appears in any of the 12 captures, so F-22-06 rests on CSS evidence only (F-22-06); card padding is 16 vs canonical 18 px (F-22-08); F-22-05's 44 px was a min-height, not a height.",
-    "Run 26 then showed how costly an undesigned error state is: a decode failure surfaced as a generic sentence on three tabs at once."
+    "Run 26 then showed how costly an undesigned error state is: a decode failure surfaced as a generic sentence on three tabs at once.",
+    {
+      "id": "A1",
+      "summary": "Current state per tab. Shared wiring is RouterPage.ts fill (387-427): loading→EvidenceStatus 'loading' (425); error→EvidenceStatus 'error' (414); empty→EvidenceStatus 'empty' (412); ready→notice+page (406-410). Loading: Models/Routing/Activity/Engine render EvidenceStatus skeleton 'Reading X evidence' (EvidencePages.ts 342-344, 365-371) inside a full PageFrame that replaces the whole page; Overview renders only a raw 'Loading overview…' text node (RouterPage.ts 390-398). Empty: Models and Engine reach shell-empty via classifyEvidence (evidence-client.ts 98-99, 112) → EvidenceStatus empty; Routing and Activity are excluded by the guard RouterPage.ts:281 (evidenceTab !== routing/activity) and render inline .router-empty blocks (EvidencePages.ts 740-760 'No routing decisions yet'; 1023-1044 'No activity yet'); Overview has no empty surface beyond inline 'No calls yet' (Overview.ts 919-930). Failure: all four evidence tabs share EvidenceStatus 'error' with view.message (413-414); message text comes from fetchEvidence — network 'Cannot reach the router host.' (evidence-client.ts 245-247), 401 'Unauthorized — reload…' (123), 500 'The router host could not build…' (127), schema mismatch 'Evidence payload did not match the shared schema.' (241, no field name — the Run 26 generic sentence). Overview has NO error state: setPolicyError is only ever null (RouterPage.ts 316) and the overview fetch .catch leaves overview null (319-322), so it shows 'Loading overview…' forever. Tabs with nothing at all: Overview has no error and no empty state."
+    },
+    {
+      "id": "A2",
+      "summary": "Existing state surfaces and spacing (all literals, none tokenized). .router-state EvidencePages.ts:187 gap 8, padding 28px 0 8px, max-width 620; .router-skeleton 188 gap 6, margin-bottom 6; .router-skeleton-line 189 height 8 var(--line); .router-state-box 192 height 34, dashed var(--stroke); .router-state-actions 195 gap 10, padding-top 2; .router-empty 45 gap 8, padding 28px 0 12px; .router-empty-row 152 padding 16px 10px; .router-notice 196 gap 10, padding 10px 12px; .router-notice-actions 200 gap 8. Cards (F-22-08 16 vs canonical 18): .router-card 155 padding 16; .router-detail 74 padding 16; .router-record 142 padding 12px 16px. tokens.ts 8-66 defines color/radius/type/font only — NO spacing tokens; the canonical scale (DSH-UI-CANONICAL.md §3: 4·8·12·16·20·24·32·40·48; page 32; gap 28; row 36/44; card padding 18 §5) is documented but not tokenized. Divergence: §7 says 'Loading/empty/error replace the table, never the whole page', but EvidenceStatus mounts a full PageFrame (EvidencePages.ts 356-392), replacing the whole page."
+    },
+    {
+      "id": "A3",
+      "summary": "Approach: one Effect UI state component for all five tabs, props { tab (widen EvidenceTabSchema to include 'overview', EvidencePages.ts 314), kind loading|empty|error, message, field?, onRetry }. It replaces EvidenceStatus (332-394), EvidenceNotice (402-426), the inline .router-empty blocks (Routing 740-760, Activity 1023-1044), the inline empty rows/notes (Models 608-609, Engine 1453-1454), and the raw Overview loading node (RouterPage.ts 390-398). Retry stays delegated via data-router-retry / data-router-open-engine (RouterPage.ts 630-638). Remove the RouterPage.ts:281 special case so routing/activity also reach the shared empty. Add an Overview read-error branch (RouterPage.ts 307-350). Schema mismatch (Run 26): the error kind must distinguish a decode/contract failure from a network failure — the user needs (1) that the host answered 200 but the body did not match the shared schema, (2) the failing field, e.g. evidence.policy.mainModel (Run 26 names SchemaError 'Expected object | null' at [evidence][policy][mainModel]), and (3) that Retry cannot fix it — recovery is a host/client reconcile or restart, so the action differs from a network Retry."
+    },
+    {
+      "id": "A4",
+      "summary": "Test split. Story/Scene (happy-dom, no computed styles): assert the shared state renders for (a) a null/empty payload → empty kind, (b) a rejected fetch → error kind, (c) a schema-mismatch message → error kind with the field detail. EvidencePages.scene.test.ts 147-221 already asserts loading/empty/error copy + Retry/Open Engine buttons; extend to keyboard reachability (Retry is a native button type=button; assert role button, not disabled, no tabindex=-1) and replace the inline-empty Scene tests (200-221) with shared-component assertions. Live instance + DevTools (not assertable in Scene): the states actually appearing under a forced failure via CDP Fetch interception (Fetch.enable + fulfillRequest: network reject, 401, 200-with-wrong-body) — Run 26 proved the technique (E-26-07 rewrote evidence.policy.mainModel over CDP Fetch); and measured spacing via getComputedStyle at 1440 and 390 (Scene has no computed-size API, EvidencePages.scene.test.ts 116-117)."
+    },
+    {
+      "id": "A5",
+      "summary": "Risks. (1) A shared component can swallow tab-specific detail: Run 26's decode error names a field, so the error kind needs an optional field/detail line (fetchEvidence 241 today drops SchemaError detail). (2) Export focus: Activity's CSV is an a[download] (EvidencePages.ts 1087-1091) covered by .router-export:focus-visible (RouterPage.ts 173); a retry/state surface must not steal or drop focus past it. (3) verify-ui.mjs empty guard: scripts/verify-ui.mjs:132 regex /No activity yet|No routing decisions yet|ledger 0 rows|No rows match/ and :139 fails on 'empty state'; a designed empty state (or a forced-empty verification pass) must not trip it — note the regex does NOT match EvidenceStatus empty wording today ('No models evidence yet'/'No engine evidence yet'), so models/engine empty already passes silently. (4) F-22-08 padding 16→18 ripples through every card (.router-card 155, .router-detail 74, .router-record 142) and is invisible at 2px (ui-review.md §3/§5) — do it as a spacing token, not per-card literals."
+    },
+    {
+      "id": "A6",
+      "summary": "State-machine (SM3, p-G-0). The seven states loading/ready/empty/error/offline/stale/partial already exist and do not change (RouterPage.ts fill 406-425; noticeFor 108-131; classifyEvidence evidence-client.ts 86-120). This run changes the RENDERING plus two shell guards, not the state set: (1) RouterPage.ts:281 empty special-case for routing/activity is removed so they use the shared empty; (2) RouterPage.ts:307-350 gains an Overview read-error branch (today overview null → perpetual loading). No new state, no new transition name. Precisely: not purely rendering — two guards/wiring move; the canonical SM3 board needs no new state node, but S2B must check whether p-G-0 SM3 draws those two guards and, if so, record stateMachines[] SM3=updated (scripts/run-state.mjs 86-102)."
+    },
+    "LEAD AUDIT 2026-11-30: the analysis reframes the run correctly. EvidenceStatus/EvidenceNotice already exist (EvidencePages.ts:332-426) mounted by the shell fill branches (RouterPage.ts:406-425); loading and error are unified across the four evidence tabs; empty is split because RouterPage.ts:281 excludes Routing/Activity into their own .router-empty blocks; Overview has neither state and can sit on 'Loading overview...' forever after a failed fetch (RouterPage.ts:307-350). The Run 26 schema-mismatch sentence carries no field name (evidence-client.ts:241). All state spacing is literal - there is no spacing token layer. And verify-ui's empty guard regex does not even match the current EvidenceStatus empty wording, so models/engine empty already slips through our own gate."
   ],
   "evidence": [],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
-  "followUps": [],
+  "followUps": [
+    {
+      "id": "F-29-01",
+      "severity": "medium",
+      "text": "There is no spacing token layer: .router-state 28/8, .router-skeleton-line 8, .router-state-box 34, .router-notice 10/12, .router-empty-row 16/10 and cards 16 are all literals while tokens.ts has colour/radius/type/font only. Run 29 uses the canonical values as literals and records that they are pending tokens; a spacing-token run should follow."
+    },
+    {
+      "id": "F-29-02",
+      "severity": "low",
+      "text": "F-22-08: card padding is 16 where canonical says 18. Deferred because it ripples through every .router-card/.router-detail/.router-record and belongs with the spacing tokens (F-29-01)."
+    }
+  ],
   "notes": [],
-  "nextAction": "S2A — analysis against the real components before any plan",
+  "nextAction": "S2B — TDD plan against DEC-29-01..05",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"
