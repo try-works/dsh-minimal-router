@@ -357,7 +357,8 @@
     "Why oMLX dropped the cache, read from its source (/Applications/oMLX.app/Contents/Resources/omlx): exceptions.py:607 lists CACHE_CORRUPTION_PATTERNS including 'cannot be broadcast'; scheduler.py:16290 catches it, logs 'Cache corruption detected ... clearing cache and re-prefilling', calls _recover_from_cache_error() (scheduler.py:15374 - batch_generator=None, boundary snapshots cleared, snapshot store cleaned) and reschedules every running request for a from-scratch prefill, with max_corruption_retries=3 (scheduler.py:15532). So this is a designed full reset, not memory eviction - the memory monitor is 'estimator-only, eviction disabled'.",
     "Why the shapes mismatched: the failing tensors are (4,1,1,143489) and (4,24,1,143490) - a batch of 4 rows where one row carries 1 token and another 24, and the cached length differs by one (143489 vs 143490). That is the signature of continuous batching meeting a restored prefix: rows restored from the paged/boundary snapshot sit at a block-aligned length (the log shows 'storing 141831/141984 tokens (tail terminal)'), and merging them into one batched KV with rows at a different length fails. TurboQuant converting 15 layers mid-flight and the boundary snapshot store make the restore path the likely trigger.",
     "This matches the engine's own warning for a sibling case (scheduler.py:1239): 'Run the server with --max-concurrent-requests 1 to honor the assumption'.",
-    "Operational note: the router applies the policy per step, so a session that was already running on a local model keeps it; the policy cannot retro-move it. New spawns are remote with subagentScope=remoteOnly, which is why the local prefill stops for new work but the already-running sessions still occupy the GPU."
+    "Operational note: the router applies the policy per step, so a session that was already running on a local model keeps it; the policy cannot retro-move it. New spawns are remote with subagentScope=remoteOnly, which is why the local prefill stops for new work but the already-running sessions still occupy the GPU.",
+    "Operational constraint learned while trying to 'take over' running children: DSH cannot switch a model inside a running turn, and subagent_fork seeds a child from the *caller's* conversation, not from a sibling child's - so a stuck child cannot be forked into a remote one. The viable forms of takeover are a remote replacement briefed by reference (runs/<slug>/run.json plus git state), or cancelling the child and re-spawning; forking only helps for continuing the caller's own thread."
   ],
   "evidence": [
     {
@@ -369,6 +370,11 @@
       "id": "E-24-02",
       "kind": "live",
       "value": "Remote takeover verified 2026-11-29 16:40: the live policy is subagentScope=remoteOnly, mainScope=remoteOnly, rev 4; a freshly spawned probe subagent reported running as deepseek-flash; the ledger row at 08:40:36Z is remote/deepseek-flash/gate scope/rev 4 and oMLX logged no new local requests. The three slow Qwen sessions visible in the oMLX panel started before the policy flipped and keep their pinned local model until remounted."
+    },
+    {
+      "id": "E-24-03",
+      "kind": "live",
+      "value": "Local work drained 2026-11-29: the last oMLX completion is 16:35:58 (Qwen3.8-27B at 5.4-7.3 tok/s) and there is no cache or completion activity in the following minutes. The sessions that were visibly slow are therefore finished rather than stuck; new subagent steps route remote under subagentScope=remoteOnly."
     }
   ],
   "reviews": [],
