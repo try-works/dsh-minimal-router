@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-29T23:31:28.354Z",
+  "updated": "2026-11-29T23:45:09.725Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -236,18 +236,24 @@
       ]
     },
     "S2B": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
-          "text": "TDD plan for the bundled pruner: hook discovery, modes, subagent gating, fail-open, audit rows",
-          "status": "in_progress"
+          "text": "TDD plan: hook research, pure module, subagent gating, fail-open, audit rows",
+          "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Bundled pruner implemented (mode off) with audit rows; spill-file retention and live measurement still open",
+          "status": "in_progress"
+        }
+      ]
     },
     "S4": {
       "status": "pending",
@@ -410,7 +416,10 @@
     "DIRECT READ AT ~97k EXCEEDS THE MEASUREMENT WINDOW: even uncapped, the full-payload arm ran 300 s (my own safety abort) with no usage returned, so I cannot say whether it would have finished. What is measured is prefill at 96.9k = 56.97 s in the earlier arm; the remaining >4 minutes was generation/reasoning. A single-read arm at this size is not usable inside a 5-minute turn budget regardless of the cap.",
     "CACHE CONFOUND RECORDED: the summarise arm's prefill reported 880 ms for 96,916 tokens because it reused the prefix the aborted direct arm had just prefilled (deterministic payload, same seed). That is the cache law again - and a caution that arms must be run in a randomised or cache-cleared order when prefill is the metric.",
     "CORRECTION TO E-24-02: the earlier note blamed the truncated arms on Inkling's reasoning model needing a bigger budget. The honest statement is that the caller capped the completion, which is a measurement error on my side, now fixed by passing no max_tokens. The successful arms show the model stops on its own when the question is answerable from its context.",
-    "LEAD DECISION 2026-11-30: implementation starts as a bundled lib module with the measured mode order (DEC-24-07..09). The pruner must be subagent-only, fail-open (any error returns the original result), and must not touch results already under the first threshold."
+    "LEAD DECISION 2026-11-30: implementation starts as a bundled lib module with the measured mode order (DEC-24-07..09). The pruner must be subagent-only, fail-open (any error returns the original result), and must not touch results already under the first threshold.",
+    "IMPLEMENTATION 2026-11-30 (commit 9ec8763): the harness pruner is a cordis Service (@deepseek-ai/dsh-compaction-tool-result-pruner/src/index.ts:44, injects tokenMeter, invoked by dsh-compaction-basic), not a hook. The seam our bundled plugin uses is the tools/post-execute waterfall (dsh-tools/src/events.ts:41), which runs before tool/result commits and can return an accept decision with replaced content; subagent identity is exec.agent.session.header.origin === 'subagent'.",
+    "RETENTION CAVEAT (accepted for now, F-24-01): replacing content at tools/post-execute happens BEFORE tool/result commits, so the full original is not in the session log - reference mode points at session id + call id, not at a retrievable copy. Making acceptance #5 literal needs a spill file.",
+    "Shipped defaults: mode off (DEC-24-04) with audit rows written even when off so the instrument is live; summariser pinned to the runtime main model, null -> summarise-unavailable; audit per DEC-24-09. Tests 12 module + 2 wiring, red first."
   ],
   "evidence": [
     {
@@ -451,6 +460,12 @@
       "kind": "measurement",
       "by": "lead",
       "value": "runs/24-tool-result-pruning/evidence/ctx-experiment-v5.json - the same three arms with no max_tokens: summarise 96,916 -> 545 tokens in 33.6 s with 12/12 identifiers retained, extraction from the summary 423 -> 94 tokens in 6.2 s returning 12/12; head/tail 6,150 tokens answered NONE (0/12); the direct ~97k arm was aborted at 300 s with no usage, so it is unmeasured beyond its 56.97 s prefill."
+    },
+    {
+      "id": "E-24-05",
+      "kind": "tests",
+      "by": "run24-implementer",
+      "value": "9ec8763: tool-result-pruner.js (pure) + 12 module tests + 2 wiring tests; hook tools/post-execute; cordis.patch.yml seeds prune {mode off, 20000/10000/4000}; suite 425 with only the four pre-existing paper-content gates failing."
     }
   ],
   "reviews": [],
@@ -460,12 +475,17 @@
       "text": "Reported to oMLX: https://github.com/jundot/omlx/issues/5763 - 'Cache corruption under 4 concurrent ~140k-token sessions: batch offset off-by-one after boundary-snapshot restore re-prefills every request', with the failing shapes, the source references (exceptions.py patterns, scheduler.py:16290/15374/15532) and four suggested fixes.",
       "severity": "high",
       "status": "filed"
+    },
+    {
+      "id": "F-24-01",
+      "severity": "medium",
+      "text": "Replacing content at tools/post-execute drops the original before tool/result commits, so reference mode cannot point at a retrievable copy. Add a spill file before the cap ships."
     }
   ],
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2B/S3 — implement the bundled pruner with tests",
+  "nextAction": "S6 — verify the pruner on a live instance, then decide the cap with Erik",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"
