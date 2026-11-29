@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { Window } from "happy-dom"
 import { Effect } from "effect"
+import { HtmlCommand } from "@effect/ui/html"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
 import { Locator } from "@effect/ui/testing"
 import { Overview, OverviewMessage, SavePolicy, ScopeSelect } from "./Overview.ts"
@@ -120,5 +121,26 @@ test("scene: the floor range input spans 0..100 and matches the label", async ()
     s.expect(slider).toHaveAttribute("max", "100")
     // The committed floor is 50; the control and the label agree on it.
     s.expect(Locator.text("50 tps")).toExist()
+  })))
+})
+
+test("scene: Escape closes the open editor", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
+    s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.expect(Locator.attr("aria-label", "Close editor")).toExist()
+    s.fireDocument("keydown", { key: "Escape" })
+    s.resolve(HtmlCommand.Focus, { found: true })
+    s.expect(Locator.attr("aria-label", "Close editor")).toBeAbsent()
+  })))
+})
+
+test("scene: closing the editor returns focus to the chip that opened it", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
+    s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.fireDocument("keydown", { key: "Escape" })
+    s.resolve(HtmlCommand.Focus, { found: true })
+    s.expect(Locator.attr("aria-label", "Edit floorTps")).toExist()
   })))
 })

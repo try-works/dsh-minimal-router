@@ -1,4 +1,4 @@
-import { Html } from "@effect/ui/html"
+import { Html, HtmlCommand, HtmlSubscription } from "@effect/ui/html"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
 import { PolicySchema, mainScopes, project, sentence, scopes, validFloor, type Policy } from "../../domain/src/policy.ts"
@@ -160,6 +160,7 @@ export const OverviewMessage = UiSchema.TaggedEnum({
   CloseEditor: {},
   SetDraft: { value: Schema.String },
   UseReloadedValue: {},
+  EditorFocusReturned: {},
   SaveEditor: {},
   PolicySaved: { policy: PolicySchema },
   PolicySaveFailed: {
@@ -327,6 +328,13 @@ const OverviewDef = Html.component({
   message: OverviewMessage
 })
 
+/** One ref per editable chip, so closing the editor can return focus to it. */
+const EditorChips = {
+  floorTps: Html.ref("EditFloorTps", "button"),
+  mainScope: Html.ref("EditMainScope", "button"),
+  mainModel: Html.ref("EditMainModel", "button")
+} as const
+
 export const Overview = OverviewDef.make({
   init: ({ props }) => ({
     policy: props.initialPolicy,
@@ -336,6 +344,14 @@ export const Overview = OverviewDef.make({
     conflict: null,
     pending: false
   }),
+  // Escape closes the open editor (R-17-04); Escape for the settings sheet is
+  // handled by the shell, and a page without an editor ignores the key.
+  subscriptions: ({ model }) => [
+    model.editor !== null &&
+      HtmlSubscription.onDocument("keydown", ({ key }) =>
+        key === "Escape" ? OverviewMessage.CloseEditor() : undefined
+      )
+  ],
   update: {
     CommittedScope: ($, { scope }) =>
       $.model.pending
@@ -353,7 +369,17 @@ export const Overview = OverviewDef.make({
         SavePolicy.make({ key, value, expectedRev: $.model.policy.rev })
       )
     },
-    CloseEditor: ($) => $.evolve({ editor: null, conflict: null }),
+    // Closing the editor returns focus to the chip that opened it (Run 17,
+    // R-17-04): the ref belongs to the editable key that was open.
+    CloseEditor: ($) => {
+      const key = $.model.editor?.key
+      const next = $.evolve({ editor: null, conflict: null })
+      const ref = key === null || key === undefined ? undefined : EditorChips[key as keyof typeof EditorChips]
+      return ref === undefined
+        ? next
+        : next.run(HtmlCommand.focus(ref, () => OverviewMessage.EditorFocusReturned()))
+    },
+    EditorFocusReturned: ($) => $.model,
     SetDraft: ($, { value }) => {
       const editor = $.model.editor
       if (editor === null) return $.model
@@ -727,12 +753,14 @@ export const Overview = OverviewDef.make({
                   h.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾")
                 )
             }
-            return h.button
+            const chipRef = EditorChips[fragment.key as keyof typeof EditorChips]
+            const chip = h.button
               .class("router-chip")
               .attr("type", "button")
               .attr("aria-label", "Edit " + fragment.key)
               .style({ display: "inline-flex", alignItems: "center", gap: "4px", background: "var(--bg)", color: "var(--ink)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap", cursor: "pointer" })
               .on("click", OverviewMessage.OpenEditor({ key: fragment.key, value: String(model.policy[fragment.key] ?? "") }))
+            return (chipRef === undefined ? chip : chip.ref(chipRef))
               .children(
                 fragment.text,
                 h.span.style({ fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("▾")

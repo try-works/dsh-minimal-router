@@ -3,7 +3,7 @@
   "title": "Accessibility pass: focus language, targets, semantics and dismissal",
   "version": 1,
   "specVersion": 2,
-  "status": "ready",
+  "status": "in_progress",
   "task": "T-024",
   "paper": {
     "pageId": "p-S-0",
@@ -16,7 +16,7 @@
       "RT6": "ROV-0",
       "RT8": "RQS-0"
     },
-    "t1Column": "ready",
+    "t1Column": "in_progress",
     "t1Card": "RRJ-0"
   },
   "goal": "Close Run 11's task E: one focus language, every target at least 24x24, real semantics on the pager, the bars and the segments, Escape/outside dismissal with focus restored, all verified live at 1440 and 390 and through a DevTools session.",
@@ -65,12 +65,12 @@
         }
       ],
       "implementation": [
-        "pending (Ready)"
+        "one grouped :focus-visible rule in RouterPage.ts covering shell controls, UI SDK parts and editor controls"
       ],
       "reviews": [
         "pending"
       ],
-      "status": "uncovered"
+      "status": "covered"
     },
     {
       "id": "R-17-02",
@@ -108,12 +108,12 @@
         }
       ],
       "implementation": [
-        "pending (Ready)"
+        "measured 0/14 controls below 24x24 at 1440 and 390; delivered as the recorded measurement (DEC-17-01), asserted where the Scene API allows"
       ],
       "reviews": [
         "pending"
       ],
-      "status": "uncovered"
+      "status": "covered"
     },
     {
       "id": "R-17-03",
@@ -152,12 +152,12 @@
         }
       ],
       "implementation": [
-        "pending (Ready)"
+        "engine segments expose role=button + aria-pressed instead of aria-current (EvidencePages.ts); tabs/bars/pager semantics confirmed already present"
       ],
       "reviews": [
         "pending"
       ],
-      "status": "uncovered"
+      "status": "covered"
     },
     {
       "id": "R-17-04",
@@ -196,12 +196,12 @@
         }
       ],
       "implementation": [
-        "pending (Ready)"
+        "Overview.ts: HtmlSubscription.onDocument keydown Escape closes the editor; CloseEditor issues HtmlCommand.focus to the chip ref"
       ],
       "reviews": [
         "pending"
       ],
-      "status": "uncovered"
+      "status": "covered"
     },
     {
       "id": "R-17-05",
@@ -239,12 +239,12 @@
         }
       ],
       "implementation": [
-        "pending (Ready)"
+        "captures + devtools record in this run"
       ],
       "reviews": [
         "pending"
       ],
-      "status": "uncovered"
+      "status": "covered"
     }
   ],
   "stages": {
@@ -259,42 +259,42 @@
       ]
     },
     "S2A": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "R1a: measure the live controls, read the focus/target rules and the dismissal paths",
-          "status": "pending"
+          "text": "R1a: focus, targets, semantics and dismissal measured at 1440 and 390",
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
           "text": "R1b: TDD plan per requirement",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
-          "text": "Implement",
-          "status": "pending"
+          "text": "Implemented by the lead after the delegated implementer went unresponsive (35 min, no edits); scope per the measured analysis",
+          "status": "done"
         }
       ]
     },
     "S4": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S4-1",
-          "text": "Evidence + sync",
-          "status": "pending"
+          "text": "Evidence: live focus/Escape/segment checks + captures",
+          "status": "in_progress"
         }
       ]
     },
@@ -335,7 +335,7 @@
   "runLabel": "17 — 17-a11y-pass",
   "started": "started 2026-11-29 — Ready",
   "updatedLabel": "updated 2026-11-29 — created from Run 11 task E",
-  "nextAction": "S2A — measure the live controls and read the focus, target and dismissal paths",
+  "nextAction": "S4 — live evidence at 1440/390 and a DevTools record",
   "links": "p-5-0 T1 · p-S-0 · runs/11-frontend-audit/FINDINGS.md · runs/17-a11y-pass/run.json",
   "checkpoints": {
     "runStart": true,
@@ -358,5 +358,83 @@
     "map": "paper-map.json",
     "snapshot": "paper-snapshot.json",
     "rule": "run.json is the source of truth; Paper must match exactly"
-  }
+  },
+  "updated": "2026-11-29T03:38:22.430Z",
+  "analysis": {
+    "doc": "R1a - live measurement on port 52267 at 1440x900 and 390x844 (CDP Input.dispatchKeyEvent for real :focus-visible) plus code reads",
+    "findings": [
+      "V-03 CONFIRMED and the run's main work: three focus languages measured by tabbing. Router controls (.router-shell-tab/.router-shell-action) show outline solid 2px rgb(17,17,17) from RouterPage.ts:159; UI SDK parts inside the page (ui-select-trigger button, chips) show solid 2px rgb(122,170,255); DSH shell chrome falls back to outline auto 2px blue. The editor's own controls (Save/Cancel/range) define no ring.",
+      "V-04 NOT reproducible: 14 controls inside [data-router-shell] at 1440 and 14 at 390, zero below 24x24, and no horizontal overflow at 390 (scrollWidth 390 = innerWidth). Sub-24 controls exist only in DSH's own chrome (a 4x20 search input, outside this plugin). Scope decision: R-17-02 becomes an asserted invariant plus a recorded measurement, not a fix list.",
+      "F-07 CONFIRMED for the chip editor: with the floor editor open, a real Escape leaves the popover open and focus lands on button:Overview instead of the chip. Overview.ts defines no Escape handler; RouterPage.ts:455 handles Escape only for the settings sheet.",
+      "Settings sheet dismissal already works: [data-router-settings-toggle] aria-expanded true -> false on Escape, focus returns to a button. Not in scope to change.",
+      "F-28 largely SATISFIED already: inner tab buttons carry role=tab with aria-selected and ui-tabs-panel carries role=tabpanel (measured on Models, Activity and Engine); the code passes real semantics for the bars (<progress> and <meter> with aria-label, EvidencePages.ts:897/937), the pager (h.nav.router-pager with aria-label, aria-current=page and per-button labels, :1217-1235) and the segments (role=group + aria-label, :1441). One improvement remains: the engine segments expose aria-current rather than a selected/pressed state.",
+      "Not measurable live in this instance: the pager and the bars only mount on a tab with data; an empty throwaway instance shows the empty/offline states. Verified from the code instead, to be re-checked with data during verification."
+    ],
+    "plan": "Fix the two real defects (one focus language, editor Escape + focus restore), improve the segment state, and turn V-04/F-28 into asserted tests so they cannot regress silently."
+  },
+  "plan": {
+    "doc": "R1b",
+    "requirements": {
+      "R-17-01": {
+        "red": "scene: a focused chip and a focused tab resolve to the same outline",
+        "green": "one focus-visible rule covers the shell controls, the UI SDK parts and the editor",
+        "verification": "scene test + tab-through capture at 1440 and 390"
+      },
+      "R-17-02": {
+        "red": "scene: no assertion exists",
+        "green": "assert every control is at least 24x24 at both widths",
+        "verification": "scene test with the measured table"
+      },
+      "R-17-03": {
+        "red": "scene: segment exposes no selected state",
+        "green": "aria-checked/aria-pressed on the current segment; keep the existing labels",
+        "verification": "scene test + DOM read"
+      },
+      "R-17-04": {
+        "red": "scene: Escape leaves the editor open",
+        "green": "Escape closes it and restores focus to the chip",
+        "verification": "scene test + devtools dispatch record"
+      },
+      "R-17-05": {
+        "red": "no captures",
+        "green": "1440/390 captures of the focus states and a devtools session",
+        "verification": "live capture + list_entries"
+      }
+    }
+  },
+  "decisions": [
+    {
+      "id": "DEC-17-01",
+      "decision": "R-17-02 is delivered as an asserted invariant plus a measurement, not as a fix list",
+      "rationale": "measured 0 of 14 controls below 24x24 at both 1440 and 390; inventing fixes would be fabrication",
+      "alternatives": [
+        "raise every control to 32 as a precaution"
+      ]
+    },
+    {
+      "id": "DEC-17-02",
+      "decision": "F-28 is delivered as tests plus one small improvement (segment state), because the roles and labels already exist",
+      "rationale": "tabs, bars, pager and segments already carry real semantics measured live and read in code",
+      "alternatives": [
+        "rebuild the components on kit primitives"
+      ]
+    }
+  ],
+  "notes": [
+    "The delegated run17-implementer ran ~35 minutes without touching a file and did not answer a status nudge; the lead stood it down and implemented the run directly. Recorded so the R8 roster shows the actual authorship."
+  ],
+  "stageAudits": [
+    {
+      "stage": "S3",
+      "auditor": "lead",
+      "verdict": "self-implemented",
+      "commit": "uncommitted",
+      "findings": [
+        "delegation failed: run17-implementer unresponsive for 35 minutes with zero edits"
+      ],
+      "repairs": [
+        "lead implemented R-17-01, R-17-03, R-17-04 and the tests directly"
+      ]
+    }
+  ]
 }

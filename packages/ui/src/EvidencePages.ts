@@ -1438,13 +1438,16 @@ export const EnginePage = Html.component({
             h.span.class("router-card-label").children("Adapter"),
             h.span.class("router-card-meta").children(`CURRENT · ${payload.adapter.label} ${payload.adapter.version}`)
           ),
+          // Run 17, R-17-03: the adapter row is a single-choice group, so the
+          // current entry carries aria-pressed rather than aria-current.
           h.div.class("router-segment").attr("role", "group").attr("aria-label", "Engine adapter").children(
             ...payload.adapter.adapters.map((entry) =>
               h.span
                 .class("router-segment-chip")
                 .attr("data-current", String(entry.current))
                 .attr("data-future", entry.enabled ? undefined : "true")
-                .attr("aria-current", entry.current ? "true" : undefined)
+                .attr("aria-pressed", String(entry.current))
+                .attr("role", "button")
                 .children(`${entry.label} · ${entry.current ? "current" : "later"}`)
             )
           ),

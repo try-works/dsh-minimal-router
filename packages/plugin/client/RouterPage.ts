@@ -156,7 +156,24 @@ const ShellCss = `
 [data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 6px; margin-left: 4px; }
 [data-router-shell] .router-shell-action { font-family: var(--font-ui); font-size: 12px; line-height: 16px; color: var(--muted-label); background: transparent; border: 1px solid var(--stroke); border-radius: 6px; padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
 [data-router-shell] .router-shell-action:hover { color: var(--ink); border-color: var(--stroke); }
-[data-router-shell] .router-shell-action:focus-visible, [data-router-shell] .router-shell-tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+/* One focus language for the whole page (Run 17, R-17-01). The shell controls
+   had a ring, but every UI SDK part rendered inside the shell and every editor
+   control either fell back to the browser/vendor ring or had none. One grouped
+   rule covers them all so keyboard focus always looks identical. */
+[data-router-shell] .router-shell-action:focus-visible,
+[data-router-shell] .router-shell-tab:focus-visible,
+[data-router-shell] ui-select-trigger > button:focus-visible,
+[data-router-shell] ui-tabs-tab > button:focus-visible,
+[data-router-shell] .router-chip:focus-visible,
+[data-router-shell] .router-button:focus-visible,
+[data-router-shell] .router-pager button:focus-visible,
+[data-router-shell] .router-pager a:focus-visible,
+[data-router-shell] .router-segment-button:focus-visible,
+[data-router-shell] .router-editor-popover button:focus-visible,
+[data-router-shell] .router-editor-popover input[type="range"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 [data-router-shell] .router-shell-gear { font-size: 14px; line-height: 14px; padding: 2px 8px; min-width: 28px; }
 [data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--stroke); border-radius: 10px; box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
 [data-router-shell] .router-shell-settings-title { font-family: var(--font-ui); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink); }
