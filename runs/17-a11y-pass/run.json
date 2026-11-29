@@ -487,7 +487,8 @@
   ],
   "notes": [
     "The delegated run17-implementer ran ~35 minutes without touching a file and did not answer a status nudge; the lead stood it down and implemented the run directly. Recorded so the R8 roster shows the actual authorship.",
-    "The first R-17-02 measurement was too narrow: it covered only the Overview tab, where nothing violates the rule. The verifier seeded Activity data and found six violations; those controls now carry min-height 24. Recorded so the lesson survives: measure the state with data, not the empty one."
+    "The first R-17-02 measurement was too narrow: it covered only the Overview tab, where nothing violates the rule. The verifier seeded Activity data and found six violations; those controls now carry min-height 24. Recorded so the lesson survives: measure the state with data, not the empty one.",
+    "F-17-01 diagnosis (round 2 of the goal): a throwaway probe asserted s.resolve(HtmlCommand.Focus, {found:false}) and PASSED, which proves the scene resolves the command with found:false for the chip ref - the ref is never registered. Earlier attempts (moving .ref() before .class(), applying it straight to h.button) could therefore not help."
   ],
   "stageAudits": [
     {
@@ -565,8 +566,9 @@
   "followUps": [
     {
       "id": "F-17-01",
-      "text": "Focus return to the opening chip after Escape is not delivered: HtmlCommand.focus(ref) runs and ends without moving focus (activeElement stays body) although the ref is applied directly to the chip builder. Needs a focused investigation of ref resolution in BrowserHost before R-17-04 can be called complete",
-      "severity": "medium"
+      "text": "Focus return to the opening chip after Escape is not delivered. Root cause narrowed with a probe: the chip ref does not resolve even inside HtmlScene - the probe test passes when it resolves the Focus command with {found:false}, so the renderer never registered the ref (the chip is built as an array child). The browser behaviour follows from that: the command ends without calling focus(). Fix needs a ref that the renderer registers for a chip rendered inside an array, or a different focus mechanism (e.g. HtmlCommand.Focus with a ref declared on a wrapper element).",
+      "severity": "medium",
+      "diagnosis": "ref unresolved in Scene (found:false probe), not a BrowserHost focus problem"
     },
     {
       "id": "F-17-02",
