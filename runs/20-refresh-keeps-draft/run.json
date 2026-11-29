@@ -33,17 +33,20 @@
     {
       "id": "R-20-01",
       "text": "A Refresh that observes a real payload change does not discard an open chip editor or its draft (or the refresh is visibly deferred while a draft is dirty)",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "with an editor open and a payload whose data actually changed, the draft survives or the refresh is explicitly deferred",
         "no silent data loss: the user can finish the edit",
         "covered by a Scene test"
       ],
       "implementation": [
-        "pending — S3"
+        "tab-mounts.ts: overview signature is loading|ready only (payload data ignored), so a real change never remounts the tab",
+        "RouterPage.ts: delivers the fresh payload as a router:overview-refreshed event and exempts shell chrome (.router-shell-actions/.router-shell-tabbar/settings panel) from the outside-click close",
+        "Overview.ts: RefreshedOverview message + models/policyError in the model + a gated subscription (model.editor !== null) that decodes the event and re-renders without a remount"
       ],
       "tests": [
-        "pending — S2B plan"
+        "tab-mounts.test.ts: signature ignores revision/view/payload data; loading vs ready; headroom does not change the signature; a real payload change activates never remounts",
+        "Overview.scene.test.ts: scene: a refreshed payload keeps the open editor and its draft"
       ],
       "reviews": [
         "pending"
@@ -176,9 +179,10 @@
   "notes": [
     "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-V-0 and card T-025 in T1 Ready. Runs 20 and 21 were started in parallel by Erik.",
     "Concurrency: Run 23 is mid-migration on policy.ts/Overview.ts/RouterPage.ts/host; this run is paused on Overview/RouterPage and keeps only tab-mounts.ts + its own run files until Run 23 commits green.",
-    "Two independent causes measured in S2A: (1) the shell's document click handler closes the editor on the Refresh click; (2) the tab signature hashes projectOverview, so a real payload change disposes and remounts."
+    "Two independent causes measured in S2A: (1) the shell's document click handler closes the editor on the Refresh click; (2) the tab signature hashes projectOverview, so a real payload change disposes and remounts.",
+    "S3 committed 55cd8d3e (implementation) + ef57e55 (gate the refresh subscription on model.editor !== null, which fixes the mount.test.ts process hang). R-20-01 partial: the draft survives a real refresh (live: after.pop true, range 42) but the updated value does not render yet because /api/router/overview still emits policy.mainModel as a string while PolicySchema expects the {provider,model,label} struct — pending Run 23's host fix."
   ],
-  "nextAction": "S3 — implement option (a): stable overview signature, RefreshedOverview event/message, shell-chrome exempt from the outside-click close",
+  "nextAction": "S6 — re-verify live after Run 23 emits the policy struct from /api/router/overview; require BOTH the draft survives AND the updated value renders, then Review",
   "agents": [],
   "run": "20-refresh-keeps-draft",
   "version": 1,
