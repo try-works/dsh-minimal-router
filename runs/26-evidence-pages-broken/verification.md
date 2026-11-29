@@ -13,6 +13,13 @@ No product code was changed by this verification. The only tracked additions
 are this file, `evidence/verification/` (6 captures + 12 data/record files) and
 the run.json `verification` + `E-26-07` record.
 
+**Follow-up round (2026-11-29, at the lead's request).** F-26V-01 was decided
+and recorded as **DEC-26-02** (keep the engine-save helper as dormant
+protection; Run 26 is GET-only in the live app) with an S5 scope note, and the
+limits of this verification now also live in
+`run.json verification.limits` so the JSON alone cannot be over-read. No
+product code changed in this round, so no rebuild or suite re-run was needed.
+
 ## 1. Environment and commands (separate from the author's and the lead's)
 
     rm -rf /tmp/r26v
@@ -166,6 +173,21 @@ and the live save.
   host."}` (the schema throw lands in the outer transport catch), so the
   branch is red before and green after — but see F-26V-01/F-26V-02.
 
+**The POST path is not live-verified.** Only the module is exercised; the live
+save path never decodes the POST body. The user-facing save works because the
+shell re-reads evidence with GET after the save, and that GET carries the
+upgrade. Nothing above should be read as a live POST-decode proof.
+
+**Disposition (F-26V-01 / DEC-26-02): keep the upgrade; Run 26 is a GET-only
+fix in the live app.** Wiring `EngineSave` through `saveEngineConnection` would
+make `packages/ui` depend on `packages/plugin/client` (the plugin already
+depends on ui) and would require Story+Scene coverage for a changed Effect UI
+component; deleting the helper would be a product-code change with a rebuild
+for no user-visible gain and would leave a latent trap for the next save-path
+change. Keeping it is inert, correct and unit-tested. The wiring-or-delete
+decision is a recorded follow-up, not part of this P0; the S5 scope note
+(`S5-2`) and `run.json verification.followUps` carry it.
+
 ## 5. Gates (run by me, at HEAD 7b011fc)
 
 Full transcript: `evidence/verification/gates.txt`.
@@ -176,7 +198,7 @@ Full transcript: `evidence/verification/gates.txt`.
 | test tsc | `node_modules/typescript/bin/tsc -p tsconfig.test.json` | exit 0 |
 | bundle | `node scripts/build-client.mjs` | wrote 2,316,058 chars; hash 9b6fd02a… identical before/after; `git status` clean → byte-identical |
 | suite | `node --experimental-strip-types --test <31 files>` | **325 tests / 325 pass / 0 fail**, exit 0 |
-| run-state | `node scripts/run-state.mjs runs/26-evidence-pages-broken/run.json` | valid, exit 0 (status `in_progress`, S6/S7 pending) |
+| run-state | `node scripts/run-state.mjs runs/26-evidence-pages-broken/run.json` | valid, exit 0 (at verification time `in_progress`, S6/S7 pending; re-validated after this follow-up at `review`, S6 done, S7 in_progress — the lead advanced it after my record) |
 | paper-sync | `node scripts/paper-sync.mjs check` for runs 20, 21, 23 | all "paper matches run.json (24 nodes)", exit 0 |
 | paper-sync 26 | — | no `paper-map.json`; run.json says `paperSync.status: "pending"`. Expected before S7, not a gate failure of the fix. |
 
@@ -188,9 +210,10 @@ Full transcript: `evidence/verification/gates.txt`.
   (`packages/ui/src/EvidencePages.ts:1321`) does its own `fetch` and ignores
   the body. Proven live: a legacy-shaped POST response changes nothing. So the
   three tabs are fixed by the GET upgrade, while the POST branch protects a
-  function the UI never runs. Non-blocking, but the S7 wording should not claim
-  the live save was exercised through that branch, and a follow-up should
-  either use the helper or delete it.
+  function the UI never runs. Non-blocking, but the S7 wording must not claim
+  the live save was exercised through that branch. **Disposition: DEC-26-02 —
+  keep the helper as dormant protection, record Run 26 as GET-only in the live
+  app, and carry wiring-or-delete as a follow-up (S5-2).**
 - **F-26V-02 · LOW · the save path masks schema failures as transport
   failures.** A schema mismatch in `saveEngineConnection` returns "Cannot
   reach the router host." (pre-fix legacy body did exactly that; the catch is
@@ -212,7 +235,23 @@ Full transcript: `evidence/verification/gates.txt`.
   blank null already showed before Run 26. Out of this run's scope; noted so
   nobody assumes the upgrade covers every read.
 
-## 7. Verdict
+## 7. Limits of this verification (also in `run.json verification.limits`)
+
+1. **No independent old-host process was booted.** The pre-Run-23 payload was
+   replayed at the HTTP response/decode boundary against the served HEAD
+   bundle, and the old shape was confirmed from c035335 source and the
+   author's real captured bodies. The author's own legacy-host captures remain
+   E-26-03, not this verification.
+2. **The engine-save POST path is not live-verified.** `saveEngineConnection`
+   has no app call site; the live `EngineSave` ignores the POST response and
+   the shell re-reads via GET. My save check exercises the module, not the
+   running UI (F-26V-01 / DEC-26-02).
+3. **The upgrade covers the four evidence GETs only.** `/api/router/overview`
+   is fetched raw; a legacy policy string still renders without error but the
+   main-model chip is blank, the same as null (F-26V-05, out of this run's
+   scope).
+
+## 8. Verdict
 
 **PASS for the claim under test.** On HEAD 7b011fc, in an isolated instance,
 with four real ledger rows and a 1440x900 browser: Routing, Activity and Engine
@@ -225,11 +264,15 @@ pre-fix decoder rejects the same bodies with exactly the reported
 rejected. The engine save module behaves as claimed too, but it is not the
 live save path (F-26V-01).
 
-This does not approve the run and does not move it out of Review: S7 review by
-someone other than the author and the Paper mirror of p-11-0 are still open.
-I left `status: in_progress` and the S6/S7 stage rows for the lead to close.
+The POST path is explicitly not live-verified (F-26V-01 / DEC-26-02), and the
+three limits above bound what this verification actually shows.
 
-## 8. Artifacts (all under `runs/26-evidence-pages-broken/evidence/verification/`)
+This does not approve the run. After my first record the lead advanced it to
+`status: review` with S6 done and S7 in progress; S7 review by someone other
+than the author and the Paper mirror of p-11-0 are still open, and Erik's
+approval remains the gate.
+
+## 9. Artifacts (all under `runs/26-evidence-pages-broken/evidence/verification/`)
 
 | file | what |
 |---|---|

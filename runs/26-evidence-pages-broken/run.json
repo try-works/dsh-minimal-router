@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T14:53:31.455Z",
+  "updated": "2026-11-29T14:54:57.620Z",
   "goal": "Routing, Activity and Engine must render again. The shell reports 'Evidence payload did not match the shared schema', so decodeEvidencePayload rejects the host response; find the diverging field between packages/plugin/lib/evidence.js and packages/domain/src/evidence.ts (Run 23 changed policy.mainModel to {provider,model,label} and added an optional label to RemoteModelSchema), fix it at the source, and prove all three tabs render live.",
   "sourceFollowUps": [
     "T-031"
@@ -46,13 +46,13 @@
         "the diverging field is named from a real response body"
       ],
       "implementation": [
-        "packages/plugin/client/evidence-client.ts: new upgradeLegacyEvidencePayload(value) rewrites evidence.policy.mainModel from the pre-Run-23 label string to { provider: \"\", model: label, label } (empty -> null) before decodeEvidencePayload; the engine save response goes through the same upgrade",
+        "packages/plugin/client/evidence-client.ts: new upgradeLegacyEvidencePayload(value) rewrites evidence.policy.mainModel from the pre-Run-23 label string to { provider: \"\", model: label, label } (empty -> null) before decodeEvidencePayload; the engine save response goes through the same upgrade in saveEngineConnection, which is unit-tested only — the live Engine page's EngineSave does not decode the POST body (DEC-26-02)",
         "packages/plugin/client/index.js: client bundle rebuilt (2,316,058 chars) so the served bundle carries the upgrade on the next page load",
         "packages/plugin/lib/evidence.js: unchanged — at HEAD it already emits the {provider, model, label} struct (c1a4fec); the host contract stays strict"
       ],
       "tests": [
         "evidence client: a pre-Run-23 host payload is upgraded, not rejected",
-        "evidence client: engine save decodes a pre-Run-23 host payload",
+        "evidence client: engine save decodes a pre-Run-23 host payload (unit-level through saveEngineConnection; the live UI save does not call it — DEC-26-02)",
         "evidence client: a legacy empty mainModel label reads as no model selected",
         "evidence client: an unknown mainModel shape is still a decode failure",
         "host evidence: policy.mainModel is the {provider, model, label} struct in evidence"
@@ -170,6 +170,11 @@
           "id": "S5-1",
           "text": "record DEC-26-01 (client-boundary upgrade vs schema widening vs restart), the captured divergence and the implementation summary",
           "status": "done"
+        },
+        {
+          "id": "S5-2",
+          "text": "scope note (F-26V-01 / DEC-26-02): Run 26 is GET-only in the live app. The engine-save POST upgrade in saveEngineConnection is unit-tested but dormant because EnginePage's EngineSave ignores the POST body; the follow-up GET is what decodes. Wiring EngineSave through the helper, or deleting the dormant branch, is a follow-up — not part of this P0, and the POST path must not be described as live-verified.",
+          "status": "done"
         }
       ]
     },
@@ -209,6 +214,18 @@
         "Restart DSH only: fixes the user's instance but leaves a rebuilt client free to blank every evidence tab on the next reload, with only the generic schema message."
       ],
       "decidedBy": "lead (task owner)",
+      "decidedAt": "2026-11-29"
+    },
+    {
+      "id": "DEC-26-02",
+      "decision": "Keep the evidence-client engine-save upgrade as dormant protection and treat Run 26 as a GET-only fix in the live app. Do not wire EnginePage's EngineSave through saveEngineConnection in this P0; record that the POST path is not live-exercised and schedule wiring-or-delete as a follow-up. Out of scope for this P0 by explicit decision.",
+      "rationale": "The user-facing failure and the three tabs are fixed by the GET decode. The live Engine save does not decode its POST response: EnginePage's EngineSave (packages/ui/src/EvidencePages.ts:1321) performs its own fetch, ignores the success body and dispatches ENGINE_REFRESH_EVENT, and the shell then re-reads /api/router/engine through fetchEvidence, which carries the upgrade. Wiring saveEngineConnection would make packages/ui depend on packages/plugin/client (the plugin already depends on ui) and would require Story+Scene coverage for a changed Effect UI component; deleting the helper would be a product-code change with a rebuild for no user-visible gain and would leave a latent trap for the next save-path change. Keeping the helper is inert, correct and already unit-tested; the honest cost is this recorded scope note.",
+      "alternatives": [
+        "Wire EngineSave through saveEngineConnection now: correct long term but crosses the ui -> plugin/client package boundary and requires Story/Scene updates; out of scope for a P0 whose acceptance is the three tabs.",
+        "Delete upgradeLegacyEvidencePayload from the save branch and declare the fix GET-only in code: no user-visible benefit, needs a rebuild and suite run, and leaves a latent trap if the UI is later wired to the helper.",
+        "Leave the code and the record as they were: rejected; that lets the summary over-read the POST path as live-verified."
+      ],
+      "decidedBy": "lead (task owner), recorded by ver26 at the lead's request",
       "decidedAt": "2026-11-29"
     }
   ],
@@ -306,7 +323,8 @@
     "Opened from Erik's report 2026-11-29; three tabs are broken, so this takes priority over the other runs' closeout.",
     "The reported cause is not a HEAD source mismatch: packages/plugin/lib/evidence.js has emitted the mainModel struct since c1a4fec. The string comes from the DSH desktop host process that started at 10:57, before Run 23, while the browser had already picked up a rebuilt client.",
     "The client fix makes the tabs render on the running host after a page reload; a DSH restart is still what applies Run 23's model ownership to the live process. Recorded so nobody mistakes the upgrade for a substitute for the restart.",
-    "Paper p-11-0 is not mirrored yet (paperSync pending); run.json and Paper must be reconciled at S7."
+    "Paper p-11-0 is not mirrored yet (paperSync pending); run.json and Paper must be reconciled at S7.",
+    "F-26V-01 disposition (DEC-26-02): the engine-save upgrade stays as dormant protection; the live fix is GET-only. saveEngineConnection has no app call site and the live Engine save ignores the POST body, so the POST path is unit-tested, not live-verified. Wiring EngineSave through the helper or deleting the dormant branch is a follow-up."
   ],
   "nextAction": "S7 — independent reviewer, p-11-0 mirror, then Erik's approval",
   "links": {
@@ -328,7 +346,15 @@
     "fixCommit": "22d3503",
     "report": "runs/26-evidence-pages-broken/verification.md",
     "verifiedAt": "581a062",
-    "note": "Fresh instance 52294, /tmp/r26v, OMLX_* unset, 4 seeded ledger rows, CDP 9366, 1440x900. Routing 888 chars, Activity 933 chars with 4 rows, Engine 467 chars - real content, no 'did not match the shared schema', 0 console errors, API 200s at 3.5k/4.1k/3.0k B. Legacy shape replayed at the real boundary (CDP Fetch rewrote evidence.policy.mainModel to a label string): all three rendered with the injected markers. Old shape confirmed from c035335 source and the author's captured bodies; pre-fix decoder fails at [evidence][policy][mainModel], HEAD upgrades; '' -> null, 42 still rejected. Engine save: POST 200 and follow-up GET decodes, but F-26V-01 records that saveEngineConnection has no live call site."
+    "note": "Fresh instance 52294, /tmp/r26v, OMLX_* unset, 4 seeded ledger rows, CDP 9366, 1440x900. Routing 888 chars, Activity 933 chars with 4 rows, Engine 467 chars - real content, no 'did not match the shared schema', 0 console errors, API 200s at 3.5k/4.1k/3.0k B. Legacy shape replayed at the real boundary (CDP Fetch rewrote evidence.policy.mainModel to a label string): all three rendered with the injected markers. Old shape confirmed from c035335 source and the author's captured bodies; pre-fix decoder fails at [evidence][policy][mainModel], HEAD upgrades; '' -> null, 42 still rejected. Engine save: POST 200 and follow-up GET decodes, but F-26V-01 records that saveEngineConnection has no live call site. The POST path is unit-tested, not live-verified, and the upgrade covers the evidence GETs only (F-26V-01/F-26V-05); the verification.limits array is part of the record.",
+    "limits": [
+      "No independent old-host process was booted. The pre-Run-23 payload was replayed at the HTTP response/decode boundary against the served HEAD bundle; the old shape was confirmed from c035335 source (initialPolicy mainModel string; evidence.policy = readPolicy()) and from the author's real captured legacy bodies, which are red on the pre-fix decoder and green on HEAD. The author's own legacy-host captures remain E-26-03, not this verification.",
+      "The engine-save POST path is NOT live-verified. saveEngineConnection has no app call site; the live EngineSave ignores the POST response and the shell re-reads via GET. The unit test and this verification's save check exercise the module, not the running UI (F-26V-01 / DEC-26-02).",
+      "The legacy upgrade covers the four evidence GETs only. /api/router/overview is fetched raw; a legacy policy string still renders without error but the main-model chip is blank, the same as null (F-26V-05, out of this run's scope)."
+    ],
+    "followUps": [
+      "F-26V-01 / DEC-26-02: wire EnginePage's EngineSave through saveEngineConnection (so the POST upgrade and its error mapping are exercised) or delete the dormant save-branch upgrade; decide when the save path is next touched."
+    ]
   },
   "reviewer": "pending"
 }
