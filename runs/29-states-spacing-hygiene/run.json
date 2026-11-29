@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T21:45:30.569Z",
+  "updated": "2026-11-29T21:48:49.835Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -411,6 +411,12 @@
       "kind": "captures",
       "by": "ver29",
       "value": "Round-2 captures: verify/round2-empty-routing-1440.png (split + snapshot 21:28 · policy r1 + dynamic hint), refreshed forced-{network,http401,decode}-1440.png and forced-decode-390.png (split + live footer), overview-{loading,error}-390.png, devtools-editor-1440.png; verify/round2-empty.json and verify/round2-rows.json."
+    },
+    {
+      "id": "E-29-08",
+      "kind": "repair",
+      "by": "run29-implementer",
+      "value": "ffa2c16: the retryable:false action now reads 'Reload page' instead of 'Reload DSH', with a caption under the field line: 'Reloading only re-reads this client bundle - if the mismatch persists, restart DSH.' The Scene test was renamed and asserts the label, the absence of Retry, the field line and the hint; verify-ui's decode assertion was kept in sync. Suite 389/389."
     }
   ],
   "verification": {
@@ -584,11 +590,13 @@
     {
       "id": "F-29-07",
       "severity": "low",
-      "text": "The 'Reload DSH' action is a page reload (location.reload()), not a host reconcile: against a host-side schema skew a reload loops. Label and copy must say 'Reload page' and mention restarting the host if the mismatch persists; a real reconcile signal belongs with Run 30's handshake."
+      "text": "The 'Reload DSH' action is a page reload (location.reload()), not a host reconcile: against a host-side schema skew a reload loops. Label and copy must say 'Reload page' and mention restarting the host if the mismatch persists; a real reconcile signal belongs with Run 30's handshake.",
+      "status": "closed",
+      "closedBy": "ffa2c16"
     }
   ],
   "notes": [],
-  "nextAction": "S7 — Reload label fix, then awaiting Erik's approval",
+  "nextAction": "Awaiting Erik's approval (rev29 APPROVE; the label repair is with the reviewer for a one-item re-check)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"
