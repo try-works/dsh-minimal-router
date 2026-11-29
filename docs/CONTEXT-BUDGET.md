@@ -42,12 +42,31 @@ One line: **reduce only what the agent can cheaply get again; keep what it canno
 6. **Token compression** (last resort). Hurts extraction, and any rewrite of earlier
    messages invalidates the KV prefix.
 
-## Where it belongs
+## Where it belongs — corrected 2026-11-29
 
-In the **harness/tool boundary** — the place that formats a tool result into a
-message — not in the router plugin. The router sees routing telemetry; it never
-materialises messages, so it cannot shrink them. The router's contribution is the
-**measurement** (below), which is why the two efforts are separate runs.
+In a **cordis plugin**, which runs inside the harness process. The harness ships
+proof that the surface exists: `@deepseek-ai/dsh-compaction-tool-result-pruner`
+(0.2.2-rc.5) registers on the **`tool/result`** hook and rewrites a result before the
+model sees it, keeping the original in the session log for replay.
+
+An earlier version of this document said the cap belongs "in the harness, not the
+plugin" because a plugin cannot edit harness code. That was wrong in the part that
+mattered: we do not need to edit the harness — we register on `tool/result` like the
+shipped pruner does.
+
+## Decided 2026-11-29 (Erik)
+
+- **Numbers:** `thresholdChars: 20000`, `headChars: 10000`, `tailChars: 4000`
+  (~5k tokens threshold, 2.5k head, 1k tail at ~4 chars/token).
+- **Scope: subagents only.** The main session keeps full tool output. The shipped
+  pruner is mounted globally, so subagent-only is implemented by our plugin, which
+  already distinguishes the two: `isSubagent(agent)` reads
+  `agent.session.header.origin === "subagent"` (`packages/plugin/lib/route-application.js:262`).
+- **Approach: option 2** — our plugin hooks `tool/result` and implements the matrix
+  (error-line extraction, structural summary, spill pointer, dedupe by hash) rather
+  than only head + marker + tail.
+- The shipped pruner stays available as the floor for a later comparison arm; it is
+  not the implementation.
 
 ## Why timing matters (the 98k re-prefill)
 
