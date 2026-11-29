@@ -5,9 +5,9 @@
   "title": "Activity export link meets the 24px target",
   "task": "T-026",
   "owner": "lead",
-  "status": "in_progress",
+  "status": "review",
   "created": "2026-11-29",
-  "updated": "2026-11-29T11:23:24.136Z",
+  "updated": "2026-11-29T11:57:41.728Z",
   "goal": "Make the Activity export link measure the 24px minimum it declares, so the recorded target rule holds without an exception.",
   "origin": "F-17-02 / O-R2-01, carried from Run 17 (17-a11y-pass)",
   "source": {
@@ -26,7 +26,7 @@
       "RT6": "SGT-0",
       "RT8": "SIQ-0"
     },
-    "t1Column": "ready",
+    "t1Column": "review",
     "t1Card": "SJP-0"
   },
   "requirements": [
@@ -132,12 +132,24 @@
       ]
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "ver21 verified at 059f723: 24 not 34, content-box reproduces 34, focus ring intact, captures reviewed with vision",
+          "status": "done"
+        }
+      ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "rev21 APPROVE at 24885ba; awaiting Erik's approval",
+          "status": "done"
+        }
+      ]
     }
   },
   "decisions": [
@@ -177,22 +189,74 @@
   ],
   "reviews": [
     {
-      "reviewer": "pending",
-      "scope": "code + live measurement + captures",
-      "verdict": "pending",
+      "reviewer": "rev21",
+      "scope": "code + verification + captures + gates",
+      "verdict": "approve",
       "date": "2026-11-29",
-      "commit": "059f723"
+      "commit": "24885ba"
     }
   ],
-  "reviewRegister": [],
-  "stageAudits": [],
-  "followUps": [],
+  "reviewRegister": [
+    {
+      "id": "REV-21-01",
+      "reviewer": "rev21",
+      "verdict": "approve",
+      "commit": "24885ba",
+      "findings": [
+        "the change is exactly one property with no collateral effect; the fix-commit bundle diff is the same single CSS line and a clean build at 96b7c5c is byte-identical to the committed bundle",
+        "the named Scene test is real but does not pin the fix: it passed before the change too, so the >=24 / !=34 acceptance rests on verification.md and E-21-01 rather than an automated test (acceptable under acceptance clause 3, happy-dom has no layout; a CSS-text guard would be cheaper and falsifiable)",
+        "record was not honest at that point: R-21-01 was covered before a review existed, reviews cited ver21 (the verifier), S6 was pending while verification passed, T1 sat in Ready, register/agents/stageAudits were empty"
+      ],
+      "repairs": [
+        "reviewer recorded as rev21 (reviewer, not verifier); S6 marked done; T1 moved to Review; register, agents and stage audits filled"
+      ]
+    }
+  ],
+  "stageAudits": [
+    {
+      "stage": "S6/S7",
+      "auditor": "rev21",
+      "verdict": "approve-with-record-fixes",
+      "commit": "24885ba",
+      "findings": [
+        "verification evidence is independent and reproducible",
+        "the Scene test does not pin the fix",
+        "record citations mixed the verifier and reviewer roles"
+      ],
+      "repairs": [
+        "record corrected in this commit"
+      ]
+    }
+  ],
+  "followUps": [
+    {
+      "id": "F-21-01",
+      "text": "The Scene test does not pin the fix: the 24-vs-34 acceptance rests on the verification measurements. A CSS-text guard asserting '.router-export { box-sizing: border-box' would be the cheap falsifiable check.",
+      "severity": "low"
+    }
+  ],
   "notes": [
     "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-W-0 and card T-026 in T1 Ready. Small scope: the link measured 34px tall while declaring min-height 24 (Run 17, O-R2-01).",
     "Working tree note: before this run resumed, git status was already dirty with runs/22-ui-consistency-audit/findings.md, docs/AUDIT-2026-11-29-ui-consistency.md (one line each) and .scratch/ - not this run's edits."
   ],
-  "nextAction": "S7 — reviewer (independent of ver21), then Paper mirroring and Erik's approval",
-  "agents": [],
+  "nextAction": "Awaiting Erik's approval",
+  "agents": [
+    {
+      "name": "run21-implementer",
+      "role": "implementer",
+      "model": "deepseek-flash"
+    },
+    {
+      "name": "ver21",
+      "role": "verifier",
+      "model": "deepseek-flash"
+    },
+    {
+      "name": "rev21",
+      "role": "reviewer",
+      "model": "deepseek-flash"
+    }
+  ],
   "run": "21-export-target",
   "version": 1,
   "specVersion": "1.0",
@@ -231,5 +295,6 @@
     "commit": "059f723",
     "verifiedAt": "36ff479",
     "note": "Measured in an independent instance on 52287 with its own Chrome: the export link is 39.17 x 24 at 1440 and 390 with border-box; forcing content-box on the same node reproduces 34, which proves the diagnosis rather than assuming it. The sibling chips stay 24, the single grouped focus ring applies to the link (solid 2px rgb(17,17,17), offset 2px), and the two committed captures were visually reviewed with image input for the first time: the link is a visual peer of the chips and the 390 wrap is the designed filter rule, not a sizing defect. Gates: tsc 0/0, build reproducible, suite 308/308, run-state valid."
-  }
+  },
+  "reviewer": "rev21 — APPROVE 2026-11-29"
 }
