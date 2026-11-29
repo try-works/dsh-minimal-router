@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T17:42:11.938Z",
+  "updated": "2026-11-29T17:51:05.119Z",
   "goal": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -478,6 +478,23 @@
         "F-27-03 remains: the harness rail locator matches the hidden Routing rail on a non-active tab"
       ],
       "repairs": []
+    },
+    {
+      "id": "REV-27-03",
+      "reviewer": "rev27",
+      "role": "reviewer",
+      "verdict": "revise",
+      "commit": "299b3f6",
+      "findings": [
+        "BLOCKING: the suite fails at HEAD - the ui-evidence gate now applies to this run (status review) and verification.uiEvidence was missing (345/346)",
+        "the segment button's disabled dashed border uses var(--stroke) #DFDFDD where DSH-UI-CANONICAL.md section 4 says #D6D6D3 - pre-existing, preserved, and labelled canonical",
+        "the source guard is string-scoped: it misses inline style({...}) gutters, a new CSS file/string, non-canonical spellings (padding:32px, width: 1180px, minmax(328px,...)), other width literals, and it reads the committed bundle without rebuilding it",
+        "the CSS fold pulled Run 28 typography across all tabs - recorded in the phase-2 audit, but visible beyond a layout run",
+        "Activity's rail is measured by the verifier's own probe, not the harness (F-27-03)"
+      ],
+      "repairs": [
+        "uiEvidence declared, which is what the blocking finding asked for; the other four are recorded as follow-ups and belong to Run 28 or a guard-hardening task"
+      ]
     }
   ],
   "stageAudits": [
@@ -549,6 +566,21 @@
       "id": "F-27-03",
       "severity": "low",
       "text": "verify-ui's rail locator matches the first .router-rail in document order, so a non-active tab reports 0. Scope it to the active frame's tab content when the harness is next touched."
+    },
+    {
+      "id": "F-27-04",
+      "severity": "low",
+      "text": "The engine/segment disabled chip's dashed border is var(--stroke) #DFDFDD but canonical section 4 specifies #D6D6D3. Pre-existing and preserved by the fold; Run 28's token work should fix it."
+    },
+    {
+      "id": "F-27-05",
+      "severity": "medium",
+      "text": "The layout guards are string-scoped: they miss an inline style({...}) gutter/width (the old Overview.ts:712 pattern), a new CSS file or string, non-canonical spellings, width literals other than 328/340/264, and they read the committed bundle without rebuilding it. Harden with a structural check (no page-level padding/width outside PageFrame) plus a build-then-compare step."
+    },
+    {
+      "id": "F-27-06",
+      "severity": "low",
+      "text": "The CSS fold pulled Run 28's typography across every tab (kpi 22->18/22, th 9->12/16, row 46->44, gates 9->20, state-title 14->20). Recorded and accepted, but Run 28 must tokenise rather than re-measure, and the visible change should be captured before/after on the run page."
     }
   ],
   "notes": [],
@@ -787,6 +819,12 @@
     "commits": [
       "91618e7",
       "878a744"
-    ]
+    ],
+    "uiEvidence": {
+      "report": "docs/assets/runs/27-one-page-skeleton/verify-ui/report.json",
+      "instancePort": 52340,
+      "devtoolsSession": "mx2458b1-kd",
+      "note": "the verifier's own verify-ui run: ledgerRows 5, empty false, rail 357.3 right 1408, 18 DevTools sessions, mobile populated"
+    }
   }
 }
