@@ -3,13 +3,13 @@
   "title": "A stale host serving a fresh client is detected and reported instead of showing a generic decode failure: the plugin exposes a build id, the client compares it, and verify-ui fails on a mismatch.",
   "version": 1,
   "specVersion": "1.0",
-  "status": "ready",
+  "status": "in_progress",
   "task": "T-035",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T15:14:00.507Z",
+  "updated": "2026-11-29T21:37:56.119Z",
   "goal": "A stale host serving a fresh client is detected and reported instead of showing a generic decode failure: the plugin exposes a build id, the client compares it, and verify-ui fails on a mismatch.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -26,7 +26,7 @@
       "RT6": "W67-0",
       "RT8": "W84-0"
     },
-    "t1Column": "ready",
+    "t1Column": "in_progress",
     "t1Card": "W8V-0"
   },
   "acceptance": [
@@ -103,8 +103,14 @@
       ]
     },
     "S2A": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "how a build id can be derived at runtime, where the client compares, what the user sees (analysis running)",
+          "status": "in_progress"
+        }
+      ]
     },
     "S2B": {
       "status": "pending",
