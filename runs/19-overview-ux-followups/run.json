@@ -346,7 +346,7 @@
     }
   },
   "owner": "lead",
-  "reviewer": null,
+  "reviewer": "run19-reviewer — APPROVE 2026-11-29",
   "template": "bug + UI",
   "nextAction": "S7 — awaiting Erik approval",
   "links": "p-5-0 T1 · p-U-0 · runs/18-overview-save-recovery/run.json (F-18-01..05)",
