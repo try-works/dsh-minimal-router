@@ -113,7 +113,8 @@ test("story: issuing CommittedScope does not call fetch", async () => {
 
 test("command mapping: patchFor and saveResult cover success, conflict and invalid", () => {
   assert.deepEqual(patchFor("floorTps", "42"), { floorTps: 42 })
-  assert.deepEqual(patchFor("mainModel", "m"), { mainModel: "m" })
+  assert.deepEqual(patchFor("mainModel", "m", [{ provider: "p", model: "m", label: "m" }]), { mainModel: { provider: "p", model: "m", label: "m" } })
+  assert.deepEqual(patchFor("mainModel", "missing", []), { mainModel: null })
   assert.deepEqual(patchFor("advisoryModel", "x"), {})
   const ok = saveResult("floorTps", 200, true, { ok: true, policy: { ...fixturePolicy, floorTps: 42, rev: 2 } })
   assert.equal(ok._tag, "PolicySaved")
@@ -194,10 +195,10 @@ test("story: SetDraft normalises the floor draft and keeps non-numeric text verb
 
 test("story: an unknown mainModel dispatches no command and sets saveError", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: ["DeepSeek 4.1 Flash"], policyError: null })
+    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [{ provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }], policyError: null })
     s.send(OverviewMessage.PickedOption({ key: "mainModel", value: "Not A Real Model" }))
     assert.equal(s.model.pending, false)
     assert.equal(s.model.saveError, "Unknown model")
-    assert.equal(s.model.policy.mainModel, "DeepSeek 4.1 Flash")
+    assert.equal(s.model.policy.mainModel?.label, "DeepSeek 4.1 Flash")
   })))
 })

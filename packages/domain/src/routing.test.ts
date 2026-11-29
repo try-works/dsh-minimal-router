@@ -41,7 +41,7 @@ test("routing: remoteOnly always selects remote, even with healthy local telemet
   )
   assert.equal(decision.target, "remote")
   assert.equal(decision.gate, "scope")
-  assert.equal(decision.model, fixturePolicy.mainModel)
+  assert.equal(decision.model, fixturePolicy.mainModel?.model)
   assert.equal(decision.scope, "remoteOnly")
   assert.equal(decision.reason, "remoteOnly scope only permits remote models")
   assert.equal(decision.observedTps, null)
@@ -67,7 +67,7 @@ test("routing: no telemetry is the fallback gate and uses the remote model", () 
   const decision = decide(policy(), null)
   assert.equal(decision.target, "remote")
   assert.equal(decision.gate, "fallback")
-  assert.equal(decision.model, fixturePolicy.mainModel)
+  assert.equal(decision.model, fixturePolicy.mainModel?.model)
   assert.equal(decision.reason, "telemetry unavailable; using the remote model")
   assert.equal(decision.observedTps, null)
   assert.equal(decision.policyRev, fixturePolicy.rev)
@@ -231,11 +231,12 @@ test("routing: a non-finite speed sample is treated as no sample", () => {
 
 test("routing: remote decisions use mainModel and ignore advisoryModel", () => {
   const decision = decide(
-    policy({ mainModel: "remote-primary", advisoryModel: "remote-advisory" }),
+    policy({ mainModel: { provider: "deepseek-official", model: "remote-primary", label: "Remote Primary" }, advisoryModel: "remote-advisory" }),
     telemetry({ observedTps: 0 })
   )
   assert.equal(decision.target, "remote")
   assert.equal(decision.model, "remote-primary")
+  assert.equal(decision.provider, "deepseek-official")
 })
 
 test("routing: gate order is scope -> residency -> headroom -> floor -> fallback", () => {

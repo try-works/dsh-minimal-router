@@ -30,6 +30,7 @@ import {
   decide,
   isPolicy,
   isTelemetry,
+  mainModelLabel,
   recordDecision
 } from "./routing.js"
 
@@ -54,7 +55,7 @@ const DEFAULT_FALLBACK_POLICY = {
   subagentScope: "localAndRemote",
   mainScope: "remoteOnly",
   floorTps: 50,
-  mainModel: "DeepSeek 4.1 Flash",
+  mainModel: null,
   advisoryModel: "GPT 6.1 Sol",
   rev: 1
 }
@@ -71,33 +72,6 @@ const sessionIdOfAgent = (agent) => {
 }
 
 const sessionIdOfSession = (session) => (typeof session?.id === "string" ? session.id : null)
-
-const currentSelection = (agent) => {
-  try {
-    const value = agent?.model?.current?.()
-    return toSelection(value)
-  } catch {
-    return null
-  }
-}
-
-const toSelection = (value) => {
-  if (
-    value === null ||
-    value === undefined ||
-    typeof value.provider !== "string" ||
-    value.provider.length === 0 ||
-    typeof value.model !== "string" ||
-    value.model.length === 0
-  ) {
-    return null
-  }
-  const selection = { provider: value.provider, model: value.model }
-  if (typeof value.reasoningEffort === "string" && value.reasoningEffort.length > 0) {
-    selection.reasoningEffort = value.reasoningEffort
-  }
-  return selection
-}
 
 // Applied means provider/model reached the step; reasoning effort may be
 // adapter-defaulted and is not part of the routed route identity.
@@ -170,21 +144,6 @@ export const createRouteMapper = (options = {}) => {
   // The provider route a local decision actually selects. It may differ from the
   // telemetry provider: the engine adapter owns the transport.
   const localSelectionProvider = options.localSelectionProvider ?? localProvider
-  const remoteProvider = options.remoteProvider
-  const remoteModel = options.remoteModel
-  const remoteFixed =
-    typeof remoteProvider === "string" &&
-    remoteProvider.length > 0 &&
-    typeof remoteModel === "string" &&
-    remoteModel.length > 0
-      ? {
-          provider: remoteProvider,
-          model: remoteModel,
-          ...typeof options.remoteReasoningEffort === "string" && options.remoteReasoningEffort.length > 0
-            ? { reasoningEffort: options.remoteReasoningEffort }
-            : {}
-        }
-      : null
   const localProviders = new Set(
     [
       ...(Array.isArray(options.localProviders) ? options.localProviders : DEFAULT_LOCAL_PROVIDERS),
@@ -194,7 +153,7 @@ export const createRouteMapper = (options = {}) => {
   )
   const isLocalProvider = (provider) => localProviders.has(provider)
 
-  const map = (decision, input = {}) => {
+  const map = (decision) => {
     if (decision.target === "local") {
       // Without a mounted local transport the selection would leave a pending
       // model switch; fall back instead of applying an unroutable local model.
@@ -203,19 +162,19 @@ export const createRouteMapper = (options = {}) => {
       if (typeof decision.model !== "string" || decision.model.length === 0) return null
       return { provider: localSelectionProvider, model: decision.model }
     }
-    const current = input.currentSelection ?? null
-    // Preserve the session's own remote selection first — the user may have
-    // deliberately picked flash (or another remote model), and the router must
-    // not override it with the configured remote pin. The synthetic "router"
-    // provider (Router/Auto) is not a real route, so fall through to the pin.
-    if (current !== null && current.provider !== "router" && !isLocalProvider(current.provider)) return current
-    // No (or a local / synthetic) current selection: use the configured remote pin,
-    // then the remote baseline captured before the first router selection.
-    if (remoteFixed !== null) return remoteFixed
-    return input.remoteSelection ?? null
+    // A remote decision applies exactly the policy's provider/model, carried on
+    // the decision. There is no config pin, session preserve, or remote baseline:
+    // the policy is the single source of truth (Run 23).
+    if (
+      typeof decision.provider === "string" && decision.provider.length > 0 &&
+      typeof decision.model === "string" && decision.model.length > 0
+    ) {
+      return { provider: decision.provider, model: decision.model }
+    }
+    return null
   }
 
-  return { localProvider, remoteFixed, isLocalProvider, map }
+  return { localProvider, isLocalProvider, map }
 }
 
 /**
@@ -253,7 +212,7 @@ export const createRouteApplication = (options = {}) => {
   const stateFor = (sessionId) => {
     let state = states.get(sessionId)
     if (state === undefined) {
-      state = { sessionId, remoteSelection: null, pending: null, lastTurn: null }
+      state = { sessionId, pending: null, lastTurn: null }
       states.set(sessionId, state)
     }
     return state
@@ -281,7 +240,7 @@ export const createRouteApplication = (options = {}) => {
     gate: "fallback",
     reason: withLocalOnlySuffix(
       policy,
-      `policy read failed (${errorMessage(error)}); falling back to remote ${policy.mainModel}`
+      `policy read failed (${errorMessage(error)}); falling back to remote ${mainModelLabel(policy)}`
     )
   })
 
@@ -289,7 +248,7 @@ export const createRouteApplication = (options = {}) => {
     ...decide(policy, null),
     reason: withLocalOnlySuffix(
       policy,
-      `telemetry unavailable (${error?.kind ?? error?.name ?? "error"}: ${errorMessage(error)}); falling back to remote ${policy.mainModel}`
+      `telemetry unavailable (${error?.kind ?? error?.name ?? "error"}: ${errorMessage(error)}); falling back to remote ${mainModelLabel(policy)}`
     )
   })
 
@@ -361,41 +320,10 @@ export const createRouteApplication = (options = {}) => {
     return decisionSync(telemetry, agent)
   }
 
-  const captureRemote = (agent, state) => {
-    if (state.remoteSelection !== null) return state.remoteSelection
-    if (mapper.remoteFixed !== null) {
-      state.remoteSelection = mapper.remoteFixed
-      return state.remoteSelection
-    }
-    const current = currentSelection(agent)
-    // Never capture the synthetic Router/Auto selection or any local selection
-    // (the routed local provider or any other local provider) as the remote baseline.
-    if (current !== null && !mapper.isLocalProvider(current.provider)) {
-      state.remoteSelection = current
-    }
-    return state.remoteSelection
-  }
-
-  const routeFor = (decision, agent, state) => {
-    captureRemote(agent, state)
-    const current = currentSelection(agent)
-    // The session's own model is the router's main model. When the decision is
-    // remote and the session already sits on a concrete remote model (e.g.
-    // deepseek-flash), record that model instead of the policy's stale default.
-    if (
-      decision.target === "remote" &&
-      current !== null &&
-      current.provider !== "router" &&
-      !mapper.isLocalProvider(current.provider)
-    ) {
-      decision.model = current.model
-      decision.provider = current.provider
-    }
-    return mapper.map(decision, {
-      currentSelection: current,
-      remoteSelection: state.remoteSelection
-    })
-  }
+  // A remote decision maps directly to the policy's provider/model (Run 23).
+  // There is no session-preserve override, no config pin and no remote baseline:
+  // the policy is the single source of truth for the applied remote route.
+  const routeFor = (decision) => mapper.map(decision)
 
   const attemptSelect = (agent, route) => {
     if (route === null) return { applied: false, limitation: NO_ROUTE_LIMITATION, error: null }
@@ -460,7 +388,6 @@ export const createRouteApplication = (options = {}) => {
     if (sessionId === null) return null
     if (!isRouted(sessionId, agent)) return null
     const state = stateFor(sessionId)
-    captureRemote(agent, state)
     const result = decisionForCache(agent)
     const route = routeFor(result.decision, agent, state)
     const pending = makePending({
@@ -500,8 +427,6 @@ export const createRouteApplication = (options = {}) => {
     } catch {
       agent = undefined
     }
-    if (agent !== undefined && agent !== null) captureRemote(agent, state)
-
     let pending = state.pending
     if (pending === null || pending.rowWritten === true) {
       const result = decisionForCache(agent)
@@ -575,8 +500,7 @@ export const createRouteApplication = (options = {}) => {
     }
     if (pending.applied) return pending
 
-    captureRemote(agent, state)
-    if (pending.route === null) pending.route = routeFor(pending.decision, agent, state)
+    if (pending.route === null) pending.route = routeFor(pending.decision)
     pending.surface = pending.surface === "agent/status" || pending.surface === "turn/start"
       ? "agent/inbox/claimed"
       : pending.surface
@@ -639,8 +563,7 @@ export const createRouteApplication = (options = {}) => {
     }
 
     if (!pending.applied && !pending.rowWritten) {
-      captureRemote(agent, state)
-      if (pending.route === null) pending.route = routeFor(pending.decision, agent, state)
+      if (pending.route === null) pending.route = routeFor(pending.decision)
       if (pending.route !== null && agent?.model !== undefined && typeof agent.model.select === "function") {
         const selection = attemptSelect(agent, pending.route)
         if (selection.applied) {

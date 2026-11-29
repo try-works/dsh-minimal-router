@@ -42,7 +42,8 @@ export interface RoutingTelemetry {
 
 export const DecisionSchema = Schema.Struct({
   target: RouteTargetSchema,
-  model: Schema.String,
+  provider: Schema.NullOr(Schema.String),
+  model: Schema.NullOr(Schema.String),
   gate: GateSchema,
   reason: Schema.String,
   scope: Schema.Literals(scopes),
@@ -82,7 +83,8 @@ const remoteDecision = (
   observedTps: number | null
 ): Decision => ({
   target: "remote",
-  model: policy.mainModel,
+  provider: policy.mainModel?.provider ?? null,
+  model: policy.mainModel?.model ?? null,
   gate,
   reason:
     policy.subagentScope === "localOnly" && gate !== "scope"
@@ -102,6 +104,7 @@ const localDecision = (
   observedTps: number
 ): Decision => ({
   target: "local",
+  provider: null,
   model,
   gate,
   reason,

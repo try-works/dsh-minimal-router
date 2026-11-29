@@ -86,12 +86,13 @@ test("subagent scope change and no-op", async () => {
 })
 
 test("models change, advisory null, and no-op", async () => {
+  const mainModel = { provider: "deepseek-official", model: "deepseek-v4-1", label: "DeepSeek 4.1" }
   await run([
-    Story.when(policyId, new SetModels({ mainModel: "DeepSeek 4.1", advisoryModel: null })),
-    Story.then(policyId, new ModelsChanged({ mainModel: "DeepSeek 4.1", advisoryModel: null })),
-    Story.view(PolicyView, policyId, { mainModel: "DeepSeek 4.1", advisoryModel: null, rev: 2 }),
-    Story.when(policyId, new SetModels({ mainModel: "DeepSeek 4.1", advisoryModel: null })),
+    Story.when(policyId, new SetModels({ mainModel, advisoryModel: null })),
+    Story.then(policyId, new ModelsChanged({ mainModel, advisoryModel: null })),
+    Story.view(PolicyView, policyId, { mainModel, advisoryModel: null, rev: 2 }),
+    Story.when(policyId, new SetModels({ mainModel, advisoryModel: null })),
     Story.then(policyId),
-    Story.state(policyId, { mainModel: "DeepSeek 4.1", advisoryModel: null, rev: 2 })
+    Story.state(policyId, { mainModel, advisoryModel: null, rev: 2 })
   ])
 })

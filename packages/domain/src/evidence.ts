@@ -161,7 +161,8 @@ export const ModelsResidentSchema = Schema.Struct({
 export const RemoteModelSchema = Schema.Struct({
   provider: Schema.String,
   model: Schema.String,
-  role: Schema.Literals(["main", "advisory"])
+  role: Schema.Literals(["main", "advisory"]),
+  label: Schema.optional(Schema.String)
 })
 
 export const ModelsViewSchema = Schema.Struct({

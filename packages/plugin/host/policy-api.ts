@@ -1,5 +1,5 @@
 import { Effect, Ref, Schema } from "effect"
-import type { Policy } from "../../domain/src/policy.ts"
+import { MainModelSchema, type MainModel, type Policy } from "../../domain/src/policy.ts"
 import { MainScopeSchema, ScopeSchema, validFloor } from "../../domain/src/Policy.aggregate.ts"
 
 export class PolicyConflict extends Error {
@@ -10,6 +10,12 @@ export class PolicyConflict extends Error {
     this.current = current
   }
 }
+
+const validMainModel = (value: MainModel | null): boolean =>
+  value === null ||
+  (typeof value.provider === "string" && value.provider.length > 0 &&
+    typeof value.model === "string" && value.model.length > 0 &&
+    typeof value.label === "string" && value.label.length > 0)
 
 export class PolicyInvalid extends Error {
   readonly _tag = "PolicyInvalid"
@@ -26,7 +32,7 @@ export const PolicyPatchSchema = Schema.Struct({
   subagentScope: Schema.optional(ScopeSchema),
   mainScope: Schema.optional(MainScopeSchema),
   floorTps: Schema.optional(Schema.Number),
-  mainModel: Schema.optional(Schema.String),
+  mainModel: Schema.optional(Schema.NullOr(MainModelSchema)),
   advisoryModel: Schema.optional(Schema.NullOr(Schema.String))
 })
 
@@ -59,6 +65,9 @@ export const createPolicyApi = (initial: Policy): Effect.Effect<PolicyApi> =>
           if (decoded.floorTps !== undefined && !validFloor(decoded.floorTps)) {
             return yield* Effect.fail(new PolicyInvalid("floorTps", decoded.floorTps))
           }
+          if (decoded.mainModel !== undefined && !validMainModel(decoded.mainModel)) {
+            return yield* Effect.fail(new PolicyInvalid("mainModel", decoded.mainModel))
+          }
           const changed = (Object.keys(decoded) as Array<keyof PolicyPatch>).some(
             (key) => decoded[key] !== current[key as keyof Policy]
           )
@@ -67,7 +76,7 @@ export const createPolicyApi = (initial: Policy): Effect.Effect<PolicyApi> =>
             subagentScope: decoded.subagentScope ?? current.subagentScope,
             mainScope: decoded.mainScope ?? current.mainScope,
             floorTps: decoded.floorTps ?? current.floorTps,
-            mainModel: decoded.mainModel ?? current.mainModel,
+            mainModel: decoded.mainModel === undefined ? current.mainModel : decoded.mainModel,
             advisoryModel: decoded.advisoryModel === undefined ? current.advisoryModel : decoded.advisoryModel,
             rev: current.rev + 1
           }

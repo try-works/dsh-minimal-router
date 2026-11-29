@@ -58,7 +58,7 @@ test("scene: the mainModel editor offers the discovered models", async () => {
     const s = yield* HtmlScene.make(Overview, {
       initialPolicy: fixturePolicy,
       overview: null,
-      models: ["DeepSeek 4.1 Flash", "Qwen3.6 Plus"],
+      models: [{ provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }, { provider: "deepseek-official", model: "qwen-3-6-plus", label: "Qwen3.6 Plus" }],
       policyError: null
     })
     s.expect(Locator.attr("aria-label", "Main model")).toExist()

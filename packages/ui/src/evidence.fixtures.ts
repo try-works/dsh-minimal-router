@@ -21,7 +21,7 @@ const policy = {
   subagentScope: "localAndRemote" as const,
   mainScope: "remoteOnly" as const,
   floorTps: 50,
-  mainModel: "deepseek-v4-pro",
+  mainModel: { provider: "deepseek-official", model: "deepseek-v4-pro", label: "deepseek-v4-pro" },
   advisoryModel: null,
   rev: 7
 }

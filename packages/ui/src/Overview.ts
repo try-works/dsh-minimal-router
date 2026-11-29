@@ -1,7 +1,7 @@
 import { Html, HtmlSubscription } from "@effect/ui/html"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
-import { PolicySchema, mainScopes, project, sentence, scopes, validFloor, type Policy } from "../../domain/src/policy.ts"
+import { MainModelSchema, PolicySchema, mainScopes, project, sentence, scopes, validFloor, type MainModel, type Policy } from "../../domain/src/policy.ts"
 import { RouterTokensCss } from "./tokens.ts"
 
 const ScopeStyle = `.router-edit-input {
@@ -173,13 +173,13 @@ export const OverviewMessage = UiSchema.TaggedEnum({
   }
 })
 
-export const patchFor = (key: string, value: string): Record<string, unknown> =>
+export const patchFor = (key: string, value: string, models: ReadonlyArray<MainModel> = []): Record<string, unknown> =>
   key === "floorTps"
     ? { floorTps: Number(value) }
     : key === "mainScope"
       ? { mainScope: value }
       : key === "mainModel"
-        ? { mainModel: value }
+        ? { mainModel: models.find((model) => model.model === value) ?? null }
         : key === "subagentScope"
           ? { subagentScope: value }
           : {}
@@ -217,7 +217,7 @@ export const floorSliderValue = (draft: string, committedFloor: number): string 
 }
 
 /** The refusal for an invalid draft, or null when the draft may be saved. */
-const draftError = (key: string, draft: string, models: readonly string[]): string | null => {
+const draftError = (key: string, draft: string, models: ReadonlyArray<MainModel>): string | null => {
   if (key === "floorTps") {
     return validFloor(Number(draft)) ? null : "Floor must be a whole number between 0 and 100"
   }
@@ -228,7 +228,7 @@ const draftError = (key: string, draft: string, models: readonly string[]): stri
     return (mainScopes as readonly string[]).includes(draft) ? null : "Main scope must be local and remote, or remote only"
   }
   if (key === "mainModel") {
-    return models.includes(draft) ? null : "Unknown model"
+    return models.some((model) => model.model === draft) ? null : "Unknown model"
   }
   return null
 }
@@ -289,8 +289,8 @@ export const AnnounceEditorClosed = Command.make(
 
 export const SavePolicy = Command.make(
   "SavePolicy",
-  { args: { key: Schema.String, value: Schema.String, expectedRev: Schema.Number } },
-  ({ key, value, expectedRev }) =>
+  { args: { key: Schema.String, value: Schema.String, expectedRev: Schema.Number, models: Schema.Array(MainModelSchema) } },
+  ({ key, value, expectedRev, models }) =>
     Effect.gen(function*() {
       const response = yield* Effect.tryPromise({
         try: () =>
@@ -298,7 +298,7 @@ export const SavePolicy = Command.make(
             method: "POST",
             credentials: "same-origin",
             headers: { "content-type": "application/json", accept: "application/json" },
-            body: JSON.stringify({ expectedRev, patch: patchFor(key, value) })
+            body: JSON.stringify({ expectedRev, patch: patchFor(key, value, models) })
           }),
         catch: () => null
       }).pipe(Effect.orElseSucceed(() => null))
@@ -336,7 +336,7 @@ const OverviewDef = Html.component({
   props: Schema.Struct({
     initialPolicy: PolicySchema,
     overview: OverviewViewSchema,
-    models: Schema.Array(Schema.String),
+    models: Schema.Array(MainModelSchema),
     policyError: Schema.NullOr(Schema.String)
   }),
   model: Schema.Struct({
@@ -379,7 +379,7 @@ export const Overview = OverviewDef.make({
       $.model.pending
         ? $.model
         : $.evolve({ saveError: null, pending: true }).run(
-            SavePolicy.make({ key: "subagentScope", value: scope, expectedRev: $.model.policy.rev })
+            SavePolicy.make({ key: "subagentScope", value: scope, expectedRev: $.model.policy.rev, models: $.props.models })
           ),
     OpenEditor: ($, { key, value }) => $.evolve({ editor: { key, draft: value }, conflict: null }),
     PickedOption: ($, { key, value }) => {
@@ -388,7 +388,7 @@ export const Overview = OverviewDef.make({
       const invalid = draftError(key, value, $.props.models)
       if (invalid !== null) return $.evolve({ saveError: invalid })
       return $.evolve({ editor: null, saveError: null, pending: true }).run(
-        SavePolicy.make({ key, value, expectedRev: $.model.policy.rev })
+        SavePolicy.make({ key, value, expectedRev: $.model.policy.rev, models: $.props.models })
       )
     },
     // Closing the editor returns focus to the chip that opened it (Run 17,
@@ -424,7 +424,7 @@ export const Overview = OverviewDef.make({
       // The editor stays open while the Command runs, so a rejected save
       // leaves the user's draft in place. PolicySaved closes it.
       return $.evolve({ saveError: null, pending: true }).run(
-        SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev })
+        SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev, models: $.props.models })
       )
     },
     PolicySaved: ($, { policy }) => $.evolve({ editor: null, policy, saveError: null, conflict: null, pending: false }),
@@ -748,8 +748,8 @@ export const Overview = OverviewDef.make({
                   .children(
                     h.el("ui-select-label").children("Main model")
                   )
-                  .items(h.props.models.map((id) => ({ value: id, label: id })))
-                  .value(String(model.policy.mainModel))
+                  .items(h.props.models.map((entry) => ({ value: entry.model, label: entry.label })))
+                  .value(model.policy.mainModel?.model ?? "")
                   .on("valuechange", ({ value }) => value === null ? undefined : OverviewMessage.PickedOption({ key: "mainModel", value }))
                   .children(
                     h.el("ui-select-trigger").children(

@@ -91,7 +91,7 @@ test("mounts the shared evidence loading state", async () => {
 test("mounts three UI SDK selects and no custom option lists", async () => {
   const container = win.document.createElement("div")
   win.document.body.append(container)
-  const mounted = mountRouter(container as unknown as HTMLElement, null, { models: ["deepseek-flash", "qwen"] })
+  const mounted = mountRouter(container as unknown as HTMLElement, null, { models: [{ provider: "deepseek-official", model: "deepseek-flash", label: "deepseek-flash" }, { provider: "deepseek-official", model: "qwen", label: "qwen" }] })
   await new Promise((resolve) => setTimeout(resolve, 20))
   const selects = container.querySelectorAll("ui-select")
   assert.equal(selects.length, 3)
@@ -108,7 +108,7 @@ test("mounts three UI SDK selects and no custom option lists", async () => {
 test("mounts UI SDK primitives with label, empty and indicator parts", async () => {
   const container = win.document.createElement("div")
   win.document.body.append(container)
-  const mounted = mountRouter(container as unknown as HTMLElement, null, { models: ["deepseek-flash", "qwen"] })
+  const mounted = mountRouter(container as unknown as HTMLElement, null, { models: [{ provider: "deepseek-official", model: "deepseek-flash", label: "deepseek-flash" }, { provider: "deepseek-official", model: "qwen", label: "qwen" }] })
   await new Promise((resolve) => setTimeout(resolve, 20))
   assert.ok(container.querySelector("ui-select[aria-label='Subagent scope'] ui-select-label"), "ui-select-label names the select")
   assert.ok(container.querySelector("ui-select[aria-label='Subagent scope'] ui-select-empty"), "ui-select-empty present")

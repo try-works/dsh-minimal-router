@@ -212,7 +212,7 @@ export const RouterPage = () => {
   const [revision, setRevision] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [overview, setOverview] = useState<Record<string, unknown> | null>(null)
-  const [models, setModels] = useState<string[]>([])
+  const [models, setModels] = useState<{ provider: string; model: string; label: string }[]>([])
   const [policyError, setPolicyError] = useState<string | null>(null)
   const host = useRef<HTMLDivElement | null>(null)
   const tabsRef = useRef<HTMLElement | null>(null)
@@ -318,13 +318,16 @@ export const RouterPage = () => {
       headers: { accept: "application/json" }
     })
       .then((response) => response.json())
-      .then((data: { view?: { models?: { id: string }[]; remoteModels?: { model: string }[]; residents?: { id: string }[] } }) => {
+      .then((data: { view?: { remoteModels?: { provider: string; model: string; label?: string }[] } }) => {
         if (cancelled) return
-        const ids = [
-          ...(data.view?.models ?? []).map((entry) => entry.id),
-          ...(data.view?.remoteModels ?? []).map((entry) => entry.model)
-        ]
-        setModels(Array.from(new Set(ids)))
+        // The main model is remote; the picker lists only runtime-discovered remote
+        // models so it can write provider+model+label (R-23-03).
+        const refs = (data.view?.remoteModels ?? []).map((entry) => ({
+          provider: entry.provider,
+          model: entry.model,
+          label: typeof entry.label === "string" && entry.label.length > 0 ? entry.label : entry.model
+        }))
+        setModels(refs)
         settled()
       })
       .catch(() => {
@@ -421,7 +424,7 @@ export const RouterPage = () => {
       revision,
       view: tab === "overview" ? LOADING_VIEW : views[tab] ?? LOADING_VIEW,
       overview,
-      models,
+      models: models.map((entry) => entry.model),
       policyError
     }
     const plan = planTabs(tabRegistry.current, tab, signatureForTab(tab, inputs))

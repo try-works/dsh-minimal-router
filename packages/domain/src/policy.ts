@@ -9,11 +9,25 @@ export const validFloor = (floorTps: number): boolean =>
   Number.isFinite(floorTps) && Number.isInteger(floorTps) && floorTps >= 0 && floorTps <= 100
 
 export type PolicyKey = "subagentScope" | "mainScope" | "floorTps" | "mainModel" | "advisoryModel"
+
+/**
+ * The applicable identity of the main model. provider and model are what the
+ * host applies to a remote decision; label is what the sentence renders. They
+ * live in one object so the displayed label and the applied route can never
+ * disagree (the Run 23 defect was exactly two copies of this value drifting).
+ */
+export const MainModelSchema = Schema.Struct({
+  provider: Schema.String,
+  model: Schema.String,
+  label: Schema.String
+})
+export type MainModel = typeof MainModelSchema.Type
+
 export const PolicySchema = Schema.Struct({
   subagentScope: Schema.Literals(scopes),
   mainScope: Schema.Literals(mainScopes),
   floorTps: Schema.Number,
-  mainModel: Schema.String,
+  mainModel: Schema.NullOr(MainModelSchema),
   advisoryModel: Schema.NullOr(Schema.String),
   rev: Schema.Number
 })
@@ -21,7 +35,7 @@ export type Policy = {
   readonly subagentScope: Scope
   readonly mainScope: MainScope
   readonly floorTps: number
-  readonly mainModel: string
+  readonly mainModel: MainModel | null
   readonly advisoryModel: string | null
   readonly rev: number
 }
@@ -39,7 +53,7 @@ export const fixturePolicy: Policy = {
   subagentScope: "localAndRemote",
   mainScope: "remoteOnly",
   floorTps: 50,
-  mainModel: "DeepSeek 4.1 Flash",
+  mainModel: { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" },
   advisoryModel: "GPT 6.1 Sol",
   rev: 1
 }
@@ -80,7 +94,7 @@ export const project = (
     chip(3, "floorTps", `${policy.floorTps} tps`, "number", isEditable("floorTps")),
     text(3, " before falling back to remote."),
     text(4, "Main model is "),
-    chip(4, "mainModel", policy.mainModel, "model", isEditable("mainModel")),
+    chip(4, "mainModel", policy.mainModel?.label ?? "no model selected", "model", isEditable("mainModel")),
     text(4, ".")
   ]
   if (policy.advisoryModel !== null) {

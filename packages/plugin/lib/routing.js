@@ -34,7 +34,8 @@ const withLocalOnlySuffix = (policy, reason) =>
 
 const remoteDecision = (policy, gate, reason, observedTps) => ({
   target: "remote",
-  model: policy.mainModel,
+  provider: policy.mainModel?.provider ?? null,
+  model: policy.mainModel?.model ?? null,
   gate,
   reason:
     policy.subagentScope === "localOnly" && gate !== "scope"
@@ -48,6 +49,7 @@ const remoteDecision = (policy, gate, reason, observedTps) => ({
 
 const localDecision = (policy, model, gate, reason, observedTps) => ({
   target: "local",
+  provider: null,
   model,
   gate,
   reason,
@@ -123,17 +125,34 @@ const DEFAULT_FALLBACK_POLICY = {
   subagentScope: "localAndRemote",
   mainScope: "remoteOnly",
   floorTps: 50,
-  mainModel: "DeepSeek 4.1 Flash",
+  mainModel: null,
   advisoryModel: "GPT 6.1 Sol",
   rev: 1
 }
+
+export const isMainModelRef = (value) =>
+  value !== null &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  typeof value.provider === "string" &&
+  value.provider.length > 0 &&
+  typeof value.model === "string" &&
+  value.model.length > 0 &&
+  typeof value.label === "string" &&
+  value.label.length > 0
+
+export const mainModelLabel = (policy) =>
+  typeof policy?.mainModel?.label === "string" && policy.mainModel.label.length > 0
+    ? policy.mainModel.label
+    : typeof policy?.mainModel?.model === "string" && policy.mainModel.model.length > 0
+      ? policy.mainModel.model
+      : "no model selected"
 
 export const isPolicy = (policy) =>
   policy !== null &&
   typeof policy === "object" &&
   SCOPES.includes(policy.subagentScope) &&
-  typeof policy.mainModel === "string" &&
-  policy.mainModel.length > 0 &&
+  isMainModelRef(policy.mainModel) &&
   typeof policy.floorTps === "number" &&
   Number.isFinite(policy.floorTps) &&
   typeof policy.rev === "number" &&
@@ -187,7 +206,7 @@ export const buildDecisionRow = (fields) => {
     omlxRequestId: fields.omlxRequestId ?? null,
     agentId: fields.agentId ?? null,
     decision: fields.decision.target,
-    model: fields.decision.model,
+    model: fields.decision.model ?? "",
     reason: fields.decision.reason,
     contextTokens:
       typeof fields.contextTokens === "number" && Number.isFinite(fields.contextTokens)
@@ -289,7 +308,7 @@ export const createRoutingController = (options = {}) => {
         gate: "fallback",
         reason: withLocalOnlySuffix(
           base,
-          `policy read failed (${errorInfo(policyError).message}); falling back to remote ${base.mainModel}`
+          `policy read failed (${errorInfo(policyError).message}); falling back to remote ${mainModelLabel(base)}`
         )
       }
     } else {
@@ -319,7 +338,7 @@ export const createRoutingController = (options = {}) => {
             ...decide(activePolicy, null),
             reason: withLocalOnlySuffix(
               activePolicy,
-              `telemetry unavailable (${info.kind ?? info.name}: ${info.message}); falling back to remote ${activePolicy.mainModel}`
+              `telemetry unavailable (${info.kind ?? info.name}: ${info.message}); falling back to remote ${mainModelLabel(activePolicy)}`
             )
           }
         } else {

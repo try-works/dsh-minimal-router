@@ -1,6 +1,6 @@
 import * as Domain from "@alchemy.run/domain"
 import { Schema } from "effect"
-import { PolicySchema, mainScopes, scopes, validFloor, type Policy as PolicyState } from "./policy.ts"
+import { MainModelSchema, PolicySchema, mainScopes, scopes, validFloor, type MainModel, type Policy as PolicyState } from "./policy.ts"
 
 export { validFloor }
 
@@ -14,7 +14,7 @@ const initialPolicy: PolicyState = {
   subagentScope: "localAndRemote",
   mainScope: "remoteOnly",
   floorTps: 50,
-  mainModel: "DeepSeek 4.1 Flash",
+  mainModel: { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" },
   advisoryModel: "GPT 6.1 Sol",
   rev: 1
 }
@@ -32,7 +32,7 @@ export class FloorChanged extends Domain.Event("FloorChanged", {
 }) {}
 
 export class ModelsChanged extends Domain.Event("ModelsChanged", {
-  mainModel: Schema.String,
+  mainModel: Schema.NullOr(MainModelSchema),
   advisoryModel: Schema.NullOr(Schema.String)
 }) {}
 
@@ -64,12 +64,17 @@ export class SetFloorTps extends Domain.Command("SetFloorTps", {
 export class SetModels extends Domain.Command("SetModels", {
   target: PolicyId,
   input: {
-    mainModel: Schema.String,
+    mainModel: Schema.NullOr(MainModelSchema),
     advisoryModel: Schema.NullOr(Schema.String)
   },
   events: [ModelsChanged],
   rejects: []
 }) {}
+
+const sameMainModel = (a: MainModel | null, b: MainModel | null): boolean =>
+  a === null || b === null
+    ? a === b
+    : a.provider === b.provider && a.model === b.model && a.label === b.label
 
 type PolicyEvent = SubagentScopeChanged | MainScopeChanged | FloorChanged | ModelsChanged
 
@@ -108,7 +113,7 @@ export class Policy extends Domain.Aggregate("Policy", {
           ? []
           : [new FloorChanged({ floorTps: cmd.floorTps })],
     SetModels: (policy, cmd) =>
-      policy.mainModel === cmd.mainModel && policy.advisoryModel === cmd.advisoryModel
+      sameMainModel(policy.mainModel, cmd.mainModel) && policy.advisoryModel === cmd.advisoryModel
         ? []
         : [new ModelsChanged({ mainModel: cmd.mainModel, advisoryModel: cmd.advisoryModel })]
   },

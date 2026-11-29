@@ -3,7 +3,7 @@ import * as Socket from "effect/socket/Socket"
 import { BrowserHost } from "@effect/ui/html"
 import { DevTools } from "@effect/ui-devtools"
 import { Overview } from "../../ui/src/Overview.ts"
-import { fixturePolicy } from "../../domain/src/policy.ts"
+import { fixturePolicy, type MainModel } from "../../domain/src/policy.ts"
 
 /**
  * DevTools are opt-in per browser so ordinary captures stay clean. The DSH
@@ -56,7 +56,7 @@ export const mountEffectPage = (component: unknown, props: unknown, container: H
 export const mountRouter = (
   container: HTMLElement,
   overview: unknown = null,
-  extras: { models?: string[]; policyError?: string | null } = {}
+  extras: { models?: MainModel[]; policyError?: string | null } = {}
 ) =>
   mountEffectPage(
     Overview,

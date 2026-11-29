@@ -17,7 +17,7 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
+import { createRouterRuntime, createToolDefinitions, initialPolicy, resolveMainModel } from "./host.js"
 import { createRoutingController } from "./routing.js"
 import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } from "./route-application.js"
 import { createEngineAdapter } from "./engine-adapter.js"
@@ -39,6 +39,14 @@ export const inject = ["tools", "agents", "llm"]
 
 export function apply(ctx, config = {}) {
   const runtime = createRouterRuntime(config.policy ?? initialPolicy())
+
+  // R-23-01: the config may only carry transport facts. A stale install that
+  // still names a provider/model is ignored (the policy owns the main model)
+  // and logged exactly once, never honoured.
+  const staleModelKeys = ["remoteProvider", "remoteModel", "remoteModels"].filter((key) => config[key] !== undefined)
+  if (staleModelKeys.length > 0 && typeof ctx.logger?.warn === "function") {
+    ctx.logger.warn("router: config names model identity (" + staleModelKeys.join(", ") + "); these keys are ignored because the policy owns the main model")
+  }
   // Durable state lives outside the profile so restarts keep credentials and history.
   const dataDir =
     typeof config.dataDir === "string" && config.dataDir.length > 0
@@ -282,10 +290,7 @@ export function apply(ctx, config = {}) {
     localProvider,
     localSelectionProvider,
     localAvailable: () => dshLocalPresent || (localSelectionProvider === "engine" && engineRegistered),
-    localProviders: config.localProviders,
-    remoteProvider: config.remoteProvider,
-    remoteModel: config.remoteModel,
-    remoteReasoningEffort: config.remoteReasoningEffort
+    localProviders: config.localProviders
   })
   const application = createRouteApplication({
     runtime,
@@ -405,9 +410,9 @@ export function apply(ctx, config = {}) {
   const configuredEndpoint = config.oMLXBaseUrl !== undefined
   const environmentEndpoint =
     process.env.DSH_ROUTER_OMLX_URL !== undefined || process.env.OMLX_BASE_URL !== undefined
-  const configuredRemoteModels =
-    Array.isArray(config.remoteModels) && config.remoteModels.length > 0 ? config.remoteModels : null
-  let remoteModels = configuredRemoteModels ?? []
+  // Remote models come only from runtime discovery. There is no config fallback:
+  // naming a model in config is the Run 23 defect the policy now owns.
+  let remoteModels = []
   // Every known local provider: the routed local provider, the profile's local
   // providers, and the built-in local set (omlx/mtplx/mtplx-inkling/lamq). A
   // provider in this set is never a remote model source.
@@ -420,7 +425,6 @@ export function apply(ctx, config = {}) {
       ...(Array.isArray(config.localProviders) ? config.localProviders : [])
     ].filter((p) => typeof p === "string" && p.length > 0)
   )
-  const pinnedRemoteModel = typeof config.remoteModel === "string" ? config.remoteModel : ""
   const enumerateRemoteModels = async () => {
     try {
       const llm = ctx.llm ?? (typeof ctx.get === "function" ? ctx.get("llm") : undefined)
@@ -445,16 +449,29 @@ export function apply(ctx, config = {}) {
           discovered.push({
             provider: id,
             model: model.id,
-            role: model.id === pinnedRemoteModel ? "main" : "advisory"
+            label: typeof model.name === "string" && model.name.length > 0 ? model.name : model.id,
+            role: model.id === (runtime.get().mainModel?.model ?? null) ? "main" : "advisory"
           })
         }
       }
       if (discovered.length > 0) {
         remoteModels = discovered
         ctx.logger?.info?.("[router] remote models enumerated: " + discovered.map((m) => m.provider + "/" + m.model).join(", "))
+        // R-23-05: migrate a legacy label-only mainModel against the discovery.
+        // An unambiguous match becomes the applicable reference; otherwise the
+        // field reports that it needs a choice and no remote route is applied.
+        const currentPolicy = runtime.get()
+        if (typeof currentPolicy.mainModel === "string") {
+          const resolved = resolveMainModel(currentPolicy.mainModel, discovered)
+          if (resolved.ok && resolved.ref !== null) {
+            runtime.write({ mainModel: resolved.ref }, currentPolicy.rev)
+          } else {
+            ctx.logger?.warn?.("[router] policy mainModel needs a choice (" + resolved.reason + "); no remote route will be applied until one is picked")
+          }
+        }
       }
     } catch {
-      // Enumeration is best-effort; config.remoteModels (if set) remains the fallback.
+      // Enumeration is best-effort; discovery is the only remote model source.
     }
   }
   void enumerateRemoteModels()

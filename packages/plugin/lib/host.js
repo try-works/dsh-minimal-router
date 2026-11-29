@@ -19,12 +19,53 @@ export const initialPolicy = () => ({
   subagentScope: "localAndRemote",
   mainScope: "remoteOnly",
   floorTps: 50,
-  mainModel: "deepseek-v4-pro",
+  mainModel: null,
   advisoryModel: null,
   rev: 1
 })
 
 const validFloor = (n) => Number.isFinite(n) && Number.isInteger(n) && n >= 0 && n <= 100
+
+/**
+ * A mainModel is null (no model chosen) or a complete provider/model/label
+ * reference. A partial object or a legacy bare string is invalid: the host must
+ * not route on a guess.
+ */
+export const validMainModel = (value) =>
+  value === null ||
+  (typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    typeof value.provider === "string" && value.provider.length > 0 &&
+    typeof value.model === "string" && value.model.length > 0 &&
+    typeof value.label === "string" && value.label.length > 0)
+
+const sameMainModel = (a, b) => {
+  if (a === null || b === null) return a === b
+  return a.provider === b.provider && a.model === b.model && a.label === b.label
+}
+
+const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value)
+
+/**
+ * Resolve a stored mainModel against the discovered remote catalogue (R-23-05).
+ * A legacy bare-label string resolves when exactly one discovered model matches
+ * by label or model id; otherwise the field reports that it needs a choice and
+ * the host must not route on a guess.
+ */
+export const resolveMainModel = (mainModel, discovered = []) => {
+  if (mainModel === null || mainModel === undefined) return { ok: false, reason: "unknown", ref: null }
+  if (validMainModel(mainModel)) return { ok: true, ref: { provider: mainModel.provider, model: mainModel.model, label: mainModel.label } }
+  if (typeof mainModel !== "string" || mainModel.length === 0) return { ok: false, reason: "unknown", ref: null }
+  const label = mainModel
+  const list = Array.isArray(discovered) ? discovered : []
+  const matches = list.filter((m) => isRecord(m) && (m.label === label || m.model === label))
+  if (matches.length === 1) {
+    const m = matches[0]
+    return { ok: true, ref: { provider: m.provider, model: m.model, label: typeof m.label === "string" && m.label.length > 0 ? m.label : label } }
+  }
+  return { ok: false, reason: matches.length > 1 ? "ambiguous" : "unknown", ref: null }
+}
 
 /**
  * One in-memory policy + ledger runtime. apply() constructs exactly one per
@@ -67,19 +108,23 @@ export function createRouterRuntime(initial = initialPolicy()) {
     if (source.floorTps !== undefined && !validFloor(source.floorTps)) {
       return { invalid: true, field: "floorTps", value: source.floorTps }
     }
-    if (source.mainModel !== undefined && typeof source.mainModel !== "string") {
+    if (source.mainModel !== undefined && !validMainModel(source.mainModel)) {
       return { invalid: true, field: "mainModel", value: source.mainModel }
     }
     if (source.advisoryModel !== undefined && source.advisoryModel !== null && typeof source.advisoryModel !== "string") {
       return { invalid: true, field: "advisoryModel", value: source.advisoryModel }
     }
-    const changed = PATCH_KEYS.some((key) => source[key] !== undefined && source[key] !== policy[key])
+    const changed = PATCH_KEYS.some((key) => {
+      if (source[key] === undefined) return false
+      if (key === "mainModel") return !sameMainModel(source[key], policy[key])
+      return source[key] !== policy[key]
+    })
     if (!changed) return { policy }
     policy = {
       subagentScope: source.subagentScope ?? policy.subagentScope,
       mainScope: source.mainScope ?? policy.mainScope,
       floorTps: source.floorTps ?? policy.floorTps,
-      mainModel: source.mainModel ?? policy.mainModel,
+      mainModel: source.mainModel === undefined ? policy.mainModel : source.mainModel,
       advisoryModel: source.advisoryModel === undefined ? policy.advisoryModel : source.advisoryModel,
       rev: policy.rev + 1
     }
@@ -152,7 +197,7 @@ export function createToolDefinitions(runtime, options = {}) {
       "by expectedRev (If-Match): if the policy rev no longer equals expectedRev the write is " +
       "rejected and the current policy is returned so the caller can retry. patch may set " +
       "subagentScope (localAndRemote|localOnly|remoteOnly), mainScope (localAndRemote|remoteOnly), " +
-      "floorTps (integer 0..100), mainModel (string), advisoryModel (string|null). Unknown fields are rejected.",
+      "floorTps (integer 0..100), mainModel ({provider, model, label} | null), advisoryModel (string|null). Unknown fields are rejected.",
     parameters: {
       type: "object",
       properties: {
@@ -172,7 +217,15 @@ export function createToolDefinitions(runtime, options = {}) {
             subagentScope: { type: "string", enum: ["localAndRemote", "localOnly", "remoteOnly"] },
             mainScope: { type: "string", enum: ["localAndRemote", "remoteOnly"] },
             floorTps: { type: "integer", minimum: 0, maximum: 100 },
-            mainModel: { type: "string" },
+            mainModel: {
+              type: ["object", "null"],
+              properties: {
+                provider: { type: "string" },
+                model: { type: "string" },
+                label: { type: "string" }
+              },
+              required: ["provider", "model", "label"]
+            },
             advisoryModel: { type: ["string", "null"] }
           }
         }

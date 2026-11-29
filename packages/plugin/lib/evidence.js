@@ -88,16 +88,15 @@ const isoOrNull = (value) => {
   return ms === null ? null : new Date(ms).toISOString()
 }
 
-const DEFAULT_REMOTE_MODELS = [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" }]
-
 const normalizeRemoteModels = (value) => {
-  const list = Array.isArray(value) && value.length > 0 ? value : DEFAULT_REMOTE_MODELS
+  const list = Array.isArray(value) ? value : []
   return list
     .filter((entry) => isRecord(entry) && typeof entry.provider === "string" && typeof entry.model === "string")
     .map((entry) => ({
       provider: entry.provider,
       model: entry.model,
-      role: entry.role === "advisory" ? "advisory" : "main"
+      role: entry.role === "advisory" ? "advisory" : "main",
+      ...(typeof entry.label === "string" && entry.label.length > 0 ? { label: entry.label } : {})
     }))
 }
 
@@ -327,7 +326,7 @@ export function createEvidenceAdapter(options = {}) {
             : snapshot.pressureLevel !== "ok"
               ? "degraded"
               : "ready"
-    const selectedModel = model.policy.mainModel
+    const selectedModel = model.policy.mainModel?.model ?? ""
     return {
       status,
       selectedModel,
@@ -420,7 +419,7 @@ export function createEvidenceAdapter(options = {}) {
         subagentScope: model.policy.subagentScope,
         mainScope: model.policy.mainScope,
         floorTps: model.policy.floorTps,
-        mainModel: model.policy.mainModel,
+        mainModel: model.policy.mainModel?.model ?? "",
         rev: model.policy.rev
       },
       order: [...GATES].map((gate, index) => ({
