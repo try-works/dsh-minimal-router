@@ -140,7 +140,8 @@
       "text": "The strategy is one active mode, switchable without a restart",
       "status": "uncovered",
       "acceptance": [
-        "PolicySchema holds one mode value; a patch sets it; the next spawn uses it",
+        "PolicySchema holds one mode value from off|reference|summarise|headTail; a patch sets it; the next spawn uses it",
+        "off leaves the inherited context untouched and records that it did nothing",
         "the runner honours exactly one strategy per spawn and says which in its ledger row",
         "an invalid mode is a field error"
       ],
@@ -233,8 +234,8 @@
     },
     {
       "id": "DEC-24-04",
-      "decision": "The reduction strategy is a single-valued mode on the policy - reference | summarise | headTail - and only one is active at a time.",
-      "rationale": "Erik, 2026-11-29: all three options are configurable on the Context page, and one must be active. They are alternatives for the same job: reference-only replaces history with pointers, summarise replaces it with a summary, headTail replaces it with its first and last parts. Running two would either double-count the budget or produce a summary of a truncated conversation.",
+      "decision": "The reduction strategy is a single-valued mode on the policy - off | reference | summarise | headTail - with off meaning today's behaviour and only one active at a time.",
+      "rationale": "Erik, 2026-11-29: all three options are configurable on the Context page, and one must be active. They are alternatives for the same job: reference-only replaces history with pointers, summarise replaces it with a summary, headTail replaces it with its first and last parts. Running two would either double-count the budget or produce a summary of a truncated conversation. Erik added off on 2026-11-29: it keeps exactly what happens today, so installing the plugin changes nothing until someone chooses a strategy, and the measurement has a true baseline arm.",
       "alternatives": [
         "allow a priority list of strategies",
         "allow summarise plus a head/tail budget on its output"
@@ -243,8 +244,21 @@
       "decidedAt": "2026-11-29",
       "notes": [
         "head+tail fields (headChars/tailChars) are only meaningful in headTail mode; thresholdChars applies to all three as the trigger",
-        "summarise requires a resolvable remote model (R-24-05); with none it degrades to reference rather than running locally or silently doing nothing"
+        "summarise requires a resolvable remote model (R-24-05); with none it degrades to reference rather than running locally or silently doing nothing",
+        "off is the default and does nothing: no spawn compaction, no summarisation, no trimming - the child inherits what it inherits today",
+        "off also disables the budget fields on the page, because nothing applies them"
       ]
+    },
+    {
+      "id": "DEC-24-05",
+      "decision": "The measurement arms are the modes themselves: A off (today), B reference, C summarise, D headTail, same task and same spawn count.",
+      "rationale": "Erik, 2026-11-29: off exists so the baseline is a real setting rather than a code revert. Comparing modes in one build removes the risk that the comparison measures a different bundle.",
+      "alternatives": [
+        "compare against a previous commit",
+        "measure only reference vs today"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-11-29"
     }
   ],
   "analysis": [
