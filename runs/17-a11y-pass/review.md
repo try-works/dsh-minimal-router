@@ -170,3 +170,84 @@ is closed — the page only subscribes while `editor !== null`).
    tabs semantics) or rewrite the run.json "tests" fields to match what is actually
    tested, and promote the segment `role=button` keyboard-operability note to a
    follow-up.
+
+---
+
+# Re-review (commit `fdbfa72`)
+
+Reviewer: `run17-reviewer` (same reviewer; the lead addressed my two blocking
+findings and requested a re-verdict). I re-checked HEAD myself and re-ran every
+gate.
+
+**Re-verdict: APPROVE** — the two blocking findings are resolved and the record
+is now honest on its headline claims, with three small non-blocking residuals and
+one condition (a third verifier round) before Done.
+
+## Blocking findings — resolution
+
+1. **False focus-return claims — RESOLVED.** `goal` now reads "Escape and
+   outside-click dismissal for the chip editor" (no "focus restored"); the summary
+   ends "Focus return to the opening chip is NOT delivered and is carried as
+   F-17-01"; E-17-02 now records `activeElement === BODY` with zero `focus()`
+   calls and explains the earlier chip-focus observation was a mouse-click
+   artefact. No headline claim of focus return remains.
+2. **Attribution — RESOLVED.** The third stageAudit now reads
+   `auditor: "lead (self-verified, not the verifier)"`, `verdict: "self-verified"`,
+   `commit: 6093a93`, and its repair text says the round-2 PASS was at 413f49e,
+   before that commit. `verification.verdict` is now "verified at 413f49e" and the
+   note states the F-R2-01 fix needs a third verifier round before it reads
+   "verified" at HEAD. Attribution is now correct and honest.
+
+## Non-blocking items — verified
+
+- DEC-17-01 reworded ("started as a measurement and became a fix list once the
+  verifier measured the data states"); the missed-measurement lesson remains in
+  `notes` and the S6 audit. Honest.
+- R-17-02/R-17-03/R-17-04 "tests" fields now describe what actually exists
+  (live measurement / live verification where no unit assertion is possible; the
+  two Overview scene tests named correctly).
+- Engine chips reverted to non-interactive spans: `role=group[aria-label="Engine
+  adapter"]` with `data-current` + visible "current"/"later" text, no
+  `role=button` and no `aria-pressed`. F-17-03 records the revert. Verified in
+  EvidencePages.ts 1444-1455 and the renamed scene test.
+- The duplicate focus rule in EvidencePages.ts is gone (only a comment at line 278
+  points at the shell's grouped rule); RouterPage.ts 163-175 holds the single rule.
+
+## Gates re-run at fdbfa72 (my run)
+
+| gate | result |
+| --- | --- |
+| tsc source / tsc test | exit 0 / exit 0 |
+| full suite | 295 pass / 0 fail |
+| client build | exit 0, wrote 2,314,247 chars / 68,091 lines; git clean → reproducible |
+| run state | valid |
+| paper sync | paper matches run.json (23 nodes) |
+
+## Remaining findings (non-blocking)
+
+1. **Top-level `acceptance` still names focus return.** The run's `acceptance[3]`
+   ("Escape and an outside click dismiss the popover and the settings sheet,
+   restoring focus to the opener") was not swept in the correction. It is partly
+   true (the settings sheet does restore focus) but false for the chip editor
+   popover. Add the same qualifier used in R-17-04's acceptance.
+2. **R-17-02 `implementation` field stale.** It still says "delivered as the
+   recorded measurement (DEC-17-01), asserted where the Scene API allows", which
+   contradicts the reworded DEC-17-01 ("became a fix list") and the corrected tests
+   field ("no unit assertion exists"). It should say the run applied the
+   `min-height` fixes.
+3. **R-17-03 `implementation` field stale.** It still says the segments "expose
+   role=button + aria-pressed instead of aria-current", but the code now reverts
+   that to a non-interactive labelled group with `data-current` + visible text.
+   Update the field to match.
+
+None of these affects the code, the tests or the gates; they are one-line record
+sweeps.
+
+## Condition before Done
+
+The F-R2-01 fix (6093a93) and the fdbfa72 functional changes (segment revert,
+duplicate-rule removal) are lead-verified only. The run.json note correctly flags
+that a third verifier round is needed before "verified" reads at HEAD. **Do not
+move to Done / Erik approval until that round-3 run confirms the fdbfa72 state;**
+the three one-line record fields above can be swept in the same pass.
+

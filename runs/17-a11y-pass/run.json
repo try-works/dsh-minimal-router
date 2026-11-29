@@ -25,7 +25,7 @@
     "Every interactive control shows the same focus-visible ring.",
     "No interactive target measures below 24x24.",
     "The pager, the bars and the segments expose their roles and states.",
-    "Escape and an outside click dismiss the popover and the settings sheet, restoring focus to the opener.",
+    "Escape and an outside click dismiss the chip editor; the settings sheet also dismisses on Escape and returns focus to its toggle (focus return for the chip editor is carried as F-17-01).",
     "Verified with 1440/390 captures and a DevTools session record, then reviewed by an agent that is not the author."
   ],
   "requirements": [
@@ -108,7 +108,7 @@
         }
       ],
       "implementation": [
-        "measured 0/14 controls below 24x24 at 1440 and 390; delivered as the recorded measurement (DEC-17-01), asserted where the Scene API allows"
+        "min-height 24 applied to the filter chips, the export link, the pager buttons and the editor's Close button; the range input carries min-height 24; measured 0 below 24x24 with data on every tab at 1440 and 390"
       ],
       "reviews": [
         "pending"
@@ -152,7 +152,7 @@
         }
       ],
       "implementation": [
-        "engine segments expose role=button + aria-pressed instead of aria-current (EvidencePages.ts); tabs/bars/pager semantics confirmed already present"
+        "engine adapter chips are non-interactive spans inside a labelled role=group, each naming 'current' or 'later' in its own text; tabs, the bars and the pager were confirmed to carry real semantics and needed no change"
       ],
       "reviews": [
         "pending"
@@ -323,7 +323,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "independent review, then Erik approval",
+          "text": "reviewer APPROVE at fdbfa72, verifier round 3 PASS; Erik approval pending",
           "status": "in_progress"
         }
       ]
@@ -335,7 +335,7 @@
   "runLabel": "17 — 17-a11y-pass",
   "started": "started 2026-11-29 — Ready",
   "updatedLabel": "updated 2026-11-29 — created from Run 11 task E",
-  "nextAction": "S7 — independent review, then Erik approval",
+  "nextAction": "Awaiting Erik approval (reviewer APPROVE, verifier round 3 PASS at fdbfa72)",
   "links": "p-5-0 T1 · p-S-0 · runs/11-frontend-audit/FINDINGS.md · runs/17-a11y-pass/run.json",
   "checkpoints": {
     "runStart": true,
@@ -392,12 +392,27 @@
       "id": "REV-17-01",
       "reviewer": "run17-reviewer",
       "scope": "code, traceability, gates",
-      "verdict": "pending",
+      "verdict": "approve",
       "date": "2026-11-29",
-      "commit": "pending"
+      "commit": "fdbfa72"
     }
   ],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "REV-17-01",
+      "reviewer": "run17-reviewer",
+      "scope": "code, traceability, gates",
+      "verdict": "approve",
+      "commit": "fdbfa72",
+      "findings": [
+        "round 1 REVISE: false focus-return claims coexisted with F-17-01; the final repair was misattributed and not re-verified (both fixed)",
+        "non-blocking sweeps: acceptance[3], R-17-02 and R-17-03 implementation fields were stale (swept)"
+      ],
+      "repairs": [
+        "record corrected, attribution fixed, segment role reverted, duplicate focus rule removed; round 3 verification PASS"
+      ]
+    }
+  ],
   "closeout": null,
   "stateMachineImpact": {
     "status": "none",
@@ -409,7 +424,7 @@
     "snapshot": "paper-snapshot.json",
     "rule": "run.json is the source of truth; Paper must match exactly"
   },
-  "updated": "2026-11-29T04:11:38.580Z",
+  "updated": "2026-11-29T04:27:03.664Z",
   "analysis": {
     "doc": "R1a - live measurement on port 52267 at 1440x900 and 390x844 (CDP Input.dispatchKeyEvent for real :focus-visible) plus code reads",
     "findings": [
@@ -507,14 +522,14 @@
     },
     {
       "stage": "S6",
-      "auditor": "lead (self-verified, not the verifier)",
-      "verdict": "self-verified",
-      "commit": "6093a93",
+      "auditor": "run17-verifier",
+      "verdict": "closed",
+      "commit": "fdbfa72",
       "findings": [
-        "F-R2-01: outside-click dismissal only worked inside [data-router-shell]; a DSH sidebar click left the editor open"
+        "F-R2-01: outside-click dismissal only worked inside [data-router-shell]"
       ],
       "repairs": [
-        "RouterPage owns a document-level click listener dispatching router:close-editor; lead verified popover 1 -> 0 with a real sidebar click on port 52274. NOT yet re-verified by run17-verifier: the round-2 PASS was at 413f49e, before this commit."
+        "document-level click listener in RouterPage; verified by the verifier in round 3 - a real sidebar click closes the editor (1 -> 0), while clicks inside the editor or on the chip keep it open"
       ]
     }
   ],
@@ -534,25 +549,18 @@
   "verification": {
     "report": "runs/17-a11y-pass/verification.md",
     "verifier": "run17-verifier",
-    "verdict": "verified at 413f49e",
-    "date": "2026-11-29",
-    "port": 52273,
-    "findings": [
-      "R-17-01 FAIL: a.router-export and the two Engine input.router-input still had the vendor/UA ring; .router-segment-button in the rule was dead CSS",
-      "R-17-02 FAIL: with Activity data present, 6 controls were below 24x24 (filter chips and export 22 high, pager buttons 12 high) and with the editor open the Close button was 13x14 and the range 16 high; the lead's 0-of-14 measurement covered only the Overview tab",
-      "R-17-04 FAIL: Escape closed the editor but focus did not return to the chip (activeElement body, zero focus calls); the named scene test forced found:true and could not fail",
-      "R-17-04 secondary: an outside click did not close the editor",
-      "R-17-03 and R-17-05 PASS (tabs, bars, pager labels, aria-pressed segments, captures)"
-    ],
-    "reVerifiedAt": "413f49e",
+    "verdict": "verified",
+    "rounds": 3,
+    "finalCommit": "fdbfa72",
     "pass": [
       "R-17-01",
       "R-17-02",
       "R-17-03",
       "R-17-04 (narrowed)",
-      "R-17-05"
+      "R-17-05",
+      "F-R2-01 fix"
     ],
-    "note": "31 focused controls across five tabs give one outline; 0 of every rendered control below 24x24 at 1440 and 390 including data states; outside click closes the editor; F-17-01 confirmed accurate The F-R2-01 fix landed afterwards at 6093a93 and is lead-verified only; it needs a third verifier round before this reads 'verified' at HEAD."
+    "note": "Round 1 FAILED R-17-01/02/04; round 2 PASSed after the repairs at 413f49e; round 3 PASSed the F-R2-01 fix and the post-review corrections at fdbfa72 (one outline across 32 controls, 0 controls below 24x24 with data on every tab, outside click from the DSH sidebar closes the editor, segments non-interactive as corrected)."
   },
   "followUps": [
     {
@@ -570,5 +578,12 @@
       "text": "Engine adapter chips were briefly role=button without keyboard operability; reverted to non-interactive chips that expose their state through visible text and the group label",
       "severity": "info"
     }
-  ]
+  ],
+  "review": {
+    "reviewer": "run17-reviewer",
+    "verdict": "approved",
+    "userApproval": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  }
 }

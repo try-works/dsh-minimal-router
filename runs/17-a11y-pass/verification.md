@@ -413,3 +413,139 @@ point was chosen in empty sidebar space (`.kB3qhq_scrollArea`) so no navigation 
 triggered. The instance and browser were mine (52273 / 9341, fresh profile), not
 the lead's 52271.
 
+---
+
+# Round 3 — commit `fdbfa72` (F-R2-01 fix + post-review corrections)
+
+Independent verifier: `run17-verifier` (same verifier, still not the author).
+Verdict: **PASS** — F-R2-01 fix confirmed; R-17-01 no regression; R-17-02 no
+regression; R-17-03 segment semantics as corrected; gates green.
+
+Commit verified: `fdbfa727de5de94c8e89464c97d3c21c31f3ee3d` (HEAD, tree clean). The
+document-level outside-click listener landed in `6093a93`; `fdbfa72` carries the
+record/scope corrections (segment role reverted, one focus rule, honest S6
+attribution). Both are covered by this round.
+
+## Environment (round 3)
+
+| item | value |
+| --- | --- |
+| repo / commit | `/Users/erik/DEV/dsh-local-router` @ `fdbfa72` (HEAD, tree clean) |
+| node | `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
+| DSH instance | **port 52273**, profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/router-r17-verify3`, `OMLX_*` unset |
+| browser | headless Chrome 158.0.8127.89, CDP 9341, fresh profile `/tmp/r17-chrome3` |
+| activity data | 7 rows seeded into `/tmp/router-r17-verify3/ledger/ledger.jsonl` (`r17v3-0`…`r17v3-6`) via the documented startup load; with them Routing renders a current decision and the five escape bars |
+| devtools server | not used this round (no requirement needed it) |
+
+## Gates (round 3)
+
+| gate | result |
+| --- | --- |
+| tsc source | `tsc-source-exit=0` |
+| tsc test | `tsc-test-exit=0` |
+| full suite | `tests 295 / pass 295 / fail 0` |
+| client build | `wrote …/index.js 2314247 chars, 68091 lines`; `git status --porcelain` empty afterwards → committed bundle current/reproducible |
+| run state | `valid` (S6 done, S7 in_progress) |
+| paper sync | `paper matches run.json (23 nodes)` |
+| scene files | `22/22` (`Overview.scene.test.ts` + `EvidencePages.scene.test.ts`) |
+
+## F-R2-01 — outside click from the DSH chrome: **PASS**
+
+Real CDP mouse events, editor opened by a click on the tps chip:
+
+| click | point / element | editor before → after |
+| --- | --- | --- |
+| **DSH sidebar** (the round-2 failure) | 150,760 on `.kB3qhq_scrollArea`, outside `[data-router-shell]`, not editor/chip | popover **1 → 0** |
+| inside the editor | range input, `[data-router-editor]` | 1 → 1 (correctly stays open) |
+| the chip itself | `.router-chip` | 1 → 1 (correctly stays open) |
+| router page background | `div` inside `[data-router-shell]` | 1 → 0 |
+| Escape | — | 1 → 0 |
+| a tab while open | Models tab | editor closes **and** the tab switches (Models selected) |
+| settings sheet | gear → Escape | opens; Escape closes, focus on `Router settings` — no regression |
+
+The new listener is a document `click` (added/removed with the page's `useEffect`)
+that dispatches `router:close-editor` unless the target is inside
+`[data-router-editor]` or is a `.router-chip`; the page subscribes with
+`onCustomEvent` only while the editor is open. No interference observed: opening
+by chip, clicking the chip again, the range, the page background, tabs and the
+settings sheet all behave as above.
+
+## R-17-01 — focus language regression: **PASS (no regression)**
+
+Real Tab presses across all five tabs; **32 focused shell controls**, one distinct
+outline set: `solid 2px rgb(17, 17, 17)` with `outline-offset: 2px`.
+The controls that previously relied on the deleted `EvidencePages.ts` rule all
+still show it: `.router-button` (Retry / Test connection / Save), `.router-chip`
+(filters), `.router-model-button`, `.router-pager-button`, `.router-export`,
+`.router-input`, plus the shell tabs/actions, UI SDK select triggers and the
+editor's Close/range/Save/Cancel.
+
+Source check: exactly one `outline:` declaration remains in the shipped page CSS
+(`RouterPage.ts:176`, the grouped `[data-router-shell] …:focus-visible` rule);
+`EvidencePages.ts:278` is now a comment pointing at it. No `.router-filter`
+elements exist in the UI, and `.router-segment-button` remains dead CSS that is no
+longer part of the focus rule — both unchanged from round 2.
+
+Scope note: with the page-local rule gone, any page mounted *outside*
+`[data-router-shell]` would fall back to the UA ring. Every live mount is inside
+the shell, so R-17-01 (scoped to the shell) holds; worth remembering if a settings
+slot ever renders these pages.
+
+## R-17-02 — target sizes regression: **PASS (no regression)**
+
+| state | width | rendered controls | below 24×24 |
+| --- | --- | --- | --- |
+| Overview | 1440 | 11 | 0 |
+| Models | 1440 | 11 | 0 |
+| Routing (with a current decision) | 1440 | 7 | 0 |
+| Activity (7 rows) | 1440 | 18 | 0 |
+| Engine | 1440 | 11 | 0 |
+| Activity (7 rows) | 390 | 18 | 0 |
+
+Editor open: Close **24×24**, range **254×24**, Save 49.2×28, Cancel 60.8×28 — the
+same at 1440 and 390, 0 below. Filter chips still 24 tall. At 390
+`document.documentElement.scrollWidth === innerWidth === 390` with the shell at
+390.
+
+## R-17-03 — segment semantics (as corrected): **PASS**
+
+`div[role=group][aria-label="Engine adapter"]` holds three `span.router-segment-chip`:
+
+| chip | role | aria-pressed | data-current | data-future | tabIndex | text |
+| --- | --- | --- | --- | --- | --- | --- |
+| oMLX | none | none | true | — | -1 | "oMLX · current" |
+| mtplx | none | none | false | true | -1 | "mtplx · later" |
+| mlx-serve | none | none | false | true | -1 | "mlx-serve · later" |
+
+Zero elements with `role=button` / `[aria-pressed]` inside the group; no
+`aria-current` on the adapter row (the only `aria-current` in the shell is the
+pager's `page`). R-17-03's "segments expose their selected state" is met by the
+visible "current"/"later" text inside a labelled group, which is the appropriate
+form for non-interactive chips — the round-1 defect (role=button on
+non-focusable spans) is gone and is recorded as F-17-03 (info).
+
+The rest of R-17-03 is unchanged: 5 `[role=tab][aria-selected]` + a
+`[role=tabpanel]` with `aria-labelledby`; five real
+`<progress aria-label="{Scope|Residency|Headroom|Floor|Fallback} escapes">` with
+values (1/2, 1/2, 2/2, 2/2, 1/2); two real `<meter>` ("Local headroom",
+"Concurrency ceiling"); `nav[aria-label="Activity pagination"]` with
+`aria-current="page"` ("Page 1 of 2"). The renamed scene test
+(`scene: the engine adapter row names its current entry and is a labelled group`)
+asserts `data-current="true"`, the "current" text and `role=group`, and passes.
+
+## Record note for the lead
+
+`run.json` still carries the pointer that the F-R2-01 fix "needs a third verifier
+round before this reads 'verified' at HEAD", and the S6 audit row says
+"lead (self-verified, not the verifier)". Both were accurate at commit time; this
+round supplies the missing verification, so `verification.verdict`/`note` and the
+S6 audit row can now name round 3. Nothing else in the record contradicts what I
+measured.
+
+## Round-3 limitation
+
+A transient client route reset was observed once while opening the page (the DSH
+session view replaced the Router page with no click of mine); I reopened it and
+every test above ran on the live Router page. It did not reproduce in the rest of
+the round.
+
