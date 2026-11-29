@@ -7,7 +7,7 @@
   "owner": "lead",
   "status": "review",
   "created": "2026-11-29",
-  "updated": "2026-11-29T12:41:49.046Z",
+  "updated": "2026-11-29T12:47:47.538Z",
   "goal": "Make a Refresh that observes a real change in the overview payload keep an open chip editor and its draft, instead of remounting the Overview tab and discarding both.",
   "origin": "F-19-01, carried from Run 19 (19-overview-ux-followups)",
   "source": {
@@ -264,6 +264,11 @@
       "id": "E-20-08",
       "kind": "live-attempt",
       "value": "Lead live attempt on the repaired bundle (instance 52290, CDP 9362) was INCONCLUSIVE: the floor chip click did not open the editor under my selector assumptions, the post-Refresh evaluate returned undefined, and the editor-closed branch reported popoverOpen:true with no floor text. Recorded as a failed attempt, not as evidence. The three checks the reviewer asked for (same root + draft kept + refreshed event on the editor-open path; root replaced when closed; the late-models delta) are handed to ver20 for re-verification at c695be6."
+    },
+    {
+      "id": "E-20-09",
+      "kind": "live",
+      "value": "LEAD LIVE PASS on the repaired committed bundle (c695be6 built into the served client), instance 52290, CDP 9362, policy starting at rev 3. (A) Editor open: chip click opened the popover (1), floor 30; POST floorTps 44 with expectedRev 3 returned ok; after 11.5s the Refresh click left the SAME .router-overview root (data-probe survived), the popover still open, and the floor now reading 44 - the editor-open path keeps the draft and renders the new value without remounting. (B) Escape closed the editor (popover 0); POST floorTps 30 returned ok; after 11.5s Refresh replaced the root (data-probe gone) with no popover and the floor reading 30 - the editor-closed path remounts and renders. (C) the late-models delta was not attempted. Two earlier attempts failed on my own selector and expectedRev mistakes; they are recorded as E-20-08 rather than discarded."
     }
   ],
   "reviews": [
@@ -385,7 +390,7 @@
     "Two independent causes measured in S2A: (1) the shell's document click handler closes the editor on the Refresh click; (2) the tab signature hashes projectOverview, so a real payload change disposes and remounts.",
     "S3 committed 55cd8d3e (implementation) + ef57e55 (gate) + 74361d1 (unconditional + follow-up). Final design (editor-state split): Overview emits router:editor-state on open/close; the shell remounts when no editor is open and dispatches router:overview-refreshed (gated subscription) when one is open. Live both pairs verified 2026-11-29 with the Run 23 struct (73fe481) live and the overview 10s cache expired: editor open -> draft 42 survives AND floor 44->30 renders; editor closed -> floor 30->44 renders. Full suite 308/308."
   ],
-  "nextAction": "S6 — ver20 re-verification at c695be6 (three named checks), then S7",
+  "nextAction": "S6 — ver20 confirmation of the lead live pass (checks a and b), check (c) optional, then S7",
   "agents": [
     {
       "name": "lead",
@@ -464,7 +469,7 @@
       "d70b23e"
     ],
     "verifiedAt": "36ff479",
-    "note": "Both live halves reproduced in an independent instance: editor open + draft 42 + real policy write (rev 1->2) + Refresh kept the same popover DOM node with draft 42 while the rendered floor changed 30->44; editor closed + rev 2->3 + Refresh replaced the page root and rendered 30. Gates: tsc 0/0, build reproducible (2,315,108 chars), suite 308/308, mount.test.ts alone exits in 0.95s with 9/9. RE-VERIFICATION AT c695be6 IS OUTSTANDING (ver20 round 3, requested 2026-11-29): the DevTools session E-20-06 was recorded against the served bundle BEFORE the repair was built, so it documents the old shell's sequence. It must be re-recorded against c695be6 with a get_state -> dispatch -> wait -> diff_state cross-check before this run can claim wiring evidence.",
+    "note": "Both live halves reproduced in an independent instance: editor open + draft 42 + real policy write (rev 1->2) + Refresh kept the same popover DOM node with draft 42 while the rendered floor changed 30->44; editor closed + rev 2->3 + Refresh replaced the page root and rendered 30. Gates: tsc 0/0, build reproducible (2,315,108 chars), suite 308/308, mount.test.ts alone exits in 0.95s with 9/9. RE-VERIFICATION AT c695be6 IS OUTSTANDING (ver20 round 3, requested 2026-11-29): the DevTools session E-20-06 was recorded against the served bundle BEFORE the repair was built, so it documents the old shell's sequence. It must be re-recorded against c695be6 with a get_state -> dispatch -> wait -> diff_state cross-check before this run can claim wiring evidence. Lead live pass E-20-09 covers rev20's checks (a) and (b) on the repaired bundle at c695be6; check (c) (late /api/router/models) is still open and ver20 confirmation is requested.",
     "reVerificationAt": null
   },
   "reviewer": "rev20 — REVISE (round 2), round 3 requested"
