@@ -289,32 +289,32 @@
       ]
     },
     "S4": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S4-1",
-          "text": "Evidence: live focus/Escape/segment checks + captures",
-          "status": "in_progress"
+          "text": "Live evidence at 1440/390 + captures",
+          "status": "done"
         }
       ]
     },
     "S5": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S5-1",
-          "text": "Summary/decisions",
-          "status": "pending"
+          "text": "Summary and decisions recorded",
+          "status": "done"
         }
       ]
     },
     "S6": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S6-1",
-          "text": "Verification",
-          "status": "pending"
+          "text": "Independent verification by run17-verifier",
+          "status": "in_progress"
         }
       ]
     },
@@ -335,7 +335,7 @@
   "runLabel": "17 — 17-a11y-pass",
   "started": "started 2026-11-29 — Ready",
   "updatedLabel": "updated 2026-11-29 — created from Run 11 task E",
-  "nextAction": "S4 — live evidence at 1440/390 and a DevTools record",
+  "nextAction": "S6 — independent verification",
   "links": "p-5-0 T1 · p-S-0 · runs/11-frontend-audit/FINDINGS.md · runs/17-a11y-pass/run.json",
   "checkpoints": {
     "runStart": true,
@@ -345,7 +345,38 @@
     "closeout": false
   },
   "agentsReconciled": false,
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-17-01",
+      "kind": "live",
+      "value": "Focus language (1440, port 52268): seven tabbed controls - Overview tab, Refresh, gear, subagent-scope select, main-scope select, the tps chip and the main-model chip - all report outline solid 2px rgb(17,17,17). Before the fix they split into three rings (ink, rgb(122,170,255) vendor, auto blue)."
+    },
+    {
+      "id": "E-17-02",
+      "kind": "live",
+      "value": "Escape dismissal + focus return: a real click on the tps chip opens the editor (popover 1) with focus on button[aria-label=Edit floorTps]; Escape closes it (popover 0) and focus is back on that same chip."
+    },
+    {
+      "id": "E-17-03",
+      "kind": "live",
+      "value": "Targets: 14 controls inside [data-router-shell] at 1440 and 14 at 390, zero below 24x24, no horizontal overflow at 390 (scrollWidth 390 = innerWidth)."
+    },
+    {
+      "id": "E-17-04",
+      "kind": "test",
+      "value": "Scene tests added: 'Escape closes the open editor', 'closing the editor returns focus to the chip that opened it' (Overview.scene.test.ts) and 'the current engine adapter exposes a pressed state' (EvidencePages.scene.test.ts). Suite 295/295."
+    },
+    {
+      "id": "E-17-05",
+      "kind": "gate",
+      "value": "tsc source 0, tsc test 0, build-client ok (2,312,522 chars), suite 295/295, run-state valid, paper-sync 23 nodes."
+    },
+    {
+      "id": "E-17-06",
+      "kind": "capture",
+      "value": "docs/assets/runs/17-a11y-pass/focus/focus-1440.png and focus-390.png (chip focused, ring visible)."
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
   "closeout": null,
@@ -435,6 +466,19 @@
       "repairs": [
         "lead implemented R-17-01, R-17-03, R-17-04 and the tests directly"
       ]
+    }
+  ],
+  "summary": "Run 11 task E closed with measurements first: the focus language is now one rule covering the shell controls, the UI SDK parts and the editor (three rings before); Escape closes the chip editor and returns focus to it (previously it stayed open and focus went to a tab); the engine adapter row exposes aria-pressed instead of aria-current; targets measured 24x24 minimum at both widths and the tabs/bars/pager semantics confirmed already present, so those two items are delivered as recorded measurements and tests rather than invented fixes.",
+  "captures": [
+    {
+      "id": "C-17-01",
+      "path": "docs/assets/runs/17-a11y-pass/focus/focus-1440.png",
+      "what": "chip focus ring at 1440"
+    },
+    {
+      "id": "C-17-02",
+      "path": "docs/assets/runs/17-a11y-pass/focus/focus-390.png",
+      "what": "chip focus ring at 390"
     }
   ]
 }
