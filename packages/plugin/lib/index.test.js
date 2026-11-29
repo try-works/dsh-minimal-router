@@ -232,7 +232,8 @@ test("host plugin: stale config model identity is ignored with one warning", () 
   applyPlugin(ctx, {
     remoteProvider: "deepseek-official",
     remoteModel: "deepseek-v4-pro",
-    remoteModels: [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" }]
+    remoteModels: [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" }],
+    remoteReasoningEffort: "high"
   })
   const stale = warnings.filter((w) => /policy owns the main model/.test(w))
   assert.equal(stale.length, 1)

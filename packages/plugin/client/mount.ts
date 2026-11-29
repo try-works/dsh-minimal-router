@@ -3,7 +3,7 @@ import * as Socket from "effect/socket/Socket"
 import { BrowserHost } from "@effect/ui/html"
 import { DevTools } from "@effect/ui-devtools"
 import { Overview } from "../../ui/src/Overview.ts"
-import { fixturePolicy, type MainModel } from "../../domain/src/policy.ts"
+import { type MainModel, type Policy } from "../../domain/src/policy.ts"
 
 /**
  * DevTools are opt-in per browser so ordinary captures stay clean. The DSH
@@ -53,6 +53,18 @@ export const mountEffectPage = (component: unknown, props: unknown, container: H
   }
 }
 
+// A model-agnostic loading placeholder: the client bundle must not name a
+// provider or model (DEC-23-01). The Overview renders "no model selected" for a
+// null mainModel until the real policy arrives from the host.
+const noModelPolicy: Policy = {
+  subagentScope: "localAndRemote",
+  mainScope: "remoteOnly",
+  floorTps: 50,
+  mainModel: null,
+  advisoryModel: null,
+  rev: 1
+}
+
 export const mountRouter = (
   container: HTMLElement,
   overview: unknown = null,
@@ -61,7 +73,7 @@ export const mountRouter = (
   mountEffectPage(
     Overview,
     {
-      initialPolicy: (overview as Record<string, unknown> | null)?.policy ?? fixturePolicy,
+      initialPolicy: (overview as Record<string, unknown> | null)?.policy ?? noModelPolicy,
       overview: overview ?? null,
       models: extras.models ?? [],
       policyError: extras.policyError ?? null

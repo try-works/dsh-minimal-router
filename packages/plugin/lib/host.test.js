@@ -65,9 +65,17 @@ test("host policy: invalid floor rejected without changing rev", () => {
 
 test("host policy: invalid scope/model fields rejected without changing rev", () => {
   const rt = createRouterRuntime()
-  for (const patch of [{ subagentScope: "bogus" }, { mainScope: "nope" }, { advisoryModel: 42 }]) {
+  for (const patch of [
+    { subagentScope: "bogus" },
+    { mainScope: "nope" },
+    { advisoryModel: 42 },
+    { mainModel: "deepseek-flash" },
+    { mainModel: { provider: "deepseek-official", model: "deepseek-flash" } },
+    { mainModel: { provider: "deepseek-official", model: "deepseek-flash", label: "" } },
+    { mainModel: { provider: "", model: "", label: "" } }
+  ]) {
     const res = rt.write(patch, 1)
-    assert.equal(res.invalid, true)
+    assert.equal(res.invalid, true, "expected invalid field: " + JSON.stringify(patch))
   }
   assert.equal(rt.get().rev, 1)
   assert.equal(rt.get().subagentScope, "localAndRemote")

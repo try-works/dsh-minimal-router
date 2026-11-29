@@ -49,7 +49,11 @@ test("policy api: invalid scope/model fields are rejected without changing rev",
   const invalid = [
     { subagentScope: "bogus" },
     { mainScope: "nope" },
-    { advisoryModel: 42 }
+    { advisoryModel: 42 },
+    { mainModel: "deepseek-flash" },
+    { mainModel: { provider: "deepseek-official", model: "deepseek-flash" } },
+    { mainModel: { provider: "deepseek-official", model: "deepseek-flash", label: "" } },
+    { mainModel: { provider: "", model: "", label: "" } }
   ] as unknown as Array<Record<string, unknown>>
   for (const patch of invalid) {
     const error = await Effect.runPromise(Effect.flip(api.write(patch as never, 1)))

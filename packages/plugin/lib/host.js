@@ -48,10 +48,15 @@ const sameMainModel = (a, b) => {
 const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value)
 
 /**
- * Resolve a stored mainModel against the discovered remote catalogue (R-23-05).
+ * Resolve a stored mainModel against the discovered remote catalogue.
  * A legacy bare-label string resolves when exactly one discovered model matches
  * by label or model id; otherwise the field reports that it needs a choice and
  * the host must not route on a guess.
+ *
+ * NOT WIRED in the shipped plugin (R-23-05 retired): the plugin has no persisted
+ * policy store and the config seed is dropped, so a legacy value never reaches
+ * this helper at boot. It remains as the tested, documented migration contract
+ * for a future persisted store.
  */
 export const resolveMainModel = (mainModel, discovered = []) => {
   if (mainModel === null || mainModel === undefined) return { ok: false, reason: "unknown", ref: null }
@@ -83,16 +88,12 @@ export function createRouterRuntime(initial = initialPolicy()) {
     ...source,
     rev: Number.isInteger(source.rev) ? source.rev : seed.rev
   }
-  // A legacy bare-string mainModel is normalised to null at the boundary so no
-  // serialisation path ever emits a non-applicable string. The original label is
-  // preserved for the boot migration (resolveMainModel against discovery).
-  let legacyMainModel = null
-  if (typeof policy.mainModel === "string" && policy.mainModel.length > 0) {
-    legacyMainModel = policy.mainModel
-    policy.mainModel = null
-  } else if (!validMainModel(policy.mainModel)) {
-    policy.mainModel = null
-  }
+  // A non-applicable mainModel (a legacy bare string, a partial reference, or any
+  // malformed value) is normalised to null at the boundary so no serialisation
+  // path ever emits a non-applicable string. There is no legacy migration wiring:
+  // the plugin has no persisted policy store and the config seed is dropped
+  // (index.js), so a legacy value never reaches this boundary in the shipped host.
+  if (!validMainModel(policy.mainModel)) policy.mainModel = null
   let rows = []
   // Routing is opt-in: it never selects a model until the user enables it.
   let enabled = true
@@ -183,7 +184,7 @@ export function createRouterRuntime(initial = initialPolicy()) {
 
   const list = () => ({ rows: rows.slice() })
 
-  return { get, write, record, list, isEnabled, setEnabled, legacyMainModel: () => legacyMainModel }
+  return { get, write, record, list, isEnabled, setEnabled }
 }
 
 const renderJson = (_args, value) => [{ type: "text", text: JSON.stringify(value, null, 2) }]

@@ -278,7 +278,8 @@ and `runs/23-policy-owns-model/run.json`. `route-application.js`, `routing.js`,
     tsc -p tsconfig.json         exit 0
     tsc -p tsconfig.test.json    exit 0
     node scripts/build-client.mjs exit 0 (rewrote client/index.js; git status unchanged — committed bundle matches source)
-    node --experimental-strip-types --test <31 files>   310 tests, 310 pass, exit 0
+    node --experimental-strip-types --test <31 files>   313 tests, 313 pass, exit 0
+    (310 at re-verification + 3 concurrent Paper-mirror paper-sync tests for runs 20/21/23)
     node scripts/run-state.mjs runs/23-policy-owns-model/run.json   exit 0, "valid"
 
 Run-state is now genuinely filled, not a green empty file: status `in_progress`,
@@ -378,7 +379,7 @@ working provider. The evidence is the unchanged code plus the pre-repair real ro
 sentence reads "no model selected" in the danger colour; the normal case still
 shows the label; `config.policy.mainModel` is dropped before runtime creation and
 the stale-key warning is issued once; the record is honest about the scripted
-proof and cites the real routed row; gates are 310/310 with a genuinely filled
+proof and cites the real routed row; gates are 313/313 with a genuinely filled
 run state. R-23-05 stays partial honestly.
 
 ### 12.7 Findings (repair round)

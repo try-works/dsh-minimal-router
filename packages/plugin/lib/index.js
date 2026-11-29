@@ -17,7 +17,7 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { createRouterRuntime, createToolDefinitions, initialPolicy, resolveMainModel } from "./host.js"
+import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
 import { createRoutingController } from "./routing.js"
 import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } from "./route-application.js"
 import { createEngineAdapter } from "./engine-adapter.js"
@@ -52,7 +52,7 @@ export function apply(ctx, config = {}) {
   // R-23-01: the config may only carry transport facts. A stale install that
   // still names a provider/model is ignored (the policy owns the main model)
   // and logged exactly once, never honoured.
-  const staleModelKeys = ["remoteProvider", "remoteModel", "remoteModels"].filter((key) => config[key] !== undefined)
+  const staleModelKeys = ["remoteProvider", "remoteModel", "remoteModels", "remoteReasoningEffort"].filter((key) => config[key] !== undefined)
   if (config.policy !== null && typeof config.policy === "object" && !Array.isArray(config.policy) && config.policy.mainModel !== undefined) {
     staleModelKeys.push("policy.mainModel")
   }
@@ -469,19 +469,6 @@ export function apply(ctx, config = {}) {
       if (discovered.length > 0) {
         remoteModels = discovered
         ctx.logger?.info?.("[router] remote models enumerated: " + discovered.map((m) => m.provider + "/" + m.model).join(", "))
-        // R-23-05: migrate a legacy label-only mainModel against the discovery.
-        // An unambiguous match becomes the applicable reference; otherwise the
-        // field reports that it needs a choice and no remote route is applied.
-        const currentPolicy = runtime.get()
-        const legacy = typeof runtime.legacyMainModel === "function" ? runtime.legacyMainModel() : null
-        if (legacy !== null) {
-          const resolved = resolveMainModel(legacy, discovered)
-          if (resolved.ok && resolved.ref !== null) {
-            runtime.write({ mainModel: resolved.ref }, currentPolicy.rev)
-          } else {
-            ctx.logger?.warn?.("[router] policy mainModel needs a choice (" + resolved.reason + "); no remote route will be applied until one is picked")
-          }
-        }
       }
     } catch {
       // Enumeration is best-effort; discovery is the only remote model source.

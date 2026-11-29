@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T11:31:23.357Z",
+  "updated": "2026-11-29T11:45:00.000Z",
   "goal": "Make the policy the single source of truth for the main model. The plugin config stops naming providers or models (it cannot know what the user has access to), the policy stores an applicable provider/model reference, the picker resolves a discovered model into it, and the remote decision applies exactly that reference with no override.",
   "sourceFollowUps": [
     "T-028",
@@ -52,7 +52,8 @@
         "packages/plugin/lib/host.js — initialPolicy().mainModel is null (no model identity)"
       ],
       "tests": [
-        "packages/plugin/lib/index.test.js — 'stale config model identity is ignored with one warning'"
+        "packages/plugin/lib/index.test.js — 'stale config model identity is ignored with one warning' (now includes remoteReasoningEffort)",
+        "packages/plugin/lib/index.test.js — 'config.policy.mainModel is dropped, not seeded'"
       ],
       "reviews": [
         "ver23 pass at c475a7a"
@@ -73,7 +74,8 @@
       "tests": [
         "packages/ui/src/Overview.scene.test.ts — 'a null mainModel renders the no model selected fallback'",
         "packages/domain/src/routing.test.ts — remote decisions use mainModel",
-        "packages/plugin/host/policy-api.test.ts — invalid mainModel field rejected"
+        "packages/plugin/host/policy-api.test.ts — 'invalid scope/model fields are rejected' now includes invalid mainModel (string, label-less, empty-label)",
+        "packages/plugin/lib/host.test.js — 'invalid scope/model fields rejected' now includes invalid mainModel (string, label-less, empty-label)"
       ],
       "reviews": [
         "ver23 pass at c475a7a"
@@ -124,15 +126,15 @@
         "boot resolves an unambiguous label; ambiguous or unknown values surface a field error and no remote route is applied on a guess"
       ],
       "implementation": [
-        "packages/plugin/lib/host.js — resolveMainModel resolves a legacy label against discovery; createRouterRuntime normalises a bare-string mainModel to null and preserves it for migration",
-        "packages/plugin/lib/index.js — migration runs on discovery; an unresolved label surfaces as the null 'no model selected' sentence state"
+        "packages/plugin/lib/host.js — resolveMainModel (pure, unit-tested) documents the migration contract; createRouterRuntime normalises a non-applicable mainModel to null at the boundary",
+        "RETIRED: the migration wiring is not shipped — the plugin has no persisted policy store and the config seed is dropped (b72b86f), so a legacy label never reaches a reachable input; the fail-closed null path (no route) is delivered by R-23-02"
       ],
       "tests": [
-        "packages/plugin/lib/host.test.js — resolveMainModel unique/ambiguous/unknown cases"
+        "packages/plugin/lib/host.test.js — resolveMainModel unique/ambiguous/unknown cases (pure helper, not wired)"
       ],
       "reviews": [
-        "ver23 PARTIAL (unambiguous resolves; unknown stays null) — null now surfaces 'no model selected'",
-        "ver23 re-verification pass at c475a7a"
+        "rev23 finding 1: migration unreachable (no input path) — retired the wiring, kept the tested helper, corrected F-23-02",
+        "ver23 PARTIAL (fail-closed null holds; migration retired)"
       ]
     }
   ],
@@ -311,7 +313,7 @@
     },
     {
       "id": "F-23-02",
-      "text": "Boot migration depends on the enumeration poll (with poll:false a legacy label never resolves) and its 'needs a choice' warning is invisible in the host log; the user sees the same blank field instead.",
+      "text": "R-23-05 migration has no reachable input: the plugin has no persisted policy store and the config seed is dropped (b72b86f), so legacyMainModel is always null in a real boot; the migration wiring was retired. The unresolved case surfaces as the null 'no model selected' sentence state.",
       "severity": "low"
     },
     {
@@ -333,7 +335,7 @@
   "notes": [
     "Scaffolded 2026-11-29 after Erik chose option A. Audit and fix runs 20/21/22 are in flight; this run touches the same small file set as run 20 (tab/Overview wiring) only where props change, so coordinate before touching packages/ui/src/Overview.ts."
   ],
-  "nextAction": "S3 repair — R-23-05 coverage, invalid-mainModel tests, de-model the client placeholder, stale-key guard, counts",
+  "nextAction": "S7 — reviewer independent of ver23, Paper mirroring, then Erik's approval",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Y-0",
     "card": "TBV-0"
@@ -368,7 +370,7 @@
     "commit": "6d00498",
     "verifiedAt": "36ff479",
     "failedRequirement": "R-23-02",
-    "note": "Four of five requirements verified: the config pin is gone and a stale --patch carrying all three keys is still ignored; a policy write round-trips as {provider, model, label} and bad references are 400 field errors; the mapper no longer reads session or config model and a real headless host forced a session from deepseek-v4-pro to deepseek-flash with a real ledger row; the legacy label migrates while an unknown label stays null. It FAILED on the null case: with mainModel null the sentence renders a blank pill instead of 'no model selected' (Overview.ts:814-843 discards the domain fallback at policy.ts:97). Re-verification at b72b86f PASSED all four items: the null case now reads 'Main model is [no model selected]' with danger-coloured chip (rgb(180,35,24)) confirmed by capture and DOM; the normal case shows the label; the config seed is stripped before runtime creation (a live boot with all three stale keys ran mainModel null, one warning, zero without them); the record labels the scripted proof as scripted and cites the real routed row; gates 310/310, run-state valid with real counts.",
+    "note": "Four of five requirements verified: the config pin is gone and a stale --patch carrying all three keys is still ignored; a policy write round-trips as {provider, model, label} and bad references are 400 field errors; the mapper no longer reads session or config model and a real headless host forced a session from deepseek-v4-pro to deepseek-flash with a real ledger row; the legacy-label migration was later retired (no persisted store / dropped config seed), leaving the fail-closed null path. It FAILED on the null case: with mainModel null the sentence renders a blank pill instead of 'no model selected' (Overview.ts:814-843 discards the domain fallback at policy.ts:97). Re-verification at b72b86f PASSED all four items: the null case now reads 'Main model is [no model selected]' with danger-coloured chip (rgb(180,35,24)) confirmed by capture and DOM; the normal case shows the label; the config seed is stripped before runtime creation (a live boot with all three stale keys ran mainModel null, one warning, zero without them); the record labels the scripted proof as scripted and cites the real routed row; gates 313/313, run-state valid with real counts.",
     "reVerifiedAt": "b72b86f",
     "reVerificationCommit": "c475a7a"
   }
