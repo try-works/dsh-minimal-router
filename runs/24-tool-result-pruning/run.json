@@ -348,7 +348,9 @@
     "Tool schemas are the part of the head that cannot simply be indexed: the function-calling protocol requires the schema to be present to invoke the tool, so an 'index of tools' implies a gateway tool that resolves a name to a schema and calls it. That is a different trade (latency and validation) from the skills case, where the loader already exists.",
     "Skills are the easy half: the catalogue is name plus description and skill(name) returns the body, so the reduction is trimming the catalogue to collections and loading members on demand.",
     "Measured 2026-11-29 15:33-15:38: three long-lived sessions with prompts of 125,751 / 129,961 / 140,559 tokens reused 119,956 / 122,880 / 139,264 of their prefixes and re-prefilled only 5,795 / 7,081 / 3,111 suffix tokens. Prefix reuse is therefore working at 96-99% for a session that keeps its history; the minutes-long prefill is the FIRST request of a spawn, when nothing is stored yet. This sharpens R-24-04: the number to measure is first-token latency on a spawn's first request, not the steady-state turn cost.",
-    "The real cost of these sessions is residency, not per-turn prefill: 120-140k tokens of KV held at once (oMLX dequantised 15 TurboQuant layers and added ~5-6GB per prompt), so three of them coexist at ~15-18GB. Compaction's value is less about any single turn and more about how much a child holds."
+    "The real cost of these sessions is residency, not per-turn prefill: 120-140k tokens of KV held at once (oMLX dequantised 15 TurboQuant layers and added ~5-6GB per prompt), so three of them coexist at ~15-18GB. Compaction's value is less about any single turn and more about how much a child holds.",
+    "Corrected reading of the 2026-11-29 15:33-15:38 window: the prefix was NOT re-prefilled (suffixes 3,111 / 7,081 / 5,795 tokens, restored in 0.59-0.76s including TurboQuant dequantisation). The minutes are elsewhere: (a) decode throughput collapsed to 6.4-7.7 tok/s on turns that took 119-474s for 758-3,628 tokens while four sessions with 120-140k KV were resident, against ~257 tok/s observed when fewer run; (b) per-turn cache bookkeeping - restore, dequant (+5-8GB per prompt), 'Reserved prefill capacity' taking 4-7s, and TurboQuant re-conversion.",
+    "The dominant cost is therefore residency and concurrency, not re-prefill: 120-140k tokens of KV per session on one GPU is memory-bandwidth bound, so four concurrent local subagents divide a throughput that is already small. Compaction still helps (smaller residency), but it is not sufficient on its own: serialising local spawns may buy more than shrinking them."
   ],
   "evidence": [],
   "reviews": [],
@@ -356,7 +358,7 @@
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — spike R-24-09 (can a plugin filter tools and invoke undeclared ones), then R-24-07 head decomposition; the gateway is designed but not buildable until both answer",
+  "nextAction": "S2A — spike R-24-09 and decompose the head; ALSO measure decode tok/s against concurrent local spawn count, because contention looks like the larger factor",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"
