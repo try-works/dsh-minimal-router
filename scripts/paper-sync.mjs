@@ -37,6 +37,16 @@ export const RENDER = {
   }
 }
 
+// --- composed renderer: node text that is exactly a list of run.json values ---
+// map entry: { node: "X", kind: "composed", from: ["requirements.0.text", ...], sep?: "\n" }
+// This exists because the stage-card blocks on a run page are aggregates of run.json
+// fields; without it they cannot be mapped, which is how a page can sit at Review with
+// template placeholders while paper-sync reports "matches".
+RENDER.composed = (doc, entry) => {
+  const sep = typeof entry.sep === "string" ? entry.sep : "\n"
+  return [].concat(entry.from ?? []).map((path) => String(at(doc, path) ?? "")).filter((text) => text.length > 0).join(sep)
+}
+
 /** Expected Paper texts for a run document, keyed by node id. */
 export const expected = (doc, map) => {
   const out = {}
@@ -134,7 +144,9 @@ const main = () => {
       process.exit(2)
     }
     const snapshot = readJson(snapshotPath)
-            const problems = compare(doc, map, snapshot).concat(coverageProblems(doc, map, snapshot))
+            const coveragePath = join(dir, "paper-coverage.json")
+    const coverage = existsSync(coveragePath) ? readJson(coveragePath) : null
+    const problems = compare(doc, map, snapshot).concat(coverageProblems(map, coverage)).concat(coverageProblems(doc, map, snapshot))
     if (problems.length === 0) {
       console.log("paper matches run.json (" + map.nodes.length + " nodes)")
       return
