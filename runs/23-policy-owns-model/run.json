@@ -259,7 +259,12 @@
   ],
   "evidence": [
     "REAL routed row (ver23, 6d00498): requestId session-49b3ff96-798a-4d4f-b83e-2eccfa8a81f0:2, at 2026-11-29T10:54:05.660Z, provider deepseek-official, selectedModel deepseek-flash, applied true, gate scope — a session on deepseek-v4-pro was stepped to the policy's deepseek-flash.",
-    "Harness decision (scripted session, /tmp/router-r23-livecheck.mjs): decision computed through the real runtime with a hand-built ctx/agent and fixed clock; the ledger row recorded model=deepseek-flash while the session sat on deepseek-v4-pro. This is a simulation, not a routed session — the real routed row above is the authoritative proof."
+    "Harness decision (scripted session, /tmp/router-r23-livecheck.mjs): decision computed through the real runtime with a hand-built ctx/agent and fixed clock; the ledger row recorded model=deepseek-flash while the session sat on deepseek-v4-pro. This is a simulation, not a routed session — the real routed row above is the authoritative proof.",
+    {
+      "id": "E-23-06",
+      "kind": "devtools",
+      "value": "Lead-verified with Effect DevTools against the current build (server 4774 --dispatch, instance 52290, live controllable session mx1sl7lw-k1): get_state on /Overview returns policy.mainModel null with models [{provider:deepseek-official, model:deepseek-flash, label:DeepSeek-V4.1-Flash}, {provider:deepseek-official, model:deepseek-v4-pro, label:DeepSeek-V4-Pro}] - i.e. the null case and the struct model list are both present in live component state, not only in a screenshot. Dispatch of a raw OpenEditor message did not decode at this tooling shape (the tool expects an encoded payload we have not pinned down); get_state, list_instances and list_entries work. This is a tooling gap to record, not a run defect."
+    }
   ],
   "reviews": [
     {

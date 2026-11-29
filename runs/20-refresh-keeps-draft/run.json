@@ -254,6 +254,11 @@
       "id": "E-20-06",
       "kind": "devtools",
       "value": "Lead-verified Effect DevTools session mx1rrvxa-k1 (server on 4774 with --dispatch, read with scripts/devtools-mcp-call.mjs list_entries): 18 entries showing SessionStarted -> Mounted -> OpenEditor -> three document subscriptions started (keydown, router:close-editor, router:overview-refreshed) -> AnnounceEditorState CommandStarted/EditorStateAnnounced/CommandEnded -> SetDraft -> RefreshedOverview (changed:true) -> CloseEditor -> the same three subscriptions stopped. This is the wiring the reviewer said had no automated test: the refresh payload arrives as a message while the editor is open, and the subscriptions exist only for the life of the editor (started on open, stopped on close), which is also why no listener outlives the mount. Limitation: this log covers the editor-open path only; the editor-closed remount is evidenced by the live pair (root replaced) rather than by DevTools. LIMITATION (rev20 round 2): captured while the served bundle lacked the repair, so it records the old shell's sequence; re-record against c695be6 with the dispatch/diff cross-check."
+    },
+    {
+      "id": "E-20-07",
+      "kind": "devtools",
+      "value": "Lead verification attempt 2026-11-29: restarted the DevTools server (4774 --dispatch) and a fresh instance (52290), opened the page with localStorage.routerDevtools=1, obtained a live controllable session mx1sl7lw-k1 (instances: /Overview, mounted 2) and read get_state. The agent's sessions mx1rrvxa-k1/mx1rsnyg-k3/mx1sehj1-k1 were lost when it stopped the server, so their sequences rest on its devtools.md; dispatch did not decode at the tooling shape I used, so the dispatch/diff cross-check could not be repeated by the lead. Wiring evidence therefore still rests on the recorded log plus the reviewer's round-3 check."
     }
   ],
   "reviews": [
