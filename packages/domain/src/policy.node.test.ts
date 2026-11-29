@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { fixturePolicy, project, sentence } from "./policy.ts"
+import { fixturePolicy, project, sentence, validFloor } from "./policy.ts"
 
 test("projects five statements from the fixture", () => {
   assert.equal(
@@ -24,4 +24,14 @@ test("advisory statement is omitted without an advisory model", () => {
   const policy = { ...fixturePolicy, advisoryModel: null }
   assert.equal(sentence(policy).includes("advisory"), false)
   assert.equal(new Set(project(policy).map((fragment) => fragment.statement)).size, 4)
+})
+
+test("validFloor is exported with the same boundaries as the aggregate", () => {
+  assert.equal(validFloor(0), true)
+  assert.equal(validFloor(100), true)
+  assert.equal(validFloor(50), true)
+  assert.equal(validFloor(-1), false)
+  assert.equal(validFloor(101), false)
+  assert.equal(validFloor(50.5), false)
+  assert.equal(validFloor(NaN), false)
 })

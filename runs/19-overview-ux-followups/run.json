@@ -3,7 +3,7 @@
   "title": "Overview save-domain polish: conflict UX, clamped drafts, shared rules, mainModel validation and Refresh",
   "version": 1,
   "specVersion": 2,
-  "status": "ready",
+  "status": "in_progress",
   "task": "T-023",
   "paper": {
     "pageId": "p-U-0",
@@ -16,7 +16,7 @@
       "RT6": "R63-0",
       "RT8": "R80-0"
     },
-    "t1Column": "ready",
+    "t1Column": "in_progress",
     "t1Card": "R8R-0"
   },
   "goal": "Close the five follow-ups that Run 18 recorded: a 409 leaves the sentence showing a newer policy under an open draft and reports the error at the page top, an injected draft disagrees with the clamped slider, the floor/scope rules are mirrored instead of shared, mainModel picks are unvalidated, and Refresh silently drops an open editor.",
@@ -51,9 +51,9 @@
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending (Ready)"
+        "implemented and audited (see evidence)"
       ],
       "phases": [
         {
@@ -94,9 +94,9 @@
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending (Ready)"
+        "implemented and audited (see evidence)"
       ],
       "phases": [
         {
@@ -140,9 +140,9 @@
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending (Ready)"
+        "implemented and audited (see evidence)"
       ],
       "phases": [
         {
@@ -183,9 +183,9 @@
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending (Ready)"
+        "implemented and audited (see evidence)"
       ],
       "phases": [
         {
@@ -227,9 +227,9 @@
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending (Ready)"
+        "implemented and audited (see evidence)"
       ],
       "phases": [
         {
@@ -269,42 +269,42 @@
       ]
     },
     "S2A": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "R1a: read the conflict path, the range input, the domain rules import graph and the signature inputs",
-          "status": "pending"
+          "text": "R1a: five surfaces read with line citations",
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
           "text": "R1b: TDD plan per requirement",
-          "status": "pending"
+          "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
-          "text": "Implement",
-          "status": "pending"
+          "text": "R-19-01..05 implemented by run19-implementer; lead audited the diff",
+          "status": "done"
         }
       ]
     },
     "S4": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S4-1",
-          "text": "Evidence + sync",
-          "status": "pending"
+          "text": "Evidence on port 52264 + sync",
+          "status": "in_progress"
         }
       ]
     },
@@ -342,17 +342,48 @@
   "owner": "lead",
   "reviewer": null,
   "template": "bug + UI",
-  "nextAction": "S2A — analyse the five surfaces; then S2B plan",
+  "nextAction": "S4 evidence recorded; S6 independent verification next",
   "links": "p-5-0 T1 · p-U-0 · runs/18-overview-save-recovery/run.json (F-18-01..05)",
   "checkpoints": {
     "runStart": true,
-    "beforeDelegation": false,
-    "stageChange": false,
+    "beforeDelegation": true,
+    "stageChange": true,
     "review": false,
     "closeout": false
   },
   "agentsReconciled": false,
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-19-01",
+      "kind": "live",
+      "value": "port 52264 session mx17971s-k1: SetDraft 999 -> draft 100; SetDraft abc -> draft abc (R-19-02)."
+    },
+    {
+      "id": "E-19-02",
+      "kind": "live",
+      "value": "PickedOption mainModel not-a-model -> saveError 'Unknown model', policy unchanged, 0 CommandStarted (R-19-04)."
+    },
+    {
+      "id": "E-19-03",
+      "kind": "live",
+      "value": "rev bumped out of band to 2 (floorTps 44), then SaveEditor at rev 1: CommandStarted -> PolicySaveFailed, editor kept (draft 30), conflict {rev 2, field floorTps, value 44}, policy reloaded (R-19-01)."
+    },
+    {
+      "id": "E-19-04",
+      "kind": "live",
+      "value": "with the floor editor open, clicking Refresh kept the wrapper node (marker intact), popover and range present, and the same connected session mx17a6f1-k3 - no remount (R-19-05, volatile-clock case)."
+    },
+    {
+      "id": "E-19-05",
+      "kind": "gate",
+      "value": "lead gates: tsc source 0, tsc test 0, build-client ok (2,301,639 chars), suite 289/289, run-state valid, paper-sync 25 nodes."
+    },
+    {
+      "id": "E-19-06",
+      "kind": "finding",
+      "value": "residual: a Refresh that observes an actual data change (for example a policy write from another client) still remounts by design and loses an open draft; recorded as follow-up F-19-01."
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
   "stateMachineImpact": {
@@ -366,5 +397,70 @@
   },
   "closeout": null,
   "started": "started 2026-11-29 — Ready",
-  "updatedLabel": "updated 2026-11-29 — created from the Run 18 follow-ups"
+  "updatedLabel": "updated 2026-11-29 — created from the Run 18 follow-ups",
+  "updated": "2026-11-29T02:11:19.423Z",
+  "analysis": {
+    "doc": "R1a - Overview.ts (message enum 156-168, saveResult 218-240, SaveEditor 336-350, PolicySaveFailed 352-366, editor view 440-500, model select 612-624), tab-mounts.ts (signatureOf 56-63, signatureForTab 72-79), domain/src/policy.ts (1-3: imports only effect, owns scopes), Policy.aggregate.ts (1-3: imports @alchemy.run/domain)",
+    "findings": [
+      "F-18-01: the 409 branch loads the conflict policy into the model while model.editor keeps the old draft (PolicySaveFailed sets policy but leaves the editor), and saveError is rendered only once at the page top, not inside the popover.",
+      "F-18-02: SetDraft (line 334) stores the raw string; the range input clamps at 100 and the label prints the raw draft, so an injected value makes slider and text disagree.",
+      "F-18-03: packages/domain/src/policy.ts imports only effect and already owns scopes; Policy.aggregate.ts pulls @alchemy.run/domain. validFloor therefore belongs in policy.ts and both the aggregate and the page can import it without a second effect copy.",
+      "F-18-04: mainModel goes through PickedOption with key mainModel; draftError returns null for that key, and the page already has props.models (line 618) to validate against.",
+      "F-18-05: signatureForTab hashes the whole overview object including fetchedAt (stamped per read), so a Refresh changes the signature and remounts the page, dropping the draft."
+    ],
+    "options": [
+      "F-18-05 option A (chosen): project volatile clocks out of the signature (compare the rendered facts), keeping refetch behaviour unchanged.",
+      "F-18-05 option B: keep fetchedAt in the signature and warn before the remount. Rejected: a warning for a routine refresh is noise."
+    ]
+  },
+  "plan": {
+    "doc": "R1b",
+    "requirements": {
+      "R-19-01": {
+        "red": "Overview.test.ts: a 409 renders the conflict inside the editor",
+        "green": "conflict banner in the popover with a use-reloaded-value action",
+        "verification": "live 409 forced via an out-of-band rev bump, devtools diff_state"
+      },
+      "R-19-02": {
+        "red": "Overview.test.ts: SetDraft 999 leaves slider 100 and label 999",
+        "green": "SetDraft normalises through the shared rule",
+        "verification": "dispatch SetDraft 999 and read the model"
+      },
+      "R-19-03": {
+        "red": "no shared module",
+        "green": "validFloor + scopes in domain/src/policy.ts, imported by the aggregate and Overview.ts",
+        "verification": "policy.node.test.ts + single-instance guard + bundle builds"
+      },
+      "R-19-04": {
+        "red": "Overview.test.ts: unknown mainModel dispatches",
+        "green": "draftError validates mainModel against props.models",
+        "verification": "dispatch an unknown model, expect no command"
+      },
+      "R-19-05": {
+        "red": "tab-mounts.test.ts: a fetchedAt-only change remounts",
+        "green": "signature projects the rendered facts",
+        "verification": "live Refresh with an open editor"
+      }
+    }
+  },
+  "agents": [
+    {
+      "name": "run19-implementer",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "stage": "S3",
+      "continuable": true
+    }
+  ],
+  "notes": [
+    "R-19-05 covers the reported follow-up: a Refresh that returns the same rendered facts no longer remounts, because the signature projects fetchedAt/staleAt out. A Refresh that observes a real data change still remounts (that is the designed remount path) and drops an open draft - follow-up F-19-01."
+  ],
+  "followUps": [
+    {
+      "id": "F-19-01",
+      "text": "A Refresh that observes a real data change remounts the page and drops an open draft; persist the draft (or warn) before such a remount",
+      "severity": "low"
+    }
+  ]
 }

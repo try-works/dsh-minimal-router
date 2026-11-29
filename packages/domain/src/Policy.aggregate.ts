@@ -1,6 +1,8 @@
 import * as Domain from "@alchemy.run/domain"
 import { Schema } from "effect"
-import { PolicySchema, scopes, type Policy as PolicyState } from "./policy.ts"
+import { PolicySchema, scopes, validFloor, type Policy as PolicyState } from "./policy.ts"
+
+export { validFloor }
 
 export const PolicyId = Schema.String.pipe(Schema.brand("PolicyId"))
 export type PolicyId = typeof PolicyId.Type
@@ -88,9 +90,6 @@ const apply = (policy: PolicyState, event: PolicyEvent): PolicyState => {
       }
   }
 }
-
-export const validFloor = (floorTps: number): boolean =>
-  Number.isFinite(floorTps) && Number.isInteger(floorTps) && floorTps >= 0 && floorTps <= 100
 
 export class Policy extends Domain.Aggregate("Policy", {
   id: PolicyId,

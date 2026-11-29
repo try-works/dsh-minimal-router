@@ -3,6 +3,10 @@ import { Schema } from "effect"
 export const scopes = ["localAndRemote", "localOnly", "remoteOnly"] as const
 export type Scope = (typeof scopes)[number]
 export type MainScope = "localAndRemote" | "remoteOnly"
+/** The domain floor rule: a finite integer between 0 and 100. */
+export const validFloor = (floorTps: number): boolean =>
+  Number.isFinite(floorTps) && Number.isInteger(floorTps) && floorTps >= 0 && floorTps <= 100
+
 export type PolicyKey = "subagentScope" | "mainScope" | "floorTps" | "mainModel" | "advisoryModel"
 export const PolicySchema = Schema.Struct({
   subagentScope: Schema.Literals(["localAndRemote", "localOnly", "remoteOnly"]),

@@ -72,11 +72,26 @@ export const signatureOf = (value: unknown): string => {
 export const signatureForTab = (id: string, inputs: TabInputs): string =>
   id === "overview"
     ? signatureOf({
-        overview: inputs.overview,
+        overview: projectOverview(inputs.overview),
         models: inputs.models,
         policyError: inputs.policyError
       })
     : String(inputs.revision) + "|" + signatureOf(inputs.view)
+
+/**
+ * Project volatile freshness fields out of the overview so only rendered
+ * facts count toward the signature. fetchedAt and staleAt change on every
+ * read; headroom and recent are what the page renders.
+ */
+const projectOverview = (overview: unknown): unknown => {
+  if (overview === null || typeof overview !== "object") return overview
+  const projected: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(overview as Record<string, unknown>)) {
+    if (key === "fetchedAt" || key === "staleAt") continue
+    projected[key] = value
+  }
+  return projected
+}
 
 /**
  * The decisions for one render: hide every inactive wrapper, then make the

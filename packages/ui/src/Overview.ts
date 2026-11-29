@@ -1,7 +1,7 @@
 import { Html } from "@effect/ui/html"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
-import { PolicySchema, project, sentence, type Policy } from "../../domain/src/policy.ts"
+import { PolicySchema, project, sentence, scopes, validFloor, type Policy } from "../../domain/src/policy.ts"
 import { RouterTokensCss } from "./tokens.ts"
 
 const ScopeStyle = `.router-edit-input {
@@ -159,6 +159,7 @@ export const OverviewMessage = UiSchema.TaggedEnum({
   OpenEditor: { key: Schema.String, value: Schema.String },
   CloseEditor: {},
   SetDraft: { value: Schema.String },
+  UseReloadedValue: {},
   SaveEditor: {},
   PolicySaved: { policy: PolicySchema },
   PolicySaveFailed: {
@@ -187,27 +188,27 @@ export const patchFor = (key: string, value: string): Record<string, unknown> =>
 // packages/domain/src/Policy.aggregate.ts). That module is not imported here:
 // it pulls the Alchemy Domain runtime (and its own Effect copy) into the
 // browser bundle, which the client build guard rejects.
-const validFloorDraft = (draft: string): boolean => {
-  const value = Number(draft)
-  return Number.isFinite(value) && Number.isInteger(value) && value >= 0 && value <= 100
+/** Normalise a floor draft: a numeric value is rounded and clamped to 0..100; non-numeric text is kept verbatim. */
+const normaliseFloorDraft = (value: string): string => {
+  if (value.trim() === "") return value
+  const n = Number(value)
+  if (!Number.isFinite(n)) return value
+  return String(Math.min(100, Math.max(0, Math.round(n))))
 }
 
-const validSubagentScopeDraft = (draft: string): boolean =>
-  draft === "localAndRemote" || draft === "localOnly" || draft === "remoteOnly"
-
-const validMainScopeDraft = (draft: string): boolean =>
-  draft === "localAndRemote" || draft === "remoteOnly"
-
 /** The refusal for an invalid draft, or null when the draft may be saved. */
-const draftError = (key: string, draft: string): string | null => {
+const draftError = (key: string, draft: string, models: readonly string[]): string | null => {
   if (key === "floorTps") {
-    return validFloorDraft(draft) ? null : "Floor must be a whole number between 0 and 100"
+    return validFloor(Number(draft)) ? null : "Floor must be a whole number between 0 and 100"
   }
   if (key === "subagentScope") {
-    return validSubagentScopeDraft(draft) ? null : "Scope must be local and remote, local only, or remote only"
+    return (scopes as readonly string[]).includes(draft) ? null : "Scope must be local and remote, local only, or remote only"
   }
   if (key === "mainScope") {
-    return validMainScopeDraft(draft) ? null : "Main scope must be local and remote, or remote only"
+    return draft === "localAndRemote" || draft === "remoteOnly" ? null : "Main scope must be local and remote, or remote only"
+  }
+  if (key === "mainModel") {
+    return models.includes(draft) ? null : "Unknown model"
   }
   return null
 }
@@ -300,6 +301,9 @@ const OverviewDef = Html.component({
     overview: OverviewViewSchema,
     editor: Schema.NullOr(Schema.Struct({ key: Schema.String, draft: Schema.String })),
     saveError: Schema.NullOr(Schema.String),
+    conflict: Schema.NullOr(
+      Schema.Struct({ rev: Schema.Number, field: Schema.String, value: Schema.String })
+    ),
     pending: Schema.Boolean
   }),
   message: OverviewMessage
@@ -311,6 +315,7 @@ export const Overview = OverviewDef.make({
     overview: props.overview,
     editor: null,
     saveError: null,
+    conflict: null,
     pending: false
   }),
   update: {
@@ -320,26 +325,34 @@ export const Overview = OverviewDef.make({
         : $.evolve({ saveError: null, pending: true }).run(
             SavePolicy.make({ key: "subagentScope", value: scope, expectedRev: $.model.policy.rev })
           ),
-    OpenEditor: ($, { key, value }) => $.evolve({ editor: { key, draft: value } }),
+    OpenEditor: ($, { key, value }) => $.evolve({ editor: { key, draft: value }, conflict: null }),
     PickedOption: ($, { key, value }) => {
       if ($.model.pending) return $.model
       // A pick is validated like a draft: an invalid value never dispatches.
-      const invalid = draftError(key, value)
+      const invalid = draftError(key, value, $.props.models)
       if (invalid !== null) return $.evolve({ saveError: invalid })
       return $.evolve({ editor: null, saveError: null, pending: true }).run(
         SavePolicy.make({ key, value, expectedRev: $.model.policy.rev })
       )
     },
-    CloseEditor: ($) => $.evolve({ editor: null }),
-    SetDraft: ($, { value }) =>
-      $.model.editor === null ? $.model : $.evolve({ editor: { ...$.model.editor, draft: value } }),
+    CloseEditor: ($) => $.evolve({ editor: null, conflict: null }),
+    SetDraft: ($, { value }) => {
+      const editor = $.model.editor
+      if (editor === null) return $.model
+      const draft = editor.key === "floorTps" ? normaliseFloorDraft(value) : value
+      return $.evolve({ editor: { ...editor, draft } })
+    },
+    UseReloadedValue: ($) =>
+      $.model.conflict === null || $.model.editor === null
+        ? $.model
+        : $.evolve({ editor: { ...$.model.editor, draft: $.model.conflict.value }, conflict: null }),
     SaveEditor: ($) => {
       const editor = $.model.editor
       if (editor === null) return $.model
       if ($.model.pending) return $.model
       // An invalid draft never dispatches: the editor stays open with the
       // draft intact and the reason replaces any earlier error.
-      const invalid = draftError(editor.key, editor.draft)
+      const invalid = draftError(editor.key, editor.draft, $.props.models)
       if (invalid !== null) return $.evolve({ saveError: invalid })
       // The editor stays open while the Command runs, so a rejected save
       // leaves the user's draft in place. PolicySaved closes it.
@@ -347,11 +360,17 @@ export const Overview = OverviewDef.make({
         SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev })
       )
     },
-    PolicySaved: ($, { policy }) => $.evolve({ editor: null, policy, saveError: null, pending: false }),
-    PolicySaveFailed: ($, { key, status, policy, field, message }) =>
-      $.evolve({
-        // The draft editor (when one is open) is left exactly as it was.
+    PolicySaved: ($, { policy }) => $.evolve({ editor: null, policy, saveError: null, conflict: null, pending: false }),
+    PolicySaveFailed: ($, { key, status, policy, field, message }) => {
+      const isConflict = status === 409 && policy !== null
+      return $.evolve({
+        // A 409 reloads the latest policy but keeps the editor open so the user
+        // can review the reloaded value; other failures leave the draft intact.
         ...(policy === null ? {} : { policy }),
+        conflict:
+          isConflict && policy !== null
+            ? { rev: policy.rev, field: key, value: String((policy as Record<string, unknown>)[key] ?? "") }
+            : null,
         pending: false,
         saveError:
           status === 409
@@ -366,6 +385,7 @@ export const Overview = OverviewDef.make({
                   ? "Could not save " + field + " (status " + status + ")"
                   : "Could not save " + key + " (status " + status + ")"
       })
+    }
   },
   view: (h, model) => {
     const fragments = project(model.policy, { editableKeys: ["subagentScope"] })
@@ -455,6 +475,44 @@ export const Overview = OverviewDef.make({
                     .on("click", OverviewMessage.CloseEditor())
                     .children("×")
                 ),
+              ...(model.conflict === null
+                ? []
+                : [
+                    h.div
+                      .class("router-conflict-notice")
+                      .style({
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "8px",
+                        padding: "4px 6px",
+                        borderRadius: "6px",
+                        border: "1px solid var(--hairline)",
+                        background: "var(--subtle)",
+                        fontSize: "11px",
+                        lineHeight: "15px",
+                        color: "var(--ink)"
+                      })
+                      .children(
+                        h.span(
+                          "Policy changed (rev " + model.conflict.rev + ") — use the reloaded value?"
+                        ),
+                        h.button
+                          .style({
+                            font: "inherit",
+                            padding: "2px 8px",
+                            borderRadius: "6px",
+                            border: "1px solid var(--ink)",
+                            background: "var(--ink)",
+                            color: "var(--bg)",
+                            cursor: "pointer",
+                            whiteSpace: "nowrap"
+                          })
+                          .attr("type", "button")
+                          .on("click", OverviewMessage.UseReloadedValue())
+                          .children("Use " + model.conflict.value)
+                      )
+                  ]),
               ...([
                       h.div.style({ display: "flex", alignItems: "center", gap: "10px" }).children(
                         h.input

@@ -105,3 +105,14 @@ test("plan: a disposed registry is disposed exactly once", () => {
   assert.deepEqual(disposal.actions, [])
   assert.deepEqual(disposal.registry, {})
 })
+test("signature: a fetchedAt-only change does not change the signature", () => {
+  const first = signatureForTab("overview", inputs({ overview: { headroom: { used: 1 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:01:00Z" } }))
+  const later = signatureForTab("overview", inputs({ overview: { headroom: { used: 1 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:02:00Z" } }))
+  assert.equal(first, later)
+})
+
+test("signature: a headroom change does change the signature", () => {
+  const first = signatureForTab("overview", inputs({ overview: { headroom: { used: 1 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:01:00Z" } }))
+  const later = signatureForTab("overview", inputs({ overview: { headroom: { used: 2 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:01:00Z" } }))
+  assert.notEqual(first, later)
+})

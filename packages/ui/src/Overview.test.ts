@@ -58,13 +58,13 @@ test("story: an invalid draft dispatches no SavePolicy and sets saveError", asyn
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
     s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
-    s.send(OverviewMessage.SetDraft({ value: "101" }))
+    s.send(OverviewMessage.SetDraft({ value: "abc" }))
     s.send(OverviewMessage.SaveEditor())
     // Nothing is pending, and the story's end check fails on a Command it
     // never acknowledged, so a dispatched SavePolicy would fail here.
     assert.equal(s.model.pending, false)
     assert.equal(s.model.saveError, "Floor must be a whole number between 0 and 100")
-    assert.deepEqual(s.model.editor, { key: "floorTps", draft: "101" })
+    assert.deepEqual(s.model.editor, { key: "floorTps", draft: "abc" })
     s.send(OverviewMessage.OpenEditor({ key: "subagentScope", value: "localAndRemote" }))
     s.send(OverviewMessage.SetDraft({ value: "everything" }))
     s.send(OverviewMessage.SaveEditor())
@@ -150,3 +150,46 @@ test("command mapping: a rejected value carries the server field and message", (
 })
 
 
+
+test("story: a 409 keeps the editor and shows the in-editor conflict notice", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
+    s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
+    s.send(OverviewMessage.SetDraft({ value: "42" }))
+    s.send(OverviewMessage.SaveEditor())
+    s.resolve(
+      SavePolicy,
+      OverviewMessage.PolicySaveFailed({ key: "floorTps", status: 409, policy: { ...fixturePolicy, floorTps: 70, rev: 9 }, field: null, message: null })
+    )
+    assert.deepEqual(s.model.editor, { key: "floorTps", draft: "42" })
+    assert.equal(s.model.policy.rev, 9)
+    assert.equal(s.model.conflict?.rev, 9)
+    assert.equal(s.model.conflict?.value, "70")
+    s.send(OverviewMessage.UseReloadedValue())
+    assert.equal(s.model.editor?.draft, "70")
+    assert.equal(s.model.conflict, null)
+  })))
+})
+
+test("story: SetDraft normalises the floor draft and keeps non-numeric text verbatim", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
+    s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
+    s.send(OverviewMessage.SetDraft({ value: "999" }))
+    assert.equal(s.model.editor?.draft, "100")
+    s.send(OverviewMessage.SetDraft({ value: "abc" }))
+    assert.equal(s.model.editor?.draft, "abc")
+    s.send(OverviewMessage.SetDraft({ value: "42.6" }))
+    assert.equal(s.model.editor?.draft, "43")
+  })))
+})
+
+test("story: an unknown mainModel dispatches no command and sets saveError", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: ["DeepSeek 4.1 Flash"], policyError: null })
+    s.send(OverviewMessage.PickedOption({ key: "mainModel", value: "Not A Real Model" }))
+    assert.equal(s.model.pending, false)
+    assert.equal(s.model.saveError, "Unknown model")
+    assert.equal(s.model.policy.mainModel, "DeepSeek 4.1 Flash")
+  })))
+})
