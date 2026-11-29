@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T19:58:34.880Z",
+  "updated": "2026-11-29T20:05:42.839Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -54,7 +54,67 @@
       ],
       "reviews": [
         "pending"
-      ]
+      ],
+      "plan": {
+        "tdd": [
+          {
+            "test": "evidence client: a schema mismatch carries the diverging field path and retryable=false",
+            "file": "packages/plugin/client/evidence-client.test.ts (new)",
+            "redToday": "fetchEvidence('models', fakeFetch([], { kind: 'models' })) returns { ok:false, status:200, message:'Evidence payload did not match the shared schema.' } with no field and no retryable — assert result.field === 'evidence.policy.mainModel' and result.retryable === false fail.",
+            "green": "In fetchEvidence's catch (evidence-client.ts:237-243) catch the thrown SchemaError, run schemaIssuePath(error) (walk error.issue.issues to the first Pointer node's path, join with '.') and return { ok:false, status:response.status, message:DECODE_COPY, field:path, retryable:false }.",
+            "refactor": "Widen EvidenceFetchResult failure branch to { ok:false; status:number|null; message:string; field?:string; retryable:boolean }; network/HTTP set retryable:true and omit field.",
+            "guardVsLive": "Scene/unit only (pure fetch path)."
+          },
+          {
+            "test": "evidence client: decode copy is authored, never the raw SchemaError text",
+            "file": "packages/plugin/client/evidence-client.test.ts (new)",
+            "redToday": "message is the generic sentence and never carries the field; assert message does not contain 'Expected' (raw SchemaError wording) and field is a dotted path.",
+            "green": "message becomes the authored constant 'The host answered but its evidence body did not match the shared schema.' with field carried separately.",
+            "refactor": "Extract DECODE_COPY and schemaIssuePath into evidence-client.ts; keep SchemaError internals out of the string.",
+            "guardVsLive": "Scene/unit only."
+          },
+          {
+            "test": "scene: a decode error names the field and swaps Retry for a reconcile action",
+            "file": "packages/ui/src/EvidencePages.scene.test.ts (new)",
+            "redToday": "EvidenceStatusSchema (EvidencePages.ts:326-330) has no field/retryable; the view always renders Retry (378). Mounting { tab:'routing', state:'error', message:DECODE_COPY, field:'evidence.policy.mainModel', retryable:false } is rejected by the props schema and Locator.text('evidence.policy.mainModel') is absent while Retry is present.",
+            "green": "Add field: Schema.optional(Schema.String) + retryable: Schema.optional(Schema.Boolean) to EvidenceStatusSchema; render a .router-state-field mono line when field set; when retryable===false render a non-retry action ('Reload DSH', data-router-reload) instead of Retry.",
+            "refactor": "Extract the error-action decision (retryable ? Retry : reconcile) into a small helper.",
+            "guardVsLive": "Scene holds component copy + button role; the shell passing field/retryable is proven live (CDP forced failure)."
+          },
+          {
+            "test": "scene: the shared state renders the real empty wording for routing and activity",
+            "file": "packages/ui/src/EvidencePages.scene.test.ts (extend 'shared status states' at 147-170)",
+            "redToday": "No assertion that routing/activity reach the shared empty — the shell diverts them at RouterPage.ts:281 to the inline .router-empty. Add tab:'routing' + tab:'activity' empty mounts asserting 'No routing evidence yet'/'No activity evidence yet'; the component renders them today, so the RED is carried by the shell (still mounting inline blocks).",
+            "green": "Remove the RouterPage.ts:281 special-case so classifyEvidence→empty reaches the shared empty for all five tabs.",
+            "refactor": "Delete the inline .router-empty blocks (RoutingPage EvidencePages.ts:740-760, ActivityPage 1023-1044) and the now-dead 'scene: routing shows a defined empty state'/'scene: activity shows a defined empty state' tests (EvidencePages.scene.test.ts:200-221); port the richer inline copy ('policy rN · N gates · ledger 0 rows') into EMPTY_COPY so fidelity is not lost.",
+            "guardVsLive": "Component copy is Scene-assertable; the shell wiring (281 removal) is proven live via forced-empty verification, not Scene."
+          },
+          {
+            "test": "scene: Overview distinguishes loading from a read error and offers Retry",
+            "file": "packages/ui/src/Overview.scene.test.ts (new) — component surface; shell wiring is live",
+            "redToday": "Overview.ts renders no error surface when overview is null (Overview.ts:538-540 → 'No calls yet' + headroom null); the shell has no overview-error mount (RouterPage.ts:307-350 .catch sets overview null → perpetual 'Loading overview…').",
+            "green": "Widen EvidenceTabSchema to include 'overview' (EvidencePages.ts:314) + TAB_LABEL.overview='Overview'; the shell mounts EvidenceStatus { tab:'overview', state:'loading' } for the initial read and { tab:'overview', state:'error', message, retryable:true } for the read-error, replacing the raw text node (RouterPage.ts:390-398). Assert EvidenceStatus renders 'Overview evidence is unavailable'.",
+            "refactor": "Replace the raw loading node with the shared EvidenceStatus loading mount; add a dedicated overviewError state in RouterPage distinct from overview null.",
+            "guardVsLive": "Scene holds EvidenceStatus overview copy; the React-shell Overview read-error branch + Retry re-read is proven live (CDP network reject on /api/router/overview)."
+          }
+        ],
+        "errorFidelity": {
+          "shape": [
+            "EvidenceFetchResult failure branch becomes { ok:false; status:number|null; message:string; field?:string; retryable:boolean }.",
+            "network: { ok:false, status:null, message:'Cannot reach the router host.', retryable:true }",
+            "HTTP n:  { ok:false, status:n, message:evidenceStatusMessage(n), retryable:true }",
+            "decode:  { ok:false, status:200, message:'The host answered but its evidence body did not match the shared schema.', field:'evidence.policy.mainModel', retryable:false }"
+          ],
+          "pathExtraction": "schemaIssuePath(error) walks the verified SchemaError shape (error.issue → .issues[] of Pointer nodes carrying path: PropertyKey[] and a nested issue) to the first Pointer and joins path with '.'. It never parses error.message. (Verified 2026-11-30 against effect 4.1.6: decodeUnknownSync throws SchemaError with .issue._tag='Issue' and .issues[0].path=['a'].)",
+          "carryThrough": "View.error widens to { status:'error'; message:string; field?:string; retryable:boolean } (RouterPage.ts:56, 275); fill (413-414) passes field/retryable into EvidenceStatus. The UI renders authored copy + a mono field line; it never sees the SchemaError object or its 'Expected X' text."
+        },
+        "overview": {
+          "loading": "initial overview===null while the fetch is in flight → EvidenceStatus { tab:'overview', state:'loading' } (hairline rows, 'Reading overview evidence').",
+          "error": "fetch rejects or !ok → a new overviewError:string|null state → EvidenceStatus { tab:'overview', state:'error', message:evidenceStatusMessage(status) or network copy, retryable:true }. Success clears it (setOverviewError(null) alongside setPolicyError(null) at 316).",
+          "retry": "retry() (RouterPage.ts:554) bumps revision, re-running the overview effect (295-350); the shared card's data-router-retry handler (630-632) already calls it. fetchedRevision.current.overview is set only after both reads settle (302-306), so a failed read leaves it unset and the next activation/retry re-fetches."
+        },
+        "stateMachine": "SM3 (p-G-0 node GKB-0): seven states unchanged; two guard/wiring edits, no new state or transition NAME (DEC-29-04). See s2b.pG0."
+      }
     },
     {
       "id": "R-29-02",
@@ -73,7 +133,27 @@
       ],
       "reviews": [
         "pending"
-      ]
+      ],
+      "plan": {
+        "tdd": [
+          {
+            "test": "(documentation) F-22-05 reads min-height, not height",
+            "file": "docs/AUDIT-2026-11-29-ui-consistency.md (line 33 + 126-129)",
+            "redToday": "F-22-05 row still lists the three rows as '44/44/52px' heights.",
+            "green": "Correct the row to 'min-height 44/44/52 — rendered heights vary (Models 73/53/45/45, Activity 45, Routing 53)', citing 22-ui-consistency-audit/ui-review.md:154.",
+            "refactor": "None.",
+            "guardVsLive": "Doc-only; no Scene/live check."
+          },
+          {
+            "test": "(guard) S3 does not change card/detail/record padding",
+            "file": "packages/ui/src/EvidencePages.ts (.router-card :155, .router-detail :74, .router-record :142)",
+            "redToday": "F-22-08 is deferred to F-29-02 (run.json followUps); the run must not touch these paddings.",
+            "green": "A review grep proves no padding change on those selectors; only .router-state/.router-empty/.router-notice (state cards) spacing is allowed.",
+            "refactor": "None.",
+            "guardVsLive": "Live spacing capture at 1440/390 confirms state-card spacing only; card padding stays 16."
+          }
+        ]
+      }
     }
   ],
   "stages": {
@@ -98,12 +178,42 @@
       ]
     },
     "S2B": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
           "text": "TDD plan per requirement against the rescoped decisions",
-          "status": "in_progress"
+          "status": "done"
+        },
+        {
+          "id": "S2B-2",
+          "text": "Red-first test list (names, red-today, green, refactor, guard-vs-live split) per R-29-01/R-29-02",
+          "status": "done"
+        },
+        {
+          "id": "S2B-3",
+          "text": "Error-fidelity design (SchemaIssue path → field, retryable) and the Overview loading/error branch + Retry",
+          "status": "done"
+        },
+        {
+          "id": "S2B-4",
+          "text": "p-G-0 SM3 guard changes itemized (DEC-29-04) recorded in run.json",
+          "status": "done"
+        },
+        {
+          "id": "S2B-5",
+          "text": "verify-ui empty-state detection + designed-vs-decode failure rule (DEC-29-05)",
+          "status": "done"
+        },
+        {
+          "id": "S2B-6",
+          "text": "Phased commit plan with risk + verifier live checks",
+          "status": "done"
+        },
+        {
+          "id": "S2B-7",
+          "text": "DEC-29-01..05 flags (unworkable/regression risks) recorded",
+          "status": "done"
         }
       ]
     },
@@ -130,7 +240,12 @@
   },
   "stateMachineImpact": {
     "status": "updated",
-    "reason": "SM3's guards move: the routing/activity empty special-case (RouterPage.ts:281) is removed and an Overview read-error transition is added. No state or transition name changes; p-G-0 SM3 must be updated alongside this run (DEC-29-04)."
+    "reason": "SM3's guards move: the routing/activity empty special-case (RouterPage.ts:281) is removed and an Overview read-error transition is added. No state or transition name changes; p-G-0 SM3 (node GKB-0) must be updated alongside this run (DEC-29-04).",
+    "sm3Guards": [
+      "SM3 (p-G-0 node GKB-0) — seven states loading/ready/empty/error/offline/stale/partial do NOT change. Two guard/wiring edits:",
+      "1. EMPTY transition guard removed — delete the guard that diverted Routing/Activity (tab ∈ {routing, activity}) into their own inline empty blocks (RouterPage.ts:281). New wording: classifyEvidence → empty ⇒ enter the shared empty state for all five tabs.",
+      "2. OVERVIEW READ-ERROR transition added — 'loading → error' when the /api/router/overview fetch settles !ok (network / HTTP / JSON-parse), guard 'overview read settled !ok'; 'error → loading' on Retry (revision bump). Overview joins the existing loading/error nodes; no new node, no new transition name."
+    ]
   },
   "decisions": [
     {
@@ -205,7 +320,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S2B — TDD plan against DEC-29-01..05",
+  "nextAction": "S3 — implement against the S2B plan (lead audit of the plan pending; recorded in stageAudits by the lead)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"
@@ -217,5 +332,68 @@
     "status": "pending",
     "nodes": 0
   },
-  "closeout": null
+  "closeout": null,
+  "s2b": {
+    "pG0": [
+      "SM3 (p-G-0 node GKB-0) — seven states loading/ready/empty/error/offline/stale/partial do NOT change. Two guard/wiring edits:",
+      "1. EMPTY transition guard removed — delete the guard that diverted Routing/Activity (tab ∈ {routing, activity}) into their own inline empty blocks (RouterPage.ts:281). New wording: classifyEvidence → empty ⇒ enter the shared empty state for all five tabs.",
+      "2. OVERVIEW READ-ERROR transition added — 'loading → error' when the /api/router/overview fetch settles !ok (network / HTTP / JSON-parse), guard 'overview read settled !ok'; 'error → loading' on Retry (revision bump). Overview joins the existing loading/error nodes; no new node, no new transition name."
+    ],
+    "verifyUi": {
+      "detection": "Replace the empty regex at scripts/verify-ui.mjs:132 (/No activity yet|No routing decisions yet|ledger 0 rows|No rows match/i) with a per-tab map matching the REAL EvidenceStatus wording: models 'No models evidence yet', routing 'No routing evidence yet', activity 'No activity evidence yet', engine 'No engine evidence yet' (overview has no empty).",
+      "designedVsDecode": "A designed empty (one of the above) is EXPECTED and must NOT fail; the error check stays (line 138: /did not match the shared schema/ and /evidence is unavailable/) and gains a field-named decode assertion (a decode error names the diverging field).",
+      "forcedFailure": "Add a second sweep with CDP Fetch.enable + Fetch.fulfillRequest for (a) network reject, (b) 401, (c) 200-with-wrong-body; assert the error card appears with the field name for (c) and Retry for (a)/(b), and that (c) shows no Retry (reconcile only)."
+    },
+    "phases": [
+      {
+        "id": "P0",
+        "name": "Red tests only",
+        "scope": "evidence-client.test.ts T1/T2, EvidencePages.scene.test.ts T3/T4, Overview.scene.test.ts T5",
+        "risk": "low — no prod change; CI red is expected and recorded"
+      },
+      {
+        "id": "P1",
+        "name": "Error fidelity",
+        "scope": "evidence-client.ts + schemaIssuePath helper (domain evidence.ts unchanged)",
+        "risk": "medium — SchemaError shape is internal effect; pinned by the T1 unit test, never string-parsed"
+      },
+      {
+        "id": "P2",
+        "name": "EvidenceStatus props + overview tab widen",
+        "scope": "EvidencePages.ts + RouterPage.ts View/fill",
+        "risk": "medium — schema widening touches every mount; keep field/retryable optional so existing call sites typecheck"
+      },
+      {
+        "id": "P3",
+        "name": "Empty unification + Overview branch",
+        "scope": "remove RouterPage.ts:281, add overviewError branch, delete inline .router-empty blocks",
+        "risk": "medium — drops the inline empty's richer copy unless ported to EMPTY_COPY first"
+      },
+      {
+        "id": "P4",
+        "name": "verify-ui detection",
+        "scope": "scripts/verify-ui.mjs",
+        "risk": "low"
+      },
+      {
+        "id": "P5",
+        "name": "R-29-02 docs",
+        "scope": "docs/AUDIT-2026-11-29-ui-consistency.md F-22-05",
+        "risk": "low — doc only"
+      }
+    ],
+    "liveChecks": [
+      "Fresh dsh web instance on 4774 with --dispatch BEFORE the harness; localStorage.routerDevtools=1; DevTools get_state → dispatch → wait → diff_state with a cross-check.",
+      "1440 and 390: getComputedStyle of .router-state (padding 28px 0 8px, gap 8) and .page-frame (padding 32/20, max-width 1180); assert the state card renders INSIDE the page frame (frame-invariant variant/footer) with no horizontal overflow at 390.",
+      "CDP Fetch.enable forced failures: network reject, 401, 200-with-wrong-body → error card appears; (c) names the field and shows no Retry; (a)/(b) show Retry.",
+      "Seeded-empty models/engine → 'No models evidence yet' / 'No engine evidence yet' (designed empty, not a failure); routing/activity empty → shared empty wording (proves :281 removal).",
+      "Overview: CDP reject on /api/router/overview → 'Overview evidence is unavailable' + Retry; Retry re-reads and recovers."
+    ],
+    "flags": [
+      "DEC-29-03 literal 'state replaces content, not page' cannot keep ONE persistent frame DOM element without lifting the frame out of each page, which would regress Run 27's per-page frame ownership (each page returns its own PageFrame). Realize it as frame-INVARIANCE (EvidenceStatus renders a PageFrame with the SAME variant + footer the page uses); record this interpretation in S5 if Erik wants the literal single-frame version.",
+      "DEC-29-02 shared-empty adoption drops Routing/Activity's richer inline copy (the 'policy rN · N gates · ledger 0 rows' hint) unless ported into EMPTY_COPY — must-do to avoid a fidelity regression.",
+      "DEC-29-05 forced-failure pass depends on CDP Fetch interception working in the harness's headless Chrome (Run 26 proved it, E-26-07); if --headless=new blocks it, fall back to a patch.json/fixture override and record it as a verification limitation.",
+      "No regression to Run 28 tokens (DEC-29-01 adds no spacing tokens; only state-card literals touched) and Run 27 frame ownership is preserved by the frame-invariance realization."
+    ]
+  }
 }
