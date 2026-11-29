@@ -1,0 +1,48 @@
+{
+  "run": "27-one-page-skeleton",
+  "mobile": {},
+  "instance": {
+    "port": 52316,
+    "cdpPort": 9386,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795971640718"
+  },
+  "devtools": {
+    "flag": "1",
+    "sessions": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "error": {
+        "code": -32600,
+        "message": "MCP-Session-Id header is required; send initialize to start a session",
+        "_tag": "InvalidRequest"
+      }
+    }
+  },
+  "ledgerRows": 5,
+  "results": {
+    "Routing": {
+      "clicked": true,
+      "file": "docs/assets/runs/27-one-page-skeleton/verify-ui/routing-1440.png",
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 1h Inkling Tinker training 15h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "docs/assets/runs/27-one-page-skeleton/verify-ui/activity-1440.png",
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 1h Inkling Tinker training 15h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "docs/assets/runs/27-one-page-skeleton/verify-ui/engine-1440.png",
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 1h Inkling Tinker training 15h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+    }
+  },
+  "consoleErrors": [],
+  "failures": [],
+  "at": "2026-11-29T17:01:08.854Z"
+}
