@@ -104,8 +104,29 @@
       ]
     },
     "S2A": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "s2a-1",
+          "text": "Read run 22 audit + ui-review + AUDIT doc (F-22-01/02/17) and the real layout code (EvidencePages.ts, Overview.ts, RouterPage.ts, tokens.ts)",
+          "status": "done"
+        },
+        {
+          "id": "s2a-2",
+          "text": "Prove the three overlapping PageCss blocks and locate the 328px rail constant",
+          "status": "done"
+        },
+        {
+          "id": "s2a-3",
+          "text": "Name affected files, approach + rejected alternatives, test plan, shared risks",
+          "status": "done"
+        },
+        {
+          "id": "s2a-4",
+          "text": "Decide state-machine impact (none) and write the R1a summary on the RT1 S2A card",
+          "status": "done"
+        }
+      ]
     },
     "S2B": {
       "status": "pending",
@@ -133,13 +154,51 @@
     }
   },
   "stateMachineImpact": {
-    "status": "pending",
-    "reason": "S2A decides whether a state machine changes"
+    "status": "none",
+    "reason": "S2A verified against the real layout code: this is a presentational refactor (gutter/width/footer/rail into one PageFrame). No state, transition, guard, retry, side effect or invariant changes in SM1 routing, SM2 host route application, SM3 evidence/UI states, SM4 policy write or SM5 engine capability; SM3's loading/ready/empty/error/offline/stale/partial states are unchanged - only the wrapper that renders them is refactored."
   },
   "decisions": [],
   "analysis": [
-    "Run 22 audit: three overlapping CSS blocks (F-22-01); Overview is a separate system - 44 vs 32 px gutter, 1072 vs 1096 width, no footer (F-22-02); the hard-coded 328 px rail overflows the content box by 16 px (F-22-17).",
-    "The audit corrected its own measurement of F-22-05: 44 px is a min-height, not a height."
+    {
+      "id": "A1",
+      "axis": "current-state",
+      "summary": "Three CSS systems own the frame. EvidencePages.ts builds PageCss (packages/ui/src/EvidencePages.ts:44-329) with .router-page defined 4x (:49 base '16px 32px 0' + max-width 1180; :202 media; :243 canonical '32px/28'; :292 media '20px') and a two-pane split that hard-codes .router-main/.router-table 760px (:302,:304) and .router-rail/.router-detail/.router-panel 328px (:303,:305,:306). Overview.ts is a separate system: ScopeStyle + an inline .router-overview 'padding: 40px 44px 48px' (packages/ui/src/Overview.ts:712), no max-width, no footer, and its own 390 rule (:128) is dead because the inline style wins. RouterPage.ts ShellCss (packages/plugin/client/RouterPage.ts:149-199) owns only the tab row (32px gutter :153), the settings popover (:182) and [data-router-content] min-height 60vh (:187). The 328px rail constant lives at EvidencePages.ts:303, repeated at :73,:305,:306 and duplicated in the built bundle index.js:66048-66051. F-22-01 is real: the three overlapping blocks are base (EvidencePages.ts:49), the '/* Canonical design system overrides */' block (:242-295) and the '/* R7f two-pane split */' block (:300-328), all inside one PageCss string resolved by source order only."
+    },
+    {
+      "id": "A2",
+      "axis": "proof-of-F-22-01",
+      "summary": "Same selector, three blocks, later wins: .router-page padding 16px 32px 0 (:49) -> 32px (:243); .router-detail width 328px (:73) -> 264px (:255) -> 328px (:305); .router-panel 340px (:108) -> 340px (:271) -> 328px (:306); .router-kpi-value 22px (:54) -> 18px (:248) -> 20px (:307). 760+24+328 = 1112 inside the 1096 content box, so the rail ends 16px past the footer (F-22-17)."
+    },
+    {
+      "id": "A3",
+      "axis": "affected-files",
+      "summary": "If one PageFrame owns gutter/width/footer/rail: packages/ui/src/EvidencePages.ts (PageCss + shared Styles/Kpis/Footer helpers :331-351; the 7 .router-page renders :447,:638,:825,:843,:1105,:1152,:1436 become content exports); packages/ui/src/Overview.ts (:712 inline padding, :128 dead rule, no Footer); packages/ui/src/tokens.ts (no gutter/width/rail tokens exist today); packages/plugin/client/RouterPage.ts (only if a shell-slot, else just align tab-row gutter :153 and settings :182); packages/plugin/client/index.js (rebuilt artifact); scene tests (EvidencePages.scene.test.ts, Overview scene, mount.test.ts); docs/DSH-UI-CANONICAL.md + docs/DSH-UI.md (R5 sync)."
+    },
+    {
+      "id": "A4",
+      "axis": "approach",
+      "summary": "Recommended: one Effect UI PageFrame component (packages/ui/src/components/) owning gutter/max-width/footer and an optional rail slot; each of the five tabs exports content only. Rejected alternative 1 - a shared CSS string (export PageCss, concatenate per page): dedupes text but not ownership, so gutter/width/footer stay per-page and drift recurs, and it cannot be asserted by a Story test. Rejected alternative 2 - a shell-level slot in RouterPage.ts (React owns the frame): splits the design system across React and Effect UI, moves the frame outside the Story/Scene test surface, and contradicts the documented boundary (RouterPage.ts:43-48 'the pages own their approved layout')."
+    },
+    {
+      "id": "A5",
+      "axis": "test-plan",
+      "summary": "Story/Scene (Effect UI) can assert: a PageFrame Story renders one page container with the canonical gutter/width; every tab mounts inside the frame (no tab exports its own gutter/width); the footer renders once inside the frame; the frame CSS carries no 328px literal and the rail flex-basis comes from layout. Only live measurement at 1440/390 on a fresh instance (verify-ui, DevTools) can assert: computed gutter (32px@1440 / 20px@390), the rail right edge aligns with the footer (16px overflow gone), and no tab overflows its content box."
+    },
+    {
+      "id": "A6",
+      "axis": "shared-risks",
+      "summary": "Shell slot ownership (RouterPage.ts [data-router-content] :187 and tab-row gutter :153 can desync from the frame gutter); DSH sidebar consumes width so max-width:1180 and 760+24+328 are unreachable (~1159 available) - the frame must be width-agnostic (minmax(0,1fr)); 390 layout (Overview's dead inline padding :712 must be removed or F-22-18 recurs); settings section (.router-shell-settings absolute right:32px width:300px :182, 390 rule :194 anchors to the gutter and can misalign / still cover the Engine card)."
+    },
+    {
+      "id": "A7",
+      "axis": "state-machines",
+      "summary": "No state machine changes. SM1 routing, SM2 host route application, SM3 evidence/UI states (loading/ready/empty/error/offline/stale/partial + persistence), SM4 policy write and SM5 engine capability keep their states, transitions, guards, retries, side effects and invariants. Run 27 is a presentational refactor: it moves gutter/width/footer/rail rendering into one component and adds/removes no state."
+    },
+    {
+      "id": "A8",
+      "axis": "assumption-corrections",
+      "summary": "Two run assumptions need scoping. (1) 'the rail' is not universal: Engine uses full-width cards (.router-engine-grid, EvidencePages.ts:320-321) and Overview has no rail - the frame's rail is an optional variant for Models/Routing/Activity. (2) 'no hard-coded column widths' in the run title is broader than R-27-03's rail scope: table cell widths (.router-state-cell 88px :68, .router-role-cell 170px :69, .router-num-cell 66px :70, .router-context-cell 74px :71, gate/activity columns :104-143) are content columns and remain hard-coded unless the run extends to them. F-22-17's own 'max-width: calc(760px + 24px + 328px)' fix would NOT satisfy R-27-03 (still a 328px constant); only the grid minmax(0,1fr) alternative removes it."
+    }
   ],
   "evidence": [],
   "reviews": [],
@@ -147,7 +206,7 @@
   "stageAudits": [],
   "followUps": [],
   "notes": [],
-  "nextAction": "S2A — analysis against the real components before any plan",
+  "nextAction": "S2B — plan (R1b) citing S2A/R1a analysis",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
     "card": "V2Y-0"
