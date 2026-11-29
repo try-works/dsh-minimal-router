@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T13:13:11.000Z",
+  "updated": "2026-11-29T14:35:29.578Z",
   "goal": "Routing, Activity and Engine must render again. The shell reports 'Evidence payload did not match the shared schema', so decodeEvidencePayload rejects the host response; find the diverging field between packages/plugin/lib/evidence.js and packages/domain/src/evidence.ts (Run 23 changed policy.mainModel to {provider,model,label} and added an optional label to RemoteModelSchema), fix it at the source, and prove all three tabs render live.",
   "sourceFollowUps": [
     "T-031"
@@ -244,6 +244,12 @@
       "id": "E-26-05",
       "kind": "analysis",
       "value": "Skew mechanism: the DSH desktop process (pid 859, 127.0.0.1:49163) started 2026-11-29 10:57:27 on c035335; the plugin client bundle is served from disk per page load (marker probe: appended text appeared in the served /plugins/.../client.js body and the rev query changed, then the file was restored byte-identically). The schema delta c035335..HEAD is only PolicySchema.mainModel (string -> struct|null) plus the additive RemoteModelSchema.label."
+    },
+    {
+      "id": "E-26-06",
+      "kind": "live",
+      "by": "lead",
+      "value": "Lead check on the current build (instance 52290, CDP 9362, token from the boot log): Router opened, then each tab clicked in turn. Routing, Activity and Engine all rendered their real surfaces with NO schema error - 'No routing decisions yet. Enable Auto routing for this session...', 'No activity yet. Decisions appear here once routing records a request.', 'Adapter CURRENT - oMLX 0.8.3 ... mtplx - later mlx-serve'. The empty states are because this instance has no ledger rows; the decode is what was in question and it now succeeds on all three tabs. Not captured at 1440 here, and not the legacy-host configuration - those are the verifier's checks."
     }
   ],
   "reviews": [],
