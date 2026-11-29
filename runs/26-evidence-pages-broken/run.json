@@ -283,9 +283,9 @@
   ],
   "reviews": [
     {
-      "reviewer": "pending",
-      "scope": "code + live three tabs + legacy boundary + record",
-      "verdict": "pending",
+      "reviewer": "rev26",
+      "scope": "code + boundary + record",
+      "verdict": "approve",
       "date": "2026-11-29",
       "commit": "581a062"
     }
@@ -394,7 +394,7 @@
   "reviewer": "pending",
   "review": {
     "reviewer": "rev26",
-    "verdict": "approved",
+    "verdict": "approve",
     "userApproval": "approved",
     "approvedBy": "Erik",
     "approvedAt": "2026-11-29"

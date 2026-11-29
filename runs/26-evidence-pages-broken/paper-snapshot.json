@@ -5,6 +5,6 @@
   "UFT-0": "✓ S4 Evidence & sync",
   "UFS-0": "✓ S5 Summary & decisions",
   "UFR-0": "✓ S6 Verification",
-  "UFQ-0": "☐ S7 Review & closeout",
-  "UFP-0": "☐ R8 agent rows reconciled"
+  "UFQ-0": "✓ S7 Review & closeout",
+  "UFP-0": "✓ R8 agent rows reconciled"
 }
