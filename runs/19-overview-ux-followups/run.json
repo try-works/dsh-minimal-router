@@ -612,5 +612,13 @@
       "path": "docs/assets/runs/19-overview-ux-followups/closeout/r8-agent-team.jpg",
       "what": "R8 agent team board"
     }
-  ]
+  ],
+  "parked": {
+    "since": "2026-11-29",
+    "rounds": 3,
+    "waitingOn": [
+      "Erik approval of run 19 (review.userApproval)"
+    ],
+    "note": "S1-S6 done, S7 in_progress; all five requirements covered; validator valid; Paper matches run.json; every run-page board filled (RT1-RT8, R8, R1c). Only the human approval remains."
+  }
 }
