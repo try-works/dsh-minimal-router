@@ -85,14 +85,17 @@
     }
   },
   "decisions": [],
-  "analysis": [],
+  "analysis": [
+    "Box-model hypothesis from a stood-down replacement agent (run21-remote, 2026-11-29): .router-export at packages/ui/src/EvidencePages.ts:130 declares min-height 24 with padding 4px 10px and a 1px border, and measures 34 px = 24 content-box + 8 padding + 2 border, i.e. it is content-box while sibling controls are border-box. .router-chip uses the same min-height and measures 24. Fix to verify live: set box-sizing: border-box on .router-export (or drop min-height to 16 content-box), then re-measure at 1440 and 390."
+  ],
   "evidence": [],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [],
   "notes": [
-    "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-W-0 and card T-026 in T1 Ready. Small scope: the link measured 34px tall while declaring min-height 24 (Run 17, O-R2-01)."
+    "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-W-0 and card T-026 in T1 Ready. Small scope: the link measured 34px tall while declaring min-height 24 (Run 17, O-R2-01).",
+    "Working tree note: before this run resumed, git status was already dirty with runs/22-ui-consistency-audit/findings.md, docs/AUDIT-2026-11-29-ui-consistency.md (one line each) and .scratch/ - not this run's edits."
   ],
   "nextAction": "S2A — measure the box model and pick the smallest honest fix",
   "agents": [],
