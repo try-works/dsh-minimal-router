@@ -3,13 +3,13 @@
   "title": "Frontend consistency audit — components, layout, styling",
   "version": 1,
   "specVersion": "1.0",
-  "status": "ready",
+  "status": "review",
   "task": "T-027",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T05:23:27.922Z",
+  "updated": "2026-11-29T07:11:24.800Z",
   "goal": "Audit the running Router UI for the inconsistencies Erik reports — pages not reusing the same components, layout and styling — and deliver a measured, prioritised list of what differs and what to consolidate, with no code changes.",
   "sourceFollowUps": [],
   "paper": {
@@ -24,7 +24,7 @@
       "RT6": "SV0-0",
       "RT8": "SWX-0"
     },
-    "t1Column": "ready",
+    "t1Column": "review",
     "t1Card": "SXO-0"
   },
   "acceptance": [
@@ -238,7 +238,10 @@
       "id": "A4",
       "axis": "states",
       "summary": "hover missing on page controls (only shell action); focus unified (1 grouped rule); disabled 3 mechanisms; empty/error 4 paths — F-22-15..16"
-    }
+    },
+    "Lead spot-check of the review's claims (2026-11-29): EvidencePages.ts:302-303 hard-codes .router-main 760px and .router-rail 328px — 760+24+328 = 1112 inside a 1096 box, so the rail overflows the page by 16px; confirmed.",
+    "Overview.ts:641 sets inline padding 40px 44px 48px and Overview.ts:128 has the responsive .router-overview{padding:16px 20px 32px}; inline style wins, so the 390 gutter stays desktop-wide; confirmed.",
+    "RouterPage.ts contains exactly one :hover rule, so the missing-hover finding holds by source."
   ],
   "evidence": [
     {
@@ -258,16 +261,38 @@
     {
       "kind": "summary",
       "path": "runs/22-ui-consistency-audit/findings.md"
+    },
+    {
+      "id": "E-22-07",
+      "kind": "review",
+      "value": "Visual review at b21bad8: Erik's complaint confirmed as five page skeletons; Overview verdict broken, the other five drift visible; 13 new visible defects; nine comparison montages under docs/assets/runs/22-ui-consistency-audit/ui-review/."
     }
   ],
   "reviews": [],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "REV-22-01",
+      "reviewer": "run22-ui-reviewer (deepseek-flash, vision)",
+      "scope": "visual review of the 12 captures at 1440 and 390 plus the audit's findings",
+      "verdict": "revise",
+      "date": "2026-11-29",
+      "commit": "b21bad8",
+      "findings": [
+        "10 of the 16 findings are invisible to a user; F-22-04, 08, 13, 14, 16 not visible, F-22-06 has no captured empty/error state",
+        "two are mis-measured: row heights are 73/53/45/45 (Models), 45 (Activity), 53 (Routing), 35 (Overview — missing from the audit); controls are 20/24/26/28/29/38 px, not 24/26/28/32/38; the 15 font sizes are source literals, only 8 render",
+        "13 new visible defects F-22-17..29, two high: the hard-coded 760+24+328 split overflows a 1096 content box so the rail ends at x1423 while the footer ends at x1408; Overview keeps its desktop 44px gutter at 390 because the inline padding beats its own media query"
+      ],
+      "repairs": [
+        "recorded here for the lead; the fixes are separate runs"
+      ]
+    }
+  ],
   "stageAudits": [],
   "followUps": [],
   "notes": [
     "Scaffolded 2026-11-29 on Erik's report that the tabs do not reuse the same components, layout and styling. Audit-only run: fixes become separate runs from the prioritised list."
   ],
-  "nextAction": "S6 — verification/review: lead + independent ui-reviewer open the running instance and the 12 screenshots; each finding's fix becomes its own run (top-10 §4). No source was changed (audit-only).",
+  "nextAction": "S6 — the visual review returned REVISE; the two high defects (rail overflow, Overview 390 gutter) plus the audit's F-22-01/02/11 become fix runs; this audit run stays in Review until those are carded",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-X-0",
     "card": "SXO-0"
@@ -279,5 +304,11 @@
     "nodes": 0
   },
   "closeout": null,
-  "agents": []
+  "agents": [],
+  "verification": {
+    "report": "runs/22-ui-consistency-audit/ui-review.md",
+    "reviewer": "run22-ui-reviewer",
+    "verdict": "revise",
+    "captures": "docs/assets/runs/22-ui-consistency-audit/ui-review/ (nine labelled montages)"
+  }
 }
