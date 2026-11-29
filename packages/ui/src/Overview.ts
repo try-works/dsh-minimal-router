@@ -1,7 +1,7 @@
 import { Html } from "@effect/ui/html"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
-import { PolicySchema, project, sentence, scopes, validFloor, type Policy } from "../../domain/src/policy.ts"
+import { PolicySchema, mainScopes, project, sentence, scopes, validFloor, type Policy } from "../../domain/src/policy.ts"
 import { RouterTokensCss } from "./tokens.ts"
 
 const ScopeStyle = `.router-edit-input {
@@ -184,16 +184,34 @@ export const patchFor = (key: string, value: string): Record<string, unknown> =>
 
 // A draft or picked value is checked before SavePolicy dispatches, so an
 // invalid value from either path never reaches the write endpoint. The rules
-// mirror the domain aggregate (validFloor and the Scope/MainScope literals in
-// packages/domain/src/Policy.aggregate.ts). That module is not imported here:
-// it pulls the Alchemy Domain runtime (and its own Effect copy) into the
-// browser bundle, which the client build guard rejects.
+// are imported, not mirrored: validFloor, scopes and mainScopes come from
+// packages/domain/src/policy.ts, which imports only effect. The aggregate
+// (Policy.aggregate.ts) imports the same module, so there is one definition;
+// that file itself is not imported here because it pulls the Alchemy Domain
+// runtime and its own Effect copy, which the client build guard rejects.
 /** Normalise a floor draft: a numeric value is rounded and clamped to 0..100; non-numeric text is kept verbatim. */
 const normaliseFloorDraft = (value: string): string => {
   if (value.trim() === "") return value
   const n = Number(value)
   if (!Number.isFinite(n)) return value
   return String(Math.min(100, Math.max(0, Math.round(n))))
+}
+
+/**
+ * The value the floor range input renders. The draft stays verbatim in the
+ * model (so "abc" is still refused by validation), but a range input cannot
+ * display text: a non-numeric draft shows the committed floor, the closest
+ * representable position, while the label keeps printing the raw draft.
+ */
+export const floorSliderValue = (draft: string, committedFloor: number): string => {
+  // Number("") is 0, but an empty draft is not a value: treat it (and any
+  // whitespace-only draft) as non-numeric and fall back to the committed floor.
+  if (draft.trim() !== "") {
+    const n = Number(draft)
+    if (Number.isFinite(n)) return String(Math.min(100, Math.max(0, Math.round(n))))
+  }
+  const fallback = Number.isFinite(committedFloor) ? Math.round(committedFloor) : 0
+  return String(Math.min(100, Math.max(0, fallback)))
 }
 
 /** The refusal for an invalid draft, or null when the draft may be saved. */
@@ -205,7 +223,7 @@ const draftError = (key: string, draft: string, models: readonly string[]): stri
     return (scopes as readonly string[]).includes(draft) ? null : "Scope must be local and remote, local only, or remote only"
   }
   if (key === "mainScope") {
-    return draft === "localAndRemote" || draft === "remoteOnly" ? null : "Main scope must be local and remote, or remote only"
+    return (mainScopes as readonly string[]).includes(draft) ? null : "Main scope must be local and remote, or remote only"
   }
   if (key === "mainModel") {
     return models.includes(draft) ? null : "Unknown model"
@@ -517,12 +535,12 @@ export const Overview = OverviewDef.make({
                       h.div.style({ display: "flex", alignItems: "center", gap: "10px" }).children(
                         h.input
                           .attr("type", "range")
-                          .attr("min", "1")
+                          .attr("min", "0")
                           .attr("max", "100")
                           .attr("aria-label", "Edit floorTps")
-                          .value(model.editor.draft)
+                          .value(floorSliderValue(model.editor.draft, model.policy.floorTps))
                           .style({ flex: "1 1 auto", accentColor: "var(--ink)" })
-                          .on("input", ({ value }) => OverviewMessage.SetDraft({ value: String(value ?? "1") })),
+                          .on("input", ({ value }) => OverviewMessage.SetDraft({ value: String(value ?? "0") })),
                         h.span.style({
                           fontFamily: "var(--font-mono)",
                           fontSize: "12px",

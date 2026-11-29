@@ -1,6 +1,6 @@
 import * as Domain from "@alchemy.run/domain"
 import { Schema } from "effect"
-import { PolicySchema, scopes, validFloor, type Policy as PolicyState } from "./policy.ts"
+import { PolicySchema, mainScopes, scopes, validFloor, type Policy as PolicyState } from "./policy.ts"
 
 export { validFloor }
 
@@ -8,7 +8,7 @@ export const PolicyId = Schema.String.pipe(Schema.brand("PolicyId"))
 export type PolicyId = typeof PolicyId.Type
 
 export const ScopeSchema = Schema.Literals(scopes)
-export const MainScopeSchema = Schema.Literals(["localAndRemote", "remoteOnly"])
+export const MainScopeSchema = Schema.Literals(mainScopes)
 
 const initialPolicy: PolicyState = {
   subagentScope: "localAndRemote",

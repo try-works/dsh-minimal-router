@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { Effect } from "effect"
 import { Story } from "@effect/ui/testing"
-import { Overview, OverviewMessage, SavePolicy, patchFor, saveResult, sentence } from "./Overview.ts"
+import { Overview, OverviewMessage, SavePolicy, floorSliderValue, patchFor, saveResult, sentence } from "./Overview.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
 
 test("story: the scope write is a Command, not an optimistic mutation", async () => {
@@ -181,6 +181,14 @@ test("story: SetDraft normalises the floor draft and keeps non-numeric text verb
     assert.equal(s.model.editor?.draft, "abc")
     s.send(OverviewMessage.SetDraft({ value: "42.6" }))
     assert.equal(s.model.editor?.draft, "43")
+    s.send(OverviewMessage.SetDraft({ value: "0" }))
+    assert.equal(s.model.editor?.draft, "0")
+    // The control and the label agree on the same stored draft for a numeric
+    // value: floorSliderValue returns "0", matching the verbatim label.
+    assert.equal(floorSliderValue("0", 50), "0")
+    assert.equal(floorSliderValue("999", 50), "100")
+    assert.equal(floorSliderValue("abc", 42), "42")
+    assert.equal(floorSliderValue("", 42), "42")
   })))
 })
 

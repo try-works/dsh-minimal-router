@@ -64301,10 +64301,11 @@ var attach5 = attach4;
 
 // packages/domain/src/policy.ts
 var scopes = ["localAndRemote", "localOnly", "remoteOnly"];
+var mainScopes = ["localAndRemote", "remoteOnly"];
 var validFloor = (floorTps) => Number.isFinite(floorTps) && Number.isInteger(floorTps) && floorTps >= 0 && floorTps <= 100;
 var PolicySchema = Schema_exports.Struct({
-  subagentScope: Schema_exports.Literals(["localAndRemote", "localOnly", "remoteOnly"]),
-  mainScope: Schema_exports.Literals(["localAndRemote", "remoteOnly"]),
+  subagentScope: Schema_exports.Literals(scopes),
+  mainScope: Schema_exports.Literals(mainScopes),
   floorTps: Schema_exports.Number,
   mainModel: Schema_exports.String,
   advisoryModel: Schema_exports.NullOr(Schema_exports.String),
@@ -64523,6 +64524,14 @@ var normaliseFloorDraft = (value3) => {
   if (!Number.isFinite(n)) return value3;
   return String(Math.min(100, Math.max(0, Math.round(n))));
 };
+var floorSliderValue = (draft, committedFloor) => {
+  if (draft.trim() !== "") {
+    const n = Number(draft);
+    if (Number.isFinite(n)) return String(Math.min(100, Math.max(0, Math.round(n))));
+  }
+  const fallback2 = Number.isFinite(committedFloor) ? Math.round(committedFloor) : 0;
+  return String(Math.min(100, Math.max(0, fallback2)));
+};
 var draftError = (key5, draft, models) => {
   if (key5 === "floorTps") {
     return validFloor(Number(draft)) ? null : "Floor must be a whole number between 0 and 100";
@@ -64531,7 +64540,7 @@ var draftError = (key5, draft, models) => {
     return scopes.includes(draft) ? null : "Scope must be local and remote, local only, or remote only";
   }
   if (key5 === "mainScope") {
-    return draft === "localAndRemote" || draft === "remoteOnly" ? null : "Main scope must be local and remote, or remote only";
+    return mainScopes.includes(draft) ? null : "Main scope must be local and remote, or remote only";
   }
   if (key5 === "mainModel") {
     return models.includes(draft) ? null : "Unknown model";
@@ -64768,7 +64777,7 @@ var Overview = OverviewDef.make({
       ],
       ...[
         h3.div.style({ display: "flex", alignItems: "center", gap: "10px" }).children(
-          h3.input.attr("type", "range").attr("min", "1").attr("max", "100").attr("aria-label", "Edit floorTps").value(model.editor.draft).style({ flex: "1 1 auto", accentColor: "var(--ink)" }).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "1") })),
+          h3.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", "Edit floorTps").value(floorSliderValue(model.editor.draft, model.policy.floorTps)).style({ flex: "1 1 auto", accentColor: "var(--ink)" }).on("input", ({ value: value3 }) => OverviewMessage.SetDraft({ value: String(value3 ?? "0") })),
           h3.span.style({
             fontFamily: "var(--font-mono)",
             fontSize: "12px",

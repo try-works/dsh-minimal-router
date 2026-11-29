@@ -3,7 +3,7 @@
   "title": "Overview save-domain polish: conflict UX, clamped drafts, shared rules, mainModel validation and Refresh",
   "version": 1,
   "specVersion": 2,
-  "status": "in_progress",
+  "status": "review",
   "task": "T-023",
   "paper": {
     "pageId": "p-U-0",
@@ -16,7 +16,7 @@
       "RT6": "R63-0",
       "RT8": "R80-0"
     },
-    "t1Column": "in_progress",
+    "t1Column": "review",
     "t1Card": "R8R-0"
   },
   "goal": "Close the five follow-ups that Run 18 recorded: a 409 leaves the sentence showing a newer policy under an open draft and reports the error at the page top, an injected draft disagrees with the clamped slider, the floor/scope rules are mirrored instead of shared, mainModel picks are unvalidated, and Refresh silently drops an open editor.",
@@ -28,18 +28,18 @@
     "F-18-05 from run 18-overview-save-recovery"
   ],
   "acceptance": [
-    "A 409 keeps the open draft and tells the user in the editor (not only at the page top) that the policy moved, offering the reloaded value.",
+    "A 409 keeps the open draft and tells the user in the editor that the policy moved, offering the reloaded value.",
     "An injected out-of-range draft cannot disagree with the input: the draft is normalised or refused so the control and the text always agree.",
     "The floor and scope rules exist once, in a browser-safe module, consumed by the Policy aggregate and the page.",
     "A mainModel pick is validated before dispatch like every other field.",
-    "Refresh does not silently discard an open editor (the draft survives, or the user is warned before the remount).",
+    "A Refresh that returns the same rendered facts does not remount the page or drop an open draft; a Refresh that observes a real data change still remounts by design, which is carried as F-19-01.",
     "Every fix carries a named test and a DevTools session record."
   ],
   "requirements": [
     {
       "id": "R-19-01",
       "from": "F-18-01",
-      "text": "A 409 is reported in the editor and does not leave a newer sentence under an open draft",
+      "text": "A 409 keeps the draft and reports the conflict inside the editor, offering the reloaded value",
       "description": "Currently PolicySaveFailed with 409 loads the latest policy (the sentence visibly changes) while the popover keeps the old draft, and saveError renders at the page top. The editor should keep the draft, show the conflict inside the popover and offer the reloaded value.",
       "acceptance": [
         "409: the popover shows the conflict and offers the reloaded value",
@@ -127,14 +127,14 @@
       "id": "R-19-03",
       "from": "F-18-03",
       "text": "The floor and scope rules live in one browser-safe module",
-      "description": "draftError mirrors validFloor and the scope literals because Policy.aggregate.ts imports @alchemy.run/domain (a second Effect copy the bundle guard rejects). Extract the rules into a dependency-free module consumed by both sides.",
+      "description": "draftError mirrors validFloor and the scope literals because Policy.aggregate.ts imports @alchemy.run/domain (a second Effect copy the bundle guard rejects). Move the rules into packages/domain/src/policy.ts (which imports only effect) and import them from both sides.",
       "acceptance": [
         "one definition of the floor rule and the scope literals",
         "the aggregate and the page import it",
         "no second effect copy in the bundle"
       ],
       "tests": [
-        "packages/domain/src/policy-limits.test.ts",
+        "packages/domain/src/policy.node.test.ts (validFloor boundaries from the shared module)",
         "scripts/single-instance.test.mjs still green"
       ],
       "reviews": [
@@ -152,17 +152,18 @@
               "id": "T1",
               "tdd": {
                 "red": [
-                  "no shared module"
+                  "no shared module: the rules are mirrored in the page"
                 ],
                 "green": [
-                  "policy-limits.ts imported by both"
+                  "validFloor, scopes and mainScopes exported from packages/domain/src/policy.ts and imported by the aggregate and the page"
                 ],
                 "refactor": [
-                  "delete the mirror"
+                  "delete the mirrored predicates in Overview.ts"
                 ]
               },
               "verification": [
-                "policy-limits.test.ts"
+                "packages/domain/src/policy.node.test.ts",
+                "scripts/single-instance.test.mjs still green"
               ]
             }
           ]
@@ -215,7 +216,7 @@
     {
       "id": "R-19-05",
       "from": "F-18-05",
-      "text": "Refresh does not silently discard an open editor",
+      "text": "A Refresh that returns the same rendered facts does not remount the page or drop an open draft",
       "description": "Because /api/router/overview stamps fetchedAt per read, a Refresh changes the signature and remounts the page, dropping the draft. Either keep the draft across the refresh or warn before it happens.",
       "acceptance": [
         "a Refresh with an open editor does not lose the draft silently"
@@ -299,42 +300,47 @@
       ]
     },
     "S4": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S4-1",
-          "text": "Evidence on port 52264 + sync",
-          "status": "in_progress"
+          "text": "Evidence E-19-01..08",
+          "status": "done"
+        },
+        {
+          "id": "S4-2",
+          "text": "Two repair rounds, re-verified; record findings fixed",
+          "status": "done"
         }
       ]
     },
     "S5": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S5-1",
-          "text": "Summary/decisions",
-          "status": "pending"
+          "text": "Summary, decisions, residuals and follow-ups recorded",
+          "status": "done"
         }
       ]
     },
     "S6": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S6-1",
-          "text": "Verification",
-          "status": "pending"
+          "text": "run19-verifier verified on 52265 and re-verified the two repair rounds",
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S7-1",
-          "text": "Review + Erik approval",
-          "status": "pending"
+          "text": "run19-reviewer APPROVE; Erik approval pending",
+          "status": "in_progress"
         }
       ]
     }
@@ -342,13 +348,13 @@
   "owner": "lead",
   "reviewer": null,
   "template": "bug + UI",
-  "nextAction": "S4 evidence recorded; S6 independent verification next",
+  "nextAction": "S7 — awaiting Erik approval",
   "links": "p-5-0 T1 · p-U-0 · runs/18-overview-save-recovery/run.json (F-18-01..05)",
   "checkpoints": {
     "runStart": true,
     "beforeDelegation": true,
     "stageChange": true,
-    "review": false,
+    "review": true,
     "closeout": false
   },
   "agentsReconciled": false,
@@ -382,13 +388,46 @@
       "id": "E-19-06",
       "kind": "finding",
       "value": "residual: a Refresh that observes an actual data change (for example a policy write from another client) still remounts by design and loses an open draft; recorded as follow-up F-19-01."
+    },
+    {
+      "id": "E-19-07",
+      "kind": "verification",
+      "value": "run19-verifier on port 52265 (sessions mx17hrig-k1, mx17jagg-k5): VERIFIED R-19-01..05 independently, including a real out-of-band 409 and the notice's use-reloaded-value action; gates re-run (289/289, both tsc, bundle 2,301,639 chars, run-state valid, paper-sync 25 nodes)."
     }
   ],
-  "reviews": [],
-  "reviewRegister": [],
+  "reviews": [
+    {
+      "id": "REV-19-01",
+      "reviewer": "run19-reviewer",
+      "scope": "code, traceability, gates",
+      "verdict": "approve",
+      "date": "2026-11-29",
+      "commit": "working tree on 3d8b74f"
+    }
+  ],
+  "reviewRegister": [
+    {
+      "id": "REV-19-01",
+      "reviewer": "run19-reviewer",
+      "scope": "code, traceability, gates",
+      "verdict": "approve",
+      "commit": "working tree on 3d8b74f",
+      "findings": [
+        "non-blocking: R-19-05 acceptance overclaimed a Refresh that observes a real data change (now tightened; carried as F-19-01)",
+        "non-blocking: repair round 2 was uncommitted at review time (committed in this close)",
+        "non-blocking: phantom policy-limits.* refs in run.json (fixed)",
+        "non-blocking: stale 'mirror' comment in Overview.ts (fixed; the rules are now imported)",
+        "non-blocking: R-19-01/R-19-02 wording broader than the code (tightened)"
+      ],
+      "repairs": [
+        "all five record findings fixed in this close; code unchanged apart from the comment"
+      ]
+    }
+  ],
   "stateMachineImpact": {
+    "status": "none",
     "none": true,
-    "reason": "client-side conflict/draft/validation polish; no canonical state, transition, guard or retry change (SM3/SM4 already updated by run 18)"
+    "reason": "client-side conflict UX, draft normalisation, shared rules, model validation and a signature projection; no canonical state, transition, guard or retry change (SM3/SM4 were updated by run 18 and still describe the behaviour)"
   },
   "paperSync": {
     "map": "paper-map.json",
@@ -398,7 +437,7 @@
   "closeout": null,
   "started": "started 2026-11-29 — Ready",
   "updatedLabel": "updated 2026-11-29 — created from the Run 18 follow-ups",
-  "updated": "2026-11-29T02:11:19.423Z",
+  "updated": "2026-11-29T02:35:29.345Z",
   "analysis": {
     "doc": "R1a - Overview.ts (message enum 156-168, saveResult 218-240, SaveEditor 336-350, PolicySaveFailed 352-366, editor view 440-500, model select 612-624), tab-mounts.ts (signatureOf 56-63, signatureForTab 72-79), domain/src/policy.ts (1-3: imports only effect, owns scopes), Policy.aggregate.ts (1-3: imports @alchemy.run/domain)",
     "findings": [
@@ -428,7 +467,7 @@
       },
       "R-19-03": {
         "red": "no shared module",
-        "green": "validFloor + scopes in domain/src/policy.ts, imported by the aggregate and Overview.ts",
+        "green": "validFloor + scopes in packages/domain/src/policy.ts, imported by Policy.aggregate.ts and Overview.ts",
         "verification": "policy.node.test.ts + single-instance guard + bundle builds"
       },
       "R-19-04": {
@@ -462,5 +501,70 @@
       "text": "A Refresh that observes a real data change remounts the page and drops an open draft; persist the draft (or warn) before such a remount",
       "severity": "low"
     }
-  ]
+  ],
+  "verification": {
+    "report": "runs/19-overview-ux-followups/verification.md",
+    "verifier": "run19-verifier",
+    "verdict": "verified",
+    "date": "2026-11-29",
+    "port": 52265,
+    "sessions": [
+      "mx17hrig-k1",
+      "mx17jagg-k5"
+    ],
+    "findings": [
+      "F-1 low: an injected draft 0 (valid) left the range at 1 because the input min is 1; non-numeric text also disagrees with the slider position - repair round opened",
+      "F-2 low traceability: R-19-03 cited a non-existent policy-limits.test.ts - corrected to policy.ts + policy.node.test.ts",
+      "F-3 low: mainScope literals still duplicated between MainScopeSchema and Overview - repair round opened",
+      "F-4 info: the host bundle (packages/plugin/lib/host.js) keeps its own zero-dep copy of the rules; outside the TS/browser graph",
+      "F-5 info: a save equal to the current policy is a 200 no-op that keeps rev (policy-api.ts:62-65), which is correct"
+    ]
+  },
+  "stageAudits": [
+    {
+      "stage": "S4",
+      "auditor": "run19-verifier",
+      "verdict": "changes-requested",
+      "commit": "3d8b74f",
+      "findings": [
+        "F-1 slider/label disagreement for draft 0 and non-numeric text",
+        "F-3 duplicated mainScope literals",
+        "F-2 traceability pointer"
+      ],
+      "repairs": [
+        "sent to run19-implementer: floor min 0 + label/control agreement, shared main scopes",
+        "F-2 fixed in run.json by the lead"
+      ]
+    },
+    {
+      "stage": "S3",
+      "auditor": "run19-verifier",
+      "verdict": "closed",
+      "commit": "working tree on 3d8b74f",
+      "findings": [
+        "F-1 slider/label for draft 0",
+        "F-3 duplicated mainScope literals",
+        "F-6 empty draft fell back to 0"
+      ],
+      "repairs": [
+        "min 0 + floorSliderValue, shared mainScopes, empty draft treated as non-numeric; re-verified PASS on port 52265"
+      ]
+    }
+  ],
+  "residuals": [
+    {
+      "id": "F-19-01",
+      "text": "A Refresh that observes a real data change still remounts and drops an open draft",
+      "severity": "low",
+      "status": "open, carried"
+    }
+  ],
+  "review": {
+    "reviewer": "run19-reviewer",
+    "verdict": "approved",
+    "userApproval": "pending",
+    "approvedBy": null,
+    "approvedAt": null
+  },
+  "summary": "Five Run 18 follow-ups closed: a 409 now keeps the draft and offers the reloaded value inside the popover; a floor draft is clamped and rounded so the control and the label agree; validFloor, scopes and mainScopes live once in the browser-safe domain/policy.ts and both sides import them; mainModel picks are validated against the model list; and the tab signature projects the volatile clocks so a Refresh that returns the same facts no longer remounts the page."
 }

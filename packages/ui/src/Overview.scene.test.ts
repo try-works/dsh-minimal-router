@@ -110,3 +110,15 @@ test("scene: the floor bar follows the policy floor", async () => {
   })))
 })
 
+
+test("scene: the floor range input spans 0..100 and matches the label", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
+    s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    const slider = HtmlLocator.role("slider", { name: /Edit floorTps/ })
+    s.expect(slider).toHaveAttribute("min", "0")
+    s.expect(slider).toHaveAttribute("max", "100")
+    // The committed floor is 50; the control and the label agree on it.
+    s.expect(Locator.text("50 tps")).toExist()
+  })))
+})
