@@ -65665,16 +65665,37 @@ var decodeHealth = Schema_exports.decodeUnknownSync(HealthSchema);
 
 // packages/plugin/client/evidence-client.ts
 var evidencePath = (tab, probe = false) => `/api/router/${tab}${probe ? "?probe=1" : ""}`;
+var upgradeLegacyEvidencePayload = (value3) => {
+  if (value3 === null || typeof value3 !== "object") return value3;
+  const record3 = value3;
+  const evidence = record3.evidence;
+  if (evidence === null || typeof evidence !== "object") return value3;
+  const policy = evidence.policy;
+  if (policy === null || typeof policy !== "object") return value3;
+  const mainModel = policy.mainModel;
+  if (typeof mainModel !== "string") return value3;
+  return {
+    ...record3,
+    evidence: {
+      ...evidence,
+      policy: {
+        ...policy,
+        mainModel: mainModel.length === 0 ? null : { provider: "", model: mainModel, label: mainModel }
+      }
+    }
+  };
+};
 var decodeEvidencePayload2 = (tab, value3) => {
+  const body = upgradeLegacyEvidencePayload(value3);
   switch (tab) {
     case "models":
-      return decodeModelsPayload(value3);
+      return decodeModelsPayload(body);
     case "routing":
-      return decodeRoutingPayload(value3);
+      return decodeRoutingPayload(body);
     case "activity":
-      return decodeActivityPayload(value3);
+      return decodeActivityPayload(body);
     case "engine":
-      return decodeEnginePayload(value3);
+      return decodeEnginePayload(body);
   }
 };
 var classifyEvidence = (tab, payload, nowMs) => {

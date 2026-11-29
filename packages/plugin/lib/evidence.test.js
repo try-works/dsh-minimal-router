@@ -258,6 +258,21 @@ test("evidence adapter: models, routing and activity payloads decode as one cont
   })
 })
 
+// Run 26: the evidence contract is the {provider, model, label} struct; only the
+// routing view keeps the display string. A host that regresses to the pre-Run-23
+// string still looks fine to the view but fails the client's schema decode, so
+// pin both representations here.
+test("host evidence: policy.mainModel is the {provider, model, label} struct in evidence", () => {
+  const body = adapter({ rows: [] }).routing()
+  const routing = decodeRoutingPayload(body)
+  assert.deepEqual(routing.evidence.policy.mainModel, {
+    provider: "deepseek-official",
+    model: "local-a",
+    label: "local-a"
+  })
+  assert.equal(routing.view.policy.mainModel, "local-a")
+})
+
 test("evidence adapter: health decodes and reports telemetry state", () => {
   const health = decodeHealth(adapter({ rows: [row("a")] }).health())
   assert.equal(health.ok, true)

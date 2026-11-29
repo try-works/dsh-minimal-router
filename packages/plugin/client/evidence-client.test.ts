@@ -146,6 +146,80 @@ test("evidence client: non-JSON and schema mismatches are decode failures", asyn
   if (!mismatch.ok) assert.match(mismatch.message, /shared schema/)
 })
 
+// Run 26: a real payload captured from a host process started before Run 23.
+// The host emits `evidence.policy.mainModel` as the label string, the current
+// schema expects {provider, model, label} | null, and every evidence tab used to
+// fail with "Evidence payload did not match the shared schema".
+const legacyMainModelPayload = (mainModel: unknown) => {
+  const body = fixtureRoutingPayload()
+  return {
+    ...body,
+    evidence: {
+      ...body.evidence,
+      policy: { ...body.evidence.policy, mainModel }
+    },
+    // The real pre-Run-23 routing view carried the same label as a string.
+    view: {
+      ...body.view,
+      policy: {
+        subagentScope: "localAndRemote",
+        mainScope: "remoteOnly",
+        floorTps: 50,
+        mainModel: typeof mainModel === "string" ? mainModel : "deepseek-v4-pro",
+        rev: 7
+      }
+    }
+  }
+}
+
+test("evidence client: a pre-Run-23 host payload (mainModel label string) is upgraded, not rejected", async () => {
+  const result = await fetchEvidence("routing", {
+    fetchImpl: fakeFetch([], legacyMainModelPayload("deepseek-v4-pro"))
+  })
+  const payload = ok(result).payload
+  assert.equal(payload.kind, "routing")
+  if (payload.kind !== "routing") return
+  assert.deepEqual(payload.evidence.policy.mainModel, {
+    provider: "",
+    model: "deepseek-v4-pro",
+    label: "deepseek-v4-pro"
+  })
+  // The view's display string is the same in both host generations.
+  assert.equal(payload.view.policy?.mainModel, "deepseek-v4-pro")
+})
+
+test("evidence client: a legacy empty mainModel label reads as no model selected", async () => {
+  const payload = ok(
+    await fetchEvidence("routing", { fetchImpl: fakeFetch([], legacyMainModelPayload("")) })
+  ).payload
+  if (payload.kind !== "routing") return
+  assert.equal(payload.evidence.policy.mainModel, null)
+})
+
+test("evidence client: an unknown mainModel shape is still a decode failure", async () => {
+  const result = await fetchEvidence("routing", {
+    fetchImpl: fakeFetch([], legacyMainModelPayload(42))
+  })
+  assert.equal(result.ok, false)
+  if (!result.ok) assert.match(result.message, /shared schema/)
+})
+
+test("evidence client: engine save decodes a pre-Run-23 host payload", async () => {
+  const engine = fixtureEnginePayload()
+  const legacyEngine = {
+    ...engine,
+    evidence: {
+      ...engine.evidence,
+      policy: { ...engine.evidence.policy, mainModel: "deepseek-v4-pro" }
+    }
+  }
+  const result = await saveEngineConnection(
+    { endpoint: "http://127.0.0.1:9000", apiKey: "" },
+    { fetchImpl: fakeFetch([], legacyEngine) }
+  )
+  assert.equal(ok(result).payload.kind, "engine")
+})
+
 test("evidence client: network failure and abort are distinct", async () => {
   const network = await fetchEvidence("routing", {
     fetchImpl: (async () => {

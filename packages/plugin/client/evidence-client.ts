@@ -29,16 +29,54 @@ export type EvidenceFetchResult =
 export const evidencePath = (tab: EvidenceTab, probe = false): string =>
   `/api/router/${tab}${probe ? "?probe=1" : ""}`
 
+/**
+ * Run 26: the browser reloads this client bundle from disk while the DSH
+ * process keeps the host modules it loaded at start, so a rebuilt client can
+ * face the previous host generation. Before Run 23 the host sent
+ * `evidence.policy.mainModel` as the model label string; the current domain
+ * contract is `{ provider, model, label }` or null
+ * (packages/domain/src/policy.ts). Failing the whole payload on that one legacy
+ * field turns every evidence tab into "Evidence payload did not match the
+ * shared schema", which is what the live host did. Upgrade the label at this
+ * boundary instead.
+ *
+ * A legacy label cannot name its provider, so provider stays empty; an empty
+ * label means no model was chosen. The host never accepts this shape back, so
+ * the upgraded value cannot leak into a write.
+ */
+export const upgradeLegacyEvidencePayload = (value: unknown): unknown => {
+  if (value === null || typeof value !== "object") return value
+  const record = value as Record<string, unknown>
+  const evidence = record.evidence
+  if (evidence === null || typeof evidence !== "object") return value
+  const policy = (evidence as Record<string, unknown>).policy
+  if (policy === null || typeof policy !== "object") return value
+  const mainModel = (policy as Record<string, unknown>).mainModel
+  if (typeof mainModel !== "string") return value
+  return {
+    ...record,
+    evidence: {
+      ...(evidence as Record<string, unknown>),
+      policy: {
+        ...(policy as Record<string, unknown>),
+        mainModel:
+          mainModel.length === 0 ? null : { provider: "", model: mainModel, label: mainModel }
+      }
+    }
+  }
+}
+
 export const decodeEvidencePayload = (tab: EvidenceTab, value: unknown): EvidencePagePayload => {
+  const body = upgradeLegacyEvidencePayload(value)
   switch (tab) {
     case "models":
-      return decodeModelsPayload(value)
+      return decodeModelsPayload(body)
     case "routing":
-      return decodeRoutingPayload(value)
+      return decodeRoutingPayload(body)
     case "activity":
-      return decodeActivityPayload(value)
+      return decodeActivityPayload(body)
     case "engine":
-      return decodeEnginePayload(value)
+      return decodeEnginePayload(body)
   }
 }
 
@@ -256,7 +294,7 @@ export const saveEngineConnection = async (
     } catch {
       return { ok: false, status: response.status, message: "Evidence response was not JSON." }
     }
-    const decoded = decodeEngineSaveResponse(body)
+    const decoded = decodeEngineSaveResponse(upgradeLegacyEvidencePayload(body))
     if ("error" in decoded) {
       return { ok: false, status: response.status, message: decoded.error.message }
     }

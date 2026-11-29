@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T12:54:29.648Z",
+  "updated": "2026-11-29T13:13:11.000Z",
   "goal": "Routing, Activity and Engine must render again. The shell reports 'Evidence payload did not match the shared schema', so decodeEvidencePayload rejects the host response; find the diverging field between packages/plugin/lib/evidence.js and packages/domain/src/evidence.ts (Run 23 changed policy.mainModel to {provider,model,label} and added an optional label to RemoteModelSchema), fix it at the source, and prove all three tabs render live.",
   "sourceFollowUps": [
     "T-031"
@@ -38,20 +38,27 @@
   "requirements": [
     {
       "id": "R-26-01",
-      "text": "All three evidence tabs render again",
-      "status": "uncovered",
+      "text": "Routing, Activity and Engine render again, on a fresh host and on the pre-Run-23 host process that is still serving the deployed client, and the payload contract that broke them is pinned by a test",
+      "status": "partial",
       "acceptance": [
-        "live capture of each tab with content",
-        "a named test that fails on the pre-fix payload"
+        "live capture of each tab with content at 1440",
+        "a named test that fails on the pre-fix payload",
+        "the diverging field is named from a real response body"
       ],
       "implementation": [
-        "pending — S3"
+        "packages/plugin/client/evidence-client.ts: new upgradeLegacyEvidencePayload(value) rewrites evidence.policy.mainModel from the pre-Run-23 label string to { provider: \"\", model: label, label } (empty -> null) before decodeEvidencePayload; the engine save response goes through the same upgrade",
+        "packages/plugin/client/index.js: client bundle rebuilt (2,316,058 chars) so the served bundle carries the upgrade on the next page load",
+        "packages/plugin/lib/evidence.js: unchanged — at HEAD it already emits the {provider, model, label} struct (c1a4fec); the host contract stays strict"
       ],
       "tests": [
-        "pending — S2B"
+        "evidence-client.test.ts: evidence client: a pre-Run-23 host payload (mainModel label string) is upgraded, not rejected — fails on the HEAD source with 'Evidence payload did not match the shared schema.' and passes after the upgrade",
+        "evidence-client.test.ts: a legacy empty mainModel label reads as no model selected",
+        "evidence-client.test.ts: an unknown mainModel shape is still a decode failure",
+        "evidence-client.test.ts: engine save decodes a pre-Run-23 host payload",
+        "evidence.test.js: host evidence: policy.mainModel is the {provider, model, label} struct in evidence — host regression guard (evidence struct vs view string)"
       ],
       "reviews": [
-        "pending"
+        "pending — independent verification (S6) and review (S7); the author's live captures are implementation evidence only"
       ]
     }
   ],
@@ -63,61 +70,193 @@
           "id": "S1-1",
           "text": "Erik reported the three tabs failing with the schema message",
           "status": "done"
+        },
+        {
+          "id": "S1-2",
+          "text": "record acceptance: real body, named field, contract fix + test, live 1440 captures, gates",
+          "status": "done"
         }
       ]
     },
     "S2A": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "capture the real payload and diff it against the schema",
-          "status": "in_progress"
+          "text": "boot an isolated HEAD instance (rm -rf /tmp/r26, DSH_ROUTER_DATA_DIR=/tmp/r26, OMLX_* unset, port 52292) with 8 seeded ledger rows and capture /api/router/{routing,activity,engine} via CDP Network",
+          "status": "done"
+        },
+        {
+          "id": "S2A-2",
+          "text": "decode the three captured bodies with the domain schema: all pass on HEAD",
+          "status": "done"
+        },
+        {
+          "id": "S2A-3",
+          "text": "find why the deployed page fails; measure that the client bundle is served from disk per load while the host process started at 10:57 (commit c035335, pre-Run-23)",
+          "status": "done"
+        },
+        {
+          "id": "S2A-4",
+          "text": "reproduce the skew live (c035335 host + HEAD client on port 52293) and capture the failing bodies; decode names [\"evidence\"][\"policy\"][\"mainModel\"]: 'Expected object | null'",
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "plan R-26-01 red test: a legacy host body must decode through the client boundary (fails on HEAD source)",
+          "status": "done"
+        },
+        {
+          "id": "S2B-2",
+          "text": "plan the client-only upgrade (legacy mainModel string -> {provider, model, label}, empty -> null) and a host struct guard test",
+          "status": "done"
+        },
+        {
+          "id": "S2B-3",
+          "text": "plan live proof: three tabs at 1440 on the HEAD host and on the reproduced pre-Run-23 host",
+          "status": "done"
+        }
+      ]
     },
     "S3": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "client: upgradeLegacyEvidencePayload in evidence-client.ts, applied to decodeEvidencePayload and the engine save decode",
+          "status": "done"
+        },
+        {
+          "id": "S3-2",
+          "text": "tests: four client regression tests (string upgrade, empty label, unknown shape rejected, engine save) and one host struct guard; red on HEAD source, 52/52 green after",
+          "status": "done"
+        },
+        {
+          "id": "S3-3",
+          "text": "rebuild packages/plugin/client/index.js with scripts/build-client.mjs",
+          "status": "done"
+        }
+      ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "live captures at 1440x900 of Routing, Activity and Engine with content on the HEAD host (docs/assets/runs/26-evidence-pages-broken/)",
+          "status": "done"
+        },
+        {
+          "id": "S4-2",
+          "text": "live captures at 1440x900 of the same three tabs on the reproduced pre-Run-23 host after the fix (docs/assets/runs/26-evidence-pages-broken/legacy-host/)",
+          "status": "done"
+        },
+        {
+          "id": "S4-3",
+          "text": "gates: tsc source 0, tsc test 0, build-client 0, full suite 320/320, run-state valid",
+          "status": "done"
+        }
+      ]
     },
     "S5": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "record DEC-26-01 (client-boundary upgrade vs schema widening vs restart), the captured divergence and the implementation summary",
+          "status": "done"
+        }
+      ]
     },
     "S6": {
       "status": "pending",
-      "todos": []
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "independent verifier: re-run the pre-Run-23 host reproduction and the three 1440 captures with the committed bundle, re-run all gates, and record the commands",
+          "status": "pending"
+        }
+      ]
     },
     "S7": {
       "status": "pending",
-      "todos": []
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "review (reviewer != author), then Paper mirror of p-11-0 and closeout",
+          "status": "pending"
+        }
+      ]
     }
   },
   "stateMachineImpact": {
     "status": "none",
     "reason": "no state change: a payload/schema mismatch on the evidence read path"
   },
-  "decisions": [],
-  "analysis": [
-    "Unproven suspicion: Run 23 (c1a4fec) changed policy.mainModel to {provider,model,label} and made RemoteModelSchema.label optional, while packages/plugin/lib/evidence.js still emits policy.mainModel as a string and models with role; the client's decode error is generic so the offending key is unknown. My own attempt to capture the payload returned empty objects (auth), so the run must start from the real response body."
+  "decisions": [
+    {
+      "id": "DEC-26-01",
+      "decision": "Upgrade the pre-Run-23 `evidence.policy.mainModel` label string to the current {provider, model, label} struct at the client decode boundary (packages/plugin/client/evidence-client.ts), instead of changing the domain schema or requiring a DSH restart.",
+      "rationale": "The real failing payload comes from a host process that is still running the pre-Run-23 code; a host that is already in memory cannot be patched, and the rebuilt client bundle is loaded from disk on the next page load. The domain schema is the current contract and the host at HEAD emits it, so weakening PolicySchema would let future hosts regress. The upgrade is the only change that makes the three tabs render on the deployed skew without a restart; a legacy label has no provider, so provider stays empty and an empty label becomes null. The host never accepts this shape back, so it cannot leak into a write.",
+      "alternatives": [
+        "Change the host payload: packages/plugin/lib/evidence.js at HEAD already emits the struct; the string is in the older running process and cannot be changed.",
+        "Widen the domain PolicySchema to a union with a legacy string: weakens the Run 23 contract and would silently accept a regressed host.",
+        "Restart DSH only: fixes the user's instance but leaves a rebuilt client free to blank every evidence tab on the next reload, with only the generic schema message."
+      ],
+      "decidedBy": "lead (task owner)",
+      "decidedAt": "2026-11-29"
+    }
   ],
-  "evidence": [],
+  "analysis": [
+    "Captured the real responses first. Fresh HEAD host (port 52292, profile router-test, DSH_ROUTER_DATA_DIR=/tmp/r26, OMLX_* unset, 8 seeded ledger rows), headless Chrome 158 on CDP 9364, 1440x900, CDP Network.enable + Network.responseReceived + Network.getResponseBody on the Router page: /api/router/routing 200 5175 B, /api/router/activity 200 7337 B, /api/router/engine 200 4636 B. Bodies are committed under runs/26-evidence-pages-broken/evidence/{routing,activity,engine}.json. All three decode with packages/domain/src/evidence.ts and all three tabs rendered content, so HEAD's host and client already agree.",
+    "The failure is a client/host version skew, not a HEAD source mismatch. This DSH desktop process (pid 859, serving 127.0.0.1:49163) started 2026-11-29 10:57:27, i.e. on commit c035335, before Run 23 (c1a4fec 17:19). The plugin client bundle, however, is served from disk on every page load: appending a marker to packages/plugin/client/index.js and reloading made the marker appear in the /plugins/??@dsh-local-router/plugin/client.js body and changed its rev query (4e585ea30739 -> 816e7de4c421), and the file was restored byte-identically afterwards. So the browser runs the post-Run-23 client against the pre-Run-23 host that is still in memory.",
+    "Reproduced the skew over real HTTP: a copy of c035335 at /tmp/r26-old with the HEAD client bundle installed, profile router-26old on port 52293, DSH_ROUTER_DATA_DIR=/tmp/r26-old-data with the same 8 ledger rows. The three routes answered 200 (routing 5203 B, activity 7350 B, engine 4649 B) and every tab rendered 'error · Evidence payload did not match the shared schema.' Bodies are committed under runs/26-evidence-pages-broken/evidence/legacy/ (prefix-*.png are the pre-fix screenshots).",
+    "Decoded those real failing bodies with the domain schema: routing, activity and engine each fail with SchemaError 'Expected object | null' at [\"evidence\"][\"policy\"][\"mainModel\"]. The captured evidence.policy is {\"subagentScope\":\"localAndRemote\",\"mainScope\":\"remoteOnly\",\"floorTps\":30,\"mainModel\":\"deepseek-v4-pro\",\"advisoryModel\":null,\"rev\":1} — the pre-Run-23 label string. view.policy.mainModel is also a string and the current RoutingViewSchema still expects a string, so the single diverging field is evidence.policy.mainModel. The run's suspicion was right about the value (a string mainModel) but wrong about the address: packages/plugin/lib/evidence.js at HEAD already emits the {provider, model, label} struct (c1a4fec), so there was no HEAD payload to patch.",
+    "The only schema delta between c035335 and HEAD is PolicySchema.mainModel (string -> NullOr(MainModelSchema)) plus the additive RemoteModelSchema.label, so upgrading that one legacy field at the client boundary makes every evidence payload from the still-running host valid. DEC-26-01 records the choice: upgrade at the client decode boundary, do not weaken the domain schema, do not require a DSH restart to unbreak the tabs."
+  ],
+  "evidence": [
+    {
+      "id": "E-26-01",
+      "kind": "capture",
+      "value": "HEAD host real bodies: runs/26-evidence-pages-broken/evidence/{routing,activity,engine}.json (200 OK, 5175/7337/4636 B) captured through CDP Network.getResponseBody on port 52292; all decode with the domain schema."
+    },
+    {
+      "id": "E-26-02",
+      "kind": "capture",
+      "value": "Pre-Run-23 host real bodies (the failure): runs/26-evidence-pages-broken/evidence/legacy/{routing,activity,engine}.json (200 OK, 5203/7350/4649 B) from c035335 host + HEAD client on port 52293; each fails decode with SchemaError 'Expected object | null' at [\"evidence\"][\"policy\"][\"mainModel\"]. Pre-fix screenshots: evidence/legacy/prefix-{routing,activity,engine}.png."
+    },
+    {
+      "id": "E-26-03",
+      "kind": "verification",
+      "value": "Post-fix live captures at 1440x900 with content: docs/assets/runs/26-evidence-pages-broken/{routing,activity,engine}.png (HEAD host, policy r2, 8 seeded rows) and docs/assets/runs/26-evidence-pages-broken/legacy-host/{routing,activity,engine}.png (pre-Run-23 host, policy r1). This is implementation evidence captured by the author, not independent verification."
+    },
+    {
+      "id": "E-26-04",
+      "kind": "gates",
+      "value": "tsc -p tsconfig.json -> 0; tsc -p tsconfig.test.json -> 0; scripts/build-client.mjs -> wrote 2,316,058 chars; full suite -> tests 320 / pass 320 / fail 0; scripts/run-state.mjs runs/26-evidence-pages-broken/run.json -> valid."
+    },
+    {
+      "id": "E-26-05",
+      "kind": "analysis",
+      "value": "Skew mechanism: the DSH desktop process (pid 859, 127.0.0.1:49163) started 2026-11-29 10:57:27 on c035335; the plugin client bundle is served from disk per page load (marker probe: appended text appeared in the served /plugins/.../client.js body and the rev query changed, then the file was restored byte-identically). The schema delta c035335..HEAD is only PolicySchema.mainModel (string -> struct|null) plus the additive RemoteModelSchema.label."
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [],
   "notes": [
-    "Opened from Erik's report 2026-11-29; three tabs are broken, so this takes priority over the other runs' closeout."
+    "Opened from Erik's report 2026-11-29; three tabs are broken, so this takes priority over the other runs' closeout.",
+    "The reported cause is not a HEAD source mismatch: packages/plugin/lib/evidence.js has emitted the mainModel struct since c1a4fec. The string comes from the DSH desktop host process that started at 10:57, before Run 23, while the browser had already picked up a rebuilt client.",
+    "The client fix makes the tabs render on the running host after a page reload; a DSH restart is still what applies Run 23's model ownership to the live process. Recorded so nobody mistakes the upgrade for a substitute for the restart.",
+    "Paper p-11-0 is not mirrored yet (paperSync pending); run.json and Paper must be reconciled at S7."
   ],
-  "nextAction": "S2A — capture the real /api/router/{routing,activity,engine} bodies from the page and diff against the schemas",
+  "nextAction": "S6 — independent verifier: re-run the pre-Run-23 host reproduction, the three 1440 captures with the committed bundle and all gates; then S7 review.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-11-0",
     "card": "UOZ-0"
