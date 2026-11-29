@@ -16,7 +16,8 @@
       "RT6": "R63-0",
       "RT8": "R80-0"
     },
-    "t1Column": "ready"
+    "t1Column": "ready",
+    "t1Card": "R8R-0"
   },
   "goal": "Close the five follow-ups that Run 18 recorded: a 409 leaves the sentence showing a newer policy under an open draft and reports the error at the page top, an injected draft disagrees with the clamped slider, the floor/scope rules are mirrored instead of shared, mainModel picks are unvalidated, and Refresh silently drops an open editor.",
   "sourceFollowUps": [

@@ -114,6 +114,7 @@ setup pages are **Process 01–04** (archived reference, not runs).
 - **Run goal:** every run starts a DSH goal naming the task, run and completion
   condition. Continue until Review with evidence or record a real blocker. Never
   end after announcing the next step; announcing is not doing.
+- **Card and state ship together:** a run needs its run page, `runs/<NN-slug>/run.json` and a card on T1 whose text names the run and links the page; `paper.t1Card`/`paper.t1Column` record the card node id and column, and the validator rejects Review/Done without them. A run page without a card is invisible work.
 - **Run state:** every run also gets `runs/<NN-slug>/run.json` (goal, Paper page,
   stages, todos/status, **requirements traceability**, **review register**, closeout).
   Keep it current at each gate; validate with `node scripts/run-state.mjs`.

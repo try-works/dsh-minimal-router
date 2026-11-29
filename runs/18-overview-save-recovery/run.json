@@ -19,7 +19,8 @@
       "R8": "QSO-0"
     },
     "t1Column": "done",
-    "scaffold": "Seven template boards copied from p-A-0 onto p-T-0 and moved to root_node_p-T-0; RT1 identity/summary/checklist and the S1 row filled; RT2 carries the run-start log row; RT6 (R1c) fills at S2B, RT8 (R1a) at S2A, RT3/RT4/RT5 stay template text. Ticks use '✓ ' because the ballot glyph U+2611 is missing from the template font and renders as tofu; the empty box U+2610 renders."
+    "scaffold": "Seven template boards copied from p-A-0 onto p-T-0 and moved to root_node_p-T-0; RT1 identity/summary/checklist and the S1 row filled; RT2 carries the run-start log row; RT6 (R1c) fills at S2B, RT8 (R1a) at S2A, RT3/RT4/RT5 stay template text. Ticks use '✓ ' because the ballot glyph U+2611 is missing from the template font and renders as tofu; the empty box U+2610 renders.",
+    "t1Card": "QQA-0"
   },
   "goal": "Fix the four defects the DevTools audit found in the Router client: a failed save discards the draft, the API's validation reason is dropped at the boundary, drafts reach the API unvalidated, and a tab switch silently destroys the page and its editor.",
   "sourceAudit": {

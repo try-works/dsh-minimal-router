@@ -421,6 +421,15 @@ working state.
 - Create it at Run start, immediately after the goal.
 - Update it at every gate, stage transition, review/repair and closeout.
 - Validate with `node scripts/run-state.mjs runs/<NN-slug>/run.json`.
+- Name the run's **T1 card**: `paper.t1Card` holds the card node id and
+  `paper.t1Column` the column (`ready | in_progress | review | done`). A run is
+  only visible to Erik through that card, so the three artefacts ship together —
+  run page, `run.json`, T1 card. The validator rejects Review/Done without a
+  `paper.t1Card`, and a card without a run page is invalid per §2.
+- T1 columns and their card containers: Ready `E3R-0`, In progress `E3Y-0`,
+  Review `E45-0`, Done `E4C-0`; counters Ready `E3O-0`, In progress `E3W-0`,
+  Review `E43-0`, Done `E4A-0`. Duplicate an existing card so styling carries
+  over, then rename and re-text it.
 - `done` requires `review.userApproval: "approved"`, approval date/name,
   `closeout.status: "done"` and a receipt.
 - Schema: `runs/run-state.schema.json`; conventions: `runs/README.md`.

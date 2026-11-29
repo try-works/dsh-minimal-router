@@ -35,6 +35,17 @@ if (run.specVersion === 3) {
   }
 }
 
+// A run is only visible to Erik through its T1 card: a run page without a card
+// is invisible work, and the workflow forbids a card without a run page.
+if (run.status !== undefined && ["review", "done"].includes(run.status)) {
+  if (typeof run.paper?.t1Card !== "string" || !/^[A-Z0-9-]+$/.test(run.paper.t1Card)) {
+    errors.push("paper.t1Card required (the T1 card node id) once the run reaches Review")
+  }
+  if (typeof run.paper?.t1Column !== "string" || run.paper.t1Column.length === 0) {
+    errors.push("paper.t1Column required (ready | in_progress | review | done)")
+  }
+}
+
 if (run.specVersion === 2) {
   for (const req of run.requirements ?? []) {
     for (const key of ["description","acceptance","phases"]) {
