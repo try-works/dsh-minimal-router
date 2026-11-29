@@ -62,6 +62,58 @@ So `policy.mainModel` is never the applied value in that path; it is only what t
 pure decision would have said. There is a third disagreeing seed too:
 `packages/plugin/lib/host.js:22` defaults the policy to `mainModel: "deepseek-v4-pro"`.
 
+## Why the policy value cannot be applied today
+
+`policy.mainModel` is a display label (`"DeepSeek 4.1 Flash"`,
+`packages/domain/src/policy.ts:42`), and nothing in the host maps it to a
+provider/model pair — grep finds only reads and writes of the string, no
+resolution. The config pin is the only *applicable* value, which is why it wins by
+default. Any real fix has to give the policy an applicable identity.
+
+## Policy vs config — different kinds of thing, so "keep them in sync" is the wrong goal
+
+| | plugin config (`cordis.patch.yml`) | policy (`runtime.get()`, rev + events) |
+| --- | --- | --- |
+| What it holds | install-time facts: provider ids, which providers are local, endpoints, transport | the single writable object — the Overview sentence |
+| Written by | whoever installs the plugin | the user, through the UI or the policy API |
+| Lifetime | fixed per install | changes at runtime, every change an event with a rev |
+| Agents | may not edit | may only act through typed commands |
+| Validation | schema at load | rev-checked patches with field errors |
+
+They should share exactly one thing — **which model is the main model** — and today
+both carry it, which is the defect. Sync is not the fix: two copies of a value kept
+consistent by convention is the same bug with more code. One of them must stop
+holding the field.
+
+## A vs B
+
+**A — the policy owns the main model, config loses it.**
+`remoteModel` is removed from the config (or kept only as a write-once seed used
+when the store is empty). The policy grows an applicable identity:
+`mainModel: { provider, model, label }` (or `mainModel` label plus
+`mainModelRef: { provider, model }`), the picker resolves the chosen label to a
+provider/model from the discovered catalogue, and `decide()` returns the reference
+that the host can apply with no override. The sentence becomes true by
+construction, rev/validation/events apply to the field, and the "preserve the
+session's model" rule in `routeFor` can be deleted rather than reasoned about.
+Cost: a policy schema change + migration + one label→reference resolver.
+
+**B — the config owns the main model.**
+The Policy UI writes the install-level pin (or the pin is simply authoritative and
+the sentence renders it). No mapping problem, because the config already stores
+provider/model. Cost: the Overview loses a genuinely editable field and becomes a
+mirror of deployment config; changing the main model needs a config edit, which
+contradicts "the policy is the only writable object" and makes the sentence a
+read-only echo.
+
+**Consequence for the field order.** In A, config → policy is a one-way seed; the
+decision path never reads config for the model. In B, policy → config writes would
+be the one-way direction and the decision path reads config. Either way: **one
+reader, one writer.** A is the only one that keeps the product promise that the
+sentence is the thing you edit, so A is the recommendation, with D (capability +
+cost gate) as the follow-up and C (a loud warning row) as cheap interim
+instrumentation.
+
 ## Why this matters
 
 - **The Overview sentence is false in the common case.** "Main model is
