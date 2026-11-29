@@ -5,9 +5,9 @@
   "title": "Refresh with real data keeps the open draft",
   "task": "T-025",
   "owner": "lead",
-  "status": "review",
+  "status": "in_progress",
   "created": "2026-11-29",
-  "updated": "2026-11-29T11:23:24.134Z",
+  "updated": "2026-11-29T11:29:34.612Z",
   "goal": "Make a Refresh that observes a real change in the overview payload keep an open chip editor and its draft, instead of remounting the Overview tab and discarding both.",
   "origin": "F-19-01, carried from Run 19 (19-overview-ux-followups)",
   "source": {
@@ -26,7 +26,7 @@
       "RT6": "S32-0",
       "RT8": "S4Z-0"
     },
-    "t1Column": "review",
+    "t1Column": "in_progress",
     "t1Card": "SJH-0"
   },
   "requirements": [
@@ -193,14 +193,34 @@
   ],
   "reviews": [
     {
-      "reviewer": "pending",
-      "scope": "code + live pairs + gates",
-      "verdict": "pending",
+      "reviewer": "rev20",
+      "scope": "code + live halves + record + gates",
+      "verdict": "revise",
       "date": "2026-11-29",
-      "commit": "aa1cd64"
+      "commit": "021ceee"
     }
   ],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "REV-20-01",
+      "reviewer": "rev20",
+      "verdict": "revise",
+      "commit": "021ceee",
+      "findings": [
+        "BLOCKING: the remount is not atomic - the mount key hashes signatureOf(overview) alone while mountRouter receives {overview, models, policyError} from two fetches, so a late models fetch leaves the picker one Refresh behind or empty on first load",
+        "BLOCKING: the run is not at Review in its own state - S1/S3/S4/S5 pending 0/0, no register, agents empty, Paper unticked; requirements cited the verifier as a reviewer",
+        "N1: the S6 evidence pair is one image copied twice (same sha256) and both show floor 30 while s6.md claims 44 -> 30",
+        "N2: the 'never remounts' test asserts only the pure signature; the fetchedAt/headroom tests cannot fail; the shell wiring has no test"
+      ],
+      "repairs": [
+        "key the bump off the same triple the mount receives + a pure remount-contract test",
+        "fill S1/S3/S4/S5 and the register, reconcile R8",
+        "re-take or delete the duplicated S6 pair",
+        "rename the misleading tests and add shell-wiring coverage",
+        "carry the failed-refresh draft loss, the broadened dismissal semantics and F-20-03 as separate follow-ups"
+      ]
+    }
+  ],
   "stageAudits": [],
   "followUps": [
     {
@@ -218,6 +238,16 @@
       "id": "F-20-03",
       "text": "Two orphaned mount.test.ts processes (PIDs 75066/75070) from 18:12 were left running and held for 45 minutes; 75066 killed by the lead. Worth a timeout wrapper in the test script so a hanging test cannot sit unbounded.",
       "severity": "medium"
+    },
+    {
+      "id": "F-20-04",
+      "text": "A failed overview fetch with an editor open (setOverview(null), RouterPage.ts:319-321) disposes the page to 'Loading overview...' and silently drops the draft. R-20-01 covers a changed payload, not a failed one, but it contradicts 'no silent data loss'.",
+      "severity": "medium"
+    },
+    {
+      "id": "F-20-05",
+      "text": "The outside-click exemption now covers the tab bar and the settings gear, so they no longer dismiss an open editor: R-17-04's dismissal semantics were broadened by this run, recorded as an implementation note.",
+      "severity": "low"
     }
   ],
   "notes": [
@@ -226,7 +256,7 @@
     "Two independent causes measured in S2A: (1) the shell's document click handler closes the editor on the Refresh click; (2) the tab signature hashes projectOverview, so a real payload change disposes and remounts.",
     "S3 committed 55cd8d3e (implementation) + ef57e55 (gate) + 74361d1 (unconditional + follow-up). Final design (editor-state split): Overview emits router:editor-state on open/close; the shell remounts when no editor is open and dispatches router:overview-refreshed (gated subscription) when one is open. Live both pairs verified 2026-11-29 with the Run 23 struct (73fe481) live and the overview 10s cache expired: editor open -> draft 42 survives AND floor 44->30 renders; editor closed -> floor 30->44 renders. Full suite 308/308."
   ],
-  "nextAction": "S7 — reviewer, Paper mirroring, then Erik's approval",
+  "nextAction": "S3 repair — atomic remount key, run state, evidence pair, test honesty",
   "agents": [],
   "run": "20-refresh-keeps-draft",
   "version": 1,
