@@ -268,7 +268,15 @@
       "value": "Visual review at b21bad8: Erik's complaint confirmed as five page skeletons; Overview verdict broken, the other five drift visible; 13 new visible defects; nine comparison montages under docs/assets/runs/22-ui-consistency-audit/ui-review/."
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "reviewer": "run22-ui-reviewer",
+      "scope": "visual review of the captures at 1440 and 390",
+      "verdict": "revise",
+      "date": "2026-11-29",
+      "commit": "b21bad8"
+    }
+  ],
   "reviewRegister": [
     {
       "id": "REV-22-01",
