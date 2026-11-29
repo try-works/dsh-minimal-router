@@ -66199,7 +66199,9 @@ var EvidenceStatusSchema = Schema_exports.Struct({
   message: Schema_exports.String,
   field: Schema_exports.optional(Schema_exports.String),
   retryable: Schema_exports.optional(Schema_exports.Boolean),
-  hint: Schema_exports.optional(Schema_exports.String)
+  hint: Schema_exports.optional(Schema_exports.String),
+  variant: Schema_exports.optional(PageFrameVariantSchema),
+  footer: Schema_exports.optional(PageFrameFooterSchema)
 });
 var EvidenceStatus = Html_exports.component({
   name: "EvidenceStatus",
@@ -66210,13 +66212,13 @@ var EvidenceStatus = Html_exports.component({
   init: () => ({}),
   update: ($) => $.model,
   view: (h3) => {
-    const { tab, state, message, field, retryable, hint } = h3.props;
+    const { tab, state, message, field, retryable, hint, variant, footer } = h3.props;
     const title = state === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence` : state === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} evidence yet` : `${TAB_LABEL[tab]} evidence is unavailable`;
     const detail = message.length > 0 ? message : state === "loading" ? "The page keeps its filters and controls while the host answers." : state === "empty" ? "Nothing is invented; the empty state says what to do next." : "The last read failed. The recovery action is on this card.";
     return PageFrame(h3, {
       props: {
-        variant: "railless",
-        footer: { left: "snapshot \u2014 \xB7 policy \u2014", right: "read-only \xB7 five tabs" }
+        variant: variant ?? "railless",
+        footer: footer ?? { left: "snapshot \u2014 \xB7 policy \u2014", right: "read-only \xB7 five tabs" }
       },
       slots: {
         content: [
@@ -67123,6 +67125,17 @@ var clock2 = (iso) => {
   const ms = Date.parse(iso);
   return Number.isFinite(ms) ? new Date(ms).toISOString().slice(11, 16) : "\u2014";
 };
+var frameFor = (tab, payload) => {
+  const right = "read-only \xB7 five tabs";
+  if (tab === "overview") return { variant: "railless", footer: { left: "router policy", right } };
+  if (payload !== null && payload.kind === "engine") {
+    return { variant: "railless", footer: { left: `snapshot ${clock2(payload.evidence.telemetry.readAt)} \xB7 local backend ${payload.adapter.label} ${payload.adapter.version}`, right } };
+  }
+  if (payload !== null) {
+    return { variant: "split", footer: { left: `snapshot ${clock2(payload.evidence.telemetry.readAt)} \xB7 policy r${payload.evidence.policy.rev}`, right } };
+  }
+  return { variant: tab === "engine" ? "railless" : "split", footer: { left: "snapshot \u2014 \xB7 policy \u2014", right } };
+};
 var noticeFor = (tab, payload, surface) => {
   if (surface === "partial") {
     if (tab === "models") return { state: "partial", title: "Pool metrics missing", message: "Model list and policy loaded; per-model metrics are not captured." };
@@ -67378,10 +67391,11 @@ var RouterPage = () => {
     };
     const fill = (content, id2) => {
       if (id2 === "overview") {
+        const frame3 = frameFor("overview", null);
         if (overviewError !== null) {
-          mount3(content, EvidenceStatus, { tab: "overview", state: "error", message: overviewError, retryable: true });
+          mount3(content, EvidenceStatus, { tab: "overview", state: "error", message: overviewError, retryable: true, ...frame3 });
         } else if (overview === null) {
-          mount3(content, EvidenceStatus, { tab: "overview", state: "loading", message: "" });
+          mount3(content, EvidenceStatus, { tab: "overview", state: "loading", message: "", ...frame3 });
         } else {
           const node = doc.createElement("div");
           content.wrapper.append(node);
@@ -67389,6 +67403,7 @@ var RouterPage = () => {
         }
         return;
       }
+      const frame2 = frameFor(id2, lastGood.current[id2] ?? null);
       const view2 = views[id2] ?? LOADING_VIEW;
       if (view2.status === "ready") {
         const notice = noticeFor(id2, view2.payload, view2.surface);
@@ -67396,14 +67411,15 @@ var RouterPage = () => {
         const page = pageFor(id2, view2.payload);
         if (page !== null) mount3(content, page.component, page.props);
       } else if (view2.status === "empty") {
-        mount3(content, EvidenceStatus, { tab: id2, state: "empty", message: EMPTY_COPY[id2], hint: view2.hint });
+        mount3(content, EvidenceStatus, { tab: id2, state: "empty", message: EMPTY_COPY[id2], hint: view2.hint, ...frame2 });
       } else if (view2.status === "error") {
         mount3(content, EvidenceStatus, {
           tab: id2,
           state: "error",
           message: view2.message,
           retryable: view2.retryable,
-          ...view2.field === void 0 ? {} : { field: view2.field }
+          ...view2.field === void 0 ? {} : { field: view2.field },
+          ...frame2
         });
       } else if (view2.status === "offline") {
         const [title, message] = OFFLINE_COPY[id2];
@@ -67412,10 +67428,10 @@ var RouterPage = () => {
           const page = pageFor(id2, view2.payload);
           if (page !== null) mount3(content, page.component, page.props);
         } else {
-          mount3(content, EvidenceStatus, { tab: id2, state: "error", message });
+          mount3(content, EvidenceStatus, { tab: id2, state: "error", message, ...frame2 });
         }
       } else {
-        mount3(content, EvidenceStatus, { tab: id2, state: "loading", message: "" });
+        mount3(content, EvidenceStatus, { tab: id2, state: "loading", message: "", ...frame2 });
       }
     };
     let deliverOverview = false;

@@ -13,7 +13,7 @@ import {
   type RoutingPayload
 } from "../../domain/src/evidence.ts"
 import type { LedgerRow } from "../../domain/src/ledger.ts"
-import { PageFrame } from "./PageFrame.ts"
+import { PageFrame, PageFrameFooterSchema, PageFrameVariantSchema } from "./PageFrame.ts"
 
 /**
  * Approved Run 05 evidence pages (R7e repair 3): Models, Routing, Activity and
@@ -331,7 +331,9 @@ export const EvidenceStatusSchema = Schema.Struct({
   message: Schema.String,
   field: Schema.optional(Schema.String),
   retryable: Schema.optional(Schema.Boolean),
-  hint: Schema.optional(Schema.String)
+  hint: Schema.optional(Schema.String),
+  variant: Schema.optional(PageFrameVariantSchema),
+  footer: Schema.optional(PageFrameFooterSchema)
 })
 
 export const EvidenceStatus = Html.component({
@@ -343,7 +345,7 @@ export const EvidenceStatus = Html.component({
   init: () => ({}),
   update: ($) => $.model,
   view: (h) => {
-    const { tab, state, message, field, retryable, hint } = h.props
+    const { tab, state, message, field, retryable, hint, variant, footer } = h.props
     const title =
       state === "loading"
         ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence`
@@ -360,8 +362,8 @@ export const EvidenceStatus = Html.component({
             : "The last read failed. The recovery action is on this card."
     return PageFrame(h, {
       props: {
-        variant: "railless",
-        footer: { left: "snapshot — · policy —", right: "read-only · five tabs" }
+        variant: variant ?? "railless",
+        footer: footer ?? { left: "snapshot — · policy —", right: "read-only · five tabs" }
       },
       slots: { content: [
       Styles(h),

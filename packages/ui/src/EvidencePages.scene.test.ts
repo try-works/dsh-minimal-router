@@ -185,6 +185,21 @@ test("scene: the error state names the field that diverged and offers Retry", as
   })))
 })
 
+test("scene: a non-retryable error offers Reload DSH, not Retry, and names the field", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(EvidenceStatus, {
+      tab: "routing",
+      state: "error",
+      message: "The host answered but its evidence body did not match the shared schema.",
+      field: "evidence.policy.mainModel",
+      retryable: false
+    })
+    s.expect(HtmlLocator.role("button", { name: "Reload DSH" })).toExist()
+    s.expect(HtmlLocator.role("button", { name: "Retry" })).toBeAbsent()
+    s.expect(Locator.text("evidence.policy.mainModel")).toExist()
+  })))
+})
+
 test("scene: routing and activity empty states use the shared wording", async () => {
   // P3 (Run 29, DEC-29-02/DEC-29-07): routing and activity reach the shared
   // EvidenceStatus empty state — the shell no longer special-cases them into

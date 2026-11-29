@@ -107,6 +107,25 @@ const clock = (iso: string | null | undefined): string => {
   return Number.isFinite(ms) ? new Date(ms).toISOString().slice(11, 16) : "—"
 }
 
+/**
+ * Run 29 (DEC-29-06 / F-29-V3): a state keeps the frame shape of the tab it
+ * replaces — the same variant and the same live footer. The pages own their
+ * footer, so this mirrors their computation from the last good payload; before
+ * the first read it falls back to the placeholder footer the state used to
+ * hardcode.
+ */
+const frameFor = (tab: ShellTab, payload: EvidencePagePayload | null): { variant: "railless" | "split"; footer: { left: string; right: string } } => {
+  const right = "read-only · five tabs"
+  if (tab === "overview") return { variant: "railless", footer: { left: "router policy", right } }
+  if (payload !== null && payload.kind === "engine") {
+    return { variant: "railless", footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · local backend ${payload.adapter.label} ${payload.adapter.version}`, right } }
+  }
+  if (payload !== null) {
+    return { variant: "split", footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right } }
+  }
+  return { variant: tab === "engine" ? "railless" : "split", footer: { left: "snapshot — · policy —", right } }
+}
+
 const noticeFor = (
   tab: EvidenceTab,
   payload: EvidencePagePayload,
@@ -406,11 +425,12 @@ export const RouterPage = () => {
     // approved ones from before; the wrapper is the only per-tab addition.
     const fill = (content: TabContent, id: ShellTab) => {
       if (id === "overview") {
+        const frame = frameFor("overview", null)
         if (overviewError !== null) {
-          mount(content, EvidenceStatus, { tab: "overview", state: "error", message: overviewError, retryable: true })
+          mount(content, EvidenceStatus, { tab: "overview", state: "error", message: overviewError, retryable: true, ...frame })
         } else if (overview === null) {
           // Initial in-flight read renders the shared loading state, not a raw text node.
-          mount(content, EvidenceStatus, { tab: "overview", state: "loading", message: "" })
+          mount(content, EvidenceStatus, { tab: "overview", state: "loading", message: "", ...frame })
         } else {
           const node = doc.createElement("div")
           content.wrapper.append(node)
@@ -418,6 +438,7 @@ export const RouterPage = () => {
         }
         return
       }
+      const frame = frameFor(id, lastGood.current[id] ?? null)
       const view = views[id] ?? LOADING_VIEW
       if (view.status === "ready") {
         const notice = noticeFor(id, view.payload, view.surface)
@@ -425,14 +446,15 @@ export const RouterPage = () => {
         const page = pageFor(id, view.payload)
         if (page !== null) mount(content, page.component, page.props)
       } else if (view.status === "empty") {
-        mount(content, EvidenceStatus, { tab: id, state: "empty", message: EMPTY_COPY[id], hint: view.hint })
+        mount(content, EvidenceStatus, { tab: id, state: "empty", message: EMPTY_COPY[id], hint: view.hint, ...frame })
       } else if (view.status === "error") {
         mount(content, EvidenceStatus, {
           tab: id,
           state: "error",
           message: view.message,
           retryable: view.retryable,
-          ...(view.field === undefined ? {} : { field: view.field })
+          ...(view.field === undefined ? {} : { field: view.field }),
+          ...frame
         })
       } else if (view.status === "offline") {
         const [title, message] = OFFLINE_COPY[id]
@@ -441,10 +463,10 @@ export const RouterPage = () => {
           const page = pageFor(id, view.payload)
           if (page !== null) mount(content, page.component, page.props)
         } else {
-          mount(content, EvidenceStatus, { tab: id, state: "error", message })
+          mount(content, EvidenceStatus, { tab: id, state: "error", message, ...frame })
         }
       } else {
-        mount(content, EvidenceStatus, { tab: id, state: "loading", message: "" })
+        mount(content, EvidenceStatus, { tab: id, state: "loading", message: "", ...frame })
       }
     }
 

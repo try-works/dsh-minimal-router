@@ -170,7 +170,7 @@ const FORCED_SCENARIOS = [
     id: "decode",
     respond: (requestId) => send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "application/json" }], body: b64(JSON.stringify({ kind: "models" })) }),
     ok: async () => {
-      const text = await ev("(()=>document.body.innerText)")
+      const text = await ev("(()=>document.body.innerText)()")
       const field = await ev("(()=>{const f=document.querySelector('.router-state-field');return f?f.textContent.trim():null})()")
       return text.includes("did not match the shared schema") && text.includes("Reload DSH") && !text.includes("Retry") && (field ?? "") !== ""
     }
@@ -192,7 +192,7 @@ for (const scenario of FORCED_SCENARIOS) {
   activeScenario = scenario
   await ev("(()=>{const b=document.querySelector('.router-shell-actions .router-shell-action');if(!b)return 0;b.click();return 1})()")
   await sleep(2500)
-  const text = await ev("(()=>document.body.innerText)")
+  const text = await ev("(()=>document.body.innerText)()")
   const ok = await scenario.ok(text ?? "")
   forced[scenario.id] = { ok, excerpt: (text ?? "").slice(0, 220) }
   if (!ok) failures.push("forced failure (" + scenario.id + ") did not render as expected")
