@@ -448,7 +448,7 @@
   "owner": "lead — implementation by run18-implementer",
   "reviewer": null,
   "template": "bug + UI",
-  "nextAction": "Parked: awaiting Erik on DR-18-01 and approval; nothing else is actionable by the lead",
+  "nextAction": "Canonical boards updated under DR-18-01 option A; awaiting Erik approval to close S7",
   "links": "p-5-0 T1 · p-T-0 · docs/AUDIT-2026-11-29-devtools.md (2abab42) · runs/18-overview-save-recovery/run.json",
   "checkpoints": {
     "runStart": true,
@@ -573,24 +573,31 @@
   },
   "stateMachineImpact": {
     "none": false,
-    "reason": "SM4 policy write gains a client-side guard state (draft rejected before dispatch) and the UI keeps its editor open on failure; SM3 evidence/UI changes page lifetime from unmount-on-tab-switch to hide-not-unmount. Both are recorded below and must be mirrored on p-G-0 before Done.",
+    "reason": "canonical SM3 and SM4 updated on p-G-0 under Erik's option A (DR-18-01)",
     "boards": [
-      "SM3 evidence/UI",
+      "SM3 evidence and UI states",
       "SM4 policy write"
     ]
   },
   "stateMachines": [
     {
       "id": "SM3",
-      "boardId": "p-G-0",
-      "status": "not-updated",
-      "change": "tab activation: mount on first visit, hide on leave, remount only on a signature change; dispose only on unmount"
+      "boardId": "GKB-0",
+      "status": "updated",
+      "evidence": "two rows added: visible->hidden on tab switch (wrapper hidden, content kept) and hidden->visible when the semantic signature is unchanged (no fetch, no mount). Capture docs/assets/runs/18-overview-save-recovery/canonical/sm3-evidence-ui-states.jpg",
+      "rows": [
+        "QUF-0",
+        "QUM-0"
+      ]
     },
     {
       "id": "SM4",
-      "boardId": "p-G-0",
-      "status": "not-updated",
-      "change": "draft/pick validated before the command; failure keeps the editor and surfaces the server reason"
+      "boardId": "GKC-0",
+      "status": "updated",
+      "evidence": "one row added: draft->rejected-client when save or pick carries an invalid value (no command, editor stays open). Capture docs/assets/runs/18-overview-save-recovery/canonical/sm4-policy-write.jpg",
+      "rows": [
+        "QUT-0"
+      ]
     }
   ],
   "proposedStateMachineRows": [
@@ -643,8 +650,11 @@
         }
       ],
       "recommended": "A",
-      "status": "awaiting Erik",
-      "raised": "2026-11-29"
+      "status": "approved",
+      "raised": "2026-11-29",
+      "approvedBy": "Erik",
+      "approvedAt": "2026-11-29",
+      "chosen": "A"
     }
   ],
   "closeoutDraft": {
@@ -666,16 +676,17 @@
       "id": "C-18-02",
       "path": "docs/assets/runs/18-overview-save-recovery/closeout/r8-agent-team.jpg",
       "what": "R8 agent team board"
+    },
+    {
+      "id": "C-18-03",
+      "path": "docs/assets/runs/18-overview-save-recovery/canonical/sm3-evidence-ui-states.jpg",
+      "what": "SM3 after the two run-18 rows"
+    },
+    {
+      "id": "C-18-04",
+      "path": "docs/assets/runs/18-overview-save-recovery/canonical/sm4-policy-write.jpg",
+      "what": "SM4 after the run-18 row"
     }
   ],
-  "parked": {
-    "since": "2026-11-29",
-    "rounds": 3,
-    "waitingOn": [
-      "DR-18-01: Erik authorises the three SM3/SM4 rows on p-G-0 (Erik-owned, read-only for agents)",
-      "Erik approval of the run",
-      "WA-18-01 countersignature"
-    ],
-    "note": "everything else is done and verified; the validator's only remaining complaint is the state gate, which needs a write to p-G-0"
-  }
+  "parked": null
 }
