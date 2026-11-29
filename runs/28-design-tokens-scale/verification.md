@@ -7,7 +7,7 @@ tabs; the findings below are scope/caveat items for S5 and S7, not blockers.
 
 | Acceptance item | Verdict |
 |---|---|
-| One computed-style table across the five tabs showing only scale values | **pass** — every distinct computed font-size at 1440 and 390 is in the closed set; radii only 4/6/8/50% (10px on the editor popover); no `#E3E3E1` / `#F0F0EE` border; letter-spacing only the declared 0 / 0.04em / 0.06em plus the canonical sentence -0.012em (F-1 below) |
+| One computed-style table across the five tabs showing only scale values | **pass** — every distinct computed font-size at 1440 and 390 is in the closed set; radii only 4/6/8/50% (10px on the editor popover); no `#E3E3E1` / `#F0F0EE` border; letter-spacing only the declared 0 / 0.04em / 0.06em plus the canonical sentence -0.012em (F-3 below) |
 | Captures at 1440 and 390 | **pass** — 10 tab captures (5 × 2 viewports) plus editor, empty-state and forced-disabled captures, all under `docs/assets/runs/28-design-tokens-scale/verify/` |
 | verify-ui report attached | **pass** — verifier-run `scripts/verify-ui.mjs --run runs/28-design-tokens-scale/run.json --port 52348 --cdp 9413`: **PASS**, ledgerRows 5, failures/consoleErrors/buildChecks empty, served client at the committed bundle offset 1722997 |
 
