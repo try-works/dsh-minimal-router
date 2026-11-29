@@ -109,3 +109,36 @@ for the design; the implementation inherits DSH tokens/themes.
   (slot registration around apply()), and its `dsh.client.inject` in package.json.
 - The three slot registrations are the contract; keep the standalone page's
   components separate from the slot wrappers.
+
+## Accessibility contract (Run 17, T-024)
+
+Measured and verified rather than assumed; the numbers below are what the app
+does today and what a review must re-check.
+
+- **One focus language.** A single grouped `:focus-visible` rule in
+  `[data-router-shell]` covers the shell tabs and actions, the UI SDK parts
+  rendered inside the page (`ui-select-trigger > button`, `ui-tabs-tab > button`,
+  `.router-chip`, `.router-button`, `.router-model-button`, `.router-pager`,
+  `.router-export`, `.router-input`) and the editor's controls. The ring is
+  `2px solid var(--ink)` with `outline-offset: 2px`. Do not add a second rule in
+  a page: that is how three languages appeared in the first place.
+- **Targets are 24×24 minimum.** Chips, filter chips, the export link, pager
+  buttons, the editor's Close button and the range input all carry
+  `min-height: 24px` (or 24×24). Verified on all five tabs with data at 1440
+  and at 390, with no horizontal overflow.
+- **Semantics come from the element, not from ARIA sprinkled on a div.** Tabs are
+  `role=tab` + `aria-selected` with a `role=tabpanel`; the bars are real
+  `<progress>` and `<meter>`; the pager is a `nav[aria-label]` with
+  `aria-current="page"`. The engine adapter row is a labelled `role=group` of
+  **non-interactive** chips whose text says "current" or "later" — it is not a
+  fake button group.
+- **Dismissal.** Escape and an outside click close the chip editor; an outside
+  click reaches the page as `router:close-editor` dispatched from a document
+  listener in the shell (the DSH sidebar sits outside the shell root, so a
+  shell-level handler is not enough). The settings sheet has its own Escape and
+  outside-click handling and returns focus to its toggle.
+- **Known gap.** Focus does not return to the opening chip after Escape
+  (F-17-01). The chip's `Html.ref` is never registered by the renderer — a probe
+  resolving the Focus command with `{found:false}` passes — so `HtmlCommand.focus`
+  ends without calling `focus()`. Fix by giving the chip a ref the renderer
+  registers, or by focusing a wrapper that has one.
