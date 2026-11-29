@@ -176,15 +176,35 @@
     },
     {
       "id": "R-24-08",
-      "text": "Tools and skills reach a subagent as an index plus on-demand detail",
+      "text": "Tools reach a subagent as an index plus a gateway, with the hot set native",
       "status": "uncovered",
       "acceptance": [
-        "the skills catalogue in a subagent prompt is an index (collection level), with members loaded on demand",
-        "the declared tool set for a subagent is either a measured subset or a gateway whose search/describe/call path is exercised",
-        "the chosen mechanism is compared against the unmodified head on one real spawn: prompt tokens, first-token seconds, and whether the child still completes its task"
+        "a subagent prompt carries a hot set of declared tools plus a one-line index of every other tool, not the full catalogue",
+        "tools.search returns matching names with one-line signatures; tools.describe returns the full schema; tools.call resolves, validates and executes, returning a structured error for bad arguments",
+        "a described tool stays usable for the rest of the session without re-describing",
+        "compared on a real spawn against the unmodified head: prompt tokens, first-token seconds, the number of model turns used by the same task, and whether the child still completes it"
       ],
       "implementation": [
         "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-24-09",
+      "text": "The gateway is feasible on this DSH",
+      "status": "uncovered",
+      "acceptance": [
+        "a written answer, with code references, to: can a plugin replace or filter the declared tool list for one agent, and can it invoke a tool that is not declared in that request?",
+        "if not directly, the preset route is described: a subagent preset that mounts the hot tools and the gateway while omitting the rest",
+        "no part of run 24 depends on an API that has not been verified"
+      ],
+      "implementation": [
+        "pending — spike first"
       ],
       "tests": [
         "pending — S2B"
@@ -300,8 +320,8 @@
     },
     {
       "id": "DEC-24-06",
-      "decision": "The head is reduced by progressive disclosure: an index of tools and of skills in the prompt, with details fetched on demand. For skills this is the existing pattern (name plus description, body via the skill loader); for tools it needs one of three mechanisms, and the mechanism is chosen after R-24-07 measures the composition.",
-      "rationale": "Erik, 2026-11-29: 'maintain indexes of tool declarations and skills catalogue, give the subagents an overview and let them search for details they need.' The prompt cannot declare every tool in full and also stay small; the index is how both can be true.",
+      "decision": "Tools reach a subagent through a gateway (option C): a small hot set declared natively plus tools.search / tools.describe / tools.call meta-tools, with the full catalogue carried only as a name-plus-one-line index. Skills stay progressive disclosure through the existing loader.",
+      "rationale": "Erik, 2026-11-29: 'maintain indexes of tool declarations and skills catalogue, give the subagents an overview and let them search for details they need.' The prompt cannot declare every tool in full and also stay small; the index is how both can be true. Erik chose option C for tools on 2026-11-29: the index-and-search idea applied uniformly, at the cost of round trips, rather than freezing a subset (A) or only shortening descriptions (B).",
       "alternatives": [
         "slimmer subagent preset (fixed subset, no round trip)",
         "compressed tool schemas (shorter descriptions, no examples)",
@@ -312,7 +332,10 @@
       "constraints": [
         "A model can only invoke a tool whose schema is in the request, so tool 'search' needs a gateway: declared search/describe/call tools that resolve the rest. That costs a round trip per unfamiliar tool and loses native argument validation.",
         "Skills already work this way - the catalogue is the index and skill(name) loads the body - so the skills win is trimming the catalogue itself (collections first, then members), not inventing a mechanism.",
-        "Whether a plugin can filter the declared tool list per agent is unverified; presets mount plugins, which is a coarser lever."
+        "Whether a plugin can filter the declared tool list per agent is unverified; presets mount plugins, which is a coarser lever.",
+        "Latency mitigation is part of the design, not an afterthought: tools.search returns one-line signatures so tools.describe is usually skipped (one round trip, not two); the hot set (read, grep, glob, bash, edit, write, present, todo, ask, jobs) stays declared natively so ordinary work never pays a toll; a described schema stays in the prompt for the rest of the session.",
+        "tools.call must validate arguments against the resolved schema and return a structured error the model can correct, because the protocol's own validation is gone for gateway-routed tools.",
+        "Feasibility is unverified and is the first spike: whether a plugin can replace or filter the declared tool list for a subagent, and whether the gateway can invoke a tool that is not declared in the request."
       ]
     }
   ],
@@ -331,7 +354,7 @@
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — measure the head composition (R-24-07) and the tool/skill shares, then pick subset vs compressed schemas vs gateway",
+  "nextAction": "S2A — spike R-24-09 (can a plugin filter tools and invoke undeclared ones), then R-24-07 head decomposition; the gateway is designed but not buildable until both answer",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"
