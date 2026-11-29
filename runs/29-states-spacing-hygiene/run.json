@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T20:49:04.100Z",
+  "updated": "2026-11-29T21:06:41.000Z",
   "goal": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -323,8 +323,84 @@
       "kind": "paper",
       "by": "lead",
       "value": "SM3 mirror verified visually at 2026-11-30: the empty guard row and the new Overview row render in the table's own style; capture runs/29-states-spacing-hygiene/sm3-after.jpg."
+    },
+    {
+      "id": "E-29-V1",
+      "kind": "verification",
+      "by": "ver29",
+      "value": "Independent S6 verification at 95a85c5 (code 10ed0c2) on a fresh /tmp/r29v instance: zero-row empty state with the dynamic hint, 5-row seeded state, forced network/401/decode, Overview loading to error to retry, spacing at 1440/390, DevTools session mx2bla3n-k3. Report runs/29-states-spacing-hygiene/verification.md; consolidated report docs/assets/runs/29-states-spacing-hygiene/verify/report.json."
+    },
+    {
+      "id": "E-29-V2",
+      "kind": "captures",
+      "by": "ver29",
+      "value": "16 live captures + machine-readable records under docs/assets/runs/29-states-spacing-hygiene/verify/: empty-{routing,activity}-{1440,390}.png, seeded-{routing,activity}-1440.png, forced-{network,http401,decode}-1440.png, forced-decode-390.png, overview-{loading,error,recovered}-1440.png, overview-{loading,error}-390.png, devtools-editor-1440.png."
+    },
+    {
+      "id": "E-29-V3",
+      "kind": "verify-ui",
+      "by": "ver29",
+      "value": "Committed scripts/verify-ui.mjs fails before writing a report (TypeError at :162 from :196, F-29-V1). A verifier-local copy with the two missing ()=> invocations PASSES on port 52360/CDP 9419 and wrote verify-ui/report.json + 6 captures; provenance labelled in verify-ui/NOTE.md."
+    },
+    {
+      "id": "E-29-V4",
+      "kind": "gates",
+      "by": "ver29",
+      "value": "tsc -p tsconfig.json 0 / tsconfig.test.json 0; scripts/build-client.mjs byte-identical sha256 47fa1a2e...a748d; package.json test 366/366 pass; run-state valid; paper-sync 8 nodes."
     }
   ],
+  "verification": {
+    "status": "changes-required",
+    "verifier": "ver29",
+    "independent": true,
+    "verifiedAt": "2026-11-29T21:06:41.000Z",
+    "commit": "95a85c5",
+    "codeCommit": "10ed0c2",
+    "report": "runs/29-states-spacing-hygiene/verification.md",
+    "instancePort": 52352,
+    "devtoolsSession": "mx2bla3n-k3",
+    "uiEvidence": {
+      "report": "docs/assets/runs/29-states-spacing-hygiene/verify/report.json",
+      "instancePort": 52352,
+      "devtoolsSession": "mx2bla3n-k3",
+      "note": "Live S6 verification on the verifier's own instance: zero-row empty state with the dynamic mono hint, forced network/401/decode, Overview loading/error/retry, spacing at 1440 and 390, DevTools get_state/dispatch/wait/diff_state. Findings in runs/29-states-spacing-hygiene/verification.md."
+    },
+    "gates": {
+      "typecheck": "pass 0/0",
+      "buildClient": "byte-identical sha256 47fa1a2e...a748d",
+      "test": "366/366 pass",
+      "runState": "valid",
+      "paperSync": "8 nodes",
+      "verifyUi": "committed script fails (F-29-V1); verifier-local copy passes"
+    },
+    "findings": [
+      {
+        "id": "F-29-V1",
+        "severity": "blocking",
+        "summary": "scripts/verify-ui.mjs forced sweep evaluates (()=>document.body.innerText) without the trailing (), so text is a function and text.includes throws (TypeError at :162 from :196); the committed run exits 1 and writes no report. The same command passes after the two invocations are added."
+      },
+      {
+        "id": "F-29-V2",
+        "severity": "blocking",
+        "summary": "R-29-02 not implemented: docs/AUDIT-2026-11-29-ui-consistency.md F-22-05 still reads 44/44/52px and height 52px, with no rendered-heights/min-height correction or ui-review.md:154 citation."
+      },
+      {
+        "id": "F-29-V3",
+        "severity": "medium",
+        "summary": "No frame invariance (DEC-29-06): EvidenceStatus hardcodes variant railless and footer 'snapshot - - policy -', so Routing/Activity/Models/Engine states lose the split rail and the live snapshot footer."
+      },
+      {
+        "id": "F-29-V4",
+        "severity": "low",
+        "summary": "No Scene test for retryable:false -> Reload DSH; the scene test passes retryable:true and asserts Retry, so the decode action branch is only covered live."
+      },
+      {
+        "id": "F-29-V5",
+        "severity": "low",
+        "summary": "run.json record stale at HEAD: S3/S4/S6 pending, implementation/tests pending, reviews empty, paperSync 0 nodes, DEC-29-08 absent from decisions."
+      }
+    ]
+  },
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
@@ -341,7 +417,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S6 — verification running (0-row empty capture, forced failures, Overview error), then S7",
+  "nextAction": "S6 verified at 95a85c5: changes required - F-29-V1 (committed verify-ui harness crashes), F-29-V2 (R-29-02 F-22-05 doc correction missing), F-29-V3 (frame invariance); repair then S7 review",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"

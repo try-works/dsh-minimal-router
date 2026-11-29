@@ -1,0 +1,98 @@
+{
+  "session": "mx2bla3n-k3",
+  "app": "Overview",
+  "instance": 0,
+  "at0": 3,
+  "editor0": null,
+  "dispatch": {
+    "outcomes": [
+      {
+        "_tag": "Updated",
+        "seq": 4
+      }
+    ],
+    "applied": 1,
+    "of": 1
+  },
+  "wait": {
+    "settled": true,
+    "last": 10
+  },
+  "updateSeq": 4,
+  "at1": 10,
+  "editor1": {
+    "key": "floorTps",
+    "draft": "50"
+  },
+  "diff": {
+    "instance": 0,
+    "path": "/Overview",
+    "from": 3,
+    "to": 4,
+    "changes": [
+      {
+        "kind": "changed",
+        "path": [
+          "editor"
+        ],
+        "before": null,
+        "after": {
+          "key": "floorTps",
+          "draft": "50"
+        }
+      }
+    ]
+  },
+  "dom": {
+    "popover": true,
+    "text": "Floor×50 tpsSaveCancel",
+    "closeGlyph": true
+  },
+  "crossCheck": true,
+  "closed": {
+    "outcomes": [
+      {
+        "_tag": "Updated",
+        "seq": 11
+      }
+    ],
+    "applied": 1,
+    "of": 1
+  },
+  "screenshot": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/devtools-editor-1440.png",
+  "sessionsBefore": [
+    "mx2495dl-k1",
+    "mx2498gs-k5",
+    "mx249ag4-k9",
+    "mx249cf7-kd",
+    "mx2bj38l-k3",
+    "mx2bjcos-kf",
+    "mx2bjfjg-kj",
+    "mx2bjnxr-k1",
+    "mx2bjqub-k3",
+    "mx2bjt6z-k7"
+  ],
+  "sessionsLive": [
+    {
+      "session": "mx2495dl-k1",
+      "app": "Overview"
+    },
+    {
+      "session": "mx2498gs-k5",
+      "app": "RoutingPage"
+    },
+    {
+      "session": "mx249ag4-k9",
+      "app": "ActivityPage"
+    },
+    {
+      "session": "mx249cf7-kd",
+      "app": "EnginePage"
+    },
+    {
+      "session": "mx2bla3n-k3",
+      "app": "Overview"
+    }
+  ],
+  "at": "2026-11-29T20:57:12.085Z"
+}

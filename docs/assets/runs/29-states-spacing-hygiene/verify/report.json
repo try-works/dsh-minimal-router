@@ -1,0 +1,668 @@
+{
+  "run": "29-states-spacing-hygiene",
+  "task": "T-034",
+  "verifier": "ver29",
+  "independent": true,
+  "commit": "95a85c5",
+  "codeCommit": "10ed0c2",
+  "at": "2026-11-29T21:06:53.264Z",
+  "instance": {
+    "profile": "router-test",
+    "port": 52352,
+    "cdpPort": 9415,
+    "dataDir": "/tmp/r29v",
+    "devtoolsPort": 4774,
+    "devtoolsSession": "mx2bla3n-k3"
+  },
+  "verdict": "changes-required",
+  "acceptance": {
+    "All five tabs captured in empty, loading and error states": "partial — Routing/Activity empty, Overview loading+error and Routing error captured live; Models/Engine states not captured (Models cannot be empty while the remote catalog is configured; the shared component is the same).",
+    "spacing table in the review": "pass — table in verification.md section 5 and spacing below",
+    "verify-ui report attached": "fail as committed — scripts/verify-ui.mjs throws TypeError in the forced sweep (F-29-V1); a verifier-local copy with the two missing invocations PASSES and wrote verify-ui/report.json"
+  },
+  "emptyState": {
+    "firstBoot": {
+      "ledgerRows": 0,
+      "policyRev": 1
+    },
+    "hints": {
+      "routing": "policy r1 · 5 gates · ledger 0 rows",
+      "activity": "last 24 h · 0 rows · policy r1"
+    },
+    "hintStyle": {
+      "className": "router-empty-hint",
+      "fontFamily": "\"Geist Mono\", ui-monospace, monospace",
+      "fontSize": "10px",
+      "lineHeight": "13px"
+    },
+    "checks": {
+      "Routing-1440": {
+        "shared empty card": true,
+        "shared empty title": true,
+        "hint present": true,
+        "hint matches the dynamic payload": true,
+        "hint is the mono hint line": true,
+        "hint mono 10/13": true,
+        "state card inside a page frame": true,
+        "tab row still rendered": true,
+        "no horizontal page overflow": true,
+        "nothing clipped in the shell": true
+      },
+      "Activity-1440": {
+        "shared empty card": true,
+        "shared empty title": true,
+        "hint present": true,
+        "hint matches the dynamic payload": true,
+        "hint is the mono hint line": true,
+        "hint mono 10/13": true,
+        "state card inside a page frame": true,
+        "tab row still rendered": true,
+        "no horizontal page overflow": true,
+        "nothing clipped in the shell": true
+      },
+      "Routing-390": {
+        "shared empty card": true,
+        "shared empty title": true,
+        "hint present": true,
+        "hint matches the dynamic payload": true,
+        "hint is the mono hint line": true,
+        "hint mono 10/13": true,
+        "state card inside a page frame": true,
+        "tab row still rendered": true,
+        "no horizontal page overflow": true,
+        "nothing clipped in the shell": true
+      },
+      "Activity-390": {
+        "shared empty card": true,
+        "shared empty title": true,
+        "hint present": true,
+        "hint matches the dynamic payload": true,
+        "hint is the mono hint line": true,
+        "hint mono 10/13": true,
+        "state card inside a page frame": true,
+        "tab row still rendered": true,
+        "no horizontal page overflow": true,
+        "nothing clipped in the shell": true
+      }
+    },
+    "failures": [],
+    "frames": {
+      "routing": {
+        "variant": "railless",
+        "footer": [
+          "snapshot — · policy —",
+          "read-only · five tabs"
+        ]
+      },
+      "activity": {
+        "variant": "railless",
+        "footer": [
+          "snapshot — · policy —",
+          "read-only · five tabs"
+        ]
+      }
+    }
+  },
+  "seededState": {
+    "rows": 5,
+    "ledgerRows": 5,
+    "checks": {
+      "routing empty gone": true,
+      "routing decision visible": true,
+      "routing seeded row visible": true,
+      "activity empty gone": true,
+      "activity rows visible": true,
+      "activity seeded rows in text": true,
+      "tab row still five": true
+    },
+    "routingFrame": {
+      "variant": "split",
+      "footer": [
+        "snapshot 20:53 · policy r1",
+        "read-only · five tabs"
+      ]
+    },
+    "activityFrame": {
+      "variant": "split",
+      "footer": [
+        "snapshot 20:53 · policy r1",
+        "read-only · five tabs"
+      ]
+    }
+  },
+  "forcedFailures": {
+    "network": {
+      "notice": {
+        "state": "offline",
+        "tag": "offline",
+        "title": "No current decision",
+        "message": "Offline: routing falls back to remote. No edits."
+      },
+      "actions": [
+        {
+          "text": "Retry",
+          "reload": false,
+          "retry": true
+        },
+        {
+          "text": "Open Engine",
+          "reload": false,
+          "retry": false
+        }
+      ],
+      "paused": 1
+    },
+    "http401": {
+      "state": {
+        "evidenceState": "error",
+        "label": "error",
+        "title": "Routing evidence is unavailable",
+        "message": "Unauthorized — reload the DSH page to restore the browser session.",
+        "field": null,
+        "hint": null,
+        "boxHeight": null
+      },
+      "actions": [
+        {
+          "text": "Retry",
+          "reload": false,
+          "retry": true
+        },
+        {
+          "text": "Open Engine",
+          "reload": false,
+          "retry": false
+        }
+      ],
+      "paused": 1
+    },
+    "decode": {
+      "state": {
+        "evidenceState": "error",
+        "label": "error",
+        "title": "Routing evidence is unavailable",
+        "message": "The host answered but its evidence body did not match the shared schema.",
+        "field": "evidence.policy.mainModel",
+        "hint": null,
+        "boxHeight": null
+      },
+      "actions": [
+        {
+          "text": "Reload DSH",
+          "reload": true,
+          "retry": false
+        },
+        {
+          "text": "Open Engine",
+          "reload": false,
+          "retry": false
+        }
+      ],
+      "paused": 2
+    },
+    "decode390": {
+      "state": {
+        "evidenceState": "error",
+        "label": "error",
+        "title": "Routing evidence is unavailable",
+        "message": "The host answered but its evidence body did not match the shared schema.",
+        "field": "evidence.policy.mainModel",
+        "hint": null,
+        "boxHeight": null
+      },
+      "actions": [
+        {
+          "text": "Reload DSH",
+          "reload": true,
+          "retry": false
+        },
+        {
+          "text": "Open Engine",
+          "reload": false,
+          "retry": false
+        }
+      ]
+    },
+    "overview": {
+      "loading": {
+        "evidenceState": "loading",
+        "label": "loading",
+        "title": "Reading overview evidence",
+        "message": "The page keeps its filters and controls while the host answers.",
+        "field": null,
+        "hint": null,
+        "boxHeight": null
+      },
+      "error": {
+        "evidenceState": "error",
+        "label": "error",
+        "title": "Overview evidence is unavailable",
+        "message": "Cannot reach the router host.",
+        "field": null,
+        "hint": null,
+        "boxHeight": null
+      },
+      "errorActions": [
+        {
+          "text": "Retry",
+          "reload": false,
+          "retry": true
+        },
+        {
+          "text": "Open Engine",
+          "reload": false,
+          "retry": false
+        }
+      ],
+      "recoveredState": null,
+      "recovered": true
+    },
+    "failures": []
+  },
+  "spacing": {
+    "empty.routing.1440": {
+      "padding": "28px 0px 8px 0px",
+      "gap": "8px",
+      "maxWidth": "620px",
+      "minHeight": "auto",
+      "rect": {
+        "x": 312,
+        "y": 88,
+        "width": 620,
+        "height": 217,
+        "right": 932
+      },
+      "boxHeight": 36,
+      "actionsGap": null,
+      "actionsPaddingTop": null,
+      "frame": {
+        "variant": "railless",
+        "padding": "32px 32px 32px 32px",
+        "gap": "28px",
+        "minHeight": "856px"
+      },
+      "bodyScrollWidth": 1440,
+      "clipped": []
+    },
+    "empty.activity.1440": {
+      "padding": "28px 0px 8px 0px",
+      "gap": "8px",
+      "maxWidth": "620px",
+      "minHeight": "auto",
+      "rect": {
+        "x": 312,
+        "y": 88,
+        "width": 620,
+        "height": 217,
+        "right": 932
+      },
+      "boxHeight": 36,
+      "actionsGap": null,
+      "actionsPaddingTop": null,
+      "frame": {
+        "variant": "railless",
+        "padding": "32px 32px 32px 32px",
+        "gap": "28px",
+        "minHeight": "856px"
+      },
+      "bodyScrollWidth": 1440,
+      "clipped": []
+    },
+    "empty.routing.390": {
+      "padding": "28px 0px 8px 0px",
+      "gap": "8px",
+      "maxWidth": "620px",
+      "minHeight": "auto",
+      "rect": {
+        "x": 20,
+        "y": 157,
+        "width": 350,
+        "height": 235,
+        "right": 370
+      },
+      "boxHeight": 36,
+      "actionsGap": null,
+      "actionsPaddingTop": null,
+      "frame": {
+        "variant": "railless",
+        "padding": "20px 20px 20px 20px",
+        "gap": "20px",
+        "minHeight": "800px"
+      },
+      "bodyScrollWidth": 390,
+      "clipped": []
+    },
+    "empty.activity.390": {
+      "padding": "28px 0px 8px 0px",
+      "gap": "8px",
+      "maxWidth": "620px",
+      "minHeight": "auto",
+      "rect": {
+        "x": 20,
+        "y": 157,
+        "width": 350,
+        "height": 235,
+        "right": 370
+      },
+      "boxHeight": 36,
+      "actionsGap": null,
+      "actionsPaddingTop": null,
+      "frame": {
+        "variant": "railless",
+        "padding": "20px 20px 20px 20px",
+        "gap": "20px",
+        "minHeight": "800px"
+      },
+      "bodyScrollWidth": 390,
+      "clipped": []
+    },
+    "loading.overview.1440": {
+      "padding": "28px 0px 8px 0px",
+      "gap": "8px",
+      "maxWidth": "620px",
+      "minHeight": "auto",
+      "rect": {
+        "x": 312,
+        "y": 88,
+        "width": 620,
+        "height": 162,
+        "right": 932
+      },
+      "boxHeight": null,
+      "actionsGap": null,
+      "actionsPaddingTop": null,
+      "frame": {
+        "variant": "railless",
+        "padding": "32px 32px 32px 32px",
+        "gap": "28px",
+        "minHeight": "856px"
+      },
+      "bodyScrollWidth": 1440,
+      "clipped": []
+    },
+    "loading.overview.390": {
+      "padding": "28px 0px 8px 0px",
+      "gap": "8px",
+      "maxWidth": "620px",
+      "minHeight": "auto",
+      "rect": {
+        "x": 20,
+        "y": 157,
+        "width": 350,
+        "height": 180,
+        "right": 370
+      },
+      "boxHeight": null,
+      "actionsGap": null,
+      "actionsPaddingTop": null,
+      "frame": {
+        "variant": "railless",
+        "padding": "20px 20px 20px 20px",
+        "gap": "20px",
+        "minHeight": "800px"
+      },
+      "bodyScrollWidth": 390,
+      "clipped": []
+    },
+    "error.overview.1440": {
+      "padding": "28px 0px 8px 0px",
+      "gap": "8px",
+      "maxWidth": "620px",
+      "minHeight": "auto",
+      "rect": {
+        "x": 312,
+        "y": 88,
+        "width": 620,
+        "height": 156,
+        "right": 932
+      },
+      "boxHeight": null,
+      "actionsGap": "10px",
+      "actionsPaddingTop": "2px",
+      "frame": {
+        "variant": "railless",
+        "padding": "32px 32px 32px 32px",
+        "gap": "28px",
+        "minHeight": "856px"
+      },
+      "bodyScrollWidth": 1440,
+      "clipped": []
+    },
+    "error.overview.390": {
+      "padding": "28px 0px 8px 0px",
+      "gap": "8px",
+      "maxWidth": "620px",
+      "minHeight": "auto",
+      "rect": {
+        "x": 20,
+        "y": 157,
+        "width": 350,
+        "height": 156,
+        "right": 370
+      },
+      "boxHeight": null,
+      "actionsGap": "10px",
+      "actionsPaddingTop": "2px",
+      "frame": {
+        "variant": "railless",
+        "padding": "20px 20px 20px 20px",
+        "gap": "20px",
+        "minHeight": "800px"
+      },
+      "bodyScrollWidth": 390,
+      "clipped": []
+    },
+    "error.unauthorized.1440": {
+      "padding": "28px 0px 8px 0px",
+      "gap": "8px",
+      "maxWidth": "620px",
+      "minHeight": "auto",
+      "rect": {
+        "x": 312,
+        "y": 88,
+        "width": 620,
+        "height": 156,
+        "right": 932
+      },
+      "boxHeight": null,
+      "actionsGap": "10px",
+      "actionsPaddingTop": "2px",
+      "frame": {
+        "variant": "railless",
+        "padding": "32px 32px 32px 32px",
+        "gap": "28px",
+        "minHeight": "856px"
+      },
+      "bodyScrollWidth": 1440,
+      "clipped": []
+    },
+    "error.decode.1440": {
+      "padding": "28px 0px 8px 0px",
+      "gap": "8px",
+      "maxWidth": "620px",
+      "minHeight": "auto",
+      "rect": {
+        "x": 312,
+        "y": 88,
+        "width": 620,
+        "height": 177,
+        "right": 932
+      },
+      "boxHeight": null,
+      "actionsGap": "10px",
+      "actionsPaddingTop": "2px",
+      "frame": {
+        "variant": "railless",
+        "padding": "32px 32px 32px 32px",
+        "gap": "28px",
+        "minHeight": "856px"
+      },
+      "bodyScrollWidth": 1440,
+      "clipped": []
+    },
+    "error.decode.390": {
+      "padding": "28px 0px 8px 0px",
+      "gap": "8px",
+      "maxWidth": "620px",
+      "minHeight": "auto",
+      "rect": {
+        "x": 20,
+        "y": 157,
+        "width": 350,
+        "height": 195,
+        "right": 370
+      },
+      "boxHeight": null,
+      "actionsGap": "10px",
+      "actionsPaddingTop": "2px",
+      "frame": {
+        "variant": "railless",
+        "padding": "20px 20px 20px 20px",
+        "gap": "20px",
+        "minHeight": "800px"
+      },
+      "bodyScrollWidth": 390,
+      "clipped": []
+    }
+  },
+  "devtools": {
+    "session": "mx2bla3n-k3",
+    "at0": 3,
+    "at1": 10,
+    "updateSeq": 4,
+    "editor0": null,
+    "editor1": {
+      "key": "floorTps",
+      "draft": "50"
+    },
+    "diff": {
+      "instance": 0,
+      "path": "/Overview",
+      "from": 3,
+      "to": 4,
+      "changes": [
+        {
+          "kind": "changed",
+          "path": [
+            "editor"
+          ],
+          "before": null,
+          "after": {
+            "key": "floorTps",
+            "draft": "50"
+          }
+        }
+      ]
+    },
+    "crossCheck": true
+  },
+  "verifyUi": {
+    "committed": {
+      "command": "node scripts/verify-ui.mjs --run runs/29-states-spacing-hygiene/run.json --port 52354 --cdp 9416",
+      "exit": 1,
+      "error": "TypeError: text.includes is not a function at scripts/verify-ui.mjs:162 (called from :196); Runtime.evaluate returned {type:'function',value:{}} because (()=>document.body.innerText) was not invoked"
+    },
+    "patchedCopy": {
+      "command": "node /tmp/verify-ui-patched.mjs --run runs/29-states-spacing-hygiene/run.json --port 52360 --cdp 9419",
+      "exit": 0,
+      "instancePort": 52360,
+      "ledgerRows": 5,
+      "failures": [],
+      "forced": {
+        "network": {
+          "ok": true,
+          "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n19h\nLLMD concurrency "
+        },
+        "http401": {
+          "ok": true,
+          "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n19h\nLLMD concurrency "
+        },
+        "decode": {
+          "ok": true,
+          "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n5h\nInkling Tinker training\n19h\nLLMD concurrency "
+        }
+      },
+      "captures": [
+        "routing-1440.png",
+        "activity-1440.png",
+        "engine-1440.png",
+        "routing-390.png",
+        "activity-390.png",
+        "engine-390.png"
+      ]
+    }
+  },
+  "gates": {
+    "typecheck": {
+      "tsc -p tsconfig.json": 0,
+      "tsc -p tsconfig.test.json": 0
+    },
+    "buildClient": {
+      "exit": 0,
+      "sha256": "47fa1a2ef90e841f76f22f12cd9320f3ebe8b8c0bc3adbd83f245c5c744a748d",
+      "beforeEqualsAfter": true,
+      "chars": 2322064
+    },
+    "test": {
+      "suite": 366,
+      "pass": 366,
+      "fail": 0,
+      "exit": 0
+    },
+    "runState": "valid",
+    "paperSync": "paper matches run.json (8 nodes)"
+  },
+  "captures": [
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-routing-1440.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-activity-1440.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-routing-390.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-activity-390.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/seeded-routing-1440.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/seeded-activity-1440.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-network-1440.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-http401-1440.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-decode-1440.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-decode-390.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-loading-1440.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-error-1440.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-recovered-1440.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-loading-390.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-error-390.png",
+    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/devtools-editor-1440.png"
+  ],
+  "findings": [
+    "F-29-V1",
+    "F-29-V2",
+    "F-29-V3",
+    "F-29-V4",
+    "F-29-V5"
+  ],
+  "report": "runs/29-states-spacing-hygiene/verification.md",
+  "findingsDetail": [
+    {
+      "id": "F-29-V1",
+      "severity": "blocking",
+      "summary": "scripts/verify-ui.mjs forced sweep evaluates (()=>document.body.innerText) without (), so text is a function; TypeError at :162 from :196, exit 1 and no report. A verifier-local copy with the two invocations PASSES."
+    },
+    {
+      "id": "F-29-V2",
+      "severity": "blocking",
+      "summary": "R-29-02 not implemented: docs/AUDIT F-22-05 still reads 44/44/52px and height 52px; no rendered-heights/min-height correction or ui-review.md:154 citation."
+    },
+    {
+      "id": "F-29-V3",
+      "severity": "medium",
+      "summary": "No frame invariance (DEC-29-06): EvidenceStatus hardcodes variant railless + footer snapshot — · policy —, so Routing/Activity/Models/Engine states lose the split rail and live footer."
+    },
+    {
+      "id": "F-29-V4",
+      "severity": "low",
+      "summary": "No Scene test for retryable:false -> Reload DSH (the scene test passes retryable:true and asserts Retry); the branch is only covered live."
+    },
+    {
+      "id": "F-29-V5",
+      "severity": "low",
+      "summary": "run.json record stale at HEAD: S3/S4/S6 pending, implementation/tests pending, reviews empty, paperSync 0 nodes, DEC-29-08 absent."
+    }
+  ]
+}

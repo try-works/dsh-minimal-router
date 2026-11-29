@@ -1,0 +1,211 @@
+{
+  "loading": {
+    "mounted": true,
+    "tabs": [
+      "Overview",
+      "Models",
+      "Routing",
+      "Activity",
+      "Engine"
+    ],
+    "activeTab": "Overview",
+    "frame": {
+      "variant": "railless",
+      "footer": [
+        "snapshot — · policy —",
+        "read-only · five tabs"
+      ]
+    },
+    "state": {
+      "evidenceState": "loading",
+      "label": "loading",
+      "title": "Reading overview evidence",
+      "message": "The page keeps its filters and controls while the host answers.",
+      "field": null,
+      "hint": null,
+      "boxHeight": null
+    },
+    "notice": null,
+    "actions": [],
+    "bodyText": "Workspaces Overview Models Routing Activity Engine healthy Refresh ⚙ loading Reading overview evidence The page keeps its filters and controls while the host answers. snapshot — · policy — read-only · five tabs"
+  },
+  "loadingMeasure": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "state": {
+      "rect": {
+        "x": 20,
+        "y": 157,
+        "width": 350,
+        "height": 180,
+        "right": 370
+      },
+      "style": {
+        "paddingTop": "28px",
+        "paddingRight": "0px",
+        "paddingBottom": "8px",
+        "paddingLeft": "0px",
+        "gap": "8px",
+        "maxWidth": "620px",
+        "minHeight": "auto",
+        "columnGap": "8px",
+        "rowGap": "8px"
+      }
+    },
+    "hint": null,
+    "box": null,
+    "actions": null,
+    "frame": {
+      "variant": "railless",
+      "rect": {
+        "x": 0,
+        "y": 137,
+        "width": 390,
+        "height": 800,
+        "right": 390
+      },
+      "style": {
+        "paddingTop": "20px",
+        "paddingRight": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "20px",
+        "gap": "20px",
+        "minHeight": "800px",
+        "maxWidth": "1180px"
+      }
+    },
+    "body": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "frameOverflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "scrollHeight": 800,
+      "clientHeight": 800
+    },
+    "clipped": []
+  },
+  "error": {
+    "mounted": true,
+    "tabs": [
+      "Overview",
+      "Models",
+      "Routing",
+      "Activity",
+      "Engine"
+    ],
+    "activeTab": "Overview",
+    "frame": {
+      "variant": "railless",
+      "footer": [
+        "snapshot — · policy —",
+        "read-only · five tabs"
+      ]
+    },
+    "state": {
+      "evidenceState": "error",
+      "label": "error",
+      "title": "Overview evidence is unavailable",
+      "message": "Cannot reach the router host.",
+      "field": null,
+      "hint": null,
+      "boxHeight": null
+    },
+    "notice": null,
+    "actions": [
+      {
+        "text": "Retry",
+        "reload": false,
+        "retry": true
+      },
+      {
+        "text": "Open Engine",
+        "reload": false,
+        "retry": false
+      }
+    ],
+    "bodyText": "Workspaces Overview Models Routing Activity Engine healthy Refresh ⚙ error Overview evidence is unavailable Cannot reach the router host. Retry Open Engine snapshot — · policy — read-only · five tabs"
+  },
+  "errorMeasure": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "state": {
+      "rect": {
+        "x": 20,
+        "y": 157,
+        "width": 350,
+        "height": 156,
+        "right": 370
+      },
+      "style": {
+        "paddingTop": "28px",
+        "paddingRight": "0px",
+        "paddingBottom": "8px",
+        "paddingLeft": "0px",
+        "gap": "8px",
+        "maxWidth": "620px",
+        "minHeight": "auto",
+        "columnGap": "8px",
+        "rowGap": "8px"
+      }
+    },
+    "hint": null,
+    "box": null,
+    "actions": {
+      "rect": {
+        "x": 20,
+        "y": 269,
+        "width": 350,
+        "height": 36,
+        "right": 370
+      },
+      "style": {
+        "gap": "10px",
+        "paddingTop": "2px"
+      }
+    },
+    "frame": {
+      "variant": "railless",
+      "rect": {
+        "x": 0,
+        "y": 137,
+        "width": 390,
+        "height": 800,
+        "right": 390
+      },
+      "style": {
+        "paddingTop": "20px",
+        "paddingRight": "20px",
+        "paddingBottom": "20px",
+        "paddingLeft": "20px",
+        "gap": "20px",
+        "minHeight": "800px",
+        "maxWidth": "1180px"
+      }
+    },
+    "body": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    },
+    "frameOverflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "scrollHeight": 800,
+      "clientHeight": 800
+    },
+    "clipped": []
+  },
+  "checks": {
+    "loading observed": true,
+    "error observed": true,
+    "Retry shown": true,
+    "no page overflow": true,
+    "nothing clipped": true
+  },
+  "at": "2026-11-29T21:02:52.335Z"
+}

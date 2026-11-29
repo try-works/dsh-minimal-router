@@ -1,0 +1,84 @@
+{
+  "instance": {
+    "port": 52352,
+    "cdpPort": 9415,
+    "dataDir": "/tmp/r29v",
+    "tokenLength": 43
+  },
+  "seededRows": 5,
+  "health": null,
+  "pageHealth": {
+    "ledgerRows": 5,
+    "policyRev": 1
+  },
+  "routing": {
+    "snap": {
+      "mounted": true,
+      "tabs": [
+        "Overview",
+        "Models",
+        "Routing",
+        "Activity",
+        "Engine"
+      ],
+      "activeTab": "Routing",
+      "frame": {
+        "variant": "split",
+        "footer": [
+          "snapshot 20:53 · policy r1",
+          "read-only · five tabs"
+        ]
+      },
+      "state": null,
+      "notice": null,
+      "actions": [],
+      "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 19h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine healthy Refresh ⚙ Current decision policy r1 · rify295 verify-29:5 Local · qwen3-coder-30b · 8 tps APPLIED 1 Scope ✓ 2 Residency ✓ 3 Headroom ✓ 4 Floor – 5 Fallback – Decision order 1 Scope which role allows local, remote, or both policy 2 Residency is a model loaded, pinned, or on a TTL adapter 3 Headroom memory and concurrency left adapter 4 Floor predicted tps at or above 30 derived 5 Fallback remote, pin, or queue router Escapes · 2 of 5 · 40% Scope 1 Residency 1 Headroom 1 Floor 2 Fallback — Ceiling Qwen3.8-27B-oQ4e-mtp · 3 slots Context bands ≤8k — ≤32k 5 decisions ≤128k — ≤256k — >256k — Concurrency ceiling 0 active · limit — 30 tps floor · memory guard 225 GB · 34.5 / 225 GB used Contract limits adapter snapshot Concurrent 8 Memory guard 225 GB Floor 30 tps Pinned 2 Inkling-2-Mini-Uncensored-oQ8-mtp pinned Qwen3.8-27B-oQ4e-mtp pinned snapshot 20:53 · policy r1 read-only · five tabs"
+    },
+    "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/seeded-routing-1440.png",
+    "rows": {
+      "activityRows": 0,
+      "decisions": 1,
+      "gates": 5
+    }
+  },
+  "activity": {
+    "snap": {
+      "mounted": true,
+      "tabs": [
+        "Overview",
+        "Models",
+        "Routing",
+        "Activity",
+        "Engine"
+      ],
+      "activeTab": "Activity",
+      "frame": {
+        "variant": "split",
+        "footer": [
+          "snapshot 20:53 · policy r1",
+          "read-only · five tabs"
+        ]
+      },
+      "state": null,
+      "notice": null,
+      "actions": [],
+      "bodyText": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 5h Inkling Tinker training 19h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing quant site 3d Show 15 more sessions Ungrouped More Overview Models Routing Activity Engine healthy Refresh ⚙ Last 24 h All decisions All gates 5 rows csv Requests 5 last 24 h Ran locally 60% 3 of 5 Remote 40% 2 of 5 Tokens 75k context reported P50 decode — not captured Evictions — not captured Time Request Model Gate Policy Outcome Decision 19:52 verify-29:5 qwen3-coder-30b · gate headroom · r1 · rify295 qwen3-coder-30b headroom r1 applied rify295 18:52 verify-29:4 deepseek-flash · gate residency · r1 · rify294 deepseek-flash residency r1 deferred rify294 17:52 verify-29:3 qwen3-coder-30b · gate floor · r1 · rify293 qwen3-coder-30b floor r1 applied rify293 16:52 verify-29:2 qwen3-coder-30b · gate floor · r1 · rify292 qwen3-coder-30b floor r1 applied rify292 15:52 verify-29:1 deepseek-flash · gate scope · r1 · rify291 deepseek-flash scope r1 applied rify291 5 rows · page 1 of 1 ← Previous Next → page 1 of 1 JOINED RECORD · 19:52 · VERIFY-29:5 OPEN DECISION → QUEUE headroom · local PREFILL 22k tok DECODE 127 ms · qwen3-coder-30b OUTCOME applied OMLX JOIN join missing snapshot 20:53 · policy r1 read-only · five tabs"
+    },
+    "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/seeded-activity-1440.png",
+    "rows": {
+      "activityRows": 5,
+      "decisions": 1,
+      "gates": 0
+    }
+  },
+  "checks": {
+    "routing empty gone": true,
+    "routing decision visible": true,
+    "routing seeded row visible": true,
+    "activity empty gone": true,
+    "activity rows visible": true,
+    "activity seeded rows in text": true,
+    "tab row still five": true
+  },
+  "at": "2026-11-29T20:53:10.181Z"
+}
