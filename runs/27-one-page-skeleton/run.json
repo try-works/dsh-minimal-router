@@ -52,6 +52,36 @@
       ],
       "reviews": [
         "pending"
+      ],
+      "plan": [
+        {
+          "phase": "red",
+          "test": "scene: every evidence page mounts inside one shared page frame with the footer",
+          "file": "packages/ui/src/EvidencePages.scene.test.ts",
+          "detail": "Mount ModelsPage, RoutingPage, ActivityPage, EnginePage, EvidenceStatus; for each assert Locator.attr('data-page-frame','') exists and Locator.text('read-only · five tabs') exists. Fails today: no data-page-frame marker, and each page renders its own section.router-page."
+        },
+        {
+          "phase": "red",
+          "test": "scene: the overview mounts inside the same page frame",
+          "file": "packages/ui/src/Overview.scene.test.ts",
+          "detail": "Mount Overview; assert Locator.attr('data-page-frame','') exists. Fails today: Overview renders div.router-overview with the inline padding (Overview.ts:712), no frame marker."
+        },
+        {
+          "phase": "green",
+          "detail": "Add packages/ui/src/PageFrame.ts: Html.component({ name: 'PageFrame', props: Schema.Struct({ rail: Schema.Boolean, footer: Schema.Struct({ left: Schema.String, right: Schema.String }) }), slots: ['content'], model: Schema.Struct({}), message: Schema.Never }).make({ init: () => ({}), update: ($) => $.model, view: (h) => h.section.class('page-frame').attr('data-page-frame','').attr('data-rail', String(h.props.rail)).children(Styles(h), h.slots.content, Footer(h, h.props.footer.left, h.props.footer.right)) }). Re-point the 7 .router-page renders (EvidencePages.ts:447,638,825,843,1105,1152,1436) and Overview.ts:712 to PageFrame with the content slot; keep the existing .router-page/.router-body CSS for now so only the wrapper changes."
+        },
+        {
+          "phase": "refactor",
+          "detail": "Move the .router-page gutter/width/min-height/footer rules into PageFrameCss keyed on .page-frame; remove Styles(h)/Footer(h,...) from each tab view so tabs export content only. Keep Overview's ScopeStyle injected by Overview (content-level ui-select chip styles)."
+        },
+        {
+          "phase": "verification",
+          "detail": "Scene (happy-dom, no computed-size API) asserts data-page-frame + a single footer for all five tabs and Overview. Live verify-ui at 1440/390 asserts the computed gutter is equal across tabs (32px/20px) - the one thing Scene cannot assert."
+        },
+        {
+          "phase": "risk",
+          "detail": "Frame CSS must inject once, not per tab, or switching tabs leaks duplicate style nodes. Overview's ScopeStyle is content and must stay injected by Overview, not the frame."
+        }
       ]
     },
     {
@@ -70,6 +100,30 @@
       ],
       "reviews": [
         "pending"
+      ],
+      "plan": [
+        {
+          "phase": "red",
+          "test": "content CSS defines no page frame, gutter, width or rail layout",
+          "file": "packages/ui/src/PageFrame.test.ts (new)",
+          "detail": "Import the exported EvidenceContentCss; assert it does NOT match a .router-page or .router-body selector block, and does NOT match any fixed rail/main width literal (flex: 0 0 <px> or 328px/760px/340px/264px). Fails today: the single unexported PageCss carries .router-page { padding: 16px 32px 0 ... max-width: 1180px } at :49 and the R7f 760/328 split at :302-306."
+        },
+        {
+          "phase": "green",
+          "detail": "Split the single PageCss (EvidencePages.ts:44-329) into PageFrameCss (one .page-frame gutter/width/footer rule plus the .page-body grid) and EvidenceContentCss (everything else); export both. Point the frame style injection at PageFrameCss and each tab's content style at EvidenceContentCss."
+        },
+        {
+          "phase": "refactor",
+          "detail": "Delete the three overlapping blocks named in F-22-01 (base :49, canonical-overrides :242-295, R7f split :300-328) and their dead 390 duplicates; reconcile the one surviving rule against docs/DSH-UI-CANONICAL.md section 3 (32px gutter, 1180 max, 24px column gutter, 8/4 split). Rename .router-page to .page-frame and .router-body to .page-body; strip flex: 0 0 <px> from .router-main/.router-rail/.router-table/.router-detail/.router-panel so they become grid items."
+        },
+        {
+          "phase": "verification",
+          "detail": "The R-27-01 Scene tests prove tabs render .page-frame (not .router-page); this source test is the regression guard that fails if any tab re-adds a gutter or width."
+        },
+        {
+          "phase": "risk",
+          "detail": "The source test must not over-reach into legitimate content column widths (table cells .router-state-cell 88 / .router-role-cell 170 / .router-num-cell 66 / .router-context-cell 74 are out of scope per A8 contradiction 2). Scope the assertion to the layout literals only."
+        }
       ]
     },
     {
@@ -90,6 +144,36 @@
       ],
       "reviews": [
         "pending"
+      ],
+      "plan": [
+        {
+          "phase": "red",
+          "test": "the frame CSS lays out the rail by grid with no hard-coded rail width",
+          "file": "packages/ui/src/PageFrame.test.ts",
+          "detail": "Assert PageFrameCss matches grid-template-columns: minmax(0, 1fr) ... (the frame grid owns the split) AND PageFrameCss contains no 328px/760px/340px/264px literal. Fails today: PageFrameCss does not exist and PageCss has the 328/760/340/264 literals."
+        },
+        {
+          "phase": "red",
+          "test": "the built client bundle contains no 328px rail literal",
+          "file": "scripts/bundle-literal.test.mjs (new; node:test reading packages/plugin/client/index.js)",
+          "detail": "assert the bundle text does not match /328px/. Fails today: index.js contains 328px at lines 65818/66048/66050/66051."
+        },
+        {
+          "phase": "green",
+          "detail": "In PageFrameCss give .page-body[data-rail='true'] a grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr) (main flexible, rail a bounded fraction - the 8/4 normalization target, no px literal); drop the 328/760/340/264 literals. Rebuild with pnpm build-client so index.js no longer contains 328px."
+        },
+        {
+          "phase": "refactor",
+          "detail": "Pin the rail fraction against docs/DSH-UI-CANONICAL.md section 6 (main 8 cols / side 4 cols) and confirm the rail right edge aligns with the footer at 1440. Remove the remaining width literals from .router-detail/.router-panel (Models 264 and Routing 340 collapse into the frame rail track)."
+        },
+        {
+          "phase": "verification",
+          "detail": "Scene asserts the railless variants (Engine, Overview) render no rail container and the rail variants (Models/Routing/Activity) render one; the source and bundle tests guard the no-328 rule."
+        },
+        {
+          "phase": "risk",
+          "detail": "The exact rail fraction changes the visual split from today's 760/328 and must be reconciled against p-4-0/p-2-0 before freezing captures. The bundle test passes only after pnpm build-client, so S3 must rebuild and commit index.js in the same change."
+        }
       ]
     }
   ],
@@ -115,12 +199,22 @@
       ]
     },
     "S2B": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
-          "text": "TDD plan per requirement: red test, green code, refactor, verification",
-          "status": "in_progress"
+          "text": "TDD plan per requirement: red test, green code, refactor, verification (recorded in requirements[].plan)",
+          "status": "done"
+        },
+        {
+          "id": "S2B-2",
+          "text": "Phased task list in implementation order with commit boundaries: (1) PageFrame + R-27-01 red/green, (2) R-27-02 CSS unification, (3) R-27-03 rail-by-grid + bundle rebuild, (4) S4/S6 evidence",
+          "status": "done"
+        },
+        {
+          "id": "S2B-3",
+          "text": "Live checks for the verifier: 1440+390 computed gutter equal across tabs; rail right edge aligns with the footer; no 328px in the built bundle; DevTools get_state→dispatch→wait→diff_state",
+          "status": "done"
         }
       ]
     },
@@ -213,7 +307,7 @@
   "stageAudits": [],
   "followUps": [],
   "notes": [],
-  "nextAction": "S2B — TDD plan per requirement, then implementation",
+  "nextAction": "S3 — implement PageFrame + migrate the five tabs per the S2B plan",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
     "card": "V2Y-0"
