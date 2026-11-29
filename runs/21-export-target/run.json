@@ -1,0 +1,128 @@
+{
+  "id": "21-export-target",
+  "number": 21,
+  "slug": "21-export-target",
+  "title": "Activity export link meets the 24px target",
+  "task": "T-026",
+  "owner": "lead",
+  "status": "ready",
+  "created": "2026-11-29",
+  "updated": "2026-11-29T05:20:37.133Z",
+  "goal": "Make the Activity export link measure the 24px minimum it declares, so the recorded target rule holds without an exception.",
+  "origin": "F-17-02 / O-R2-01, carried from Run 17 (17-a11y-pass)",
+  "source": {
+    "followUp": "F-17-02",
+    "fromRun": "runs/17-a11y-pass/run.json"
+  },
+  "paper": {
+    "pageId": "p-W-0",
+    "pageName": "Run 21 — 21-export-target",
+    "boards": {
+      "RT1": "S5Q-0",
+      "RT2": "SBW-0",
+      "RT3": "SDO-0",
+      "RT4": "SEQ-0",
+      "RT5": "SFR-0",
+      "RT6": "SGT-0",
+      "RT8": "SIQ-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "SJP-0"
+  },
+  "requirements": [
+    {
+      "id": "R-21-01",
+      "text": "The Activity export link's rendered box is consistent with the 24px minimum target it declares",
+      "status": "uncovered",
+      "acceptance": [
+        "the link's height is at least 24px and no larger than the rule implies, measured at 1440 and 390",
+        "the unified focus ring still applies to it",
+        "covered by a Scene assertion where the API allows, otherwise recorded as a measurement"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B plan"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "decisions": [],
+  "analysis": [],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [],
+  "notes": [
+    "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-W-0 and card T-026 in T1 Ready. Small scope: the link measured 34px tall while declaring min-height 24 (Run 17, O-R2-01)."
+  ],
+  "nextAction": "S2A — measure the box model and pick the smallest honest fix",
+  "agents": [],
+  "run": "21-export-target",
+  "version": 1,
+  "specVersion": "1.0",
+  "template": "p-A-0",
+  "started": "2026-11-29",
+  "updatedLabel": "2026-11-29",
+  "acceptance": [
+    "the link's height is at least 24px and no larger than the rule implies, measured at 1440 and 390",
+    "the unified focus ring still applies to it",
+    "covered by a Scene assertion where the API allows, otherwise recorded as a measurement"
+  ],
+  "sourceFollowUps": [
+    "F-17-02"
+  ],
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-W-0",
+    "card": "SJP-0"
+  },
+  "checkpoints": [],
+  "agentsReconciled": false,
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "no state, transition or guard changes: this run changes how an existing view survives an update (20) or how one control is sized (21)"
+  },
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "closeout": null
+}

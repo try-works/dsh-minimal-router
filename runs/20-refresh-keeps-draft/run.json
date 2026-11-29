@@ -1,0 +1,135 @@
+{
+  "id": "20-refresh-keeps-draft",
+  "number": 20,
+  "slug": "20-refresh-keeps-draft",
+  "title": "Refresh with real data keeps the open draft",
+  "task": "T-025",
+  "owner": "lead",
+  "status": "ready",
+  "created": "2026-11-29",
+  "updated": "2026-11-29T05:20:37.131Z",
+  "goal": "Make a Refresh that observes a real change in the overview payload keep an open chip editor and its draft, instead of remounting the Overview tab and discarding both.",
+  "origin": "F-19-01, carried from Run 19 (19-overview-ux-followups)",
+  "source": {
+    "followUp": "F-19-01",
+    "fromRun": "runs/19-overview-ux-followups/run.json"
+  },
+  "paper": {
+    "pageId": "p-V-0",
+    "pageName": "Run 20 — 20-refresh-keeps-draft",
+    "boards": {
+      "RT1": "RRZ-0",
+      "RT2": "RY5-0",
+      "RT3": "RZX-0",
+      "RT4": "S0Z-0",
+      "RT5": "S20-0",
+      "RT6": "S32-0",
+      "RT8": "S4Z-0"
+    },
+    "t1Column": "ready",
+    "t1Card": "SJH-0"
+  },
+  "requirements": [
+    {
+      "id": "R-20-01",
+      "text": "A Refresh that observes a real payload change does not discard an open chip editor or its draft (or the refresh is visibly deferred while a draft is dirty)",
+      "status": "uncovered",
+      "acceptance": [
+        "with an editor open and a payload whose data actually changed, the draft survives or the refresh is explicitly deferred",
+        "no silent data loss: the user can finish the edit",
+        "covered by a Scene test"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B plan"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2A": {
+      "status": "pending",
+      "todos": []
+    },
+    "S2B": {
+      "status": "pending",
+      "todos": []
+    },
+    "S3": {
+      "status": "pending",
+      "todos": []
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "decisions": [
+    {
+      "id": "DEC-20-OPEN",
+      "decision": "none yet — S2A must settle keep-mounted vs lift-the-draft vs defer-the-refresh with measurements",
+      "rationale": "three viable options; the tab signature and the page's props path decide which is cheap",
+      "alternatives": []
+    }
+  ],
+  "analysis": [],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [],
+  "notes": [
+    "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-V-0 and card T-025 in T1 Ready. Runs 20 and 21 were started in parallel by Erik."
+  ],
+  "nextAction": "S2A — measure the remount path and choose between the three options",
+  "agents": [],
+  "run": "20-refresh-keeps-draft",
+  "version": 1,
+  "specVersion": "1.0",
+  "template": "p-A-0",
+  "started": "2026-11-29",
+  "updatedLabel": "2026-11-29",
+  "acceptance": [
+    "with an editor open and a payload whose data actually changed, the draft survives or the refresh is explicitly deferred",
+    "no silent data loss: the user can finish the edit",
+    "covered by a Scene test"
+  ],
+  "sourceFollowUps": [
+    "F-19-01"
+  ],
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-V-0",
+    "card": "SJH-0"
+  },
+  "checkpoints": [],
+  "agentsReconciled": false,
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "no state, transition or guard changes: this run changes how an existing view survives an update (20) or how one control is sized (21)"
+  },
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "closeout": null
+}
