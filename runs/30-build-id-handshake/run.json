@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
-  "updated": "2026-11-29T21:37:56.119Z",
+  "updated": "2026-11-29T21:47:04.082Z",
   "goal": "A stale host serving a fresh client is detected and reported instead of showing a generic decode failure: the plugin exposes a build id, the client compares it, and verify-ui fails on a mismatch.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -40,8 +40,9 @@
       "text": "Host exposes its build id",
       "status": "uncovered",
       "acceptance": [
-        "/api/router/health reports a buildId derived from the host code, not a hand-maintained string",
-        "a test asserts the value changes when the plugin host source changes"
+        "/api/router/health reports a buildId derived from the plugin lib AND the domain contract sources, computed at boot",
+        "the value changes when either set of files changes and is stable across restarts of the same build",
+        "buildId is optional in HealthSchema so a pre-handshake host cannot become a decode failure"
       ],
       "implementation": [
         "pending — S3"
@@ -77,8 +78,9 @@
       "text": "verify-ui fails on a mismatch",
       "status": "uncovered",
       "acceptance": [
-        "the harness compares the served client build id to the host-reported one",
-        "a report line records both and the result"
+        "verify-ui compares the real host buildId with the real served-client id and fails on a mismatch",
+        "a controlled forced mismatch (test-only host env override) is documented and exercised",
+        "the mismatch path does not rely on rewriting /api/router/health in the browser"
       ],
       "implementation": [
         "pending — S3"
@@ -107,24 +109,20 @@
       "todos": [
         {
           "id": "S2A-1",
-          "text": "how a build id can be derived at runtime, where the client compares, what the user sees",
-          "status": "done"
-        },
-        {
-          "id": "S2A-2",
-          "text": "read the real components and confirm /api/router/health exposes no build-distinguishing field",
-          "status": "done"
-        },
-        {
-          "id": "S2A-3",
-          "text": "record the 7 analysis[] entries and the R1a summary on the Paper RT1 S2 card",
+          "text": "Analysis delivered with file:line; lead accepted the flags and corrected the hash scope (DEC-30-01..05)",
           "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "TDD plan against DEC-30-01..05",
+          "status": "in_progress"
+        }
+      ]
     },
     "S3": {
       "status": "pending",
@@ -151,7 +149,33 @@
     "status": "none",
     "reason": "S2A: no canonical SM (p-G-0 SM1-SM4) changes a state/transition/guard/retry. The handshake adds an orthogonal 'stale host' presentation flag to SM3 (evidence/UI)'s shell View (loading/ready/empty/error/offline), not a new terminal state; SM4 (policy write) stays expectedRev-guarded and the handshake warns but never blocks (fail-open)."
   },
-  "decisions": [],
+  "decisions": [
+    {
+      "id": "DEC-30-01",
+      "decision": "The build id hashes BOTH the plugin lib files AND the domain contract sources (packages/domain/src/*.ts), not lib alone.",
+      "rationale": "Run 26 broke on a policy.mainModel schema change - a domain contract change, not a plugin-lib change. A lib-only hash would have reported 'same build' during exactly the incident this handshake exists to catch, which would turn the feature into reassurance theatre. The blind spot the analysis recorded must be closed before implementation."
+    },
+    {
+      "id": "DEC-30-02",
+      "decision": "buildId is Schema.optional on HealthSchema and the handshake is fail-open: a host without an id renders no banner and blocks nothing.",
+      "rationale": "The handshake exists to explain a skew, not to become a new decode failure against every pre-handshake host - the exact trap Run 26 documented."
+    },
+    {
+      "id": "DEC-30-03",
+      "decision": "The acceptance item 'live capture on a genuinely stale host' is reconciled: the run requires (a) a live comparison of the real host buildId against the real served-client stamped id in verify-ui, and (b) a controlled forced mismatch via a test-only host env override, documented as such. A production stale host cannot be produced on demand; pretending otherwise would repeat the CDP-rewrite trap.",
+      "rationale": "Run 26 produced a stale host only because a real process had been running for hours. Requiring that as acceptance would make the run unverifiable; requiring a real HTTP round trip plus a controlled mismatch keeps it falsifiable without staging a lie."
+    },
+    {
+      "id": "DEC-30-04",
+      "decision": "The signal is a persistent, non-dismissible banner plus a console warning, direction-agnostic: 'Reload the page; if the mismatch persists, restart DSH'. The Overview chip must not fall into the false 'no model selected' danger state, and a policy write against a mismatched host must say 'restart DSH' rather than the bare 'invalid policy value'.",
+      "rationale": "F-30-01 is the live evidence: Erik saw a red field error and a blank chip and had to be told by a human to restart. The UI must say the remedy itself."
+    },
+    {
+      "id": "DEC-30-05",
+      "decision": "verify-ui gains a host-vs-client comparison (distinct from its existing client-only bundle identity check, which must be labelled as such), while the negative path stays unit + Scene. No CDP rewrite of /api/router/health as proof.",
+      "rationale": "The analysis is right that the existing forced-failure sweep proves only the render path. Proving the handshake needs both sides' real ids; the mismatch case is cheaper and more honest as a unit/Scene test plus a documented host override."
+    }
+  ],
   "analysis": [
     "rev26 finding: the original breakage was a deployed version skew - a host process started before Run 23 served a label-string mainModel while the client bundle is served from disk per load. No source-level contract test can see that, because both generations are internally consistent and only the pair is wrong.",
     "Run 26's fix tolerates the old shape at the client boundary; this run makes the skew visible instead of silent.",
@@ -163,7 +187,8 @@
     "verify-ui. A genuinely stale host is hard (Run 26 needed a c035335 checkout + HEAD client on a second port, 52293). Acceptable and not the CDP trap: (a) positive — verify-ui already boots its own fresh instance (scripts/verify-ui.mjs:76-91) and its build-identity block already sha256s the committed client bundle and asserts it occurs in the served body (:246-267); extend it to also read the real /api/router/health buildId and the real served-client stamped id and assert they match (R-30-03's 'record both and result'). (b) negative — a forced mismatch belongs in a unit test on the pure compare function and a Scene test on the banner, not a CDP Fetch.fulfillRequest rewrite of /api/router/health: the existing forced-failure sweep (:157-202) proves only the render path, never the real host contract, which is exactly the trap. If a live negative must be shown, add a test-only host env override (e.g. DSH_ROUTER_FORCE_BUILD_ID) so the real route serves a forced id through the real decode/render path.",
     "Test plan split. Unit holds: buildId derivation stability (same lib bytes -> same id; a byte change -> different id; independent of mtime/restart); a pure compareBuildIds(hostId, clientId); the banner copy naming both ids + remedy; decodeHealth round-trips a body carrying buildId; the client stamped id equals what build-client writes (scripts/bundle-literal.test.mjs is the bundle-literal precedent). Story/Scene (P1 mandatory): the banner renders on mismatch and not otherwise. Live instance shows: the real host reporting buildId over real HTTP; the real client matching (no banner); a controlled forced mismatch rendering the banner in the running DSH. Unit tests cannot prove a real skew exists; the live capture is the acceptance item.",
     "State-machine impact. None of p-G-0 SM1-SM4 changes a state/transition/guard/retry. The handshake is a read-only client comparison that adds an orthogonal 'stale host' presentation flag to SM3 (evidence/UI)'s shell View (loading/ready/empty/error/offline, RouterPage.ts:54-59), not a new terminal state. SM4 (policy write) gains no new guard: writes still go through expectedRev If-Match (host.js:108-109, index.js:765-779) and fail host-side; the handshake warns but never blocks (fail-open so the page never breaks). Record stateMachineImpact 'none' (Run 26 precedent for a read-path change) unless a write-blocking guard is deliberately added — which the risk analysis argues against.",
-    "Risks. (1) mtime-derived ids flap on install/copy/restart — use content hash, never mtime. (2) a file hash differs packaged vs dev unless the list/order/serialization is canonical and packaging ships lib verbatim (files array, package.json:13-21) — hash a fixed ordered list. (3) the banner becomes wallpaper if it is a dismissible toast — keep it persistent while mismatched. (4) the handshake itself must not break the page — buildId optional on HealthSchema; if /api/router/health fails or lacks buildId, compare fails open (no banner). (5) a lib-only hash misses a domain-schema skew that does not touch lib (the shared contract packages/domain/src/policy.ts is not shipped to the host). (6) a browser-cached OLD client bundle reports an OLD stamped id — a real mismatch but the wrong remedy ('restart DSH') — use direction-agnostic copy. (7) the client stamped id is only as fresh as the last build-client run — a lib change without a rebuild makes the client report the old id."
+    "Risks. (1) mtime-derived ids flap on install/copy/restart — use content hash, never mtime. (2) a file hash differs packaged vs dev unless the list/order/serialization is canonical and packaging ships lib verbatim (files array, package.json:13-21) — hash a fixed ordered list. (3) the banner becomes wallpaper if it is a dismissible toast — keep it persistent while mismatched. (4) the handshake itself must not break the page — buildId optional on HealthSchema; if /api/router/health fails or lacks buildId, compare fails open (no banner). (5) a lib-only hash misses a domain-schema skew that does not touch lib (the shared contract packages/domain/src/policy.ts is not shipped to the host). (6) a browser-cached OLD client bundle reports an OLD stamped id — a real mismatch but the wrong remedy ('restart DSH') — use direction-agnostic copy. (7) the client stamped id is only as fresh as the last build-client run — a lib change without a rebuild makes the client report the old id.",
+    "LEAD AUDIT 2026-11-30: the analysis is right on every flag, and one of its own proposals must be corrected - a lib-only hash misses the domain contract change that caused Run 26 (DEC-30-01). Also accepted: buildId optional and fail-open, acceptance reconciled to live-real + controlled-forced-mismatch, a persistent banner rather than a toast, and no CDP rewrite as proof."
   ],
   "evidence": [],
   "reviews": [],
@@ -177,7 +202,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S2A — analysis against the real components before any plan",
+  "nextAction": "S2B — TDD plan against DEC-30-01..05",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-15-0",
     "card": "W8V-0"
