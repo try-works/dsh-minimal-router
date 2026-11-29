@@ -153,6 +153,27 @@ export const ModelSelect = Html.customElement({
   }
 })
 
+const OverviewViewSchema = Schema.NullOr(
+  Schema.Struct({
+    headroom: Schema.Struct({
+      used: Schema.NullOr(Schema.Number),
+      atFloor: Schema.NullOr(Schema.Number),
+      engineMax: Schema.NullOr(Schema.Number)
+    }),
+    recent: Schema.Array(
+      Schema.Struct({
+        at: Schema.String,
+        requestId: Schema.String,
+        decision: Schema.String,
+        gate: Schema.NullOr(Schema.String),
+        model: Schema.String
+      })
+    ),
+    staleAt: Schema.NullOr(Schema.String),
+    fetchedAt: Schema.optional(Schema.NullOr(Schema.String))
+  })
+)
+
 export const OverviewMessage = UiSchema.TaggedEnum({
   CommittedScope: { scope: ScopeSchema },
   PickedOption: { key: Schema.String, value: Schema.String },
@@ -170,6 +191,12 @@ export const OverviewMessage = UiSchema.TaggedEnum({
     policy: Schema.NullOr(PolicySchema),
     field: Schema.NullOr(Schema.String),
     message: Schema.NullOr(Schema.String)
+  },
+  RefreshedOverview: {
+    overview: OverviewViewSchema,
+    policy: PolicySchema,
+    models: Schema.Array(MainModelSchema),
+    policyError: Schema.NullOr(Schema.String)
   }
 })
 
@@ -310,27 +337,6 @@ export const SavePolicy = Command.make(
     })
 )
 
-const OverviewViewSchema = Schema.NullOr(
-  Schema.Struct({
-    headroom: Schema.Struct({
-      used: Schema.NullOr(Schema.Number),
-      atFloor: Schema.NullOr(Schema.Number),
-      engineMax: Schema.NullOr(Schema.Number)
-    }),
-    recent: Schema.Array(
-      Schema.Struct({
-        at: Schema.String,
-        requestId: Schema.String,
-        decision: Schema.String,
-        gate: Schema.NullOr(Schema.String),
-        model: Schema.String
-      })
-    ),
-    staleAt: Schema.NullOr(Schema.String),
-    fetchedAt: Schema.optional(Schema.NullOr(Schema.String))
-  })
-)
-
 const OverviewDef = Html.component({
   name: "Overview",
   props: Schema.Struct({
@@ -342,6 +348,8 @@ const OverviewDef = Html.component({
   model: Schema.Struct({
     policy: PolicySchema,
     overview: OverviewViewSchema,
+    models: Schema.Array(MainModelSchema),
+    policyError: Schema.NullOr(Schema.String),
     editor: Schema.NullOr(Schema.Struct({ key: Schema.String, draft: Schema.String })),
     saveError: Schema.NullOr(Schema.String),
     conflict: Schema.NullOr(
@@ -356,6 +364,8 @@ export const Overview = OverviewDef.make({
   init: ({ props }) => ({
     policy: props.initialPolicy,
     overview: props.overview,
+    models: props.models,
+    policyError: props.policyError,
     editor: null,
     saveError: null,
     conflict: null,
@@ -372,23 +382,50 @@ export const Overview = OverviewDef.make({
     // custom event instead of a document listener with a target (Run 17,
     // R-17-04): the shell dispatches it when a click lands outside the editor.
     model.editor !== null &&
-      HtmlSubscription.onCustomEvent("router:close-editor", () => OverviewMessage.CloseEditor())
+      HtmlSubscription.onCustomEvent("router:close-editor", () => OverviewMessage.CloseEditor()),
+    // A Refresh delivers a fresh payload as a document event the shell dispatches
+    // (Run 20, R-20-01): the mounted root's props are fixed at mount, so the page
+    // re-renders through this message instead of a remount, keeping an open editor.
+    HtmlSubscription.onCustomEvent("router:overview-refreshed", ({ detail }) => {
+      const raw = detail as { overview?: unknown; models?: unknown; policyError?: unknown } | null
+      if (raw === null || typeof raw !== "object") return undefined
+      const overviewRaw = raw.overview
+      const policy =
+        overviewRaw !== null && typeof overviewRaw === "object"
+          ? decodePolicy((overviewRaw as Record<string, unknown>).policy)
+          : null
+      if (policy === null) return undefined
+      let overview: typeof OverviewViewSchema.Type
+      try {
+        overview = Schema.decodeUnknownSync(OverviewViewSchema)(overviewRaw ?? null)
+      } catch {
+        overview = null
+      }
+      let models: ReadonlyArray<MainModel>
+      try {
+        models = Schema.decodeUnknownSync(Schema.Array(MainModelSchema))(raw.models ?? [])
+      } catch {
+        models = []
+      }
+      const policyError = typeof raw.policyError === "string" ? raw.policyError : null
+      return OverviewMessage.RefreshedOverview({ overview, policy: policy.policy, models, policyError })
+    })
   ],
   update: {
     CommittedScope: ($, { scope }) =>
       $.model.pending
         ? $.model
         : $.evolve({ saveError: null, pending: true }).run(
-            SavePolicy.make({ key: "subagentScope", value: scope, expectedRev: $.model.policy.rev, models: $.props.models })
+            SavePolicy.make({ key: "subagentScope", value: scope, expectedRev: $.model.policy.rev, models: $.model.models })
           ),
     OpenEditor: ($, { key, value }) => $.evolve({ editor: { key, draft: value }, conflict: null }),
     PickedOption: ($, { key, value }) => {
       if ($.model.pending) return $.model
       // A pick is validated like a draft: an invalid value never dispatches.
-      const invalid = draftError(key, value, $.props.models)
+      const invalid = draftError(key, value, $.model.models)
       if (invalid !== null) return $.evolve({ saveError: invalid })
       return $.evolve({ editor: null, saveError: null, pending: true }).run(
-        SavePolicy.make({ key, value, expectedRev: $.model.policy.rev, models: $.props.models })
+        SavePolicy.make({ key, value, expectedRev: $.model.policy.rev, models: $.model.models })
       )
     },
     // Closing the editor returns focus to the chip that opened it (Run 17,
@@ -419,12 +456,12 @@ export const Overview = OverviewDef.make({
       if ($.model.pending) return $.model
       // An invalid draft never dispatches: the editor stays open with the
       // draft intact and the reason replaces any earlier error.
-      const invalid = draftError(editor.key, editor.draft, $.props.models)
+      const invalid = draftError(editor.key, editor.draft, $.model.models)
       if (invalid !== null) return $.evolve({ saveError: invalid })
       // The editor stays open while the Command runs, so a rejected save
       // leaves the user's draft in place. PolicySaved closes it.
       return $.evolve({ saveError: null, pending: true }).run(
-        SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev, models: $.props.models })
+        SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev, models: $.model.models })
       )
     },
     PolicySaved: ($, { policy }) => $.evolve({ editor: null, policy, saveError: null, conflict: null, pending: false }),
@@ -452,7 +489,9 @@ export const Overview = OverviewDef.make({
                   ? "Could not save " + field + " (status " + status + ")"
                   : "Could not save " + key + " (status " + status + ")"
       })
-    }
+    },
+    RefreshedOverview: ($, { overview, policy, models, policyError }) =>
+      $.evolve({ overview, policy, models, policyError })
   },
   view: (h, model) => {
     const fragments = project(model.policy, { editableKeys: ["subagentScope"] })
@@ -634,9 +673,9 @@ export const Overview = OverviewDef.make({
                           .children("Cancel")
                       )
                     ]),
-              h.props.policyError === null
+              model.policyError === null
                 ? null
-                : h.span.style({ color: "var(--danger)", fontSize: "11px" }).children(h.props.policyError)
+                : h.span.style({ color: "var(--danger)", fontSize: "11px" }).children(model.policyError)
             )
     return h.div.class("router-overview").style({ position: "relative", background: "var(--bg)", color: "var(--ink)", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "var(--font-prose)" }).children(
       h.el("style").children(RouterTokensCss + "\n" + ScopeStyle),
@@ -748,7 +787,7 @@ export const Overview = OverviewDef.make({
                   .children(
                     h.el("ui-select-label").children("Main model")
                   )
-                  .items(h.props.models.map((entry) => ({ value: entry.model, label: entry.label })))
+                  .items(model.models.map((entry) => ({ value: entry.model, label: entry.label })))
                   .value(model.policy.mainModel?.model ?? "")
                   .on("valuechange", ({ value }) => value === null ? undefined : OverviewMessage.PickedOption({ key: "mainModel", value }))
                   .children(

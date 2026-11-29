@@ -64396,11 +64396,16 @@ var attach5 = attach4;
 var scopes = ["localAndRemote", "localOnly", "remoteOnly"];
 var mainScopes = ["localAndRemote", "remoteOnly"];
 var validFloor = (floorTps) => Number.isFinite(floorTps) && Number.isInteger(floorTps) && floorTps >= 0 && floorTps <= 100;
+var MainModelSchema = Schema_exports.Struct({
+  provider: Schema_exports.String,
+  model: Schema_exports.String,
+  label: Schema_exports.String
+});
 var PolicySchema = Schema_exports.Struct({
   subagentScope: Schema_exports.Literals(scopes),
   mainScope: Schema_exports.Literals(mainScopes),
   floorTps: Schema_exports.Number,
-  mainModel: Schema_exports.String,
+  mainModel: Schema_exports.NullOr(MainModelSchema),
   advisoryModel: Schema_exports.NullOr(Schema_exports.String),
   rev: Schema_exports.Number
 });
@@ -64408,7 +64413,7 @@ var fixturePolicy = {
   subagentScope: "localAndRemote",
   mainScope: "remoteOnly",
   floorTps: 50,
-  mainModel: "DeepSeek 4.1 Flash",
+  mainModel: { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" },
   advisoryModel: "GPT 6.1 Sol",
   rev: 1
 };
@@ -64434,7 +64439,7 @@ var project = (policy, options = {}) => {
     chip(3, "floorTps", `${policy.floorTps} tps`, "number", isEditable2("floorTps")),
     text2(3, " before falling back to remote."),
     text2(4, "Main model is "),
-    chip(4, "mainModel", policy.mainModel, "model", isEditable2("mainModel")),
+    chip(4, "mainModel", policy.mainModel?.label ?? "no model selected", "model", isEditable2("mainModel")),
     text2(4, ".")
   ];
   if (policy.advisoryModel !== null) {
@@ -64593,6 +64598,26 @@ var ModelSelect = Html_exports.customElement({
     valuechange: Schema_exports.Struct({ value: Schema_exports.NullOr(Schema_exports.String) })
   }
 });
+var OverviewViewSchema = Schema_exports.NullOr(
+  Schema_exports.Struct({
+    headroom: Schema_exports.Struct({
+      used: Schema_exports.NullOr(Schema_exports.Number),
+      atFloor: Schema_exports.NullOr(Schema_exports.Number),
+      engineMax: Schema_exports.NullOr(Schema_exports.Number)
+    }),
+    recent: Schema_exports.Array(
+      Schema_exports.Struct({
+        at: Schema_exports.String,
+        requestId: Schema_exports.String,
+        decision: Schema_exports.String,
+        gate: Schema_exports.NullOr(Schema_exports.String),
+        model: Schema_exports.String
+      })
+    ),
+    staleAt: Schema_exports.NullOr(Schema_exports.String),
+    fetchedAt: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String))
+  })
+);
 var OverviewMessage = UiSchema_exports.TaggedEnum({
   CommittedScope: { scope: ScopeSchema },
   PickedOption: { key: Schema_exports.String, value: Schema_exports.String },
@@ -64610,9 +64635,15 @@ var OverviewMessage = UiSchema_exports.TaggedEnum({
     policy: Schema_exports.NullOr(PolicySchema),
     field: Schema_exports.NullOr(Schema_exports.String),
     message: Schema_exports.NullOr(Schema_exports.String)
+  },
+  RefreshedOverview: {
+    overview: OverviewViewSchema,
+    policy: PolicySchema,
+    models: Schema_exports.Array(MainModelSchema),
+    policyError: Schema_exports.NullOr(Schema_exports.String)
   }
 });
-var patchFor = (key5, value3) => key5 === "floorTps" ? { floorTps: Number(value3) } : key5 === "mainScope" ? { mainScope: value3 } : key5 === "mainModel" ? { mainModel: value3 } : key5 === "subagentScope" ? { subagentScope: value3 } : {};
+var patchFor = (key5, value3, models = []) => key5 === "floorTps" ? { floorTps: Number(value3) } : key5 === "mainScope" ? { mainScope: value3 } : key5 === "mainModel" ? { mainModel: models.find((model) => model.model === value3) ?? null } : key5 === "subagentScope" ? { subagentScope: value3 } : {};
 var normaliseFloorDraft = (value3) => {
   if (value3.trim() === "") return value3;
   const n = Number(value3);
@@ -64638,7 +64669,7 @@ var draftError = (key5, draft, models) => {
     return mainScopes.includes(draft) ? null : "Main scope must be local and remote, or remote only";
   }
   if (key5 === "mainModel") {
-    return models.includes(draft) ? null : "Unknown model";
+    return models.some((model) => model.model === draft) ? null : "Unknown model";
   }
   return null;
 };
@@ -64679,14 +64710,14 @@ var AnnounceEditorClosed = Command_exports.make(
 );
 var SavePolicy = Command_exports.make(
   "SavePolicy",
-  { args: { key: Schema_exports.String, value: Schema_exports.String, expectedRev: Schema_exports.Number } },
-  ({ key: key5, value: value3, expectedRev }) => Effect_exports.gen(function* () {
+  { args: { key: Schema_exports.String, value: Schema_exports.String, expectedRev: Schema_exports.Number, models: Schema_exports.Array(MainModelSchema) } },
+  ({ key: key5, value: value3, expectedRev, models }) => Effect_exports.gen(function* () {
     const response = yield* Effect_exports.tryPromise({
       try: () => globalThis.fetch("/api/router/policy", {
         method: "POST",
         credentials: "same-origin",
         headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ expectedRev, patch: patchFor(key5, value3) })
+        body: JSON.stringify({ expectedRev, patch: patchFor(key5, value3, models) })
       }),
       catch: () => null
     }).pipe(Effect_exports.orElseSucceed(() => null));
@@ -64697,37 +64728,19 @@ var SavePolicy = Command_exports.make(
     return saveResult(key5, response.status, response.ok, body);
   })
 );
-var OverviewViewSchema = Schema_exports.NullOr(
-  Schema_exports.Struct({
-    headroom: Schema_exports.Struct({
-      used: Schema_exports.NullOr(Schema_exports.Number),
-      atFloor: Schema_exports.NullOr(Schema_exports.Number),
-      engineMax: Schema_exports.NullOr(Schema_exports.Number)
-    }),
-    recent: Schema_exports.Array(
-      Schema_exports.Struct({
-        at: Schema_exports.String,
-        requestId: Schema_exports.String,
-        decision: Schema_exports.String,
-        gate: Schema_exports.NullOr(Schema_exports.String),
-        model: Schema_exports.String
-      })
-    ),
-    staleAt: Schema_exports.NullOr(Schema_exports.String),
-    fetchedAt: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String))
-  })
-);
 var OverviewDef = Html_exports.component({
   name: "Overview",
   props: Schema_exports.Struct({
     initialPolicy: PolicySchema,
     overview: OverviewViewSchema,
-    models: Schema_exports.Array(Schema_exports.String),
+    models: Schema_exports.Array(MainModelSchema),
     policyError: Schema_exports.NullOr(Schema_exports.String)
   }),
   model: Schema_exports.Struct({
     policy: PolicySchema,
     overview: OverviewViewSchema,
+    models: Schema_exports.Array(MainModelSchema),
+    policyError: Schema_exports.NullOr(Schema_exports.String),
     editor: Schema_exports.NullOr(Schema_exports.Struct({ key: Schema_exports.String, draft: Schema_exports.String })),
     saveError: Schema_exports.NullOr(Schema_exports.String),
     conflict: Schema_exports.NullOr(
@@ -64741,6 +64754,8 @@ var Overview = OverviewDef.make({
   init: ({ props }) => ({
     policy: props.initialPolicy,
     overview: props.overview,
+    models: props.models,
+    policyError: props.policyError,
     editor: null,
     saveError: null,
     conflict: null,
@@ -64756,19 +64771,43 @@ var Overview = OverviewDef.make({
     // The shell owns the pointer, so an outside click reaches the page as a
     // custom event instead of a document listener with a target (Run 17,
     // R-17-04): the shell dispatches it when a click lands outside the editor.
-    model.editor !== null && HtmlSubscription_exports.onCustomEvent("router:close-editor", () => OverviewMessage.CloseEditor())
+    model.editor !== null && HtmlSubscription_exports.onCustomEvent("router:close-editor", () => OverviewMessage.CloseEditor()),
+    // A Refresh delivers a fresh payload as a document event the shell dispatches
+    // (Run 20, R-20-01): the mounted root's props are fixed at mount, so the page
+    // re-renders through this message instead of a remount, keeping an open editor.
+    HtmlSubscription_exports.onCustomEvent("router:overview-refreshed", ({ detail }) => {
+      const raw = detail;
+      if (raw === null || typeof raw !== "object") return void 0;
+      const overviewRaw = raw.overview;
+      const policy = overviewRaw !== null && typeof overviewRaw === "object" ? decodePolicy(overviewRaw.policy) : null;
+      if (policy === null) return void 0;
+      let overview;
+      try {
+        overview = Schema_exports.decodeUnknownSync(OverviewViewSchema)(overviewRaw ?? null);
+      } catch {
+        overview = null;
+      }
+      let models;
+      try {
+        models = Schema_exports.decodeUnknownSync(Schema_exports.Array(MainModelSchema))(raw.models ?? []);
+      } catch {
+        models = [];
+      }
+      const policyError = typeof raw.policyError === "string" ? raw.policyError : null;
+      return OverviewMessage.RefreshedOverview({ overview, policy: policy.policy, models, policyError });
+    })
   ],
   update: {
     CommittedScope: ($, { scope: scope3 }) => $.model.pending ? $.model : $.evolve({ saveError: null, pending: true }).run(
-      SavePolicy.make({ key: "subagentScope", value: scope3, expectedRev: $.model.policy.rev })
+      SavePolicy.make({ key: "subagentScope", value: scope3, expectedRev: $.model.policy.rev, models: $.model.models })
     ),
     OpenEditor: ($, { key: key5, value: value3 }) => $.evolve({ editor: { key: key5, draft: value3 }, conflict: null }),
     PickedOption: ($, { key: key5, value: value3 }) => {
       if ($.model.pending) return $.model;
-      const invalid5 = draftError(key5, value3, $.props.models);
+      const invalid5 = draftError(key5, value3, $.model.models);
       if (invalid5 !== null) return $.evolve({ saveError: invalid5 });
       return $.evolve({ editor: null, saveError: null, pending: true }).run(
-        SavePolicy.make({ key: key5, value: value3, expectedRev: $.model.policy.rev })
+        SavePolicy.make({ key: key5, value: value3, expectedRev: $.model.policy.rev, models: $.model.models })
       );
     },
     // Closing the editor returns focus to the chip that opened it (Run 17,
@@ -64794,10 +64833,10 @@ var Overview = OverviewDef.make({
       const editor = $.model.editor;
       if (editor === null) return $.model;
       if ($.model.pending) return $.model;
-      const invalid5 = draftError(editor.key, editor.draft, $.props.models);
+      const invalid5 = draftError(editor.key, editor.draft, $.model.models);
       if (invalid5 !== null) return $.evolve({ saveError: invalid5 });
       return $.evolve({ saveError: null, pending: true }).run(
-        SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev })
+        SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev, models: $.model.models })
       );
     },
     PolicySaved: ($, { policy }) => $.evolve({ editor: null, policy, saveError: null, conflict: null, pending: false }),
@@ -64811,7 +64850,8 @@ var Overview = OverviewDef.make({
         pending: false,
         saveError: status === 409 ? policy === null ? "Policy changed elsewhere \u2014 reopen the editor" : "Policy changed elsewhere \u2014 the latest policy has been loaded" : status === 0 ? "Could not reach the policy API" : message !== null && message !== "" ? message : field !== null ? "Could not save " + field + " (status " + status + ")" : "Could not save " + key5 + " (status " + status + ")"
       });
-    }
+    },
+    RefreshedOverview: ($, { overview, policy, models, policyError }) => $.evolve({ overview, policy, models, policyError })
   },
   view: (h3, model) => {
     const fragments = project(model.policy, { editableKeys: ["subagentScope"] });
@@ -64942,7 +64982,7 @@ var Overview = OverviewDef.make({
           }).attr("type", "button").on("click", OverviewMessage.CloseEditor()).children("Cancel")
         )
       ],
-      h3.props.policyError === null ? null : h3.span.style({ color: "var(--danger)", fontSize: "11px" }).children(h3.props.policyError)
+      model.policyError === null ? null : h3.span.style({ color: "var(--danger)", fontSize: "11px" }).children(model.policyError)
     );
     return h3.div.class("router-overview").style({ position: "relative", background: "var(--bg)", color: "var(--ink)", width: "100%", minHeight: "100vh", height: "100%", padding: "40px 44px 48px", boxSizing: "border-box", fontFamily: "var(--font-prose)" }).children(
       h3.el("style").children(RouterTokensCss + "\n" + ScopeStyle),
@@ -65020,7 +65060,7 @@ var Overview = OverviewDef.make({
               return h3.span.class("router-scope-chip").style({ display: "inline-flex", alignItems: "center", verticalAlign: "baseline", background: "var(--bg)", border: "1px solid var(--stroke)", borderRadius: "5px", padding: "0 7px", height: "26px", boxSizing: "border-box", gap: "4px", fontSize: "13px", lineHeight: "16px", fontFamily: "var(--font-mono)", whiteSpace: "nowrap" }).children(
                 ModelSelect(h3).attr("aria-label", "Main model").style({ display: "inline-flex", font: "inherit" }).children(
                   h3.el("ui-select-label").children("Main model")
-                ).items(h3.props.models.map((id2) => ({ value: id2, label: id2 }))).value(String(model.policy.mainModel)).on("valuechange", ({ value: value3 }) => value3 === null ? void 0 : OverviewMessage.PickedOption({ key: "mainModel", value: value3 })).children(
+                ).items(model.models.map((entry) => ({ value: entry.model, label: entry.label }))).value(model.policy.mainModel?.model ?? "").on("valuechange", ({ value: value3 }) => value3 === null ? void 0 : OverviewMessage.PickedOption({ key: "mainModel", value: value3 })).children(
                   h3.el("ui-select-trigger").children(
                     h3.button.style({ font: "inherit", color: "inherit", background: "transparent", border: "0", padding: "0", cursor: "pointer", fontFamily: "var(--font-mono)" }).attr("type", "button").attr("aria-label", "Main model").children(h3.el("ui-select-value"), h3.span.style({ marginLeft: "5px", fontSize: "9px", lineHeight: "1", color: "var(--muted)" }).children("\u25BE"))
                   ),
@@ -65168,20 +65208,7 @@ var signatureOf = (value3) => {
     return "unserializable";
   }
 };
-var signatureForTab = (id2, inputs) => id2 === "overview" ? signatureOf({
-  overview: projectOverview(inputs.overview),
-  models: inputs.models,
-  policyError: inputs.policyError
-}) : String(inputs.revision) + "|" + signatureOf(inputs.view);
-var projectOverview = (overview) => {
-  if (overview === null || typeof overview !== "object") return overview;
-  const projected = {};
-  for (const [key5, value3] of Object.entries(overview)) {
-    if (key5 === "fetchedAt" || key5 === "staleAt") continue;
-    projected[key5] = value3;
-  }
-  return projected;
-};
+var signatureForTab = (id2, inputs) => id2 === "overview" ? inputs.overview === null ? "overview:loading" : "overview:ready" : String(inputs.revision) + "|" + signatureOf(inputs.view);
 var planTabs = (previous, activeId, activeSignature) => {
   const actions = [];
   for (const id2 of Object.keys(previous)) {
@@ -65261,7 +65288,8 @@ var RouteTargetSchema = Schema_exports.Literals(routeTargets);
 var PressureLevelSchema = Schema_exports.Literals(["ok", "soft", "hard"]);
 var DecisionSchema = Schema_exports.Struct({
   target: RouteTargetSchema,
-  model: Schema_exports.String,
+  provider: Schema_exports.NullOr(Schema_exports.String),
+  model: Schema_exports.NullOr(Schema_exports.String),
   gate: GateSchema,
   reason: Schema_exports.String,
   scope: Schema_exports.Literals(scopes),
@@ -65386,7 +65414,8 @@ var ModelsResidentSchema = Schema_exports.Struct({
 var RemoteModelSchema = Schema_exports.Struct({
   provider: Schema_exports.String,
   model: Schema_exports.String,
-  role: Schema_exports.Literals(["main", "advisory"])
+  role: Schema_exports.Literals(["main", "advisory"]),
+  label: Schema_exports.optional(Schema_exports.String)
 });
 var ModelsViewSchema = Schema_exports.Struct({
   status: ModelsStatusSchema,
@@ -67108,6 +67137,7 @@ var RouterPage = () => {
   const tabMounts = (0, import_react2.useRef)({});
   const tabRegistry = (0, import_react2.useRef)({});
   const fetchedRevision = (0, import_react2.useRef)({});
+  const lastOverviewPayload = (0, import_react2.useRef)(null);
   const viewFor = (id2) => views[id2] ?? LOADING_VIEW;
   (0, import_react2.useEffect)(() => {
     const el = tabsRef.current;
@@ -67191,11 +67221,12 @@ var RouterPage = () => {
       headers: { accept: "application/json" }
     }).then((response) => response.json()).then((data) => {
       if (cancelled) return;
-      const ids = [
-        ...(data.view?.models ?? []).map((entry) => entry.id),
-        ...(data.view?.remoteModels ?? []).map((entry) => entry.model)
-      ];
-      setModels(Array.from(new Set(ids)));
+      const refs = (data.view?.remoteModels ?? []).map((entry) => ({
+        provider: entry.provider,
+        model: entry.model,
+        label: typeof entry.label === "string" && entry.label.length > 0 ? entry.label : entry.model
+      }));
+      setModels(refs);
       settled();
     }).catch(() => {
       if (cancelled) return;
@@ -67305,6 +67336,18 @@ var RouterPage = () => {
         fill(content, id2);
       }
     }
+    if (tab === "overview" && overview !== null) {
+      const payloadKey = signatureOf({ overview, models, policyError });
+      if (payloadKey !== lastOverviewPayload.current) {
+        lastOverviewPayload.current = payloadKey;
+        const CustomEventCtor = globalThis.CustomEvent;
+        if (CustomEventCtor !== void 0) {
+          doc.dispatchEvent(
+            new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError } })
+          );
+        }
+      }
+    }
   }, [tab, views, revision, overview, models, policyError]);
   (0, import_react2.useEffect)(() => {
     return () => {
@@ -67368,6 +67411,9 @@ var RouterPage = () => {
       if (target2 === null || typeof target2.closest !== "function") return;
       if (target2.closest("[data-router-editor]") !== null) return;
       if (target2.closest(".router-chip") !== null) return;
+      if (target2.closest(".router-shell-actions") !== null) return;
+      if (target2.closest(".router-shell-tabbar") !== null) return;
+      if (target2.closest("[data-router-settings-panel]") !== null) return;
       doc.dispatchEvent?.(new CustomEventCtor("router:close-editor"));
     };
     const onEditorClosed = (event) => {

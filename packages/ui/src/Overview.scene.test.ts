@@ -145,6 +145,34 @@ test("scene: an outside click closes the editor", async () => {
   })))
 })
 
+test("scene: a refreshed payload keeps the open editor and its draft", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
+    s.click(HtmlLocator.role("button", { name: /Edit floorTps/ }))
+    s.expect(HtmlLocator.role("slider", { name: /Edit floorTps/ })).toExist()
+    s.expect(Locator.text("50 tps")).toExist()
+    // A Refresh delivers a real payload change as a document event the shell
+    // dispatches (Run 20, R-20-01). The editor and its draft survive while the
+    // view re-renders to the new policy and headroom.
+    s.fireCustomEvent("router:overview-refreshed", {
+      detail: {
+        overview: {
+          policy: { ...fixturePolicy, rev: 2, floorTps: 44 },
+          headroom: { used: 2, atFloor: 3, engineMax: 8 },
+          recent: [],
+          staleAt: null,
+          fetchedAt: "2026-11-29T00:00:00.000Z"
+        },
+        models: [],
+        policyError: null
+      }
+    })
+    s.expect(HtmlLocator.role("slider", { name: /Edit floorTps/ })).toExist()
+    s.expect(Locator.text("50 tps")).toExist()
+    s.expect(Locator.text("44 TPS FLOOR")).toExist()
+  })))
+})
+
 test("scene: closing the editor announces the key so the shell can restore focus", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })

@@ -12,15 +12,23 @@ const inputs = (overrides: Partial<TabInputs> = {}): TabInputs => ({
   ...overrides
 })
 
-test("signature: the overview ignores revision and the evidence view", () => {
+test("signature: the overview ignores revision, the evidence view and payload data", () => {
   const first = signatureForTab("overview", inputs({ revision: 0, overview: { policy: { rev: 1 } } }))
   const later = signatureForTab(
     "overview",
     inputs({ revision: 9, view: { status: "loading" }, overview: { policy: { rev: 1 } } })
   )
   assert.equal(first, later)
-  assert.notEqual(first, signatureForTab("overview", inputs({ overview: { policy: { rev: 2 } } })))
-  assert.notEqual(first, signatureForTab("overview", inputs({ overview: { policy: { rev: 1 } }, models: ["m"] })))
+  assert.equal(first, signatureForTab("overview", inputs({ overview: { policy: { rev: 2 } } })))
+  assert.equal(first, signatureForTab("overview", inputs({ overview: { policy: { rev: 1 } }, models: [{ provider: "p", model: "m", label: "m" }] })))
+})
+
+test("signature: the overview distinguishes loading from ready only", () => {
+  const loading = signatureForTab("overview", inputs({ overview: null }))
+  const ready = signatureForTab("overview", inputs({ overview: { policy: { rev: 1 } } }))
+  assert.equal(loading, "overview:loading")
+  assert.equal(ready, "overview:ready")
+  assert.notEqual(loading, ready)
 })
 
 test("signature: an evidence tab follows its own view and the revision", () => {
@@ -111,8 +119,17 @@ test("signature: a fetchedAt-only change does not change the signature", () => {
   assert.equal(first, later)
 })
 
-test("signature: a headroom change does change the signature", () => {
+test("signature: a headroom change does not change the overview signature", () => {
   const first = signatureForTab("overview", inputs({ overview: { headroom: { used: 1 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:01:00Z" } }))
   const later = signatureForTab("overview", inputs({ overview: { headroom: { used: 2 }, recent: [], staleAt: "2026-11-28T03:00:00Z", fetchedAt: "2026-11-28T03:01:00Z" } }))
-  assert.notEqual(first, later)
+  assert.equal(first, later)
+})
+
+test("plan: a real overview payload change activates the mounted tab, never remounts", () => {
+  const mounted = signatureForTab("overview", inputs({ overview: { policy: { rev: 1 } } }))
+  const changed = signatureForTab("overview", inputs({ overview: { policy: { rev: 2 } } }))
+  const plan = planTabs({ overview: { signature: mounted } }, "overview", changed)
+  assert.deepEqual(plan.actions, [{ kind: "activate", id: "overview" }])
+  assert.equal(plan.actions.some((action) => action.kind === "dispose"), false)
+  assert.equal(plan.actions.some((action) => action.kind === "mount"), false)
 })

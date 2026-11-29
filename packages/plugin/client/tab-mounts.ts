@@ -18,7 +18,7 @@ export type TabInputs = {
   readonly view: unknown
   /** The overview payload; ignored for an evidence tab. */
   readonly overview: unknown
-  readonly models: readonly string[]
+  readonly models: readonly { provider: string; model: string; label: string }[]
   readonly policyError: string | null
 }
 
@@ -65,33 +65,20 @@ export const signatureOf = (value: unknown): string => {
 /**
  * The signature a tab's content is mounted from.
  *
- * The overview ignores the evidence view and the revision: its page is driven
- * by the overview payload and the model list. An evidence tab follows its own
- * view and the shared revision (Refresh), never another tab's data.
+ * The overview's signature records only whether the first payload has arrived:
+ * "loading" (no page mounted yet) vs "ready" (a page is mounted). Once ready,
+ * the page re-renders on the fresh payload the shell delivers, so a genuine
+ * data change never remounts it and never discards an open editor (Run 20,
+ * R-20-01). It ignores the evidence view and the revision. An evidence tab
+ * follows its own view and the shared revision (Refresh), never another tab's
+ * data.
  */
 export const signatureForTab = (id: string, inputs: TabInputs): string =>
   id === "overview"
-    ? signatureOf({
-        overview: projectOverview(inputs.overview),
-        models: inputs.models,
-        policyError: inputs.policyError
-      })
+    ? inputs.overview === null
+      ? "overview:loading"
+      : "overview:ready"
     : String(inputs.revision) + "|" + signatureOf(inputs.view)
-
-/**
- * Project volatile freshness fields out of the overview so only rendered
- * facts count toward the signature. fetchedAt and staleAt change on every
- * read; headroom and recent are what the page renders.
- */
-const projectOverview = (overview: unknown): unknown => {
-  if (overview === null || typeof overview !== "object") return overview
-  const projected: Record<string, unknown> = {}
-  for (const [key, value] of Object.entries(overview as Record<string, unknown>)) {
-    if (key === "fetchedAt" || key === "staleAt") continue
-    projected[key] = value
-  }
-  return projected
-}
 
 /**
  * The decisions for one render: hide every inactive wrapper, then make the

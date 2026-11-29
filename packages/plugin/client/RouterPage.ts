@@ -12,6 +12,7 @@ import {
   planDispose,
   planTabs,
   signatureForTab,
+  signatureOf,
   type TabInputs,
   type TabRegistry
 } from "./tab-mounts.ts"
@@ -225,6 +226,8 @@ export const RouterPage = () => {
   // response carries a fresh fetchedAt stamp, so a redundant read would look
   // like changed data and remount the tab.
   const fetchedRevision = useRef<Partial<Record<ShellTab, number>>>({})
+  // The overview payload last delivered to the mounted page (Run 20, R-20-01).
+  const lastOverviewPayload = useRef<string | null>(null)
   const viewFor = (id: EvidenceTab): View => views[id] ?? LOADING_VIEW
 
   useEffect(() => {
@@ -424,7 +427,7 @@ export const RouterPage = () => {
       revision,
       view: tab === "overview" ? LOADING_VIEW : views[tab] ?? LOADING_VIEW,
       overview,
-      models: models.map((entry) => entry.model),
+      models,
       policyError
     }
     const plan = planTabs(tabRegistry.current, tab, signatureForTab(tab, inputs))
@@ -451,6 +454,23 @@ export const RouterPage = () => {
         const content = ensureWrapper(id)
         show(content)
         fill(content, id)
+      }
+    }
+
+    // A Refresh that changed the overview payload reaches the already-mounted
+    // page as a document event it subscribes to (Run 20, R-20-01): the page's
+    // root props are fixed at mount, so a re-render is delivered by message
+    // instead of a remount, which keeps an open editor and its draft.
+    if (tab === "overview" && overview !== null) {
+      const payloadKey = signatureOf({ overview, models, policyError })
+      if (payloadKey !== lastOverviewPayload.current) {
+        lastOverviewPayload.current = payloadKey
+        const CustomEventCtor = (globalThis as { CustomEvent?: new (type: string, init?: { detail?: unknown }) => Event }).CustomEvent
+        if (CustomEventCtor !== undefined) {
+          doc.dispatchEvent(
+            new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError } })
+          )
+        }
       }
     }
   }, [tab, views, revision, overview, models, policyError])
@@ -548,6 +568,12 @@ export const RouterPage = () => {
       if (target === null || typeof target.closest !== "function") return
       if (target.closest("[data-router-editor]") !== null) return
       if (target.closest(".router-chip") !== null) return
+      // The shell's own chrome (Refresh, the gear, the tab row) is navigation,
+      // not a dismissal of the editor: a refresh must not discard an open draft
+      // (Run 20, R-20-01).
+      if (target.closest(".router-shell-actions") !== null) return
+      if (target.closest(".router-shell-tabbar") !== null) return
+      if (target.closest("[data-router-settings-panel]") !== null) return
       doc.dispatchEvent?.(new CustomEventCtor("router:close-editor"))
     }
     // The page announces a closed editor with the chip that opened it; the shell
