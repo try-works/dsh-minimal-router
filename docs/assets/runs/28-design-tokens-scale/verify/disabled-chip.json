@@ -1,0 +1,36 @@
+{
+  "engineExisting": {
+    "shell": true,
+    "count": 0,
+    "labels": []
+  },
+  "probe": {
+    "futureChip": {
+      "tag": "span",
+      "className": "router-segment-chip",
+      "text": "mtplx · later",
+      "borderTopColor": "rgb(234, 234, 234)",
+      "borderTopStyle": "dashed",
+      "borderTopWidth": "1px",
+      "borderRadius": "6px",
+      "color": "rgb(170, 170, 170)",
+      "background": "rgb(255, 255, 255)"
+    },
+    "forcedDisabledChip": {
+      "tag": "button",
+      "className": "router-segment-button",
+      "text": "future adapter · disabled",
+      "borderTopColor": "rgb(214, 214, 211)",
+      "borderTopStyle": "dashed",
+      "borderTopWidth": "1px",
+      "borderRadius": "6px",
+      "color": "rgb(118, 118, 118)",
+      "background": "rgb(250, 250, 249)"
+    }
+  },
+  "cleanup": {
+    "removed": true
+  },
+  "screenshot": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/engine-disabled-chip-1440.png",
+  "at": "2026-11-29T19:06:57.055Z"
+}

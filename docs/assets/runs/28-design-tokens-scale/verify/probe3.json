@@ -1,0 +1,70 @@
+{
+  "structure": {
+    "found": true,
+    "html": "<ui-popover-content classname=\"router-shell-settings\" role=\"dialog\" aria-label=\"Router settings\" data-router-settings-panel=\"\" data-slot=\"popover-content\" id=\"ui-sdk-popover-3-content\" tabindex=\"-1\" aria-labelledby=\"ui-sdk-popover-3-trigger\" data-presentation=\"popover\" popover=\"manual\" data-side=\"bottom\" data-align=\"center\" style=\"position: fixed; inset: round(anchor(bottom), 1px) auto auto round(min(max(-160px + anchor(center), min(8px, anchor(right))), max(100% - 328px, -320px + anchor(left))), 1px); margin: 4px 0px 8px; position-anchor: --ui-anchor-1; position-try-fallbacks: flip-y; position-visibility: always; --available-height: 851px; --available-width: 1424px; --anchor-width: 28px; --anchor-height: 32px; --transform-origin: 282px 0px; --arrow-offset: 281px;\" data-closed=\"\" hidden=\"\"><div class=\"router-shell-settings-title\">Router settings</div><div class=\"router-shell-settings-text\">Policy stays on Overview. Adapter configuration lives on Engine. DSH Settings → Router holds the remaining defaults.</div><button type=\"button\" class=\"router-shell-settings-action\" data-router-open-engine=\"\">Open Engine</button></ui-popover-content>",
+    "nodes": [
+      {
+        "tag": "ui-popover-content",
+        "className": "",
+        "attrs": [
+          "classname=router-shell-settings",
+          "role=dialog",
+          "aria-label=Router settings",
+          "data-router-settings-panel=",
+          "data-slot=popover-content",
+          "id=ui-sdk-popover-3-content",
+          "tabindex=-1",
+          "aria-labelledby=ui-sdk-popover-3-trigger"
+        ],
+        "radius": "0px",
+        "borderColor": "oklch(0.919 0 0)",
+        "background": "oklch(1 0 0)",
+        "display": "none",
+        "fontSize": "13px",
+        "lineHeight": "19.5px"
+      },
+      {
+        "tag": "div",
+        "className": "router-shell-settings-title",
+        "attrs": [
+          "class=router-shell-settings-title"
+        ],
+        "radius": "0px",
+        "borderColor": "rgb(17, 17, 17)",
+        "background": "rgba(0, 0, 0, 0)",
+        "display": "block",
+        "fontSize": "13px",
+        "lineHeight": "18px"
+      },
+      {
+        "tag": "div",
+        "className": "router-shell-settings-text",
+        "attrs": [
+          "class=router-shell-settings-text"
+        ],
+        "radius": "0px",
+        "borderColor": "rgb(102, 102, 102)",
+        "background": "rgba(0, 0, 0, 0)",
+        "display": "block",
+        "fontSize": "13px",
+        "lineHeight": "18px"
+      },
+      {
+        "tag": "button",
+        "className": "router-shell-settings-action",
+        "attrs": [
+          "type=button",
+          "class=router-shell-settings-action",
+          "data-router-open-engine="
+        ],
+        "radius": "6px",
+        "borderColor": "rgb(223, 223, 221)",
+        "background": "rgb(255, 255, 255)",
+        "display": "inline-block",
+        "fontSize": "13px",
+        "lineHeight": "18px"
+      }
+    ]
+  },
+  "at": "2026-11-29T18:57:46.616Z"
+}

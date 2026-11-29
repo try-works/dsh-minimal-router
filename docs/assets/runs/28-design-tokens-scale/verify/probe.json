@@ -1,0 +1,104 @@
+{
+  "settings": {
+    "found": false
+  },
+  "settingsHit": {
+    "found": false
+  },
+  "liveChain": {
+    "found": true,
+    "chain": [
+      {
+        "tag": "div",
+        "className": "",
+        "fontSize": "10px",
+        "lineHeight": "15px",
+        "letterSpacing": "normal"
+      },
+      {
+        "tag": "div",
+        "className": "router-overview",
+        "fontSize": "13px",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      {
+        "tag": "section",
+        "className": "page-frame",
+        "fontSize": "13px",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      {
+        "tag": "div",
+        "className": "",
+        "fontSize": "13px",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      {
+        "tag": "div",
+        "className": "",
+        "fontSize": "13px",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      {
+        "tag": "ui-tabs-panel",
+        "className": "",
+        "fontSize": "13px",
+        "lineHeight": "19.5px",
+        "letterSpacing": "normal"
+      },
+      {
+        "tag": "ui-tabs",
+        "className": "",
+        "fontSize": "16px",
+        "lineHeight": "normal",
+        "letterSpacing": "normal"
+      },
+      {
+        "tag": "div",
+        "className": "",
+        "fontSize": "16px",
+        "lineHeight": "normal",
+        "letterSpacing": "normal"
+      },
+      {
+        "tag": "div",
+        "className": "",
+        "fontSize": "16px",
+        "lineHeight": "normal",
+        "letterSpacing": "normal"
+      },
+      {
+        "tag": "div",
+        "className": "PIRFFq_mainPanel",
+        "fontSize": "16px",
+        "lineHeight": "normal",
+        "letterSpacing": "normal"
+      },
+      {
+        "tag": "div",
+        "className": "PIRFFq_centerCol",
+        "fontSize": "16px",
+        "lineHeight": "normal",
+        "letterSpacing": "normal"
+      },
+      {
+        "tag": "div",
+        "className": "PIRFFq_frame",
+        "fontSize": "16px",
+        "lineHeight": "normal",
+        "letterSpacing": "normal"
+      }
+    ]
+  },
+  "statement390": {
+    "fontSize": "19px",
+    "lineHeight": "24px",
+    "letterSpacing": "-0.228px",
+    "inlineStyle": "position:relative;font-size:var(--type-sentence-size);line-height:var(--type-sentence-line);letter-spacing:-0.012em;margin:0 0 6px;color:var(--ink);max-width:752px;font-family:var(--font-prose)"
+  },
+  "at": "2026-11-29T18:57:10.282Z"
+}

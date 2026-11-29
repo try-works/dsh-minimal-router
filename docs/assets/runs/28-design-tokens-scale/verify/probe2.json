@@ -1,0 +1,43 @@
+{
+  "before": {
+    "gearCount": 1,
+    "gears": [
+      {
+        "label": "Router settings",
+        "expanded": "false",
+        "x": 1380,
+        "y": 5,
+        "w": 28,
+        "h": 32,
+        "visible": true,
+        "insidePopoverTrigger": true
+      }
+    ],
+    "panels": 1,
+    "popoverContents": 1,
+    "customElements": {
+      "popover": true,
+      "popoverTrigger": true
+    }
+  },
+  "afterClick": {
+    "expanded": [
+      "true"
+    ],
+    "panels": [
+      {
+        "tag": "ui-popover-content",
+        "className": "",
+        "radius": "0px",
+        "borderColor": "oklch(0.919 0 0)",
+        "borderStyle": "solid",
+        "display": "flex",
+        "width": 320,
+        "height": 150,
+        "text": "Router settings Policy stays on Overview. Adapter configuration lives on Engine. DSH Settings → Rout"
+      }
+    ],
+    "radius10": []
+  },
+  "at": "2026-11-29T18:57:34.592Z"
+}

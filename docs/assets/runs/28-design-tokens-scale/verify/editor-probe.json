@@ -1,0 +1,39 @@
+{
+  "clicked": {
+    "clicked": true,
+    "label": "Edit floorTps"
+  },
+  "probe": {
+    "found": true,
+    "popover": {
+      "radius": "10px",
+      "borderColor": "rgb(234, 234, 234)",
+      "width": 342,
+      "height": 116
+    },
+    "spans": [
+      {
+        "text": "Floor",
+        "fontSize": "9px",
+        "lineHeight": "16px",
+        "letterSpacing": "0.72px",
+        "color": "rgb(119, 119, 119)"
+      },
+      {
+        "text": "30 tps",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "letterSpacing": "-0.228px",
+        "color": "rgb(17, 17, 17)"
+      }
+    ],
+    "close": {
+      "text": "×",
+      "fontSize": "14px",
+      "lineHeight": "20px"
+    },
+    "firstSpanLetterSpacing": "0.72px"
+  },
+  "closed": true,
+  "at": "2026-11-29T19:04:02.704Z"
+}

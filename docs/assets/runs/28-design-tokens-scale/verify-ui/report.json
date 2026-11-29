@@ -24,9 +24,9 @@
     }
   },
   "instance": {
-    "port": 52320,
-    "cdpPort": 9392,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795977972625"
+    "port": 52348,
+    "cdpPort": 9413,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795979067843"
   },
   "devtools": {
     "flag": "1",
@@ -77,7 +77,29 @@
           "last": 3
         },
         {
-          "session": "mx24g7n6-k1",
+          "session": "mx27d691-k1",
+          "app": "Overview",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 17,
+          "first": 1,
+          "last": 17
+        },
+        {
+          "session": "mx27e3ol-k5",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx27f04o-k1",
           "app": "Overview",
           "host": "browser",
           "connected": false,
@@ -88,51 +110,84 @@
           "last": 3
         },
         {
-          "session": "mx24gabh-k5",
+          "session": "mx27f3dy-k5",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx27f59k-k7",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx27gwle-k1",
+          "app": "Overview",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 17,
+          "first": 1,
+          "last": 17
+        },
+        {
+          "session": "mx27h0rt-k5",
           "app": "ModelsPage",
           "host": "browser",
-          "connected": false,
-          "controllable": false,
+          "connected": true,
+          "controllable": true,
           "instances": 2,
           "entries": 3,
           "first": 1,
           "last": 3
         },
         {
-          "session": "mx24gcdc-k9",
+          "session": "mx27h2mn-k9",
           "app": "RoutingPage",
           "host": "browser",
-          "connected": false,
-          "controllable": false,
+          "connected": true,
+          "controllable": true,
           "instances": 2,
           "entries": 3,
           "first": 1,
           "last": 3
         },
         {
-          "session": "mx24geff-kd",
+          "session": "mx27h4hp-kd",
           "app": "ActivityPage",
           "host": "browser",
-          "connected": false,
-          "controllable": false,
+          "connected": true,
+          "controllable": true,
           "instances": 2,
           "entries": 3,
           "first": 1,
           "last": 3
         },
         {
-          "session": "mx24gghe-kh",
+          "session": "mx27h6co-kh",
           "app": "EnginePage",
           "host": "browser",
-          "connected": false,
-          "controllable": false,
+          "connected": true,
+          "controllable": true,
           "instances": 2,
           "entries": 3,
           "first": 1,
           "last": 3
         },
         {
-          "session": "mx26x9g4-k1",
+          "session": "mx27kqip-k1",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -143,7 +198,7 @@
           "last": 3
         },
         {
-          "session": "mx26xciv-k5",
+          "session": "mx27ktlo-k5",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -154,7 +209,7 @@
           "last": 3
         },
         {
-          "session": "mx26xehx-k9",
+          "session": "mx27kvkq-k9",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -165,7 +220,7 @@
           "last": 3
         },
         {
-          "session": "mx26xgh7-kd",
+          "session": "mx27kxjt-kd",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -177,7 +232,7 @@
         }
       ]
     },
-    "sessionCount": 13,
+    "sessionCount": 18,
     "sessionId": "mx2495dl-k1"
   },
   "ledgerRows": 5,
@@ -222,5 +277,5 @@
   "buildChecks": [],
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-11-29T18:46:46.682Z"
+  "at": "2026-11-29T19:05:01.863Z"
 }

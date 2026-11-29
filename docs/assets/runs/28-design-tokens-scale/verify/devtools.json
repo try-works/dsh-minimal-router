@@ -1,0 +1,298 @@
+{
+  "session": "mx27d691-k1",
+  "instance": 0,
+  "at0": 3,
+  "editor0": null,
+  "dispatch": {
+    "outcomes": [
+      {
+        "_tag": "Updated",
+        "seq": 4
+      }
+    ],
+    "applied": 1,
+    "of": 1
+  },
+  "wait": {
+    "settled": true,
+    "last": 10
+  },
+  "updateSeq": 4,
+  "at1": 10,
+  "editor1": {
+    "key": "floorTps",
+    "draft": "50"
+  },
+  "diff": {
+    "instance": 0,
+    "path": "/Overview",
+    "from": 3,
+    "to": 4,
+    "changes": [
+      {
+        "kind": "changed",
+        "path": [
+          "editor"
+        ],
+        "before": null,
+        "after": {
+          "key": "floorTps",
+          "draft": "50"
+        }
+      }
+    ]
+  },
+  "updateEntry": {
+    "_tag": "Update",
+    "seq": 4,
+    "at": 1795978734988,
+    "session": "mx27d691-k1",
+    "path": "/Overview",
+    "instance": 0,
+    "component": "Overview",
+    "source": {
+      "_tag": "Dispatch"
+    },
+    "message": {
+      "_tag": "OpenEditor",
+      "key": "floorTps",
+      "value": "50"
+    },
+    "props": {
+      "initialPolicy": {
+        "subagentScope": "localAndRemote",
+        "mainScope": "remoteOnly",
+        "floorTps": 30,
+        "mainModel": null,
+        "advisoryModel": null,
+        "rev": 1
+      },
+      "overview": {
+        "headroom": {
+          "used": 0,
+          "atFloor": 3,
+          "engineMax": 8
+        },
+        "recent": [
+          {
+            "at": "2026-11-29T18:52:58.241Z",
+            "requestId": "verify-28:6",
+            "decision": "remote",
+            "gate": "fallback",
+            "model": "deepseek-flash"
+          },
+          {
+            "at": "2026-11-29T18:51:58.241Z",
+            "requestId": "verify-28:5",
+            "decision": "local",
+            "gate": "headroom",
+            "model": "qwen3-coder-30b"
+          },
+          {
+            "at": "2026-11-29T18:50:58.241Z",
+            "requestId": "verify-28:4",
+            "decision": "remote",
+            "gate": "residency",
+            "model": "deepseek-flash"
+          },
+          {
+            "at": "2026-11-29T18:49:58.241Z",
+            "requestId": "verify-28:3",
+            "decision": "local",
+            "gate": "floor",
+            "model": "qwen3-coder-30b"
+          },
+          {
+            "at": "2026-11-29T18:48:58.241Z",
+            "requestId": "verify-28:2",
+            "decision": "local",
+            "gate": "floor",
+            "model": "qwen3-coder-30b"
+          }
+        ],
+        "staleAt": "2026-11-29T18:58:58.978Z",
+        "fetchedAt": "2026-11-29T18:58:51.457Z"
+      },
+      "models": [
+        {
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "label": "DeepSeek-V4.1-Flash"
+        },
+        {
+          "provider": "deepseek-official",
+          "model": "deepseek-v4-pro",
+          "label": "DeepSeek-V4-Pro"
+        }
+      ],
+      "policyError": null
+    },
+    "model": {
+      "policy": {
+        "subagentScope": "localAndRemote",
+        "mainScope": "remoteOnly",
+        "floorTps": 30,
+        "mainModel": null,
+        "advisoryModel": null,
+        "rev": 1
+      },
+      "overview": {
+        "headroom": {
+          "used": 0,
+          "atFloor": 3,
+          "engineMax": 8
+        },
+        "recent": [
+          {
+            "at": "2026-11-29T18:52:58.241Z",
+            "requestId": "verify-28:6",
+            "decision": "remote",
+            "gate": "fallback",
+            "model": "deepseek-flash"
+          },
+          {
+            "at": "2026-11-29T18:51:58.241Z",
+            "requestId": "verify-28:5",
+            "decision": "local",
+            "gate": "headroom",
+            "model": "qwen3-coder-30b"
+          },
+          {
+            "at": "2026-11-29T18:50:58.241Z",
+            "requestId": "verify-28:4",
+            "decision": "remote",
+            "gate": "residency",
+            "model": "deepseek-flash"
+          },
+          {
+            "at": "2026-11-29T18:49:58.241Z",
+            "requestId": "verify-28:3",
+            "decision": "local",
+            "gate": "floor",
+            "model": "qwen3-coder-30b"
+          },
+          {
+            "at": "2026-11-29T18:48:58.241Z",
+            "requestId": "verify-28:2",
+            "decision": "local",
+            "gate": "floor",
+            "model": "qwen3-coder-30b"
+          }
+        ],
+        "staleAt": "2026-11-29T18:58:58.978Z",
+        "fetchedAt": "2026-11-29T18:58:51.457Z"
+      },
+      "models": [
+        {
+          "provider": "deepseek-official",
+          "model": "deepseek-flash",
+          "label": "DeepSeek-V4.1-Flash"
+        },
+        {
+          "provider": "deepseek-official",
+          "model": "deepseek-v4-pro",
+          "label": "DeepSeek-V4-Pro"
+        }
+      ],
+      "policyError": null,
+      "editor": {
+        "key": "floorTps",
+        "draft": "50"
+      },
+      "saveError": null,
+      "conflict": null,
+      "pending": false
+    },
+    "commands": [
+      {
+        "_tag": "Effect",
+        "name": "AnnounceEditorState",
+        "group": null,
+        "args": {
+          "open": true
+        }
+      }
+    ],
+    "events": [],
+    "lists": [],
+    "sends": []
+  },
+  "entries": {
+    "total": 5,
+    "rows": [
+      {
+        "seq": 2,
+        "tag": "Mounted",
+        "instance": 0,
+        "path": "/Overview",
+        "label": "Mounted",
+        "causedBy": 1
+      },
+      {
+        "seq": 4,
+        "tag": "Update",
+        "instance": 0,
+        "path": "/Overview",
+        "label": "OpenEditor",
+        "changed": true
+      },
+      {
+        "seq": 8,
+        "tag": "CommandStarted",
+        "instance": 0,
+        "path": "/Overview",
+        "label": "AnnounceEditorState started",
+        "causedBy": 4
+      },
+      {
+        "seq": 9,
+        "tag": "Update",
+        "instance": 0,
+        "path": "/Overview",
+        "label": "EditorStateAnnounced",
+        "changed": false
+      },
+      {
+        "seq": 10,
+        "tag": "CommandEnded",
+        "instance": 0,
+        "path": "/Overview",
+        "label": "AnnounceEditorState ended",
+        "causedBy": 9
+      }
+    ]
+  },
+  "closeGlyph": {
+    "closeGlyph": {
+      "text": "×",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": "400",
+      "borderRadius": "0px",
+      "borderColor": "rgb(119, 119, 119)",
+      "height": 24,
+      "width": 24
+    },
+    "editorPopover": {
+      "tag": "div",
+      "className": "router-editor-popover",
+      "radius": "10px",
+      "borderColor": "rgb(234, 234, 234)",
+      "borderStyle": "solid",
+      "width": 342,
+      "height": 116
+    }
+  },
+  "closed": {
+    "outcomes": [
+      {
+        "_tag": "Updated",
+        "seq": 11
+      }
+    ],
+    "applied": 1,
+    "of": 1
+  },
+  "screenshot": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/overview-editor-1440.png",
+  "at": "2026-11-29T18:58:55.874Z"
+}

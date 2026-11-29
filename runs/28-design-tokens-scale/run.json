@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-29T18:47:07.553Z",
+  "updated": "2026-11-29T19:12:00.000Z",
   "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -282,7 +282,37 @@
       "id": "E-28-02",
       "kind": "devtools",
       "by": "lead",
-      "value": "verify-ui on a fresh instance (port 52320, CDP 9392, DevTools 4774): served client contains the committed bundle at offset 1722997; PASS. With the harness's seeded ledger rows the Routing page renders the real two-pane surface - Current decision, Decision order rows 1-5, Escapes 3 of 5 60%, and the rail with Ceiling / Context bands / Concurrency ceiling / Contract limits / Pinned - and the rail's right edge aligns with the frame at 1440."
+      "value": "verify-ui on a fresh instance (port 52320, CDP 9392, DevTools 4774): served client contains the committed bundle at offset 1722997; PASS. With the harness's seeded ledger rows the Routing page renders the real two-pane surface - Current decision, Decision order rows 1-5, Escapes 3 of 5 60%, and the rail with Ceiling / Context bands / Concurrency ceiling / Contract limits / Pinned - and the rail's right edge aligns with the frame at 1440. (The on-disk verify-ui/ report is now the verifier's independent run, port 52348/CDP 9413 - see E-28-06.)"
+    },
+    {
+      "id": "E-28-03",
+      "kind": "computed-style",
+      "by": "ver28",
+      "value": "Steady-state getComputedStyle table on a fresh instance (port 52346, CDP 9412, 6 seeded rows) at 1440 and 390 for all five tabs: union font-size 9/9.5/10/10.5/12/12.5/13/14/17/18/19/20/22 all in the closed set (no 8/8.5/11/11.5/15); radii 4/6/8/50% (+10px editor popover, no 5px); border colours contain no #E3E3E1 and no #F0F0EE (row-line #F0F0F0); letter-spacing only 0/0.04em/0.06em plus the canonical sentence -0.012em. Records: verify/report.json, report-firstmount.json."
+    },
+    {
+      "id": "E-28-04",
+      "kind": "computed-style",
+      "by": "ver28",
+      "value": "Forced disabled dashed chip on the live Engine page: .router-segment-button[aria-disabled=true] computes border 1px dashed rgb(214,214,211) = #D6D6D3 (not #DFDFDD), radius 6px; the production future chip is dashed rgb(234,234,234) (--line) and no [aria-disabled=true] node renders in the five tabs. Capture verify/engine-disabled-chip-1440.png; record verify/disabled-chip.json."
+    },
+    {
+      "id": "E-28-05",
+      "kind": "computed-style",
+      "by": "ver28",
+      "value": "P3 element checks: scope chip 13/18, tab labels 13/18, close glyph 14/20, gear 14/20 at 1440 and 12/20 at 390 (shell-action media rule), gate-source 12/16, empty-title 14/20/600 (empty instance, both widths); none clips (scrollHeight == clientHeight). No raw font-size/radius/hairline literal in the four CSS sources; built index.js (sha256 d8fa436b..., 2320151 chars) carries 22/22 token definitions, 0 raw literals in its 226 .router-* rules, and no #E3E3E1/#F0F0EE."
+    },
+    {
+      "id": "E-28-06",
+      "kind": "devtools",
+      "by": "ver28",
+      "value": "DevTools session mx27d691-k1 on the fresh instance: get_state at=3 editor=null -> dispatch OpenEditor floorTps=50 (applied 1/1, seq 4) -> wait since 3 settled last 10 -> get_state editor {key floorTps, draft 50} -> diff_state seq 4 from 3 changes editor null->{key floorTps, draft 50}; CloseEditor seq 11. Cross-check: editor popover radius 10px (--radius-popover), close glyph 14/20; capture verify/overview-editor-1440.png. Verifier-run verify-ui on its own instance (port 52348, CDP 9413) PASS: ledgerRows 5, failures/consoleErrors empty, served committed bundle at offset 1722997."
+    },
+    {
+      "id": "E-28-07",
+      "kind": "gate",
+      "by": "ver28",
+      "value": "Gates at 961c134: tsc 0/0; build-client byte-identical (sha256 d8fa436b1007c0f9be5d4ece9f201e159390d0fbe59507bb7fefe8af67aeb025, 2320151 chars); pnpm test 355/355 pass 0 fail via the package.json script; run-state valid; paper-sync 8 nodes."
     }
   ],
   "reviews": [],
@@ -310,7 +340,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "S6 — independent verification with the computed-style table at 1440 and 390",
+  "nextAction": "S6 verified with findings (F-1..F-5 recorded in verification.md); S7 review next",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
     "card": "VGX-0"
@@ -323,6 +353,127 @@
     "nodes": 0
   },
   "closeout": null,
+  "verification": {
+    "report": "runs/28-design-tokens-scale/verification.md",
+    "verifier": "ver28",
+    "verdict": "verified-with-findings",
+    "date": "2026-11-30",
+    "at": "2026-11-29T19:12:00.000Z",
+    "commit": "961c134",
+    "environment": "fresh dsh --profile router-test --no-open --port 52346; DSH_ROUTER_DATA_DIR=/tmp/r28v (rm -rf'd first); OMLX_* unset; CDP 9412 headless Chrome; DevTools 4774 --dispatch; localStorage.routerDevtools=1; 6 seeded ledger rows with the host schema; a second empty-ledger instance on 52347 for the empty title; verify-ui on its own instance (port 52348, CDP 9413).",
+    "measurements": {
+      "1440": {
+        "Overview": { "fontSizes": ["9", "10", "10.5", "12", "13", "14", "19"], "lineHeights": ["9", "13", "14", "15", "16", "18", "20", "24"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.52px (0.04em)", "-0.228px (-0.012em)"], "radii": ["4px", "6px", "50%"] },
+        "Models": { "fontSizes": ["9", "10", "10.5", "12", "12.5", "13", "14", "17", "18"], "lineHeights": ["12", "13", "14", "16", "18", "20", "22"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.42px (0.04em)"], "radii": ["6px", "50%"] },
+        "Routing": { "fontSizes": ["9", "9.5", "10", "10.5", "12", "12.5", "13", "14", "20", "22"], "lineHeights": ["12", "13", "14", "16", "18", "20", "24", "25"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.38px (0.04em)"], "radii": ["6px", "8px", "50%"] },
+        "Activity": { "fontSizes": ["9", "9.5", "10", "10.5", "12", "12.5", "13", "14", "18"], "lineHeights": ["12", "13", "14", "16", "18", "20", "22"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.38px (0.04em)", "0.54px", "0.57px (0.06em)"], "radii": ["4px", "6px", "50%"] },
+        "Engine": { "fontSizes": ["9", "9.5", "10", "12", "13", "14", "20"], "lineHeights": ["12", "13", "16", "18", "20", "24"], "fontWeights": ["400", "500"], "letterSpacings": ["0"], "radii": ["6px", "8px", "50%"] }
+      },
+      "390": {
+        "Overview": { "fontSizes": ["9", "10", "10.5", "12", "13", "14", "19"], "lineHeights": ["9", "13", "14", "15", "16", "18", "20", "24"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.52px (0.04em)", "-0.228px (-0.012em)"], "radii": ["4px", "6px", "50%"] },
+        "Models": { "fontSizes": ["9", "9.5", "10", "10.5", "12", "12.5", "13", "17", "18"], "lineHeights": ["12", "13", "14", "16", "18", "20", "22"], "fontWeights": ["400", "500"], "letterSpacings": ["0"], "radii": ["6px", "50%"] },
+        "Routing": { "fontSizes": ["9", "9.5", "10", "12", "13", "18", "20", "22"], "lineHeights": ["12", "13", "16", "18", "20", "22", "24", "25"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.38px (0.04em)"], "radii": ["6px", "8px", "50%"] },
+        "Activity": { "fontSizes": ["9", "9.5", "10", "10.5", "12", "12.5", "13", "18"], "lineHeights": ["12", "13", "14", "16", "18", "20", "22"], "fontWeights": ["400", "500"], "letterSpacings": ["0", "0.38px (0.04em)", "0.54px", "0.57px (0.06em)"], "radii": ["4px", "6px", "50%"] },
+        "Engine": { "fontSizes": ["9", "9.5", "10", "12", "13", "20"], "lineHeights": ["12", "13", "16", "18", "20", "24"], "fontWeights": ["400", "500"], "letterSpacings": ["0"], "radii": ["6px", "8px", "50%"] }
+      },
+      "union": {
+        "fontSizes": ["9", "9.5", "10", "10.5", "12", "12.5", "13", "14", "17", "18", "19", "20", "22"],
+        "lineHeights": ["9", "12", "13", "14", "15", "16", "18", "20", "22", "24", "25"],
+        "fontWeights": ["400", "500", "600 (empty-title only)"],
+        "radii": ["4px", "6px", "8px", "50%", "10px (editor popover)", "12px declared only"],
+        "borderColors": ["rgb(17, 17, 17)", "rgb(180, 35, 24)", "rgb(223, 223, 221)", "rgb(234, 234, 234)", "rgb(240, 240, 240)", "rgba(0, 0, 0, 0)"],
+        "letterSpacings": ["0", "0.04em", "0.06em", "-0.012em (canonical sentence)", "0.08em (editor caption only)"]
+      },
+      "assertions": {
+        "fontSizesInClosedSet": "pass (no 8/8.5/11/11.5/15 at either viewport)",
+        "radiiInSet": "pass (4/6/8/50% default; 10px editor popover; 12px unreferenced; no 5px)",
+        "letterSpacing": "pass with recorded deviation: 0/0.04em/0.06em plus the canonical sentence -0.012em; the editor adds an inline 0.08em (pre-existing, editor-only)",
+        "noForbiddenBorder": "pass (no rgb(227,227,225) #E3E3E1 and no rgb(240,240,238) #F0F0EE; row-line is rgb(240,240,240) #F0F0F0)"
+      },
+      "elements": {
+        "scopeChip": "13px/18px, radius 4px, scrollHeight 24 = clientHeight 24",
+        "tabLabels": "13px/18px on all five, active weight 500, no clip",
+        "closeGlyph": "14px/20px, 24x24 target",
+        "gearGlyph": "14px/20px at 1440, 12px/20px at 390 (shell-action media rule), no clip",
+        "gateSource": "12px/16px, matches gate-name 12.5/16",
+        "emptyTitle": "14px/20px/600 at both viewports (empty instance)",
+        "settingsPanelRadius": "0px live: classname attribute, F-2"
+      }
+    },
+    "devtools": {
+      "session": "mx27d691-k1",
+      "instance": 0,
+      "path": "/Overview",
+      "sequence": "get_state at=3 editor=null -> dispatch OpenEditor floorTps=50 (applied 1/1, seq 4) -> wait since 3 settled last 10 -> get_state at=10 editor {key floorTps, draft 50} -> diff_state seq 4 from 3 editor null->{key floorTps, draft 50}; CloseEditor seq 11",
+      "capture": "docs/assets/runs/28-design-tokens-scale/verify/overview-editor-1440.png",
+      "record": "docs/assets/runs/28-design-tokens-scale/verify/devtools.json"
+    },
+    "gates": {
+      "tsc": "0 / 0",
+      "buildClient": "byte-identical (2,320,151 chars, sha256 d8fa436b1007c0f9be5d4ece9f201e159390d0fbe59507bb7fefe8af67aeb025 before and after)",
+      "suite": "355/355 pass, 0 fail through the package.json script (pnpm test)",
+      "runState": "valid",
+      "paperSync": "paper matches run.json (8 nodes)",
+      "verifyUi": "verifier-run verify-ui PASS on its own fresh instance (port 52348, CDP 9413): ledgerRows 5, failures/consoleErrors/buildChecks empty, served committed bundle at offset 1722997"
+    },
+    "acceptance": {
+      "computedStyleTableOnlyScaleValues": "pass (five tabs at 1440 and 390; union font-size in the closed set; radii 4/6/8/50%; no forbidden border; letter-spacing only the four declared values)",
+      "captures1440and390": "pass (10 tab captures + editor, empty-state and forced-disabled captures under docs/assets/runs/28-design-tokens-scale/verify/)",
+      "verifyUiReportAttached": "pass (docs/assets/runs/28-design-tokens-scale/verify-ui/report.json, verifier-run)"
+    },
+    "findings": [
+      "F-1 medium: the DSH Settings section source packages/plugin/client/index.ts (474 lines) still carries 13 raw font sizes (11/12/13/15px; 15 is outside the closed set), 5 raw radii (6px/50%/999px) and 3 raw line-heights; the four-source guard cannot see it and the five-tab table does not cover it, so 'applied everywhere' is not true of the whole app",
+      "F-2 low: the shell settings panel gets classname= (not class=) on ui-popover-content, so .router-shell-settings and its --radius-popover never apply (panel computes 0px vendor default); the 10px role is proven live only on the Overview editor popover",
+      "F-3 low: the literal 'only 0/0.04em/0.06em' tracking assertion misses the canonical sentence -0.012em and the editor caption's inline 0.08em (Overview.ts:587); no tracking value was added by Run 28",
+      "F-4 low: Overview LIVE/floor labels set 10px but no line-height, inheriting the DSH host 1.5 line (15px) instead of --type-mono-meta-line 13px; the responsive .router-statement 17px rule is dead because the inline 19px wins at 390",
+      "F-5 low: P4's planned bundle-literal companion test was not implemented; the bundle was verified manually (22/22 token definitions, 0 raw literals in the 226 .router-* rules, no forbidden hex; 15 font-size + 21 radius raw literals are vendor CSS)"
+    ],
+    "captures": [
+      "docs/assets/runs/28-design-tokens-scale/verify/overview-1440.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/overview-390.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/models-1440.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/models-390.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/routing-1440.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/routing-390.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/activity-1440.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/activity-390.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/engine-1440.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/engine-390.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/overview-editor-1440.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/engine-disabled-chip-1440.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/empty-routing-1440.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/empty-routing-390.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/empty-activity-1440.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/empty-activity-390.png"
+    ],
+    "records": [
+      "docs/assets/runs/28-design-tokens-scale/verify/report.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/report-firstmount.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/devtools.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/bundle-check.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/disabled-chip.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/editor-probe.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/empty-state.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/probe.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/probe2.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/probe3.json",
+      "docs/assets/runs/28-design-tokens-scale/verify-ui/report.json",
+      "docs/assets/runs/28-design-tokens-scale/verify-ui/build-identity.json"
+    ],
+    "limits": [
+      "The 10px popover role is measured on the Overview editor popover; the shell settings panel is inert (F-2) and the 12px modal role has no surface.",
+      "The disabled chip is a forced state: no production [aria-disabled=true] node renders in the five tabs (F-2).",
+      "The table is the steady state after all five tabs have mounted once; report-firstmount.json keeps the first-visit Overview.",
+      "Below-the-fold content was measured via computed styles and viewport captures, not a full-page image."
+    ],
+    "uiEvidence": {
+      "report": "docs/assets/runs/28-design-tokens-scale/verify/report.json",
+      "instancePort": 52346,
+      "devtoolsSession": "mx27d691-k1",
+      "verifyUiReport": "docs/assets/runs/28-design-tokens-scale/verify-ui/report.json",
+      "note": "Fresh dsh --profile router-test on port 52346 with DSH_ROUTER_DATA_DIR=/tmp/r28v and OMLX_* unset; six seeded ledger rows; localStorage.routerDevtools=1; computed-style table at 1440 and 390 on all five tabs; DevTools get_state/dispatch/wait/diff_state documented in runs/28-design-tokens-scale/verification.md."
+    }
+  },
   "s2bPlan": {
     "tokenInventory": {
       "typeScale": [

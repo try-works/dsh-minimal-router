@@ -1,0 +1,61 @@
+{
+  "port": 52347,
+  "dataDir": "/tmp/r28v-empty",
+  "ledgerRows": 0,
+  "at1440": {
+    "Routing": {
+      "found": true,
+      "text": "No routing decisions yet",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "rgb(17, 17, 17)",
+      "height": 20,
+      "scrollHeight": 20,
+      "clientHeight": 20,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/empty-routing-1440.png"
+    },
+    "Activity": {
+      "found": true,
+      "text": "No activity yet",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "rgb(17, 17, 17)",
+      "height": 20,
+      "scrollHeight": 20,
+      "clientHeight": 20,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/empty-activity-1440.png"
+    }
+  },
+  "at390": {
+    "Routing": {
+      "found": true,
+      "text": "No routing decisions yet",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "rgb(17, 17, 17)",
+      "height": 20,
+      "scrollHeight": 20,
+      "clientHeight": 20,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/empty-routing-390.png"
+    },
+    "Activity": {
+      "found": true,
+      "text": "No activity yet",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": "600",
+      "letterSpacing": "normal",
+      "color": "rgb(17, 17, 17)",
+      "height": 20,
+      "scrollHeight": 20,
+      "clientHeight": 20,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/empty-activity-390.png"
+    }
+  }
+}
