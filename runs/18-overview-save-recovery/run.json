@@ -3,7 +3,7 @@
   "title": "Overview save recovery, honest API errors, draft validation and page lifetime",
   "version": 1,
   "specVersion": 2,
-  "status": "ready",
+  "status": "in_progress",
   "task": "T-022",
   "paper": {
     "pageId": "p-T-0",
@@ -16,7 +16,7 @@
       "RT6": "QNM-0",
       "RT8": "QPJ-0"
     },
-    "t1Column": "ready",
+    "t1Column": "in_progress",
     "scaffold": "Seven template boards copied from p-A-0 onto p-T-0 and moved to root_node_p-T-0; RT1 identity/summary/checklist and the S1 row filled; RT2 carries the run-start log row; RT6 (R1c) fills at S2B, RT8 (R1a) at S2A, RT3/RT4/RT5 stay template text. Ticks use '✓ ' because the ballot glyph U+2611 is missing from the template font and renders as tofu; the empty box U+2610 renders."
   },
   "goal": "Fix the four defects the DevTools audit found in the Router client: a failed save discards the draft, the API's validation reason is dropped at the boundary, drafts reach the API unvalidated, and a tab switch silently destroys the page and its editor.",
@@ -227,32 +227,32 @@
       ]
     },
     "S2A": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2A-1",
-          "text": "R1a: read the save path, RouterPage tab mounting and policy rules; cite lines",
-          "status": "pending"
+          "text": "R1a: save path, tab mounting and policy rules read with citations",
+          "status": "done"
         }
       ]
     },
     "S2B": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
-          "text": "R1b: TDD plan per requirement",
-          "status": "pending"
+          "text": "R1b: TDD plan per requirement recorded",
+          "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "pending",
+      "status": "in_progress",
       "todos": [
         {
           "id": "S3-1",
-          "text": "Implement the four fixes",
-          "status": "pending"
+          "text": "Implement R-18-01..04 (implementer subagent)",
+          "status": "in_progress"
         }
       ]
     },
@@ -300,5 +300,85 @@
   "evidence": [],
   "reviews": [],
   "reviewRegister": [],
-  "closeout": null
+  "closeout": null,
+  "updated": "2026-11-29T00:03:49.136Z",
+  "analysis": {
+    "doc": "R1a - packages/ui/src/Overview.ts, packages/plugin/client/RouterPage.ts, packages/domain/src/Policy.aggregate.ts, packages/plugin/lib/index.js",
+    "findings": [
+      "F1: SaveEditor (Overview.ts:288-295) evolves {editor:null,pending:true} before the command resolves; PolicySaveFailed (297-309) only restores policy/saveError, so the draft is unreachable. Fix: keep the editor during pending and clear it in PolicySaved only.",
+      "F2: saveResult (Overview.ts:187-199) reads ok/policy/conflict and drops record.error; the route answers 400 with {ok:false,error:{field,message}} (packages/plugin/lib/index.js:757-759), and PolicySaveFailed carries only {key,status,policy} (Overview.ts:164).",
+      "F3: the tab effect (RouterPage.ts:265-315) calls element.replaceChildren() and disposes every mount on [tab,view,revision,overview,models,policyError], so a tab switch destroys the Effect UI model, the open editor and the MessageLog session.",
+      "F4: patchFor (Overview.ts:167-176) coerces String->Number without validation and SaveEditor dispatches unconditionally; the rule exists as validFloor (Policy.aggregate.ts:92-93) and ScopeSchema (8-9) but is not consulted client-side."
+    ],
+    "options": [
+      "F3 option A (chosen): keep one wrapper per visited tab and hide inactive wrappers instead of unmounting; remount a tab only when it is re-activated and its data revision changed.",
+      "F3 option B: persist the editor draft to sessionStorage. Rejected: it still loses the page model and splits the log per switch.",
+      "F2: extend PolicySaveFailed with field/message rather than parsing text in the view."
+    ]
+  },
+  "plan": {
+    "doc": "R1b - TDD per requirement",
+    "requirements": {
+      "R_18_01": {
+        "red": "Overview.test.ts: PolicySaveFailed keeps editor {key,draft} and sets saveError",
+        "green": "SaveEditor stops clearing editor; PolicySaved clears it",
+        "refactor": "single evolve for save lifecycle",
+        "verification": "Story + DevTools dispatch of an invalid draft"
+      },
+      "R_18_02": {
+        "red": "Overview.test.ts: saveResult maps a 400 {error:{field,message}} to PolicySaveFailed{field,message}",
+        "green": "saveResult parses error; view prefers message",
+        "refactor": "shared errorText(key,status,field,message)",
+        "verification": "dispatch invalid floor and read the model saveError"
+      },
+      "R_18_03": {
+        "red": "Overview.test.ts: SetDraft 'abc'/'999' then SaveEditor dispatches no SavePolicy and sets saveError",
+        "green": "SaveEditor validates via validFloor/ScopeSchema",
+        "refactor": "draftProblem(key,value) helper",
+        "verification": "DevTools dispatch shows no CommandStarted"
+      },
+      "R_18_04": {
+        "red": "RouterPage keeps the overview mount across a tab switch (test observable/invariant)",
+        "green": "per-tab wrappers hidden, not unmounted",
+        "refactor": "tab wrapper registry",
+        "verification": "DevTools: one session across the round-trip, editor survives"
+      }
+    }
+  },
+  "agents": [
+    {
+      "name": "run18-implementer",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "stage": "S3",
+      "continuable": true
+    },
+    {
+      "name": "run18-reviewer",
+      "role": "reviewer",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "stage": "S6-S7",
+      "continuable": true
+    }
+  ],
+  "owner": "lead — implementation by run18-implementer",
+  "reviewer": null,
+  "template": "bug + UI",
+  "nextAction": "S3 — implement R-18-01..04 via run18-implementer, then audit the diff",
+  "links": "p-5-0 T1 · p-T-0 · docs/AUDIT-2026-11-29-devtools.md (2abab42) · runs/18-overview-save-recovery/run.json",
+  "checkpoints": {
+    "runStart": true,
+    "beforeDelegation": true,
+    "stageChange": false,
+    "review": false,
+    "closeout": false
+  },
+  "agentsReconciled": false,
+  "paperSync": {
+    "map": "paper-map.json",
+    "snapshot": "paper-snapshot.json",
+    "rule": "run.json is the source of truth; Paper must match exactly; scripts/paper-sync.mjs check gates Review"
+  }
 }

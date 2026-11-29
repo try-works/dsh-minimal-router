@@ -1,0 +1,131 @@
+{
+  "run": "18-overview-save-recovery",
+  "page": "p-T-0",
+  "nodes": [
+    {
+      "node": "QI6-0",
+      "kind": "run"
+    },
+    {
+      "node": "QI3-0",
+      "kind": "text",
+      "from": "task"
+    },
+    {
+      "node": "QI0-0",
+      "kind": "text",
+      "from": "owner"
+    },
+    {
+      "node": "QHX-0",
+      "kind": "reviewer"
+    },
+    {
+      "node": "QHU-0",
+      "kind": "text",
+      "from": "template"
+    },
+    {
+      "node": "QHR-0",
+      "kind": "status"
+    },
+    {
+      "node": "QHL-0",
+      "kind": "text",
+      "from": "goal"
+    },
+    {
+      "node": "QHI-0",
+      "kind": "lines",
+      "from": "acceptance"
+    },
+    {
+      "node": "QHF-0",
+      "kind": "text",
+      "from": "nextAction"
+    },
+    {
+      "node": "QHC-0",
+      "kind": "text",
+      "from": "links"
+    },
+    {
+      "node": "QH7-0",
+      "kind": "stage",
+      "stage": "S1",
+      "label": "S1 Requirement"
+    },
+    {
+      "node": "QH6-0",
+      "kind": "stage",
+      "stage": "S2A",
+      "label": "S2 Analysis & impact"
+    },
+    {
+      "node": "QH5-0",
+      "kind": "stage",
+      "stage": "S3",
+      "label": "S3 Implementation"
+    },
+    {
+      "node": "QH4-0",
+      "kind": "stage",
+      "stage": "S4",
+      "label": "S4 Evidence & sync"
+    },
+    {
+      "node": "QH3-0",
+      "kind": "stage",
+      "stage": "S5",
+      "label": "S5 Summary & decisions"
+    },
+    {
+      "node": "QH2-0",
+      "kind": "stage",
+      "stage": "S6",
+      "label": "S6 Verification"
+    },
+    {
+      "node": "QH1-0",
+      "kind": "stage",
+      "stage": "S7",
+      "label": "S7 Review & closeout"
+    },
+    {
+      "node": "QH0-0",
+      "kind": "checkpoint",
+      "key": "agentsReconciled",
+      "label": "R8 agent rows reconciled"
+    },
+    {
+      "node": "QJU-0",
+      "kind": "checkpoint",
+      "key": "runStart",
+      "label": "run start"
+    },
+    {
+      "node": "QJS-0",
+      "kind": "checkpoint",
+      "key": "beforeDelegation",
+      "label": "before delegation"
+    },
+    {
+      "node": "QJQ-0",
+      "kind": "checkpoint",
+      "key": "stageChange",
+      "label": "stage change"
+    },
+    {
+      "node": "QJO-0",
+      "kind": "checkpoint",
+      "key": "review",
+      "label": "review"
+    },
+    {
+      "node": "QJM-0",
+      "kind": "checkpoint",
+      "key": "closeout",
+      "label": "closeout"
+    }
+  ]
+}

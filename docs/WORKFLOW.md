@@ -531,6 +531,29 @@ Verification is owned by a dedicated verifier subagent, not the author:
 - Unit tests alone are not verification. A verifier that cannot reach the plugin
   surface reports that as a failed verification; the run stays in Review.
 
+### run.json is the source of truth; Paper must match it exactly
+
+`runs/<NN-slug>/run.json` is authoritative. The Paper run page is the
+reviewable surface and must reproduce it, not paraphrase it:
+
+- `runs/<NN-slug>/paper-map.json` names every Paper text node that mirrors a
+  run.json value and how it is rendered (`run`, `text`, `lines`, `status`,
+  `reviewer`, `stage`, `checkpoint`, `reqText`, `reqAcceptance`).
+- `runs/<NN-slug>/paper-snapshot.json` is what those nodes currently read back
+  from Paper.
+- `node scripts/paper-sync.mjs print runs/<NN-slug>/run.json` prints
+  `nodeId<TAB>expected text` — push those strings verbatim to Paper.
+- `node scripts/paper-sync.mjs check runs/<NN-slug>/run.json` fails when Paper
+  and the json disagree, naming the node, the json value and the Paper value.
+  The test suite runs the same check for every run that carries a map.
+
+A mismatch is never repaired by editing the json to match Paper, and never by
+hand-editing the snapshot: rewrite the Paper node from the json, then re-read it
+into the snapshot. Renderers exist for the run-level facts; a run that adds new
+mirrored fields adds a renderer rather than free text. Prose that is not a
+run.json value (narrative analysis, decisions) lives only where run.json has the
+matching field.
+
 ### DevTools MCP is part of verification
 
 Effect UI pages publish their message log to `@effect/ui-devtools`, and an agent

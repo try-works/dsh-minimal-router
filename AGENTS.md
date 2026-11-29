@@ -171,6 +171,11 @@ setup pages are **Process 01–04** (archived reference, not runs).
   browser captures; never call a preview harness or a static screenshot acceptance
   evidence. Deferrals are not free: acceptance items cannot be parked, and every
   scope cut is written into S5 with reason and approver.
+- **run.json is the source of truth, Paper must match exactly:** every mirrored
+  Paper node is named in `runs/<slug>/paper-map.json`, read back into
+  `paper-snapshot.json`, and compared by `scripts/paper-sync.mjs check` (also run
+  by the test suite). Push values with `scripts/paper-sync.mjs print`. Never edit
+  the json or the snapshot to silence a mismatch; fix the Paper node.
 - **DevTools MCP is verification, not a nicety:** a run that changes an Effect UI
   page records a DevTools session (start the server on 4774 with `--dispatch`
   *before* the harness, open the page with `localStorage.routerDevtools = "1"`,
