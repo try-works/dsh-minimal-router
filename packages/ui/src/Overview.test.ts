@@ -74,6 +74,27 @@ test("story: an invalid draft dispatches no SavePolicy and sets saveError", asyn
   })))
 })
 
+test("story: a picked option is validated before SavePolicy", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
+    // localOnly is a valid subagent scope but not a valid mainScope.
+    s.send(OverviewMessage.PickedOption({ key: "mainScope", value: "localOnly" }))
+    assert.equal(s.model.pending, false)
+    assert.equal(s.model.saveError, "Main scope must be local and remote, or remote only")
+    assert.equal(s.model.policy.mainScope, "remoteOnly")
+    // A valid pick still dispatches the Command, and its result clears the error.
+    s.send(OverviewMessage.PickedOption({ key: "mainScope", value: "localAndRemote" }))
+    assert.equal(s.model.pending, true)
+    s.resolve(
+      SavePolicy,
+      OverviewMessage.PolicySaved({ policy: { ...fixturePolicy, mainScope: "localAndRemote", rev: 2 } })
+    )
+    assert.equal(s.model.pending, false)
+    assert.equal(s.model.saveError, null)
+    assert.equal(s.model.policy.mainScope, "localAndRemote")
+  })))
+})
+
 test("story: issuing CommittedScope does not call fetch", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })

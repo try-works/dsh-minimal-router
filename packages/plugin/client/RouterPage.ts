@@ -9,6 +9,13 @@ const uiPopoverRegistered = typeof customElements !== "undefined" && customEleme
 import { mountEffectPage, mountRouter } from "./mount.ts"
 import { isTypingTarget } from "./keys.ts"
 import {
+  planDispose,
+  planTabs,
+  signatureForTab,
+  type TabInputs,
+  type TabRegistry
+} from "./tab-mounts.ts"
+import {
   classifyEvidence,
   fetchEvidence,
   type EvidencePagePayload,
@@ -53,32 +60,19 @@ const LOADING_VIEW: View = { status: "loading" }
 type TabDisposable = { dispose: () => Promise<void> }
 
 /**
- * A semantic signature of a tab's data inputs.
- *
- * Every read answers with fresh objects that hold the same values (and the API
- * stamps each response with a new fetchedAt), so comparing references would
- * remount the page and drop its Model — an open editor, a session. The
- * payloads are decoded JSON, and JSON keeps their key order, so equal data
- * gives an equal string.
- */
-const signatureOf = (value: unknown): string => {
-  try {
-    return JSON.stringify(value) ?? "undefined"
-  } catch {
-    // Unreachable for JSON data; a constant avoids remounting forever.
-    return "unserializable"
-  }
-}
-
-/**
  * One wrapper per tab. The wrapper is the tab's slot in the panel: a tab
  * switch only toggles `hidden`, so the mounted Effect UI page keeps its Model.
  */
-type TabMount = {
+type TabContent = {
   readonly wrapper: HTMLDivElement
   mounted: Array<TabDisposable>
-  /** Signature of the inputs the wrapper's content was mounted from. */
-  signature: string | null
+}
+
+/** Dispose a wrapper's content but keep the wrapper element. */
+const disposeContent = (content: TabContent) => {
+  for (const mounted of content.mounted) void mounted.dispose()
+  content.mounted = []
+  content.wrapper.replaceChildren()
 }
 
 const TABS: ReadonlyArray<{ readonly id: ShellTab; readonly label: string }> = [
@@ -205,7 +199,8 @@ export const RouterPage = () => {
   const tabsRef = useRef<HTMLElement | null>(null)
   const popoverRef = useRef<HTMLElement | null>(null)
   const lastGood = useRef<Partial<Record<EvidenceTab, EvidencePagePayload>>>({})
-  const tabMounts = useRef<Partial<Record<ShellTab, TabMount>>>({})
+  const tabMounts = useRef<Partial<Record<ShellTab, TabContent>>>({})
+  const tabRegistry = useRef<TabRegistry>({})
   // The revision a tab's data was loaded at. A tab loads on first activation
   // and after Refresh, never merely because it became active again: every
   // response carries a fresh fetchedAt stamp, so a redundant read would look
@@ -327,33 +322,38 @@ export const RouterPage = () => {
     const element = host.current
     if (element === null) return
     const doc = element.ownerDocument
-    const registry = tabMounts.current
+    const mounts = tabMounts.current
 
-    const createEntry = (id: ShellTab): TabMount => {
+    const ensureWrapper = (id: ShellTab): TabContent => {
+      const existing = mounts[id]
+      if (existing !== undefined && existing.wrapper.isConnected) return existing
       const wrapper = doc.createElement("div")
       wrapper.setAttribute("data-router-tab", id)
-      const entry: TabMount = { wrapper, mounted: [], signature: null }
       element.append(wrapper)
-      registry[id] = entry
-      return entry
+      const content: TabContent = { wrapper, mounted: [] }
+      mounts[id] = content
+      return content
     }
 
-    const clearEntry = (entry: TabMount) => {
-      for (const mounted of entry.mounted) void mounted.dispose()
-      entry.mounted = []
-      entry.wrapper.replaceChildren()
-      entry.signature = null
-    }
-
-    const mount = (entry: TabMount, component: unknown, props: unknown) => {
+    const mount = (content: TabContent, component: unknown, props: unknown) => {
       const node = doc.createElement("div")
-      entry.wrapper.append(node)
-      entry.mounted.push(mountEffectPage(component, props, node))
+      content.wrapper.append(node)
+      content.mounted.push(mountEffectPage(component, props, node))
     }
 
-    // Fill one active tab wrapper. The notices and the page composition are the
-    // approved ones from before; only the container is per tab now.
-    const fillEntry = (entry: TabMount, id: ShellTab) => {
+    const show = (content: TabContent) => {
+      content.wrapper.hidden = false
+      content.wrapper.style.display = ""
+    }
+
+    const hide = (content: TabContent) => {
+      content.wrapper.hidden = true
+      content.wrapper.style.display = "none"
+    }
+
+    // Fill an active wrapper. The notices and the page composition are the
+    // approved ones from before; the wrapper is the only per-tab addition.
+    const fill = (content: TabContent, id: ShellTab) => {
       if (id === "overview") {
         const node = doc.createElement("div")
         if (overview === null) {
@@ -364,65 +364,71 @@ export const RouterPage = () => {
             "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:var(--muted);border-top:1px solid var(--hairline);margin:8px 32px;"
           )
           node.textContent = "Loading overview…"
-          entry.wrapper.append(node)
+          content.wrapper.append(node)
         } else {
-          entry.wrapper.append(node)
-          entry.mounted.push(mountRouter(node, overview, { models, policyError }))
+          content.wrapper.append(node)
+          content.mounted.push(mountRouter(node, overview, { models, policyError }))
         }
         return
       }
       const view = views[id] ?? LOADING_VIEW
       if (view.status === "ready") {
         const notice = noticeFor(id, view.payload, view.surface)
-        if (notice !== null) mount(entry, EvidenceNotice, notice)
+        if (notice !== null) mount(content, EvidenceNotice, notice)
         const page = pageFor(id, view.payload)
-        if (page !== null) mount(entry, page.component, page.props)
+        if (page !== null) mount(content, page.component, page.props)
       } else if (view.status === "empty") {
-        mount(entry, EvidenceStatus, { tab: id, state: "empty", message: EMPTY_COPY[id] })
+        mount(content, EvidenceStatus, { tab: id, state: "empty", message: EMPTY_COPY[id] })
       } else if (view.status === "error") {
-        mount(entry, EvidenceStatus, { tab: id, state: "error", message: view.message })
+        mount(content, EvidenceStatus, { tab: id, state: "error", message: view.message })
       } else if (view.status === "offline") {
         const [title, message] = OFFLINE_COPY[id]
-        mount(entry, EvidenceNotice, { state: "offline", title, message })
+        mount(content, EvidenceNotice, { state: "offline", title, message })
         if (view.payload !== null) {
           const page = pageFor(id, view.payload)
-          if (page !== null) mount(entry, page.component, page.props)
+          if (page !== null) mount(content, page.component, page.props)
         } else {
-          mount(entry, EvidenceStatus, { tab: id, state: "error", message })
+          mount(content, EvidenceStatus, { tab: id, state: "error", message })
         }
       } else {
-        mount(entry, EvidenceStatus, { tab: id, state: "loading", message: "" })
+        mount(content, EvidenceStatus, { tab: id, state: "loading", message: "" })
       }
     }
 
-    // Overview remounts only when its own data changes; an evidence tab when
-    // its own fetch result or the revision changes. A tab that was merely
-    // hidden and shown again keeps its content.
-    const signatureFor = (id: ShellTab): string =>
-      id === "overview"
-        ? signatureOf({ overview, models, policyError })
-        : revision + "|" + signatureOf(views[id] ?? LOADING_VIEW)
+    // The rule lives in ./tab-mounts.ts so it is testable without React: a tab
+    // loads on first activation, is activated when its signature is unchanged,
+    // and is disposed and mounted again only when its own data changed.
+    const inputs: TabInputs = {
+      revision,
+      view: tab === "overview" ? LOADING_VIEW : views[tab] ?? LOADING_VIEW,
+      overview,
+      models,
+      policyError
+    }
+    const plan = planTabs(tabRegistry.current, tab, signatureForTab(tab, inputs))
+    tabRegistry.current = plan.registry
 
-    for (const entry of TABS) {
-      const id = entry.id
-      const active = id === tab
-      const existing = registry[id]
-      if (!active) {
+    for (const action of plan.actions) {
+      const id = action.id as ShellTab
+      if (action.kind === "hide") {
         // A tab switch hides the inactive tab; its page stays mounted.
-        if (existing !== undefined) {
-          existing.wrapper.hidden = true
-          existing.wrapper.style.display = "none"
+        const content = mounts[id]
+        if (content !== undefined) hide(content)
+      } else if (action.kind === "dispose") {
+        const content = mounts[id]
+        if (content !== undefined) disposeContent(content)
+      } else if (action.kind === "activate") {
+        const content = mounts[id]
+        if (content !== undefined && content.wrapper.isConnected) show(content)
+        else {
+          const created = ensureWrapper(id)
+          show(created)
+          fill(created, id)
         }
-        continue
-      }
-      const record = existing === undefined || !existing.wrapper.isConnected ? createEntry(id) : existing
-      record.wrapper.hidden = false
-      record.wrapper.style.display = ""
-      const signature = signatureFor(id)
-      if (record.signature !== signature) {
-        clearEntry(record)
-        fillEntry(record, id)
-        record.signature = signature
+      } else {
+        const content = ensureWrapper(id)
+        show(content)
+        fill(content, id)
       }
     }
   }, [tab, views, revision, overview, models, policyError])
@@ -430,14 +436,14 @@ export const RouterPage = () => {
   // The tab content outlives tab switches; it is disposed only when this page
   // unmounts (or the app tears the shell down).
   useEffect(() => {
-    const registry = tabMounts.current
     return () => {
-      for (const entry of Object.values(registry)) {
-        if (entry === undefined) continue
-        for (const mounted of entry.mounted) void mounted.dispose()
-        entry.mounted = []
-        entry.wrapper.replaceChildren()
-        entry.wrapper.remove()
+      const disposal = planDispose(tabRegistry.current)
+      tabRegistry.current = disposal.registry
+      for (const action of disposal.actions) {
+        const content = tabMounts.current[action.id as ShellTab]
+        if (content === undefined) continue
+        disposeContent(content)
+        content.wrapper.remove()
       }
       tabMounts.current = {}
     }

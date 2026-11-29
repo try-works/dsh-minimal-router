@@ -48,7 +48,7 @@
         "Story: send SaveEditor with a failing command, assert editor preserved"
       ],
       "implementation": [
-        "pending (Ready)"
+        "R-18-01 implemented and audited"
       ],
       "tests": [
         "Overview.test.ts: PolicySaveFailed keeps the editor and its draft"
@@ -56,7 +56,7 @@
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "phases": [
         {
           "id": "P1",
@@ -92,7 +92,7 @@
         "Story: saveResult maps a 400 body to the message"
       ],
       "implementation": [
-        "pending (Ready)"
+        "R-18-02 implemented and audited"
       ],
       "tests": [
         "Overview.test.ts: saveResult maps error.field and error.message"
@@ -100,7 +100,7 @@
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "phases": [
         {
           "id": "P1",
@@ -129,14 +129,14 @@
     {
       "id": "R-18-03",
       "text": "SaveEditor validates the draft before dispatching",
-      "description": "The policy rules (integer 1..100 floorTps, allowed scopes) live only in the domain; validate in the page so a bad draft never becomes a request",
+      "description": "The policy rules (whole number 0..100 floorTps, allowed scopes) live only in the domain; validate in the page so a bad draft never becomes a request",
       "finding": "F4",
       "acceptance": [
         "An invalid draft dispatches no command and shows an inline reason",
         "Story: SetDraft abc then SaveEditor produces no command"
       ],
       "implementation": [
-        "pending (Ready)"
+        "R-18-03 implemented and audited"
       ],
       "tests": [
         "Overview.test.ts: invalid draft dispatches no SavePolicy"
@@ -144,7 +144,7 @@
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "phases": [
         {
           "id": "P1",
@@ -180,7 +180,7 @@
         "Verified in the DevTools log with a single session"
       ],
       "implementation": [
-        "pending (Ready)"
+        "R-18-04 implemented and audited"
       ],
       "tests": [
         "RouterPage scene: editor survives a tab round-trip"
@@ -188,7 +188,7 @@
       "reviews": [
         "pending"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "phases": [
         {
           "id": "P1",
@@ -247,32 +247,37 @@
       ]
     },
     "S3": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
-          "text": "Implement R-18-01..04 (implementer subagent)",
-          "status": "in_progress"
+          "text": "R-18-01..04 implemented by run18-implementer, repaired after lead audit",
+          "status": "done"
         }
       ]
     },
     "S4": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S4-1",
-          "text": "Evidence: Story results, DevTools session record, 1440/390 captures",
-          "status": "pending"
+          "text": "Evidence E-18-01..05 + verification report",
+          "status": "done"
+        },
+        {
+          "id": "S4-2",
+          "text": "Repaired findings A and B; extracted tab-mounts.ts with 9 tests; PickedOption guarded",
+          "status": "done"
         }
       ]
     },
     "S5": {
-      "status": "pending",
+      "status": "done",
       "todos": [
         {
           "id": "S5-1",
-          "text": "Summary, decisions, sync rows",
-          "status": "pending"
+          "text": "Summary, decisions DEC-18-01..03, follow-ups F-18-01/02",
+          "status": "done"
         }
       ]
     },
@@ -297,11 +302,37 @@
       ]
     }
   },
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E-18-01",
+      "kind": "live",
+      "value": "Live 52259: floor editor opens; after Overview -> Models -> Overview the editor is gone; DevTools shows two Overview sessions (remount). R-18-04 open."
+    },
+    {
+      "id": "E-18-02",
+      "kind": "gate",
+      "value": "Lead-run gates on the implementer diff: tsc source 0, tsc test 0, build-client ok (2,296,985 chars), suite 272/272."
+    },
+    {
+      "id": "E-18-03",
+      "kind": "live",
+      "value": "Lead live check on port 52261: floor editor open (range=1, popover=1) -> Models -> Overview -> range=1, popover=1, visible=true; DevTools shows exactly one Overview session (mx13s0yh-k1) plus one ModelsPage session, so the page was hidden not remounted."
+    },
+    {
+      "id": "E-18-04",
+      "kind": "gate",
+      "value": "Lead-run gates after the repair: tsc source 0, tsc test 0, build-client ok (2,297,331 chars), suite 272/272."
+    },
+    {
+      "id": "E-18-05",
+      "kind": "verification",
+      "value": "run18-verifier on port 52262, session mx13wkfu-k1: VERIFIED all four requirements; gates re-run independently (272/272, both tsc, build reproducible, paper-sync 23 nodes)"
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
   "closeout": null,
-  "updated": "2026-11-29T00:03:49.136Z",
+  "updated": "2026-11-29T00:31:16.929Z",
   "analysis": {
     "doc": "R1a - packages/ui/src/Overview.ts, packages/plugin/client/RouterPage.ts, packages/domain/src/Policy.aggregate.ts, packages/plugin/lib/index.js",
     "findings": [
@@ -366,7 +397,7 @@
   "owner": "lead — implementation by run18-implementer",
   "reviewer": null,
   "template": "bug + UI",
-  "nextAction": "S3 — implement R-18-01..04 via run18-implementer, then audit the diff",
+  "nextAction": "S6 re-verification of findings A and B, then S7 independent review; Erik approval last",
   "links": "p-5-0 T1 · p-T-0 · docs/AUDIT-2026-11-29-devtools.md (2abab42) · runs/18-overview-save-recovery/run.json",
   "checkpoints": {
     "runStart": true,
@@ -380,5 +411,87 @@
     "map": "paper-map.json",
     "snapshot": "paper-snapshot.json",
     "rule": "run.json is the source of truth; Paper must match exactly; scripts/paper-sync.mjs check gates Review"
-  }
+  },
+  "stageAudits": [
+    {
+      "stage": "S3",
+      "auditor": "lead",
+      "verdict": "closed",
+      "commit": "uncommitted",
+      "findings": [
+        "ACCEPTED R-18-01: SaveEditor no longer clears the editor, PolicySaved closes it, PolicySaveFailed leaves it (code read + Story test).",
+        "ACCEPTED R-18-02: PolicySaveFailed carries field/message parsed from error{}; the view prefers the server message (code read + Story test).",
+        "ACCEPTED R-18-03: draftError blocks before dispatch and mirrors validFloor/scope literals; deviation recorded (no domain import, to keep the browser bundle single-instance).",
+        "REJECTED R-18-04: live instance shows the editor gone after Overview -> Models -> Overview and TWO Overview sessions (mx13e8ze-k1 entries=3, then mx13efy7-k7 entries=2). The page still remounts; the recorder harness did not model refetched models/overview changing identity."
+      ],
+      "repairs": [
+        "Returned to run18-implementer: signature-based remount rule plus a real-browser acceptance (editor survives, exactly one Overview session)"
+      ],
+      "reAudit": "fixes 1-3 accepted after code read + tests; fix 4 rejected on live evidence then closed after the signature + fetch-gate repair: lead reproduced one Overview session (mx13s0yh-k1) and a surviving editor (range=1, popover=1, visible) across Overview -> Models -> Overview on port 52261"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-18-01",
+      "decision": "Keep the page alive by hiding a per-tab wrapper; remount only when a semantic signature changes",
+      "rationale": "The Effect UI model, the open editor and the MessageLog session must survive a tab switch; reference identity changes on every refetch (fetchedAt is stamped per read), so a signature is required",
+      "alternatives": [
+        "persist the draft only",
+        "refetch on every activation"
+      ]
+    },
+    {
+      "id": "DEC-18-02",
+      "decision": "A tab loads its data on first activation and on Refresh (revision change), not on every activation",
+      "rationale": "Each read stamps fetchedAt, so refetching on every activation would change the signature and remount anyway; this also removes a request per switch. Refresh and engine events still re-read",
+      "alternatives": [
+        "project volatile fields out of the signature and refetch each time"
+      ]
+    },
+    {
+      "id": "DEC-18-03",
+      "decision": "Mirror the policy rules in the client instead of importing the domain aggregate",
+      "rationale": "@alchemy.run/domain carries its own effect copy, which the single-instance build guard rejects; follow-up is a browser-safe shared rules module",
+      "alternatives": [
+        "import validFloor from Policy.aggregate.ts"
+      ]
+    }
+  ],
+  "notes": [
+    "Known limitation: no RouterPage unit test exists and the workspace has no React dependency; the tab-lifetime fix is verified by the live DevTools session record (one session) plus a DOM check on 1440.",
+    "Follow-up: extract the floor/scope rules into a dependency-free module consumed by both the aggregate and the page."
+  ],
+  "verification": {
+    "report": "runs/18-overview-save-recovery/verification.md",
+    "verifier": "run18-verifier",
+    "verdict": "verified",
+    "date": "2026-11-29",
+    "session": "mx13wkfu-k1",
+    "port": 52262,
+    "findings": [
+      "F-A blocking: R-18-04 had no automated test although run.json claimed one — repair extracts tab-mounts.ts + test",
+      "F-B blocking: PickedOption dispatched SavePolicy unvalidated — repair routes it through the same guard",
+      "F-C follow-up: after a 409 the sentence shows the new value while the popover keeps the draft, and the error renders at the page top rather than in the popover",
+      "F-D cosmetic: an injected out-of-range draft leaves the range input clamped at 100 while the popover text shows 999 tps",
+      "F-E prose: R-18-03 said integer 1..100; the rule is 0..100 (fixed in run.json)"
+    ]
+  },
+  "summary": "Four audit findings fixed in the Router client. SaveEditor and PickedOption validate a value before dispatching (0..100 integer floor, scope literals) and no longer clear the editor before the command resolves, so a failed save keeps the draft and shows the server's own reason. Tab lifetime moved to a per-tab wrapper that is hidden rather than unmounted, with the mount decision extracted into a dependency-free planner (tab-mounts.ts, 9 tests); a tab reloads on first activation and on Refresh only.",
+  "followUps": [
+    {
+      "id": "F-18-01",
+      "text": "After a 409 the sentence shows the new policy while the open popover keeps the old draft, and the error renders at the page top rather than in the popover",
+      "severity": "medium"
+    },
+    {
+      "id": "F-18-02",
+      "text": "An injected out-of-range draft leaves the range input clamped at 100 while the popover text shows 999 tps",
+      "severity": "low"
+    },
+    {
+      "id": "F-18-03",
+      "text": "Extract the floor/scope rules into a browser-safe shared module consumed by both the Policy aggregate and the page (currently mirrored)",
+      "severity": "low"
+    }
+  ]
 }

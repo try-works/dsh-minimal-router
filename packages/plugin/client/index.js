@@ -64626,9 +64626,14 @@ var Overview = OverviewDef.make({
       SavePolicy.make({ key: "subagentScope", value: scope3, expectedRev: $.model.policy.rev })
     ),
     OpenEditor: ($, { key: key5, value: value3 }) => $.evolve({ editor: { key: key5, draft: value3 } }),
-    PickedOption: ($, { key: key5, value: value3 }) => $.model.pending ? $.model : $.evolve({ editor: null, saveError: null, pending: true }).run(
-      SavePolicy.make({ key: key5, value: value3, expectedRev: $.model.policy.rev })
-    ),
+    PickedOption: ($, { key: key5, value: value3 }) => {
+      if ($.model.pending) return $.model;
+      const invalid5 = draftError(key5, value3);
+      if (invalid5 !== null) return $.evolve({ saveError: invalid5 });
+      return $.evolve({ editor: null, saveError: null, pending: true }).run(
+        SavePolicy.make({ key: key5, value: value3, expectedRev: $.model.policy.rev })
+      );
+    },
     CloseEditor: ($) => $.evolve({ editor: null }),
     SetDraft: ($, { value: value3 }) => $.model.editor === null ? $.model : $.evolve({ editor: { ...$.model.editor, draft: value3 } }),
     SaveEditor: ($) => {
@@ -64959,6 +64964,42 @@ var isTypingTarget = (target2) => {
   const tag2 = element2.tagName.toUpperCase();
   return tag2 === "INPUT" || tag2 === "TEXTAREA" || tag2 === "SELECT" || element2.isContentEditable === true;
 };
+
+// packages/plugin/client/tab-mounts.ts
+var signatureOf = (value3) => {
+  try {
+    return JSON.stringify(value3) ?? "undefined";
+  } catch {
+    return "unserializable";
+  }
+};
+var signatureForTab = (id2, inputs) => id2 === "overview" ? signatureOf({
+  overview: inputs.overview,
+  models: inputs.models,
+  policyError: inputs.policyError
+}) : String(inputs.revision) + "|" + signatureOf(inputs.view);
+var planTabs = (previous, activeId, activeSignature) => {
+  const actions = [];
+  for (const id2 of Object.keys(previous)) {
+    if (id2 !== activeId) actions.push({ kind: "hide", id: id2 });
+  }
+  const current3 = previous[activeId];
+  if (current3 === void 0) {
+    actions.push({ kind: "mount", id: activeId, signature: activeSignature });
+    return { actions, registry: { ...previous, [activeId]: { signature: activeSignature } } };
+  }
+  if (current3.signature === activeSignature) {
+    actions.push({ kind: "activate", id: activeId });
+    return { actions, registry: previous };
+  }
+  actions.push({ kind: "dispose", id: activeId });
+  actions.push({ kind: "mount", id: activeId, signature: activeSignature });
+  return { actions, registry: { ...previous, [activeId]: { signature: activeSignature } } };
+};
+var planDispose = (registry2) => ({
+  actions: Object.keys(registry2).map((id2) => ({ kind: "dispose", id: id2 })),
+  registry: {}
+});
 
 // packages/domain/src/ledger.ts
 var LedgerDecisionSchema = Schema_exports.Literals(["local", "remote"]);
@@ -66720,12 +66761,10 @@ var EnginePage = Html_exports.component({
 var uiTabsRegistered = typeof customElements !== "undefined" && customElements.get("ui-tabs") !== void 0;
 var uiPopoverRegistered = typeof customElements !== "undefined" && customElements.get("ui-popover") !== void 0;
 var LOADING_VIEW = { status: "loading" };
-var signatureOf = (value3) => {
-  try {
-    return JSON.stringify(value3) ?? "undefined";
-  } catch {
-    return "unserializable";
-  }
+var disposeContent = (content) => {
+  for (const mounted of content.mounted) void mounted.dispose();
+  content.mounted = [];
+  content.wrapper.replaceChildren();
 };
 var TABS = [
   { id: "overview", label: "Overview" },
@@ -66838,6 +66877,7 @@ var RouterPage = () => {
   const popoverRef = (0, import_react2.useRef)(null);
   const lastGood = (0, import_react2.useRef)({});
   const tabMounts = (0, import_react2.useRef)({});
+  const tabRegistry = (0, import_react2.useRef)({});
   const fetchedRevision = (0, import_react2.useRef)({});
   const viewFor = (id2) => views[id2] ?? LOADING_VIEW;
   (0, import_react2.useEffect)(() => {
@@ -66941,27 +66981,31 @@ var RouterPage = () => {
     const element2 = host.current;
     if (element2 === null) return;
     const doc = element2.ownerDocument;
-    const registry2 = tabMounts.current;
-    const createEntry2 = (id2) => {
+    const mounts = tabMounts.current;
+    const ensureWrapper = (id2) => {
+      const existing = mounts[id2];
+      if (existing !== void 0 && existing.wrapper.isConnected) return existing;
       const wrapper = doc.createElement("div");
       wrapper.setAttribute("data-router-tab", id2);
-      const entry = { wrapper, mounted: [], signature: null };
       element2.append(wrapper);
-      registry2[id2] = entry;
-      return entry;
+      const content = { wrapper, mounted: [] };
+      mounts[id2] = content;
+      return content;
     };
-    const clearEntry = (entry) => {
-      for (const mounted of entry.mounted) void mounted.dispose();
-      entry.mounted = [];
-      entry.wrapper.replaceChildren();
-      entry.signature = null;
-    };
-    const mount3 = (entry, component2, props) => {
+    const mount3 = (content, component2, props) => {
       const node = doc.createElement("div");
-      entry.wrapper.append(node);
-      entry.mounted.push(mountEffectPage(component2, props, node));
+      content.wrapper.append(node);
+      content.mounted.push(mountEffectPage(component2, props, node));
     };
-    const fillEntry = (entry, id2) => {
+    const show = (content) => {
+      content.wrapper.hidden = false;
+      content.wrapper.style.display = "";
+    };
+    const hide = (content) => {
+      content.wrapper.hidden = true;
+      content.wrapper.style.display = "none";
+    };
+    const fill = (content, id2) => {
       if (id2 === "overview") {
         const node = doc.createElement("div");
         if (overview === null) {
@@ -66971,68 +67015,77 @@ var RouterPage = () => {
             "padding:24px 32px;font:12px/18px 'Geist Mono',monospace;color:var(--muted);border-top:1px solid var(--hairline);margin:8px 32px;"
           );
           node.textContent = "Loading overview\u2026";
-          entry.wrapper.append(node);
+          content.wrapper.append(node);
         } else {
-          entry.wrapper.append(node);
-          entry.mounted.push(mountRouter(node, overview, { models, policyError }));
+          content.wrapper.append(node);
+          content.mounted.push(mountRouter(node, overview, { models, policyError }));
         }
         return;
       }
       const view2 = views[id2] ?? LOADING_VIEW;
       if (view2.status === "ready") {
         const notice = noticeFor(id2, view2.payload, view2.surface);
-        if (notice !== null) mount3(entry, EvidenceNotice, notice);
+        if (notice !== null) mount3(content, EvidenceNotice, notice);
         const page = pageFor(id2, view2.payload);
-        if (page !== null) mount3(entry, page.component, page.props);
+        if (page !== null) mount3(content, page.component, page.props);
       } else if (view2.status === "empty") {
-        mount3(entry, EvidenceStatus, { tab: id2, state: "empty", message: EMPTY_COPY[id2] });
+        mount3(content, EvidenceStatus, { tab: id2, state: "empty", message: EMPTY_COPY[id2] });
       } else if (view2.status === "error") {
-        mount3(entry, EvidenceStatus, { tab: id2, state: "error", message: view2.message });
+        mount3(content, EvidenceStatus, { tab: id2, state: "error", message: view2.message });
       } else if (view2.status === "offline") {
         const [title, message] = OFFLINE_COPY[id2];
-        mount3(entry, EvidenceNotice, { state: "offline", title, message });
+        mount3(content, EvidenceNotice, { state: "offline", title, message });
         if (view2.payload !== null) {
           const page = pageFor(id2, view2.payload);
-          if (page !== null) mount3(entry, page.component, page.props);
+          if (page !== null) mount3(content, page.component, page.props);
         } else {
-          mount3(entry, EvidenceStatus, { tab: id2, state: "error", message });
+          mount3(content, EvidenceStatus, { tab: id2, state: "error", message });
         }
       } else {
-        mount3(entry, EvidenceStatus, { tab: id2, state: "loading", message: "" });
+        mount3(content, EvidenceStatus, { tab: id2, state: "loading", message: "" });
       }
     };
-    const signatureFor = (id2) => id2 === "overview" ? signatureOf({ overview, models, policyError }) : revision + "|" + signatureOf(views[id2] ?? LOADING_VIEW);
-    for (const entry of TABS) {
-      const id2 = entry.id;
-      const active2 = id2 === tab;
-      const existing = registry2[id2];
-      if (!active2) {
-        if (existing !== void 0) {
-          existing.wrapper.hidden = true;
-          existing.wrapper.style.display = "none";
+    const inputs = {
+      revision,
+      view: tab === "overview" ? LOADING_VIEW : views[tab] ?? LOADING_VIEW,
+      overview,
+      models,
+      policyError
+    };
+    const plan = planTabs(tabRegistry.current, tab, signatureForTab(tab, inputs));
+    tabRegistry.current = plan.registry;
+    for (const action of plan.actions) {
+      const id2 = action.id;
+      if (action.kind === "hide") {
+        const content = mounts[id2];
+        if (content !== void 0) hide(content);
+      } else if (action.kind === "dispose") {
+        const content = mounts[id2];
+        if (content !== void 0) disposeContent(content);
+      } else if (action.kind === "activate") {
+        const content = mounts[id2];
+        if (content !== void 0 && content.wrapper.isConnected) show(content);
+        else {
+          const created = ensureWrapper(id2);
+          show(created);
+          fill(created, id2);
         }
-        continue;
-      }
-      const record3 = existing === void 0 || !existing.wrapper.isConnected ? createEntry2(id2) : existing;
-      record3.wrapper.hidden = false;
-      record3.wrapper.style.display = "";
-      const signature = signatureFor(id2);
-      if (record3.signature !== signature) {
-        clearEntry(record3);
-        fillEntry(record3, id2);
-        record3.signature = signature;
+      } else {
+        const content = ensureWrapper(id2);
+        show(content);
+        fill(content, id2);
       }
     }
   }, [tab, views, revision, overview, models, policyError]);
   (0, import_react2.useEffect)(() => {
-    const registry2 = tabMounts.current;
     return () => {
-      for (const entry of Object.values(registry2)) {
-        if (entry === void 0) continue;
-        for (const mounted of entry.mounted) void mounted.dispose();
-        entry.mounted = [];
-        entry.wrapper.replaceChildren();
-        entry.wrapper.remove();
+      const disposal = planDispose(tabRegistry.current);
+      tabRegistry.current = disposal.registry;
+      for (const action of disposal.actions) {
+        const content = tabMounts.current[action.id];
+        if (content === void 0) continue;
+        disposeContent(content);
+        content.wrapper.remove();
       }
       tabMounts.current = {};
     };

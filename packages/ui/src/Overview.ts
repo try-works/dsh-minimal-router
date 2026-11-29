@@ -181,9 +181,9 @@ export const patchFor = (key: string, value: string): Record<string, unknown> =>
           ? { subagentScope: value }
           : {}
 
-// A draft is checked before SavePolicy dispatches, so an invalid value never
-// reaches the write endpoint. The rules mirror the domain aggregate
-// (validFloor and the Scope/MainScope literals in
+// A draft or picked value is checked before SavePolicy dispatches, so an
+// invalid value from either path never reaches the write endpoint. The rules
+// mirror the domain aggregate (validFloor and the Scope/MainScope literals in
 // packages/domain/src/Policy.aggregate.ts). That module is not imported here:
 // it pulls the Alchemy Domain runtime (and its own Effect copy) into the
 // browser bundle, which the client build guard rejects.
@@ -321,12 +321,15 @@ export const Overview = OverviewDef.make({
             SavePolicy.make({ key: "subagentScope", value: scope, expectedRev: $.model.policy.rev })
           ),
     OpenEditor: ($, { key, value }) => $.evolve({ editor: { key, draft: value } }),
-    PickedOption: ($, { key, value }) =>
-      $.model.pending
-        ? $.model
-        : $.evolve({ editor: null, saveError: null, pending: true }).run(
-            SavePolicy.make({ key, value, expectedRev: $.model.policy.rev })
-          ),
+    PickedOption: ($, { key, value }) => {
+      if ($.model.pending) return $.model
+      // A pick is validated like a draft: an invalid value never dispatches.
+      const invalid = draftError(key, value)
+      if (invalid !== null) return $.evolve({ saveError: invalid })
+      return $.evolve({ editor: null, saveError: null, pending: true }).run(
+        SavePolicy.make({ key, value, expectedRev: $.model.policy.rev })
+      )
+    },
     CloseEditor: ($) => $.evolve({ editor: null }),
     SetDraft: ($, { value }) =>
       $.model.editor === null ? $.model : $.evolve({ editor: { ...$.model.editor, draft: value } }),
