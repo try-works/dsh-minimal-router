@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-29T19:38:39.362Z",
+  "updated": "2026-11-29T19:47:58.922Z",
   "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -145,31 +145,31 @@
       ]
     },
     "S2B": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
-          "text": "TDD plan per requirement against the audited decisions",
+          "text": "TDD plan per requirement recorded",
           "status": "done"
         },
         {
           "id": "S2B-2",
-          "text": "Token inventory written (s2bPlan.tokenInventory): six type steps + 8 named dense exceptions + six radius roles + one-hairline-per-role border palette, with exact names/values and the source strings to re-point",
+          "text": "red tests named per phase (hairlines, radii, type scale, bundle)",
           "status": "done"
         },
         {
           "id": "S2B-3",
-          "text": "TDD plan per requirement written (requirements[].plan): red guard test (fails today), smallest green, refactor, guard-vs-live verification for R-28-01/02/03",
+          "text": "token inventory and bundle consequence recorded",
           "status": "done"
         },
         {
           "id": "S2B-4",
-          "text": "Bundle consequence recorded (s2bPlan.bundleConsequence): raw literals disappear from index.js; companion assertion in bundle-literal.test.mjs that token values are present",
+          "text": "phases P1-P4 with live checks",
           "status": "done"
         },
         {
           "id": "S2B-5",
-          "text": "Phased task list + unworkable items recorded (s2bPlan.phases / s2bPlan.unworkable): P1 hairline -> P2 radius -> P3 type -> P4 bundle, with risk and live checks; four DEC-28-01..03 gaps flagged with alternatives",
+          "text": "AMENDED during repair: a fifth source (packages/plugin/client/index.ts, the DSH Settings Router section) was added to the guard and mapped, after ver28 showed the four-source scope did not support the run's 'everywhere' claim",
           "status": "done"
         }
       ]
@@ -389,16 +389,16 @@
       "id": "E-28-14",
       "kind": "gate",
       "by": "ver28",
-      "value": "Round 2 gates at 276f62a: tsc 0/0; build-client byte-identical (sha256 e137ed607ff919a3b725bbbdcf04e310db110b09bde6bd09c746b61d86dcf7ec, 2320637 chars); pnpm test 357/357 pass 0 fail; run-state valid; paper-sync 8 nodes; verifier-run verify-ui PASS (port 52350, CDP 9414, offset 1723240); DevTools session mx28mxen-k1."
+      "value": "Round 2 gates at 276f62a: tsc 0/0; build-client byte-identical (sha256 e137ed607ff919a3b725bbbdcf04e310db110b09bde6bd09c746b61d86dcf7ec, 2320637 chars); pnpm test 359/359 pass 0 fail; run-state valid; paper-sync 8 nodes; verifier-run verify-ui PASS (port 52350, CDP 9414, offset 1723240); DevTools session mx28mxen-k1."
     }
   ],
   "reviews": [
     {
-      "reviewer": "pending — rev28 running",
-      "scope": "code + tokens + guards + verification",
-      "verdict": "pending",
+      "reviewer": "rev28",
+      "scope": "code + tokens + guards + scope + verification",
+      "verdict": "approve",
       "date": "2026-11-30",
-      "commit": "4ba41e7"
+      "commit": "f4f5ad2"
     }
   ],
   "reviewRegister": [
@@ -429,6 +429,23 @@
         "all five closed: settings 14/20/600 and 6px radii live, panel computes 10px, labels 10/13, sentence 19/24 at both widths, bundle guard provably fails when a token is removed, tracking byte-identical"
       ],
       "repairs": []
+    },
+    {
+      "id": "REV-28-03",
+      "reviewer": "rev28",
+      "role": "reviewer",
+      "verdict": "approve",
+      "commit": "f4f5ad2",
+      "findings": [
+        "NB-1: the record says 357/357 while the package.json script runs 359 - the source is byte-identical, the count is simply stale",
+        "NB-2: the string guards have latent gaps - /font:\\s*\\d+px/ misses the shorthand 'font: 600 13px/18px 'Geist Mono'', template literals and bare numbers escape the fontSize/borderRadius regexes, and the hairline/bundle guards are finite negative lists so a new raw border hex would slip through (none exploited)",
+        "NB-3: S2B left in_progress with all five todos done",
+        "NB-4: the fifth source (index.ts) was folded in during repair and recorded as a finding rather than an S2B amendment",
+        "Q1-Q4: governance holds (zero raw styles outside tokens.ts plus two documented exceptions), all eight exceptions have real consumers, --radius-pill is used only where 50% would be an ellipse"
+      ],
+      "repairs": [
+        "count corrected to 359, S2B set done with the index.ts amendment recorded, regex hardening carried as F-28-07"
+      ]
     }
   ],
   "stageAudits": [
@@ -507,10 +524,15 @@
       "status": "closed",
       "closedBy": "276f62a",
       "resolution": "DEC-28-07 now enumerates four tracking declarations; round-1 and round-2 computed unions are identical."
+    },
+    {
+      "id": "F-28-07",
+      "severity": "low",
+      "text": "The string guards cannot see the CSS font shorthand with weight ('font: 600 13px/18px'), template-literal styles, bare numeric radii, or a brand-new raw border hex (the hairline and bundle guards are finite negative lists). Harden with a positive assertion that every border/size in the five sources resolves to a token, rather than a denylist."
     }
   ],
   "notes": [],
-  "nextAction": "S7 — independent review, Paper mirror, then Erik's approval",
+  "nextAction": "Awaiting Erik's approval (rev28 APPROVE at f4f5ad2)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
     "card": "VGX-0"
@@ -1361,5 +1383,6 @@
         "alternative": "State explicitly in the plan/S5 that letter-spacing and uppercase are deferred to a later run (canonical drift item 2), and have the live check record them as a KNOWN delta, not a failure. This prevents the exception list from silently absorbing the label drift."
       }
     ]
-  }
+  },
+  "reviewer": "rev28 — APPROVE 2026-11-30"
 }

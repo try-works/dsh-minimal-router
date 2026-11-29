@@ -47,7 +47,7 @@ $NODE scripts/verify-ui.mjs --run runs/28-design-tokens-scale/run.json --port 52
 $NODE node_modules/typescript/bin/tsc -p tsconfig.json                    # 0
 $NODE node_modules/typescript/bin/tsc -p tsconfig.test.json               # 0
 $NODE scripts/build-client.mjs                                            # byte-identical
-PATH=<runtime>/node/bin:$PATH $NODE <runtime>/pnpm/bin/pnpm.mjs test      # 357/357
+PATH=<runtime>/node/bin:$PATH $NODE <runtime>/pnpm/bin/pnpm.mjs test      # 359/359
 $NODE scripts/run-state.mjs runs/28-design-tokens-scale/run.json          # valid
 $NODE scripts/paper-sync.mjs check runs/28-design-tokens-scale/run.json   # 8 nodes
 ```
@@ -178,7 +178,7 @@ committed file is byte-identical to a fresh `scripts/build-client.mjs`.
 |---|---|
 | `tsc -p tsconfig.json` / `tsconfig.test.json` | **0 / 0** |
 | `scripts/build-client.mjs` | **byte-identical** (2,320,637 chars, sha256 `e137ed60…`) |
-| `pnpm test` | **357/357 pass, 0 fail** |
+| `pnpm test` | **359/359 pass, 0 fail** |
 | `scripts/run-state.mjs` | **valid** |
 | `scripts/paper-sync.mjs check` | **paper matches run.json (8 nodes)** |
 | `scripts/verify-ui.mjs` | **PASS** (port 52350, CDP 9414; ledgerRows 5; offset 1723240) |
