@@ -314,7 +314,15 @@ writeFileSync(join(outDir, "build-identity.json"), JSON.stringify({
   handshake: { committedBuildId, hostBuildId: handshake?.hostBuildId ?? null, clientBuildId: handshake?.clientBuildId ?? null, result: handshakeChecks.length === 0 ? "match" : "fail", problems: handshakeChecks }
 }, null, 2) + "\n")
 
-// 6d. controlled mismatch (--force-build-id <value>): boot a SECOND instance
+// 6d. write the NORMAL report (with the handshake block) before the forced pass,
+// so a forced run can never overwrite the host/client equality evidence.
+writeFileSync(join(outDir, "report.json"), JSON.stringify({
+  run: runSlug, mobile, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null, sessionCount: entryCount, sessionId }, ledgerRows: rows.length, results, forced, buildChecks,
+  handshake: { committedBuildId, hostBuildId: handshake?.hostBuildId ?? null, clientBuildId: handshake?.clientBuildId ?? null, result: handshakeChecks.length === 0 ? "match" : "fail", problems: handshakeChecks },
+  consoleErrors, failures, at: new Date().toISOString()
+}, null, 2) + "\n")
+
+// 6e. controlled mismatch (--force-build-id <value>): boot a SECOND instance
 // whose host reports a forced id through the real /api/router/health route and
 // assert the banner, console.warn and chip suppression. No CDP rewrite of the
 // route — the forced id is served by the real host (DEC-30-03/05).
@@ -366,17 +374,15 @@ if (forceBuildId !== undefined) {
     const shot = await send("Page.captureScreenshot", { format: "png" })
     if (shot.result?.data) writeFileSync(join(outDir, "build-mismatch-1440.png"), Buffer.from(shot.result.data, "base64"))
   }
+  writeFileSync(join(outDir, "report-forced.json"), JSON.stringify({ run: runSlug, forcedBuildId: forceBuildId, committedBuildId, mismatch, failures, at: new Date().toISOString() }, null, 2) + "\n")
   try { process.kill(-forcedProc.pid, "SIGTERM") } catch {}
 }
-
-// report.json is written only after the 390 pass, the build-identity/handshake
-// checks and the forced-mismatch pass, so every field is complete.
-writeFileSync(join(outDir, "report.json"), JSON.stringify({ run: runSlug, mobile, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null, sessionCount: entryCount, sessionId }, ledgerRows: rows.length, results, forced, buildChecks, handshakeChecks, mismatch, consoleErrors, failures, at: new Date().toISOString() }, null, 2) + "\n")
 
 // 7. stop what we started
 ws.close()
 try { process.kill(-dshProc.pid, "SIGTERM") } catch {}
 try { process.kill(-chrome.pid, "SIGTERM") } catch {}
 
-log(failures.length === 0 ? "PASS — three tabs rendered on a new instance (report: " + join(outDir, "report.json") + ")" : "FAIL — " + failures.join("; "))
+const forcedPath = forceBuildId !== undefined ? ", forced: " + join(outDir, "report-forced.json") : ""
+log(failures.length === 0 ? "PASS — three tabs rendered on a new instance (report: " + join(outDir, "report.json") + forcedPath + ")" : "FAIL — " + failures.join("; "))
 process.exit(failures.length === 0 ? 0 : 1)

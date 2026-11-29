@@ -1,0 +1,18 @@
+{
+  "run": "30-build-id-handshake",
+  "forcedBuildId": "forced-stale-host-build",
+  "committedBuildId": "f7feba4645c02f5f3d11f699062a58feb659699579d4438e218f4913a9010b5e",
+  "mismatch": {
+    "bannerText": "Host build forced-stale-host-build and client build f7feba4645c02f5f3d11f699062a58feb659699579d4438e218f4913a9010b5e differ. Reload the page; if the mismatch persists, restart DSH.",
+    "chipText": "Main model▾No matching model.✓",
+    "consoleWarns": [
+      "Host build forced-stale-host-build and client build f7feba4645c02f5f3d11f699062a58feb659699579d4438e218f4913a9010b5e differ. Reload the page; if the mismatch persists, restart DSH."
+    ],
+    "bannerOk": true,
+    "warnOk": true,
+    "chipNotDanger": true,
+    "ok": true
+  },
+  "failures": [],
+  "at": "2026-11-29T22:37:23.636Z"
+}
