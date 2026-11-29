@@ -1,0 +1,245 @@
+{
+  "at1440": {
+    "found": true,
+    "root": {
+      "tag": "div",
+      "width": 564
+    },
+    "title": {
+      "tag": "div",
+      "text": "Router defaults",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": "600",
+      "borderRadius": "0px",
+      "height": 20,
+      "width": 564
+    },
+    "input": {
+      "tag": "input",
+      "text": "",
+      "fontSize": "13px",
+      "lineHeight": "normal",
+      "fontWeight": "400",
+      "borderRadius": "6px",
+      "height": 30,
+      "width": 412
+    },
+    "save": {
+      "tag": "button",
+      "text": "Save",
+      "fontSize": "13px",
+      "lineHeight": "normal",
+      "fontWeight": "400",
+      "borderRadius": "6px",
+      "height": 30,
+      "width": 55.1
+    },
+    "fontSizes": [
+      {
+        "value": "12px",
+        "count": 2,
+        "samples": [
+          "span \"scope localAndRemote · floor 30 tps · ma\"",
+          "span \"Edit the sentence on Overview; this page\""
+        ]
+      },
+      {
+        "value": "13px",
+        "count": 8,
+        "samples": [
+          "span \"Endpoint\"",
+          "span \"Ledger directory (stored only)\"",
+          "span \"Poll interval (s)\""
+        ]
+      },
+      {
+        "value": "14px",
+        "count": 1,
+        "samples": [
+          "div \"Router defaults\""
+        ]
+      }
+    ],
+    "lineHeights": [
+      {
+        "value": "18px",
+        "count": 4,
+        "samples": [
+          "span \"Endpoint\"",
+          "span \"Ledger directory (stored only)\"",
+          "span \"Poll interval (s)\""
+        ]
+      },
+      {
+        "value": "20px",
+        "count": 1,
+        "samples": [
+          "div \"Router defaults\""
+        ]
+      },
+      {
+        "value": "normal",
+        "count": 6,
+        "samples": [
+          "button \"Save\"",
+          "button \"Reset\"",
+          "span \"Policy (read-only)\""
+        ]
+      }
+    ],
+    "fontWeights": [
+      {
+        "value": "400",
+        "count": 9,
+        "samples": [
+          "span \"Endpoint\"",
+          "span \"Ledger directory (stored only)\"",
+          "span \"Poll interval (s)\""
+        ]
+      },
+      {
+        "value": "600",
+        "count": 2,
+        "samples": [
+          "div \"Router defaults\"",
+          "span \"Policy (read-only)\""
+        ]
+      }
+    ],
+    "radii": [
+      {
+        "value": "6px",
+        "count": 6,
+        "samples": [
+          "input \"\"",
+          "input \"\"",
+          "input \"\""
+        ]
+      }
+    ],
+    "body": "Router defaults Endpoint Ledger directory (stored only) Poll interval (s) Advisory (stored only) Save Reset Policy (read-only) scope localAndRemote · floor 30 tps · main null Edit the sentence on Overview; this page never writes policy. Open Overview"
+  },
+  "at390": {
+    "found": true,
+    "root": {
+      "tag": "div",
+      "width": 358
+    },
+    "title": {
+      "tag": "div",
+      "text": "Router defaults",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": "600",
+      "borderRadius": "0px",
+      "height": 20,
+      "width": 358
+    },
+    "input": {
+      "tag": "input",
+      "text": "",
+      "fontSize": "13px",
+      "lineHeight": "normal",
+      "fontWeight": "400",
+      "borderRadius": "6px",
+      "height": 30,
+      "width": 206
+    },
+    "save": {
+      "tag": "button",
+      "text": "Save",
+      "fontSize": "13px",
+      "lineHeight": "normal",
+      "fontWeight": "400",
+      "borderRadius": "6px",
+      "height": 30,
+      "width": 55.1
+    },
+    "fontSizes": [
+      {
+        "value": "12px",
+        "count": 2,
+        "samples": [
+          "span \"scope localAndRemote · floor 30 tps · ma\"",
+          "span \"Edit the sentence on Overview; this page\""
+        ]
+      },
+      {
+        "value": "13px",
+        "count": 8,
+        "samples": [
+          "span \"Endpoint\"",
+          "span \"Ledger directory (stored only)\"",
+          "span \"Poll interval (s)\""
+        ]
+      },
+      {
+        "value": "14px",
+        "count": 1,
+        "samples": [
+          "div \"Router defaults\""
+        ]
+      }
+    ],
+    "lineHeights": [
+      {
+        "value": "18px",
+        "count": 4,
+        "samples": [
+          "span \"Endpoint\"",
+          "span \"Ledger directory (stored only)\"",
+          "span \"Poll interval (s)\""
+        ]
+      },
+      {
+        "value": "20px",
+        "count": 1,
+        "samples": [
+          "div \"Router defaults\""
+        ]
+      },
+      {
+        "value": "normal",
+        "count": 6,
+        "samples": [
+          "button \"Save\"",
+          "button \"Reset\"",
+          "span \"Policy (read-only)\""
+        ]
+      }
+    ],
+    "fontWeights": [
+      {
+        "value": "400",
+        "count": 9,
+        "samples": [
+          "span \"Endpoint\"",
+          "span \"Ledger directory (stored only)\"",
+          "span \"Poll interval (s)\""
+        ]
+      },
+      {
+        "value": "600",
+        "count": 2,
+        "samples": [
+          "div \"Router defaults\"",
+          "span \"Policy (read-only)\""
+        ]
+      }
+    ],
+    "radii": [
+      {
+        "value": "6px",
+        "count": 6,
+        "samples": [
+          "input \"\"",
+          "input \"\"",
+          "input \"\""
+        ]
+      }
+    ],
+    "body": "Router defaults Endpoint Ledger directory (stored only) Poll interval (s) Advisory (stored only) Save Reset Policy (read-only) scope localAndRemote · floor 30 tps · main null Edit the sentence on Overview; this page never writes policy. Open Overview"
+  },
+  "at": "2026-11-29T19:31:52.227Z"
+}

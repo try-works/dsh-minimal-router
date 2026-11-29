@@ -1,0 +1,4030 @@
+{
+  "instance": {
+    "port": 52346,
+    "cdpPort": 9412,
+    "dataDir": "/tmp/r28v",
+    "seededRows": 6
+  },
+  "devtoolsFlag": "1",
+  "tabs": {
+    "Overview": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/overview-1440.png",
+      "activeTab": "Overview",
+      "counts": {
+        "visible": 93,
+        "text": 52
+      },
+      "fontSizes": [
+        {
+          "value": "9px",
+          "count": 4,
+          "samples": [
+            "span \"▾\"",
+            "span \"▾\"",
+            "span \"▾\""
+          ]
+        },
+        {
+          "value": "10px",
+          "count": 7,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "div \"LIVE\"",
+            "span \"above 30 tps requests stay local — anythin\""
+          ]
+        },
+        {
+          "value": "10.5px",
+          "count": 1,
+          "samples": [
+            "span \"0 of 8 local slots used · 3 open at this c\""
+          ]
+        },
+        {
+          "value": "12px",
+          "count": 21,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "ui-select-label \"Subagent scope\"",
+            "ui-select-label \"Main scope\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 9,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\"",
+            "p \"Subagents start on the local pool and esca\""
+          ]
+        },
+        {
+          "value": "19px",
+          "count": 8,
+          "samples": [
+            "span \"Subagents can use\"",
+            "span \".\"",
+            "span \"Main agents can use\""
+          ]
+        }
+      ],
+      "lineHeights": [
+        {
+          "value": "9px",
+          "count": 4,
+          "samples": [
+            "span \"▾\"",
+            "span \"▾\"",
+            "span \"▾\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 3,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span.page-frame-footer-text \"router policy\"",
+            "span.page-frame-footer-text \"read-only · five tabs\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 1,
+          "samples": [
+            "span \"0 of 8 local slots used · 3 open at this c\""
+          ]
+        },
+        {
+          "value": "15px",
+          "count": 4,
+          "samples": [
+            "div \"LIVE\"",
+            "span \"above 30 tps requests stay local — anythin\"",
+            "span \"30 TPS FLOOR\""
+          ]
+        },
+        {
+          "value": "16px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action \"Refresh\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 29,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\"",
+            "p \"Subagents start on the local pool and esca\""
+          ]
+        },
+        {
+          "value": "24px",
+          "count": 8,
+          "samples": [
+            "span \"Subagents can use\"",
+            "span \".\"",
+            "span \"Main agents can use\""
+          ]
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "400",
+          "count": 43,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "button.router-shell-action \"Refresh\"",
+            "div \"LIVE\""
+          ]
+        },
+        {
+          "value": "500",
+          "count": 9,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "letterSpacings": [
+        {
+          "value": "-0.228pxpx|-0.012em",
+          "count": 8,
+          "samples": [
+            "span \"Subagents can use\"",
+            "span \".\"",
+            "span \"Main agents can use\""
+          ]
+        },
+        {
+          "value": "-0.228pxpx|-0.019em",
+          "count": 3,
+          "samples": [
+            "ui-select-label \"Subagent scope\"",
+            "ui-select-label \"Main scope\"",
+            "ui-select-label \"Main model\""
+          ]
+        },
+        {
+          "value": "0px|0em",
+          "count": 39,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "0.52pxpx|0.04em",
+          "count": 1,
+          "samples": [
+            "button.router-chip \"30 tps▾\""
+          ]
+        },
+        {
+          "value": "0.52pxpx|0.0578em",
+          "count": 1,
+          "samples": [
+            "span \"▾\""
+          ]
+        }
+      ],
+      "radii": [
+        {
+          "value": "4px",
+          "count": 4,
+          "samples": [
+            "span.router-scope-chip \"Subagent scopeLocal and remote models▾Loca\"",
+            "span.router-scope-chip \"Main scopeRemote models only▾Local and rem\"",
+            "button.router-chip \"30 tps▾\""
+          ]
+        },
+        {
+          "value": "6px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "50%",
+          "count": 2,
+          "samples": [
+            "span.router-shell-dot",
+            "div"
+          ]
+        }
+      ],
+      "borderColors": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "count": 1,
+          "samples": [
+            "button.router-shell-tab \"Overview\" [2px solid]"
+          ]
+        },
+        {
+          "value": "rgb(180, 35, 24)",
+          "count": 4,
+          "samples": [
+            "span.router-scope-chip \"Main modelno model selected▾DeepSeek-V4.1-\" [1px solid]",
+            "span.router-scope-chip \"Main modelno model selected▾DeepSeek-V4.1-\" [1px solid]",
+            "span.router-scope-chip \"Main modelno model selected▾DeepSeek-V4.1-\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(223, 223, 221)",
+          "count": 20,
+          "samples": [
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(234, 234, 234)",
+          "count": 4,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
+            "div [1px solid]",
+            "div [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(240, 240, 240)",
+          "count": 5,
+          "samples": [
+            "div \"18:52verify-28:6remote · deepseek-flash · \" [1px solid]",
+            "div \"18:51verify-28:5local · qwen3-coder-30b · \" [1px solid]",
+            "div \"18:50verify-28:4remote · deepseek-flash · \" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgba(0, 0, 0, 0)",
+          "count": 4,
+          "samples": [
+            "button.router-shell-tab \"Models\" [2px solid]",
+            "button.router-shell-tab \"Routing\" [2px solid]",
+            "button.router-shell-tab \"Activity\" [2px solid]"
+          ]
+        }
+      ],
+      "borderStyles": [
+        {
+          "value": "solid",
+          "count": 38,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\"",
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\""
+          ]
+        }
+      ],
+      "probes": {
+        "scopeChip": {
+          "selector": ".router-scope-chip",
+          "tag": "span.router-scope-chip",
+          "text": "Subagent scopeLocal and remote models▾Loca",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "400",
+          "letterSpacing": "-0.228px",
+          "borderRadius": "4px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 26,
+          "width": 206.4,
+          "scrollHeight": 24,
+          "clientHeight": 24,
+          "scrollWidth": 204,
+          "clientWidth": 204,
+          "color": "rgb(17, 17, 17)"
+        },
+        "scopeValue": {
+          "selector": ".router-scope-chip ui-select-value",
+          "tag": "ui-select-value",
+          "text": "Local and remote models",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "400",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 18,
+          "width": 180,
+          "scrollHeight": 18,
+          "clientHeight": 18,
+          "scrollWidth": 180,
+          "clientWidth": 180,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabel": {
+          "selector": ".router-shell-tab[data-active=\"true\"]",
+          "tag": "button.router-shell-tab",
+          "text": "Overview",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 32,
+          "width": 57.8,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 58,
+          "clientWidth": 58,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabels": [
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Overview",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Models",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Routing",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Activity",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Engine",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          }
+        ],
+        "gear": {
+          "selector": ".router-shell-gear",
+          "tag": "button.router-shell-action.router-shell-gear",
+          "text": "⚙",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 32,
+          "width": 28,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 26,
+          "clientWidth": 26,
+          "color": "rgb(85, 85, 85)"
+        },
+        "gateSource": null,
+        "emptyTitle": null,
+        "emptyCopy": null,
+        "closeGlyph": null,
+        "futureChip": null,
+        "settingsPanel": null
+      },
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ LIVE Subagents can use Subagent scope local and remote models ▾ . Main agents can use Main scope remote models only ▾ . The minimum local speed is 30 tps ▾ before falling back to remote. Main model is Main model no model selected ▾ . Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote. 0 100 tps above 30 tps requests stay local — anything slower escalate"
+    },
+    "Models": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/models-1440.png",
+      "activeTab": "Models",
+      "counts": {
+        "visible": 133,
+        "text": 89
+      },
+      "fontSizes": [
+        {
+          "value": "9px",
+          "count": 2,
+          "samples": [
+            "div.router-detail-sub \"selected · default\"",
+            "p.router-note \"Context and resident size come from the oM\""
+          ]
+        },
+        {
+          "value": "10px",
+          "count": 7,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span \"PRESSURE OK\"",
+            "span \"HEADROOM 85%\""
+          ]
+        },
+        {
+          "value": "10.5px",
+          "count": 34,
+          "samples": [
+            "div.router-kpi-sub \"2 remote\"",
+            "div.router-kpi-sub \"GB · guard —\"",
+            "div.router-kpi-sub \"at 30 tps\""
+          ]
+        },
+        {
+          "value": "12px",
+          "count": 26,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "div.router-th \"Model\"",
+            "div.router-model-sub \"subagent · pinned · text + image\""
+          ]
+        },
+        {
+          "value": "12.5px",
+          "count": 4,
+          "samples": [
+            "div.router-model-name \"Inkling-2-Mini-Uncensored-oQ8-mtp\"",
+            "div.router-model-name \"Qwen3.8-27B-oQ4e-mtp\"",
+            "div.router-model-name \"deepseek-flash\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 10,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "17px",
+          "count": 1,
+          "samples": [
+            "div.router-detail-title \"Qwen3.8-27B-oQ4e-mtp\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 4,
+          "samples": [
+            "div.router-kpi-value \"2 of 4\"",
+            "div.router-kpi-value \"34.5 / 225.2\"",
+            "div.router-kpi-value \"0 of —\""
+          ]
+        }
+      ],
+      "lineHeights": [
+        {
+          "value": "12px",
+          "count": 2,
+          "samples": [
+            "div.router-detail-sub \"selected · default\"",
+            "p.router-note \"Context and resident size come from the oM\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 7,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span \"PRESSURE OK\"",
+            "span \"HEADROOM 85%\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 34,
+          "samples": [
+            "div.router-kpi-sub \"2 remote\"",
+            "div.router-kpi-sub \"GB · guard —\"",
+            "div.router-kpi-sub \"at 30 tps\""
+          ]
+        },
+        {
+          "value": "16px",
+          "count": 30,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "div.router-th \"Model\"",
+            "div.router-model-name \"Inkling-2-Mini-Uncensored-oQ8-mtp\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 10,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "22px",
+          "count": 5,
+          "samples": [
+            "div.router-kpi-value \"2 of 4\"",
+            "div.router-kpi-value \"34.5 / 225.2\"",
+            "div.router-kpi-value \"0 of —\""
+          ]
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "400",
+          "count": 78,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "button.router-shell-action \"Refresh\"",
+            "div.router-kpi-label \"Pool\""
+          ]
+        },
+        {
+          "value": "500",
+          "count": 11,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "letterSpacings": [
+        {
+          "value": "0px|0em",
+          "count": 84,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "0.42pxpx|0.04em",
+          "count": 5,
+          "samples": [
+            "div.router-th.router-role-cell \"Role\"",
+            "div.router-cell.router-role-cell \"subagent · pinned\"",
+            "div.router-cell.router-role-cell \"default · subagent\""
+          ]
+        }
+      ],
+      "radii": [
+        {
+          "value": "6px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "50%",
+          "count": 1,
+          "samples": [
+            "span.router-shell-dot"
+          ]
+        }
+      ],
+      "borderColors": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "count": 3,
+          "samples": [
+            "button.router-shell-tab \"Models\" [2px solid]",
+            "div.router-thead \"ModelStateRoleTpsKvTtftContext\" [1px solid]",
+            "div.router-row \"Qwen3.8-27B-oQ4e-mtpdefault · subagent · t\" [2px solid]"
+          ]
+        },
+        {
+          "value": "rgb(223, 223, 221)",
+          "count": 12,
+          "samples": [
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(234, 234, 234)",
+          "count": 5,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
+            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.2GB · g\" [1px solid]",
+            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.2GB · g\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(240, 240, 240)",
+          "count": 14,
+          "samples": [
+            "div.router-row \"Inkling-2-Mini-Uncensored-oQ8-mtpsubagent \" [1px solid]",
+            "div.router-row \"Qwen3.8-27B-oQ4e-mtpdefault · subagent · t\" [1px solid]",
+            "div.router-row \"deepseek-flashadvisory · remoteadvisory · \" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgba(0, 0, 0, 0)",
+          "count": 8,
+          "samples": [
+            "button.router-shell-tab \"Overview\" [2px solid]",
+            "button.router-shell-tab \"Routing\" [2px solid]",
+            "button.router-shell-tab \"Activity\" [2px solid]"
+          ]
+        }
+      ],
+      "borderStyles": [
+        {
+          "value": "solid",
+          "count": 42,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\"",
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\""
+          ]
+        }
+      ],
+      "probes": {
+        "scopeChip": null,
+        "scopeValue": null,
+        "tabLabel": {
+          "selector": ".router-shell-tab[data-active=\"true\"]",
+          "tag": "button.router-shell-tab",
+          "text": "Models",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 32,
+          "width": 45,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 45,
+          "clientWidth": 45,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabels": [
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Overview",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Models",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Routing",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Activity",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Engine",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          }
+        ],
+        "gear": {
+          "selector": ".router-shell-gear",
+          "tag": "button.router-shell-action.router-shell-gear",
+          "text": "⚙",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 32,
+          "width": 28,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 26,
+          "clientWidth": 26,
+          "color": "rgb(85, 85, 85)"
+        },
+        "gateSource": null,
+        "emptyTitle": null,
+        "emptyCopy": null,
+        "closeGlyph": null,
+        "futureChip": null,
+        "settingsPanel": null
+      },
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Pool 2 of 4 2 remote Memory 34.5 / 225.2 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model State ROLE Tps Kv Ttft Context Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image pinned SUBAGENT · PINNED — — — 1M Qwen3.8-27B-oQ4e-mtp default · subagent · text + image pinned DEFAULT · SUBAGENT — — — 262k deepseek-flash advisory · remote remote ADVISORY"
+    },
+    "Routing": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/routing-1440.png",
+      "activeTab": "Routing",
+      "counts": {
+        "visible": 147,
+        "text": 88
+      },
+      "fontSizes": [
+        {
+          "value": "9px",
+          "count": 11,
+          "samples": [
+            "span.router-step-check \"✓\"",
+            "span.router-step-check \"✓\"",
+            "span.router-step-check \"✓\""
+          ]
+        },
+        {
+          "value": "9.5px",
+          "count": 1,
+          "samples": [
+            "span.router-deferred \"DEFERRED\""
+          ]
+        },
+        {
+          "value": "10px",
+          "count": 24,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span \"1 Scope\"",
+            "span \"2 Residency\""
+          ]
+        },
+        {
+          "value": "10.5px",
+          "count": 5,
+          "samples": [
+            "div.router-gate-meaning \"which role allows local, remote, or both\"",
+            "div.router-gate-meaning \"is a model loaded, pinned, or on a TTL\"",
+            "div.router-gate-meaning \"memory and concurrency left\""
+          ]
+        },
+        {
+          "value": "12px",
+          "count": 26,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "span.router-card-meta \"policy r1 · rify286\"",
+            "div.router-decision-sub \"Remote · deepseek-flash · 8 tps pool\""
+          ]
+        },
+        {
+          "value": "12.5px",
+          "count": 5,
+          "samples": [
+            "div.router-gate-name \"Scope\"",
+            "div.router-gate-name \"Residency\"",
+            "div.router-gate-name \"Headroom\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 5,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 9,
+          "samples": [
+            "span.router-card-label \"Current decision\"",
+            "div.router-decision-title \"verify-28:6\"",
+            "div.router-gates-head \"Decision order\""
+          ]
+        },
+        {
+          "value": "22px",
+          "count": 1,
+          "samples": [
+            "span.router-ceiling-value \"0\""
+          ]
+        }
+      ],
+      "lineHeights": [
+        {
+          "value": "12px",
+          "count": 7,
+          "samples": [
+            "span.router-deferred \"DEFERRED\"",
+            "div.router-gate-index \"1\"",
+            "div.router-gate-index \"2\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 29,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span \"1 Scope\"",
+            "span.router-step-check \"✓\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 5,
+          "samples": [
+            "div.router-gate-meaning \"which role allows local, remote, or both\"",
+            "div.router-gate-meaning \"is a model loaded, pinned, or on a TTL\"",
+            "div.router-gate-meaning \"memory and concurrency left\""
+          ]
+        },
+        {
+          "value": "16px",
+          "count": 31,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "span.router-card-meta \"policy r1 · rify286\"",
+            "div.router-decision-sub \"Remote · deepseek-flash · 8 tps pool\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 5,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "24px",
+          "count": 9,
+          "samples": [
+            "span.router-card-label \"Current decision\"",
+            "div.router-decision-title \"verify-28:6\"",
+            "div.router-gates-head \"Decision order\""
+          ]
+        },
+        {
+          "value": "25px",
+          "count": 1,
+          "samples": [
+            "span.router-ceiling-value \"0\""
+          ]
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "400",
+          "count": 66,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "button.router-shell-action \"Refresh\"",
+            "span.router-card-meta \"policy r1 · rify286\""
+          ]
+        },
+        {
+          "value": "500",
+          "count": 22,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "letterSpacings": [
+        {
+          "value": "0px|0em",
+          "count": 87,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "0.38pxpx|0.04em",
+          "count": 1,
+          "samples": [
+            "span.router-deferred \"DEFERRED\""
+          ]
+        }
+      ],
+      "radii": [
+        {
+          "value": "6px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "8px",
+          "count": 4,
+          "samples": [
+            "div.router-card \"Current decisionpolicy r1 · rify286verify-\"",
+            "div.router-card \"CeilingQwen3.8-27B-oQ4e-mtp · 3 slotsConte\"",
+            "div.router-card \"Contract limitsadapter snapshotConcurrent8\""
+          ]
+        },
+        {
+          "value": "50%",
+          "count": 1,
+          "samples": [
+            "span.router-shell-dot"
+          ]
+        }
+      ],
+      "borderColors": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "count": 2,
+          "samples": [
+            "button.router-shell-tab \"Routing\" [2px solid]",
+            "div.router-gate \"5Fallbackremote, pin, or queuerouter\" [2px solid]"
+          ]
+        },
+        {
+          "value": "rgb(223, 223, 221)",
+          "count": 24,
+          "samples": [
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(234, 234, 234)",
+          "count": 7,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
+            "span.router-deferred \"DEFERRED\" [1px solid]",
+            "span.router-deferred \"DEFERRED\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(240, 240, 240)",
+          "count": 5,
+          "samples": [
+            "div.router-gate \"1Scopewhich role allows local, remote, or \" [1px solid]",
+            "div.router-gate \"2Residencyis a model loaded, pinned, or on\" [1px solid]",
+            "div.router-gate \"3Headroommemory and concurrency leftadapte\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgba(0, 0, 0, 0)",
+          "count": 8,
+          "samples": [
+            "button.router-shell-tab \"Overview\" [2px solid]",
+            "button.router-shell-tab \"Models\" [2px solid]",
+            "button.router-shell-tab \"Activity\" [2px solid]"
+          ]
+        }
+      ],
+      "borderStyles": [
+        {
+          "value": "solid",
+          "count": 46,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\"",
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\""
+          ]
+        }
+      ],
+      "probes": {
+        "scopeChip": null,
+        "scopeValue": null,
+        "tabLabel": {
+          "selector": ".router-shell-tab[data-active=\"true\"]",
+          "tag": "button.router-shell-tab",
+          "text": "Routing",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 32,
+          "width": 47.7,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 48,
+          "clientWidth": 48,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabels": [
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Overview",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Models",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Routing",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Activity",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Engine",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          }
+        ],
+        "gear": {
+          "selector": ".router-shell-gear",
+          "tag": "button.router-shell-action.router-shell-gear",
+          "text": "⚙",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 32,
+          "width": 28,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 26,
+          "clientWidth": 26,
+          "color": "rgb(85, 85, 85)"
+        },
+        "gateSource": {
+          "selector": ".router-gate-source",
+          "tag": "div.router-gate-source",
+          "text": "policy",
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "fontWeight": "400",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(102, 102, 102)",
+          "borderStyle": "none",
+          "height": 16,
+          "width": 70,
+          "scrollHeight": 16,
+          "clientHeight": 16,
+          "scrollWidth": 70,
+          "clientWidth": 70,
+          "color": "rgb(102, 102, 102)"
+        },
+        "emptyTitle": null,
+        "emptyCopy": null,
+        "closeGlyph": null,
+        "futureChip": null,
+        "settingsPanel": null
+      },
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Current decision policy r1 · rify286 verify-28:6 Remote · deepseek-flash · 8 tps pool DEFERRED 1 Scope ✓ 2 Residency ✓ 3 Headroom ✓ 4 Floor ✓ 5 Fallback ✓ Decision order 1 Scope which role allows local, remote, or both policy 2 Residency is a model loaded, pinned, or on a TTL adapter 3 Headroom memory and concurrency left adapter 4 Floor predicted tps at or above 30 derived 5 Fallback remote, pin, or queue router Escapes · 3 of 6 · 50% Sc"
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/activity-1440.png",
+      "activeTab": "Activity",
+      "counts": {
+        "visible": 145,
+        "text": 96
+      },
+      "fontSizes": [
+        {
+          "value": "9px",
+          "count": 7,
+          "samples": [
+            "div.router-request-sub \"deepseek-flash · gate fallback · r1 · rify\"",
+            "div.router-request-sub \"qwen3-coder-30b · gate headroom · r1 · rif\"",
+            "div.router-request-sub \"deepseek-flash · gate residency · r1 · rif\""
+          ]
+        },
+        {
+          "value": "9.5px",
+          "count": 55,
+          "samples": [
+            "button.router-chip \"Last 24 h\"",
+            "button.router-chip \"All decisions\"",
+            "button.router-chip \"All gates\""
+          ]
+        },
+        {
+          "value": "10px",
+          "count": 3,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span.page-frame-footer-text \"snapshot 19:01 · policy r1\"",
+            "span.page-frame-footer-text \"read-only · five tabs\""
+          ]
+        },
+        {
+          "value": "10.5px",
+          "count": 6,
+          "samples": [
+            "div.router-kpi-sub \"last 24 h\"",
+            "div.router-kpi-sub \"3 of 6\"",
+            "div.router-kpi-sub \"3 of 6\""
+          ]
+        },
+        {
+          "value": "12px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "div.router-th.router-request \"Request\""
+          ]
+        },
+        {
+          "value": "12.5px",
+          "count": 5,
+          "samples": [
+            "div.router-request-title \"verify-28:6\"",
+            "div.router-request-title \"verify-28:5\"",
+            "div.router-request-title \"verify-28:4\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 11,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 6,
+          "samples": [
+            "div.router-kpi-value \"6\"",
+            "div.router-kpi-value \"50%\"",
+            "div.router-kpi-value \"50%\""
+          ]
+        }
+      ],
+      "lineHeights": [
+        {
+          "value": "12px",
+          "count": 62,
+          "samples": [
+            "button.router-chip \"Last 24 h\"",
+            "button.router-chip \"All decisions\"",
+            "button.router-chip \"All gates\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 3,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span.page-frame-footer-text \"snapshot 19:01 · policy r1\"",
+            "span.page-frame-footer-text \"read-only · five tabs\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 6,
+          "samples": [
+            "div.router-kpi-sub \"last 24 h\"",
+            "div.router-kpi-sub \"3 of 6\"",
+            "div.router-kpi-sub \"3 of 6\""
+          ]
+        },
+        {
+          "value": "16px",
+          "count": 7,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "div.router-th.router-request \"Request\"",
+            "div.router-request-title \"verify-28:6\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 11,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "22px",
+          "count": 6,
+          "samples": [
+            "div.router-kpi-value \"6\"",
+            "div.router-kpi-value \"50%\"",
+            "div.router-kpi-value \"50%\""
+          ]
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "400",
+          "count": 85,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "button.router-shell-action \"Refresh\"",
+            "button.router-chip \"Last 24 h\""
+          ]
+        },
+        {
+          "value": "500",
+          "count": 11,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "letterSpacings": [
+        {
+          "value": "0px|0em",
+          "count": 86,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "0.38pxpx|0.04em",
+          "count": 3,
+          "samples": [
+            "button.router-chip \"Last 24 h\"",
+            "button.router-chip \"All decisions\"",
+            "button.router-chip \"All gates\""
+          ]
+        },
+        {
+          "value": "0.54pxpx|0.06em",
+          "count": 2,
+          "samples": [
+            "span \"Joined record · 18:52 · verify-28:6\"",
+            "span \"open decision →\""
+          ]
+        },
+        {
+          "value": "0.57pxpx|0.06em",
+          "count": 5,
+          "samples": [
+            "span.router-record-label \"Queue\"",
+            "span.router-record-label \"Prefill\"",
+            "span.router-record-label \"Decode\""
+          ]
+        }
+      ],
+      "radii": [
+        {
+          "value": "4px",
+          "count": 4,
+          "samples": [
+            "button.router-chip \"Last 24 h\"",
+            "button.router-chip \"All decisions\"",
+            "button.router-chip \"All gates\""
+          ]
+        },
+        {
+          "value": "6px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "50%",
+          "count": 1,
+          "samples": [
+            "span.router-shell-dot"
+          ]
+        }
+      ],
+      "borderColors": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "count": 7,
+          "samples": [
+            "button.router-shell-tab \"Activity\" [2px solid]",
+            "button.router-chip \"Last 24 h\" [1px solid]",
+            "button.router-chip \"Last 24 h\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(223, 223, 221)",
+          "count": 16,
+          "samples": [
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(234, 234, 234)",
+          "count": 17,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
+            "button.router-chip \"All decisions\" [1px solid]",
+            "button.router-chip \"All decisions\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(240, 240, 240)",
+          "count": 5,
+          "samples": [
+            "div.router-activity-row \"18:52verify-28:6deepseek-flash · gate fall\" [1px solid]",
+            "div.router-activity-row \"18:51verify-28:5qwen3-coder-30b · gate hea\" [1px solid]",
+            "div.router-activity-row \"18:50verify-28:4deepseek-flash · gate resi\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgba(0, 0, 0, 0)",
+          "count": 9,
+          "samples": [
+            "button.router-shell-tab \"Overview\" [2px solid]",
+            "button.router-shell-tab \"Models\" [2px solid]",
+            "button.router-shell-tab \"Routing\" [2px solid]"
+          ]
+        }
+      ],
+      "borderStyles": [
+        {
+          "value": "solid",
+          "count": 54,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\"",
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\""
+          ]
+        }
+      ],
+      "probes": {
+        "scopeChip": null,
+        "scopeValue": null,
+        "tabLabel": {
+          "selector": ".router-shell-tab[data-active=\"true\"]",
+          "tag": "button.router-shell-tab",
+          "text": "Activity",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 32,
+          "width": 46.7,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 47,
+          "clientWidth": 47,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabels": [
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Overview",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Models",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Routing",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Activity",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Engine",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          }
+        ],
+        "gear": {
+          "selector": ".router-shell-gear",
+          "tag": "button.router-shell-action.router-shell-gear",
+          "text": "⚙",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 32,
+          "width": 28,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 26,
+          "clientWidth": 26,
+          "color": "rgb(85, 85, 85)"
+        },
+        "gateSource": null,
+        "emptyTitle": null,
+        "emptyCopy": null,
+        "closeGlyph": null,
+        "futureChip": null,
+        "settingsPanel": null
+      },
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Last 24 h All decisions All gates 6 rows csv Requests 6 last 24 h Ran locally 50% 3 of 6 Remote 50% 3 of 6 Tokens 91k context reported P50 decode — not captured Evictions — not captured Time Request Model Gate Policy Outcome Decision 18:52 verify-28:6 deepseek-flash · gate fallback · r1 · rify286 deepseek-flash fallback r1 deferred rify286 18:51 verify-28:5 qwen3-coder-30b · gate headroom · r1 · rify285 qwen3-coder-30b headroom r1 applied"
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/engine-1440.png",
+      "activeTab": "Engine",
+      "counts": {
+        "visible": 56,
+        "text": 30
+      },
+      "fontSizes": [
+        {
+          "value": "9px",
+          "count": 1,
+          "samples": [
+            "p.router-note \"oMLX 0.8.3 · admin API · local backend · f\""
+          ]
+        },
+        {
+          "value": "9.5px",
+          "count": 2,
+          "samples": [
+            "span.router-engine-model-state \"loaded\"",
+            "span.router-engine-model-state \"default · loaded\""
+          ]
+        },
+        {
+          "value": "10px",
+          "count": 7,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span.router-segment-chip \"oMLX · current\"",
+            "span.router-segment-chip \"mtplx · later\""
+          ]
+        },
+        {
+          "value": "12px",
+          "count": 9,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "span.router-card-meta \"CURRENT · oMLX 0.8.3\"",
+            "div.router-engine-status \"admin API 200 · 2 of 2 models · last test \""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 7,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 3,
+          "samples": [
+            "span.router-card-label \"Adapter\"",
+            "span.router-card-label \"Connection\"",
+            "span.router-card-label \"Models\""
+          ]
+        }
+      ],
+      "lineHeights": [
+        {
+          "value": "12px",
+          "count": 3,
+          "samples": [
+            "p.router-note \"oMLX 0.8.3 · admin API · local backend · f\"",
+            "span.router-engine-model-state \"loaded\"",
+            "span.router-engine-model-state \"default · loaded\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 7,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span.router-segment-chip \"oMLX · current\"",
+            "span.router-segment-chip \"mtplx · later\""
+          ]
+        },
+        {
+          "value": "16px",
+          "count": 9,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "span.router-card-meta \"CURRENT · oMLX 0.8.3\"",
+            "div.router-engine-status \"admin API 200 · 2 of 2 models · last test \""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 7,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "24px",
+          "count": 3,
+          "samples": [
+            "span.router-card-label \"Adapter\"",
+            "span.router-card-label \"Connection\"",
+            "span.router-card-label \"Models\""
+          ]
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "400",
+          "count": 21,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "button.router-shell-action \"Refresh\"",
+            "span.router-card-meta \"CURRENT · oMLX 0.8.3\""
+          ]
+        },
+        {
+          "value": "500",
+          "count": 9,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "letterSpacings": [
+        {
+          "value": "0px|0em",
+          "count": 30,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "radii": [
+        {
+          "value": "6px",
+          "count": 9,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\"",
+            "span.router-segment-chip \"oMLX · current\""
+          ]
+        },
+        {
+          "value": "8px",
+          "count": 3,
+          "samples": [
+            "div.router-card \"AdapterCURRENT · oMLX 0.8.3oMLX · currentm\"",
+            "div.router-card \"Connectionbearer auth · configAdmin endpoi\"",
+            "div.router-card \"Models2 residentInkling-2-Mini-Uncensored-\""
+          ]
+        },
+        {
+          "value": "50%",
+          "count": 1,
+          "samples": [
+            "span.router-shell-dot"
+          ]
+        }
+      ],
+      "borderColors": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "count": 9,
+          "samples": [
+            "button.router-shell-tab \"Engine\" [2px solid]",
+            "span.router-segment-chip \"oMLX · current\" [1px solid]",
+            "span.router-segment-chip \"oMLX · current\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(223, 223, 221)",
+          "count": 28,
+          "samples": [
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(234, 234, 234)",
+          "count": 14,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
+            "span.router-segment-chip \"mtplx · later\" [1px dashed]",
+            "span.router-segment-chip \"mtplx · later\" [1px dashed]"
+          ]
+        },
+        {
+          "value": "rgb(240, 240, 240)",
+          "count": 2,
+          "samples": [
+            "div.router-engine-model \"Inkling-2-Mini-Uncensored-oQ8-mtploaded\" [1px solid]",
+            "div.router-engine-model \"Qwen3.8-27B-oQ4e-mtpdefault · loaded\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgba(0, 0, 0, 0)",
+          "count": 4,
+          "samples": [
+            "button.router-shell-tab \"Overview\" [2px solid]",
+            "button.router-shell-tab \"Models\" [2px solid]",
+            "button.router-shell-tab \"Routing\" [2px solid]"
+          ]
+        }
+      ],
+      "borderStyles": [
+        {
+          "value": "dashed",
+          "count": 8,
+          "samples": [
+            "span.router-segment-chip \"mtplx · later\"",
+            "span.router-segment-chip \"mtplx · later\"",
+            "span.router-segment-chip \"mtplx · later\""
+          ]
+        },
+        {
+          "value": "solid",
+          "count": 49,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\"",
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\""
+          ]
+        }
+      ],
+      "probes": {
+        "scopeChip": null,
+        "scopeValue": null,
+        "tabLabel": {
+          "selector": ".router-shell-tab[data-active=\"true\"]",
+          "tag": "button.router-shell-tab",
+          "text": "Engine",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 32,
+          "width": 42,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 42,
+          "clientWidth": 42,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabels": [
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Overview",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Models",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Routing",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Activity",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Engine",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          }
+        ],
+        "gear": {
+          "selector": ".router-shell-gear",
+          "tag": "button.router-shell-action.router-shell-gear",
+          "text": "⚙",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 32,
+          "width": 28,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 26,
+          "clientWidth": 26,
+          "color": "rgb(85, 85, 85)"
+        },
+        "gateSource": null,
+        "emptyTitle": null,
+        "emptyCopy": null,
+        "closeGlyph": null,
+        "futureChip": {
+          "selector": ".router-segment-chip[data-future=\"true\"]",
+          "tag": "span.router-segment-chip",
+          "text": "mtplx · later",
+          "fontSize": "10px",
+          "lineHeight": "13px",
+          "fontWeight": "400",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(234, 234, 234)",
+          "borderStyle": "dashed",
+          "height": 27,
+          "width": 348.7,
+          "scrollHeight": 25,
+          "clientHeight": 25,
+          "scrollWidth": 347,
+          "clientWidth": 347,
+          "color": "rgb(170, 170, 170)"
+        },
+        "settingsPanel": null
+      },
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 19:01 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 19:01 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapshot 19:01 · local backend oMLX 0.8.3 read-on"
+    }
+  },
+  "mobile": {
+    "Overview": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/overview-390.png",
+      "activeTab": "Overview",
+      "counts": {
+        "visible": 93,
+        "text": 52
+      },
+      "fontSizes": [
+        {
+          "value": "9px",
+          "count": 4,
+          "samples": [
+            "span \"▾\"",
+            "span \"▾\"",
+            "span \"▾\""
+          ]
+        },
+        {
+          "value": "10px",
+          "count": 7,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "div \"LIVE\"",
+            "span \"above 30 tps requests stay local — anythin\""
+          ]
+        },
+        {
+          "value": "10.5px",
+          "count": 1,
+          "samples": [
+            "span \"0 of 8 local slots used · 3 open at this c\""
+          ]
+        },
+        {
+          "value": "12px",
+          "count": 22,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\"",
+            "ui-select-label \"Subagent scope\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 9,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 1,
+          "samples": [
+            "p \"Subagents start on the local pool and esca\""
+          ]
+        },
+        {
+          "value": "19px",
+          "count": 8,
+          "samples": [
+            "span \"Subagents can use\"",
+            "span \".\"",
+            "span \"Main agents can use\""
+          ]
+        }
+      ],
+      "lineHeights": [
+        {
+          "value": "9px",
+          "count": 4,
+          "samples": [
+            "span \"▾\"",
+            "span \"▾\"",
+            "span \"▾\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 3,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span.page-frame-footer-text \"router policy\"",
+            "span.page-frame-footer-text \"read-only · five tabs\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 1,
+          "samples": [
+            "span \"0 of 8 local slots used · 3 open at this c\""
+          ]
+        },
+        {
+          "value": "15px",
+          "count": 4,
+          "samples": [
+            "div \"LIVE\"",
+            "span \"above 30 tps requests stay local — anythin\"",
+            "span \"30 TPS FLOOR\""
+          ]
+        },
+        {
+          "value": "16px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action \"Refresh\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 29,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\"",
+            "p \"Subagents start on the local pool and esca\""
+          ]
+        },
+        {
+          "value": "24px",
+          "count": 8,
+          "samples": [
+            "span \"Subagents can use\"",
+            "span \".\"",
+            "span \"Main agents can use\""
+          ]
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "400",
+          "count": 43,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "button.router-shell-action \"Refresh\"",
+            "div \"LIVE\""
+          ]
+        },
+        {
+          "value": "500",
+          "count": 9,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "letterSpacings": [
+        {
+          "value": "-0.228pxpx|-0.012em",
+          "count": 8,
+          "samples": [
+            "span \"Subagents can use\"",
+            "span \".\"",
+            "span \"Main agents can use\""
+          ]
+        },
+        {
+          "value": "-0.228pxpx|-0.019em",
+          "count": 3,
+          "samples": [
+            "ui-select-label \"Subagent scope\"",
+            "ui-select-label \"Main scope\"",
+            "ui-select-label \"Main model\""
+          ]
+        },
+        {
+          "value": "0px|0em",
+          "count": 39,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "0.52pxpx|0.04em",
+          "count": 1,
+          "samples": [
+            "button.router-chip \"30 tps▾\""
+          ]
+        },
+        {
+          "value": "0.52pxpx|0.0578em",
+          "count": 1,
+          "samples": [
+            "span \"▾\""
+          ]
+        }
+      ],
+      "radii": [
+        {
+          "value": "4px",
+          "count": 4,
+          "samples": [
+            "span.router-scope-chip \"Subagent scopeLocal and remote models▾Loca\"",
+            "span.router-scope-chip \"Main scopeRemote models only▾Local and rem\"",
+            "button.router-chip \"30 tps▾\""
+          ]
+        },
+        {
+          "value": "6px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "50%",
+          "count": 2,
+          "samples": [
+            "span.router-shell-dot",
+            "div"
+          ]
+        }
+      ],
+      "borderColors": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "count": 1,
+          "samples": [
+            "button.router-shell-tab \"Overview\" [2px solid]"
+          ]
+        },
+        {
+          "value": "rgb(180, 35, 24)",
+          "count": 4,
+          "samples": [
+            "span.router-scope-chip \"Main modelno model selected▾DeepSeek-V4.1-\" [1px solid]",
+            "span.router-scope-chip \"Main modelno model selected▾DeepSeek-V4.1-\" [1px solid]",
+            "span.router-scope-chip \"Main modelno model selected▾DeepSeek-V4.1-\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(223, 223, 221)",
+          "count": 20,
+          "samples": [
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(234, 234, 234)",
+          "count": 4,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
+            "div [1px solid]",
+            "div [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(240, 240, 240)",
+          "count": 5,
+          "samples": [
+            "div \"18:52verify-28:6remote · deepseek-flash · \" [1px solid]",
+            "div \"18:51verify-28:5local · qwen3-coder-30b · \" [1px solid]",
+            "div \"18:50verify-28:4remote · deepseek-flash · \" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgba(0, 0, 0, 0)",
+          "count": 4,
+          "samples": [
+            "button.router-shell-tab \"Models\" [2px solid]",
+            "button.router-shell-tab \"Routing\" [2px solid]",
+            "button.router-shell-tab \"Activity\" [2px solid]"
+          ]
+        }
+      ],
+      "borderStyles": [
+        {
+          "value": "solid",
+          "count": 38,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\"",
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\""
+          ]
+        }
+      ],
+      "probes": {
+        "scopeChip": {
+          "selector": ".router-scope-chip",
+          "tag": "span.router-scope-chip",
+          "text": "Subagent scopeLocal and remote models▾Loca",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "400",
+          "letterSpacing": "-0.228px",
+          "borderRadius": "4px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 26,
+          "width": 206.4,
+          "scrollHeight": 24,
+          "clientHeight": 24,
+          "scrollWidth": 204,
+          "clientWidth": 204,
+          "color": "rgb(17, 17, 17)"
+        },
+        "scopeValue": {
+          "selector": ".router-scope-chip ui-select-value",
+          "tag": "ui-select-value",
+          "text": "Local and remote models",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "400",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 18,
+          "width": 180,
+          "scrollHeight": 18,
+          "clientHeight": 18,
+          "scrollWidth": 180,
+          "clientWidth": 180,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabel": {
+          "selector": ".router-shell-tab[data-active=\"true\"]",
+          "tag": "button.router-shell-tab",
+          "text": "Overview",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 32,
+          "width": 57.8,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 58,
+          "clientWidth": 58,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabels": [
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Overview",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Models",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Routing",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Activity",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Engine",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          }
+        ],
+        "gear": {
+          "selector": ".router-shell-gear",
+          "tag": "button.router-shell-action.router-shell-gear",
+          "text": "⚙",
+          "fontSize": "12px",
+          "lineHeight": "20px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 32,
+          "width": 28,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 26,
+          "clientWidth": 26,
+          "color": "rgb(85, 85, 85)"
+        },
+        "gateSource": null,
+        "emptyTitle": null,
+        "emptyCopy": null,
+        "closeGlyph": null,
+        "futureChip": null,
+        "settingsPanel": null
+      },
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ LIVE Subagents can use Subagent scope local and remote models ▾ . Main agents can use Main scope remote models only ▾ . The minimum local speed is 30 tps ▾ before falling back to remote. Main model is Main model no model selected ▾ . Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote. 0 100 tps above 30 tps requests stay local — anything slower escalate"
+    },
+    "Models": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/models-390.png",
+      "activeTab": "Models",
+      "counts": {
+        "visible": 111,
+        "text": 63
+      },
+      "fontSizes": [
+        {
+          "value": "9px",
+          "count": 2,
+          "samples": [
+            "div.router-detail-sub \"selected · default\"",
+            "p.router-note \"Context and resident size come from the oM\""
+          ]
+        },
+        {
+          "value": "9.5px",
+          "count": 4,
+          "samples": [
+            "div.router-mobile-sub \"subagent · pinned · text + image · tps — ·\"",
+            "div.router-mobile-sub \"default · subagent · text + image · tps — \"",
+            "div.router-mobile-sub \"advisory · remote · no local metrics\""
+          ]
+        },
+        {
+          "value": "10px",
+          "count": 11,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span \"PRESSURE OK\"",
+            "span \"HEADROOM 85%\""
+          ]
+        },
+        {
+          "value": "10.5px",
+          "count": 4,
+          "samples": [
+            "div.router-kpi-sub \"2 remote\"",
+            "div.router-kpi-sub \"GB · guard —\"",
+            "div.router-kpi-sub \"at 30 tps\""
+          ]
+        },
+        {
+          "value": "12px",
+          "count": 23,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\"",
+            "div.router-th \"Model\""
+          ]
+        },
+        {
+          "value": "12.5px",
+          "count": 4,
+          "samples": [
+            "div.router-model-name \"Inkling-2-Mini-Uncensored-oQ8-mtp\"",
+            "div.router-model-name \"Qwen3.8-27B-oQ4e-mtp\"",
+            "div.router-model-name \"deepseek-flash\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 10,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "17px",
+          "count": 1,
+          "samples": [
+            "div.router-detail-title \"Qwen3.8-27B-oQ4e-mtp\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 4,
+          "samples": [
+            "div.router-kpi-value \"2 of 4\"",
+            "div.router-kpi-value \"34.5 / 225.2\"",
+            "div.router-kpi-value \"0 of —\""
+          ]
+        }
+      ],
+      "lineHeights": [
+        {
+          "value": "12px",
+          "count": 6,
+          "samples": [
+            "div.router-mobile-sub \"subagent · pinned · text + image · tps — ·\"",
+            "div.router-mobile-sub \"default · subagent · text + image · tps — \"",
+            "div.router-mobile-sub \"advisory · remote · no local metrics\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 11,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span \"PRESSURE OK\"",
+            "span \"HEADROOM 85%\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 4,
+          "samples": [
+            "div.router-kpi-sub \"2 remote\"",
+            "div.router-kpi-sub \"GB · guard —\"",
+            "div.router-kpi-sub \"at 30 tps\""
+          ]
+        },
+        {
+          "value": "16px",
+          "count": 26,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "div.router-th \"Model\"",
+            "div.router-model-name \"Inkling-2-Mini-Uncensored-oQ8-mtp\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 10,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "22px",
+          "count": 5,
+          "samples": [
+            "div.router-kpi-value \"2 of 4\"",
+            "div.router-kpi-value \"34.5 / 225.2\"",
+            "div.router-kpi-value \"0 of —\""
+          ]
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "400",
+          "count": 52,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "button.router-shell-action \"Refresh\"",
+            "div.router-kpi-label \"Pool\""
+          ]
+        },
+        {
+          "value": "500",
+          "count": 11,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "letterSpacings": [
+        {
+          "value": "0px|0em",
+          "count": 63,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "radii": [
+        {
+          "value": "6px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "50%",
+          "count": 1,
+          "samples": [
+            "span.router-shell-dot"
+          ]
+        }
+      ],
+      "borderColors": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "count": 3,
+          "samples": [
+            "button.router-shell-tab \"Models\" [2px solid]",
+            "div.router-thead \"ModelStateRoleTpsKvTtftContext\" [1px solid]",
+            "div.router-row \"Qwen3.8-27B-oQ4e-mtpdefault · subagent · t\" [2px solid]"
+          ]
+        },
+        {
+          "value": "rgb(223, 223, 221)",
+          "count": 12,
+          "samples": [
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(234, 234, 234)",
+          "count": 5,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
+            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.2GB · g\" [1px solid]",
+            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.2GB · g\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(240, 240, 240)",
+          "count": 14,
+          "samples": [
+            "div.router-row \"Inkling-2-Mini-Uncensored-oQ8-mtpsubagent \" [1px solid]",
+            "div.router-row \"Qwen3.8-27B-oQ4e-mtpdefault · subagent · t\" [1px solid]",
+            "div.router-row \"deepseek-flashadvisory · remoteadvisory · \" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgba(0, 0, 0, 0)",
+          "count": 8,
+          "samples": [
+            "button.router-shell-tab \"Overview\" [2px solid]",
+            "button.router-shell-tab \"Routing\" [2px solid]",
+            "button.router-shell-tab \"Activity\" [2px solid]"
+          ]
+        }
+      ],
+      "borderStyles": [
+        {
+          "value": "solid",
+          "count": 42,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\"",
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\""
+          ]
+        }
+      ],
+      "probes": {
+        "scopeChip": null,
+        "scopeValue": null,
+        "tabLabel": {
+          "selector": ".router-shell-tab[data-active=\"true\"]",
+          "tag": "button.router-shell-tab",
+          "text": "Models",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 32,
+          "width": 45,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 45,
+          "clientWidth": 45,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabels": [
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Overview",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Models",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Routing",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Activity",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Engine",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          }
+        ],
+        "gear": {
+          "selector": ".router-shell-gear",
+          "tag": "button.router-shell-action.router-shell-gear",
+          "text": "⚙",
+          "fontSize": "12px",
+          "lineHeight": "20px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 32,
+          "width": 28,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 26,
+          "clientWidth": 26,
+          "color": "rgb(85, 85, 85)"
+        },
+        "gateSource": null,
+        "emptyTitle": null,
+        "emptyCopy": null,
+        "closeGlyph": null,
+        "futureChip": null,
+        "settingsPanel": null
+      },
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Pool 2 of 4 2 remote Memory 34.5 / 225.2 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image · tps — · KV — · 1M pinned Qwen3.8-27B-oQ4e-mtp default · subagent · text + image · tps — · KV — · 262k pinned deepseek-flash advisory · remote · no local metrics remote deepseek-v4-pro advisory · remote ·"
+    },
+    "Routing": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/routing-390.png",
+      "activeTab": "Routing",
+      "counts": {
+        "visible": 147,
+        "text": 88
+      },
+      "fontSizes": [
+        {
+          "value": "9px",
+          "count": 16,
+          "samples": [
+            "span.router-step-check \"✓\"",
+            "span.router-step-check \"✓\"",
+            "span.router-step-check \"✓\""
+          ]
+        },
+        {
+          "value": "9.5px",
+          "count": 6,
+          "samples": [
+            "span.router-deferred \"DEFERRED\"",
+            "div.router-gate-meaning \"which role allows local, remote, or both\"",
+            "div.router-gate-meaning \"is a model loaded, pinned, or on a TTL\""
+          ]
+        },
+        {
+          "value": "10px",
+          "count": 24,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span \"1 Scope\"",
+            "span \"2 Residency\""
+          ]
+        },
+        {
+          "value": "12px",
+          "count": 27,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\"",
+            "span.router-card-meta \"policy r1 · rify286\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 5,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 1,
+          "samples": [
+            "div.router-decision-title \"verify-28:6\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 8,
+          "samples": [
+            "span.router-card-label \"Current decision\"",
+            "div.router-gates-head \"Decision order\"",
+            "div.router-gates-head \"Escapes · 3 of 6 · 50%\""
+          ]
+        },
+        {
+          "value": "22px",
+          "count": 1,
+          "samples": [
+            "span.router-ceiling-value \"0\""
+          ]
+        }
+      ],
+      "lineHeights": [
+        {
+          "value": "12px",
+          "count": 12,
+          "samples": [
+            "span.router-deferred \"DEFERRED\"",
+            "div.router-gate-index \"1\"",
+            "div.router-gate-meaning \"which role allows local, remote, or both\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 29,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span \"1 Scope\"",
+            "span.router-step-check \"✓\""
+          ]
+        },
+        {
+          "value": "16px",
+          "count": 31,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "span.router-card-meta \"policy r1 · rify286\"",
+            "div.router-decision-sub \"Remote · deepseek-flash · 8 tps pool\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 5,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "22px",
+          "count": 1,
+          "samples": [
+            "div.router-decision-title \"verify-28:6\""
+          ]
+        },
+        {
+          "value": "24px",
+          "count": 8,
+          "samples": [
+            "span.router-card-label \"Current decision\"",
+            "div.router-gates-head \"Decision order\"",
+            "div.router-gates-head \"Escapes · 3 of 6 · 50%\""
+          ]
+        },
+        {
+          "value": "25px",
+          "count": 1,
+          "samples": [
+            "span.router-ceiling-value \"0\""
+          ]
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "400",
+          "count": 66,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "button.router-shell-action \"Refresh\"",
+            "span.router-card-meta \"policy r1 · rify286\""
+          ]
+        },
+        {
+          "value": "500",
+          "count": 22,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "letterSpacings": [
+        {
+          "value": "0px|0em",
+          "count": 87,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "0.38pxpx|0.04em",
+          "count": 1,
+          "samples": [
+            "span.router-deferred \"DEFERRED\""
+          ]
+        }
+      ],
+      "radii": [
+        {
+          "value": "6px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "8px",
+          "count": 4,
+          "samples": [
+            "div.router-card \"Current decisionpolicy r1 · rify286verify-\"",
+            "div.router-card \"CeilingQwen3.8-27B-oQ4e-mtp · 3 slotsConte\"",
+            "div.router-card \"Contract limitsadapter snapshotConcurrent8\""
+          ]
+        },
+        {
+          "value": "50%",
+          "count": 1,
+          "samples": [
+            "span.router-shell-dot"
+          ]
+        }
+      ],
+      "borderColors": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "count": 2,
+          "samples": [
+            "button.router-shell-tab \"Routing\" [2px solid]",
+            "div.router-gate \"5Fallbackremote, pin, or queuerouter\" [2px solid]"
+          ]
+        },
+        {
+          "value": "rgb(223, 223, 221)",
+          "count": 24,
+          "samples": [
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(234, 234, 234)",
+          "count": 7,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
+            "span.router-deferred \"DEFERRED\" [1px solid]",
+            "span.router-deferred \"DEFERRED\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(240, 240, 240)",
+          "count": 5,
+          "samples": [
+            "div.router-gate \"1Scopewhich role allows local, remote, or \" [1px solid]",
+            "div.router-gate \"2Residencyis a model loaded, pinned, or on\" [1px solid]",
+            "div.router-gate \"3Headroommemory and concurrency leftadapte\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgba(0, 0, 0, 0)",
+          "count": 8,
+          "samples": [
+            "button.router-shell-tab \"Overview\" [2px solid]",
+            "button.router-shell-tab \"Models\" [2px solid]",
+            "button.router-shell-tab \"Activity\" [2px solid]"
+          ]
+        }
+      ],
+      "borderStyles": [
+        {
+          "value": "solid",
+          "count": 46,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\"",
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\""
+          ]
+        }
+      ],
+      "probes": {
+        "scopeChip": null,
+        "scopeValue": null,
+        "tabLabel": {
+          "selector": ".router-shell-tab[data-active=\"true\"]",
+          "tag": "button.router-shell-tab",
+          "text": "Routing",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 32,
+          "width": 47.7,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 48,
+          "clientWidth": 48,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabels": [
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Overview",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Models",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Routing",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Activity",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Engine",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          }
+        ],
+        "gear": {
+          "selector": ".router-shell-gear",
+          "tag": "button.router-shell-action.router-shell-gear",
+          "text": "⚙",
+          "fontSize": "12px",
+          "lineHeight": "20px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 32,
+          "width": 28,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 26,
+          "clientWidth": 26,
+          "color": "rgb(85, 85, 85)"
+        },
+        "gateSource": {
+          "selector": ".router-gate-source",
+          "tag": "div.router-gate-source",
+          "text": "policy",
+          "fontSize": "9px",
+          "lineHeight": "16px",
+          "fontWeight": "400",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(102, 102, 102)",
+          "borderStyle": "none",
+          "height": 16,
+          "width": 52,
+          "scrollHeight": 16,
+          "clientHeight": 16,
+          "scrollWidth": 52,
+          "clientWidth": 52,
+          "color": "rgb(102, 102, 102)"
+        },
+        "emptyTitle": null,
+        "emptyCopy": null,
+        "closeGlyph": null,
+        "futureChip": null,
+        "settingsPanel": null
+      },
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Current decision policy r1 · rify286 verify-28:6 Remote · deepseek-flash · 8 tps pool DEFERRED 1 Scope ✓ 2 Residency ✓ 3 Headroom ✓ 4 Floor ✓ 5 Fallback ✓ Decision order 1 Scope which role allows local, remote, or both policy 2 Residency is a model loaded, pinned, or on a TTL adapter 3 Headroom memory and concurrency left adapter 4 Floor predicted tps at or above 30 derived 5 Fallback remote, pin, or queue router Escapes · 3 of 6 · 50% Sc"
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/activity-390.png",
+      "activeTab": "Activity",
+      "counts": {
+        "visible": 117,
+        "text": 69
+      },
+      "fontSizes": [
+        {
+          "value": "9px",
+          "count": 7,
+          "samples": [
+            "div.router-request-sub \"deepseek-flash · gate fallback · r1 · rify\"",
+            "div.router-request-sub \"qwen3-coder-30b · gate headroom · r1 · rif\"",
+            "div.router-request-sub \"deepseek-flash · gate residency · r1 · rif\""
+          ]
+        },
+        {
+          "value": "9.5px",
+          "count": 29,
+          "samples": [
+            "button.router-chip \"Last 24 h\"",
+            "button.router-chip \"All decisions\"",
+            "button.router-chip \"All gates\""
+          ]
+        },
+        {
+          "value": "10px",
+          "count": 3,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span.page-frame-footer-text \"snapshot 19:01 · policy r1\"",
+            "span.page-frame-footer-text \"read-only · five tabs\""
+          ]
+        },
+        {
+          "value": "10.5px",
+          "count": 6,
+          "samples": [
+            "div.router-kpi-sub \"last 24 h\"",
+            "div.router-kpi-sub \"3 of 6\"",
+            "div.router-kpi-sub \"3 of 6\""
+          ]
+        },
+        {
+          "value": "12px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "12.5px",
+          "count": 5,
+          "samples": [
+            "div.router-request-title \"verify-28:6\"",
+            "div.router-request-title \"verify-28:5\"",
+            "div.router-request-title \"verify-28:4\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 11,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 6,
+          "samples": [
+            "div.router-kpi-value \"6\"",
+            "div.router-kpi-value \"50%\"",
+            "div.router-kpi-value \"50%\""
+          ]
+        }
+      ],
+      "lineHeights": [
+        {
+          "value": "12px",
+          "count": 36,
+          "samples": [
+            "button.router-chip \"Last 24 h\"",
+            "button.router-chip \"All decisions\"",
+            "button.router-chip \"All gates\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 3,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span.page-frame-footer-text \"snapshot 19:01 · policy r1\"",
+            "span.page-frame-footer-text \"read-only · five tabs\""
+          ]
+        },
+        {
+          "value": "14px",
+          "count": 6,
+          "samples": [
+            "div.router-kpi-sub \"last 24 h\"",
+            "div.router-kpi-sub \"3 of 6\"",
+            "div.router-kpi-sub \"3 of 6\""
+          ]
+        },
+        {
+          "value": "16px",
+          "count": 6,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "div.router-request-title \"verify-28:6\"",
+            "div.router-request-title \"verify-28:5\""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 11,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "22px",
+          "count": 6,
+          "samples": [
+            "div.router-kpi-value \"6\"",
+            "div.router-kpi-value \"50%\"",
+            "div.router-kpi-value \"50%\""
+          ]
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "400",
+          "count": 58,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "button.router-shell-action \"Refresh\"",
+            "button.router-chip \"Last 24 h\""
+          ]
+        },
+        {
+          "value": "500",
+          "count": 11,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "letterSpacings": [
+        {
+          "value": "0px|0em",
+          "count": 59,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "0.38pxpx|0.04em",
+          "count": 3,
+          "samples": [
+            "button.router-chip \"Last 24 h\"",
+            "button.router-chip \"All decisions\"",
+            "button.router-chip \"All gates\""
+          ]
+        },
+        {
+          "value": "0.54pxpx|0.06em",
+          "count": 2,
+          "samples": [
+            "span \"Joined record · 18:52 · verify-28:6\"",
+            "span \"open decision →\""
+          ]
+        },
+        {
+          "value": "0.57pxpx|0.06em",
+          "count": 5,
+          "samples": [
+            "span.router-record-label \"Queue\"",
+            "span.router-record-label \"Prefill\"",
+            "span.router-record-label \"Decode\""
+          ]
+        }
+      ],
+      "radii": [
+        {
+          "value": "4px",
+          "count": 4,
+          "samples": [
+            "button.router-chip \"Last 24 h\"",
+            "button.router-chip \"All decisions\"",
+            "button.router-chip \"All gates\""
+          ]
+        },
+        {
+          "value": "6px",
+          "count": 2,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "50%",
+          "count": 1,
+          "samples": [
+            "span.router-shell-dot"
+          ]
+        }
+      ],
+      "borderColors": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "count": 6,
+          "samples": [
+            "button.router-shell-tab \"Activity\" [2px solid]",
+            "button.router-chip \"Last 24 h\" [1px solid]",
+            "button.router-chip \"Last 24 h\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(223, 223, 221)",
+          "count": 16,
+          "samples": [
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(234, 234, 234)",
+          "count": 17,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
+            "button.router-chip \"All decisions\" [1px solid]",
+            "button.router-chip \"All decisions\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(240, 240, 240)",
+          "count": 5,
+          "samples": [
+            "div.router-activity-row \"18:52verify-28:6deepseek-flash · gate fall\" [1px solid]",
+            "div.router-activity-row \"18:51verify-28:5qwen3-coder-30b · gate hea\" [1px solid]",
+            "div.router-activity-row \"18:50verify-28:4deepseek-flash · gate resi\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgba(0, 0, 0, 0)",
+          "count": 8,
+          "samples": [
+            "button.router-shell-tab \"Overview\" [2px solid]",
+            "button.router-shell-tab \"Models\" [2px solid]",
+            "button.router-shell-tab \"Routing\" [2px solid]"
+          ]
+        }
+      ],
+      "borderStyles": [
+        {
+          "value": "solid",
+          "count": 52,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\"",
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\""
+          ]
+        }
+      ],
+      "probes": {
+        "scopeChip": null,
+        "scopeValue": null,
+        "tabLabel": {
+          "selector": ".router-shell-tab[data-active=\"true\"]",
+          "tag": "button.router-shell-tab",
+          "text": "Activity",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 32,
+          "width": 46.7,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 47,
+          "clientWidth": 47,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabels": [
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Overview",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Models",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Routing",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Activity",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Engine",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          }
+        ],
+        "gear": {
+          "selector": ".router-shell-gear",
+          "tag": "button.router-shell-action.router-shell-gear",
+          "text": "⚙",
+          "fontSize": "12px",
+          "lineHeight": "20px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 32,
+          "width": 28,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 26,
+          "clientWidth": 26,
+          "color": "rgb(85, 85, 85)"
+        },
+        "gateSource": null,
+        "emptyTitle": null,
+        "emptyCopy": null,
+        "closeGlyph": null,
+        "futureChip": null,
+        "settingsPanel": null
+      },
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Last 24 h All decisions All gates 6 rows csv Requests 6 last 24 h Ran locally 50% 3 of 6 Remote 50% 3 of 6 Tokens 91k context reported P50 decode — not captured Evictions — not captured 18:52 verify-28:6 deepseek-flash · gate fallback · r1 · rify286 deferred 18:51 verify-28:5 qwen3-coder-30b · gate headroom · r1 · rify285 applied 18:50 verify-28:4 deepseek-flash · gate residency · r1 · rify284 deferred 18:49 verify-28:3 qwen3-coder-30b · "
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/engine-390.png",
+      "activeTab": "Engine",
+      "counts": {
+        "visible": 56,
+        "text": 30
+      },
+      "fontSizes": [
+        {
+          "value": "9px",
+          "count": 1,
+          "samples": [
+            "p.router-note \"oMLX 0.8.3 · admin API · local backend · f\""
+          ]
+        },
+        {
+          "value": "9.5px",
+          "count": 2,
+          "samples": [
+            "span.router-engine-model-state \"loaded\"",
+            "span.router-engine-model-state \"default · loaded\""
+          ]
+        },
+        {
+          "value": "10px",
+          "count": 7,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span.router-segment-chip \"oMLX · current\"",
+            "span.router-segment-chip \"mtplx · later\""
+          ]
+        },
+        {
+          "value": "12px",
+          "count": 10,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\"",
+            "span.router-card-meta \"CURRENT · oMLX 0.8.3\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 7,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 3,
+          "samples": [
+            "span.router-card-label \"Adapter\"",
+            "span.router-card-label \"Connection\"",
+            "span.router-card-label \"Models\""
+          ]
+        }
+      ],
+      "lineHeights": [
+        {
+          "value": "12px",
+          "count": 3,
+          "samples": [
+            "p.router-note \"oMLX 0.8.3 · admin API · local backend · f\"",
+            "span.router-engine-model-state \"loaded\"",
+            "span.router-engine-model-state \"default · loaded\""
+          ]
+        },
+        {
+          "value": "13px",
+          "count": 7,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "span.router-segment-chip \"oMLX · current\"",
+            "span.router-segment-chip \"mtplx · later\""
+          ]
+        },
+        {
+          "value": "16px",
+          "count": 9,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "span.router-card-meta \"CURRENT · oMLX 0.8.3\"",
+            "div.router-engine-status \"admin API 200 · 2 of 2 models · last test \""
+          ]
+        },
+        {
+          "value": "18px",
+          "count": 7,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        },
+        {
+          "value": "20px",
+          "count": 1,
+          "samples": [
+            "button.router-shell-action.router-shell-gear \"⚙\""
+          ]
+        },
+        {
+          "value": "24px",
+          "count": 3,
+          "samples": [
+            "span.router-card-label \"Adapter\"",
+            "span.router-card-label \"Connection\"",
+            "span.router-card-label \"Models\""
+          ]
+        }
+      ],
+      "fontWeights": [
+        {
+          "value": "400",
+          "count": 21,
+          "samples": [
+            "span.router-shell-status \"healthy\"",
+            "button.router-shell-action \"Refresh\"",
+            "span.router-card-meta \"CURRENT · oMLX 0.8.3\""
+          ]
+        },
+        {
+          "value": "500",
+          "count": 9,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "letterSpacings": [
+        {
+          "value": "0px|0em",
+          "count": 30,
+          "samples": [
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\"",
+            "button.router-shell-tab \"Routing\""
+          ]
+        }
+      ],
+      "radii": [
+        {
+          "value": "6px",
+          "count": 9,
+          "samples": [
+            "button.router-shell-action \"Refresh\"",
+            "button.router-shell-action.router-shell-gear \"⚙\"",
+            "span.router-segment-chip \"oMLX · current\""
+          ]
+        },
+        {
+          "value": "8px",
+          "count": 3,
+          "samples": [
+            "div.router-card \"AdapterCURRENT · oMLX 0.8.3oMLX · currentm\"",
+            "div.router-card \"Connectionbearer auth · configAdmin endpoi\"",
+            "div.router-card \"Models2 residentInkling-2-Mini-Uncensored-\""
+          ]
+        },
+        {
+          "value": "50%",
+          "count": 1,
+          "samples": [
+            "span.router-shell-dot"
+          ]
+        }
+      ],
+      "borderColors": [
+        {
+          "value": "rgb(17, 17, 17)",
+          "count": 9,
+          "samples": [
+            "button.router-shell-tab \"Engine\" [2px solid]",
+            "span.router-segment-chip \"oMLX · current\" [1px solid]",
+            "span.router-segment-chip \"oMLX · current\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(223, 223, 221)",
+          "count": 28,
+          "samples": [
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]",
+            "button.router-shell-action \"Refresh\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgb(234, 234, 234)",
+          "count": 14,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
+            "span.router-segment-chip \"mtplx · later\" [1px dashed]",
+            "span.router-segment-chip \"mtplx · later\" [1px dashed]"
+          ]
+        },
+        {
+          "value": "rgb(240, 240, 240)",
+          "count": 2,
+          "samples": [
+            "div.router-engine-model \"Inkling-2-Mini-Uncensored-oQ8-mtploaded\" [1px solid]",
+            "div.router-engine-model \"Qwen3.8-27B-oQ4e-mtpdefault · loaded\" [1px solid]"
+          ]
+        },
+        {
+          "value": "rgba(0, 0, 0, 0)",
+          "count": 4,
+          "samples": [
+            "button.router-shell-tab \"Overview\" [2px solid]",
+            "button.router-shell-tab \"Models\" [2px solid]",
+            "button.router-shell-tab \"Routing\" [2px solid]"
+          ]
+        }
+      ],
+      "borderStyles": [
+        {
+          "value": "dashed",
+          "count": 8,
+          "samples": [
+            "span.router-segment-chip \"mtplx · later\"",
+            "span.router-segment-chip \"mtplx · later\"",
+            "span.router-segment-chip \"mtplx · later\""
+          ]
+        },
+        {
+          "value": "solid",
+          "count": 49,
+          "samples": [
+            "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\"",
+            "button.router-shell-tab \"Overview\"",
+            "button.router-shell-tab \"Models\""
+          ]
+        }
+      ],
+      "probes": {
+        "scopeChip": null,
+        "scopeValue": null,
+        "tabLabel": {
+          "selector": ".router-shell-tab[data-active=\"true\"]",
+          "tag": "button.router-shell-tab",
+          "text": "Engine",
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "0px",
+          "borderColor": "rgb(17, 17, 17)",
+          "borderStyle": "none",
+          "height": 32,
+          "width": 42,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 42,
+          "clientWidth": 42,
+          "color": "rgb(17, 17, 17)"
+        },
+        "tabLabels": [
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Overview",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Models",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Routing",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Activity",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          },
+          {
+            "tag": "button.router-shell-tab",
+            "text": "Engine",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": "500",
+            "letterSpacing": "normal",
+            "height": 32,
+            "scrollHeight": 30,
+            "clientHeight": 30
+          }
+        ],
+        "gear": {
+          "selector": ".router-shell-gear",
+          "tag": "button.router-shell-action.router-shell-gear",
+          "text": "⚙",
+          "fontSize": "12px",
+          "lineHeight": "20px",
+          "fontWeight": "500",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(223, 223, 221)",
+          "borderStyle": "solid",
+          "height": 32,
+          "width": 28,
+          "scrollHeight": 30,
+          "clientHeight": 30,
+          "scrollWidth": 26,
+          "clientWidth": 26,
+          "color": "rgb(85, 85, 85)"
+        },
+        "gateSource": null,
+        "emptyTitle": null,
+        "emptyCopy": null,
+        "closeGlyph": null,
+        "futureChip": {
+          "selector": ".router-segment-chip[data-future=\"true\"]",
+          "tag": "span.router-segment-chip",
+          "text": "mtplx · later",
+          "fontSize": "10px",
+          "lineHeight": "13px",
+          "fontWeight": "400",
+          "letterSpacing": "normal",
+          "borderRadius": "6px",
+          "borderColor": "rgb(234, 234, 234)",
+          "borderStyle": "dashed",
+          "height": 27,
+          "width": 100,
+          "scrollHeight": 25,
+          "clientHeight": 25,
+          "scrollWidth": 98,
+          "clientWidth": 98,
+          "color": "rgb(170, 170, 170)"
+        },
+        "settingsPanel": null
+      },
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 19:01 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 19:01 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapshot 19:01 · local backend oMLX 0.8.3 read-on"
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "settings": {
+    "clicked": true,
+    "probe": null,
+    "radii": [
+      "4px",
+      "6px",
+      "50%"
+    ]
+  },
+  "probes": {
+    "activityProbe": {
+      "status": 200,
+      "rows": 6
+    },
+    "routingProbe": {
+      "status": 200,
+      "total": 6,
+      "current": "verify-28-6",
+      "policyRev": 1
+    }
+  },
+  "union": {
+    "fontSizes": [
+      "9px",
+      "10px",
+      "10.5px",
+      "12px",
+      "13px",
+      "14px",
+      "19px",
+      "12.5px",
+      "17px",
+      "18px",
+      "9.5px",
+      "20px",
+      "22px"
+    ],
+    "lineHeights": [
+      "9px",
+      "13px",
+      "14px",
+      "15px",
+      "16px",
+      "18px",
+      "20px",
+      "24px",
+      "12px",
+      "22px",
+      "25px"
+    ],
+    "fontWeights": [
+      "400",
+      "500"
+    ],
+    "letterSpacings": [
+      "-0.228pxpx|-0.012em",
+      "-0.228pxpx|-0.019em",
+      "0px|0em",
+      "0.52pxpx|0.04em",
+      "0.52pxpx|0.0578em",
+      "0.42pxpx|0.04em",
+      "0.38pxpx|0.04em",
+      "0.54pxpx|0.06em",
+      "0.57pxpx|0.06em"
+    ],
+    "radii": [
+      "4px",
+      "6px",
+      "50%",
+      "8px"
+    ],
+    "borderColors": [
+      "rgb(17, 17, 17)",
+      "rgb(180, 35, 24)",
+      "rgb(223, 223, 221)",
+      "rgb(234, 234, 234)",
+      "rgb(240, 240, 240)",
+      "rgba(0, 0, 0, 0)"
+    ]
+  }
+}

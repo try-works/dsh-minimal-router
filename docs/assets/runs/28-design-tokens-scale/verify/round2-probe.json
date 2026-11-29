@@ -1,0 +1,83 @@
+{
+  "at1440": {
+    "statement": {
+      "fontSize": "19px",
+      "lineHeight": "24px",
+      "letterSpacing": "-0.228px",
+      "height": 28
+    },
+    "labels": {
+      "live": {
+        "fontSize": "10px",
+        "lineHeight": "13px",
+        "letterSpacing": "normal",
+        "height": 13
+      },
+      "floor": {
+        "fontSize": "10px",
+        "lineHeight": "13px",
+        "letterSpacing": "normal",
+        "height": 13
+      },
+      "above": {
+        "fontSize": "10px",
+        "lineHeight": "13px",
+        "letterSpacing": "normal",
+        "height": 13
+      },
+      "at": {
+        "fontSize": "10px",
+        "lineHeight": "13px",
+        "letterSpacing": "normal",
+        "height": 13
+      }
+    },
+    "viewport": 1440
+  },
+  "popover": {
+    "found": true,
+    "classAttr": "router-shell-settings",
+    "classNameProp": "router-shell-settings",
+    "radius": "10px",
+    "borderColor": "rgb(223, 223, 221)",
+    "display": "flex",
+    "width": 300,
+    "height": 142
+  },
+  "at390": {
+    "statement": {
+      "fontSize": "19px",
+      "lineHeight": "24px",
+      "letterSpacing": "-0.228px",
+      "height": 52
+    },
+    "labels": {
+      "live": {
+        "fontSize": "10px",
+        "lineHeight": "13px",
+        "letterSpacing": "normal",
+        "height": 13
+      },
+      "floor": {
+        "fontSize": "10px",
+        "lineHeight": "13px",
+        "letterSpacing": "normal",
+        "height": 26
+      },
+      "above": {
+        "fontSize": "10px",
+        "lineHeight": "13px",
+        "letterSpacing": "normal",
+        "height": 26
+      },
+      "at": {
+        "fontSize": "10px",
+        "lineHeight": "13px",
+        "letterSpacing": "normal",
+        "height": 13
+      }
+    },
+    "viewport": 390
+  },
+  "at": "2026-11-29T19:32:21.430Z"
+}

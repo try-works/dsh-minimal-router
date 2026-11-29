@@ -89,11 +89,11 @@
         },
         {
           "value": "13px",
-          "count": 3,
+          "count": 7,
           "samples": [
             "span.router-shell-status \"healthy\"",
-            "span.page-frame-footer-text \"router policy\"",
-            "span.page-frame-footer-text \"read-only · five tabs\""
+            "div \"LIVE\"",
+            "span \"above 30 tps requests stay local — anythin\""
           ]
         },
         {
@@ -104,24 +104,17 @@
           ]
         },
         {
-          "value": "15px",
-          "count": 4,
-          "samples": [
-            "div \"LIVE\"",
-            "span \"above 30 tps requests stay local — anythin\"",
-            "span \"30 TPS FLOOR\""
-          ]
-        },
-        {
           "value": "16px",
-          "count": 1,
+          "count": 3,
           "samples": [
-            "button.router-shell-action \"Refresh\""
+            "button.router-shell-action \"Refresh\"",
+            "span \"0\"",
+            "span \"100 tps\""
           ]
         },
         {
           "value": "18px",
-          "count": 29,
+          "count": 27,
           "samples": [
             "button.router-shell-tab \"Overview\"",
             "button.router-shell-tab \"Models\"",
@@ -275,9 +268,9 @@
           "value": "rgb(240, 240, 240)",
           "count": 5,
           "samples": [
-            "div \"18:52verify-28:6remote · deepseek-flash · \" [1px solid]",
-            "div \"18:51verify-28:5local · qwen3-coder-30b · \" [1px solid]",
-            "div \"18:50verify-28:4remote · deepseek-flash · \" [1px solid]"
+            "div \"19:28verify-28:6remote · deepseek-flash · \" [1px solid]",
+            "div \"19:27verify-28:5local · qwen3-coder-30b · \" [1px solid]",
+            "div \"19:26verify-28:4remote · deepseek-flash · \" [1px solid]"
           ]
         },
         {
@@ -525,7 +518,7 @@
           "count": 4,
           "samples": [
             "div.router-kpi-value \"2 of 4\"",
-            "div.router-kpi-value \"34.5 / 225.2\"",
+            "div.router-kpi-value \"34.5 / 225.6\"",
             "div.router-kpi-value \"0 of —\""
           ]
         }
@@ -587,7 +580,7 @@
           "count": 5,
           "samples": [
             "div.router-kpi-value \"2 of 4\"",
-            "div.router-kpi-value \"34.5 / 225.2\"",
+            "div.router-kpi-value \"34.5 / 225.6\"",
             "div.router-kpi-value \"0 of —\""
           ]
         }
@@ -673,8 +666,8 @@
           "count": 5,
           "samples": [
             "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
-            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.2GB · g\" [1px solid]",
-            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.2GB · g\" [1px solid]"
+            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.6GB · g\" [1px solid]",
+            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.6GB · g\" [1px solid]"
           ]
         },
         {
@@ -812,7 +805,7 @@
         "futureChip": null,
         "settingsPanel": null
       },
-      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Pool 2 of 4 2 remote Memory 34.5 / 225.2 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model State ROLE Tps Kv Ttft Context Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image pinned SUBAGENT · PINNED — — — 1M Qwen3.8-27B-oQ4e-mtp default · subagent · text + image pinned DEFAULT · SUBAGENT — — — 262k deepseek-flash advisory · remote remote ADVISORY"
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Pool 2 of 4 2 remote Memory 34.5 / 225.6 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model State ROLE Tps Kv Ttft Context Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image pinned SUBAGENT · PINNED — — — 1M Qwen3.8-27B-oQ4e-mtp default · subagent · text + image pinned DEFAULT · SUBAGENT — — — 262k deepseek-flash advisory · remote remote ADVISORY"
     },
     "Routing": {
       "clicked": true,
@@ -1256,7 +1249,7 @@
           "count": 3,
           "samples": [
             "span.router-shell-status \"healthy\"",
-            "span.page-frame-footer-text \"snapshot 19:01 · policy r1\"",
+            "span.page-frame-footer-text \"snapshot 19:29 · policy r1\"",
             "span.page-frame-footer-text \"read-only · five tabs\""
           ]
         },
@@ -1327,7 +1320,7 @@
           "count": 3,
           "samples": [
             "span.router-shell-status \"healthy\"",
-            "span.page-frame-footer-text \"snapshot 19:01 · policy r1\"",
+            "span.page-frame-footer-text \"snapshot 19:29 · policy r1\"",
             "span.page-frame-footer-text \"read-only · five tabs\""
           ]
         },
@@ -1418,7 +1411,7 @@
           "value": "0.54pxpx|0.06em",
           "count": 2,
           "samples": [
-            "span \"Joined record · 18:52 · verify-28:6\"",
+            "span \"Joined record · 19:28 · verify-28:6\"",
             "span \"open decision →\""
           ]
         },
@@ -1490,9 +1483,9 @@
           "value": "rgb(240, 240, 240)",
           "count": 5,
           "samples": [
-            "div.router-activity-row \"18:52verify-28:6deepseek-flash · gate fall\" [1px solid]",
-            "div.router-activity-row \"18:51verify-28:5qwen3-coder-30b · gate hea\" [1px solid]",
-            "div.router-activity-row \"18:50verify-28:4deepseek-flash · gate resi\" [1px solid]"
+            "div.router-activity-row \"19:28verify-28:6deepseek-flash · gate fall\" [1px solid]",
+            "div.router-activity-row \"19:27verify-28:5qwen3-coder-30b · gate hea\" [1px solid]",
+            "div.router-activity-row \"19:26verify-28:4deepseek-flash · gate resi\" [1px solid]"
           ]
         },
         {
@@ -1621,7 +1614,7 @@
         "futureChip": null,
         "settingsPanel": null
       },
-      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Last 24 h All decisions All gates 6 rows csv Requests 6 last 24 h Ran locally 50% 3 of 6 Remote 50% 3 of 6 Tokens 91k context reported P50 decode — not captured Evictions — not captured Time Request Model Gate Policy Outcome Decision 18:52 verify-28:6 deepseek-flash · gate fallback · r1 · rify286 deepseek-flash fallback r1 deferred rify286 18:51 verify-28:5 qwen3-coder-30b · gate headroom · r1 · rify285 qwen3-coder-30b headroom r1 applied"
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Last 24 h All decisions All gates 6 rows csv Requests 6 last 24 h Ran locally 50% 3 of 6 Remote 50% 3 of 6 Tokens 91k context reported P50 decode — not captured Evictions — not captured Time Request Model Gate Policy Outcome Decision 19:28 verify-28:6 deepseek-flash · gate fallback · r1 · rify286 deepseek-flash fallback r1 deferred rify286 19:27 verify-28:5 qwen3-coder-30b · gate headroom · r1 · rify285 qwen3-coder-30b headroom r1 applied"
     },
     "Engine": {
       "clicked": true,
@@ -1992,7 +1985,7 @@
         },
         "settingsPanel": null
       },
-      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 19:01 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 19:01 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapshot 19:01 · local backend oMLX 0.8.3 read-on"
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 19:29 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 19:29 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapshot 19:29 · local backend oMLX 0.8.3 read-on"
     }
   },
   "mobile": {
@@ -2077,11 +2070,11 @@
         },
         {
           "value": "13px",
-          "count": 3,
+          "count": 7,
           "samples": [
             "span.router-shell-status \"healthy\"",
-            "span.page-frame-footer-text \"router policy\"",
-            "span.page-frame-footer-text \"read-only · five tabs\""
+            "div \"LIVE\"",
+            "span \"above 30 tps requests stay local — anythin\""
           ]
         },
         {
@@ -2092,24 +2085,17 @@
           ]
         },
         {
-          "value": "15px",
-          "count": 4,
-          "samples": [
-            "div \"LIVE\"",
-            "span \"above 30 tps requests stay local — anythin\"",
-            "span \"30 TPS FLOOR\""
-          ]
-        },
-        {
           "value": "16px",
-          "count": 1,
+          "count": 3,
           "samples": [
-            "button.router-shell-action \"Refresh\""
+            "button.router-shell-action \"Refresh\"",
+            "span \"0\"",
+            "span \"100 tps\""
           ]
         },
         {
           "value": "18px",
-          "count": 29,
+          "count": 27,
           "samples": [
             "button.router-shell-tab \"Overview\"",
             "button.router-shell-tab \"Models\"",
@@ -2263,9 +2249,9 @@
           "value": "rgb(240, 240, 240)",
           "count": 5,
           "samples": [
-            "div \"18:52verify-28:6remote · deepseek-flash · \" [1px solid]",
-            "div \"18:51verify-28:5local · qwen3-coder-30b · \" [1px solid]",
-            "div \"18:50verify-28:4remote · deepseek-flash · \" [1px solid]"
+            "div \"19:28verify-28:6remote · deepseek-flash · \" [1px solid]",
+            "div \"19:27verify-28:5local · qwen3-coder-30b · \" [1px solid]",
+            "div \"19:26verify-28:4remote · deepseek-flash · \" [1px solid]"
           ]
         },
         {
@@ -2515,7 +2501,7 @@
           "count": 4,
           "samples": [
             "div.router-kpi-value \"2 of 4\"",
-            "div.router-kpi-value \"34.5 / 225.2\"",
+            "div.router-kpi-value \"34.5 / 225.6\"",
             "div.router-kpi-value \"0 of —\""
           ]
         }
@@ -2578,7 +2564,7 @@
           "count": 5,
           "samples": [
             "div.router-kpi-value \"2 of 4\"",
-            "div.router-kpi-value \"34.5 / 225.2\"",
+            "div.router-kpi-value \"34.5 / 225.6\"",
             "div.router-kpi-value \"0 of —\""
           ]
         }
@@ -2655,8 +2641,8 @@
           "count": 5,
           "samples": [
             "ui-tabs-list \"OverviewModelsRoutingActivityEnginehealthy\" [1px solid]",
-            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.2GB · g\" [1px solid]",
-            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.2GB · g\" [1px solid]"
+            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.6GB · g\" [1px solid]",
+            "div.router-kpis \"Pool2 of 42 remoteMemory34.5 / 225.6GB · g\" [1px solid]"
           ]
         },
         {
@@ -2794,7 +2780,7 @@
         "futureChip": null,
         "settingsPanel": null
       },
-      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Pool 2 of 4 2 remote Memory 34.5 / 225.2 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image · tps — · KV — · 1M pinned Qwen3.8-27B-oQ4e-mtp default · subagent · text + image · tps — · KV — · 262k pinned deepseek-flash advisory · remote · no local metrics remote deepseek-v4-pro advisory · remote ·"
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Pool 2 of 4 2 remote Memory 34.5 / 225.6 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image · tps — · KV — · 1M pinned Qwen3.8-27B-oQ4e-mtp default · subagent · text + image · tps — · KV — · 262k pinned deepseek-flash advisory · remote · no local metrics remote deepseek-v4-pro advisory · remote ·"
     },
     "Routing": {
       "clicked": true,
@@ -3220,7 +3206,7 @@
           "count": 3,
           "samples": [
             "span.router-shell-status \"healthy\"",
-            "span.page-frame-footer-text \"snapshot 19:01 · policy r1\"",
+            "span.page-frame-footer-text \"snapshot 19:29 · policy r1\"",
             "span.page-frame-footer-text \"read-only · five tabs\""
           ]
         },
@@ -3284,7 +3270,7 @@
           "count": 3,
           "samples": [
             "span.router-shell-status \"healthy\"",
-            "span.page-frame-footer-text \"snapshot 19:01 · policy r1\"",
+            "span.page-frame-footer-text \"snapshot 19:29 · policy r1\"",
             "span.page-frame-footer-text \"read-only · five tabs\""
           ]
         },
@@ -3375,7 +3361,7 @@
           "value": "0.54pxpx|0.06em",
           "count": 2,
           "samples": [
-            "span \"Joined record · 18:52 · verify-28:6\"",
+            "span \"Joined record · 19:28 · verify-28:6\"",
             "span \"open decision →\""
           ]
         },
@@ -3447,9 +3433,9 @@
           "value": "rgb(240, 240, 240)",
           "count": 5,
           "samples": [
-            "div.router-activity-row \"18:52verify-28:6deepseek-flash · gate fall\" [1px solid]",
-            "div.router-activity-row \"18:51verify-28:5qwen3-coder-30b · gate hea\" [1px solid]",
-            "div.router-activity-row \"18:50verify-28:4deepseek-flash · gate resi\" [1px solid]"
+            "div.router-activity-row \"19:28verify-28:6deepseek-flash · gate fall\" [1px solid]",
+            "div.router-activity-row \"19:27verify-28:5qwen3-coder-30b · gate hea\" [1px solid]",
+            "div.router-activity-row \"19:26verify-28:4deepseek-flash · gate resi\" [1px solid]"
           ]
         },
         {
@@ -3578,7 +3564,7 @@
         "futureChip": null,
         "settingsPanel": null
       },
-      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Last 24 h All decisions All gates 6 rows csv Requests 6 last 24 h Ran locally 50% 3 of 6 Remote 50% 3 of 6 Tokens 91k context reported P50 decode — not captured Evictions — not captured 18:52 verify-28:6 deepseek-flash · gate fallback · r1 · rify286 deferred 18:51 verify-28:5 qwen3-coder-30b · gate headroom · r1 · rify285 applied 18:50 verify-28:4 deepseek-flash · gate residency · r1 · rify284 deferred 18:49 verify-28:3 qwen3-coder-30b · "
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Last 24 h All decisions All gates 6 rows csv Requests 6 last 24 h Ran locally 50% 3 of 6 Remote 50% 3 of 6 Tokens 91k context reported P50 decode — not captured Evictions — not captured 19:28 verify-28:6 deepseek-flash · gate fallback · r1 · rify286 deferred 19:27 verify-28:5 qwen3-coder-30b · gate headroom · r1 · rify285 applied 19:26 verify-28:4 deepseek-flash · gate residency · r1 · rify284 deferred 19:25 verify-28:3 qwen3-coder-30b · "
     },
     "Engine": {
       "clicked": true,
@@ -3942,17 +3928,36 @@
         },
         "settingsPanel": null
       },
-      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 19:01 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 19:01 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapshot 19:01 · local backend oMLX 0.8.3 read-on"
+      "shellText": "Overview Models Routing Activity Engine healthy Refresh ⚙ Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 19:29 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 19:29 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapshot 19:29 · local backend oMLX 0.8.3 read-on"
     }
   },
   "consoleErrors": [],
   "pageErrors": [],
   "settings": {
     "clicked": true,
-    "probe": null,
+    "probe": {
+      "selector": ".router-shell-settings",
+      "tag": "ui-popover-content.router-shell-settings",
+      "text": "Router settingsPolicy stays on Overview. A",
+      "fontSize": "13px",
+      "lineHeight": "19.5px",
+      "fontWeight": "400",
+      "letterSpacing": "normal",
+      "borderRadius": "10px",
+      "borderColor": "rgb(223, 223, 221)",
+      "borderStyle": "solid",
+      "height": 142,
+      "width": 300,
+      "scrollHeight": 140,
+      "clientHeight": 140,
+      "scrollWidth": 298,
+      "clientWidth": 298,
+      "color": "oklch(0.145 0 0)"
+    },
     "radii": [
       "4px",
       "6px",
+      "10px",
       "50%"
     ]
   },
@@ -3988,7 +3993,6 @@
       "9px",
       "13px",
       "14px",
-      "15px",
       "16px",
       "18px",
       "20px",

@@ -24,9 +24,9 @@
     }
   },
   "instance": {
-    "port": 52348,
-    "cdpPort": 9413,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795979067843"
+    "port": 52350,
+    "cdpPort": 9414,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795980804742"
   },
   "devtools": {
     "flag": "1",
@@ -77,29 +77,7 @@
           "last": 3
         },
         {
-          "session": "mx27d691-k1",
-          "app": "Overview",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 17,
-          "first": 1,
-          "last": 17
-        },
-        {
-          "session": "mx27e3ol-k5",
-          "app": "RoutingPage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx27f04o-k1",
+          "session": "mx28gsz2-k1",
           "app": "Overview",
           "host": "browser",
           "connected": false,
@@ -110,84 +88,51 @@
           "last": 3
         },
         {
-          "session": "mx27f3dy-k5",
-          "app": "RoutingPage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx27f59k-k7",
-          "app": "ActivityPage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx27gwle-k1",
-          "app": "Overview",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 17,
-          "first": 1,
-          "last": 17
-        },
-        {
-          "session": "mx27h0rt-k5",
+          "session": "mx28gx5t-k5",
           "app": "ModelsPage",
           "host": "browser",
-          "connected": true,
-          "controllable": true,
+          "connected": false,
+          "controllable": false,
           "instances": 2,
           "entries": 3,
           "first": 1,
           "last": 3
         },
         {
-          "session": "mx27h2mn-k9",
+          "session": "mx28gz0p-k9",
           "app": "RoutingPage",
           "host": "browser",
-          "connected": true,
-          "controllable": true,
+          "connected": false,
+          "controllable": false,
           "instances": 2,
           "entries": 3,
           "first": 1,
           "last": 3
         },
         {
-          "session": "mx27h4hp-kd",
+          "session": "mx28h0vp-kd",
           "app": "ActivityPage",
           "host": "browser",
-          "connected": true,
-          "controllable": true,
+          "connected": false,
+          "controllable": false,
           "instances": 2,
           "entries": 3,
           "first": 1,
           "last": 3
         },
         {
-          "session": "mx27h6co-kh",
+          "session": "mx28h2qn-kh",
           "app": "EnginePage",
           "host": "browser",
-          "connected": true,
-          "controllable": true,
+          "connected": false,
+          "controllable": false,
           "instances": 2,
           "entries": 3,
           "first": 1,
           "last": 3
         },
         {
-          "session": "mx27kqip-k1",
+          "session": "mx28lyq1-k1",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -198,7 +143,7 @@
           "last": 3
         },
         {
-          "session": "mx27ktlo-k5",
+          "session": "mx28m1sr-k5",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -209,7 +154,7 @@
           "last": 3
         },
         {
-          "session": "mx27kvkq-k9",
+          "session": "mx28m3rs-k9",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -220,7 +165,7 @@
           "last": 3
         },
         {
-          "session": "mx27kxjt-kd",
+          "session": "mx28m5qr-kd",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -232,7 +177,7 @@
         }
       ]
     },
-    "sessionCount": 18,
+    "sessionCount": 13,
     "sessionId": "mx2495dl-k1"
   },
   "ledgerRows": 5,
@@ -247,7 +192,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 3h Inkling Tinker training 17h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 4h Inkling Tinker training 18h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
     },
     "Activity": {
       "clicked": true,
@@ -259,7 +204,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 3h Inkling Tinker training 17h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 4h Inkling Tinker training 18h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
     },
     "Engine": {
       "clicked": true,
@@ -271,11 +216,11 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 3h Inkling Tinker training 17h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 4h Inkling Tinker training 18h LLMD concurrency benchmark with Inkling 2 mini 1d Inkling adapters 3d Explaining self-editing qua"
     }
   },
   "buildChecks": [],
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-11-29T19:05:01.863Z"
+  "at": "2026-11-29T19:33:58.761Z"
 }

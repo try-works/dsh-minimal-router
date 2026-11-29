@@ -1,0 +1,194 @@
+{
+  "candidates": {
+    "hits": [
+      {
+        "tag": "button",
+        "text": "⚙",
+        "aria": "Router settings",
+        "cls": "router-shell-action router-shell-gear",
+        "href": null
+      }
+    ],
+    "sidebar": [
+      {
+        "tag": "button",
+        "text": "",
+        "aria": "New session",
+        "cls": "kB3qhq_brand kB3qhq_wide",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "aria": "Collapse sidebar",
+        "cls": "kB3qhq_iconButton kB3qhq_toggle",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "New Session⌥⌘N",
+        "aria": "New session",
+        "cls": "kB3qhq_newSession",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "Plugins",
+        "aria": "Plugins",
+        "cls": "kB3qhq_panelRow",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "Automation tasks",
+        "aria": "Automation tasks",
+        "cls": "kB3qhq_panelRow",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "aria": "Unpin Automation tasks from sidebar",
+        "cls": "kB3qhq_panelUnpin",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "Router",
+        "aria": "Router",
+        "cls": "kB3qhq_panelRow",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "aria": "Unpin Router from sidebar",
+        "cls": "kB3qhq_panelUnpin",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "More",
+        "aria": "More",
+        "cls": "kB3qhq_panelRow",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "aria": "Search sessions",
+        "cls": "Kjh-qa_searchButton",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "aria": "View options",
+        "cls": "Kjh-qa_iconButton Kjh-qa_wide",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "",
+        "aria": "Add workspace",
+        "cls": "Kjh-qa_iconButton",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "text": "local-inference",
+        "aria": null,
+        "cls": "JoiKIa_projectRow",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "text": "dsh-local-router",
+        "aria": null,
+        "cls": "JoiKIa_projectRow",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "text": "tool-mode",
+        "aria": null,
+        "cls": "JoiKIa_projectRow",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "text": "DEV",
+        "aria": null,
+        "cls": "JoiKIa_projectRow",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "text": "Default workspace",
+        "aria": null,
+        "cls": "JoiKIa_projectRow",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "text": "New Session",
+        "aria": null,
+        "cls": "JoiKIa_sessionRow",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "text": "Optimize Inkling Model Speed3h",
+        "aria": null,
+        "cls": "JoiKIa_sessionRow",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "text": "Inkling Tinker training18h",
+        "aria": null,
+        "cls": "JoiKIa_sessionRow",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "text": "LLMD concurrency benchmark with Inkling ",
+        "aria": null,
+        "cls": "JoiKIa_sessionRow",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "text": "Inkling adapters3d",
+        "aria": null,
+        "cls": "JoiKIa_sessionRow",
+        "href": null
+      },
+      {
+        "tag": "div",
+        "text": "Explaining self-editing quant site3d",
+        "aria": null,
+        "cls": "JoiKIa_sessionRow",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "Show 15 more sessions",
+        "aria": null,
+        "cls": "Kjh-qa_sessionOverflowButton",
+        "href": null
+      },
+      {
+        "tag": "button",
+        "text": "More",
+        "aria": "Account menu",
+        "cls": "hjANda_trigger",
+        "href": null
+      }
+    ],
+    "hash": "",
+    "url": "http://127.0.0.1:52346/",
+    "title": "DeepSeek Harness"
+  },
+  "at": "2026-11-29T19:30:41.830Z"
+}

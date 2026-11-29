@@ -1,0 +1,234 @@
+{
+  "openMenu": {
+    "ok": true,
+    "x": 140,
+    "y": 874
+  },
+  "menu": [
+    {
+      "tag": "button",
+      "role": null,
+      "text": "",
+      "aria": "New session",
+      "x": 126,
+      "y": 36
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "",
+      "aria": "Collapse sidebar",
+      "x": 258,
+      "y": 36
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "New Session⌥⌘N",
+      "aria": "New session",
+      "x": 140,
+      "y": 85
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "Plugins",
+      "aria": "Plugins",
+      "x": 140,
+      "y": 132
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "Automation tasks",
+      "aria": "Automation tasks",
+      "x": 140,
+      "y": 166
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "",
+      "aria": "Unpin Automation tasks from sidebar",
+      "x": 255,
+      "y": 166
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "Router",
+      "aria": "Router",
+      "x": 140,
+      "y": 200
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "",
+      "aria": "Unpin Router from sidebar",
+      "x": 255,
+      "y": 200
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "More",
+      "aria": "More",
+      "x": 140,
+      "y": 234
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "",
+      "aria": "Search sessions",
+      "x": 193,
+      "y": 278
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "",
+      "aria": "View options",
+      "x": 225,
+      "y": 278
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "",
+      "aria": "Add workspace",
+      "x": 257,
+      "y": 278
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "Show 15 more sessions",
+      "aria": null,
+      "x": 140,
+      "y": 690
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "More",
+      "aria": "Account menu",
+      "x": 140,
+      "y": 874
+    },
+    {
+      "tag": "button",
+      "role": "tab",
+      "text": "Overview",
+      "aria": null,
+      "x": 340.9,
+      "y": 31
+    },
+    {
+      "tag": "button",
+      "role": "tab",
+      "text": "Models",
+      "aria": null,
+      "x": 416.3,
+      "y": 31
+    },
+    {
+      "tag": "button",
+      "role": "tab",
+      "text": "Routing",
+      "aria": null,
+      "x": 486.6,
+      "y": 31
+    },
+    {
+      "tag": "button",
+      "role": "tab",
+      "text": "Activity",
+      "aria": null,
+      "x": 557.8,
+      "y": 31
+    },
+    {
+      "tag": "button",
+      "role": "tab",
+      "text": "Engine",
+      "aria": null,
+      "x": 626.2,
+      "y": 31
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "Refresh",
+      "aria": "Refresh evidence",
+      "x": 1341.3,
+      "y": 21
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "⚙",
+      "aria": "Router settings",
+      "x": 1394,
+      "y": 21
+    },
+    {
+      "tag": "button",
+      "role": "combobox",
+      "text": "Local and remote models▾",
+      "aria": "Subagent scope",
+      "x": 576.9,
+      "y": 128
+    },
+    {
+      "tag": "button",
+      "role": "combobox",
+      "text": "Remote models only▾",
+      "aria": "Main scope",
+      "x": 569.1,
+      "y": 162
+    },
+    {
+      "tag": "button",
+      "role": null,
+      "text": "30 tps▾",
+      "aria": "Edit floorTps",
+      "x": 582.6,
+      "y": 196
+    },
+    {
+      "tag": "button",
+      "role": "combobox",
+      "text": "no model selected▾",
+      "aria": "Main model",
+      "x": 509.5,
+      "y": 230
+    },
+    {
+      "tag": "button",
+      "role": "menuitem",
+      "text": "Settings⌥⌘,",
+      "aria": null,
+      "x": 101.9,
+      "y": 750
+    },
+    {
+      "tag": "button",
+      "role": "menuitem",
+      "text": "Feedback",
+      "aria": null,
+      "x": 101.9,
+      "y": 790
+    },
+    {
+      "tag": "button",
+      "role": "menuitem",
+      "text": "Sign in",
+      "aria": null,
+      "x": 101.9,
+      "y": 830
+    }
+  ],
+  "at": "2026-11-29T19:30:53.003Z"
+}

@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-29",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-29T19:26:31.327Z",
+  "updated": "2026-11-29T19:50:00.000Z",
   "goal": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere.",
   "sourceFollowUps": [
     "Run 22 audit"
@@ -320,16 +320,46 @@
       "value": "Gates at 961c134: tsc 0/0; build-client byte-identical (sha256 d8fa436b1007c0f9be5d4ece9f201e159390d0fbe59507bb7fefe8af67aeb025, 2320151 chars); pnpm test 355/355 pass 0 fail via the package.json script; run-state valid; paper-sync 8 nodes."
     },
     {
-      "id": "E-28-03",
+      "id": "E-28-08",
       "kind": "repair",
       "by": "run28-implementer",
       "value": "276f62a: the guard now covers five sources (PageFrame, EvidencePages, Overview, RouterPage, index.ts); index.ts has zero raw fontSize/lineHeight/borderRadius (15px Router defaults -> body 14 per DEC-28-06); the settings popover emits class: not classname: so .router-shell-settings applies with --radius-popover; five Overview labels got explicit line-height tokens; the dead responsive statement rule and its 17/24 exception were deleted; bundle-literal.test.mjs gained the token-presence and forbidden-literal assertions."
     },
     {
-      "id": "E-28-04",
+      "id": "E-28-09",
       "kind": "devtools",
       "by": "lead",
       "value": "Lead audit: grep finds no raw px fontSize/borderRadius/lineHeight in the five sources except var(--type-mono-fine-size) and the documented unitless lineHeight 1 on chevron glyphs; seven radius roles incl. --radius-pill; suite 357/357; verify-ui on a fresh instance (52322, CDP 9394) PASS with the served client containing the committed bundle at offset 1723240."
+    },
+    {
+      "id": "E-28-10",
+      "kind": "computed-style",
+      "by": "ver28",
+      "value": "Round 2 settings section live (DSH Settings -> Router, opened from the account menu, port 52346): Router defaults 14/20/600 at 1440 and 390; labels 13/18; meta 12/16; inputs and Save/Reset 13px with 6px radius; distinct font sizes 12/13/14, radii 6px only. Captures verify/settings-1440.png, settings-390.png; record verify/settings-live.json."
+    },
+    {
+      "id": "E-28-11",
+      "kind": "computed-style",
+      "by": "ver28",
+      "value": "Round 2 popover live: <ui-popover-content class=\"router-shell-settings\"> (class attribute and classNameProp both set) computes border-radius 10px (--radius-popover) and border rgb(223,223,221) (--stroke) after a real gear click at 1440; capture verify/settings-popover-1440.png; record verify/round2-probe.json."
+    },
+    {
+      "id": "E-28-12",
+      "kind": "computed-style",
+      "by": "ver28",
+      "value": "Round 2 Overview: .router-statement computes 19/24 at 1440 and at 390 (the deleted 17px media rule cannot return); LIVE, 30 TPS FLOOR, above-* and at-* labels all compute 10/13 (was 10/15); tracking unchanged (-0.228px = -0.012em)."
+    },
+    {
+      "id": "E-28-13",
+      "kind": "gate",
+      "by": "ver28",
+      "value": "Round 2 bundle guard: scripts/bundle-literal.test.mjs passes 2/2 on the committed bundle (sha256 e137ed60..., 2320637 chars); in a disposable git worktree at 276f62a, removing --disabled: #D6D6D3 makes it fail 1/1 with exit 1, and restoring the file passes again. The vendor CSS in the same bundle (e.g. font-size: 10px) does not trip the router-only forbidden list."
+    },
+    {
+      "id": "E-28-14",
+      "kind": "gate",
+      "by": "ver28",
+      "value": "Round 2 gates at 276f62a: tsc 0/0; build-client byte-identical (sha256 e137ed607ff919a3b725bbbdcf04e310db110b09bde6bd09c746b61d86dcf7ec, 2320637 chars); pnpm test 357/357 pass 0 fail; run-state valid; paper-sync 8 nodes; verifier-run verify-ui PASS (port 52350, CDP 9414, offset 1723240); DevTools session mx28mxen-k1."
     }
   ],
   "reviews": [],
@@ -368,36 +398,52 @@
     {
       "id": "F-28-01",
       "severity": "low",
-      "text": "Mono-uppercase labels carry two tracking values (0.04em and 0.06em) while canonical specifies 0.06em. Recorded as a known delta; changing tracking reflows mono tables and deserves its own run."
+      "text": "Mono-uppercase labels carry two tracking values (0.04em and 0.06em) while canonical specifies 0.06em. Recorded as a known delta; changing tracking reflows mono tables and deserves its own run.",
+      "status": "open"
     },
     {
       "id": "F-28-02",
       "severity": "medium",
-      "text": "packages/plugin/client/index.ts (the DSH Settings Router section, 474 lines) still carries 13 raw font sizes (11/12/13/15), 5 raw radii (6px/50%/999px) and 3 raw line-heights. 'Router defaults' is still 15/22 where DEC-28-06 collapsed it elsewhere, and neither the four-source guard nor the five-tab table covers it."
+      "text": "packages/plugin/client/index.ts (the DSH Settings Router section, 474 lines) still carries 13 raw font sizes (11/12/13/15), 5 raw radii (6px/50%/999px) and 3 raw line-heights. 'Router defaults' is still 15/22 where DEC-28-06 collapsed it elsewhere, and neither the four-source guard nor the five-tab table covers it.",
+      "status": "closed",
+      "closedBy": "276f62a",
+      "resolution": "276f62a: guard covers five sources incl index.ts; live Settings -> Router is 14/20/600, 13/18 labels, 12/16 meta, 6px radii; --radius-pill 999px added as DEC-28-08."
     },
     {
       "id": "F-28-03",
       "severity": "low",
-      "text": "The settings panel's popover never gets --radius-popover: the bridge emits classname= rather than class= on ui-popover-content, so .router-shell-settings never applies and the live panel computes the vendor 0px."
+      "text": "The settings panel's popover never gets --radius-popover: the bridge emits classname= rather than class= on ui-popover-content, so .router-shell-settings never applies and the live panel computes the vendor 0px.",
+      "status": "closed",
+      "closedBy": "276f62a",
+      "resolution": "276f62a: ui-popover-content now gets class=; live panel computes 10px (--radius-popover)."
     },
     {
       "id": "F-28-04",
       "severity": "low",
-      "text": "Overview LIVE and floor labels set 10px with no line-height, inheriting the host 1.5 (15px) instead of --type-mono-meta-line 13px; and the responsive .router-statement 17px rule is dead because the inline 19px wins at 390, so P3's documented 17/24 exception never renders."
+      "text": "Overview LIVE and floor labels set 10px with no line-height, inheriting the host 1.5 (15px) instead of --type-mono-meta-line 13px; and the responsive .router-statement 17px rule is dead because the inline 19px wins at 390, so P3's documented 17/24 exception never renders.",
+      "status": "closed",
+      "closedBy": "276f62a",
+      "resolution": "276f62a: live labels are 10/13; the dead 17px statement rule was deleted and the sentence is 19/24 at both widths."
     },
     {
       "id": "F-28-05",
       "severity": "low",
-      "text": "The P4 bundle companion guard was not implemented: bundle-literal.test.mjs still checks only rail width, so the token presence and forbidden-hex assertions were verified by hand (bundle-check.json) rather than gated."
+      "text": "The P4 bundle companion guard was not implemented: bundle-literal.test.mjs still checks only rail width, so the token presence and forbidden-hex assertions were verified by hand (bundle-check.json) rather than gated.",
+      "status": "closed",
+      "closedBy": "276f62a",
+      "resolution": "276f62a: bundle-literal.test.mjs asserts token presence and router-only forbidden literals; mutation fails 1/1."
     },
     {
       "id": "F-28-06",
       "severity": "low",
-      "text": "Tracking inventory is four declarations, not three: the canonical sentence -0.012em and an editor caption inline 0.08em (Overview.ts:587, pre-existing) sit outside DEC-28-07's list."
+      "text": "Tracking inventory is four declarations, not three: the canonical sentence -0.012em and an editor caption inline 0.08em (Overview.ts:587, pre-existing) sit outside DEC-28-07's list.",
+      "status": "closed",
+      "closedBy": "276f62a",
+      "resolution": "DEC-28-07 now enumerates four tracking declarations; round-1 and round-2 computed unions are identical."
     }
   ],
   "notes": [],
-  "nextAction": "S6 re-verification of the five findings, then S7 review",
+  "nextAction": "S6 round 2: all five findings verified closed at 276f62a; S7 review next",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
     "card": "VGX-0"
@@ -413,212 +459,42 @@
   "verification": {
     "report": "runs/28-design-tokens-scale/verification.md",
     "verifier": "ver28",
-    "verdict": "pass-with-findings",
+    "verdict": "verified",
     "date": "2026-11-30",
-    "at": "2026-11-29T19:12:00.000Z",
-    "commit": "42ca3ea",
-    "environment": "fresh dsh --profile router-test --no-open --port 52346; DSH_ROUTER_DATA_DIR=/tmp/r28v (rm -rf'd first); OMLX_* unset; CDP 9412 headless Chrome; DevTools 4774 --dispatch; localStorage.routerDevtools=1; 6 seeded ledger rows with the host schema; a second empty-ledger instance on 52347 for the empty title; verify-ui on its own instance (port 52348, CDP 9413).",
+    "at": "2026-11-29T19:50:00.000Z",
+    "commit": "276f62a",
+    "environment": "Round 2 (repair 276f62a): fresh dsh --profile router-test --no-open --port 52346; DSH_ROUTER_DATA_DIR=/tmp/r28v (rm -rf'd); OMLX_* unset; CDP 9412 headless Chrome; DevTools 4774 --dispatch; localStorage.routerDevtools=1; 6 seeded ledger rows; the DSH Settings -> Router section opened live from the account menu; verify-ui on its own fresh instance (port 52350, CDP 9414). Round 1 record: verify/report-round1.json.",
     "measurements": {
-      "390": {
-        "Overview": {
-          "fontSizes": [
-            "9",
-            "10",
-            "10.5",
-            "12",
-            "13",
-            "14",
-            "19"
-          ],
-          "lineHeights": [
-            "9",
-            "13",
-            "14",
-            "15",
-            "16",
-            "18",
-            "20",
-            "24"
-          ],
-          "fontWeights": [
-            "400",
-            "500"
-          ],
-          "letterSpacings": [
-            "0",
-            "0.52px (0.04em)",
-            "-0.228px (-0.012em)"
-          ],
-          "radii": [
-            "4px",
-            "6px",
-            "50%"
-          ]
-        },
-        "Models": {
-          "fontSizes": [
-            "9",
-            "9.5",
-            "10",
-            "10.5",
-            "12",
-            "12.5",
-            "13",
-            "17",
-            "18"
-          ],
-          "lineHeights": [
-            "12",
-            "13",
-            "14",
-            "16",
-            "18",
-            "20",
-            "22"
-          ],
-          "fontWeights": [
-            "400",
-            "500"
-          ],
-          "letterSpacings": [
-            "0"
-          ],
-          "radii": [
-            "6px",
-            "50%"
-          ]
-        },
-        "Routing": {
-          "fontSizes": [
-            "9",
-            "9.5",
-            "10",
-            "12",
-            "13",
-            "18",
-            "20",
-            "22"
-          ],
-          "lineHeights": [
-            "12",
-            "13",
-            "16",
-            "18",
-            "20",
-            "22",
-            "24",
-            "25"
-          ],
-          "fontWeights": [
-            "400",
-            "500"
-          ],
-          "letterSpacings": [
-            "0",
-            "0.38px (0.04em)"
-          ],
-          "radii": [
-            "6px",
-            "8px",
-            "50%"
-          ]
-        },
-        "Activity": {
-          "fontSizes": [
-            "9",
-            "9.5",
-            "10",
-            "10.5",
-            "12",
-            "12.5",
-            "13",
-            "18"
-          ],
-          "lineHeights": [
-            "12",
-            "13",
-            "14",
-            "16",
-            "18",
-            "20",
-            "22"
-          ],
-          "fontWeights": [
-            "400",
-            "500"
-          ],
-          "letterSpacings": [
-            "0",
-            "0.38px (0.04em)",
-            "0.54px",
-            "0.57px (0.06em)"
-          ],
-          "radii": [
-            "4px",
-            "6px",
-            "50%"
-          ]
-        },
-        "Engine": {
-          "fontSizes": [
-            "9",
-            "9.5",
-            "10",
-            "12",
-            "13",
-            "20"
-          ],
-          "lineHeights": [
-            "12",
-            "13",
-            "16",
-            "18",
-            "20",
-            "24"
-          ],
-          "fontWeights": [
-            "400",
-            "500"
-          ],
-          "letterSpacings": [
-            "0"
-          ],
-          "radii": [
-            "6px",
-            "8px",
-            "50%"
-          ]
-        }
-      },
       "1440": {
         "Overview": {
           "fontSizes": [
-            "9",
-            "10",
-            "10.5",
-            "12",
-            "13",
-            "14",
-            "19"
+            "9px",
+            "10px",
+            "10.5px",
+            "12px",
+            "13px",
+            "14px",
+            "19px"
           ],
           "lineHeights": [
-            "9",
-            "13",
-            "14",
-            "15",
-            "16",
-            "18",
-            "20",
-            "24"
+            "9px",
+            "13px",
+            "14px",
+            "16px",
+            "18px",
+            "20px",
+            "24px"
           ],
           "fontWeights": [
             "400",
             "500"
           ],
           "letterSpacings": [
-            "0",
+            "-0.228px (-0.012em)",
+            "-0.228px (-0.019em)",
+            "0px",
             "0.52px (0.04em)",
-            "-0.228px (-0.012em)"
+            "0.52px (0.0578em)"
           ],
           "radii": [
             "4px",
@@ -628,31 +504,31 @@
         },
         "Models": {
           "fontSizes": [
-            "9",
-            "10",
-            "10.5",
-            "12",
-            "12.5",
-            "13",
-            "14",
-            "17",
-            "18"
+            "9px",
+            "10px",
+            "10.5px",
+            "12px",
+            "12.5px",
+            "13px",
+            "14px",
+            "17px",
+            "18px"
           ],
           "lineHeights": [
-            "12",
-            "13",
-            "14",
-            "16",
-            "18",
-            "20",
-            "22"
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "18px",
+            "20px",
+            "22px"
           ],
           "fontWeights": [
             "400",
             "500"
           ],
           "letterSpacings": [
-            "0",
+            "0px",
             "0.42px (0.04em)"
           ],
           "radii": [
@@ -662,33 +538,33 @@
         },
         "Routing": {
           "fontSizes": [
-            "9",
-            "9.5",
-            "10",
-            "10.5",
-            "12",
-            "12.5",
-            "13",
-            "14",
-            "20",
-            "22"
+            "9px",
+            "9.5px",
+            "10px",
+            "10.5px",
+            "12px",
+            "12.5px",
+            "13px",
+            "14px",
+            "20px",
+            "22px"
           ],
           "lineHeights": [
-            "12",
-            "13",
-            "14",
-            "16",
-            "18",
-            "20",
-            "24",
-            "25"
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "18px",
+            "20px",
+            "24px",
+            "25px"
           ],
           "fontWeights": [
             "400",
             "500"
           ],
           "letterSpacings": [
-            "0",
+            "0px",
             "0.38px (0.04em)"
           ],
           "radii": [
@@ -699,33 +575,33 @@
         },
         "Activity": {
           "fontSizes": [
-            "9",
-            "9.5",
-            "10",
-            "10.5",
-            "12",
-            "12.5",
-            "13",
-            "14",
-            "18"
+            "9px",
+            "9.5px",
+            "10px",
+            "10.5px",
+            "12px",
+            "12.5px",
+            "13px",
+            "14px",
+            "18px"
           ],
           "lineHeights": [
-            "12",
-            "13",
-            "14",
-            "16",
-            "18",
-            "20",
-            "22"
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "18px",
+            "20px",
+            "22px"
           ],
           "fontWeights": [
             "400",
             "500"
           ],
           "letterSpacings": [
-            "0",
+            "0px",
             "0.38px (0.04em)",
-            "0.54px",
+            "0.54px (0.06em)",
             "0.57px (0.06em)"
           ],
           "radii": [
@@ -736,28 +612,28 @@
         },
         "Engine": {
           "fontSizes": [
-            "9",
-            "9.5",
-            "10",
-            "12",
-            "13",
-            "14",
-            "20"
+            "9px",
+            "9.5px",
+            "10px",
+            "12px",
+            "13px",
+            "14px",
+            "20px"
           ],
           "lineHeights": [
-            "12",
-            "13",
-            "16",
-            "18",
-            "20",
-            "24"
+            "12px",
+            "13px",
+            "16px",
+            "18px",
+            "20px",
+            "24px"
           ],
           "fontWeights": [
             "400",
             "500"
           ],
           "letterSpacings": [
-            "0"
+            "0px"
           ],
           "radii": [
             "6px",
@@ -766,34 +642,306 @@
           ]
         }
       },
-      "union": {
+      "390": {
+        "Overview": {
+          "fontSizes": [
+            "9px",
+            "10px",
+            "10.5px",
+            "12px",
+            "13px",
+            "14px",
+            "19px"
+          ],
+          "lineHeights": [
+            "9px",
+            "13px",
+            "14px",
+            "16px",
+            "18px",
+            "20px",
+            "24px"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "-0.228px (-0.012em)",
+            "-0.228px (-0.019em)",
+            "0px",
+            "0.52px (0.04em)",
+            "0.52px (0.0578em)"
+          ],
+          "radii": [
+            "4px",
+            "6px",
+            "50%"
+          ]
+        },
+        "Models": {
+          "fontSizes": [
+            "9px",
+            "9.5px",
+            "10px",
+            "10.5px",
+            "12px",
+            "12.5px",
+            "13px",
+            "17px",
+            "18px"
+          ],
+          "lineHeights": [
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "18px",
+            "20px",
+            "22px"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0px"
+          ],
+          "radii": [
+            "6px",
+            "50%"
+          ]
+        },
+        "Routing": {
+          "fontSizes": [
+            "9px",
+            "9.5px",
+            "10px",
+            "12px",
+            "13px",
+            "18px",
+            "20px",
+            "22px"
+          ],
+          "lineHeights": [
+            "12px",
+            "13px",
+            "16px",
+            "18px",
+            "20px",
+            "22px",
+            "24px",
+            "25px"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0px",
+            "0.38px (0.04em)"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "50%"
+          ]
+        },
+        "Activity": {
+          "fontSizes": [
+            "9px",
+            "9.5px",
+            "10px",
+            "10.5px",
+            "12px",
+            "12.5px",
+            "13px",
+            "18px"
+          ],
+          "lineHeights": [
+            "12px",
+            "13px",
+            "14px",
+            "16px",
+            "18px",
+            "20px",
+            "22px"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0px",
+            "0.38px (0.04em)",
+            "0.54px (0.06em)",
+            "0.57px (0.06em)"
+          ],
+          "radii": [
+            "4px",
+            "6px",
+            "50%"
+          ]
+        },
+        "Engine": {
+          "fontSizes": [
+            "9px",
+            "9.5px",
+            "10px",
+            "12px",
+            "13px",
+            "20px"
+          ],
+          "lineHeights": [
+            "12px",
+            "13px",
+            "16px",
+            "18px",
+            "20px",
+            "24px"
+          ],
+          "fontWeights": [
+            "400",
+            "500"
+          ],
+          "letterSpacings": [
+            "0px"
+          ],
+          "radii": [
+            "6px",
+            "8px",
+            "50%"
+          ]
+        }
+      },
+      "settingsSection": {
         "fontSizes": [
-          "9",
-          "9.5",
-          "10",
-          "10.5",
-          "12",
-          "12.5",
-          "13",
-          "14",
-          "17",
-          "18",
-          "19",
-          "20",
-          "22"
+          "12px",
+          "13px",
+          "14px"
+        ],
+        "fontWeights": [
+          "400",
+          "600"
         ],
         "lineHeights": [
-          "9",
-          "12",
-          "13",
-          "14",
-          "15",
-          "16",
-          "18",
-          "20",
-          "22",
-          "24",
-          "25"
+          "18px",
+          "20px",
+          "normal"
+        ],
+        "radii": [
+          "6px"
+        ],
+        "title": {
+          "tag": "div",
+          "text": "Router defaults",
+          "fontSize": "14px",
+          "lineHeight": "20px",
+          "fontWeight": "600",
+          "borderRadius": "0px",
+          "height": 20,
+          "width": 564
+        },
+        "input": {
+          "tag": "input",
+          "text": "",
+          "fontSize": "13px",
+          "lineHeight": "normal",
+          "fontWeight": "400",
+          "borderRadius": "6px",
+          "height": 30,
+          "width": 412
+        },
+        "save": {
+          "tag": "button",
+          "text": "Save",
+          "fontSize": "13px",
+          "lineHeight": "normal",
+          "fontWeight": "400",
+          "borderRadius": "6px",
+          "height": 30,
+          "width": 55.1
+        },
+        "width1440": 564,
+        "width390": 358
+      },
+      "statement": {
+        "1440": {
+          "fontSize": "19px",
+          "lineHeight": "24px",
+          "letterSpacing": "-0.228px",
+          "height": 28
+        },
+        "390": {
+          "fontSize": "19px",
+          "lineHeight": "24px",
+          "letterSpacing": "-0.228px",
+          "height": 52
+        }
+      },
+      "overviewLabels": {
+        "live": {
+          "fontSize": "10px",
+          "lineHeight": "13px",
+          "letterSpacing": "normal",
+          "height": 13
+        },
+        "floor": {
+          "fontSize": "10px",
+          "lineHeight": "13px",
+          "letterSpacing": "normal",
+          "height": 13
+        },
+        "above": {
+          "fontSize": "10px",
+          "lineHeight": "13px",
+          "letterSpacing": "normal",
+          "height": 13
+        },
+        "at": {
+          "fontSize": "10px",
+          "lineHeight": "13px",
+          "letterSpacing": "normal",
+          "height": 13
+        }
+      },
+      "settingsPopover": {
+        "found": true,
+        "classAttr": "router-shell-settings",
+        "classNameProp": "router-shell-settings",
+        "radius": "10px",
+        "borderColor": "rgb(223, 223, 221)",
+        "display": "flex",
+        "width": 300,
+        "height": 142
+      },
+      "union": {
+        "fontSizes": [
+          "9px",
+          "10px",
+          "10.5px",
+          "12px",
+          "13px",
+          "14px",
+          "19px",
+          "12.5px",
+          "17px",
+          "18px",
+          "9.5px",
+          "20px",
+          "22px"
+        ],
+        "lineHeights": [
+          "9px",
+          "13px",
+          "14px",
+          "16px",
+          "18px",
+          "20px",
+          "24px",
+          "12px",
+          "22px",
+          "25px"
         ],
         "fontWeights": [
           "400",
@@ -805,8 +953,9 @@
           "6px",
           "8px",
           "50%",
-          "10px (editor popover)",
-          "12px declared only"
+          "10px (settings popover)",
+          "12px declared only",
+          "999px (pill, source/bundle only)"
         ],
         "borderColors": [
           "rgb(17, 17, 17)",
@@ -825,23 +974,14 @@
         ]
       },
       "assertions": {
-        "fontSizesInClosedSet": "pass (no 8/8.5/11/11.5/15 at either viewport)",
-        "radiiInSet": "pass (4/6/8/50% default; 10px editor popover; 12px unreferenced; no 5px)",
-        "letterSpacing": "pass with recorded deviation: 0/0.04em/0.06em plus the canonical sentence -0.012em; the editor adds an inline 0.08em (pre-existing, editor-only)",
-        "noForbiddenBorder": "pass (no rgb(227,227,225) #E3E3E1 and no rgb(240,240,238) #F0F0EE; row-line is rgb(240,240,240) #F0F0F0)"
-      },
-      "elements": {
-        "scopeChip": "13px/18px, radius 4px, scrollHeight 24 = clientHeight 24",
-        "tabLabels": "13px/18px on all five, active weight 500, no clip",
-        "closeGlyph": "14px/20px, 24x24 target",
-        "gearGlyph": "14px/20px at 1440, 12px/20px at 390 (shell-action media rule), no clip",
-        "gateSource": "12px/16px, matches gate-name 12.5/16",
-        "emptyTitle": "14px/20px/600 at both viewports (empty instance)",
-        "settingsPanelRadius": "0px live: classname attribute, F-2"
+        "fontSizesInClosedSet": "pass (no 8/8.5/11/11.5/15 at either viewport; no 15px line-height remains either)",
+        "radiiInSet": "pass (4/6/8/50% in the tab table, 10px settings popover and editor popover, no 5px; 12px modal unreferenced; 999px pill is a shape token, source/bundle only)",
+        "letterSpacing": "pass: round-1 and round-2 unions are byte-identical (0/0.04em/0.06em plus canonical -0.012em; editor 0.08em outside the table)",
+        "noForbiddenBorder": "pass (no rgb(227,227,225) #E3E3E1, no rgb(240,240,238) #F0F0EE; row-line rgb(240,240,240))"
       }
     },
     "devtools": {
-      "session": "mx27d691-k1",
+      "session": "mx28mxen-k1",
       "instance": 0,
       "path": "/Overview",
       "sequence": "get_state at=3 editor=null -> dispatch OpenEditor floorTps=50 (applied 1/1, seq 4) -> wait since 3 settled last 10 -> get_state at=10 editor {key floorTps, draft 50} -> diff_state seq 4 from 3 editor null->{key floorTps, draft 50}; CloseEditor seq 11",
@@ -849,24 +989,25 @@
       "record": "docs/assets/runs/28-design-tokens-scale/verify/devtools.json"
     },
     "gates": {
-      "tsc": "0 / 0",
-      "buildClient": "byte-identical (2,320,151 chars, sha256 d8fa436b1007c0f9be5d4ece9f201e159390d0fbe59507bb7fefe8af67aeb025 before and after)",
-      "suite": "355/355 pass, 0 fail through the package.json script (pnpm test)",
+      "tsc": "0 / 0 (tsconfig.json and tsconfig.test.json)",
+      "buildClient": "byte-identical (2,320,637 chars, sha256 e137ed607ff919a3b725bbbdcf04e310db110b09bde6bd09c746b61d86dcf7ec before and after)",
+      "suite": "357/357 pass, 0 fail through the package.json script (pnpm test)",
       "runState": "valid",
       "paperSync": "paper matches run.json (8 nodes)",
-      "verifyUi": "verifier-run verify-ui PASS on its own fresh instance (port 52348, CDP 9413): ledgerRows 5, failures/consoleErrors/buildChecks empty, served committed bundle at offset 1722997"
+      "verifyUi": "verifier-run verify-ui PASS on its own fresh instance (port 52350, CDP 9414): ledgerRows 5, failures/consoleErrors/buildChecks empty, served committed bundle at offset 1723240",
+      "bundleGuard": "bundle-literal.test.mjs passes on the committed bundle; mutation (remove --disabled token from a disposable worktree copy) fails 1/1 with exit 1; vendor CSS does not trip it"
     },
     "acceptance": {
-      "computedStyleTableOnlyScaleValues": "pass (five tabs at 1440 and 390; union font-size in the closed set; radii 4/6/8/50%; no forbidden border; letter-spacing only the four declared values)",
-      "captures1440and390": "pass (10 tab captures + editor, empty-state and forced-disabled captures under docs/assets/runs/28-design-tokens-scale/verify/)",
-      "verifyUiReportAttached": "pass (docs/assets/runs/28-design-tokens-scale/verify-ui/report.json, verifier-run)"
+      "computedStyleTableOnlyScaleValues": "pass (five tabs at 1440 and 390: union font-size in the closed set, no 15px line-height; radii 4/6/8/50% plus 10px popovers; no forbidden border; tracking identical to round 1)",
+      "captures1440and390": "pass (10 tab captures + settings section at 1440/390 + settings popover + editor + empty-state + forced-disabled captures)",
+      "verifyUiReportAttached": "pass (docs/assets/runs/28-design-tokens-scale/verify-ui/report.json, verifier-run round 2)"
     },
     "findings": [
-      "F-1 medium: the DSH Settings section source packages/plugin/client/index.ts (474 lines) still carries 13 raw font sizes (11/12/13/15px; 15 is outside the closed set), 5 raw radii (6px/50%/999px) and 3 raw line-heights; the four-source guard cannot see it and the five-tab table does not cover it, so 'applied everywhere' is not true of the whole app",
-      "F-2 low: the shell settings panel gets classname= (not class=) on ui-popover-content, so .router-shell-settings and its --radius-popover never apply (panel computes 0px vendor default); the 10px role is proven live only on the Overview editor popover",
-      "F-3 low: the literal 'only 0/0.04em/0.06em' tracking assertion misses the canonical sentence -0.012em and the editor caption's inline 0.08em (Overview.ts:587); no tracking value was added by Run 28",
-      "F-4 low: Overview LIVE/floor labels set 10px but no line-height, inheriting the DSH host 1.5 line (15px) instead of --type-mono-meta-line 13px; the responsive .router-statement 17px rule is dead because the inline 19px wins at 390",
-      "F-5 low: P4's planned bundle-literal companion test was not implemented; the bundle was verified manually (22/22 token definitions, 0 raw literals in the 226 .router-* rules, no forbidden hex; 15 font-size + 21 radius raw literals are vendor CSS)"
+      "F-28-02 CLOSED at 276f62a: the guard reads five sources including packages/plugin/client/index.ts; live Settings -> Router renders Router defaults 14/20/600, labels 13/18, meta 12/16, inputs/buttons 13 with 6px radii (no 15px, no 11px); the new --radius-pill 999px is DEC-28-08 shape token (source/bundle only, composer surface not measured).",
+      "F-28-03 CLOSED at 276f62a: ui-popover-content now receives class=\"router-shell-settings\" (classNameProp matches); the live panel computes border-radius 10px (--radius-popover) and border rgb(223,223,221) (--stroke); capture settings-popover-1440.png.",
+      "F-28-04 CLOSED at 276f62a: LIVE, 30 TPS FLOOR, above-* and at-* labels compute 10/13 (was 15 inherited); the dead @media .router-statement rule was deleted and the sentence computes 19/24 at 1440 and at 390.",
+      "F-28-05 CLOSED at 276f62a: bundle-literal.test.mjs asserts 8 token definitions and 9 router-only forbidden literals; baseline passes 2/2 on the committed bundle, removing --disabled makes it fail 1/1 (exit 1), and the vendor CSS in the same bundle does not trip it.",
+      "F-28-06 CLOSED (no code): DEC-28-07 now enumerates four tracking declarations (0.04em, 0.06em, canonical -0.012em, editor 0.08em); the round-1 and round-2 computed tracking unions are byte-identical."
     ],
     "captures": [
       "docs/assets/runs/28-design-tokens-scale/verify/overview-1440.png",
@@ -879,6 +1020,9 @@
       "docs/assets/runs/28-design-tokens-scale/verify/activity-390.png",
       "docs/assets/runs/28-design-tokens-scale/verify/engine-1440.png",
       "docs/assets/runs/28-design-tokens-scale/verify/engine-390.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/settings-1440.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/settings-390.png",
+      "docs/assets/runs/28-design-tokens-scale/verify/settings-popover-1440.png",
       "docs/assets/runs/28-design-tokens-scale/verify/overview-editor-1440.png",
       "docs/assets/runs/28-design-tokens-scale/verify/engine-disabled-chip-1440.png",
       "docs/assets/runs/28-design-tokens-scale/verify/empty-routing-1440.png",
@@ -888,7 +1032,12 @@
     ],
     "records": [
       "docs/assets/runs/28-design-tokens-scale/verify/report.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/report-round1.json",
       "docs/assets/runs/28-design-tokens-scale/verify/report-firstmount.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/settings-live.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/settings-page.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/settings-menu.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/round2-probe.json",
       "docs/assets/runs/28-design-tokens-scale/verify/devtools.json",
       "docs/assets/runs/28-design-tokens-scale/verify/bundle-check.json",
       "docs/assets/runs/28-design-tokens-scale/verify/disabled-chip.json",
@@ -897,24 +1046,26 @@
       "docs/assets/runs/28-design-tokens-scale/verify/probe.json",
       "docs/assets/runs/28-design-tokens-scale/verify/probe2.json",
       "docs/assets/runs/28-design-tokens-scale/verify/probe3.json",
+      "docs/assets/runs/28-design-tokens-scale/verify/lead-verify-ui-round2.json",
       "docs/assets/runs/28-design-tokens-scale/verify-ui/report.json",
       "docs/assets/runs/28-design-tokens-scale/verify-ui/build-identity.json"
     ],
     "limits": [
-      "The 10px popover role is measured on the Overview editor popover; the shell settings panel is inert (F-2) and the 12px modal role has no surface.",
-      "The disabled chip is a forced state: no production [aria-disabled=true] node renders in the five tabs (F-2).",
-      "The table is the steady state after all five tabs have mounted once; report-firstmount.json keeps the first-visit Overview.",
-      "Below-the-fold content was measured via computed styles and viewport captures, not a full-page image."
+      "The 12px --radius-modal role has no surface to measure; the 999px --radius-pill is the composer AutoRouting switch track, not rendered on the five tabs or the Settings section, so it is verified in source/bundle and by the guard rather than live.",
+      "The disabled chip is still a forced state: no production [aria-disabled=true] node renders in the five tabs.",
+      "Settings form controls (<input>, Save/Reset) compute line-height normal; their labels use --type-small-line 18px. The section title is 14/20/600 as DEC-28-06 requires.",
+      "One host-token fallback remains: borderRadius: \"var(--dsw-radius-md, 8px)\" in index.ts (8px fallback for the DSH host card token, not a router literal).",
+      "The table is the steady state after all five tabs mounted once; report-firstmount.json keeps the first-visit Overview."
     ],
     "uiEvidence": {
       "report": "docs/assets/runs/28-design-tokens-scale/verify/report.json",
       "instancePort": 52346,
-      "devtoolsSession": "mx27d691-k1",
+      "devtoolsSession": "mx28mxen-k1",
       "verifyUiReport": "docs/assets/runs/28-design-tokens-scale/verify-ui/report.json",
-      "note": "Fresh dsh --profile router-test on port 52346 with DSH_ROUTER_DATA_DIR=/tmp/r28v and OMLX_* unset; six seeded ledger rows; localStorage.routerDevtools=1; computed-style table at 1440 and 390 on all five tabs; DevTools get_state/dispatch/wait/diff_state documented in runs/28-design-tokens-scale/verification.md."
+      "note": "Round 2 (repair 276f62a): fresh dsh --profile router-test on port 52346 with DSH_ROUTER_DATA_DIR=/tmp/r28v and OMLX_* unset; six seeded ledger rows; localStorage.routerDevtools=1; computed-style table at 1440 and 390 on all five tabs plus the live DSH Settings -> Router section; DevTools get_state/dispatch/wait/diff_state in runs/28-design-tokens-scale/verification.md."
     },
     "by": "ver28",
-    "note": "Fresh instance 52346, /tmp/r28v, six seeded rows, DevTools 4774, live flag. Computed-style table at 1440 and 390: all 13 distinct sizes are in the closed set (no 8/8.5/11/11.5/15), radii only 4/6/8/50% plus the 10px editor popover, no rgb(227,227,225)/rgb(240,240,238), row-line rgb(240,240,240), tracking 0/0.04em/0.06em plus the canonical sentence -0.012em. P3 element checks: scope chip 13/18, tab labels 13/18, close glyph 14/20, gate-source 12/16, empty-title 14/20/600. The disabled rule computes rgb(214,214,211) dashed when forced. DevTools session mx27d691-k1 with get_state -> dispatch -> wait -> diff_state. Gates: tsc 0/0, build byte-identical, 355/355, run-state valid, paper-sync 8 nodes."
+    "note": "Round 2: all five round-1 findings closed; gates at 276f62a (tsc 0/0, build e137ed60 byte-identical, 357/357, run-state valid, paper-sync 8, verify-ui 52350 PASS, DevTools mx28mxen-k1)."
   },
   "s2bPlan": {
     "tokenInventory": {

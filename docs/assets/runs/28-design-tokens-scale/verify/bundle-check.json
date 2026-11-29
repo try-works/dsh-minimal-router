@@ -1,5 +1,5 @@
 {
-  "bytes": 2320151,
+  "bytes": 2320637,
   "positive": {
     "--type-display-size: 30px": true,
     "--type-title-size: 20px": true,
@@ -21,13 +21,19 @@
     "--radius-popover: 10px": true,
     "--radius-modal: 12px": true,
     "--radius-round: 50%": true,
+    "--radius-pill: 999px": true,
     "--disabled: #D6D6D3": true,
     "--row-line: #F0F0F0": true
   },
   "forbidden": {
     "#E3E3E1": false,
     "#F0F0EE": false,
-    "--hairline: #": false
+    "--hairline:": false,
+    "--radius-button:": false,
+    "--radius-large:": false,
+    "font:12px/18px": false,
+    "borderRadius: \"5px\"": false,
+    "borderRadius: \"999px\"": false
   },
   "usedTokens": {
     "var(--type-small-size)": true,
@@ -43,9 +49,10 @@
     "var(--radius-card)": true,
     "var(--radius-popover)": true,
     "var(--radius-round)": true,
+    "var(--radius-pill)": true,
     "var(--disabled)": true
   },
-  "ourRuleCount": 226,
+  "ourRuleCount": 225,
   "rawInOurRules": [],
   "rawFontSizeOccurrences": [
     "lar-nums; } .pause-notes { display: grid; gap: 4px; min-height: 18px; font-size: 12px; line-height: 18px; } .pause-",
@@ -87,5 +94,5 @@
     "stify-content: space-between; gap: 12px; } .copy { padding: 3px 10px; border-radius: 6px; background: var(--sel); whit",
     "ne; align-self: flex-start; margin: 10px 0 0 10px; padding: 3px 10px; border-radius: 6px; color: var(--muted); white-s"
   ],
-  "at": "2026-11-29T19:00:42.058Z"
+  "at": "2026-11-29T19:36:39.120Z"
 }

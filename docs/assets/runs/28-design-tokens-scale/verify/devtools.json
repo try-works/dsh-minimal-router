@@ -1,5 +1,5 @@
 {
-  "session": "mx27d691-k1",
+  "session": "mx28mxen-k1",
   "instance": 0,
   "at0": 3,
   "editor0": null,
@@ -45,8 +45,8 @@
   "updateEntry": {
     "_tag": "Update",
     "seq": 4,
-    "at": 1795978734988,
-    "session": "mx27d691-k1",
+    "at": 1795980869701,
+    "session": "mx28mxen-k1",
     "path": "/Overview",
     "instance": 0,
     "component": "Overview",
@@ -75,43 +75,43 @@
         },
         "recent": [
           {
-            "at": "2026-11-29T18:52:58.241Z",
+            "at": "2026-11-29T19:28:04.678Z",
             "requestId": "verify-28:6",
             "decision": "remote",
             "gate": "fallback",
             "model": "deepseek-flash"
           },
           {
-            "at": "2026-11-29T18:51:58.241Z",
+            "at": "2026-11-29T19:27:04.678Z",
             "requestId": "verify-28:5",
             "decision": "local",
             "gate": "headroom",
             "model": "qwen3-coder-30b"
           },
           {
-            "at": "2026-11-29T18:50:58.241Z",
+            "at": "2026-11-29T19:26:04.678Z",
             "requestId": "verify-28:4",
             "decision": "remote",
             "gate": "residency",
             "model": "deepseek-flash"
           },
           {
-            "at": "2026-11-29T18:49:58.241Z",
+            "at": "2026-11-29T19:25:04.678Z",
             "requestId": "verify-28:3",
             "decision": "local",
             "gate": "floor",
             "model": "qwen3-coder-30b"
           },
           {
-            "at": "2026-11-29T18:48:58.241Z",
+            "at": "2026-11-29T19:24:04.678Z",
             "requestId": "verify-28:2",
             "decision": "local",
             "gate": "floor",
             "model": "qwen3-coder-30b"
           }
         ],
-        "staleAt": "2026-11-29T18:58:58.978Z",
-        "fetchedAt": "2026-11-29T18:58:51.457Z"
+        "staleAt": "2026-11-29T19:34:35.192Z",
+        "fetchedAt": "2026-11-29T19:34:26.168Z"
       },
       "models": [
         {
@@ -144,43 +144,43 @@
         },
         "recent": [
           {
-            "at": "2026-11-29T18:52:58.241Z",
+            "at": "2026-11-29T19:28:04.678Z",
             "requestId": "verify-28:6",
             "decision": "remote",
             "gate": "fallback",
             "model": "deepseek-flash"
           },
           {
-            "at": "2026-11-29T18:51:58.241Z",
+            "at": "2026-11-29T19:27:04.678Z",
             "requestId": "verify-28:5",
             "decision": "local",
             "gate": "headroom",
             "model": "qwen3-coder-30b"
           },
           {
-            "at": "2026-11-29T18:50:58.241Z",
+            "at": "2026-11-29T19:26:04.678Z",
             "requestId": "verify-28:4",
             "decision": "remote",
             "gate": "residency",
             "model": "deepseek-flash"
           },
           {
-            "at": "2026-11-29T18:49:58.241Z",
+            "at": "2026-11-29T19:25:04.678Z",
             "requestId": "verify-28:3",
             "decision": "local",
             "gate": "floor",
             "model": "qwen3-coder-30b"
           },
           {
-            "at": "2026-11-29T18:48:58.241Z",
+            "at": "2026-11-29T19:24:04.678Z",
             "requestId": "verify-28:2",
             "decision": "local",
             "gate": "floor",
             "model": "qwen3-coder-30b"
           }
         ],
-        "staleAt": "2026-11-29T18:58:58.978Z",
-        "fetchedAt": "2026-11-29T18:58:51.457Z"
+        "staleAt": "2026-11-29T19:34:35.192Z",
+        "fetchedAt": "2026-11-29T19:34:26.168Z"
       },
       "models": [
         {
@@ -294,5 +294,5 @@
     "of": 1
   },
   "screenshot": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/overview-editor-1440.png",
-  "at": "2026-11-29T18:58:55.874Z"
+  "at": "2026-11-29T19:34:30.609Z"
 }

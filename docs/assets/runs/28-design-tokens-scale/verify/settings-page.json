@@ -1,0 +1,316 @@
+{
+  "item": {
+    "x": 101.8515625,
+    "y": 750,
+    "text": "Settings⌥⌘,"
+  },
+  "page": {
+    "url": "http://127.0.0.1:52346/",
+    "title": "DeepSeek Harness",
+    "body": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\nOptimize Inkling Model Speed\n3h\nInkling Tinker training\n18h\nLLMD concurrency benchmark with Inkling 2 mini\n1d\nInkling adapters\n3d\nExplaining self-editing quant site\n3d\nShow 15 more sessions\nUngrouped\nMore\nOverview\nModels\nRouting\nActivity\nEngine\nhealthy\nRefresh\n⚙\nLIVE\nSubagents can use \nSubagent scope\nlocal and remote models\n▾\n.\nMain agents can use \nMain scope\nremote models only\n▾\n.\nThe minimum local speed is 30 tps\n▾\n before falling back to remote.\nMain model is \nMain model\nno model selected\n▾\n.\n\nSubagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote.\n\n0\n100 tps\nabove 30 tps requests stay local — anything slower escalates to remote\n30 TPS FLOOR\nat 30 tps · a longer ",
+    "nav": [
+      {
+        "tag": "div",
+        "text": "New Session⌥⌘N",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "New Session⌥⌘N",
+        "aria": "New session"
+      },
+      {
+        "tag": "div",
+        "text": "Plugins",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Plugins",
+        "aria": "Plugins"
+      },
+      {
+        "tag": "div",
+        "text": "Automation tasks",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Automation tasks",
+        "aria": "Automation tasks"
+      },
+      {
+        "tag": "div",
+        "text": "Router",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Router",
+        "aria": "Router"
+      },
+      {
+        "tag": "button",
+        "text": "More",
+        "aria": "More"
+      },
+      {
+        "tag": "div",
+        "text": "Workspaces",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "local-inference",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "local-inference",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "dsh-local-router",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "dsh-local-router",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "tool-mode",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "tool-mode",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "DEV",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "DEV",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Default workspace",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "New Session",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Optimize Inkling Model Speed3h",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Inkling Tinker training18h",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Inkling adapters3d",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Explaining self-editing quant site3d",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Show 15 more sessions",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Ungrouped",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Ungrouped",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "More",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "More",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "More",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "More",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "More",
+        "aria": "Account menu"
+      },
+      {
+        "tag": "button",
+        "text": "Overview",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Models",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Routing",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Activity",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Engine",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Refresh",
+        "aria": "Refresh evidence"
+      },
+      {
+        "tag": "button",
+        "text": "⚙",
+        "aria": "Router settings"
+      },
+      {
+        "tag": "div",
+        "text": "LIVE",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Local and remote models▾",
+        "aria": "Subagent scope"
+      },
+      {
+        "tag": "button",
+        "text": "Remote models only▾",
+        "aria": "Main scope"
+      },
+      {
+        "tag": "button",
+        "text": "30 tps▾",
+        "aria": "Edit floorTps"
+      },
+      {
+        "tag": "button",
+        "text": "no model selected▾",
+        "aria": "Main model"
+      },
+      {
+        "tag": "div",
+        "text": "0100 tps",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "router policyread-only · five tabs",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Settings",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "General",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Models",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Built-in plugins",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Agent presets",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Router",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Open configuration fileClose",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Open configuration file",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Open configuration file",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Open configuration file",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Close",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "Permission",
+        "aria": null
+      },
+      {
+        "tag": "button",
+        "text": "Workspace Write",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "text": "LanguageEnglish",
+        "aria": null
+      }
+    ],
+    "dialog": 2
+  },
+  "at": "2026-11-29T19:31:24.438Z"
+}
