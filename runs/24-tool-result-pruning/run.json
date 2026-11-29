@@ -173,6 +173,25 @@
       "reviews": [
         "pending"
       ]
+    },
+    {
+      "id": "R-24-08",
+      "text": "Tools and skills reach a subagent as an index plus on-demand detail",
+      "status": "uncovered",
+      "acceptance": [
+        "the skills catalogue in a subagent prompt is an index (collection level), with members loaded on demand",
+        "the declared tool set for a subagent is either a measured subset or a gateway whose search/describe/call path is exercised",
+        "the chosen mechanism is compared against the unmodified head on one real spawn: prompt tokens, first-token seconds, and whether the child still completes its task"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
     }
   ],
   "stages": {
@@ -278,6 +297,23 @@
       ],
       "decidedBy": "Erik",
       "decidedAt": "2026-11-29"
+    },
+    {
+      "id": "DEC-24-06",
+      "decision": "The head is reduced by progressive disclosure: an index of tools and of skills in the prompt, with details fetched on demand. For skills this is the existing pattern (name plus description, body via the skill loader); for tools it needs one of three mechanisms, and the mechanism is chosen after R-24-07 measures the composition.",
+      "rationale": "Erik, 2026-11-29: 'maintain indexes of tool declarations and skills catalogue, give the subagents an overview and let them search for details they need.' The prompt cannot declare every tool in full and also stay small; the index is how both can be true.",
+      "alternatives": [
+        "slimmer subagent preset (fixed subset, no round trip)",
+        "compressed tool schemas (shorter descriptions, no examples)",
+        "a tool gateway (search/describe/call meta-tools)"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-11-29",
+      "constraints": [
+        "A model can only invoke a tool whose schema is in the request, so tool 'search' needs a gateway: declared search/describe/call tools that resolve the rest. That costs a round trip per unfamiliar tool and loses native argument validation.",
+        "Skills already work this way - the catalogue is the index and skill(name) loads the body - so the skills win is trimming the catalogue itself (collections first, then members), not inventing a mechanism.",
+        "Whether a plugin can filter the declared tool list per agent is unverified; presets mount plugins, which is a coarser lever."
+      ]
     }
   ],
   "analysis": [
@@ -285,7 +321,9 @@
     "oMLX prefill throughput is roughly 300-400 tok/s on this machine, so 100k tokens costs minutes before the first generated token; the earlier context experiments measured 3,753 -> 1,276 tok/s as prompts grow, so the cost is superlinear at the top end.",
     "The approved Context page copy (Erik, 2026-11-29): 'Compact sessions above this size before spawning subagent.' with a COMPACTION HISTORY card counting 'contexts pruned for new subagents'.",
     "The 33,185-token head is NOT inherited conversation history: it is the same for four different subagents, so it is the child's system prompt - base instructions plus the full tool catalogue, the skills catalogue, and the per-agent memory/context blocks. Compaction modes cannot touch it; only a different subagent composition can.",
-    "Erik's question 2026-11-29: 'do we have to give the subagent the full 33k head?' The answer is no in principle - the levers are the subagent preset's tool set, whether the skills catalogue is injected, and which memory blocks are included - but none of it is measured yet, so the decomposition is R-24-07's first job."
+    "Erik's question 2026-11-29: 'do we have to give the subagent the full 33k head?' The answer is no in principle - the levers are the subagent preset's tool set, whether the skills catalogue is injected, and which memory blocks are included - but none of it is measured yet, so the decomposition is R-24-07's first job.",
+    "Tool schemas are the part of the head that cannot simply be indexed: the function-calling protocol requires the schema to be present to invoke the tool, so an 'index of tools' implies a gateway tool that resolves a name to a schema and calls it. That is a different trade (latency and validation) from the skills case, where the loader already exists.",
+    "Skills are the easy half: the catalogue is name plus description and skill(name) returns the body, so the reduction is trimming the catalogue to collections and loading members on demand."
   ],
   "evidence": [],
   "reviews": [],
@@ -293,7 +331,7 @@
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S2A — measure one real spawn (R-24-01) and decompose the head (R-24-07) before choosing what to cut",
+  "nextAction": "S2A — measure the head composition (R-24-07) and the tool/skill shares, then pick subset vs compressed schemas vs gateway",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"
