@@ -1,0 +1,185 @@
+{
+  "1440-Engine": {
+    "frame": {
+      "left": 280,
+      "right": 1440,
+      "top": 56,
+      "bottom": 912,
+      "width": 1160,
+      "height": 856
+    },
+    "contentRight": 1408,
+    "frameScrollW": 1160,
+    "frameClientW": 1160,
+    "footer": {
+      "left": 312,
+      "right": 1408,
+      "top": 828,
+      "bottom": 880,
+      "width": 1096,
+      "height": 52,
+      "flexWrap": "nowrap",
+      "lines": 1
+    },
+    "spans": [
+      {
+        "text": "snapshot 17:37 · local backend oMLX 0.8.3",
+        "rect": {
+          "left": 312,
+          "right": 558.84,
+          "top": 839,
+          "bottom": 852,
+          "width": 246.84,
+          "height": 13
+        },
+        "scrollW": 247,
+        "clientW": 247,
+        "ellipsized": false,
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "whiteSpace": "nowrap"
+      },
+      {
+        "text": "read-only · five tabs",
+        "rect": {
+          "left": 1281.56,
+          "right": 1408,
+          "top": 839,
+          "bottom": 852,
+          "width": 126.44,
+          "height": 13
+        },
+        "scrollW": 126,
+        "clientW": 126,
+        "ellipsized": false,
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "whiteSpace": "nowrap"
+      }
+    ],
+    "clipped": [],
+    "allSpansWithinFrame": true
+  },
+  "1440-Routing": {
+    "frame": {
+      "left": 280,
+      "right": 1440,
+      "top": 56,
+      "bottom": 1063,
+      "width": 1160,
+      "height": 1007
+    },
+    "contentRight": 1408,
+    "frameScrollW": 1160,
+    "frameClientW": 1160,
+    "footer": {
+      "left": 312,
+      "right": 1408,
+      "top": 979,
+      "bottom": 1031,
+      "width": 1096,
+      "height": 52,
+      "flexWrap": "nowrap",
+      "lines": 1
+    },
+    "spans": [
+      {
+        "text": "snapshot 17:37 · policy r1",
+        "rect": {
+          "left": 312,
+          "right": 468.55,
+          "top": 990,
+          "bottom": 1003,
+          "width": 156.55,
+          "height": 13
+        },
+        "scrollW": 157,
+        "clientW": 157,
+        "ellipsized": false,
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "whiteSpace": "nowrap"
+      },
+      {
+        "text": "read-only · five tabs",
+        "rect": {
+          "left": 1281.56,
+          "right": 1408,
+          "top": 990,
+          "bottom": 1003,
+          "width": 126.44,
+          "height": 13
+        },
+        "scrollW": 126,
+        "clientW": 126,
+        "ellipsized": false,
+        "overflow": "visible",
+        "textOverflow": "clip",
+        "whiteSpace": "nowrap"
+      }
+    ],
+    "clipped": [],
+    "allSpansWithinFrame": true
+  },
+  "390-Engine": {
+    "frame": {
+      "left": 0,
+      "right": 390,
+      "top": 64,
+      "bottom": 864,
+      "width": 390,
+      "height": 800
+    },
+    "contentRight": 370,
+    "frameScrollW": 390,
+    "frameClientW": 390,
+    "footer": {
+      "left": 20,
+      "right": 370,
+      "top": 763,
+      "bottom": 844,
+      "width": 350,
+      "height": 81,
+      "flexWrap": "wrap",
+      "lines": 2
+    },
+    "spans": [
+      {
+        "text": "snapshot 17:37 · local backend oMLX 0.8.3",
+        "rect": {
+          "left": 20,
+          "right": 266.84,
+          "top": 774,
+          "bottom": 787,
+          "width": 246.84,
+          "height": 13
+        },
+        "scrollW": 247,
+        "clientW": 247,
+        "ellipsized": false,
+        "overflow": "hidden",
+        "textOverflow": "ellipsis",
+        "whiteSpace": "nowrap"
+      },
+      {
+        "text": "read-only · five tabs",
+        "rect": {
+          "left": 20,
+          "right": 146.44,
+          "top": 803,
+          "bottom": 816,
+          "width": 126.44,
+          "height": 13
+        },
+        "scrollW": 126,
+        "clientW": 126,
+        "ellipsized": false,
+        "overflow": "hidden",
+        "textOverflow": "ellipsis",
+        "whiteSpace": "nowrap"
+      }
+    ],
+    "clipped": [],
+    "allSpansWithinFrame": true
+  }
+}

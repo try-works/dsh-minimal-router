@@ -49,7 +49,7 @@
         "clientW": 1160,
         "overflows": false
       },
-      "text": "LIVE Subagents can use Subagent scope local and remote models ▾ . Main agents can use Main scope remote models only ▾ . The minimum local speed is 30 tps ▾ before falling back to remote. Main model is Main model no model selected ▾ . Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote. 0 100 tps above 30 tps requests stay local — anything slower escalates to remote 30 TPS FLOOR at 30 tps · a longer context lowers the ceiling 0 of 8 local slots used · 3 open at this context 17:04 verify-27:4 remote · deepseek-flash · residency 17:03 verify-27:3 local · qwen3-coder-30b · floor 17:02 verify-27:2 local · qwen3-"
+      "text": "LIVE Subagents can use Subagent scope local and remote models ▾ . Main agents can use Main scope remote models only ▾ . The minimum local speed is 30 tps ▾ before falling back to remote. Main model is Main model no model selected ▾ . Subagents start on the local pool and escalate to remote when the local model is slower than the threshold. Main agents always run remote. 0 100 tps above 30 tps requests stay local — anything slower escalates to remote 30 TPS FLOOR at 30 tps · a longer context lowers the ceiling 0 of 8 local slots used · 3 open at this context 17:35 verify-27:4 remote · deepseek-flash · residency 17:34 verify-27:3 local · qwen3-coder-30b · floor 17:33 verify-27:2 local · qwen3-"
     },
     "Models": {
       "clicked": true,
@@ -113,7 +113,7 @@
         "clientW": 1160,
         "overflows": false
       },
-      "text": "Pool 2 of 4 2 remote Memory 34.5 / 225.8 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model State ROLE Tps Kv Ttft Context Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image pinned SUBAGENT · PINNED — — — 1M Qwen3.8-27B-oQ4e-mtp default · subagent · text + image pinned DEFAULT · SUBAGENT — — — 262k deepseek-flash advisory · remote remote ADVISORY · REMOTE — — — — deepseek-v4-pro advisory · remote remote ADVISORY · REMOTE — — — — Selected model Qwen3.8-27B-oQ4e-mtp selected · default State pinned Role default · subagent Throughput — KV cache — Ceiling — Quantization — Context 262k Context window 262k"
+      "text": "Pool 2 of 4 2 remote Memory 34.5 / 225.4 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model State ROLE Tps Kv Ttft Context Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image pinned SUBAGENT · PINNED — — — 1M Qwen3.8-27B-oQ4e-mtp default · subagent · text + image pinned DEFAULT · SUBAGENT — — — 262k deepseek-flash advisory · remote remote ADVISORY · REMOTE — — — — deepseek-v4-pro advisory · remote remote ADVISORY · REMOTE — — — — Selected model Qwen3.8-27B-oQ4e-mtp selected · default State pinned Role default · subagent Throughput — KV cache — Ceiling — Quantization — Context 262k Context window 262k"
     },
     "Routing": {
       "clicked": true,
@@ -177,7 +177,7 @@
         "clientW": 1160,
         "overflows": false
       },
-      "text": "Current decision policy r1 · rify274 verify-27:4 Remote · deepseek-flash · 8 tps pool DEFERRED 1 Scope ✓ 2 Residency ✓ 3 Headroom – 4 Floor – 5 Fallback – Decision order 1 Scope which role allows local, remote, or both policy 2 Residency is a model loaded, pinned, or on a TTL adapter 3 Headroom memory and concurrency left adapter 4 Floor predicted tps at or above 30 derived 5 Fallback remote, pin, or queue router Escapes · 2 of 4 · 50% Scope 1 Residency 1 Headroom — Floor 2 Fallback — Ceiling Qwen3.8-27B-oQ4e-mtp · 3 slots Context bands ≤8k — ≤32k 4 decisions ≤128k — ≤256k — >256k — Concurrency ceiling 0 active · limit — 30 tps floor · memory guard 225.8 GB · 34.5 / 225.8 GB used Contract li"
+      "text": "Current decision policy r1 · rify274 verify-27:4 Remote · deepseek-flash · 8 tps pool DEFERRED 1 Scope ✓ 2 Residency ✓ 3 Headroom – 4 Floor – 5 Fallback – Decision order 1 Scope which role allows local, remote, or both policy 2 Residency is a model loaded, pinned, or on a TTL adapter 3 Headroom memory and concurrency left adapter 4 Floor predicted tps at or above 30 derived 5 Fallback remote, pin, or queue router Escapes · 2 of 4 · 50% Scope 1 Residency 1 Headroom — Floor 2 Fallback — Ceiling Qwen3.8-27B-oQ4e-mtp · 3 slots Context bands ≤8k — ≤32k 4 decisions ≤128k — ≤256k — >256k — Concurrency ceiling 0 active · limit — 30 tps floor · memory guard 225.4 GB · 34.5 / 225.4 GB used Contract li"
     },
     "Activity": {
       "clicked": true,
@@ -241,7 +241,7 @@
         "clientW": 1160,
         "overflows": false
       },
-      "text": "Last 24 h All decisions All gates 4 rows csv Requests 4 last 24 h Ran locally 50% 2 of 4 Remote 50% 2 of 4 Tokens 47k context reported P50 decode — not captured Evictions — not captured Time Request Model Gate Policy Outcome Decision 17:04 verify-27:4 deepseek-flash · gate residency · r1 · rify274 deepseek-flash residency r1 deferred rify274 17:03 verify-27:3 qwen3-coder-30b · gate floor · r1 · rify273 qwen3-coder-30b floor r1 applied rify273 17:02 verify-27:2 qwen3-coder-30b · gate floor · r1 · rify272 qwen3-coder-30b floor r1 applied rify272 17:01 verify-27:1 deepseek-flash · gate scope · r1 · rify271 deepseek-flash scope r1 deferred rify271 4 rows · page 1 of 1 ← Previous Next → page 1 of"
+      "text": "Last 24 h All decisions All gates 4 rows csv Requests 4 last 24 h Ran locally 50% 2 of 4 Remote 50% 2 of 4 Tokens 47k context reported P50 decode — not captured Evictions — not captured Time Request Model Gate Policy Outcome Decision 17:35 verify-27:4 deepseek-flash · gate residency · r1 · rify274 deepseek-flash residency r1 deferred rify274 17:34 verify-27:3 qwen3-coder-30b · gate floor · r1 · rify273 qwen3-coder-30b floor r1 applied rify273 17:33 verify-27:2 qwen3-coder-30b · gate floor · r1 · rify272 qwen3-coder-30b floor r1 applied rify272 17:32 verify-27:1 deepseek-flash · gate scope · r1 · rify271 deepseek-flash scope r1 deferred rify271 4 rows · page 1 of 1 ← Previous Next → page 1 of"
     },
     "Engine": {
       "clicked": true,
@@ -291,7 +291,7 @@
         "clientW": 1160,
         "overflows": false
       },
-      "text": "Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 17:16 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 17:16 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapshot 17:16 · local backend oMLX 0.8.3 read-only · five tabs"
+      "text": "Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 17:37 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 17:37 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapshot 17:37 · local backend oMLX 0.8.3 read-only · five tabs"
     }
   },
   "mobile": {
@@ -402,7 +402,7 @@
         "clientW": 390,
         "overflows": false
       },
-      "text": "Pool 2 of 4 2 remote Memory 34.5 / 225.8 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image · tps — · KV — · 1M pinned Qwen3.8-27B-oQ4e-mtp default · subagent · text + image · tps — · KV — · 262k pinned deepseek-flash advisory · remote · no local metrics "
+      "text": "Pool 2 of 4 2 remote Memory 34.5 / 225.4 GB · guard — Concurrent 0 of — at 30 tps Evicted — not captured PRESSURE OK HEADROOM 85% ACTIVE 0 · WAITING 0 ENGINE MAX 8 Model Inkling-2-Mini-Uncensored-oQ8-mtp subagent · pinned · text + image · tps — · KV — · 1M pinned Qwen3.8-27B-oQ4e-mtp default · subagent · text + image · tps — · KV — · 262k pinned deepseek-flash advisory · remote · no local metrics "
     },
     "Routing": {
       "clicked": true,
@@ -530,7 +530,7 @@
         "clientW": 390,
         "overflows": false
       },
-      "text": "Last 24 h All decisions All gates 4 rows csv Requests 4 last 24 h Ran locally 50% 2 of 4 Remote 50% 2 of 4 Tokens 47k context reported P50 decode — not captured Evictions — not captured 17:04 verify-27:4 deepseek-flash · gate residency · r1 · rify274 deferred 17:03 verify-27:3 qwen3-coder-30b · gate floor · r1 · rify273 applied 17:02 verify-27:2 qwen3-coder-30b · gate floor · r1 · rify272 applied "
+      "text": "Last 24 h All decisions All gates 4 rows csv Requests 4 last 24 h Ran locally 50% 2 of 4 Remote 50% 2 of 4 Tokens 47k context reported P50 decode — not captured Evictions — not captured 17:35 verify-27:4 deepseek-flash · gate residency · r1 · rify274 deferred 17:34 verify-27:3 qwen3-coder-30b · gate floor · r1 · rify273 applied 17:33 verify-27:2 qwen3-coder-30b · gate floor · r1 · rify272 applied "
     },
     "Engine": {
       "clicked": true,
@@ -553,7 +553,7 @@
         "left": 20,
         "right": 370,
         "width": 350,
-        "height": 52
+        "height": 81
       },
       "footerRight": 370,
       "rail": null,
@@ -576,11 +576,11 @@
         "overflows": false
       },
       "frameOverflow": {
-        "scrollW": 409,
+        "scrollW": 390,
         "clientW": 390,
-        "overflows": true
+        "overflows": false
       },
-      "text": "Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 17:16 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 17:16 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapsho"
+      "text": "Adapter CURRENT · oMLX 0.8.3 oMLX · current mtplx · later mlx-serve · later oMLX 0.8.3 · admin API · local backend · future adapters are aria-disabled admin API 200 · 2 of 2 models · last test 17:37 · config Connection bearer auth · config Admin endpoint API key Test connection Save 200 · 17:37 Models 2 resident Inkling-2-Mini-Uncensored-oQ8-mtp loaded Qwen3.8-27B-oQ4e-mtp default · loaded snapsho"
     }
   },
   "consoleErrors": [],

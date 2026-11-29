@@ -24,58 +24,14 @@
     }
   },
   "instance": {
-    "port": 52283,
-    "cdpPort": 9334,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795973549378"
+    "port": 52340,
+    "cdpPort": 9400,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1795973880077"
   },
   "devtools": {
     "flag": "1",
     "sessions": {
       "result": [
-        {
-          "session": "mx23p1k9-kh",
-          "app": "EnginePage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx2451a6-k1",
-          "app": "Overview",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx2454db-k5",
-          "app": "RoutingPage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx2456cb-k9",
-          "app": "ActivityPage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
         {
           "session": "mx2458b1-kd",
           "app": "EnginePage",
@@ -135,6 +91,50 @@
           "session": "mx24agey-k1",
           "app": "Overview",
           "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx24aji2-k5",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx24alh1-k9",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx24ang2-kd",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx24g7n6-k1",
+          "app": "Overview",
+          "host": "browser",
           "connected": true,
           "controllable": true,
           "instances": 2,
@@ -143,7 +143,18 @@
           "last": 3
         },
         {
-          "session": "mx24aji2-k5",
+          "session": "mx24gabh-k5",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx24gcdc-k9",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -154,7 +165,7 @@
           "last": 3
         },
         {
-          "session": "mx24alh1-k9",
+          "session": "mx24geff-kd",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -165,7 +176,51 @@
           "last": 3
         },
         {
-          "session": "mx24ang2-kd",
+          "session": "mx24gghe-kh",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx24hjmc-k1",
+          "app": "Overview",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx24hmpa-k5",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx24horv-k9",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx24hqra-kd",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -177,8 +232,8 @@
         }
       ]
     },
-    "sessionCount": 13,
-    "sessionId": "mx23p1k9-kh"
+    "sessionCount": 18,
+    "sessionId": "mx2458b1-kd"
   },
   "ledgerRows": 5,
   "results": {
@@ -222,5 +277,5 @@
   "buildChecks": [],
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-11-29T17:33:03.405Z"
+  "at": "2026-11-29T17:38:34.275Z"
 }

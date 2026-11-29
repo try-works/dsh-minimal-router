@@ -1,14 +1,24 @@
 # Run 27 — one-page-skeleton · independent verification (S6)
 
-Verifier: **ver27** (not the author, not the lead). Date: 2026-11-29 (UTC),
-verified at 2026-11-29T17:17Z against tree **d6be7dd** ("docs(run27): audit
-phase 3, record the clean bundle and the 390 harness pass").
+Verifier: **ver27** (not the author, not the lead). Round 1 (2026-11-29T17:17Z,
+tree **d6be7dd**) returned "pass with findings"; **round 2** (re-verification at
+2026-11-29T17:41Z, repair **91618e7**, HEAD 8ad6caa) closes all three findings.
 
-Verdict: **pass with findings**. The one-frame refactor is real, the rail is
-proven with rows and aligns with the footer, the bundle carries no px rail
-basis, and both typechecks + the 344-test tree are green. Three findings are
-open (one is an acceptance exception at 390; two are test/verification
-tooling), listed at the end.
+Verdict (round 2): **verified.** All five tabs share the frame; at 1440 the
+footer is still one line; at 390 Engine is 390/390 with both footer labels fully
+visible on two wrapped lines (no clipping); the rail is proven with rows and
+still ends exactly on the footer (1408/1408); the suite is 345/345 through the
+fixed script with the three guards running inside it; and the repaired
+`verify-ui` harness produces the rail, sessions and mobile it previously could
+not. The round-1 record is kept below for history.
+
+| Acceptance item | Round 2 |
+|---|---|
+| All five tabs share the frame at 1440 | **pass** — 32px gutter on all five, one visible frame, footer right 1408 everywhere |
+| No content-box overflow at 1440 or 390 | **pass** — Engine@390 frame now 390/390, footer wraps to 2 lines, spans not clipped; body 390/390 on all five |
+| verify-ui report attached | **pass** — verifier-run report: ledgerRows 5, empty false on Routing/Activity/Engine, Routing rail 357.3/1408, 18 DevTools sessions, mobile populated |
+
+## Round 1 record (d6be7dd)
 
 ## Environment
 
@@ -240,3 +250,101 @@ I did not author Run 27 and did not see the lead's working notes. All numbers
 above are from my own instance, my own Chrome, and my own scripts; the gates were
 re-run on tree d6be7dd (working tree otherwise clean except this verification's
 new untracked evidence).
+
+## Round 2 — re-verification (repair 91618e7)
+
+Re-verified on a **new** fresh instance: port 52330, `/tmp/r27v` rm -rf'd again,
+CDP 9390, `OMLX_*` unset, DevTools 4774 `--dispatch`, 4 schema-valid seeded
+rows. Commands:
+
+```bash
+NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+rm -rf /tmp/r27v
+$NODE docs/assets/runs/27-one-page-skeleton/verify/boot.mjs --port 52330 --cdp 9390
+$NODE docs/assets/runs/27-one-page-skeleton/verify/measure.mjs              # five tabs, 1440 + 390
+$NODE docs/assets/runs/27-one-page-skeleton/verify/probe-footer-round2.mjs  # footer at 1440 and 390
+$NODE scripts/verify-ui.mjs --run runs/27-one-page-skeleton/run.json --port 52340 --cdp 9400
+$NODE node_modules/typescript/bin/tsc -p tsconfig.json && $NODE node_modules/typescript/bin/tsc -p tsconfig.test.json
+$NODE scripts/build-client.mjs
+# the exact package.json test body (pnpm is not on this agent's PATH):
+export PATH=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH
+sh -c "$(python3 -c 'import json;print(json.load(open("package.json"))["scripts"]["test"])')"
+```
+
+### F-V27-01 — CLOSED
+
+Engine at 390 after the fix: frame **scrollWidth 390 == clientWidth 390**
+(was 409/390), footer `flex-wrap: wrap`, **two lines**, height 81, content right
+370.
+
+| 390 Engine footer span | left | right | width | scrollW/clientW | ellipsized |
+|---|---|---|---|---|---|
+| "snapshot 17:37 · local backend oMLX 0.8.3" | 20 | 266.84 | 246.84 | 247/247 | no |
+| "read-only · five tabs" | 20 | 146.44 | 126.44 | 126/126 | no |
+
+`clipped: []`, `allSpansWithinFrame: true` — the right label is **fully
+visible** (wrapped onto its own second line), not clipped, and the ellipsis
+rule is present but not triggered at this text length. Capture:
+`engine-footer-390-round2.png`.
+
+At 1440 Engine and Routing the footer is unchanged: `flex-wrap: nowrap`,
+`lines: 1`, frame 1160/1160, spans end 558.84/1408 and 468.55/1408,
+`clipped: []`. Captures: `engine-footer-1440-round2-engine.png`,
+`engine-footer-1440-round2-routing.png`. The rest of the round-1 numbers
+reproduce exactly: 32px gutters, rail right 1408 (delta 0), grid
+714.656px/357.344px gap 24, 20px gutter and one 350px track at 390.
+
+### F-V27-02 — CLOSED
+
+`package.json` now runs
+`node --experimental-strip-types --test $(find packages scripts -type f -name "*.test.*" | sort)`.
+I executed exactly that body (with the runtime node first on PATH):
+
+- **33 test files** discovered, including `packages/ui/src/PageFrame.test.ts`,
+  `scripts/bundle-literal.test.mjs`, `scripts/ui-evidence.test.mjs`.
+- **345 tests, 345 pass, 0 fail** (the old explicit list gave 329).
+- The guards ran inside that same run: "the frame footer wraps and shrinks at
+  narrow widths" ×1, "content CSS defines no page frame, gutter, width or rail
+  layout" ×1, "the built client bundle carries no fixed rail width" ×1, plus the
+  ui-evidence checks.
+- tsc 0/0; `scripts/build-client.mjs` byte-identical at the new bundle sha256
+  `74560c50efe64051f8160f5821a1063fa0c58fa8403ee1ce62b106f5ee68c6f3`; the four
+  rail/detail literals remain 0 matches.
+
+### F-V27-03 — CLOSED
+
+Verifier-run `scripts/verify-ui.mjs --run ... --port 52340 --cdp 9400`:
+`PASS — three tabs rendered on a new instance`; the served client contains the
+committed bundle at offset 1719798. `report.json` now has:
+
+| Field | Value |
+|---|---|
+| ledgerRows | 5 |
+| results.Routing | clicked true, rail `{width: 357.3, right: 1408}`, empty **false** |
+| results.Activity | clicked true, empty **false**, rail 0 (see below) |
+| results.Engine | clicked true, empty **false**, rail 0 (no rail; see below) |
+| devtools | flag "1", sessionCount **18**, sessionId `mx2458b1-kd`, real MCP payload (`{"result":[…18 sessions]}`) |
+| mobile | Routing/Activity/Engine populated, each 390/390 `overflows: false` |
+| buildChecks / failures / consoleErrors | `[]` / `[]` / `[]` |
+
+The **Activity (and Engine) rail reads 0** because the harness locator
+`document.querySelector('.router-rail, .router-detail')` returns the first match
+in *document order*: tabs stay mounted, so when Activity is active the first
+match is Routing's hidden rail (Engine has no rail). This is a harness
+evidence-display quirk (recorded as F-27-03, low), **not an app layout defect**:
+my CDP measurement of Activity's own `.router-rail` is right 1408 / width
+357.34 at 1440 (round 1), and `measure.mjs` shows no overflow at 390. It does
+not affect the acceptance item, which requires an attachable report with the
+Routing rail; that now exists. Low follow-up: scope the locator to the visible
+`[data-page-frame]`.
+
+### Round 2 gates
+
+run-state and paper-sync were re-run after the run.json update and are recorded
+in E-27-18 (valid; 8 nodes). Round-2 artifacts: `probe-footer-round2.mjs`,
+`probe-footer-round2.json`, `engine-footer-390-round2.png`,
+`engine-footer-1440-round2-*.png`, and the regenerated
+`verify-ui/report.json` + captures from the verifier-run harness. The round-1
+tab captures in `verify/` were re-taken on the repaired tree by the same
+`measure.mjs`; `engine-footer-390.png` remains the pre-fix round-1 finding
+capture.
