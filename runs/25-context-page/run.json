@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-11-29T07:05:51.745Z",
+  "updated": "2026-11-29T07:07:42.533Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -183,13 +183,14 @@
   ],
   "analysis": [
     "docs/CONTEXT-BUDGET.md documents the numbers, the reduction matrix and the page spec. The five-tab contract lives in docs/DSH-UI.md and AGENTS.md.",
-    "Design derived from the p-2-0 shell artboards (D7 Activity card/row language) and the token values in packages/ui/src/tokens.ts: ink #111111, body #333333, muted #777777, hairline #E3E3E1, row-line #F0F0EE, chip radius 4px, card radius 8px, mono labels 9.5px."
+    "Design derived from the p-2-0 shell artboards (D7 Activity card/row language) and the token values in packages/ui/src/tokens.ts: ink #111111, body #333333, muted #777777, hairline #E3E3E1, row-line #F0F0EE, chip radius 4px, card radius 8px, mono labels 9.5px.",
+    "Rule check added to the design: no page title, no eyebrow, no title meta line - the tab row indicates the page (docs/DSH-UI-CANONICAL.md:99-104)."
   ],
   "evidence": [
     {
       "id": "E-25-01",
       "kind": "design",
-      "value": "Context page artboard U6M-0 on p-10-0, captured at 1440: docs/assets/runs/25-context-page/design/context-1440.jpg"
+      "value": "Context page artboard U6M-0 on p-10-0, captured at 1440 after the title-block correction: docs/assets/runs/25-context-page/design/context-1440.jpg"
     }
   ],
   "reviews": [],
@@ -212,7 +213,8 @@
       "Sixth tab 'Context' added to the tabbar in the design, so the five-tab contract change is visible in the mock rather than discovered at implementation.",
       "Three editable numbers (20000/10000/4000) with units and a consequence line each; the tail line states the match-lines caveat honestly.",
       "Scope badge 'SUBAGENTS ONLY' at the title and the sentence 'The main session is never trimmed' in the copy.",
-      "Effect card reads from the ledger: recent subagent sessions, trimmed counts and bytes saved."
+      "Effect card reads from the ledger: recent subagent sessions, trimmed counts and bytes saved.",
+      "Corrected after Erik's review: the page had a header block restating the title (an H1 'Context' plus an eyebrow badge and a lead paragraph). docs/DSH-UI.md:61 and docs/DSH-UI-CANONICAL.md:104 forbid it - 'No page title or eyebrow: the page opens on the tab row.' The header block is deleted; the page now opens on the budget card, and the scope moved into the card meta ('BUDGET · SUBAGENTS ONLY', 'characters · the main session is never trimmed')."
     ]
   }
 }
