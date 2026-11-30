@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T01:30:23.403Z",
+  "updated": "2026-11-30T11:47:45.777Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -418,6 +418,11 @@
       "id": "DEC-24-15",
       "decision": "An unknown prune.mode is reported, never silently coerced: the pruner returns invalidMode + requestedMode and the host logs a warning.",
       "rationale": "Verified live: mode 'bogus-mode' booted cleanly and quietly coerced to off, so a typo would disable the feature with no signal. Fixed at 2a8810c8 with a unit test."
+    },
+    {
+      "id": "DEC-24-16",
+      "decision": "The context/prefill arms run as a SESSION walk (evidence/context-arms-v8.mjs) against a live model, not as single-result probes: each step appends a tool result to a growing conversation, and the shipped pruner decides what gets appended per arm.",
+      "rationale": "v6/v7 measured one result and answered 'what does this reduction cost in fidelity'; they could not answer 'how much context and prefill does it save over a run'. v8 records per-step prompt_tokens, cached_tokens, time-to-first-token and canary survival for off | reference | summarise | headTail against the same task, which is the R-24-04 measurement shape."
     }
   ],
   "analysis": [
@@ -538,6 +543,12 @@
       "kind": "verification",
       "by": "run24-verifier",
       "value": "runs/24-tool-result-pruning/verification.md (290 lines) + docs/assets/runs/24-tool-result-pruning/devtools/ (9 captures). Live arms on fresh instances (49501/49502/49503, one data dir each): headTail 51,112 -> 14,039 exact 10k+marker+4k; reference 312 with spill 59b1c82a... holding all 51,112 chars; off rows 1:1 with no spill; summarise fail-open to the original body; main session skipped in every arm; audit rows carry no body text. DevTools loop on all three (sessions mx2krbwl-k3, mx2kwy88-k3, mx2kyd9w-k3): get_state -> dispatch CommittedScope localOnly -> wait(sat) -> diff_state, policy.subagentScope remoteOnly->localOnly, rev 1->2. DevTools cannot see the pruned call - pruning is host-side at tools/post-execute and never appends a tool/result the UI log shows."
+    },
+    {
+      "id": "E-24-11",
+      "kind": "harness",
+      "by": "lead",
+      "value": "evidence/context-arms-v8.mjs built and VALIDATED AGAINST A MOCK endpoint (no real numbers yet): streaming SSE parsed, per-step usage.prompt_tokens + prompt_tokens_details.cached_tokens recorded, ttft measured, window guard (prompt + 4096 > 32768) stops an arm, JSON evidence written. Mock dry run (MOCK token accounting = chars/4, not a measurement) showed the arm shapes differ as expected: off 5,439 -> 10,849 -> 16,260 prompt tokens, headTail 3,574 -> 7,121 -> 10,667, reference 137 -> 244 -> 351, summarise 68 -> 108 -> 147."
     }
   ],
   "reviews": [],
@@ -570,6 +581,12 @@
       "severity": "high",
       "status": "open",
       "text": "Spawn-time compaction is not implemented: the child's inherited prompt is untouched. Needs Erik's decision - re-scope Run 24 to append-time pruning, or open a run for spawn-time compaction."
+    },
+    {
+      "id": "F-24-04",
+      "severity": "high",
+      "status": "open",
+      "text": "The real arms need a live endpoint at 127.0.0.1:8090 serving flash-next; the server is killed by an external SIGTERM (F-33-02) and the desktop app needs a restart before it can switch models (F-33-06). Harness is ready: node --experimental-strip-types runs/24-tool-result-pruning/evidence/context-arms-v8.mjs --steps 3."
     }
   ],
   "notes": [
