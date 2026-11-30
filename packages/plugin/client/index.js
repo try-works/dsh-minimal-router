@@ -66188,17 +66188,22 @@ var EvidenceContentCss = `
 /* Models: five fixed cells (530px) plus a 120px model floor need 650px inside a
    column that is ~538px at 1180. Drop state and role first, then context, then
    the extra numeric cells, so the table never needs a horizontal scrollbar. */
-@media (max-width: 1240px) {
-  .router-state-cell { display: none; }
+@media (max-width: 1360px) {
+  /* 1280 is a common laptop width and the split content column there is ~606px:
+     model 120 + state 88 + three numerics 198 + context 74 = 480 fits, but the
+     170px role column does not. Role goes first, state and context follow at 1100. */
   .router-role-cell { display: none; }
   .router-model-cell { min-width: 120px; }
 }
 @media (max-width: 1100px) {
-  .router-activity-gate { display: none; }
-  .router-activity-model { width: 110px; }
+  .router-state-cell { display: none; }
   .router-context-cell { display: none; }
   .router-th.router-num-cell ~ .router-th.router-num-cell,
   .router-row .router-num-cell ~ .router-num-cell { display: none; }
+}
+@media (max-width: 1100px) {
+  .router-activity-gate { display: none; }
+  .router-activity-model { width: 110px; }
 }
 @media (max-width: 900px) {
   .router-activity-policy { display: none; }

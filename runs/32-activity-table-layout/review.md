@@ -368,3 +368,115 @@ E-32-03, S6, R-32-03 and paper-content/coverage are stale; Paper nodes XA1-0/X8W
 **Verdict: revise**
 
 The code changes are the right direction and the round-1 Activity bug is genuinely guarded by the Activity-specific checks. The gate's central claim is still false, though: its page-body query is unscoped, so Routing/Activity/Engine are measured on a hidden Models page body and Engine/Overview are not measured at all; the scroller exemption lets Models scroll at 1180 while the gate says overflow 0; and the Paper page still contradicts run.json on the build id, probe count, suite count and F-32-01. Fix R2-B1/B2/B3/B4, refill and re-sync the Paper evidence nodes, then re-request review. This is not Erik approval.
+
+---
+
+## Round 3
+
+**Reviewed:** 2026-11-30 (Asia/Shanghai)
+**Target:** `f59a8cc`
+**Verdict:** revise
+
+The round-2 repairs are real: the probe is wrapper-scoped, the ancestor-scroller exemption is gone, the Models budget makes the table fit at 1180/1024/929, the suite is 433/433 and all five tabs now have 1440/929 captures. Two things are still wrong: the Models budget has a hole at 1280px that the harness's width set never visits (I ran it), and the harness never actually asserts that the wrapper it measured is the visible, clicked one. The Paper page also still carries the old evidence nodes.
+
+### Round 3 commands and output
+
+```
+$ node --experimental-strip-types --test packages/ui/src/PageFrame.test.ts
+ℹ tests 4 / pass 4 / fail 0
+
+$ node --experimental-strip-types --test $(find packages scripts -type f -name "*.test.*")
+ℹ tests 433 / pass 433 / fail 0
+
+$ node_modules/.bin/tsc -p tsconfig.json && node_modules/.bin/tsc -p tsconfig.test.json
+TSC_EXIT=0
+
+$ node scripts/run-state.mjs runs/32-activity-table-layout/run.json
+... S7 pending 0/0
+valid
+
+$ node scripts/paper-sync.mjs check runs/32-activity-table-layout/run.json
+paper matches run.json (24 nodes)
+```
+
+Independent 1280px check (a copy of scripts/layout-check.mjs in /tmp with the width list changed to [1280], same current checkout/profile; the copy is not in the repo):
+
+```
+$ node /tmp/layout-check-1280.mjs --run /tmp/r3-1280/run.json
+layout FAIL — 1280px Models: 3 element(s) overflow (DIV.router-table, DIV.router-row, DIV.router-row)
+layout FAIL — 1280px Models: table needs 54px of horizontal scroll
+EXIT=1
+
+1280 Models cells: model 120, state 88, role 170, Tps/Kv/Ttft 66 each, context 74
+  => 120 + 88 + 170 + 198 + 74 + 10 row padding = 660; the split main is ~606px.
+```
+
+The committed 25-probe run passes at 1440/1180/1024/929/390; every probe has one visible wrapper, the clicked name, the expected root, overflow 0, tableScroll 0 and rows 45 (Models/Activity). The 1280 run is the first sampled width where the budget stops fitting.
+
+### The four checks
+
+**1. Are the exclusion rules honest, or can they still hide a squeeze?**
+
+**Mostly honest for form controls and ellipsis, but the custom-tag rule is a blanket escape hatch and the harness records nothing it skipped.**
+
+- `INPUT/SELECT/TEXTAREA`, `SVG/CANVAS` and form controls legitimately have internal scrolling that is not page layout. The old ancestor-scroller exemption is gone; a squeezed `.router-table` is now caught by the element check itself, as the 1280 run proves (3 overflowing elements, 54px table scroll). The ellipsis rule now excludes only elements that declare ellipsis, and children are still checked.
+- `isCustom(el) = el.tagName.includes('-')` excludes every custom element, including page-level hosts such as the Overview model picker. A custom host whose border box overflows its parent is not checked, and the harness does not record the excluded tag or its `scrollWidth`/`clientWidth`, so a reviewer cannot audit what was skipped. Only vendor shadow-DOM internals should be exempt; the host box should still be checked and the exclusions should be written to `layout.json`.
+- `isEllipsis` does not require an actual clip (it ignores `overflow`), so an element with `text-overflow: ellipsis` but visible overflow is skipped even if it paints outside its box. Require `overflowX === 'hidden'` (or clip) for the exemption.
+- The capture set (all five tabs at 1440/929) shows no visible custom-element break: Overview's select chips and Engine fit. So this is a latent auditability hole, not an observed failure in this run.
+- `cells` in `layout.json` has a spurious leading `0` (layout-check.mjs:144); the Models widths after it are correct, but the evidence array is malformed.
+
+**2. Is the "exactly one visible wrapper" assertion real given the shell keeps tabs mounted?**
+
+**The count is real; the identity is not. The harness can still measure a hidden wrapper and pass.**
+
+- `visible = all.filter((w) => !w.el.hidden && getComputedStyle(w.el).display !== 'none')` and `visibleTabs.length !== 1` are real checks, and the committed `layout.json` has exactly one visible wrapper per probe.
+- But `active = all.find((w) => w.name === String(tabName).toLowerCase())` selects the clicked tab's wrapper **by name**, regardless of visibility, and `activeTab: active.name` + `if (probe.activeTab !== probe.tab.toLowerCase())` is tautological: it compares the value it just selected. If a click fails after all five wrappers have been mounted, `root` is the hidden clicked wrapper (its `.page-body` / `.router-overview` is still in the DOM), `hasRoot` is true, `overflowCount`/`tableScroll`/`maxRow` read 0, and the probe passes with `visibleTabs` naming a different tab. That is the round-2 hidden-tab false green one layer deeper.
+- The current run's `layout.json` does record `visibleTabs: [tab]` on all 25 probes, so the evidence is trustworthy; the guard is not. Fix: use `visible[0].el` as the root and fail unless `visible.length === 1 && visible[0].name === tabName.toLowerCase()` (and keep the clicked/visible names in the report).
+
+**3. Does layout-check actually fail on the pre-fix state?**
+
+**Yes, by reasoning from the probe values; I did not boot a `db1fafb^` instance.**
+
+- Pre-fix Activity at 1024: `.router-table` has `scrollWidth 612` vs `clientWidth 437` (no scroll container in `db1fafb^`). The new probe has no scroller exemption, so `.router-table` and the rows are counted as overflow; `tableScroll` is 175 > 4; `requestWidth` is 0 (or 96 by the run's older quote) < 140; rows are taller than 48. Red on at least four assertions.
+- Pre-fix Models at 1180: model cell min-width 0 wraps the name per glyph; the row is taller than 48px, and `maxRow` now queries `.router-row` as well (layout-check.mjs:136,172), so it fails even though the table may not scroll horizontally. Red.
+- The 1280 failure above is a live demonstration that the harness detects a real width-overflow, not just the pre-fix data. The harness itself is sound; the width sample is not.
+
+**4. Is the Models budget defensible (dropped state/role/context/numerics), or does it remove information a user needs?**
+
+**The budget is not defensible as implemented: it has a hole at 1280 and it drops more than it needs to.**
+
+- At 1180 the budget hides state and role; the captured 1180 table is model + Tps/Kv/Ttft/context and fits (tableScroll 0, cells: model 257, state 0, role 0, nums 66 each, context 74). At 1024/929 it also hides context and two numerics; the captured table is model + Tps only. At 390 all numerics go.
+- The 1280 run shows the discontinuity: at 1280 (>1240) state and role are shown again, the table minimum is 660px in a ~606px column, and it scrolls 54px. The CSS comment "so the table never needs a horizontal scrollbar" and DEC-32-11 "The table may not need horizontal scroll at >=1024" are false at a common laptop width. The breakpoint needs to be ~1360 (or the harness needs 1280/1366 and a role-only drop), not 1240.
+- Information removal: State/Role are scan-critical for a model picker; context, KV and Ttft are comparison metrics. The selected-model detail pane retains them for one row, so the data is not lost outright, but comparing rows now requires clicking each one. At 1180, keeping state and dropping only role would fit (490px < ~540px), so the budget over-drops; at 1280 it under-drops. This is a design cut for Erik, like the Activity gate column (F-32-02), and it currently has no approver or follow-up. F-32-01 is marked closed with old wording that no longer describes the 1240/1100/900 budget.
+- Recommendation: raise the state/role breakpoint to fit 1280 (or add 1280 to the harness and keep the cut), record the Models column budget as a scope cut with approver, and keep the detail-pane mitigation explicit.
+
+### Round 3 blocking findings
+
+**R3-B1 — The Models budget fails at 1280px and the harness never probes 1280.** Independent run: `layout FAIL — 1280px Models: 3 element(s) overflow … table needs 54px of horizontal scroll` (model 120 + state 88 + role 170 + 3×66 + context 74 + 10 padding = 660 vs ~606 main). The 1240 media breakpoint is ~120px too low; the "no horizontal scroll at >=1024" acceptance is violated at a common laptop width. Add 1280 (and ideally 1366) to layout-check.mjs, raise the budget breakpoint to fit, and re-run; the 25-probe PASS is a sample, not a proof.
+
+**R3-B2 — The active-tab identity assertion is tautological.** `activeTab` is selected by name and then compared to the clicked name; nothing requires the visible wrapper to be the clicked one. The committed data has the right `visibleTabs`, but the harness can still measure a hidden wrapper and pass. Use the visible wrapper as the root and fail unless `visible.length === 1 && visible[0].name === tabName.toLowerCase()`.
+
+**R3-B3 — The run/Paper evidence still carries stale values.**
+- run.json: E-32-03 still says "3/3 that file, 429/429 whole suite"; R-32-03 acceptance still says "five tabs at 1440/1024/929/390" (implementation is 1440/1180/1024/929/390); S2B-1 still "assert at four widths"; S4-1 still "25-probe layout report + captures at 929 and 1440"; DEC-32-05 still four widths/1440/1024/929/390; DEC-32-07 still says overflow is judged "only where no scroller sits in the ancestor chain" (the exemption is gone); DEC-32-08 still names 1180/1100/900 for the Models budget (now 1240/1100/900); DEC-32-11 says the table "may not need horizontal scroll at >=1024" (false at 1280); F-32-01's closure text describes the old budget.
+- Paper nodes still contradict the run (read via Paper MCP): **XBP-0** (old acceptance: six-column, 44px, four widths), **XAY-0** (S2B plan: four widths, no 1240), **XA1-0** (S4: 52285, a04715cf, 20 probes, 429/429, 3/3), **X9G-0** (S5: six-column, 20 probes, 429/429, F-32-01 open), **X9D-0** (decisions: DEC-32-05 four widths; has 01–06, not 07–11), **X8W-0** (S6: a04715cf), **X8T-0** (S6: 429/429, 3/3), **X8N-0** (S6: 52285, 20 probes, 1440/1024/929/390). XCQ-0 and XCN-0 are current. `paper-sync check` is green only for the 24 mapped identity/acceptance/nextAction/stage nodes; the evidence nodes are unmapped, so the green does not cover them.
+- Build id 2a8810c8 is consistent in `build-id.js`, `build-identity.json`, the report handshake and E-32-02, but XA1-0/X8W-0 still say a04715cf; the stale 429/429 claim also remains in E-32-03 and X8T-0.
+
+**R3-B4 — The Models information cut has no approver and no follow-up.** State/role/context/Kv/Ttft are removed from the table at 1180/1024/929; the detail pane retains them for the selected row only. The budget is a visible change to another page, recorded only as DEC-32-11, not as an Erik scope cut. Add a follow-up (as F-32-02 was for Activity) or get the cut approved; the F-32-01 closure should say what the budget actually drops.
+
+### Non-blocking / still open
+
+- `isCustom` excludes all custom tags and the harness does not log exclusions; record excluded tag/box or narrow the exemption to known vendor shadow-DOM hosts. `isEllipsis` should require an actual clip.
+- `stateText` queries `[data-router-state]`/`.router-empty`; `EvidenceStatus` uses `data-evidence-state`/`.router-state`, so state diagnostics are usually null. The root check still fails, so it is diagnostic only.
+- The `cells` array has a leading `0` (layout-check.mjs:144).
+- The harness does not record the served build id; the captures show the new Models budget at 929 and the build id is unchanged by DEC-30-01, but a stale-bundle probe would not be detectable from `layout.json` alone.
+- `verify-ui` still writes `report.json` before spawning the layout check (step 6f), so `report.json.failures` never includes a layout failure; the process exit code does. Include the layout result in the report or write it after 6f.
+- The old `docs/assets/runs/32-activity-table-layout/verify-ui/layout.json` (round-2 20-probe evidence) is still tracked while the run now cites `runs/32-activity-table-layout/evidence/layout/layout.json`; label/remove the old one to avoid two layout reports.
+- Round 1's N1 (root-cause narrative overstates the railless blast radius), N2 (the "MEASURED BEFORE" 480/96 values are post-breakpoint) and N4 (F-27-01 closure only in prose) remain unaddressed; N7 (railless `gap: 0`) remains.
+- The 1440/929 captures are a good addition; there is no 1280 capture, which is where the budget fails.
+
+### Round 3 verdict
+
+**Verdict: revise**
+
+The wrapper-scoped harness and the removal of the scroller exemption are the right repairs, the 433/433 and tsc 0/0 evidence reproduces, and the 1440/929 captures show the tables fit at those widths. But the budget fails at 1280 (54px scroll, 3 overflowing elements) and the harness does not sample it; the active-tab assertion is tautological; and the run/Paper evidence still carries the old 429/429, a04715cf and 20-probe claims (E-32-03, XA1-0, X8W-0, X8T-0, X9G-0, X8N-0, XBP-0, XAY-0, X9D-0). Fix R3-B1/B2/B3/B4, add 1280 to the harness, record the Models cut for Erik, and re-request review. This is not Erik approval.
+

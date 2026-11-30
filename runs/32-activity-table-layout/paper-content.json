@@ -11,7 +11,7 @@
         },
         {
           "node": "XBP-0",
-          "text": "Activity renders a real six-column table at 1440, 1180, 1024 and 929 CSS px: row height stays at the 44px control size, no cell stacks one glyph per line, and nothing paints over the rail · the railless frame variant collapses .page-body to one column instead of reserving an empty 4/12 · verify-ui fails on horizontal overflow, on a stacked cell, or on a row taller than 48px at any of the four desktop widths, for all five tabs"
+          "text": "Activity renders a real table at 1440/1180 (seven columns) and six from 1100 down, stays a table at 1280/1024/929 · railless collapses .page-body to one column · layout-check fails on overflow, table scroll >4px at >=1024, row >48px or request <140px, for five tabs at 1440/1280/1180/1024/929/390"
         },
         {
           "node": "XBM-0",
@@ -41,7 +41,7 @@
         },
         {
           "node": "XAY-0",
-          "text": "S2B plan: Fix variant CSS, make Activity railless (canonical, closes F-27-01), add 1180/1100/900 breakpoints, ellipsize tabular text, add a scroll container, then assert at four widths. Railless collapses .page-body to one column (DEC-32-02); tabular text is nowrap + ellipsis with a 96px floor (DEC-32-03); 1180/1100/900 breakpoints hide the gate column below 1100 and the policy column below 900 (DEC-32-04); the PageFrame guard ignores @media condition lines (DEC-32-06)."
+          "text": "S2B plan — fix the variant CSS, make Activity railless (canonical, closes F-27-01), breakpoints 1360/1180/1100/900, ellipsise tabular text, then assert at six widths in a wrapper-scoped harness · decisions DEC-32-02…DEC-32-12"
         }
       ]
     },
@@ -73,7 +73,7 @@
       "nodes": [
         {
           "node": "XA1-0",
-          "text": "scripts/verify-ui.mjs --run runs/32-activity-table-layout/run.json — DevTools up on 4774, new instance 52285, host build id === served client build id (a04715cf...), layout integrity 20 probes at 1440/1024/929/390 across five tabs, PASS. Reports: docs/assets/runs/32-activity-table-layout/verify-ui/report.json and layout.json. Suite 429/429, tsc 0/0 both configs. · packages/ui/src/PageFrame.test.ts guard refined (DEC-32-06); 3/3 that file, 429/429 whole suite."
+          "text": "E-32-02 + E-32-03: layout PASS 30 probes at 1440/1280/1180/1024/929/390 inside the clicked tab's visible wrapper; suite 433/433; tsc 0/0; build id 2a8810c8; Pages 4/4 in PageFrame.test.ts"
         },
         {
           "node": "X9Y-0",
@@ -95,11 +95,11 @@
       "nodes": [
         {
           "node": "X9G-0",
-          "text": "Activity is a real six-column table again: Activity renders railless (DEC-32-01), the frame variant collapses .page-body to one column (DEC-32-02), tabular text never wraps and the request cell keeps a 96px floor (DEC-32-03), and 1180/1100/900 breakpoints drop the gate column below 1100 and the policy column below 900 (DEC-32-04). verify-ui gained the layout-integrity pass (DEC-32-05) and the PageFrame guard ignores @media condition lines (DEC-32-06). E-32-02: new instance 52285, build ids equal, layout integrity 20 probes PASS, suite 429/429, tsc 0/0 both configs. Open: S7 independent review, then Erik's approval (nextAction); F-32-01 stays open for Models."
+          "text": "Summary — Activity is railless with a real column budget and a wrapper-scoped layout harness; Models column budget 1360/1100/900; F-27-01 closed, F-32-02 and F-32-03 open for Erik"
         },
         {
           "node": "X9D-0",
-          "text": "DEC-32-01: Activity renders railless (full width). Rationale: Canonical design is a full-width table and F-27-01 was open; inside the 8/12 column the six fixed cells could not fit once the DSH sidebar was accounted for. · DEC-32-02: The railless frame variant collapses .page-body to one column. Rationale: Run 27 declared the variant and never applied it, so every railless tab reserved an empty third of the page. This is the root cause, not a symptom. · DEC-32-03: Tabular text never wraps: .router-request-sub is nowrap + ellipsis and .router-request has a 96px floor. Rationale: A flex child with min-width 0 collapses to zero and wraps its text one glyph per line; that is the exact failure Erik saw. · DEC-32-04: Intermediate breakpoints at 1180/1100/900 reduce fixed cell widths and drop the gate column below 1100 and the policy column below 900. Rationale: The table must degrade by hiding a column rather than by squeezing the request cell; the gate column is the least essential at those widths. · DEC-32-05: verify-ui gains a layout-integrity pass: five tabs at 1440/1024/929/390, failing on horizontal overflow, a stacked cell or a row taller than 48px. Rationale: The old pass asserted that three tabs rendered and nothing else, which is why a broken table shipped and I called it verified. · DEC-32-06: The PageFrame guard ignores @media condition lines: a breakpoint that adapts to the frame is not content owning the page width, while every declaration line is still checked. Rationale: @media (max-width: 1180px) tripped the Run 27 ownership guard as if it were a page width. Refining the guard keeps the rule (frame owns the width) without forcing a false 1179px breakpoint."
+          "text": "DEC-32-01 Activity railless · DEC-32-02 railless grid collapse · DEC-32-03 tabular text never wraps · DEC-32-04 intermediate breakpoints · DEC-32-05 layout gate is a real gate · DEC-32-06 guard ignores @media · DEC-32-07 single visible wrapper + own root · DEC-32-08 Models column budget · DEC-32-09 seven/six columns wording · DEC-32-10 standalone wrapper-scoped harness · DEC-32-11 Models budget restated · DEC-32-12 1280 probed, role at 1360"
         },
         {
           "node": "X9A-0",
@@ -117,11 +117,11 @@
       "nodes": [
         {
           "node": "X8W-0",
-          "text": "tsc 0/0 both configs; host build id === served client build id (a04715cf...) — E-32-02."
+          "text": "tsc 0/0 both configs · build id 2a8810c8 (host === served client) · layout harness PASS 30 probes"
         },
         {
           "node": "X8T-0",
-          "text": "Suite 429/429 (E-32-02) · packages/ui/src/PageFrame.test.ts guard 3/3 and 429/429 whole suite (E-32-03, DEC-32-06)."
+          "text": "suite 433/433 · PageFrame.test.ts 4/4 including the railless-collapse guard"
         },
         {
           "node": "X8Q-0",
@@ -129,7 +129,7 @@
         },
         {
           "node": "X8N-0",
-          "text": "verify-ui on a new instance (port 52285) with DevTools on 4774: build ids equal, layout integrity 20 probes at 1440/1024/929/390 across five tabs, PASS (E-32-02; docs/assets/runs/32-activity-table-layout/verify-ui/). AFTER: 1440 / 1180 / 1024 / 929 give overflow 0, row height 45px, request column 472 / 320 / 284 / 413 px. 390 keeps the mobile wrap (61px rows, model/policy/decision hidden by the existing 760 breakpoint)."
+          "text": "layout-check.mjs on a fresh instance: 30 probes at 1440/1280/1180/1024/929/390; Models tableScroll 0 at every width, Activity rows 45px, request 472/320/284/413"
         }
       ]
     },

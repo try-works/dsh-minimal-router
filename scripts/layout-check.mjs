@@ -56,7 +56,10 @@ const env = { ...process.env, DSH_ROUTER_DATA_DIR: dataDir }
 delete env.OMLX_API_KEY
 delete env.DSH_ROUTER_OMLX_API_KEY
 const logFd = openSync(join(dataDir, "dsh.log"), "w")
-spawn(dsh, ["--profile", "router-test", "--no-open", "--port", String(port)], { detached: true, stdio: ["ignore", logFd, logFd], env }).unref()
+const dshProc = spawn(dsh, ["--profile", "router-test", "--no-open", "--port", String(port)], { detached: true, stdio: ["ignore", logFd, logFd], env })
+dshProc.unref()
+const cleanup = () => { try { process.kill(-dshProc.pid, "SIGTERM") } catch {} }
+process.on("exit", cleanup)
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 let token = null
@@ -72,7 +75,9 @@ if (token === null) {
 }
 
 const chromeDir = join(dataDir, "chrome")
-spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=" + cdpPort, "--user-data-dir=" + chromeDir, "--no-first-run", "about:blank"], { stdio: "ignore", detached: true }).unref()
+const chromeProc = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=" + cdpPort, "--user-data-dir=" + chromeDir, "--no-first-run", "about:blank"], { stdio: "ignore", detached: true })
+chromeProc.unref()
+process.on("exit", () => { try { process.kill(-chromeProc.pid, "SIGTERM") } catch {} })
 let target = null
 for (let i = 0; i < 80 && target === null; i++) {
   try {
@@ -123,29 +128,36 @@ const PROBE =
   "(tabName) => {" +
   "const all=[...document.querySelectorAll('[data-router-tab]')].map((el)=>({name:el.getAttribute('data-router-tab'),el:el}));" +
   "const visible=all.filter((w)=>!w.el.hidden&&getComputedStyle(w.el).display!=='none');" +
-  "const active=all.find((w)=>w.name===String(tabName).toLowerCase())||{name:null,el:null};" +
-  "const root=active.el;" +
-  "const expected=active.name==='overview'?'.router-overview':active.name==='engine'?'.router-engine-grid':'.page-body';" +
+  "const wanted=String(tabName).toLowerCase();" +
+  "const active=visible.length===1&&visible[0].name===wanted?visible[0]:null;" +
+  "const root=active===null?null:active.el;" +
+  "const expected=wanted==='overview'?'.router-overview':wanted==='engine'?'.router-engine-grid':'.page-body';" +
   "const hasRoot=root!==null&&root.querySelector(expected)!==null;" +
-  "const isEllipsis=(el)=>getComputedStyle(el).textOverflow==='ellipsis';" +
-  "const formish=['INPUT','SELECT','TEXTAREA','SVG','CANVAS','svg'];" +
-  "const isCustom=(el)=>el.tagName.includes('-');" +
-  "const over=root===null?[]:[...root.querySelectorAll('*')].filter((el)=>!formish.includes(el.tagName)&&!isCustom(el)&&el.tagName!=='STYLE'&&el.scrollWidth>el.clientWidth+2&&!isEllipsis(el)).map((el)=>(el.tagName+'.'+String(el.className)).slice(0,44));" +
+  "const clips=(el)=>{const cs=getComputedStyle(el);return cs.overflowX==='hidden'||cs.overflowX==='clip';};" +
+  "const isEllipsis=(el)=>getComputedStyle(el).textOverflow==='ellipsis'&&clips(el);" +
+  "const formish=['INPUT','SELECT','TEXTAREA','SVG','CANVAS'];" +
+  "const vendor=(el)=>el.tagName.toLowerCase().startsWith('ui-');" +
+  "const nodes=root===null?[]:[...root.querySelectorAll('*')];" +
+  "const skipped=nodes.filter((el)=>vendor(el)||formish.includes(el.tagName)).map((el)=>el.tagName.toLowerCase()+'.'+String(el.className).slice(0,20));" +
+  "const over=nodes.filter((el)=>!formish.includes(el.tagName)&&!vendor(el)&&el.tagName!=='STYLE'&&el.scrollWidth>el.clientWidth+2&&!isEllipsis(el)).map((el)=>(el.tagName+'.'+String(el.className)).slice(0,44));" +
   "const table=root===null?null:root.querySelector('.router-table');" +
   "const tableScroll=table===null?null:Math.max(0,table.scrollWidth-table.clientWidth);" +
   "const rows=root===null?[]:[...root.querySelectorAll('.router-activity-row, .router-row')].map((el)=>Math.round(el.getBoundingClientRect().height));" +
   "const request=root===null?null:root.querySelector('.router-request');" +
-  "const state=root===null?null:root.querySelector('.router-empty, [data-router-state]');" +
-  "return JSON.stringify({activeTab:active.name,visibleTabs:visible.map((w)=>w.name),hasRoot:hasRoot,expectedRoot:expected," +
+  "const firstRow=root===null?null:root.querySelector('.router-row, .router-activity-row');" +
+  "const cells=firstRow===null?[]:[...firstRow.children].map((el)=>({c:String(el.className).slice(0,28),w:Math.round(el.getBoundingClientRect().width)}));" +
+  "const state=root===null?null:root.querySelector('.router-empty, .router-state, [data-evidence-state]');" +
+  "return JSON.stringify({activeTab:active===null?null:active.name,visibleTabs:visible.map((w)=>w.name),hasRoot:hasRoot,expectedRoot:expected," +
   "stateText:root!==null&&!hasRoot&&state!==null?(state.textContent||'').trim().slice(0,80):null," +
   "overflowing:over.slice(0,6),overflowCount:over.length,tableScroll:tableScroll," +
   "maxRow:rows.length>0?Math.max.apply(null,rows):0," +
   "requestWidth:request?Math.round(request.getBoundingClientRect().width):null," +
-  "cells:root===null?[]:[...root.querySelectorAll('.router-row,.router-th')].slice(0,1).map(()=>0).concat([]) .concat(root.querySelector('.router-row')?[...root.querySelector('.router-row').children].map((el)=>({c:String(el.className).slice(0,28),w:Math.round(el.getBoundingClientRect().width)})):[])});" +
+  "cells:cells,skippedCustom:skipped.slice(0,6)});" +
   "}"
 
+const WIDTHS = [1440, 1280, 1180, 1024, 929, 390]
 const probes = []
-for (const width of [1440, 1180, 1024, 929, 390]) {
+for (const width of WIDTHS) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 1100, deviceScaleFactor: 1, mobile: width < 600 })
   await sleep(700)
   for (const tabName of ["Overview", "Models", "Routing", "Activity", "Engine"]) {
@@ -164,7 +176,7 @@ for (const width of [1440, 1180, 1024, 929, 390]) {
 const failures = []
 for (const probe of probes) {
   const at = probe.width + "px " + probe.tab
-  if (probe.activeTab !== probe.tab.toLowerCase()) failures.push(at + ": the probe measured " + JSON.stringify(probe.activeTab) + " instead of the clicked tab")
+  if (probe.activeTab !== probe.tab.toLowerCase()) failures.push(at + ": the clicked tab is not the single visible wrapper (measured " + JSON.stringify(probe.activeTab) + ", visible: " + JSON.stringify(probe.visibleTabs) + ")")
   if (Array.isArray(probe.visibleTabs) && probe.visibleTabs.length !== 1) failures.push(at + ": " + probe.visibleTabs.length + " tab wrappers visible (" + probe.visibleTabs.join(", ") + ")")
   if (probe.hasRoot !== true) failures.push(at + ": no " + probe.expectedRoot + " in the active wrapper" + (probe.stateText === null || probe.stateText === undefined ? "" : " (state: " + probe.stateText + ")"))
   if (probe.overflowCount > 0) failures.push(at + ": " + probe.overflowCount + " element(s) overflow (" + probe.overflowing.join(", ") + ")")
@@ -173,9 +185,10 @@ for (const probe of probes) {
   if (probe.tab === "Activity" && probe.width >= 760 && typeof probe.requestWidth === "number" && probe.requestWidth < 140) failures.push(at + ": request column only " + probe.requestWidth + "px")
 }
 
-writeFileSync(join(outDir, "layout.json"), JSON.stringify({ run: run.run, instance: { port, cdpPort, dataDir }, probes, failures, at: new Date().toISOString() }, null, 2) + "\n")
+const servedBuildId = await ev("(()=>{const m=document.querySelector('[data-router-build-mismatch]');const s=[...document.scripts].map((n)=>n.src).find((src)=>src&&src.includes('index.js'));return {banner:m?m.textContent.trim():null,script:s||null}})()")
+writeFileSync(join(outDir, "layout.json"), JSON.stringify({ run: run.run, instance: { port, cdpPort, dataDir }, servedBuildId, probes, failures, at: new Date().toISOString() }, null, 2) + "\n")
 if (failures.length === 0) {
-  console.log("layout PASS — " + probes.length + " probes in the active tab wrapper (1440/1180/1024/929/390) · report: " + join(outDir, "layout.json"))
+  console.log("layout PASS — " + probes.length + " probes in the active tab wrapper at " + WIDTHS.join("/") + " · report: " + join(outDir, "layout.json"))
   process.exit(0)
 }
 for (const failure of failures) console.error("layout FAIL — " + failure)

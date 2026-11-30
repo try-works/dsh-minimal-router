@@ -314,6 +314,16 @@ writeFileSync(join(outDir, "build-identity.json"), JSON.stringify({
   handshake: { committedBuildId, hostBuildId: handshake?.hostBuildId ?? null, clientBuildId: handshake?.clientBuildId ?? null, result: handshakeChecks.length === 0 ? "match" : "fail", problems: handshakeChecks }
 }, null, 2) + "\n")
 
+// 6c-ter. LAYOUT INTEGRITY (Run 32, R-32-03) runs BEFORE the report is written, so a
+// layout failure is part of the same report and the same exit code. It owns its own
+// fresh instance; delegating keeps the active-tab-scoped probe with its assertions.
+const layoutCheck = spawnSync(process.execPath, ["scripts/layout-check.mjs", "--run", runPath], { encoding: "utf8", timeout: 300000 })
+if (layoutCheck.status === 0) {
+  log("layout check: " + String(layoutCheck.stdout).trim().split("\n").pop())
+} else {
+  failures.push("layout check failed: " + String(layoutCheck.stderr || layoutCheck.stdout).trim().split("\n").slice(-3).join(" | "))
+}
+
 // 6d. write the NORMAL report (with the handshake block) before the forced pass,
 // so a forced run can never overwrite the host/client equality evidence.
 writeFileSync(join(outDir, "report.json"), JSON.stringify({
@@ -382,17 +392,6 @@ if (forceBuildId !== undefined) {
 ws.close()
 try { process.kill(-dshProc.pid, "SIGTERM") } catch {}
 try { process.kill(-chrome.pid, "SIGTERM") } catch {}
-
-// 6f. LAYOUT INTEGRITY (Run 32, R-32-03): delegated to scripts/layout-check.mjs,
-// which owns the active-tab-scoped probe and its assertions. It boots its own
-// fresh instance, so this stays a separate harness rather than a probe bolted
-// onto a page that earlier failure sweeps may have left in an error state.
-const layoutCheck = spawnSync(process.execPath, ["scripts/layout-check.mjs", "--run", runPath], { encoding: "utf8", timeout: 240000 })
-if (layoutCheck.status === 0) {
-  log("layout check: " + String(layoutCheck.stdout).trim().split("\n").pop())
-} else {
-  failures.push("layout check failed: " + String(layoutCheck.stderr || layoutCheck.stdout).trim().split("\n").slice(-3).join(" | "))
-}
 
 const forcedPath = forceBuildId !== undefined ? ", forced: " + join(outDir, "report-forced.json") : ""
 log(failures.length === 0 ? "PASS — three tabs rendered on a new instance, layout check green (report: " + join(outDir, "report.json") + forcedPath + ")" : "FAIL — " + failures.join("; "))

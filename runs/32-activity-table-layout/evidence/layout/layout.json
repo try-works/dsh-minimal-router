@@ -1,9 +1,13 @@
 {
   "run": "32-activity-table-layout",
   "instance": {
-    "port": 52421,
-    "cdpPort": 9466,
-    "dataDir": "/tmp/layout-check-1796006173971"
+    "port": 52442,
+    "cdpPort": 9472,
+    "dataDir": "/tmp/layout-check-1796007029548"
+  },
+  "servedBuildId": {
+    "banner": null,
+    "script": null
   },
   "probes": [
     {
@@ -21,7 +25,15 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": [
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty."
+      ]
     },
     {
       "width": 1440,
@@ -39,7 +51,6 @@
       "maxRow": 45,
       "requestWidth": null,
       "cells": [
-        0,
         {
           "c": "router-cell router-model-cel",
           "w": 173
@@ -72,7 +83,8 @@
           "c": "router-mobile-only",
           "w": 0
         }
-      ]
+      ],
+      "skippedCustom": []
     },
     {
       "width": 1440,
@@ -89,7 +101,8 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": []
     },
     {
       "width": 1440,
@@ -107,8 +120,36 @@
       "maxRow": 45,
       "requestWidth": 472,
       "cells": [
-        0
-      ]
+        {
+          "c": "router-time",
+          "w": 52
+        },
+        {
+          "c": "router-request",
+          "w": 472
+        },
+        {
+          "c": "router-activity-model",
+          "w": 150
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 150
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 90
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 90
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 80
+        }
+      ],
+      "skippedCustom": []
     },
     {
       "width": 1440,
@@ -125,10 +166,14 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ]
     },
     {
-      "width": 1180,
+      "width": 1280,
       "tab": "Overview",
       "activeTab": "overview",
       "visibleTabs": [
@@ -142,10 +187,18 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": [
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty."
+      ]
     },
     {
-      "width": 1180,
+      "width": 1280,
       "tab": "Models",
       "activeTab": "models",
       "visibleTabs": [
@@ -160,14 +213,13 @@
       "maxRow": 45,
       "requestWidth": null,
       "cells": [
-        0,
         {
           "c": "router-cell router-model-cel",
-          "w": 257
+          "w": 236
         },
         {
           "c": "router-cell router-state-cel",
-          "w": 0
+          "w": 88
         },
         {
           "c": "router-cell router-role-cell",
@@ -193,7 +245,170 @@
           "c": "router-mobile-only",
           "w": 0
         }
+      ],
+      "skippedCustom": []
+    },
+    {
+      "width": 1280,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": []
+    },
+    {
+      "width": 1280,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 45,
+      "requestWidth": 312,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 52
+        },
+        {
+          "c": "router-request",
+          "w": 312
+        },
+        {
+          "c": "router-activity-model",
+          "w": 150
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 150
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 90
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 90
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 80
+        }
+      ],
+      "skippedCustom": []
+    },
+    {
+      "width": 1280,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
       ]
+    },
+    {
+      "width": 1180,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty."
+      ]
+    },
+    {
+      "width": 1180,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 45,
+      "requestWidth": null,
+      "cells": [
+        {
+          "c": "router-cell router-model-cel",
+          "w": 169
+        },
+        {
+          "c": "router-cell router-state-cel",
+          "w": 88
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 66
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 66
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 66
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 74
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
+      "skippedCustom": []
     },
     {
       "width": 1180,
@@ -210,7 +425,8 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": []
     },
     {
       "width": 1180,
@@ -228,8 +444,36 @@
       "maxRow": 45,
       "requestWidth": 320,
       "cells": [
-        0
-      ]
+        {
+          "c": "router-time",
+          "w": 52
+        },
+        {
+          "c": "router-request",
+          "w": 320
+        },
+        {
+          "c": "router-activity-model",
+          "w": 120
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 110
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 70
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 80
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 72
+        }
+      ],
+      "skippedCustom": []
     },
     {
       "width": 1180,
@@ -246,7 +490,11 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ]
     },
     {
       "width": 1024,
@@ -263,7 +511,15 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": [
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty."
+      ]
     },
     {
       "width": 1024,
@@ -281,7 +537,6 @@
       "maxRow": 45,
       "requestWidth": null,
       "cells": [
-        0,
         {
           "c": "router-cell router-model-cel",
           "w": 359
@@ -314,7 +569,8 @@
           "c": "router-mobile-only",
           "w": 0
         }
-      ]
+      ],
+      "skippedCustom": []
     },
     {
       "width": 1024,
@@ -331,7 +587,8 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": []
     },
     {
       "width": 1024,
@@ -349,8 +606,36 @@
       "maxRow": 45,
       "requestWidth": 284,
       "cells": [
-        0
-      ]
+        {
+          "c": "router-time",
+          "w": 52
+        },
+        {
+          "c": "router-request",
+          "w": 284
+        },
+        {
+          "c": "router-activity-model",
+          "w": 110
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 70
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 80
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 72
+        }
+      ],
+      "skippedCustom": []
     },
     {
       "width": 1024,
@@ -367,7 +652,11 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ]
     },
     {
       "width": 929,
@@ -384,7 +673,15 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": [
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty."
+      ]
     },
     {
       "width": 929,
@@ -402,7 +699,6 @@
       "maxRow": 45,
       "requestWidth": null,
       "cells": [
-        0,
         {
           "c": "router-cell router-model-cel",
           "w": 445
@@ -435,7 +731,8 @@
           "c": "router-mobile-only",
           "w": 0
         }
-      ]
+      ],
+      "skippedCustom": []
     },
     {
       "width": 929,
@@ -452,7 +749,8 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": []
     },
     {
       "width": 929,
@@ -470,8 +768,36 @@
       "maxRow": 45,
       "requestWidth": 413,
       "cells": [
-        0
-      ]
+        {
+          "c": "router-time",
+          "w": 52
+        },
+        {
+          "c": "router-request",
+          "w": 413
+        },
+        {
+          "c": "router-activity-model",
+          "w": 110
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 70
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 80
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 72
+        }
+      ],
+      "skippedCustom": []
     },
     {
       "width": 929,
@@ -488,7 +814,11 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ]
     },
     {
       "width": 390,
@@ -505,7 +835,15 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": [
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty."
+      ]
     },
     {
       "width": 390,
@@ -523,7 +861,6 @@
       "maxRow": 61,
       "requestWidth": null,
       "cells": [
-        0,
         {
           "c": "router-cell router-model-cel",
           "w": 293
@@ -556,7 +893,8 @@
           "c": "router-mobile-only",
           "w": 33
         }
-      ]
+      ],
+      "skippedCustom": []
     },
     {
       "width": 390,
@@ -573,7 +911,8 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": []
     },
     {
       "width": 390,
@@ -591,8 +930,36 @@
       "maxRow": 61,
       "requestWidth": 0,
       "cells": [
-        0
-      ]
+        {
+          "c": "router-time",
+          "w": 44
+        },
+        {
+          "c": "router-request",
+          "w": 240
+        },
+        {
+          "c": "router-activity-model",
+          "w": 0
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 40
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 0
+        }
+      ],
+      "skippedCustom": []
     },
     {
       "width": 390,
@@ -609,9 +976,13 @@
       "tableScroll": null,
       "maxRow": 0,
       "requestWidth": null,
-      "cells": []
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ]
     }
   ],
   "failures": [],
-  "at": "2026-11-30T02:37:02.644Z"
+  "at": "2026-11-30T02:51:25.390Z"
 }
