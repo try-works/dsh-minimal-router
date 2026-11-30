@@ -1,0 +1,202 @@
+{
+  "run": "33-tensorfold-qwen-model",
+  "title": "Qwen 3.8 Flash on TensorFold: add it to the DSH model config and verify it",
+  "version": 1,
+  "specVersion": "1.0",
+  "status": "in_progress",
+  "task": "T-038",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-11-30",
+  "updatedLabel": "2026-11-30",
+  "updated": "2026-11-30T11:00:16.596Z",
+  "goal": "Add the Qwen 3.8 Flash model served by the local TensorFold endpoint to the DSH model configuration, prove the configuration is correct with tests, and make that model available to the Run 24 pruning experiments.",
+  "sourceFollowUps": [
+    "Erik 2026-11-30: 'qwen 3.8 flash is running on tensorfol locally, add it to the model config in dsh and make sure its configured correctly via some tests'",
+    "R-24-04 (prefill/context measurement still uncovered)"
+  ],
+  "paper": {
+    "pageId": null,
+    "pageName": "Run 33 — 33-tensorfold-qwen-model",
+    "boards": {},
+    "t1Column": null,
+    "t1Card": null
+  },
+  "acceptance": [
+    "the desktop profile's tensorfold provider declares the Qwen 3.8 Flash model with its real id from GET /v1/models, plus contextWindow, maxTokens and input modalities",
+    "scripts/check-models.mjs passes against the live endpoint: the catalogue lists the configured ids and one completion returns text",
+    "scripts/model-config.test.mjs is green, including the Qwen assertion that is currently red"
+  ],
+  "requirements": [
+    {
+      "id": "R-33-01",
+      "text": "The Qwen 3.8 Flash model is configured under the tensorfold provider",
+      "status": "uncovered",
+      "acceptance": [
+        "model id taken from the live catalogue, never guessed",
+        "contextWindow/maxTokens/input declared like the existing inkling-exl3 entry"
+      ],
+      "implementation": [
+        "blocked: model id unknown"
+      ],
+      "tests": [
+        "scripts/model-config.test.mjs — Qwen assertion RED"
+      ],
+      "reviews": []
+    },
+    {
+      "id": "R-33-02",
+      "text": "The configuration is verified against the live endpoint, not just parsed",
+      "status": "covered",
+      "acceptance": [
+        "GET /v1/models lists every configured id",
+        "one chat completion returns text"
+      ],
+      "implementation": [
+        "scripts/check-models.mjs (probe + optional --expect + completion)"
+      ],
+      "tests": [
+        "run 2026-11-30: probe exits 1 because nothing listens on 8080"
+      ],
+      "reviews": []
+    },
+    {
+      "id": "R-33-03",
+      "text": "The model is usable by the Run 24 experiment arms",
+      "status": "uncovered",
+      "acceptance": [
+        "the arms can pin provider tensorfold / model <qwen id> and produce ledger rows"
+      ],
+      "implementation": [
+        "pending the model id"
+      ],
+      "tests": [],
+      "reviews": []
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Erik: add Qwen 3.8 Flash (TensorFold, local) and prove the config with tests",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "Found: the desktop profile already declares providers.tensorfold (baseURL http://127.0.0.1:8080/v1, Authorization Bearer local) with one model inkling-exl3; nothing is listening on 8080 (or 8000/8081/8181/8200/8275/11434/5001) and no tensorfold process exists, so GET /v1/models cannot be read and the Qwen id cannot be taken from the catalogue",
+          "status": "done"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "Red first: scripts/model-config.test.mjs asserts the tensorfold shape (green), every model's fields (green) and a Qwen entry (RED); scripts/check-models.mjs is the live probe",
+          "status": "in_progress"
+        }
+      ]
+    },
+    "S3": {
+      "status": "blocked",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "Blocked on the endpoint: start TensorFold (or give the exact model id) and the entry can be added and verified",
+          "status": "blocked"
+        }
+      ]
+    },
+    "S4": {
+      "status": "pending",
+      "todos": []
+    },
+    "S5": {
+      "status": "pending",
+      "todos": []
+    },
+    "S6": {
+      "status": "pending",
+      "todos": []
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "model configuration only"
+  },
+  "decisions": [
+    {
+      "id": "DEC-33-01",
+      "decision": "The Qwen model id is taken from the live GET /v1/models catalogue, never guessed from the model's marketing name.",
+      "rationale": "A guessed id fails at request time with an opaque provider error, and the existing profile shows the ids are provider-specific (inkling-exl3 rather than 'Inkling 2 Mini')."
+    },
+    {
+      "id": "DEC-33-02",
+      "decision": "Configuration correctness is proven twice: a static test over the profile (shape, required fields, presence of the Qwen entry) and a live probe that reads the catalogue and performs one completion.",
+      "rationale": "A profile can parse and still be wrong (bad baseURL, wrong auth, id not served). The probe is the only check that proves the model answers."
+    },
+    {
+      "id": "DEC-33-03",
+      "decision": "The static test SKIPS when ~/.dsh/profiles/desktop/cordis.patch.yml is absent, rather than failing on machines that do not carry this profile.",
+      "rationale": "The suite runs on this machine today, but a test that hard-codes a user path must not fail for the wrong reason elsewhere."
+    }
+  ],
+  "analysis": [
+    "Existing provider block (desktop profile): id llm-pi-ai, providers.tensorfold { displayName: TensorFold (local), api: openai-completions, thinking: enabled, reasoningEffort: high, baseURL: http://127.0.0.1:8080/v1, headers.Authorization: Bearer local, models[0]: inkling-exl3 (Inkling 2 Mini EXL3, Metal 4.1, 1048576 ctx, 32768 max, text) }.",
+    "Endpoint state 2026-11-30 19:00: no listener on 8080 and no tensorfold process; a 2 s curl to /v1/models on 8000/8080/8081/8181/8200/8275/11434/5001 returns 000 (connection refused) on every port. The Run 24 verifier used this same endpoint successfully earlier (verification.md:32), so the server was up then and is down now.",
+    "No record of a TensorFold Qwen model id exists in this repo or in the profile backups; the only Qwen id on this machine is omlx/Qwen3.8-27B-oQ4e-mtp, which is a different provider."
+  ],
+  "evidence": [
+    {
+      "id": "E-33-01",
+      "kind": "tests",
+      "by": "lead",
+      "value": "scripts/model-config.test.mjs: 3 tests, 2 pass, 1 fail — the Qwen assertion is red by design (the model is not configured yet)."
+    },
+    {
+      "id": "E-33-02",
+      "kind": "probe",
+      "by": "lead",
+      "value": "scripts/check-models.mjs --expect inkling-exl3: FAIL GET /models failed: fetch failed — nothing listens on 127.0.0.1:8080."
+    }
+  ],
+  "followUps": [
+    {
+      "id": "F-33-01",
+      "severity": "high",
+      "status": "open",
+      "text": "TensorFold is not running on this machine, so the Qwen 3.8 Flash id cannot be read from its catalogue. Start the server or provide the id."
+    }
+  ],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "notes": [
+    "Paper MCP tools could not be discovered this session, so the run page and T1 card are not created yet; the record is the source of truth until Paper is back."
+  ],
+  "nextAction": "Blocked: start TensorFold on 127.0.0.1:8080 (or give the exact model id), then add the model and run the probe",
+  "links": {
+    "page": null,
+    "card": null
+  },
+  "checkpoints": [],
+  "agents": [],
+  "agentsReconciled": false,
+  "paperSync": {
+    "status": "blocked",
+    "nodes": 0
+  },
+  "closeout": null
+}
