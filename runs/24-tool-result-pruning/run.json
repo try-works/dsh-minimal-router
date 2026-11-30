@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T23:15:27.132Z",
+  "updated": "2026-11-30T23:18:52.061Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -40,7 +40,7 @@
     "t1Card": "U41-0",
     "workflowPageId": "p-18-0",
     "workflowPageName": "Run 24 — compaction workflow (proposed)",
-    "workflowArtboard": "Y5Q-0",
+    "workflowArtboard": "YB1-0",
     "sketchArtboard": "Y8K-0"
   },
   "acceptance": [
@@ -627,7 +627,7 @@
       "id": "E-24-16",
       "kind": "design",
       "by": "lead",
-      "value": "Paper p-18-0 now holds two boards. Y5Q-0 'Compaction by event trigger - main agent and subagent': two lanes (main agent on the remote deepseek-flash model, subagent on the local qwen flash model) joined by the E1 session/fork arrow which states that the host plugin cuts the inherited prefix and records the cut; six event cards E1-E6 each naming the on: scope, the trigger, who acts (code or which model), the artifact and the cost. Y8K-0 is Erik's own sketch, restored after I deleted it by mistake (see F-24-08)."
+      "value": "Paper p-18-0 board YB1-0: the compaction flow drawn as a graph with two agent bands (main agent on remote deepseek-flash, subagent on local qwen flash), twelve nodes and explicit arrows. Path: Main agent -> E1 session/fork -> spawn arrow crossing into the subagent band (label: host plugin cuts the inherited prefix and records the cut) -> E2 tool result arrives -> E2 prune by host code (reference/head+tail + spill) -> E3 append (warms the next request) -> E4 budget check -> yes: child's own local model summarises (1.0 s, 6,971/7,009 cached) -> surfaceOp replace -> continue; no: straight to continue. E5 parent compaction (its own remote model) sits on the main band; E6 recursion is a note. Blue nodes are host code with no model, red nodes are the two places a model answers. Erik's sketch is kept as board Y8K-0."
     }
   ],
   "reviews": [],
