@@ -151,3 +151,14 @@ test("codePointLength counts Unicode code points without splitting surrogates", 
   assert.equal(codePointLength("👍"), 1)
   assert.equal(codePointLength("a👍b"), 3)
 })
+
+test("summarise appends a deterministic identifier index when preserve is provided", async () => {
+  const summarise = async () => "condensed body without identifiers"
+  const preserve = (body) => (String(body).match(/ID-\d{4}/g) ?? []).slice(0, 3)
+  const { result: out, audit } = await make({ mode: "summarise", summarise, preserve }).apply(
+    result({ body: "ID-1000 ID-1137 ID-1274 " + "x".repeat(40000) })
+  )
+  assert.equal(audit.mode, "summarise")
+  assert.ok(out.body.startsWith("condensed body without identifiers"), "keeps the summary")
+  assert.ok(out.body.includes("Identifiers preserved: ID-1000 ID-1137 ID-1274"), "appends the deterministic index")
+})

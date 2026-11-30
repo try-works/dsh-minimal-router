@@ -76,6 +76,7 @@ export function createToolResultPruner(options = {}) {
   const headChars = Number.isInteger(opts.headChars) && opts.headChars >= 0 ? opts.headChars : DEFAULT_BUDGET.headChars
   const tailChars = Number.isInteger(opts.tailChars) && opts.tailChars >= 0 ? opts.tailChars : DEFAULT_BUDGET.tailChars
   const summarise = typeof opts.summarise === "function" ? opts.summarise : null
+  const preserve = typeof opts.preserve === "function" ? opts.preserve : null
   const spill = typeof opts.spill === "function" ? opts.spill : null
   const now = typeof opts.now === "function" ? opts.now : () => new Date().toISOString()
 
@@ -149,7 +150,16 @@ export function createToolResultPruner(options = {}) {
         if (typeof summary !== "string" || summary.trim().length === 0) {
           return untouched("summarise-unavailable")
         }
-        return { result: pass(source, summary), audit: audit("summarise", codePointLength(summary)) }
+        // Measured (plugin-arms-v6): a model summary alone dropped every
+        // identifier in the body. The index is deterministic, so the summary
+        // keeps the facts a later turn needs without trusting the model to.
+        let nextBody = summary
+        if (preserve !== null) {
+          const kept = await preserve(body)
+          const list = Array.isArray(kept) ? kept.filter((item) => typeof item === "string" && item.length > 0) : []
+          if (list.length > 0) nextBody = summary + "\n\nIdentifiers preserved: " + list.join(" ")
+        }
+        return { result: pass(source, nextBody), audit: audit("summarise", codePointLength(nextBody)) }
       }
 
       // Unknown mode is unreachable (validated at construction); fail open.

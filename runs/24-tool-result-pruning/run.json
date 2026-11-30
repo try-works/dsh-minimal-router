@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-29T23:45:09.725Z",
+  "updated": "2026-11-30T00:59:43.216Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -246,18 +246,24 @@
       ]
     },
     "S3": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
-          "text": "Bundled pruner implemented (mode off) with audit rows; spill-file retention and live measurement still open",
-          "status": "in_progress"
+          "text": "Bundled pruner: modes off/reference/summarise/headTail, spill retention, deterministic identifier index, audit rows, subagent-only, fail-open",
+          "status": "done"
         }
       ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Evidence: plugin-arms-v6; Paper fill and manifests in progress",
+          "status": "in_progress"
+        }
+      ]
     },
     "S5": {
       "status": "pending",
@@ -376,6 +382,21 @@
       "id": "DEC-24-09",
       "decision": "The pruner records an audit row per tool result: tool name, chars before, chars after, the mode applied, and whether the session was a subagent. Rows append to a JSONL file under the plugin data dir.",
       "rationale": "docs/CONTEXT-BUDGET.md names the tokens-per-tool-result instrumentation as the first slice of T-029, because no cap ships on intuition. Chars are what the pruner actually controls; the audit lets a later turn correlate size with gate failures."
+    },
+    {
+      "id": "DEC-24-10",
+      "decision": "Summarise mode appends a DETERMINISTIC identifier index to the model summary: the pruner calls a host-supplied preserve(body) and appends 'Identifiers preserved: ...' (ids, paths).",
+      "rationale": "Measured (plugin-arms-v6): a model summary alone returned 0 of 12 identifiers in one run and an empty answer in another; the model cannot be trusted to keep facts it was told to keep. With the index the same arm recovered 12/12 plus the tail fact at 474 chars (99.75% smaller than the 186,587-char body). Losing a fact must be a decision, not a summariser side effect."
+    },
+    {
+      "id": "DEC-24-11",
+      "decision": "Measured arm order for subagent tool results: summarise+index first (12/12 identifiers at 474 chars), reference second (304 chars, 0/12 by design, full body retrievable via the spill file), headTail last and prose-only (14,039 chars, 0/12 identifiers, tail kept).",
+      "rationale": "plugin-arms-v6 rerun through the shipped module on one 186,587-char body with 12 spaced identifiers and a tail fact: off recovered 12/12 and tail (ceiling), summarise 12/12 and tail, headTail 0/12 and tail true, reference 0/12 by design. headTail is the only mode that silently loses middle facts, so it may not be the default for arbitrary tool output."
+    },
+    {
+      "id": "DEC-24-12",
+      "decision": "Reference mode requires a working spill writer: a pointer is only written when the body was actually spilled to disk, and the audit row carries spillPath. Without a spill, or when the spill returns no path, the mode reports reference-unretained or fails open to the original body.",
+      "rationale": "F-24-01: the post-execute waterfall replaces content before tool/result commits, so the original never reaches the session log. The first implementation claimed 'retained in the session log', which was false."
     }
   ],
   "analysis": [
@@ -466,6 +487,12 @@
       "kind": "tests",
       "by": "run24-implementer",
       "value": "9ec8763: tool-result-pruner.js (pure) + 12 module tests + 2 wiring tests; hook tools/post-execute; cordis.patch.yml seeds prune {mode off, 20000/10000/4000}; suite 425 with only the four pre-existing paper-content gates failing."
+    },
+    {
+      "id": "E-24-06",
+      "kind": "experiment",
+      "by": "lead",
+      "value": "evidence/plugin-arms-v6.json — shipped module, one 186,587-char body, 12 spaced identifiers + tail fact, real model extraction (prompt tokens in file): off 186,587 chars 12/12 tail yes; reference 304 chars 0/12 (pointer only, spill file holds the full body); summarise+index 474 chars 12/12 tail yes; headTail 14,039 chars 0/12 tail yes. Summarise+index reduces 99.75% and loses nothing; headTail is the only arm that drops middle facts."
     }
   ],
   "reviews": [],
@@ -474,18 +501,23 @@
       "id": "F-24-01",
       "text": "Reported to oMLX: https://github.com/jundot/omlx/issues/5763 - 'Cache corruption under 4 concurrent ~140k-token sessions: batch offset off-by-one after boundary-snapshot restore re-prefills every request', with the failing shapes, the source references (exceptions.py patterns, scheduler.py:16290/15374/15532) and four suggested fixes.",
       "severity": "high",
-      "status": "filed"
+      "status": "closed",
+      "closedBy": "fb13f7d",
+      "note": "spill writer + honest pointer text + tests (reference/reference-unretained/reference-spill-failed)"
     },
     {
       "id": "F-24-01",
       "severity": "medium",
-      "text": "Replacing content at tools/post-execute drops the original before tool/result commits, so reference mode cannot point at a retrievable copy. Add a spill file before the cap ships."
+      "text": "Replacing content at tools/post-execute drops the original before tool/result commits, so reference mode cannot point at a retrievable copy. Add a spill file before the cap ships.",
+      "status": "closed",
+      "closedBy": "fb13f7d",
+      "note": "spill writer + honest pointer text + tests (reference/reference-unretained/reference-spill-failed)"
     }
   ],
   "notes": [
     "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "S6 — verify the pruner on a live instance, then decide the cap with Erik",
+  "nextAction": "S6 — live verification of the three arms on fresh instances (run24-verifier), then review",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"

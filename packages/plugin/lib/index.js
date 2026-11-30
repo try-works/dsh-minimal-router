@@ -924,12 +924,23 @@ export function apply(ctx, config = {}) {
       return null
     }
   }
+  // Measured (evidence/plugin-arms-v6.json): model-only summarisation dropped
+  // every identifier, so summarise mode appends a DETERMINISTIC index of the
+  // identifiers present in the body. Losing a fact must be a decision, not a
+  // side effect of the summariser.
+  const preserveForPruner = (body) => {
+    const found = new Set()
+    for (const match of String(body).match(/\b[A-Z][A-Z0-9]{0,6}-\d{2,}\b/g) ?? []) found.add(match)
+    for (const match of String(body).match(/(?:^|\s)(\/[\w.-]+(?:\/[\w.-]+)+)/g) ?? []) found.add(match.trim())
+    return [...found].slice(0, 200)
+  }
   const pruner = createToolResultPruner({
     mode: pruneConfig.mode,
     maxChars: pruneConfig.maxChars,
     headChars: pruneConfig.headChars,
     tailChars: pruneConfig.tailChars,
     summarise: summariseForPruner,
+    preserve: preserveForPruner,
     spill: spillForPruner,
     now: config.now
   })
