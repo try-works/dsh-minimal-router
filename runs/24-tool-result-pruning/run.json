@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T16:06:04.617Z",
+  "updated": "2026-11-30T16:18:58.615Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -445,6 +445,16 @@
       "decision": "Recommended default for the pruner: reference. Summarise stays available for setups with a REMOTE main model (it refuses local by design). headTail stays an option for prose/logs, not a default.",
       "rationale": "Comparing the arms on the only machine that can run them (local main model): all four completed the subagent task (v9), so the discriminator is cost and failure risk. reference cut per-step growth by 91% (v8) and was the fastest arm as a subagent (14 s vs 23 s off), because a pointer plus cheap re-fetch beats carrying 54k characters. Its zero-fidelity-by-design is honest: it never looks like content that is there. headTail saves less (35%) and is the only arm that silently keeps 40% of a body while dropping the middle - v7 measured 1 of 3 failures surviving versus 3 of 3 for off and summarise+index. summarise is the best arm on fidelity per token (12/12 identifiers, 3/3 gates) but it cannot run here: the summariser refuses a local provider, so the arm degrades to off.",
       "awaiting": "Erik"
+    },
+    {
+      "id": "DEC-24-21",
+      "decision": "On a coding task the arms are equivalent on correctness: all four wrote a correct encodeRanges and passed 8/8. The pruned arms traded context for extra tool calls (reference 34 calls vs off 17) and were not slower in wall time (105/91 s vs 132 s), but the brief also made them re-read, which is the mechanism doing the work.",
+      "rationale": "v10 judged by re-running the tests rather than trusting the child. The spec sat in the middle of an 88 KB module, so a head/tail cut could have lost it - it did not, because the child grepped and re-read. This is the same result as v9 (task performance equal, route different) now measured on a task with an objective pass/fail. n=1 per arm."
+    },
+    {
+      "id": "DEC-24-22",
+      "decision": "The v10 brief told the child to run 'node --test tests/', which this Node build rejects (it resolves the directory as a module), so the child's own test report was unreliable; the runner judged with the explicit tests/encode.test.mjs instead. Future briefs must name the test file, not the directory.",
+      "rationale": "First judge pass recorded 0 pass / 1 fail for every arm: MODULE_NOT_FOUND on the directory. The solutions themselves were fine - 8/8 once the judge used the file path. A benchmark whose harness is wrong reads exactly like a benchmark whose subject fails."
     }
   ],
   "analysis": [
@@ -583,6 +593,12 @@
       "kind": "experiment",
       "by": "lead",
       "value": "evidence/subagent-arms-v9.mjs - each arm as a REAL DSH subagent (router-verify profile, tensorfold/flash-next, prune.mode patched per arm, 100,140-byte fixture whose canary and 14 KEY lines sit in the middle; read tool returns 54,321 chars). Task: the parent must spawn one child that reads the file and reports the canary and the key count. All four arms exited 0 and all four answers contained CANARY-R24-V9A: off (3 child calls read,read,grep; nothing pruned; 23 s), reference (5 calls read,grep,grep,grep,grep; one row 54,321->320; 14 s), summarise (3 calls, summarise-unavailable twice because the main model resolves to a LOCAL model and the summariser refuses local by design; body untouched; 22 s), headTail (5 calls read,grep,read,grep,grep; two rows 54,321->14,039; 15 s)."
+    },
+    {
+      "id": "E-24-14",
+      "kind": "experiment",
+      "by": "lead",
+      "value": "evidence/subagent-arms-v10.mjs - each arm as a REAL DSH subagent asked to WRITE CODE: an 88,195-byte big.ts with the encodeRanges spec buried in the middle, a tests/encode.test.mjs with 8 cases, and a brief to read big.ts, implement solution.mjs and run the tests. Judged by the runner re-running the tests, not by the child's report. All four arms: 8/8 pass, 0 fail. Costs: off 132 s / 17 child calls / solution 1,601 ch; reference 105 s / 34 calls / 1,462 ch (its 54,321-char read became a 320-char pointer, so it re-read and grepped); summarise 87 s / 21 calls / 1,269 ch (no pruning: summariser unavailable locally); headTail 91 s / 27 calls / 1,101 ch (54,321->14,039 plus a grep to recover the middle)."
     }
   ],
   "reviews": [],
