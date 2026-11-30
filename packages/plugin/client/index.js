@@ -65956,7 +65956,7 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "43db56dea0b2f8979261eb8218e970f767beb512e4af8d255f6362b71ed16c00" : "";
+var clientBuildId = true ? "a072edf6dd3642e2af33ff0e69377475022ccde5c1a13f3871eee41933d24cd2" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;

@@ -63,14 +63,37 @@ test("headTail keeps head + trim marker + tail and shrinks the body", async () =
   assert.ok(audit.charsAfter < audit.charsBefore)
 })
 
-test("reference replaces the body with a pointer and never leaks the body", async () => {
-  const { result: out, audit } = await make({ mode: "reference" }).apply(result())
+test("reference with a spill writer names the retrievable path and records it", async () => {
+  const spilled = []
+  const spill = async (body, meta) => {
+    spilled.push({ body, meta })
+    return "/tmp/spill/read-session-child-1.txt"
+  }
+  const { result: out, audit } = await make({ mode: "reference", spill }).apply(result())
   assert.equal(audit.mode, "reference")
-  assert.ok(out.body.length < longBody.length, "is much smaller than the original")
+  assert.equal(audit.spillPath, "/tmp/spill/read-session-child-1.txt")
+  assert.equal(spilled.length, 1)
+  assert.equal(spilled[0].body, longBody, "spills the full body")
+  assert.equal(spilled[0].meta.tool, "read")
+  assert.ok(out.body.includes("/tmp/spill/read-session-child-1.txt"), "names the path")
   assert.ok(out.body.includes("session-child-1"), "names the session")
-  assert.ok(out.body.includes("read"), "names the tool")
   assert.ok(!out.body.includes("CANARY-IDENTIFIER-9F3A"), "never copies the body")
-  assert.ok(!out.body.includes("x".repeat(50000)), "never copies the body text")
+  assert.ok(out.body.length < longBody.length, "is much smaller than the original")
+})
+
+test("reference without a spill writer is honestly unretained (F-24-01)", async () => {
+  const { result: out, audit } = await make({ mode: "reference" }).apply(result())
+  assert.equal(audit.mode, "reference-unretained")
+  assert.ok(out.body.includes("NOT retained"), "says the text did not survive")
+  assert.ok(!out.body.includes("CANARY-IDENTIFIER-9F3A"), "never copies the body")
+})
+
+test("a spill that yields no path fails open to the original body", async () => {
+  const spill = async () => null
+  const { result: out, audit } = await make({ mode: "reference", spill }).apply(result())
+  assert.equal(out.body, longBody, "keeps the original rather than claiming a reference")
+  assert.equal(audit.mode, "reference-spill-failed")
+  assert.equal(audit.charsAfter, audit.charsBefore)
 })
 
 test("summarise calls the injected summarise and keeps its summary", async () => {

@@ -2,14 +2,21 @@
 //
 // A pure module: no DSH imports, no filesystem, no network. The host wires it
 // onto the `tools/post-execute` waterfall (see index.js) and supplies the
-// summarise function plus the audit-row writer. Every reduction is fail-open:
-// a throw, a missing summariser, or a non-subagent result returns the original
-// body untouched, so the pruner can never corrupt what the model sees.
+// summarise function, the spill writer and the audit-row writer. Every
+// reduction is fail-open: a throw, a missing summariser, a failed spill or a
+// non-subagent result returns the original body untouched, so the pruner can
+// never corrupt what the model sees.
 //
 // Modes (DEC-24-01/04/08): off | reference | summarise | headTail.
 // Subagent-only (DEC-24-02): a non-subagent result is returned with mode
 // "skipped". Audit rows follow DEC-24-09:
-//   { at, tool, sessionId, subagent, charsBefore, charsAfter, mode, error? }
+//   { at, tool, sessionId, subagent, charsBefore, charsAfter, mode, error?, spillPath? }
+//
+// Retention (F-24-01): the waterfall replaces content BEFORE the tool/result
+// event commits, so the original is NOT in the session log. Reference mode is
+// therefore only honest when the host can spill the body to disk; without a
+// working spill it reports "reference-unretained" and says so in the text
+// rather than claiming the text can be re-read.
 
 export const TRIM_MARKER = "\n\n[... tool result middle pruned ...]\n\n"
 
@@ -27,19 +34,18 @@ export function codePointLength(text) {
   return Array.from(String(text)).length
 }
 
-/** One-line metadata pointer; never copies the body text. */
+/**
+ * Pointer text for reference mode. `retained` is the honest retention
+ * statement: either a spill path or a warning that nothing was kept.
+ */
 function referenceReplacement(opts) {
-  const tool = opts.tool
-  const sessionId = opts.sessionId
-  const callId = opts.callId
-  const chars = opts.chars
-  const where = [callId ? "call " + callId : null, sessionId ? "session " + sessionId : null]
+  const where = [opts.callId ? "call " + opts.callId : null, opts.sessionId ? "session " + opts.sessionId : null]
     .filter(Boolean)
     .join(", ")
   return [
     "[tool result pruned: reference]",
-    (tool || "tool") + " produced a " + chars + "-character result; the full text is NOT copied here.",
-    "The result is retained in the session log and can be re-read on request.",
+    (opts.tool || "tool") + " produced a " + opts.chars + "-character result; the body is not copied here.",
+    opts.retained,
     "Reference: " + (where || "unavailable") + "."
   ].join("\n")
 }
@@ -58,8 +64,9 @@ function headTailReplacement(body, headChars, tailChars) {
  * @param options.maxChars   trigger threshold (default 20000)
  * @param options.headChars  head retained in headTail mode (default 10000)
  * @param options.tailChars  tail retained in headTail mode (default 4000)
- * @param options.summarise  async (body: string) => string | null; the host
- *                           supplies it with an identifier-preserving prompt.
+ * @param options.summarise  async (body: string) => string | null
+ * @param options.spill      async (body: string, meta) => string | null; returns
+ *                           a path or pointer that makes the body retrievable.
  * @param options.now        () => string timestamp for audit rows.
  */
 export function createToolResultPruner(options = {}) {
@@ -69,6 +76,7 @@ export function createToolResultPruner(options = {}) {
   const headChars = Number.isInteger(opts.headChars) && opts.headChars >= 0 ? opts.headChars : DEFAULT_BUDGET.headChars
   const tailChars = Number.isInteger(opts.tailChars) && opts.tailChars >= 0 ? opts.tailChars : DEFAULT_BUDGET.tailChars
   const summarise = typeof opts.summarise === "function" ? opts.summarise : null
+  const spill = typeof opts.spill === "function" ? opts.spill : null
   const now = typeof opts.now === "function" ? opts.now : () => new Date().toISOString()
 
   const pass = (source, body) => ({ ...source, body })
@@ -88,7 +96,7 @@ export function createToolResultPruner(options = {}) {
     const body = typeof source.body === "string" ? source.body : ""
     const charsBefore = codePointLength(body)
 
-    const audit = (modeValue, charsAfter, error) => ({
+    const audit = (modeValue, charsAfter, error, spillPath) => ({
       at: now(),
       tool,
       sessionId,
@@ -96,7 +104,8 @@ export function createToolResultPruner(options = {}) {
       charsBefore,
       charsAfter,
       mode: modeValue,
-      ...(error !== undefined ? { error } : {})
+      ...(error !== undefined ? { error } : {}),
+      ...(spillPath !== undefined ? { spillPath } : {})
     })
 
     const untouched = (modeValue) => ({ result: pass(source, body), audit: audit(modeValue, charsBefore) })
@@ -107,8 +116,26 @@ export function createToolResultPruner(options = {}) {
       if (charsBefore <= maxChars) return untouched("below-threshold")
 
       if (mode === "reference") {
-        const nextBody = referenceReplacement({ tool, sessionId, callId, chars: charsBefore })
-        return { result: pass(source, nextBody), audit: audit("reference", codePointLength(nextBody)) }
+        // No spill means no honest pointer: report the loss instead of claiming
+        // the text survives (F-24-01).
+        if (spill === null) {
+          const nextBody = referenceReplacement({
+            tool, sessionId, callId, chars: charsBefore,
+            retained: "The full text was NOT retained: this host has no spill writer, so re-run the tool if you need the body."
+          })
+          return { result: pass(source, nextBody), audit: audit("reference-unretained", codePointLength(nextBody)) }
+        }
+        const path = await spill(body, { tool, sessionId, callId })
+        if (typeof path !== "string" || path.trim().length === 0) {
+          // A spill that cannot give back a retrievable location must not be
+          // presented as a reference; fail open to the original body.
+          return { result: pass(source, body), audit: audit("reference-spill-failed", charsBefore, "spill returned no path") }
+        }
+        const nextBody = referenceReplacement({
+          tool, sessionId, callId, chars: charsBefore,
+          retained: "The full text is written to " + path + " and can be read back on request."
+        })
+        return { result: pass(source, nextBody), audit: audit("reference", codePointLength(nextBody), undefined, path) }
       }
 
       if (mode === "headTail") {

@@ -16,6 +16,7 @@
 
 import fs from "node:fs"
 import os from "node:os"
+import { createHash } from "node:crypto"
 import path from "node:path"
 import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
 import { createRoutingController } from "./routing.js"
@@ -906,12 +907,30 @@ export function apply(ctx, config = {}) {
       return null
     }
   }
+  // F-24-01: the post-execute waterfall replaces content BEFORE tool/result
+  // commits, so the original is not in the session log. Reference mode is only
+  // honest when the body is spilled to disk; this writer gives it a real path.
+  const spillDir = path.join(dataDir, "tool-results")
+  const spillForPruner = async (body, meta) => {
+    if (typeof config.toolResultsSpill === "function") return config.toolResultsSpill(body, meta)
+    try {
+      fs.mkdirSync(spillDir, { recursive: true })
+      const digest = createHash("sha256").update(body).digest("hex").slice(0, 16)
+      const safeTool = String(meta?.tool ?? "tool").replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 40)
+      const file = path.join(spillDir, safeTool + "-" + digest + ".txt")
+      if (!fs.existsSync(file)) fs.writeFileSync(file, body)
+      return file
+    } catch {
+      return null
+    }
+  }
   const pruner = createToolResultPruner({
     mode: pruneConfig.mode,
     maxChars: pruneConfig.maxChars,
     headChars: pruneConfig.headChars,
     tailChars: pruneConfig.tailChars,
     summarise: summariseForPruner,
+    spill: spillForPruner,
     now: config.now
   })
   const toolResultsFile = path.join(dataDir, "tool-results.jsonl")
