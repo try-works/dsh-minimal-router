@@ -1,0 +1,31 @@
+{
+  "port": 52390,
+  "url": "http://127.0.0.1:52390/?token=wlFstNcIP7Ns2Vpm7EsA465ntTy72LF9hzqnmQnen5E",
+  "ready": true,
+  "clickedRouter": 1,
+  "info": {
+    "title": "DeepSeek Harness",
+    "text": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session Optimize Inkling Model Speed 23h Inkling Tinker training 1d LLMD concurrency benchmark with Inkling 2 mini 2d Inkling adapters 4d Explaining self-editing quant site 4d Show 20 more sessions Ungrouped More Overview Models Routing Activity Engine healthy Refresh ⚙ LIVE Subagents can use Subagent scope local and remote models ▾ . Main agents can use Main scope remote models only ▾ . The minimum local speed is 30 tps ▾ before falling back to remote. Main mo",
+    "nav": true,
+    "h": 900,
+    "w": 1440
+  },
+  "mobileInfo": {
+    "scrollW": 390,
+    "clientW": 390,
+    "overflows": false,
+    "bodyText": "Workspaces Overview Models Routing Activity Engine healthy Refresh ⚙ LIVE Subagents can use Subagent scope local and remote models ▾ . Main agents can use Main scope remote models only ▾ . The minimum local speed is 30 tps ▾ before falling back to remote. Main model is Main model no model selected ▾"
+  },
+  "health": {
+    "status": 200,
+    "body": "{\"ok\":true,\"name\":\"router\",\"buildId\":\"599a2dfbc663742728c0207c0c02101e1ce48f7678c1d522bde1a9d008ce2f15\",\"now\":\"2026-11-30T23:48:39.830Z\",\"backend\":{\"kind\":\"omlx\"},\"policyRev\":1,\"ledgerRows\":0,\"telemetry\":\"error\",\"staleAt\":null,\"capabilities\":{\"sources\":{\"models\":false,\"admin\":false},\"advertised\":0,\""
+  },
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "dataDir": "/tmp/verify-web-52390",
+  "logPath": "/tmp/verify-web-52390/dsh.log",
+  "shots": [
+    "/Users/erik/DEV/dsh-local-router/runs/24-tool-result-pruning/evidence/web/router-1440.png",
+    "/Users/erik/DEV/dsh-local-router/runs/24-tool-result-pruning/evidence/web/router-390.png"
+  ]
+}

@@ -150,6 +150,9 @@ export function createToolResultPruner(options = {}) {
       charsBefore,
       charsAfter,
       mode: modeValue,
+      // V-24-01: an unknown mode used to vanish into mode:"off". The row itself now
+      // says what was asked for, so the durable record shows the coercion.
+      ...(invalidMode === true ? { invalidMode: true, requestedMode: opts.mode } : {}),
       ...(error !== undefined ? { error } : {}),
       ...(spillPath !== undefined ? { spillPath } : {})
     })

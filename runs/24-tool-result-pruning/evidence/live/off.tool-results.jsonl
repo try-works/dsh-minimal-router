@@ -1,0 +1,5 @@
+{"at":"2026-11-30T23:49:29.698Z","tool":"subagent","sessionId":"session-dc64515d-fc12-4c80-a1c3-699d944bbeff","subagent":false,"charsBefore":24,"charsAfter":24,"mode":"off"}
+{"at":"2026-11-30T23:49:35.669Z","tool":"job_output","sessionId":"session-dc64515d-fc12-4c80-a1c3-699d944bbeff","subagent":false,"charsBefore":26,"charsAfter":26,"mode":"off"}
+{"at":"2026-11-30T23:49:38.476Z","tool":"list_agents","sessionId":"session-dc64515d-fc12-4c80-a1c3-699d944bbeff","subagent":false,"charsBefore":72,"charsAfter":72,"mode":"off"}
+{"at":"2026-11-30T23:49:38.738Z","tool":"read","sessionId":"31d71e94-c63a-43f1-952e-0a8595679f14","subagent":true,"charsBefore":55124,"charsAfter":55124,"mode":"off"}
+{"at":"2026-11-30T23:49:43.932Z","tool":"wait_agent","sessionId":"session-dc64515d-fc12-4c80-a1c3-699d944bbeff","subagent":false,"charsBefore":18,"charsAfter":18,"mode":"off"}

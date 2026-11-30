@@ -1,0 +1,4 @@
+{"at":"2026-11-30T23:43:02.931Z","tool":"subagent","sessionId":"session-d03e423f-87b5-48bf-aa20-b4f2a31b51fe","subagent":false,"charsBefore":24,"charsAfter":24,"mode":"off"}
+{"at":"2026-11-30T23:43:05.571Z","tool":"list_agents","sessionId":"session-d03e423f-87b5-48bf-aa20-b4f2a31b51fe","subagent":false,"charsBefore":72,"charsAfter":72,"mode":"off"}
+{"at":"2026-11-30T23:43:08.587Z","tool":"read","sessionId":"8d372ac1-3937-4139-9af1-f1ab27b9e8af","subagent":true,"charsBefore":55124,"charsAfter":55124,"mode":"off"}
+{"at":"2026-11-30T23:43:18.503Z","tool":"wait_agent","sessionId":"session-d03e423f-87b5-48bf-aa20-b4f2a31b51fe","subagent":false,"charsBefore":18,"charsAfter":18,"mode":"off"}

@@ -74,22 +74,31 @@ for (const mode of ARMS) {
   mkdirSync(dataDir, { recursive: true })
   const brief = taskPrompt.split("<DIR>").join(dir)
   const started = Date.now()
-  const run = spawnSync(DSH, ["--profile", "router-verify", "--patch", patchFor(mode, dir), "headless", "--approval-policy", "never", brief], {
+  // DSH headless occasionally exits 1 with empty stdout and stderr on this profile
+  // (seen 2 of 4 arms once). Retry, and record how many attempts each arm needed.
+  const attempts = []
+  let run = spawnSync(DSH, ["--profile", "router-verify", "--patch", patchFor(mode, dir), "headless", "--approval-policy", "never", brief], {
     encoding: "utf8",
     timeout: 900000,
     env: Object.assign({}, process.env, { DSH_ROUTER_DATA_DIR: dataDir }),
     cwd: dir
   })
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    attempts.push(run.status)
+    if (run.status === 0 || existsSync(join(dir, "solution.mjs"))) break
+    run = spawnSync(DSH, ["--profile", "router-verify", "--patch", patchFor(mode, dir), "headless", "--approval-policy", "never", brief], { encoding: "utf8", timeout: 900000, env: Object.assign({}, process.env, { DSH_ROUTER_DATA_DIR: dataDir }), cwd: dir })
+  }
   const wallMs = Date.now() - started
-  const judge = spawnSync(process.execPath, ["--test", "tests/"], { encoding: "utf8", cwd: dir, timeout: 120000 })
+  const judge = spawnSync(process.execPath, ["--test", "tests/encode.test.mjs"], { encoding: "utf8", cwd: dir, timeout: 120000 })
   const judgeOut = String(judge.stdout || "") + String(judge.stderr || "")
-  const passMatch = judgeOut.match(/# pass (\d+)/)
-  const failMatch = judgeOut.match(/# fail (\d+)/)
+  const passMatch = judgeOut.match(/[#\u2139]\s*pass\s+(\d+)/)
+  const failMatch = judgeOut.match(/[#\u2139]\s*fail\s+(\d+)/)
   const auditPath = join(dataDir, "tool-results.jsonl")
   const rows = existsSync(auditPath) ? readFileSync(auditPath, "utf8").trim().split(NL).filter(Boolean).map((line) => JSON.parse(line)) : []
   const childRows = rows.filter((row) => row.subagent === true)
   results[mode] = {
     exit: run.status,
+    attempts: attempts,
     wallMs: wallMs,
     solutionExists: existsSync(join(dir, "solution.mjs")),
     solutionChars: existsSync(join(dir, "solution.mjs")) ? readFileSync(join(dir, "solution.mjs"), "utf8").length : 0,

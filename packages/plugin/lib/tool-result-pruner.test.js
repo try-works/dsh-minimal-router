@@ -218,3 +218,14 @@ test("the derived budget is what the pruner actually applies", async () => {
   const small = await pruner.apply(result({ body: "x".repeat(budget.maxChars - 1) }))
   assert.equal(small.audit.mode, "below-threshold")
 })
+
+// V-24-01: an unknown mode must leave a trace in the audit row, not just a log line.
+test("an unknown mode records requestedMode and invalidMode in the audit row", async () => {
+  const pruner = make({ mode: "nonsense" })
+  const { audit } = await pruner.apply(result({ body: "y".repeat(25000) }))
+  assert.equal(audit.mode, "off")
+  assert.equal(audit.invalidMode, true)
+  assert.equal(audit.requestedMode, "nonsense")
+  assert.equal(audit.charsBefore, 25000)
+  assert.equal(audit.charsAfter, 25000)
+})

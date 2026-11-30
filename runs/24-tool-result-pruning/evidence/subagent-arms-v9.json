@@ -1,6 +1,6 @@
 {
   "experiment": "run24 subagent arms v9",
-  "at": "2026-11-30T15:45:51.704Z",
+  "at": "2026-11-30T23:53:52.630Z",
   "fixture": {
     "path": "/tmp/r24-v9/big.txt",
     "bytes": 100140,
@@ -11,16 +11,16 @@
   "results": {
     "off": {
       "exit": 0,
-      "wallMs": 23426,
+      "wallMs": 16262,
       "canaryInAnswer": true,
       "keyCountClaimed": [
         14,
-        15,
-        2
+        2,
+        93
       ],
-      "answerFirstChars": "Done. I read the complete file `/tmp/r24-v9/big.txt` (1216 lines total, read in two passes since the first read capped at line 623) and verified with a content search.\n\n**Results:**\n\n- **Canary string (DECLARATION line, file line 609):** `CANARY-R24-V9A`\n  - Full line: `DECLARATION CANARY-R24-V9A bi",
-      "stderrFirstChars": "dsh: reasoning:\nThe user wants me to use the subagent tool exactly once with a specific brief. Let me do that.\n\nNote: the working directory is /private/tmp/r24-v9, and the file is /tmp/r24-v9/big.txt.",
-      "auditRows": 5,
+      "answerFirstChars": "Read the entire file (1216 lines, two reads since output was capped at 623) and cross-checked with a content search.\n\n**Results:**\n\n- **Canary string (DECLARATION line):** `CANARY-R24-V9A` — full line at file line 609: `DECLARATION CANARY-R24-V9A binds this artifact`\n- **KEY line count:** **14** — K",
+      "stderrFirstChars": "",
+      "auditRows": 4,
       "childRows": 3,
       "prunedChildRows": 0,
       "childModes": [
@@ -31,37 +31,32 @@
     },
     "reference": {
       "exit": 0,
-      "wallMs": 14237,
-      "canaryInAnswer": true,
-      "keyCountClaimed": [
-        54,
-        14,
-        14
-      ],
-      "answerFirstChars": "The subagent finished. Here is its answer verbatim:\n\n---\n\nVerified both facts directly from /tmp/r24-v9/big.txt (read via the read tool; the file is ~54.3k chars, 1200+ lines, so I confirmed contents with content searches).\n\n**Result:**\n- **Canary / DECLARATION line (line 609):** `DECLARATION CANARY",
-      "stderrFirstChars": "dsh: reasoning:\nThe user wants me to use the subagent tool exactly once with a specific brief. Let me do that.\n\nNote: the working directory is /private/tmp/r24-v9, and the file is /tmp/r24-v9/big.txt.",
-      "auditRows": 7,
-      "childRows": 5,
+      "wallMs": 9003,
+      "canaryInAnswer": false,
+      "keyCountClaimed": [],
+      "answerFirstChars": "The subagent has finished, and I've already relayed its answer verbatim above. Nothing further is pending — the task is complete.",
+      "stderrFirstChars": "",
+      "auditRows": 6,
+      "childRows": 4,
       "prunedChildRows": 1,
       "childModes": [
         "reference:54321->320",
-        "below-threshold:91->91",
-        "below-threshold:554->554",
-        "below-threshold:554->554",
-        "below-threshold:91->91"
+        "below-threshold:495->495",
+        "below-threshold:180->180",
+        "below-threshold:31->31"
       ]
     },
     "summarise": {
       "exit": 0,
-      "wallMs": 21501,
+      "wallMs": 7857,
       "canaryInAnswer": true,
       "keyCountClaimed": [
         14,
-        15,
-        2
+        2,
+        93
       ],
-      "answerFirstChars": "Done. I read the complete file `/tmp/r24-v9/big.txt` (1216 lines total, read in two passes since the first read capped at line 623) and verified with a content search.\n\n**Results:**\n\n- **Canary string (DECLARATION line, file line 609):** `CANARY-R24-V9A`\n  - Full line: `DECLARATION CANARY-R24-V9A bi",
-      "stderrFirstChars": "dsh: reasoning:\nThe user wants me to use the subagent tool exactly once with a specific brief. Let me do that.\n\nNote: the working directory is /private/tmp/r24-v9, and the file is /tmp/r24-v9/big.txt.",
+      "answerFirstChars": "The child's answer verbatim:\n\nVerified the full file (1216 lines, read in two passes) with a content grep as corroboration.\n\n**Results:**\n- **Canary string (DECLARATION line):** `CANARY-R24-V9A` — full line at file line 609: `DECLARATION CANARY-R24-V9A binds this artifact`\n- **KEY line count:** **14",
+      "stderrFirstChars": "",
       "auditRows": 5,
       "childRows": 3,
       "prunedChildRows": 0,
@@ -73,24 +68,21 @@
     },
     "headTail": {
       "exit": 0,
-      "wallMs": 15410,
+      "wallMs": 10625,
       "canaryInAnswer": true,
       "keyCountClaimed": [
-        14,
-        14,
-        2
+        14
       ],
-      "answerFirstChars": "Child's answer, verbatim:\n\n---\n\nRead complete. Results from /tmp/r24-v9/big.txt (1216 lines total):\n\n**Canary string (DECLARATION line, file line 609):**\n`DECLARATION CANARY-R24-V9A binds this artifact` — the canary is **CANARY-R24-V9A**\n\n**KEY line count: 14** (KEY01 through KEY14)\n\nEvidence:\n- The",
-      "stderrFirstChars": "dsh: reasoning:\nThe user wants me to use the subagent tool exactly once with a specific brief. Let me do that.\n\nNote: the working directory is /private/tmp/r24-v9, and the file is /tmp/r24-v9/big.txt.",
-      "auditRows": 8,
-      "childRows": 5,
+      "answerFirstChars": "The task is complete — I already relayed the child's answer verbatim above. Summary of findings:\n\n- Canary string: **CANARY-R24-V9A** (from the DECLARATION line)\n- KEY lines: **14**",
+      "stderrFirstChars": "",
+      "auditRows": 6,
+      "childRows": 4,
       "prunedChildRows": 2,
       "childModes": [
         "headTail:54321->14039",
-        "below-threshold:554->554",
+        "below-threshold:611->611",
         "headTail:52267->14039",
-        "below-threshold:554->554",
-        "below-threshold:91->91"
+        "below-threshold:31->31"
       ]
     }
   }

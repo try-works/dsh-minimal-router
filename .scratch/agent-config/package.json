@@ -1,0 +1,8 @@
+{
+  "name": "agent-config-exp",
+  "private": true,
+  "dependencies": {
+    "gpt-tokenizer": "^4.1.2",
+    "js-yaml": "^5.5.0"
+  }
+}

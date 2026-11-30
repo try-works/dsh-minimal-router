@@ -288,3 +288,105 @@ verified is the pruner's own five behaviours in §2–§6.
   That is still > 2.5× the trigger and is the real body the pruner saw; the spill file is exactly that body.
 - Screenshots were produced by headless Chromium at a 1440×900 viewport (device pixel ratio 1) against the
   live `dsh --profile r24-web` instances, not a static harness.
+
+---
+
+## 10. Live verification on mlx-serve (2026-12-01, lead + independent verifier)
+
+TensorFold (:8090) was stopped, so the whole surface was re-verified against the mlx-serve
+endpoint Erik has running: `http://127.0.0.1:11234/v1`, model
+`Qwen3.8-Flash-Next-MLX-Serve-iQ-MLX-4.7bpw`, context 262,144, input text/image/video.
+The `router-verify` profile now points there through a profile-layer provider named `mlx`
+(`apiKeyEnv: MLX_API_KEY`, always exported as `local`); a `--patch` overlay still cannot
+carry a provider (NO_ADAPTER, DEC-33-11).
+
+Verifier of record for this round: `run24-verifier-mlx` (independent of the author).
+Its full command log: `evidence/verification-live.md`, raw audit files in `evidence/live/`,
+Router page captures in `evidence/web/`.
+
+### 10.1 Gates (lead)
+
+| Gate | Command | Result |
+|---|---|---|
+| Unit suite | `node --experimental-strip-types --test <all *.test.*>` | **467 tests, 465 pass, 2 skipped, 0 fail** |
+| Typecheck source | `tsc -p tsconfig.json` | exit 0 |
+| Typecheck tests | `tsc -p tsconfig.test.json` | exit 0 |
+| Build id | `node scripts/build-id.mjs` | `599a2dfb…ce2f15` (unchanged by this round) |
+| Client bundle | `node scripts/build-client.mjs` then md5 | byte-identical (`c9514468…`) |
+| Single instance | `node scripts/check-single-instance.mjs` | ok |
+| Run state | `node scripts/run-state.mjs runs/24…/run.json` | valid |
+| Paper sync | `node scripts/paper-sync.mjs check runs/24…/run.json` | matches, 24 nodes |
+
+The 2 skipped tests are the live-model guards that require the desktop profile's TensorFold
+endpoint (still 8090, stopped); they are unrelated to run 24's behaviour.
+
+### 10.2 Arms as real subagents — coding task (v10, lead)
+
+`evidence/subagent-arms-v10.json`: 88,195-byte module, spec in the middle, 8 unit tests,
+judged by the runner re-running the tests, not by trusting the child.
+
+| Arm | Exit | Tests | Wall | Child calls | Pruned rows |
+|---|---|---|---|---|---|
+| off | 0 | **8/8** | 90 s | 24 | 0 |
+| reference | 0 | **8/8** | 26 s | 13 | 0 |
+| summarise | 0 | **8/8** | 30 s | 16 | 0 (`summarise-unavailable` — local main model, by design) |
+| headTail | 0 | **8/8** | 91 s | 33 | 1 |
+
+**Flake (F-24-11):** one earlier sweep returned `off` and `reference` with exit 1, empty
+stdout and stderr, no child tools — the same silent failure previously seen once as
+`flush on a closed handle`. The runner now retries up to three times and records
+`attempts`; the final sweep needed zero retries.
+
+### 10.3 Arms as real subagents — read task (v9, lead)
+
+`evidence/subagent-arms-v9.json`: 100,140-byte fixture, canary and 14 KEY lines in the middle.
+
+| Arm | Canary recovered | Child calls | Pruned | Note |
+|---|---|---|---|---|
+| off | **yes** | 3 | 0 | two capped reads + grep |
+| reference | **no** | 4 | 1 (54,321 → 320) | the child read the pointer, re-read small ranges and never reached the canary |
+| summarise | yes | 3 | 0 | `summarise-unavailable`, behaves as off |
+| headTail | **yes** | 4 | 2 (54,321 → 14,039) | tail kept the canary |
+
+This is the first live arm where a pruned mode *lost* a fact: reference is lossy by design and
+this child did not refetch the body. It does not change the recommendation, but it makes
+"reference requires an explicit refetch instruction in the brief" a measured requirement
+rather than a caveat (F-24-12).
+
+### 10.4 Independent verifier verdicts (run24-verifier-mlx)
+
+| Item | Verdict |
+|---|---|
+| 1. Unit gates | **PASS** — 466 tests, 464 pass, 2 skipped, 0 fail (this was before the V-24-01 fix added the 467th) |
+| 2. Pruner in real subagent sessions (off / reference / headTail) | **PASS** — 55,124-char read: off unchanged; reference 317 chars with a 55,124-byte spill whose sha256 equals the pre-prune body; headTail 14,039 = 10,000 + 39 marker + 4,000 |
+| 3. Main-session guard | **PASS** — no subagent: `mode:"skipped"`, no spill dir |
+| 4. Fail-open `mode: nonsense` | **PASS on fail-open, FAIL on observability** → V-24-01 |
+| 5. UI regression (separate `dsh web` on 52390, CDP) | **PASS** — Router page 1440×900 and 390×844, `/api/router/health` 200, 0 console errors, no 390 overflow; captures in `evidence/web/` |
+
+### 10.5 V-24-01 repaired and re-verified
+
+Finding: an unknown `prune.mode` was coerced to `off` and the only trace was a
+`ctx.logger.warn` that reaches no surface an operator can see.
+
+Repair: the audit row itself now carries the request —
+`{"mode":"off","invalidMode":true,"requestedMode":"nonsense"}` —
+implemented in `packages/plugin/lib/tool-result-pruner.js` (audit builder) and covered by
+`packages/plugin/lib/tool-result-pruner.test.js` ("an unknown mode records requestedMode and
+invalidMode in the audit row").
+
+Live proof after the repair (`mode: nonsense`, real subagent boot):
+
+```
+{"at":"2026-11-30T23:52:58.545Z","tool":"subagent","sessionId":"session-e3692fb9…","subagent":false,
+ "charsBefore":24,"charsAfter":24,"mode":"off","invalidMode":true,"requestedMode":"nonsense"}
+{"at":"2026-11-30T23:53:01.262Z","tool":"bash","sessionId":"d84952da…","subagent":true,
+ "charsBefore":38,"charsAfter":38,"mode":"off","invalidMode":true,"requestedMode":"nonsense"}
+```
+
+### 10.6 What is still NOT verified
+
+- **R-24-02 / R-24-04 (spawn-time bound and spawn prefill drop)**: not implemented and not
+  measurable here. Everything above is append-time pruning inside a running child.
+- **summarise on a local model**: still unreachable by design on this path (`summarise-unavailable`).
+  The warm/lazy variant measured at 1,043 ms vs 3,736 ms remains a proposal (DEC-24-23/24).
+- **The desktop app**: deliberately untouched; its profile still names TensorFold on 8090.
