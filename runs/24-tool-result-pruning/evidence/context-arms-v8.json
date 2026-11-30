@@ -1,0 +1,231 @@
+{
+  "experiment": "run24 context arms v8",
+  "at": "2026-11-30T12:50:40.547Z",
+  "model": "flash-next",
+  "base": "http://127.0.0.1:8090/v1",
+  "steps": 4,
+  "maxChars": 1500,
+  "headChars": 800,
+  "tailChars": 300,
+  "maxContext": 8192,
+  "servedContext": 8192,
+  "servedInputTypes": [
+    "text",
+    "image"
+  ],
+  "transientRetries": 0,
+  "results": {
+    "off": {
+      "steps": [
+        {
+          "step": 1,
+          "mode": "off",
+          "bodyChars": 2312,
+          "appendedChars": 2312,
+          "promptTokens": 660,
+          "cachedTokens": 0,
+          "firstTokenMs": null,
+          "totalMs": 21526,
+          "thinking": false,
+          "canaryOk": true
+        },
+        {
+          "step": 2,
+          "mode": "off",
+          "bodyChars": 2312,
+          "appendedChars": 2312,
+          "promptTokens": 1297,
+          "cachedTokens": 653,
+          "firstTokenMs": null,
+          "totalMs": 887,
+          "thinking": false,
+          "canaryOk": true
+        },
+        {
+          "step": 3,
+          "mode": "off",
+          "bodyChars": 2312,
+          "appendedChars": 2312,
+          "promptTokens": 1934,
+          "cachedTokens": 1290,
+          "firstTokenMs": null,
+          "totalMs": 915,
+          "thinking": false,
+          "canaryOk": true
+        },
+        {
+          "step": 4,
+          "mode": "off",
+          "bodyChars": 2312,
+          "appendedChars": 2312,
+          "promptTokens": 2571,
+          "cachedTokens": 1927,
+          "firstTokenMs": null,
+          "totalMs": 930,
+          "thinking": false,
+          "canaryOk": true
+        }
+      ],
+      "stopped": null
+    },
+    "reference": {
+      "steps": [
+        {
+          "step": 1,
+          "mode": "reference",
+          "bodyChars": 2312,
+          "appendedChars": 289,
+          "promptTokens": 211,
+          "cachedTokens": 0,
+          "firstTokenMs": null,
+          "totalMs": 782,
+          "thinking": false,
+          "canaryOk": false
+        },
+        {
+          "step": 2,
+          "mode": "reference",
+          "bodyChars": 2312,
+          "appendedChars": 289,
+          "promptTokens": 413,
+          "cachedTokens": 0,
+          "firstTokenMs": null,
+          "totalMs": 865,
+          "thinking": false,
+          "canaryOk": false
+        },
+        {
+          "step": 3,
+          "mode": "reference",
+          "bodyChars": 2312,
+          "appendedChars": 289,
+          "promptTokens": 616,
+          "cachedTokens": 0,
+          "firstTokenMs": null,
+          "totalMs": 1002,
+          "thinking": false,
+          "canaryOk": false
+        },
+        {
+          "step": 4,
+          "mode": "reference",
+          "bodyChars": 2312,
+          "appendedChars": 289,
+          "promptTokens": 819,
+          "cachedTokens": 406,
+          "firstTokenMs": null,
+          "totalMs": 467,
+          "thinking": false,
+          "canaryOk": false
+        }
+      ],
+      "stopped": null
+    },
+    "summarise": {
+      "steps": [
+        {
+          "step": 1,
+          "mode": "summarise",
+          "bodyChars": 2312,
+          "appendedChars": 56,
+          "promptTokens": 117,
+          "cachedTokens": 0,
+          "firstTokenMs": null,
+          "totalMs": 212,
+          "thinking": false,
+          "canaryOk": true
+        },
+        {
+          "step": 2,
+          "mode": "summarise",
+          "bodyChars": 2312,
+          "appendedChars": 156,
+          "promptTokens": 233,
+          "cachedTokens": 0,
+          "firstTokenMs": null,
+          "totalMs": 272,
+          "thinking": false,
+          "canaryOk": true
+        },
+        {
+          "step": 3,
+          "mode": "summarise",
+          "bodyChars": 2312,
+          "appendedChars": 26,
+          "promptTokens": 320,
+          "cachedTokens": 0,
+          "firstTokenMs": null,
+          "totalMs": 377,
+          "thinking": false,
+          "canaryOk": true
+        },
+        {
+          "step": 4,
+          "mode": "summarise",
+          "bodyChars": 2312,
+          "appendedChars": 156,
+          "promptTokens": 436,
+          "cachedTokens": 313,
+          "firstTokenMs": null,
+          "totalMs": 242,
+          "thinking": false,
+          "canaryOk": true
+        }
+      ],
+      "stopped": null
+    },
+    "headTail": {
+      "steps": [
+        {
+          "step": 1,
+          "mode": "headTail",
+          "bodyChars": 2312,
+          "appendedChars": 1139,
+          "promptTokens": 376,
+          "cachedTokens": 0,
+          "firstTokenMs": null,
+          "totalMs": 364,
+          "thinking": false,
+          "canaryOk": true
+        },
+        {
+          "step": 2,
+          "mode": "headTail",
+          "bodyChars": 2312,
+          "appendedChars": 1139,
+          "promptTokens": 729,
+          "cachedTokens": 369,
+          "firstTokenMs": null,
+          "totalMs": 382,
+          "thinking": false,
+          "canaryOk": true
+        },
+        {
+          "step": 3,
+          "mode": "headTail",
+          "bodyChars": 2312,
+          "appendedChars": 1139,
+          "promptTokens": 1082,
+          "cachedTokens": 722,
+          "firstTokenMs": null,
+          "totalMs": 381,
+          "thinking": false,
+          "canaryOk": true
+        },
+        {
+          "step": 4,
+          "mode": "headTail",
+          "bodyChars": 2312,
+          "appendedChars": 1139,
+          "promptTokens": 1435,
+          "cachedTokens": 1075,
+          "firstTokenMs": null,
+          "totalMs": 381,
+          "thinking": false,
+          "canaryOk": true
+        }
+      ],
+      "stopped": null
+    }
+  }
+}

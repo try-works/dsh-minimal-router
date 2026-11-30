@@ -77,7 +77,13 @@ test("every model the endpoint serves is configured, including flash-next", asyn
   assert.deepEqual(missing, [], "the endpoint serves models the profile does not configure: " + missing.join(", "))
   const flash = block.match(/- id: flash-next[\s\S]*?(?=\n\s+- id: |\n- id: |$)/)
   assert.ok(flash !== null, "flash-next (Qwen 3.8 Flash Next) must be configured under tensorfold")
-  assert.match(flash[0], /contextWindow:\s*32768/, "the server reports a 32768 context for flash-next")
+  // The configured window must equal what the server reports, never a stale literal:
+  // the serving build changed 32768 -> 8192 on 2026-11-30 and this test caught it.
+  const servedContext = body.data?.find((model) => model.id === "flash-next")?.context_length
+  const configuredContext = Number((flash[0].match(/contextWindow:\s*(\d+)/) ?? [])[1])
+  assert.equal(configuredContext, servedContext, "contextWindow must equal the server's context_length")
+  const computesImage = (body.data?.find((model) => model.id === "flash-next")?.input_types ?? []).includes("image")
+  assert.equal(/input:\s*\n(?:\s*-\s*[a-z]+\s*\n)*?\s*-\s*image/.test(flash[0] + "\n"), computesImage, "input modalities must match the endpoint")
   assert.match(flash[0], /name:.*qwen/i, "the display name must say which model family it is")
   assert.match(flash[0], /reasoningEfforts:/, "the endpoint reports reasoning efforts, so the model entry declares them")
 })

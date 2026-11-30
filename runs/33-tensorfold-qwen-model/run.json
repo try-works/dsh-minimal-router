@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-30T11:21:13.354Z",
+  "updated": "2026-11-30T12:50:58.562Z",
   "goal": "Add the Qwen 3.8 Flash model served by the local TensorFold endpoint to the DSH model configuration, prove the configuration is correct with tests, and make that model available to the Run 24 pruning experiments.",
   "sourceFollowUps": [
     "Erik 2026-11-30: 'qwen 3.8 flash is running on tensorfol locally, add it to the model config in dsh and make sure its configured correctly via some tests'",
@@ -209,13 +209,13 @@
     },
     {
       "id": "DEC-33-09",
-      "decision": "flash-next declares input: [text] because that is what the serving build enforces, even though the weights are multimodal. A test ties the declaration to the endpoint: if GET /v1/models ever advertises image/vision, the suite fails until the profile adds it.",
-      "rationale": "Erik asked for image support on 2026-11-30. The model directory is genuinely multimodal (config.json has vision_config depth 27 / hidden 1152 / in_channels 3, image_token_id 248056, and the weight map lists vision_tower.* tensors), but the TensorFold build that serves it answers an image part with HTTP 400 'this server accepts text parts only; image, audio and video inputs are unsupported', /v1/models reports input_types ['text'] with capabilities.vision false, and 'tensorfold-native serve --help' has no vision or mmproj flag. Declaring image would make DSH send parts the endpoint rejects."
+      "decision": "flash-next now declares input: [text, image] because the serving build advertises it: launched with --context 8192 --vision --parallel 16 --prompt-cache-gib 1, GET /v1/models reports context_length 8192, input_types ['text','image'] and capabilities.vision true. A test ties the declaration to the endpoint in both directions.",
+      "rationale": "Superseded the earlier text-only decision: the first build Erik ran had no --vision and answered image parts with HTTP 400. The new build accepts them. The window also changed 32768 -> 8192, so contextWindow is now asserted against the server's context_length rather than a literal."
     },
     {
       "id": "DEC-33-10",
-      "decision": "flash-next is configured with maxTokens 4096 and a per-model compaction policy (headroomTokens 16384), so the window is never over-reserved: 32768 - 4096 - 16384 = 12288 tokens of pressure budget.",
-      "rationale": "Erik's model switch failed with MODEL_SWITCH_COMPACTION_FAILED: compaction-basic reserved 8192 completion tokens plus its 65536-token default headroom of a 32768-token window, leaving no pressure budget. The plugin supports modelPolicies, so the fix is per-model rather than lowering the global default for the 1M-context models."
+      "decision": "flash-next is configured as contextWindow 8192, maxTokens 2048, with a per-model compaction policy headroomTokens 4096: 8192 - 2048 - 4096 = 2048 tokens of pressure budget.",
+      "rationale": "The serving build was relaunched with --context 8192 (it was 32768), and the plugin default headroom 65536 cannot fit either. The reasoning default is 'minimal' so thinking does not consume the small window."
     }
   ],
   "analysis": [
@@ -262,6 +262,12 @@
       "kind": "tests",
       "by": "lead",
       "value": "scripts/model-config.test.mjs 7/7 (endpoint up): provider shape, model fields, catalogue coverage, modality match, reasoning keys, LEVEL mapping, and the new compaction-budget guard. Suite 460/460."
+    },
+    {
+      "id": "E-33-07",
+      "kind": "probe",
+      "by": "lead",
+      "value": "Live endpoint 2026-11-30 after the relaunch: context_length 8192, input_types ['text','image'], capabilities.vision true, reasoning default_enabled true with efforts xhigh|medium|low|none. scripts/model-config.test.mjs 7/7, including the modality match and the contextWindow == context_length assertion."
     }
   ],
   "followUps": [
@@ -288,14 +294,16 @@
     {
       "id": "F-33-05",
       "severity": "medium",
-      "status": "open",
-      "text": "flash-next is multimodal in the weights but the TensorFold build serving it is text-only (no vision flag, images rejected with 400). To advertise image input in DSH, the server needs a vision-capable build; then flip flash-next input to [text, image] - the modality test will fail until that is done."
+      "status": "closed",
+      "text": "The serving build now runs with --vision: image input is advertised and declared.",
+      "closedBy": "E-33-07"
     },
     {
       "id": "F-33-06",
       "severity": "high",
-      "status": "open",
-      "text": "The desktop app must be restarted to pick up the compaction policy and the flash-next entry; the model switch has not been retried live yet."
+      "status": "closed",
+      "text": "The desktop app must be restarted to pick up the compaction policy and the flash-next entry; the model switch has not been retried live yet.",
+      "note": "DSH restarted by Erik; the model is in the app."
     }
   ],
   "reviews": [],
