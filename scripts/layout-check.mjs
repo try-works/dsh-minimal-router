@@ -20,7 +20,7 @@
 import { spawn } from "node:child_process"
 import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
-import { evaluateProbes } from "./layout-rules.mjs"
+import { evaluateProbes, WIDTHS } from "./layout-rules.mjs"
 
 const argOf = (name) => {
   const index = process.argv.indexOf(name)
@@ -156,7 +156,7 @@ const PROBE =
   "cells:cells,skippedCustom:skipped.slice(0,20),skippedCount:skipped.length});" +
   "}"
 
-const WIDTHS = [1440, 1361, 1360, 1280, 1181, 1180, 1101, 1100, 1024, 1000, 929, 901, 900, 761, 760, 390]
+// WIDTHS lives in layout-rules.mjs so a unit test can prove it covers every breakpoint.
 const probes = []
 for (const width of WIDTHS) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 1100, deviceScaleFactor: 1, mobile: width < 600 })

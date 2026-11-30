@@ -1,17 +1,17 @@
 {
   "run": "32-activity-table-layout",
   "instance": {
-    "port": 52448,
-    "cdpPort": 9443,
-    "dataDir": "/tmp/layout-check-1796008852190"
+    "port": 52435,
+    "cdpPort": 9448,
+    "dataDir": "/tmp/layout-check-1796009468210"
   },
   "servedBuildId": {
     "banner": null,
     "scripts": [
-      "http://127.0.0.1:52448/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=1329db1617b3",
-      "http://127.0.0.1:52448/assets/index-Ciz7DZxv.js"
+      "http://127.0.0.1:52435/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=825d5c15a8fb",
+      "http://127.0.0.1:52435/assets/index-Ciz7DZxv.js"
     ],
-    "client": "http://127.0.0.1:52448/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=1329db1617b3"
+    "client": "http://127.0.0.1:52435/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=825d5c15a8fb"
   },
   "probes": [
     {
@@ -2730,6 +2730,730 @@
       "skippedCount": 2
     },
     {
+      "width": 621,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty.",
+        "ui-select-list.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item-indicator.",
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty.",
+        "ui-select-list.",
+        "ui-select-item."
+      ],
+      "skippedCount": 32
+    },
+    {
+      "width": 621,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
+      "requestWidth": null,
+      "cells": [
+        {
+          "c": "router-cell router-model-cel",
+          "w": 524
+        },
+        {
+          "c": "router-cell router-state-cel",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 0
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 33
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 621,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 621,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
+      "requestWidth": 0,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 44
+        },
+        {
+          "c": "router-request",
+          "w": 471
+        },
+        {
+          "c": "router-activity-model",
+          "w": 0
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 40
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 0
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 621,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 620,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty.",
+        "ui-select-list.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item-indicator.",
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty.",
+        "ui-select-list.",
+        "ui-select-item."
+      ],
+      "skippedCount": 32
+    },
+    {
+      "width": 620,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
+      "requestWidth": null,
+      "cells": [
+        {
+          "c": "router-cell router-model-cel",
+          "w": 523
+        },
+        {
+          "c": "router-cell router-state-cel",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 0
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 33
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 620,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 620,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
+      "requestWidth": 0,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 44
+        },
+        {
+          "c": "router-request",
+          "w": 470
+        },
+        {
+          "c": "router-activity-model",
+          "w": 0
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 40
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 0
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 620,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 561,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty.",
+        "ui-select-list.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item-indicator.",
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty.",
+        "ui-select-list.",
+        "ui-select-item."
+      ],
+      "skippedCount": 32
+    },
+    {
+      "width": 561,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
+      "requestWidth": null,
+      "cells": [
+        {
+          "c": "router-cell router-model-cel",
+          "w": 464
+        },
+        {
+          "c": "router-cell router-state-cel",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 0
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 33
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 561,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 561,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
+      "requestWidth": 0,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 44
+        },
+        {
+          "c": "router-request",
+          "w": 411
+        },
+        {
+          "c": "router-activity-model",
+          "w": 0
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 40
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 0
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 561,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 560,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty.",
+        "ui-select-list.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item.",
+        "ui-select-item-indicator.",
+        "ui-select.",
+        "ui-select-label.",
+        "ui-select-trigger.",
+        "ui-select-value.",
+        "ui-select-content.",
+        "ui-select-empty.",
+        "ui-select-list.",
+        "ui-select-item."
+      ],
+      "skippedCount": 32
+    },
+    {
+      "width": 560,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
+      "requestWidth": null,
+      "cells": [
+        {
+          "c": "router-cell router-model-cel",
+          "w": 463
+        },
+        {
+          "c": "router-cell router-state-cel",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-num-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 0
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 33
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 560,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 560,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
+      "requestWidth": 0,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 44
+        },
+        {
+          "c": "router-request",
+          "w": 410
+        },
+        {
+          "c": "router-activity-model",
+          "w": 0
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 40
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 0
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 560,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
       "width": 390,
       "tab": "Overview",
       "activeTab": "overview",
@@ -2912,5 +3636,5 @@
     }
   ],
   "failures": [],
-  "at": "2026-11-30T03:23:00.753Z"
+  "at": "2026-11-30T03:33:45.813Z"
 }

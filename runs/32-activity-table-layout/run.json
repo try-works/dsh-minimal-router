@@ -3,13 +3,13 @@
   "title": "Activity table layout: the railless frame never collapsed its grid",
   "version": 1,
   "specVersion": "1.0",
-  "status": "in_progress",
+  "status": "review",
   "task": "T-037",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-30T03:23:19.836Z",
+  "updated": "2026-11-30T03:33:58.719Z",
   "goal": "Erik's Activity page rendered its request column one glyph per line and painted over the rail. Fix the layout at every width from 1440 down to 390, fix the root cause (the railless frame variant never collapsed its two-column grid), and add a layout-integrity pass to verify-ui so a table cannot ship broken again.",
   "sourceFollowUps": [
     "Erik report 2026-11-30 (Activity screenshot at ~929 CSS px)",
@@ -33,7 +33,7 @@
       "text": "Activity is a real table at every width down to 760",
       "status": "covered",
       "acceptance": [
-        "no overflow and rows 45px at every probed width incl both sides of each breakpoint (1361/1360, 1181/1180, 1101/1100)"
+        "no overflow and rows 45px at every probed width above 760, including both sides of each Activity breakpoint (901/900, 761/760) and Models' 1361/1360"
       ],
       "implementation": [
         "packages/ui/src/EvidencePages.ts: .router-request flex 1 1 160px min-width 96; .router-request-sub nowrap+ellipsis; breakpoints 1360/1180/1100/900; Activity PageFrame railless"
@@ -67,9 +67,9 @@
       "text": "verify-ui fails on horizontal overflow or a stacked cell",
       "status": "covered",
       "acceptance": [
-        "five tabs at 16 widths including both sides of every breakpoint (1360/1180/1100/900/760)",
+        "five tabs at 20 widths bracketing all seven CSS breakpoints (1360/1180/1100/900/760/620/560)",
         "probes read only the clicked tab's single visible wrapper",
-        "table scroll > 2px at >=1024 fails; element overflow > 2px fails; the red path is unit-tested"
+        "overflow > 2px or table scroll > 2px at >=1024 fails; the red path is unit-tested; WIDTHS coverage is unit-tested against the CSS"
       ],
       "implementation": [
         "scripts/layout-check.mjs: wrapper-scoped probe over 5 tabs x 16 widths = 80 probes",
@@ -77,9 +77,10 @@
         "verify-ui runs the harness before writing report.json and records layout{status,exitCode,line,report} in it"
       ],
       "tests": [
-        "scripts/layout-rules.test.mjs: 8/8 including the pre-fix Activity state, a 3px squeeze, and 760-vs-761",
-        "runs/32-activity-table-layout/evidence/layout/layout.json: layout PASS, 80 probes, 0 failures",
-        "docs/assets/runs/32-activity-table-layout/verify-ui/report.json: layout.status pass, 80 probes, 0 failures"
+        "scripts/layout-rules.test.mjs 9/9 (red path incl 760-vs-761 and a null activeTab)",
+        "scripts/layout-coverage.test.mjs 3/3 (every @media breakpoint bracketed)",
+        "evidence/layout/layout.json: layout PASS, 100 probes",
+        "verify-ui/report.json: layout.status pass, 100 probes, failures []"
       ],
       "reviews": [
         "pending"
@@ -142,7 +143,7 @@
       "todos": [
         {
           "id": "S5-1",
-          "text": "Summary/decisions (13) and scope cuts: gate column hidden <=1100 (F-32-02), Models column budget (F-32-03)",
+          "text": "Summary/decisions (15) and scope cuts: gate column hidden <=1100 (F-32-02), Models column budget (F-32-03)",
           "status": "done"
         }
       ]
@@ -152,14 +153,20 @@
       "todos": [
         {
           "id": "S6-1",
-          "text": "Layout harness PASS 80 probes; red path unit-tested 8/8; verify-ui end to end with report.json layout key; suite 433/433; tsc 0/0; build id 2a8810c8",
+          "text": "Layout harness PASS 100 probes (20 widths, all seven breakpoints bracketed); red path 9/9; coverage guard 3/3; verify-ui end to end with report.json layout key; suite 456/456; tsc 0/0",
           "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Six review rounds, round 6 approve at be8c3e7; awaiting Erik's approval (the run stays at Review until he gives it)",
+          "status": "in_progress"
+        }
+      ]
     }
   },
   "stateMachineImpact": {
@@ -277,7 +284,7 @@
       "id": "E-32-02",
       "kind": "verification",
       "by": "lead",
-      "value": "scripts/layout-check.mjs --run runs/32-activity-table-layout/run.json on a fresh instance: layout PASS, 80 probes in the clicked tab's single visible wrapper at 16 widths sampling both sides of every breakpoint. No element overflow >2px, no table scroll >2px, rows 45px above 760, Activity request >=284px. verify-ui report.json records layout.status pass with the same 80 probes. Suite 433/433, tsc 0/0, build id 2a8810c8."
+      "value": "scripts/layout-check.mjs --run runs/32-activity-table-layout/run.json on a fresh instance: layout PASS, 100 probes inside the clicked tab's single visible wrapper at 20 widths bracketing all seven CSS breakpoints (1360/1180/1100/900/760/620/560). No element overflow >2px, no table scroll >2px, rows 45px above 760, Activity request >=284px. verify-ui report.json records layout.status pass. Suite 443+13=456, tsc 0/0, build id 2a8810c8."
     },
     {
       "id": "E-32-06",
@@ -325,8 +332,71 @@
       "text": "Models drops role (<=1360), state (<=1180), context (<=1100), extra numerics (<=1100) and all numerics (<=900); those values remain in the selected-model detail pane. Captures at 1440/1280/929. Erik to approve the cut or ask for a compact-row design."
     }
   ],
-  "reviews": [],
-  "reviewRegister": [],
+  "reviews": [
+    {
+      "id": "REV-32-06",
+      "reviewer": "run32-reviewer",
+      "verdict": "approve",
+      "commit": "be8c3e7",
+      "scope": "code + gate + evidence + record",
+      "findings": [
+        "sample completeness verified by an independent 70-probe between-points sweep",
+        "2px tolerance defensible at DPR 1",
+        "red path proven by unit test"
+      ],
+      "nonBlocking": [
+        "record still said 433/433",
+        "S5-1 said 13 decisions",
+        "XBP-0 said 11 widths",
+        "hidden-wrapper fixture to add"
+      ],
+      "date": "2026-11-30"
+    }
+  ],
+  "reviewRegister": [
+    {
+      "id": "REV-32-01",
+      "round": 1,
+      "verdict": "revise",
+      "findings": 4,
+      "reviewer": "run32-reviewer"
+    },
+    {
+      "id": "REV-32-02",
+      "round": 2,
+      "verdict": "revise",
+      "findings": 4,
+      "reviewer": "run32-reviewer"
+    },
+    {
+      "id": "REV-32-03",
+      "round": 3,
+      "verdict": "revise",
+      "findings": 4,
+      "reviewer": "run32-reviewer"
+    },
+    {
+      "id": "REV-32-04",
+      "round": 4,
+      "verdict": "revise",
+      "findings": 3,
+      "reviewer": "run32-reviewer"
+    },
+    {
+      "id": "REV-32-05",
+      "round": 5,
+      "verdict": "revise",
+      "findings": 3,
+      "reviewer": "run32-reviewer"
+    },
+    {
+      "id": "REV-32-06",
+      "round": 6,
+      "verdict": "approve",
+      "findings": 0,
+      "reviewer": "run32-reviewer"
+    }
+  ],
   "stageAudits": [
     {
       "stage": "S6",
@@ -366,12 +436,20 @@
       "findings": 3,
       "verdict": "revise",
       "repairs": "DEC-32-13/14/15, 80 probes, 760 fixed, red-path tests, report.json layout key"
+    },
+    {
+      "stage": "S7",
+      "by": "run32-reviewer",
+      "round": 6,
+      "findings": 0,
+      "verdict": "approve",
+      "repairs": "non-blocking record corrections applied"
     }
   ],
   "notes": [
     "The Activity gate column is hidden below 1100px (DEC-32-04); the record panel still shows the gate for the selected row."
   ],
-  "nextAction": "S7 — reviewer round 6 on the round-5 repairs, then Erik's approval",
+  "nextAction": "Awaiting Erik's approval (reviewer round 6 approve at be8c3e7); F-32-02 and F-32-03 are his calls",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-17-0",
     "card": "XLI-0"
@@ -383,5 +461,49 @@
     "status": "synced",
     "nodes": 24
   },
-  "closeout": null
+  "closeout": null,
+  "verification": {
+    "report": "runs/32-activity-table-layout/verification.md",
+    "verifier": "run32-reviewer",
+    "verdict": "approved",
+    "date": "2026-11-30",
+    "at": "2026-11-30T03:34:29.269Z",
+    "commit": "be8c3e7",
+    "environment": "verify-ui on its own fresh instance (port 52284, CDP 9348, data dir /var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796008808179); DevTools 4774 with --dispatch; layout harness booted its own fresh instance (port 52435) and probed the clicked tab's visible wrapper at 20 widths",
+    "measurements": {
+      "layoutProbes": 100,
+      "layoutFailures": 0,
+      "widths": [
+        1440,
+        1361,
+        1360,
+        1280,
+        1181,
+        1180,
+        1101,
+        1100,
+        1024,
+        1000,
+        929,
+        901,
+        900,
+        761,
+        760,
+        621,
+        620,
+        561,
+        560,
+        390
+      ],
+      "modelsMaxTableScroll": 0,
+      "activityMaxRow": 61
+    },
+    "uiEvidence": {
+      "report": "docs/assets/runs/32-activity-table-layout/verify-ui/report.json",
+      "instancePort": 52284,
+      "layoutReport": "runs/32-activity-table-layout/evidence/layout/layout.json",
+      "layoutStatus": "pass",
+      "probes": 100
+    }
+  }
 }

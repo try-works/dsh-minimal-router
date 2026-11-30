@@ -64,6 +64,11 @@ test("a tab that is not the single visible wrapper fails even if its numbers loo
   assert.ok(hidden.some((f) => f.includes("tab wrappers visible")))
 })
 
+test("a probe on a hidden wrapper fails via the null activeTab branch", () => {
+  const failures = evaluateProbes([probe({ activeTab: null, visibleTabs: ["models"] })])
+  assert.ok(failures.some((f) => f.includes("not the single visible wrapper")), "a null activeTab must fail")
+})
+
 test("a tab showing a state instead of its root fails", () => {
   const failures = evaluateProbes([probe({ hasRoot: false, stateText: "Evidence payload did not match the shared schema" })])
   assert.ok(failures.some((f) => f.includes("no .page-body in the active wrapper")))

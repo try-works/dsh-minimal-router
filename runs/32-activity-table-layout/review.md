@@ -689,5 +689,101 @@ The committed 55-probe run passes at its 11 widths, and 1101/1361 are 0 (state d
 
 The round-4 blocker (1101) is fixed, the 2px policy is coherent, F-32-03 is specific, the 1280 captures exist, and Paper is synced. The remaining blockers are boundary completeness and record accuracy: the sample omits 900/760 while claiming every breakpoint, and at exactly 760 the harness fails a legitimate mobile layout; R-32-03 still says 4px/six widths, R-32-01/S4 still cite 25/30 probes, and the verify-ui report does not persist the layout result or a red-path run. Fix R5-B1/B2/B3, add 901/900 and 761/760 with a `> 760` threshold, record the layout result and one deliberate failure, then re-request review. This is not Erik approval.
 
+---
+
+## Round 6
+
+**Reviewed:** 2026-11-30 (Asia/Shanghai)
+**Target:** `be8c3e7`
+**Verdict:** approve
+
+The sample is complete for the CSS that exists, the 760 mobile case is fixed by `> 760` and a unit test, the 2px policy is one coherent rule, the red path is now unit-tested, and verify-ui persists the layout result. The remaining findings are record corrections and two optional hardening tests, not blockers.
+
+### Round 6 commands and output
+
+```
+$ node --experimental-strip-types --test packages/ui/src/PageFrame.test.ts
+ℹ tests 4 / pass 4 / fail 0
+
+$ node --experimental-strip-types --test scripts/layout-rules.test.mjs
+✔ a clean probe produces no failure
+✔ the pre-fix Activity state fails: overflow, table scroll, tall rows and a collapsed request column
+✔ a 3px table squeeze fails - the tolerance boundary is real
+✔ a 2px deviation passes at the tolerance
+✔ the mobile layout at exactly 760 is NOT a failure (R5-B1 regression)
+✔ 761 is still desktop, so the same values fail there
+✔ a tab that is not the single visible wrapper fails even if its numbers look clean
+✔ a tab showing a state instead of its root fails
+ℹ tests 8 / pass 8 / fail 0
+
+$ node --experimental-strip-types --test $(find packages scripts -type f -name "*.test.*")
+ℹ tests 443 / pass 443 / fail 0
+
+$ node_modules/.bin/tsc -p tsconfig.json && node_modules/.bin/tsc -p tsconfig.test.json
+TSC_EXIT=0
+
+$ node scripts/run-state.mjs runs/32-activity-table-layout/run.json
+... S7 pending 0/0
+valid
+
+$ node scripts/paper-sync.mjs check runs/32-activity-table-layout/run.json
+paper matches run.json (24 nodes)
+```
+
+Between-points sweep (a copy of `layout-check.mjs` in /tmp with `WIDTHS = [1200, 1110, 1150, 1050, 950, 925, 902, 899, 800, 770, 762, 759, 700, 500]` plus `layout-rules.mjs`; current checkout/profile):
+
+```
+$ node /tmp/layout-check-interval.mjs --run /tmp/r6-mid/run.json
+layout PASS — 70 probes in the active tab wrapper at 1200/1110/1150/1050/950/925/902/899/800/770/762/759/700/500
+EXIT=0
+```
+
+All 70 probes are 0 overflow / 0 table scroll; 759/700/500 are mobile (61px rows, request 0) and pass under the `> 760` rule. The committed 80-probe run passes at 1440/1361/1360/1280/1181/1180/1101/1100/1024/1000/929/901/900/761/760/390.
+
+### The remaining questions
+
+**1. Is the sample complete, or should the harness prove no between-point width regresses (arithmetic budget)?**
+
+**Complete for the current CSS; no additional sampling is needed. Add a breakpoint-coverage test, not an arithmetic budget, to keep it complete when the CSS changes.**
+
+- The five CSS breakpoints are 1360, 1180, 1100, 900 and 760. The 16 widths sample both sides of every one (1361/1360, 1181/1180, 1101/1100, 901/900, 761/760) and the lower endpoint of every interval (1280, 1024, 1000, 929, 761, 390). My 14-width between-points sweep is 0/0 everywhere, including 1200 and 1110.
+- The proof is monotonicity, not enumeration: between two breakpoints the hidden-column set is constant and the split main grows with the viewport, so the tightest width in an interval is its **lower** boundary, which is probed. An arithmetic column-budget assertion would duplicate the DOM measurement and still need a model of the CSS; it is not a stronger proof. The real risk is a **new breakpoint** that the WIDTHS list does not know about.
+- Recommendation (non-blocking): add a unit test that extracts the table-relevant `@media` widths from `EvidenceContentCss` (or a shared constant) and asserts `WIDTHS` contains `b - 1` and `b + 1` for every one. That makes the sample self-maintaining; today the completeness depends on a human remembering to update the array. If a breakpoint is added later, the test fails before the gate silently loses coverage.
+
+**2. Is the 2px tolerance defensible as the single policy?**
+
+**Yes.** The element rule (`> +2`) and the table rule (`> 2`) agree; 2px passes, 3px fails at both; the committed boundary probes are 0. The harness header and DEC-32-13 now state it is calibrated at deviceScaleFactor 1. That is the right calibration; a DPR-2 pass, if added, needs its own tolerance. The 760 issue was the `>=760` mobile threshold, not the tolerance, and is fixed.
+
+**3. Does the red-path unit test satisfy the requirement for a recorded failure, or do I still want a deliberately broken verify-ui run persisted?**
+
+**The rules unit tests satisfy the red-path requirement at the judgement layer; I do not need a persisted broken verify-ui run. I would add one small wrapper test, not a broken evidence run.**
+
+- The 8 tests exercise the pre-fix Activity state (overflow + table scroll + row height + request width), the 3px/2px boundary, the 760/761 mobile/desktop boundary, a hidden/duplicate wrapper, and a state-instead-of-root. That is the gate's red path, and the judgement now lives in `layout-rules.mjs`, which both the harness and the tests import.
+- verify-ui now writes `layout{status,exitCode,line,report}` before the report is serialised; the committed report records `status: pass, exitCode: 0, 80 probes` and `failures: []`. The green integration is now auditable, unlike round 5.
+- What is still only code-inspected is the six-line wrapper branch in `verify-ui.mjs`: spawn status ≠ 0 → `failures.push` → report/exit. A unit test of that branch (extract a `layoutOutcome(status, stdout, stderr)` helper) would close it without a deliberately broken run. A persisted broken run is an acceptable alternative but not necessary; I would not spend a round on it. The current evidence is sufficient for approval.
+- The one small gap in the rule tests: the "hidden wrapper" fixture sets `visibleTabs: ["models","activity"]` and `activeTab: "models"` (the count failure), not the exact `activeTab: null, visibleTabs: ["models"]` case the harness produces when the clicked tab is not the single visible one. The code handles both; add the null case to the fixture for completeness.
+
+**4. Is F-32-03 specific enough for Erik?**
+
+**Yes.** It names role `<=1360`, state `<=1180`, context `<=1100`, extra numerics `<=1100`, all numerics `<=900`, says the values remain in the selected-model detail pane, cites 1440/1280/929 captures, and offers approve-or-compact-row. That is enough to accept or reject. The only optional addition is the one-line "why these widths" (606/487/446px split column), which DEC-32-13/14 already imply.
+
+### Non-blocking findings (fix before Done / Erik approval)
+
+- **Suite count is stale in run.json and Paper.** The run's E-32-02, E-32-03 and S6-1 still say `433/433`; the actual suite is **443/443** (the 8 layout-rules tests plus the 2 syntax entries). Paper XA1-0 also says 433/433. Update them to 443/443; the lead's message already says 443.
+- **Decision count is stale in S5-1.** S5-1 says "Summary/decisions (13)"; the run now has 15 decisions (DEC-32-14/15). Paper X9D-0 correctly says 15.
+- **R-32-01 acceptance still lists only three breakpoint pairs** (1361/1360, 1181/1180, 1101/1100). R-32-01 is Activity; 1360 is the Models role breakpoint. The Activity pairs are 1181/1180, 1101/1100, 901/900, 761/760. The top-level acceptance is correct; fix R-32-01 to name its own breakpoints.
+- **Paper XBP-0 is stale.** It says "across five tabs and 11 widths"; the run is 16 widths / 80 probes. Update XBP-0 (it is not in the 24 mapped nodes, so paper-sync does not catch it).
+- The `layout-rules.test` hidden-wrapper fixture uses a two-visible-wrappers case, not the harness's `activeTab: null` single-wrong-wrapper case; add that fixture (non-blocking).
+- Optional: a breakpoint-coverage test (WIDTHS vs CSS media queries) and a wrapper-outcome test (spawn status → failures/exit) as above.
+- Round 1's N1 (root-cause narrative overstates the railless blast radius), N2 (the "MEASURED BEFORE" 480/96 values are post-breakpoint) and N4 (F-27-01 closure only in prose) remain; the `analysis` block is still the round-1 text. They do not affect the layout decision but should be corrected before Done.
+- The 16-width sample is a sample of the five breakpoints, not of every possible CSS width; the monotonic argument covers the intervals. A future breakpoint is the only realistic escape, hence the coverage test recommendation.
+
+### Round 6 verdict
+
+**Verdict: approve**
+
+The round-5 blockers are fixed: 16 widths cover both sides of all five breakpoints and my 14-width between-points sweep is clean; the 760 mobile false-fail is gone and unit-tested; the 2px policy is single and documented; the red path is unit-tested 8/8; verify-ui persists `layout{status,exitCode,line,report}`; 443/443 and tsc 0/0 reproduce; F-32-03 is specific. The remaining items are record corrections (433→443, 13→15, R-32-01's breakpoint list, Paper XBP-0's 11 widths) and two optional hardening tests; none changes the layout or the gate. Correct those before Done and hand the run to Erik; this is not Erik approval.
+
+
 
 

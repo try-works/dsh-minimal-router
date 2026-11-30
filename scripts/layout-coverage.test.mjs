@@ -1,0 +1,28 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { test } from "node:test"
+import { WIDTHS } from "./layout-rules.mjs"
+
+// The harness can only catch what it samples. This guard reads the Router CSS and
+// fails when a @media breakpoint exists that WIDTHS does not bracket on both sides,
+// so adding a breakpoint without adding widths cannot slip through (review R6).
+const css = readFileSync("packages/ui/src/EvidencePages.ts", "utf8")
+const breakpoints = [...css.matchAll(/max-width:\s*(\d+)px/g)].map((match) => Number(match[1]))
+const unique = [...new Set(breakpoints)].sort((a, b) => b - a)
+
+test("the CSS has the breakpoints this guard is written for", () => {
+  assert.deepEqual(unique, [1360, 1180, 1100, 900, 760, 620, 560], "update WIDTHS and this assertion together")
+})
+
+test("WIDTHS brackets every breakpoint on both sides", () => {
+  const missing = []
+  for (const width of unique) {
+    if (!WIDTHS.includes(width)) missing.push(width + " (the breakpoint itself)")
+    if (!WIDTHS.includes(width + 1)) missing.push(width + 1 + " (just above " + width + ")")
+  }
+  assert.deepEqual(missing, [], "WIDTHS must sample each breakpoint and the width just above it: missing " + missing.join(", "))
+})
+
+test("WIDTHS includes the reference widths", () => {
+  for (const width of [1440, 1280, 1024, 929, 390]) assert.ok(WIDTHS.includes(width), "missing reference width " + width)
+})

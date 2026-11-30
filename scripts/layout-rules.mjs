@@ -6,6 +6,10 @@
 // scroll at >=1024. Calibrated at deviceScaleFactor 1; at 2x, fractional layout
 // can move a pixel, so a DPR-2 pass would need its own tolerance.
 export const MOBILE_MAX = 760
+
+// Every breakpoint the Router CSS creates, sampled on BOTH sides (b-1 and b), so a
+// future @media width cannot silently escape the harness.
+export const WIDTHS = [1440, 1361, 1360, 1280, 1181, 1180, 1101, 1100, 1024, 1000, 929, 901, 900, 761, 760, 621, 620, 561, 560, 390]
 export const TOLERANCE_PX = 2
 export const MIN_REQUEST_PX = 140
 export const MAX_ROW_PX = 48

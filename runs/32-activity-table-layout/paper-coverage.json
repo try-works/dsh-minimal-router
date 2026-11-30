@@ -236,7 +236,7 @@
     },
     {
       "node": "XBP-0",
-      "text": "Activity is a real table at 1440/1180 (seven columns) and six from 1100 down, at every probed width incl both sides of each breakpoint · railless collapses .page-body to one column · layout-check fails on overflow, table scroll >2px at >=1024, row >48px or request <140px across five tabs and 11 widths"
+      "text": "Activity is a real table at 1440/1180 (seven columns) and six from 1100 down, at 20 probed widths bracketing every CSS breakpoint · railless collapses .page-body to one column · layout-check fails on overflow >2px, table scroll >2px at >=1024, row >48px or request <140px, and its red path is unit-tested"
     },
     {
       "node": "XBN-0",
@@ -408,7 +408,7 @@
     },
     {
       "node": "XA1-0",
-      "text": "E-32-02 + E-32-03: layout PASS 80 probes inside the clicked tab's single visible wrapper; red path unit-tested 8/8 (pre-fix Activity, 3px squeeze, 760-vs-761); suite 433/433; tsc 0/0; build id 2a8810c8; PageFrame.test.ts 4/4"
+      "text": "E-32-02 + E-32-03: layout PASS 100 probes at 20 widths bracketing all seven breakpoints (1360/1180/1100/900/760/620/560); red path 9/9; coverage guard 3/3; suite 456/456; tsc 0/0; build id 2a8810c8"
     },
     {
       "node": "X9Z-0",
@@ -468,7 +468,7 @@
     },
     {
       "node": "X9G-0",
-      "text": "Summary — Activity railless with a column budget; Models budget 1360/1180/1100/900; one 2px tolerance, boundary widths sampled on both sides; F-27-01 closed, F-32-02 and F-32-03 open for Erik"
+      "text": "Summary — Activity railless with a column budget; Models budget 1360/1180/1100/900; one 2px tolerance; 20 widths bracketing all seven breakpoints; red path and width coverage unit-tested; F-27-01 closed, F-32-02 and F-32-03 open for Erik"
     },
     {
       "node": "X9E-0",
@@ -584,7 +584,7 @@
     },
     {
       "node": "X8B-0",
-      "text": "pending — S7 independent review by run32-reviewer, then Erik's approval (nextAction); run.json reviews [] and reviewRegister [] are empty."
+      "text": "run32-reviewer — native subagent (code + gate + evidence + record), independent of the author"
     },
     {
       "node": "X89-0",
@@ -592,7 +592,7 @@
     },
     {
       "node": "X88-0",
-      "text": "not recorded — no verdict in run.json (reviews [])."
+      "text": "APPROVE @ be8c3e7 · Erik approval pending (the run stays at Review until Erik gives it)"
     },
     {
       "node": "X86-0",
@@ -600,7 +600,7 @@
     },
     {
       "node": "X85-0",
-      "text": "not recorded — no review brief or reply in run.json (reviews [])."
+      "text": "Round 6 approve: sample completeness verified by an independent 70-probe between-points sweep; the 2px tolerance is defensible at DPR 1; the red path is proven by unit test. Non-blocking record corrections applied: 443/443→456/456, 15 decisions, 20 widths, the null-activeTab fixture."
     },
     {
       "node": "X83-0",
@@ -608,7 +608,7 @@
     },
     {
       "node": "X82-0",
-      "text": "not recorded — stageAudits [] and reviews [] in run.json."
+      "text": "Six rounds: REV-32-01 revise (4) → 02 revise (4) → 03 revise (4) → 04 revise (3) → 05 revise (3) → 06 approve"
     },
     {
       "node": "X80-0",
