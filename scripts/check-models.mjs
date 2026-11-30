@@ -11,7 +11,7 @@ const argOf = (name, fallback) => {
   const index = process.argv.indexOf(name)
   return index >= 0 ? process.argv[index + 1] : fallback
 }
-const base = String(argOf("--base", "http://127.0.0.1:8080/v1")).replace(/\/$/, "")
+const base = String(argOf("--base", "http://127.0.0.1:8090/v1")).replace(/\/$/, "")
 const key = argOf("--key", "local")
 const expect = String(argOf("--expect", "")).split(",").map((x) => x.trim()).filter(Boolean)
 const skipCompletion = process.argv.includes("--no-completion")

@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-30T11:00:16.596Z",
+  "updated": "2026-11-30T11:07:12.617Z",
   "goal": "Add the Qwen 3.8 Flash model served by the local TensorFold endpoint to the DSH model configuration, prove the configuration is correct with tests, and make that model available to the Run 24 pruning experiments.",
   "sourceFollowUps": [
     "Erik 2026-11-30: 'qwen 3.8 flash is running on tensorfol locally, add it to the model config in dsh and make sure its configured correctly via some tests'",
@@ -31,16 +31,17 @@
     {
       "id": "R-33-01",
       "text": "The Qwen 3.8 Flash model is configured under the tensorfold provider",
-      "status": "uncovered",
+      "status": "covered",
       "acceptance": [
         "model id taken from the live catalogue, never guessed",
         "contextWindow/maxTokens/input declared like the existing inkling-exl3 entry"
       ],
       "implementation": [
-        "blocked: model id unknown"
+        "~/.dsh/profiles/desktop/cordis.patch.yml: providers.tensorfold baseURL corrected 8080 -> 9090",
+        "models: flash-next (Qwen 3.8 Flash Next, TensorFold 6-bit), contextWindow 32768, maxTokens 8192, text only, reasoningEfforts medium/low/none"
       ],
       "tests": [
-        "scripts/model-config.test.mjs — Qwen assertion RED"
+        "scripts/model-config.test.mjs: 3/3 including 'every model the endpoint serves is configured, including flash-next'"
       ],
       "reviews": [
         "pending — not yet reviewed"
@@ -67,15 +68,16 @@
     {
       "id": "R-33-03",
       "text": "The model is usable by the Run 24 experiment arms",
-      "status": "uncovered",
+      "status": "partial",
       "acceptance": [
         "the arms can pin provider tensorfold / model <qwen id> and produce ledger rows"
       ],
       "implementation": [
-        "pending the model id"
+        "the model is reachable and completes: provider tensorfold / model flash-next",
+        "the experiment arms still need a DSH profile that loads the provider (F-33-03)"
       ],
       "tests": [
-        "pending — blocked on the endpoint (F-33-01)"
+        "scripts/check-models.mjs --expect flash-next: PASS"
       ],
       "reviews": [
         "pending — not yet reviewed"
@@ -104,22 +106,22 @@
       ]
     },
     "S2B": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S2B-1",
-          "text": "Red first: scripts/model-config.test.mjs asserts the tensorfold shape (green), every model's fields (green) and a Qwen entry (RED); scripts/check-models.mjs is the live probe",
-          "status": "in_progress"
+          "text": "Red first: the Qwen assertion failed while the model was unconfigured and skipped while the endpoint was down; now green against the live catalogue",
+          "status": "done"
         }
       ]
     },
     "S3": {
-      "status": "blocked",
+      "status": "done",
       "todos": [
         {
           "id": "S3-1",
-          "text": "Blocked on the endpoint: start TensorFold (or give the exact model id) and the entry can be added and verified",
-          "status": "blocked"
+          "text": "Provider baseURL corrected to 8090 and the flash-next model entry added (32768 ctx, 8192 max, text, reasoning efforts)",
+          "status": "done"
         }
       ]
     },
@@ -132,8 +134,14 @@
       "todos": []
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Live endpoint probe PASS; DSH-side load verification pending a desktop restart (F-33-03)",
+          "status": "in_progress"
+        }
+      ]
     },
     "S7": {
       "status": "pending",
@@ -159,6 +167,21 @@
       "id": "DEC-33-03",
       "decision": "The static test SKIPS when ~/.dsh/profiles/desktop/cordis.patch.yml is absent, rather than failing on machines that do not carry this profile.",
       "rationale": "The suite runs on this machine today, but a test that hard-codes a user path must not fail for the wrong reason elsewhere."
+    },
+    {
+      "id": "DEC-33-04",
+      "decision": "The TensorFold endpoint is 127.0.0.1:8090, not 8080, and its served model id is flash-next (Qwen 3.8 Flash Next, 6-bit, 32768 context). The profile's provider block was wrong on both counts for this server.",
+      "rationale": "launchd agent dev.local.tfserve runs tensorfold-native serve /Users/erik/models/flash-next-6bit --name flash-next --port 8090 --context 32768 --no-thinking. With 8080 the provider pointed at nothing, which is why the earlier arm runs had to build their own overlay."
+    },
+    {
+      "id": "DEC-33-05",
+      "decision": "maxTokens is 8192 for flash-next even though the server's context is 32768: a local greedy model that spends its window on reasoning plus answer must leave headroom for the prompt, and 8192 is enough for every experiment arm's answer.",
+      "rationale": "The server was started with --no-thinking, but its /v1/models still advertises reasoning efforts; a large max_tokens would risk a truncated prompt on a 32k window."
+    },
+    {
+      "id": "DEC-33-06",
+      "decision": "The TensorFold server is run as a managed background job for verification, because the launchd agent exits shortly after serving: kickstart brings it up, it answers, then the process is gone.",
+      "rationale": "Observed three times: launchctl list showed PID 7589 then 7965 then '-' with exit 0, and curl went from 200 to 000 in between. A verification that depends on a flapping server would report the flake, not the model."
     }
   ],
   "analysis": [
@@ -178,14 +201,33 @@
       "kind": "probe",
       "by": "lead",
       "value": "scripts/check-models.mjs --expect inkling-exl3: FAIL GET /models failed: fetch failed — nothing listens on 127.0.0.1:8080."
+    },
+    {
+      "id": "E-33-03",
+      "kind": "tests",
+      "by": "lead",
+      "value": "scripts/model-config.test.mjs 3/3 (provider shape incl baseURL 8090 and Bearer local; every model declares id/contextWindow/maxTokens/input; every model the live endpoint serves is configured, and flash-next declares 32768 context, a Qwen name and reasoning efforts). scripts/check-models.mjs --expect flash-next: catalogue ['flash-next'], completion 'ok' in 1048 ms, usage prompt 19 / completion 2 tokens."
     }
   ],
   "followUps": [
     {
       "id": "F-33-01",
       "severity": "high",
+      "status": "closed",
+      "text": "Endpoint is 8090 (not 8080) and the id is flash-next; both now configured.",
+      "closedBy": "DEC-33-04"
+    },
+    {
+      "id": "F-33-02",
+      "severity": "medium",
       "status": "open",
-      "text": "TensorFold is not running on this machine, so the Qwen 3.8 Flash id cannot be read from its catalogue. Start the server or provide the id."
+      "text": "launchd agent dev.local.tfserve stops serving after a short while (KeepAlive is false and the process exits 0); set KeepAlive to true or start it on demand before an experiment."
+    },
+    {
+      "id": "F-33-03",
+      "severity": "medium",
+      "status": "open",
+      "text": "Proving the provider through a headless DSH profile failed with NO_ADAPTER: no adapter registered for provider tensorfold - the base adapter map is only in the composed config, and patching agent-default-model resolves the provider before llm-pi-ai registers adapters. The running desktop app will load the model after a restart; verify there, or find the profile composition that registers the adapter."
     }
   ],
   "reviews": [],
@@ -194,7 +236,7 @@
   "notes": [
     "Paper MCP tools could not be discovered this session, so the run page and T1 card are not created yet; the record is the source of truth until Paper is back."
   ],
-  "nextAction": "Blocked: start TensorFold on 127.0.0.1:8080 (or give the exact model id), then add the model and run the probe",
+  "nextAction": "Restart the DSH desktop app so the running instance loads flash-next, then run the pruning arms (off/reference/summarise/headTail) against it",
   "links": {
     "page": null,
     "card": null
