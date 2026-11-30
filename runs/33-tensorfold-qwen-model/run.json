@@ -16,7 +16,7 @@
     "R-24-04 (prefill/context measurement still uncovered)"
   ],
   "paper": {
-    "pageId": null,
+    "pageId": "unfiled — Paper MCP unavailable this session; create the page on the next restart",
     "pageName": "Run 33 — 33-tensorfold-qwen-model",
     "boards": {},
     "t1Column": null,
@@ -42,7 +42,9 @@
       "tests": [
         "scripts/model-config.test.mjs — Qwen assertion RED"
       ],
-      "reviews": []
+      "reviews": [
+        "pending — not yet reviewed"
+      ]
     },
     {
       "id": "R-33-02",
@@ -58,7 +60,9 @@
       "tests": [
         "run 2026-11-30: probe exits 1 because nothing listens on 8080"
       ],
-      "reviews": []
+      "reviews": [
+        "pending — not yet reviewed"
+      ]
     },
     {
       "id": "R-33-03",
@@ -70,8 +74,12 @@
       "implementation": [
         "pending the model id"
       ],
-      "tests": [],
-      "reviews": []
+      "tests": [
+        "pending — blocked on the endpoint (F-33-01)"
+      ],
+      "reviews": [
+        "pending — not yet reviewed"
+      ]
     }
   ],
   "stages": {

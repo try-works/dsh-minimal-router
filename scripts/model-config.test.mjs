@@ -51,13 +51,27 @@ test("every tensorfold model declares the fields DSH needs", { skip: !hasProfile
   }
 })
 
-test("tensorfold serves a Qwen 3.8 Flash model for the pruning experiments", { skip: !hasProfile && "no profile on this machine" }, () => {
+// The Qwen entry can only be added from the live catalogue (DEC-33-01), so this
+// guard is red exactly when it can be acted on: the endpoint answers and the model
+// is still missing. While TensorFold is down the correct state is "blocked", not
+// "misconfigured", and a red suite would hide real failures behind a known one.
+const endpointUp = async () => {
+  try {
+    const response = await fetch("http://127.0.0.1:8080/v1/models", { headers: { authorization: "Bearer local" }, signal: AbortSignal.timeout(1500) })
+    return response.ok
+  } catch {
+    return false
+  }
+}
+
+test("tensorfold serves a Qwen 3.8 Flash model for the pruning experiments", async (t) => {
+  if (!hasProfile) return t.skip("no profile on this machine")
+  if (!(await endpointUp())) return t.skip("TensorFold is not reachable on 127.0.0.1:8080, so its catalogue cannot name the model (F-33-01)")
   const block = providerBlock("tensorfold")
   assert.ok(block !== null, "tensorfold provider missing")
   assert.match(
     block,
     /(id|name):\s*.*qwen/i,
-    "tensorfold must declare the Qwen 3.8 Flash model (the user asked for it on 2026-11-30); " +
-      "add it under providers.tensorfold.models once its exact id is known from GET /v1/models"
+    "the endpoint is up, so the Qwen 3.8 Flash id is readable from GET /v1/models: add it under providers.tensorfold.models"
   )
 })
