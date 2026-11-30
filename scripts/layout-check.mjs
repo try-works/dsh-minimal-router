@@ -9,7 +9,7 @@
 //   - the clicked tab did not become the single visible wrapper,
 //   - its expected root is missing (a state is showing, not a page),
 //   - any element inside it overflows horizontally (ellipsis excepted),
-//   - a table needs more than 4px of horizontal scroll at >=1024,
+//   - a table needs more than 2px of horizontal scroll at >=1024,
 //   - a row is taller than 48px at >=760 (a collapsed or stacked cell),
 //   - the Activity request column is narrower than 140px.
 // Writes <outDir>/layout.json and one capture per tab at 1440 and 929.
@@ -152,10 +152,10 @@ const PROBE =
   "overflowing:over.slice(0,6),overflowCount:over.length,tableScroll:tableScroll," +
   "maxRow:rows.length>0?Math.max.apply(null,rows):0," +
   "requestWidth:request?Math.round(request.getBoundingClientRect().width):null," +
-  "cells:cells,skippedCustom:skipped.slice(0,6)});" +
+  "cells:cells,skippedCustom:skipped.slice(0,20),skippedCount:skipped.length});" +
   "}"
 
-const WIDTHS = [1440, 1280, 1180, 1024, 929, 390]
+const WIDTHS = [1440, 1361, 1360, 1280, 1181, 1180, 1101, 1100, 1024, 929, 390]
 const probes = []
 for (const width of WIDTHS) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 1100, deviceScaleFactor: 1, mobile: width < 600 })
@@ -166,7 +166,7 @@ for (const width of WIDTHS) {
     const raw = await ev("(" + PROBE + ")(" + JSON.stringify(tabName) + ")")
     const parsed = typeof raw === "string" ? JSON.parse(raw) : { activeTab: null, hasRoot: false, stateText: "probe failed", overflowCount: 1, overflowing: ["probe failed"] }
     probes.push({ width, tab: tabName, ...parsed })
-    if (width === 1440 || width === 929) {
+    if (width === 1440 || width === 1280 || width === 929) {
       const shot = await send("Page.captureScreenshot", { format: "png" })
       if (shot.result?.data !== undefined) writeFileSync(join(outDir, tabName.toLowerCase() + "-" + width + ".png"), Buffer.from(shot.result.data, "base64"))
     }
@@ -180,12 +180,12 @@ for (const probe of probes) {
   if (Array.isArray(probe.visibleTabs) && probe.visibleTabs.length !== 1) failures.push(at + ": " + probe.visibleTabs.length + " tab wrappers visible (" + probe.visibleTabs.join(", ") + ")")
   if (probe.hasRoot !== true) failures.push(at + ": no " + probe.expectedRoot + " in the active wrapper" + (probe.stateText === null || probe.stateText === undefined ? "" : " (state: " + probe.stateText + ")"))
   if (probe.overflowCount > 0) failures.push(at + ": " + probe.overflowCount + " element(s) overflow (" + probe.overflowing.join(", ") + ")")
-  if (probe.width >= 1024 && typeof probe.tableScroll === "number" && probe.tableScroll > 4) failures.push(at + ": table needs " + probe.tableScroll + "px of horizontal scroll")
+  if (probe.width >= 1024 && typeof probe.tableScroll === "number" && probe.tableScroll > 2) failures.push(at + ": table needs " + probe.tableScroll + "px of horizontal scroll (>2px)")
   if (probe.width >= 760 && probe.maxRow > 48) failures.push(at + ": a row is " + probe.maxRow + "px tall")
   if (probe.tab === "Activity" && probe.width >= 760 && typeof probe.requestWidth === "number" && probe.requestWidth < 140) failures.push(at + ": request column only " + probe.requestWidth + "px")
 }
 
-const servedBuildId = await ev("(()=>{const m=document.querySelector('[data-router-build-mismatch]');const s=[...document.scripts].map((n)=>n.src).find((src)=>src&&src.includes('index.js'));return {banner:m?m.textContent.trim():null,script:s||null}})()")
+const servedBuildId = await ev("(()=>{const m=document.querySelector('[data-router-build-mismatch]');const srcs=[...document.scripts].map((n)=>n.src).filter(Boolean);return {banner:m?m.textContent.trim():null,scripts:srcs.slice(0,6),client:srcs.find((x)=>x.includes('client'))||srcs[0]||null}})()")
 writeFileSync(join(outDir, "layout.json"), JSON.stringify({ run: run.run, instance: { port, cdpPort, dataDir }, servedBuildId, probes, failures, at: new Date().toISOString() }, null, 2) + "\n")
 if (failures.length === 0) {
   console.log("layout PASS — " + probes.length + " probes in the active tab wrapper at " + WIDTHS.join("/") + " · report: " + join(outDir, "layout.json"))

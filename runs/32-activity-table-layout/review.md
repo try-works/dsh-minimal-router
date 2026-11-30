@@ -480,3 +480,105 @@ The committed 25-probe run passes at 1440/1180/1024/929/390; every probe has one
 
 The wrapper-scoped harness and the removal of the scroller exemption are the right repairs, the 433/433 and tsc 0/0 evidence reproduces, and the 1440/929 captures show the tables fit at those widths. But the budget fails at 1280 (54px scroll, 3 overflowing elements) and the harness does not sample it; the active-tab assertion is tautological; and the run/Paper evidence still carries the old 429/429, a04715cf and 20-probe claims (E-32-03, XA1-0, X8W-0, X8T-0, X9G-0, X8N-0, XBP-0, XAY-0, X9D-0). Fix R3-B1/B2/B3/B4, add 1280 to the harness, record the Models cut for Erik, and re-request review. This is not Erik approval.
 
+---
+
+## Round 4
+
+**Reviewed:** 2026-11-30 (Asia/Shanghai)
+**Target:** `75d628f`
+**Verdict:** revise
+
+The 1280 squeeze is fixed and probed, the identity assertion is real now, the skip list is recorded, and the Paper nodes are current. But the 30-probe sample still misses a breakpoint boundary: I ran the harness at 1101 and it fails, while 1361 passes. The 4px table-scroll tolerance and the 2px element-overflow threshold also disagree, so the boundary fails on the stricter rule. A few run.json fields remain stale.
+
+### Round 4 commands and output
+
+```
+$ node --experimental-strip-types --test packages/ui/src/PageFrame.test.ts
+ℹ tests 4 / pass 4 / fail 0
+
+$ node --experimental-strip-types --test $(find packages scripts -type f -name "*.test.*")
+ℹ tests 433 / pass 433 / fail 0
+
+$ node_modules/.bin/tsc -p tsconfig.json && node_modules/.bin/tsc -p tsconfig.test.json
+TSC_EXIT=0
+
+$ node scripts/run-state.mjs runs/32-activity-table-layout/run.json
+... S7 pending 0/0
+valid
+
+$ node scripts/paper-sync.mjs check runs/32-activity-table-layout/run.json
+paper matches run.json (24 nodes)
+```
+
+Boundary check (a copy of `scripts/layout-check.mjs` in /tmp with `WIDTHS = [1361, 1101]`, same current checkout/profile; the copy is not in the repo):
+
+```
+$ node /tmp/layout-check-boundary.mjs --run /tmp/r4-boundary/run.json
+layout FAIL — 1101px Models: 4 element(s) overflow (DIV.router-table, DIV.router-row, DIV.router-row, DIV.router-row)
+EXIT=1
+
+1361 Models: tableScroll 0, overflow 0, cells model 120 / state 88 / role 170 / nums 66×3 / context 74
+1101 Models: tableScroll 3, overflow 4, cells model 120 / state 88 / role 0 / nums 66×3 / context 74
+  => row content 490px in a ~487px column: 3px of real overflow, under the 4px tableScroll
+     tolerance but above the 2px element-overflow threshold.
+```
+
+All other widths/tabs at 1361 pass; 1101 fails only Models. The committed 30-probe PASS is at 1440/1280/1180/1024/929/390, so it does not see 1101.
+
+### The four checks
+
+**1. Can the 30-probe sample still miss a boundary the breakpoints create?**
+
+**Yes, and it does: 1101px Models fails the harness's own overflow assertion.**
+
+- The Models budget now reads: role drops at `<=1360`, state/context/extra numerics at `<=1100`, all numerics at `<=900`, model floor 120. At exactly 1100 the state/context/numeric step is applied and the table fits; at 1101 the step is gone, the row needs 490px in a ~487px split main, and the table and three rows overflow by 3px. The 30-probe set jumps from 1180 to 1024 and never samples the 1100/1101 edge.
+- The gate's own rules disagree about that 3px: `tableScroll > 4` would pass it, but the element filter (`scrollWidth > clientWidth + 2`) fails the table and rows. The acceptance text says both "horizontal overflow" and "more than 4px of scroll"; the harness currently enforces the stricter 2px on the table. Either apply the 4px tolerance consistently to the table and its rows, or lower the tableScroll failure to 2px; either way, sample 1101.
+- The 1360/1361 edge passes: at 1361 role is visible, the row is 660px in a ~660px main, tableScroll 0. The 1100/1101 edge is the real miss. Adding 1101 (and 1361) to `WIDTHS` is the minimal repair; moving the 1100 breakpoint to ~1120 is the alternative. The DEC-32-12 claim "the widths now include the boundary cases the breakpoints create" is not true of 1101.
+
+**2. Is the auditable skip list enough, or should each skipped element be justified?**
+
+**A good improvement, still not sufficient to prove no hidden squeeze.**
+
+- The probe now skips only `ui-*` tags and form controls, records `skippedCustom` (tag.class, first 6) in `layout.json`, and requires ellipsis **and** a clipping `overflowX`. That is materially better: Overview records the six `ui-select*` parts, Engine the two `input.router-input`s, and no page content is silently skipped without a name.
+- But it truncates at six without a total count; a seventh skipped element is invisible. It does not record why each element is skipped (vendor vs form) or the element's box/`scrollWidth`; a vendor host whose border box overflows its parent is still skipped. The field name `skippedCustom` also includes the form controls (`input.router-input`), which is misleading.
+- Recommendation: record a total `skippedCount` and each skipped element's tag/class/reason and bounding box; or skip only the vendor **internals** and still check the host box against its parent. No visible break appears in the 1440/929 captures, so this is a latent auditability hole rather than an observed failure.
+
+**3. Does the layout check now genuinely gate verify-ui?**
+
+**By code, yes; the committed evidence does not yet exercise the integration.**
+
+- `verify-ui.mjs` now spawns `layout-check.mjs` before `report.json` is written, pushes the failure into the same `failures` array, and the final exit code is derived from that array. A layout failure lands in the same report and the same exit code; the ordering is correct.
+- What is not evidenced: the committed `docs/assets/runs/32-activity-table-layout/verify-ui/report.json` is the round-2 report (no layout result), while E-32-02 cites a standalone `layout-check.mjs` run. There is no committed verify-ui run after the reordering, so "verify-ui gates on layout" is code-inspected, not live-tested. Run verify-ui once end-to-end and commit the report; a forced layout failure would be even better.
+- `layout.json.servedBuildId` is `{"banner":null,"script":null}`: the selector looks for a script URL containing `index.js`, but the router client is `.../plugin/client.js`, so the served script URL is not recorded and the build id is not verified by the layout harness. E-32-02's `2a8810c8` is the verify-ui handshake on a different instance. Record the actual router client URL (or the page's build id) so the layout captures are attributable to the served bundle.
+
+**4. Is the Models cut documented well enough for Erik to accept or reject?**
+
+**Substantially yes, with two gaps.**
+
+- F-32-03 now exists and names the cut: state `<=1100`, role `<=1360`, context `<=1100`, extra numerics at narrower widths, values retained only in the selected-model detail pane, "Erik to approve the cut or ask for a compact-row design instead." DEC-32-08/11 record the same budget and DEC-32-09 records the Activity gate cut. The Paper S5 node names both F-32-02 and F-32-03.
+- Gaps: F-32-03 says "extra numeric cells at narrower widths" rather than the exact `<=900` all-numerics rule, and there is no 1280 capture although 1280 is the width where role disappears. Add the 1280 Models capture and the exact 900px clause; then Erik has the pixels and the rule to accept or reject. The 1101 3px step should be fixed before the cut is presented, so the approval is not against a table that can scroll at a boundary.
+- The information removed is real (state/role/context/Kv/Ttft), but the detail pane mitigates it for the selected row; the compact-row alternative in F-32-03 is the right question for Erik.
+
+### Round 4 blocking findings
+
+**R4-B1 — The 1101px Models boundary fails the layout harness, and the 30-probe sample misses it.** Independent run: `1101px Models: 4 element(s) overflow …` with tableScroll 3 (row 490 vs ~487 main; model 120 + state 88 + 3×66 + context 74 + 10). The element filter's 2px threshold and the tableScroll 4px threshold are inconsistent; the acceptance says both. Add 1101 (and 1361) to `WIDTHS` and make the tolerance one policy, or move the 1100 breakpoint to ~1120 so the step is inside tolerance; rerun and update the 30-probe evidence.
+
+**R4-B2 — Some run.json fields are still stale after the rewrite.** S6-1 still says "Layout harness PASS 25 probes … two review rounds repaired" (now 30 probes, three rounds); R-32-03 implementation still says "5 tabs x 1440/1180/1024/929/390" (missing 1280 while the acceptance/tests include it); DEC-32-05 still says "five tabs at 1440/1024/929/390" (superseded by the 30-probe/1360 budget; the added note does not fix the first sentence); S5-1 still says "Summary/decisions (6)" (12 decisions now); S3-1 still says "Models context cell dropped <=1100" (role at 1360/state at 1100). E-32-02, E-32-03, E-32-07 and the Paper nodes are current.
+
+### Non-blocking / still open
+
+- `skippedCustom` truncates at six with no count/reason/box; record a total and each skip's reason (vendor/form) and bounding box. `skippedCustom` also contains form inputs; the name overstates "custom".
+- `layout.json.servedBuildId.script` is null (the selector expects `index.js`; the client is `client.js`); record the real URL/build id.
+- The layout harness does not record the served build id; the E-32-02 `2a8810c8` comes from the separate verify-ui handshake. Add the handshake result to `layout.json` or make the layout instance check it.
+- The committed verify-ui report predates the reordering; run verify-ui end-to-end (and ideally force one layout failure) and commit the report.
+- Round 1's N1 (root-cause narrative overstates the railless blast radius), N2 (the "MEASURED BEFORE" 480/96 values are post-breakpoint) and N4 (F-27-01 closure only in prose) remain unaddressed; the `analysis` block is unchanged.
+- There is no 1280 Models capture; 1440/929 exist. Add 1280 for the F-32-03 approval.
+- The old `docs/assets/.../verify-ui/report.json` is round-2 evidence; label it historical or re-run verify-ui and replace it.
+
+### Round 4 verdict
+
+**Verdict: revise**
+
+The round-3 blockers are substantively fixed: 1280 is probed and fits, the visible-wrapper identity is enforced, skips are recorded, ellipsis requires a clip, the Paper nodes are current, and 433/433 and tsc 0/0 reproduce. The remaining blocker is a real boundary: the 1100/1101 Models step produces 3px of overflow and the harness fails at 1101, while the 30-probe sample never looks there; the 2px element and 4px table tolerances also disagree. Fix R4-B1/B2 (add 1101/1361 or move the breakpoint, align the tolerance, refresh S6/R-32-03/DEC-32-05/S5/S3), run verify-ui end-to-end, then re-request review. This is not Erik approval.
+
+

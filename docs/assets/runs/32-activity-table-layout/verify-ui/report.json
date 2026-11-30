@@ -24,72 +24,17 @@
     }
   },
   "instance": {
-    "port": 52286,
-    "cdpPort": 9343,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796004695169"
+    "port": 52287,
+    "cdpPort": 9352,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796007729459"
   },
   "devtools": {
     "flag": "1",
     "sessions": {
       "result": [
         {
-          "session": "mx2f45do-k3",
-          "app": "Overview",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 11,
-          "first": 1,
-          "last": 11
-        },
-        {
-          "session": "mx2f4k6d-kr",
-          "app": "EvidenceStatus",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx2f4n2w-kt",
-          "app": "RoutingPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
           "session": "mx2f4o97-kv",
           "app": "ActivityPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx2f4pfs-kx",
-          "app": "EnginePage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx2msa07-kr",
-          "app": "RoutingPage",
           "host": "browser",
           "connected": false,
           "controllable": false,
@@ -154,7 +99,7 @@
           "last": 3
         },
         {
-          "session": "mx2mu0n9-k3",
+          "session": "mx2on1y0-k3",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -165,7 +110,7 @@
           "last": 3
         },
         {
-          "session": "mx2mu3pp-k5",
+          "session": "mx2on50i-k7",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -176,7 +121,7 @@
           "last": 3
         },
         {
-          "session": "mx2mu5ou-k9",
+          "session": "mx2on6ze-kb",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -187,7 +132,7 @@
           "last": 3
         },
         {
-          "session": "mx2mu7ni-kb",
+          "session": "mx2on8yb-kf",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -198,7 +143,7 @@
           "last": 3
         },
         {
-          "session": "mx2mu9m8-kd",
+          "session": "mx2onawy-kh",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -209,7 +154,7 @@
           "last": 3
         },
         {
-          "session": "mx2mubk5-kf",
+          "session": "mx2oncux-kj",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -220,7 +165,7 @@
           "last": 2
         },
         {
-          "session": "mx2mubk7-kh",
+          "session": "mx2oncuz-kl",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -231,7 +176,7 @@
           "last": 3
         },
         {
-          "session": "mx2mudi6-kj",
+          "session": "mx2onesx-kn",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -242,7 +187,7 @@
           "last": 3
         },
         {
-          "session": "mx2muffp-kl",
+          "session": "mx2ongqi-kp",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -254,8 +199,8 @@
         }
       ]
     },
-    "sessionCount": 20,
-    "sessionId": "mx2f45do-k3"
+    "sessionCount": 15,
+    "sessionId": "mx2f4o97-kv"
   },
   "ledgerRows": 5,
   "results": {
@@ -320,5 +265,5 @@
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-11-30T02:13:01.115Z"
+  "at": "2026-11-30T03:04:25.904Z"
 }

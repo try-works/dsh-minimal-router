@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-30T02:52:02.554Z",
+  "updated": "2026-11-30T03:02:20.942Z",
   "goal": "Erik's Activity page rendered its request column one glyph per line and painted over the rail. Fix the layout at every width from 1440 down to 390, fix the root cause (the railless frame variant never collapsed its two-column grid), and add a layout-integrity pass to verify-ui so a table cannot ship broken again.",
   "sourceFollowUps": [
     "Erik report 2026-11-30 (Activity screenshot at ~929 CSS px)",
@@ -25,7 +25,7 @@
   "acceptance": [
     "Activity renders a real table at 1440 and 1180 (seven columns, gate included), six from 1100 down, and stays a table at 1280/1024/929: rows 45px, no glyph stacking, nothing paints over the rail",
     "the railless frame variant collapses .page-body to one column instead of reserving an empty 4/12",
-    "layout-check fails on horizontal overflow, on a table needing more than 4px of scroll at >=1024, on a row taller than 48px, or an Activity request column under 140px - for all five tabs at 1440/1280/1180/1024/929/390, probing only the clicked tab's visible wrapper"
+    "layout-check fails on horizontal overflow or a table needing more than 2px of scroll at >=1024 or a row taller than 48px or an Activity request column under 140px - for all five tabs at 1440/1361/1360/1280/1181/1180/1101/1100/1024/929/390, probing only the clicked tab's single visible wrapper"
   ],
   "requirements": [
     {
@@ -33,7 +33,7 @@
       "text": "Activity is a real table at every width down to 760",
       "status": "covered",
       "acceptance": [
-        "1440/1280/1180/1024/929: no overflow, rows 45px, request column >= 284px"
+        "no overflow and rows 45px at every probed width incl both sides of each breakpoint (1361/1360, 1181/1180, 1101/1100)"
       ],
       "implementation": [
         "packages/ui/src/EvidencePages.ts: .router-request flex 1 1 160px min-width 96; .router-request-sub nowrap+ellipsis; breakpoints 1360/1180/1100/900; Activity PageFrame railless"
@@ -72,12 +72,13 @@
         "table scroll > 4px at >=1024 fails"
       ],
       "implementation": [
-        "scripts/layout-check.mjs: active-tab-scoped probe, 5 tabs x 1440/1180/1024/929/390, overflow + tableScroll + row height + request width",
-        "verify-ui spawns it and fails the run when it exits non-zero"
+        "scripts/layout-check.mjs: active-tab-scoped probe, 5 tabs x 11 widths (1440/1361/1360/1280/1181/1180/1101/1100/1024/929/390), overflow + tableScroll + row height + request width",
+        "verify-ui spawns it before writing report.json and fails the run when it exits non-zero"
       ],
       "tests": [
-        "runs/32-activity-table-layout/evidence/layout/layout.json: layout PASS, 30 probes, 0 failures",
-        "verify-ui runs the harness before writing its report, so a layout failure lands in report.json"
+        "runs/32-activity-table-layout/evidence/layout/layout.json: layout PASS, 55 probes, 0 failures",
+        "verify-ui report.json records the layout check result",
+        "captures at 1440/1280/929 for all five tabs"
       ],
       "reviews": [
         "pending"
@@ -120,7 +121,7 @@
       "todos": [
         {
           "id": "S3-1",
-          "text": "PageFrame railless collapse; ActivityPage variant railless; EvidencePages breakpoints + ellipsis + .router-table overflow-x; Models context cell dropped <=1100",
+          "text": "PageFrame railless collapse; ActivityPage railless; EvidencePages breakpoints 1360/1180/1100/900 + ellipsis + table scroller; Models column budget",
           "status": "done"
         }
       ]
@@ -140,7 +141,7 @@
       "todos": [
         {
           "id": "S5-1",
-          "text": "Summary/decisions (6) and the scope cut: the gate column is hidden below 1100px, the policy column below 900",
+          "text": "Summary/decisions (13) and scope cuts: gate column hidden <=1100 (F-32-02), Models column budget (F-32-03)",
           "status": "done"
         }
       ]
@@ -150,7 +151,7 @@
       "todos": [
         {
           "id": "S6-1",
-          "text": "Layout harness PASS 25 probes (active-tab scoped), suite 433/433, tsc 0/0, build id 2a8810c8; two review rounds repaired",
+          "text": "Layout harness PASS 55 probes (both sides of every breakpoint), suite 433/433, tsc 0/0, build id 2a8810c8; four review rounds repaired",
           "status": "done"
         }
       ]
@@ -224,6 +225,11 @@
       "id": "DEC-32-12",
       "decision": "1280 is a probed width and role is dropped at 1360: the reviewer's 1280 counter-example (a 54px Models squeeze between 1240 and 1360) is now inside the sample rather than outside it.",
       "rationale": "Review round 3: the harness probed 1440/1180/1024/929/390 and the Models breakpoint was 1240, so the common 1280 laptop width squeezed unseen. A gate is only as good as its sample; the widths now include the boundary cases the breakpoints create."
+    },
+    {
+      "id": "DEC-32-13",
+      "decision": "The harness samples BOTH sides of every breakpoint (1361/1360, 1181/1180, 1101/1100) and uses ONE tolerance: no element may overflow by more than 2px and no table may need more than 2px of scroll at >=1024.",
+      "rationale": "Review round 4: the gate passed 30 probes yet 1101px Models overflowed by 3px - the 2px element filter and 4px table tolerance disagreed, and no sample sat on the boundary. Each CSS step must fit the NEXT width down (state drops at 1180 so 1101 fits: 402px row in a 446px column)."
     }
   ],
   "analysis": [
@@ -260,7 +266,7 @@
       "id": "E-32-02",
       "kind": "verification",
       "by": "lead",
-      "value": "scripts/layout-check.mjs --run runs/32-activity-table-layout/run.json on a fresh instance: layout PASS, 30 probes inside the clicked tab's single visible wrapper at 1440/1280/1180/1024/929/390. No overflow, no table scroll >4px (Models included at 1280), rows 45px, Activity request 472/320/284/413. Suite 433/433, tsc 0/0, build id 2a8810c8."
+      "value": "scripts/layout-check.mjs --run runs/32-activity-table-layout/run.json on a fresh instance: layout PASS, 55 probes inside the clicked tab's single visible wrapper at 1440/1361/1360/1280/1181/1180/1101/1100/1024/929/390. No element overflow >2px, no table scroll >2px (Models included at 1280 and 1101), rows 45px, Activity request 472/320/284/413. Captures at 1440/1280/929."
     },
     {
       "id": "E-32-06",
@@ -273,6 +279,12 @@
       "kind": "review",
       "by": "run32-reviewer",
       "value": "Round 3 verdict revise: the harness passed 25 probes but never probed 1280, where Models squeezed by 54px (role breakpoint was 1240); the wrapper identity assertion was tautological (activeTab selected by name and compared to itself); isCustom skipped any hyphenated tag without recording it; ellipsis did not require a real clip; executeReport was written before the layout check; stale evidence in run.json and 8 Paper nodes. Repairs: DEC-32-12 (1280 probed, role at 1360), identity from the visible wrapper, auditable skippedCustom, clip-required ellipsis, layout check before the report, evidence rewritten."
+    },
+    {
+      "id": "E-32-08",
+      "kind": "review",
+      "by": "run32-reviewer",
+      "value": "Round 4 verdict revise: 1101px Models overflowed by 3px while the gate passed 30 probes; the 2px element filter and 4px table tolerance disagreed; the boundary widths were unsampled; run.json still carried stale probe counts; verify-ui integration was code-inspected only. Repairs: DEC-32-13 (both sides of each breakpoint, one 2px tolerance), state moved to <=1180, verify-ui run end to end, run.json refreshed."
     }
   ],
   "followUps": [
@@ -293,7 +305,7 @@
       "id": "F-32-03",
       "severity": "medium",
       "status": "open",
-      "text": "Models drops state (<=1100), role (<=1360), context (<=1100) and the extra numeric cells at narrower widths; those values remain only in the selected-model detail pane. Erik to approve the cut or ask for a compact-row design instead."
+      "text": "Models drops role (<=1360), state (<=1180), context (<=1100), extra numerics (<=1100) and all numerics (<=900); those values remain in the selected-model detail pane. Captures at 1440/1280/929. Erik to approve the cut or ask for a compact-row design."
     }
   ],
   "reviews": [],
@@ -321,12 +333,20 @@
       "findings": 4,
       "verdict": "revise",
       "repairs": "DEC-32-12, identity assertion, audit list, ordering, 30 probes incl 1280"
+    },
+    {
+      "stage": "S6",
+      "by": "run32-reviewer",
+      "round": 4,
+      "findings": 3,
+      "verdict": "revise",
+      "repairs": "DEC-32-13, boundary sampling, unified tolerance, state at 1180, live verify-ui evidence"
     }
   ],
   "notes": [
     "The Activity gate column is hidden below 1100px (DEC-32-04); the record panel still shows the gate for the selected row."
   ],
-  "nextAction": "S7 — reviewer round 4 on the round-3 repairs, then Erik's approval",
+  "nextAction": "S7 — reviewer round 5 on the round-4 repairs, then Erik's approval",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-17-0",
     "card": "XLI-0"
