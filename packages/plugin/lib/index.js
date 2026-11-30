@@ -944,6 +944,9 @@ export function apply(ctx, config = {}) {
     spill: spillForPruner,
     now: config.now
   })
+  if (pruner.invalidMode === true && typeof ctx.logger?.warn === "function") {
+    ctx.logger.warn("router: unknown prune.mode " + JSON.stringify(pruner.requestedMode) + " - the tool-result pruner is OFF")
+  }
   const toolResultsFile = path.join(dataDir, "tool-results.jsonl")
   const writeAuditRow = (row) => {
     if (typeof config.toolResultsWriter === "function") {

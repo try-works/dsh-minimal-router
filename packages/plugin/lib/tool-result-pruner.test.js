@@ -32,6 +32,17 @@ test("defaults: mode off, budgets 20000/10000/4000 chars", () => {
   assert.deepEqual(DEFAULT_BUDGET, { maxChars: 20000, headChars: 10000, tailChars: 4000 })
 })
 
+test("an unknown mode is reported, not silently swallowed", async () => {
+  const pruner = make({ mode: "bogus-mode" })
+  assert.equal(pruner.mode, "off")
+  assert.equal(pruner.invalidMode, true)
+  assert.equal(pruner.requestedMode, "bogus-mode")
+  const { result: out, audit } = await pruner.apply(result())
+  assert.equal(out.body, longBody)
+  assert.equal(audit.mode, "off")
+  assert.equal(make({ mode: "headTail" }).invalidMode, false)
+})
+
 test("off mode leaves the body untouched with an off audit row", async () => {
   const { result: out, audit } = await make().apply(result())
   assert.equal(out.body, longBody)

@@ -71,6 +71,10 @@ function headTailReplacement(body, headChars, tailChars) {
  */
 export function createToolResultPruner(options = {}) {
   const opts = options !== null && typeof options === "object" ? options : {}
+  // A typo must not silently disable the pruner (verified live: mode
+  // "bogus-mode" booted cleanly and coerced to off). The requested value is
+  // reported so the host can warn instead of pretending it was configured.
+  const invalidMode = opts.mode !== undefined && !MODES.includes(opts.mode)
   const mode = MODES.includes(opts.mode) ? opts.mode : "off"
   const maxChars = Number.isInteger(opts.maxChars) && opts.maxChars > 0 ? opts.maxChars : DEFAULT_BUDGET.maxChars
   const headChars = Number.isInteger(opts.headChars) && opts.headChars >= 0 ? opts.headChars : DEFAULT_BUDGET.headChars
@@ -172,5 +176,5 @@ export function createToolResultPruner(options = {}) {
     }
   }
 
-  return { apply, mode, maxChars, headChars, tailChars }
+  return { apply, mode, maxChars, headChars, tailChars, invalidMode, requestedMode: opts.mode }
 }
