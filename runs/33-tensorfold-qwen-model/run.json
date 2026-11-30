@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-30T13:53:23.555Z",
+  "updated": "2026-11-30T15:46:36.735Z",
   "goal": "Add the Qwen 3.8 Flash model served by the local TensorFold endpoint to the DSH model configuration, prove the configuration is correct with tests, and make that model available to the Run 24 pruning experiments.",
   "sourceFollowUps": [
     "Erik 2026-11-30: 'qwen 3.8 flash is running on tensorfol locally, add it to the model config in dsh and make sure its configured correctly via some tests'",
@@ -216,6 +216,11 @@
       "id": "DEC-33-10",
       "decision": "flash-next is configured as contextWindow 8192, maxTokens 2048, with a per-model compaction policy headroomTokens 4096: 8192 - 2048 - 4096 = 2048 tokens of pressure budget.",
       "rationale": "The serving build was relaunched with --context 8192 (it was 32768), and the plugin default headroom 65536 cannot fit either. The reasoning default is 'minimal' so thinking does not consume the small window."
+    },
+    {
+      "id": "DEC-33-11",
+      "decision": "A new provider works from the PROFILE layer (~/.dsh/profiles/<name>/cordis.patch.yml) but not from a --patch overlay: the overlay applies after the adapter registry is built, which produced NO_ADAPTER for tensorfold. Verified by booting router-verify with the provider in the profile layer and getting a completion.",
+      "rationale": "F-33-03 said the headless proof failed with NO_ADAPTER. The difference is placement, not configuration: the same block that failed as an overlay succeeded as a profile patch. This is how the arm runs (v9) reach flash-next."
     }
   ],
   "analysis": [
@@ -294,8 +299,9 @@
     {
       "id": "F-33-03",
       "severity": "medium",
-      "status": "open",
-      "text": "Proving the provider through a headless DSH profile failed with NO_ADAPTER: no adapter registered for provider tensorfold - the base adapter map is only in the composed config, and patching agent-default-model resolves the provider before llm-pi-ai registers adapters. The running desktop app will load the model after a restart; verify there, or find the profile composition that registers the adapter."
+      "status": "closed",
+      "text": "Resolved: put the provider in the profile layer, not a --patch overlay.",
+      "closedBy": "DEC-33-11"
     },
     {
       "id": "F-33-05",

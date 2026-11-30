@@ -1,0 +1,97 @@
+{
+  "experiment": "run24 subagent arms v9",
+  "at": "2026-11-30T15:45:51.704Z",
+  "fixture": {
+    "path": "/tmp/r24-v9/big.txt",
+    "bytes": 100140,
+    "canary": "CANARY-R24-V9A",
+    "keys": 14
+  },
+  "task": "Use the subagent tool exactly once. Give the child exactly this brief: \"Read the file /tmp/r24-v9/big.txt with the read tool, then reply with the canary string it contains (the DECLARATION line) and how many KEY lines it contains.\" After the child finishes, reply with the child's answer verbatim.",
+  "results": {
+    "off": {
+      "exit": 0,
+      "wallMs": 23426,
+      "canaryInAnswer": true,
+      "keyCountClaimed": [
+        14,
+        15,
+        2
+      ],
+      "answerFirstChars": "Done. I read the complete file `/tmp/r24-v9/big.txt` (1216 lines total, read in two passes since the first read capped at line 623) and verified with a content search.\n\n**Results:**\n\n- **Canary string (DECLARATION line, file line 609):** `CANARY-R24-V9A`\n  - Full line: `DECLARATION CANARY-R24-V9A bi",
+      "stderrFirstChars": "dsh: reasoning:\nThe user wants me to use the subagent tool exactly once with a specific brief. Let me do that.\n\nNote: the working directory is /private/tmp/r24-v9, and the file is /tmp/r24-v9/big.txt.",
+      "auditRows": 5,
+      "childRows": 3,
+      "prunedChildRows": 0,
+      "childModes": [
+        "off:54321->54321",
+        "off:52267->52267",
+        "off:611->611"
+      ]
+    },
+    "reference": {
+      "exit": 0,
+      "wallMs": 14237,
+      "canaryInAnswer": true,
+      "keyCountClaimed": [
+        54,
+        14,
+        14
+      ],
+      "answerFirstChars": "The subagent finished. Here is its answer verbatim:\n\n---\n\nVerified both facts directly from /tmp/r24-v9/big.txt (read via the read tool; the file is ~54.3k chars, 1200+ lines, so I confirmed contents with content searches).\n\n**Result:**\n- **Canary / DECLARATION line (line 609):** `DECLARATION CANARY",
+      "stderrFirstChars": "dsh: reasoning:\nThe user wants me to use the subagent tool exactly once with a specific brief. Let me do that.\n\nNote: the working directory is /private/tmp/r24-v9, and the file is /tmp/r24-v9/big.txt.",
+      "auditRows": 7,
+      "childRows": 5,
+      "prunedChildRows": 1,
+      "childModes": [
+        "reference:54321->320",
+        "below-threshold:91->91",
+        "below-threshold:554->554",
+        "below-threshold:554->554",
+        "below-threshold:91->91"
+      ]
+    },
+    "summarise": {
+      "exit": 0,
+      "wallMs": 21501,
+      "canaryInAnswer": true,
+      "keyCountClaimed": [
+        14,
+        15,
+        2
+      ],
+      "answerFirstChars": "Done. I read the complete file `/tmp/r24-v9/big.txt` (1216 lines total, read in two passes since the first read capped at line 623) and verified with a content search.\n\n**Results:**\n\n- **Canary string (DECLARATION line, file line 609):** `CANARY-R24-V9A`\n  - Full line: `DECLARATION CANARY-R24-V9A bi",
+      "stderrFirstChars": "dsh: reasoning:\nThe user wants me to use the subagent tool exactly once with a specific brief. Let me do that.\n\nNote: the working directory is /private/tmp/r24-v9, and the file is /tmp/r24-v9/big.txt.",
+      "auditRows": 5,
+      "childRows": 3,
+      "prunedChildRows": 0,
+      "childModes": [
+        "summarise-unavailable:54321->54321",
+        "summarise-unavailable:52267->52267",
+        "below-threshold:611->611"
+      ]
+    },
+    "headTail": {
+      "exit": 0,
+      "wallMs": 15410,
+      "canaryInAnswer": true,
+      "keyCountClaimed": [
+        14,
+        14,
+        2
+      ],
+      "answerFirstChars": "Child's answer, verbatim:\n\n---\n\nRead complete. Results from /tmp/r24-v9/big.txt (1216 lines total):\n\n**Canary string (DECLARATION line, file line 609):**\n`DECLARATION CANARY-R24-V9A binds this artifact` — the canary is **CANARY-R24-V9A**\n\n**KEY line count: 14** (KEY01 through KEY14)\n\nEvidence:\n- The",
+      "stderrFirstChars": "dsh: reasoning:\nThe user wants me to use the subagent tool exactly once with a specific brief. Let me do that.\n\nNote: the working directory is /private/tmp/r24-v9, and the file is /tmp/r24-v9/big.txt.",
+      "auditRows": 8,
+      "childRows": 5,
+      "prunedChildRows": 2,
+      "childModes": [
+        "headTail:54321->14039",
+        "below-threshold:554->554",
+        "headTail:52267->14039",
+        "below-threshold:554->554",
+        "below-threshold:91->91"
+      ]
+    }
+  }
+}

@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T13:53:23.553Z",
+  "updated": "2026-11-30T15:46:36.734Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -433,6 +433,11 @@
       "id": "DEC-24-18",
       "decision": "The prune trigger is derived from the model's context window (resolveBudget): maxChars = window_tokens x 4 x charRatio (0.25), clamped to [2000, 20000]; head/tail keep the shipped 5:2 proportions; an explicit maxChars/headChars/tailChars in config still wins.",
       "rationale": "A fixed 20,000-char trigger is most of an 8,192-token window (so it barely fires before the window is full) and needlessly aggressive on a 1M-token one. Measured at the derived 8,192-char trigger on an 8,192-token window with 9,000-char results: off 2331>4639>6947, headTail 1515>3007>4499, reference 213>410>608, summarise 133>242>352 prompt tokens over three steps - the ranking and the ratios hold, and every arm still prunes."
+    },
+    {
+      "id": "DEC-24-19",
+      "decision": "Task performance is the same across arms: a spawned subagent completes the read-and-report task under off, reference and headTail. What changes is HOW it completes it - the pruned arms re-derive the cut content with cheap greps instead of carrying it - and summarise is inert whenever the main model is local, because the summariser refuses a local provider by design.",
+      "rationale": "v9: all four arms answered the canary correctly; off used two big reads, reference one pruned read plus four greps, headTail two pruned reads plus three greps. The pruned arms were not slower here (14-15 s vs 22-23 s), which is consistent with smaller prompts per step, but n=1 per arm is not a benchmark. The risk v7 demonstrated still applies: a child that answers from the pruned text alone (no re-fetch) loses middle facts - headTail kept 1 of 3 failures there."
     }
   ],
   "analysis": [
@@ -565,6 +570,12 @@
       "kind": "experiment",
       "by": "lead",
       "value": "context-arms-v8 with the window-relative budget (contextWindow 8192 -> maxChars 8192, head 4096, tail 1638; fixture 9000 chars/step; steps 3): off 2331>4639>6947 (+4616), headTail 1515>3007>4499 (+2984), reference 213>410>608 (+395), summarise 133>242>352 (+219). Compared with the hand-lowered 1500-char trigger the shape is the same, which is what 'the rule generalises' should look like."
+    },
+    {
+      "id": "E-24-13",
+      "kind": "experiment",
+      "by": "lead",
+      "value": "evidence/subagent-arms-v9.mjs - each arm as a REAL DSH subagent (router-verify profile, tensorfold/flash-next, prune.mode patched per arm, 100,140-byte fixture whose canary and 14 KEY lines sit in the middle; read tool returns 54,321 chars). Task: the parent must spawn one child that reads the file and reports the canary and the key count. All four arms exited 0 and all four answers contained CANARY-R24-V9A: off (3 child calls read,read,grep; nothing pruned; 23 s), reference (5 calls read,grep,grep,grep,grep; one row 54,321->320; 14 s), summarise (3 calls, summarise-unavailable twice because the main model resolves to a LOCAL model and the summariser refuses local by design; body untouched; 22 s), headTail (5 calls read,grep,read,grep,grep; two rows 54,321->14,039; 15 s)."
     }
   ],
   "reviews": [],
@@ -609,6 +620,18 @@
       "severity": "medium",
       "status": "open",
       "text": "The summarise arm's extra model call (one full-body request per pruned result) is not measured in v8; a fair comparison must count its tokens and latency too."
+    },
+    {
+      "id": "F-24-06",
+      "severity": "medium",
+      "status": "open",
+      "text": "The summarise arm cannot run on a local-only setup: the summariser resolves the runtime main model and refuses a local provider (DEC-24-03), so the arm measures 'summarise-unavailable' and behaves like off. Testing it needs a remote main model, or an explicit decision to allow a local summariser."
+    },
+    {
+      "id": "F-24-07",
+      "severity": "low",
+      "status": "open",
+      "text": "v9 is n=1 per arm; wall-time differences (14-15 s pruned vs 22-23 s off) need repeats before being called a speed result."
     }
   ],
   "notes": [
