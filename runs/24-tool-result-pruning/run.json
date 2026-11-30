@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T15:46:36.734Z",
+  "updated": "2026-11-30T16:06:04.617Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -438,6 +438,13 @@
       "id": "DEC-24-19",
       "decision": "Task performance is the same across arms: a spawned subagent completes the read-and-report task under off, reference and headTail. What changes is HOW it completes it - the pruned arms re-derive the cut content with cheap greps instead of carrying it - and summarise is inert whenever the main model is local, because the summariser refuses a local provider by design.",
       "rationale": "v9: all four arms answered the canary correctly; off used two big reads, reference one pruned read plus four greps, headTail two pruned reads plus three greps. The pruned arms were not slower here (14-15 s vs 22-23 s), which is consistent with smaller prompts per step, but n=1 per arm is not a benchmark. The risk v7 demonstrated still applies: a child that answers from the pruned text alone (no re-fetch) loses middle facts - headTail kept 1 of 3 failures there."
+    },
+    {
+      "id": "DEC-24-20",
+      "status": "proposed",
+      "decision": "Recommended default for the pruner: reference. Summarise stays available for setups with a REMOTE main model (it refuses local by design). headTail stays an option for prose/logs, not a default.",
+      "rationale": "Comparing the arms on the only machine that can run them (local main model): all four completed the subagent task (v9), so the discriminator is cost and failure risk. reference cut per-step growth by 91% (v8) and was the fastest arm as a subagent (14 s vs 23 s off), because a pointer plus cheap re-fetch beats carrying 54k characters. Its zero-fidelity-by-design is honest: it never looks like content that is there. headTail saves less (35%) and is the only arm that silently keeps 40% of a body while dropping the middle - v7 measured 1 of 3 failures surviving versus 3 of 3 for off and summarise+index. summarise is the best arm on fidelity per token (12/12 identifiers, 3/3 gates) but it cannot run here: the summariser refuses a local provider, so the arm degrades to off.",
+      "awaiting": "Erik"
     }
   ],
   "analysis": [
