@@ -217,6 +217,12 @@
       "kind": "tests",
       "by": "lead",
       "value": "packages/ui/src/PageFrame.test.ts guard refined (DEC-32-06); 3/3 that file, 429/429 whole suite."
+    },
+    {
+      "id": "E-32-04",
+      "kind": "sync",
+      "by": "paper-fill-32",
+      "value": "Paper p-17-0 board X7R-0: 53 value nodes written, 24 mapped and read back (0 diffs), coverage 157 nodes / 80 waived static labels, content 7 stage cards. paper-sync: paper matches run.json (24 nodes). Board set to fit-content after fill overflowed the 1500px template."
     }
   ],
   "followUps": [
@@ -242,8 +248,8 @@
   "agents": [],
   "agentsReconciled": false,
   "paperSync": {
-    "status": "pending",
-    "nodes": 0
+    "status": "synced",
+    "nodes": 24
   },
   "closeout": null
 }

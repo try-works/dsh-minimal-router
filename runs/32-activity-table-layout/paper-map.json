@@ -1,0 +1,135 @@
+{
+  "run": "32-activity-table-layout",
+  "page": "p-17-0",
+  "board": "X7R-0",
+  "nodes": [
+    {
+      "node": "XDP-0",
+      "kind": "text",
+      "from": "run"
+    },
+    {
+      "node": "XDO-0",
+      "kind": "text",
+      "from": "task"
+    },
+    {
+      "node": "XDN-0",
+      "kind": "text",
+      "from": "owner"
+    },
+    {
+      "node": "XDM-0",
+      "kind": "reviewer"
+    },
+    {
+      "node": "XDL-0",
+      "kind": "text",
+      "from": "template"
+    },
+    {
+      "node": "XDK-0",
+      "kind": "text",
+      "from": "started"
+    },
+    {
+      "node": "XDJ-0",
+      "kind": "text",
+      "from": "updatedLabel"
+    },
+    {
+      "node": "XDE-0",
+      "kind": "run"
+    },
+    {
+      "node": "XDB-0",
+      "kind": "text",
+      "from": "task"
+    },
+    {
+      "node": "XD8-0",
+      "kind": "text",
+      "from": "owner"
+    },
+    {
+      "node": "XD5-0",
+      "kind": "reviewer"
+    },
+    {
+      "node": "XD2-0",
+      "kind": "text",
+      "from": "template"
+    },
+    {
+      "node": "XCZ-0",
+      "kind": "status"
+    },
+    {
+      "node": "XCT-0",
+      "kind": "text",
+      "from": "goal"
+    },
+    {
+      "node": "XCQ-0",
+      "kind": "lines",
+      "from": "acceptance"
+    },
+    {
+      "node": "XCN-0",
+      "kind": "text",
+      "from": "nextAction"
+    },
+    {
+      "node": "XCF-0",
+      "kind": "stage",
+      "stage": "S1",
+      "label": "S1 Requirement"
+    },
+    {
+      "node": "XCE-0",
+      "kind": "stage",
+      "stage": "S2A",
+      "label": "S2 Analysis & impact"
+    },
+    {
+      "node": "XCD-0",
+      "kind": "stage",
+      "stage": "S3",
+      "label": "S3 Implementation"
+    },
+    {
+      "node": "XCC-0",
+      "kind": "stage",
+      "stage": "S4",
+      "label": "S4 Evidence & sync"
+    },
+    {
+      "node": "XCB-0",
+      "kind": "stage",
+      "stage": "S5",
+      "label": "S5 Summary & decisions"
+    },
+    {
+      "node": "XCA-0",
+      "kind": "stage",
+      "stage": "S6",
+      "label": "S6 Verification"
+    },
+    {
+      "node": "XC9-0",
+      "kind": "stage",
+      "stage": "S7",
+      "label": "S7 Review & closeout"
+    },
+    {
+      "node": "XC8-0",
+      "kind": "flag",
+      "from": "agentsReconciled",
+      "label": "R8 agent rows reconciled"
+    }
+  ],
+  "note": "RT1 only: identity strip, R1 identity/summary cards and the R1 stage checklist. The Links rows are not mirrored because run.json.links is an object none of the paper-sync renderers formats. Stage ticks follow paper-sync's rule (only a done stage gets a tick), so S7 (pending) is the only unticked stage row. Per-card review tick rows are left as the record leaves them.",
+  "waivedStages": {
+    "S2B": "the RT1 template has a single S2 card row mapped to S2A, so S2B has no node of its own; its plan is recorded in run.json (S2B-1) and summarised on S2A"
+  }
+}

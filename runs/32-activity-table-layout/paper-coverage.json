@@ -1,0 +1,956 @@
+{
+  "run": "32-activity-table-layout",
+  "board": "X7R-0",
+  "nodes": [
+    {
+      "node": "XDW-0",
+      "text": "RUN TEMPLATE · PAPER-CORE"
+    },
+    {
+      "node": "XDV-0",
+      "text": "Run overview & stage artifacts"
+    },
+    {
+      "node": "XDU-0",
+      "text": "Copy this page for every run, replace the placeholders, and write each stage as it happens. S1–S7 are the required artifacts; no stage is empty at Done."
+    },
+    {
+      "node": "XDS-0",
+      "text": "TEMPLATE"
+    },
+    {
+      "node": "XDP-0",
+      "text": "32-activity-table-layout"
+    },
+    {
+      "node": "XDO-0",
+      "text": "T-037"
+    },
+    {
+      "node": "XDN-0",
+      "text": "lead"
+    },
+    {
+      "node": "XDM-0",
+      "text": "pending — must differ from the author"
+    },
+    {
+      "node": "XDL-0",
+      "text": "p-A-0"
+    },
+    {
+      "node": "XDK-0",
+      "text": "2026-11-30"
+    },
+    {
+      "node": "XDJ-0",
+      "text": "2026-11-30"
+    },
+    {
+      "node": "XDH-0",
+      "text": "R1 · Identity & acceptance"
+    },
+    {
+      "node": "XDG-0",
+      "text": "Run scope and stage state."
+    },
+    {
+      "node": "XDF-0",
+      "text": "Run"
+    },
+    {
+      "node": "XDE-0",
+      "text": "32-activity-table-layout — Activity table layout: the railless frame never collapsed its grid"
+    },
+    {
+      "node": "XDC-0",
+      "text": "Task"
+    },
+    {
+      "node": "XDB-0",
+      "text": "T-037"
+    },
+    {
+      "node": "XD9-0",
+      "text": "Owner"
+    },
+    {
+      "node": "XD8-0",
+      "text": "lead"
+    },
+    {
+      "node": "XD6-0",
+      "text": "Reviewer"
+    },
+    {
+      "node": "XD5-0",
+      "text": "pending — must differ from the author"
+    },
+    {
+      "node": "XD3-0",
+      "text": "Template"
+    },
+    {
+      "node": "XD2-0",
+      "text": "p-A-0"
+    },
+    {
+      "node": "XD0-0",
+      "text": "Status"
+    },
+    {
+      "node": "XCZ-0",
+      "text": "In progress"
+    },
+    {
+      "node": "XCW-0",
+      "text": "R1 · Summary & next action"
+    },
+    {
+      "node": "XCV-0",
+      "text": "What the run does and the next move."
+    },
+    {
+      "node": "XCU-0",
+      "text": "Summary"
+    },
+    {
+      "node": "XCT-0",
+      "text": "Erik's Activity page rendered its request column one glyph per line and painted over the rail. Fix the layout at every width from 1440 down to 390, fix the root cause (the railless frame variant never collapsed its two-column grid), and add a layout-integrity pass to verify-ui so a table cannot ship broken again."
+    },
+    {
+      "node": "XCR-0",
+      "text": "Acceptance"
+    },
+    {
+      "node": "XCQ-0",
+      "text": "Activity renders a real six-column table at 1440, 1180, 1024 and 929 CSS px: row height stays at the 44px control size, no cell stacks one glyph per line, and nothing paints over the rail\nthe railless frame variant collapses .page-body to one column instead of reserving an empty 4/12\nverify-ui fails on horizontal overflow, on a stacked cell, or on a row taller than 48px at any of the four desktop widths, for all five tabs"
+    },
+    {
+      "node": "XCO-0",
+      "text": "Next action"
+    },
+    {
+      "node": "XCN-0",
+      "text": "S7 — independent review (run32-reviewer), then Erik's approval"
+    },
+    {
+      "node": "XCL-0",
+      "text": "Links"
+    },
+    {
+      "node": "XCK-0",
+      "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-17-0 · card XLI-0"
+    },
+    {
+      "node": "XCH-0",
+      "text": "R1 · Stage checklist"
+    },
+    {
+      "node": "XCG-0",
+      "text": "Each stage gets an artifact."
+    },
+    {
+      "node": "XCF-0",
+      "text": "✓ S1 Requirement"
+    },
+    {
+      "node": "XCE-0",
+      "text": "✓ S2 Analysis & impact"
+    },
+    {
+      "node": "XCD-0",
+      "text": "✓ S3 Implementation"
+    },
+    {
+      "node": "XCC-0",
+      "text": "✓ S4 Evidence & sync"
+    },
+    {
+      "node": "XCB-0",
+      "text": "✓ S5 Summary & decisions"
+    },
+    {
+      "node": "XCA-0",
+      "text": "✓ S6 Verification"
+    },
+    {
+      "node": "XC9-0",
+      "text": "☐ S7 Review & closeout"
+    },
+    {
+      "node": "XC8-0",
+      "text": "☐ R8 agent rows reconciled"
+    },
+    {
+      "node": "XC6-0",
+      "text": "R1 · Evidence rule"
+    },
+    {
+      "node": "XC5-0",
+      "text": "No tick without a link."
+    },
+    {
+      "node": "XC4-0",
+      "text": "☐ Link, command, test name or node ID"
+    },
+    {
+      "node": "XC3-0",
+      "text": "☐ Waiver: reason + approver"
+    },
+    {
+      "node": "XC2-0",
+      "text": "☐ No evidence = not checked"
+    },
+    {
+      "node": "XC1-0",
+      "text": "☐ Freeze at Done"
+    },
+    {
+      "node": "XBY-0",
+      "text": "S1"
+    },
+    {
+      "node": "XBX-0",
+      "text": "artifact"
+    },
+    {
+      "node": "XBV-0",
+      "text": "Requirement & acceptance"
+    },
+    {
+      "node": "XBU-0",
+      "text": "Outcome, non-goals, acceptance, links."
+    },
+    {
+      "node": "XBT-0",
+      "text": "Problem"
+    },
+    {
+      "node": "XBS-0",
+      "text": "R-32-01 Activity is a real table at every width down to 760 · R-32-02 Railless frame variant collapses the grid · R-32-03 verify-ui fails on horizontal overflow or a stacked cell"
+    },
+    {
+      "node": "XBQ-0",
+      "text": "Outcome"
+    },
+    {
+      "node": "XBP-0",
+      "text": "Activity renders a real six-column table at 1440, 1180, 1024 and 929 CSS px: row height stays at the 44px control size, no cell stacks one glyph per line, and nothing paints over the rail · the railless frame variant collapses .page-body to one column instead of reserving an empty 4/12 · verify-ui fails on horizontal overflow, on a stacked cell, or on a row taller than 48px at any of the four desktop widths, for all five tabs"
+    },
+    {
+      "node": "XBN-0",
+      "text": "Non-goals"
+    },
+    {
+      "node": "XBM-0",
+      "text": "Not shipped, per the decisions: keeping Activity inside the 8/12 split column once its six fixed cells could not fit (DEC-32-01 rationale); squeezing the request cell instead of degrading by hiding a column (DEC-32-04); a verify-ui pass that only asserts three tabs rendered (DEC-32-05). Scope cut: the gate column is hidden below 1100px and the policy column below 900 (DEC-32-04); the record panel still shows the gate for the selected row (notes)."
+    },
+    {
+      "node": "XBK-0",
+      "text": "Links"
+    },
+    {
+      "node": "XBJ-0",
+      "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-17-0 · card XLI-0"
+    },
+    {
+      "node": "XBH-0",
+      "text": "☐ Acceptance testable"
+    },
+    {
+      "node": "XBG-0",
+      "text": "☐ Reviewer named"
+    },
+    {
+      "node": "XBF-0",
+      "text": "☐ DoR complete"
+    },
+    {
+      "node": "XBD-0",
+      "text": "S2"
+    },
+    {
+      "node": "XBC-0",
+      "text": "artifact"
+    },
+    {
+      "node": "XBA-0",
+      "text": "Analysis & impact"
+    },
+    {
+      "node": "XB9-0",
+      "text": "Current state, affected surface, approach, test plan."
+    },
+    {
+      "node": "XB8-0",
+      "text": "Current state"
+    },
+    {
+      "node": "XB7-0",
+      "text": "MEASURED BEFORE: 1024 -> page-body 437px content + 218px rail; Activity row children 52+96+110+70+80+72 = 480 in a 437px column; request cell 96px (its floor) so 'request-5.deepseek-flash' wrapped per glyph; table scrollWidth 612 vs 437, painting over the rail. 1440 was only marginally fine (720 vs 715). · Why the first fix attempts failed: frameFor()/variantFor() only feed status/notice states; the ready page mounts through pageFor() and the page component hardcoded variant:'split' at EvidencePages.ts. And changing it to railless still left two columns because PageFrameCss had no railless rule - the variant was declared in Run 27 and never applied."
+    },
+    {
+      "node": "XB5-0",
+      "text": "Affected files/screens"
+    },
+    {
+      "node": "XB4-0",
+      "text": "packages/ui/src/PageFrame.ts · packages/ui/src/EvidencePages.ts · scripts/verify-ui.mjs · packages/ui/src/PageFrame.test.ts · docs/assets/runs/32-activity-layout/ (layout-report.json, activity-929.png, activity-1440.png) · docs/assets/runs/32-activity-table-layout/verify-ui/ (report.json, layout.json)"
+    },
+    {
+      "node": "XB2-0",
+      "text": "A/D rows"
+    },
+    {
+      "node": "XB1-0",
+      "text": "State machines: none — presentation only (stateMachineImpact.status none, reason \"presentation only\"). p-2-0 screen / p-3-0 A rows / p-4-0 D rows: not recorded in run.json."
+    },
+    {
+      "node": "XAZ-0",
+      "text": "Approach"
+    },
+    {
+      "node": "XAY-0",
+      "text": "S2B plan: Fix variant CSS, make Activity railless (canonical, closes F-27-01), add 1180/1100/900 breakpoints, ellipsize tabular text, add a scroll container, then assert at four widths. Railless collapses .page-body to one column (DEC-32-02); tabular text is nowrap + ellipsis with a 96px floor (DEC-32-03); 1180/1100/900 breakpoints hide the gate column below 1100 and the policy column below 900 (DEC-32-04); the PageFrame guard ignores @media condition lines (DEC-32-06)."
+    },
+    {
+      "node": "XAW-0",
+      "text": "☐ Alternatives considered"
+    },
+    {
+      "node": "XAV-0",
+      "text": "☐ Test plan set"
+    },
+    {
+      "node": "XAU-0",
+      "text": "☐ Shared tasks named"
+    },
+    {
+      "node": "XAS-0",
+      "text": "S3"
+    },
+    {
+      "node": "XAR-0",
+      "text": "artifact"
+    },
+    {
+      "node": "XAP-0",
+      "text": "Implementation"
+    },
+    {
+      "node": "XAO-0",
+      "text": "Changes, files, commands, manifest, deviations."
+    },
+    {
+      "node": "XAN-0",
+      "text": "Changes"
+    },
+    {
+      "node": "XAM-0",
+      "text": "S3: PageFrame railless collapse; ActivityPage variant railless; EvidencePages breakpoints + ellipsis + .router-table overflow-x; Models context cell dropped <=1100. Requirements: R-32-01 packages/ui/src/EvidencePages.ts: .router-request flex 1 1 160px min-width 96; .router-request-sub nowrap+ellipsis; breakpoints 1180/1100/900; Activity PageFrame railless · R-32-02 packages/ui/src/PageFrame.ts · R-32-03 scripts/verify-ui.mjs layout pass: 5 tabs x 4 widths, overflow/stacked-cell/row-height assertions, layout.json written per run"
+    },
+    {
+      "node": "XAK-0",
+      "text": "Files/artifacts"
+    },
+    {
+      "node": "XAJ-0",
+      "text": "packages/ui/src/PageFrame.ts · packages/ui/src/EvidencePages.ts · scripts/verify-ui.mjs · packages/ui/src/PageFrame.test.ts · docs/assets/runs/32-activity-layout/ (layout-report.json, activity-929.png, activity-1440.png) · docs/assets/runs/32-activity-table-layout/verify-ui/ (report.json, layout.json)"
+    },
+    {
+      "node": "XAH-0",
+      "text": "Commands"
+    },
+    {
+      "node": "XAG-0",
+      "text": "not recorded — run.json records no command lines; E-32-02 names scripts/verify-ui.mjs --run runs/32-activity-table-layout/run.json."
+    },
+    {
+      "node": "XAE-0",
+      "text": "Diff/manifest"
+    },
+    {
+      "node": "XAD-0",
+      "text": "commit db1fafb — fix(run32): Activity table layout - railless grid collapse, breakpoints, layout-integrity gate (git HEAD at fill time; run.json records no commit field, so the record cannot trace this token)"
+    },
+    {
+      "node": "XAB-0",
+      "text": "☐ No unrelated edits"
+    },
+    {
+      "node": "XAA-0",
+      "text": "☐ Errors/observability"
+    },
+    {
+      "node": "XA9-0",
+      "text": "☐ Deviations declared"
+    },
+    {
+      "node": "XA7-0",
+      "text": "S4"
+    },
+    {
+      "node": "XA6-0",
+      "text": "artifact"
+    },
+    {
+      "node": "XA4-0",
+      "text": "Evidence & sync"
+    },
+    {
+      "node": "XA3-0",
+      "text": "Tests, UI captures, sync rows, no-delta reasons."
+    },
+    {
+      "node": "XA2-0",
+      "text": "Tests/commands"
+    },
+    {
+      "node": "XA1-0",
+      "text": "scripts/verify-ui.mjs --run runs/32-activity-table-layout/run.json — DevTools up on 4774, new instance 52285, host build id === served client build id (a04715cf...), layout integrity 20 probes at 1440/1024/929/390 across five tabs, PASS. Reports: docs/assets/runs/32-activity-table-layout/verify-ui/report.json and layout.json. Suite 429/429, tsc 0/0 both configs. · packages/ui/src/PageFrame.test.ts guard refined (DEC-32-06); 3/3 that file, 429/429 whole suite."
+    },
+    {
+      "node": "X9Z-0",
+      "text": "UI U-IDs"
+    },
+    {
+      "node": "X9Y-0",
+      "text": "not recorded — run.json declares no U-NN-nn IDs; the UI change is the Activity table layout under R-32-01 and R-32-02."
+    },
+    {
+      "node": "X9W-0",
+      "text": "Sync rows"
+    },
+    {
+      "node": "X9V-0",
+      "text": "not recorded — no SYNC-NN-nn rows in run.json; stateMachineImpact is none (presentation only)."
+    },
+    {
+      "node": "X9T-0",
+      "text": "Captures"
+    },
+    {
+      "node": "X9S-0",
+      "text": "docs/assets/runs/32-activity-layout/: activity-929.png (the width Erik reported), activity-1440.png, activity-1180.png, activity-1024.png, activity-390.png and layout-report.json (25 probes: 5 tabs x 5 widths)."
+    },
+    {
+      "node": "X9Q-0",
+      "text": "☐ Every U-ID has a state/viewport"
+    },
+    {
+      "node": "X9P-0",
+      "text": "☐ A/D rows linked"
+    },
+    {
+      "node": "X9O-0",
+      "text": "☐ Zero linked at Done"
+    },
+    {
+      "node": "X9M-0",
+      "text": "S5"
+    },
+    {
+      "node": "X9L-0",
+      "text": "artifact"
+    },
+    {
+      "node": "X9J-0",
+      "text": "Summary & decisions"
+    },
+    {
+      "node": "X9I-0",
+      "text": "What changed, decisions, deviations, follow-ups."
+    },
+    {
+      "node": "X9H-0",
+      "text": "Summary"
+    },
+    {
+      "node": "X9G-0",
+      "text": "Activity is a real six-column table again: Activity renders railless (DEC-32-01), the frame variant collapses .page-body to one column (DEC-32-02), tabular text never wraps and the request cell keeps a 96px floor (DEC-32-03), and 1180/1100/900 breakpoints drop the gate column below 1100 and the policy column below 900 (DEC-32-04). verify-ui gained the layout-integrity pass (DEC-32-05) and the PageFrame guard ignores @media condition lines (DEC-32-06). E-32-02: new instance 52285, build ids equal, layout integrity 20 probes PASS, suite 429/429, tsc 0/0 both configs. Open: S7 independent review, then Erik's approval (nextAction); F-32-01 stays open for Models."
+    },
+    {
+      "node": "X9E-0",
+      "text": "Decisions"
+    },
+    {
+      "node": "X9D-0",
+      "text": "DEC-32-01: Activity renders railless (full width). Rationale: Canonical design is a full-width table and F-27-01 was open; inside the 8/12 column the six fixed cells could not fit once the DSH sidebar was accounted for. · DEC-32-02: The railless frame variant collapses .page-body to one column. Rationale: Run 27 declared the variant and never applied it, so every railless tab reserved an empty third of the page. This is the root cause, not a symptom. · DEC-32-03: Tabular text never wraps: .router-request-sub is nowrap + ellipsis and .router-request has a 96px floor. Rationale: A flex child with min-width 0 collapses to zero and wraps its text one glyph per line; that is the exact failure Erik saw. · DEC-32-04: Intermediate breakpoints at 1180/1100/900 reduce fixed cell widths and drop the gate column below 1100 and the policy column below 900. Rationale: The table must degrade by hiding a column rather than by squeezing the request cell; the gate column is the least essential at those widths. · DEC-32-05: verify-ui gains a layout-integrity pass: five tabs at 1440/1024/929/390, failing on horizontal overflow, a stacked cell or a row taller than 48px. Rationale: The old pass asserted that three tabs rendered and nothing else, which is why a broken table shipped and I called it verified. · DEC-32-06: The PageFrame guard ignores @media condition lines: a breakpoint that adapts to the frame is not content owning the page width, while every declaration line is still checked. Rationale: @media (max-width: 1180px) tripped the Run 27 ownership guard as if it were a page width. Refining the guard keeps the rule (frame owns the width) without forcing a false 1179px breakpoint."
+    },
+    {
+      "node": "X9B-0",
+      "text": "Deviations"
+    },
+    {
+      "node": "X9A-0",
+      "text": "The Activity gate column is hidden below 1100px (DEC-32-04); the record panel still shows the gate for the selected row. That scope cut (S5-1, notes) is the only deviation run.json records."
+    },
+    {
+      "node": "X98-0",
+      "text": "Follow-ups"
+    },
+    {
+      "node": "X97-0",
+      "text": "F-32-01 (low, open) Models still overflows at 1180/1024 (context cell dropped, table scrolls rather than stacking); needs the same column-budget review as Activity. · F-27-01 closed by DEC-32-01 (Activity renders railless)."
+    },
+    {
+      "node": "X95-0",
+      "text": "☐ Lessons captured"
+    },
+    {
+      "node": "X94-0",
+      "text": "☐ Memory candidate linked"
+    },
+    {
+      "node": "X92-0",
+      "text": "S6"
+    },
+    {
+      "node": "X91-0",
+      "text": "artifact"
+    },
+    {
+      "node": "X8Z-0",
+      "text": "Verification"
+    },
+    {
+      "node": "X8Y-0",
+      "text": "Build, tests, Story/Scene, manual, accessibility."
+    },
+    {
+      "node": "X8X-0",
+      "text": "Typecheck/build"
+    },
+    {
+      "node": "X8W-0",
+      "text": "tsc 0/0 both configs; host build id === served client build id (a04715cf...) — E-32-02."
+    },
+    {
+      "node": "X8U-0",
+      "text": "Automated tests"
+    },
+    {
+      "node": "X8T-0",
+      "text": "Suite 429/429 (E-32-02) · packages/ui/src/PageFrame.test.ts guard 3/3 and 429/429 whole suite (E-32-03, DEC-32-06)."
+    },
+    {
+      "node": "X8R-0",
+      "text": "Story/Scene/domain Story"
+    },
+    {
+      "node": "X8Q-0",
+      "text": "not recorded — run.json records no Story/Scene tests for this layout fix; the layout guard is packages/ui/src/PageFrame.test.ts."
+    },
+    {
+      "node": "X8O-0",
+      "text": "Manual/smoke"
+    },
+    {
+      "node": "X8N-0",
+      "text": "verify-ui on a new instance (port 52285) with DevTools on 4774: build ids equal, layout integrity 20 probes at 1440/1024/929/390 across five tabs, PASS (E-32-02; docs/assets/runs/32-activity-table-layout/verify-ui/). AFTER: 1440 / 1180 / 1024 / 929 give overflow 0, row height 45px, request column 472 / 320 / 284 / 413 px. 390 keeps the mobile wrap (61px rows, model/policy/decision hidden by the existing 760 breakpoint)."
+    },
+    {
+      "node": "X8L-0",
+      "text": "☐ Exit codes recorded"
+    },
+    {
+      "node": "X8K-0",
+      "text": "☐ 1440×900 + 390×844"
+    },
+    {
+      "node": "X8J-0",
+      "text": "☐ Empty/loading/error checked"
+    },
+    {
+      "node": "X8H-0",
+      "text": "S7"
+    },
+    {
+      "node": "X8G-0",
+      "text": "artifact"
+    },
+    {
+      "node": "X8E-0",
+      "text": "Review & closeout"
+    },
+    {
+      "node": "X8D-0",
+      "text": "Independent verdict, audit, repair, freeze."
+    },
+    {
+      "node": "X8C-0",
+      "text": "Reviewer/tier"
+    },
+    {
+      "node": "X8B-0",
+      "text": "pending — S7 independent review by run32-reviewer, then Erik's approval (nextAction); run.json reviews [] and reviewRegister [] are empty."
+    },
+    {
+      "node": "X89-0",
+      "text": "Verdict"
+    },
+    {
+      "node": "X88-0",
+      "text": "not recorded — no verdict in run.json (reviews [])."
+    },
+    {
+      "node": "X86-0",
+      "text": "Brief/reply"
+    },
+    {
+      "node": "X85-0",
+      "text": "not recorded — no review brief or reply in run.json (reviews [])."
+    },
+    {
+      "node": "X83-0",
+      "text": "Repair rounds"
+    },
+    {
+      "node": "X82-0",
+      "text": "not recorded — stageAudits [] and reviews [] in run.json."
+    },
+    {
+      "node": "X80-0",
+      "text": "☐ Five-part audit"
+    },
+    {
+      "node": "X7Z-0",
+      "text": "☐ Waivers recorded"
+    },
+    {
+      "node": "X7Y-0",
+      "text": "☐ Closeout receipt + freeze"
+    },
+    {
+      "node": "X7V-0",
+      "text": "Copy the page, fill every placeholder, update at each stage/review/repair; freeze at Done. Empty sections are findings."
+    },
+    {
+      "node": "X7U-0",
+      "text": "RT1 / run template"
+    }
+  ],
+  "waived": [
+    {
+      "node": "XDW-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XDV-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XDU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XDS-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XDH-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XDG-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XDF-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XDC-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XD9-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XD6-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XD3-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XD0-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XCW-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XCV-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XCU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XCR-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XCO-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XCL-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XCH-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XCG-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XC6-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XC5-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XBY-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XBX-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XBV-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XBU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XBT-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XBQ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XBN-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XBK-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XBD-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XBC-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XBA-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XB9-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XB8-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XB5-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XB2-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XAZ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XAS-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XAR-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XAP-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XAO-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XAN-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XAK-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XAH-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XAE-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XA7-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XA6-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XA4-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XA3-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "XA2-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X9Z-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X9W-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X9T-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X9M-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X9L-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X9J-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X9I-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X9H-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X9E-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X9B-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X98-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X92-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X91-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X8Z-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X8Y-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X8X-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X8U-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X8R-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X8O-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X8H-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X8G-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X8E-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X8D-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X8C-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X89-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X86-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X83-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X7V-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "X7U-0",
+      "reason": "static field label on the run template, never carries a value"
+    }
+  ]
+}
