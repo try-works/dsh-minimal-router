@@ -20,6 +20,7 @@
 import { spawn } from "node:child_process"
 import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
+import { evaluateProbes } from "./layout-rules.mjs"
 
 const argOf = (name) => {
   const index = process.argv.indexOf(name)
@@ -155,7 +156,7 @@ const PROBE =
   "cells:cells,skippedCustom:skipped.slice(0,20),skippedCount:skipped.length});" +
   "}"
 
-const WIDTHS = [1440, 1361, 1360, 1280, 1181, 1180, 1101, 1100, 1024, 929, 390]
+const WIDTHS = [1440, 1361, 1360, 1280, 1181, 1180, 1101, 1100, 1024, 1000, 929, 901, 900, 761, 760, 390]
 const probes = []
 for (const width of WIDTHS) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 1100, deviceScaleFactor: 1, mobile: width < 600 })
@@ -173,17 +174,7 @@ for (const width of WIDTHS) {
   }
 }
 
-const failures = []
-for (const probe of probes) {
-  const at = probe.width + "px " + probe.tab
-  if (probe.activeTab !== probe.tab.toLowerCase()) failures.push(at + ": the clicked tab is not the single visible wrapper (measured " + JSON.stringify(probe.activeTab) + ", visible: " + JSON.stringify(probe.visibleTabs) + ")")
-  if (Array.isArray(probe.visibleTabs) && probe.visibleTabs.length !== 1) failures.push(at + ": " + probe.visibleTabs.length + " tab wrappers visible (" + probe.visibleTabs.join(", ") + ")")
-  if (probe.hasRoot !== true) failures.push(at + ": no " + probe.expectedRoot + " in the active wrapper" + (probe.stateText === null || probe.stateText === undefined ? "" : " (state: " + probe.stateText + ")"))
-  if (probe.overflowCount > 0) failures.push(at + ": " + probe.overflowCount + " element(s) overflow (" + probe.overflowing.join(", ") + ")")
-  if (probe.width >= 1024 && typeof probe.tableScroll === "number" && probe.tableScroll > 2) failures.push(at + ": table needs " + probe.tableScroll + "px of horizontal scroll (>2px)")
-  if (probe.width >= 760 && probe.maxRow > 48) failures.push(at + ": a row is " + probe.maxRow + "px tall")
-  if (probe.tab === "Activity" && probe.width >= 760 && typeof probe.requestWidth === "number" && probe.requestWidth < 140) failures.push(at + ": request column only " + probe.requestWidth + "px")
-}
+const failures = evaluateProbes(probes)
 
 const servedBuildId = await ev("(()=>{const m=document.querySelector('[data-router-build-mismatch]');const srcs=[...document.scripts].map((n)=>n.src).filter(Boolean);return {banner:m?m.textContent.trim():null,scripts:srcs.slice(0,6),client:srcs.find((x)=>x.includes('client'))||srcs[0]||null}})()")
 writeFileSync(join(outDir, "layout.json"), JSON.stringify({ run: run.run, instance: { port, cdpPort, dataDir }, servedBuildId, probes, failures, at: new Date().toISOString() }, null, 2) + "\n")

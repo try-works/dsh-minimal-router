@@ -408,7 +408,7 @@
     },
     {
       "node": "XA1-0",
-      "text": "E-32-02 + E-32-03: layout PASS 55 probes at 1440/1361/1360/1280/1181/1180/1101/1100/1024/929/390 inside the clicked tab's single visible wrapper; suite 433/433; tsc 0/0; build id 2a8810c8; PageFrame.test.ts 4/4; captures at 1440/1280/929"
+      "text": "E-32-02 + E-32-03: layout PASS 80 probes inside the clicked tab's single visible wrapper; red path unit-tested 8/8 (pre-fix Activity, 3px squeeze, 760-vs-761); suite 433/433; tsc 0/0; build id 2a8810c8; PageFrame.test.ts 4/4"
     },
     {
       "node": "X9Z-0",
@@ -476,7 +476,7 @@
     },
     {
       "node": "X9D-0",
-      "text": "13 decisions: DEC-32-01 Activity railless · 02 railless grid collapse · 03 tabular text never wraps · 04 intermediate breakpoints · 05 the gate is a real gate · 06 guard ignores @media · 07 single visible wrapper + own root · 08 Models budget · 09 seven/six columns wording · 10 standalone wrapper-scoped harness · 11 Models budget restated · 12 1280 probed, role at 1360 · 13 both sides of every breakpoint, one 2px tolerance"
+      "text": "15 decisions: DEC-32-01 Activity railless · 02 railless grid collapse · 03 tabular text never wraps · 04 intermediate breakpoints · 05 the gate is a real gate · 06 guard ignores @media · 07 single visible wrapper + own root · 08 Models budget · 09 seven/six columns wording · 10 standalone harness · 11 Models budget restated · 12 1280 probed · 13 16 widths, one 2px tolerance · 14 rules module + red-path tests · 15 report.json layout key"
     },
     {
       "node": "X9B-0",
@@ -548,7 +548,7 @@
     },
     {
       "node": "X8N-0",
-      "text": "verify-ui end to end: layout check PASS (55 probes, both sides of every breakpoint); Models tableScroll 0 incl 1280 and 1101; Activity rows 45px, request 472/320/284/413"
+      "text": "verify-ui end to end: layout check PASS — 80 probes at 16 widths sampling both sides of every breakpoint (1360/1180/1100/900/760); report.json records layout.status pass; Models tableScroll 0, Activity rows 45px, request 472/320/284/413"
     },
     {
       "node": "X8L-0",

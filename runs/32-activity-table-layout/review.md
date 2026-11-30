@@ -581,4 +581,113 @@ All other widths/tabs at 1361 pass; 1101 fails only Models. The committed 30-pro
 
 The round-3 blockers are substantively fixed: 1280 is probed and fits, the visible-wrapper identity is enforced, skips are recorded, ellipsis requires a clip, the Paper nodes are current, and 433/433 and tsc 0/0 reproduce. The remaining blocker is a real boundary: the 1100/1101 Models step produces 3px of overflow and the harness fails at 1101, while the 30-probe sample never looks there; the 2px element and 4px table tolerances also disagree. Fix R4-B1/B2 (add 1101/1361 or move the breakpoint, align the tolerance, refresh S6/R-32-03/DEC-32-05/S5/S3), run verify-ui end-to-end, then re-request review. This is not Erik approval.
 
+---
+
+## Round 5
+
+**Reviewed:** 2026-11-30 (Asia/Shanghai)
+**Target:** `b00ecfb`
+**Verdict:** revise
+
+The 1101 boundary is fixed (state now drops at 1180, so 1101 fits), the 2px policy is consistent, verify-ui ran end to end, the 1280 captures exist, F-32-03 is specific, and the Paper nodes are current. The sample's "both sides of every breakpoint" claim is still false: it samples 1360, 1180 and 1100 but not 900 or 760, and at exactly 760 the harness false-fails a legitimate mobile layout. A few run.json fields still say 4px/30 probes.
+
+### Round 5 commands and output
+
+```
+$ node --experimental-strip-types --test packages/ui/src/PageFrame.test.ts
+ℹ tests 4 / pass 4 / fail 0
+
+$ node --experimental-strip-types --test $(find packages scripts -type f -name "*.test.*")
+ℹ tests 433 / pass 433 / fail 0
+
+$ node_modules/.bin/tsc -p tsconfig.json && node_modules/.bin/tsc -p tsconfig.test.json
+TSC_EXIT=0
+
+$ node scripts/run-state.mjs runs/32-activity-table-layout/run.json
+... S7 pending 0/0
+valid
+
+$ node scripts/paper-sync.mjs check runs/32-activity-table-layout/run.json
+paper matches run.json (24 nodes)
+```
+
+Intermediate-width check (a copy of `layout-check.mjs` in /tmp with `WIDTHS = [1200, 1110, 1190, 1150, 1000, 950, 901, 900, 761, 760]`, current checkout/profile):
+
+```
+$ node /tmp/layout-check-mid.mjs --run /tmp/r5-mid/run.json
+layout FAIL — 760px Models: a row is 61px tall
+layout FAIL — 760px Activity: a row is 61px tall
+layout FAIL — 760px Activity: request column only 0px
+EXIT=1
+
+1200 Models tbl=0 over=0 ; Activity tbl=0 row=45 req=232
+1110 Models tbl=0 over=0 ; Activity tbl=0 row=45 req=250
+1190 Models tbl=0 over=0 ; Activity tbl=0 row=45 req=222
+1150 Models tbl=0 over=0 ; Activity tbl=0 row=45 req=290
+1000 Models tbl=0 over=0 ; Activity tbl=0 row=45 req=484
+ 950 Models tbl=0 over=0 ; Activity tbl=0 row=45 req=434
+ 901 Models tbl=0 over=0 ; Activity tbl=0 row=45 req=385
+ 900 Models tbl=0 over=0 ; Activity tbl=0 row=45 req=454
+ 761 Models tbl=0 over=0 ; Activity tbl=0 row=45 req=371
+ 760 Models tbl=0 over=0 row=61 ; Activity tbl=0 row=61 req=0
+```
+
+The committed 55-probe run passes at its 11 widths, and 1101/1361 are 0 (state drops at 1180). The only failure in the wider sweep is the harness's own treatment of the 760 breakpoint.
+
+### The four checks
+
+**1. Are 55 probes enough, or does the sample still need intermediate widths (e.g. 1200, 1110)?**
+
+**The both-sides strategy is right and 1200/1110 are fine, but the sample does not cover "every breakpoint" and 760 is wrong.**
+
+- 1200, 1110, 1190, 1150, 1000, 950, 901, 900 and 761 all pass with overflow 0 and tableScroll 0. Within an interval the hidden-column set is constant and the split main grows with the viewport, so the tightest point is the lower boundary; sampling both sides of each step is sufficient, and no intermediate width between 1101 and 1360 or 929 and 1100 is needed.
+- The CSS breakpoints are 1360, 1180, 1100, 900 and 760. The 55-width list samples 1361/1360, 1181/1180 and 1101/1100, but **not 901/900 and not 761/760**. S6-1 and DEC-32-13's "BOTH sides of every breakpoint" is therefore false as written; DEC-32-13 itself lists only three pairs.
+- The 760 case is not just unsampled, it is a harness bug: the CSS mobile layout applies at `max-width: 760` (61px rows, request hidden), but the assertions use `probe.width >= 760` for `maxRow > 48` and the Activity request check, so exactly 760 fails a legitimate mobile layout. The fix is `> 760` (or `>= 761`) for those two checks, plus 761/760 in the sample and 901/900 for the 900 breakpoint. The 900/901 pair itself passes; no layout change is needed there.
+- So: 55 probes are enough for the three boundaries they sample, but not for the claim "every breakpoint"; add 901/900 and 761/760 (and fix the 760 threshold) or narrow the claim.
+
+**2. Is the 2px tolerance defensible as the single policy?**
+
+**Yes, as a single policy — it is strict but coherent, and the 1101 fix shows the budget has margin.**
+
+- The element filter (`scrollWidth > clientWidth + 2`) and the table rule (`tableScroll > 2` at >=1024) now agree; the previous 2px-vs-4px contradiction is gone. At 2px pass, at 3px fail is a consistent line, and the committed 1101/1361/1280/1180/1100 probes are all 0 rather than sitting on the edge.
+- It is strict: a 2.1px fractional difference would fail, and that depends on devicePixelRatio and font rendering. The harness runs at deviceScaleFactor 1; if it is ever run at 2x or with different fonts, expect some 1–2px churn. Document that the 2px allowance is for integer rounding at DPR 1, or run the harness at DPR 2 as a second pass. This is a calibration note, not a reason to widen the policy.
+- The 760 failure is **not** the tolerance; it is the `>=760` mobile-threshold bug. Fixing that is independent of the 2px choice.
+
+**3. Does the live verify-ui line constitute the evidence I asked for, or do I want a deliberate layout failure recorded?**
+
+**The line proves the green path ran; it is not persisted, and the red path is still unproven. I want both a persisted layout result and a deliberate failure.**
+
+- The live output "layout check: layout PASS — 55 probes …" is not in `report.json`: the report has no `layout` key, no probe count, and no layout path; its `failures` is `[]`. R-32-03's tests field says "verify-ui report.json records the layout check result" — that is false. Add `layout: {status, probes, reportPath}` (or the harness's final line) to the report, so the pass is auditable without the terminal scrollback.
+- A green integration does not prove a layout failure reaches the same report and exit code. One deliberate failure run (temporarily point the harness at a known-failing width, or a unit test that stubs a non-zero exit) should be recorded; the code path is simple, but the run's acceptance is about failing, not only passing. I would require this before Done; it is an evidence gap, not a layout defect.
+
+**4. Is F-32-03 now specific enough for Erik?**
+
+**Yes.**
+
+- F-32-03 names all four drops with widths: role `<=1360`, state `<=1180`, context `<=1100`, extra numerics `<=1100`, all numerics `<=900`; it says the values remain in the selected-model detail pane, cites captures at 1440/1280/929 (the 1280 capture is now committed), and gives Erik the two options ("approve the cut or ask for a compact-row design"). DEC-32-08/11 supply the fit rationale ("each step must fit the next width down"). That is enough to accept or reject.
+- The only thing I would add is a one-line "why these widths": the split content column is ~606px at 1280, ~487px at 1180, ~446px at 1101, so each step has to fit the next width down. The decision rationale already implies it; F-32-03 does not need more.
+
+### Round 5 blocking findings
+
+**R5-B1 — The 55-probe sample is not "both sides of every breakpoint": 900 and 760 are missing, and 760 false-fails the harness.** My sweep at 1200/1110/1190/1150/1000/950/901/900/761 passes with overflow 0 and tableScroll 0; at 760 Models and Activity rows are 61px and Activity request is 0 because the mobile layout applies, but the harness's `>=760` row/request conditions treat 760 as desktop and fail. Add 901/900 and 761/760, change the row/request conditions to `> 760` (or `>= 761`), and rerun; 55 probes are not enough while the claim says every breakpoint.
+
+**R5-B2 — Stale/incorrect run.json fields remain.** R-32-03 acceptance still says "table scroll > 4px at >=1024 fails" (the harness and top-level acceptance are 2px); R-32-03 also says "five tabs at 1440/1280/1180/1024/929/390" while the implementation is 11 widths; R-32-01 tests still cite the 25-probe `docs/assets/…/layout-report.json`; S4-1 still says "30-probe layout report (1440/1280/1180/1024/929/390)"; R-32-03 tests claims report.json records the layout check result (it does not); S6-1 and DEC-32-13 say "both sides of every breakpoint" (only three pairs are listed/sampled); Paper X8N-0 repeats "both sides of every breakpoint". Update these with the actual 11-width sample (or 15 after the fix), the 2px rule, and the persisted layout result.
+
+**R5-B3 — The verify-ui integration has only green-path evidence.** The live line is terminal-only; report.json has no layout record; no deliberate layout failure was run through verify-ui. Add a `layout` record to report.json and one recorded red-path run (or a unit test of the non-zero-exit propagation). This is evidence, not layout code, but the run's acceptance is about the gate failing.
+
+### Non-blocking / still open
+
+- `skippedCustom` now records a `skippedCount` (Overview 32, first 20 listed) and `servedBuildId` now records the real script URLs; both are improvements. The skipped list still does not justify each element (reason/box), and `servedBuildId` is a script list, not a build id; the verify-ui handshake remains the build-id evidence.
+- The 2px policy is strict; document DPR 1 / integer rounding, or add a DPR 2 pass.
+- F-32-03 is specific; add the "why these widths" line only if it helps Erik.
+- Round 1's N1 (root-cause narrative overstates the railless blast radius), N2 (the "MEASURED BEFORE" 480/96 values are post-breakpoint) and N4 (F-27-01 closure only in prose) remain; the `analysis` block is unchanged.
+- The old docs/assets verify-ui report was replaced in b00ecfb; the current report is the live one, but it has no layout record (R5-B3).
+
+### Round 5 verdict
+
+**Verdict: revise**
+
+The round-4 blocker (1101) is fixed, the 2px policy is coherent, F-32-03 is specific, the 1280 captures exist, and Paper is synced. The remaining blockers are boundary completeness and record accuracy: the sample omits 900/760 while claiming every breakpoint, and at exactly 760 the harness fails a legitimate mobile layout; R-32-03 still says 4px/six widths, R-32-01/S4 still cite 25/30 probes, and the verify-ui report does not persist the layout result or a red-path run. Fix R5-B1/B2/B3, add 901/900 and 761/760 with a `> 760` threshold, record the layout result and one deliberate failure, then re-request review. This is not Erik approval.
+
+
 

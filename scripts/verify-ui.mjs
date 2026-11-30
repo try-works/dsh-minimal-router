@@ -317,9 +317,11 @@ writeFileSync(join(outDir, "build-identity.json"), JSON.stringify({
 // 6c-ter. LAYOUT INTEGRITY (Run 32, R-32-03) runs BEFORE the report is written, so a
 // layout failure is part of the same report and the same exit code. It owns its own
 // fresh instance; delegating keeps the active-tab-scoped probe with its assertions.
-const layoutCheck = spawnSync(process.execPath, ["scripts/layout-check.mjs", "--run", runPath], { encoding: "utf8", timeout: 300000 })
+const layoutCheck = spawnSync(process.execPath, ["scripts/layout-check.mjs", "--run", runPath], { encoding: "utf8", timeout: 420000 })
+const layoutLine = String(layoutCheck.status === 0 ? layoutCheck.stdout : (layoutCheck.stderr || layoutCheck.stdout)).trim().split("\n").filter(Boolean).pop() ?? ""
+const layout = { status: layoutCheck.status === 0 ? "pass" : "fail", exitCode: layoutCheck.status, line: layoutLine, report: join("runs", runSlug || "", "evidence", "layout", "layout.json") }
 if (layoutCheck.status === 0) {
-  log("layout check: " + String(layoutCheck.stdout).trim().split("\n").pop())
+  log("layout check: " + layoutLine)
 } else {
   failures.push("layout check failed: " + String(layoutCheck.stderr || layoutCheck.stdout).trim().split("\n").slice(-3).join(" | "))
 }
@@ -327,7 +329,7 @@ if (layoutCheck.status === 0) {
 // 6d. write the NORMAL report (with the handshake block) before the forced pass,
 // so a forced run can never overwrite the host/client equality evidence.
 writeFileSync(join(outDir, "report.json"), JSON.stringify({
-  run: runSlug, mobile, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null, sessionCount: entryCount, sessionId }, ledgerRows: rows.length, results, forced, buildChecks,
+  run: runSlug, mobile, instance: { port, cdpPort, dataDir }, devtools: { flag: devtoolsFlag, sessions: sessions ?? null, sessionCount: entryCount, sessionId }, ledgerRows: rows.length, results, forced, buildChecks, layout,
   handshake: { committedBuildId, hostBuildId: handshake?.hostBuildId ?? null, clientBuildId: handshake?.clientBuildId ?? null, result: handshakeChecks.length === 0 ? "match" : "fail", problems: handshakeChecks },
   consoleErrors, failures, at: new Date().toISOString()
 }, null, 2) + "\n")
