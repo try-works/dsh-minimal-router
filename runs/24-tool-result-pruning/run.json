@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T16:18:58.615Z",
+  "updated": "2026-11-30T16:20:12.890Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -455,6 +455,18 @@
       "id": "DEC-24-22",
       "decision": "The v10 brief told the child to run 'node --test tests/', which this Node build rejects (it resolves the directory as a module), so the child's own test report was unreliable; the runner judged with the explicit tests/encode.test.mjs instead. Future briefs must name the test file, not the directory.",
       "rationale": "First judge pass recorded 0 pass / 1 fail for every arm: MODULE_NOT_FOUND on the directory. The solutions themselves were fine - 8/8 once the judge used the file path. A benchmark whose harness is wrong reads exactly like a benchmark whose subject fails."
+    },
+    {
+      "id": "DEC-24-23",
+      "status": "proposed",
+      "decision": "Erik is right that a LOCAL summariser can work - but only when the body is already in the model's prompt cache. The remote-only rule stays correct for the current eager point (tools/post-execute, where the body has never been seen, so summarising it locally pays a cold prefill of the whole body). It should be relaxed for a LAZY path that summarises after the body has been prefilled, where the same local model answers in ~1 s with 99% of the prompt cached.",
+      "rationale": "Measured: cold 3,736 ms / 0 cached vs warm 1,043 ms / 6,971 of 7,009 cached on the same body. The gap grows with body size because prefill scales with tokens and decode does not, so at 54k chars (about 13k tokens) cold is ~7 s and warm stays ~1 s."
+    },
+    {
+      "id": "DEC-24-24",
+      "status": "proposed",
+      "decision": "If the lazy local summariser is implemented, it should become the default arm (95% less context growth AND full fidelity, 12/12 identifiers and 3/3 gates in v6/v7) with reference as the fallback for one-shot results that cannot be re-read. headTail stays a prose-only option.",
+      "rationale": "The reason summarise looked unusable was the eager call site, not the model. Warm local summarising costs ~1 s per pruned result, which is cheaper than the ~17 extra tool calls the reference arm spent re-fetching in v10."
     }
   ],
   "analysis": [
@@ -498,7 +510,8 @@
     "LEAD DECISION 2026-11-30: implementation starts as a bundled lib module with the measured mode order (DEC-24-07..09). The pruner must be subagent-only, fail-open (any error returns the original result), and must not touch results already under the first threshold.",
     "IMPLEMENTATION 2026-11-30 (commit 9ec8763): the harness pruner is a cordis Service (@deepseek-ai/dsh-compaction-tool-result-pruner/src/index.ts:44, injects tokenMeter, invoked by dsh-compaction-basic), not a hook. The seam our bundled plugin uses is the tools/post-execute waterfall (dsh-tools/src/events.ts:41), which runs before tool/result commits and can return an accept decision with replaced content; subagent identity is exec.agent.session.header.origin === 'subagent'.",
     "RETENTION CAVEAT (accepted for now, F-24-01): replacing content at tools/post-execute happens BEFORE tool/result commits, so the full original is not in the session log - reference mode points at session id + call id, not at a retrievable copy. Making acceptance #5 literal needs a spill file.",
-    "Shipped defaults: mode off (DEC-24-04) with audit rows written even when off so the instrument is live; summariser pinned to the runtime main model, null -> summarise-unavailable; audit per DEC-24-09. Tests 12 module + 2 wiring, red first."
+    "Shipped defaults: mode off (DEC-24-04) with audit rows written even when off so the instrument is live; summariser pinned to the runtime main model, null -> summarise-unavailable; audit per DEC-24-09. Tests 12 module + 2 wiring, red first.",
+    "Architecture consequence: tools/post-execute runs BEFORE the result is appended, so a summariser there can never see a warm body. The warm path needs the summary to happen later (after the body is in the conversation), which means replacing a committed tool/result - the mechanism the harness's own pruner uses via surfaceOp replace. This is the same lazy/adjustable point the spawn-time run needs."
   ],
   "evidence": [
     {
@@ -599,6 +612,12 @@
       "kind": "experiment",
       "by": "lead",
       "value": "evidence/subagent-arms-v10.mjs - each arm as a REAL DSH subagent asked to WRITE CODE: an 88,195-byte big.ts with the encodeRanges spec buried in the middle, a tests/encode.test.mjs with 8 cases, and a brief to read big.ts, implement solution.mjs and run the tests. Judged by the runner re-running the tests, not by the child's report. All four arms: 8/8 pass, 0 fail. Costs: off 132 s / 17 child calls / solution 1,601 ch; reference 105 s / 34 calls / 1,462 ch (its 54,321-char read became a 320-char pointer, so it re-read and grepped); summarise 87 s / 21 calls / 1,269 ch (no pruning: summariser unavailable locally); headTail 91 s / 27 calls / 1,101 ch (54,321->14,039 plus a grep to recover the middle)."
+    },
+    {
+      "id": "E-24-15",
+      "kind": "experiment",
+      "by": "lead",
+      "value": "Local summariser cost vs prefill state (flash-next, 6,976-token body): A cold body in the prompt 3,736 ms, 0 cached; B the SAME prefix followed by 'summarise the log above' 1,043 ms with 6,971 of 7,009 prompt tokens cached, and it returned the right error identifier; C a different body, cold again, 3,606 ms. A local summary of an already-prefilled body costs ~1 s instead of ~3.7 s."
     }
   ],
   "reviews": [],
