@@ -213,16 +213,20 @@ export const EvidenceContentCss = `
   .router-activity-outcome { width: 80px; }
   .router-activity-decision { width: 72px; }
 }
+/* Models: five fixed cells (530px) plus a 120px model floor need 650px inside a
+   column that is ~538px at 1180. Drop state and role first, then context, then
+   the extra numeric cells, so the table never needs a horizontal scrollbar. */
+@media (max-width: 1240px) {
+  .router-state-cell { display: none; }
+  .router-role-cell { display: none; }
+  .router-model-cell { min-width: 120px; }
+}
 @media (max-width: 1100px) {
   .router-activity-gate { display: none; }
   .router-activity-model { width: 110px; }
-  /* Models has the same problem as Activity: five fixed cells plus a flexible
-     name column do not fit the split column at intermediate widths. Drop the
-     least essential cell before the table needs to scroll, and let the role
-     column shrink; the model name ellipsises instead of wrapping per glyph. */
   .router-context-cell { display: none; }
-  .router-role-cell { display: none; }
-  .router-model-cell { min-width: 120px; }
+  .router-th.router-num-cell ~ .router-th.router-num-cell,
+  .router-row .router-num-cell ~ .router-num-cell { display: none; }
 }
 @media (max-width: 900px) {
   .router-activity-policy { display: none; }

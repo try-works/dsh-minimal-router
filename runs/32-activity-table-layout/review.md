@@ -252,3 +252,119 @@ Models is a pre-existing, low-severity, explicitly recorded follow-up and outsid
 **Verdict: revise**
 
 The code fix is directionally correct and matches the canonical full-width Activity design, and the regression captures are credible. What is not ready is the run's verification contract: the new gate's Models probes are vacuous while the run's own raw evidence shows Models still overflowing, R-32-02 has no test, the stated acceptance (all five tabs, 1180, stacked cells) is broader than the gate, and the cited verify-ui evidence is untracked. Correct B1-B4 and the N1-N4 record items, commit the evidence, and re-request review. This is not Erik approval; the approval gate remains with Erik.
+
+---
+
+## Round 2
+
+**Reviewed:** 2026-11-30 (Asia/Shanghai)
+**Target:** `1c85d30` (repairs) and `09601b6` (sync)
+**Verdict:** revise
+
+The Activity fix and the railless guard test are now real, the Models work is a genuine readability improvement, and the suite/typecheck are green. The verification gate is still not honest, however: its `.page-body` probe is unscoped, so four of the five tabs are not actually measured; Models is not guarded and at 1180px still does not fit; and the Paper page still carries the old 429/429 and a04715cf evidence.
+
+### Round 2 commands and output
+
+`node` is not on PATH; the DSH runtime Node v24.21.0 was prepended as in round 1.
+
+```
+$ node --experimental-strip-types --test packages/ui/src/PageFrame.test.ts
+✔ content CSS defines no page frame, gutter, width or rail layout (0.545708ms)
+✔ the railless variant actually collapses the page body to one column (0.104625ms)
+✔ the frame CSS lays out the rail by grid with no hard-coded rail width (0.086761ms)
+✔ the frame footer wraps and shrinks at narrow widths (0.062913ms)
+ℹ tests 4 / pass 4 / fail 0
+
+$ node --experimental-strip-types --test $(find packages scripts -type f -name "*.test.*")
+ℹ tests 432 / pass 432 / fail 0
+
+$ node scripts/run-state.mjs runs/32-activity-table-layout/run.json
+... S7 pending 0/0
+valid
+
+$ node scripts/paper-sync.mjs check runs/32-activity-table-layout/run.json
+paper matches run.json (24 nodes)
+
+$ node_modules/.bin/tsc -p tsconfig.json && node_modules/.bin/tsc -p tsconfig.test.json
+TSC_EXIT=0
+```
+
+Paper reads via the Paper MCP (file `01M886MM65ERCVH3JBN3RP81N8`):
+
+```
+XA1-0 (run32 S4 evidence) => "scripts/verify-ui.mjs --run runs/32-activity-table-layout/run.json — ... build id === served client build id (a04715cf...) ... layout integrity 20 probes at 1440/1024/929/390 ... Suite 429/429, tsc 0/0 both configs. · ... 3/3 that file, 429/429 whole suite."
+X8W-0 (run32 S6) => "tsc 0/0 both configs; host build id === served client build id (a04715cf...) — E-32-02."
+X8T-0 (run32 S6) => "Suite 429/429 (E-32-02) · packages/ui/src/PageFrame.test.ts guard 3/3 and 429/429 whole suite (E-32-03, DEC-32-06)."
+X9G-0 (run32 S5) => "Activity is a real six-column table again ... E-32-02: new instance 52285, build ids equal, layout integrity 20 probes PASS, suite 429/429 ... F-32-01 stays open for Models."
+THF-0 (run24) => "Blocked on Erik's scope decision (F-24-03): ..."
+TH2-0 (run24) => "✓ S6 Verification"
+```
+
+The run24 Paper nodes do match the edited run24 snapshot, so the run24 sync in `1c85d30` is a legitimate read-back, not a silenced mismatch. The run32 Paper nodes do not.
+
+### The four checks
+
+**1. Does the fixed gate now fail on the pre-fix state?**
+
+**Partly: yes for the Activity failure, no for the overflow assertion or for the Models per-glyph bug.**
+
+- The Activity-specific checks would be red on `db1fafb^`: the request cell was 0 (or 96 by the run's quote) and the gate now fails `requestWidth < 140` (verify-ui.mjs:378); the request sub-line wrapped per glyph, so `maxRow > 48` fails (line 377). Those two queries are global but only Activity owns `.router-request` / `.router-activity-row`, and the Activity tab is active during its probe, so they are correctly scoped.
+- The overflow probe is not red on the Activity pre-fix failure: at line 349 it queries `document.querySelector(".page-body")`, which after Models has mounted returns the **hidden Models page-body**, not Activity's. Activity's overflow is not measured.
+- The pre-fix Models bug (model cell 10px, per-glyph wrap) would not fail the committed gate: with model min-width 0 the table fits at 1180 (530px fixed < ~540px column), the row grows but there is no Models row-height assertion, and every overflow element inside `.router-table` is excluded by the ancestor-scroller rule. The round-1 raw report's 13/18 elements live inside that scroller. No failing `layout.json` is committed; the "gate failed Models 13/17" claim is not reproducible from the committed artifacts.
+
+**2. Is the Models fix real or does it just move the squeeze?**
+
+**Real text fix, partial layout fix; at 1180px it moves the squeeze into a horizontal scroll, and the gate now defines that as a pass.**
+
+- Fixed cells: state 88 + role 170 + Tps 66 + Kv 66 + Ttft 66 + Context 74 = 530. The model cell has `min-width: 120px` (EvidencePages.ts:64). With the row's 10px padding the table's minimum is ~660px.
+- From the measured Activity 1180 request width 320 and the <=1180 Activity cells (514 including padding), the page content is 834px; the Models split main track is `(834 - 24) * 8/12 = 540px`. So at 1180 the Models table is ~660px in a 540px column: it scrolls horizontally by ~120px. At 1440 the main track is ~713px and it fits; at 1024 and 929 the role/context (and at 900 the num) cells are dropped, so it fits (~416px in 436/522px).
+- This is a real improvement over per-glyph wrapping (the name/sub ellipsise, the model cell is readable), but it is not a fit at 1180; it is a contained scroll. The gate reports `overflow 0` only because `.router-table { overflow-x: auto }` and the new ancestor-scroller rule (verify-ui.mjs:343-346) exclude the table and all its cells. The harness records no Models cell width, table `scrollWidth`, or Models capture, so "Models overflow 0" cannot distinguish "fits" from "scrolls".
+- F-32-01 is marked closed while the 1180 width it names still scrolls. Either drop role/context at <=1180 so the table fits, or record the 1180 horizontal scroll as accepted and reword F-32-01; either way add a Models row-height / table-scroll assertion.
+
+**3. Is Overview's exemption honest?**
+
+**The rationale is honest; the implementation is not. Overview and Engine are both measured against a hidden tab.**
+
+- Overview is shell-mounted (`mountRouter`, root `.router-overview`, Overview.ts:717) and genuinely has no `.page-body`; exempting it from the page-body requirement is reasonable. Engine also has no `.page-body` (its content root is `.router-engine-grid`, EvidencePages.ts:1376) but it is **not** exempt.
+- The probe is unscoped: `document.querySelector(".page-body")` (line 349) returns the first page-body in document order. Inactive tabs stay mounted (RouterPage keeps the wrapper and hides it; "a tab switch hides the inactive tab; its page stays mounted"), and Models is the first evidence tab mounted, so its hidden page-body is returned for every later probe.
+- The committed `layout.json` proves it: `Overview.hasPageBody` is `false` at 1440 and `true` at 1180/1024/929/390, although Overview never renders a page-body; `Engine.hasPageBody` is `true` at every width, although Engine never renders one either.
+- Consequences: (a) Engine passes the "page body" requirement on a hidden Models body and is not verified; (b) Routing/Activity/Engine overflow is measured on the hidden Models body, so a real horizontal overflow or an error state on those tabs is invisible to the gate (the exact B1 failure class is back, now for every tab except Models); (c) Overview has no substitute root check, so it is not layout-verified at all.
+- Fix: select the active tab wrapper (`[data-router-tab]:not([hidden])` or a `data-active-tab` marker), then its own page root; for Overview check `.router-overview` and for Engine `.router-engine-grid` against the visible panel width, and assert the active wrapper's id equals the tab being probed. Also record `rootScrollWidth`/`clientWidth` per probe.
+
+**4. Is the run's evidence now internally consistent (build id 2a8810c8, no stale 429/429 claim)?**
+
+**The build id is consistent; the 429/429 and a04715cf claims are still present, in both run.json and Paper.**
+
+- Consistent: `packages/plugin/lib/build-id.js` = `2a8810c8...f815`, `build-identity.json` committed/client/host = `2a8810c8...f815`, `report.json.handshake` result match, and E-32-02 names `2a8810c8`. 432/432 and tsc 0/0 reproduce.
+- Stale in run.json: E-32-03 still says "3/3 that file, 429/429 whole suite"; the S6 todo still says "layout integrity 20 probes pass, five tabs captured"; R-32-03's acceptance still says "five tabs at 1440/1024/929/390" and its implementation "5 tabs x 4 widths"; the top-level acceptance 3 still says "four desktop widths".
+- Stale in Paper: nodes XA1-0, X8W-0, X8T-0 and X9G-0 still say a04715cf / 20 probes / 429/429 / F-32-01 open / six-column table. `paper-content.json` and `paper-coverage.json` carry the same stale text.
+- `paper-sync check` is green for the 24 mapped nodes (identity, acceptance, nextAction, stage ticks); the evidence nodes are not mapped, so the green does not validate them. `09601b6` only fixed the first acceptance line and nextAction; the evidence nodes were not refilled.
+- So the answer is no: the run page contradicts run.json on the build id, probe count, suite count and F-32-01 status.
+
+### Round 2 blocking findings
+
+**R2-B1 — The page-body/overflow probe is unscoped and still produces false greens for Routing/Activity/Engine; Engine is not exempt though it has no page-body; Overview is not checked at all.**
+Evidence: layout.json `Overview.hasPageBody` false at 1440 then true at 1180+; `Engine.hasPageBody` true at every width; only Models, Routing and Activity render `.page-body` (EvidencePages.ts:644/827/1111), Overview and Engine do not. The unscoped query at verify-ui.mjs:349 and the hidden mounted tab wrappers explain it. This defeats the new "fails when a tab shows a state" guarantee and the five-tab overflow acceptance. Repair as in check 3, then re-run and record the active wrapper/root per probe.
+
+**R2-B2 — The ancestor-scroller exemption plus Activity-only row checks leave the Models fix unguarded; Models at 1180 still scrolls, and F-32-01's closure overclaims.**
+Evidence: verify-ui.mjs:343-346 excludes everything inside `.router-table`; row/request assertions remain Activity-only (377-379); the table's minimum is ~660px vs a ~540px split main at 1180 (computation in check 2); `layout.json` records only `activityMaxCell` and no Models capture exists. A pre-fix Models per-glyph collapse would pass the current gate. Add Models/table scroll and row-height assertions, record a Models capture at 1180/1024, and either make it fit at 1180 or record the scroll and reword F-32-01.
+
+**R2-B3 — B3 is only partly repaired: the acceptance record still says four widths/all five tabs while the gate is five widths and still checks stacked-cell/row only for Activity.**
+The top-level acceptance 3 is unchanged; R-32-03 acceptance/implementation are unchanged; the gate's new 1180 width exists only in the loop and the test field. Rewrite the acceptance to the actual contract (five widths; overflow checked on each active tab; row height on every table; Overview's own root) or implement it.
+
+**R2-B4 — The Paper page and run.json still carry stale evidence, so the sync gate is not met.**
+E-32-03, S6, R-32-03 and paper-content/coverage are stale; Paper nodes XA1-0/X8W-0/X8T-0/X9G-0 were read via the Paper MCP and still show a04715cf/20 probes/429/429/F-32-01 open. `paper-sync` green covers only 24 unmapped-excluded identity/acceptance/nextAction/stage nodes. Update run.json, regenerate paper-content/coverage, refill the Paper evidence nodes, and re-run `paper-sync check` (ideally map the evidence nodes so the check covers them).
+
+### Non-blocking / still open
+
+- No Models capture exists at 1180/1024; the only Models evidence is the scroller-exempt layout probe. Add captures and a `scrollWidth` measurement.
+- The `stateText` selector (`[data-router-state], .router-empty, .router-status`) does not match `EvidenceStatus`, which uses `data-evidence-state` / `.router-state`; diagnostic only today, but fix it with the scoping work.
+- Round 1's N1 (root-cause narrative overstates the railless blast radius), N2 (the "MEASURED BEFORE" 480/96 values are post-breakpoint, not `db1fafb^`) and N4 (F-27-01 closure only in prose) are still unaddressed. N3 is addressed (threshold 140); N5 is addressed (432/432); N6 is still stale in run.json S6; N7 (railless `gap: 0`) is unaddressed.
+- The gate comment still says "four widths" (verify-ui.mjs:319) while it loops five; fix the comment with the acceptance rewrite.
+- The run24 snapshot edit in `1c85d30` is a genuine read-back (Paper THF-0/TH2-0 match), but it is still an unrelated run in a run32 commit; commit hygiene only.
+
+### Round 2 verdict
+
+**Verdict: revise**
+
+The code changes are the right direction and the round-1 Activity bug is genuinely guarded by the Activity-specific checks. The gate's central claim is still false, though: its page-body query is unscoped, so Routing/Activity/Engine are measured on a hidden Models page body and Engine/Overview are not measured at all; the scroller exemption lets Models scroll at 1180 while the gate says overflow 0; and the Paper page still contradicts run.json on the build id, probe count, suite count and F-32-01. Fix R2-B1/B2/B3/B4, refill and re-sync the Paper evidence nodes, then re-request review. This is not Erik approval.

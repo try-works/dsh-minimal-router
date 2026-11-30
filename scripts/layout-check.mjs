@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+// Layout-integrity harness (Run 32, R-32-03).
+//
+//   node scripts/layout-check.mjs --run runs/<slug>/run.json [--devtools 4774]
+//
+// Boots a NEW DSH instance (own data dir and port) with the Router page, then for
+// every tab at 1440/1180/1024/929/390 reads ONLY inside the clicked tab's wrapper
+// ([data-router-tab]) and fails when:
+//   - the clicked tab did not become the single visible wrapper,
+//   - its expected root is missing (a state is showing, not a page),
+//   - any element inside it overflows horizontally (ellipsis excepted),
+//   - a table needs more than 4px of horizontal scroll at >=1024,
+//   - a row is taller than 48px at >=760 (a collapsed or stacked cell),
+//   - the Activity request column is narrower than 140px.
+// Writes <outDir>/layout.json and one capture per tab at 1440 and 929.
+//
+// Exit 0 only when every assertion passes. The reviewer's round-2 finding (R2-B1)
+// is why the probe is wrapper-scoped: a document-level query measured a hidden
+// tab's body and reported it as the visible one.
+import { spawn } from "node:child_process"
+import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs"
+import { dirname, join } from "node:path"
+
+const argOf = (name) => {
+  const index = process.argv.indexOf(name)
+  return index >= 0 ? process.argv[index + 1] : undefined
+}
+const runPath = argOf("--run")
+if (runPath === undefined) {
+  console.error("usage: layout-check.mjs --run runs/<slug>/run.json")
+  process.exit(2)
+}
+const run = JSON.parse(readFileSync(runPath, "utf8"))
+const outDir = join(dirname(runPath), "evidence", "layout")
+mkdirSync(outDir, { recursive: true })
+
+const dsh = "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"
+const port = 52420 + Math.floor(Math.random() * 40)
+const cdpPort = 9440 + Math.floor(Math.random() * 40)
+const dataDir = join("/tmp", "layout-check-" + Date.now())
+mkdirSync(join(dataDir, "ledger"), { recursive: true })
+const row = (i) =>
+  JSON.stringify({
+    id: "l" + i, requestId: "layout-" + i + ".deepseek-flash", omlxRequestId: null, agentId: null,
+    surface: "router_route", at: new Date(Date.now() - (8 - i) * 60000).toISOString(), turn: 1, step: 1,
+    decision: i % 2 === 0 ? "remote" : "local", gate: i % 2 === 0 ? "scope" : "floor", policyRev: 3,
+    model: i % 2 === 0 ? "deepseek-flash" : "mtplx-inkling-2-mini",
+    provider: i % 2 === 0 ? "deepseek-official" : "omlx",
+    selectedModel: i % 2 === 0 ? "deepseek-flash" : "mtplx-inkling-2-mini",
+    reason: i % 2 === 0 ? "scope" : "floor", contextTokens: 12000 + i * 900, floorTps: 40,
+    latencyMs: 180 + i * 20, applied: true, appliedBy: "mapper"
+  })
+writeFileSync(join(dataDir, "ledger", "ledger.jsonl"), Array.from({ length: 9 }, (_, i) => row(i)).join("\n") + "\n")
+
+const env = { ...process.env, DSH_ROUTER_DATA_DIR: dataDir }
+delete env.OMLX_API_KEY
+delete env.DSH_ROUTER_OMLX_API_KEY
+const logFd = openSync(join(dataDir, "dsh.log"), "w")
+spawn(dsh, ["--profile", "router-test", "--no-open", "--port", String(port)], { detached: true, stdio: ["ignore", logFd, logFd], env }).unref()
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+let token = null
+for (let i = 0; i < 120 && token === null; i++) {
+  await sleep(500)
+  const log = existsSync(join(dataDir, "dsh.log")) ? readFileSync(join(dataDir, "dsh.log"), "utf8") : ""
+  const match = log.match(/token=([A-Za-z0-9_-]+)/)
+  if (match !== null) token = match[1]
+}
+if (token === null) {
+  console.error("instance did not report a token")
+  process.exit(2)
+}
+
+const chromeDir = join(dataDir, "chrome")
+spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=" + cdpPort, "--user-data-dir=" + chromeDir, "--no-first-run", "about:blank"], { stdio: "ignore", detached: true }).unref()
+let target = null
+for (let i = 0; i < 80 && target === null; i++) {
+  try {
+    const list = await (await fetch("http://127.0.0.1:" + cdpPort + "/json/list")).json()
+    target = list.find((entry) => entry.type === "page") ?? null
+  } catch {}
+  if (target === null) await sleep(300)
+}
+if (target === null) {
+  console.error("chrome did not expose a page target")
+  process.exit(2)
+}
+const ws = new WebSocket(target.webSocketDebuggerUrl)
+await new Promise((resolve, reject) => {
+  ws.addEventListener("open", resolve)
+  ws.addEventListener("error", reject)
+})
+let seq = 0
+const pending = new Map()
+ws.addEventListener("message", (event) => {
+  const message = JSON.parse(event.data)
+  if (message.id !== undefined && pending.has(message.id)) {
+    pending.get(message.id)(message)
+    pending.delete(message.id)
+  }
+})
+const send = (method, params = {}) =>
+  new Promise((resolve) => {
+    const id = ++seq
+    pending.set(id, resolve)
+    ws.send(JSON.stringify({ id, method, params }))
+  })
+const ev = async (expression) => {
+  const response = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })
+  if (response.result?.exceptionDetails !== undefined) return null
+  return response.result?.result?.value
+}
+
+await send("Page.enable")
+await send("Runtime.enable")
+await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false })
+await send("Page.navigate", { url: "http://127.0.0.1:" + port + "/?token=" + token })
+await sleep(7000)
+await ev("(()=>{const n=[...document.querySelectorAll('button,a,li')].find(x=>(x.textContent||'').trim()==='Router');if(n){n.click();return 1}return 0})()")
+await sleep(3500)
+
+const PROBE =
+  "(tabName) => {" +
+  "const all=[...document.querySelectorAll('[data-router-tab]')].map((el)=>({name:el.getAttribute('data-router-tab'),el:el}));" +
+  "const visible=all.filter((w)=>!w.el.hidden&&getComputedStyle(w.el).display!=='none');" +
+  "const active=all.find((w)=>w.name===String(tabName).toLowerCase())||{name:null,el:null};" +
+  "const root=active.el;" +
+  "const expected=active.name==='overview'?'.router-overview':active.name==='engine'?'.router-engine-grid':'.page-body';" +
+  "const hasRoot=root!==null&&root.querySelector(expected)!==null;" +
+  "const isEllipsis=(el)=>getComputedStyle(el).textOverflow==='ellipsis';" +
+  "const formish=['INPUT','SELECT','TEXTAREA','SVG','CANVAS','svg'];" +
+  "const isCustom=(el)=>el.tagName.includes('-');" +
+  "const over=root===null?[]:[...root.querySelectorAll('*')].filter((el)=>!formish.includes(el.tagName)&&!isCustom(el)&&el.tagName!=='STYLE'&&el.scrollWidth>el.clientWidth+2&&!isEllipsis(el)).map((el)=>(el.tagName+'.'+String(el.className)).slice(0,44));" +
+  "const table=root===null?null:root.querySelector('.router-table');" +
+  "const tableScroll=table===null?null:Math.max(0,table.scrollWidth-table.clientWidth);" +
+  "const rows=root===null?[]:[...root.querySelectorAll('.router-activity-row, .router-row')].map((el)=>Math.round(el.getBoundingClientRect().height));" +
+  "const request=root===null?null:root.querySelector('.router-request');" +
+  "const state=root===null?null:root.querySelector('.router-empty, [data-router-state]');" +
+  "return JSON.stringify({activeTab:active.name,visibleTabs:visible.map((w)=>w.name),hasRoot:hasRoot,expectedRoot:expected," +
+  "stateText:root!==null&&!hasRoot&&state!==null?(state.textContent||'').trim().slice(0,80):null," +
+  "overflowing:over.slice(0,6),overflowCount:over.length,tableScroll:tableScroll," +
+  "maxRow:rows.length>0?Math.max.apply(null,rows):0," +
+  "requestWidth:request?Math.round(request.getBoundingClientRect().width):null," +
+  "cells:root===null?[]:[...root.querySelectorAll('.router-row,.router-th')].slice(0,1).map(()=>0).concat([]) .concat(root.querySelector('.router-row')?[...root.querySelector('.router-row').children].map((el)=>({c:String(el.className).slice(0,28),w:Math.round(el.getBoundingClientRect().width)})):[])});" +
+  "}"
+
+const probes = []
+for (const width of [1440, 1180, 1024, 929, 390]) {
+  await send("Emulation.setDeviceMetricsOverride", { width, height: 1100, deviceScaleFactor: 1, mobile: width < 600 })
+  await sleep(700)
+  for (const tabName of ["Overview", "Models", "Routing", "Activity", "Engine"]) {
+    await ev("(()=>{const t=[...document.querySelectorAll('button,[role=tab],a')].find(x=>(x.textContent||'').trim()===" + JSON.stringify(tabName) + ");if(t){t.click();return 1}return 0})()")
+    await sleep(1300)
+    const raw = await ev("(" + PROBE + ")(" + JSON.stringify(tabName) + ")")
+    const parsed = typeof raw === "string" ? JSON.parse(raw) : { activeTab: null, hasRoot: false, stateText: "probe failed", overflowCount: 1, overflowing: ["probe failed"] }
+    probes.push({ width, tab: tabName, ...parsed })
+    if (width === 1440 || width === 929) {
+      const shot = await send("Page.captureScreenshot", { format: "png" })
+      if (shot.result?.data !== undefined) writeFileSync(join(outDir, tabName.toLowerCase() + "-" + width + ".png"), Buffer.from(shot.result.data, "base64"))
+    }
+  }
+}
+
+const failures = []
+for (const probe of probes) {
+  const at = probe.width + "px " + probe.tab
+  if (probe.activeTab !== probe.tab.toLowerCase()) failures.push(at + ": the probe measured " + JSON.stringify(probe.activeTab) + " instead of the clicked tab")
+  if (Array.isArray(probe.visibleTabs) && probe.visibleTabs.length !== 1) failures.push(at + ": " + probe.visibleTabs.length + " tab wrappers visible (" + probe.visibleTabs.join(", ") + ")")
+  if (probe.hasRoot !== true) failures.push(at + ": no " + probe.expectedRoot + " in the active wrapper" + (probe.stateText === null || probe.stateText === undefined ? "" : " (state: " + probe.stateText + ")"))
+  if (probe.overflowCount > 0) failures.push(at + ": " + probe.overflowCount + " element(s) overflow (" + probe.overflowing.join(", ") + ")")
+  if (probe.width >= 1024 && typeof probe.tableScroll === "number" && probe.tableScroll > 4) failures.push(at + ": table needs " + probe.tableScroll + "px of horizontal scroll")
+  if (probe.width >= 760 && probe.maxRow > 48) failures.push(at + ": a row is " + probe.maxRow + "px tall")
+  if (probe.tab === "Activity" && probe.width >= 760 && typeof probe.requestWidth === "number" && probe.requestWidth < 140) failures.push(at + ": request column only " + probe.requestWidth + "px")
+}
+
+writeFileSync(join(outDir, "layout.json"), JSON.stringify({ run: run.run, instance: { port, cdpPort, dataDir }, probes, failures, at: new Date().toISOString() }, null, 2) + "\n")
+if (failures.length === 0) {
+  console.log("layout PASS — " + probes.length + " probes in the active tab wrapper (1440/1180/1024/929/390) · report: " + join(outDir, "layout.json"))
+  process.exit(0)
+}
+for (const failure of failures) console.error("layout FAIL — " + failure)
+process.exit(1)

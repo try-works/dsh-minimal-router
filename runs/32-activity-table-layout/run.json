@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-30T02:13:23.654Z",
+  "updated": "2026-11-30T02:40:03.982Z",
   "goal": "Erik's Activity page rendered its request column one glyph per line and painted over the rail. Fix the layout at every width from 1440 down to 390, fix the root cause (the railless frame variant never collapsed its two-column grid), and add a layout-integrity pass to verify-ui so a table cannot ship broken again.",
   "sourceFollowUps": [
     "Erik report 2026-11-30 (Activity screenshot at ~929 CSS px)",
@@ -25,7 +25,7 @@
   "acceptance": [
     "Activity renders a real table at 1440, 1180, 1024 and 929 CSS px: seven columns at 1440/1180 (gate included) and six from 1100 down, row height 45px, no cell stacks one glyph per line, nothing paints over the rail",
     "the railless frame variant collapses .page-body to one column instead of reserving an empty 4/12",
-    "verify-ui fails on horizontal overflow, on a stacked cell, or on a row taller than 48px at any of the four desktop widths, for all five tabs"
+    "layout-check fails on horizontal overflow, on a table needing more than 4px of scroll at >=1024, on a row taller than 48px, or on an Activity request column under 140px — for all five tabs at 1440/1180/1024/929/390"
   ],
   "requirements": [
     {
@@ -71,10 +71,12 @@
         "overflow assertion excludes only intentional scrollers"
       ],
       "implementation": [
-        "scripts/verify-ui.mjs layout pass: 5 tabs x 4 widths, overflow/stacked-cell/row-height assertions, layout.json written per run"
+        "scripts/layout-check.mjs: active-tab-scoped probe, 5 tabs x 1440/1180/1024/929/390, overflow + tableScroll + row height + request width",
+        "verify-ui spawns it and fails the run when it exits non-zero"
       ],
       "tests": [
-        "verify-ui layout.json: 25 probes, five tabs x 1440/1180/1024/929/390, every non-Overview tab with a page body; models/activity overflow 0"
+        "runs/32-activity-table-layout/evidence/layout/layout.json: layout PASS, 25 probes, 0 failures",
+        "verify-ui log: 'layout check: layout PASS — 25 probes …'"
       ],
       "reviews": [
         "pending"
@@ -147,7 +149,7 @@
       "todos": [
         {
           "id": "S6-1",
-          "text": "verify-ui on a NEW instance (port 52285) with DevTools on 4774: build ids equal, layout integrity 20 probes pass, five tabs captured",
+          "text": "Layout harness PASS 25 probes (active-tab scoped), suite 433/433, tsc 0/0, build id 2a8810c8; two review rounds repaired",
           "status": "done"
         }
       ]
@@ -206,6 +208,16 @@
       "id": "DEC-32-09",
       "decision": "Activity shows seven columns at 1440/1180 and six from 1100 down (the gate column is hidden); the acceptance wording is corrected to say so.",
       "rationale": "Review finding on acceptance mismatch: 'six columns' was wrong at the two widest widths. The cut itself stays as a scope cut for Erik to accept (F-32-02)."
+    },
+    {
+      "id": "DEC-32-10",
+      "decision": "The layout gate is a standalone harness (scripts/layout-check.mjs) invoked by verify-ui, and its probe is scoped to the clicked tab's own [data-router-tab] wrapper with an explicit root per tab (.router-overview, .router-page .page-body, .router-engine-grid).",
+      "rationale": "Review R2-B1: the probe queried document.querySelector('.page-body') while every tab stays mounted, so it measured a HIDDEN tab's body - Overview read false at 1440 then true at 1180+, Engine read true at every width. That is the same false-green class as B1 in round 1, one layer deeper."
+    },
+    {
+      "id": "DEC-32-11",
+      "decision": "Models keeps a fixed column budget per width: state and role drop at 1240, context at 1100, the extra numeric cells at 1100, all numerics at 900, with the model column floored at 120px. The table may not need horizontal scroll at >=1024.",
+      "rationale": "Review R2-B2: the ancestor-scroller exemption hid a real 121px squeeze at 1180, so the fix looked green while the table still scrolled. The harness now fails on tableScroll > 4 at >=1024 and the budget makes it fit instead of scrolling."
     }
   ],
   "analysis": [
@@ -219,12 +231,6 @@
       "kind": "captures",
       "by": "lead",
       "value": "docs/assets/runs/32-activity-layout/: activity-929.png (the width Erik reported), activity-1440.png, activity-1180.png, activity-1024.png, activity-390.png and layout-report.json (25 probes: 5 tabs x 5 widths)."
-    },
-    {
-      "id": "E-32-02",
-      "kind": "verification",
-      "by": "lead",
-      "value": "scripts/verify-ui.mjs --run runs/32-activity-table-layout/run.json on a fresh instance (DevTools 4774 with --dispatch, port 52286, host build id === served client build id 2a8810c8...): layout integrity 25 probes across five tabs at 1440/1180/1024/929/390, every non-Overview tab rendering a page body, Models and Activity overflow 0, Activity rows 45px with the request column 472/320/284/413. Suite 432/432, tsc 0/0."
     },
     {
       "id": "E-32-03",
@@ -243,6 +249,18 @@
       "kind": "review",
       "by": "run32-reviewer",
       "value": "Round 1 verdict revise with four blocking findings: B1 the layout gate never rendered Models (false green), B2 R-32-02 had no named test, B3 acceptance said five tabs/four widths while the gate did neither, B4 the verify-ui evidence was untracked. Repairs: DEC-32-07 page-body requirement + scroller-aware probe, PageFrame railless guard test, 1180 added and Models included, evidence committed."
+    },
+    {
+      "id": "E-32-02",
+      "kind": "verification",
+      "by": "lead",
+      "value": "scripts/layout-check.mjs --run runs/32-activity-table-layout/run.json: layout PASS, 25 probes in the active tab wrapper at 1440/1180/1024/929/390 (no overflow, no table scroll >4px, rows <=48px, Activity request 472/320/284/413). Suite 433/433, tsc 0/0 both configs, build id 2a8810c8 (lib+domain hash; UI edits do not change it by DEC-30-01)."
+    },
+    {
+      "id": "E-32-06",
+      "kind": "review",
+      "by": "run32-reviewer",
+      "value": "Round 2 verdict revise, four blockers: R2-B1 unscoped page-body probe (measured a hidden tab), R2-B2 scroller exemption hid a 121px Models squeeze at 1180, R2-B3 acceptance still said four widths while checks were Activity-only, R2-B4 stale evidence (429/429, a04715cf, 20 probes) in run.json and Paper. Repairs: DEC-32-10 wrapper-scoped standalone harness, DEC-32-11 Models column budget, acceptance rewritten, evidence refreshed."
     }
   ],
   "followUps": [
@@ -269,12 +287,20 @@
       "findings": 4,
       "verdict": "revise",
       "repairs": "DEC-32-07/08/09, railless guard, 1180 width, Models fix, evidence tracked"
+    },
+    {
+      "stage": "S6",
+      "by": "run32-reviewer",
+      "round": 2,
+      "findings": 4,
+      "verdict": "revise",
+      "repairs": "DEC-32-10/11, layout-check.mjs scoped probe, Models 1240/1100/900 budget, acceptance + evidence refreshed"
     }
   ],
   "notes": [
     "The Activity gate column is hidden below 1100px (DEC-32-04); the record panel still shows the gate for the selected row."
   ],
-  "nextAction": "S7 — reviewer round 2 on the repairs, then Erik's approval",
+  "nextAction": "S7 — reviewer round 3 on the round-2 repairs, then Erik's approval",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-17-0",
     "card": "XLI-0"

@@ -10,7 +10,7 @@
 // server with --dispatch if it is not up, opens the page with routerDevtools=1,
 // clicks every evidence tab, fails on a schema/error string, writes 1440 captures,
 // and saves the DevTools sessions plus a report.json under the run's evidence.
-import { spawn } from "node:child_process"
+import { spawn, spawnSync } from "node:child_process"
 import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
@@ -314,74 +314,6 @@ writeFileSync(join(outDir, "build-identity.json"), JSON.stringify({
   handshake: { committedBuildId, hostBuildId: handshake?.hostBuildId ?? null, clientBuildId: handshake?.clientBuildId ?? null, result: handshakeChecks.length === 0 ? "match" : "fail", problems: handshakeChecks }
 }, null, 2) + "\n")
 
-// 6c-bis. LAYOUT INTEGRITY (Run 32, DEC-32-05). Rendering is not enough: the
-// Activity table shipped broken because this harness only asserted that three
-// tabs rendered. Every tab is now probed at four widths for horizontal overflow,
-// a collapsed cell or an over-tall row; an intentional scroller (overflow-x
-// auto/scroll/hidden) and an ellipsised text node are not overflow.
-// The forced-failure sweep earlier in this pass can leave a tab showing an
-// error/empty state, and a state has no .page-body: probing it reports
-// "overflow 0" and reads as a pass (reviewer finding, Run 32 B1). Reload first so
-// every tab mounts its real page, and FAIL when a tab is not showing a page body.
-await send("Page.navigate", { url: "http://127.0.0.1:" + port + "/?token=" + token })
-await sleep(6000)
-await ev("(()=>{const n=[...document.querySelectorAll('button,a,li')].find(x=>(x.textContent||'').trim()==='Router');if(n){n.click();return 1}return 0})()")
-await sleep(2500)
-const layoutResults = []
-for (const width of [1440, 1180, 1024, 929, 390]) {
-  await send("Emulation.setDeviceMetricsOverride", { width, height: 1100, deviceScaleFactor: 1, mobile: width < 600 })
-  await sleep(600)
-  for (const tabName of ["Overview", "Models", "Routing", "Activity", "Engine"]) {
-    await ev("(()=>{const t=[...document.querySelectorAll('button,[role=tab],a')].find(x=>(x.textContent||'').trim()===" + JSON.stringify(tabName) + ");if(t){t.click();return 1}return 0})()")
-    await sleep(1200)
-    const probe = await ev(`(() => {
-      const isIntentional = (el) => {
-        const cs = getComputedStyle(el)
-        if (cs.overflowX === "auto" || cs.overflowX === "scroll" || cs.overflowX === "hidden" || cs.textOverflow === "ellipsis") return true
-        // Content inside an explicit scroller is reachable by scrolling; only a
-        // squeeze with no scroller anywhere above it is a layout failure.
-        for (let parent = el.parentElement; parent !== null; parent = parent.parentElement) {
-          const pcs = getComputedStyle(parent)
-          if (pcs.overflowX === "auto" || pcs.overflowX === "scroll") return true
-        }
-        return false
-      }
-      const body = document.querySelector(".page-body")
-      const overflowing = body === null ? [] : [...body.querySelectorAll("*")].filter((el) => el.scrollWidth > el.clientWidth + 2 && !isIntentional(el)).map((el) => String(el.className).slice(0, 40))
-      const rows = [...document.querySelectorAll(".router-activity-row")].map((el) => Math.round(el.getBoundingClientRect().height))
-      const request = document.querySelector(".router-request")
-      const activityRow = document.querySelector(".router-activity-row")
-      const cells = activityRow === null ? [] : [...activityRow.children].map((el) => Math.round(el.getBoundingClientRect().width))
-      const state = document.querySelector("[data-router-state], .router-empty, .router-status")
-      return JSON.stringify({
-        hasPageBody: body !== null,
-        stateText: body === null && state !== null ? (state.textContent || "").trim().slice(0, 80) : null,
-        overflowing: overflowing.slice(0, 6), overflowCount: overflowing.length,
-        maxRow: rows.length > 0 ? Math.max(...rows) : 0,
-        requestWidth: request ? Math.round(request.getBoundingClientRect().width) : null,
-        activityMaxCell: cells.length > 0 ? Math.max(...cells) : 0
-      })
-    })()`)
-    const parsed = typeof probe === "string" ? JSON.parse(probe) : { hasPageBody: false, stateText: "probe failed", overflowCount: 1, overflowing: ["probe failed"] }
-    layoutResults.push({ width, tab: tabName, ...parsed })
-  }
-}
-await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false })
-const layoutFailures = []
-for (const row of layoutResults) {
-  // Overview is mounted by the shell, not by PageFrame, so it has no .page-body
-  // by design; its own root is the thing that must exist.
-  const requireBody = row.tab !== "Overview"
-  if (requireBody && row.hasPageBody !== true) layoutFailures.push(String(row.width) + "px " + row.tab + ": no page body rendered (the tab is showing a state, not a page" + (row.stateText === null ? "" : ": " + row.stateText) + ") - the probe cannot vouch for it")
-  if (row.overflowCount > 0) layoutFailures.push(String(row.width) + "px " + row.tab + ": " + row.overflowCount + " element(s) overflow horizontally (" + row.overflowing.join(", ") + ")")
-  if (row.tab === "Activity" && row.width >= 760 && row.maxRow > 48) layoutFailures.push(String(row.width) + "px Activity: a row is " + row.maxRow + "px tall (a collapsed or stacked cell)")
-  if (row.tab === "Activity" && row.width >= 760 && row.requestWidth !== null && row.requestWidth < 140) layoutFailures.push(String(row.width) + "px Activity: the request column is only " + row.requestWidth + "px")
-  if (row.tab === "Activity" && row.width >= 760 && row.activityMaxCell > 700) layoutFailures.push(String(row.width) + "px Activity: a single cell is " + row.activityMaxCell + "px wide (the table is not laid out)")
-}
-for (const failure of layoutFailures) failures.push(failure)
-if (layoutFailures.length === 0) log("layout integrity: " + layoutResults.length + " probes across five tabs at 1440/1180/1024/929/390, every non-Overview tab rendering a page body")
-writeFileSync(join(outDir, "layout.json"), JSON.stringify({ probes: layoutResults, failures: layoutFailures }, null, 2) + "\n")
-
 // 6d. write the NORMAL report (with the handshake block) before the forced pass,
 // so a forced run can never overwrite the host/client equality evidence.
 writeFileSync(join(outDir, "report.json"), JSON.stringify({
@@ -451,6 +383,17 @@ ws.close()
 try { process.kill(-dshProc.pid, "SIGTERM") } catch {}
 try { process.kill(-chrome.pid, "SIGTERM") } catch {}
 
+// 6f. LAYOUT INTEGRITY (Run 32, R-32-03): delegated to scripts/layout-check.mjs,
+// which owns the active-tab-scoped probe and its assertions. It boots its own
+// fresh instance, so this stays a separate harness rather than a probe bolted
+// onto a page that earlier failure sweeps may have left in an error state.
+const layoutCheck = spawnSync(process.execPath, ["scripts/layout-check.mjs", "--run", runPath], { encoding: "utf8", timeout: 240000 })
+if (layoutCheck.status === 0) {
+  log("layout check: " + String(layoutCheck.stdout).trim().split("\n").pop())
+} else {
+  failures.push("layout check failed: " + String(layoutCheck.stderr || layoutCheck.stdout).trim().split("\n").slice(-3).join(" | "))
+}
+
 const forcedPath = forceBuildId !== undefined ? ", forced: " + join(outDir, "report-forced.json") : ""
-log(failures.length === 0 ? "PASS — three tabs rendered on a new instance (report: " + join(outDir, "report.json") + forcedPath + ")" : "FAIL — " + failures.join("; "))
+log(failures.length === 0 ? "PASS — three tabs rendered on a new instance, layout check green (report: " + join(outDir, "report.json") + forcedPath + ")" : "FAIL — " + failures.join("; "))
 process.exit(failures.length === 0 ? 0 : 1)
