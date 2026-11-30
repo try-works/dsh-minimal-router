@@ -37,7 +37,7 @@ import {
 // the client stamp.
 import { buildId as committedBuildId } from "./build-id.js"
 // Run 24 (DEC-24-07): bundled tool-result pruner (pure module, wired below).
-import { createToolResultPruner } from "./tool-result-pruner.js"
+import { createToolResultPruner, resolveBudget } from "./tool-result-pruner.js"
 
 export { AUTH_HEADER, createEvidenceAdapter, createRouterRoutes, EVIDENCE_ROUTES, ROUTE_AUTH_LIMITATION } from "./evidence.js"
 
@@ -934,11 +934,20 @@ export function apply(ctx, config = {}) {
     for (const match of String(body).match(/(?:^|\s)(\/[\w.-]+(?:\/[\w.-]+)+)/g) ?? []) found.add(match.trim())
     return [...found].slice(0, 200)
   }
-  const pruner = createToolResultPruner({
-    mode: pruneConfig.mode,
+  // The trigger follows the model's window when the operator declares it: a fixed
+  // 20,000-char trigger is most of an 8k-token window and never fires usefully.
+  const budget = resolveBudget({
+    contextWindow: pruneConfig.contextWindow,
     maxChars: pruneConfig.maxChars,
     headChars: pruneConfig.headChars,
     tailChars: pruneConfig.tailChars,
+    charRatio: pruneConfig.charRatio
+  })
+  const pruner = createToolResultPruner({
+    mode: pruneConfig.mode,
+    maxChars: budget.maxChars,
+    headChars: budget.headChars,
+    tailChars: budget.tailChars,
     summarise: summariseForPruner,
     preserve: preserveForPruner,
     spill: spillForPruner,

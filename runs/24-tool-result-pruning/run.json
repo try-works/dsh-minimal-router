@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T12:50:58.561Z",
+  "updated": "2026-11-30T13:53:23.553Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -428,6 +428,11 @@
       "id": "DEC-24-17",
       "decision": "Measured on a real model: over four steps in an 8192-token window, summarise+index grows the session prefix by 319 tokens, reference by 608, headTail by 1059 and off by 1911. summarise also pays a separate summarisation call per pruned result, which is NOT counted in those step numbers.",
       "rationale": "evidence/context-arms-v8.json. The ranking matches the single-result arms (v6) but the growth numbers are what a run actually costs: headTail saves ~45% of the growth, summarise ~83%, reference ~68% while losing every body. The summariser's extra call is the honest caveat: it moves cost out of the session prefix, it does not delete it."
+    },
+    {
+      "id": "DEC-24-18",
+      "decision": "The prune trigger is derived from the model's context window (resolveBudget): maxChars = window_tokens x 4 x charRatio (0.25), clamped to [2000, 20000]; head/tail keep the shipped 5:2 proportions; an explicit maxChars/headChars/tailChars in config still wins.",
+      "rationale": "A fixed 20,000-char trigger is most of an 8,192-token window (so it barely fires before the window is full) and needlessly aggressive on a 1M-token one. Measured at the derived 8,192-char trigger on an 8,192-token window with 9,000-char results: off 2331>4639>6947, headTail 1515>3007>4499, reference 213>410>608, summarise 133>242>352 prompt tokens over three steps - the ranking and the ratios hold, and every arm still prunes."
     }
   ],
   "analysis": [
@@ -554,6 +559,12 @@
       "kind": "experiment",
       "by": "lead",
       "value": "evidence/context-arms-v8.mjs built and run against the live TensorFold flash-next (served context 8192, input_types [text,image]). Experiment budget: maxChars 1500, headChars 800, tailChars 300 (production is 20000/10000/4000; the fixture must be above the threshold yet fit the window). Session walk, 4 steps, identical task, reasoning_effort none, non-streaming so usage is always present. prompt_tokens per step: off 660>1297>1934>2571 (+1911); headTail 376>729>1082>1435 (+1059); reference 211>413>616>819 (+608, pointer only); summarise 117>233>320>436 (+319). Canary survival: off yyyy, headTail yyyy, summarise yyyy, reference nnnn (by design - the pointer never carries the body)."
+    },
+    {
+      "id": "E-24-12",
+      "kind": "experiment",
+      "by": "lead",
+      "value": "context-arms-v8 with the window-relative budget (contextWindow 8192 -> maxChars 8192, head 4096, tail 1638; fixture 9000 chars/step; steps 3): off 2331>4639>6947 (+4616), headTail 1515>3007>4499 (+2984), reference 213>410>608 (+395), summarise 133>242>352 (+219). Compared with the hand-lowered 1500-char trigger the shape is the same, which is what 'the rule generalises' should look like."
     }
   ],
   "reviews": [],

@@ -23,6 +23,47 @@ export const TRIM_MARKER = "\n\n[... tool result middle pruned ...]\n\n"
 export const MODES = ["off", "reference", "summarise", "headTail"]
 
 /** Low-friction defaults per DEC-24-03 (the 20000/10000/4000-char budget). */
+/**
+ * Derive the char budget from the model's context window instead of a fixed
+ * literal. A 20,000-char trigger is meaningless on an 8,192-token window (the
+ * trigger is most of the window) and needlessly aggressive on a 1M-token one.
+ *
+ * Rule: the trigger is `charRatio` of the window expressed in characters
+ * (4 chars ~ 1 token), clamped to [minChars, DEFAULT_BUDGET.maxChars]. The head
+ * and tail keep the shipped 5:2 proportions of the trigger.
+ *
+ * @param {object} options
+ * @param {number} [options.contextWindow]  model context window in tokens
+ * @param {number} [options.maxChars]       explicit override (wins)
+ * @param {number} [options.headChars]
+ * @param {number} [options.tailChars]
+ * @param {number} [options.charRatio]      fraction of the window, default 0.25
+ * @param {number} [options.minChars]       floor, default 2000
+ */
+export function resolveBudget(options = {}) {
+  const opts = options !== null && typeof options === "object" ? options : {}
+  const explicitMax = Number.isInteger(opts.maxChars) && opts.maxChars > 0 ? opts.maxChars : null
+  const window = Number.isFinite(opts.contextWindow) && opts.contextWindow > 0 ? Math.floor(opts.contextWindow) : null
+  const charRatio = Number.isFinite(opts.charRatio) && opts.charRatio > 0 && opts.charRatio < 1 ? opts.charRatio : 0.25
+  const minChars = Number.isInteger(opts.minChars) && opts.minChars > 0 ? opts.minChars : 2000
+  let maxChars
+  let source
+  if (explicitMax !== null) {
+    maxChars = explicitMax
+    source = "config"
+  } else if (window !== null) {
+    const derived = Math.round(window * 4 * charRatio)
+    maxChars = Math.min(Math.max(derived, minChars), DEFAULT_BUDGET.maxChars)
+    source = "context-window"
+  } else {
+    maxChars = DEFAULT_BUDGET.maxChars
+    source = "default"
+  }
+  const headChars = Number.isInteger(opts.headChars) && opts.headChars >= 0 ? opts.headChars : Math.round(maxChars * 0.5)
+  const tailChars = Number.isInteger(opts.tailChars) && opts.tailChars >= 0 ? opts.tailChars : Math.round(maxChars * 0.2)
+  return { maxChars, headChars, tailChars, source, contextWindow: window }
+}
+
 export const DEFAULT_BUDGET = Object.freeze({
   maxChars: 20000,
   headChars: 10000,

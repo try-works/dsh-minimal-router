@@ -32,6 +32,7 @@ const MAX_CHARS = Number(arg("--maxChars", "20000"))
 // a no-op (keep the whole body + marker).
 const HEAD_CHARS = Number(arg("--headChars", "10000"))
 const TAIL_CHARS = Number(arg("--tailChars", "4000"))
+const FIXTURE_CHARS = Number(arg("--fixtureChars", "2400"))
 const KEY = arg("--key", "local")
 const OUT = "runs/24-tool-result-pruning/evidence/context-arms-v8.json"
 let MAX_CTX = 0
@@ -49,7 +50,8 @@ const connection = (() => {
 // dropped body is detectable in the answer as well as in the token count.
 const fixture = (step) => {
   const line = (i) => "line " + i + " of a large tool result: ordinary content, pads the prompt, no identifiers"
-  const rows = Array.from({ length: 28 }, (_, i) => line(i))
+  const perLine = line(0).length + 1
+  const rows = Array.from({ length: Math.max(1, Math.round(FIXTURE_CHARS / perLine)) }, (_, i) => line(i))
   rows.push("CANARY-STEP-" + step + " must survive")
   return rows.join("\n")
 }
@@ -175,5 +177,5 @@ for (const mode of arms) {
   console.log(mode.padEnd(10), "steps=" + steps.length, "promptTokens=" + steps.map((s) => s.promptTokens ?? "?").join(">"), "lastTotalMs=" + (last?.totalMs ?? "?"), "canary=" + steps.map((s) => (s.canaryOk ? "y" : "n")).join(""))
 }
 
-writeFileSync(OUT, JSON.stringify({ experiment: "run24 context arms v8", at: new Date().toISOString(), model: MODEL, base: BASE, steps: STEPS, maxChars: MAX_CHARS, headChars: HEAD_CHARS, tailChars: TAIL_CHARS, maxContext: MAX_CTX, servedContext, servedInputTypes, transientRetries: retries, results }, null, 2) + "\n")
+writeFileSync(OUT, JSON.stringify({ experiment: "run24 context arms v8", at: new Date().toISOString(), model: MODEL, base: BASE, steps: STEPS, maxChars: MAX_CHARS, fixtureChars: FIXTURE_CHARS, headChars: HEAD_CHARS, tailChars: TAIL_CHARS, maxContext: MAX_CTX, servedContext, servedInputTypes, transientRetries: retries, results }, null, 2) + "\n")
 console.log("wrote " + OUT)

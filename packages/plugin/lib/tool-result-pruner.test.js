@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import {
   createToolResultPruner,
+  resolveBudget,
   DEFAULT_BUDGET,
   TRIM_MARKER,
   codePointLength
@@ -172,4 +173,48 @@ test("summarise appends a deterministic identifier index when preserve is provid
   assert.equal(audit.mode, "summarise")
   assert.ok(out.body.startsWith("condensed body without identifiers"), "keeps the summary")
   assert.ok(out.body.includes("Identifiers preserved: ID-1000 ID-1137 ID-1274"), "appends the deterministic index")
+})
+
+// Window-relative budget (Erik 2026-11-30): a fixed 20,000-char trigger is most of
+// an 8,192-token window, so the trigger has to follow the window.
+test("an 8192-token window derives an 8192-char trigger with 5:2 head/tail", () => {
+  const budget = resolveBudget({ contextWindow: 8192 })
+  assert.equal(budget.maxChars, 8192)
+  assert.equal(budget.headChars, 4096)
+  assert.equal(budget.tailChars, 1638)
+  assert.equal(budget.source, "context-window")
+})
+
+test("a 1M-token window clamps to the shipped 20000-char budget", () => {
+  const budget = resolveBudget({ contextWindow: 1048576 })
+  assert.equal(budget.maxChars, DEFAULT_BUDGET.maxChars)
+  assert.equal(budget.source, "context-window")
+})
+
+test("a tiny window does not derive a trigger below the 2000-char floor", () => {
+  const budget = resolveBudget({ contextWindow: 1000 })
+  assert.equal(budget.maxChars, 2000)
+})
+
+test("an explicit maxChars or head/tail wins over the derivation", () => {
+  const budget = resolveBudget({ contextWindow: 8192, maxChars: 1500, headChars: 800, tailChars: 300 })
+  assert.deepEqual({ maxChars: budget.maxChars, headChars: budget.headChars, tailChars: budget.tailChars, source: budget.source }, { maxChars: 1500, headChars: 800, tailChars: 300, source: "config" })
+})
+
+test("no window and no override falls back to the default budget", () => {
+  const budget = resolveBudget({})
+  assert.equal(budget.maxChars, DEFAULT_BUDGET.maxChars)
+  assert.equal(budget.source, "default")
+  assert.equal(budget.headChars, 10000)
+  assert.equal(budget.tailChars, 4000)
+})
+
+test("the derived budget is what the pruner actually applies", async () => {
+  const budget = resolveBudget({ contextWindow: 8192 })
+  const pruner = make({ mode: "headTail", maxChars: budget.maxChars, headChars: budget.headChars, tailChars: budget.tailChars })
+  const body = "x".repeat(9000)
+  const { audit } = await pruner.apply(result({ body }))
+  assert.equal(audit.mode, "headTail")
+  const small = await pruner.apply(result({ body: "x".repeat(budget.maxChars - 1) }))
+  assert.equal(small.audit.mode, "below-threshold")
 })

@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-30T12:50:58.562Z",
+  "updated": "2026-11-30T13:53:23.555Z",
   "goal": "Add the Qwen 3.8 Flash model served by the local TensorFold endpoint to the DSH model configuration, prove the configuration is correct with tests, and make that model available to the Run 24 pruning experiments.",
   "sourceFollowUps": [
     "Erik 2026-11-30: 'qwen 3.8 flash is running on tensorfol locally, add it to the model config in dsh and make sure its configured correctly via some tests'",
@@ -268,6 +268,12 @@
       "kind": "probe",
       "by": "lead",
       "value": "Live endpoint 2026-11-30 after the relaunch: context_length 8192, input_types ['text','image'], capabilities.vision true, reasoning default_enabled true with efforts xhigh|medium|low|none. scripts/model-config.test.mjs 7/7, including the modality match and the contextWindow == context_length assertion."
+    },
+    {
+      "id": "E-33-08",
+      "kind": "probe",
+      "by": "lead",
+      "value": "Third window change in a day, caught by the test: the relaunch used --context 524288 --vision --parallel 2 --prompt-cache-gib 1 --thinking-reserve 1024 and /v1/models reported context_length 524288 (config still said 8192). contextWindow is now 524288 with maxTokens 32768; the per-model compaction policy was removed because the default 65536 headroom fits 524288 - 32768 - 65536. Model tests 7/7."
     }
   ],
   "followUps": [
@@ -304,6 +310,12 @@
       "status": "closed",
       "text": "The desktop app must be restarted to pick up the compaction policy and the flash-next entry; the model switch has not been retried live yet.",
       "note": "DSH restarted by Erik; the model is in the app."
+    },
+    {
+      "id": "F-33-07",
+      "severity": "medium",
+      "status": "open",
+      "text": "The serving window changes between relaunches (32768 -> 8192 -> 524288 today), so the profile's contextWindow is stale after every restart. The test catches it, but the value should come from the endpoint at boot rather than being hand-maintained."
     }
   ],
   "reviews": [],
