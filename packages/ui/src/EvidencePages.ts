@@ -61,10 +61,10 @@ export const EvidenceContentCss = `
 .router-row { display: flex; align-items: center; min-height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
 .router-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
 .router-cell { min-width: 0; }
-.router-model-cell { flex: 1 1 0%; }
+.router-model-cell { flex: 1 1 160px; min-width: 120px; }
 .router-model-button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; max-width: 100%; }
-.router-model-name { font-family: ${INTER}; font-size: var(--type-table-name-size); line-height: var(--type-table-name-line); font-weight: 500; color: ${INK}; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
-.router-model-sub { display: block; font-family: ${MONO}; font-size: var(--type-meta-size); line-height: var(--type-meta-line); letter-spacing: 0; text-transform: none; color: var(--muted-label-2); white-space: normal; overflow-wrap: anywhere; }
+.router-model-name { font-family: ${INTER}; font-size: var(--type-table-name-size); line-height: var(--type-table-name-line); font-weight: 500; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.router-model-sub { display: block; font-family: ${MONO}; font-size: var(--type-meta-size); line-height: var(--type-meta-line); letter-spacing: 0; text-transform: none; color: var(--muted-label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-mobile-sub { display: none; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: var(--muted); white-space: normal; overflow-wrap: anywhere; }
 .router-state-cell { width: 88px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--body-2); }
 .router-role-cell { width: 170px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--type-caption-size); line-height: var(--type-caption-line); letter-spacing: 0.04em; text-transform: uppercase; color: ${MUTED}; }
@@ -218,13 +218,16 @@ export const EvidenceContentCss = `
   .router-activity-model { width: 110px; }
   /* Models has the same problem as Activity: five fixed cells plus a flexible
      name column do not fit the split column at intermediate widths. Drop the
-     least essential cell before the table needs to scroll. */
+     least essential cell before the table needs to scroll, and let the role
+     column shrink; the model name ellipsises instead of wrapping per glyph. */
   .router-context-cell { display: none; }
-  .router-model-cell { min-width: 0; }
+  .router-role-cell { display: none; }
+  .router-model-cell { min-width: 120px; }
 }
 @media (max-width: 900px) {
   .router-activity-policy { display: none; }
   .router-request { min-width: 80px; }
+  .router-num-cell { display: none; }
 }
 @media (max-width: 760px) {
   .router-kpis { flex-wrap: wrap; padding-block: 12px; }

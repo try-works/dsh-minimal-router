@@ -41,6 +41,17 @@ test("content CSS defines no page frame, gutter, width or rail layout", () => {
     assert.ok(PageFrameCss.includes(literal), `PageFrameCss must own ${JSON.stringify(literal)}`)
   }
 })
+test("the railless variant actually collapses the page body to one column", () => {
+  // Run 32 (R-32-02): the variant was declared in Run 27 and never applied, so a
+  // railless tab kept an empty 4/12 column. This guard makes that named.
+  assert.ok(
+    /\.page-frame\[data-variant="railless"\]\s+\.page-body\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(
+      PageFrameCss.replace(/\s+/g, " ")
+    ),
+    "PageFrameCss must collapse .page-body to one column for the railless variant"
+  )
+})
+
 test("the frame CSS lays out the rail by grid with no hard-coded rail width", () => {
   // The split variant's frame owns the canonical 8/4 split (DEC-27-03): two
   // fractional tracks and no px rail/detail basis.
