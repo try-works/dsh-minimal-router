@@ -81,3 +81,32 @@ test("every model the endpoint serves is configured, including flash-next", asyn
   assert.match(flash[0], /name:.*qwen/i, "the display name must say which model family it is")
   assert.match(flash[0], /reasoningEfforts:/, "the endpoint reports reasoning efforts, so the model entry declares them")
 })
+
+// The llm-pi-ai schema (dsh --dump-config-schema) is the authority here:
+//   provider: reasoning = off|minimal|low|medium|high|xhigh|max
+//   model:    reasoningEfforts = { <LEVEL>: <provider value> }
+// "thinking" and "reasoningEffort" are NOT provider keys: setting them is
+// silently ignored, so effort never reaches the endpoint (found 2026-11-30).
+const LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"]
+
+test("the provider uses schema keys for reasoning, not thinking/reasoningEffort", { skip: !hasProfile && "no profile on this machine" }, () => {
+  const block = providerBlock("tensorfold")
+  assert.ok(block !== null, "tensorfold provider missing")
+  assert.equal(/^\s+thinking:/m.test(block), false, "provider 'thinking' is not an llm-pi-ai key; use 'reasoning'")
+  assert.equal(/^\s+reasoningEffort:/m.test(block), false, "provider 'reasoningEffort' is not a key; per-model is 'reasoningEfforts'")
+  assert.match(block, /^\s+reasoning:\s*(off|minimal|low|medium|high|xhigh|max)\s*$/m, "the provider default must be a schema LEVEL")
+})
+
+test("flash-next maps schema LEVELs to values the endpoint supports", { skip: !hasProfile && "no profile on this machine" }, () => {
+  const block = providerBlock("tensorfold")
+  assert.ok(block !== null, "tensorfold provider missing")
+  const flash = block.match(/- id: flash-next[\s\S]*?(?=\n\s+- id: |\n- id: |$)/)
+  assert.ok(flash !== null, "flash-next missing")
+  const mappings = [...flash[0].matchAll(/^\s+(off|minimal|low|medium|high|xhigh|max):\s*([a-z]+)\s*$/gm)]
+  assert.ok(mappings.length >= 4, "flash-next should map the levels it can express, got " + mappings.length)
+  const supported = ["none", "low", "medium", "xhigh"]
+  for (const [, level, value] of mappings) {
+    assert.ok(LEVELS.includes(level), level + " is not a schema LEVEL")
+    assert.ok(supported.includes(value), "level " + level + " maps to '" + value + "', which the endpoint does not advertise")
+  }
+})
