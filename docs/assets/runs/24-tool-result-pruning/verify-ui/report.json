@@ -1,0 +1,269 @@
+{
+  "run": "24-tool-result-pruning",
+  "mobile": {
+    "Routing": {
+      "clicked": true,
+      "file": "docs/assets/runs/24-tool-result-pruning/verify-ui/routing-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "docs/assets/runs/24-tool-result-pruning/verify-ui/activity-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "docs/assets/runs/24-tool-result-pruning/verify-ui/engine-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    }
+  },
+  "instance": {
+    "port": 52284,
+    "cdpPort": 9350,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796000551825"
+  },
+  "devtools": {
+    "flag": "1",
+    "sessions": {
+      "result": [
+        {
+          "session": "mx2f45do-k3",
+          "app": "Overview",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 11,
+          "first": 1,
+          "last": 11
+        },
+        {
+          "session": "mx2f4k6d-kr",
+          "app": "EvidenceStatus",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2f4n2w-kt",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2f4o97-kv",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2f4pfs-kx",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2frvb9-kr",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2kd7mc-k3",
+          "app": "Overview",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2kdaov-k7",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2kdcpl-kb",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2kdeo8-kf",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2kdgmw-kj",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2kdikp-kl",
+          "app": "EvidenceNotice",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 1,
+          "entries": 2,
+          "first": 1,
+          "last": 2
+        },
+        {
+          "session": "mx2kdikr-kn",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2kdkit-kp",
+          "app": "EvidenceStatus",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx2kdmg8-kr",
+          "app": "EvidenceStatus",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        }
+      ]
+    },
+    "sessionCount": 15,
+    "sessionId": "mx2f45do-k3"
+  },
+  "ledgerRows": 5,
+  "results": {
+    "Routing": {
+      "clicked": true,
+      "file": "docs/assets/runs/24-tool-result-pruning/verify-ui/routing-1440.png",
+      "rail": {
+        "width": 357.3,
+        "right": 1408
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 1min Convert AGENTS.md to JSON config 17h Fix implementation session request failures 1d Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more session"
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "docs/assets/runs/24-tool-result-pruning/verify-ui/activity-1440.png",
+      "rail": {
+        "width": 0,
+        "right": 0
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 1min Convert AGENTS.md to JSON config 17h Fix implementation session request failures 1d Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more session"
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "docs/assets/runs/24-tool-result-pruning/verify-ui/engine-1440.png",
+      "rail": {
+        "width": 0,
+        "right": 0
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 1min Convert AGENTS.md to JSON config 17h Fix implementation session request failures 1d Persistence Probe Turn 1d Third greeting after routing enabled 1d Show 3 more session"
+    }
+  },
+  "forced": {
+    "network": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n1min\nConvert AGENTS.md to JSON config\n17h\nFix implementation session request failures\n1d\nPersi"
+    },
+    "http401": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n1min\nConvert AGENTS.md to JSON config\n17h\nFix implementation session request failures\n1d\nPersi"
+    },
+    "decode": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n1min\nConvert AGENTS.md to JSON config\n17h\nFix implementation session request failures\n1d\nPersi"
+    }
+  },
+  "buildChecks": [],
+  "handshake": {
+    "committedBuildId": "a04715cfdaf7ae5bfcc2a1147394bd02e626a72388bf8c7977180a42c414b860",
+    "hostBuildId": "a04715cfdaf7ae5bfcc2a1147394bd02e626a72388bf8c7977180a42c414b860",
+    "clientBuildId": "a04715cfdaf7ae5bfcc2a1147394bd02e626a72388bf8c7977180a42c414b860",
+    "result": "match",
+    "problems": []
+  },
+  "consoleErrors": [],
+  "failures": [],
+  "at": "2026-11-30T01:03:15.895Z"
+}

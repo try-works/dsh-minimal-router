@@ -1,0 +1,38 @@
+{
+  "experiment": "run24 gate survival v7",
+  "at": "2026-11-30T01:02:13.456Z",
+  "model": "Inkling-2-Mini-Uncensored-oQ8-mtp",
+  "payloadChars": 67535,
+  "arms": {
+    "off": {
+      "auditMode": "off",
+      "charsBefore": 67535,
+      "charsAfter": 67535,
+      "foundFailures": 3,
+      "totalFailures": 3,
+      "falseGate": false,
+      "promptTokens": 29723,
+      "sample": "PASS test/pass-0.test.ts (2 ms) ok PASS test/pass-1.test.ts (3 ms) ok PASS test/pass-2.test.ts (4 ms) ok PASS test/pass-3.test.ts (5 ms) ok PASS test/pass-4.test.ts (6 ms) ok PASS test/pass-5.test.ts "
+    },
+    "summarise": {
+      "auditMode": "summarise",
+      "charsBefore": 67535,
+      "charsAfter": 245,
+      "foundFailures": 3,
+      "totalFailures": 3,
+      "falseGate": false,
+      "promptTokens": 123,
+      "sample": "FAIL test/alpha.test.ts:41 expected 2 received 3 FAIL test/beta.test.ts:87 timeout after 5000ms waiting for selector .row FAIL test/gamma.test.ts:12 snapshot mismatch: 4 keys added Test Files 3 failed"
+    },
+    "headTail": {
+      "auditMode": "headTail",
+      "charsBefore": 67535,
+      "charsAfter": 14039,
+      "foundFailures": 1,
+      "totalFailures": 3,
+      "falseGate": false,
+      "promptTokens": 6200,
+      "sample": "PASS test/pass-0.test.ts (2 ms) ok PASS test/pass-1.test.ts (3 ms) ok PASS test/pass-2.test.ts (4 ms) ok PASS test/pass-3.test.ts (5 ms) ok PASS test/pass-4.test.ts (6 ms) ok PASS test/pass-5.test.ts "
+    }
+  }
+}
