@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T16:20:12.890Z",
+  "updated": "2026-11-30T22:44:29.978Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -37,7 +37,10 @@
       "RT8": "TPJ-0"
     },
     "t1Column": "in_progress",
-    "t1Card": "U41-0"
+    "t1Card": "U41-0",
+    "workflowPageId": "p-18-0",
+    "workflowPageName": "Run 24 — compaction workflow (proposed)",
+    "workflowArtboard": "XLQ-0"
   },
   "acceptance": [
     "The instrument exists first: tokens added per tool result, by tool name and session origin, in a JSONL audit that is the evidence for everything after it.",
@@ -618,6 +621,12 @@
       "kind": "experiment",
       "by": "lead",
       "value": "Local summariser cost vs prefill state (flash-next, 6,976-token body): A cold body in the prompt 3,736 ms, 0 cached; B the SAME prefix followed by 'summarise the log above' 1,043 ms with 6,971 of 7,009 prompt tokens cached, and it returned the right error identifier; C a different body, cold again, 3,606 ms. A local summary of an already-prefilled body costs ~1 s instead of ~3.7 s."
+    },
+    {
+      "id": "E-24-16",
+      "kind": "design",
+      "by": "lead",
+      "value": "Paper p-18-0 (page 'Run 24 — compaction workflow (proposed)', artboard XLQ-0) draws the three compaction points: A eager prune at tools/post-execute (cold body, 3.7 s, remote summariser required), B proposed lazy local summary after prefill (warm 1.0 s, 99% cached, replaces the committed tool/result via surfaceOp), C the next run's spawn compaction at session/fork (cut the inherited prefix, record the cut in the header). Notes carry the window-relative trigger, the arm order once B exists, and the evidence ids v6-v10 plus the cache measurement."
     }
   ],
   "reviews": [],
