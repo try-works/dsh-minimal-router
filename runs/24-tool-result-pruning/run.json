@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T23:08:29.637Z",
+  "updated": "2026-11-30T23:15:27.132Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -40,7 +40,8 @@
     "t1Card": "U41-0",
     "workflowPageId": "p-18-0",
     "workflowPageName": "Run 24 — compaction workflow (proposed)",
-    "workflowArtboard": "XVE-0"
+    "workflowArtboard": "Y5Q-0",
+    "sketchArtboard": "Y8K-0"
   },
   "acceptance": [
     "The instrument exists first: tokens added per tool result, by tool name and session origin, in a JSONL audit that is the evidence for everything after it.",
@@ -626,7 +627,7 @@
       "id": "E-24-16",
       "kind": "design",
       "by": "lead",
-      "value": "Paper p-18-0, artboard XVE-0 'Who produces the replacement text'. It answers the question the sequence did not: four of five artifacts are produced by plugin code with no model - referenceReplacement() builds the pointer, spillForPruner() writes the 54,321-char file, headTailReplacement() slices, writeAuditRow() + the accept decision replace the event - while ONLY the summary text is model output, from summariseForPruner() -> ctx.llm.stream (eager: parent's remote model, cold 3,736 ms; lazy: the child's own local model, warm 1,043 ms with 6,971/7,009 cached). The page shows the literal reference string and the literal audit row produced by the shipped module, and states the scope: origin === 'subagent', one plugin instance keyed by exec.agent.session, main-session results skipped, the model never chooses the mode."
+      "value": "Paper p-18-0 now holds two boards. Y5Q-0 'Compaction by event trigger - main agent and subagent': two lanes (main agent on the remote deepseek-flash model, subagent on the local qwen flash model) joined by the E1 session/fork arrow which states that the host plugin cuts the inherited prefix and records the cut; six event cards E1-E6 each naming the on: scope, the trigger, who acts (code or which model), the artifact and the cost. Y8K-0 is Erik's own sketch, restored after I deleted it by mistake (see F-24-08)."
     }
   ],
   "reviews": [],
@@ -683,6 +684,12 @@
       "severity": "low",
       "status": "open",
       "text": "v9 is n=1 per arm; wall-time differences (14-15 s pruned vs 22-23 s off) need repeats before being called a speed result."
+    },
+    {
+      "id": "F-24-08",
+      "severity": "high",
+      "status": "closed",
+      "text": "While cleaning superseded boards I deleted every page child except the one I meant to keep, which included Erik's hand-drawn sketch (Main agent / Subagent / Remote deepseek flash / local qwen flash / the request text). Restored it as board Y8K-0 with the same texts, blocks and layout. Lesson: never delete page children by complement of a keep-list; delete only ids I created and can name."
     }
   ],
   "notes": [
