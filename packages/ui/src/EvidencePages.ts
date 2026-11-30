@@ -126,13 +126,14 @@ export const EvidenceContentCss = `
 .router-filter-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
 .router-filter-count { font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: var(--muted-label); }
 .router-export { box-sizing: border-box; min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: var(--muted); background: var(--bg); border: 1px solid ${CARD}; border-radius: var(--radius-chip); padding: 4px 10px; }
+.router-table { min-width: 0; overflow-x: auto; }
 .router-activity-head { display: flex; align-items: center; height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
 .router-activity-row { display: flex; align-items: center; min-height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
 .router-activity-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
 .router-time { width: 52px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: ${MUTED}; }
-.router-request { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.router-request { flex: 1 1 160px; min-width: 96px; display: flex; flex-direction: column; gap: 2px; }
 .router-request-title { font-family: ${INTER}; font-size: var(--type-table-name-size); line-height: var(--type-table-name-line); font-weight: 500; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-request-sub { font-family: ${MONO}; font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); color: var(--muted); }
+.router-request-sub { font-family: ${MONO}; font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-activity-model { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: ${INK}; }
 .router-activity-gate { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: ${MUTED}; }
 .router-activity-policy { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: ${MUTED}; }
@@ -202,6 +203,29 @@ export const EvidenceContentCss = `
 .router-notice-actions { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
 .router-button, .router-chip, .router-segment-button, .router-model-button, .router-pager-button { transition: opacity 120ms ease-out, transform 120ms ease-out; }
 
+@media (max-width: 1180px) {
+  /* The split frame gives the table column 8/12 of the page; between 760 and
+     1180 the fixed Activity columns (612px) used to exceed it, and the flex
+     request column collapsed until its text stacked one glyph per line. */
+  .router-activity-model { width: 120px; }
+  .router-activity-gate { width: 110px; }
+  .router-activity-policy { width: 70px; }
+  .router-activity-outcome { width: 80px; }
+  .router-activity-decision { width: 72px; }
+}
+@media (max-width: 1100px) {
+  .router-activity-gate { display: none; }
+  .router-activity-model { width: 110px; }
+  /* Models has the same problem as Activity: five fixed cells plus a flexible
+     name column do not fit the split column at intermediate widths. Drop the
+     least essential cell before the table needs to scroll. */
+  .router-context-cell { display: none; }
+  .router-model-cell { min-width: 0; }
+}
+@media (max-width: 900px) {
+  .router-activity-policy { display: none; }
+  .router-request { min-width: 80px; }
+}
 @media (max-width: 760px) {
   .router-kpis { flex-wrap: wrap; padding-block: 12px; }
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
@@ -1048,9 +1072,14 @@ export const ActivityPage = Html.component({
     const decisionLabel =
       model.decision === "all" ? "All decisions" : model.decision === "local" ? "Local decisions" : "Remote decisions"
     const gateLabel = model.gate === null ? "All gates" : GATE_COPY[model.gate]?.name ?? model.gate
+    // Activity is a six-column table (canonical: full width). Inside the 8/12
+    // split column the fixed cells exceeded the column once the DSH sidebar was
+    // accounted for, and the flex request cell collapsed until its text stacked
+    // one glyph per line (Erik's screenshot at ~929px CSS width). Railless is
+    // both the canonical design and the fix; the table no longer squeezes.
     return PageFrame(h, {
       props: {
-        variant: "split",
+        variant: "railless",
         footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right: "read-only · five tabs" }
       },
       slots: { content: [

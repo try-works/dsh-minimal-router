@@ -53,6 +53,15 @@ export const PageFrameCss = `
   min-width: 0;
   align-items: start;
 }
+/* Run 27 declared the railless variant but never collapsed the grid, so every
+   railless tab (Overview, Engine, and now Activity) still reserved an empty
+   4/12 column - about a third of the page. That is why Activity's six-column
+   table was squeezed inside the 8/12 column and its request text stacked one
+   glyph per line. The variant now actually changes the layout. */
+.page-frame[data-variant="railless"] .page-body {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
 @media (max-width: 760px) {
   .page-frame { padding: 20px; gap: 20px; }
   .page-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }

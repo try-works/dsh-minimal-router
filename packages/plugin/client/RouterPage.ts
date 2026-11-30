@@ -117,6 +117,13 @@ const clock = (iso: string | null | undefined): string => {
  * the first read it falls back to the placeholder footer the state used to
  * hardcode.
  */
+// Activity is a six-column table; inside the 8/12 split column the fixed cells
+// (612px) exceed the content column once the DSH sidebar is accounted for, and
+// the flex request cell collapsed until its text stacked one glyph per line.
+// Its canonical design is full-width, so it goes railless (closes F-27-01).
+const variantFor = (tab: ShellTab): "railless" | "split" =>
+  tab === "overview" || tab === "engine" || tab === "activity" ? "railless" : "split"
+
 const frameFor = (tab: ShellTab, payload: EvidencePagePayload | null): { variant: "railless" | "split"; footer: { left: string; right: string } } => {
   const right = "read-only · five tabs"
   if (tab === "overview") return { variant: "railless", footer: { left: "router policy", right } }
@@ -124,9 +131,9 @@ const frameFor = (tab: ShellTab, payload: EvidencePagePayload | null): { variant
     return { variant: "railless", footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · local backend ${payload.adapter.label} ${payload.adapter.version}`, right } }
   }
   if (payload !== null) {
-    return { variant: "split", footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right } }
+    return { variant: variantFor(tab), footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right } }
   }
-  return { variant: tab === "engine" ? "railless" : "split", footer: { left: "snapshot — · policy —", right } }
+  return { variant: variantFor(tab), footer: { left: "snapshot — · policy —", right } }
 }
 
 const noticeFor = (

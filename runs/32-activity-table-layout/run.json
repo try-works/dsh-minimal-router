@@ -1,0 +1,249 @@
+{
+  "run": "32-activity-table-layout",
+  "title": "Activity table layout: the railless frame never collapsed its grid",
+  "version": 1,
+  "specVersion": "1.0",
+  "status": "in_progress",
+  "task": "T-037",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-11-30",
+  "updatedLabel": "2026-11-30",
+  "updated": "2026-11-30T01:23:15.408Z",
+  "goal": "Erik's Activity page rendered its request column one glyph per line and painted over the rail. Fix the layout at every width from 1440 down to 390, fix the root cause (the railless frame variant never collapsed its two-column grid), and add a layout-integrity pass to verify-ui so a table cannot ship broken again.",
+  "sourceFollowUps": [
+    "Erik report 2026-11-30 (Activity screenshot at ~929 CSS px)",
+    "F-27-01"
+  ],
+  "paper": {
+    "pageName": "Run 32 — 32-activity-table-layout",
+    "boards": {},
+    "t1Column": "in_progress",
+    "pageId": "p-17-0",
+    "t1Card": "XLI-0"
+  },
+  "acceptance": [
+    "Activity renders a real six-column table at 1440, 1180, 1024 and 929 CSS px: row height stays at the 44px control size, no cell stacks one glyph per line, and nothing paints over the rail",
+    "the railless frame variant collapses .page-body to one column instead of reserving an empty 4/12",
+    "verify-ui fails on horizontal overflow, on a stacked cell, or on a row taller than 48px at any of the four desktop widths, for all five tabs"
+  ],
+  "requirements": [
+    {
+      "id": "R-32-01",
+      "text": "Activity is a real table at every width down to 760",
+      "status": "covered",
+      "acceptance": [
+        "1440/1180/1024/929: overflow 0, rows 45px, request column >= 284px"
+      ],
+      "implementation": [
+        "packages/ui/src/EvidencePages.ts: .router-request flex 1 1 160px min-width 96; .router-request-sub nowrap+ellipsis; breakpoints 1180/1100/900; Activity PageFrame railless"
+      ],
+      "tests": [
+        "docs/assets/runs/32-activity-layout/layout-report.json (25 probes)"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-32-02",
+      "text": "Railless frame variant collapses the grid",
+      "status": "covered",
+      "acceptance": [
+        ".page-frame[data-variant=railless] .page-body is single-column"
+      ],
+      "implementation": [
+        "packages/ui/src/PageFrame.ts"
+      ],
+      "tests": [
+        "layout-report: Activity probes show one-column body"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-32-03",
+      "text": "verify-ui fails on horizontal overflow or a stacked cell",
+      "status": "covered",
+      "acceptance": [
+        "five tabs at 1440/1024/929/390",
+        "overflow assertion excludes only intentional scrollers"
+      ],
+      "implementation": [
+        "scripts/verify-ui.mjs layout pass: 5 tabs x 4 widths, overflow/stacked-cell/row-height assertions, layout.json written per run"
+      ],
+      "tests": [
+        "verify-ui PASS on a new instance: layout integrity 20 probes",
+        "run-state valid"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Erik's report: Activity broken at ~929px; was there no visual verification?",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "Root cause: PageFrame declares data-variant=railless but PageFrameCss never collapsed .page-body, so railless tabs kept an empty 4/12 column; Activity's six fixed cells (612px) then exceeded its 8/12 column (437px at 1024) and the flex request cell collapsed to ~96px, wrapping one glyph per line",
+          "status": "done"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "Fix variant CSS, make Activity railless (canonical, closes F-27-01), add 1180/1100/900 breakpoints, ellipsize tabular text, add a scroll container, then assert at four widths",
+          "status": "done"
+        }
+      ]
+    },
+    "S3": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "PageFrame railless collapse; ActivityPage variant railless; EvidencePages breakpoints + ellipsis + .router-table overflow-x; Models context cell dropped <=1100",
+          "status": "done"
+        }
+      ]
+    },
+    "S4": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "25-probe layout report + captures at 929 and 1440",
+          "status": "done"
+        }
+      ]
+    },
+    "S5": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "Summary/decisions (6) and the scope cut: the gate column is hidden below 1100px, the policy column below 900",
+          "status": "done"
+        }
+      ]
+    },
+    "S6": {
+      "status": "done",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "verify-ui on a NEW instance (port 52285) with DevTools on 4774: build ids equal, layout integrity 20 probes pass, five tabs captured",
+          "status": "done"
+        }
+      ]
+    },
+    "S7": {
+      "status": "pending",
+      "todos": []
+    }
+  },
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "presentation only"
+  },
+  "decisions": [
+    {
+      "id": "DEC-32-01",
+      "decision": "Activity renders railless (full width).",
+      "rationale": "Canonical design is a full-width table and F-27-01 was open; inside the 8/12 column the six fixed cells could not fit once the DSH sidebar was accounted for."
+    },
+    {
+      "id": "DEC-32-02",
+      "decision": "The railless frame variant collapses .page-body to one column.",
+      "rationale": "Run 27 declared the variant and never applied it, so every railless tab reserved an empty third of the page. This is the root cause, not a symptom."
+    },
+    {
+      "id": "DEC-32-03",
+      "decision": "Tabular text never wraps: .router-request-sub is nowrap + ellipsis and .router-request has a 96px floor.",
+      "rationale": "A flex child with min-width 0 collapses to zero and wraps its text one glyph per line; that is the exact failure Erik saw."
+    },
+    {
+      "id": "DEC-32-04",
+      "decision": "Intermediate breakpoints at 1180/1100/900 reduce fixed cell widths and drop the gate column below 1100 and the policy column below 900.",
+      "rationale": "The table must degrade by hiding a column rather than by squeezing the request cell; the gate column is the least essential at those widths."
+    },
+    {
+      "id": "DEC-32-05",
+      "decision": "verify-ui gains a layout-integrity pass: five tabs at 1440/1024/929/390, failing on horizontal overflow, a stacked cell or a row taller than 48px.",
+      "rationale": "The old pass asserted that three tabs rendered and nothing else, which is why a broken table shipped and I called it verified."
+    },
+    {
+      "id": "DEC-32-06",
+      "decision": "The PageFrame guard ignores @media condition lines: a breakpoint that adapts to the frame is not content owning the page width, while every declaration line is still checked.",
+      "rationale": "@media (max-width: 1180px) tripped the Run 27 ownership guard as if it were a page width. Refining the guard keeps the rule (frame owns the width) without forcing a false 1179px breakpoint."
+    }
+  ],
+  "analysis": [
+    "MEASURED BEFORE: 1024 -> page-body 437px content + 218px rail; Activity row children 52+96+110+70+80+72 = 480 in a 437px column; request cell 96px (its floor) so 'request-5.deepseek-flash' wrapped per glyph; table scrollWidth 612 vs 437, painting over the rail. 1440 was only marginally fine (720 vs 715).",
+    "Why the first fix attempts failed: frameFor()/variantFor() only feed status/notice states; the ready page mounts through pageFor() and the page component hardcoded variant:'split' at EvidencePages.ts. And changing it to railless still left two columns because PageFrameCss had no railless rule - the variant was declared in Run 27 and never applied.",
+    "AFTER: 1440 / 1180 / 1024 / 929 give overflow 0, row height 45px, request column 472 / 320 / 284 / 413 px. 390 keeps the mobile wrap (61px rows, model/policy/decision hidden by the existing 760 breakpoint)."
+  ],
+  "evidence": [
+    {
+      "id": "E-32-01",
+      "kind": "captures",
+      "by": "lead",
+      "value": "docs/assets/runs/32-activity-layout/: activity-929.png (the width Erik reported), activity-1440.png, activity-1180.png, activity-1024.png, activity-390.png and layout-report.json (25 probes: 5 tabs x 5 widths)."
+    },
+    {
+      "id": "E-32-02",
+      "kind": "verification",
+      "by": "lead",
+      "value": "scripts/verify-ui.mjs --run runs/32-activity-table-layout/run.json — DevTools up on 4774, new instance 52285, host build id === served client build id (a04715cf...), layout integrity 20 probes at 1440/1024/929/390 across five tabs, PASS. Reports: docs/assets/runs/32-activity-table-layout/verify-ui/report.json and layout.json. Suite 429/429, tsc 0/0 both configs."
+    },
+    {
+      "id": "E-32-03",
+      "kind": "tests",
+      "by": "lead",
+      "value": "packages/ui/src/PageFrame.test.ts guard refined (DEC-32-06); 3/3 that file, 429/429 whole suite."
+    }
+  ],
+  "followUps": [
+    {
+      "id": "F-32-01",
+      "severity": "low",
+      "status": "open",
+      "text": "Models still overflows at 1180/1024 (context cell dropped, table scrolls rather than stacking); needs the same column-budget review as Activity."
+    }
+  ],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "notes": [
+    "The Activity gate column is hidden below 1100px (DEC-32-04); the record panel still shows the gate for the selected row."
+  ],
+  "nextAction": "S7 — independent review (run32-reviewer), then Erik's approval",
+  "links": {
+    "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-17-0",
+    "card": "XLI-0"
+  },
+  "checkpoints": [],
+  "agents": [],
+  "agentsReconciled": false,
+  "paperSync": {
+    "status": "pending",
+    "nodes": 0
+  },
+  "closeout": null
+}

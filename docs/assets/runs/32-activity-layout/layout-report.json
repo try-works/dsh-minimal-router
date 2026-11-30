@@ -1,0 +1,350 @@
+{
+  "at": "2026-11-30T01:19:55.971Z",
+  "results": [
+    {
+      "tab": "Overview",
+      "w": 1440,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [],
+      "maxRow": 0,
+      "requestW": null
+    },
+    {
+      "tab": "Models",
+      "w": 1440,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [],
+      "maxRow": 0,
+      "requestW": null
+    },
+    {
+      "tab": "Routing",
+      "w": 1440,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [],
+      "maxRow": 0,
+      "requestW": null
+    },
+    {
+      "tab": "Activity",
+      "w": 1440,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "maxRow": 45,
+      "requestW": 472
+    },
+    {
+      "tab": "Engine",
+      "w": 1440,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Overview",
+      "w": 1180,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Models",
+      "w": 1180,
+      "overflow": [
+        "router-th",
+        "router-cell router-model-cell",
+        "router-model-button",
+        "router-model-name"
+      ],
+      "overflowCount": 13,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Routing",
+      "w": 1180,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Activity",
+      "w": 1180,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "maxRow": 45,
+      "requestW": 320
+    },
+    {
+      "tab": "Engine",
+      "w": 1180,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Overview",
+      "w": 1024,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Models",
+      "w": 1024,
+      "overflow": [
+        "router-table",
+        "router-thead",
+        "router-th",
+        "router-row"
+      ],
+      "overflowCount": 18,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Routing",
+      "w": 1024,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Activity",
+      "w": 1024,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "maxRow": 45,
+      "requestW": 284
+    },
+    {
+      "tab": "Engine",
+      "w": 1024,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Overview",
+      "w": 929,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Models",
+      "w": 929,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Routing",
+      "w": 929,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Activity",
+      "w": 929,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        45,
+        45,
+        45,
+        45
+      ],
+      "maxRow": 45,
+      "requestW": 413
+    },
+    {
+      "tab": "Engine",
+      "w": 929,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Overview",
+      "w": 390,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Models",
+      "w": 390,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Routing",
+      "w": 390,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    },
+    {
+      "tab": "Activity",
+      "w": 390,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        61,
+        61,
+        61,
+        61
+      ],
+      "maxRow": 61,
+      "requestW": 0
+    },
+    {
+      "tab": "Engine",
+      "w": 390,
+      "overflow": [],
+      "overflowCount": 0,
+      "rowHeights": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxRow": 0,
+      "requestW": 0
+    }
+  ]
+}

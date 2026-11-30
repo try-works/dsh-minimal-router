@@ -64519,6 +64519,15 @@ var PageFrameCss = `
   min-width: 0;
   align-items: start;
 }
+/* Run 27 declared the railless variant but never collapsed the grid, so every
+   railless tab (Overview, Engine, and now Activity) still reserved an empty
+   4/12 column - about a third of the page. That is why Activity's six-column
+   table was squeezed inside the 8/12 column and its request text stacked one
+   glyph per line. The variant now actually changes the layout. */
+.page-frame[data-variant="railless"] .page-body {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
 @media (max-width: 760px) {
   .page-frame { padding: 20px; gap: 20px; }
   .page-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -66089,13 +66098,14 @@ var EvidenceContentCss = `
 .router-filter-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
 .router-filter-count { font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: var(--muted-label); }
 .router-export { box-sizing: border-box; min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: var(--muted); background: var(--bg); border: 1px solid ${CARD}; border-radius: var(--radius-chip); padding: 4px 10px; }
+.router-table { min-width: 0; overflow-x: auto; }
 .router-activity-head { display: flex; align-items: center; height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
 .router-activity-row { display: flex; align-items: center; min-height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
 .router-activity-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
 .router-time { width: 52px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: ${MUTED}; }
-.router-request { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.router-request { flex: 1 1 160px; min-width: 96px; display: flex; flex-direction: column; gap: 2px; }
 .router-request-title { font-family: ${INTER}; font-size: var(--type-table-name-size); line-height: var(--type-table-name-line); font-weight: 500; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-request-sub { font-family: ${MONO}; font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); color: var(--muted); }
+.router-request-sub { font-family: ${MONO}; font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-activity-model { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: ${INK}; }
 .router-activity-gate { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: ${MUTED}; }
 .router-activity-policy { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: ${MUTED}; }
@@ -66165,6 +66175,29 @@ var EvidenceContentCss = `
 .router-notice-actions { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
 .router-button, .router-chip, .router-segment-button, .router-model-button, .router-pager-button { transition: opacity 120ms ease-out, transform 120ms ease-out; }
 
+@media (max-width: 1180px) {
+  /* The split frame gives the table column 8/12 of the page; between 760 and
+     1180 the fixed Activity columns (612px) used to exceed it, and the flex
+     request column collapsed until its text stacked one glyph per line. */
+  .router-activity-model { width: 120px; }
+  .router-activity-gate { width: 110px; }
+  .router-activity-policy { width: 70px; }
+  .router-activity-outcome { width: 80px; }
+  .router-activity-decision { width: 72px; }
+}
+@media (max-width: 1100px) {
+  .router-activity-gate { display: none; }
+  .router-activity-model { width: 110px; }
+  /* Models has the same problem as Activity: five fixed cells plus a flexible
+     name column do not fit the split column at intermediate widths. Drop the
+     least essential cell before the table needs to scroll. */
+  .router-context-cell { display: none; }
+  .router-model-cell { min-width: 0; }
+}
+@media (max-width: 900px) {
+  .router-activity-policy { display: none; }
+  .router-request { min-width: 80px; }
+}
 @media (max-width: 760px) {
   .router-kpis { flex-wrap: wrap; padding-block: 12px; }
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
@@ -66853,7 +66886,7 @@ var ActivityPage = Html_exports.component({
     const gateLabel = model.gate === null ? "All gates" : GATE_COPY[model.gate]?.name ?? model.gate;
     return PageFrame(h3, {
       props: {
-        variant: "split",
+        variant: "railless",
         footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 policy r${payload.evidence.policy.rev}`, right: "read-only \xB7 five tabs" }
       },
       slots: {
@@ -67195,6 +67228,7 @@ var clock2 = (iso) => {
   const ms = Date.parse(iso);
   return Number.isFinite(ms) ? new Date(ms).toISOString().slice(11, 16) : "\u2014";
 };
+var variantFor = (tab) => tab === "overview" || tab === "engine" || tab === "activity" ? "railless" : "split";
 var frameFor = (tab, payload) => {
   const right = "read-only \xB7 five tabs";
   if (tab === "overview") return { variant: "railless", footer: { left: "router policy", right } };
@@ -67202,9 +67236,9 @@ var frameFor = (tab, payload) => {
     return { variant: "railless", footer: { left: `snapshot ${clock2(payload.evidence.telemetry.readAt)} \xB7 local backend ${payload.adapter.label} ${payload.adapter.version}`, right } };
   }
   if (payload !== null) {
-    return { variant: "split", footer: { left: `snapshot ${clock2(payload.evidence.telemetry.readAt)} \xB7 policy r${payload.evidence.policy.rev}`, right } };
+    return { variant: variantFor(tab), footer: { left: `snapshot ${clock2(payload.evidence.telemetry.readAt)} \xB7 policy r${payload.evidence.policy.rev}`, right } };
   }
-  return { variant: tab === "engine" ? "railless" : "split", footer: { left: "snapshot \u2014 \xB7 policy \u2014", right } };
+  return { variant: variantFor(tab), footer: { left: "snapshot \u2014 \xB7 policy \u2014", right } };
 };
 var noticeFor = (tab, payload, surface) => {
   if (surface === "partial") {

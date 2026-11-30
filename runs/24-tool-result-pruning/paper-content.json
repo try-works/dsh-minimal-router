@@ -1,0 +1,159 @@
+{
+  "run": "24-tool-result-pruning",
+  "stages": [
+    {
+      "stage": "S1",
+      "card": "TG6-0",
+      "nodes": [
+        {
+          "node": "TGK-0",
+          "text": "R-24-01 The inherited context of a spawned subagent is measured before its first request · R-24-02 What a child inherits is bounded by the policy's budget · R-24-03 Reduction keeps what a child cannot re-derive and points at the rest · R-24-04 Prefill time at spawn drops and the gates still pass · R-24-05 A summarisation at spawn runs on the main agent's remote model and never on a local one · R-24-06 The strategy is one active mode, switchable without a restart · R-24-07 The composition of the inherited head is measured, and the reducible parts are addressed where they live · R-24-08 Tools reach a subagent as an index plus a gateway, with the hot set native · R-24-09 The gateway is feasible on this DSH"
+        },
+        {
+          "node": "TGH-0",
+          "text": "The instrument exists first: tokens added per tool result, by tool name and session origin, in a JSONL audit that is the evidence for everything after it. · A three-arm measurement on an idle oMLX (A today, B pruning at 20000/10000/4000 chars, C fork) records prompt tokens per turn, reused vs re-prefilled, tail growth and gate results. · Pruning happens on tool/result at append time only, and only when the session origin is subagent; the main session's tool output is untouched. · Reduction follows the documented order: dedupe by hash, then error-line extraction plus head, then structural summary with a spill pointer. · The original result stays reachable (spill path or session log) so the model can ask again; nothing is silently lost. · Gates pass with pruning on (both tsc, full suite, build) and the comparison shows a materially smaller tail, otherwise the cap does not ship."
+        },
+        {
+          "node": "TGE-0",
+          "text": "Rejected in the decisions: configure the shipped pruner globally, fork it or truncate tail-only (DEC-24-01); prune at append time inside the running subagent, do both, or summarise with a model call (DEC-24-02); a priority list of strategies or summarise plus a head/tail budget (DEC-24-04); freeze a tool subset or compress schemas instead of the gateway (DEC-24-06)."
+        },
+        {
+          "node": "TGB-0",
+          "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0 · card U41-0"
+        }
+      ]
+    },
+    {
+      "stage": "S2A",
+      "card": "TFL-0",
+      "nodes": [
+        {
+          "node": "TFZ-0",
+          "text": "Measured 2026-11-29: four subagents carried prompts of 102,869 / 109,596 / 123,732 / 131,606 tokens, of which exactly 33,185 was the shared head (system prompt plus tool declarations); the rest is content a child carries into its first request. oMLX prefill is ~300-400 tok/s here, so 100k tokens costs minutes. Measured 2026-11-30: prefill is linear — 3,307 prompt tokens -> 2,230 ms, 12,910 -> 3,830 ms, 51,704 -> 26,050 ms; the cache law reproduced (a 12,978-token prompt reused 12,977 tokens, prefill 7,480 ms -> 530 ms). The 5-minute re-prefills were oMLX cache corruption ('cannot be broadcast'), which clears the cache and re-prefills everything (E-24-01, oMLX issue 5763). In this DSH the harness pruner is a cordis Service, not a hook; the seam is the tools/post-execute waterfall (dsh-tools/src/events.ts:41) and subagent identity is exec.agent.session.header.origin === 'subagent'."
+        },
+        {
+          "node": "TFW-0",
+          "text": "packages/plugin/lib/tool-result-pruner.js (pure) + tool-result-pruner.test.js · packages/plugin/lib/index.js (wiring) + index.test.js · packages/plugin/lib/build-id.js · packages/plugin/cordis.patch.yml (prune {mode off, 20000/10000/4000}) · packages/plugin/client/index.js (rebuilt) · dsh-tools tools/post-execute (dsh-tools/src/events.ts:41) · runs/24-tool-result-pruning/evidence/*.json · docs/assets/runs/24-tool-result-pruning/verify-ui/report.json"
+        },
+        {
+          "node": "TFT-0",
+          "text": "State machines: none — no routing state changes (stateMachineImpact). p-2-0 screen / p-3-0 A rows / p-4-0 D rows: not recorded."
+        },
+        {
+          "node": "TFQ-0",
+          "text": "Compaction at spawn, not append-time pruning (DEC-24-02): the budget bounds what a child inherits, so the first request is small. One active policy mode off|reference|summarise|headTail with off = today (DEC-24-04). Reduction order at spawn: reference by default, summarise as the opt-in pinned to the main agent's remote model and never local, headTail as the mechanical fallback (DEC-24-03). Measured order for large results: summarise plus identifier index first, reference second, headTail last and prose-only (DEC-24-08, DEC-24-11); the summary carries a deterministic identifier index (DEC-24-10); reference writes a pointer only when a spill file exists (DEC-24-12); no mode ships as the default until it passes the gate-survival check (DEC-24-13). Tools reach a child as a hot set plus tools.search / tools.describe / tools.call with the catalogue carried as an index (DEC-24-06; R-24-09 spike first). The pruner ships inside the dsh-local-router plugin (DEC-24-07), hooked at tools/post-execute, subagent-only, fail-open, audit row per tool result (DEC-24-09). Plan (S2B): hook research, pure module, subagent gating, fail-open, audit rows; TDD red first with 12 module and 2 wiring tests."
+        }
+      ]
+    },
+    {
+      "stage": "S3",
+      "card": "TF0-0",
+      "nodes": [
+        {
+          "node": "TFE-0",
+          "text": "Bundled pruner in packages/plugin/lib/tool-result-pruner.js (pure) wired in packages/plugin/lib/index.js on the tools/post-execute waterfall (dsh-tools/src/events.ts:41); subagent-only via exec.agent.session.header.origin === 'subagent'; fail-open (any error returns the original result); audit row per tool result — tool, chars before and after, mode, subagent flag — in a JSONL file under the plugin data dir (DEC-24-09). Modes off/reference/summarise/headTail (DEC-24-04): reference writes a pointer only when the body was actually spilled and the audit row carries spillPath (DEC-24-12, F-24-01); summarise appends a deterministic identifier index from a host-supplied preserve(body) (DEC-24-10); headTail kept for prose only (DEC-24-08). Shipped default mode off with audit rows written even when off; summariser pinned to the runtime main model, null -> summarise-unavailable (R-24-05)."
+        },
+        {
+          "node": "TFB-0",
+          "text": "packages/plugin/lib/tool-result-pruner.js · packages/plugin/lib/tool-result-pruner.test.js · packages/plugin/lib/index.js · packages/plugin/lib/index.test.js · packages/plugin/lib/build-id.js · packages/plugin/cordis.patch.yml · packages/plugin/client/index.js (rebuilt) · runs/24-tool-result-pruning/evidence/plugin-arms-v6.json · evidence/gate-survival-v7.json · evidence/gate-survival-v7.mjs"
+        },
+        {
+          "node": "TF8-0",
+          "text": "not recorded — run.json records no commands; the runnable arms are evidence/plugin-arms-v6.mjs and evidence/gate-survival-v7.mjs."
+        },
+        {
+          "node": "TF5-0",
+          "text": "commits 9ec8763 (bundled pruner with audit rows) · a7a76ef (bundle in the main plugin; mode order from the measurement) · 418593e (record the hook and the retention caveat) · fb13f7d (spill-file retention for reference mode, F-24-01) · dc8d2a9 (deterministic identifier index; arms through the shipped module) · 17da1af (rebuild client and build id)"
+        }
+      ]
+    },
+    {
+      "stage": "S4",
+      "card": "TEF-0",
+      "nodes": [
+        {
+          "node": "TET-0",
+          "text": "9ec8763: tool-result-pruner.js (pure) + 12 module tests + 2 wiring tests, red first; suite 425 with only the four pre-existing paper-content gates failing (E-24-05). E-24-06 evidence/plugin-arms-v6.json, shipped module over one 186,587-char body: off 186,587 (12/12 identifiers), reference 304 (0/12 by design, spill file holds the body), summarise+index 474 (12/12), headTail 14,039 (0/12). E-24-07 evidence/gate-survival-v7.json, a 67,535-char test log with 3 buried failures: off 3/3, summarise+index 3/3 at 245 chars, headTail 1/3."
+        },
+        {
+          "node": "TEQ-0",
+          "text": "not recorded"
+        },
+        {
+          "node": "TEN-0",
+          "text": "not recorded"
+        },
+        {
+          "node": "TEK-0",
+          "text": "Captures are not declared in run.json — E-24-08 names the verify-ui report (docs/assets/runs/24-tool-result-pruning/verify-ui/report.json); verify-ui captures for activity/engine/routing at 1440 and 390 exist under docs/assets/runs/24-tool-result-pruning/verify-ui/"
+        }
+      ]
+    },
+    {
+      "stage": "S5",
+      "card": "TDV-0",
+      "nodes": [
+        {
+          "node": "TE8-0",
+          "text": "Spawn-time compaction selected over append-time pruning (DEC-24-02) and shipped as a bundled pruner inside the main plugin (DEC-24-07), hooked at tools/post-execute, subagent-only and fail-open, with one policy mode off|reference|summarise|headTail (default off) and an audit row per tool result (DEC-24-04, DEC-24-09). Measured mode order revised: summarise plus identifier index (12/12 identifiers at 474 chars), reference (304 chars, body retrievable from the spill file), headTail last and prose-only (14,039 chars, 0/12) — DEC-24-08, DEC-24-10, DEC-24-11. Gate survival: 3/3 buried failures recovered by summarise+index at 245 chars, 1/3 by headTail (E-24-07, DEC-24-13). F-24-01 closed at fb13f7d: reference writes a pointer only when the body was spilled (DEC-24-12). Still open: S6 live arm verification and the cap decision."
+        },
+        {
+          "node": "TE5-0",
+          "text": "DEC-24-01: Prune in our own plugin on tool/result, subagents only, at 20000/10000/4000 chars, with the shipped pruner as the floor for comparison. · DEC-24-02: Spawn-time compaction, not append-time pruning: the budget bounds the context a subagent inherits at spawn. · DEC-24-03: Reduction order at spawn: reference-only by default (Erik: '1 is good'), summarise-on-spawn as the opt-in for spawns that need history ('3 is fine as well'), head+tail only as the mechanical fallback. A summarisation call must use the main agent's remote model, never a local one. · DEC-24-04: The reduction strategy is a single-valued mode on the policy - off | reference | summarise | headTail - with off meaning today's behaviour and only one active at a time. · DEC-24-05: The measurement arms are the modes themselves: A off (today), B reference, C summarise, D headTail, same task and same spawn count. · DEC-24-06: Tools reach a subagent through a gateway (option C): a small hot set declared natively plus tools.search / tools.describe / tools.call meta-tools, with the full catalogue carried only as a name-plus-one-line index. Skills stay progressive disclosure through the existing loader. · DEC-24-07: The tool-result pruner ships INSIDE the dsh-local-router plugin (a lib module wired in index.js), not as a separate cordis plugin. · DEC-24-08: Mode order for large results follows the measurement: reference (no copy) then summarise (identifier-preserving instruction) then headTail (prose only). headTail stays available because it is the cheapest and is correct when the head and tail are the informative parts. · DEC-24-09: The pruner records an audit row per tool result: tool name, chars before, chars after, the mode applied, and whether the session was a subagent. Rows append to a JSONL file under the plugin data dir. · DEC-24-10: Summarise mode appends a DETERMINISTIC identifier index to the model summary: the pruner calls a host-supplied preserve(body) and appends 'Identifiers preserved: ...' (ids, paths). · DEC-24-11: Measured arm order for subagent tool results: summarise+index first (12/12 identifiers at 474 chars), reference second (304 chars, 0/12 by design, full body retrievable via the spill file), headTail last and prose-only (14,039 chars, 0/12 identifiers, tail kept). · DEC-24-12: Reference mode requires a working spill writer: a pointer is only written when the body was actually spilled to disk, and the audit row carries spillPath. Without a spill, or when the spill returns no path, the mode reports reference-unretained or fails open to the original body. · DEC-24-13: No mode may ship as the default until it passes the gate-survival check: a reduced test log must still answer which tests failed. summarise+index passed (3/3 failures at 245 chars); headTail failed (1/3 at 14,039 chars)."
+        },
+        {
+          "node": "TE2-0",
+          "text": "Measurement deviations recorded: the first arms were capped at max_tokens 1,600/2,400 so every answer truncated on reasoning_content (E-24-02, corrected by passing no max_tokens); the summarise arm's prefill reused a cached prefix (880 ms for 96,916 tokens), so arms must be run cache-cleared or randomised (E-24-04); a direct ~97k read exceeded the 5-minute turn budget, so the full-payload baseline is unmeasured; retrieval was position-insensitive at ~12.9k, so the head/tail order is not justified by a lost-in-the-middle result (E-24-01). The retention caveat was accepted at DEC-24-12 and closed at fb13f7d."
+        },
+        {
+          "node": "TDZ-0",
+          "text": "F-24-01 (high) oMLX cache corruption under 4 concurrent ~140k-token sessions reported upstream — jundot/omlx#5763 — with the failing shapes and scheduler source references; closed by fb13f7d (spill writer, honest pointer text, tests) · F-24-01 (medium) reference mode could not point at a retrievable copy because tools/post-execute runs before tool/result commits; closed by the spill-file retention at fb13f7d (DEC-24-12). run.json lists both entries under the same id."
+        }
+      ]
+    },
+    {
+      "stage": "S6",
+      "card": "TDA-0",
+      "nodes": [
+        {
+          "node": "TDO-0",
+          "text": "not recorded — no tsc/build exit codes in run.json; E-24-08 records host build id === served client build id (a04715cf...)"
+        },
+        {
+          "node": "TDL-0",
+          "text": "not recorded at S6 — the last recorded suite run at 9ec8763 was 425 tests with only the four pre-existing paper-content gates failing (E-24-05)"
+        },
+        {
+          "node": "TDI-0",
+          "text": "not recorded — 12 module + 2 wiring tests at 9ec8763; no Story/Scene tests recorded for the pruner"
+        },
+        {
+          "node": "TDF-0",
+          "text": "E-24-08: scripts/verify-ui.mjs --run runs/24-tool-result-pruning/run.json — DevTools up on 4774, NEW instance on port 52284, build ids equal, three tabs rendered, PASS (docs/assets/runs/24-tool-result-pruning/verify-ui/report.json) · S6-1 in progress: live arm verification by run24-verifier, fresh instance per arm plus DevTools loop"
+        }
+      ]
+    },
+    {
+      "stage": "S7",
+      "card": "TCP-0",
+      "nodes": [
+        {
+          "node": "TD3-0",
+          "text": "not recorded"
+        },
+        {
+          "node": "TD0-0",
+          "text": "not recorded"
+        },
+        {
+          "node": "TCX-0",
+          "text": "not recorded"
+        },
+        {
+          "node": "TCU-0",
+          "text": "not recorded"
+        }
+      ]
+    }
+  ]
+}

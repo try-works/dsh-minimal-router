@@ -22,8 +22,16 @@ test("content CSS defines no page frame, gutter, width or rail layout", () => {
   for (const marker of FRAME_MARKERS) {
     assert.ok(!marker.test(EvidenceContentCss), `EvidenceContentCss must not define the frame selector ${marker}`)
   }
+  // A breakpoint condition is not frame ownership: "@media (max-width: 1180px)"
+  // is how content adapts to the frame, while a bare max-width would be content
+  // claiming the page width (Run 32, DEC-32-06). Compare line by line so the
+  // media-query line is exempt and every declaration line is still checked.
+  const declarationLines = EvidenceContentCss.split("\n").filter((line) => !line.includes("@media"))
   for (const literal of FRAME_LAYOUT) {
-    assert.ok(!EvidenceContentCss.includes(literal), `EvidenceContentCss must not define page gutter/width ${JSON.stringify(literal)}`)
+    assert.ok(
+      !declarationLines.some((line) => line.includes(literal)),
+      `EvidenceContentCss must not define page gutter/width ${JSON.stringify(literal)}`
+    )
   }
   for (const literal of NON_CANONICAL_SPLIT) {
     assert.ok(!EvidenceContentCss.includes(literal), `EvidenceContentCss must not hard-code the non-canonical split ${JSON.stringify(literal)}`)
