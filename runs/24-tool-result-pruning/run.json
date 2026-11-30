@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T22:48:52.281Z",
+  "updated": "2026-11-30T23:08:29.637Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -40,7 +40,7 @@
     "t1Card": "U41-0",
     "workflowPageId": "p-18-0",
     "workflowPageName": "Run 24 — compaction workflow (proposed)",
-    "workflowArtboard": "XP6-0"
+    "workflowArtboard": "XVE-0"
   },
   "acceptance": [
     "The instrument exists first: tokens added per tool result, by tool name and session origin, in a JSONL audit that is the evidence for everything after it.",
@@ -626,7 +626,7 @@
       "id": "E-24-16",
       "kind": "design",
       "by": "lead",
-      "value": "Paper p-18-0, artboard XP6-0 'Compaction workflow - actors, model, session, event'. It names the actor on every step: host plugin (our code, no model) at t2 size check / t3 budget check / t4 request build / t5 surfaceOp replace; the CHILD subagent on local flash-next at t1 tool run, t2 commit, t3 its own prefill (6,971 of 7,009 cached), t4 summarises its own result (1,043 ms, 12/12 ids), t6 smaller prefix; the PARENT on policy.mainModel only at t1 spawn and in today's eager arm at t4 (remote, 3.7 s cold); the store enforcing origin === subagent, the window-relative trigger and one audit row per decision. A second panel draws spawn compaction (parent -> session/fork -> cut -> header records the cut -> child first request), and a table states for each arm who calls a model, on which model, when, whether it is warm, and what v6-v10 measured. Superseded the first one-lane version."
+      "value": "Paper p-18-0, artboard XVE-0 'Who produces the replacement text'. It answers the question the sequence did not: four of five artifacts are produced by plugin code with no model - referenceReplacement() builds the pointer, spillForPruner() writes the 54,321-char file, headTailReplacement() slices, writeAuditRow() + the accept decision replace the event - while ONLY the summary text is model output, from summariseForPruner() -> ctx.llm.stream (eager: parent's remote model, cold 3,736 ms; lazy: the child's own local model, warm 1,043 ms with 6,971/7,009 cached). The page shows the literal reference string and the literal audit row produced by the shipped module, and states the scope: origin === 'subagent', one plugin instance keyed by exec.agent.session, main-session results skipped, the model never chooses the mode."
     }
   ],
   "reviews": [],
