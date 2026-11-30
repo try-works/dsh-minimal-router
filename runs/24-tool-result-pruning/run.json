@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T23:23:04.272Z",
+  "updated": "2026-11-30T23:26:08.089Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -640,6 +640,12 @@
       "kind": "measurement",
       "by": "lead",
       "value": "Exact replacement sizes produced by the shipped module for a 54,321-char read: reference 246 chars, headTail 14,039 chars, off 54,321 chars. At the measured 0.25 tokens/char these are 62, 3,510 and 13,580 tokens."
+    },
+    {
+      "id": "E-24-20",
+      "kind": "design",
+      "by": "lead",
+      "value": "Paper p-18-0 board YDX-0 now carries four worked callouts under the graph. E3: the append is where pruning pays - with off the next prompt grows by 13,580 tokens (6.8 s of new prefill per step); with reference it grows by 62 tokens (0.03 s) while the earlier transcript stays a cache hit (measured 7,480 ms cold vs 530 ms cached). E4: the body is already in the prompt, so the budget check at pre-step sees 13,580 tokens (over an 8,192-token window) and a replace with a 245-char summary plus identifier index leaves 61 tokens - 1,043 ms paid once with 6,971/7,009 tokens cached, versus 3.7 s for the same summary on a body no model has read, versus the step failing outright."
     }
   ],
   "reviews": [],
