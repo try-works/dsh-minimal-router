@@ -97,6 +97,36 @@ test("the provider uses schema keys for reasoning, not thinking/reasoningEffort"
   assert.match(block, /^\s+reasoning:\s*(off|minimal|low|medium|high|xhigh|max)\s*$/m, "the provider default must be a schema LEVEL")
 })
 
+// Declared input modalities must equal what the endpoint actually accepts. The
+// model weights ARE multimodal (config.json carries a vision_config and the
+// weight map has vision_tower.* tensors) but the TensorFold build serving them
+// answers image parts with HTTP 400 "this server accepts text parts only", and
+// `serve --help` has no vision flag (checked 2026-11-30). Advertising image in
+// the profile would make DSH send parts the server rejects, so the test ties the
+// two together: the day the endpoint advertises image, this fails until the
+// profile declares it.
+test("declared input modalities match what the endpoint enforces", async (t) => {
+  if (!hasProfile) return t.skip("no profile on this machine")
+  if (!(await endpointUp())) return t.skip("TensorFold is not reachable on 127.0.0.1:8090")
+  const response = await fetch("http://127.0.0.1:8090/v1/models", { headers: { authorization: "Bearer local" }, signal: AbortSignal.timeout(4000) })
+  const body = await response.json()
+  const served = body.data?.[0] ?? {}
+  const inputTypes = Array.isArray(served.input_types) ? served.input_types : []
+  const servesImage = inputTypes.includes("image") || served.capabilities?.vision === true
+  const block = providerBlock("tensorfold")
+  assert.ok(block !== null, "tensorfold provider missing")
+  const flash = block.match(/- id: flash-next[\s\S]*?(?=\n\s+- id: |\n- id: |$)/)
+  assert.ok(flash !== null, "flash-next missing")
+  const declaresImage = /input:\s*\n(?:\s*-\s*[a-z]+\s*\n)*?\s*-\s*image/.test(flash[0] + "\n")
+  assert.equal(
+    declaresImage,
+    servesImage,
+    declaresImage
+      ? "the profile declares image input, but the endpoint serves " + JSON.stringify(inputTypes) + " (vision=" + String(served.capabilities?.vision) + ")"
+      : "the endpoint now advertises image input (" + JSON.stringify(inputTypes) + "), so the profile must add - image to flash-next input"
+  )
+})
+
 test("flash-next maps schema LEVELs to values the endpoint supports", { skip: !hasProfile && "no profile on this machine" }, () => {
   const block = providerBlock("tensorfold")
   assert.ok(block !== null, "tensorfold provider missing")

@@ -9,7 +9,7 @@
   "template": "p-A-0",
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
-  "updated": "2026-11-30T11:13:48.118Z",
+  "updated": "2026-11-30T11:16:07.488Z",
   "goal": "Add the Qwen 3.8 Flash model served by the local TensorFold endpoint to the DSH model configuration, prove the configuration is correct with tests, and make that model available to the Run 24 pruning experiments.",
   "sourceFollowUps": [
     "Erik 2026-11-30: 'qwen 3.8 flash is running on tensorfol locally, add it to the model config in dsh and make sure its configured correctly via some tests'",
@@ -187,13 +187,19 @@
       "id": "DEC-33-08",
       "decision": "flash-next maps the LEVEL ladder onto the four values the endpoint advertises: off/minimal -> none, low -> low, medium -> medium, high/xhigh/max -> xhigh. The provider default is 'medium'.",
       "rationale": "GET /v1/models reports supported_efforts xhigh|medium|low|none. Mapping high to xhigh rather than dropping it keeps a requested level from silently meaning less; mapping max to xhigh is the ceiling the server has. The server echoes the applied effort per request (log line 'thinking=False effort=none'), so the mapping is checkable end to end."
+    },
+    {
+      "id": "DEC-33-09",
+      "decision": "flash-next declares input: [text] because that is what the serving build enforces, even though the weights are multimodal. A test ties the declaration to the endpoint: if GET /v1/models ever advertises image/vision, the suite fails until the profile adds it.",
+      "rationale": "Erik asked for image support on 2026-11-30. The model directory is genuinely multimodal (config.json has vision_config depth 27 / hidden 1152 / in_channels 3, image_token_id 248056, and the weight map lists vision_tower.* tensors), but the TensorFold build that serves it answers an image part with HTTP 400 'this server accepts text parts only; image, audio and video inputs are unsupported', /v1/models reports input_types ['text'] with capabilities.vision false, and 'tensorfold-native serve --help' has no vision or mmproj flag. Declaring image would make DSH send parts the endpoint rejects."
     }
   ],
   "analysis": [
     "Existing provider block (desktop profile): id llm-pi-ai, providers.tensorfold { displayName: TensorFold (local), api: openai-completions, thinking: enabled, reasoningEffort: high, baseURL: http://127.0.0.1:8080/v1, headers.Authorization: Bearer local, models[0]: inkling-exl3 (Inkling 2 Mini EXL3, Metal 4.1, 1048576 ctx, 32768 max, text) }.",
     "Endpoint state 2026-11-30 19:00: no listener on 8080 and no tensorfold process; a 2 s curl to /v1/models on 8000/8080/8081/8181/8200/8275/11434/5001 returns 000 (connection refused) on every port. The Run 24 verifier used this same endpoint successfully earlier (verification.md:32), so the server was up then and is down now.",
     "No record of a TensorFold Qwen model id exists in this repo or in the profile backups; the only Qwen id on this machine is omlx/Qwen3.8-27B-oQ4e-mtp, which is a different provider.",
-    "Schema facts (dsh --profile headless --dump-config-schema): provider keys apiKeyEnv, displayName, api, baseURL, models, modelOverrides, compat, defaultContextWindow, defaultMaxTokens, defaultInput, headers, reasoning, thinkingBudgets, cacheRetention, transport, timeoutMs, retryPolicy; model keys id, name, contextWindow, maxTokens, input, reasoningEfforts, compat. LEVEL enum for reasoning/reasoningEfforts: off, minimal, low, medium, high, xhigh, max."
+    "Schema facts (dsh --profile headless --dump-config-schema): provider keys apiKeyEnv, displayName, api, baseURL, models, modelOverrides, compat, defaultContextWindow, defaultMaxTokens, defaultInput, headers, reasoning, thinkingBudgets, cacheRetention, transport, timeoutMs, retryPolicy; model keys id, name, contextWindow, maxTokens, input, reasoningEfforts, compat. LEVEL enum for reasoning/reasoningEfforts: off, minimal, low, medium, high, xhigh, max.",
+    "Serving build note: 'tensorfold-native serve --help' exposes --reasoning-effort {low,medium,high,xhigh} while /v1/models advertises supported_efforts [xhigh,medium,low,none]; the two disagree on 'high' vs 'none'. Image input has no flag at all."
   ],
   "evidence": [
     {
@@ -219,6 +225,12 @@
       "kind": "tests",
       "by": "lead",
       "value": "scripts/model-config.test.mjs 5/5 against the live endpoint: provider shape; every model's required fields; every served model configured; provider uses 'reasoning' not 'thinking'/'reasoningEffort'; flash-next maps every LEVEL to an advertised value. scripts/check-models.mjs --expect flash-next: PASS, completion 'ok' in 1104 ms."
+    },
+    {
+      "id": "E-33-05",
+      "kind": "probe",
+      "by": "lead",
+      "value": "Image rejection on 2026-11-30: POST /v1/chat/completions with an image_url data-URL part -> HTTP 400 {\"error\":{\"message\":\"this server accepts text parts only; image, audio and video inputs are unsupported\",\"type\":\"invalid_request_error\"}}. GET /v1/models: input_types ['text'], capabilities.vision false, capabilities.pictures false. Model files: config.json contains vision_config (depth 27, hidden_size 1152, in_channels 3), image_token_id 248056, vision_start/end_token_id; the weight map includes vision_tower.* tensors - the capability exists in the weights, not in this server."
     }
   ],
   "followUps": [
@@ -241,6 +253,12 @@
       "severity": "medium",
       "status": "open",
       "text": "Proving the provider through a headless DSH profile failed with NO_ADAPTER: no adapter registered for provider tensorfold - the base adapter map is only in the composed config, and patching agent-default-model resolves the provider before llm-pi-ai registers adapters. The running desktop app will load the model after a restart; verify there, or find the profile composition that registers the adapter."
+    },
+    {
+      "id": "F-33-05",
+      "severity": "medium",
+      "status": "open",
+      "text": "flash-next is multimodal in the weights but the TensorFold build serving it is text-only (no vision flag, images rejected with 400). To advertise image input in DSH, the server needs a vision-capable build; then flip flash-next input to [text, image] - the modality test will fail until that is done."
     }
   ],
   "reviews": [],
