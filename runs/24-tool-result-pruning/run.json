@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T23:18:52.061Z",
+  "updated": "2026-11-30T23:20:58.991Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -628,6 +628,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Paper p-18-0 board YB1-0: the compaction flow drawn as a graph with two agent bands (main agent on remote deepseek-flash, subagent on local qwen flash), twelve nodes and explicit arrows. Path: Main agent -> E1 session/fork -> spawn arrow crossing into the subagent band (label: host plugin cuts the inherited prefix and records the cut) -> E2 tool result arrives -> E2 prune by host code (reference/head+tail + spill) -> E3 append (warms the next request) -> E4 budget check -> yes: child's own local model summarises (1.0 s, 6,971/7,009 cached) -> surfaceOp replace -> continue; no: straight to continue. E5 parent compaction (its own remote model) sits on the main band; E6 recursion is a note. Blue nodes are host code with no model, red nodes are the two places a model answers. Erik's sketch is kept as board Y8K-0."
+    },
+    {
+      "id": "E-24-18",
+      "kind": "design",
+      "by": "lead",
+      "value": "Paper p-18-0 board YB1-0 carries an E5 callout: before = 100,000 inherited tokens, approx 50 s to the child's first token; after = 20,000 tokens at the spawn budget, approx 10 s; saving approx 40 s and 80% of the inherited prefix, paid once per spawn and carried by every child step. The bars are proportional (700px vs 140px) and the block states the basis: measured 51,704-token prefill of 26.0 s (about 2,000 tokens/s), extrapolated because a direct 100k measurement was not possible - tfserve was stopped (launchd dev.local.tfserve state = not running, endpoint 000)."
     }
   ],
   "reviews": [],
@@ -690,6 +696,12 @@
       "severity": "high",
       "status": "closed",
       "text": "While cleaning superseded boards I deleted every page child except the one I meant to keep, which included Erik's hand-drawn sketch (Main agent / Subagent / Remote deepseek flash / local qwen flash / the request text). Restored it as board Y8K-0 with the same texts, blocks and layout. Lesson: never delete page children by complement of a keep-list; delete only ids I created and can name."
+    },
+    {
+      "id": "F-24-09",
+      "severity": "low",
+      "status": "open",
+      "text": "The 100k prefill in the E5 callout is extrapolated from the measured 51.7k (26.0 s). A direct measurement needs TensorFold running; it was stopped when the diagram was drawn. Replace the approximation with measured numbers when it is back."
     }
   ],
   "notes": [
