@@ -1,0 +1,956 @@
+{
+  "run": "28-design-tokens-scale",
+  "board": "V36-0",
+  "nodes": [
+    {
+      "node": "V9B-0",
+      "text": "RUN TEMPLATE · PAPER-CORE"
+    },
+    {
+      "node": "V9A-0",
+      "text": "Run overview & stage artifacts"
+    },
+    {
+      "node": "V99-0",
+      "text": "Copy this page for every run, replace the placeholders, and write each stage as it happens. S1–S7 are the required artifacts; no stage is empty at Done."
+    },
+    {
+      "node": "V97-0",
+      "text": "TEMPLATE"
+    },
+    {
+      "node": "V94-0",
+      "text": "run 28-design-tokens-scale"
+    },
+    {
+      "node": "V93-0",
+      "text": "task T-033"
+    },
+    {
+      "node": "V92-0",
+      "text": "owner lead"
+    },
+    {
+      "node": "V91-0",
+      "text": "reviewer rev28"
+    },
+    {
+      "node": "V90-0",
+      "text": "template p-A-0"
+    },
+    {
+      "node": "V8Z-0",
+      "text": "started 2026-11-29"
+    },
+    {
+      "node": "V8Y-0",
+      "text": "updated 2026-11-30"
+    },
+    {
+      "node": "V8W-0",
+      "text": "R1 · Identity & acceptance"
+    },
+    {
+      "node": "V8V-0",
+      "text": "Run scope and stage state."
+    },
+    {
+      "node": "V8U-0",
+      "text": "Run"
+    },
+    {
+      "node": "V8T-0",
+      "text": "28 — design-tokens-scale"
+    },
+    {
+      "node": "V8R-0",
+      "text": "Task"
+    },
+    {
+      "node": "V8Q-0",
+      "text": "T-033"
+    },
+    {
+      "node": "V8O-0",
+      "text": "Owner"
+    },
+    {
+      "node": "V8N-0",
+      "text": "lead"
+    },
+    {
+      "node": "V8L-0",
+      "text": "Reviewer"
+    },
+    {
+      "node": "V8K-0",
+      "text": "rev28"
+    },
+    {
+      "node": "V8I-0",
+      "text": "Template"
+    },
+    {
+      "node": "V8H-0",
+      "text": "p-A-0"
+    },
+    {
+      "node": "V8F-0",
+      "text": "Status"
+    },
+    {
+      "node": "V8E-0",
+      "text": "Review"
+    },
+    {
+      "node": "V8B-0",
+      "text": "R1 · Summary & next action"
+    },
+    {
+      "node": "V8A-0",
+      "text": "What the run does and the next move."
+    },
+    {
+      "node": "V89-0",
+      "text": "Summary"
+    },
+    {
+      "node": "V88-0",
+      "text": "The five tabs share one type scale, one radius set and one hairline set, defined as domain tokens and applied everywhere."
+    },
+    {
+      "node": "V86-0",
+      "text": "Acceptance"
+    },
+    {
+      "node": "V85-0",
+      "text": "One computed-style table across the five tabs showing only scale values · captures at 1440 and 390 · verify-ui report attached"
+    },
+    {
+      "node": "V83-0",
+      "text": "Next action"
+    },
+    {
+      "node": "V82-0",
+      "text": "Awaiting Erik's approval (rev28 APPROVE at f4f5ad2)"
+    },
+    {
+      "node": "V80-0",
+      "text": "Links"
+    },
+    {
+      "node": "V7Z-0",
+      "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0 · card VGX-0"
+    },
+    {
+      "node": "V7W-0",
+      "text": "R1 · Stage checklist"
+    },
+    {
+      "node": "V7V-0",
+      "text": "Each stage gets an artifact."
+    },
+    {
+      "node": "V7U-0",
+      "text": "✓ S1 Requirement"
+    },
+    {
+      "node": "V7T-0",
+      "text": "✓ S2 Analysis & impact"
+    },
+    {
+      "node": "V7S-0",
+      "text": "✓ S3 Implementation"
+    },
+    {
+      "node": "V7R-0",
+      "text": "✓ S4 Evidence & sync"
+    },
+    {
+      "node": "V7Q-0",
+      "text": "✓ S5 Summary & decisions"
+    },
+    {
+      "node": "V7P-0",
+      "text": "✓ S6 Verification"
+    },
+    {
+      "node": "V7O-0",
+      "text": "☐ S7 Review & closeout"
+    },
+    {
+      "node": "V7N-0",
+      "text": "☐ R8 agent rows reconciled"
+    },
+    {
+      "node": "V7L-0",
+      "text": "R1 · Evidence rule"
+    },
+    {
+      "node": "V7K-0",
+      "text": "No tick without a link."
+    },
+    {
+      "node": "V7J-0",
+      "text": "☐ Link, command, test name or node ID"
+    },
+    {
+      "node": "V7I-0",
+      "text": "☐ Waiver: reason + approver"
+    },
+    {
+      "node": "V7H-0",
+      "text": "☐ No evidence = not checked"
+    },
+    {
+      "node": "V7G-0",
+      "text": "☐ Freeze at Done"
+    },
+    {
+      "node": "V7D-0",
+      "text": "S1"
+    },
+    {
+      "node": "V7C-0",
+      "text": "artifact"
+    },
+    {
+      "node": "V7A-0",
+      "text": "Requirement & acceptance"
+    },
+    {
+      "node": "V79-0",
+      "text": "Outcome, non-goals, acceptance, links."
+    },
+    {
+      "node": "V78-0",
+      "text": "Problem"
+    },
+    {
+      "node": "V77-0",
+      "text": "R-28-01 One type scale with a documented minimum and a named exception list · R-28-02 Radii come from the six canonical roles and are actually wired · R-28-03 One hairline and border palette"
+    },
+    {
+      "node": "V75-0",
+      "text": "Outcome"
+    },
+    {
+      "node": "V74-0",
+      "text": "One computed-style table across the five tabs showing only scale values · captures at 1440 and 390 · verify-ui report attached"
+    },
+    {
+      "node": "V72-0",
+      "text": "Non-goals"
+    },
+    {
+      "node": "V71-0",
+      "text": "Rejected: TS-constants object (in favour of var(--…) tokens) · 'control/card/pill' three-role phrasing (DEC-28-02) · 'pill' radius step (DEC-28-04, re-added as shape token) · 17/24 responsive sentence exception (DEC-28-06, dead rule deleted). Scope cut: mono-uppercase tracking drift (DEC-28-07, F-28-01)."
+    },
+    {
+      "node": "V6Z-0",
+      "text": "Links"
+    },
+    {
+      "node": "V6Y-0",
+      "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0 · card VGX-0"
+    },
+    {
+      "node": "V6W-0",
+      "text": "✓ Acceptance testable"
+    },
+    {
+      "node": "V6V-0",
+      "text": "✓ Reviewer named"
+    },
+    {
+      "node": "V6U-0",
+      "text": "✓ DoR complete"
+    },
+    {
+      "node": "V6S-0",
+      "text": "S2"
+    },
+    {
+      "node": "V6R-0",
+      "text": "artifact"
+    },
+    {
+      "node": "V6P-0",
+      "text": "Analysis & impact"
+    },
+    {
+      "node": "V6O-0",
+      "text": "Current state, affected surface, approach, test plan."
+    },
+    {
+      "node": "V6N-0",
+      "text": "Current state"
+    },
+    {
+      "node": "V6M-0",
+      "text": "17 font sizes (8–22px), 3 weights (600 once), 4 letter-spacings, radii 4/6/8/10/50% + inline 5px, 4 border greys #EAEAEA / #E3E3E1 / #DFDFDD / #F0F0EE across PageFrameCss, EvidenceContentCss, ScopeStyle, ShellCss."
+    },
+    {
+      "node": "V6K-0",
+      "text": "Affected files/screens"
+    },
+    {
+      "node": "V6J-0",
+      "text": "packages/ui/src/tokens.ts · PageFrame.ts · EvidencePages.ts · Overview.ts · packages/plugin/client/RouterPage.ts (ShellCss)"
+    },
+    {
+      "node": "V6H-0",
+      "text": "A/D rows"
+    },
+    {
+      "node": "V6G-0",
+      "text": "p-4-0 D2 foundations + D3 components (design tokens); no A-row change"
+    },
+    {
+      "node": "V6E-0",
+      "text": "Approach"
+    },
+    {
+      "node": "V6D-0",
+      "text": "Named var(--…) token layer in tokens.ts — type scale, radii control/card/pill, one hairline + border palette — applied in the four CSS sources; reject a TS-constants object\n\nS2B plan (TDD): tokens = 6 type steps (title 20/24 · sentence 19/24 · body 14/20 · small 13/18 · meta 12/16 · display 30/34) + 8 named dense exceptions (kpi 18 · detail 17 · table-name 12.5 · caption 10.5 · mono-meta 10 · mono-sub 9.5 · mono-fine 9 · ceiling 22). Radii: chip 4 / input 6 / card 8 / popover 10 / modal 12 / round 50% (rename button→input, large→modal; 'pill' withdrawn). Borders: line #EAEAEA + stroke #DFDFDD + disabled #D6D6D3 + row-line #F0F0F0 (delete --hairline #E3E3E1). Guard: new packages/ui/src/tokens.test.ts (red: no raw font-size/radius in the 4 sources · 6 steps named · 6 radii referenced · one hairline). Green in commit order P1 hairline → P2 radius → P3 type → P4 bundle guard; bundle-literal.test.mjs companion asserts token values present. Unworkable: 'pill' is not a canonical radius; the 9–10.5px exception range hides regressions → make it a closed enumerated token set (8/8.5→9, 11/11.5→12, 15→14); 22px/15px need named steps; mono-uppercase tracking is a known deferred drift."
+    },
+    {
+      "node": "V6B-0",
+      "text": "✓ Alternatives considered"
+    },
+    {
+      "node": "V6A-0",
+      "text": "✓ Test plan set"
+    },
+    {
+      "node": "V69-0",
+      "text": "☐ Shared tasks named"
+    },
+    {
+      "node": "V67-0",
+      "text": "S3"
+    },
+    {
+      "node": "V66-0",
+      "text": "artifact"
+    },
+    {
+      "node": "V64-0",
+      "text": "Implementation"
+    },
+    {
+      "node": "V63-0",
+      "text": "Changes, files, commands, manifest, deviations."
+    },
+    {
+      "node": "V62-0",
+      "text": "Changes"
+    },
+    {
+      "node": "V61-0",
+      "text": "R-28-01: tokens.ts six canonical steps (30/20/19/14/13/12) + eight named roles (kpi 18, detail 17, table-name 12.5, caption 10.5, mono-meta 10, mono-sub 9.5, mono-fine 9, ceiling 22), 28 declarations; raw font-size/line-height replaced in the four CSS sources. R-28-02: six canonical radius roles wired (chip 4 / input 6 / card 8 / popover 10 / modal 12 / round 50%) + --radius-pill 999px shape (DEC-28-08); zero raw border-radius px. R-28-03: one hairline/border palette (--line, --stroke, --disabled #D6D6D3, --row-line #F0F0F0); F-27-04 fixed."
+    },
+    {
+      "node": "V5Z-0",
+      "text": "Files/artifacts"
+    },
+    {
+      "node": "V5Y-0",
+      "text": "packages/ui/src/tokens.ts · PageFrame.ts · EvidencePages.ts · Overview.ts · packages/plugin/client/RouterPage.ts · packages/plugin/client/index.ts (5th source) · packages/ui/src/tokens.test.ts (new) · scripts/bundle-literal.test.mjs · packages/plugin/client/index.js (rebuilt)"
+    },
+    {
+      "node": "V5W-0",
+      "text": "Commands"
+    },
+    {
+      "node": "V5V-0",
+      "text": "$ pnpm test · tsc -p tsconfig.json · tsc -p tsconfig.test.json · scripts/build-client.mjs · scripts/verify-ui.mjs"
+    },
+    {
+      "node": "V5T-0",
+      "text": "Diff/manifest"
+    },
+    {
+      "node": "V5S-0",
+      "text": "commits 44a1b17 · 276f62a · 42ca3ea · f4f5ad2 · 961c134 (round 1 gates 961c134; round 2 276f62a)"
+    },
+    {
+      "node": "V5Q-0",
+      "text": "☐ No unrelated edits"
+    },
+    {
+      "node": "V5P-0",
+      "text": "☐ Errors/observability"
+    },
+    {
+      "node": "V5O-0",
+      "text": "☐ Deviations declared"
+    },
+    {
+      "node": "V5M-0",
+      "text": "S4"
+    },
+    {
+      "node": "V5L-0",
+      "text": "artifact"
+    },
+    {
+      "node": "V5J-0",
+      "text": "Evidence & sync"
+    },
+    {
+      "node": "V5I-0",
+      "text": "Tests, UI captures, sync rows, no-delta reasons."
+    },
+    {
+      "node": "V5H-0",
+      "text": "Tests/commands"
+    },
+    {
+      "node": "V5G-0",
+      "text": "tokens.test.ts: four CSS sources carry no raw font-size / no raw line-height / names six canonical type steps · bundle-literal.test.mjs: token presence + forbidden-literal assertions (mutation fails 1/1)"
+    },
+    {
+      "node": "V5E-0",
+      "text": "UI U-IDs"
+    },
+    {
+      "node": "V5D-0",
+      "text": "not recorded"
+    },
+    {
+      "node": "V5B-0",
+      "text": "Sync rows"
+    },
+    {
+      "node": "V5A-0",
+      "text": "not recorded"
+    },
+    {
+      "node": "V58-0",
+      "text": "Captures"
+    },
+    {
+      "node": "V57-0",
+      "text": "docs/assets/runs/28-design-tokens-scale/verify/*.png (5 tabs 1440+390, settings, popover, editor, disabled chip, empty) · verify/report.json · verify-ui/report.json"
+    },
+    {
+      "node": "V55-0",
+      "text": "☐ Every U-ID has a state/viewport"
+    },
+    {
+      "node": "V54-0",
+      "text": "☐ A/D rows linked"
+    },
+    {
+      "node": "V53-0",
+      "text": "☐ Zero linked at Done"
+    },
+    {
+      "node": "V51-0",
+      "text": "S5"
+    },
+    {
+      "node": "V50-0",
+      "text": "artifact"
+    },
+    {
+      "node": "V4Y-0",
+      "text": "Summary & decisions"
+    },
+    {
+      "node": "V4X-0",
+      "text": "What changed, decisions, deviations, follow-ups."
+    },
+    {
+      "node": "V4W-0",
+      "text": "Summary"
+    },
+    {
+      "node": "V4V-0",
+      "text": "The five tabs now share one type scale (six steps + eight named dense-role exceptions), six radius roles + a pill shape token, and one hairline/border palette as tokens.ts custom properties; the four (then five) CSS sources carry no raw font-size/radius/hairline literal. Closeout receipt: not recorded."
+    },
+    {
+      "node": "V4T-0",
+      "text": "Decisions"
+    },
+    {
+      "node": "V4S-0",
+      "text": "DEC-28-01 type scale = six tokens + named exceptions · DEC-28-02 six radius roles (three-role phrasing withdrawn) · DEC-28-03 one hairline per role (F-27-04 #DFDFDD→#D6D6D3; row-line #F0F0EE→#F0F0F0) · DEC-28-04 five radii + round 50%, pill withdrawn · DEC-28-05 closed enumerated exception set (18 sizes) · DEC-28-06 15px→14px, 22px→--type-ceiling, 17/24 withdrawn · DEC-28-07 tracking drift carried · DEC-28-08 seven radius roles incl pill 999px"
+    },
+    {
+      "node": "V4Q-0",
+      "text": "Deviations"
+    },
+    {
+      "node": "V4P-0",
+      "text": "Scope cut: mono-uppercase tracking drift (0.04/0.06em) not absorbed (DEC-28-07, F-28-01) · 17/24 responsive sentence exception withdrawn (dead rule deleted, DEC-28-06)."
+    },
+    {
+      "node": "V4N-0",
+      "text": "Follow-ups"
+    },
+    {
+      "node": "V4M-0",
+      "text": "F-28-01 (low, open) mono-uppercase tracking 0.04/0.06em vs canonical 0.06em · F-28-02 (medium, closed 276f62a) index.ts raw sizes → guard covers 5 sources · F-28-03 (low, closed) popover class attribute · F-28-04 (low, closed) overview label line-heights + dead 17px rule · F-28-05 (low, closed) bundle guard · F-28-06 (low, closed) tracking inventory four declarations · F-28-07 (low, open) string guards latent gaps"
+    },
+    {
+      "node": "V4K-0",
+      "text": "☐ Lessons captured"
+    },
+    {
+      "node": "V4J-0",
+      "text": "☐ Memory candidate linked"
+    },
+    {
+      "node": "V4H-0",
+      "text": "S6"
+    },
+    {
+      "node": "V4G-0",
+      "text": "artifact"
+    },
+    {
+      "node": "V4E-0",
+      "text": "Verification"
+    },
+    {
+      "node": "V4D-0",
+      "text": "Build, tests, Story/Scene, manual, accessibility."
+    },
+    {
+      "node": "V4C-0",
+      "text": "Typecheck/build"
+    },
+    {
+      "node": "V4B-0",
+      "text": "tsc 0/0 · build-client byte-identical (sha256 e137ed60…, 2,320,637 chars)"
+    },
+    {
+      "node": "V49-0",
+      "text": "Automated tests"
+    },
+    {
+      "node": "V48-0",
+      "text": "359/359 pass, 0 fail (package.json script; was a stale 357/357 count — NB-1)"
+    },
+    {
+      "node": "V46-0",
+      "text": "Story/Scene/domain Story"
+    },
+    {
+      "node": "V45-0",
+      "text": "tokens.test.ts guards (no raw font-size/line-height; six steps named) · bundle-literal.test.mjs (token presence + forbidden literals, mutation-fails)"
+    },
+    {
+      "node": "V43-0",
+      "text": "Manual/smoke"
+    },
+    {
+      "node": "V42-0",
+      "text": "computed-style table 1440+390 all five tabs (union font-size in closed set; radii 4/6/8/50%; no #E3E3E1/#F0F0EE) · settings section + popover live · DevTools mx28mxen-k1"
+    },
+    {
+      "node": "V40-0",
+      "text": "✓ Exit codes recorded"
+    },
+    {
+      "node": "V3Z-0",
+      "text": "✓ 1440×900 + 390×844"
+    },
+    {
+      "node": "V3Y-0",
+      "text": "☐ Empty/loading/error checked"
+    },
+    {
+      "node": "V3W-0",
+      "text": "S7"
+    },
+    {
+      "node": "V3V-0",
+      "text": "artifact"
+    },
+    {
+      "node": "V3T-0",
+      "text": "Review & closeout"
+    },
+    {
+      "node": "V3S-0",
+      "text": "Independent verdict, audit, repair, freeze."
+    },
+    {
+      "node": "V3R-0",
+      "text": "Reviewer/tier"
+    },
+    {
+      "node": "V3Q-0",
+      "text": "rev28 — native subagent (code + tokens + guards + scope + verification)"
+    },
+    {
+      "node": "V3O-0",
+      "text": "Verdict"
+    },
+    {
+      "node": "V3N-0",
+      "text": "APPROVE @ f4f5ad2 · Erik approval pending"
+    },
+    {
+      "node": "V3L-0",
+      "text": "Brief/reply"
+    },
+    {
+      "node": "V3K-0",
+      "text": "REV-28-03 approve: NB-1 stale 357/357 corrected to 359; NB-2 string guards have latent gaps → F-28-07; NB-3 S2B in_progress→done; NB-4 index.ts folded in repair recorded. REV-28-01 pass-with-findings (F-28-02..06) → REV-28-02 verified (all five closed at 276f62a)."
+    },
+    {
+      "node": "V3I-0",
+      "text": "Repair rounds"
+    },
+    {
+      "node": "V3H-0",
+      "text": "2 rounds: REV-28-01 verifier pass-with-findings → REV-28-02 verified → REV-28-03 reviewer approve"
+    },
+    {
+      "node": "V3F-0",
+      "text": "☐ Five-part audit"
+    },
+    {
+      "node": "V3E-0",
+      "text": "☐ Waivers recorded"
+    },
+    {
+      "node": "V3D-0",
+      "text": "☐ Closeout receipt + freeze"
+    },
+    {
+      "node": "V3A-0",
+      "text": "Copy the page, fill every placeholder, update at each stage/review/repair; freeze at Done. Empty sections are findings."
+    },
+    {
+      "node": "V39-0",
+      "text": "RT1 / run template"
+    }
+  ],
+  "waived": [
+    {
+      "node": "V9B-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V9A-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V99-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V97-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V8W-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V8V-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V8U-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V8R-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V8O-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V8L-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V8I-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V8F-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V8B-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V8A-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V89-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V86-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V83-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V80-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V7W-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V7V-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V7L-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V7K-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V7D-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V7C-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V7A-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V79-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V78-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V75-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V72-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V6Z-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V6S-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V6R-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V6P-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V6O-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V6N-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V6K-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V6H-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V6E-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V67-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V66-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V64-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V63-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V62-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V5Z-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V5W-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V5T-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V5M-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V5L-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V5J-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V5I-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V5H-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V5E-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V5B-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V58-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V51-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V50-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V4Y-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V4X-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V4W-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V4T-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V4Q-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V4N-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V4H-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V4G-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V4E-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V4D-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V4C-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V49-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V46-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V43-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V3W-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V3V-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V3T-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V3S-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V3R-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V3O-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V3L-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V3I-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V3A-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "V39-0",
+      "reason": "static field label on the run template, never carries a value"
+    }
+  ]
+}

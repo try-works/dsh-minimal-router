@@ -1,0 +1,159 @@
+{
+  "run": "28-design-tokens-scale",
+  "stages": [
+    {
+      "stage": "S1",
+      "card": "V6T-0",
+      "nodes": [
+        {
+          "node": "V77-0",
+          "text": "R-28-01 One type scale with a documented minimum and a named exception list · R-28-02 Radii come from the six canonical roles and are actually wired · R-28-03 One hairline and border palette"
+        },
+        {
+          "node": "V74-0",
+          "text": "One computed-style table across the five tabs showing only scale values · captures at 1440 and 390 · verify-ui report attached"
+        },
+        {
+          "node": "V71-0",
+          "text": "Rejected: TS-constants object (in favour of var(--…) tokens) · 'control/card/pill' three-role phrasing (DEC-28-02) · 'pill' radius step (DEC-28-04, re-added as shape token) · 17/24 responsive sentence exception (DEC-28-06, dead rule deleted). Scope cut: mono-uppercase tracking drift (DEC-28-07, F-28-01)."
+        },
+        {
+          "node": "V6Y-0",
+          "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0 · card VGX-0"
+        }
+      ]
+    },
+    {
+      "stage": "S2A",
+      "card": "V68-0",
+      "nodes": [
+        {
+          "node": "V6M-0",
+          "text": "17 font sizes (8–22px), 3 weights (600 once), 4 letter-spacings, radii 4/6/8/10/50% + inline 5px, 4 border greys #EAEAEA / #E3E3E1 / #DFDFDD / #F0F0EE across PageFrameCss, EvidenceContentCss, ScopeStyle, ShellCss."
+        },
+        {
+          "node": "V6J-0",
+          "text": "packages/ui/src/tokens.ts · PageFrame.ts · EvidencePages.ts · Overview.ts · packages/plugin/client/RouterPage.ts (ShellCss)"
+        },
+        {
+          "node": "V6G-0",
+          "text": "p-4-0 D2 foundations + D3 components (design tokens); no A-row change"
+        },
+        {
+          "node": "V6D-0",
+          "text": "Named var(--…) token layer in tokens.ts — type scale, radii control/card/pill, one hairline + border palette — applied in the four CSS sources; reject a TS-constants object\n\nS2B plan (TDD): tokens = 6 type steps (title 20/24 · sentence 19/24 · body 14/20 · small 13/18 · meta 12/16 · display 30/34) + 8 named dense exceptions (kpi 18 · detail 17 · table-name 12.5 · caption 10.5 · mono-meta 10 · mono-sub 9.5 · mono-fine 9 · ceiling 22). Radii: chip 4 / input 6 / card 8 / popover 10 / modal 12 / round 50% (rename button→input, large→modal; 'pill' withdrawn). Borders: line #EAEAEA + stroke #DFDFDD + disabled #D6D6D3 + row-line #F0F0F0 (delete --hairline #E3E3E1). Guard: new packages/ui/src/tokens.test.ts (red: no raw font-size/radius in the 4 sources · 6 steps named · 6 radii referenced · one hairline). Green in commit order P1 hairline → P2 radius → P3 type → P4 bundle guard; bundle-literal.test.mjs companion asserts token values present. Unworkable: 'pill' is not a canonical radius; the 9–10.5px exception range hides regressions → make it a closed enumerated token set (8/8.5→9, 11/11.5→12, 15→14); 22px/15px need named steps; mono-uppercase tracking is a known deferred drift."
+        }
+      ]
+    },
+    {
+      "stage": "S3",
+      "card": "V5N-0",
+      "nodes": [
+        {
+          "node": "V61-0",
+          "text": "R-28-01: tokens.ts six canonical steps (30/20/19/14/13/12) + eight named roles (kpi 18, detail 17, table-name 12.5, caption 10.5, mono-meta 10, mono-sub 9.5, mono-fine 9, ceiling 22), 28 declarations; raw font-size/line-height replaced in the four CSS sources. R-28-02: six canonical radius roles wired (chip 4 / input 6 / card 8 / popover 10 / modal 12 / round 50%) + --radius-pill 999px shape (DEC-28-08); zero raw border-radius px. R-28-03: one hairline/border palette (--line, --stroke, --disabled #D6D6D3, --row-line #F0F0F0); F-27-04 fixed."
+        },
+        {
+          "node": "V5Y-0",
+          "text": "packages/ui/src/tokens.ts · PageFrame.ts · EvidencePages.ts · Overview.ts · packages/plugin/client/RouterPage.ts · packages/plugin/client/index.ts (5th source) · packages/ui/src/tokens.test.ts (new) · scripts/bundle-literal.test.mjs · packages/plugin/client/index.js (rebuilt)"
+        },
+        {
+          "node": "V5V-0",
+          "text": "$ pnpm test · tsc -p tsconfig.json · tsc -p tsconfig.test.json · scripts/build-client.mjs · scripts/verify-ui.mjs"
+        },
+        {
+          "node": "V5S-0",
+          "text": "commits 44a1b17 · 276f62a · 42ca3ea · f4f5ad2 · 961c134 (round 1 gates 961c134; round 2 276f62a)"
+        }
+      ]
+    },
+    {
+      "stage": "S4",
+      "card": "V52-0",
+      "nodes": [
+        {
+          "node": "V5G-0",
+          "text": "tokens.test.ts: four CSS sources carry no raw font-size / no raw line-height / names six canonical type steps · bundle-literal.test.mjs: token presence + forbidden-literal assertions (mutation fails 1/1)"
+        },
+        {
+          "node": "V5D-0",
+          "text": "not recorded"
+        },
+        {
+          "node": "V5A-0",
+          "text": "not recorded"
+        },
+        {
+          "node": "V57-0",
+          "text": "docs/assets/runs/28-design-tokens-scale/verify/*.png (5 tabs 1440+390, settings, popover, editor, disabled chip, empty) · verify/report.json · verify-ui/report.json"
+        }
+      ]
+    },
+    {
+      "stage": "S5",
+      "card": "V4I-0",
+      "nodes": [
+        {
+          "node": "V4V-0",
+          "text": "The five tabs now share one type scale (six steps + eight named dense-role exceptions), six radius roles + a pill shape token, and one hairline/border palette as tokens.ts custom properties; the four (then five) CSS sources carry no raw font-size/radius/hairline literal. Closeout receipt: not recorded."
+        },
+        {
+          "node": "V4S-0",
+          "text": "DEC-28-01 type scale = six tokens + named exceptions · DEC-28-02 six radius roles (three-role phrasing withdrawn) · DEC-28-03 one hairline per role (F-27-04 #DFDFDD→#D6D6D3; row-line #F0F0EE→#F0F0F0) · DEC-28-04 five radii + round 50%, pill withdrawn · DEC-28-05 closed enumerated exception set (18 sizes) · DEC-28-06 15px→14px, 22px→--type-ceiling, 17/24 withdrawn · DEC-28-07 tracking drift carried · DEC-28-08 seven radius roles incl pill 999px"
+        },
+        {
+          "node": "V4P-0",
+          "text": "Scope cut: mono-uppercase tracking drift (0.04/0.06em) not absorbed (DEC-28-07, F-28-01) · 17/24 responsive sentence exception withdrawn (dead rule deleted, DEC-28-06)."
+        },
+        {
+          "node": "V4M-0",
+          "text": "F-28-01 (low, open) mono-uppercase tracking 0.04/0.06em vs canonical 0.06em · F-28-02 (medium, closed 276f62a) index.ts raw sizes → guard covers 5 sources · F-28-03 (low, closed) popover class attribute · F-28-04 (low, closed) overview label line-heights + dead 17px rule · F-28-05 (low, closed) bundle guard · F-28-06 (low, closed) tracking inventory four declarations · F-28-07 (low, open) string guards latent gaps"
+        }
+      ]
+    },
+    {
+      "stage": "S6",
+      "card": "V3X-0",
+      "nodes": [
+        {
+          "node": "V4B-0",
+          "text": "tsc 0/0 · build-client byte-identical (sha256 e137ed60…, 2,320,637 chars)"
+        },
+        {
+          "node": "V48-0",
+          "text": "359/359 pass, 0 fail (package.json script; was a stale 357/357 count — NB-1)"
+        },
+        {
+          "node": "V45-0",
+          "text": "tokens.test.ts guards (no raw font-size/line-height; six steps named) · bundle-literal.test.mjs (token presence + forbidden literals, mutation-fails)"
+        },
+        {
+          "node": "V42-0",
+          "text": "computed-style table 1440+390 all five tabs (union font-size in closed set; radii 4/6/8/50%; no #E3E3E1/#F0F0EE) · settings section + popover live · DevTools mx28mxen-k1"
+        }
+      ]
+    },
+    {
+      "stage": "S7",
+      "card": "V3C-0",
+      "nodes": [
+        {
+          "node": "V3Q-0",
+          "text": "rev28 — native subagent (code + tokens + guards + scope + verification)"
+        },
+        {
+          "node": "V3N-0",
+          "text": "APPROVE @ f4f5ad2 · Erik approval pending"
+        },
+        {
+          "node": "V3K-0",
+          "text": "REV-28-03 approve: NB-1 stale 357/357 corrected to 359; NB-2 string guards have latent gaps → F-28-07; NB-3 S2B in_progress→done; NB-4 index.ts folded in repair recorded. REV-28-01 pass-with-findings (F-28-02..06) → REV-28-02 verified (all five closed at 276f62a)."
+        },
+        {
+          "node": "V3H-0",
+          "text": "2 rounds: REV-28-01 verifier pass-with-findings → REV-28-02 verified → REV-28-03 reviewer approve"
+        }
+      ]
+    }
+  ]
+}

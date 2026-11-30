@@ -1,0 +1,956 @@
+{
+  "run": "27-one-page-skeleton",
+  "board": "UP7-0",
+  "nodes": [
+    {
+      "node": "UVC-0",
+      "text": "RUN TEMPLATE · PAPER-CORE"
+    },
+    {
+      "node": "UVB-0",
+      "text": "Run overview & stage artifacts"
+    },
+    {
+      "node": "UVA-0",
+      "text": "Copy this page for every run, replace the placeholders, and write each stage as it happens. S1–S7 are the required artifacts; no stage is empty at Done."
+    },
+    {
+      "node": "UV8-0",
+      "text": "TEMPLATE"
+    },
+    {
+      "node": "UV5-0",
+      "text": "run 27-one-page-skeleton"
+    },
+    {
+      "node": "UV4-0",
+      "text": "task T-032"
+    },
+    {
+      "node": "UV3-0",
+      "text": "owner lead"
+    },
+    {
+      "node": "UV2-0",
+      "text": "reviewer rev27"
+    },
+    {
+      "node": "UV1-0",
+      "text": "template p-A-0"
+    },
+    {
+      "node": "UV0-0",
+      "text": "started 2026-11-29"
+    },
+    {
+      "node": "UUZ-0",
+      "text": "updated 2026-11-29"
+    },
+    {
+      "node": "UUX-0",
+      "text": "R1 · Identity & acceptance"
+    },
+    {
+      "node": "UUW-0",
+      "text": "Run scope and stage state."
+    },
+    {
+      "node": "UUV-0",
+      "text": "Run"
+    },
+    {
+      "node": "UUU-0",
+      "text": "27 — one-page-skeleton"
+    },
+    {
+      "node": "UUS-0",
+      "text": "Task"
+    },
+    {
+      "node": "UUR-0",
+      "text": "T-032"
+    },
+    {
+      "node": "UUP-0",
+      "text": "Owner"
+    },
+    {
+      "node": "UUO-0",
+      "text": "lead"
+    },
+    {
+      "node": "UUM-0",
+      "text": "Reviewer"
+    },
+    {
+      "node": "UUL-0",
+      "text": "rev27"
+    },
+    {
+      "node": "UUJ-0",
+      "text": "Template"
+    },
+    {
+      "node": "UUI-0",
+      "text": "p-A-0"
+    },
+    {
+      "node": "UUG-0",
+      "text": "Status"
+    },
+    {
+      "node": "UUF-0",
+      "text": "Review"
+    },
+    {
+      "node": "UUC-0",
+      "text": "R1 · Summary & next action"
+    },
+    {
+      "node": "UUB-0",
+      "text": "What the run does and the next move."
+    },
+    {
+      "node": "UUA-0",
+      "text": "Summary"
+    },
+    {
+      "node": "UU9-0",
+      "text": "Every Router tab is built on one page skeleton: the same gutter, content width, footer and rail, with no duplicated layout CSS and no hard-coded column widths."
+    },
+    {
+      "node": "UU7-0",
+      "text": "Acceptance"
+    },
+    {
+      "node": "UU6-0",
+      "text": "All five tabs share the frame in a live 1440 capture · no tab overflows its content box at 1440 or 390 · verify-ui report attached"
+    },
+    {
+      "node": "UU4-0",
+      "text": "Next action"
+    },
+    {
+      "node": "UU3-0",
+      "text": "Awaiting Erik's approval (rev27 APPROVE at 8a06f57)"
+    },
+    {
+      "node": "UU1-0",
+      "text": "Links"
+    },
+    {
+      "node": "UU0-0",
+      "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0 · card V2Y-0"
+    },
+    {
+      "node": "UTX-0",
+      "text": "R1 · Stage checklist"
+    },
+    {
+      "node": "UTW-0",
+      "text": "Each stage gets an artifact."
+    },
+    {
+      "node": "UTV-0",
+      "text": "✓ S1 Requirement"
+    },
+    {
+      "node": "UTU-0",
+      "text": "✓ S2 Analysis & impact"
+    },
+    {
+      "node": "UTT-0",
+      "text": "✓ S3 Implementation"
+    },
+    {
+      "node": "UTS-0",
+      "text": "✓ S4 Evidence & sync"
+    },
+    {
+      "node": "UTR-0",
+      "text": "☐ S5 Summary & decisions"
+    },
+    {
+      "node": "UTQ-0",
+      "text": "✓ S6 Verification"
+    },
+    {
+      "node": "UTP-0",
+      "text": "☐ S7 Review & closeout"
+    },
+    {
+      "node": "UTO-0",
+      "text": "☐ R8 agent rows reconciled"
+    },
+    {
+      "node": "UTM-0",
+      "text": "R1 · Evidence rule"
+    },
+    {
+      "node": "UTL-0",
+      "text": "No tick without a link."
+    },
+    {
+      "node": "UTK-0",
+      "text": "☐ Link, command, test name or node ID"
+    },
+    {
+      "node": "UTJ-0",
+      "text": "☐ Waiver: reason + approver"
+    },
+    {
+      "node": "UTI-0",
+      "text": "☐ No evidence = not checked"
+    },
+    {
+      "node": "UTH-0",
+      "text": "☐ Freeze at Done"
+    },
+    {
+      "node": "UTE-0",
+      "text": "S1"
+    },
+    {
+      "node": "UTD-0",
+      "text": "artifact"
+    },
+    {
+      "node": "UTB-0",
+      "text": "Requirement & acceptance"
+    },
+    {
+      "node": "UTA-0",
+      "text": "Outcome, non-goals, acceptance, links."
+    },
+    {
+      "node": "UT9-0",
+      "text": "Problem"
+    },
+    {
+      "node": "UT8-0",
+      "text": "R-27-01 One page frame used by all five tabs · R-27-02 No duplicated layout CSS blocks · R-27-03 The rail is laid out by the frame, never by a constant (F-22-17)"
+    },
+    {
+      "node": "UT6-0",
+      "text": "Outcome"
+    },
+    {
+      "node": "UT5-0",
+      "text": "All five tabs share the frame in a live 1440 capture · no tab overflows its content box at 1440 or 390 · verify-ui report attached"
+    },
+    {
+      "node": "UT3-0",
+      "text": "Non-goals"
+    },
+    {
+      "node": "UT2-0",
+      "text": "Rejected: shared CSS string (dedupes text, not ownership) and shell-level slot (splits React/Effect UI). Out of scope: hard-coded table cell widths (DEC-27-02); Activity's canonical full-width table (DEC-27-04, carried as F-27-01)."
+    },
+    {
+      "node": "UT0-0",
+      "text": "Links"
+    },
+    {
+      "node": "USZ-0",
+      "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0 · card V2Y-0"
+    },
+    {
+      "node": "USX-0",
+      "text": "✓ Acceptance testable"
+    },
+    {
+      "node": "USW-0",
+      "text": "✓ Reviewer named"
+    },
+    {
+      "node": "USV-0",
+      "text": "✓ DoR complete"
+    },
+    {
+      "node": "UST-0",
+      "text": "S2"
+    },
+    {
+      "node": "USS-0",
+      "text": "artifact"
+    },
+    {
+      "node": "USQ-0",
+      "text": "Analysis & impact"
+    },
+    {
+      "node": "USP-0",
+      "text": "Current state, affected surface, approach, test plan."
+    },
+    {
+      "node": "USO-0",
+      "text": "Current state"
+    },
+    {
+      "node": "USN-0",
+      "text": "3 systems own the frame: PageCss (EvidencePages.ts:44-329; .router-page defined 4x; rail 328px @ :303/:305/:306), ScopeStyle + inline (Overview.ts:712, 44px gutter, no max-width, no footer), ShellCss (RouterPage.ts:149-199, tab row only). 760+24+328 = 1112 > 1096 box (F-22-17). State machines: none change."
+    },
+    {
+      "node": "USL-0",
+      "text": "Affected files/screens"
+    },
+    {
+      "node": "USK-0",
+      "text": "EvidencePages.ts · Overview.ts · tokens.ts · RouterPage.ts (shell-slot only) · index.js (rebuilt) · EvidencePages/Overview/mount scene tests · DSH-UI-CANONICAL.md + DSH-UI.md."
+    },
+    {
+      "node": "USI-0",
+      "text": "A/D rows"
+    },
+    {
+      "node": "USH-0",
+      "text": "p-2-0 DSH shell screen; p-4-0 D rows (gutter/width/rail); p-G-0 SM1-SM4 unchanged (layout-only, SM3 states untouched)."
+    },
+    {
+      "node": "USF-0",
+      "text": "Approach"
+    },
+    {
+      "node": "USE-0",
+      "text": "One Effect UI PageFrame owning gutter/width/footer/rail; all 5 tabs export content. Reject shared-CSS-string (dedupes text, not ownership) and shell-slot (splits React/Effect UI). Risks: shell slot ownership, DSH sidebar width, 390 Overview dead padding, settings anchor. Test: Story/Scene = frame + no own gutter/width; live 1440/390 verify-ui = rail alignment + no overflow.\n\nPlan (R1b / S2B): R-27-01 red = scene 'every evidence page mounts inside one shared page frame' (EvidencePages.scene.test.ts) + 'overview mounts inside the same page frame' (Overview.scene.test.ts); green = new PageFrame component (slots['content'], rail+footer props) wrapping the 7 .router-page renders + Overview. R-27-02 red = 'content CSS defines no page frame/gutter/width/rail' (PageFrame.test.ts); green = split PageCss into PageFrameCss + EvidenceContentCss, delete the 3 overlapping blocks. R-27-03 red = 'frame CSS lays out the rail by grid, no hard-coded width' + 'built bundle has no 328px'; green = grid-template-columns minmax(0,1fr) rail + pnpm build-client. Phased commits: (1) PageFrame, (2) CSS unification, (3) rail-by-grid, (4) evidence. Live: 1440+390 computed gutter equal, rail right edge aligns with footer, no 328px in index.js, DevTools get_state→dispatch→wait→diff_state."
+    },
+    {
+      "node": "USC-0",
+      "text": "✓ Alternatives considered"
+    },
+    {
+      "node": "USB-0",
+      "text": "✓ Test plan set"
+    },
+    {
+      "node": "USA-0",
+      "text": "☐ Shared tasks named"
+    },
+    {
+      "node": "US8-0",
+      "text": "S3"
+    },
+    {
+      "node": "US7-0",
+      "text": "artifact"
+    },
+    {
+      "node": "US5-0",
+      "text": "Implementation"
+    },
+    {
+      "node": "US4-0",
+      "text": "Changes, files, commands, manifest, deviations."
+    },
+    {
+      "node": "US3-0",
+      "text": "Changes"
+    },
+    {
+      "node": "US2-0",
+      "text": "R-27-01: PageFrame.ts exports PageFrameCss (gutter 32/20, max-width 1180, footer) and PageFrame (content slot + variant prop); EvidencePages.ts wraps all seven render sites; Overview.ts wraps its root and its inline padding is gone. R-27-02: one EvidenceContentCss with one rule per selector; base/canonical-override/R7f blocks deleted; frame gutter/width only in PageFrame.ts. R-27-03: PageFrameCss owns .page-body grid minmax(0,8fr) minmax(0,4fr) gap 24, collapsing under 760px; content rules dropped px rail/detail basis."
+    },
+    {
+      "node": "US0-0",
+      "text": "Files/artifacts"
+    },
+    {
+      "node": "URZ-0",
+      "text": "packages/ui/src/PageFrame.ts (new) · packages/ui/src/EvidencePages.ts · packages/ui/src/Overview.ts · packages/ui/src/PageFrame.test.ts (new) · EvidencePages.scene.test.ts · Overview.scene.test.ts · scripts/bundle-literal.test.mjs · packages/plugin/client/index.js (rebuilt)"
+    },
+    {
+      "node": "URX-0",
+      "text": "Commands"
+    },
+    {
+      "node": "URW-0",
+      "text": "$ pnpm build-client · pnpm test · tsc -p tsconfig.json · tsc -p tsconfig.test.json · scripts/verify-ui.mjs --run runs/27-one-page-skeleton/run.json"
+    },
+    {
+      "node": "URU-0",
+      "text": "Diff/manifest"
+    },
+    {
+      "node": "URT-0",
+      "text": "commits 1e07907 · ec85c2f · 45bd019 · 91618e7 · 2fac1aa · 878a744 · 8a06f57 (verified at 8ad6caa; repair 91618e7)"
+    },
+    {
+      "node": "URR-0",
+      "text": "☐ No unrelated edits"
+    },
+    {
+      "node": "URQ-0",
+      "text": "☐ Errors/observability"
+    },
+    {
+      "node": "URP-0",
+      "text": "✓ Deviations declared"
+    },
+    {
+      "node": "URN-0",
+      "text": "S4"
+    },
+    {
+      "node": "URM-0",
+      "text": "artifact"
+    },
+    {
+      "node": "URK-0",
+      "text": "Evidence & sync"
+    },
+    {
+      "node": "URJ-0",
+      "text": "Tests, UI captures, sync rows, no-delta reasons."
+    },
+    {
+      "node": "URI-0",
+      "text": "Tests/commands"
+    },
+    {
+      "node": "URH-0",
+      "text": "EvidencePages.scene.test.ts: every evidence page mounts inside one shared page frame with the footer · Overview.scene.test.ts: overview mounts inside the same page frame · PageFrame.test.ts: content CSS defines no page frame/gutter/width/rail + frame CSS lays out the rail by grid + footer wraps/shrinks · bundle-literal.test.mjs: built client bundle carries no fixed rail width"
+    },
+    {
+      "node": "URF-0",
+      "text": "UI U-IDs"
+    },
+    {
+      "node": "URE-0",
+      "text": "not recorded"
+    },
+    {
+      "node": "URC-0",
+      "text": "Sync rows"
+    },
+    {
+      "node": "URB-0",
+      "text": "not recorded"
+    },
+    {
+      "node": "UR9-0",
+      "text": "Captures"
+    },
+    {
+      "node": "UR8-0",
+      "text": "docs/assets/runs/27-one-page-skeleton/verify-ui/report.json · docs/assets/runs/27-one-page-skeleton/verify/*.png (1440/390 all five tabs, footer round-2, overview-editor) · runs/27-one-page-skeleton/verification.md"
+    },
+    {
+      "node": "UR6-0",
+      "text": "☐ Every U-ID has a state/viewport"
+    },
+    {
+      "node": "UR5-0",
+      "text": "☐ A/D rows linked"
+    },
+    {
+      "node": "UR4-0",
+      "text": "☐ Zero linked at Done"
+    },
+    {
+      "node": "UR2-0",
+      "text": "S5"
+    },
+    {
+      "node": "UR1-0",
+      "text": "artifact"
+    },
+    {
+      "node": "UQZ-0",
+      "text": "Summary & decisions"
+    },
+    {
+      "node": "UQY-0",
+      "text": "What changed, decisions, deviations, follow-ups."
+    },
+    {
+      "node": "UQX-0",
+      "text": "Summary"
+    },
+    {
+      "node": "UQW-0",
+      "text": "One Effect UI PageFrame owns gutter/content-width/footer/rail; all five tabs export content only; the three overlapping CSS blocks are unified and the rail is laid out by grid with no 328px literal. Closeout receipt: not recorded."
+    },
+    {
+      "node": "UQU-0",
+      "text": "Decisions"
+    },
+    {
+      "node": "UQT-0",
+      "text": "DEC-27-01: One Effect UI PageFrame owns the gutter, content width, footer and an optional rail; every tab exports content only. · DEC-27-02: The rail is an optional frame variant for Models/Routing/Activity; Engine full-width, Overview railless; table cell widths out of scope. · DEC-27-03: Three frame variants pinned to canonical (railless / split 8-4 / full-width). · DEC-27-04: Activity keeps its current rail; canonical divergence recorded as F-27-01."
+    },
+    {
+      "node": "UQR-0",
+      "text": "Deviations"
+    },
+    {
+      "node": "UQQ-0",
+      "text": "Scope cuts: hard-coded table cell widths out of scope (DEC-27-02); Activity's canonical full-width table deferred to Erik (DEC-27-04, F-27-01). CSS fold pulled Run 28 typography across tabs (recorded, accepted)."
+    },
+    {
+      "node": "UQO-0",
+      "text": "Follow-ups"
+    },
+    {
+      "node": "UQN-0",
+      "text": "F-27-01 (medium) Activity canonical full-width table needs Erik's decision · F-27-02 (low) rail ratio must come from canonical 8/4 · F-27-03 (low) verify-ui rail locator matches hidden Routing rail · F-27-04 (low) disabled chip border #DFDFDD vs canonical #D6D6D3 · F-27-05 (medium) string-scoped layout guards need hardening · F-27-06 (low) Run 28 typography fold captured before/after"
+    },
+    {
+      "node": "UQL-0",
+      "text": "☐ Lessons captured"
+    },
+    {
+      "node": "UQK-0",
+      "text": "☐ Memory candidate linked"
+    },
+    {
+      "node": "UQI-0",
+      "text": "S6"
+    },
+    {
+      "node": "UQH-0",
+      "text": "artifact"
+    },
+    {
+      "node": "UQF-0",
+      "text": "Verification"
+    },
+    {
+      "node": "UQE-0",
+      "text": "Build, tests, Story/Scene, manual, accessibility."
+    },
+    {
+      "node": "UQD-0",
+      "text": "Typecheck/build"
+    },
+    {
+      "node": "UQC-0",
+      "text": "tsc 0/0 · build-client byte-identical (sha256 74560c50…, 2,313,753 chars)"
+    },
+    {
+      "node": "UQA-0",
+      "text": "Automated tests"
+    },
+    {
+      "node": "UQ9-0",
+      "text": "345/345 pass, 0 fail (33 files via package.json script; three guards run inside it)"
+    },
+    {
+      "node": "UQ7-0",
+      "text": "Story/Scene/domain Story"
+    },
+    {
+      "node": "UQ6-0",
+      "text": "Scene: every evidence page mounts inside one shared page frame + overview mounts inside the same page frame (red-first, then green) · Story/Scene frame + no own gutter/width · footer wrap/shrink guard"
+    },
+    {
+      "node": "UQ4-0",
+      "text": "Manual/smoke"
+    },
+    {
+      "node": "UQ3-0",
+      "text": "verify-ui PASS at 1440 and 390 (fresh instance; all five tabs 32px/20px gutter; rail right 1408 delta 0; Engine footer wraps at 390) · DevTools get_state→dispatch→wait→diff_state (mx23n6qb-k1)"
+    },
+    {
+      "node": "UQ1-0",
+      "text": "✓ Exit codes recorded"
+    },
+    {
+      "node": "UQ0-0",
+      "text": "✓ 1440×900 + 390×844"
+    },
+    {
+      "node": "UPZ-0",
+      "text": "☐ Empty/loading/error checked"
+    },
+    {
+      "node": "UPX-0",
+      "text": "S7"
+    },
+    {
+      "node": "UPW-0",
+      "text": "artifact"
+    },
+    {
+      "node": "UPU-0",
+      "text": "Review & closeout"
+    },
+    {
+      "node": "UPT-0",
+      "text": "Independent verdict, audit, repair, freeze."
+    },
+    {
+      "node": "UPS-0",
+      "text": "Reviewer/tier"
+    },
+    {
+      "node": "UPR-0",
+      "text": "rev27 — native subagent (code + guards + verification + scope)"
+    },
+    {
+      "node": "UPP-0",
+      "text": "Verdict"
+    },
+    {
+      "node": "UPO-0",
+      "text": "APPROVE @ 8a06f57 · Erik approval pending"
+    },
+    {
+      "node": "UPM-0",
+      "text": "Brief/reply"
+    },
+    {
+      "node": "UPL-0",
+      "text": "REV-27-04 approve: B1 closed (verification.uiEvidence declared; suite 347/347); F-27-05 does not block (string-scoped guards held by Scene/TestHost + live 1440/390 + diff inspection). REV-27-03 revise (BLOCKING: suite failed at HEAD, uiEvidence missing) repaired."
+    },
+    {
+      "node": "UPJ-0",
+      "text": "Repair rounds"
+    },
+    {
+      "node": "UPI-0",
+      "text": "4 review rounds: REV-27-01 verifier pass-with-findings → REV-27-02 verified → REV-27-03 reviewer revise → REV-27-04 approve"
+    },
+    {
+      "node": "UPG-0",
+      "text": "☐ Five-part audit"
+    },
+    {
+      "node": "UPF-0",
+      "text": "☐ Waivers recorded"
+    },
+    {
+      "node": "UPE-0",
+      "text": "☐ Closeout receipt + freeze"
+    },
+    {
+      "node": "UPB-0",
+      "text": "Copy the page, fill every placeholder, update at each stage/review/repair; freeze at Done. Empty sections are findings."
+    },
+    {
+      "node": "UPA-0",
+      "text": "RT1 / run template"
+    }
+  ],
+  "waived": [
+    {
+      "node": "UVC-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UVB-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UVA-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UV8-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UUX-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UUW-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UUV-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UUS-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UUP-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UUM-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UUJ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UUG-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UUC-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UUB-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UUA-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UU7-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UU4-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UU1-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UTX-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UTW-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UTM-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UTL-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UTE-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UTD-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UTB-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UTA-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UT9-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UT6-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UT3-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UT0-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UST-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "USS-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "USQ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "USP-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "USO-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "USL-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "USI-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "USF-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "US8-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "US7-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "US5-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "US4-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "US3-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "US0-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "URX-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "URU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "URN-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "URM-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "URK-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "URJ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "URI-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "URF-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "URC-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UR9-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UR2-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UR1-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQZ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQY-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQX-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQR-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQO-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQI-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQH-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQF-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQE-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQD-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQA-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQ7-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UQ4-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UPX-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UPW-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UPU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UPT-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UPS-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UPP-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UPM-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UPJ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UPB-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "UPA-0",
+      "reason": "static field label on the run template, never carries a value"
+    }
+  ]
+}

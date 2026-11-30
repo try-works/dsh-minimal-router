@@ -1,0 +1,163 @@
+{
+  "run": "30-build-id-handshake",
+  "stages": [
+    {
+      "stage": "S1",
+      "card": "VYR-0",
+      "nodes": [
+        {
+          "node": "VZ5-0",
+          "text": "R-30-01 Host exposes its build id · R-30-02 Client compares and reports · R-30-03 verify-ui fails on a mismatch"
+        },
+        {
+          "node": "VZ2-0",
+          "text": "A live capture of the warning on a genuinely stale host · verify-ui report showing the build-id comparison · a test that fails when the ids differ"
+        },
+        {
+          "node": "VYZ-0",
+          "text": "Reconciled (DEC-30-03): a production stale host cannot be produced on demand — the run requires (a) a live real host-vs-client id comparison in verify-ui and (b) a controlled forced mismatch via DSH_ROUTER_FORCE_BUILD_ID; no CDP rewrite of /api/router/health as proof."
+        },
+        {
+          "node": "VYW-0",
+          "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-15-0 · card W8V-0"
+        }
+      ]
+    },
+    {
+      "stage": "S2A",
+      "card": "VY6-0",
+      "nodes": [
+        {
+          "node": "VYK-0",
+          "text": "health (evidence.js:585-615) returns ok, name:'router', now (per-request clock), backend.kind, policyRev, ledgerRows, telemetry, staleAt, capabilities, routing.enabled — no version/commit/startedAt/buildId, so nothing distinguishes builds. fetchHealth (evidence-client.ts:204) decodes it but the shell never calls it. Compare in RouterPage.ts on mount."
+        },
+        {
+          "node": "VYH-0",
+          "text": "host: lib/evidence.js (health+buildId), lib/index.js (self-locate lib dir). client: evidence-client.ts, RouterPage.ts (banner+chip). build: scripts/build-client.mjs (stamp). verify: scripts/verify-ui.mjs. domain: evidence.ts HealthSchema (+optional buildId)."
+        },
+        {
+          "node": "VYE-0",
+          "text": "None. No SM transition/guard/retry changes. SM3 (evidence/UI) gains an orthogonal 'stale host' presentation flag only; SM4 (policy write) stays expectedRev-guarded — handshake warns, never blocks (fail-open)."
+        },
+        {
+          "node": "VYB-0",
+          "text": "Host sha256s a fixed ordered lib/*.js list at boot (import.meta.url self-locate); build-client.mjs stamps the same hash via esbuild --define. Shell compares on mount → persistent banner naming both ids + 'Restart DSH', plus console.warn. buildId optional on HealthSchema. verify-ui asserts real host buildId == served client id; negative case via unit+Scene test or a test-only host env override, never a CDP rewrite. · decisions DEC-30-01…DEC-30-08 recorded against this analysis"
+        },
+        {
+          "node": "W9A-0",
+          "text": "S2B plan — one sha256 over 15 files (9 lib + 6 domain), computed at build, emitted to lib/build-id.js, stamped into the client; fail-open; verify-ui compares real host vs served client + DSH_ROUTER_FORCE_BUILD_ID override."
+        }
+      ]
+    },
+    {
+      "stage": "S3",
+      "card": "VXL-0",
+      "nodes": [
+        {
+          "node": "VXZ-0",
+          "text": "R-30-01: host exposes buildId on /api/router/health (optional in HealthSchema); computed at build over 15 files (9 lib + 6 domain) → committed lib/build-id.js; host imports, does not hash at boot. R-30-02: client compares on mount → persistent non-dismissible banner + console.warn (direction-agnostic); fail-open; Overview chip suppression + policy-write 'restart DSH'. R-30-03: verify-ui host-vs-client comparison + --force-build-id mode (DSH_ROUTER_FORCE_BUILD_ID)."
+        },
+        {
+          "node": "VXW-0",
+          "text": "packages/plugin/lib/evidence.js · lib/index.js · lib/build-id.js (generated+committed) · packages/plugin/client/evidence-client.ts · RouterPage.ts · build-id.ts · scripts/build-client.mjs · scripts/build-id.mjs · scripts/verify-ui.mjs · packages/domain/src/evidence.ts (HealthSchema)"
+        },
+        {
+          "node": "VXT-0",
+          "text": "$ pnpm run test · tsc tsconfig.json + tsconfig.test.json · node scripts/build-client.mjs · node scripts/build-id.mjs · scripts/verify-ui.mjs (--force-build-id)"
+        },
+        {
+          "node": "VXQ-0",
+          "text": "commits bf83c1d..7168a93 · 5b3b2a5 · 05287ed · bf3a89c · 49731d4 (build-id.js ea819c48…, client 60b93819…)"
+        }
+      ]
+    },
+    {
+      "stage": "S4",
+      "card": "VX0-0",
+      "nodes": [
+        {
+          "node": "VXE-0",
+          "text": "scripts/build-id.test.mjs (derivation stability + freshness guard) · evidence tests (host buildId) · evidence-client + build-mismatch tests · bundle-literal.test.mjs · Overview.test.ts:59-75 (policy-write copy) · happy-dom banner render test"
+        },
+        {
+          "node": "VXB-0",
+          "text": "not recorded"
+        },
+        {
+          "node": "VX8-0",
+          "text": "not recorded"
+        },
+        {
+          "node": "VX5-0",
+          "text": "docs/assets/runs/30-build-id-handshake/verify/live-normal-1440.png · live-forced-1440.png · live-fail-open-*.png · live-report.json · verify-ui/report.json + report-forced.json + build-identity.json"
+        }
+      ]
+    },
+    {
+      "stage": "S5",
+      "card": "VWG-0",
+      "nodes": [
+        {
+          "node": "VWT-0",
+          "text": "The plugin exposes a sha256 build id (15 files: 9 lib + 6 domain, computed at build), the client compares it on mount and shows a persistent non-dismissible banner on mismatch (fail-open otherwise), and verify-ui fails on a mismatch with a forced mode via DSH_ROUTER_FORCE_BUILD_ID. Closeout receipt: not recorded."
+        },
+        {
+          "node": "VWQ-0",
+          "text": "DEC-30-01 hash lib + domain (not lib alone) · DEC-30-02 buildId optional + fail-open · DEC-30-03 acceptance reconciled (no production stale host; no CDP rewrite) · DEC-30-04 persistent banner + chip suppression + 'restart DSH' · DEC-30-05 verify-ui host-vs-client + negative stays unit/Scene · DEC-30-06 build-time id over 15 files → committed build-id.js · DEC-30-07 freshness guard · DEC-30-08 comment-only domain edit bumps id (accepted)"
+        },
+        {
+          "node": "VWN-0",
+          "text": "Reconciled acceptance (DEC-30-03): 'live capture on a genuinely stale host' → real host-vs-client comparison + controlled forced mismatch. Scope: cordis.patch.yml and package.json shipped but unhashed (non-blocking, REV-30-02)."
+        },
+        {
+          "node": "VWK-0",
+          "text": "F-30-01 (high) policy read/writes not skew-tolerant vs pre-Run-23 host · F-30-02 (low) evidence artifacts append-only, per-condition names · F-30-03 (low) verify-ui records list_sessions[0] · F-30-04 (low) R-30-02 Scene wording vs happy-dom banner test"
+        }
+      ]
+    },
+    {
+      "stage": "S6",
+      "card": "VVV-0",
+      "nodes": [
+        {
+          "node": "VW9-0",
+          "text": "tsc 0/0 (both tsconfigs) · build-client byte-identical (build-id.js ea819c48…, client/index.js 60b93819…)"
+        },
+        {
+          "node": "VW6-0",
+          "text": "403/403 pass"
+        },
+        {
+          "node": "VW3-0",
+          "text": "Overview Story test (policy-write 'restart DSH' copy) · happy-dom banner render test (shell-rendered — F-30V-02 wording) · build-id/evidence/evidence-client/build-mismatch tests"
+        },
+        {
+          "node": "VW0-0",
+          "text": "independent live pair 52330 (match) / 52331 (forced): banner names both ids + remedy, one console.warn, chip not 'no model selected', fail-open branches; verify-ui PASS (52340 + forced 52380)"
+        }
+      ]
+    },
+    {
+      "stage": "S7",
+      "card": "VVA-0",
+      "nodes": [
+        {
+          "node": "VVO-0",
+          "text": "rev30 — native subagent (code + derivation + live mismatch + record)"
+        },
+        {
+          "node": "VVL-0",
+          "text": "APPROVE @ 49731d4 · Erik approval pending"
+        },
+        {
+          "node": "VVI-0",
+          "text": "REV-30-02 approve: 15-file list covers shipped host + domain sources (cordis.patch.yml/package.json unhashed, non-blocking); fail-open holds on all three paths; chip suppression coarse but banner explicit; F-30V-02 wording fix. REV-30-01 verified (F-30V-01..04 low/info)."
+        },
+        {
+          "node": "VVF-0",
+          "text": "1 verify round (REV-30-01 verified) → REV-30-02 reviewer approve"
+        }
+      ]
+    }
+  ]
+}

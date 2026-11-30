@@ -1,0 +1,956 @@
+{
+  "run": "29-states-spacing-hygiene",
+  "board": "VH5-0",
+  "nodes": [
+    {
+      "node": "VNA-0",
+      "text": "RUN TEMPLATE · PAPER-CORE"
+    },
+    {
+      "node": "VN9-0",
+      "text": "Run overview & stage artifacts"
+    },
+    {
+      "node": "VN8-0",
+      "text": "Copy this page for every run, replace the placeholders, and write each stage as it happens. S1–S7 are the required artifacts; no stage is empty at Done."
+    },
+    {
+      "node": "VN6-0",
+      "text": "TEMPLATE"
+    },
+    {
+      "node": "VN3-0",
+      "text": "run 29-states-spacing-hygiene"
+    },
+    {
+      "node": "VN2-0",
+      "text": "task T-034"
+    },
+    {
+      "node": "VN1-0",
+      "text": "owner lead"
+    },
+    {
+      "node": "VN0-0",
+      "text": "reviewer rev29"
+    },
+    {
+      "node": "VMZ-0",
+      "text": "template p-A-0"
+    },
+    {
+      "node": "VMY-0",
+      "text": "started 2026-11-29"
+    },
+    {
+      "node": "VMX-0",
+      "text": "updated 2026-11-29"
+    },
+    {
+      "node": "VMV-0",
+      "text": "R1 · Identity & acceptance"
+    },
+    {
+      "node": "VMU-0",
+      "text": "Run scope and stage state."
+    },
+    {
+      "node": "VMT-0",
+      "text": "Run"
+    },
+    {
+      "node": "VMS-0",
+      "text": "29 — states-spacing-hygiene"
+    },
+    {
+      "node": "VMQ-0",
+      "text": "Task"
+    },
+    {
+      "node": "VMP-0",
+      "text": "T-034"
+    },
+    {
+      "node": "VMN-0",
+      "text": "Owner"
+    },
+    {
+      "node": "VMM-0",
+      "text": "lead"
+    },
+    {
+      "node": "VMK-0",
+      "text": "Reviewer"
+    },
+    {
+      "node": "VMJ-0",
+      "text": "rev29"
+    },
+    {
+      "node": "VMH-0",
+      "text": "Template"
+    },
+    {
+      "node": "VMG-0",
+      "text": "p-A-0"
+    },
+    {
+      "node": "VME-0",
+      "text": "Status"
+    },
+    {
+      "node": "VMD-0",
+      "text": "Review"
+    },
+    {
+      "node": "VMA-0",
+      "text": "R1 · Summary & next action"
+    },
+    {
+      "node": "VM9-0",
+      "text": "What the run does and the next move."
+    },
+    {
+      "node": "VM8-0",
+      "text": "Summary"
+    },
+    {
+      "node": "VM7-0",
+      "text": "Every tab has real empty, loading and error states, and the spacing values match the canonical design rather than accumulating per page."
+    },
+    {
+      "node": "VM5-0",
+      "text": "Acceptance"
+    },
+    {
+      "node": "VM4-0",
+      "text": "All five tabs captured in empty, loading and error states · spacing table in the review · verify-ui report attached"
+    },
+    {
+      "node": "VM2-0",
+      "text": "Next action"
+    },
+    {
+      "node": "VM1-0",
+      "text": "Awaiting Erik's approval (rev29 APPROVE; the label repair is with the reviewer for a one-item re-check)"
+    },
+    {
+      "node": "VLZ-0",
+      "text": "Links"
+    },
+    {
+      "node": "VLY-0",
+      "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0 · card VUW-0"
+    },
+    {
+      "node": "VLV-0",
+      "text": "R1 · Stage checklist"
+    },
+    {
+      "node": "VLU-0",
+      "text": "Each stage gets an artifact."
+    },
+    {
+      "node": "VLT-0",
+      "text": "✓ S1 Requirement"
+    },
+    {
+      "node": "VLS-0",
+      "text": "✓ S2 Analysis & impact"
+    },
+    {
+      "node": "VLR-0",
+      "text": "✓ S3 Implementation"
+    },
+    {
+      "node": "VLQ-0",
+      "text": "✓ S4 Evidence & sync"
+    },
+    {
+      "node": "VLP-0",
+      "text": "✓ S5 Summary & decisions"
+    },
+    {
+      "node": "VLO-0",
+      "text": "✓ S6 Verification"
+    },
+    {
+      "node": "VLN-0",
+      "text": "☐ S7 Review & closeout"
+    },
+    {
+      "node": "VLM-0",
+      "text": "☐ R8 agent rows reconciled"
+    },
+    {
+      "node": "VLK-0",
+      "text": "R1 · Evidence rule"
+    },
+    {
+      "node": "VLJ-0",
+      "text": "No tick without a link."
+    },
+    {
+      "node": "VLI-0",
+      "text": "☐ Link, command, test name or node ID"
+    },
+    {
+      "node": "VLH-0",
+      "text": "☐ Waiver: reason + approver"
+    },
+    {
+      "node": "VLG-0",
+      "text": "☐ No evidence = not checked"
+    },
+    {
+      "node": "VLF-0",
+      "text": "☐ Freeze at Done"
+    },
+    {
+      "node": "VLC-0",
+      "text": "S1"
+    },
+    {
+      "node": "VLB-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VL9-0",
+      "text": "Requirement & acceptance"
+    },
+    {
+      "node": "VL8-0",
+      "text": "Outcome, non-goals, acceptance, links."
+    },
+    {
+      "node": "VL7-0",
+      "text": "Problem"
+    },
+    {
+      "node": "VL6-0",
+      "text": "R-29-01 Every tab has a loading, empty and error state, and an error says what failed · R-29-02 The audit's own measurements are corrected in the record"
+    },
+    {
+      "node": "VL4-0",
+      "text": "Outcome"
+    },
+    {
+      "node": "VL3-0",
+      "text": "All five tabs captured in empty, loading and error states · spacing table in the review · verify-ui report attached"
+    },
+    {
+      "node": "VL1-0",
+      "text": "Non-goals"
+    },
+    {
+      "node": "VL0-0",
+      "text": "Scope cut: R-29-01 partial — Models empty unreachable (remote catalog configured) and Engine states not captured (F-29-05); spacing-token layer out of scope (DEC-29-01, F-29-01); card padding 16→18 deferred (F-29-02). Rejected: lifting the frame above pages (DEC-29-06)."
+    },
+    {
+      "node": "VKY-0",
+      "text": "Links"
+    },
+    {
+      "node": "VKX-0",
+      "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0 · card VUW-0"
+    },
+    {
+      "node": "VKV-0",
+      "text": "✓ Acceptance testable"
+    },
+    {
+      "node": "VKU-0",
+      "text": "✓ Reviewer named"
+    },
+    {
+      "node": "VKT-0",
+      "text": "✓ DoR complete"
+    },
+    {
+      "node": "VKR-0",
+      "text": "S2"
+    },
+    {
+      "node": "VKQ-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VKO-0",
+      "text": "Analysis & impact"
+    },
+    {
+      "node": "VKN-0",
+      "text": "Current state, affected surface, approach, test plan."
+    },
+    {
+      "node": "VKM-0",
+      "text": "Current state"
+    },
+    {
+      "node": "VKL-0",
+      "text": "Five tabs, three states, one shared surface is the gap. Loading and error are already unified via EvidenceStatus (EvidencePages.ts:332-394) mounted by the shell fill (RouterPage.ts:387-427); empty is split — Models/Engine use EvidenceStatus, Routing/Activity render inline .router-empty (EvidencePages.ts:740-760, 1023-1044), and Overview has NO error state (a failed /api/router/overview leaves 'Loading overview…' forever — RouterPage.ts:307-350, setPolicyError only ever null at :316) and no empty state. A schema-mismatch error is one generic sentence with no field name (evidence-client.ts:241 — the Run 26 failure). State spacing is all literals (28/8/16/10/12px), none tokenized; card padding is 16 vs canonical 18 (F-22-08). EvidenceStatus also replaces the whole page, not the table (DSH-UI-CANONICAL.md §7 divergence)."
+    },
+    {
+      "node": "VKJ-0",
+      "text": "Affected files/screens"
+    },
+    {
+      "node": "VKI-0",
+      "text": "packages/ui/src/EvidencePages.ts (EvidenceContentCss + EvidenceStatus/EvidenceNotice + 5 render paths); packages/ui/src/Overview.ts (Overview error/empty); packages/plugin/client/RouterPage.ts (fill 387-427, empty guard 281, overview fetch 307-350, retry 630-638); packages/plugin/client/evidence-client.ts (fetchEvidence 209-249, classifyEvidence 86-120); packages/ui/src/tokens.ts (add spacing tokens); packages/ui/src/PageFrame.ts (state-in-page, not whole page); scripts/verify-ui.mjs (empty guard 132/139); docs/DSH-UI-CANONICAL.md §7."
+    },
+    {
+      "node": "VKG-0",
+      "text": "A/D rows"
+    },
+    {
+      "node": "VKF-0",
+      "text": "SM3 (p-G-0): seven states unchanged; two guards move (routing/activity empty special-case, Overview read-error branch) — no new state node. A rows (p-3-0): none. D rows (p-4-0): §7 state guidance + §3 spacing + §5 card padding already exist; run must make rendering match them ('replace the table, never the whole page')."
+    },
+    {
+      "node": "VKD-0",
+      "text": "Approach"
+    },
+    {
+      "node": "VKC-0",
+      "text": "One Effect UI state component for all five tabs, props { tab (widen to include 'overview'), kind loading|empty|error, message, field?, onRetry }, replacing EvidenceStatus + EvidenceNotice + the two inline .router-empty blocks + the Overview loading node; keep data-router-retry / data-router-open-engine (RouterPage.ts:630-638); remove the RouterPage.ts:281 empty special-case; add an Overview read-error branch. A schema mismatch must read as a contract failure, not a network error: 'host answered 200 but the body did not match the shared schema' + the failing field (e.g. evidence.policy.mainModel) + a non-retry recovery hint (host/client reconcile or restart).\n\nS2B plan (red-first, 2026-11-30):\n\nTests (each red today): T1 evidence-client schema-mismatch carries field + retryable=false; T2 decode copy is authored (no raw SchemaError); T3 EvidenceStatus error names the field and swaps Retry→reconcile when retryable=false; T4 routing/activity reach the shared empty (remove :281); T5 Overview loading vs read-error + Retry.\n\nError fidelity: fetchEvidence failure branch gains field?:string + retryable:boolean; schemaIssuePath(error) walks the SchemaError issue tree to the first Pointer path (e.g. evidence.policy.mainModel), never string-parsed. UI renders authored copy + a mono field line; no SchemaError internals leak.\n\nOverview: initial null = loading (hairline EvidenceStatus); fetch !ok sets overviewError → EvidenceStatus error + Retry (revision bump re-runs the read). fetchedRevision.overview is set only after both reads settle, so a failed read retries on next activation.\n\np-G-0 SM3 (GKB-0): two guard edits, no new state/transition name — (1) remove the routing/activity empty special-case (RouterPage.ts:281); (2) add Overview loading→error (read !ok) and error→loading (Retry).\n\nverify-ui: per-tab empty map (No models/routing/activity/engine evidence yet); designed empty = expected, not failure; add a CDP forced-failure sweep (network/401/200-wrong-body) asserting field + no-Retry on decode.\n\nPhases P0 red-tests → P1 error-fidelity → P2 props+overview-tab → P3 empty+Overview branch → P4 verify-ui → P5 R-29-02 docs. Flags: DEC-29-03 realized as frame-invariance (same variant/footer) to avoid regressing Run 27 frame ownership; port inline empty copy to EMPTY_COPY; Run 28 tokens untouched."
+    },
+    {
+      "node": "VKA-0",
+      "text": "✓ Alternatives considered"
+    },
+    {
+      "node": "VK9-0",
+      "text": "✓ Test plan set"
+    },
+    {
+      "node": "VK8-0",
+      "text": "☐ Shared tasks named"
+    },
+    {
+      "node": "VK6-0",
+      "text": "S3"
+    },
+    {
+      "node": "VK5-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VK3-0",
+      "text": "Implementation"
+    },
+    {
+      "node": "VK2-0",
+      "text": "Changes, files, commands, manifest, deviations."
+    },
+    {
+      "node": "VK1-0",
+      "text": "Changes"
+    },
+    {
+      "node": "VK0-0",
+      "text": "R-29-01 (partial) and R-29-02 implemented across P0-P5 and the repair round: shared EvidenceStatus for all five tabs (incl Overview read-error branch); removed RouterPage.ts:281 empty special-case; EvidenceStatus renders inside the frame content slot (frame invariance: variant + live footer); decode failure names the field (schemaIssuePath) + retryable:false 'Reload page'; EMPTY_COPY ported; F-22-05 corrected as min-height."
+    },
+    {
+      "node": "VJY-0",
+      "text": "Files/artifacts"
+    },
+    {
+      "node": "VJX-0",
+      "text": "packages/ui/src/EvidencePages.ts · Overview.ts · tokens.ts · PageFrame.ts · packages/plugin/client/RouterPage.ts · evidence-client.ts · scripts/verify-ui.mjs · docs/DSH-UI-CANONICAL.md §7"
+    },
+    {
+      "node": "VJV-0",
+      "text": "Commands"
+    },
+    {
+      "node": "VJU-0",
+      "text": "$ pnpm test · tsc -p tsconfig.json · tsc -p tsconfig.test.json · scripts/build-client.mjs · scripts/verify-ui.mjs"
+    },
+    {
+      "node": "VJS-0",
+      "text": "Diff/manifest"
+    },
+    {
+      "node": "VJR-0",
+      "text": "commits 95a85c5 · 10ed0c2 · c1a6a10 · ffa2c16 · 1940df4 · 1525326 · df7da40 · 6ad3051 · bda07e6"
+    },
+    {
+      "node": "VJP-0",
+      "text": "☐ No unrelated edits"
+    },
+    {
+      "node": "VJO-0",
+      "text": "☐ Errors/observability"
+    },
+    {
+      "node": "VJN-0",
+      "text": "☐ Deviations declared"
+    },
+    {
+      "node": "VJL-0",
+      "text": "S4"
+    },
+    {
+      "node": "VJK-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VJI-0",
+      "text": "Evidence & sync"
+    },
+    {
+      "node": "VJH-0",
+      "text": "Tests, UI captures, sync rows, no-delta reasons."
+    },
+    {
+      "node": "VJG-0",
+      "text": "Tests/commands"
+    },
+    {
+      "node": "VJF-0",
+      "text": "scene + unit tests named in the S2B plan (evidence-client schema-mismatch carries field + retryable=false; decode copy; EvidenceStatus names field; routing/activity shared empty; Overview loading vs read-error) · EvidencePages.scene.test.ts:188 (retryable:false 'Reload page', mutation-proven)"
+    },
+    {
+      "node": "VJD-0",
+      "text": "UI U-IDs"
+    },
+    {
+      "node": "VJC-0",
+      "text": "not recorded"
+    },
+    {
+      "node": "VJA-0",
+      "text": "Sync rows"
+    },
+    {
+      "node": "VJ9-0",
+      "text": "not recorded"
+    },
+    {
+      "node": "VJ7-0",
+      "text": "Captures"
+    },
+    {
+      "node": "VJ6-0",
+      "text": "docs/assets/runs/29-states-spacing-hygiene/verify/*.png (round-1 + round-2 empty/seeded/forced/overview/devtools) · verify/report.json · verify-ui/report.json"
+    },
+    {
+      "node": "VJ4-0",
+      "text": "☐ Every U-ID has a state/viewport"
+    },
+    {
+      "node": "VJ3-0",
+      "text": "☐ A/D rows linked"
+    },
+    {
+      "node": "VJ2-0",
+      "text": "☐ Zero linked at Done"
+    },
+    {
+      "node": "VJ0-0",
+      "text": "S5"
+    },
+    {
+      "node": "VIZ-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VIX-0",
+      "text": "Summary & decisions"
+    },
+    {
+      "node": "VIW-0",
+      "text": "What changed, decisions, deviations, follow-ups."
+    },
+    {
+      "node": "VIV-0",
+      "text": "Summary"
+    },
+    {
+      "node": "VIU-0",
+      "text": "All five tabs now render a shared EvidenceStatus for loading/empty/error (incl Overview read-error branch); Routing/Activity special-case removed; decode failures name the field and read as contract failures (retryable:false); states replace tab content, not the page; SM3 guards updated on p-G-0 GKB-0. Closeout receipt: not recorded."
+    },
+    {
+      "node": "VIS-0",
+      "text": "Decisions"
+    },
+    {
+      "node": "VIR-0",
+      "text": "DEC-29-01 state coverage + error fidelity, not spacing tokens (F-22-08→F-29-02) · DEC-29-02 shared EvidenceStatus + Overview branch + remove :281 · DEC-29-03 state replaces tab content, not page · DEC-29-04 SM3 guards change (p-G-0 GKB-0, stateMachineImpact 'updated') · DEC-29-05 fix verify-ui empty guard · DEC-29-06 frame invariance · DEC-29-07 port EMPTY_COPY · DEC-29-08 restore dropped hint slot"
+    },
+    {
+      "node": "VIP-0",
+      "text": "Deviations"
+    },
+    {
+      "node": "VIO-0",
+      "text": "Scope cut: R-29-01 partial (Models empty unreachable, Engine states not captured — F-29-05) · spacing-token layer deferred (DEC-29-01, F-29-01) · card padding 16→18 deferred (F-29-02)"
+    },
+    {
+      "node": "VIM-0",
+      "text": "Follow-ups"
+    },
+    {
+      "node": "VIL-0",
+      "text": "F-29-01 (medium) no spacing token layer · F-29-02 (low) card padding 16 vs canonical 18 · F-29-03 (low) EvidenceStatus hint slot · F-29-04 (low) two Scene tests deleted · F-29-05 (low) Models/Engine captures environment-limited · F-29-06 (low) verify-ui first-session id · F-29-07 (low, closed ffa2c16) Reload DSH → Reload page"
+    },
+    {
+      "node": "VIJ-0",
+      "text": "☐ Lessons captured"
+    },
+    {
+      "node": "VII-0",
+      "text": "☐ Memory candidate linked"
+    },
+    {
+      "node": "VIG-0",
+      "text": "S6"
+    },
+    {
+      "node": "VIF-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VID-0",
+      "text": "Verification"
+    },
+    {
+      "node": "VIC-0",
+      "text": "Build, tests, Story/Scene, manual, accessibility."
+    },
+    {
+      "node": "VIB-0",
+      "text": "Typecheck/build"
+    },
+    {
+      "node": "VIA-0",
+      "text": "tsc 0/0 · build-client byte-identical (sha256 5bfba03a…)"
+    },
+    {
+      "node": "VI8-0",
+      "text": "Automated tests"
+    },
+    {
+      "node": "VI7-0",
+      "text": "389/389 pass (was 366/366 — verify-ui suite gap caught, F-29-V1)"
+    },
+    {
+      "node": "VI5-0",
+      "text": "Story/Scene/domain Story"
+    },
+    {
+      "node": "VI4-0",
+      "text": "Scene: EvidencePages.scene.test.ts:188 retryable:false (Reload page, no Retry, field) mutation-proven · shared-status tests replace the two deleted inline-empty scenes"
+    },
+    {
+      "node": "VI2-0",
+      "text": "Manual/smoke"
+    },
+    {
+      "node": "VI1-0",
+      "text": "verify-ui PASS (committed, port 52362/9420; instrumented copy proves network/401/decode) · frame invariance live (split + live footer) · 1440+390 · DevTools mx2cuvl1-k3"
+    },
+    {
+      "node": "VHZ-0",
+      "text": "✓ Exit codes recorded"
+    },
+    {
+      "node": "VHY-0",
+      "text": "✓ 1440×900 + 390×844"
+    },
+    {
+      "node": "VHX-0",
+      "text": "✓ Empty/loading/error checked"
+    },
+    {
+      "node": "VHV-0",
+      "text": "S7"
+    },
+    {
+      "node": "VHU-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VHS-0",
+      "text": "Review & closeout"
+    },
+    {
+      "node": "VHR-0",
+      "text": "Independent verdict, audit, repair, freeze."
+    },
+    {
+      "node": "VHQ-0",
+      "text": "Reviewer/tier"
+    },
+    {
+      "node": "VHP-0",
+      "text": "rev29 — native subagent (code + states + harness + record)"
+    },
+    {
+      "node": "VHN-0",
+      "text": "Verdict"
+    },
+    {
+      "node": "VHM-0",
+      "text": "APPROVE @ bda07e6 · Erik approval pending"
+    },
+    {
+      "node": "VHK-0",
+      "text": "Brief/reply"
+    },
+    {
+      "node": "VHJ-0",
+      "text": "REV-29-03 approve: DEC-29-08 implemented but missing from decisions[]; followUps skipped F-29-03/04; F-29-V6 fixed but listed open; Reload DSH label overpromises → F-29-07; R-29-01 partial lacked S5 scope cut. REV-29-01 changes-required (5 findings) → REV-29-02 verified (F-29-V1..V5 closed)."
+    },
+    {
+      "node": "VHH-0",
+      "text": "Repair rounds"
+    },
+    {
+      "node": "VHG-0",
+      "text": "2 rounds: REV-29-01 verifier changes-required (F-29-V1..V5) → REV-29-02 verified (F-29-V6 remaining) → REV-29-03 reviewer approve"
+    },
+    {
+      "node": "VHE-0",
+      "text": "☐ Five-part audit"
+    },
+    {
+      "node": "VHD-0",
+      "text": "☐ Waivers recorded"
+    },
+    {
+      "node": "VHC-0",
+      "text": "☐ Closeout receipt + freeze"
+    },
+    {
+      "node": "VH9-0",
+      "text": "Copy the page, fill every placeholder, update at each stage/review/repair; freeze at Done. Empty sections are findings."
+    },
+    {
+      "node": "VH8-0",
+      "text": "RT1 / run template"
+    }
+  ],
+  "waived": [
+    {
+      "node": "VNA-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VN9-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VN8-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VN6-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VMV-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VMU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VMT-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VMQ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VMN-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VMK-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VMH-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VME-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VMA-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VM9-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VM8-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VM5-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VM2-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VLZ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VLV-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VLU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VLK-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VLJ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VLC-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VLB-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VL9-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VL8-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VL7-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VL4-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VL1-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VKY-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VKR-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VKQ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VKO-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VKN-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VKM-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VKJ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VKG-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VKD-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VK6-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VK5-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VK3-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VK2-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VK1-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJY-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJV-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJS-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJL-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJK-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJI-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJH-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJG-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJD-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJA-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJ7-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VJ0-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VIZ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VIX-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VIW-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VIV-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VIS-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VIP-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VIM-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VIG-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VIF-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VID-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VIC-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VIB-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VI8-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VI5-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VI2-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VHV-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VHU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VHS-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VHR-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VHQ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VHN-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VHK-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VHH-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VH9-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VH8-0",
+      "reason": "static field label on the run template, never carries a value"
+    }
+  ]
+}

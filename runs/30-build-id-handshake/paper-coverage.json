@@ -1,0 +1,960 @@
+{
+  "run": "30-build-id-handshake",
+  "board": "VV4-0",
+  "nodes": [
+    {
+      "node": "W19-0",
+      "text": "RUN TEMPLATE · PAPER-CORE"
+    },
+    {
+      "node": "W18-0",
+      "text": "Run overview & stage artifacts"
+    },
+    {
+      "node": "W17-0",
+      "text": "Copy this page for every run, replace the placeholders, and write each stage as it happens. S1–S7 are the required artifacts; no stage is empty at Done."
+    },
+    {
+      "node": "W15-0",
+      "text": "TEMPLATE"
+    },
+    {
+      "node": "W12-0",
+      "text": "run 30-build-id-handshake"
+    },
+    {
+      "node": "W11-0",
+      "text": "task T-035"
+    },
+    {
+      "node": "W10-0",
+      "text": "owner lead"
+    },
+    {
+      "node": "W0Z-0",
+      "text": "reviewer rev30"
+    },
+    {
+      "node": "W0Y-0",
+      "text": "template p-A-0"
+    },
+    {
+      "node": "W0X-0",
+      "text": "started 2026-11-29"
+    },
+    {
+      "node": "W0W-0",
+      "text": "updated 2026-11-29"
+    },
+    {
+      "node": "W0U-0",
+      "text": "R1 · Identity & acceptance"
+    },
+    {
+      "node": "W0T-0",
+      "text": "Run scope and stage state."
+    },
+    {
+      "node": "W0S-0",
+      "text": "Run"
+    },
+    {
+      "node": "W0R-0",
+      "text": "30 — build-id-handshake"
+    },
+    {
+      "node": "W0P-0",
+      "text": "Task"
+    },
+    {
+      "node": "W0O-0",
+      "text": "T-035"
+    },
+    {
+      "node": "W0M-0",
+      "text": "Owner"
+    },
+    {
+      "node": "W0L-0",
+      "text": "lead"
+    },
+    {
+      "node": "W0J-0",
+      "text": "Reviewer"
+    },
+    {
+      "node": "W0I-0",
+      "text": "rev30"
+    },
+    {
+      "node": "W0G-0",
+      "text": "Template"
+    },
+    {
+      "node": "W0F-0",
+      "text": "p-A-0"
+    },
+    {
+      "node": "W0D-0",
+      "text": "Status"
+    },
+    {
+      "node": "W0C-0",
+      "text": "Review"
+    },
+    {
+      "node": "W09-0",
+      "text": "R1 · Summary & next action"
+    },
+    {
+      "node": "W08-0",
+      "text": "What the run does and the next move."
+    },
+    {
+      "node": "W07-0",
+      "text": "Summary"
+    },
+    {
+      "node": "W06-0",
+      "text": "A stale host serving a fresh client is detected and reported instead of showing a generic decode failure: the plugin exposes a build id, the client compares it, and verify-ui fails on a mismatch."
+    },
+    {
+      "node": "W04-0",
+      "text": "Acceptance"
+    },
+    {
+      "node": "W03-0",
+      "text": "A live capture of the warning on a genuinely stale host · verify-ui report showing the build-id comparison · a test that fails when the ids differ"
+    },
+    {
+      "node": "W01-0",
+      "text": "Next action"
+    },
+    {
+      "node": "W00-0",
+      "text": "Awaiting Erik's approval (rev30 APPROVE at 49731d4)"
+    },
+    {
+      "node": "VZY-0",
+      "text": "Links"
+    },
+    {
+      "node": "VZX-0",
+      "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-15-0 · card W8V-0"
+    },
+    {
+      "node": "VZU-0",
+      "text": "R1 · Stage checklist"
+    },
+    {
+      "node": "VZT-0",
+      "text": "Each stage gets an artifact."
+    },
+    {
+      "node": "VZS-0",
+      "text": "✓ S1 Requirement"
+    },
+    {
+      "node": "VZR-0",
+      "text": "✓ S2 Analysis & impact"
+    },
+    {
+      "node": "VZQ-0",
+      "text": "✓ S3 Implementation"
+    },
+    {
+      "node": "VZP-0",
+      "text": "✓ S4 Evidence & sync"
+    },
+    {
+      "node": "VZO-0",
+      "text": "✓ S5 Summary & decisions"
+    },
+    {
+      "node": "VZN-0",
+      "text": "✓ S6 Verification"
+    },
+    {
+      "node": "VZM-0",
+      "text": "☐ S7 Review & closeout"
+    },
+    {
+      "node": "VZL-0",
+      "text": "✓ R8 agent rows reconciled"
+    },
+    {
+      "node": "VZJ-0",
+      "text": "R1 · Evidence rule"
+    },
+    {
+      "node": "VZI-0",
+      "text": "No tick without a link."
+    },
+    {
+      "node": "VZH-0",
+      "text": "☐ Link, command, test name or node ID"
+    },
+    {
+      "node": "VZG-0",
+      "text": "☐ Waiver: reason + approver"
+    },
+    {
+      "node": "VZF-0",
+      "text": "☐ No evidence = not checked"
+    },
+    {
+      "node": "VZE-0",
+      "text": "☐ Freeze at Done"
+    },
+    {
+      "node": "VZB-0",
+      "text": "S1"
+    },
+    {
+      "node": "VZA-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VZ8-0",
+      "text": "Requirement & acceptance"
+    },
+    {
+      "node": "VZ7-0",
+      "text": "Outcome, non-goals, acceptance, links."
+    },
+    {
+      "node": "VZ6-0",
+      "text": "Problem"
+    },
+    {
+      "node": "VZ5-0",
+      "text": "R-30-01 Host exposes its build id · R-30-02 Client compares and reports · R-30-03 verify-ui fails on a mismatch"
+    },
+    {
+      "node": "VZ3-0",
+      "text": "Outcome"
+    },
+    {
+      "node": "VZ2-0",
+      "text": "A live capture of the warning on a genuinely stale host · verify-ui report showing the build-id comparison · a test that fails when the ids differ"
+    },
+    {
+      "node": "VZ0-0",
+      "text": "Non-goals"
+    },
+    {
+      "node": "VYZ-0",
+      "text": "Reconciled (DEC-30-03): a production stale host cannot be produced on demand — the run requires (a) a live real host-vs-client id comparison in verify-ui and (b) a controlled forced mismatch via DSH_ROUTER_FORCE_BUILD_ID; no CDP rewrite of /api/router/health as proof."
+    },
+    {
+      "node": "VYX-0",
+      "text": "Links"
+    },
+    {
+      "node": "VYW-0",
+      "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-15-0 · card W8V-0"
+    },
+    {
+      "node": "VYU-0",
+      "text": "✓ Acceptance testable"
+    },
+    {
+      "node": "VYT-0",
+      "text": "✓ Reviewer named"
+    },
+    {
+      "node": "VYS-0",
+      "text": "✓ DoR complete"
+    },
+    {
+      "node": "VYQ-0",
+      "text": "S2"
+    },
+    {
+      "node": "VYP-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VYN-0",
+      "text": "Analysis & impact"
+    },
+    {
+      "node": "VYM-0",
+      "text": "Current state, affected surface, approach, test plan."
+    },
+    {
+      "node": "VYL-0",
+      "text": "Current state"
+    },
+    {
+      "node": "VYK-0",
+      "text": "health (evidence.js:585-615) returns ok, name:'router', now (per-request clock), backend.kind, policyRev, ledgerRows, telemetry, staleAt, capabilities, routing.enabled — no version/commit/startedAt/buildId, so nothing distinguishes builds. fetchHealth (evidence-client.ts:204) decodes it but the shell never calls it. Compare in RouterPage.ts on mount."
+    },
+    {
+      "node": "VYI-0",
+      "text": "Affected files/screens"
+    },
+    {
+      "node": "VYH-0",
+      "text": "host: lib/evidence.js (health+buildId), lib/index.js (self-locate lib dir). client: evidence-client.ts, RouterPage.ts (banner+chip). build: scripts/build-client.mjs (stamp). verify: scripts/verify-ui.mjs. domain: evidence.ts HealthSchema (+optional buildId)."
+    },
+    {
+      "node": "VYF-0",
+      "text": "A/D rows"
+    },
+    {
+      "node": "VYE-0",
+      "text": "None. No SM transition/guard/retry changes. SM3 (evidence/UI) gains an orthogonal 'stale host' presentation flag only; SM4 (policy write) stays expectedRev-guarded — handshake warns, never blocks (fail-open)."
+    },
+    {
+      "node": "VYC-0",
+      "text": "Approach"
+    },
+    {
+      "node": "VYB-0",
+      "text": "Host sha256s a fixed ordered lib/*.js list at boot (import.meta.url self-locate); build-client.mjs stamps the same hash via esbuild --define. Shell compares on mount → persistent banner naming both ids + 'Restart DSH', plus console.warn. buildId optional on HealthSchema. verify-ui asserts real host buildId == served client id; negative case via unit+Scene test or a test-only host env override, never a CDP rewrite. · decisions DEC-30-01…DEC-30-08 recorded against this analysis"
+    },
+    {
+      "node": "VY9-0",
+      "text": "✓ Alternatives considered"
+    },
+    {
+      "node": "VY8-0",
+      "text": "✓ Test plan set"
+    },
+    {
+      "node": "VY7-0",
+      "text": "☐ Shared tasks named"
+    },
+    {
+      "node": "W9A-0",
+      "text": "S2B plan — one sha256 over 15 files (9 lib + 6 domain), computed at build, emitted to lib/build-id.js, stamped into the client; fail-open; verify-ui compares real host vs served client + DSH_ROUTER_FORCE_BUILD_ID override."
+    },
+    {
+      "node": "VY5-0",
+      "text": "S3"
+    },
+    {
+      "node": "VY4-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VY2-0",
+      "text": "Implementation"
+    },
+    {
+      "node": "VY1-0",
+      "text": "Changes, files, commands, manifest, deviations."
+    },
+    {
+      "node": "VY0-0",
+      "text": "Changes"
+    },
+    {
+      "node": "VXZ-0",
+      "text": "R-30-01: host exposes buildId on /api/router/health (optional in HealthSchema); computed at build over 15 files (9 lib + 6 domain) → committed lib/build-id.js; host imports, does not hash at boot. R-30-02: client compares on mount → persistent non-dismissible banner + console.warn (direction-agnostic); fail-open; Overview chip suppression + policy-write 'restart DSH'. R-30-03: verify-ui host-vs-client comparison + --force-build-id mode (DSH_ROUTER_FORCE_BUILD_ID)."
+    },
+    {
+      "node": "VXX-0",
+      "text": "Files/artifacts"
+    },
+    {
+      "node": "VXW-0",
+      "text": "packages/plugin/lib/evidence.js · lib/index.js · lib/build-id.js (generated+committed) · packages/plugin/client/evidence-client.ts · RouterPage.ts · build-id.ts · scripts/build-client.mjs · scripts/build-id.mjs · scripts/verify-ui.mjs · packages/domain/src/evidence.ts (HealthSchema)"
+    },
+    {
+      "node": "VXU-0",
+      "text": "Commands"
+    },
+    {
+      "node": "VXT-0",
+      "text": "$ pnpm run test · tsc tsconfig.json + tsconfig.test.json · node scripts/build-client.mjs · node scripts/build-id.mjs · scripts/verify-ui.mjs (--force-build-id)"
+    },
+    {
+      "node": "VXR-0",
+      "text": "Diff/manifest"
+    },
+    {
+      "node": "VXQ-0",
+      "text": "commits bf83c1d..7168a93 · 5b3b2a5 · 05287ed · bf3a89c · 49731d4 (build-id.js ea819c48…, client 60b93819…)"
+    },
+    {
+      "node": "VXO-0",
+      "text": "☐ No unrelated edits"
+    },
+    {
+      "node": "VXN-0",
+      "text": "☐ Errors/observability"
+    },
+    {
+      "node": "VXM-0",
+      "text": "☐ Deviations declared"
+    },
+    {
+      "node": "VXK-0",
+      "text": "S4"
+    },
+    {
+      "node": "VXJ-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VXH-0",
+      "text": "Evidence & sync"
+    },
+    {
+      "node": "VXG-0",
+      "text": "Tests, UI captures, sync rows, no-delta reasons."
+    },
+    {
+      "node": "VXF-0",
+      "text": "Tests/commands"
+    },
+    {
+      "node": "VXE-0",
+      "text": "scripts/build-id.test.mjs (derivation stability + freshness guard) · evidence tests (host buildId) · evidence-client + build-mismatch tests · bundle-literal.test.mjs · Overview.test.ts:59-75 (policy-write copy) · happy-dom banner render test"
+    },
+    {
+      "node": "VXC-0",
+      "text": "UI U-IDs"
+    },
+    {
+      "node": "VXB-0",
+      "text": "not recorded"
+    },
+    {
+      "node": "VX9-0",
+      "text": "Sync rows"
+    },
+    {
+      "node": "VX8-0",
+      "text": "not recorded"
+    },
+    {
+      "node": "VX6-0",
+      "text": "Captures"
+    },
+    {
+      "node": "VX5-0",
+      "text": "docs/assets/runs/30-build-id-handshake/verify/live-normal-1440.png · live-forced-1440.png · live-fail-open-*.png · live-report.json · verify-ui/report.json + report-forced.json + build-identity.json"
+    },
+    {
+      "node": "VX3-0",
+      "text": "☐ Every U-ID has a state/viewport"
+    },
+    {
+      "node": "VX2-0",
+      "text": "☐ A/D rows linked"
+    },
+    {
+      "node": "VX1-0",
+      "text": "☐ Zero linked at Done"
+    },
+    {
+      "node": "VWZ-0",
+      "text": "S5"
+    },
+    {
+      "node": "VWY-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VWW-0",
+      "text": "Summary & decisions"
+    },
+    {
+      "node": "VWV-0",
+      "text": "What changed, decisions, deviations, follow-ups."
+    },
+    {
+      "node": "VWU-0",
+      "text": "Summary"
+    },
+    {
+      "node": "VWT-0",
+      "text": "The plugin exposes a sha256 build id (15 files: 9 lib + 6 domain, computed at build), the client compares it on mount and shows a persistent non-dismissible banner on mismatch (fail-open otherwise), and verify-ui fails on a mismatch with a forced mode via DSH_ROUTER_FORCE_BUILD_ID. Closeout receipt: not recorded."
+    },
+    {
+      "node": "VWR-0",
+      "text": "Decisions"
+    },
+    {
+      "node": "VWQ-0",
+      "text": "DEC-30-01 hash lib + domain (not lib alone) · DEC-30-02 buildId optional + fail-open · DEC-30-03 acceptance reconciled (no production stale host; no CDP rewrite) · DEC-30-04 persistent banner + chip suppression + 'restart DSH' · DEC-30-05 verify-ui host-vs-client + negative stays unit/Scene · DEC-30-06 build-time id over 15 files → committed build-id.js · DEC-30-07 freshness guard · DEC-30-08 comment-only domain edit bumps id (accepted)"
+    },
+    {
+      "node": "VWO-0",
+      "text": "Deviations"
+    },
+    {
+      "node": "VWN-0",
+      "text": "Reconciled acceptance (DEC-30-03): 'live capture on a genuinely stale host' → real host-vs-client comparison + controlled forced mismatch. Scope: cordis.patch.yml and package.json shipped but unhashed (non-blocking, REV-30-02)."
+    },
+    {
+      "node": "VWL-0",
+      "text": "Follow-ups"
+    },
+    {
+      "node": "VWK-0",
+      "text": "F-30-01 (high) policy read/writes not skew-tolerant vs pre-Run-23 host · F-30-02 (low) evidence artifacts append-only, per-condition names · F-30-03 (low) verify-ui records list_sessions[0] · F-30-04 (low) R-30-02 Scene wording vs happy-dom banner test"
+    },
+    {
+      "node": "VWI-0",
+      "text": "☐ Lessons captured"
+    },
+    {
+      "node": "VWH-0",
+      "text": "☐ Memory candidate linked"
+    },
+    {
+      "node": "VWF-0",
+      "text": "S6"
+    },
+    {
+      "node": "VWE-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VWC-0",
+      "text": "Verification"
+    },
+    {
+      "node": "VWB-0",
+      "text": "Build, tests, Story/Scene, manual, accessibility."
+    },
+    {
+      "node": "VWA-0",
+      "text": "Typecheck/build"
+    },
+    {
+      "node": "VW9-0",
+      "text": "tsc 0/0 (both tsconfigs) · build-client byte-identical (build-id.js ea819c48…, client/index.js 60b93819…)"
+    },
+    {
+      "node": "VW7-0",
+      "text": "Automated tests"
+    },
+    {
+      "node": "VW6-0",
+      "text": "403/403 pass"
+    },
+    {
+      "node": "VW4-0",
+      "text": "Story/Scene/domain Story"
+    },
+    {
+      "node": "VW3-0",
+      "text": "Overview Story test (policy-write 'restart DSH' copy) · happy-dom banner render test (shell-rendered — F-30V-02 wording) · build-id/evidence/evidence-client/build-mismatch tests"
+    },
+    {
+      "node": "VW1-0",
+      "text": "Manual/smoke"
+    },
+    {
+      "node": "VW0-0",
+      "text": "independent live pair 52330 (match) / 52331 (forced): banner names both ids + remedy, one console.warn, chip not 'no model selected', fail-open branches; verify-ui PASS (52340 + forced 52380)"
+    },
+    {
+      "node": "VVY-0",
+      "text": "✓ Exit codes recorded"
+    },
+    {
+      "node": "VVX-0",
+      "text": "✓ 1440×900 + 390×844"
+    },
+    {
+      "node": "VVW-0",
+      "text": "☐ Empty/loading/error checked"
+    },
+    {
+      "node": "VVU-0",
+      "text": "S7"
+    },
+    {
+      "node": "VVT-0",
+      "text": "artifact"
+    },
+    {
+      "node": "VVR-0",
+      "text": "Review & closeout"
+    },
+    {
+      "node": "VVQ-0",
+      "text": "Independent verdict, audit, repair, freeze."
+    },
+    {
+      "node": "VVP-0",
+      "text": "Reviewer/tier"
+    },
+    {
+      "node": "VVO-0",
+      "text": "rev30 — native subagent (code + derivation + live mismatch + record)"
+    },
+    {
+      "node": "VVM-0",
+      "text": "Verdict"
+    },
+    {
+      "node": "VVL-0",
+      "text": "APPROVE @ 49731d4 · Erik approval pending"
+    },
+    {
+      "node": "VVJ-0",
+      "text": "Brief/reply"
+    },
+    {
+      "node": "VVI-0",
+      "text": "REV-30-02 approve: 15-file list covers shipped host + domain sources (cordis.patch.yml/package.json unhashed, non-blocking); fail-open holds on all three paths; chip suppression coarse but banner explicit; F-30V-02 wording fix. REV-30-01 verified (F-30V-01..04 low/info)."
+    },
+    {
+      "node": "VVG-0",
+      "text": "Repair rounds"
+    },
+    {
+      "node": "VVF-0",
+      "text": "1 verify round (REV-30-01 verified) → REV-30-02 reviewer approve"
+    },
+    {
+      "node": "VVD-0",
+      "text": "☐ Five-part audit"
+    },
+    {
+      "node": "VVC-0",
+      "text": "☐ Waivers recorded"
+    },
+    {
+      "node": "VVB-0",
+      "text": "☐ Closeout receipt + freeze"
+    },
+    {
+      "node": "VV8-0",
+      "text": "Copy the page, fill every placeholder, update at each stage/review/repair; freeze at Done. Empty sections are findings."
+    },
+    {
+      "node": "VV7-0",
+      "text": "RT1 / run template"
+    }
+  ],
+  "waived": [
+    {
+      "node": "W19-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W18-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W17-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W15-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W0U-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W0T-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W0S-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W0P-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W0M-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W0J-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W0G-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W0D-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W09-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W08-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W07-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W04-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "W01-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZY-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZT-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZJ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZI-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZB-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZA-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZ8-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZ7-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZ6-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZ3-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VZ0-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VYX-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VYQ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VYP-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VYN-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VYM-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VYL-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VYI-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VYF-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VYC-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VY5-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VY4-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VY2-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VY1-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VY0-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VXX-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VXU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VXR-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VXK-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VXJ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VXH-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VXG-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VXF-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VXC-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VX9-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VX6-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWZ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWY-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWW-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWV-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWR-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWO-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWL-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWF-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWE-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWC-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWB-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VWA-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VW7-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VW4-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VW1-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VVU-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VVT-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VVR-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VVQ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VVP-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VVM-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VVJ-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VVG-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VV8-0",
+      "reason": "static field label on the run template, never carries a value"
+    },
+    {
+      "node": "VV7-0",
+      "reason": "static field label on the run template, never carries a value"
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "run": "27-one-page-skeleton",
+  "stages": [
+    {
+      "stage": "S1",
+      "card": "USU-0",
+      "nodes": [
+        {
+          "node": "UT8-0",
+          "text": "R-27-01 One page frame used by all five tabs · R-27-02 No duplicated layout CSS blocks · R-27-03 The rail is laid out by the frame, never by a constant (F-22-17)"
+        },
+        {
+          "node": "UT5-0",
+          "text": "All five tabs share the frame in a live 1440 capture · no tab overflows its content box at 1440 or 390 · verify-ui report attached"
+        },
+        {
+          "node": "UT2-0",
+          "text": "Rejected: shared CSS string (dedupes text, not ownership) and shell-level slot (splits React/Effect UI). Out of scope: hard-coded table cell widths (DEC-27-02); Activity's canonical full-width table (DEC-27-04, carried as F-27-01)."
+        },
+        {
+          "node": "USZ-0",
+          "text": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0 · card V2Y-0"
+        }
+      ]
+    },
+    {
+      "stage": "S2A",
+      "card": "US9-0",
+      "nodes": [
+        {
+          "node": "USN-0",
+          "text": "3 systems own the frame: PageCss (EvidencePages.ts:44-329; .router-page defined 4x; rail 328px @ :303/:305/:306), ScopeStyle + inline (Overview.ts:712, 44px gutter, no max-width, no footer), ShellCss (RouterPage.ts:149-199, tab row only). 760+24+328 = 1112 > 1096 box (F-22-17). State machines: none change."
+        },
+        {
+          "node": "USK-0",
+          "text": "EvidencePages.ts · Overview.ts · tokens.ts · RouterPage.ts (shell-slot only) · index.js (rebuilt) · EvidencePages/Overview/mount scene tests · DSH-UI-CANONICAL.md + DSH-UI.md."
+        },
+        {
+          "node": "USH-0",
+          "text": "p-2-0 DSH shell screen; p-4-0 D rows (gutter/width/rail); p-G-0 SM1-SM4 unchanged (layout-only, SM3 states untouched)."
+        },
+        {
+          "node": "USE-0",
+          "text": "One Effect UI PageFrame owning gutter/width/footer/rail; all 5 tabs export content. Reject shared-CSS-string (dedupes text, not ownership) and shell-slot (splits React/Effect UI). Risks: shell slot ownership, DSH sidebar width, 390 Overview dead padding, settings anchor. Test: Story/Scene = frame + no own gutter/width; live 1440/390 verify-ui = rail alignment + no overflow.\n\nPlan (R1b / S2B): R-27-01 red = scene 'every evidence page mounts inside one shared page frame' (EvidencePages.scene.test.ts) + 'overview mounts inside the same page frame' (Overview.scene.test.ts); green = new PageFrame component (slots['content'], rail+footer props) wrapping the 7 .router-page renders + Overview. R-27-02 red = 'content CSS defines no page frame/gutter/width/rail' (PageFrame.test.ts); green = split PageCss into PageFrameCss + EvidenceContentCss, delete the 3 overlapping blocks. R-27-03 red = 'frame CSS lays out the rail by grid, no hard-coded width' + 'built bundle has no 328px'; green = grid-template-columns minmax(0,1fr) rail + pnpm build-client. Phased commits: (1) PageFrame, (2) CSS unification, (3) rail-by-grid, (4) evidence. Live: 1440+390 computed gutter equal, rail right edge aligns with footer, no 328px in index.js, DevTools get_state→dispatch→wait→diff_state."
+        }
+      ]
+    },
+    {
+      "stage": "S3",
+      "card": "URO-0",
+      "nodes": [
+        {
+          "node": "US2-0",
+          "text": "R-27-01: PageFrame.ts exports PageFrameCss (gutter 32/20, max-width 1180, footer) and PageFrame (content slot + variant prop); EvidencePages.ts wraps all seven render sites; Overview.ts wraps its root and its inline padding is gone. R-27-02: one EvidenceContentCss with one rule per selector; base/canonical-override/R7f blocks deleted; frame gutter/width only in PageFrame.ts. R-27-03: PageFrameCss owns .page-body grid minmax(0,8fr) minmax(0,4fr) gap 24, collapsing under 760px; content rules dropped px rail/detail basis."
+        },
+        {
+          "node": "URZ-0",
+          "text": "packages/ui/src/PageFrame.ts (new) · packages/ui/src/EvidencePages.ts · packages/ui/src/Overview.ts · packages/ui/src/PageFrame.test.ts (new) · EvidencePages.scene.test.ts · Overview.scene.test.ts · scripts/bundle-literal.test.mjs · packages/plugin/client/index.js (rebuilt)"
+        },
+        {
+          "node": "URW-0",
+          "text": "$ pnpm build-client · pnpm test · tsc -p tsconfig.json · tsc -p tsconfig.test.json · scripts/verify-ui.mjs --run runs/27-one-page-skeleton/run.json"
+        },
+        {
+          "node": "URT-0",
+          "text": "commits 1e07907 · ec85c2f · 45bd019 · 91618e7 · 2fac1aa · 878a744 · 8a06f57 (verified at 8ad6caa; repair 91618e7)"
+        }
+      ]
+    },
+    {
+      "stage": "S4",
+      "card": "UR3-0",
+      "nodes": [
+        {
+          "node": "URH-0",
+          "text": "EvidencePages.scene.test.ts: every evidence page mounts inside one shared page frame with the footer · Overview.scene.test.ts: overview mounts inside the same page frame · PageFrame.test.ts: content CSS defines no page frame/gutter/width/rail + frame CSS lays out the rail by grid + footer wraps/shrinks · bundle-literal.test.mjs: built client bundle carries no fixed rail width"
+        },
+        {
+          "node": "URE-0",
+          "text": "not recorded"
+        },
+        {
+          "node": "URB-0",
+          "text": "not recorded"
+        },
+        {
+          "node": "UR8-0",
+          "text": "docs/assets/runs/27-one-page-skeleton/verify-ui/report.json · docs/assets/runs/27-one-page-skeleton/verify/*.png (1440/390 all five tabs, footer round-2, overview-editor) · runs/27-one-page-skeleton/verification.md"
+        }
+      ]
+    },
+    {
+      "stage": "S5",
+      "card": "UQJ-0",
+      "nodes": [
+        {
+          "node": "UQW-0",
+          "text": "One Effect UI PageFrame owns gutter/content-width/footer/rail; all five tabs export content only; the three overlapping CSS blocks are unified and the rail is laid out by grid with no 328px literal. Closeout receipt: not recorded."
+        },
+        {
+          "node": "UQT-0",
+          "text": "DEC-27-01: One Effect UI PageFrame owns the gutter, content width, footer and an optional rail; every tab exports content only. · DEC-27-02: The rail is an optional frame variant for Models/Routing/Activity; Engine full-width, Overview railless; table cell widths out of scope. · DEC-27-03: Three frame variants pinned to canonical (railless / split 8-4 / full-width). · DEC-27-04: Activity keeps its current rail; canonical divergence recorded as F-27-01."
+        },
+        {
+          "node": "UQQ-0",
+          "text": "Scope cuts: hard-coded table cell widths out of scope (DEC-27-02); Activity's canonical full-width table deferred to Erik (DEC-27-04, F-27-01). CSS fold pulled Run 28 typography across tabs (recorded, accepted)."
+        },
+        {
+          "node": "UQN-0",
+          "text": "F-27-01 (medium) Activity canonical full-width table needs Erik's decision · F-27-02 (low) rail ratio must come from canonical 8/4 · F-27-03 (low) verify-ui rail locator matches hidden Routing rail · F-27-04 (low) disabled chip border #DFDFDD vs canonical #D6D6D3 · F-27-05 (medium) string-scoped layout guards need hardening · F-27-06 (low) Run 28 typography fold captured before/after"
+        }
+      ]
+    },
+    {
+      "stage": "S6",
+      "card": "UPY-0",
+      "nodes": [
+        {
+          "node": "UQC-0",
+          "text": "tsc 0/0 · build-client byte-identical (sha256 74560c50…, 2,313,753 chars)"
+        },
+        {
+          "node": "UQ9-0",
+          "text": "345/345 pass, 0 fail (33 files via package.json script; three guards run inside it)"
+        },
+        {
+          "node": "UQ6-0",
+          "text": "Scene: every evidence page mounts inside one shared page frame + overview mounts inside the same page frame (red-first, then green) · Story/Scene frame + no own gutter/width · footer wrap/shrink guard"
+        },
+        {
+          "node": "UQ3-0",
+          "text": "verify-ui PASS at 1440 and 390 (fresh instance; all five tabs 32px/20px gutter; rail right 1408 delta 0; Engine footer wraps at 390) · DevTools get_state→dispatch→wait→diff_state (mx23n6qb-k1)"
+        }
+      ]
+    },
+    {
+      "stage": "S7",
+      "card": "UPD-0",
+      "nodes": [
+        {
+          "node": "UPR-0",
+          "text": "rev27 — native subagent (code + guards + verification + scope)"
+        },
+        {
+          "node": "UPO-0",
+          "text": "APPROVE @ 8a06f57 · Erik approval pending"
+        },
+        {
+          "node": "UPL-0",
+          "text": "REV-27-04 approve: B1 closed (verification.uiEvidence declared; suite 347/347); F-27-05 does not block (string-scoped guards held by Scene/TestHost + live 1440/390 + diff inspection). REV-27-03 revise (BLOCKING: suite failed at HEAD, uiEvidence missing) repaired."
+        },
+        {
+          "node": "UPI-0",
+          "text": "4 review rounds: REV-27-01 verifier pass-with-findings → REV-27-02 verified → REV-27-03 reviewer revise → REV-27-04 approve"
+        }
+      ]
+    }
+  ]
+}

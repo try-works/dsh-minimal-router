@@ -144,9 +144,7 @@ const main = () => {
       process.exit(2)
     }
     const snapshot = readJson(snapshotPath)
-            const coveragePath = join(dir, "paper-coverage.json")
-    const coverage = existsSync(coveragePath) ? readJson(coveragePath) : null
-    const problems = compare(doc, map, snapshot).concat(coverageProblems(map, coverage)).concat(coverageProblems(doc, map, snapshot))
+    const problems = compare(doc, map, snapshot).concat(coverageProblems(doc, map, snapshot))
     if (problems.length === 0) {
       console.log("paper matches run.json (" + map.nodes.length + " nodes)")
       return
