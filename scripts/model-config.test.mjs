@@ -127,6 +127,60 @@ test("declared input modalities match what the endpoint enforces", async (t) => 
   )
 })
 
+// Context compaction reserves completion maxTokens + headroomTokens. The plugin
+// default headroom is 65536, which is larger than a 32768-token window, so a
+// model switch failed with MODEL_SWITCH_COMPACTION_FAILED before this guard
+// existed (2026-11-30). Every model whose window cannot absorb the default
+// headroom needs a per-model compaction policy that fits.
+const COMPACTION_DEFAULT_HEADROOM = 65536
+
+/** Slice a TOP-LEVEL patch entry ("- id: <id>") out of the profile. */
+const entryBlock = (id) => {
+  const lines = text.split("\n")
+  const start = lines.findIndex((line) => line.trim() === "- id: " + id)
+  if (start < 0) return null
+  const out = [lines[start]]
+  for (let i = start + 1; i < lines.length; i += 1) {
+    if (/^- id: /.test(lines[i])) break
+    out.push(lines[i])
+  }
+  return out.join("\n")
+}
+const modelEntries = (block) =>
+  [...block.matchAll(/- id: ([a-z0-9.-]+)[\s\S]*?(?=\n\s+- id: |\n- id: |$)/g)].map((match) => ({
+    id: match[1],
+    text: match[0],
+    contextWindow: Number((match[0].match(/contextWindow:\s*(\d+)/) ?? [])[1] ?? NaN),
+    maxTokens: Number((match[0].match(/maxTokens:\s*(\d+)/) ?? [])[1] ?? NaN)
+  }))
+
+test("every small-context model has a compaction policy that fits its window", { skip: !hasProfile && "no profile on this machine" }, () => {
+  const provider = providerBlock("tensorfold")
+  assert.ok(provider !== null, "tensorfold provider missing")
+  const compaction = entryBlock("compaction-basic")
+  const policies = compaction === null
+    ? []
+    : [...compaction.matchAll(/- provider:\s*(\S+)\s*\n\s+model:\s*(\S+)\s*\n\s+headroomTokens:\s*(\d+)/g)].map((match) => ({
+        provider: match[1],
+        model: match[2],
+        headroomTokens: Number(match[3])
+      }))
+  for (const model of modelEntries(provider)) {
+    if (!Number.isFinite(model.contextWindow) || model.contextWindow > COMPACTION_DEFAULT_HEADROOM) continue
+    const policy = policies.find((entry) => entry.provider === "tensorfold" && entry.model === model.id)
+    assert.ok(
+      policy !== undefined,
+      model.id + " has a " + model.contextWindow + "-token window but no compaction modelPolicy; the plugin's default " +
+        COMPACTION_DEFAULT_HEADROOM + "-token headroom cannot fit (MODEL_SWITCH_COMPACTION_FAILED)"
+    )
+    assert.ok(
+      model.maxTokens + policy.headroomTokens < model.contextWindow,
+      model.id + " reserves " + model.maxTokens + " completion + " + policy.headroomTokens + " headroom of " +
+        model.contextWindow + " tokens, leaving no pressure budget"
+    )
+  }
+})
+
 test("flash-next maps schema LEVELs to values the endpoint supports", { skip: !hasProfile && "no profile on this machine" }, () => {
   const block = providerBlock("tensorfold")
   assert.ok(block !== null, "tensorfold provider missing")
