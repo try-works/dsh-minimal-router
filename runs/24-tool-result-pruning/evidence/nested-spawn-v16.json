@@ -1,0 +1,75 @@
+{
+  "experiment": "nested spawn (v16)",
+  "at": "2026-12-01T11:45:19.057Z",
+  "exit": 0,
+  "wallMs": 12139,
+  "answer": "The child agent (agent-1) has finished. Its work is complete and I have already relayed its full answer verbatim in my previous message:\n\nResult: I was unable to create a grandchild agent. Attempted with the `subagent` tool (name \"grandchild\", brief \"Reply with the single word GRANDCHILD.\") and it was rejected with: \"Error: subagent depth 2 exceeds maxDepth 1\". I also tried `subagent_fork` as a fallback — same error. No grandchild was created, so there is no GRANDCHILD reply to report. Tool used: subagent (denied by depth limit).\n\nIn short: nesting beyond one level is blocked in this session (maxDepth 1), so the grandchild could not be created and there is no \"GRANDCHILD\" reply to report.",
+  "requests": [
+    {
+      "promptTokens": 234,
+      "messageCount": 2,
+      "firstMessageChars": 481,
+      "toolsChars": 0
+    },
+    {
+      "promptTokens": 7251,
+      "messageCount": 3,
+      "firstMessageChars": 2760,
+      "toolsChars": 25026
+    },
+    {
+      "promptTokens": 7377,
+      "messageCount": 5,
+      "firstMessageChars": 2760,
+      "toolsChars": 25026
+    },
+    {
+      "promptTokens": 7428,
+      "messageCount": 7,
+      "firstMessageChars": 2760,
+      "toolsChars": 25026
+    },
+    {
+      "promptTokens": 7453,
+      "messageCount": 3,
+      "firstMessageChars": 2760,
+      "toolsChars": 25026
+    },
+    {
+      "promptTokens": 7550,
+      "messageCount": 5,
+      "firstMessageChars": 2760,
+      "toolsChars": 25026
+    },
+    {
+      "promptTokens": 7639,
+      "messageCount": 7,
+      "firstMessageChars": 2760,
+      "toolsChars": 25026
+    },
+    {
+      "promptTokens": 7732,
+      "messageCount": 9,
+      "firstMessageChars": 2760,
+      "toolsChars": 25026
+    },
+    {
+      "promptTokens": 7581,
+      "messageCount": 10,
+      "firstMessageChars": 2760,
+      "toolsChars": 25026
+    },
+    {
+      "promptTokens": 7892,
+      "messageCount": 11,
+      "firstMessageChars": 2760,
+      "toolsChars": 25026
+    },
+    {
+      "promptTokens": 7745,
+      "messageCount": 12,
+      "firstMessageChars": 2760,
+      "toolsChars": 25026
+    }
+  ]
+}

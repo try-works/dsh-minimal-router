@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T11:29:29.381Z",
+  "updated": "2026-12-01T11:50:01.958Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -38,8 +38,8 @@
     },
     "t1Column": "ready",
     "t1Card": "U49-0",
-    "contextBoard": "Z2Y-0",
-    "contextBoardName": "D9 · Context — plugin levers (final)"
+    "contextBoard": "Z7Y-0",
+    "contextBoardName": "D9 · Context — plugin levers (v4, nested spawn)"
   },
   "acceptance": [
     "The policy gains contextBudget with thresholdChars 20000, headChars 10000, tailChars 4000 and scope subagents; patches validate with field errors.",
@@ -204,6 +204,12 @@
       "status": "proposed",
       "decision": "The Context tab configures only the three levers the plugin owns: spawn tool subset, append-time prune, pre-step lazy summary. DSH's own session compaction and spawn history inheritance are not shown as cards - one is the harness's configuration, the other is not built and has nothing to act on.",
       "rationale": "Erik 2026-12-01: cards for types that are not part of the plugin do not belong on this page. Their architecture context stays on the run 24 proposal figure (p-18-0, YPC-0), where they are labelled as not-ours and not-built."
+    },
+    {
+      "id": "DEC-25-04",
+      "status": "proposed",
+      "decision": "The Context tab keeps the spawn tool subset as the place where nesting is enabled: subagent is in the set, subagent_fork is not, and the card states the maxDepth requirement. No separate nesting control on the page - the profile carries maxDepth.",
+      "rationale": "DEC-24-32: nesting is a profile setting (maxDepth), not a policy field; the subset is what the plugin actually controls at spawn."
     }
   ],
   "analysis": [
@@ -216,7 +222,7 @@
       "id": "E-25-01",
       "kind": "design",
       "by": "lead",
-      "value": "Paper p-10-0 board Z2Y-0 'D9 · Context — plugin levers (final)' is the Context tab: exactly the three levers the plugin owns, each with its own visible config and its measured effect. E1 spawn tool subset (toggle, 8 of 26 tools listed as chips, excluded tools named, Edit subset); E2 tool results (mode reference, trigger auto window x 0.25, trim above 20,000, keep start 10,000, keep end 4,000, spill on to tool-results/, preview 54,321 -> 246 chars); E4 pre-step (toggle on, model the agent's own model, reserve 4,096, at most 1 per result, identifiers preserved by index). Below the cards a resolved-budget strip shows window 262,144, resolved trigger 20,000 chars, reserve 4,096 tokens, 'subagents only - main agent untouched', and the auto-trigger formula. DSH-owned session compaction and the retired history-inheritance lever were removed from this page per Erik: they are not plugin configuration."
+      "value": "Paper p-10-0 board Z7Y-0 'D9 · Context — plugin levers (v4, nested spawn)'. Three plugin-owned levers only. E1 spawn tool subset now lists 9 tools including subagent (highlighted) so a child can spawn its own child, states that subagent_fork is excluded, and records 'maxDepth 3 required - default 1 blocks children'; measured first request 6,814 -> 2,970 tokens (-56%), nesting alone +332 over the 8-tool set. E2 prune at append (mode reference, auto trigger, trim 20,000, keep 10,000/4,000, spill on). E4 lazy local summary (own model, reserve 4,096, at most one per result, identifiers by index). Resolved-budget strip and Save/Reset footer unchanged."
     }
   ],
   "reviews": [],
