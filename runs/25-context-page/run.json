@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T13:05:10.606Z",
+  "updated": "2026-12-01T13:14:36.895Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -267,6 +267,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Toggles moved to the right edge of the control row on all three Context cards, matching the Roles page (toggle column at the right edge). E1 Z9N-0 after the last tool chip; E2 ZB9-0 after KEEP END; E4 ZBR-0 after IDENTIFIERS; move_nodes same-parent reorder. Verified by screenshot."
+    },
+    {
+      "id": "E-25-06",
+      "kind": "design",
+      "by": "lead",
+      "value": "Toggles pinned flush right to the card edge on all three Context cards: margin-left:auto on the toggle nodes (E1 Z9N-0, E2 ZB9-0, E4 ZBR-0). Paper drops x/y styles on flex children, so DOM order + auto-margin is the layout control. Erik removed eyebrow/subtitle/measured lines and the resolve strip from the cards; board re-captured and verified consistent - titles top-left, control rows, toggle flush right at x=1034, ON chip top-right."
     }
   ],
   "reviews": [],
