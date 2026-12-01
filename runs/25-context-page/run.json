@@ -381,6 +381,16 @@
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles)"
       ],
       "verification": "Screenshot reviewed: page ends with the Advisor block and the footer, no DEPTH eyebrow or depth rows remain, nothing clipped."
+    },
+    {
+      "id": "E-25-22",
+      "at": "2026-12-01T22:39:42.476Z",
+      "what": "Advisor reframed as a Controller-spawned subagent with a strong model, still outside the levels",
+      "detail": "Erik: 'The advisor is a subagent with a strong model that the Controller agent is supposed to ask for advice, review, etc when needed.' The block previously read as a passive observer ('a peer, not a level') which understated it. Rewritten: eyebrow 'ADVISOR — OUTSIDE THE LEVELS' (still no L4); model row now states 'strong — the best you have' beside the select so the model strength is the point; a new 'called by / spawned on demand / Controller' row makes the spawn relationship explicit in the row language rather than only in prose; the note now says it is a subagent the Controller summons for advice, a review or a second opinion, that it answers only to the Controller, and that it sits outside the L1/L2/L3 chain — nothing delegates to it and it delegates nothing. Board refit 1440x1223.",
+      "artifacts": [
+        "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles)"
+      ],
+      "verification": "Screenshot reviewed: Advisor block shows model with 'strong — the best you have', called-by Controller, own fallback and floor, and the subagent framing in the note."
     }
   ],
   "reviews": [],
