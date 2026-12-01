@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-12-01T11:11:20.654Z",
+  "updated": "2026-12-01T11:32:57.860Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -489,6 +489,12 @@
       "decision": "Build context management as three levers in this order: (1) a per-role tool subset at spawn, (2) append-time pruning with reference as the default mode, (3) a lazy local summary at pre-step for bodies that must keep fidelity. Keep DSH's own compaction as-is and surface it. Do not build spawn-time history compaction.",
       "rationale": "Order follows measured value: the tool subset is the largest fixed saving (-61% of a child's first prompt, 4.2k tokens, paid on every spawn); reference pruning is the largest running saving (-44% prompt, -40% uncached, correctness unchanged across nine sessions); the lazy summary is the only lever that costs a model call and the only one that preserves fidelity, at 0.6 s warm per pruned result. Spawn history compaction has nothing to act on (DEC-24-26).",
       "awaiting": "Erik"
+    },
+    {
+      "id": "DEC-24-31",
+      "status": "proposed",
+      "decision": "Pruning does not replace DSH compaction, it prevents it: with compaction forced to fire early, pruning cut total prompt tokens by 59% and uncached tokens by 43%, and eliminated the compaction events entirely (0 vs 3). DSH compaction stays as the last-resort safety net for a session that outgrows its window; it is not a cheaper substitute because each compaction re-reads the whole transcript to summarise it.",
+      "rationale": "E-24-32, measured. The cost of a compaction is a full extra pass over the context; a prune is a string replacement at append time with no model call. On the default 0.8 threshold and a 262k window our earlier runs never compacted at all (v13 peaks 26-28k), so on large windows DSH compaction saves nothing until it is too late, while pruning reduces every step."
     }
   ],
   "analysis": [
@@ -688,6 +694,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Paper p-18-0 board YPC-0 'Proposal - when each lever fires (figure)' is the proposal drawn as a flow, not a table: two agent bands with arrows. Main band (remote model, never pruned): conversation -> E1 session/fork (lean tool set, 26 -> 8 tools, 6,814 -> 2,638 tokens) -> spawn arrow into the child band -> E5 pre-step 'over window - reserve?' -> E5 DSH compaction by its own remote model (198,917 -> 28,661). Subagent band (its own local model): child start ~2,638 tokens -> child calls its own model -> 54,321-char tool result -> E2 post-execute 'over the trigger?' yes -> reference pointer + spill (246 chars, no model) / no -> full body committed (13,580 tokens) -> E3 append (62 vs 13,580 tokens) -> E4 pre-step 'over window - reserve and body in context?' yes -> the child summarises itself (warm 0.6 s, 20,242/20,265 cached, 12/12 ids) -> surfaceOp replace -> continue with a smaller prefix (-44% session prompt, v13) / no -> continue. Blue nodes are host code with no model, red nodes are the three places a model answers, amber nodes are the decision gates."
+    },
+    {
+      "id": "E-24-32",
+      "kind": "experiment",
+      "by": "lead",
+      "value": "dsh-compaction-vs-e4-v15.json - pruning vs letting DSH compact the child, with compaction forced to fire early in BOTH arms (compaction-basic thresholdRatio 0.05) so the comparison is not 'compaction never happened'. Same coding task, two runs each. DSH compaction alone (prune off): avg total prompt 378,332 tokens, uncached 32,922, peak 28,141, compaction events 1-2 per run (3 in total). Plugin pruning (reference): avg total prompt 155,012 (-59%), uncached 18,729 (-43%), peak 12,436, and ZERO compaction events - the context never reached the threshold. Both arms passed the 8 unit tests (2/2)."
     }
   ],
   "reviews": [],

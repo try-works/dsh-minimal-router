@@ -1,0 +1,75 @@
+{
+  "experiment": "DSH compaction vs plugin pruning (v15)",
+  "at": "2026-12-01T11:32:43.747Z",
+  "note": "compaction forced early with thresholdRatio 0.05 in both arms",
+  "runs": [
+    {
+      "mode": "off",
+      "rep": 1,
+      "exit": 0,
+      "wallMs": 37757,
+      "requests": 25,
+      "promptTokens": 529008,
+      "cachedTokens": 495544,
+      "uncachedTokens": 33464,
+      "peakPrompt": 28141,
+      "compactions": 2,
+      "tests": {
+        "pass": 8,
+        "fail": 0
+      },
+      "prunedRows": 0
+    },
+    {
+      "mode": "off",
+      "rep": 2,
+      "exit": 0,
+      "wallMs": 23946,
+      "requests": 13,
+      "promptTokens": 227655,
+      "cachedTokens": 195275,
+      "uncachedTokens": 32380,
+      "peakPrompt": 25582,
+      "compactions": 1,
+      "tests": {
+        "pass": 8,
+        "fail": 0
+      },
+      "prunedRows": 0
+    },
+    {
+      "mode": "reference",
+      "rep": 1,
+      "exit": 0,
+      "wallMs": 21995,
+      "requests": 18,
+      "promptTokens": 163526,
+      "cachedTokens": 145224,
+      "uncachedTokens": 18302,
+      "peakPrompt": 11889,
+      "compactions": 0,
+      "tests": {
+        "pass": 8,
+        "fail": 0
+      },
+      "prunedRows": 1
+    },
+    {
+      "mode": "reference",
+      "rep": 2,
+      "exit": 0,
+      "wallMs": 21685,
+      "requests": 16,
+      "promptTokens": 146497,
+      "cachedTokens": 127342,
+      "uncachedTokens": 19155,
+      "peakPrompt": 12436,
+      "compactions": 0,
+      "tests": {
+        "pass": 8,
+        "fail": 0
+      },
+      "prunedRows": 1
+    }
+  ]
+}
