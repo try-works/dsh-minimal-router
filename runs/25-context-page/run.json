@@ -326,8 +326,13 @@
         },
         {
           "id": "S3-7",
-          "text": "Cycle 5: mount the settings pages in the settings.section slot + the /api/router/settings route, then verify-ui",
-          "status": "in_progress"
+          "text": "Cycle 5: mount the settings pages in the settings.section slot + the settings read/write route, then verify-ui",
+          "status": "pending"
+        },
+        {
+          "id": "S3-8",
+          "text": "Cycle 5a (runtime): settings-store.js on the plain-JS host side, mirroring the TS validators — 7 tests green",
+          "status": "done"
         }
       ]
     },
@@ -628,6 +633,17 @@
         "packages/ui/src/SettingsPages.test.ts"
       ],
       "verification": "Observed red first (ERR_MODULE_NOT_FOUND) then 7/7 green; tsc both configs clean; full suite 503 tests, 501 pass, 0 fail."
+    },
+    {
+      "id": "E-25-28",
+      "at": "2026-12-01T23:14:58.087Z",
+      "what": "Cycle 5a: the runtime settings store (plain JS, host side) with the same rules as the typed modules",
+      "detail": "The plugin runtime is plain JS (lib/*.js: index.js registers the routes, host.js owns the policy runtime); packages/{domain,ui}/*.ts are the typed side used by the client bundle and the tests. So the settings document needs a runtime implementation: packages/plugin/lib/settings-store.js with defaultSettings(), validateContext(), validateRoles() and createSettingsStore(). The tests were written first (ERR_MODULE_NOT_FOUND red) and assert the same numbers as the typed side so the two cannot drift silently: prune 20000/10000/4000, eleven tools, floors 35/45/40/30, Advisor off with parent l1; L1/L2 always on; a stale rev is a conflict carrying the current document; invalid fragments return the prefixed field; an unchanged document does not bump the rev. Noted for the next cycle: /api/router/settings already carries the S5 operational defaults (endpoint, ledgerDir, pollSeconds, advisory, version) with its own If-Match, so the page fragments get their own route rather than overloading that document — merging the two revs would silently change S5 behaviour that existing evidence tests assert.",
+      "artifacts": [
+        "packages/plugin/lib/settings-store.js",
+        "packages/plugin/lib/settings-store.test.js"
+      ],
+      "verification": "Observed red first, then 7/7 green with node --test."
     }
   ],
   "reviews": [],
@@ -635,7 +651,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "S3 cycle 3 — SettingsContext as an Effect UI component on ContextSettingsSchema, UI SDK controls, DevTools state check, then the Roles page.",
+  "nextAction": "S3 cycle 5b — mount SettingsPage in the settings.section slot, add the page-fragment route (GET/PUT with If-Match) served by settings-store.js, then run verify-ui for the DevTools session and the 1440 + 390 captures.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
