@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T13:24:18.656Z",
+  "updated": "2026-12-01T13:36:07.458Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -279,6 +279,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Erik asked for a description and the measured results on each card after he removed the redundant text. Each card now carries a one-line 'what it does' description plus a measured line. E1 (Tool subset): 'Children start with only the tools their role needs — subagent included so a child can spawn its own child, subagent_fork excluded; the main session keeps the full catalogue' + 'first request 6,814→2,970 tokens (−56%) · nesting +332 over the 8-tool set · maxDepth 3 required (default 1 blocks children)'. E2 (Prune at append): 'Runs at tools/post-execute on subagent results above the trigger; only the pinned head and tail is kept and the body is preserved on disk' + '54,321-char read→246-char pointer · −44% session prompt · −40% uncached · peak −49% (v13)'. E4 (Lazy local summary): 'Only when the window is tight and the body is already in context, so the summary is warm; the identifier index is built by the plugin, not the model' + 'warm 0.6 s · 20,242/20,265 cached · 12/12 identifiers (v14)'. Cards resized to 124px (description+measured lines added), E1 y=96, E2 y=236, E4 y=376, footer y=516; spacing verified by screenshot. Note: absolute children in this board use top/left (the y style is inert) - this was the cause of the reflow bug caught and fixed in-session."
+    },
+    {
+      "id": "E-25-08",
+      "kind": "design",
+      "by": "lead",
+      "value": "E1 subset: code_run added to the lean subset (9 → 10 tools). Chip inserted between subagent and the toggle; count updated to 10 of 26; description rewritten to match Erik's one-line pattern (inline measured info, no separate measured node). Measured line left honest: first request 6,814 → 2,970 tokens (−56%) is for the 9-tool set; code_run delta unmeasured. Discovery answer: code_run itself is the discovery mechanism — a child with code_run can enumerate and invoke the rest of the catalogue through one tool instead of paying for every schema in the prompt."
     }
   ],
   "reviews": [],
