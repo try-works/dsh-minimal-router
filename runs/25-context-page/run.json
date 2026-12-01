@@ -321,6 +321,16 @@
       "kind": "design",
       "by": "lead",
       "value": "Erik: (1) no header section, (2) wrong tokens — canonical example TL-0 (Models page, p-1-0). Rebuilt both variants as siblings of TL-0: TL-0 chrome (⊙ router sidebar wordmark, WORKSPACE mono eyebrow, nav rows Geist 13 with #F5F5F5 radius-6 active Settings pill, all-systems-healthy + erik/DSH footer), TL-0 header section (mono 10/500 ls .12em #888 eyebrow, Geist 26/600 ls -0.03em title, Geist 12.5 #666 155% 560px description, full-width #EAEAEA hairline) and TL-0 top-right status (omlx 0.5.14 · connected / apple m3 max · 64 gb, mono 10 #666). Tokens read from TL-0 JSX palette (#111111/#666666/#A3A3A3/#888888/#EAEAEA/#F5F5F5), fonts switched Inter→Geist + Geist Mono, greyscale (blue chips removed). Root cause of earlier broken render found: double quotes inside style font-family break Paper's HTML style-attribute parsing and drop the whole style block — fixed with unquoted 'Geist, system-ui, sans-serif'; text-transform also unsupported → uppercase baked into text. Content unchanged: Context E1/E2/E4, Roles L1/L2/L3, footers, all measured numbers identical. Both boards screenshot-verified as TL-0 siblings. 23+23 of my own nodes deleted and rewritten; no Erik-owned node touched."
+    },
+    {
+      "id": "E-25-16",
+      "at": "2026-12-01T15:20:48.734Z",
+      "what": "Header section removed; both variants (10H6-0 Roles, 10H7-0 Context) rebuilt in the exact 08-Settings (1A9-0) row language",
+      "detail": "Erik: 'yes you should remove the header section. but also you still didnt style the new page variants consistently with the canonical pages'. Both artboards cleared (children deleted) and rewritten 08-Settings-style: section eyebrows mono 9 #B4B4B4 ls .1em with the section toggle on the right; rows borderTop 1px #EAEAEA, paddingBlock 10, baseline, label Geist 11/500 #111, values mono 10.5 #111 marginLeft auto; notes Geist 10.5 #A3A3A3; controls h26 (selects white/#EAEAEA border, mono 10 with chevron, num fields #FAFAFA); chips #F5F5F5 mono 10; footer borderTop with mono-10 hint, Reset link, black Save changes pill h26; two columns x278 w620 + x936 w464 exactly like 1A9-0. No header band anywhere (DEC-25-07). The TL-0 top-right status block overlapped the right column without a header, so it was removed from both boards (nodes 11CD-0, 11GK-0 deleted — my own nodes only). All functionality preserved: E1 11 chips + honest 9-tool measurement note, E2 six controls + metrics, E4 four controls + 0.6s note + profile fragment; Roles keeps L1/L2/L3 selects, numbered fallbacks, dashed none, + add fallback, depth rows, fire-condition note. Lesson recorded: quoted font names inside style attributes silently drop the whole style block — always unquoted Geist/Geist Mono; text-transform unsupported, uppercase baked in.",
+      "artifacts": [
+        "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0 artboards 11 Roles — canonical variant (10H6-0) and 12 Context — canonical variant (10H7-0)"
+      ],
+      "verification": "Screenshots of both boards at 1440x900 reviewed: row language matches 1A9-0, no overlap, selects read enabled, no header band."
     }
   ],
   "reviews": [],
