@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-12-01T00:30:13.830Z",
+  "updated": "2026-12-01T00:32:51.851Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -471,6 +471,11 @@
       "status": "proposed",
       "decision": "If the lazy local summariser is implemented, it should become the default arm (95% less context growth AND full fidelity, 12/12 identifiers and 3/3 gates in v6/v7) with reference as the fallback for one-shot results that cannot be re-read. headTail stays a prose-only option.",
       "rationale": "The reason summarise looked unusable was the eager call site, not the model. Warm local summarising costs ~1 s per pruned result, which is cheaper than the ~17 extra tool calls the reference arm spent re-fetching in v10."
+    },
+    {
+      "id": "DEC-24-27",
+      "decision": "Spawn with subagent by default; subagent_fork only when the child genuinely needs the parent's turns, and only with the spawn bound checked. Fork is NOT the explanation for the 100k prefill seen on 29 Nov: that session was origin=subagent, seeded=false, and its 129,509-char system prompt was the cost.",
+      "rationale": "Measured 2026-12-01: plain subagent child first request 7,416 tokens vs subagent_fork 7,417 at the same ~12.4k parent (E-24-25), and 7,423 at a 198,917-token parent (E-24-24). The 29 Nov child with the huge prompt was a plain subagent (seeded=false). The policy still prefers subagent because fork's documented inheritance does not match this build's behaviour, and a tool whose contract differs from its behaviour must not be the default spawn path."
     }
   ],
   "analysis": [
@@ -652,6 +657,12 @@
       "kind": "analysis",
       "by": "lead",
       "value": "Why the 29 Nov oMLX numbers looked like spawn inheritance. omlx usage.sqlite3 (hourly, per model): 2026-11-29 13:00-16:00 Qwen3.8-27B averaged 90,508-143,328 prompt tokens per request with 85-92% cached (13:00: 85 requests, 9,003,530 prompt, 8,304,126 cached). In that window DSH had 15 subagent and 6 main sessions. A subagent session from that day (session 02c4f39f, parent 59d9c70d) has a 129,509-char system prompt that embeds the whole tool-interface TypeScript block; its first request is therefore ~33k tokens before any read, and 2-3 capped reads (13.5k-35k tokens each) push it past 100k, after which every step is a 100k-token request. A child session today has a 2,760-char system prompt and 25,026 chars of tool schemas: 7,423 tokens total, measured."
+    },
+    {
+      "id": "E-24-28",
+      "kind": "implementation",
+      "by": "lead",
+      "value": "scripts/spawn-first-request.mjs + scripts/spawn-first-request.test.mjs (6 tests): finds the child's first request in a proxy log and fails when promptTokens exceeds 12,000. Live check on the last proxy log: child first request 7,416 tokens, ok=true. WORKFLOW.md and AGENTS.md now name subagent as the default spawn and require the check when fork is used."
     }
   ],
   "reviews": [],

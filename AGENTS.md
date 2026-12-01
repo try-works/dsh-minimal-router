@@ -192,7 +192,8 @@ setup pages are **Process 01–04** (archived reference, not runs).
   (R1b) · S3 implementation · S4 evidence/sync · S5 summary/decisions · S6
   verification · S7 review/closeout. **Story + Scene tests are always required**,
   even for a small UI slice.
-- **Review:** native DSH subagent first (`subagent` / `subagent_fork`); named
+- **Review:** native DSH subagent first (`subagent` by default; `subagent_fork`
+  only when the child needs the parent's turns, with the spawn bound checked); named
   `self-audit` + Erik approval only when no independent child is available.
   **No external CLI tier.** A parked child is not approval; fail closed.
 - **Approval gate:** reviewer APPROVE is not Erik approval. A run stays in Review

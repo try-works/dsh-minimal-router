@@ -177,8 +177,12 @@ The **lead is always the task owner**. The lead assigns subagents when parallel
 work helps, reviews their work, and remains accountable for the run. A reviewer
 independent of the author still approves the lead's own work.
 
-1. **Native DSH subagent** — use `subagent` or `subagent_fork`; record the name and
-   tier. This is the default.
+1. **Native DSH subagent** — use `subagent` (fresh brief); record the name and
+   tier. This is the default. `subagent_fork` is reserved for the case where the
+   child genuinely needs the parent's turns, and only with the spawn bound checked
+   (`node scripts/spawn-first-request.mjs <proxy-log>`): measured 2026-12-01, both
+   paths start a child at ~7.4k tokens, but fork's documented inheritance is not
+   what this build does, so its behaviour must not be assumed.
 2. **Named self-audit** — only when no independent child can be obtained
    (depth/capacity/failure). Record `self-audit`; Erik must approve. It is not
    independence.
