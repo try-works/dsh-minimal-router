@@ -575,7 +575,7 @@ const webContext = (routes, connection) => {
   return { webCtx, labels }
 }
 
-test("host plugin: injects webServer and mounts the eight exact routes", async () => {
+test("host plugin: injects webServer and mounts the nine exact routes", async () => {
   const { ctx, injected } = toolContext()
   apply(ctx, { dataDir: testDataDir(),
     telemetry: async () => snapshot(),
@@ -612,6 +612,7 @@ test("host plugin: injects webServer and mounts the eight exact routes", async (
       ["exact", "/api/router/settings"],
       ["exact", "/api/router/session-routing"],
       ["exact", "/api/router/policy"],
+      ["exact", "/api/router/settings/pages"],
       ["exact", "/api/router/engine-provider"]
     ]
   )
@@ -625,6 +626,7 @@ test("host plugin: injects webServer and mounts the eight exact routes", async (
     "router: /api/router/settings",
     "router: /api/router/session-routing",
     "router: /api/router/policy",
+    "router: /api/router/settings/pages",
     "router: /api/router/engine-provider"
   ])
 

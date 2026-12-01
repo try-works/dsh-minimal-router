@@ -38,6 +38,8 @@ import {
 import { buildId as committedBuildId } from "./build-id.js"
 // Run 24 (DEC-24-07): bundled tool-result pruner (pure module, wired below).
 import { createToolResultPruner, resolveBudget } from "./tool-result-pruner.js"
+import { createSettingsStore, defaultSettings } from "./settings-store.js"
+import { createSettingsHandlers } from "./settings-route.js"
 
 export { AUTH_HEADER, createEvidenceAdapter, createRouterRoutes, EVIDENCE_ROUTES, ROUTE_AUTH_LIMITATION } from "./evidence.js"
 
@@ -802,6 +804,38 @@ export function apply(ctx, config = {}) {
     } else {
       webCtx.webServer.register(policyRoute)
     }
+
+    // Run 25: the Router Settings page fragments (context + roles), PUT with If-Match.
+    const settingsStore = createSettingsStore(defaultSettings())
+    const settingsHandlers = createSettingsHandlers(settingsStore)
+    const settingsPagesHandler = async (req, res) => {
+      if (req.method === "GET" || req.method === "HEAD") {
+        const result = settingsHandlers.get()
+        respondJson(res, result.status, result.payload)
+        return
+      }
+      if (req.method !== "PUT") {
+        res.writeHead(405, { "content-type": "text/plain; charset=utf-8", allow: "GET, HEAD, PUT", [AUTH_HEADER]: authLabel() })
+        res.end()
+        return
+      }
+      let body
+      try {
+        body = await readSessionJson(req)
+      } catch {
+        respondJson(res, 400, { ok: false, error: { field: "body", message: "invalid JSON body" } })
+        return
+      }
+      const result = settingsHandlers.put(body, req.headers?.["if-match"])
+      respondJson(res, result.status, result.payload)
+    }
+    const settingsPagesRoute = { kind: "exact", path: "/api/router/settings/pages", handler: settingsPagesHandler }
+    if (typeof webCtx.effect === "function") {
+      webCtx.effect(() => webCtx.webServer.register(settingsPagesRoute), "router: /api/router/settings/pages")
+    } else {
+      webCtx.webServer.register(settingsPagesRoute)
+    }
+
 
     // Runtime probe used by verification: is the engine provider mounted, and
     // which models does its adapter currently see on the engine?

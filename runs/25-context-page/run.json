@@ -644,6 +644,22 @@
         "packages/plugin/lib/settings-store.test.js"
       ],
       "verification": "Observed red first, then 7/7 green with node --test."
+    },
+    {
+      "id": "E-25-29",
+      "at": "2026-12-01T23:17:42.391Z",
+      "what": "Cycle 5b: the pages are mounted in the settings section and the fragment route is live",
+      "detail": "packages/plugin/lib/settings-route.js turns the settings store into request handlers (GET document, PUT with If-Match, 409 carrying the current document, 400 naming the field, 400 on a missing If-Match before any write) — tests written first, 6/6 green. lib/index.js registers /api/router/settings/pages after the policy route, so the nine exact routes are now health, models, routing, activity, engine, overview, settings, session-routing, policy, settings/pages, engine-provider minus the one this run added (the evidence test asserts the exact list and was updated, not widened). Client: SettingsSection replaces SettingsStub as the settings.section slot and offers Context / Roles / Connection; the two designed pages mount the effect-ui SettingsPage with the fetched document and dispose on tab change, while Connection keeps the existing S5 operational settings so nothing is lost. SaveSettings now PUTs /api/router/settings/pages with if-match. Two contract gates caught real drift and were fixed rather than silenced: the new client styles used raw radii and font sizes (tokens test demands var(--radius-*) and var(--type-*)), and the committed build id had to be regenerated after the lib change, then the client bundle rebuilt so the stamped id matches.",
+      "artifacts": [
+        "packages/plugin/lib/settings-route.js",
+        "packages/plugin/lib/settings-route.test.js",
+        "packages/plugin/lib/index.js",
+        "packages/plugin/client/index.ts",
+        "packages/ui/src/SettingsPages.ts",
+        "packages/plugin/lib/build-id.js",
+        "packages/plugin/client/index.js"
+      ],
+      "verification": "Route tests observed red first then 6/6; tokens/radius gate and bundle build-id gate pass after tokenising the new styles; full suite 516 tests, 514 pass, 0 fail; tsc both configs clean."
     }
   ],
   "reviews": [],

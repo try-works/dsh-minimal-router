@@ -65965,7 +65965,7 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "599a2dfbc663742728c0207c0c02101e1ce48f7678c1d522bde1a9d008ce2f15" : "";
+var clientBuildId = true ? "6d072fc7c9c73cf0a9d9315a62f080e20597100212bf8fb5a6cbbfbe6da34970" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -67892,6 +67892,358 @@ var RouterPage = () => {
     !uiTabsRegistered ? (0, import_react2.createElement)("div", { ref: host, role: "tabpanel", "aria-label": tab, "data-router-content": "" }) : null
   );
 };
+
+// packages/domain/src/context-settings.ts
+var ContextDefaults = { trimAbove: 2e4, keepHead: 1e4, keepTail: 4e3 };
+var DEFAULT_TOOLS = [
+  "read",
+  "write",
+  "edit",
+  "bash",
+  "grep",
+  "glob",
+  "todo_write",
+  "working_directory",
+  "subagent",
+  "code_run",
+  "list_tools"
+];
+var PruneModes = ["reference", "summary", "off"];
+var PruneTriggers = ["auto", "always", "off"];
+var IdentifierModes = ["index", "drop"];
+var ToolSubsetSchema = Schema_exports.Struct({
+  enabled: Schema_exports.Boolean,
+  tools: Schema_exports.Array(Schema_exports.String)
+});
+var PruneSchema = Schema_exports.Struct({
+  enabled: Schema_exports.Boolean,
+  mode: Schema_exports.Literals(PruneModes),
+  trigger: Schema_exports.Literals(PruneTriggers),
+  trimAbove: Schema_exports.Number,
+  keepHead: Schema_exports.Number,
+  keepTail: Schema_exports.Number,
+  spill: Schema_exports.Boolean
+});
+var LazySummarySchema = Schema_exports.Struct({
+  enabled: Schema_exports.Boolean,
+  model: Schema_exports.String,
+  reserve: Schema_exports.Number,
+  perResult: Schema_exports.Number,
+  identifiers: Schema_exports.Literals(IdentifierModes)
+});
+var ContextSettingsSchema = Schema_exports.Struct({
+  toolSubset: ToolSubsetSchema,
+  prune: PruneSchema,
+  lazySummary: LazySummarySchema
+});
+var defaultContextSettings = {
+  toolSubset: { enabled: true, tools: [...DEFAULT_TOOLS] },
+  prune: {
+    enabled: true,
+    mode: "reference",
+    trigger: "auto",
+    trimAbove: ContextDefaults.trimAbove,
+    keepHead: ContextDefaults.keepHead,
+    keepTail: ContextDefaults.keepTail,
+    spill: true
+  },
+  lazySummary: { enabled: true, model: "agent", reserve: 4096, perResult: 1, identifiers: "index" }
+};
+var validateContext = (settings4, windowTokens) => {
+  const issues = [];
+  const { prune, toolSubset, lazySummary } = settings4;
+  if (prune.keepHead + prune.keepTail > prune.trimAbove) {
+    issues.push({ field: "prune.keepTail", message: "head + tail exceed trim above" });
+  }
+  if (toolSubset.enabled && toolSubset.tools.length === 0) {
+    issues.push({ field: "toolSubset.tools", message: "choose at least one tool" });
+  }
+  if (typeof windowTokens === "number" && lazySummary.reserve > windowTokens / 4) {
+    issues.push({ field: "lazySummary.reserve", message: "reserve exceeds a quarter of the window" });
+  }
+  if (lazySummary.perResult < 1) {
+    issues.push({ field: "lazySummary.perResult", message: "at least one per turn" });
+  }
+  return issues;
+};
+var normaliseContext = (settings4) => settings4.prune.mode === "off" && settings4.prune.trigger !== "off" ? { ...settings4, prune: { ...settings4.prune, trigger: "off" } } : settings4;
+
+// packages/domain/src/roles.ts
+var roleIds = ["l1", "l2", "l3", "advisor"];
+var RoleSettingsSchema = Schema_exports.Struct({
+  model: Schema_exports.String,
+  fallbacks: Schema_exports.Array(Schema_exports.String),
+  enabled: Schema_exports.Boolean,
+  floorTps: Schema_exports.Number
+});
+var AdvisorSchema = Schema_exports.Struct({
+  model: Schema_exports.String,
+  fallbacks: Schema_exports.Array(Schema_exports.String),
+  enabled: Schema_exports.Boolean,
+  floorTps: Schema_exports.Number,
+  parent: Schema_exports.Literal("l1")
+});
+var RoleChainSchema = Schema_exports.Struct({
+  l1: RoleSettingsSchema,
+  l2: RoleSettingsSchema,
+  l3: RoleSettingsSchema,
+  advisor: AdvisorSchema
+});
+var alwaysOn = (role) => role === "l1" || role === "l2";
+var hasSwitch = (role) => !alwaysOn(role);
+var chainOf2 = (role, chain) => role === "advisor" ? chain.advisor : chain[role];
+var validateRoles = (chain, catalogue) => {
+  const issues = [];
+  for (const role of roleIds) {
+    const settings4 = chainOf2(role, chain);
+    const seen2 = /* @__PURE__ */ new Set([settings4.model]);
+    settings4.fallbacks.forEach((model, index2) => {
+      if (seen2.has(model)) {
+        issues.push({ field: role + ".fallbacks." + index2, message: "already in this chain" });
+        return;
+      }
+      seen2.add(model);
+    });
+    if (!validFloor(settings4.floorTps)) {
+      issues.push({ field: role + ".floorTps", message: "floor must be 0-100 tps" });
+    }
+    if (alwaysOn(role) && settings4.enabled !== true) {
+      issues.push({ field: role + ".enabled", message: "L1 and L2 are always on" });
+    }
+    if (catalogue !== void 0) {
+      for (const model of [settings4.model, ...settings4.fallbacks]) {
+        if (!catalogue.includes(model)) {
+          issues.push({ field: role + ".model", message: "not in the catalogue" });
+          break;
+        }
+      }
+    }
+  }
+  return issues;
+};
+
+// packages/ui/src/SettingsPages.ts
+var MONO2 = "var(--font-mono)";
+var SANS2 = "var(--font-ui)";
+var INK2 = "var(--ink)";
+var MUTED2 = "var(--muted-label-2)";
+var FAINT2 = "var(--meta)";
+var HAIRLINE2 = "var(--line)";
+var FIELD = { height: "26px", border: "1px solid #EAEAEA", borderRadius: "var(--radius-input)", fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: INK2, paddingInline: "8px" };
+var LABEL = { fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK2 };
+var ROWBAR = { display: "flex", alignItems: "center", gap: "10px", borderTop: "1px solid " + HAIRLINE2, paddingBlock: "8px" };
+var SettingsPageSchema = Schema_exports.Literals(["context", "roles"]);
+var SettingsDocSchema = Schema_exports.Struct({ context: ContextSettingsSchema, roles: RoleChainSchema, rev: Schema_exports.Number });
+var contextRows = (context4) => [
+  { kind: "eyebrow", text: "TOOL SUBSET FOR SUBAGENTS" },
+  { kind: "switch", label: "restrict child tools", path: "context.toolSubset.enabled", value: context4.toolSubset.enabled },
+  { kind: "action", label: "Edit subset \xB7 " + String(context4.toolSubset.tools.length) + " of 26", path: "context.toolSubset.tools" },
+  { kind: "note", text: "Measured 6,814 \u2192 2,970 tokens (\u221256%) on the 9-tool set; code_run + list_tools deltas are unmeasured." },
+  { kind: "eyebrow", text: "PRUNE TOOL RESULTS AT APPEND" },
+  { kind: "switch", label: "prune at append", path: "context.prune.enabled", value: context4.prune.enabled },
+  { kind: "select", label: "mode", path: "context.prune.mode", value: context4.prune.mode, options: ["reference", "summary", "off"] },
+  { kind: "select", label: "trigger", path: "context.prune.trigger", value: context4.prune.trigger, options: ["auto", "always", "off"] },
+  { kind: "number", label: "trim above", path: "context.prune.trimAbove", value: context4.prune.trimAbove },
+  { kind: "number", label: "keep head", path: "context.prune.keepHead", value: context4.prune.keepHead },
+  { kind: "number", label: "keep tail", path: "context.prune.keepTail", value: context4.prune.keepTail },
+  { kind: "switch", label: "spill to disk", path: "context.prune.spill", value: context4.prune.spill },
+  { kind: "note", text: "Runs at tools/post-execute: 54,321-char read \u2192 246-char pointer \xB7 \u221244% prompt, \u221240% uncached, peak \u221249% (n=3)." },
+  { kind: "eyebrow", text: "LAZY LOCAL SUMMARY" },
+  { kind: "switch", label: "summarise locally", path: "context.lazySummary.enabled", value: context4.lazySummary.enabled },
+  { kind: "select", label: "model", path: "context.lazySummary.model", value: context4.lazySummary.model, options: ["agent", "local", "remote"] },
+  { kind: "number", label: "reserve", path: "context.lazySummary.reserve", value: context4.lazySummary.reserve },
+  { kind: "number", label: "per result", path: "context.lazySummary.perResult", value: context4.lazySummary.perResult },
+  { kind: "select", label: "identifiers", path: "context.lazySummary.identifiers", value: context4.lazySummary.identifiers, options: ["index", "drop"] },
+  { kind: "note", text: "Only when the window is tight and the body is already in context, so the summary is warm; the identifier index is built by the plugin, not the model. 0.6s compaction." }
+];
+var rolesRows = (roles) => {
+  const rows = [];
+  const block = (role, eyebrow, note, options) => {
+    const settings4 = role === "advisor" ? roles.advisor : roles[role];
+    rows.push({ kind: "eyebrow", text: eyebrow });
+    if (hasSwitch(role)) rows.push({ kind: "switch", label: "active", path: "roles." + role + ".enabled", value: settings4.enabled });
+    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings4.model, options });
+    if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller" });
+    for (let i = 0; i < 3; i++) {
+      rows.push({ kind: "select", label: "fallback " + String(i + 1), path: "roles." + role + ".fallbacks." + String(i), value: settings4.fallbacks[i] ?? "none", options: ["none", ...options] });
+    }
+    rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks" });
+    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings4.floorTps });
+    rows.push({ kind: "note", text: note });
+  };
+  const models = ["deepseek-flash", "deepseek-v4-pro", "flash-next"];
+  block("l1", "L1 \xB7 CONTROLLER \u2014 ALWAYS ON", "The main agent \u2014 the session you talk to. Owns the task, delegates, reviews, reports back. Fallbacks are tried top to bottom and fire only when the primary is resident-blocked, over headroom or below its floor.", models);
+  block("l2", "L2 \xB7 WORKER \u2014 ALWAYS ON", "First-level subagent \u2014 spawned by the Controller with a brief, does the work, reports back.", models);
+  block("l3", "L3 \xB7 ASSISTANT", "Spawned by a Worker for a slice of its task; reports to that Worker, never directly to the Controller.", models);
+  block("advisor", "ADVISOR \u2014 OUTSIDE THE LEVELS", "A subagent, not a level: the Controller spawns it when it needs advice, a review or a second opinion, and it answers only to the Controller. It sits outside the L1/L2/L3 chain \u2014 nothing delegates to it, and it delegates nothing.", models);
+  return rows;
+};
+var setPath = (doc, path, value3) => {
+  const segments2 = path.split(".");
+  const copy4 = JSON.parse(JSON.stringify(doc));
+  let cursor = copy4;
+  for (let i = 0; i < segments2.length - 1; i++) {
+    const segment2 = segments2[i];
+    if (cursor[segment2] === void 0 || cursor[segment2] === null) cursor[segment2] = {};
+    cursor = cursor[segment2];
+  }
+  cursor[segments2[segments2.length - 1]] = value3;
+  return copy4;
+};
+var isDirty2 = (doc, draft) => JSON.stringify([doc.context, doc.roles]) !== JSON.stringify([draft.context, draft.roles]);
+var draftErrors = (draft, windowTokens) => [
+  ...validateContext(draft.context, windowTokens).map((issue2) => ({ field: "context." + issue2.field, message: issue2.message })),
+  ...validateRoles(draft.roles).map((issue2) => ({ field: "roles." + issue2.field, message: issue2.message }))
+];
+var SettingsStatusSchema = Schema_exports.Literals(["idle", "blocked", "saving", "saved", "conflict", "error"]);
+var SettingsModel = Schema_exports.Struct({
+  doc: SettingsDocSchema,
+  draft: SettingsDocSchema,
+  page: SettingsPageSchema,
+  docRev: Schema_exports.Number,
+  dirty: Schema_exports.Boolean,
+  status: SettingsStatusSchema,
+  field: Schema_exports.NullOr(Schema_exports.String),
+  message: Schema_exports.NullOr(Schema_exports.String)
+});
+var SettingsMessage = UiSchema_exports.TaggedEnum({
+  OpenedPage: { page: SettingsPageSchema },
+  Toggled: { path: Schema_exports.String, value: Schema_exports.Boolean },
+  PickedOption: { path: Schema_exports.String, value: Schema_exports.String },
+  ChangedNumber: { path: Schema_exports.String, value: Schema_exports.Number },
+  ResetDraft: {},
+  RequestedSave: {},
+  SaveFailed: { status: Schema_exports.Number, field: Schema_exports.String, message: Schema_exports.String, current: SettingsDocSchema },
+  SaveSucceeded: { doc: SettingsDocSchema }
+});
+var SaveSettings = Command_exports.make(
+  "SaveSettings",
+  { args: { expectedRev: Schema_exports.Number, context: ContextSettingsSchema, roles: RoleChainSchema } },
+  ({ expectedRev, context: context4, roles }) => Effect_exports.gen(function* () {
+    const response = yield* Effect_exports.tryPromise({
+      try: () => globalThis.fetch("/api/router/settings/pages", {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", accept: "application/json", "if-match": String(expectedRev) },
+        body: JSON.stringify({ expectedRev, context: context4, roles })
+      }),
+      catch: () => null
+    }).pipe(Effect_exports.orElseSucceed(() => null));
+    if (response === null) {
+      return SettingsMessage.SaveFailed({ status: 0, field: "network", message: "Could not reach the host", current: { context: context4, roles, rev: expectedRev } });
+    }
+    const body = yield* Effect_exports.tryPromise({ try: () => response.json(), catch: () => null }).pipe(Effect_exports.orElseSucceed(() => null));
+    const parsed2 = body;
+    if (response.ok && parsed2 !== null && typeof parsed2.rev === "number") {
+      return SettingsMessage.SaveSucceeded({ doc: { context: parsed2.context ?? context4, roles: parsed2.roles ?? roles, rev: parsed2.rev } });
+    }
+    return SettingsMessage.SaveFailed({
+      status: response.status,
+      field: String(parsed2?.field ?? "rev"),
+      message: String(parsed2?.message ?? "Save failed"),
+      current: parsed2?.current ?? { context: context4, roles, rev: expectedRev }
+    });
+  })
+);
+var applyEdit = ($, path, value3) => {
+  const draft = setPath($.model.draft, path, value3);
+  const next3 = path.startsWith("context.") ? { ...draft, context: normaliseContext(draft.context) } : draft;
+  const issue2 = draftErrors(next3)[0];
+  return $.evolve({ draft: next3, dirty: isDirty2($.model.doc, next3), field: issue2?.field ?? null, message: issue2?.message ?? null, status: issue2 === void 0 ? "idle" : "blocked" });
+};
+var SettingsPage = Html_exports.component({
+  name: "SettingsPage",
+  props: Schema_exports.Struct({ doc: SettingsDocSchema, page: SettingsPageSchema }),
+  model: SettingsModel,
+  message: SettingsMessage
+}).make({
+  init: ({ props }) => ({
+    doc: props.doc,
+    draft: props.doc,
+    page: props.page,
+    docRev: props.doc.rev,
+    dirty: false,
+    status: "idle",
+    field: null,
+    message: null
+  }),
+  update: {
+    OpenedPage: ($, { page }) => $.evolve({ page }),
+    Toggled: ($, { path, value: value3 }) => applyEdit($, path, value3),
+    PickedOption: ($, { path, value: value3 }) => applyEdit($, path, value3 === "none" ? void 0 : value3),
+    ChangedNumber: ($, { path, value: value3 }) => applyEdit($, path, value3),
+    ResetDraft: ($) => $.evolve({ draft: $.model.doc, dirty: false, status: "idle", field: null, message: null }),
+    RequestedSave: ($) => {
+      const issue2 = draftErrors($.model.draft)[0];
+      if (issue2 !== void 0) return $.evolve({ status: "blocked", field: issue2.field, message: issue2.message });
+      if (!$.model.dirty) return $.model;
+      return $.evolve({ status: "saving", field: null, message: null }).run(
+        SaveSettings.make({ expectedRev: $.model.docRev, context: $.model.draft.context, roles: $.model.draft.roles })
+      );
+    },
+    SaveSucceeded: ($, { doc }) => $.evolve({ doc, draft: doc, docRev: doc.rev, dirty: false, status: "saved", field: null, message: null }),
+    SaveFailed: ($, { status, field, message, current: current3 }) => $.evolve({ doc: current3, docRev: current3.rev, status: status === 409 ? "conflict" : "error", field, message })
+  },
+  view: (h3, model) => {
+    const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles);
+    const nodes = rows.map((row) => {
+      if (row.kind === "eyebrow") {
+        return h3.div.style({ fontFamily: MONO2, fontSize: "var(--type-mono-fine-size)", letterSpacing: "0.1em", color: "#B4B4B4", paddingTop: "12px" }).children(row.text);
+      }
+      if (row.kind === "note") {
+        return h3.div.style({ fontFamily: SANS2, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: "#A3A3A3", paddingBlock: "8px" }).children(row.text);
+      }
+      if (row.kind === "value") {
+        return h3.div.style(ROWBAR).children(
+          h3.div.style(LABEL).children(row.label),
+          h3.div.style({ marginLeft: "auto", fontFamily: MONO2, fontSize: "var(--type-caption-size)", color: INK2 }).children(row.value)
+        );
+      }
+      if (row.kind === "switch") {
+        return h3.div.style(ROWBAR).children(
+          h3.div.style(LABEL).children(row.label),
+          h3.button.attr("type", "button").attr("aria-label", row.label).attr("aria-pressed", row.value ? "true" : "false").style({ marginLeft: "auto", width: "32px", height: "18px", borderRadius: "var(--radius-pill)", border: "none", padding: "2px", display: "flex", alignItems: "center", cursor: "pointer", background: row.value ? INK2 : "var(--stroke)" }).on("click", SettingsMessage.Toggled({ path: row.path, value: !row.value })).children(h3.div.style({ width: "14px", height: "14px", borderRadius: "var(--radius-round)", background: "var(--bg)", marginLeft: row.value ? "auto" : "0" }).children())
+        );
+      }
+      if (row.kind === "select") {
+        return h3.div.style(ROWBAR).children(
+          h3.div.style(LABEL).children(row.label),
+          h3.select.attr("aria-label", row.label).style({ ...FIELD, marginLeft: "auto" }).value(row.value).on("change", ({ value: value3 }) => SettingsMessage.PickedOption({ path: row.path, value: String(value3 ?? "") })).children(...row.options.map((option3) => h3.option.attr("value", option3).children(option3)))
+        );
+      }
+      if (row.kind === "number") {
+        return h3.div.style(ROWBAR).children(
+          h3.div.style(LABEL).children(row.label),
+          h3.input.attr("type", "number").attr("aria-label", row.label).value(String(row.value)).style({ ...FIELD, marginLeft: "auto", width: "96px", background: "#FAFAFA", textAlign: "right" }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) }))
+        );
+      }
+      if (row.kind === "slider") {
+        return h3.div.style(ROWBAR).children(
+          h3.div.style(LABEL).children(row.label),
+          h3.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", row.label).value(String(row.value)).style({ marginLeft: "auto", flex: "1 1 auto", maxWidth: "200px", minHeight: "24px", accentColor: INK2 }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) })),
+          h3.span.style({ fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: INK2, minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
+        );
+      }
+      return h3.button.attr("type", "button").style({ display: "block", width: "100%", textAlign: "left", border: "none", borderTop: "1px solid " + HAIRLINE2, background: "transparent", padding: "10px 0", fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK2, cursor: "pointer" }).children(row.label);
+    });
+    const hint = model.status === "saved" ? "saved \xB7 rev " + String(model.docRev) : model.status === "conflict" ? "conflict \u2014 changed elsewhere, rev " + String(model.docRev) : model.dirty ? "unsaved changes" : "no changes";
+    const footer = h3.div.style({ display: "flex", alignItems: "center", gap: "12px", borderTop: "1px solid " + HAIRLINE2, marginTop: "18px", paddingTop: "12px" }).children(
+      h3.span.style({ fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: FAINT2 }).children(hint),
+      h3.button.attr("type", "button").style({ marginLeft: "auto", border: "none", background: "transparent", fontFamily: SANS2, fontSize: "var(--type-caption-size)", color: MUTED2, cursor: "pointer" }).on("click", SettingsMessage.ResetDraft()).children("Reset"),
+      h3.button.attr("type", "button").attr("aria-disabled", model.dirty ? "false" : "true").style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: model.dirty ? INK2 : "var(--stroke)", color: model.dirty ? "var(--bg)" : MUTED2, fontFamily: SANS2, fontSize: "var(--type-caption-size)", cursor: model.dirty ? "pointer" : "default" }).on("click", SettingsMessage.RequestedSave()).children(model.status === "saving" ? "Saving\u2026" : "Save changes")
+    );
+    return h3.div.class("router-settings").style({ width: "620px", display: "flex", flexDirection: "column", fontFamily: SANS2 }).children(
+      h3.div.style({ display: "flex", gap: "6px", paddingBottom: "12px" }).children(
+        ...["context", "roles"].map(
+          (page) => h3.button.attr("type", "button").attr("aria-pressed", model.page === page ? "true" : "false").style({ height: "26px", paddingInline: "10px", borderRadius: "var(--radius-input)", border: "1px solid " + (model.page === page ? INK2 : HAIRLINE2), background: model.page === page ? INK2 : "transparent", color: model.page === page ? "var(--bg)" : MUTED2, fontFamily: SANS2, fontSize: "var(--type-caption-size)", cursor: "pointer" }).on("click", SettingsMessage.OpenedPage({ page })).children(page === "context" ? "Context" : "Roles")
+        )
+      ),
+      ...nodes,
+      footer,
+      model.message === null ? h3.span.children() : h3.div.attr("role", "alert").style({ fontFamily: SANS2, fontSize: "var(--type-caption-size)", color: "var(--danger)", paddingTop: "6px" }).children(model.field === null ? model.message : model.field + " \u2014 " + model.message)
+    );
+  }
+});
 
 // packages/plugin/client/index.ts
 if (typeof document !== "undefined" && document.head !== null) {

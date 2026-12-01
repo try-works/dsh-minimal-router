@@ -19,8 +19,8 @@ const INK = "var(--ink)"
 const MUTED = "var(--muted-label-2)"
 const FAINT = "var(--meta)"
 const HAIRLINE = "var(--line)"
-const FIELD = { height: "26px", border: "1px solid #EAEAEA", borderRadius: "6px", fontFamily: MONO, fontSize: "10px", color: INK, paddingInline: "8px" } as const
-const LABEL = { fontFamily: SANS, fontSize: "11px", fontWeight: "500", color: INK } as const
+const FIELD = { height: "26px", border: "1px solid #EAEAEA", borderRadius: "var(--radius-input)", fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: INK, paddingInline: "8px" } as const
+const LABEL = { fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK } as const
 const ROWBAR = { display: "flex", alignItems: "center", gap: "10px", borderTop: "1px solid " + HAIRLINE, paddingBlock: "8px" } as const
 
 export const SettingsPageSchema = Schema.Literals(["context", "roles"])
@@ -147,8 +147,8 @@ export const SaveSettings = Command.make(
     Effect.gen(function*() {
       const response = yield* Effect.tryPromise({
         try: () =>
-          globalThis.fetch("/api/router/settings", {
-            method: "POST",
+          globalThis.fetch("/api/router/settings/pages", {
+            method: "PUT",
             credentials: "same-origin",
             headers: { "content-type": "application/json", accept: "application/json", "if-match": String(expectedRev) },
             body: JSON.stringify({ expectedRev, context, roles })
@@ -217,24 +217,24 @@ export const SettingsPage = Html.component({
     const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles)
     const nodes = rows.map((row) => {
       if (row.kind === "eyebrow") {
-        return h.div.style({ fontFamily: MONO, fontSize: "9px", letterSpacing: "0.1em", color: "#B4B4B4", paddingTop: "12px" }).children(row.text)
+        return h.div.style({ fontFamily: MONO, fontSize: "var(--type-mono-fine-size)", letterSpacing: "0.1em", color: "#B4B4B4", paddingTop: "12px" }).children(row.text)
       }
       if (row.kind === "note") {
-        return h.div.style({ fontFamily: SANS, fontSize: "10.5px", lineHeight: "150%", color: "#A3A3A3", paddingBlock: "8px" }).children(row.text)
+        return h.div.style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: "#A3A3A3", paddingBlock: "8px" }).children(row.text)
       }
       if (row.kind === "value") {
         return h.div.style(ROWBAR).children(
           h.div.style(LABEL).children(row.label),
-          h.div.style({ marginLeft: "auto", fontFamily: MONO, fontSize: "10.5px", color: INK }).children(row.value)
+          h.div.style({ marginLeft: "auto", fontFamily: MONO, fontSize: "var(--type-caption-size)", color: INK }).children(row.value)
         )
       }
       if (row.kind === "switch") {
         return h.div.style(ROWBAR).children(
           h.div.style(LABEL).children(row.label),
           h.button.attr("type", "button").attr("aria-label", row.label).attr("aria-pressed", row.value ? "true" : "false")
-            .style({ marginLeft: "auto", width: "32px", height: "18px", borderRadius: "9px", border: "none", padding: "2px", display: "flex", alignItems: "center", cursor: "pointer", background: row.value ? INK : "var(--stroke)" })
+            .style({ marginLeft: "auto", width: "32px", height: "18px", borderRadius: "var(--radius-pill)", border: "none", padding: "2px", display: "flex", alignItems: "center", cursor: "pointer", background: row.value ? INK : "var(--stroke)" })
             .on("click", SettingsMessage.Toggled({ path: row.path, value: !row.value }))
-            .children(h.div.style({ width: "14px", height: "14px", borderRadius: "50%", background: "var(--bg)", marginLeft: row.value ? "auto" : "0" }).children())
+            .children(h.div.style({ width: "14px", height: "14px", borderRadius: "var(--radius-round)", background: "var(--bg)", marginLeft: row.value ? "auto" : "0" }).children())
         )
       }
       if (row.kind === "select") {
@@ -259,11 +259,11 @@ export const SettingsPage = Html.component({
           h.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", row.label).value(String(row.value))
             .style({ marginLeft: "auto", flex: "1 1 auto", maxWidth: "200px", minHeight: "24px", accentColor: INK })
             .on("input", ({ value }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value ?? 0) })),
-          h.span.style({ fontFamily: MONO, fontSize: "10px", color: INK, minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
+          h.span.style({ fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: INK, minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
         )
       }
       return h.button.attr("type", "button")
-        .style({ display: "block", width: "100%", textAlign: "left", border: "none", borderTop: "1px solid " + HAIRLINE, background: "transparent", padding: "10px 0", fontFamily: SANS, fontSize: "11px", fontWeight: "500", color: INK, cursor: "pointer" })
+        .style({ display: "block", width: "100%", textAlign: "left", border: "none", borderTop: "1px solid " + HAIRLINE, background: "transparent", padding: "10px 0", fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK, cursor: "pointer" })
         .children(row.label)
     })
     const hint =
@@ -275,11 +275,11 @@ export const SettingsPage = Html.component({
             ? "unsaved changes"
             : "no changes"
     const footer = h.div.style({ display: "flex", alignItems: "center", gap: "12px", borderTop: "1px solid " + HAIRLINE, marginTop: "18px", paddingTop: "12px" }).children(
-      h.span.style({ fontFamily: MONO, fontSize: "10px", color: FAINT }).children(hint),
-      h.button.attr("type", "button").style({ marginLeft: "auto", border: "none", background: "transparent", fontFamily: SANS, fontSize: "11px", color: MUTED, cursor: "pointer" })
+      h.span.style({ fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: FAINT }).children(hint),
+      h.button.attr("type", "button").style({ marginLeft: "auto", border: "none", background: "transparent", fontFamily: SANS, fontSize: "var(--type-caption-size)", color: MUTED, cursor: "pointer" })
         .on("click", SettingsMessage.ResetDraft()).children("Reset"),
       h.button.attr("type", "button").attr("aria-disabled", model.dirty ? "false" : "true")
-        .style({ height: "26px", paddingInline: "12px", borderRadius: "6px", border: "none", background: model.dirty ? INK : "var(--stroke)", color: model.dirty ? "var(--bg)" : MUTED, fontFamily: SANS, fontSize: "11px", cursor: model.dirty ? "pointer" : "default" })
+        .style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: model.dirty ? INK : "var(--stroke)", color: model.dirty ? "var(--bg)" : MUTED, fontFamily: SANS, fontSize: "var(--type-caption-size)", cursor: model.dirty ? "pointer" : "default" })
         .on("click", SettingsMessage.RequestedSave())
         .children(model.status === "saving" ? "Saving…" : "Save changes")
     )
@@ -287,7 +287,7 @@ export const SettingsPage = Html.component({
       h.div.style({ display: "flex", gap: "6px", paddingBottom: "12px" }).children(
         ...(["context", "roles"] as const).map((page) =>
           h.button.attr("type", "button").attr("aria-pressed", model.page === page ? "true" : "false")
-            .style({ height: "26px", paddingInline: "10px", borderRadius: "6px", border: "1px solid " + (model.page === page ? INK : HAIRLINE), background: model.page === page ? INK : "transparent", color: model.page === page ? "var(--bg)" : MUTED, fontFamily: SANS, fontSize: "11px", cursor: "pointer" })
+            .style({ height: "26px", paddingInline: "10px", borderRadius: "var(--radius-input)", border: "1px solid " + (model.page === page ? INK : HAIRLINE), background: model.page === page ? INK : "transparent", color: model.page === page ? "var(--bg)" : MUTED, fontFamily: SANS, fontSize: "var(--type-caption-size)", cursor: "pointer" })
             .on("click", SettingsMessage.OpenedPage({ page }))
             .children(page === "context" ? "Context" : "Roles")
         )
@@ -296,7 +296,7 @@ export const SettingsPage = Html.component({
       footer,
       model.message === null
         ? h.span.children()
-        : h.div.attr("role", "alert").style({ fontFamily: SANS, fontSize: "10.5px", color: "var(--danger)", paddingTop: "6px" })
+        : h.div.attr("role", "alert").style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", color: "var(--danger)", paddingTop: "6px" })
             .children(model.field === null ? model.message : model.field + " — " + model.message)
     )
   }

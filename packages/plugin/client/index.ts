@@ -6,9 +6,11 @@ import "@ui-sdk/web/pagination"
 import "@ui-sdk/web/meter"
 import "@ui-sdk/web/progress"
 import uiSdkBaseCss from "../../../vendor/ui-sdk-web/browser/web.css"
-import { createElement, useEffect, useState } from "react"
+import { createElement, useEffect, useRef, useState } from "react"
 import { RouterIcon } from "./RouterIcon.ts"
 import { RouterPage } from "./RouterPage.ts"
+import { mountEffectPage } from "./mount.ts"
+import { SettingsPage } from "../../ui/src/SettingsPages.ts"
 import { RouterTokensCss } from "../../ui/src/tokens.ts"
 
 if (typeof document !== "undefined" && document.head !== null) {
@@ -34,6 +36,80 @@ try {
   PrimitiveSwitch = require("@deepseek-ai/dsh-client-ui-primitives").Switch ?? null
 } catch {
   PrimitiveSwitch = null
+}
+
+const SettingsSection = () => {
+  const [tab, setTab] = useState<"context" | "roles" | "connection">("context")
+  const [doc, setDoc] = useState<unknown>(null)
+  const [error, setError] = useState<string | null>(null)
+  const hostRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (tab === "connection") return
+    let live = true
+    setDoc(null)
+    setError(null)
+    fetch("/api/router/settings/pages", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+      .then((data) => {
+        if (live) setDoc(data)
+      })
+      .catch(() => {
+        if (live) setError("Could not load the settings document from the host")
+      })
+    return () => {
+      live = false
+    }
+  }, [tab])
+
+  useEffect(() => {
+    if (tab === "connection" || doc === null) return undefined
+    const container = hostRef.current
+    if (container === null) return undefined
+    const handle = mountEffectPage(SettingsPage, { doc, page: tab }, container)
+    return () => {
+      void handle.dispose()
+    }
+  }, [tab, doc])
+
+  const tabButton = (id: "context" | "roles" | "connection", label: string) =>
+    createElement(
+      "button",
+      {
+        type: "button",
+        key: id,
+        "aria-pressed": tab === id ? "true" : "false",
+        onClick: () => setTab(id),
+        style: {
+          height: "26px",
+          padding: "0 10px",
+          borderRadius: "var(--radius-input)",
+          border: "1px solid " + (tab === id ? "var(--ink)" : "var(--line)"),
+          background: tab === id ? "var(--ink)" : "transparent",
+          color: tab === id ? "var(--bg)" : "var(--muted-label-2)",
+          font: "inherit",
+          cursor: "pointer"
+        }
+      },
+      label
+    )
+
+  return createElement(
+    "div",
+    { "data-router-settings": tab, style: { display: "flex", flexDirection: "column", gap: "12px", padding: "18px 0" } },
+    createElement(
+      "div",
+      { style: { display: "flex", gap: "6px" } },
+      tabButton("context", "Context"),
+      tabButton("roles", "Roles"),
+      tabButton("connection", "Connection")
+    ),
+    tab === "connection"
+      ? createElement(SettingsStub)
+      : error !== null
+        ? createElement("div", { role: "alert", style: { color: "var(--danger)", fontSize: "var(--type-meta-size)" } }, error)
+        : createElement("div", { ref: hostRef, "data-router-settings-host": tab })
+  )
 }
 
 const SettingsStub = () => {
