@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T13:02:02.011Z",
+  "updated": "2026-12-01T13:05:10.606Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -261,6 +261,12 @@
       "kind": "review",
       "by": "lead",
       "value": "Paper comment c-nnk8fr (Erik, on the E2 card ZAE-0): 'the toggle is not positioned in consistency with the other cards'. The E2 'Prune at append' card was the only one with its toggle on the right of the control row; E1 and E4 carry theirs at the left edge. The spill toggle + 'tool-results/' label was moved to the first position in the E2 flex row (move_nodes ZB9-0 before ZAN-0); the five fields flow right of it. Verified by screenshot; thread resolved. Note: Paper drops x styles on flex children, so absolute positioning cannot reflow this row - DOM order is the layout control."
+    },
+    {
+      "id": "E-25-05",
+      "kind": "design",
+      "by": "lead",
+      "value": "Toggles moved to the right edge of the control row on all three Context cards, matching the Roles page (toggle column at the right edge). E1 Z9N-0 after the last tool chip; E2 ZB9-0 after KEEP END; E4 ZBR-0 after IDENTIFIERS; move_nodes same-parent reorder. Verified by screenshot."
     }
   ],
   "reviews": [],
