@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T15:02:09.015Z",
+  "updated": "2026-12-01T15:04:32.140Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -309,6 +309,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Erik feedback on the variants: some off layout and selects looked disabled. Fixes on both variants: selects/fields switched to white fill + #DFDFDD border + 11px #111 values + #666 9px chevrons (gray #FAFAF9 fill read disabled); the '11 of 26 tools · Edit subset' pill moved out of the wrapping chip row onto the TOOLS label row, right-aligned; E4 description duplicated chip text removed; Roles footer typo 'Saves writes' → 'Save writes'. Paper lesson: Text nodes cannot host child elements — the pill was rebuilt with absolute positioning instead."
+    },
+    {
+      "id": "E-25-14",
+      "kind": "design",
+      "by": "lead",
+      "value": "Erik: rails add nothing, styling still not canonical. Removed the measured/resolution rails and the bordered content cards from both variants; rebuilt both as flat canonical-D8 pages read directly on the white canvas: section title 15px/500 #111 + intro 11.5px #777, then hairline rows (borderTop #F0F0F0, paddingBlock 16) — label 12px/500 #111, hint 10.5px #999, right-aligned canonical toggle (32x18 #111, white 14px knob), canonical select pills (white, border #E6E6E6, radius 6, Geist Mono 10.5 #333 + 8px SVG chevron #B0B0B0), canonical fields (#FAFAFA/#E6E6E6 h32), micro-labels mono 8.5 uppercase #999, footer hairline + 10.5 #999 hint + Reset + black Save changes pill — copied from the saved D8 (31Y-0) JSX, not re-invented. Context: E1 (count + Edit subset + 11 tool chips), E2 (mode/trigger selects, trim/keep fields, spill toggle), E4 (model select, reserve, per-result, identifiers). Roles: intro names spawn-depth rule; Controller/Worker/Assistant rows with LEVEL chip + toggle, MODEL select, FALLBACK ORDER — tried top to bottom numbered rows + dashed empty slots + add fallback + fire-condition note; footer Save writes subagent maxDepth. 10IO-0/10LR-0/10NY-0/10QM-0 deleted (my own nodes only)."
     }
   ],
   "reviews": [],
