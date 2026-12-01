@@ -321,7 +321,12 @@
         },
         {
           "id": "S3-6",
-          "text": "Cycle 4: SettingsContext + SettingsRoles as Effect UI components on the settings document, UI SDK controls",
+          "text": "Cycle 4 (R-25-01..06 UI): SettingsContext + SettingsRoles as one effect-ui component with testable row tables — 7 tests green",
+          "status": "done"
+        },
+        {
+          "id": "S3-7",
+          "text": "Cycle 5: mount the settings pages in the settings.section slot + the /api/router/settings route, then verify-ui",
           "status": "in_progress"
         }
       ]
@@ -612,6 +617,17 @@
         "packages/plugin/host/settings-api.test.ts"
       ],
       "verification": "Test observed red first (ERR_MODULE_NOT_FOUND) then 7/7 green; tsc both configs clean; full suite 496 tests, 494 pass, 0 fail."
+    },
+    {
+      "id": "E-25-27",
+      "at": "2026-12-01T23:13:18.485Z",
+      "what": "Cycle 4: the settings pages as an effect-ui component whose rows are the spec, TDD red-to-green",
+      "detail": "packages/ui/src/SettingsPages.ts exports SettingsPage (Html.component with props doc+page, model doc/draft/page/rev/dirty/status/field/message) and pure row tables: contextRows() and rolesRows(). The row tables are the spec: tests assert the three Context eyebrows, the four switch paths (restrict child tools, prune at append, spill to disk, summarise locally), the five number fields, and for Roles that only L3 and the Advisor carry a switch, that L1/L2 have none, that the Advisor names Controller in a called-by row, and that all four floors are sliders. Editing is local: Toggled / PickedOption / ChangedNumber go through setPath and are validated with the domain validators, so an invalid draft sets field+message and RequestedSave refuses with status blocked. Reset restores the loaded document. Save dispatches the SaveSettings command with the rev the page loaded and an if-match header; SaveSucceeded adopts the returned document, SaveFailed keeps the draft dirty and moves to conflict on 409 (docRev follows the current rev). Tests were written first and failed on the missing module, then on the Story harness needing Effect.scoped; one test assertion of mine was wrong (15000+4000 fits under 20000) and was corrected rather than weakening the rule.",
+      "artifacts": [
+        "packages/ui/src/SettingsPages.ts",
+        "packages/ui/src/SettingsPages.test.ts"
+      ],
+      "verification": "Observed red first (ERR_MODULE_NOT_FOUND) then 7/7 green; tsc both configs clean; full suite 503 tests, 501 pass, 0 fail."
     }
   ],
   "reviews": [],
