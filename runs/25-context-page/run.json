@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-11-29T07:17:09.616Z",
+  "updated": "2026-12-01T11:26:14.461Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -37,7 +37,9 @@
       "RT8": "U3A-0"
     },
     "t1Column": "ready",
-    "t1Card": "U49-0"
+    "t1Card": "U49-0",
+    "contextBoard": "YXL-0",
+    "contextBoardName": "D9 · Context — compaction settings (v2)"
   },
   "acceptance": [
     "The policy gains contextBudget with thresholdChars 20000, headChars 10000, tailChars 4000 and scope subagents; patches validate with field errors.",
@@ -207,6 +209,12 @@
       ],
       "decidedBy": "Erik",
       "decidedAt": "2026-11-29"
+    },
+    {
+      "id": "DEC-25-03",
+      "status": "proposed",
+      "decision": "The Context tab shows one configuration block per compaction type - spawn tool subset, append prune, pre-step lazy summary, DSH compaction, spawn history inheritance - instead of a single trim budget. Levers owned by DSH are shown read-only with a pointer to DSH settings; the retired lever (history inheritance) is shown disabled with the measurement that retired it.",
+      "rationale": "Erik 2026-12-01: every compaction type must have a config visible for the user. Run 24 measured five distinct levers with different owners and models, so one shared 'trim above' control misrepresents the system."
     }
   ],
   "analysis": [
@@ -219,6 +227,12 @@
       "id": "E-25-01",
       "kind": "design",
       "value": "Context page artboard U6M-0 on p-10-0 with the real DSH shell (D7 sidebar + six-tab row), captured at 1440: docs/assets/runs/25-context-page/design/context-1440-v2.jpg"
+    },
+    {
+      "id": "E-25-01",
+      "kind": "design",
+      "by": "lead",
+      "value": "Paper p-10-0 board YXL-0 'D9 · Context — compaction settings (v2)' updates the Context tab so every compaction type has its own visible config: E1 spawn tool subset (toggle, 8 of 26 tools, Edit subset); E2 append-time prune (mode reference, trigger auto window x 0.25, trim above 20,000, keep start 10,000, keep end 4,000, spill on); E4 pre-step lazy summary (toggle on, model = the agent's own model, reserve 4,096, at most 1 per result); E5 DSH compaction (threshold 0.80, headroom 65,536, per-model flash-next 16,384, Open DSH settings, marked managed by DSH); E6 spawn history inheritance (toggle off, disabled, with the measured note). Each card carries a MEASURED line quoting the run 24 numbers, and the footer states that every change is a policy commit recorded in the ledger. The earlier D9 board (U6M-0) is left untouched; it configured only the append-time trim."
     }
   ],
   "reviews": [],
