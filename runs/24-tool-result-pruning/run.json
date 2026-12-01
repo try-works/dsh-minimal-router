@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-12-01T11:08:09.745Z",
+  "updated": "2026-12-01T11:11:20.654Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -42,7 +42,7 @@
     "workflowPageName": "Run 24 — compaction workflow (proposed)",
     "workflowArtboard": "YDX-0",
     "sketchArtboard": "Y8K-0",
-    "proposalArtboard": "YIN-0"
+    "proposalArtboard": "YPC-0"
   },
   "acceptance": [
     "The instrument exists first: tokens added per tool result, by tool name and session origin, in a JSONL audit that is the evidence for everything after it.",
@@ -687,7 +687,7 @@
       "id": "E-24-31",
       "kind": "design",
       "by": "lead",
-      "value": "Paper p-18-0 board YIN-0 'Context management we build: three levers, three triggers'. It states each lever with its trigger event and condition, who acts, which model answers, and the measured effect: (1) role tool subset at session/fork, host code, no model, 6,814 -> 2,638 tokens (-61%); (2) prune tool results at tools/post-execute when the result exceeds the window-relative trigger, host code, no model, -44% prompt / -40% uncached / peak -49% / tests 8/8; (3) lazy local summary at agent/pre-step when prompt > window - reserve and the body is already in context, host code calls the child's own local model, 0.6 s warm with 20,242/20,265 cached and 12/12 identifiers; (4) DSH compaction on any session at the harness threshold, done by that session's own model, observed 198,917 -> 28,661; (5) history compaction at spawn NOT BUILT because nothing is inherited (7,423 tokens at a 198,917-token parent). It also states per agent: main agent never pruned (mode skipped), full tool catalogue, only DSH compaction; subagent lean tools, reference pruning by default, summarises itself warm, starts ~2.6k tokens."
+      "value": "Paper p-18-0 board YPC-0 'Proposal - when each lever fires (figure)' is the proposal drawn as a flow, not a table: two agent bands with arrows. Main band (remote model, never pruned): conversation -> E1 session/fork (lean tool set, 26 -> 8 tools, 6,814 -> 2,638 tokens) -> spawn arrow into the child band -> E5 pre-step 'over window - reserve?' -> E5 DSH compaction by its own remote model (198,917 -> 28,661). Subagent band (its own local model): child start ~2,638 tokens -> child calls its own model -> 54,321-char tool result -> E2 post-execute 'over the trigger?' yes -> reference pointer + spill (246 chars, no model) / no -> full body committed (13,580 tokens) -> E3 append (62 vs 13,580 tokens) -> E4 pre-step 'over window - reserve and body in context?' yes -> the child summarises itself (warm 0.6 s, 20,242/20,265 cached, 12/12 ids) -> surfaceOp replace -> continue with a smaller prefix (-44% session prompt, v13) / no -> continue. Blue nodes are host code with no model, red nodes are the three places a model answers, amber nodes are the decision gates."
     }
   ],
   "reviews": [],
