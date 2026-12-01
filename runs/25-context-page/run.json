@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T15:04:32.140Z",
+  "updated": "2026-12-01T15:12:40.776Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -315,6 +315,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Erik: rails add nothing, styling still not canonical. Removed the measured/resolution rails and the bordered content cards from both variants; rebuilt both as flat canonical-D8 pages read directly on the white canvas: section title 15px/500 #111 + intro 11.5px #777, then hairline rows (borderTop #F0F0F0, paddingBlock 16) — label 12px/500 #111, hint 10.5px #999, right-aligned canonical toggle (32x18 #111, white 14px knob), canonical select pills (white, border #E6E6E6, radius 6, Geist Mono 10.5 #333 + 8px SVG chevron #B0B0B0), canonical fields (#FAFAFA/#E6E6E6 h32), micro-labels mono 8.5 uppercase #999, footer hairline + 10.5 #999 hint + Reset + black Save changes pill — copied from the saved D8 (31Y-0) JSX, not re-invented. Context: E1 (count + Edit subset + 11 tool chips), E2 (mode/trigger selects, trim/keep fields, spill toggle), E4 (model select, reserve, per-result, identifiers). Roles: intro names spawn-depth rule; Controller/Worker/Assistant rows with LEVEL chip + toggle, MODEL select, FALLBACK ORDER — tried top to bottom numbered rows + dashed empty slots + add fallback + fire-condition note; footer Save writes subagent maxDepth. 10IO-0/10LR-0/10NY-0/10QM-0 deleted (my own nodes only)."
+    },
+    {
+      "id": "E-25-15",
+      "kind": "design",
+      "by": "lead",
+      "value": "Erik: (1) no header section, (2) wrong tokens — canonical example TL-0 (Models page, p-1-0). Rebuilt both variants as siblings of TL-0: TL-0 chrome (⊙ router sidebar wordmark, WORKSPACE mono eyebrow, nav rows Geist 13 with #F5F5F5 radius-6 active Settings pill, all-systems-healthy + erik/DSH footer), TL-0 header section (mono 10/500 ls .12em #888 eyebrow, Geist 26/600 ls -0.03em title, Geist 12.5 #666 155% 560px description, full-width #EAEAEA hairline) and TL-0 top-right status (omlx 0.5.14 · connected / apple m3 max · 64 gb, mono 10 #666). Tokens read from TL-0 JSX palette (#111111/#666666/#A3A3A3/#888888/#EAEAEA/#F5F5F5), fonts switched Inter→Geist + Geist Mono, greyscale (blue chips removed). Root cause of earlier broken render found: double quotes inside style font-family break Paper's HTML style-attribute parsing and drop the whole style block — fixed with unquoted 'Geist, system-ui, sans-serif'; text-transform also unsupported → uppercase baked into text. Content unchanged: Context E1/E2/E4, Roles L1/L2/L3, footers, all measured numbers identical. Both boards screenshot-verified as TL-0 siblings. 23+23 of my own nodes deleted and rewritten; no Erik-owned node touched."
     }
   ],
   "reviews": [],
