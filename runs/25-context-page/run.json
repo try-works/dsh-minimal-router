@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T12:04:16.390Z",
+  "updated": "2026-12-01T13:02:02.011Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -255,6 +255,12 @@
       "kind": "review",
       "by": "erik",
       "value": "Three Paper comments on p-10-0, all resolved. (1) 'this component is redundant remove it' on the derived-depth card (ZLS-0): removed; the depth readout now sits in the Roles header line and the level toggles live on the role cards. (2) 'our pages should not have header sections like this' on the Roles title (ZLQ-0): the page header block (title + subtitle) was removed from BOTH the Roles and Context boards, and their content moved up to start at y=96. (3) 'the ui needs to clearly state that this is fallback order, right now it isnt clear what this column does' on the Controller card (ZMF-0): every role card now has a FALLBACK ORDER label with the hint 'tried top to bottom', and the misleading 'orderered fallback' caption under the primary model is gone."
+    },
+    {
+      "id": "E-25-04",
+      "kind": "review",
+      "by": "lead",
+      "value": "Paper comment c-nnk8fr (Erik, on the E2 card ZAE-0): 'the toggle is not positioned in consistency with the other cards'. The E2 'Prune at append' card was the only one with its toggle on the right of the control row; E1 and E4 carry theirs at the left edge. The spill toggle + 'tool-results/' label was moved to the first position in the E2 flex row (move_nodes ZB9-0 before ZAN-0); the five fields flow right of it. Verified by screenshot; thread resolved. Note: Paper drops x styles on flex children, so absolute positioning cannot reflow this row - DOM order is the layout control."
     }
   ],
   "reviews": [],
