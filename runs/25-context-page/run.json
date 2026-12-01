@@ -371,6 +371,16 @@
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles)"
       ],
       "verification": "Screenshot reviewed: Advisor block sits after L3 and before DEPTH, no L4 in any title, same row/eyebrow tokens, nothing clipped."
+    },
+    {
+      "id": "E-25-21",
+      "at": "2026-12-01T22:38:19.577Z",
+      "what": "DEPTH section removed from the Roles variant",
+      "detail": "Erik: 'remove the depth component.' Deleted the whole DEPTH — WRITES TO DSH PROFILE block from 11 Roles: its eyebrow, the 'subagent maxDepth 3 with L3 on, 2 with L3 off → 3' row and the 'advisor — does not count towards depth → advisory' row. The block's closing sentence described fallback behaviour rather than depth, so it was not dropped with it: the rule now reads at the end of the L1 note ('Fallbacks are tried top to bottom and fire only when the primary is resident-blocked, over headroom or below its floor'), keeping the firing condition next to the controls it governs. Footer changed from 'Save writes the roles and subagent: maxDepth…' to 'Save writes the roles to the DSH profile.' since maxDepth is no longer on this page. Board refit 1440x1187.",
+      "artifacts": [
+        "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles)"
+      ],
+      "verification": "Screenshot reviewed: page ends with the Advisor block and the footer, no DEPTH eyebrow or depth rows remain, nothing clipped."
     }
   ],
   "reviews": [],
