@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-11-30T23:26:08.089Z",
+  "updated": "2026-12-01T00:30:13.830Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -646,6 +646,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Paper p-18-0 board YDX-0 now carries four worked callouts under the graph. E3: the append is where pruning pays - with off the next prompt grows by 13,580 tokens (6.8 s of new prefill per step); with reference it grows by 62 tokens (0.03 s) while the earlier transcript stays a cache hit (measured 7,480 ms cold vs 530 ms cached). E4: the body is already in the prompt, so the budget check at pre-step sees 13,580 tokens (over an 8,192-token window) and a replace with a 245-char summary plus identifier index leaves 61 tokens - 1,043 ms paid once with 6,971/7,009 tokens cached, versus 3.7 s for the same summary on a body no model has read, versus the step failing outright."
+    },
+    {
+      "id": "E-24-27",
+      "kind": "analysis",
+      "by": "lead",
+      "value": "Why the 29 Nov oMLX numbers looked like spawn inheritance. omlx usage.sqlite3 (hourly, per model): 2026-11-29 13:00-16:00 Qwen3.8-27B averaged 90,508-143,328 prompt tokens per request with 85-92% cached (13:00: 85 requests, 9,003,530 prompt, 8,304,126 cached). In that window DSH had 15 subagent and 6 main sessions. A subagent session from that day (session 02c4f39f, parent 59d9c70d) has a 129,509-char system prompt that embeds the whole tool-interface TypeScript block; its first request is therefore ~33k tokens before any read, and 2-3 capped reads (13.5k-35k tokens each) push it past 100k, after which every step is a 100k-token request. A child session today has a 2,760-char system prompt and 25,026 chars of tool schemas: 7,423 tokens total, measured."
     }
   ],
   "reviews": [],
@@ -714,6 +720,13 @@
       "severity": "low",
       "status": "open",
       "text": "The 100k prefill in the E5 callout is extrapolated from the measured 51.7k (26.0 s). A direct measurement needs TensorFold running; it was stopped when the diagram was drawn. Replace the approximation with measured numbers when it is back."
+    },
+    {
+      "id": "F-24-16",
+      "severity": "info",
+      "status": "closed",
+      "closedBy": "E-24-27",
+      "text": "Explained the 100k-130k oMLX prefill seen on 29 Nov: not spawn inheritance (falsified, DEC-24-26) but (a) a 129.5k-char child system prompt in that build, ~33k tokens at spawn, (b) child growth past 100k after a few large reads, and (c) oMLX reporting per-request prompt size with ~88% of it cached."
     }
   ],
   "notes": [
