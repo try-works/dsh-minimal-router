@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T13:41:57.316Z",
+  "updated": "2026-12-01T13:43:40.306Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -291,6 +291,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Roles and Context boards added to the canonical Model-router page p-1-0 as new artboards. Deep clones of the run-25 boards (ZKO-0 → ZWG-0, Z7Y-0 → ZSC-0), moved into root_node_p-1-0, positioned below the existing S-row (Roles 09 at 4782,4600; Context 10 at 6302,4600; page now has 17 artboards), renamed to '09 · Roles — levels, depth and fallback' and '10 · Context — plugin levers'. Run-25 page p-10-0 unchanged (paper-sync stays green); no nodes deleted, no canonical-page content overwritten."
+    },
+    {
+      "id": "E-25-10",
+      "kind": "design",
+      "by": "lead",
+      "value": "list_tools added to the default lean tool subset (10 → 11 tools). Chip inserted after code_run, count updated, description rewritten to state the two-mechanism split: list_tools shows the full catalogue (read-only discovery) and code_run invokes it. The p-1-0 Context clone (ZSC-0) was synced. Measured numbers remain honest: 6,814 → 2,970 tokens (−56%) is the 9-tool set; code_run + list_tools deltas unmeasured."
     }
   ],
   "reviews": [],
