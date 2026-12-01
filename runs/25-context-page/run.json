@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T11:57:33.890Z",
+  "updated": "2026-12-01T12:04:16.390Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -224,6 +224,12 @@
       "status": "proposed",
       "decision": "The Roles tab writes the existing DSH profile directly: the level toggles resolve to '- id: subagent' maxDepth (2 or 3) and Save applies it to the profile in use. Level 1 and Level 2 are locked on; only Level 3 (Assistant) has an on/off toggle. Models and ordered fallbacks remain policy entries.",
       "rationale": "Erik 2026-12-01: the config may edit the existing dsh profile, L3 needs a toggle, L2 is on by default and cannot be turned off. Measured background: DSH refuses depth 2 until maxDepth is raised (E-24-33), so the page must write the profile for the setting to have any effect; leaving it read-only would have shown a switch that does nothing."
+    },
+    {
+      "id": "DEC-25-07",
+      "status": "accepted",
+      "decision": "Router pages do not carry a page header block (no title + subtitle band above the content). Content starts at the top of the content area, and the page is identified by the active tab. Columns that hold an ordered list are labelled with what they are and how they are used (for example FALLBACK ORDER - tried top to bottom).",
+      "rationale": "Erik, three Paper comments on p-10-0 (E-25-03). The rule applies to every Router page: Roles and Context were both changed, and future pages must be built without the header band."
     }
   ],
   "analysis": [
@@ -243,6 +249,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Paper p-10-0 board ZKO-0 'R2 · Roles — levels, depth and fallback (final)'. Roles tab with three levels shown as toggles: L1 Controller (always on, locked), L2 Worker (on by default, locked - cannot be turned off), L3 Assistant (optional, editable toggle; turning it off leaves max depth 2). A maximum-depth readout is derived from the toggles (currently 3) and states it writes the profile: '- id: subagent · maxDepth 3', applied on the next spawn. Each role card carries a model select plus an ordered fallback list with numbered rows and add fallback: Controller deepseek-flash remote with fallbacks deepseek-v4-pro then flash-next local; Worker flash-next local with fallback deepseek-flash remote; Assistant flash-next local with no fallback. Resolution strip: residency -> headroom -> speed floor -> fallback; spawns Controller -> Worker -> Assistant -> stop; depth = 1 + Worker + Assistant. Footer: Save writes maxDepth to the DSH profile and the models to policy, and the ledger records which candidate answered."
+    },
+    {
+      "id": "E-25-03",
+      "kind": "review",
+      "by": "erik",
+      "value": "Three Paper comments on p-10-0, all resolved. (1) 'this component is redundant remove it' on the derived-depth card (ZLS-0): removed; the depth readout now sits in the Roles header line and the level toggles live on the role cards. (2) 'our pages should not have header sections like this' on the Roles title (ZLQ-0): the page header block (title + subtitle) was removed from BOTH the Roles and Context boards, and their content moved up to start at y=96. (3) 'the ui needs to clearly state that this is fallback order, right now it isnt clear what this column does' on the Controller card (ZMF-0): every role card now has a FALLBACK ORDER label with the hint 'tried top to bottom', and the misleading 'orderered fallback' caption under the primary model is gone."
     }
   ],
   "reviews": [],
