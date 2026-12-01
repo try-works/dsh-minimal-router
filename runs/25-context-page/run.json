@@ -331,6 +331,16 @@
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0 artboards 11 Roles — canonical variant (10H6-0) and 12 Context — canonical variant (10H7-0)"
       ],
       "verification": "Screenshots of both boards at 1440x900 reviewed: row language matches 1A9-0, no overlap, selects read enabled, no header band."
+    },
+    {
+      "id": "E-25-17",
+      "at": "2026-12-01T22:26:38.606Z",
+      "what": "Both variants reflowed to a single 620px column; the side blocks moved below the two main sections",
+      "detail": "Erik: 'keep both pages single column. move the side rails below the other two options.' Both artboards rebuilt: one column at x278 w620 holding the two main sections first (Context: TOOL SUBSET, PRUNE; Roles: L1, L2), then the former right-column blocks below them (Context: LAZY LOCAL SUMMARY, PROFILE FRAGMENT; Roles: L3, DEPTH). Same 08-Settings tokens throughout: mono-9 #B4B4B4 eyebrows with the section toggle at the right, borderTop #EAEAEA baseline rows (Geist 11/500 #111 label, mono 10.5 #111 value marginLeft auto), Geist 10.5 #A3A3A3 notes, h26 controls, #F5F5F5 chips, footer with mono hint + Reset + black Save pill. Because the content no longer fits 900px in one column, the artboards were set to fit their content rather than clip: Context 1440x1097 (stack 1017), Roles 1440x934 (stack 805.5) with the sidebar chrome parameterised to the board height so the 'all systems healthy' block stays pinned to the bottom edge. Roles note copy tightened: the 'fallbacks tried top to bottom' hint appears once on the controller, where the ordering matters, instead of three times.",
+      "artifacts": [
+        "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0 artboards 10H6-0 (11 Roles) and 10H7-0 (12 Context)"
+      ],
+      "verification": "Screenshots of both boards reviewed: one column, no clipping, section order main-then-side, chrome footer anchored at the bottom of each board."
     }
   ],
   "reviews": [],
