@@ -361,6 +361,16 @@
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H7-0 (12 Context), 10H6-0 (11 Roles)"
       ],
       "verification": "Screenshots reviewed: Edit subset button sits on the given-tools row; each role shows a floor slider with its tps value; no toggle on L1/L2; nothing clipped."
+    },
+    {
+      "id": "E-25-20",
+      "at": "2026-12-01T22:37:36.439Z",
+      "what": "Advisor role added to the Roles variant as a peer outside the level hierarchy",
+      "detail": "Erik: 'on the roles page I also want another role added: Advisor. however this is outside the level hierarchy so dont add L4 in the title.' Added a fourth role block between L3 and DEPTH, titled 'ADVISOR — OUTSIDE THE LEVEL HIERARCHY' (no L4 prefix, so it does not read as the next rung). It carries the same row grammar as the levels: an 'active' switch (off by default in the note), model select (deepseek-v4-pro · remote), fallback 1 (none), '+ add fallback', and a floor slider (30 tps), plus a note stating what makes it different — it watches routing, reads the ledger and suggests changes but owns no task, spawns nothing and is never counted as subagent depth. Mirrors the canonical D8 'Advisory agent / Allow an advisory model to observe and suggest.' block and the router_policy advisoryModel field. DEPTH section gained an 'advisor — does not count towards depth — advisory' row so the depth arithmetic is explicit, and the footer now reads 'Save writes the roles and subagent: maxDepth to the DSH profile.' Roles board refit to 1440x1334.",
+      "artifacts": [
+        "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles)"
+      ],
+      "verification": "Screenshot reviewed: Advisor block sits after L3 and before DEPTH, no L4 in any title, same row/eyebrow tokens, nothing clipped."
     }
   ],
   "reviews": [],
