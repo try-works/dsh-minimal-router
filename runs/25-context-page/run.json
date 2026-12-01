@@ -219,7 +219,7 @@
     },
     {
       "id": "R-25-07",
-      "status": "uncovered",
+      "status": "partial",
       "text": "States and persistence: off, dirty, saving, saved, 409, no telemetry; Save writes with If-Match",
       "acceptance": [
         "off keeps the values and disables the rows; dirty enables Save",
@@ -228,10 +228,11 @@
         "the saved state names the policy rev"
       ],
       "implementation": [
-        "pending — S3"
+        "packages/plugin/host/settings-api.ts — rev guard, If-Match, field-scoped rejects",
+        "UI session pending — S3 cycle 4"
       ],
       "tests": [
-        "pending — S2B"
+        "packages/plugin/host/settings-api.test.ts — 7 passing"
       ],
       "reviews": [
         "pending"
@@ -305,8 +306,8 @@
         },
         {
           "id": "S3-3",
-          "text": "Cycle 3: SettingsContext page as an Effect UI component on the domain shape, UI SDK controls",
-          "status": "in_progress"
+          "text": "Cycle 3 (R-25-07 host): red test -> settings-api.ts (context + roles document, rev + If-Match, field-scoped rejects) + 7 tests green",
+          "status": "done"
         },
         {
           "id": "S3-4",
@@ -317,6 +318,11 @@
           "id": "S3-5",
           "text": "Cycle 5: Save/Reset session (dirty, saving, 409) with If-Match through the policy command",
           "status": "pending"
+        },
+        {
+          "id": "S3-6",
+          "text": "Cycle 4: SettingsContext + SettingsRoles as Effect UI components on the settings document, UI SDK controls",
+          "status": "in_progress"
         }
       ]
     },
@@ -595,6 +601,17 @@
         "paper p-10-0: 13B9-0 (R1b TDD plans)"
       ],
       "verification": "node --experimental-strip-types --test on both new files: 6/6 and 7/7 passing, after observing the red run first; full suite 489/487 pass/0 fail; both tsconfigs typecheck clean; paper-sync check green at 43 nodes."
+    },
+    {
+      "id": "E-25-26",
+      "at": "2026-12-01T23:09:50.872Z",
+      "what": "Cycle 3: the settings document (context + roles) with a rev/If-Match guard, TDD red-to-green",
+      "detail": "Resolution recorded rather than assumed: the Policy aggregate keeps its five routing fields (the sentence, decide(), telemetry and ledger depend on it), and the two page fragments live in one settings document with its own rev — which is what /api/router/settings already served. The spec card 08 wording says 'the context fragment of the policy'; the implementation stores it in the settings document with the same If-Match semantics, and the wording needs Erik's confirmation at review. packages/plugin/host/settings-api.test.ts was written first and failed on the missing module, then settings-api.ts: RouterSettingsSchema (context, roles, rev), SettingsPatchSchema (both optional), PATCH_KEYS allow-list, createSettingsApi with SettingsConflict (carries the current document) and SettingsInvalid (names the field the page must mark, prefixed context.* / roles.*). It reuses the domain validators, so an invalid context or roles write cannot reach the store: 7/7 green.",
+      "artifacts": [
+        "packages/plugin/host/settings-api.ts",
+        "packages/plugin/host/settings-api.test.ts"
+      ],
+      "verification": "Test observed red first (ERR_MODULE_NOT_FOUND) then 7/7 green; tsc both configs clean; full suite 496 tests, 494 pass, 0 fail."
     }
   ],
   "reviews": [],
