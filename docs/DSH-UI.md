@@ -142,3 +142,22 @@ does today and what a review must re-check.
   resolving the Focus command with `{found:false}` passes — so `HtmlCommand.focus`
   ends without calling `focus()`. Fix by giving the chip a ref the renderer
   registers, or by focusing a wrapper that has one.
+
+## Page specs (Run 25)
+
+Each settings page has a canonical spec board beside the page itself; the page
+shows the design, the spec is the contract. Both live on Paper page p-1-0
+("Model router"), below the pages they describe:
+
+| Board | Specifies |
+|---|---|
+| 13 · Roles — spec | the four role blocks (L1/L2/L3 plus the Advisor), the spawn graph, every control's field, fallback order, floor, states, interaction, validation, acceptance |
+| 14 · Context — spec | tool subset, prune-at-append, lazy local summary — every control's field, states incl. no-telemetry, interaction, validation, persistence fragment, acceptance |
+
+A spec board follows the 00 · Spec grammar: mono eyebrow plus version line,
+38/600 title, 14/160% description, then numbered cards (mono number, small
+label, 15/600 heading, label/value rows) in a 1312 px three-column grid with
+1 px #EAEAEA rules between bands, and a full-width binding table where each row
+is control → field → type → behaviour. A control that is not bound to a field in
+that table does not belong on the page.
+

@@ -391,6 +391,17 @@
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles)"
       ],
       "verification": "Screenshot reviewed: Advisor block shows model with 'strong — the best you have', called-by Controller, own fallback and floor, and the subagent framing in the note."
+    },
+    {
+      "id": "E-25-23",
+      "at": "2026-12-01T22:50:07.965Z",
+      "what": "Canonical spec pages created for the Context and Roles pages (p-1-0 artboards 13 and 14)",
+      "detail": "Erik approved both pages and asked for a spec page per page, 'a canonical doc to document the app'. Built two spec boards below the pages on p-1-0 in the existing 00 · Spec grammar (mono eyebrow 10 + version line, Geist 38/600 title ls -0.035em, 14/160% #666 description, 1312px content at 64px margins, numbered cards in a 3 x 400px grid, 1px #EAEAEA band rules, mono footer). 14 · Context — spec (1440x2034): purpose/placement/row grammar, a 14-row control -> field -> type -> behaviour table, states (off/on/dirty/saving/saved/error), no-telemetry behaviour, interactions incl. the 409 conflict path, validation, persistence fragment, Story/Scene acceptance. 13 · Roles — spec (1440x1844): the four role blocks and the spawn graph, who may be switched, an 8-row binding table, fallback order and floor semantics, states, interactions, validation, the roles profile fragment, acceptance. Both boards declare the page/field contract rather than restating the screenshot, and docs/DSH-UI.md gained a 'Page specs (Run 25)' section linking them and stating the grammar rule that a control with no row in the binding table does not belong on the page. Paper lesson recorded: an angle-bracket placeholder inside body text (`dsh.agents.<role>.model`) is parsed as an HTML tag by write_html, which split the cell into two text nodes and wrapped the path — escape as &lt;role&gt; (or write the cell as plain text) when a field path needs a placeholder.",
+      "artifacts": [
+        "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 12L4-0 (14 Context spec), 12L3-0 (13 Roles spec)",
+        "docs/DSH-UI.md#L146"
+      ],
+      "verification": "Both spec boards screenshot-reviewed at 0.62 scale: sections numbered, tables aligned, no clipped cells; the field columns were widened and the enum cells repaired after the first render exposed wrapping."
     }
   ],
   "reviews": [],
