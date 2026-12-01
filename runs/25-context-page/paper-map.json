@@ -3,7 +3,8 @@
   "page": "p-10-0",
   "boards": {
     "rt1": "TQA-0",
-    "requirements": "13AC-0"
+    "requirements": "13AC-0",
+    "tdd": "13B9-0"
   },
   "nodes": [
     {
@@ -189,6 +190,41 @@
       "node": "13B3-0",
       "kind": "reqAcceptance",
       "id": "R-25-07"
+    },
+    {
+      "node": "13BI-0",
+      "kind": "lines",
+      "from": "requirements.0.tdd"
+    },
+    {
+      "node": "13BL-0",
+      "kind": "lines",
+      "from": "requirements.1.tdd"
+    },
+    {
+      "node": "13BO-0",
+      "kind": "lines",
+      "from": "requirements.2.tdd"
+    },
+    {
+      "node": "13BR-0",
+      "kind": "lines",
+      "from": "requirements.3.tdd"
+    },
+    {
+      "node": "13BU-0",
+      "kind": "lines",
+      "from": "requirements.4.tdd"
+    },
+    {
+      "node": "13BX-0",
+      "kind": "lines",
+      "from": "requirements.5.tdd"
+    },
+    {
+      "node": "13C0-0",
+      "kind": "lines",
+      "from": "requirements.6.tdd"
     }
   ],
   "waivedStages": {

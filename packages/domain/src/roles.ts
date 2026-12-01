@@ -1,0 +1,93 @@
+import { Schema } from "effect"
+import { validFloor } from "./policy.ts"
+
+/**
+ * The Roles page value object (spec board 13 · Roles — spec).
+ *
+ * L1 and L2 are always on and carry no switch; L3 and the Advisor may be
+ * switched. The Advisor is a subagent the Controller spawns on demand: it has
+ * no level index and answers only to the Controller.
+ */
+
+export const levels = ["l1", "l2", "l3"] as const
+export const roleIds = ["l1", "l2", "l3", "advisor"] as const
+export type Level = (typeof levels)[number]
+export type RoleId = (typeof roleIds)[number]
+
+export const RoleSettingsSchema = Schema.Struct({
+  model: Schema.String,
+  fallbacks: Schema.Array(Schema.String),
+  enabled: Schema.Boolean,
+  floorTps: Schema.Number
+})
+
+export const AdvisorSchema = Schema.Struct({
+  model: Schema.String,
+  fallbacks: Schema.Array(Schema.String),
+  enabled: Schema.Boolean,
+  floorTps: Schema.Number,
+  parent: Schema.Literal("l1")
+})
+
+export const RoleChainSchema = Schema.Struct({
+  l1: RoleSettingsSchema,
+  l2: RoleSettingsSchema,
+  l3: RoleSettingsSchema,
+  advisor: AdvisorSchema
+})
+
+export type RoleSettings = typeof RoleSettingsSchema.Type
+export type Advisor = typeof AdvisorSchema.Type
+export type RoleChain = typeof RoleChainSchema.Type
+
+export const defaultRoleChain: RoleChain = {
+  l1: { model: "deepseek-flash", fallbacks: ["deepseek-v4-pro", "flash-next"], enabled: true, floorTps: 35 },
+  l2: { model: "flash-next", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 45 },
+  l3: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 40 },
+  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: false, floorTps: 30, parent: "l1" }
+}
+
+/** L1 and L2 run every request: no switch, no off state. */
+export const alwaysOn = (role: RoleId): boolean => role === "l1" || role === "l2"
+
+export const hasSwitch = (role: RoleId): boolean => !alwaysOn(role)
+
+/** A field-scoped problem; the page renders it under the control it names. */
+export type RoleIssue = { readonly field: string; readonly message: string }
+
+const chainOf = (role: RoleId, chain: RoleChain): RoleSettings | Advisor =>
+  role === "advisor" ? chain.advisor : chain[role]
+
+/**
+ * Validation from spec card 08. catalogue is the known model ids when the host
+ * has them; without it membership is skipped rather than assumed.
+ */
+export const validateRoles = (chain: RoleChain, catalogue?: readonly string[]): RoleIssue[] => {
+  const issues: RoleIssue[] = []
+  for (const role of roleIds) {
+    const settings = chainOf(role, chain)
+    const seen = new Set<string>([settings.model])
+    settings.fallbacks.forEach((model, index) => {
+      if (seen.has(model)) {
+        issues.push({ field: role + ".fallbacks." + index, message: "already in this chain" })
+        return
+      }
+      seen.add(model)
+    })
+    if (!validFloor(settings.floorTps)) {
+      issues.push({ field: role + ".floorTps", message: "floor must be 0-100 tps" })
+    }
+    if (alwaysOn(role) && settings.enabled !== true) {
+      issues.push({ field: role + ".enabled", message: "L1 and L2 are always on" })
+    }
+    if (catalogue !== undefined) {
+      for (const model of [settings.model, ...settings.fallbacks]) {
+        if (!catalogue.includes(model)) {
+          issues.push({ field: role + ".model", message: "not in the catalogue" })
+          break
+        }
+      }
+    }
+  }
+  return issues
+}
