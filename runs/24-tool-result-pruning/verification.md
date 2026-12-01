@@ -446,3 +446,36 @@ relabelled to the mlx-serve rate (F-24-14).
 A fork experiment against a ~199k-token parent did not terminate: 293 requests, 548 messages,
 still running after 12 minutes, killed by hand (F-24-15). The minimal fork test (12.5k parent)
 finished normally, so this is specific to a very large fork brief and is uninvestigated.
+
+---
+
+## 12. Do the strategies actually do anything in DSH? — session-level cost (v13)
+
+Same coding task, same model (mlx-serve through the proxy), same brief; the only variable is
+`router.prune.mode`. Every model request is recorded by the proxy with the model's own
+`prompt_tokens` and `cached_tokens`. Each arm ran **three times**; the produced code was judged
+by the runner re-running the 8 unit tests.
+
+| Mode | Runs | Avg total prompt tokens | Avg **uncached** tokens | Avg peak prompt | Tests passed |
+|---|---|---|---|---|---|
+| off | 3 | **424,577** | 33,132 | 27,343 | 3/3 (8/8) |
+| reference | 3 | **236,365 (−44%)** | **19,819 (−40%)** | 13,878 (−49%) | 3/3 (8/8) |
+| headTail | 3 | 254,262 (−40%) | 21,074 (−36%) | 15,456 (−43%) | 3/3 (8/8) |
+
+Per-run detail is in `evidence/dsh-session-cost-v13.json`. Uncached tokens are the part that
+costs prefill; cached tokens are prefix reuse. The uncached figure for `off` is almost constant
+(33,000 / 33,046 / 33,350) across runs, which is what makes the comparison usable.
+
+**Wall time is not a result:** 24–123 s across all arms, driven by how many tokens the model
+chose to generate. The token counts are the stable signal.
+
+### What each strategy actually does
+
+| Strategy | Verdict in DSH | Evidence |
+|---|---|---|
+| Append-time tool-result pruning (`reference`) | **Yes** — 44% fewer total prompt tokens, 40% fewer uncached, peak child context halved, correctness unchanged | v13 table above |
+| `headTail` pruning | **Yes, slightly less** — 40% / 36%, peak −43%, keeps more raw text | v13 |
+| DSH's own compaction (parent) | **Yes** — 198,917 → 28,661 observed live; keeps long sessions inside the window | §11.3 |
+| Spawn-time inheritance bound | **Nothing to do** — child starts at 7,423 tokens at any parent size | §11.1 |
+| Summarise on a local model | **Unavailable by design** on this path; the warm variant is a proposal only | §10.6 |
+| Tool-catalogue trimming at spawn | **Untested, highest remaining lever** — 87% of the child's first prompt | §11.2 |

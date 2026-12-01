@@ -1,0 +1,187 @@
+{
+  "experiment": "dsh session cost per prune mode (v13)",
+  "at": "2026-12-01T00:47:08.404Z",
+  "note": "promptTokens and cachedTokens come from the model's own SSE usage, captured by the proxy on :11235",
+  "runs": [
+    {
+      "mode": "off",
+      "rep": 1,
+      "attempts": 1,
+      "exit": 0,
+      "wallMs": 28749,
+      "requests": 18,
+      "promptTokens": 323141,
+      "cachedTokens": 290141,
+      "uncachedTokens": 33000,
+      "peakPrompt": 26634,
+      "tests": {
+        "exit": 0,
+        "pass": 8,
+        "fail": 0
+      },
+      "auditRows": 18,
+      "prunedRows": 0,
+      "prunedChars": 0
+    },
+    {
+      "mode": "off",
+      "rep": 2,
+      "attempts": 1,
+      "exit": 0,
+      "wallMs": 33951,
+      "requests": 22,
+      "promptTokens": 394364,
+      "cachedTokens": 361318,
+      "uncachedTokens": 33046,
+      "peakPrompt": 27316,
+      "tests": {
+        "exit": 0,
+        "pass": 8,
+        "fail": 0
+      },
+      "auditRows": 21,
+      "prunedRows": 0,
+      "prunedChars": 0
+    },
+    {
+      "mode": "off",
+      "rep": 3,
+      "attempts": 1,
+      "exit": 0,
+      "wallMs": 50537,
+      "requests": 26,
+      "promptTokens": 556225,
+      "cachedTokens": 522875,
+      "uncachedTokens": 33350,
+      "peakPrompt": 28078,
+      "tests": {
+        "exit": 0,
+        "pass": 8,
+        "fail": 0
+      },
+      "auditRows": 24,
+      "prunedRows": 0,
+      "prunedChars": 0
+    },
+    {
+      "mode": "reference",
+      "rep": 1,
+      "attempts": 1,
+      "exit": 0,
+      "wallMs": 24035,
+      "requests": 18,
+      "promptTokens": 180219,
+      "cachedTokens": 160753,
+      "uncachedTokens": 19466,
+      "peakPrompt": 13227,
+      "tests": {
+        "exit": 0,
+        "pass": 8,
+        "fail": 0
+      },
+      "auditRows": 15,
+      "prunedRows": 0,
+      "prunedChars": 0
+    },
+    {
+      "mode": "reference",
+      "rep": 2,
+      "attempts": 1,
+      "exit": 0,
+      "wallMs": 109305,
+      "requests": 25,
+      "promptTokens": 253096,
+      "cachedTokens": 232364,
+      "uncachedTokens": 20732,
+      "peakPrompt": 13907,
+      "tests": {
+        "exit": 0,
+        "pass": 8,
+        "fail": 0
+      },
+      "auditRows": 23,
+      "prunedRows": 1,
+      "prunedChars": 55042
+    },
+    {
+      "mode": "reference",
+      "rep": 3,
+      "attempts": 1,
+      "exit": 0,
+      "wallMs": 38192,
+      "requests": 26,
+      "promptTokens": 275779,
+      "cachedTokens": 256521,
+      "uncachedTokens": 19258,
+      "peakPrompt": 14499,
+      "tests": {
+        "exit": 0,
+        "pass": 8,
+        "fail": 0
+      },
+      "auditRows": 24,
+      "prunedRows": 1,
+      "prunedChars": 55042
+    },
+    {
+      "mode": "headTail",
+      "rep": 1,
+      "attempts": 1,
+      "exit": 0,
+      "wallMs": 23780,
+      "requests": 18,
+      "promptTokens": 194938,
+      "cachedTokens": 173702,
+      "uncachedTokens": 21236,
+      "peakPrompt": 14945,
+      "tests": {
+        "exit": 0,
+        "pass": 8,
+        "fail": 0
+      },
+      "auditRows": 15,
+      "prunedRows": 1,
+      "prunedChars": 41325
+    },
+    {
+      "mode": "headTail",
+      "rep": 2,
+      "attempts": 1,
+      "exit": 0,
+      "wallMs": 33271,
+      "requests": 21,
+      "promptTokens": 239657,
+      "cachedTokens": 218248,
+      "uncachedTokens": 21409,
+      "peakPrompt": 15469,
+      "tests": {
+        "exit": 0,
+        "pass": 8,
+        "fail": 0
+      },
+      "auditRows": 19,
+      "prunedRows": 1,
+      "prunedChars": 41325
+    },
+    {
+      "mode": "headTail",
+      "rep": 3,
+      "attempts": 1,
+      "exit": 0,
+      "wallMs": 123259,
+      "requests": 29,
+      "promptTokens": 328190,
+      "cachedTokens": 307613,
+      "uncachedTokens": 20577,
+      "peakPrompt": 15955,
+      "tests": {
+        "exit": 0,
+        "pass": 8,
+        "fail": 0
+      },
+      "auditRows": 26,
+      "prunedRows": 0,
+      "prunedChars": 0
+    }
+  ]
+}
