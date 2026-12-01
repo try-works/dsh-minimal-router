@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T13:43:40.306Z",
+  "updated": "2026-12-01T13:57:19.372Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -297,6 +297,12 @@
       "kind": "design",
       "by": "lead",
       "value": "list_tools added to the default lean tool subset (10 → 11 tools). Chip inserted after code_run, count updated, description rewritten to state the two-mechanism split: list_tools shows the full catalogue (read-only discovery) and code_run invokes it. The p-1-0 Context clone (ZSC-0) was synced. Measured numbers remain honest: 6,814 → 2,970 tokens (−56%) is the 9-tool set; code_run + list_tools deltas unmeasured."
+    },
+    {
+      "id": "E-25-11",
+      "kind": "design",
+      "by": "lead",
+      "value": "Canonical-variant artboards added to p-1-0. Duplicated the canonical Context artboard (U6M-0, Run 25 page) as the variant shell and content, moved both clones to p-1-0 root, and rebuilt content in the canonical design system (sidebar #FAFAF9, Geist Mono brand, active-tab underline, mono section labels, hairline rules, white radius-8 panels, Save/Reset footer, right-rail panel), no canonical nodes touched. '11 · Roles — canonical variant' (1037-0, 4782,5700): section label ROLES — LEVELS, DEPTH AND FALLBACK; rows Controller (L1, locked) / Worker (L2, locked) / Assistant (L3, toggle); right rail SPAWN ORDER (Controller → Worker → Assistant → stop); active tab Roles. '12 · Context — canonical variant' (1001-0, 6302,5700): section label CONTEXT LEVERS FOR SPAWNED SUBAGENTS; rows Tool subset (11 / 26) / Prune tool results at append (ON) / Lazy local summary (ON); right rail MEASURED (E1 6,814→2,970 tokens; E2 −44% prompt 8/8; E4 0.6 s warm 12/12); active tab Context. Footer hint carries the honest 9-tool-set note."
     }
   ],
   "reviews": [],
