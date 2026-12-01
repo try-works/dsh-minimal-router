@@ -36,7 +36,7 @@
       "RT6": "U1D-0",
       "RT8": "U3A-0"
     },
-    "t1Column": "ready",
+    "t1Column": "in_progress",
     "t1Card": "U49-0",
     "contextBoard": "Z7Y-0",
     "contextBoardName": "D9 · Context — plugin levers (v4, nested spawn)",
