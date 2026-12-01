@@ -1,0 +1,90 @@
+{
+  "experiment": "levers v14",
+  "at": "2026-12-01T01:01:14.789Z",
+  "toolCatalogue": {
+    "total": {
+      "count": 26,
+      "chars": 24220
+    },
+    "lean": {
+      "count": 8,
+      "chars": 7400,
+      "names": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory"
+      ]
+    },
+    "measured": {
+      "all": {
+        "label": "all 26 tools",
+        "toolCount": 26,
+        "toolChars": 24220,
+        "systemChars": 2760,
+        "ok": true,
+        "ms": 108,
+        "promptTokens": 6814,
+        "completionTokens": 4,
+        "cached": 6783,
+        "text": "",
+        "reasoning": ""
+      },
+      "lean": {
+        "label": "lean 8 tools",
+        "toolCount": 8,
+        "toolChars": 7400,
+        "systemChars": 2760,
+        "ok": true,
+        "ms": 106,
+        "promptTokens": 2638,
+        "completionTokens": 4,
+        "cached": 2607,
+        "text": "I'll start by",
+        "reasoning": ""
+      }
+    }
+  },
+  "summarise": {
+    "bodyChars": 76119,
+    "identifiers": 12,
+    "localCold": {
+      "ok": true,
+      "ms": 1311,
+      "promptTokens": 20091,
+      "completionTokens": 150,
+      "cached": 20060,
+      "text": "The build failed at step 7 due to missing ID_06_1035, referencing ID_01_1000 and ID_02_1007.\nRelated identifiers include ID_03_1014, ID_04_1021, ID_05_1028, ID_07_1042, ID_08_1049, ID_09_1056, ID_10_1063, ID_11_1070, and ID_12_1077.\nThe log contains extensive ordinary content surrounding these error and reference lines.",
+      "reasoning": "",
+      "score": {
+        "kept": 12,
+        "of": 12,
+        "chars": 321
+      }
+    },
+    "localWarm": {
+      "ok": true,
+      "ms": 600,
+      "promptTokens": 20265,
+      "completionTokens": 134,
+      "cached": 20242,
+      "text": "Build failed at step 7 due to missing ID_06_1035, referencing ID_01_1000 and ID_02_1007, with related IDs ID_03_1014, ID_04_1021, ID_05_1028, ID_07_1042, ID_08_1049, ID_09_1056, ID_10_1063, ID_11_1070, and ID_12_1077.",
+      "reasoning": "",
+      "score": {
+        "kept": 12,
+        "of": 12,
+        "chars": 217
+      }
+    },
+    "remote": {
+      "ok": false,
+      "skipped": true,
+      "error": "DEEPSEEK_API_KEY is not set in this environment",
+      "score": null
+    }
+  }
+}

@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-12-01T00:32:51.851Z",
+  "updated": "2026-12-01T01:01:56.828Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -476,6 +476,11 @@
       "id": "DEC-24-27",
       "decision": "Spawn with subagent by default; subagent_fork only when the child genuinely needs the parent's turns, and only with the spawn bound checked. Fork is NOT the explanation for the 100k prefill seen on 29 Nov: that session was origin=subagent, seeded=false, and its 129,509-char system prompt was the cost.",
       "rationale": "Measured 2026-12-01: plain subagent child first request 7,416 tokens vs subagent_fork 7,417 at the same ~12.4k parent (E-24-25), and 7,423 at a 198,917-token parent (E-24-24). The 29 Nov child with the huge prompt was a plain subagent (seeded=false). The policy still prefers subagent because fork's documented inheritance does not match this build's behaviour, and a tool whose contract differs from its behaviour must not be the default spawn path."
+    },
+    {
+      "id": "DEC-24-29",
+      "decision": "The largest remaining fixed cost at spawn is the tool catalogue, and it is measurable: 26 tools = 6,814 tokens, an 8-tool subset = 2,638 tokens for the same child brief. A per-role tool subset is therefore worth ~4.2k tokens (about 1 s of prefill) per spawned child, paid once per child.",
+      "rationale": "E-24-30(A), measured against the live local endpoint with the exact tool schemas from a real session (24,220 chars vs 7,400 chars). This is the lever to pursue next; history compaction at spawn remains moot (DEC-24-26)."
     }
   ],
   "analysis": [
@@ -663,6 +668,12 @@
       "kind": "implementation",
       "by": "lead",
       "value": "scripts/spawn-first-request.mjs + scripts/spawn-first-request.test.mjs (6 tests): finds the child's first request in a proxy log and fails when promptTokens exceeds 12,000. Live check on the last proxy log: child first request 7,416 tokens, ok=true. WORKFLOW.md and AGENTS.md now name subagent as the default spawn and require the check when fork is used."
+    },
+    {
+      "id": "E-24-30",
+      "kind": "experiment",
+      "by": "lead",
+      "value": "levers-v14.json. (A) Tool catalogue, same system prompt and brief, only the tools differ: all 26 tools (24,220 chars) = 6,814 prompt tokens; lean 8 tools (read/write/edit/bash/grep/glob/todo_write/working_directory, 7,400 chars) = 2,638 prompt tokens, a 61% cut of a child's first request. Cold-call latency in the first run 1,640 ms vs 763 ms. (B) Summarise, one 54k-char tool result with 12 identifiers: local cold 1,311 ms / 20,091 tokens / 12 of 12 identifiers kept; local WARM (same prefix plus one turn) 600 ms / 20,265 tokens / 20,242 cached / 12 of 12 kept; remote SKIPPED because DEEPSEEK_API_KEY is not set in the CLI environment. Note the cold figure varied 1.3-5.8 s between runs depending on server warmth."
     }
   ],
   "reviews": [],
@@ -738,6 +749,12 @@
       "status": "closed",
       "closedBy": "E-24-27",
       "text": "Explained the 100k-130k oMLX prefill seen on 29 Nov: not spawn inheritance (falsified, DEC-24-26) but (a) a 129.5k-char child system prompt in that build, ~33k tokens at spawn, (b) child growth past 100k after a few large reads, and (c) oMLX reporting per-request prompt size with ~88% of it cached."
+    },
+    {
+      "id": "F-24-17",
+      "severity": "medium",
+      "status": "blocked",
+      "text": "The summarise comparison local-vs-remote is half done: local measured (1,311 ms cold / 600 ms warm, 12/12 identifiers), remote SKIPPED because DEEPSEEK_API_KEY is not present in the CLI environment. Export the key and the remote arm runs in about a minute."
     }
   ],
   "notes": [
