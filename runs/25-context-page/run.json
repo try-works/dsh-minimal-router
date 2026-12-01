@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T14:40:05.871Z",
+  "updated": "2026-12-01T14:53:57.335Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -302,7 +302,7 @@
       "id": "E-25-11",
       "kind": "design",
       "by": "lead",
-      "value": "Canonical-design-system variants of the 09/10 pages. Duplicated the rich p-1-0 boards (ZSC-0 Context, ZWG-0 Roles) rather than re-skinning empty variants: both variants preserve every lever's functionality (chips, selects, fields, toggles, Save/Reset footer and ordered fallback lists) and re-skin only the shell to the canonical design system from p-2-0: sidebar #FAFAF9 with hairline right border, Geist Mono brand (bordered square mark), #F0F0EE New Session pill, active Router row #EFEFEC + 13px 1px icons, top nav 12px with active underline + #EAEAEA hairline, healthy/Refresh pill; active tab Roles/Context per board. 11 · Roles — canonical variant (10AJ-0, 4782,5700); 12 · Context — canonical variant (106D-0, 6302,5700). Canonical pages and 09/10 boards untouched."
+      "value": "Canonical-design-system variants (settings-row layout, D8 style). 11 · Roles — canonical variant (10H6-0, 4782,5700) and 12 · Context — canonical variant (10H7-0, 6302,5700) rebuild the 09/10 pages as distinct canonical pages: hairline-separated label/hint/control rows inside hairline-divided panels, a measured/resolution-order rail on the right, toggle controls (dark), numbered fallback rows, dark Save changes button and plain Reset, active-tab underline, no page header band (DEC-25-07). Distinct from the 09/10 card layout: same functionality (model selects, ordered fallback lists, L1/L2/L3 toggles, E1/E2/E4 levers, fields and selects), different surface. Shell chrome shared with the canonical p-2-0 language (#FAFAF9 sidebar, Geist Mono brand, #F0F0EE New Session pill, #EFEFEC active nav rows, #EAEAEA hairlines). Canonical pages and 09/10 boards untouched; two earlier duplicate attempts deleted."
     }
   ],
   "reviews": [],
