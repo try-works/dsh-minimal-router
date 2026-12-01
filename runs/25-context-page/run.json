@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T11:50:01.958Z",
+  "updated": "2026-12-01T11:54:40.707Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -39,7 +39,9 @@
     "t1Column": "ready",
     "t1Card": "U49-0",
     "contextBoard": "Z7Y-0",
-    "contextBoardName": "D9 · Context — plugin levers (v4, nested spawn)"
+    "contextBoardName": "D9 · Context — plugin levers (v4, nested spawn)",
+    "rolesBoard": "ZEE-0",
+    "rolesBoardName": "R2 · Roles — depth and model fallback"
   },
   "acceptance": [
     "The policy gains contextBudget with thresholdChars 20000, headChars 10000, tailChars 4000 and scope subagents; patches validate with field errors.",
@@ -210,6 +212,12 @@
       "status": "proposed",
       "decision": "The Context tab keeps the spawn tool subset as the place where nesting is enabled: subagent is in the set, subagent_fork is not, and the card states the maxDepth requirement. No separate nesting control on the page - the profile carries maxDepth.",
       "rationale": "DEC-24-32: nesting is a profile setting (maxDepth), not a policy field; the subset is what the plugin actually controls at spawn."
+    },
+    {
+      "id": "DEC-25-05",
+      "status": "proposed",
+      "decision": "Add a Roles tab: maximum depth (1-3) plus, per level, a model and an ordered fallback list. Levels are Controller (L1, main agent), Worker (L2, first-level subagent, reports to the Controller) and Assistant (L3, spawned by a Worker, reports to that Worker). Depth maps to DSH's profile-level maxDepth; the per-level model and fallback list are policy entries.",
+      "rationale": "Erik 2026-12-01. Measured in E-24-33: the build refuses depth 2 until maxDepth is raised, so depth is a real, user-facing switch; and E-24-30 shows the model at each level is worth choosing deliberately (87% of a child's first prompt is the tool catalogue, and local vs remote changes residency rules). Keep depth in the profile because DSH owns it; keep models/fallbacks in the policy because the router owns them and the ledger records which candidate answered."
     }
   ],
   "analysis": [
@@ -223,6 +231,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Paper p-10-0 board Z7Y-0 'D9 · Context — plugin levers (v4, nested spawn)'. Three plugin-owned levers only. E1 spawn tool subset now lists 9 tools including subagent (highlighted) so a child can spawn its own child, states that subagent_fork is excluded, and records 'maxDepth 3 required - default 1 blocks children'; measured first request 6,814 -> 2,970 tokens (-56%), nesting alone +332 over the 8-tool set. E2 prune at append (mode reference, auto trigger, trim 20,000, keep 10,000/4,000, spill on). E4 lazy local summary (own model, reserve 4,096, at most one per result, identifiers by index). Resolved-budget strip and Save/Reset footer unchanged."
+    },
+    {
+      "id": "E-25-02",
+      "kind": "design",
+      "by": "lead",
+      "value": "Paper p-10-0 board ZEE-0 'R2 · Roles — depth and model fallback'. New Roles tab: a maximum-depth control (1/2/3, currently 3) with the three levels spelled out - L1 Controller (main agent, always present), L2 Worker (first-level subagent), L3 Assistant (spawned by a Worker) - and a note that DSH defaults to depth 1 and refused depth 2 until configured. Three role cards, each with a model select plus an ordered fallback list (Controller: deepseek-flash remote, fallbacks deepseek-v4-pro then flash-next local; Worker: flash-next local, fallback deepseek-flash remote; Assistant: flash-next local, no fallback, 'available while max depth >= 3' and 'reports to that Worker, never directly to the Controller'). A resolution strip states the order residency -> headroom -> speed floor -> fallback, and that Controller -> Worker -> Assistant -> stop. Footer: depth is a profile setting, models and fallbacks are policy entries recorded in the ledger."
     }
   ],
   "reviews": [],
