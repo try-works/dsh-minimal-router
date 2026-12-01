@@ -390,3 +390,59 @@ Live proof after the repair (`mode: nonsense`, real subagent boot):
 - **summarise on a local model**: still unreachable by design on this path (`summarise-unavailable`).
   The warm/lazy variant measured at 1,043 ms vs 3,736 ms remains a proposal (DEC-24-23/24).
 - **The desktop app**: deliberately untouched; its profile still names TensorFold on 8090.
+
+---
+
+## 11. Spawn-time bound and spawn prefill — measured (2026-12-01)
+
+Erik asked for R-24-02 and R-24-04 to be tested rather than assumed. The instrument is a
+proxy on **:11235** in front of mlx-serve **:11234** that forwards every request and records
+its `prompt_tokens` from the model's own SSE usage (`/tmp/llm-proxy.mjs`, log
+`/tmp/llm-proxy.jsonl`). The router-verify profile was pointed at the proxy for the duration.
+
+### 11.1 What a spawned child actually inherits
+
+| Parent prompt | Mechanism | Child's first request | Messages | First-request latency |
+|---|---|---|---|---|
+| 7,296 tokens | `subagent` | **7,423 tokens** | 3 | 2,381 ms |
+| 198,917 tokens | `subagent` | **7,423 tokens** | 3 | 2,425 ms |
+| 12,377 tokens | `subagent` | **7,416 tokens** | 3 | 2,501 ms |
+| 12,552 tokens | `subagent_fork` | **7,417 tokens** | 3 | 4,133 ms |
+
+Evidence: `evidence/spawn-bound-v11.json`, `evidence/spawn-fork-v12.json`.
+
+**The child's first request does not depend on the parent's size, and `subagent_fork` does not
+behave differently.** What the child starts with is its own system prompt (2,760 chars), the
+**tool catalogue (25,026 chars)** and the brief — 3 messages, no parent transcript.
+
+The run's original premise — "a child inherits ~100k tokens at spawn" — was an assumption in the
+brief. It is **falsified**: there is no inherited history to bound, so R-24-02 is **not
+applicable** as written, and R-24-04 has **no drop available** at spawn.
+
+### 11.2 What the spawn actually costs
+
+- First request: 7.4k tokens, ~2.4 s on mlx-serve (≈ 3,000 tok/s for that size).
+- **87% of it is tool schemas**: 25,026 of 28,715 characters. The system prompt + brief are ~13%.
+- If spawn prefill is the goal, the lever is a **per-role tool subset**, not history (F-24-13).
+
+### 11.3 Parent compaction observed live
+
+The big-parent run grew the parent to 198,917 tokens and DSH's own compaction fired:
+**198,917 → 28,661**, then continued at 59,163. That is E5 working — and it changed nothing for
+the child, whose first request stayed 7,423 tokens.
+
+### 11.4 Prefill rate is endpoint-specific
+
+| Endpoint | Cold prefill |
+|---|---|
+| TensorFold (earlier) | ~2,000 tok/s |
+| mlx-serve (measured now) | **4,153 tok/s** — 10,847 tokens in 2,612 ms |
+
+The "seconds saved" figures in the Paper callouts were computed at 2,000 tok/s and have been
+relabelled to the mlx-serve rate (F-24-14).
+
+### 11.5 A runaway worth recording
+
+A fork experiment against a ~199k-token parent did not terminate: 293 requests, 548 messages,
+still running after 12 minutes, killed by hand (F-24-15). The minimal fork test (12.5k parent)
+finished normally, so this is specific to a very large fork brief and is uninvestigated.

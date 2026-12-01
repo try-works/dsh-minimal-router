@@ -1,0 +1,284 @@
+{
+  "experiment": "fork inheritance minimal (v12)",
+  "at": "2026-12-01T00:16:11.859Z",
+  "note": "promptTokens captured by the proxy from the model's own SSE usage",
+  "runs": [
+    {
+      "name": "fork-small",
+      "exit": 0,
+      "wallMs": 23715,
+      "answer": "FORKED",
+      "requests": [
+        {
+          "i": 0,
+          "promptTokens": 207,
+          "messageCount": 2,
+          "firstMessageChars": 481,
+          "roles": "developer,user",
+          "firstByteMs": 3,
+          "totalMs": 511
+        },
+        {
+          "i": 1,
+          "promptTokens": 7226,
+          "messageCount": 3,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user",
+          "firstByteMs": 20,
+          "totalMs": 2527
+        },
+        {
+          "i": 2,
+          "promptTokens": 12320,
+          "messageCount": 5,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool",
+          "firstByteMs": 10,
+          "totalMs": 1807
+        },
+        {
+          "i": 3,
+          "promptTokens": 12418,
+          "messageCount": 7,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool",
+          "firstByteMs": 20,
+          "totalMs": 680
+        },
+        {
+          "i": 4,
+          "promptTokens": 12501,
+          "messageCount": 9,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 10,
+          "totalMs": 2022
+        },
+        {
+          "i": 5,
+          "promptTokens": 12552,
+          "messageCount": 11,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 10,
+          "totalMs": 541
+        },
+        {
+          "i": 6,
+          "promptTokens": 7417,
+          "messageCount": 3,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user",
+          "firstByteMs": 9,
+          "totalMs": 4133
+        },
+        {
+          "i": 7,
+          "promptTokens": 7568,
+          "messageCount": 5,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool",
+          "firstByteMs": 9,
+          "totalMs": 490
+        },
+        {
+          "i": 8,
+          "promptTokens": 7687,
+          "messageCount": 7,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool",
+          "firstByteMs": 7,
+          "totalMs": 1187
+        },
+        {
+          "i": 9,
+          "promptTokens": 7867,
+          "messageCount": 9,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 8,
+          "totalMs": 953
+        },
+        {
+          "i": 10,
+          "promptTokens": 8048,
+          "messageCount": 11,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 9,
+          "totalMs": 688
+        },
+        {
+          "i": 11,
+          "promptTokens": 8708,
+          "messageCount": 13,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 9,
+          "totalMs": 833
+        },
+        {
+          "i": 12,
+          "promptTokens": 8827,
+          "messageCount": 15,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 8,
+          "totalMs": 547
+        },
+        {
+          "i": 13,
+          "promptTokens": 9491,
+          "messageCount": 17,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 9,
+          "totalMs": 1935
+        },
+        {
+          "i": 14,
+          "promptTokens": 10117,
+          "messageCount": 19,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 10,
+          "totalMs": 1133
+        },
+        {
+          "i": 15,
+          "promptTokens": 10290,
+          "messageCount": 21,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 10,
+          "totalMs": 223
+        },
+        {
+          "i": 16,
+          "promptTokens": 12608,
+          "messageCount": 13,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 10,
+          "totalMs": 483
+        },
+        {
+          "i": 17,
+          "promptTokens": 10326,
+          "messageCount": 23,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 9,
+          "totalMs": 5308
+        },
+        {
+          "i": 18,
+          "promptTokens": 10851,
+          "messageCount": 25,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool",
+          "firstByteMs": 13,
+          "totalMs": 431
+        },
+        {
+          "i": 19,
+          "promptTokens": 13143,
+          "messageCount": 16,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,user",
+          "firstByteMs": 12,
+          "totalMs": 1021
+        },
+        {
+          "i": 20,
+          "promptTokens": 13253,
+          "messageCount": 18,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,assistant,tool,user,assistant,user",
+          "firstByteMs": 10,
+          "totalMs": 164
+        }
+      ]
+    },
+    {
+      "name": "plain-small",
+      "exit": 0,
+      "wallMs": 7893,
+      "answer": "The subagent's answer was confirmed: **PLAIN**. Task complete — no further action needed.",
+      "requests": [
+        {
+          "i": 0,
+          "promptTokens": 206,
+          "messageCount": 2,
+          "firstMessageChars": 481,
+          "roles": "developer,user",
+          "firstByteMs": 2,
+          "totalMs": 494
+        },
+        {
+          "i": 1,
+          "promptTokens": 7225,
+          "messageCount": 3,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user",
+          "firstByteMs": 18,
+          "totalMs": 2457
+        },
+        {
+          "i": 2,
+          "promptTokens": 12303,
+          "messageCount": 5,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool",
+          "firstByteMs": 8,
+          "totalMs": 1623
+        },
+        {
+          "i": 3,
+          "promptTokens": 12377,
+          "messageCount": 7,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool",
+          "firstByteMs": 14,
+          "totalMs": 479
+        },
+        {
+          "i": 4,
+          "promptTokens": 7416,
+          "messageCount": 3,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user",
+          "firstByteMs": 8,
+          "totalMs": 2501
+        },
+        {
+          "i": 5,
+          "promptTokens": 7478,
+          "messageCount": 5,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool",
+          "firstByteMs": 9,
+          "totalMs": 256
+        },
+        {
+          "i": 6,
+          "promptTokens": 12431,
+          "messageCount": 10,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,user",
+          "firstByteMs": 12,
+          "totalMs": 328
+        },
+        {
+          "i": 7,
+          "promptTokens": 12489,
+          "messageCount": 12,
+          "firstMessageChars": 2760,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,assistant,tool,user,assistant,user",
+          "firstByteMs": 9,
+          "totalMs": 322
+        }
+      ]
+    }
+  ]
+}

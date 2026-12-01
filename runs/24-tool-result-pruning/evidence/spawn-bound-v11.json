@@ -1,0 +1,232 @@
+{
+  "experiment": "spawn bound and prefill (v11)",
+  "at": "2026-12-01T00:04:40.503Z",
+  "note": "promptTokens come from the model's own usage in the SSE stream, captured by the instrumenting proxy on :11235",
+  "runs": [
+    {
+      "name": "A-small-parent",
+      "exit": 0,
+      "wallMs": 6373,
+      "answer": "SMALL-CANARY the child must report this",
+      "requests": [
+        {
+          "i": 0,
+          "promptTokens": 195,
+          "promptChars": 746,
+          "toolsChars": 0,
+          "firstMessageChars": 481,
+          "messageCount": 2,
+          "roles": "developer,user",
+          "firstByteMs": 3,
+          "totalMs": 512
+        },
+        {
+          "i": 1,
+          "promptTokens": 7212,
+          "promptChars": 28715,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 3,
+          "roles": "developer,user,user",
+          "firstByteMs": 19,
+          "totalMs": 2581
+        },
+        {
+          "i": 2,
+          "promptTokens": 7296,
+          "promptChars": 28741,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 5,
+          "roles": "developer,user,user,assistant,tool",
+          "firstByteMs": 10,
+          "totalMs": 465
+        },
+        {
+          "i": 3,
+          "promptTokens": 7423,
+          "promptChars": 29701,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 3,
+          "roles": "developer,user,user",
+          "firstByteMs": 7,
+          "totalMs": 2381
+        },
+        {
+          "i": 4,
+          "promptTokens": 7525,
+          "promptChars": 29861,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 5,
+          "roles": "developer,user,user,assistant,tool",
+          "firstByteMs": 8,
+          "totalMs": 482
+        },
+        {
+          "i": 5,
+          "promptTokens": 7423,
+          "promptChars": 29088,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 8,
+          "roles": "developer,user,user,assistant,tool,assistant,tool,user",
+          "firstByteMs": 12,
+          "totalMs": 280
+        }
+      ]
+    },
+    {
+      "name": "B-big-parent",
+      "exit": 0,
+      "wallMs": 69018,
+      "answer": "The canary string in /tmp/r24-spawn/small.txt is:\n\n**SMALL-CANARY the child must report this**\n\nEvidence: the file contains exactly one line: `1: SMALL-CANARY the child must report this`",
+      "requests": [
+        {
+          "i": 0,
+          "promptTokens": 240,
+          "promptChars": 904,
+          "toolsChars": 0,
+          "firstMessageChars": 481,
+          "messageCount": 2,
+          "roles": "developer,user",
+          "firstByteMs": 3,
+          "totalMs": 559
+        },
+        {
+          "i": 1,
+          "promptTokens": 7257,
+          "promptChars": 28873,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 3,
+          "roles": "developer,user,user",
+          "firstByteMs": 22,
+          "totalMs": 2687
+        },
+        {
+          "i": 2,
+          "promptTokens": 43024,
+          "promptChars": 140372,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 6,
+          "roles": "developer,user,user,assistant,tool,tool",
+          "firstByteMs": 16,
+          "totalMs": 8742
+        },
+        {
+          "i": 3,
+          "promptTokens": 81771,
+          "promptChars": 253508,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 9,
+          "roles": "developer,user,user,assistant,tool,tool,assistant,tool,tool",
+          "firstByteMs": 25,
+          "totalMs": 9480
+        },
+        {
+          "i": 4,
+          "promptTokens": 120825,
+          "promptChars": 366766,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 12,
+          "roles": "developer,user,user,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool",
+          "firstByteMs": 34,
+          "totalMs": 9775
+        },
+        {
+          "i": 5,
+          "promptTokens": 159867,
+          "promptChars": 479974,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 15,
+          "roles": "developer,user,user,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool",
+          "firstByteMs": 42,
+          "totalMs": 10194
+        },
+        {
+          "i": 6,
+          "promptTokens": 198917,
+          "promptChars": 593218,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 18,
+          "roles": "developer,user,user,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool",
+          "firstByteMs": 48,
+          "totalMs": 10411
+        },
+        {
+          "i": 7,
+          "promptTokens": 28661,
+          "promptChars": 90984,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 21,
+          "roles": "developer,user,user,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool",
+          "firstByteMs": 14,
+          "totalMs": 5477
+        },
+        {
+          "i": 8,
+          "promptTokens": 59163,
+          "promptChars": 179320,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 24,
+          "roles": "developer,user,user,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool",
+          "firstByteMs": 19,
+          "totalMs": 7894
+        },
+        {
+          "i": 9,
+          "promptTokens": 59293,
+          "promptChars": 179494,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 26,
+          "roles": "developer,user,user,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool",
+          "firstByteMs": 22,
+          "totalMs": 492
+        },
+        {
+          "i": 10,
+          "promptTokens": 7423,
+          "promptChars": 29701,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 3,
+          "roles": "developer,user,user",
+          "firstByteMs": 8,
+          "totalMs": 2425
+        },
+        {
+          "i": 11,
+          "promptTokens": 7525,
+          "promptChars": 29861,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 5,
+          "roles": "developer,user,user,assistant,tool",
+          "firstByteMs": 7,
+          "totalMs": 538
+        },
+        {
+          "i": 12,
+          "promptTokens": 59397,
+          "promptChars": 179858,
+          "toolsChars": 25026,
+          "firstMessageChars": 2760,
+          "messageCount": 28,
+          "roles": "developer,user,user,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,tool,assistant,tool,assistant,user",
+          "firstByteMs": 27,
+          "totalMs": 480
+        }
+      ]
+    }
+  ]
+}
