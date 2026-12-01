@@ -341,6 +341,16 @@
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0 artboards 10H6-0 (11 Roles) and 10H7-0 (12 Context)"
       ],
       "verification": "Screenshots of both boards reviewed: one column, no clipping, section order main-then-side, chrome footer anchored at the bottom of each board."
+    },
+    {
+      "id": "E-25-18",
+      "at": "2026-12-01T22:30:00.988Z",
+      "what": "Section switches moved off the eyebrow line into labelled rows (canonical D8 grammar)",
+      "detail": "Erik: 'the toggles are placed awkwardly.' The switches had been the right-hand item of the section eyebrow row, so a 32x18 black pill floated at the end of a 620px band next to a 9px whisper-weight label. Checked the canonical boards: 08 Settings has no switches at all (its header-row right action is a bordered button), and the canonical D8 lists a switch as the value of a normal row — label plus sub-line on the left, 32x18 pill pushed right by space-between (Advisory agent / 'Allow an advisory model to observe and suggest.'). Rebuilt both pages to that grammar: every switch is now the value of a hairline row whose label names what it turns on — Context: 'restrict child tools', 'prune at append', 'summarise locally'; Roles: 'active' on each of L1/L2/L3. Eyebrow rows carry only the section label, exactly like 08's read-only eyebrows. Board heights refit: Context 1440x1196, Roles 1440x985, chrome parameterised to each height.",
+      "artifacts": [
+        "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles), 10H7-0 (12 Context)"
+      ],
+      "verification": "Screenshots reviewed: no control floats on a header line; every switch has a label on its own row; nothing clipped."
     }
   ],
   "reviews": [],
