@@ -1,11 +1,11 @@
 {
   "version": 1,
   "specVersion": "1.0",
-  "status": "ready",
+  "status": "in_progress",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
-  "updatedLabel": "2026-11-29",
+  "updatedLabel": "2026-12-02",
   "agents": [],
   "checkpoints": [],
   "agentsReconciled": false,
@@ -19,8 +19,8 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T15:12:40.776Z",
-  "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
+  "updated": "2026-12-02",
+  "goal": "Implement the Router Settings Context and Roles pages exactly as the canonical designs and their specs define them: a single 620 px settings column with no header band, every control bound to a named policy or DSH-profile field, and the spec boards 13/14 as the contract for behaviour, states and validation.",
   "sourceFollowUps": [
     "T-030"
   ],
@@ -41,23 +41,32 @@
     "contextBoard": "Z7Y-0",
     "contextBoardName": "D9 · Context — plugin levers (v4, nested spawn)",
     "rolesBoard": "ZKO-0",
-    "rolesBoardName": "R2 · Roles — levels, depth and fallback (final)"
+    "rolesBoardName": "R2 · Roles — levels, depth and fallback (final)",
+    "requirementsBoard": "13AC-0",
+    "specContext": "12L4-0",
+    "specRoles": "12L3-0",
+    "contextFinal": "10H7-0",
+    "rolesFinal": "10H6-0",
+    "requirementsBoardName": "R1c · Requirements — final design (v2)"
   },
   "acceptance": [
-    "The policy gains contextBudget with thresholdChars 20000, headChars 10000, tailChars 4000 and scope subagents; patches validate with field errors.",
-    "A sixth Context tab presents the three numbers as editable fields with units and a plain-language consequence line each, the scope stated as subagents-only, the measured effect, and a reset to defaults.",
-    "The plugin reads the budget from the policy per turn, so a saved change applies without a restart.",
-    "Scene tests cover editing, validation, reset and the read-only scope statement.",
-    "docs/DSH-UI.md and the AGENTS.md UI-entry-points line move from five tabs to six in the same change.",
-    "Live review at 1440 and 390 with captures; the page reuses the existing components and focus rules."
+    "Context and Roles render as specified: one 620 px column, no header band, 08-Settings row grammar, switches only as labelled row values.",
+    "Every control on both pages is bound to the field named in the spec table (13/14); a control with no row in that table is not shipped.",
+    "The Context fragment and the Roles profile are written through one Save with If-Match; a 409 keeps the page dirty.",
+    "Validation from the specs blocks Save (head + tail over trim above, duplicate fallbacks, empty fallback slot, missing catalogue model).",
+    "The no-telemetry and catalogue-stale states behave as specified rather than silently disabling.",
+    "Story + Scene tests cover each control group, the dirty/saved/409 cycle and the off states.",
+    "Run page and run.json stay equal (paper-sync check green); docs/DSH-UI.md links both spec boards."
   ],
   "requirements": [
     {
       "id": "R-25-01",
-      "text": "contextBudget lives in the policy with validated defaults",
       "status": "uncovered",
+      "text": "Context page: tool-subset block (switch, Edit subset, live chips)",
       "acceptance": [
-        "defaults 20000/10000/4000, scope subagents, rev-checked patch, invalid values rejected with a field error"
+        "the switch is a labelled row (restrict child tools), never a header control",
+        "Edit subset returns the chosen tools and the chips re-render from the selection",
+        "the note keeps the measured 6,814 -> 2,970 figures and states they are the 9-tool basis"
       ],
       "implementation": [
         "pending — S3"
@@ -71,15 +80,12 @@
     },
     {
       "id": "R-25-02",
-      "text": "The Context tab edits the strategy mode and the budget",
       "status": "uncovered",
+      "text": "Context page: prune-at-append (mode, trigger, trim above, keep head, keep tail, spill)",
       "acceptance": [
-        "a single-choice Strategy control with four options - off / reference / summarise / head & tail - one line of consequence each and only one selectable",
-        "off greys out or hides the budget fields and says that the inherited context is left unchanged",
-        "the numeric fields follow the active mode: threshold always, head/tail only for head & tail, summary target for summarise",
-        "summarise states that it uses the main agent's remote model and degrades to reference without one",
-        "reset to defaults (off)",
-        "saved through the policy API, effective without a restart"
+        "mode and trigger are h26 selects, trim/head/tail are mono number fields",
+        "validation blocks Save when head + tail exceed trim above",
+        "the note states the post-execute behaviour and -44% prompt / -40% uncached / peak -49% at n=3"
       ],
       "implementation": [
         "pending — S3"
@@ -93,10 +99,12 @@
     },
     {
       "id": "R-25-03",
-      "text": "The tab shows the effect of the setting",
       "status": "uncovered",
+      "text": "Context page: lazy local summary (model, reserve, per result, identifiers) and the no-telemetry state",
       "acceptance": [
-        "recent subagent sessions with prompt tokens, results trimmed and bytes saved, from the ledger"
+        "reserve defaults to 4,096 and caps at a quarter of the model window",
+        "the summary model defaults to the agent's own model",
+        "without a reported window the prune block disables itself and the note names the last sample"
       ],
       "implementation": [
         "pending — S3"
@@ -110,10 +118,71 @@
     },
     {
       "id": "R-25-04",
-      "text": "Six-tab contract documented",
       "status": "uncovered",
+      "text": "Roles page: L1, L2, L3 with model, ordered fallbacks, + add fallback and a 0-100 tps floor",
       "acceptance": [
-        "docs/DSH-UI.md and AGENTS.md state six tabs and the Context page purpose"
+        "L1 and L2 render no switch; only L3 carries one",
+        "fallbacks are ordered and unique; a dashed none ends the list",
+        "the floor is a slider with its value shown; the firing rule is stated once, in the L1 note"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-25-05",
+      "status": "uncovered",
+      "text": "Roles page: the Advisor as a Controller-spawned subagent outside the levels",
+      "acceptance": [
+        "the title carries no L4 prefix",
+        "called by reads Controller, spawned on demand; the model row states strong",
+        "the Advisor has its own fallbacks and floor and is off by default",
+        "no depth component appears on the page"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-25-06",
+      "status": "uncovered",
+      "text": "Both pages: 08-Settings tokens, one 620 px column, no header band",
+      "acceptance": [
+        "mono 9 eyebrow, #EAEAEA hairline rows, Geist 11/500 labels, mono 10.5 values, #A3A3A3 notes, h26 controls",
+        "sections stack in one column at x 278; there is no header band",
+        "switches are row values with a label, never header controls"
+      ],
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S2B"
+      ],
+      "reviews": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-25-07",
+      "status": "uncovered",
+      "text": "States and persistence: off, dirty, saving, saved, 409, no telemetry; Save writes with If-Match",
+      "acceptance": [
+        "off keeps the values and disables the rows; dirty enables Save",
+        "a 409 keeps the page dirty and says the policy changed elsewhere",
+        "Reset restores the last saved values, not factory defaults",
+        "the saved state names the policy rev"
       ],
       "implementation": [
         "pending — S3"
@@ -128,8 +197,19 @@
   ],
   "stages": {
     "S1": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Requirements rewritten against the approved designs and the two spec boards (R-25-01..07)",
+          "status": "done"
+        },
+        {
+          "id": "S1-2",
+          "text": "Acceptance set from the spec tables, including states, validation and the 409 path",
+          "status": "done"
+        }
+      ]
     },
     "S2A": {
       "status": "done",
@@ -137,6 +217,11 @@
         {
           "id": "S2A-1",
           "text": "Read the p-2-0 shell artboards and the token layer; designed the Context page on the run page first, per the UI gate",
+          "status": "done"
+        },
+        {
+          "id": "S2A-2",
+          "text": "Read the canonical 08 Settings and D8 boards for the row, switch and header grammar",
           "status": "done"
         }
       ]
@@ -146,7 +231,12 @@
       "todos": [
         {
           "id": "S2B-1",
-          "text": "Design on p-10-0: D9 artboard, shell frame plus content body",
+          "text": "Design iterations on p-1-0 (09/10 originals, 11/12 canonical variants) reviewed and approved by Erik",
+          "status": "done"
+        },
+        {
+          "id": "S2B-2",
+          "text": "Spec boards 13/14 written as the implementation contract; docs/DSH-UI.md links them",
           "status": "done"
         }
       ]
@@ -402,6 +492,19 @@
         "docs/DSH-UI.md#L146"
       ],
       "verification": "Both spec boards screenshot-reviewed at 0.62 scale: sections numbered, tables aligned, no clipped cells; the field columns were widened and the enum cells repaired after the first render exposed wrapping."
+    },
+    {
+      "id": "E-25-24",
+      "at": "2026-12-01T23:02:52.161Z",
+      "what": "Run page and run.json resynced to the approved pages and spec boards; paper-sync green",
+      "detail": "The run record still described the first draft (sixth Router tab, Strategy control, contextBudget 20000/10000/4000) while the design had moved to the settings pages plus two spec boards. Rewrote run.json to the final scope: seven requirements R-25-01..07 (Context tool subset; prune at append; lazy local summary + no-telemetry; Roles L1/L2/L3 with fallbacks and floor; the Advisor as a Controller-spawned subagent; 08-Settings tokens and the single column; states and persistence with If-Match and 409), seven acceptance lines taken from the spec tables, design.artboards pointing at p-1-0 11/12 and spec boards 13/14, design.references listing the eight boards/links to read before S3. Stages S1, S2A, S2B done with todos, S3-S7 pending, status in_progress, nextAction S3. Paper run page p-10-0: RT1 identity rows and R1 cards filled (run, T-030, owner, reviewer pending, template, dates, status In progress, summary, acceptance pointer, next action), the stage checklist reads S1 and S2 done with S3-S7 and R8 open, and a new board R1c · Requirements — final design (v2) carries the seven requirements with spec-derived acceptance plus the design references. Stale design boards were renamed rather than deleted: Z7Y-0 -> 'D9 · Context v4 — superseded by p-1-0 12 (10H7-0)', ZKO-0 -> 'R2 · Roles final — superseded by p-1-0 11 (10H6-0)'. Added paper-map.json (36 nodes: identity, status, seven stage rows, the R8 flag, seven reqText + seven reqAcceptance renderers, references block) and paper-snapshot.json read back from Paper; node scripts/paper-sync.mjs check reports 'paper matches run.json (36 nodes)'. S2B is waived on the checklist because RT1 has a single S2 row covering both.",
+      "artifacts": [
+        "runs/25-context-page/run.json",
+        "runs/25-context-page/paper-map.json",
+        "runs/25-context-page/paper-snapshot.json",
+        "paper p-10-0: TQA-0 (RT1 filled), 13AC-0 (R1c requirements)"
+      ],
+      "verification": "run-state -> valid (S1 2/2, S2A 2/2, S2B 2/2); paper-sync check -> paper matches run.json (36 nodes); screenshots of the stage checklist and requirements board reviewed."
     }
   ],
   "reviews": [],
@@ -409,67 +512,47 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "S2B — update the artboard with the Strategy control, then ui-review",
+  "nextAction": "S3 — implement the two pages from spec boards 13/14, control group by control group, with the Story + Scene tests from the acceptance cards.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
   },
   "design": {
-    "artboard": "U6M-0",
-    "shell": "U6N-0",
-    "body": "U7A-0",
     "page": "p-10-0",
-    "capture": "docs/assets/runs/25-context-page/design/context-1440-v2.jpg",
-    "notes": [
-      "Sixth tab 'Context' added to the tabbar in the design, so the five-tab contract change is visible in the mock rather than discovered at implementation.",
-      "Three editable numbers (20000/10000/4000) with units and a consequence line each; the tail line states the match-lines caveat honestly.",
-      "Scope badge 'SUBAGENTS ONLY' at the title and the sentence 'The main session is never trimmed' in the copy.",
-      "Effect card reads from the ledger: recent subagent sessions, trimmed counts and bytes saved.",
-      "Corrected after Erik's review: the page had a header block restating the title (an H1 'Context' plus an eyebrow badge and a lead paragraph). docs/DSH-UI.md:61 and docs/DSH-UI-CANONICAL.md:104 forbid it - 'No page title or eyebrow: the page opens on the tab row.' The header block is deleted; the page now opens on the budget card, and the scope moved into the card meta ('BUDGET · SUBAGENTS ONLY', 'characters · the main session is never trimmed').",
-      "Corrected after Erik's review: the first design used a hand-built shell. The real DSH shell now comes from the p-2-0 artboard D7 (451-0): the sidebar frame U98-0 is the copied original with its session list, workspaces and the user footer, not a drawing of one. The tab row is a six-tab row (Overview/Models/Routing/Activity/Engine/Context, Context active) with the shell's own healthy/Refresh/gear cluster, because the copied D7 row carries five tabs and none of them Context.",
-      "New capture path context-1440-v2.jpg: a changed artefact gets a new name so an old review image can never be mistaken for the current one."
-    ],
-    "shellSidebar": "U98-0",
-    "tabRow": "UAT-0",
-    "copy": {
-      "source": "Erik edited the artboard text directly in Paper on 2026-11-29; this is the authoritative copy, not the lead's draft",
-      "budgetMeta": [
-        "CONTEXT BUDGET FOR SPAWNED SUBAGENTS",
-        "Number of chars. Main session is never trimmed"
-      ],
-      "fields": [
-        {
-          "label": "Trim above (chars)",
-          "value": "20000",
-          "helper": "Compact sessions above this size before spawning subagent."
-        },
-        {
-          "label": "Keep the start (chars)",
-          "value": "10000",
-          "helper": "The first lines, which usually carry the shape of the result"
-        },
-        {
-          "label": "Keep the end (chars)",
-          "value": "4000",
-          "helper": "A failing build usually fails in the middle, so match lines are kept too"
-        }
-      ],
-      "actions": [
-        "Save",
-        "Reset to defaults",
-        "Saved to policy. Applies to the next tool result."
-      ],
-      "effectCard": {
-        "title": [
-          "COMPACTION HISTORY",
-          "Last 5 contexts pruned for new subagents."
-        ],
-        "rows": [
-          "run23 · 4 trimmed · 128k saved",
-          "run22 · 2 trimmed · 61k saved",
-          "run21 · 0 trimmed"
-        ]
+    "artboards": {
+      "roles": {
+        "id": "10H6-0",
+        "name": "11 · Roles — canonical variant"
+      },
+      "context": {
+        "id": "10H7-0",
+        "name": "12 · Context — canonical variant"
+      },
+      "rolesSpec": {
+        "id": "12L3-0",
+        "name": "13 · Roles — spec"
+      },
+      "contextSpec": {
+        "id": "12L4-0",
+        "name": "14 · Context — spec"
       }
-    }
-  }
+    },
+    "tokens": "08 Settings (1A9-0) row grammar + TL-0 chrome; single 620 px column; no header band",
+    "notes": [
+      "Approved by Erik after five review rounds: functionality preserved, header band removed, rails removed, switches moved into labelled rows, single column, side blocks below the main sections.",
+      "The spec boards are the contract: control -> field -> type -> behaviour, states, validation, persistence fragment and acceptance tests.",
+      "The Advisor is a Controller-spawned subagent with a strong model, outside the level chain; L1/L2 carry no switch."
+    ],
+    "references": [
+      "p-1-0 · 11 · Roles — canonical variant · 10H6-0",
+      "p-1-0 · 12 · Context — canonical variant · 10H7-0",
+      "p-1-0 · 13 · Roles — spec · 12L3-0",
+      "p-1-0 · 14 · Context — spec · 12L4-0",
+      "p-1-0 · 08 · Settings · 1A9-0 — row grammar, buttons, hairlines",
+      "p-1-0 · 05 · Models · TL-0 — chrome, nav, type scale",
+      "p-2-0 · D8 settings section — switch-in-a-labelled-row precedent",
+      "docs/DSH-UI.md · Page specs (Run 25) — the grammar rule"
+    ]
+  },
+  "reviewer": null
 }

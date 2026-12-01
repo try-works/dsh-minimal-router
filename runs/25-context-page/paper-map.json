@@ -1,0 +1,197 @@
+{
+  "run": "25-context-page",
+  "page": "p-10-0",
+  "boards": {
+    "rt1": "TQA-0",
+    "requirements": "13AC-0"
+  },
+  "nodes": [
+    {
+      "node": "TW8-0",
+      "kind": "run"
+    },
+    {
+      "node": "TW7-0",
+      "kind": "text",
+      "from": "task"
+    },
+    {
+      "node": "TW6-0",
+      "kind": "text",
+      "from": "owner"
+    },
+    {
+      "node": "TW5-0",
+      "kind": "reviewer"
+    },
+    {
+      "node": "TW4-0",
+      "kind": "text",
+      "from": "template"
+    },
+    {
+      "node": "TW3-0",
+      "kind": "text",
+      "from": "started"
+    },
+    {
+      "node": "TW2-0",
+      "kind": "text",
+      "from": "updatedLabel"
+    },
+    {
+      "node": "TVX-0",
+      "kind": "text",
+      "from": "run"
+    },
+    {
+      "node": "TVU-0",
+      "kind": "text",
+      "from": "task"
+    },
+    {
+      "node": "TVR-0",
+      "kind": "text",
+      "from": "owner"
+    },
+    {
+      "node": "TVO-0",
+      "kind": "reviewer"
+    },
+    {
+      "node": "TVL-0",
+      "kind": "text",
+      "from": "template"
+    },
+    {
+      "node": "TVI-0",
+      "kind": "status"
+    },
+    {
+      "node": "TUY-0",
+      "kind": "stage",
+      "stage": "S1",
+      "label": "S1 Requirement and acceptance"
+    },
+    {
+      "node": "TUX-0",
+      "kind": "stage",
+      "stage": "S2A",
+      "label": "S2 Analysis and impact"
+    },
+    {
+      "node": "TUW-0",
+      "kind": "stage",
+      "stage": "S3",
+      "label": "S3 Implementation"
+    },
+    {
+      "node": "TUV-0",
+      "kind": "stage",
+      "stage": "S4",
+      "label": "S4 Evidence and sync"
+    },
+    {
+      "node": "TUU-0",
+      "kind": "stage",
+      "stage": "S5",
+      "label": "S5 Summary and decisions"
+    },
+    {
+      "node": "TUT-0",
+      "kind": "stage",
+      "stage": "S6",
+      "label": "S6 Verification"
+    },
+    {
+      "node": "TUS-0",
+      "kind": "stage",
+      "stage": "S7",
+      "label": "S7 Review and closeout"
+    },
+    {
+      "node": "TUR-0",
+      "kind": "flag",
+      "from": "agentsReconciled",
+      "label": "R8 agent rows reconciled"
+    },
+    {
+      "node": "13B7-0",
+      "kind": "lines",
+      "from": "design.references"
+    },
+    {
+      "node": "13AK-0",
+      "kind": "reqText",
+      "id": "R-25-01"
+    },
+    {
+      "node": "13AL-0",
+      "kind": "reqAcceptance",
+      "id": "R-25-01"
+    },
+    {
+      "node": "13AN-0",
+      "kind": "reqText",
+      "id": "R-25-02"
+    },
+    {
+      "node": "13AO-0",
+      "kind": "reqAcceptance",
+      "id": "R-25-02"
+    },
+    {
+      "node": "13AQ-0",
+      "kind": "reqText",
+      "id": "R-25-03"
+    },
+    {
+      "node": "13AR-0",
+      "kind": "reqAcceptance",
+      "id": "R-25-03"
+    },
+    {
+      "node": "13AT-0",
+      "kind": "reqText",
+      "id": "R-25-04"
+    },
+    {
+      "node": "13AU-0",
+      "kind": "reqAcceptance",
+      "id": "R-25-04"
+    },
+    {
+      "node": "13AW-0",
+      "kind": "reqText",
+      "id": "R-25-05"
+    },
+    {
+      "node": "13AX-0",
+      "kind": "reqAcceptance",
+      "id": "R-25-05"
+    },
+    {
+      "node": "13AZ-0",
+      "kind": "reqText",
+      "id": "R-25-06"
+    },
+    {
+      "node": "13B0-0",
+      "kind": "reqAcceptance",
+      "id": "R-25-06"
+    },
+    {
+      "node": "13B2-0",
+      "kind": "reqText",
+      "id": "R-25-07"
+    },
+    {
+      "node": "13B3-0",
+      "kind": "reqAcceptance",
+      "id": "R-25-07"
+    }
+  ],
+  "waivedStages": {
+    "S2B": "the RT1 stage checklist has one S2 row; S2A and S2B both sit there, and S2B's plan is recorded in run.json (S2B-1, S2B-2) and summarised on the S2 row"
+  }
+}
