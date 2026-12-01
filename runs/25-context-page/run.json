@@ -351,6 +351,16 @@
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles), 10H7-0 (12 Context)"
       ],
       "verification": "Screenshots reviewed: no control floats on a header line; every switch has a label on its own row; nothing clipped."
+    },
+    {
+      "id": "E-25-19",
+      "at": "2026-12-01T22:34:09.886Z",
+      "what": "Erik's three review comments on the variant boards implemented (Edit subset button, per-role floor slider, L1/L2 toggles removed)",
+      "detail": "1) 'there needs to be an Edit subset button like on the other variant' — the original 10 Context page pairs '11 of 26 tools' with an Edit subset button (h26, padding-inline 10, radius 5, 1px #D9D6D1 border). Added the same control to the variant, attached to the 'given tools' row so it labels the thing it edits rather than floating in a header slot; button uses the 08 token border #D4D4D4, radius 5, h26, Geist 11.5 #111. 2) 'there needs to be a fallback floor slider to set the minimum decode for each agent's model, from 0 to 100 tps' — added a 'floor' row per role (L1 35 tps, L2 45 tps, L3 40 tps): sub-label 'min decode · 0–100 tps', 200px track (#EAEAEA 3px, filled #111 to the value), 12px white knob with #111 ring, mono value at the right. This maps onto the router_policy floorTps field (integer 0..100), so the control has a real backend counterpart. 3) 'l1 and l2 are always active they dont need the toggle' — dropped the switch rows from L1 and L2 (their eyebrows already say ALWAYS ON); L3 keeps 'active'. All three threads resolved in Paper. Both boards refit: Context 1440x1208, Roles 1440x1028, chrome parameterised to each height.",
+      "artifacts": [
+        "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H7-0 (12 Context), 10H6-0 (11 Roles)"
+      ],
+      "verification": "Screenshots reviewed: Edit subset button sits on the given-tools row; each role shows a floor slider with its tps value; no toggle on L1/L2; nothing clipped."
     }
   ],
   "reviews": [],
