@@ -19,7 +19,7 @@
   "run": "24-tool-result-pruning",
   "title": "Subagent spawn compaction: cut the inherited context to the budget",
   "task": "T-029",
-  "updated": "2026-12-01T01:01:56.828Z",
+  "updated": "2026-12-01T11:08:09.745Z",
   "goal": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "sourceFollowUps": [
     "T-029"
@@ -41,7 +41,8 @@
     "workflowPageId": "p-18-0",
     "workflowPageName": "Run 24 — compaction workflow (proposed)",
     "workflowArtboard": "YDX-0",
-    "sketchArtboard": "Y8K-0"
+    "sketchArtboard": "Y8K-0",
+    "proposalArtboard": "YIN-0"
   },
   "acceptance": [
     "The instrument exists first: tokens added per tool result, by tool name and session origin, in a JSONL audit that is the evidence for everything after it.",
@@ -481,6 +482,13 @@
       "id": "DEC-24-29",
       "decision": "The largest remaining fixed cost at spawn is the tool catalogue, and it is measurable: 26 tools = 6,814 tokens, an 8-tool subset = 2,638 tokens for the same child brief. A per-role tool subset is therefore worth ~4.2k tokens (about 1 s of prefill) per spawned child, paid once per child.",
       "rationale": "E-24-30(A), measured against the live local endpoint with the exact tool schemas from a real session (24,220 chars vs 7,400 chars). This is the lever to pursue next; history compaction at spawn remains moot (DEC-24-26)."
+    },
+    {
+      "id": "DEC-24-30",
+      "status": "proposed",
+      "decision": "Build context management as three levers in this order: (1) a per-role tool subset at spawn, (2) append-time pruning with reference as the default mode, (3) a lazy local summary at pre-step for bodies that must keep fidelity. Keep DSH's own compaction as-is and surface it. Do not build spawn-time history compaction.",
+      "rationale": "Order follows measured value: the tool subset is the largest fixed saving (-61% of a child's first prompt, 4.2k tokens, paid on every spawn); reference pruning is the largest running saving (-44% prompt, -40% uncached, correctness unchanged across nine sessions); the lazy summary is the only lever that costs a model call and the only one that preserves fidelity, at 0.6 s warm per pruned result. Spawn history compaction has nothing to act on (DEC-24-26).",
+      "awaiting": "Erik"
     }
   ],
   "analysis": [
@@ -674,6 +682,12 @@
       "kind": "experiment",
       "by": "lead",
       "value": "levers-v14.json. (A) Tool catalogue, same system prompt and brief, only the tools differ: all 26 tools (24,220 chars) = 6,814 prompt tokens; lean 8 tools (read/write/edit/bash/grep/glob/todo_write/working_directory, 7,400 chars) = 2,638 prompt tokens, a 61% cut of a child's first request. Cold-call latency in the first run 1,640 ms vs 763 ms. (B) Summarise, one 54k-char tool result with 12 identifiers: local cold 1,311 ms / 20,091 tokens / 12 of 12 identifiers kept; local WARM (same prefix plus one turn) 600 ms / 20,265 tokens / 20,242 cached / 12 of 12 kept; remote SKIPPED because DEEPSEEK_API_KEY is not set in the CLI environment. Note the cold figure varied 1.3-5.8 s between runs depending on server warmth."
+    },
+    {
+      "id": "E-24-31",
+      "kind": "design",
+      "by": "lead",
+      "value": "Paper p-18-0 board YIN-0 'Context management we build: three levers, three triggers'. It states each lever with its trigger event and condition, who acts, which model answers, and the measured effect: (1) role tool subset at session/fork, host code, no model, 6,814 -> 2,638 tokens (-61%); (2) prune tool results at tools/post-execute when the result exceeds the window-relative trigger, host code, no model, -44% prompt / -40% uncached / peak -49% / tests 8/8; (3) lazy local summary at agent/pre-step when prompt > window - reserve and the body is already in context, host code calls the child's own local model, 0.6 s warm with 20,242/20,265 cached and 12/12 identifiers; (4) DSH compaction on any session at the harness threshold, done by that session's own model, observed 198,917 -> 28,661; (5) history compaction at spawn NOT BUILT because nothing is inherited (7,423 tokens at a 198,917-token parent). It also states per agent: main agent never pruned (mode skipped), full tool catalogue, only DSH compaction; subagent lean tools, reference pruning by default, summarises itself warm, starts ~2.6k tokens."
     }
   ],
   "reviews": [],
