@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T13:57:19.372Z",
+  "updated": "2026-12-01T14:40:05.871Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -302,7 +302,7 @@
       "id": "E-25-11",
       "kind": "design",
       "by": "lead",
-      "value": "Canonical-variant artboards added to p-1-0. Duplicated the canonical Context artboard (U6M-0, Run 25 page) as the variant shell and content, moved both clones to p-1-0 root, and rebuilt content in the canonical design system (sidebar #FAFAF9, Geist Mono brand, active-tab underline, mono section labels, hairline rules, white radius-8 panels, Save/Reset footer, right-rail panel), no canonical nodes touched. '11 · Roles — canonical variant' (1037-0, 4782,5700): section label ROLES — LEVELS, DEPTH AND FALLBACK; rows Controller (L1, locked) / Worker (L2, locked) / Assistant (L3, toggle); right rail SPAWN ORDER (Controller → Worker → Assistant → stop); active tab Roles. '12 · Context — canonical variant' (1001-0, 6302,5700): section label CONTEXT LEVERS FOR SPAWNED SUBAGENTS; rows Tool subset (11 / 26) / Prune tool results at append (ON) / Lazy local summary (ON); right rail MEASURED (E1 6,814→2,970 tokens; E2 −44% prompt 8/8; E4 0.6 s warm 12/12); active tab Context. Footer hint carries the honest 9-tool-set note."
+      "value": "Canonical-design-system variants of the 09/10 pages. Duplicated the rich p-1-0 boards (ZSC-0 Context, ZWG-0 Roles) rather than re-skinning empty variants: both variants preserve every lever's functionality (chips, selects, fields, toggles, Save/Reset footer and ordered fallback lists) and re-skin only the shell to the canonical design system from p-2-0: sidebar #FAFAF9 with hairline right border, Geist Mono brand (bordered square mark), #F0F0EE New Session pill, active Router row #EFEFEC + 13px 1px icons, top nav 12px with active underline + #EAEAEA hairline, healthy/Refresh pill; active tab Roles/Context per board. 11 · Roles — canonical variant (10AJ-0, 4782,5700); 12 · Context — canonical variant (106D-0, 6302,5700). Canonical pages and 09/10 boards untouched."
     }
   ],
   "reviews": [],
