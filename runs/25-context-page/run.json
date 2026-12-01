@@ -337,8 +337,19 @@
       ]
     },
     "S4": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "verify-ui on a fresh instance: build ids match, five tabs rendered, DevTools sessions recorded, layout green at 20 widths, 1440 + 390 captures",
+          "status": "done"
+        },
+        {
+          "id": "S4-2",
+          "text": "Settings pass: open the Router settings section, capture Context and Roles at 1440 and 390, dispatch a toggle through DevTools and diff_state",
+          "status": "pending"
+        }
+      ]
     },
     "S5": {
       "status": "pending",
@@ -660,6 +671,22 @@
         "packages/plugin/client/index.js"
       ],
       "verification": "Route tests observed red first then 6/6; tokens/radius gate and bundle build-id gate pass after tokenising the new styles; full suite 516 tests, 514 pass, 0 fail; tsc both configs clean."
+    },
+    {
+      "id": "E-25-30",
+      "at": "2026-12-01T23:21:30.164Z",
+      "what": "verify-ui passed on a fresh DSH instance (build ids match, DevTools sessions, 1440 + 390 captures, layout across 20 widths)",
+      "detail": "node scripts/verify-ui.mjs --run runs/25-context-page/run.json booted its own data dir and instance (port 52287), confirmed the served client carries the committed bundle and that host and client build ids are equal (6d072fc7…), started the DevTools server on 4774 with --dispatch, opened the page with routerDevtools=1, clicked the five evidence tabs and captured them at 1440 and 390, ran the layout check across 1440/1361/…/390 and recorded the DevTools sessions. Result: PASS. Captures: activity-1440.png, activity-390.png, engine-1440.png, engine-390.png, routing-1440.png, routing-390.png. This covers the shell and the five existing pages only — the new Settings pages are not yet in the harness, so their visual verification is still pending (S4-2).",
+      "artifacts": [
+        "docs/assets/runs/25-context-page/verify-ui/activity-1440.png",
+        "docs/assets/runs/25-context-page/verify-ui/activity-390.png",
+        "docs/assets/runs/25-context-page/verify-ui/engine-1440.png",
+        "docs/assets/runs/25-context-page/verify-ui/engine-390.png",
+        "docs/assets/runs/25-context-page/verify-ui/routing-1440.png",
+        "docs/assets/runs/25-context-page/verify-ui/routing-390.png",
+        "docs/assets/runs/25-context-page/verify-ui/report.json"
+      ],
+      "verification": "verify-ui exit PASS; report.json records buildChecks, devtools.sessions, results per tab, mobile captures and the layout probe."
     }
   ],
   "reviews": [],
