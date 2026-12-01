@@ -19,7 +19,7 @@
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-01T14:53:57.335Z",
+  "updated": "2026-12-01T15:02:09.015Z",
   "goal": "Expose the pruning budget on a sixth Router tab so the user can read and change it, storing the values in the policy with the 20000/10000/4000 char defaults and showing the effect the setting has.",
   "sourceFollowUps": [
     "T-030"
@@ -303,6 +303,12 @@
       "kind": "design",
       "by": "lead",
       "value": "Canonical-design-system variants (settings-row layout, D8 style). 11 · Roles — canonical variant (10H6-0, 4782,5700) and 12 · Context — canonical variant (10H7-0, 6302,5700) rebuild the 09/10 pages as distinct canonical pages: hairline-separated label/hint/control rows inside hairline-divided panels, a measured/resolution-order rail on the right, toggle controls (dark), numbered fallback rows, dark Save changes button and plain Reset, active-tab underline, no page header band (DEC-25-07). Distinct from the 09/10 card layout: same functionality (model selects, ordered fallback lists, L1/L2/L3 toggles, E1/E2/E4 levers, fields and selects), different surface. Shell chrome shared with the canonical p-2-0 language (#FAFAF9 sidebar, Geist Mono brand, #F0F0EE New Session pill, #EFEFEC active nav rows, #EAEAEA hairlines). Canonical pages and 09/10 boards untouched; two earlier duplicate attempts deleted."
+    },
+    {
+      "id": "E-25-13",
+      "kind": "design",
+      "by": "lead",
+      "value": "Erik feedback on the variants: some off layout and selects looked disabled. Fixes on both variants: selects/fields switched to white fill + #DFDFDD border + 11px #111 values + #666 9px chevrons (gray #FAFAF9 fill read disabled); the '11 of 26 tools · Edit subset' pill moved out of the wrapping chip row onto the TOOLS label row, right-aligned; E4 description duplicated chip text removed; Roles footer typo 'Saves writes' → 'Save writes'. Paper lesson: Text nodes cannot host child elements — the pill was rebuilt with absolute positioning instead."
     }
   ],
   "reviews": [],
