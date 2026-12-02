@@ -230,7 +230,7 @@ const ShellCss = `
 /* The Context/Roles pages have no PageFrame of their own; the host node
    carries the canonical frame gutters so their content starts 32px inside
    the panel like every other tab, 20px under 760 (matches .page-frame). */
-[data-router-shell] .router-settings-host { padding: 32px; box-sizing: border-box; }
+[data-router-shell] .router-settings-host { width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px; box-sizing: border-box; }
 @media (max-width: 760px) {
   [data-router-shell] .router-settings-host { padding: 20px; }
   [data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { height: auto !important; min-height: 44px; padding: 0 20px !important; gap: 12px !important; flex-wrap: wrap !important; }

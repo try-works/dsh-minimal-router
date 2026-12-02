@@ -30,7 +30,9 @@ const PLACEHOLDER = "var(--placeholder)"
 const FIELD = { height: "26px", border: "1px solid " + HAIRLINE, borderRadius: "var(--radius-input)", fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: INK, paddingInline: "8px" } as const
 const LABEL = { fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK } as const
 const SUB = { fontFamily: SANS, fontSize: "var(--type-mono-fine-size)", lineHeight: "var(--type-mono-fine-line)", color: FAINT } as const
-const ROWBAR = { display: "flex", alignItems: "center", gap: "10px", borderTop: "1px solid " + HAIRLINE, paddingBlock: "8px" } as const
+// flexWrap + minWidth: 0 let a row fold a control onto its own line instead of
+// painting past the gutter (a native select sizes to its widest model id).
+const ROWBAR = { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", minWidth: "0", borderTop: "1px solid " + HAIRLINE, paddingBlock: "8px" } as const
 
 export const SettingsPageSchema = Schema.Literals(["context", "roles"])
 export type SettingsPageKind = typeof SettingsPageSchema.Type
@@ -490,7 +492,7 @@ export const SettingsPage = Html.component({
         const inert = disabled || row.editable === false
         return h.div.style(ROWBAR).children(
           labelled(row.label, row.sub, inert),
-          h.select.attr("aria-label", row.label).attr("data-control", row.path).disabled(inert).style({ ...FIELD, color: labelColor(inert), marginLeft: "auto" }).value(row.value)
+          h.select.attr("aria-label", row.label).attr("data-control", row.path).disabled(inert).style({ ...FIELD, color: labelColor(inert), marginLeft: "auto", minWidth: "0", maxWidth: "100%" }).value(row.value)
             .on("change", ({ value }) => SettingsMessage.PickedOption({ path: row.path, value: String(value ?? "") }))
             .children(...row.options.map((option) => h.option.attr("value", option).children(option === "" ? (row.placeholder ?? "choose") : option)))
         )
@@ -572,7 +574,9 @@ export const SettingsPage = Html.component({
         .on("click", SettingsMessage.RequestedSave())
         .children(model.status === "saving" ? "Saving…" : "Save changes")
     )
-    return h.div.class("router-settings").style({ width: "100%", maxWidth: "620px", boxSizing: "border-box", display: "flex", flexDirection: "column", fontFamily: SANS }).children(
+    // No column cap here: as a main-page tab the section fills the same
+    // centered frame as every other tab (PageFrame: 1180 centered, 32/20 gutter).
+    return h.div.class("router-settings").style({ width: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", fontFamily: SANS }).children(
       ...nodes,
       footer,
       model.message === null

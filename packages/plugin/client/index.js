@@ -67359,7 +67359,7 @@ var PLACEHOLDER = "var(--placeholder)";
 var FIELD = { height: "26px", border: "1px solid " + HAIRLINE2, borderRadius: "var(--radius-input)", fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: INK2, paddingInline: "8px" };
 var LABEL = { fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK2 };
 var SUB = { fontFamily: SANS2, fontSize: "var(--type-mono-fine-size)", lineHeight: "var(--type-mono-fine-line)", color: FAINT2 };
-var ROWBAR = { display: "flex", alignItems: "center", gap: "10px", borderTop: "1px solid " + HAIRLINE2, paddingBlock: "8px" };
+var ROWBAR = { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", minWidth: "0", borderTop: "1px solid " + HAIRLINE2, paddingBlock: "8px" };
 var SettingsPageSchema = Schema_exports.Literals(["context", "roles"]);
 var SettingsDocSchema = Schema_exports.Struct({
   context: ContextSettingsSchema,
@@ -67693,7 +67693,7 @@ var SettingsPage = Html_exports.component({
         const inert2 = disabled || row.editable === false;
         return h3.div.style(ROWBAR).children(
           labelled(row.label, row.sub, inert2),
-          h3.select.attr("aria-label", row.label).attr("data-control", row.path).disabled(inert2).style({ ...FIELD, color: labelColor(inert2), marginLeft: "auto" }).value(row.value).on("change", ({ value: value3 }) => SettingsMessage.PickedOption({ path: row.path, value: String(value3 ?? "") })).children(...row.options.map((option3) => h3.option.attr("value", option3).children(option3 === "" ? row.placeholder ?? "choose" : option3)))
+          h3.select.attr("aria-label", row.label).attr("data-control", row.path).disabled(inert2).style({ ...FIELD, color: labelColor(inert2), marginLeft: "auto", minWidth: "0", maxWidth: "100%" }).value(row.value).on("change", ({ value: value3 }) => SettingsMessage.PickedOption({ path: row.path, value: String(value3 ?? "") })).children(...row.options.map((option3) => h3.option.attr("value", option3).children(option3 === "" ? row.placeholder ?? "choose" : option3)))
         );
       }
       if (row.kind === "number") {
@@ -67748,7 +67748,7 @@ var SettingsPage = Html_exports.component({
       h3.button.attr("type", "button").style({ marginLeft: "auto", border: "none", background: "transparent", fontFamily: SANS2, fontSize: "var(--type-caption-size)", color: MUTED2, cursor: "pointer" }).on("click", SettingsMessage.ResetDraft()).children("Reset"),
       h3.button.attr("type", "button").attr("aria-label", "Save changes").attr("aria-disabled", canSave ? "false" : "true").disabled(model.status === "saving").style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: canSave ? INK2 : "var(--stroke)", color: canSave ? "var(--bg)" : MUTED2, fontFamily: SANS2, fontSize: "var(--type-caption-size)", cursor: canSave ? "pointer" : "default" }).on("click", SettingsMessage.RequestedSave()).children(model.status === "saving" ? "Saving\u2026" : "Save changes")
     );
-    return h3.div.class("router-settings").style({ width: "100%", maxWidth: "620px", boxSizing: "border-box", display: "flex", flexDirection: "column", fontFamily: SANS2 }).children(
+    return h3.div.class("router-settings").style({ width: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", fontFamily: SANS2 }).children(
       ...nodes,
       footer,
       model.message === null ? h3.span.children() : h3.div.attr("role", "alert").style({ fontFamily: SANS2, fontSize: "var(--type-caption-size)", color: "var(--danger)", paddingTop: "6px" }).children(model.field === null ? model.message : model.field + " \u2014 " + model.message)
@@ -67881,7 +67881,7 @@ var ShellCss = `
 /* The Context/Roles pages have no PageFrame of their own; the host node
    carries the canonical frame gutters so their content starts 32px inside
    the panel like every other tab, 20px under 760 (matches .page-frame). */
-[data-router-shell] .router-settings-host { padding: 32px; box-sizing: border-box; }
+[data-router-shell] .router-settings-host { width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px; box-sizing: border-box; }
 @media (max-width: 760px) {
   [data-router-shell] .router-settings-host { padding: 20px; }
   [data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { height: auto !important; min-height: 44px; padding: 0 20px !important; gap: 12px !important; flex-wrap: wrap !important; }

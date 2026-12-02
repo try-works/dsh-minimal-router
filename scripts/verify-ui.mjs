@@ -11,7 +11,7 @@
 // clicks every evidence tab, fails on a schema/error string, writes 1440 captures,
 // and saves the DevTools sessions plus a report.json under the run's evidence.
 import { spawn, spawnSync } from "node:child_process"
-import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs"
+import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 
@@ -398,6 +398,20 @@ if (args.includes("--settings")) {
       await sleep(500)
     }
     settingsReport.contextVisible = contextRendered
+    // Geometry parity with every other tab: PageFrame is 1180 centred with a
+    // 32px gutter; the settings host must compute to the same box.
+    const geometry = await ev(`(() => {
+      const host = document.querySelector('[data-router-tab="context"] .router-settings-host')
+      const frameEl = document.querySelector('.page-frame')
+      if (host === null || frameEl === null) return { missing: true }
+      const pick = (el) => { const s = getComputedStyle(el); return { maxWidth: s.maxWidth, paddingLeft: s.paddingLeft, boxSizing: s.boxSizing, width: Math.round(el.getBoundingClientRect().width) } }
+      const h = pick(host)
+      const f = pick(frameEl)
+      return { host: h, frame: f, sameMax: h.maxWidth === f.maxWidth, samePadding: h.paddingLeft === f.paddingLeft }
+    })()`)
+    settingsReport.geometry = geometry
+    if (geometry?.missing === true) failures.push("layout: the settings host or a page frame is missing")
+    else if (geometry.sameMax !== true || geometry.samePadding !== true) failures.push("layout: the settings host does not share the page frame geometry (" + JSON.stringify(geometry) + ")")
     if (!contextRendered) {
       failures.push("settings: the Context tab did not render (clicked: " + openedContext + ")")
     } else {
@@ -530,20 +544,65 @@ if (args.includes("--settings")) {
       settingsReport.devtools = devtoolsEvidence
       await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
       await sleep(1200)
+      // The Roles pass above left Roles active: open Context first, or the two
+      // mobile captures become the same frame (the hash check below catches it).
+      await clickTab("Context")
+      await sleep(1500)
       const shotContext390 = await send("Page.captureScreenshot", { format: "png" })
       const context390 = join(outDir, "settings-context-390.png")
       if (shotContext390.result?.data) writeFileSync(context390, Buffer.from(shotContext390.result.data, "base64"))
+      const context390Text = await ev("(()=>document.body.innerText.includes('restrict child tools'))()")
+      if (context390Text !== true) failures.push("settings: the 390 Context capture did not show the Context page")
+      // No control may paint past the 20px gutter at 390.
+      const bleed390 = await ev(`(() => {
+        const host = document.querySelector('[data-router-tab="context"] .router-settings-host')
+        if (host === null) return null
+        const box = host.getBoundingClientRect()
+        const innerRight = box.right - 20
+        const offenders = [...host.querySelectorAll('select, input, button')]
+          .map((el) => ({ tag: el.tagName.toLowerCase(), label: el.getAttribute('aria-label'), right: Math.round(el.getBoundingClientRect().right) }))
+          .filter((el) => el.right > innerRight + 1)
+        return { innerRight: Math.round(innerRight), offenders: offenders.slice(0, 5), count: offenders.length }
+      })()`)
+      if (bleed390 !== null && bleed390.count > 0) failures.push("layout: controls paint past the 390 gutter: " + JSON.stringify(bleed390.offenders))
       await clickTab("Roles")
       await sleep(1500)
       const shotRoles390 = await send("Page.captureScreenshot", { format: "png" })
       const roles390 = join(outDir, "settings-roles-390.png")
       if (shotRoles390.result?.data) writeFileSync(roles390, Buffer.from(shotRoles390.result.data, "base64"))
+      const hash = (file) => (existsSync(file) ? createHash("sha256").update(readFileSync(file)).digest("hex") : null)
+      const context390Hash = hash(context390)
+      const roles390Hash = hash(roles390)
+      if (context390Hash === roles390Hash) failures.push("settings: the two 390 captures are the same frame")
       const overflow390 = await ev("(()=>{const b=document.body;return {scrollW:b.scrollWidth,clientW:b.clientWidth,overflows:b.scrollWidth>b.clientWidth+1}})()")
       if (overflow390?.overflows === true) failures.push("settings: horizontal overflow at 390")
       await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
       settingsReport.captures = { contextFile, rolesFile, dirtyFile, context390, roles390 }
       settingsReport.interaction = { toggled: toggled === 1, dirtyShown: dirtyShown === true, resetShown: resetShown === true }
-      settingsReport.mobile = overflow390 ?? null
+      settingsReport.mobile = { ...(overflow390 ?? {}), contextCaptured: context390Text === true, distinct: context390Hash !== roles390Hash, gutter: bleed390 === null ? null : { innerRight: bleed390.innerRight, offenders: bleed390.count } }
+      // Wide window: the frame caps at 1180 and centres, so on a 1728 viewport
+      // the settings column must sit between equal margins, not hug the sidebar.
+      await send("Emulation.setDeviceMetricsOverride", { width: 1728, height: 900, deviceScaleFactor: 1, mobile: false })
+      await sleep(1200)
+      await clickTab("Context")
+      await sleep(1500)
+      const wideBox = await ev(`(() => {
+        const wrapper = document.querySelector('[data-router-tab="context"]')
+        const host = wrapper === null ? null : wrapper.querySelector('.router-settings-host')
+        if (wrapper === null || host === null) return null
+        const w = wrapper.getBoundingClientRect()
+        const h = host.getBoundingClientRect()
+        return { wrapperWidth: Math.round(w.width), width: Math.round(h.width), left: Math.round(h.left), right: Math.round(w.right - h.right), centred: Math.abs((h.left - w.left) - (w.right - h.right)) <= 1 }
+      })()`)
+      const shotWide = await send("Page.captureScreenshot", { format: "png" })
+      const wideFile = join(outDir, "settings-context-wide-1728.png")
+      if (shotWide.result?.data) writeFileSync(wideFile, Buffer.from(shotWide.result.data, "base64"))
+      settingsReport.wide = { ...(wideBox ?? {}), file: wideFile }
+      if (wideBox === null) failures.push("layout: the wide capture found no settings host")
+      else {
+        if (wideBox.width !== Math.min(1180, wideBox.wrapperWidth)) failures.push("layout: the settings column is not the frame width at 1728 (" + wideBox.width + " vs " + Math.min(1180, wideBox.wrapperWidth) + ")")
+        if (wideBox.centred !== true) failures.push("layout: the settings column is not centred at 1728 (" + JSON.stringify(wideBox) + ")")
+      }
     }
   }
 }

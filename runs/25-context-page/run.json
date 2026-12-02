@@ -1100,6 +1100,10 @@
     {
       "id": "F-25-09",
       "text": "docs/DSH-UI.md overclaims in two rows: the L1 model/fallbacks rows still display the stored roles.l1.* values (not the policy main model), and the floor row still lists the Advisor though policyForRole excludes it. Fix the doc or the code."
+    },
+    {
+      "id": "F-25-10",
+      "text": "The run boards 11/12 (design variants) and 13/14 (spec) still draw the settings pages as a 620px column inside a 1440 artboard; recut them to the centred 1180 frame before the run is marked Done."
     }
   ],
   "notes": [
@@ -1166,7 +1170,11 @@
     "R6b-13 Erik review · FAIL (narrow) · 3d46063 · Context/Roles content sat flush on the sidebar divider (first ink x=280 at 1440, x=0 at 390; every other tab starts panel+32): SettingsPage has no PageFrame and gained no shell gutter as a main-page tab.",
     "R6b-14 implementer · PASS · gutter fix · red guard test (shell-gutter.test.ts) then shell hosts the settings mount in .router-settings-host with the canonical 32/20 gutters; harness re-PASS: labels x=313 (panel+33) at 1440, x=21 at 390, dirty/Reset re-verified, no overflow; suite 646/648.",
     "R6b-15 Erik review · verify the pages with DevTools, not only captures",
-    "R6b-16 implementer · PASS · verify-ui --settings now drives both tabs through the DevTools MCP (get_state → dispatch → wait → diff_state) and asserts the Model, the Command chain and the DOM: Context Toggled prune.enabled → diff [draft.context.prune.enabled, dirty] → rows inert → RequestedSave → SaveSettings Command → status saved, rev 1→2; Roles adds an empty fallback slot → status blocked, no Command runs, read-only advisor.floorTps dispatch refused (empty diff). Evidence: docs/assets/runs/25-context-page/verify-ui/devtools/*.json"
+    "R6b-16 implementer · PASS · verify-ui --settings now drives both tabs through the DevTools MCP (get_state → dispatch → wait → diff_state) and asserts the Model, the Command chain and the DOM: Context Toggled prune.enabled → diff [draft.context.prune.enabled, dirty] → rows inert → RequestedSave → SaveSettings Command → status saved, rev 1→2; Roles adds an empty fallback slot → status blocked, no Command runs, read-only advisor.floorTps dispatch refused (empty diff). Evidence: docs/assets/runs/25-context-page/verify-ui/devtools/*.json",
+    "R6b-17 Erik review · the Context/Roles tabs must be centred and the same width as the other tabs (they were a 620px left column)",
+    "R6b-18 implementer · PASS · centered frame: .router-settings-host carries PageFrame geometry (1180 centred, 32/20 gutter), the 620px column is gone; harness asserts geometry parity with .page-frame and a 1728 capture (width 1180, margins 134/134); captures refreshed",
+    "R6b-19 delegation · team of 4 (coord-25 + visual-reviewer, verifier, record-keeper, disjoint scopes). Verdicts: desktop centring/width PASS (hairlines 312..1407 identical to Routing's content box; 1728 = 1180 with 134/135 gutters); verifier PASS on six-value parity; record-keeper kept run.json + Paper in sync (45 nodes). Visual-reviewer FAIL on the 390 leg: settings-context-390.png was byte-identical to settings-roles-390.png, and enabled selects painted to x=411 inside a 350px box.",
+    "R6b-20 implementer · PASS · mobile repair: the harness now opens Context before the 390 capture, hashes both captures and fails when they match, and asserts no control paints past the 20px gutter; rows wrap (ROWBAR flexWrap) and the native select caps at its column (minWidth 0 / maxWidth 100%), so a long model id no longer overflows. 390 report: contextCaptured true, distinct true, offenders 0, failures []."
   ],
   "verification": {
     "uiEvidence": {
@@ -1176,9 +1184,10 @@
         "docs/assets/runs/25-context-page/verify-ui/settings-roles-1440.png",
         "docs/assets/runs/25-context-page/verify-ui/settings-context-dirty-1440.png",
         "docs/assets/runs/25-context-page/verify-ui/settings-context-390.png",
-        "docs/assets/runs/25-context-page/verify-ui/settings-roles-390.png"
+        "docs/assets/runs/25-context-page/verify-ui/settings-roles-390.png",
+        "docs/assets/runs/25-context-page/verify-ui/settings-context-wide-1728.png"
       ],
-      "note": "Harness PASS on a fresh dsh instance (port 52283): Context/Roles render as main-page tabs with the canonical 32/20 gutters, and both are driven end to end through the Effect UI DevTools MCP. Context: dispatch Toggled on context.prune.enabled → diff_state reports draft.context.prune.enabled + dirty, the prune rows turn inert, RequestedSave runs the SaveSettings Command (get_chain: dispatch → RequestedSave → Command started → SaveSucceeded → ended) and the document goes rev 1→2 with status saved. Roles: adding a fallback slot blocks Save (status blocked, field roles.l3.fallbacks.0, zero Commands started) and a read-only Advisor floor dispatch is refused (empty diff). Captures at 1440 and 390, no overflow, layout green, handshake 8d409e88.",
+      "note": "Harness PASS on a fresh dsh instance (port 52280): Context/Roles are main-page tabs in the frame's centred 1180 column (32/20 gutters), verified at 1440 (1160), 1728 (1180 centred, 134/134) and 390 (no control past the gutter; the two mobile captures now differ). Both tabs are also driven through the Effect UI DevTools MCP: Context Toggled -> diff_state [draft.context.prune.enabled, dirty] -> rows inert -> RequestedSave -> SaveSettings Command -> saved, rev 1->2; Roles add-fallback -> blocked, zero Commands, read-only Advisor dispatch refused. Layout green, handshake 8d409e88.",
       "instancePort": 52281,
       "devtools": {
         "endpoint": "http://127.0.0.1:4774/mcp (dispatch on)",
@@ -1213,6 +1222,41 @@
           "blockedWhileInvalid": true,
           "commandsStartedWhileInvalid": 0,
           "readOnlyRefused": true
+        }
+      },
+      "geometry": {
+        "host": {
+          "maxWidth": "1180px",
+          "paddingLeft": "32px",
+          "boxSizing": "border-box",
+          "width": 1160
+        },
+        "frame": {
+          "maxWidth": "1180px",
+          "paddingLeft": "32px",
+          "boxSizing": "border-box",
+          "width": 0
+        },
+        "sameMax": true,
+        "samePadding": true
+      },
+      "wide": {
+        "wrapperWidth": 1448,
+        "width": 1180,
+        "left": 414,
+        "right": 134,
+        "centred": true,
+        "file": "docs/assets/runs/25-context-page/verify-ui/settings-context-wide-1728.png"
+      },
+      "mobile": {
+        "scrollW": 390,
+        "clientW": 390,
+        "overflows": false,
+        "contextCaptured": true,
+        "distinct": true,
+        "gutter": {
+          "innerRight": 370,
+          "offenders": 0
         }
       }
     }
