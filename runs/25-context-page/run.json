@@ -951,6 +951,16 @@
       "verdict": "revise",
       "findings": "Gates green at the reviewed commit (tsc both, 606/604/0, paper-sync 45, run-state valid) and the wave-2 repairs are real. Three blockers: (1) the engine-only catalogue makes every Save a 400 including Context-only (fixed after the review by the live union, committed 2d7618f); (2) acceptance #2 is not met and the corrected binding sat on a decision pending Erik's approval, with DEC-25-09 still saying 'implement the profile write'; (3) three of the four role blocks are inert — L1 model/fallbacks never apply, the Advisor is never spawned, the L3 switch only changes the global path and no maxDepth write exists — and docs/DSH-UI.md claims effects the code lacks. Should-fix: Reset is a no-op after a 400/500, a saved prune budget applies only after restart, prune enabled/mode/trigger unconsumed and mode vocabulary differs (summary vs summarise), saving only changes the label, typed mirror parity absent, no last-sample in the no-window note, hint shows settings rev, DEC-25-08 unapproved, Save fetch parsing untested, run.json traceability stale, loadSettingsOr silently resets.",
       "report": "runs/25-context-page/review/reviewer.md"
+    },
+    {
+      "id": "R6b-8",
+      "reviewer": "verifier",
+      "scope": "final pass on 153b4e5 (build c13c3f5f), live instance + API + CDP",
+      "date": "2026-12-02",
+      "commit": "153b4e5",
+      "verdict": "revise",
+      "findings": "PASS: tsc 0/0 and 627/625/0; prune enabled with the real window and the reserve cap refusing in UI and API; column 559/353 with no overflow; L1 model/fallbacks/floor disabled 'edited on Overview' and 'set on Overview'; the Advisor block disabled, its switch aria-disabled and a click changes nothing, note 'planned'; L2/L3 live; the L3 maxDepth write is REAL — L3 off then Save produced subagent.maxDepth 2 in the profile and L3 on produced 3, no silent success; the saving barrier holds under a paused PUT (button disabled, one request, saved rev+1); Connection keeps the S5 panel; no console errors. FAIL (decisive): PUT of the served default document unchanged -> 400 roles.l1.model because flash-next (configured local id) is in no catalogue source, so a user still cannot save the default document; the error also lands on the read-only L1 model row instead of the offending fallback. Approval dependencies recorded: R-25-04/05 on DEC-25-10/13, R-25-06 on DEC-25-08.",
+      "report": "runs/25-context-page/review/verifier.md"
     }
   ],
   "followUps": [
@@ -986,7 +996,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "DEC-25-13: make the inert Roles controls truthful (L1 model/fallbacks read-only, Advisor read-only 'planned', L3 switch writes subagent.maxDepth), then rebuild, harness, final verifier pass, and Erik's approval on DEC-25-08/10/13.",
+  "nextAction": "Union must include the router's configured local model ids (flash-next) and validation must name the offending chain entry; then the default-document PUT must be 200 on a live profile, and the run moves to Review with DEC-25-08/10/13 awaiting Erik.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"

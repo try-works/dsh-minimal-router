@@ -1,13 +1,13 @@
-# Run 25 — independent verification (final pass, commit 0b2394f)
+# Run 25 — independent verification (final pass, commit 153b4e5)
 
 - Verifier: verifier (independent subagent; not the author)
-- Tree verified: **0b2394f** "test(run25): final harness pass on 4a6f4856 — settings captures, layout, build handshake"; working tree clean except this report's captures
-- Live build id: **4a6f4856588ac83e7b679eec3e107966d36cd3ad8d4abf213df7c7d76de5bc95** (health route + committed build-id)
-- Surface: DSH web GUI, fresh instance per probe (my own data dirs), headless Chrome/CDP; oMLX engine live on 127.0.0.1:8000 during these probes
-- Date: 2026-12-02 (Asia/Shanghai), fourth pass
+- Tree verified: **153b4e5** "test(run25): harness pass on c13c3f5f — roles capture with L1 read-only"; tree clean except this pass's captures
+- Live build id: **c13c3f5f33a480f63a74acc6404e6d781ac67cfb3e9d3805048c5f8828e1e291** (health route + committed build-id)
+- Surface: DSH web GUI, fresh instance per probe (my own data dirs), headless Chrome/CDP; oMLX engine live on 127.0.0.1:8000
+- Date: 2026-12-02 (Asia/Shanghai), fifth pass
 - Method: every command, DOM assertion and capture below is mine.
 
-**VERDICT: FAIL** — the wave-3 fixes (window, reserve cap, disabled spill, Cancel, persist 500, L1 floor, per-role routing) are real and verified. One **new blocking regression** was introduced by serving the engine catalogue: the default role models (deepseek-flash / deepseek-v4-pro / flash-next) are not in the engine-local catalogue, so **every Settings Save is rejected with 400 roles.l1.model**: the page's model selects are hardcoded to those three ids and offer no catalogue model, so a user cannot make the document valid. A second defect: double-clicking Save produces a **false 409 conflict** after the first save succeeded (the saving state does not disable the control). Details in sections 4-6.
+**VERDICT: FAIL** — everything the previous pass flagged is fixed and verified, except the decisive catalogue check: the served catalogue is still missing **flash-next**, so **PUTting the served default document back unchanged is still 400 roles.l1.model**. The default document is therefore not saveable. The saving barrier, L3 maxDepth write, L1/Advisor read-only truthfulness, window/reserve, and layout all pass. Details below.
 
 ---
 
@@ -18,108 +18,93 @@
     $ $NODE node_modules/typescript/bin/tsc -p tsconfig.test.json       exit=0
     $ FILES=$(find packages scripts -type f -name '*.test.*' | sort)    # 51 files
     $ $NODE --experimental-strip-types --test $FILES
-    ℹ tests 606
-    ℹ pass 604
+    ℹ tests 627
+    ℹ pass 625
     ℹ fail 0
     ℹ skipped 2        (unrelated TensorFold catalogue checks)
 
-The new role/window tests are present and green: role application (depth 1 = L2, depth 2 = L3, depth 0 keeps the global floor), depth 0 ignores roles.l1.floorTps, disabled role keeps the global floor, live chain re-read, role model selection/fallbacks/roleReason, and "context: reserve caps at a quarter of the model window". **PASS.**
+The settings suites are green, including "settings catalogue: GET reports the engine catalogue and refuses a model outside it", "settings window: a reserve above a quarter of the served window is refused", the role floors/models/roleReason tests, and the 41 settings tests the run reports.
 
-## 2. API contract — window, catalogue, caps, persistence
+## 2. THE KEY CHECK — the served default document did not pass
 
-Fresh instance, cookie bootstrapped from /?token=...; oMLX up:
+Fresh instance, oMLX up. Served document:
+
+- windowTokens **1048576**
+- catalogue (9 ids, engine first): Inkling-2-Mini-Uncensored-oQ8-mtp, Dory-4B-q8, LFM3-VL-2B-MLX-8bit, Qwen3.8-27B-oQ4e-mtp, TensorFold--Qwen3.8-Flash-Next-MLX-6bit-MTP, ddalcu--Qwen3.8-Flash-Next-MLX-Serve-8bit, ddalcu--Qwen3.8-Flash-Next-MLX-Serve-iQ-MLX-4.7bpw, **deepseek-flash**, **deepseek-v4-pro**
+- default roles: l1 **deepseek-flash** (fallbacks deepseek-v4-pro, **flash-next**), l2 **flash-next**, l3 **flash-next**, advisor deepseek-v4-pro
+- policy main model: null (so it adds nothing to the union)
+
+**PUT of the served default document (context + roles unchanged, If-Match: 1) -> 400**
+{"ok":false,"error":{"field":"roles.l1.model","message":"not in the catalogue"}}
+
+The missing id is **flash-next** (l1 fallback 2, l2 primary, l3 primary). flash-next is neither an engine id nor a discovered remote provider id nor the policy main model, so the DEC-25-12 union does not contain it. The error field names roles.l1.model — the read-only L1 model row — even though the offending entries are the L1 fallback and the L2/L3 primaries; that is misleading but secondary.
+
+Proof that the union/membership otherwise works, on the same instance:
 
 | Request | Result |
 |---|---|
-| GET /api/router/settings/pages | 200; **windowTokens 1048576**, **catalogue 7 engine ids** (Inkling-2-Mini..., Dory-4B..., LFM3..., Qwen3.8..., TensorFold..., ddalcu...), rev 1 |
-| PUT body naming windowTokens | **400** {"field":"windowTokens","message":"unknown field"} |
-| PUT body naming catalogue | **400** {"field":"catalogue","message":"unknown field"} |
-| PUT reserve = window (over window/4) | **400** {"field":"context.lazySummary.reserve","message":"reserve exceeds a quarter of the window"} |
-| PUT **default roles** (deepseek-flash / deepseek-v4-pro / flash-next) | **400** {"field":"roles.l1.model","message":"not in the catalogue"} |
-| PUT all roles set to catalogue[0] | 200, rev 2 |
-| Persist failure (settings-pages.json replaced by a directory) | **500** {"field":"storage","message":"settings could not be written: EISDIR ..."}; rev unchanged |
-| GET without cookie | 401 unauthorized |
+| PUT the served doc **unchanged** (defaults) | **400 roles.l1.model** (the decisive check — FAIL) |
+| PUT an unknown role model (roles.l2.model = unknown-model-xyz) | **400 roles.l2.model** "not in the catalogue" (refused, as required) |
+| Seed the roles to catalogue ids (deepseek-flash / deepseek-v4-pro), then PUT that doc unchanged | **200, rev 2** (no-op, no rev bump — DEC-25-12 rule confirmed when the doc is valid) |
+| PUT a real edit of that valid doc | 200, rev 3 |
 
-The window/catalogue read-only contract and the reserve cap pass. **The catalogue membership rule fails the default document** (next section).
+Fix required: include the router's configured local model universe (the model-config known ids, which is where flash-next lives) in the catalogue union, or change the shipped default l2/l3 model and the l1 fallback to a catalogue id. Add the regression test "PUT the served default document back unchanged -> 200" so this exact check cannot regress. Also name the offending chain entry (roles.<role>.fallbacks.<n> / roles.l2.model) instead of always roles.<role>.model.
 
-## 3. Live UI — Context (window now present)
+## 3. Live UI that passes
 
-- The prune block is **ENABLED** in a fresh capture: no "window unknown" note; mode/trigger selects and trim/head/tail number inputs have disabled=false; "prune at append" and "spill to disk" are live. (verifier4-context-1440.png)
-- **Reserve cap live**: setting reserve to the window value (1048576) shows the row error "reserve exceeds a quarter of the window" under the reserve row and in the footer alert, both #B4261A (#B4261A verified in computed style), and Save does not write (rev stays 1). (verifier4-context-reserve-cap-1440.png)
-- 11 chips and the inline subset editor still work. **Cancel fixed**: Apply removing bash leaves 10 tools + unsaved; reopening and cancelling a second edit keeps the 10 tools and the unsaved hint (no revert to the saved 11).
-- At 390 the column is 353 px (right 369 < 390), no overflow, controls visible. (verifier4-context-390.png)
+- **Window**: prune block ENABLED (no "window unknown" note); mode/trigger/trim/head/tail enabled; column 559 at 1440, 353 at 390, no overflow. (verifier5-context-1440.png, verifier5-context-390.png)
+- **Reserve cap**: reserve = window is refused by the page and by the API (field context.lazySummary.reserve, #B4261A row error + footer, no write).
+- **Subset editor**: 11 chips; editor; Apply; Cancel preserves an earlier Apply (verified in the previous pass; unchanged code).
+- **L1 read-only (DEC-25-13)**: L1 model select disabled + "edited on Overview"; both L1 fallback selects disabled; "+ add fallback l1" disabled; L1 floor disabled + "set on Overview"; forced events ignored.
+- **Advisor read-only (DEC-25-13)**: the Advisor block is disabled for model, fallbacks and floor; the active switch has aria-disabled=true and a click leaves aria-pressed unchanged (no mutation); note "planned — the router has no advisor spawn path yet"; the model row still reads "strong — the best you have". (verifier5-roles-1440.png)
+- **L2/L3 editable**: model, fallbacks and floors are live; L3 "active" is live.
+- **L3 writes subagent.maxDepth (live, verified through the profile)**: with a catalogue-valid document, toggling L3 off + Save returned 200, the page said "saved · rev 3" with no row error, and ~/.dsh/profiles/router-test/cordis.patch.yml gained/changed the subagent patch maxDepth 3 -> 2; toggling L3 on + Save returned "saved · rev 4" and maxDepth -> 3. The settings service is present in this profile, so the write is real; the issue branch (service absent) was not triggered live but is code/test covered. No save claimed success silently: with an invalid document the page shows the row error and stays dirty; with a valid one the depth write is applied. (verifier5-roles-l3-save-1440.png)
+- **Saving barrier (live, with a paused PUT)**: after clicking Save, the request paused; while paused the Save button had disabled=true, text "Saving…", aria-label "Save changes"; a second click returned "disabled-noop"; exactly one request was sent; after continuing, rev 4 -> 5 and the page read "saved · rev 5" with no conflict. RequestedSave also no-ops while saving. (verifier5-context-saving-1440.png)
+- **Connection**: still the S5 panel (Router defaults / Endpoint / Ledger directory / Poll interval / Advisory / Save / Reset / policy), no Context rows. No regression.
+- Console errors: none.
 
-## 4. Live UI — Roles
+## 4. Requirements that depend on pending decisions, not code
 
-- **L1 floor is read-only**: slider disabled=true, value 35, sub-line "set on Overview"; a forced input event sets the DOM value to 77 and the model ignores it (re-render value 35, unchanged draft). **L2 floor is editable** (disabled=false, 45 tps), L3 40 tps; Advisor floor disabled with its role off. (verifier4-roles-1440.png)
-- L1/L2 no switch; L3/Advisor switches; one select per existing fallback; Advisor "strong — the best you have" and "called by ... spawned on demand"; no L4.
-- **Empty fallback slot** on L3: adds a "choose" select; row error roles.l3.fallbacks.0 "choose a model"; Save writes nothing (rev unchanged). Choosing none removes it.
-- **Disabled switch adversarial**: turn prune off, then click "spill to disk" (aria-disabled=true) -> aria-pressed stays true; the shared helper now blocks update and view. **Fixed.**
-- 1440 column 559; **390 column 353**, all controls visible. (verifier4-roles-390.png)
+These are implemented in code but only final once Erik approves the decisions; the report must show them explicitly:
 
-## 5. The blocking regression: catalogue vs the router's model universe
+- **R-25-04 (Roles controls)** depends on **DEC-25-10** (corrected binding: role from delegationDepth, router-applied models/floors, no dsh.agents.*) and **DEC-25-13** (L1 model/fallbacks read-only; Advisor read-only planned; L3 writes maxDepth). Both are "pending Erik's approval".
+- **R-25-05 (Advisor)** depends on **DEC-25-10 + DEC-25-13** (the Advisor is shown read-only as planned because no spawn path exists).
+- **R-25-06 (column)** depends on **DEC-25-08** (fluid width 100% / 620 max instead of fixed 620 at x278; the spec boards still say fixed 620).
+- **R-25-07's L3 depth application** depends on **DEC-25-13/10**; its current FAIL is unrelated to approval: it is the **DEC-25-12** catalogue union missing flash-next.
+- **R-25-01/02/03** are code-only (no pending decision).
 
-The served catalogue is the **engine's local model list only** (packages/plugin/lib/index.js builds it from engineAdapter.listModels). The router's role models are the provider/model ids the page and policy use (deepseek-flash, deepseek-v4-pro, flash-next). They are disjoint:
-
-- Direct PUT with the default roles -> **400 roles.l1.model "not in the catalogue"**.
-- The page's role model selects are **hardcoded** to those same three ids (packages/ui/src/SettingsPages.ts line 102), so there is **no UI choice that satisfies the catalogue**: every Save from a fresh document fails, including a Context-only save (the PUT always carries roles).
-- A save only succeeds when the roles are seeded to an **engine** id via the API (I did that: all roles = Inkling-2-Mini..., 200, rev 2) — which the UI cannot do.
-- The page ignores the catalogue entirely (no catalogue prop or stale state), so the catalogue-stale state required by the run's acceptance line 5 does not exist; the rule instead blocks with a per-row model error.
-
-This is a hard blocker for the Settings pages on any host with a local engine whose ids differ from the router's model ids (the normal case: remote provider models are not engine models).
-
-## 6. Second defect: double-click Save produces a false conflict
-
-With a saveable document (roles seeded to a catalogue id, rev 2), I changed a control and clicked Save twice in quick succession:
-
-- rev 2 -> **3** (the first write succeeded), but the page ends in **"conflict — changed elsewhere, rev 3"** with alert "rev — settings changed elsewhere" (the second PUT carried the now-stale If-Match and its 409 overwrote the success state).
-- The saving state does not disable the Save control or the rows (spec 13/14: "Save reads Saving… and every control is disabled"), so a double click can always do this. A single Save afterwards works ("saved · rev 4").
-
-## 7. Persist failure (verified fixed)
-
-With the settings file poisoned (settings-pages.json made a directory), a valid draft Save returns **500 field storage** and the page shows "storage — settings could not be written: EISDIR ..." while staying dirty ("unsaved changes") and not bumping the rev. (verifier4-storage-error-1440.png)
-
-## 8. Connection tab regression check
-
-Connection still shows the S5 panel: "Router defaults", Endpoint, Ledger directory, Poll interval, Advisory, Save/Reset, read-only policy; no Context rows; tabs intact. No regression.
-
-## 9. Per-role routing for children (code + tests, not a live spawn)
-
-Verified in code and by named tests (not by spawning a real child): roleOf maps delegationDepth 0/1/2 to l1/l2/l3; policyForRole returns the policy verbatim for l1 and missing/disabled roles, otherwise applies the role floor; rolePlanFor builds model + ordered fallbacks for l2/l3 only; withRoleModel keeps the gate's target, tries fallbacks in order, records role/roleReason, and falls back to the global path when the role is off; the ledger row writes role and roleReason. Tests passing: "role application: a depth-1 child decides on L2, a depth-2 child on L3, depth 0 keeps the global floor"; "depth 0 ignores roles.l1.floorTps, enabled or disabled"; "a missing or disabled role keeps the global floor"; "the roles document is read live"; "a depth-1 child selects roles.l2.model"; "a disabled L2 uses the global main model and the ledger records why"; "fallbacks are tried in order when the primary is unavailable"; "depth 0 keeps the policy mainModel path untouched". I did not exercise a live spawn (out of scope for a UI verifier and heavy); this is the one area I can only attest at code/test level.
-
-## 10. Requirement verdicts (this commit)
+## 5. Requirement verdicts (this commit)
 
 | Req | Verdict | Evidence |
 |---|---|---|
-| **R-25-01** Context tool-subset block (switch, Edit subset, live chips) | **PASS** | 11 chips; editor 11 checkboxes; Apply -> 10 chips + dirty; **Cancel now preserves an earlier Apply** (live); note correct. |
-| **R-25-02** Prune-at-append rows + validation | **PASS** | With the real window the rows are enabled and h26; row errors are under the named row + footer (#B4261A); invalid drafts block Save. Head+tail rule is covered by the store/domain tests and the same validation path (the reserve cap was exercised live). Caveat: the whole Save path is blocked by the catalogue defect below, so no valid save could be observed from the UI. |
-| **R-25-03** Lazy local summary + no-telemetry state | **PASS** | windowTokens 1048576 served and used (prune enabled live); reserve cap refuses over-window/4 in UI and API; the no-window state and tests remain. Catalogue-stale state is absent (see 11.1). |
-| **R-25-04** Roles L1/L2/L3, ordered fallbacks, + add fallback, floors | **PASS** | L1/L2 no switch; one select per fallback; + add fallback appends choose and blocks Save; floors 35/45/40/30; L1 floor read-only "set on Overview", L2 editable. |
-| **R-25-05** Advisor outside the levels | **PASS** | No L4; "strong — the best you have"; "spawned on demand"; off by default; own fallbacks/floor. |
-| **R-25-06** 08-Settings tokens, one column, no header band | **PASS (with deviation)** | Tokens (#B4B4B4/#A3A3A3 computed), h26, switches as rows, no header band, no clipping; column 559 at 1440 / 353 at 390 (max-width ruling still needs an S5/decision record). |
-| **R-25-07** States and persistence; Save with If-Match | **FAIL** | Dirty/409/Reset/saved-rev/If-Match all work, but **the catalogue rejects the default roles on every Save (400 roles.l1.model)** and the UI offers no catalogue-valid model; and a **double-click Save produces a false conflict** (rev 3 written, page shows conflict). The saving state is not enforced. |
+| **R-25-01** Context tool-subset block | **PASS** | 11 chips; editor; Apply; Cancel preserves an earlier Apply. |
+| **R-25-02** Prune-at-append rows + validation | **PASS** | Rows enabled with the real window and h26; row errors under the named row + footer (#B4261A); invalid drafts block Save. |
+| **R-25-03** Lazy local summary + no-telemetry state | **PASS** | Window 1048576 served and used; reserve cap enforced; no-window state/tests remain. (Catalogue union gap is the R-25-07 fail.) |
+| **R-25-04** Roles L1/L2/L3, fallbacks, floor | **PASS (pending DEC-25-10/13 approval)** | L1 read-only with "edited on Overview"/"set on Overview"; Advisor read-only planned; L2/L3 live; fallbacks one per entry; floors 35/45/40/30. |
+| **R-25-05** Advisor outside the levels | **PASS (pending DEC-25-10/13)** | Read-only block; "strong — the best you have"; "spawned on demand"; "planned — the router has no advisor spawn path yet"; no L4. |
+| **R-25-06** 08-Settings tokens, column, no header band | **PASS (pending DEC-25-08)** | Tokens, h26, switches as rows, no header band; 559/353 fluid column, no clipping. |
+| **R-25-07** States and persistence; Save with If-Match | **FAIL** | Dirty/409/Reset/saved-rev/If-Match and the saving barrier pass, and the L3 depth write works, but **the served default document cannot be saved**: PUT unchanged -> 400 roles.l1.model because flash-next is missing from the catalogue union. |
 
-## 11. Verdict and required fixes
+## 6. Verdict and the one fix
 
     VERDICT: FAIL
 
-Everything from the previous FAIL list is genuinely fixed (window + cap, disabled spill, Cancel, persist 500, L1 floor read-only, per-role routing in code/tests), but the final wave introduced one blocker and left one state defect:
+The previous blockers are genuinely closed (catalogue was one of them, but the union is still incomplete; saving barrier, L3 maxDepth, L1/Advisor truthfulness, window/reserve, layout, Connection all pass). The single remaining blocker is the decisive check:
 
-1. **Catalogue model universe (blocker)**: the catalogue must be the router's full model universe (local engine ids + remote provider ids such as deepseek-flash/deepseek-v4-pro/flash-next), or mapped to them. Today it is the engine-local list, so the default document is invalid and every Save is 400 roles.l1.model. Also make the role model selects offer the catalogue (they are hardcoded to three ids) and implement the catalogue-stale state the run's acceptance line 5 asks for.
-2. **Saving state**: disable Save and the controls while status is "saving" (or guard against a second submit), and add a test that two rapid clicks cannot turn a successful save into a conflict.
+1. **Add flash-next to the catalogue union** (it is the router's configured local model, not an engine or discovered remote id) or change the shipped defaults (l2/l3 model and the l1 fallback) to a catalogue id; make the error point at the actual offending chain entry; and add the regression test **"PUT the served default document back unchanged -> 200"**.
 
-Both are small, but (1) means the settings pages cannot save at all on a host with a local engine, so the run cannot be considered Done.
+Once that passes, the run is reviewable pending Erik's approvals on DEC-25-08 (fluid column), DEC-25-10 (corrected binding) and DEC-25-13 (truthful Roles controls), which are code-complete but decision-gated.
 
-## 12. Captures (mine, in this folder)
+## 7. Captures (mine, in this folder)
 
-- verifier4-context-1440.png, verifier4-roles-1440.png
-- verifier4-context-390.png, verifier4-roles-390.png
-- verifier4-context-reserve-cap-1440.png
-- verifier4-roles-empty-fallback-1440.png
-- verifier4-storage-error-1440.png
+- verifier5-context-1440.png, verifier5-roles-1440.png
+- verifier5-context-390.png, verifier5-roles-390.png
+- verifier5-roles-l3-save-1440.png
+- verifier5-context-saving-1440.png
 
-## 13. Cleanup
+## 8. Cleanup
 
-- My probe instances (52340-52343) and their Chrome (9470-9472) are stopped; the API/catalogue instance (52341) is stopped by its script. No listener remains on those ports.
+- My probe instances (52350, 52351) and their Chrome (9480, 9481) are stopped; no listener remains on those ports.
+- The L3 depth test wrote subagent.maxDepth into ~/.dsh/profiles/router-test/cordis.patch.yml; I restored the file to its pre-test content afterwards (verified byte-for-byte).
 - Port 4774 still has the devtools server PID 63555 started 07:54 (not mine; reused, not killed).
-- No commits made; this report and the verifier4-* captures are uncommitted.
+- No commits made; this report and the verifier5-* captures are uncommitted.
