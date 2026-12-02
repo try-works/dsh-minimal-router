@@ -961,6 +961,16 @@
       "verdict": "revise",
       "findings": "PASS: tsc 0/0 and 627/625/0; prune enabled with the real window and the reserve cap refusing in UI and API; column 559/353 with no overflow; L1 model/fallbacks/floor disabled 'edited on Overview' and 'set on Overview'; the Advisor block disabled, its switch aria-disabled and a click changes nothing, note 'planned'; L2/L3 live; the L3 maxDepth write is REAL — L3 off then Save produced subagent.maxDepth 2 in the profile and L3 on produced 3, no silent success; the saving barrier holds under a paused PUT (button disabled, one request, saved rev+1); Connection keeps the S5 panel; no console errors. FAIL (decisive): PUT of the served default document unchanged -> 400 roles.l1.model because flash-next (configured local id) is in no catalogue source, so a user still cannot save the default document; the error also lands on the read-only L1 model row instead of the offending fallback. Approval dependencies recorded: R-25-04/05 on DEC-25-10/13, R-25-06 on DEC-25-08.",
       "report": "runs/25-context-page/review/verifier.md"
+    },
+    {
+      "id": "R6b-9",
+      "reviewer": "verifier",
+      "scope": "definitive pass on a3c6bf3 (build 94f3493d), live instance",
+      "date": "2026-12-02",
+      "commit": "a3c6bf3",
+      "verdict": "revise",
+      "findings": "PASS: tsc 0/0 and 635/633/0; offending-entry naming (bad fallback roles.l2.fallbacks.0, bad primary roles.l2.model); L3 depth real — profile maxDepth 1 after L3-off, 2 after L3-on, and a context-only save writes nothing; Reset after a failed save returns to the committed document with the typed draft kept; saving barrier holds under a paused PUT (one request, disabled button, saved rev+1, no conflict); L1/Advisor read-only rows verified; prune enabled with the real window; reserve cap refused; 390 clean; Connection intact; no console errors. FAIL (decisive): the served default document is unsaveable on a real host because flash-next (l2/l3 model, l1 fallback 2) is in no catalogue source — PUT unchanged -> 400 roles.l1.fallbacks.1 — so R-25-07 fails and the run is not verifiable; the passing fixture test mocks the missing id.",
+      "report": "runs/25-context-page/review/verifier.md"
     }
   ],
   "followUps": [
@@ -996,7 +1006,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "Union must include the router's configured local model ids (flash-next) and validation must name the offending chain entry; then the default-document PUT must be 200 on a live profile, and the run moves to Review with DEC-25-08/10/13 awaiting Erik.",
+  "nextAction": "Defaults must derive from the live catalogue so the served default document is saveable anywhere (flash-next is advertised by no source on a real host); then the default PUT must be 200 and the run moves to Review with DEC-25-08/10/13 awaiting Erik.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
