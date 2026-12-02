@@ -131,7 +131,13 @@ test("tool subset: the selected tools render as one chip each and the editor app
     s.send(SettingsMessage.OpenSubsetEditor())
     s.send(SettingsMessage.ToggledTool({ tool: "read", checked: false }))
     s.send(SettingsMessage.CancelSubset())
+    // Cancel restores the draft as it was when the editor opened, so the
+    // earlier Apply (10 tools) survives; Reset is what returns to the document.
     assert.equal(s.model.editor, null)
+    assert.equal(s.model.draft.context.toolSubset.tools.length, 10)
+    assert.equal(s.model.draft.context.toolSubset.tools.includes("read"), true)
+    assert.equal(s.model.dirty, true)
+    s.send(SettingsMessage.ResetDraft())
     assert.deepEqual(s.model.draft.context.toolSubset.tools, [...DEFAULT_TOOLS])
     assert.equal(s.model.dirty, false)
   })))

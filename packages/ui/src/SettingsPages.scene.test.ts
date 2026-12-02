@@ -76,8 +76,11 @@ test("scene: the tool-subset chips render and the inline editor applies or cance
     s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
     s.click(HtmlLocator.role("checkbox", { name: "read" }))
     s.click(HtmlLocator.role("button", { name: "Cancel" }))
+    // Cancel restores the draft the editor opened with: the applied 10 tools
+    // and the dirty state survive.
     s.expect(Locator.attr("data-tool", "read")).toHaveCount(1)
-    s.expect(Locator.text("no changes")).toExist()
+    s.expect(Locator.attr("data-tool", "bash")).toHaveCount(0)
+    s.expect(Locator.text("unsaved changes")).toExist()
   })))
 })
 
@@ -112,13 +115,68 @@ test("scene: an off section disables its rows while its switch still works", asy
 
 // R-25-03: with no reported window the prune block says so and disables its
 // controls instead of guessing a ceiling.
-test("scene: no reported window shows the window-unknown note and disables prune", async () => {
+test("scene: no reported window shows the window-unknown note and natively disables prune", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: null })
     s.expect(Locator.text("window unknown")).toExist()
+    s.expect(HtmlLocator.label("mode")).toBeDisabled()
+    s.expect(HtmlLocator.label("trigger")).toBeDisabled()
     s.expect(HtmlLocator.label("trim above")).toBeDisabled()
+    s.expect(HtmlLocator.label("keep head")).toBeDisabled()
     s.expect(HtmlLocator.label("keep tail")).toBeDisabled()
     s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-disabled", "true")
+  })))
+})
+
+test("scene: a known window hides the unknown note and leaves the prune rows enabled", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: 200000 })
+    s.expect(Locator.text("window unknown")).toBeAbsent()
+    s.expect(HtmlLocator.label("mode")).toBeDisabled(false)
+    s.expect(HtmlLocator.label("trigger")).toBeDisabled(false)
+    s.expect(HtmlLocator.label("trim above")).toBeDisabled(false)
+    s.expect(HtmlLocator.label("keep tail")).toBeDisabled(false)
+    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-disabled", "false")
+  })))
+})
+
+// R-25-07 repair: a disabled switch has aria-disabled and a click cannot
+// change the draft; with a known window the same switch toggles normally.
+test("scene: a disabled spill switch cannot change the draft without a window", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: null })
+    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-pressed", "true")
+    s.click(HtmlLocator.role("button", { name: /spill to disk/ }))
+    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-pressed", "true")
+    s.expect(Locator.text("no changes")).toExist()
+  })))
+})
+
+test("scene: the spill switch toggles when a window is known", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: 200000 })
+    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-pressed", "true")
+    s.click(HtmlLocator.role("button", { name: /spill to disk/ }))
+    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-pressed", "false")
+    s.expect(Locator.text("unsaved changes")).toExist()
+  })))
+})
+
+// R-25-01 repair: an applied subset survives reopening the editor and
+// cancelling the second edit.
+test("scene: reopening the editor and cancelling keeps the applied subset dirty", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
+    s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
+    s.click(HtmlLocator.role("checkbox", { name: "bash" }))
+    s.click(HtmlLocator.role("button", { name: "Apply" }))
+    s.expect(Locator.attr("data-tool", "bash")).toHaveCount(0)
+    s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
+    s.click(HtmlLocator.role("checkbox", { name: "read" }))
+    s.click(HtmlLocator.role("button", { name: "Cancel" }))
+    s.expect(Locator.attr("data-tool", "bash")).toHaveCount(0)
+    s.expect(Locator.attr("data-tool", "read")).toHaveCount(1)
+    s.expect(Locator.text("unsaved changes")).toExist()
   })))
 })
 

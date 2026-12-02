@@ -168,7 +168,7 @@ export const SettingsModel = Schema.Struct({
   field: Schema.NullOr(Schema.String),
   message: Schema.NullOr(Schema.String),
   // The inline tool-subset editor: null when closed, otherwise its working copy.
-  editor: Schema.NullOr(Schema.Struct({ open: Schema.Boolean, draft: Schema.Array(Schema.String) })),
+  editor: Schema.NullOr(Schema.Struct({ open: Schema.Boolean, draft: Schema.Array(Schema.String), snapshot: Schema.Array(Schema.String) })),
   // The model window when the host reported one; null is the no-telemetry state.
   windowTokens: Schema.NullOr(Schema.Number)
 })
@@ -234,11 +234,35 @@ const withDraft = ($: any, draft: SettingsDoc, extra: Record<string, unknown> = 
 }
 
 const openSubsetEditor = ($: any) =>
-  $.evolve({ editor: { open: true, draft: [...$.model.draft.context.toolSubset.tools] } })
+  $.evolve({ editor: { open: true, draft: [...$.model.draft.context.toolSubset.tools], snapshot: [...$.model.draft.context.toolSubset.tools] } })
 
-/** A nested switch inside an off section stays inert even though only its aria state changes. */
-const switchSuppressed = (draft: SettingsDoc, path: string): boolean =>
-  path === "context.prune.spill" && !draft.context.prune.enabled
+/** Whether a path belongs to a section whose switch is off. */
+const sectionOff = (draft: SettingsDoc, path: string): boolean => {
+  if (path.startsWith("context.toolSubset.")) return !draft.context.toolSubset.enabled
+  if (path.startsWith("context.prune.")) return !draft.context.prune.enabled
+  if (path.startsWith("context.lazySummary.")) return !draft.context.lazySummary.enabled
+  const match = /^roles\.(l1|l2|l3|advisor)\./.exec(path)
+  if (match === null) return false
+  const role = match[1] as RoleId
+  return hasSwitch(role) && !(draft.roles as unknown as Record<string, { readonly enabled: boolean }>)[role].enabled
+}
+
+/** The switch that turns a section on; it always stays live. */
+const isSectionSwitch = (path: string): boolean =>
+  path === "context.toolSubset.enabled" ||
+  path === "context.prune.enabled" ||
+  path === "context.lazySummary.enabled" ||
+  path === "roles.l3.enabled" ||
+  path === "roles.advisor.enabled"
+
+/**
+ * A switch is inert when the section it governs is off or the prune block has
+ * no reported window. The view renders aria-disabled and update refuses the
+ * toggle, so a click cannot change the draft even without a native disabled
+ * attribute.
+ */
+const switchDisabled = (model: { readonly draft: SettingsDoc; readonly windowTokens: number | null }, path: string): boolean =>
+  !isSectionSwitch(path) && (sectionOff(model.draft, path) || (path.startsWith("context.prune.") && model.windowTokens === null))
 
 const applyEdit = ($: any, path: string, value: unknown) => {
   const draft = setPath($.model.draft, path, value)
@@ -266,7 +290,7 @@ export const SettingsPage = Html.component({
   }),
   update: {
     OpenedPage: ($, { page }) => $.evolve({ page, editor: null }),
-    Toggled: ($, { path, value }) => switchSuppressed($.model.draft, path) ? $.model : applyEdit($, path, value),
+    Toggled: ($, { path, value }) => switchDisabled($.model, path) ? $.model : applyEdit($, path, value),
     PickedOption: ($, { path, value }) => {
       if (value === "none" && /fallbacks\.\d+$/.test(path)) {
         const segments = path.split(".")
@@ -299,11 +323,15 @@ export const SettingsPage = Html.component({
         ? (editor.draft.includes(tool) ? editor.draft : [...editor.draft, tool])
         : editor.draft.filter((entry: string) => entry !== tool)
       const draft = setPath($.model.draft, "context.toolSubset.tools", draftTools)
-      return withDraft($, draft, { editor: { open: true, draft: draftTools } })
+      return withDraft($, draft, { editor: { open: true, draft: draftTools, snapshot: [...editor.snapshot] } })
     },
     ApplySubset: ($) => $.evolve({ editor: null }),
     CancelSubset: ($) => {
-      const draft = setPath($.model.draft, "context.toolSubset.tools", [...$.model.doc.context.toolSubset.tools])
+      // Restore what the draft held when the editor opened: an earlier Apply
+      // must survive reopening and cancelling a second edit.
+      const editor = $.model.editor
+      const tools = editor === null ? $.model.draft.context.toolSubset.tools : editor.snapshot
+      const draft = setPath($.model.draft, "context.toolSubset.tools", [...tools])
       return withDraft($, draft, { editor: null })
     },
     ResetDraft: ($) => $.evolve({ draft: $.model.doc, dirty: false, status: "idle", field: null, message: null, editor: null }),
@@ -322,30 +350,12 @@ export const SettingsPage = Html.component({
   view: (h, model) => {
     const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles)
     const noWindow = model.windowTokens === null
-    const sectionOff = (path: string): boolean => {
-      if (path.startsWith("context.toolSubset.")) return !model.draft.context.toolSubset.enabled
-      if (path.startsWith("context.prune.")) return !model.draft.context.prune.enabled
-      if (path.startsWith("context.lazySummary.")) return !model.draft.context.lazySummary.enabled
-      const match = /^roles\.(l1|l2|l3|advisor)\./.exec(path)
-      if (match === null) return false
-      const role = match[1] as RoleId
-      return hasSwitch(role) && !(model.draft.roles as unknown as Record<string, { readonly enabled: boolean }>)[role].enabled
-    }
-    const isSectionSwitch = (path: string): boolean =>
-      path === "context.toolSubset.enabled" ||
-      path === "context.prune.enabled" ||
-      path === "context.lazySummary.enabled" ||
-      path === "roles.l3.enabled" ||
-      path === "roles.advisor.enabled"
     // The section switch itself stays live; everything it governs turns disabled.
     const disabledFor = (row: SettingsRow): boolean => {
-      if (row.kind === "switch") {
-        if (isSectionSwitch(row.path)) return false
-        return sectionOff(row.path) || (row.path.startsWith("context.prune.") && noWindow)
-      }
+      if (row.kind === "switch") return switchDisabled(model, row.path)
       if (row.kind === "eyebrow" || row.kind === "note" || row.kind === "value") return false
       const path = row.path
-      return sectionOff(path) || (path.startsWith("context.prune.") && noWindow)
+      return sectionOff(model.draft, path) || (path.startsWith("context.prune.") && noWindow)
     }
     const issueIndex = model.field === null ? -1 : rows.findIndex((row) => "path" in row && row.path === model.field)
     const labelColor = (disabled: boolean): string => disabled ? PLACEHOLDER : INK
