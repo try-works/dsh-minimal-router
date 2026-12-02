@@ -44,10 +44,10 @@ test("context rows follow the approved page: switch rows, spec paths, one eyebro
   ])
 })
 
-test("roles rows: L1 and L2 carry no switch, L3 and the Advisor do, and the Advisor names the Controller", () => {
+test("roles rows: only L3 carries an on/off switch and the Advisor names the Controller", () => {
   const rows = rolesRows(doc.roles)
   const switchPaths = rows.filter((r) => r.kind === "switch").map((r) => r.path)
-  assert.deepEqual(switchPaths, ["roles.l3.enabled", "roles.advisor.enabled"])
+  assert.deepEqual(switchPaths, ["roles.l3.enabled"])
   const controllerSwitch = switchPaths.filter((p) => p.startsWith("roles.l1") || p.startsWith("roles.l2"))
   assert.deepEqual(controllerSwitch, [])
   const calledBy = rows.find((r) => r.kind === "value" && r.label === "called by")
@@ -314,9 +314,7 @@ test("roles rows: L1 model/fallbacks are read-only and the Advisor block is plan
   const advisorModel = rows.find((row) => row.kind === "select" && row.path === "roles.advisor.model")
   if (advisorModel === undefined || advisorModel.kind !== "select") throw new Error("the Advisor has a model select")
   assert.equal(advisorModel.editable, false)
-  const advisorSwitch = rows.find((row) => row.kind === "switch" && row.path === "roles.advisor.enabled")
-  if (advisorSwitch === undefined || advisorSwitch.kind !== "switch") throw new Error("the Advisor has an active switch")
-  assert.equal(advisorSwitch.editable, false)
+  assert.equal(rows.some((row) => row.kind === "switch" && row.path === "roles.advisor.enabled"), false)
   const withAdvisorFallback = rolesRows({ ...doc.roles, advisor: { ...doc.roles.advisor, fallbacks: ["deepseek-v4-pro"] } })
   const advisorFallback = withAdvisorFallback.find((row) => row.kind === "select" && row.path === "roles.advisor.fallbacks.0")
   if (advisorFallback === undefined || advisorFallback.kind !== "select") throw new Error("the Advisor has a fallback select")
@@ -441,5 +439,33 @@ test("save: Reset after a successful save with an issue returns to the committed
     assert.equal(s.model.draft.roles.l3.enabled, false)
     assert.equal(s.model.dirty, false)
     assert.equal(s.model.status, "idle")
+  })))
+})
+// DEC-25-15: L1, L2 and the Advisor are permanently on. Only L3 is user
+// configurable, and enabled messages aimed at the other roles are refused.
+test("switches: L1, L2 and the Advisor have none, and their enabled messages are refused", async () => {
+  const rows = rolesRows(doc.roles)
+  const switches = rows.filter((row) => row.kind === "switch").map((row) => row.kind === "switch" ? row.path : "")
+  assert.deepEqual(switches, ["roles.l3.enabled"])
+  for (const role of ["l1", "l2", "advisor"]) {
+    assert.equal(
+      rows.some((row) => row.kind === "switch" && row.path === "roles." + role + ".enabled"),
+      false,
+      role + " carries no on/off switch"
+    )
+  }
+
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
+    s.send(SettingsMessage.Toggled({ path: "roles.l1.enabled", value: false }))
+    s.send(SettingsMessage.Toggled({ path: "roles.l2.enabled", value: false }))
+    s.send(SettingsMessage.Toggled({ path: "roles.advisor.enabled", value: true }))
+    assert.equal(s.model.draft.roles.l1.enabled, doc.roles.l1.enabled)
+    assert.equal(s.model.draft.roles.l2.enabled, doc.roles.l2.enabled)
+    assert.equal(s.model.draft.roles.advisor.enabled, doc.roles.advisor.enabled)
+    assert.equal(s.model.dirty, false)
+    s.send(SettingsMessage.Toggled({ path: "roles.l3.enabled", value: false }))
+    assert.equal(s.model.draft.roles.l3.enabled, false)
+    assert.equal(s.model.dirty, true)
   })))
 })

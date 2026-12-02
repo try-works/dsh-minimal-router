@@ -480,11 +480,12 @@
         "ask DSH to widen the dialog (not our surface)",
         "compress the rows to 559px fixed"
       ],
-      "decidedBy": "lead (pending Erik's approval at review)",
+      "decidedBy": "Erik",
       "decidedAt": "2026-12-02",
       "reversalCost": "low — one container style plus the two spec boards' column note",
-      "needsApproval": true,
-      "note": "Both spec boards (12L3-0 / 12L4-0) still say a fixed 620 px column at x 278 and need the same correction once Erik approves."
+      "needsApproval": false,
+      "note": "Both spec boards (12L3-0 / 12L4-0) still say a fixed 620 px column at x 278 and need the same correction once Erik approves.",
+      "approvalNote": "Erik: 'yes fluid' — the fluid 620-max column is approved; the spec boards' fixed-620 note is corrected under DEC-25-08."
     },
     {
       "id": "DEC-25-09",
@@ -508,11 +509,12 @@
         "write cordis.patch.yml anyway (rejected as unsafe by the analysis)",
         "make the Roles page read-only (rejected by Erik earlier)"
       ],
-      "decidedBy": "lead, pending Erik's approval",
+      "decidedBy": "Erik",
       "decidedAt": "2026-12-02",
       "reversalCost": "low — routing mapping; no persisted DSH profile changes",
-      "needsApproval": true,
-      "note": "Spec board 12L3-0's binding table must be corrected to these fields once Erik approves; the paper analysis carries the proposed replacement table."
+      "needsApproval": false,
+      "note": "Spec board 12L3-0's binding table must be corrected to these fields once Erik approves; the paper analysis carries the proposed replacement table.",
+      "approvalNote": "Erik: 'ok' — the corrected binding (roles take effect through the router, no dsh.agents.* profile write) is approved, replacing DEC-25-09."
     },
     {
       "id": "DEC-25-11",
@@ -548,10 +550,11 @@
         "build an Advisor spawn tool in this run (recording #2, larger surface)",
         "ship the page as designed with three inert blocks (reviewer treats that as blocking)"
       ],
-      "decidedBy": "lead, pending Erik's approval",
+      "decidedBy": "Erik",
       "decidedAt": "2026-12-02",
       "reversalCost": "medium — UI rows plus a maxDepth write",
-      "needsApproval": true
+      "needsApproval": false,
+      "approvalNote": "Erik: 'yes l1 controller and advisor are permanently on. l2 is always on, l3 is user configurable on/off' — correction recorded as DEC-25-15: L1, L2 and the Advisor are permanently on and carry no switch; only L3 is user-configurable."
     },
     {
       "id": "DEC-25-14",
@@ -565,6 +568,19 @@
       "decidedAt": "2026-12-02",
       "reversalCost": "low",
       "needsApproval": true
+    },
+    {
+      "id": "DEC-25-15",
+      "decision": "L1 Controller, L2 Worker and the Advisor are permanently on and carry no on/off switch; only L3 Assistant is user-configurable (its switch writes subagent.maxDepth).",
+      "rationale": "Erik, 2026-12-02, correcting the earlier read-only-active treatment: the Advisor was rendered with a disabled active switch, but it is permanently on like L1 and L2. The Advisor still has no spawn path in the router, so its model/fallbacks/floor stay read-only and marked, while its switch is removed rather than disabled.",
+      "alternatives": [
+        "keep a disabled active switch as a placeholder (rejected by Erik: permanently on means no switch)",
+        "make the Advisor fully editable (rejected for now: no spawn path, edits would do nothing)"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-02",
+      "reversalCost": "low",
+      "needsApproval": false
     }
   ],
   "analysis": [

@@ -68092,7 +68092,7 @@ var rolesRows = (roles, catalogue) => {
     const locked = role === "l1" || role === "advisor";
     const lockSub = role === "l1" ? { sub: "edited on Overview" } : {};
     rows.push({ kind: "eyebrow", text: eyebrow });
-    if (hasSwitch(role)) rows.push({ kind: "switch", label: "active", path: "roles." + role + ".enabled", value: settings4.enabled, ...role === "advisor" ? { editable: false } : {} });
+    if (role === "l3") rows.push({ kind: "switch", label: "active", path: "roles.l3.enabled", value: settings4.enabled });
     rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings4.model, options: uniqueValues([...known, settings4.model]), ...role === "l1" ? { editable: false, sub: "edited on Overview" } : role === "advisor" ? { editable: false, sub: "strong \u2014 the best you have" } : {} });
     if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller", sub: "spawned on demand" });
     if (role === "advisor") rows.push({ kind: "note", text: "planned \u2014 the router has no advisor spawn path yet" });
@@ -68234,7 +68234,7 @@ var sectionOff = (draft, path) => {
 };
 var isSectionSwitch = (path) => path === "context.toolSubset.enabled" || path === "context.prune.enabled" || path === "context.lazySummary.enabled" || path === "roles.l3.enabled" || path === "roles.advisor.enabled";
 var switchDisabled = (model, path) => !isSectionSwitch(path) && (sectionOff(model.draft, path) || path.startsWith("context.prune.") && model.windowTokens === null);
-var readOnlyPath = (path) => path === "roles.l1.model" || path === "roles.l1.fallbacks" || path === "roles.l1.floorTps" || path === "roles.advisor.model" || path === "roles.advisor.fallbacks" || path === "roles.advisor.enabled" || path === "roles.advisor.floorTps" || /^roles\.(l1|advisor)\.fallbacks\.\d+$/.test(path);
+var readOnlyPath = (path) => path === "roles.l1.model" || path === "roles.l1.fallbacks" || path === "roles.l1.floorTps" || path === "roles.l1.enabled" || path === "roles.l2.enabled" || path === "roles.advisor.model" || path === "roles.advisor.fallbacks" || path === "roles.advisor.enabled" || path === "roles.advisor.floorTps" || /^roles\.(l1|advisor)\.fallbacks\.\d+$/.test(path);
 var applyEdit = ($, path, value3) => {
   const draft = setPath($.model.draft, path, value3);
   const next3 = path.startsWith("context.") ? { ...draft, context: normaliseContext(draft.context) } : draft;

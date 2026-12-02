@@ -105,7 +105,8 @@ export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | 
     const locked = role === "l1" || role === "advisor"
     const lockSub = role === "l1" ? { sub: "edited on Overview" } : {}
     rows.push({ kind: "eyebrow", text: eyebrow })
-    if (hasSwitch(role)) rows.push({ kind: "switch", label: "active", path: "roles." + role + ".enabled", value: settings.enabled, ...(role === "advisor" ? { editable: false } : {}) })
+    // L1, L2 and the Advisor are permanently on: only L3 carries a switch.
+    if (role === "l3") rows.push({ kind: "switch", label: "active", path: "roles.l3.enabled", value: settings.enabled })
     rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings.model, options: uniqueValues([...known, settings.model]), ...(role === "l1" ? { editable: false, sub: "edited on Overview" } : role === "advisor" ? { editable: false, sub: "strong — the best you have" } : {}) })
     if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller", sub: "spawned on demand" })
     if (role === "advisor") rows.push({ kind: "note", text: "planned — the router has no advisor spawn path yet" })
@@ -323,6 +324,8 @@ const readOnlyPath = (path: string): boolean =>
   path === "roles.l1.model" ||
   path === "roles.l1.fallbacks" ||
   path === "roles.l1.floorTps" ||
+  path === "roles.l1.enabled" ||
+  path === "roles.l2.enabled" ||
   path === "roles.advisor.model" ||
   path === "roles.advisor.fallbacks" ||
   path === "roles.advisor.enabled" ||

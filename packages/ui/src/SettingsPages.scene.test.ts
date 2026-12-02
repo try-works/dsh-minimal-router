@@ -41,14 +41,18 @@ test("scene: toggling a switch marks the page dirty and Reset clears it", async 
   })))
 })
 
-test("scene: the Roles page has no switch on L1/L2 and one on L3 plus the Advisor", async () => {
+test("scene: only L3 carries an on/off switch; L1, L2 and the Advisor do not", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
     s.expect(Locator.text("L1 · CONTROLLER — ALWAYS ON")).toExist()
     s.expect(Locator.text("ADVISOR — OUTSIDE THE LEVELS")).toExist()
     s.expect(Locator.text("Controller")).toExist()
     s.expect(Locator.text("called by")).toExist()
-    s.expect(HtmlLocator.role("button", { name: /^active$/ })).toExist()
+    s.expect(HtmlLocator.role("button", { name: /^active$/ })).toHaveCount(1)
+    s.expect(Locator.attr("data-control", "roles.l3.enabled")).toExist()
+    s.expect(Locator.attr("data-control", "roles.l1.enabled")).toBeAbsent()
+    s.expect(Locator.attr("data-control", "roles.l2.enabled")).toBeAbsent()
+    s.expect(Locator.attr("data-control", "roles.advisor.enabled")).toBeAbsent()
   })))
 })
 
@@ -271,7 +275,7 @@ test("scene: the Advisor block is planned and its controls are disabled", async 
     s.expect(Locator.text("planned — the router has no advisor spawn path yet")).toExist()
     s.expect(Locator.attr("data-control", "roles.advisor.model")).toBeDisabled()
     s.expect(Locator.attr("data-control", "roles.advisor.fallbacks.0")).toBeDisabled()
-    s.expect(Locator.attr("data-control", "roles.advisor.enabled")).toHaveAttribute("aria-disabled", "true")
+    s.expect(Locator.attr("data-control", "roles.advisor.enabled")).toBeAbsent()
     s.expect(Locator.attr("data-control", "roles.l3.model")).toBeDisabled(false)
     s.change(Locator.attr("data-control", "roles.l3.model"), "deepseek-v4-pro")
     s.expect(Locator.attr("data-control", "roles.l3.model")).toHaveValue("deepseek-v4-pro")
