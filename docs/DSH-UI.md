@@ -174,13 +174,19 @@ controls take effect through the router instead:
 | Control | What it changes |
 |---|---|
 | model, fallbacks | the model the router applies to a child at `agent/inbox/claimed`; the gates still decide local vs remote, the chain only picks a model of that target |
-| floor (L2, L3) | `policyForRole`, a derived view beside `policyForScope`; `decide()`'s floor gate is unchanged. The Advisor floor is read-only and changes nothing |
-| floor (L1) | read-only: the main session uses the policy's own `floorTps`, which the Overview sentence owns. One fact, one writer |
+| floor (L1, L2, L3, Advisor) | `policyForRole`, a derived view beside `policyForScope`; `decide()`'s floor gate is unchanged. L1 is the depth-0 main session, so its floor is the one `decide()` reads |
 | active (L3) | writes `subagent.maxDepth` through `ctx.settings.update`: **2 when on, 1 when off**. DSH refuses a child when `delegationDepth + 1 > maxDepth`, so 2 is the smallest value that still admits the depth-2 L3 child and 1 forbids it; a failure is reported as a row error on `roles.l3.enabled` while the document still saves |
-| model, fallbacks (L1) | read-only (`edited on Overview`): the main session's model comes from the policy, so these rows are not editable and do not influence routing. The display still echoes the stored values and should be switched to the policy main model (F-25-09) |
-| model, fallbacks, floor, active (Advisor) | read-only and marked `planned`: the Advisor is not a delegation depth, so the router has no spawn path for it yet and none of these rows changes routing |
+| active (L1, L2, Advisor) | **no control and no writable flag**: the three always-on roles cannot be turned off. The page renders no switch for them and refuses a toggle dispatched at those paths |
 
-Role is derived from `session.header.delegationDepth`: 0 is L1, 1 is L2, 2 is L3. Because depth 0 is the main session, its model and floor are the policy's, so the page shows them read-only; only L2 and L3 are edited here. DEC-25-13 records this and awaits Erik's approval.
+Every row on every block is user configurable — model, fallbacks and floor for L1,
+L2, L3 and the Advisor (Erik, 2026-12-03, DEC-25-17, which supersedes the
+read-only half of DEC-25-13). What is fixed is the on/off state: only L3 carries a
+switch (`hasSwitch` is false for L1, L2 and the Advisor, and `validateRoles`
+refuses a document that turns one of them off).
+Role is derived from `session.header.delegationDepth`: 0 is L1, 1 is L2, 2 is L3.
+The Advisor is not a depth: the Controller spawns it on demand, outside the
+levels, and it answers only to the Controller. The router has no advisor spawn
+path yet, so its block says so while remaining editable.
 The Advisor is not a depth — a depth-1 agent is L2 whatever preset it was spawned
 with. Writing `tool-subagent.agentOptions` or `agent-default-model` was rejected:
 it pins fields, forces one route for every child, can break on upgrade, and would

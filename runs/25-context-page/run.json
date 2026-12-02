@@ -554,7 +554,9 @@
       "decidedAt": "2026-12-02",
       "reversalCost": "medium — UI rows plus a maxDepth write",
       "needsApproval": false,
-      "approvalNote": "Erik: 'yes l1 controller and advisor are permanently on. l2 is always on, l3 is user configurable on/off' — correction recorded as DEC-25-15: L1, L2 and the Advisor are permanently on and carry no switch; only L3 is user-configurable."
+      "approvalNote": "Erik: 'yes l1 controller and advisor are permanently on. l2 is always on, l3 is user configurable on/off' — correction recorded as DEC-25-15: L1, L2 and the Advisor are permanently on and carry no switch; only L3 is user-configurable.",
+      "supersededBy": "DEC-25-17 (the read-only half only: L1 model/fallbacks/floor and the Advisor block become editable; the always-on rule stands)",
+      "note": "Erik, 2026-12-03: L1 and the Advisor must be user configurable; only their on/off is fixed."
     },
     {
       "id": "DEC-25-14",
@@ -593,6 +595,18 @@
       ],
       "decidedBy": "Erik",
       "decidedAt": "2026-12-02",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-25-17",
+      "decision": "L1 and the Advisor are fully user configurable (model, fallbacks, floor); their on/off is fixed - no switch, and a dispatched toggle is refused. The Advisor is an always-on role (enabled true, hasSwitch false) that the Controller spawns on demand outside the levels.",
+      "rationale": "Erik, 2026-12-03: 'the l1 section needs to be user configurable, as does the advisor block. you just cant toggle these two off'. The previous read-only treatment (DEC-25-13) hid the two blocks behind a policy-owned claim that was only ever true of the floor.",
+      "alternatives": [
+        "Keep L1/Advisor read-only and point at the Overview policy (DEC-25-13) - rejected by Erik",
+        "Give L1/Advisor an on/off switch - rejected by Erik: they cannot be turned off"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
       "needsApproval": false
     }
   ],
@@ -1099,7 +1113,9 @@
     },
     {
       "id": "F-25-09",
-      "text": "docs/DSH-UI.md overclaims in two rows: the L1 model/fallbacks rows still display the stored roles.l1.* values (not the policy main model), and the floor row still lists the Advisor though policyForRole excludes it. Fix the doc or the code."
+      "text": "docs/DSH-UI.md overclaims in two rows: the L1 model/fallbacks rows still display the stored roles.l1.* values (not the policy main model), and the floor row still lists the Advisor though policyForRole excludes it. Fix the doc or the code.",
+      "status": "covered",
+      "coveredBy": "DEC-25-17: the L1 and Advisor rows are editable writable fields, so the doc no longer claims they mirror the policy; docs/DSH-UI.md rewritten to match"
     },
     {
       "id": "F-25-10",
@@ -1174,7 +1190,9 @@
     "R6b-17 Erik review · the Context/Roles tabs must be centred and the same width as the other tabs (they were a 620px left column)",
     "R6b-18 implementer · PASS · centered frame: .router-settings-host carries PageFrame geometry (1180 centred, 32/20 gutter), the 620px column is gone; harness asserts geometry parity with .page-frame and a 1728 capture (width 1180, margins 134/134); captures refreshed",
     "R6b-19 delegation · team of 4 (coord-25 + visual-reviewer, verifier, record-keeper, disjoint scopes). Verdicts: desktop centring/width PASS (hairlines 312..1407 identical to Routing's content box; 1728 = 1180 with 134/135 gutters); verifier PASS on six-value parity; record-keeper kept run.json + Paper in sync (45 nodes). Visual-reviewer FAIL on the 390 leg: settings-context-390.png was byte-identical to settings-roles-390.png, and enabled selects painted to x=411 inside a 350px box.",
-    "R6b-20 implementer · PASS · mobile repair: the harness now opens Context before the 390 capture, hashes both captures and fails when they match, and asserts no control paints past the 20px gutter; rows wrap (ROWBAR flexWrap) and the native select caps at its column (minWidth 0 / maxWidth 100%), so a long model id no longer overflows. 390 report: contextCaptured true, distinct true, offenders 0, failures []."
+    "R6b-20 implementer · PASS · mobile repair: the harness now opens Context before the 390 capture, hashes both captures and fails when they match, and asserts no control paints past the 20px gutter; rows wrap (ROWBAR flexWrap) and the native select caps at its column (minWidth 0 / maxWidth 100%), so a long model id no longer overflows. 390 report: contextCaptured true, distinct true, offenders 0, failures [].",
+    "R6b-21 Erik review · FAIL · L1 and the Advisor must be user configurable; only their on/off is fixed",
+    "R6b-22 implementer · PASS · DEC-25-17: readOnlyPath keeps only the three enabled flags, L1/Advisor model+fallbacks+floor are writable, the Advisor becomes always-on (enabled true, hasSwitch false, validateRoles refuses off). Tests: rows editable, dispatch applies floors, toggles refused; DevTools: editableApplied (l1 35->44, advisor 30->25), l1Enabled/advisorEnabled true after a toggle attempt, readOnlyRefused; docs binding table rewritten; Paper board 13 labels updated."
   ],
   "verification": {
     "uiEvidence": {
@@ -1187,7 +1205,7 @@
         "docs/assets/runs/25-context-page/verify-ui/settings-roles-390.png",
         "docs/assets/runs/25-context-page/verify-ui/settings-context-wide-1728.png"
       ],
-      "note": "Harness PASS on a fresh dsh instance (port 52280): Context/Roles are main-page tabs in the frame's centred 1180 column (32/20 gutters), verified at 1440 (1160), 1728 (1180 centred, 134/134) and 390 (no control past the gutter; the two mobile captures now differ). Both tabs are also driven through the Effect UI DevTools MCP: Context Toggled -> diff_state [draft.context.prune.enabled, dirty] -> rows inert -> RequestedSave -> SaveSettings Command -> saved, rev 1->2; Roles add-fallback -> blocked, zero Commands, read-only Advisor dispatch refused. Layout green, handshake 8d409e88.",
+      "note": "Harness PASS on a fresh dsh instance (port 52284, build 4497b1bc): Context/Roles are main-page tabs in the frame's centred 1180 column (32/20 gutters), verified at 1440/1728/390, and both are driven through the Effect UI DevTools MCP. Context: Toggled -> diff [draft.context.prune.enabled, dirty] -> inert rows -> RequestedSave -> SaveSettings Command -> saved rev 1->2. Roles: every block is editable (DEC-25-17) - L1 floor 35->44 and Advisor floor 30->25 land in the Model, L1/Advisor on/off toggles are refused (empty diff), an empty fallback slot blocks Save with zero Commands.",
       "instancePort": 52281,
       "devtools": {
         "endpoint": "http://127.0.0.1:4774/mcp (dispatch on)",

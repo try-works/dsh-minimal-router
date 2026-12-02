@@ -40,7 +40,7 @@ export const defaultSettings = () => ({
     l1: roleModels("deepseek-flash", ["deepseek-v4-pro", "flash-next"], true, 35),
     l2: roleModels("flash-next", ["deepseek-flash"], true, 45),
     l3: roleModels("flash-next", [], true, 40),
-    advisor: { ...roleModels("deepseek-v4-pro", [], false, 30), parent: "l1" }
+    advisor: { ...roleModels("deepseek-v4-pro", [], true, 30), parent: "l1" }
   },
   rev: 1,
   // Host-derived, read-only: the model window the Settings page may rely on.
@@ -240,7 +240,7 @@ export const validateRoles = (roles, catalogue) => {
       issues.push({ field: role + ".floorTps", message: "floor must be 0-100 tps" })
     }
     if (alwaysOn(role) && settings.enabled !== true) {
-      issues.push({ field: role + ".enabled", message: "L1 and L2 are always on" })
+      issues.push({ field: role + ".enabled", message: role === "advisor" ? "the Advisor is always on" : "L1 and L2 are always on" })
     }
     if (Array.isArray(catalogue)) {
       // Run 25 verifier fix: name the entry that is actually missing. The chain
@@ -311,7 +311,7 @@ export const defaultSettingsFor = (catalogue, options = {}) => {
       l1: roleModels(l1Model, nextIds([l1Model], 2), true, 35),
       l2: roleModels(localModel, nextIds([localModel], 1), true, 45),
       l3: roleModels(localModel, [], true, 40),
-      advisor: { ...roleModels(l1Model, [], false, 30), parent: "l1" }
+      advisor: { ...roleModels(l1Model, [], true, 30), parent: "l1" }
     },
     rev: 1,
     windowTokens: null,

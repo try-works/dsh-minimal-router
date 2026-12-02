@@ -225,24 +225,29 @@ test("settings rows: eyebrow and note text use the new --text-eyebrow / --text-n
 })
 // DEC-25-11: the L1 floor is owned by the Overview policy, so it is shown
 // read-only on Roles and is not part of the editable row set.
-test("roles rows: the L1 floor is policy-owned and excluded from the editable rows", async () => {
+// Erik (2026-12-03, supersedes the read-only half of DEC-25-13): L1 and the
+// Advisor are ordinary editable blocks - model, fallbacks and floor. Only their
+// on/off is fixed: no switch exists, and a dispatched toggle is refused.
+test("roles rows: the L1 and Advisor floors are editable", async () => {
   const rows = rolesRows(doc.roles)
   const l1 = rows.find((row) => row.kind === "slider" && row.path === "roles.l1.floorTps")
   if (l1 === undefined || l1.kind !== "slider") throw new Error("L1 has a floor row")
-  assert.equal(l1.editable, false)
-  assert.equal(l1.sub, "set on Overview")
+  assert.notEqual(l1.editable, false)
+  assert.equal(l1.sub, undefined)
+  const advisor = rows.find((row) => row.kind === "slider" && row.path === "roles.advisor.floorTps")
+  if (advisor === undefined || advisor.kind !== "slider") throw new Error("the Advisor has a floor row")
+  assert.notEqual(advisor.editable, false)
+  assert.equal(advisor.sub, undefined)
   const editable = rows.filter((row) => row.kind === "slider" && row.editable !== false).map((row) => row.kind === "slider" ? row.path : "")
-  // The Advisor block is read-only too (DEC-25-13).
-  assert.deepEqual(editable, ["roles.l2.floorTps", "roles.l3.floorTps"])
+  assert.deepEqual(editable, ["roles.l1.floorTps", "roles.l2.floorTps", "roles.l3.floorTps", "roles.advisor.floorTps"])
 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
     s.send(SettingsMessage.ChangedNumber({ path: "roles.l1.floorTps", value: 90 }))
-    assert.equal(s.model.draft.roles.l1.floorTps, doc.roles.l1.floorTps)
-    assert.equal(s.model.dirty, false)
-    s.send(SettingsMessage.ChangedNumber({ path: "roles.l2.floorTps", value: 60 }))
-    assert.equal(s.model.draft.roles.l2.floorTps, 60)
+    assert.equal(s.model.draft.roles.l1.floorTps, 90)
     assert.equal(s.model.dirty, true)
+    s.send(SettingsMessage.ChangedNumber({ path: "roles.advisor.floorTps", value: 25 }))
+    assert.equal(s.model.draft.roles.advisor.floorTps, 25)
   })))
 })
 // DEC-25-11 / catalogue: the role selects offer what the host serves, while an
@@ -293,59 +298,53 @@ test("save: a second RequestedSave while saving dispatches nothing and a clean p
     s.expectNone()
   })))
 })
-// DEC-25-13: L1's model and fallbacks are owned by the Overview policy, and the
-// Advisor block is planned, so neither is editable on Roles.
-test("roles rows: L1 model/fallbacks are read-only and the Advisor block is planned", async () => {
+// Erik (2026-12-03): L1 and the Advisor are user configurable; only their
+// enabled flag is fixed, so neither can be switched off. L2 stays always on, and
+// only L3 carries an on/off switch (DEC-25-15).
+test("roles rows: L1 and the Advisor are editable and cannot be switched off", async () => {
   const rows = rolesRows(doc.roles)
   const l1Model = rows.find((row) => row.kind === "select" && row.path === "roles.l1.model")
   if (l1Model === undefined || l1Model.kind !== "select") throw new Error("L1 has a model select")
-  assert.equal(l1Model.editable, false)
-  assert.equal(l1Model.sub, "edited on Overview")
+  assert.notEqual(l1Model.editable, false)
+  assert.equal(l1Model.sub, undefined)
   const l1Fallbacks = rows.filter((row) => row.kind === "select" && row.path.startsWith("roles.l1.fallbacks."))
   assert.equal(l1Fallbacks.length, 2)
   for (const row of l1Fallbacks) {
     if (row.kind !== "select") throw new Error("fallback is a select")
-    assert.equal(row.editable, false)
-    assert.equal(row.sub, "edited on Overview")
+    assert.notEqual(row.editable, false)
   }
+  for (const path of ["roles.l1.enabled", "roles.l2.enabled", "roles.advisor.enabled"]) {
+    assert.equal(rows.some((row) => row.kind === "switch" && row.path === path), false, path + " must have no switch")
+  }
+  assert.equal(rows.some((row) => row.kind === "switch" && row.path === "roles.l3.enabled"), true)
   const planned = rows.find((row) => row.kind === "note" && row.text.startsWith("planned —"))
   if (planned === undefined || planned.kind !== "note") throw new Error("the Advisor block carries the planned note")
   assert.equal(planned.text, "planned — the router has no advisor spawn path yet")
   const advisorModel = rows.find((row) => row.kind === "select" && row.path === "roles.advisor.model")
   if (advisorModel === undefined || advisorModel.kind !== "select") throw new Error("the Advisor has a model select")
-  assert.equal(advisorModel.editable, false)
-  assert.equal(rows.some((row) => row.kind === "switch" && row.path === "roles.advisor.enabled"), false)
+  assert.notEqual(advisorModel.editable, false)
   const withAdvisorFallback = rolesRows({ ...doc.roles, advisor: { ...doc.roles.advisor, fallbacks: ["deepseek-v4-pro"] } })
   const advisorFallback = withAdvisorFallback.find((row) => row.kind === "select" && row.path === "roles.advisor.fallbacks.0")
   if (advisorFallback === undefined || advisorFallback.kind !== "select") throw new Error("the Advisor has a fallback select")
-  assert.equal(advisorFallback.editable, false)
-  // L2 and L3 stay fully editable.
+  assert.notEqual(advisorFallback.editable, false)
   for (const path of ["roles.l2.model", "roles.l3.model"]) {
     const row = rows.find((entry) => entry.kind === "select" && entry.path === path)
     if (row === undefined || row.kind !== "select") throw new Error(path + " has a model select")
     assert.notEqual(row.editable, false)
   }
-  const l2Fallback = rows.find((row) => row.kind === "select" && row.path === "roles.l2.fallbacks.0")
-  if (l2Fallback === undefined || l2Fallback.kind !== "select") throw new Error("L2 has a fallback select")
-  assert.notEqual(l2Fallback.editable, false)
 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
     s.send(SettingsMessage.PickedOption({ path: "roles.l1.model", value: "deepseek-v4-pro" }))
-    s.send(SettingsMessage.PickedOption({ path: "roles.l1.fallbacks.0", value: "deepseek-flash" }))
+    assert.equal(s.model.draft.roles.l1.model, "deepseek-v4-pro")
+    s.send(SettingsMessage.PickedOption({ path: "roles.advisor.model", value: "deepseek-v4-pro" }))
+    assert.equal(s.model.draft.roles.advisor.model, "deepseek-v4-pro")
     s.send(SettingsMessage.ActionPressed({ path: "roles.l1.fallbacks" }))
+    assert.equal(s.model.draft.roles.l1.fallbacks.length, doc.roles.l1.fallbacks.length + 1)
+    s.send(SettingsMessage.Toggled({ path: "roles.l1.enabled", value: false }))
+    assert.equal(s.model.draft.roles.l1.enabled, true)
     s.send(SettingsMessage.Toggled({ path: "roles.advisor.enabled", value: true }))
-    s.send(SettingsMessage.ChangedNumber({ path: "roles.advisor.floorTps", value: 90 }))
-    assert.equal(s.model.draft.roles.l1.model, doc.roles.l1.model)
-    assert.deepEqual(s.model.draft.roles.l1.fallbacks, doc.roles.l1.fallbacks)
-    assert.equal(s.model.draft.roles.advisor.enabled, false)
-    assert.equal(s.model.draft.roles.advisor.floorTps, doc.roles.advisor.floorTps)
-    assert.equal(s.model.dirty, false)
-    s.send(SettingsMessage.PickedOption({ path: "roles.l2.model", value: "deepseek-v4-pro" }))
-    assert.equal(s.model.draft.roles.l2.model, "deepseek-v4-pro")
-    s.send(SettingsMessage.Toggled({ path: "roles.l3.enabled", value: false }))
-    assert.equal(s.model.draft.roles.l3.enabled, false)
-    assert.equal(s.model.dirty, true)
+    assert.equal(s.model.draft.roles.advisor.enabled, doc.roles.advisor.enabled)
   })))
 })
 // DEC-25-13 addendum: the document save can succeed while applying

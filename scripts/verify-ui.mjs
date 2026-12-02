@@ -514,7 +514,12 @@ if (args.includes("--settings")) {
         const invalidEntries = await dtCall("list_entries", { session: rolesSession, limit: 20 })
         const invalidRows = invalidEntries?.result?.rows ?? []
         const commandsRan = invalidRows.filter((row) => row.tag === "CommandStarted").length
-        const roEdit = await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "ChangedNumber", path: "roles.advisor.floorTps", value: 99 }] })
+        // Erik (2026-12-03): L1 and the Advisor are user configurable, so a model
+        // or floor edit must land; only their on/off is refused.
+        const editableEdit = await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "ChangedNumber", path: "roles.l1.floorTps", value: 44 }, { _tag: "ChangedNumber", path: "roles.advisor.floorTps", value: 25 }] })
+        const editableSeq = Array.isArray(editableEdit?.result?.outcomes) ? editableEdit.result.outcomes[0]?.seq : null
+        const editableDiff = editableSeq === null ? null : await dtCall("diff_state", { session: rolesSession, instance: 0, seq: editableSeq })
+        const roEdit = await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "Toggled", path: "roles.l1.enabled", value: false }, { _tag: "Toggled", path: "roles.advisor.enabled", value: false }] })
         const roSeq = Array.isArray(roEdit?.result?.outcomes) ? roEdit.result.outcomes[0]?.seq : null
         const roDiff = roSeq === null ? null : await dtCall("diff_state", { session: rolesSession, instance: 0, seq: roSeq })
         const roState = await dtCall("get_state", { session: rolesSession, instance: 0 })
@@ -525,7 +530,8 @@ if (args.includes("--settings")) {
           added: edit,
           diffState: editDiff,
           saveWhileInvalid: { dispatched: invalidSave, status: afterInvalid?.result?.model?.status ?? null, field: afterInvalid?.result?.model?.field ?? null, message: afterInvalid?.result?.model?.message ?? null, commandsStarted: commandsRan },
-          readOnly: { dispatched: roEdit, diff: roDiff, advisorFloor: roState?.result?.model?.draft?.roles?.advisor?.floorTps ?? null }
+          editable: { dispatched: editableEdit, diff: editableDiff, l1Model: roState?.result?.model?.draft?.roles?.l1?.model ?? null, advisorFloor: roState?.result?.model?.draft?.roles?.advisor?.floorTps ?? null },
+          readOnly: { dispatched: roEdit, diff: roDiff, l1Enabled: roState?.result?.model?.draft?.roles?.l1?.enabled ?? null, advisorEnabled: roState?.result?.model?.draft?.roles?.advisor?.enabled ?? null }
         }
         writeFileSync(join(devtoolsDir, "settings-roles.json"), JSON.stringify(rolesEvidence, null, 2) + "\n")
         devtoolsEvidence.roles = {
@@ -533,12 +539,21 @@ if (args.includes("--settings")) {
           addedSlot: Array.isArray(editDiff?.result?.changes) ? editDiff.result.changes.some((change) => (change.path ?? []).join(".") === "draft.roles.l3.fallbacks.0") : false,
           blockedWhileInvalid: afterInvalid?.result?.model?.status === "blocked",
           commandsStartedWhileInvalid: commandsRan,
+          // Two dispatches are two entries, so the diff only carries the first:
+          // assert the pair on the Model and the first on the diff.
+          editableApplied: (roState?.result?.model?.draft?.roles?.l1?.floorTps === 44 && roState?.result?.model?.draft?.roles?.advisor?.floorTps === 25)
+            && (Array.isArray(editableDiff?.result?.changes) ? editableDiff.result.changes.some((change) => (change.path ?? []).join(".") === "draft.roles.l1.floorTps") : false),
+          l1Enabled: roState?.result?.model?.draft?.roles?.l1?.enabled ?? null,
+          advisorEnabled: roState?.result?.model?.draft?.roles?.advisor?.enabled ?? null,
           readOnlyRefused: Array.isArray(roDiff?.result?.changes) ? roDiff.result.changes.length === 0 : false
         }
         if (devtoolsEvidence.roles.addedSlot !== true) failures.push("devtools: adding a fallback slot did not reach the Model")
         if (devtoolsEvidence.roles.blockedWhileInvalid !== true) failures.push("devtools: an empty fallback slot did not block Save")
         if (commandsRan !== 0) failures.push("devtools: RequestedSave ran the Command while the draft was invalid")
-        if (devtoolsEvidence.roles.readOnlyRefused !== true) failures.push("devtools: a read-only L1/Advisor field accepted a dispatch")
+        if (devtoolsEvidence.roles.editableApplied !== true) failures.push("devtools: an L1 / Advisor floor edit did not reach the Model")
+        if (devtoolsEvidence.roles.l1Enabled !== true) failures.push("devtools: L1 was switched off by a dispatch")
+        if (devtoolsEvidence.roles.advisorEnabled !== true) failures.push("devtools: the Advisor was switched off by a dispatch")
+        if (devtoolsEvidence.roles.readOnlyRefused !== true) failures.push("devtools: a toggle on an always-on role changed the Model")
         await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "ResetDraft" }] })
       }
       settingsReport.devtools = devtoolsEvidence

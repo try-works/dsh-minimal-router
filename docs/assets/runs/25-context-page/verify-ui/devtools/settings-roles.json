@@ -1,5 +1,5 @@
 {
-  "session": "mx66sk6u-k17",
+  "session": "mx6pd9i3-k15",
   "instance": "/SettingsPage",
   "before": {
     "l3": {
@@ -94,17 +94,21 @@
     "message": "choose a model",
     "commandsStarted": 0
   },
-  "readOnly": {
+  "editable": {
     "dispatched": {
       "result": {
         "outcomes": [
           {
             "_tag": "Updated",
             "seq": 5
+          },
+          {
+            "_tag": "Updated",
+            "seq": 6
           }
         ],
-        "applied": 1,
-        "of": 1
+        "applied": 2,
+        "of": 2
       }
     },
     "diff": {
@@ -113,9 +117,51 @@
         "path": "/SettingsPage",
         "from": 4,
         "to": 5,
+        "changes": [
+          {
+            "kind": "changed",
+            "path": [
+              "draft",
+              "roles",
+              "l1",
+              "floorTps"
+            ],
+            "before": 35,
+            "after": 44
+          }
+        ]
+      }
+    },
+    "l1Model": "Inkling-2-Mini-Uncensored-oQ8-mtp",
+    "advisorFloor": 25
+  },
+  "readOnly": {
+    "dispatched": {
+      "result": {
+        "outcomes": [
+          {
+            "_tag": "Updated",
+            "seq": 7
+          },
+          {
+            "_tag": "Updated",
+            "seq": 8
+          }
+        ],
+        "applied": 2,
+        "of": 2
+      }
+    },
+    "diff": {
+      "result": {
+        "instance": 0,
+        "path": "/SettingsPage",
+        "from": 6,
+        "to": 7,
         "changes": []
       }
     },
-    "advisorFloor": 30
+    "l1Enabled": true,
+    "advisorEnabled": true
   }
 }

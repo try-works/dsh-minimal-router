@@ -44,11 +44,15 @@ export const defaultRoleChain: RoleChain = {
   l1: { model: "deepseek-flash", fallbacks: ["deepseek-v4-pro", "flash-next"], enabled: true, floorTps: 35 },
   l2: { model: "flash-next", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 45 },
   l3: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 40 },
-  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: false, floorTps: 30, parent: "l1" }
+  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: true, floorTps: 30, parent: "l1" }
 }
 
-/** L1 and L2 run every request: no switch, no off state. */
-export const alwaysOn = (role: RoleId): boolean => role === "l1" || role === "l2"
+/**
+ * L1, L2 and the Advisor run on every request: no switch, no off state. The
+ * advisor is spawned on demand by the Controller, not by depth, but it is
+ * always available (Erik, 2026-12-03) - only L3 carries a switch.
+ */
+export const alwaysOn = (role: RoleId): boolean => role === "l1" || role === "l2" || role === "advisor"
 
 export const hasSwitch = (role: RoleId): boolean => !alwaysOn(role)
 

@@ -202,16 +202,19 @@ test("scene: the Advisor shows a strong model and a Controller spawn", async () 
     s.expect(Locator.text("spawned on demand")).toExist()
   })))
 })
-// DEC-25-11: the L1 floor is read-only and says where it is set; L2 stays live.
-test("scene: the L1 floor is disabled and points at Overview while L2 stays editable", async () => {
+// Erik (2026-12-03): the L1 and Advisor floors are user configurable; nothing
+// points them at the Overview any more.
+test("scene: the L1 and Advisor floors are editable", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
-    s.expect(Locator.text("set on Overview")).toExist()
-    s.expect(Locator.attr("data-floor", "l1")).toBeDisabled()
-    s.expect(Locator.attr("data-floor", "l1")).toHaveValue(String(doc.roles.l1.floorTps))
+    s.expect(Locator.text("set on Overview")).toBeAbsent()
+    s.expect(Locator.attr("data-floor", "l1")).toBeDisabled(false)
+    s.type(Locator.attr("data-floor", "l1"), "90")
+    s.expect(Locator.attr("data-floor", "l1")).toHaveValue("90")
+    s.expect(Locator.attr("data-floor", "advisor")).toBeDisabled(false)
+    s.type(Locator.attr("data-floor", "advisor"), "25")
+    s.expect(Locator.attr("data-floor", "advisor")).toHaveValue("25")
     s.expect(Locator.attr("data-floor", "l2")).toBeDisabled(false)
-    s.type(Locator.attr("data-floor", "l2"), "60")
-    s.expect(Locator.attr("data-floor", "l2")).toHaveValue("60")
     s.expect(Locator.text("unsaved changes")).toExist()
   })))
 })
@@ -247,24 +250,28 @@ test("scene: Save is disabled while a save is in flight", async () => {
     s.expect(Locator.text("saved · rev 2")).toExist()
   })))
 })
-// DEC-25-13: L1's model and fallbacks are read-only on Roles; L2 stays live.
-test("scene: L1 model and fallbacks are disabled while L2 stays editable", async () => {
+// Erik (2026-12-03): L1's model and fallbacks are user configurable too; only
+// its on/off is fixed, so no lock and no "edited on Overview" remains.
+test("scene: L1 model and fallbacks are editable while L2 stays editable", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const withCatalogue: SettingsDoc = { ...doc, catalogue: ["deepseek-flash", "deepseek-v4-pro", "flash-next"] }
     const s = yield* HtmlScene.make(SettingsPage, { doc: withCatalogue, page: "roles" })
-    s.expect(Locator.attr("data-control", "roles.l1.model")).toBeDisabled()
-    s.expect(Locator.attr("data-control", "roles.l1.fallbacks.0")).toBeDisabled()
-    s.expect(Locator.attr("data-control", "roles.l1.fallbacks.1")).toBeDisabled()
-    s.expect(Locator.text("edited on Overview")).toExist()
+    s.expect(Locator.text("edited on Overview")).toBeAbsent()
+    s.expect(Locator.attr("data-control", "roles.l1.model")).toBeDisabled(false)
+    s.expect(Locator.attr("data-control", "roles.l1.fallbacks.0")).toBeDisabled(false)
+    s.expect(Locator.attr("data-control", "roles.l1.fallbacks.1")).toBeDisabled(false)
+    s.change(Locator.attr("data-control", "roles.l1.model"), "deepseek-v4-pro")
+    s.expect(Locator.attr("data-control", "roles.l1.model")).toHaveValue("deepseek-v4-pro")
+    s.expect(Locator.text("unsaved changes")).toExist()
     s.expect(Locator.attr("data-control", "roles.l2.model")).toBeDisabled(false)
     s.change(Locator.attr("data-control", "roles.l2.model"), "deepseek-v4-pro")
     s.expect(Locator.attr("data-control", "roles.l2.model")).toHaveValue("deepseek-v4-pro")
-    s.expect(Locator.text("unsaved changes")).toExist()
   })))
 })
 
-// DEC-25-13: the Advisor is planned, not wired: its controls stay disabled.
-test("scene: the Advisor block is planned and its controls are disabled", async () => {
+// Erik (2026-12-03): the Advisor block is user configurable; it simply has no
+// spawn path yet and no on/off control.
+test("scene: the Advisor block is editable and has no on/off control", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const planned: SettingsDoc = {
       ...doc,
@@ -273,8 +280,10 @@ test("scene: the Advisor block is planned and its controls are disabled", async 
     }
     const s = yield* HtmlScene.make(SettingsPage, { doc: planned, page: "roles" })
     s.expect(Locator.text("planned — the router has no advisor spawn path yet")).toExist()
-    s.expect(Locator.attr("data-control", "roles.advisor.model")).toBeDisabled()
-    s.expect(Locator.attr("data-control", "roles.advisor.fallbacks.0")).toBeDisabled()
+    s.expect(Locator.attr("data-control", "roles.advisor.model")).toBeDisabled(false)
+    s.expect(Locator.attr("data-control", "roles.advisor.fallbacks.0")).toBeDisabled(false)
+    s.change(Locator.attr("data-control", "roles.advisor.model"), "deepseek-v4-pro")
+    s.expect(Locator.attr("data-control", "roles.advisor.model")).toHaveValue("deepseek-v4-pro")
     s.expect(Locator.attr("data-control", "roles.advisor.enabled")).toBeAbsent()
     s.expect(Locator.attr("data-control", "roles.l3.model")).toBeDisabled(false)
     s.change(Locator.attr("data-control", "roles.l3.model"), "deepseek-v4-pro")

@@ -19,13 +19,15 @@ test("roles: defaults match the approved page (35 / 45 / 40 / 30 tps)", () => {
   assert.deepEqual(RoleChainSchema.make(defaultRoleChain), defaultRoleChain)
 })
 
-test("roles: L1 and L2 are always on and carry no switch; L3 and the Advisor do", () => {
+test("roles: L1, L2 and the Advisor are always on and carry no switch; only L3 does", () => {
   assert.equal(alwaysOn("l1"), true)
   assert.equal(alwaysOn("l2"), true)
+  assert.equal(alwaysOn("advisor"), true)
   assert.equal(hasSwitch("l3"), true)
-  assert.equal(hasSwitch("advisor"), true)
+  assert.equal(hasSwitch("advisor"), false)
+  assert.equal(hasSwitch("l1"), false)
   assert.equal(defaultRoleChain.l3.enabled, true)
-  assert.equal(defaultRoleChain.advisor.enabled, false)
+  assert.equal(defaultRoleChain.advisor.enabled, true)
 })
 
 test("roles: the Advisor has no level index and answers to the Controller", () => {

@@ -102,14 +102,11 @@ export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | 
   if (catalogue == null) rows.push({ kind: "note", text: "catalogue unreachable — showing current values" })
   const block = (role: RoleId, eyebrow: string, note: string, fallbackModels: ReadonlyArray<string>): void => {
     const settings = role === "advisor" ? roles.advisor : roles[role]
-    // L1 is the policy main agent (edited on Overview); the Advisor has no
-    // spawn path yet, so both blocks are shown read-only.
-    const locked = role === "l1" || role === "advisor"
-    const lockSub = role === "l1" ? { sub: "edited on Overview" } : {}
+    // Every block is editable; the always-on blocks simply carry no switch.
     rows.push({ kind: "eyebrow", text: eyebrow })
     // L1, L2 and the Advisor are permanently on: only L3 carries a switch.
     if (role === "l3") rows.push({ kind: "switch", label: "active", path: "roles.l3.enabled", value: settings.enabled })
-    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings.model, options: uniqueValues([...known, settings.model]), ...(role === "l1" ? { editable: false, sub: "edited on Overview" } : role === "advisor" ? { editable: false, sub: "strong — the best you have" } : {}) })
+    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings.model, options: uniqueValues([...known, settings.model]), ...(role === "advisor" ? { sub: "strong — the best you have" } : {}) })
     if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller", sub: "spawned on demand" })
     if (role === "advisor") rows.push({ kind: "note", text: "planned — the router has no advisor spawn path yet" })
     // One row per existing fallback. A slot added on the page is the empty
@@ -125,13 +122,11 @@ export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | 
         path: "roles." + role + ".fallbacks." + String(index),
         value: fallback,
         options,
-        placeholder: "choose",
-        ...(locked ? { editable: false } : {}),
-        ...lockSub
+        placeholder: "choose"
       })
     })
-    rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks", ...(locked ? { editable: false } : {}) })
-    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings.floorTps, ...(role === "l1" ? { editable: false, sub: "set on Overview" } : role === "advisor" ? { editable: false } : {}) })
+    rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks" })
+    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings.floorTps })
     rows.push({ kind: "note", text: note })
   }
   const models = ["deepseek-flash", "deepseek-v4-pro", "flash-next"]
@@ -322,17 +317,14 @@ const switchDisabled = (model: { readonly draft: SettingsDoc; readonly windowTok
   !isSectionSwitch(path) && (sectionOff(model.draft, path) || (path.startsWith("context.prune.") && model.windowTokens === null))
 
 /** Paths Roles only shows: the L1 policy-owned rows and the planned Advisor block. */
+/**
+ * L1, L2 and the Advisor run on every request (spec 13): their on/off is not a
+ * field the page may write, and none of them renders a switch. Everything else
+ * on those blocks — model, fallbacks and floor — is user configurable
+ * (Erik, 2026-12-03, superseding the read-only half of DEC-25-13).
+ */
 const readOnlyPath = (path: string): boolean =>
-  path === "roles.l1.model" ||
-  path === "roles.l1.fallbacks" ||
-  path === "roles.l1.floorTps" ||
-  path === "roles.l1.enabled" ||
-  path === "roles.l2.enabled" ||
-  path === "roles.advisor.model" ||
-  path === "roles.advisor.fallbacks" ||
-  path === "roles.advisor.enabled" ||
-  path === "roles.advisor.floorTps" ||
-  /^roles\.(l1|advisor)\.fallbacks\.\d+$/.test(path)
+  path === "roles.l1.enabled" || path === "roles.l2.enabled" || path === "roles.advisor.enabled"
 
 const applyEdit = ($: any, path: string, value: unknown) => {
   const draft = setPath($.model.draft, path, value)

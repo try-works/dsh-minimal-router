@@ -21,7 +21,7 @@
     },
     "devtools": {
       "context": {
-        "session": "mx66sjr9-k13",
+        "session": "mx6pd930-k11",
         "toggleChanged": true,
         "dirtyAfterToggle": true,
         "diffPaths": [
@@ -42,10 +42,13 @@
         ]
       },
       "roles": {
-        "session": "mx66sk6u-k17",
+        "session": "mx6pd9i3-k15",
         "addedSlot": true,
         "blockedWhileInvalid": true,
         "commandsStartedWhileInvalid": 0,
+        "editableApplied": true,
+        "l1Enabled": true,
+        "advisorEnabled": true,
         "readOnlyRefused": true
       }
     },
@@ -105,104 +108,27 @@
     }
   },
   "instance": {
-    "port": 52280,
-    "cdpPort": 9336,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796219432287"
+    "port": 52284,
+    "cdpPort": 9339,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796250631425"
   },
   "devtools": {
     "flag": "1",
     "sessions": {
       "result": [
         {
-          "session": "mx66eq7g-k3",
-          "app": "Overview",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx66ex8e-kf",
-          "app": "EnginePage",
+          "session": "mx6p8c88-k13",
+          "app": "SettingsPage",
           "host": "browser",
           "connected": false,
           "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx66f50v-kr",
-          "app": "EvidenceStatus",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx66f7xd-kt",
-          "app": "RoutingPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx66f93w-kv",
-          "app": "ActivityPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx66faah-kx",
-          "app": "EnginePage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx66ip27-k11",
-          "app": "SettingsPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
           "instances": 1,
-          "entries": 14,
+          "entries": 9,
           "first": 1,
-          "last": 14
+          "last": 9
         },
         {
-          "session": "mx66iphy-k15",
-          "app": "SettingsPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 1,
-          "entries": 6,
-          "first": 1,
-          "last": 6
-        },
-        {
-          "session": "mx66okmu-k3",
+          "session": "mx6p9aa3-k3",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -213,7 +139,7 @@
           "last": 3
         },
         {
-          "session": "mx66onpl-k7",
+          "session": "mx6p9dcm-k7",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -224,7 +150,7 @@
           "last": 3
         },
         {
-          "session": "mx66opo7-kb",
+          "session": "mx6p9fbr-kb",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -235,7 +161,7 @@
           "last": 3
         },
         {
-          "session": "mx66orn4-kf",
+          "session": "mx6p9hay-kf",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -246,7 +172,7 @@
           "last": 3
         },
         {
-          "session": "mx66otm2-kj",
+          "session": "mx6p9j9y-kj",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -257,7 +183,7 @@
           "last": 3
         },
         {
-          "session": "mx66ovjo-kl",
+          "session": "mx6p9l7p-kl",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -268,7 +194,7 @@
           "last": 2
         },
         {
-          "session": "mx66ovjr-kn",
+          "session": "mx6p9l7r-kn",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -279,7 +205,7 @@
           "last": 3
         },
         {
-          "session": "mx66oxhn-kp",
+          "session": "mx6p9n5p-kp",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -290,7 +216,7 @@
           "last": 3
         },
         {
-          "session": "mx66ozf4-kr",
+          "session": "mx6p9p2z-kr",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -302,8 +228,8 @@
         }
       ]
     },
-    "sessionCount": 17,
-    "sessionId": "mx66eq7g-k3"
+    "sessionCount": 10,
+    "sessionId": "mx6p8c88-k13"
   },
   "ledgerRows": 5,
   "results": {
@@ -317,7 +243,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 19min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more session"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 7min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
     },
     "Activity": {
       "clicked": true,
@@ -329,7 +255,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 19min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more session"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 7min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
     },
     "Engine": {
       "clicked": true,
@@ -341,21 +267,21 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 19min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more session"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 7min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
     }
   },
   "forced": {
     "network": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n19min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersi"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n7min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersis"
     },
     "http401": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n19min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersi"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n7min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersis"
     },
     "decode": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n19min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersi"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n7min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersis"
     }
   },
   "buildChecks": [],
@@ -366,21 +292,13 @@
     "report": "runs/25-context-page/evidence/layout/layout.json"
   },
   "handshake": {
-    "committedBuildId": "8d409e88afc384bc6658c999a77302544a905ad045f10955850f83f4e9b7699b",
-    "hostBuildId": "8d409e88afc384bc6658c999a77302544a905ad045f10955850f83f4e9b7699b",
-    "clientBuildId": "8d409e88afc384bc6658c999a77302544a905ad045f10955850f83f4e9b7699b",
+    "committedBuildId": "4497b1bc0927fb6534e0e97645bec6d8409421756c6214c2e2a1d29831a6bd64",
+    "hostBuildId": "4497b1bc0927fb6534e0e97645bec6d8409421756c6214c2e2a1d29831a6bd64",
+    "clientBuildId": "4497b1bc0927fb6534e0e97645bec6d8409421756c6214c2e2a1d29831a6bd64",
     "result": "match",
     "problems": []
   },
-  "consoleErrors": [
-    "SlotAssemblyError: scope 'session-maybe' rendered without an installed adapter\n    at ScopeProvider (http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-api-gateway/client.js,@deepseek-ai/dsh-client-ui-file-actions/client.js,@deepseek-ai/dsh-client-ui-context-menu/client.js,@deepseek-ai/dsh-client-ui-open-in-app/client.js,@deepseek-ai/dsh-api-job-controller/client.js,@deepseek-ai/dsh-api-terminal-controller/client.js,@deepseek-ai/dsh-api-workspace-files/client.js,@deepseek-ai/dsh-client-ui-settings-account/client.js,@deepseek-ai/dsh-client-ui-account-notifications/client.js,@deepseek-ai/dsh-client-hmr/client.js,@deepseek-ai/dsh-cordis-client-runner/client.js,@deepseek-ai/dsh-client-ui-theme/client.js,@deepseek-ai/dsh-client-locale/client.js,@deepseek-ai/dsh-client-shortcuts/client.js,@deepseek-ai/dsh-client-ui-shortcuts/client.js,@deepseek-ai/dsh-client-ui-layout/client.js,@deepseek-ai/dsh-client-ui-renderer/client.js,@deepseek-ai/dsh-client-ui-session/client.js,@deepseek-ai/dsh-client-resources/client.js,@deepseek-ai/dsh-client-ui-sidebar/client.js,@deepseek-ai/dsh-client-ui-sidebar-right/client.js,@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client.js,@deepseek-ai/dsh-client-ui-sidebar-terminal/client.js,@deepseek-ai/dsh-client-ui-sidebar-files/client.js,@deepseek-ai/dsh-client-ui-settings/client.js,@deepseek-ai/dsh-client-ui-settings-general/client.js,@deepseek-ai/dsh-client-ui-settings-models/client.js,@deepseek-ai/dsh-client-ui-plugin-manager/client.js,@deepseek-ai/dsh-client-ui-settings-plugin-inventory/client.js,@deepseek-ai/dsh-client-ui-conversation/client.js,@deepseek-ai/dsh-client-ui-approval/client.js,@deepseek-ai/dsh-message-quotes/client.js,@deepseek-ai/dsh-client-ui-chat/client.js,@deepseek-ai/dsh-client-ui-brand-official/client.js,@deepseek-ai/dsh-client-ui-attachment/client.js,@deepseek-ai/dsh-client-ui-file-drag/client.js,@deepseek-ai/dsh-client-ui-tool/client.js,@deepseek-ai/dsh-client-ui-cordis/client.js,@deepseek-ai/dsh-client-ui-workspace/client.js,@deepseek-ai/dsh-client-ui-workflow-run/client.js,@deepseek-ai/dsh-client-ui-input-trigger/client.js,@deepseek-ai/dsh-client-ui-commands/client.js,@deepseek-ai/dsh-client-ui-skill/client.js,@deepseek-ai/dsh-client-ui-agent-team/client.js,@deepseek-ai/dsh-client-ui-subagent/client.js,@deepseek-ai/dsh-client-ui-reference/client.js,@deepseek-ai/dsh-client-ui-secret-mask/client.js,@deepseek-ai/dsh-client-ui-jobs/client.js,@deepseek-ai/dsh-client-ui-schedule/client.js,@deepseek-ai/dsh-client-ui-goal/client.js,@deepseek-ai/dsh-client-ui-message-feedback/client.js,@deepseek-ai/dsh-client-ui-model-selection/client.js,@deepseek-ai/dsh-client-ui-permission-presets/client.js,@deepseek-ai/dsh-client-ui-agent-preset/client.js,@deepseek-ai/dsh-client-ui-entry-customization/client.js,@deepseek-ai/dsh-client-ui-settings-session-log/client.js,@deepseek-ai/dsh-client-ui-settings-plugins/client.js&rev=0977e76bc4b0:2538:5127)\n    at Zf (http://127.0.0.1:52284/assets/index-Ciz7DZxv.js:57:17342)\n    at e0 (http://127.0.0.1:52284/assets/index-Ciz7DZxv.js:59:3158)\n    at Tm (http://127.0.0.1:52284/assets/index-Ciz7DZxv.js:59:45310)\n    at Nm (http://127.0.0.1:52284/assets/index-Ciz7DZxv.js:59:40152)\n    at Ux (http://127.0.0.1:52284/assets/index-Ciz7DZxv.js:59:40080)\n    at Kc (http://127.0.0.1:52284/assets/index-Ciz7DZxv.js:59:39933)\n    at g0 (http://127.0.0.1:52284/assets/index-Ciz7DZxv.js:59:36242)\n    at jm (http://127.0.0.1:52284/assets/index-Ciz7DZxv.js:59:37054)\n    at Wr (http://127.0.0.1:52284/assets/index-Ciz7DZxv.js:57:3273)",
-    "[cordis-client-runner] syncing inspect providers failed: Error: gateway/cancelled: client api: Remote invocation \"dynamicCordisRunner/syncInspectManifest\" was aborted\n    at Object.sync (http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-api-gateway/client.js,@deepseek-ai/dsh-client-ui-file-actions/client.js,@deepseek-ai/dsh-client-ui-context-menu/client.js,@deepseek-ai/dsh-client-ui-open-in-app/client.js,@deepseek-ai/dsh-api-job-controller/client.js,@deepseek-ai/dsh-api-terminal-controller/client.js,@deepseek-ai/dsh-api-workspace-files/client.js,@deepseek-ai/dsh-client-ui-settings-account/client.js,@deepseek-ai/dsh-client-ui-account-notifications/client.js,@deepseek-ai/dsh-client-hmr/client.js,@deepseek-ai/dsh-cordis-client-runner/client.js,@deepseek-ai/dsh-client-ui-theme/client.js,@deepseek-ai/dsh-client-locale/client.js,@deepseek-ai/dsh-client-shortcuts/client.js,@deepseek-ai/dsh-client-ui-shortcuts/client.js,@deepseek-ai/dsh-client-ui-layout/client.js,@deepseek-ai/dsh-client-ui-renderer/client.js,@deepseek-ai/dsh-client-ui-session/client.js,@deepseek-ai/dsh-client-resources/client.js,@deepseek-ai/dsh-client-ui-sidebar/client.js,@deepseek-ai/dsh-client-ui-sidebar-right/client.js,@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client.js,@deepseek-ai/dsh-client-ui-sidebar-terminal/client.js,@deepseek-ai/dsh-client-ui-sidebar-files/client.js,@deepseek-ai/dsh-client-ui-settings/client.js,@deepseek-ai/dsh-client-ui-settings-general/client.js,@deepseek-ai/dsh-client-ui-settings-models/client.js,@deepseek-ai/dsh-client-ui-plugin-manager/client.js,@deepseek-ai/dsh-client-ui-settings-plugin-inventory/client.js,@deepseek-ai/dsh-client-ui-conversation/client.js,@deepseek-ai/dsh-client-ui-approval/client.js,@deepseek-ai/dsh-message-quotes/client.js,@deepseek-ai/dsh-client-ui-chat/client.js,@deepseek-ai/dsh-client-ui-brand-official/client.js,@deepseek-ai/dsh-client-ui-attachment/client.js,@deepseek-ai/dsh-client-ui-file-drag/client.js,@deepseek-ai/dsh-client-ui-tool/client.js,@deepseek-ai/dsh-client-ui-cordis/client.js,@deepseek-ai/dsh-client-ui-workspace/client.js,@deepseek-ai/dsh-client-ui-workflow-run/client.js,@deepseek-ai/dsh-client-ui-input-trigger/client.js,@deepseek-ai/dsh-client-ui-commands/client.js,@deepseek-ai/dsh-client-ui-skill/client.js,@deepseek-ai/dsh-client-ui-agent-team/client.js,@deepseek-ai/dsh-client-ui-subagent/client.js,@deepseek-ai/dsh-client-ui-reference/client.js,@deepseek-ai/dsh-client-ui-secret-mask/client.js,@deepseek-ai/dsh-client-ui-jobs/client.js,@deepseek-ai/dsh-client-ui-schedule/client.js,@deepseek-ai/dsh-client-ui-goal/client.js,@deepseek-ai/dsh-client-ui-message-feedback/client.js,@deepseek-ai/dsh-client-ui-model-selection/client.js,@deepseek-ai/dsh-client-ui-permission-presets/client.js,@deepseek-ai/dsh-client-ui-agent-preset/client.js,@deepseek-ai/dsh-client-ui-entry-customization/client.js,@deepseek-ai/dsh-client-ui-settings-session-log/client.js,@deepseek-ai/dsh-client-ui-settings-plugins/client.js&rev=0977e76bc4b0:2498:8340)\n    at async http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-api-gateway/client.js,@deepseek-ai/dsh-client-ui-file-actions/client.js,@deepseek-ai/dsh-client-ui-context-menu/client.js,@deepseek-ai/dsh-client-ui-open-in-app/client.js,@deepseek-ai/dsh-api-job-controller/client.js,@deepseek-ai/dsh-api-terminal-controller/client.js,@deepseek-ai/dsh-api-workspace-files/client.js,@deepseek-ai/dsh-client-ui-settings-account/client.js,@deepseek-ai/dsh-client-ui-account-notifications/client.js,@deepseek-ai/dsh-client-hmr/client.js,@deepseek-ai/dsh-cordis-client-runner/client.js,@deepseek-ai/dsh-client-ui-theme/client.js,@deepseek-ai/dsh-client-locale/client.js,@deepseek-ai/dsh-client-shortcuts/client.js,@deepseek-ai/dsh-client-ui-shortcuts/client.js,@deepseek-ai/dsh-client-ui-layout/client.js,@deepseek-ai/dsh-client-ui-renderer/client.js,@deepseek-ai/dsh-client-ui-session/client.js,@deepseek-ai/dsh-client-resources/client.js,@deepseek-ai/dsh-client-ui-sidebar/client.js,@deepseek-ai/dsh-client-ui-sidebar-right/client.js,@deepseek-ai/dsh-client-ui-sidebar-documentpreview/client.js,@deepseek-ai/dsh-client-ui-sidebar-terminal/client.js,@deepseek-ai/dsh-client-ui-sidebar-files/client.js,@deepseek-ai/dsh-client-ui-settings/client.js,@deepseek-ai/dsh-client-ui-settings-general/client.js,@deepseek-ai/dsh-client-ui-settings-models/client.js,@deepseek-ai/dsh-client-ui-plugin-manager/client.js,@deepseek-ai/dsh-client-ui-settings-plugin-inventory/client.js,@deepseek-ai/dsh-client-ui-conversation/client.js,@deepseek-ai/dsh-client-ui-approval/client.js,@deepseek-ai/dsh-message-quotes/client.js,@deepseek-ai/dsh-client-ui-chat/client.js,@deepseek-ai/dsh-client-ui-brand-official/client.js,@deepseek-ai/dsh-client-ui-attachment/client.js,@deepseek-ai/dsh-client-ui-file-drag/client.js,@deepseek-ai/dsh-client-ui-tool/client.js,@deepseek-ai/dsh-client-ui-cordis/client.js,@deepseek-ai/dsh-client-ui-workspace/client.js,@deepseek-ai/dsh-client-ui-workflow-run/client.js,@deepseek-ai/dsh-client-ui-input-trigger/client.js,@deepseek-ai/dsh-client-ui-commands/client.js,@deepseek-ai/dsh-client-ui-skill/client.js,@deepseek-ai/dsh-client-ui-agent-team/client.js,@deepseek-ai/dsh-client-ui-subagent/client.js,@deepseek-ai/dsh-client-ui-reference/client.js,@deepseek-ai/dsh-client-ui-secret-mask/client.js,@deepseek-ai/dsh-client-ui-jobs/client.js,@deepseek-ai/dsh-client-ui-schedule/client.js,@deepseek-ai/dsh-client-ui-goal/client.js,@deepseek-ai/dsh-client-ui-message-feedback/client.js,@deepseek-ai/dsh-client-ui-model-selection/client.js,@deepseek-ai/dsh-client-ui-permission-presets/client.js,@deepseek-ai/dsh-client-ui-agent-preset/client.js,@deepseek-ai/dsh-client-ui-entry-customization/client.js,@deepseek-ai/dsh-client-ui-settings-session-log/client.js,@deepseek-ai/dsh-client-ui-settings-plugins/client.js&rev=0977e76bc4b0:41:26408",
-    "[cordis-client-runner] syncing inspect providers failed: TypeError: ctx.remote.dynamicCordisRunner.syncInspectManifest is not a function\n    at Object.sync (http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-cordis-client-runner/client.js&rev=76d88324bc99:2459:8287)\n    at http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-cordis-client-runner/client.js&rev=76d88324bc99:2:26424",
-    "[cordis-client-runner] syncing inspect providers failed: Error: gateway/cancelled: client api: Remote invocation \"dynamicCordisRunner/syncInspectManifest\" was aborted\n    at Object.sync (http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-cordis-client-runner/client.js&rev=76d88324bc99:2459:8340)\n    at async http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-cordis-client-runner/client.js&rev=76d88324bc99:2:26408",
-    "[ui-cordis] reading the Cordis inventory failed: Error: gateway/cancelled: client api: Remote invocation \"dynamicCordisRunner/inventory\" was aborted\n    at Object.inventory (http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-client-ui-cordis/client.js&rev=bdba8905add2:4:66521)",
-    "[cordis-client-runner] syncing inspect providers failed: Error: gateway/cancelled: client api: Remote invocation \"dynamicCordisRunner/syncInspectManifest\" was aborted\n    at Object.sync (http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-cordis-client-runner/client.js&rev=76d88324bc99:2459:8340)\n    at async http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-cordis-client-runner/client.js&rev=76d88324bc99:2:26408",
-    "[cordis-client-runner] syncing inspect providers failed: Error: cannot get required service \"remote\" in inactive context\n    at Object.sync (http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-cordis-client-runner/client.js&rev=76d88324bc99:2459:8260)\n    at http://127.0.0.1:52284/plugins/??@deepseek-ai/dsh-cordis-client-runner/client.js&rev=76d88324bc99:2:26424"
-  ],
+  "consoleErrors": [],
   "failures": [],
-  "at": "2026-12-02T13:54:10.927Z"
+  "at": "2026-12-02T22:34:09.866Z"
 }

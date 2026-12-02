@@ -20,15 +20,15 @@ test("settings store: defaults match the approved pages", () => {
   assert.deepEqual([s.context.prune.trimAbove, s.context.prune.keepHead, s.context.prune.keepTail], [20000, 10000, 4000])
   assert.equal(s.context.toolSubset.tools.length, 11)
   assert.deepEqual([s.roles.l1.floorTps, s.roles.l2.floorTps, s.roles.l3.floorTps, s.roles.advisor.floorTps], [35, 45, 40, 30])
-  assert.equal(s.roles.advisor.enabled, false)
+  assert.equal(s.roles.advisor.enabled, true)
   assert.equal(s.roles.advisor.parent, "l1")
   assert.equal(s.rev, 1)
 })
 
-test("settings store: L1 and L2 are always on, so validation refuses turning them off", () => {
+test("settings store: L1, L2 and the Advisor are always on, so validation refuses turning them off", () => {
   const s = defaultSettings()
   s.roles.l1.enabled = false
-  assert.deepEqual(validateRoles(s.roles), [{ field: "l1.enabled", message: "L1 and L2 are always on" }])
+  assert.deepEqual(validateRoles(s.roles), [{ field: "l1.enabled", message: "L1 and L2 are always on" }], "the message keeps naming the level roles")
 })
 
 test("settings store: validation names the field for the page", () => {
@@ -470,7 +470,7 @@ test("settings defaults: the default chain derives from the live catalogue", () 
     [35, 45, 40, 30],
     "the designed floors are kept"
   )
-  assert.equal(derived.roles.advisor.enabled, false)
+  assert.equal(derived.roles.advisor.enabled, true)
   assert.equal(derived.roles.advisor.parent, "l1")
   assert.deepEqual(derived.context, defaultSettings().context, "only the roles derive")
   const ids = [
