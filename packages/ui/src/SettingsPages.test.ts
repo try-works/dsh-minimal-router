@@ -468,3 +468,24 @@ test("switches: L1, L2 and the Advisor have none, and their enabled messages are
     assert.equal(s.model.dirty, true)
   })))
 })
+
+// Erik (2026-12-03) live bug: 'cannot save on Context or Roles'. An older host
+// served the Advisor as enabled:false; the page had no switch for it and the
+// validator blocked every save. The page repairs the served document on mount.
+test("page: an always-on role served as off is repaired so Save is never blocked", async () => {
+  const legacy = { ...doc, roles: { ...doc.roles, advisor: { ...doc.roles.advisor, enabled: false } } }
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc: legacy, page: "context" })
+    assert.equal(s.model.doc.roles.advisor.enabled, true, "the document is normalised")
+    assert.equal(s.model.draft.roles.advisor.enabled, true)
+    assert.equal(s.model.status, "idle", "no blocked state from a field the page cannot reach")
+    assert.equal(s.model.dirty, false, "and the normalised document is not dirty")
+    s.send(SettingsMessage.Toggled({ path: "context.prune.enabled", value: false }))
+    s.send(SettingsMessage.RequestedSave())
+    const saved = s.model.draft
+    s.keepPending(SaveSettings)
+    s.expectExact(SaveSettings.make({ expectedRev: legacy.rev, context: saved.context, roles: saved.roles }))
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: { context: saved.context, roles: saved.roles, rev: legacy.rev + 1 } }))
+    assert.equal(s.model.status, "saved", "the save that used to be blocked now lands")
+  })))
+})

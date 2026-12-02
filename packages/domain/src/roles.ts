@@ -56,6 +56,23 @@ export const alwaysOn = (role: RoleId): boolean => role === "l1" || role === "l2
 
 export const hasSwitch = (role: RoleId): boolean => !alwaysOn(role)
 
+/**
+ * L1, L2 and the Advisor cannot be off (Erik, 2026-12-03). A document served by
+ * an older host - or stored before the rule existed - can still say otherwise,
+ * and the page has no control to fix it, so it would be permanently unsaveable.
+ * Repair such a chain before it reaches the Model or the validator.
+ */
+export const withAlwaysOn = (chain: RoleChain): RoleChain => {
+  const next = { ...chain } as Record<string, unknown>
+  for (const role of ["l1", "l2", "advisor"] as const) {
+    const entry = (chain as unknown as Record<string, { enabled?: boolean }>)[role]
+    if (entry !== null && typeof entry === "object" && entry.enabled !== true) {
+      next[role] = { ...entry, enabled: true }
+    }
+  }
+  return next as unknown as RoleChain
+}
+
 /** A field-scoped problem; the page renders it under the control it names. */
 export type RoleIssue = { readonly field: string; readonly message: string }
 

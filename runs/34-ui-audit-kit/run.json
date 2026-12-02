@@ -12,11 +12,19 @@
   "updatedLabel": "2026-12-03",
   "goal": "Audit the Router UI for styling, design-system, component-usage and layout inconsistencies; inventory how the Effect UI kit is used and where a kit component should replace a bespoke one; then recreate every page in Paper on one canonical design system and kit component set.",
   "paper": {
-    "pageId": "pending",
+    "pageId": "p-19-0",
     "pageName": "Run 34 — 34-ui-audit-kit",
-    "boards": {},
-    "t1Column": "in_progress",
-    "t1Card": null
+    "boards": {
+      "RT1": "13DS-0",
+      "RT2": "13JY-0",
+      "RT3": "13LQ-0",
+      "RT4": "13MS-0",
+      "RT5": "13NT-0",
+      "RT6": "13OV-0",
+      "RT8": "13QS-0"
+    },
+    "t1Column": "In progress",
+    "t1Card": "13RJ-0"
   },
   "acceptance": [
     "An audit that names every styling, design-system, component-usage and layout inconsistency with measured evidence (file:line and computed values), not impressions.",

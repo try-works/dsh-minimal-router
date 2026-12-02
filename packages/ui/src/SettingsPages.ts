@@ -2,7 +2,7 @@ import { Html } from "@effect/ui/html"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
 import { ContextSettingsSchema, DEFAULT_TOOLS, normaliseContext, validateContext, type ContextSettings } from "../../domain/src/context-settings.ts"
-import { RoleChainSchema, hasSwitch, roleIds, validateRoles, type RoleChain, type RoleId } from "../../domain/src/roles.ts"
+import { RoleChainSchema, hasSwitch, roleIds, validateRoles, withAlwaysOn, type RoleChain, type RoleId } from "../../domain/src/roles.ts"
 
 /**
  * Router Settings pages (spec boards 13 · Roles and 14 · Context).
@@ -341,9 +341,15 @@ export const SettingsPage = Html.component({
   model: SettingsModel,
   message: SettingsMessage
 }).make({
-  init: ({ props }) => ({
-    doc: props.doc,
-    draft: props.doc,
+  init: ({ props }) => {
+    // A served document may still carry an always-on role switched off (an older
+    // host, a document stored before the rule). The page has no control for it,
+    // so repair it here: otherwise every save is blocked by a field the user
+    // cannot reach.
+    const served = { ...props.doc, roles: withAlwaysOn(props.doc.roles) }
+    return {
+    doc: served,
+    draft: served,
     page: props.page,
     docRev: props.doc.rev,
     dirty: false,
@@ -353,7 +359,8 @@ export const SettingsPage = Html.component({
     editor: null,
     windowTokens: props.windowTokens ?? null,
     catalogue: props.doc.catalogue ?? null
-  }),
+    }
+  },
   update: {
     OpenedPage: ($, { page }) => $.evolve({ page, editor: null }),
     Toggled: ($, { path, value }) => switchDisabled($.model, path) || readOnlyPath(path) ? $.model : applyEdit($, path, value),

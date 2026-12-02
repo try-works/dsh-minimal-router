@@ -65968,7 +65968,7 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "cf634ee1caf5683a08cdb37481dd571ca2377dfe57f8ac23f58cfc0cf0501e65" : "";
+var clientBuildId = true ? "ad2deeb708077e6872e6a29a2a3e5b0bbcec26e471c8f5e3d1353094b65126c4" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -67313,6 +67313,16 @@ var RoleChainSchema = Schema_exports.Struct({
 });
 var alwaysOn = (role) => role === "l1" || role === "l2" || role === "advisor";
 var hasSwitch = (role) => !alwaysOn(role);
+var withAlwaysOn = (chain) => {
+  const next3 = { ...chain };
+  for (const role of ["l1", "l2", "advisor"]) {
+    const entry = chain[role];
+    if (entry !== null && typeof entry === "object" && entry.enabled !== true) {
+      next3[role] = { ...entry, enabled: true };
+    }
+  }
+  return next3;
+};
 var chainOf2 = (role, chain) => role === "advisor" ? chain.advisor : chain[role];
 var validateRoles = (chain, catalogue) => {
   const issues = [];
@@ -67562,19 +67572,22 @@ var SettingsPage = Html_exports.component({
   model: SettingsModel,
   message: SettingsMessage
 }).make({
-  init: ({ props }) => ({
-    doc: props.doc,
-    draft: props.doc,
-    page: props.page,
-    docRev: props.doc.rev,
-    dirty: false,
-    status: "idle",
-    field: null,
-    message: null,
-    editor: null,
-    windowTokens: props.windowTokens ?? null,
-    catalogue: props.doc.catalogue ?? null
-  }),
+  init: ({ props }) => {
+    const served = { ...props.doc, roles: withAlwaysOn(props.doc.roles) };
+    return {
+      doc: served,
+      draft: served,
+      page: props.page,
+      docRev: props.doc.rev,
+      dirty: false,
+      status: "idle",
+      field: null,
+      message: null,
+      editor: null,
+      windowTokens: props.windowTokens ?? null,
+      catalogue: props.doc.catalogue ?? null
+    };
+  },
   update: {
     OpenedPage: ($, { page }) => $.evolve({ page, editor: null }),
     Toggled: ($, { path, value: value3 }) => switchDisabled($.model, path) || readOnlyPath(path) ? $.model : applyEdit($, path, value3),
