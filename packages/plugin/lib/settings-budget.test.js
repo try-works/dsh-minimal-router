@@ -180,3 +180,155 @@ test("settings boot: absent or corrupt persistence falls back to the defaults", 
   assert.equal(result.status, 200)
   assert.deepEqual(result.payload, defaultSettings())
 })
+// Run 25 wave 2 (R-25-03): the GET reports the model window the host knows, so
+// the page can leave the no-telemetry state and the reserve cap can fire.
+
+const snapshotWithWindows = (windows) => ({
+  ...snapshot,
+  models: windows.map((contextLength, index) => ({
+    id: "local-" + index,
+    preferred: index === 0,
+    pinned: false,
+    contextLength,
+    sizeBytes: 1,
+    tps: null
+  }))
+})
+
+const bootWithWindows = (dataDir, windows) => {
+  const telemetrySnapshot = snapshotWithWindows(windows)
+  return bootPlugin(dataDir, { telemetry: async () => telemetrySnapshot, telemetrySnapshot })
+}
+
+const settingsRouteOf = (booted) => booted.routes.find((entry) => entry.path === "/api/router/settings/pages")
+
+test("settings window: GET reports the window from the telemetry snapshot", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-window-"))
+  const booted = bootWithWindows(dataDir, [262144, 1048576])
+  const result = await callRoute(settingsRouteOf(booted))
+  assert.equal(result.status, 200)
+  assert.equal(result.payload.windowTokens, 1048576)
+})
+
+test("settings window: GET reports null when the snapshot has no window", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-nowindow-"))
+  const booted = bootPlugin(dataDir)
+  const result = await callRoute(settingsRouteOf(booted))
+  assert.equal(result.status, 200)
+  assert.equal(result.payload.windowTokens, null)
+})
+
+test("settings window: a reserve above a quarter of the served window is refused; the same write passes without a window", async () => {
+  const doc = defaultSettings()
+  const body = {
+    expectedRev: 1,
+    // 5000 is above a quarter of 8192 (2048) and differs from the default 4096,
+    // so the null-window case is a real write rather than a no-op.
+    context: { ...doc.context, lazySummary: { ...doc.context.lazySummary, reserve: 5000 } },
+    roles: doc.roles
+  }
+  const windowDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-reserve-"))
+  const withWindow = bootWithWindows(windowDir, [8192])
+  const refused = await callRoute(settingsRouteOf(withWindow), {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body
+  })
+  assert.equal(refused.status, 400)
+  assert.deepEqual(refused.payload, {
+    ok: false,
+    error: { field: "context.lazySummary.reserve", message: "reserve exceeds a quarter of the window" }
+  })
+
+  const noWindowDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-reserve-null-"))
+  const open = bootPlugin(noWindowDir)
+  const accepted = await callRoute(settingsRouteOf(open), {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body
+  })
+  assert.equal(accepted.status, 200)
+  assert.equal(accepted.payload.rev, 2)
+  assert.equal(accepted.payload.windowTokens, null)
+})
+// Run 25 wave 2 (BLK-2): the engine catalogue reaches the Settings document
+// from the same source /api/router/engine-provider serves, and a model outside
+// a known catalogue is refused; an unreachable engine is null, not stale.
+
+const engineFetch = (models) => async (url) => {
+  const target = String(url)
+  if (target.includes("/admin/api/models")) {
+    return { ok: true, json: async () => ({ models: models.map((model) => ({ id: model.id, model_context_length: model.contextWindow ?? 262144 })) }) }
+  }
+  return {
+    ok: true,
+    json: async () => ({
+      data: models.map((model) => ({ id: model.id, name: model.id, model_type: "text", max_model_len: model.contextWindow ?? 262144 }))
+    })
+  }
+}
+
+const until = async (read, predicate, timeoutMs = 3000) => {
+  const started = Date.now()
+  let value = await read()
+  while (!predicate(value) && Date.now() - started < timeoutMs) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    value = await read()
+  }
+  return value
+}
+
+test("settings catalogue: GET reports the engine catalogue and refuses a model outside it", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-catalogue-"))
+  const booted = bootPlugin(dataDir, {
+    fetchImpl: engineFetch([
+      { id: "local-a", contextWindow: 262144 },
+      { id: "local-b", contextWindow: 1048576 }
+    ])
+  })
+  const route = settingsRouteOf(booted)
+  const loaded = await until(() => callRoute(route), (result) => Array.isArray(result.payload.catalogue))
+  assert.deepEqual([...loaded.payload.catalogue].sort(), ["local-a", "local-b"])
+  assert.equal(loaded.payload.rev, 1)
+
+  const doc = defaultSettings()
+  const unknownRoles = {
+    l1: { ...doc.roles.l1, model: "local-a", fallbacks: [] },
+    l2: { ...doc.roles.l2, model: "local-a", fallbacks: [] },
+    l3: { ...doc.roles.l3, model: "ghost-model", fallbacks: [] },
+    advisor: { ...doc.roles.advisor, model: "local-a", fallbacks: [] }
+  }
+  const refused = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { expectedRev: 1, context: doc.context, roles: unknownRoles }
+  })
+  assert.equal(refused.status, 400)
+  assert.deepEqual(refused.payload, { ok: false, error: { field: "roles.l3.model", message: "not in the catalogue" } })
+
+  const knownRoles = {
+    l1: { ...doc.roles.l1, model: "local-a", fallbacks: [] },
+    l2: { ...doc.roles.l2, model: "local-a", fallbacks: [] },
+    l3: { ...doc.roles.l3, model: "local-b", fallbacks: [] },
+    advisor: { ...doc.roles.advisor, model: "local-a", fallbacks: [] }
+  }
+  const accepted = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { expectedRev: 1, context: doc.context, roles: knownRoles }
+  })
+  assert.equal(accepted.status, 200)
+  assert.equal(accepted.payload.rev, 2)
+})
+
+test("settings catalogue: GET reports null when the engine is unreachable", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-catalogue-null-"))
+  const booted = bootPlugin(dataDir, {
+    fetchImpl: async () => {
+      throw new Error("connect ECONNREFUSED")
+    }
+  })
+  const result = await callRoute(settingsRouteOf(booted))
+  assert.equal(result.status, 200)
+  assert.equal(result.payload.catalogue, null)
+})

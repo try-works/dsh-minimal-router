@@ -5,13 +5,14 @@ import { createSettingsHandlers } from "./settings-route.js"
 
 const handlers = () => createSettingsHandlers(createSettingsStore(defaultSettings()))
 
-test("route: GET returns the document with its rev", () => {
+test("route: GET returns the document with its rev and the model window (null when unknown)", () => {
   const h = handlers()
   const result = h.get()
   assert.equal(result.status, 200)
   assert.equal(result.payload.rev, 1)
   assert.equal(result.payload.context.prune.trimAbove, 20000)
   assert.equal(result.payload.roles.advisor.parent, "l1")
+  assert.equal(result.payload.windowTokens, null)
 })
 
 test("route: PUT with the matching If-Match applies and bumps the rev", () => {
@@ -36,7 +37,7 @@ test("route: a stale If-Match is a 409 with the current document under current a
   assert.deepEqual(result.payload, {
     ok: false,
     conflict: true,
-    current: { context: doc.context, roles: doc.roles, rev: 1 },
+    current: { context: doc.context, roles: doc.roles, rev: 1, windowTokens: null, catalogue: null },
     error: { field: "rev", message: "settings changed elsewhere" }
   })
   assert.equal(result.payload.current.rev, 1)
@@ -91,4 +92,34 @@ test("route: a fragment the schema refuses is a 400, never an uncaught throw", (
   const result = h.put({ context: withoutPrune, roles: doc.roles }, "1")
   assert.equal(result.status, 400)
   assert.deepEqual(result.payload, { ok: false, error: { field: "context.prune", message: "must be an object" } })
+})
+// Run 25 wave 2 (R-25-03): the GET carries the window the host knows, and the
+// field is read-only: a PUT that names it is refused, never stored.
+
+test("route: GET reports the model window the host knows", () => {
+  const known = createSettingsHandlers(createSettingsStore(defaultSettings(), { windowTokens: 262144 }))
+  assert.equal(known.get().payload.windowTokens, 262144)
+})
+
+test("route: windowTokens is read-only, so a PUT naming it is refused", () => {
+  const h = handlers()
+  const doc = defaultSettings()
+  const result = h.put({ context: doc.context, roles: doc.roles, windowTokens: 262144 }, "1")
+  assert.equal(result.status, 400)
+  assert.deepEqual(result.payload, { ok: false, error: { field: "windowTokens", message: "unknown field" } })
+  assert.equal(h.get().payload.windowTokens, null)
+})
+test("route: GET reports the engine catalogue, null when the host does not know it", () => {
+  const known = createSettingsHandlers(createSettingsStore(defaultSettings(), { catalogue: ["local-a", "local-b"] }))
+  assert.deepEqual(known.get().payload.catalogue, ["local-a", "local-b"])
+  assert.equal(handlers().get().payload.catalogue, null)
+})
+
+test("route: catalogue is read-only, so a PUT naming it is refused", () => {
+  const h = handlers()
+  const doc = defaultSettings()
+  const result = h.put({ context: doc.context, roles: doc.roles, catalogue: ["local-a"] }, "1")
+  assert.equal(result.status, 400)
+  assert.deepEqual(result.payload, { ok: false, error: { field: "catalogue", message: "unknown field" } })
+  assert.equal(h.get().payload.catalogue, null)
 })

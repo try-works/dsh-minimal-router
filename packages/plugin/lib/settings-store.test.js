@@ -9,7 +9,8 @@ import {
   loadSettingsOr,
   validateContext,
   validateDocument,
-  validateRoles
+  validateRoles,
+  windowTokensFromSnapshot
 } from "./settings-store.js"
 
 test("settings store: defaults match the approved pages", () => {
@@ -204,4 +205,139 @@ test("settings loader: reads the real file when no reader is injected", () => {
   fs.writeFileSync(file, JSON.stringify({ ...defaultSettings(), rev: 7 }))
   assert.equal(loadSettingsOr(file).rev, 7)
   assert.deepEqual(loadSettingsOr(path.join(dir, "absent.json")), defaultSettings())
+})
+// Run 25 wave 2 (R-25-03): the model window must reach the Settings pages, or
+// the no-telemetry state is unconditional and the reserve cap can never fire.
+// The served document carries windowTokens, read-only and host-derived.
+
+test("settings store: the served document carries the model window, null when unknown", () => {
+  const plain = createSettingsStore(defaultSettings())
+  assert.equal(plain.get().windowTokens, null)
+  const known = createSettingsStore(defaultSettings(), { windowTokens: 262144 })
+  assert.equal(known.get().windowTokens, 262144)
+  let live = 200000
+  const liveStore = createSettingsStore(defaultSettings(), { windowTokens: () => live })
+  assert.equal(liveStore.get().windowTokens, 200000)
+  live = 1048576
+  assert.equal(liveStore.get().windowTokens, 1048576)
+  assert.equal(createSettingsStore(defaultSettings(), { windowTokens: "big" }).get().windowTokens, null)
+  assert.equal(createSettingsStore(defaultSettings(), { windowTokens: -1 }).get().windowTokens, null)
+})
+
+test("settings store: a write returns the served document, window included", () => {
+  const store = createSettingsStore(defaultSettings(), { windowTokens: 262144 })
+  const doc = defaultSettings()
+  doc.context.prune = { ...doc.context.prune, keepTail: 2000 }
+  const result = store.write({ context: doc.context, roles: doc.roles }, 1)
+  assert.equal(result.ok, true)
+  assert.equal(result.settings.windowTokens, 262144)
+  assert.equal(result.settings.context.prune.keepTail, 2000)
+})
+
+test("settings store: the reserve cap fires on a known window and is skipped on a null window", () => {
+  const doc = defaultSettings()
+  const context = { ...doc.context, lazySummary: { ...doc.context.lazySummary, reserve: 4096 } }
+  const unknown = createSettingsStore(defaultSettings())
+  assert.equal(unknown.write({ context, roles: doc.roles }, 1).ok, true, "no window, no cap to exceed")
+
+  const known = createSettingsStore(defaultSettings(), { windowTokens: 8192 })
+  const refused = known.write({ context, roles: doc.roles }, 1)
+  assert.equal(refused.ok, false)
+  assert.equal(refused.invalid, true)
+  assert.equal(refused.field, "context.lazySummary.reserve")
+  assert.equal(refused.message, "reserve exceeds a quarter of the window")
+
+  const roomy = createSettingsStore(defaultSettings(), { windowTokens: 65536 })
+  assert.equal(roomy.write({ context, roles: doc.roles }, 1).ok, true)
+})
+
+test("settings store: a stored window is read-only, so the loader returns it as null", () => {
+  const stored = { ...defaultSettings(), windowTokens: 200000 }
+  assert.equal(loadSettingsOr("/d.json", () => JSON.stringify(stored)).windowTokens, null)
+  const without = defaultSettings()
+  delete without.windowTokens
+  assert.equal(loadSettingsOr("/d.json", () => JSON.stringify(without)).windowTokens, null)
+  assert.equal(loadSettingsOr("/d.json", () => JSON.stringify(defaultSettings())).windowTokens, null)
+})
+
+test("settings store: windowTokens must be null or a positive whole number in a document", () => {
+  const doc = defaultSettings()
+  doc.windowTokens = "200000"
+  assert.deepEqual(validateDocument(doc).map((issue) => issue.field), ["windowTokens"])
+  const zero = defaultSettings()
+  zero.windowTokens = 0
+  assert.deepEqual(validateDocument(zero).map((issue) => issue.field), ["windowTokens"])
+})
+
+test("settings window: the largest resident context window is the reported window", () => {
+  const snapshot = {
+    models: [
+      { id: "local-a", contextLength: 262144 },
+      { id: "local-b", contextLength: 1048576 },
+      { id: "local-c", contextLength: null }
+    ]
+  }
+  assert.equal(windowTokensFromSnapshot(snapshot), 1048576)
+  assert.equal(windowTokensFromSnapshot({ models: [{ id: "a", contextWindow: 131072 }] }), 131072)
+  assert.equal(windowTokensFromSnapshot({ models: [] }), null)
+  assert.equal(windowTokensFromSnapshot({}), null)
+  assert.equal(windowTokensFromSnapshot(null), null)
+  assert.equal(windowTokensFromSnapshot({ models: [{ id: "a" }, { id: "b", contextLength: "big" }] }), null)
+  assert.equal(windowTokensFromSnapshot({ models: [{ id: "a", contextLength: 0 }, { id: "b", contextLength: -5 }] }), null)
+})
+// Run 25 wave 2 (BLK-2): the catalogue rule could never fire because no
+// catalogue reached the validator. The served document carries the engine
+// catalogue, null when it is unknown (the catalogue-stale state).
+
+test("settings store: the served document carries the catalogue, null when unknown", () => {
+  assert.equal(createSettingsStore(defaultSettings()).get().catalogue, null)
+  const known = createSettingsStore(defaultSettings(), { catalogue: ["local-a", "local-b"] })
+  assert.deepEqual(known.get().catalogue, ["local-a", "local-b"])
+  const live = createSettingsStore(defaultSettings(), { catalogue: () => ["local-c"] })
+  assert.deepEqual(live.get().catalogue, ["local-c"])
+  assert.equal(createSettingsStore(defaultSettings(), { catalogue: [] }).get().catalogue, null)
+  assert.equal(createSettingsStore(defaultSettings(), { catalogue: "nope" }).get().catalogue, null)
+})
+
+test("settings store: a model outside a known catalogue is refused", () => {
+  const store = createSettingsStore(defaultSettings(), { catalogue: ["deepseek-flash", "flash-next", "deepseek-v4-pro"] })
+  const doc = defaultSettings()
+  doc.roles.l3.model = "ghost-model"
+  const refused = store.write({ context: doc.context, roles: doc.roles }, 1)
+  assert.equal(refused.ok, false)
+  assert.equal(refused.invalid, true)
+  assert.equal(refused.field, "roles.l3.model")
+  assert.equal(refused.message, "not in the catalogue")
+  assert.equal(store.get().rev, 1)
+
+  const known = defaultSettings()
+  known.roles.l3.model = "deepseek-v4-pro"
+  assert.equal(store.write({ context: known.context, roles: known.roles }, 1).ok, true)
+})
+
+test("settings store: a null catalogue skips membership, the catalogue-stale state", () => {
+  const store = createSettingsStore(defaultSettings(), { catalogue: () => null })
+  const doc = defaultSettings()
+  doc.roles.l3.model = "ghost-model"
+  const result = store.write({ context: doc.context, roles: doc.roles }, 1)
+  assert.equal(result.ok, true)
+  assert.equal(result.settings.roles.l3.model, "ghost-model")
+})
+
+test("settings loader: catalogue is host-derived, so a stored catalogue loads as null", () => {
+  const stored = { ...defaultSettings(), catalogue: ["local-a"] }
+  assert.equal(loadSettingsOr("/d.json", () => JSON.stringify(stored)).catalogue, null)
+  const without = defaultSettings()
+  delete without.catalogue
+  assert.equal(loadSettingsOr("/d.json", () => JSON.stringify(without)).catalogue, null)
+  assert.equal(loadSettingsOr("/d.json", () => JSON.stringify(defaultSettings())).catalogue, null)
+})
+
+test("settings store: catalogue must be null or a list of model ids in a document", () => {
+  const doc = defaultSettings()
+  doc.catalogue = ["local-a", 7]
+  assert.deepEqual(validateDocument(doc).map((issue) => issue.field), ["catalogue.1"])
+  const notList = defaultSettings()
+  notList.catalogue = "local-a"
+  assert.deepEqual(validateDocument(notList).map((issue) => issue.field), ["catalogue"])
 })

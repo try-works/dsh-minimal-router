@@ -42,7 +42,14 @@ export const defaultSettings = () => ({
     l3: roleModels("flash-next", [], true, 40),
     advisor: { ...roleModels("deepseek-v4-pro", [], false, 30), parent: "l1" }
   },
-  rev: 1
+  rev: 1,
+  // Host-derived, read-only: the model window the Settings page may rely on.
+  // null means the host does not know it, so the reserve cap cannot be applied.
+  windowTokens: null,
+  // Host-derived, read-only: the engine's model catalogue. null means the host
+  // does not know it (engine unreachable), so the membership rule is skipped
+  // and the page shows the catalogue-stale state instead of a stale list.
+  catalogue: null
 })
 
 export const ROLE_IDS = ["l1", "l2", "l3", "advisor"]
@@ -57,7 +64,7 @@ const isRecord = (value) => value !== null && typeof value === "object" && !Arra
 const isNonEmptyString = (value) => typeof value === "string" && value.trim().length > 0
 
 const KEYS = {
-  document: ["context", "roles", "rev"],
+  document: ["context", "roles", "rev", "windowTokens", "catalogue"],
   context: ["toolSubset", "prune", "lazySummary"],
   toolSubset: ["enabled", "tools"],
   prune: ["enabled", "mode", "trigger", "trimAbove", "keepHead", "keepTail", "spill"],
@@ -165,16 +172,34 @@ export const validateRolesShape = (roles, issues = []) => {
  * any semantic rule reads the fragment, so a missing prune is a named 400 and
  * never a TypeError. Issue fields are absolute (context./roles. prefixed).
  */
-export const validateDocument = (document) => {
+export const validateDocument = (document, windowTokens, catalogue) => {
   const issues = []
   const root = closedRecord(document, "", KEYS.document, issues)
   if (root === null) return issues
   validateContextShape(root.context, issues)
   validateRolesShape(root.roles, issues)
   if (!Number.isInteger(root.rev) || root.rev < 1) push(issues, "rev", "must be a whole number")
+  // windowTokens is the only host-derived field: it must be absent or null, or a
+  // positive whole number. A stored number is never trusted (the loader nulls it).
+  if (root.windowTokens !== undefined && root.windowTokens !== null && (!Number.isInteger(root.windowTokens) || root.windowTokens <= 0)) {
+    push(issues, "windowTokens", "must be null or a positive whole number")
+  }
+  if (root.catalogue !== undefined && root.catalogue !== null) {
+    if (!Array.isArray(root.catalogue)) {
+      push(issues, "catalogue", "must be null or a list of model ids")
+    } else {
+      root.catalogue.forEach((id, index) => {
+        if (!isNonEmptyString(id)) push(issues, "catalogue." + index, "must be a model id")
+      })
+    }
+  }
   if (issues.length > 0) return issues
-  for (const issue of validateContext(root.context)) issues.push({ field: "context." + issue.field, message: issue.message })
-  for (const issue of validateRoles(root.roles)) issues.push({ field: "roles." + issue.field, message: issue.message })
+  // Both host-derived facts are only trusted when the caller supplies them; a
+  // value carried in the document itself is never used to judge the document.
+  const knownWindow = typeof windowTokens === "number" ? windowTokens : undefined
+  const knownCatalogue = Array.isArray(catalogue) ? catalogue : undefined
+  for (const issue of validateContext(root.context, knownWindow)) issues.push({ field: "context." + issue.field, message: issue.message })
+  for (const issue of validateRoles(root.roles, knownCatalogue)) issues.push({ field: "roles." + issue.field, message: issue.message })
   return issues
 }
 
@@ -240,10 +265,36 @@ export const validateRoles = (roles, catalogue) => {
 export const loadSettingsOr = (file, readFile = (target) => readFileSync(target, "utf8")) => {
   try {
     const parsed = JSON.parse(readFile(file))
-    return validateDocument(parsed).length === 0 ? parsed : defaultSettings()
+    // windowTokens and catalogue are host-derived and read-only: a stored value
+    // (from an older host or a hand-edited file) loads as null so the current
+    // telemetry / engine wins and a stale list can never be judged against.
+    const normalized = { ...parsed, windowTokens: null, catalogue: null }
+    return validateDocument(normalized).length === 0 ? normalized : defaultSettings()
   } catch {
     return defaultSettings()
   }
+}
+
+/**
+ * The model window the host can honestly report: the largest context length
+ * among the snapshot's resident models (the oMLX snapshot carries it as
+ * model.contextLength; an engine-shaped contextWindow is accepted too). Null
+ * when there is no snapshot or none of its models reports a window, because a
+ * guessed window would make the reserve cap lie.
+ */
+export const windowTokensFromSnapshot = (snapshot) => {
+  if (!isRecord(snapshot) || !Array.isArray(snapshot.models)) return null
+  let window = null
+  for (const model of snapshot.models) {
+    if (!isRecord(model)) continue
+    const candidate = Number.isInteger(model.contextLength) && model.contextLength > 0
+      ? model.contextLength
+      : Number.isInteger(model.contextWindow) && model.contextWindow > 0
+        ? model.contextWindow
+        : null
+    if (candidate !== null && (window === null || candidate > window)) window = candidate
+  }
+  return window
 }
 
 // --- context fragment -> pruner budget --------------------------------------
@@ -268,12 +319,36 @@ export const budgetFromContext = (context) => {
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
-export const createSettingsStore = (initial) => {
-  let state = initial
+const resolveWindowTokens = (source) => {
+  const value = typeof source === "function" ? source() : source
+  return Number.isInteger(value) && value > 0 ? value : null
+}
+
+const resolveCatalogue = (source) => {
+  const value = typeof source === "function" ? source() : source
+  if (!Array.isArray(value)) return null
+  const ids = value.filter((id) => isNonEmptyString(id))
+  return ids.length > 0 ? [...new Set(ids)] : null
+}
+
+export const createSettingsStore = (initial, options = {}) => {
+  // Only the persisted fragments are state; windowTokens and catalogue are read
+  // from the host on every read/write so a refreshed snapshot or engine catalog
+  // is picked up without a restart.
+  let state = { context: initial.context, roles: initial.roles, rev: initial.rev }
+  const windowTokens = () => resolveWindowTokens(options.windowTokens)
+  const catalogue = () => resolveCatalogue(options.catalogue)
+  const document = () => ({
+    context: state.context,
+    roles: state.roles,
+    rev: state.rev,
+    windowTokens: windowTokens(),
+    catalogue: catalogue()
+  })
   return {
-    get: () => state,
+    get: document,
     write: (patch, expectedRev) => {
-      if (state.rev !== expectedRev) return { ok: false, conflict: true, current: state }
+      if (state.rev !== expectedRev) return { ok: false, conflict: true, current: document() }
       if (!isRecord(patch)) {
         return { ok: false, invalid: true, field: "body", message: "body must be an object" }
       }
@@ -285,13 +360,17 @@ export const createSettingsStore = (initial) => {
         context: patch.context !== undefined ? patch.context : state.context,
         roles: patch.roles !== undefined ? patch.roles : state.roles
       }
-      const issue = validateDocument({ context: next.context, roles: next.roles, rev: state.rev })[0]
+      const issue = validateDocument(
+        { context: next.context, roles: next.roles, rev: state.rev, windowTokens: null, catalogue: null },
+        windowTokens(),
+        catalogue()
+      )[0]
       if (issue !== undefined) {
         return { ok: false, invalid: true, field: issue.field, message: issue.message }
       }
-      if (same(next.context, state.context) && same(next.roles, state.roles)) return { ok: true, settings: state }
+      if (same(next.context, state.context) && same(next.roles, state.roles)) return { ok: true, settings: document() }
       state = { context: next.context, roles: next.roles, rev: state.rev + 1 }
-      return { ok: true, settings: state }
+      return { ok: true, settings: document() }
     }
   }
 }

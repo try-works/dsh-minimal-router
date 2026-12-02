@@ -38,7 +38,7 @@ import {
 import { buildId as committedBuildId } from "./build-id.js"
 // Run 24 (DEC-24-07): bundled tool-result pruner (pure module, wired below).
 import { createToolResultPruner, resolveBudget } from "./tool-result-pruner.js"
-import { budgetFromContext, createSettingsStore, loadSettingsOr } from "./settings-store.js"
+import { budgetFromContext, createSettingsStore, loadSettingsOr, windowTokensFromSnapshot } from "./settings-store.js"
 import { createSettingsHandlers } from "./settings-route.js"
 
 export { AUTH_HEADER, createEvidenceAdapter, createRouterRoutes, EVIDENCE_ROUTES, ROUTE_AUTH_LIMITATION } from "./evidence.js"
@@ -81,7 +81,20 @@ export function apply(ctx, config = {}) {
   // or invalid) and share one store between the settings route and the pruner
   // budget below, so a saved document is consumed, not a dead end.
   const settingsPagesFile = path.join(dataDir, "settings-pages.json")
-  const settingsStore = createSettingsStore(loadSettingsOr(settingsPagesFile))
+  // Run 25 wave 2 (R-25-03): the served document carries two host-derived,
+  // read-only facts - the model window (largest resident context length) and,
+  // below, the engine catalogue. Both read live, both null until the host can
+  // honestly know them, so the page shows its no-telemetry / catalogue-stale
+  // state instead of a guessed value.
+  let readTelemetrySnapshot = () => null
+  // The engine's model catalogue for the Settings pages; refreshed with the
+  // catalog below (the same source /api/router/engine-provider serves), and
+  // null while the engine cannot answer.
+  let settingsCatalogue = null
+  const settingsStore = createSettingsStore(loadSettingsOr(settingsPagesFile), {
+    windowTokens: () => windowTokensFromSnapshot(readTelemetrySnapshot()),
+    catalogue: () => settingsCatalogue
+  })
   const connectionFile = path.join(dataDir, "connection.json")
   const readPersistedConnection = () => {
     try {
@@ -269,6 +282,21 @@ export function apply(ctx, config = {}) {
           }
         } catch {}
       }
+      // Run 25 wave 2 (BLK-2): the Settings catalogue is the engine's own model
+      // list, the same source /api/router/engine-provider serves. An empty or
+      // failed read is null, never the previous list: a disappeared model must
+      // show the catalogue-stale state rather than be accepted.
+      try {
+        const engineModels = await engineAdapter.listModels(localSelectionProvider)
+        const ids = Array.isArray(engineModels)
+          ? engineModels
+              .map((entry) => (typeof entry === "string" ? entry : entry?.id))
+              .filter((id) => typeof id === "string" && id.length > 0)
+          : []
+        settingsCatalogue = ids.length > 0 ? [...new Set(ids)] : null
+      } catch {
+        settingsCatalogue = null
+      }
     } catch {
       // A transient provider error keeps the previous catalog state.
     }
@@ -283,6 +311,9 @@ export function apply(ctx, config = {}) {
   }
   const engineAdapter = createEngineAdapter({
     getConnection: () => connection,
+    // Injectable transport so a test can serve the engine surfaces without a
+    // live engine; production leaves it undefined and uses global fetch.
+    fetchImpl: config.fetchImpl,
     // Per-model capability overrides for engines that report incomplete metadata.
     modelCapabilities:
       config.modelCapabilities !== null && typeof config.modelCapabilities === "object"
@@ -340,6 +371,10 @@ export function apply(ctx, config = {}) {
   if (config.telemetrySnapshot !== undefined) {
     application.primeTelemetry(config.telemetrySnapshot)
   }
+  // The settings route is synchronous, so it reads the cached snapshot the
+  // routing cache already holds; refreshTelemetry keeps it current.
+  readTelemetrySnapshot = () =>
+    typeof application.cache?.snapshot === "function" ? application.cache.snapshot() : null
 
   // Ledger history: JSONL under ledgerDir (defaults to the plugin data dir).
   let ledgerDir =
@@ -841,7 +876,10 @@ export function apply(ctx, config = {}) {
       if (result.status === 200) {
         try {
           fs.mkdirSync(dataDir, { recursive: true })
-          fs.writeFileSync(settingsPagesFile, JSON.stringify(result.payload, null, 2))
+          // Only the persisted fragments: windowTokens and catalogue are
+          // host-derived and must never be replayed from disk.
+          const persisted = { context: result.payload.context, roles: result.payload.roles, rev: result.payload.rev }
+          fs.writeFileSync(settingsPagesFile, JSON.stringify(persisted, null, 2))
         } catch (error) {
           // A failed write must not turn a saved document into a 500; the
           // in-memory document is still authoritative for this process.

@@ -66,7 +66,13 @@ const SettingsSection = () => {
     if (tab === "connection" || doc === null) return undefined
     const container = hostRef.current
     if (container === null) return undefined
-    const handle = mountEffectPage(SettingsPage, { doc, page: tab }, container)
+    // Run 25 wave 2 (R-25-03): the served document carries the model window the
+    // host knows; null leaves the page in its no-telemetry state.
+    const windowTokens =
+      typeof (doc as { windowTokens?: unknown } | null)?.windowTokens === "number"
+        ? (doc as { windowTokens: number }).windowTokens
+        : null
+    const handle = mountEffectPage(SettingsPage, { doc, page: tab, windowTokens }, container)
     return () => {
       void handle.dispose()
     }

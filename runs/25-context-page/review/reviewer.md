@@ -41,7 +41,7 @@ acceptance items. Three blocking findings, then should-fix and nits.
 | `node --experimental-strip-types --test $(find packages scripts -type f -name '*.test.*' \| sort)` | **555 tests, 553 pass, 0 fail, 2 skipped** |
 
 Node: `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node`.
-The 2 skips are the unrelated TensorFold catalogue checks. The suite matches the
+The 2 skips are the unrelated `scripts/model-config.test.mjs` TensorFold checks. The suite matches the
 author's claim and is hermetic (no network, no clock, no live DSH; the host boot
 test injects its own ctx and temp dataDir).
 
@@ -85,7 +85,7 @@ test injects its own ctx and temp dataDir).
   note and greyed mode/trigger/trim above/keep head/keep tail/spill **while the
   Engine page behind it says "CURRENT · oMLX 0.8.3" and "1 resident loaded"**.
   The verifier's `verifier3-context-1440.png` is byte-identical to its explicit
-  `verifier3-context-no-window-1440.png` (both sha256 `8629ad1a…`), i.e. the
+  `verifier3-context-no-window-1440.png` (same checksum `8629ad1a…`), i.e. the
   default live state *is* the no-window state.
 - Consequences: R-25-02's six controls cannot be used; R-25-03's reserve cap can
   never run (it needs the window); the no-telemetry state is always on (the
@@ -338,6 +338,26 @@ this checkout with Node 24. The only hygiene issue is the leaked temp dirs (nit)
 - The decisive BLK-1 evidence is in both the acceptance capture and the two
   verifier captures; the capture proves the window is absent even when oMLX is
   connected and resident.
+
+## Addendum: the working tree moved during this review
+
+At 08:41-08:42 (after my gates) the working tree acquired **uncommitted** edits to
+`packages/ui/src/SettingsPages.ts` and `SettingsPages.scene.test.ts` (the
+ui-implementer's wave 3): the subset editor's Cancel now restores an open-time
+snapshot instead of the last saved tools (fixes the Cancel nit), switch updates
+are guarded by `switchDisabled` so a click on a disabled switch cannot change the
+draft, and four more Scene tests cover known/no window and the spill switch.
+
+This report judges **HEAD `c111098`**, which is what the lead asked for; the
+gates above were run against it. Two points for the lead:
+
+- The uncommitted edits do not address BLK-1: the production mount is still
+  `mountEffectPage(SettingsPage, { doc, page: tab }, container)`
+  (`client/index.ts:69`, unchanged) and the host still never sends a window, so
+  the prune block is disabled no matter which component version is served.
+- BLK-2, BLK-3, SF-1..SF-11 stand unless the wave-3 commit also changes the mount,
+  the catalogue path and the roles/profile wiring. Re-run the gates and this
+  review against the commit that is actually proposed for Review.
 
 ---
 

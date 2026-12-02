@@ -65968,7 +65968,7 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "b4d3eacfaaac559ee09c8123e9971d773650f92a6f099de9397bb92c006a3864" : "";
+var clientBuildId = true ? "fc3404dc6577353c51d7e5bec5fc73749e22f3ac6ee326dce6d121ecb7bc863e" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -68133,7 +68133,7 @@ var SettingsModel = Schema_exports.Struct({
   field: Schema_exports.NullOr(Schema_exports.String),
   message: Schema_exports.NullOr(Schema_exports.String),
   // The inline tool-subset editor: null when closed, otherwise its working copy.
-  editor: Schema_exports.NullOr(Schema_exports.Struct({ open: Schema_exports.Boolean, draft: Schema_exports.Array(Schema_exports.String) })),
+  editor: Schema_exports.NullOr(Schema_exports.Struct({ open: Schema_exports.Boolean, draft: Schema_exports.Array(Schema_exports.String), snapshot: Schema_exports.Array(Schema_exports.String) })),
   // The model window when the host reported one; null is the no-telemetry state.
   windowTokens: Schema_exports.NullOr(Schema_exports.Number)
 });
@@ -68187,8 +68187,18 @@ var withDraft = ($, draft, extra = {}) => {
   const issue2 = firstIssue($, draft);
   return $.evolve({ ...extra, draft, dirty: isDirty2($.model.doc, draft), field: issue2?.field ?? null, message: issue2?.message ?? null, status: issue2 === void 0 ? "idle" : "blocked" });
 };
-var openSubsetEditor = ($) => $.evolve({ editor: { open: true, draft: [...$.model.draft.context.toolSubset.tools] } });
-var switchSuppressed = (draft, path) => path === "context.prune.spill" && !draft.context.prune.enabled;
+var openSubsetEditor = ($) => $.evolve({ editor: { open: true, draft: [...$.model.draft.context.toolSubset.tools], snapshot: [...$.model.draft.context.toolSubset.tools] } });
+var sectionOff = (draft, path) => {
+  if (path.startsWith("context.toolSubset.")) return !draft.context.toolSubset.enabled;
+  if (path.startsWith("context.prune.")) return !draft.context.prune.enabled;
+  if (path.startsWith("context.lazySummary.")) return !draft.context.lazySummary.enabled;
+  const match9 = /^roles\.(l1|l2|l3|advisor)\./.exec(path);
+  if (match9 === null) return false;
+  const role = match9[1];
+  return hasSwitch(role) && !draft.roles[role].enabled;
+};
+var isSectionSwitch = (path) => path === "context.toolSubset.enabled" || path === "context.prune.enabled" || path === "context.lazySummary.enabled" || path === "roles.l3.enabled" || path === "roles.advisor.enabled";
+var switchDisabled = (model, path) => !isSectionSwitch(path) && (sectionOff(model.draft, path) || path.startsWith("context.prune.") && model.windowTokens === null);
 var applyEdit = ($, path, value3) => {
   const draft = setPath($.model.draft, path, value3);
   const next3 = path.startsWith("context.") ? { ...draft, context: normaliseContext(draft.context) } : draft;
@@ -68214,7 +68224,7 @@ var SettingsPage = Html_exports.component({
   }),
   update: {
     OpenedPage: ($, { page }) => $.evolve({ page, editor: null }),
-    Toggled: ($, { path, value: value3 }) => switchSuppressed($.model.draft, path) ? $.model : applyEdit($, path, value3),
+    Toggled: ($, { path, value: value3 }) => switchDisabled($.model, path) ? $.model : applyEdit($, path, value3),
     PickedOption: ($, { path, value: value3 }) => {
       if (value3 === "none" && /fallbacks\.\d+$/.test(path)) {
         const segments2 = path.split(".");
@@ -68245,11 +68255,13 @@ var SettingsPage = Html_exports.component({
       if (editor === null) return $.model;
       const draftTools = checked2 ? editor.draft.includes(tool) ? editor.draft : [...editor.draft, tool] : editor.draft.filter((entry) => entry !== tool);
       const draft = setPath($.model.draft, "context.toolSubset.tools", draftTools);
-      return withDraft($, draft, { editor: { open: true, draft: draftTools } });
+      return withDraft($, draft, { editor: { open: true, draft: draftTools, snapshot: [...editor.snapshot] } });
     },
     ApplySubset: ($) => $.evolve({ editor: null }),
     CancelSubset: ($) => {
-      const draft = setPath($.model.draft, "context.toolSubset.tools", [...$.model.doc.context.toolSubset.tools]);
+      const editor = $.model.editor;
+      const tools = editor === null ? $.model.draft.context.toolSubset.tools : editor.snapshot;
+      const draft = setPath($.model.draft, "context.toolSubset.tools", [...tools]);
       return withDraft($, draft, { editor: null });
     },
     ResetDraft: ($) => $.evolve({ draft: $.model.doc, dirty: false, status: "idle", field: null, message: null, editor: null }),
@@ -68267,24 +68279,11 @@ var SettingsPage = Html_exports.component({
   view: (h3, model) => {
     const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles);
     const noWindow = model.windowTokens === null;
-    const sectionOff = (path) => {
-      if (path.startsWith("context.toolSubset.")) return !model.draft.context.toolSubset.enabled;
-      if (path.startsWith("context.prune.")) return !model.draft.context.prune.enabled;
-      if (path.startsWith("context.lazySummary.")) return !model.draft.context.lazySummary.enabled;
-      const match9 = /^roles\.(l1|l2|l3|advisor)\./.exec(path);
-      if (match9 === null) return false;
-      const role = match9[1];
-      return hasSwitch(role) && !model.draft.roles[role].enabled;
-    };
-    const isSectionSwitch = (path) => path === "context.toolSubset.enabled" || path === "context.prune.enabled" || path === "context.lazySummary.enabled" || path === "roles.l3.enabled" || path === "roles.advisor.enabled";
     const disabledFor = (row) => {
-      if (row.kind === "switch") {
-        if (isSectionSwitch(row.path)) return false;
-        return sectionOff(row.path) || row.path.startsWith("context.prune.") && noWindow;
-      }
+      if (row.kind === "switch") return switchDisabled(model, row.path);
       if (row.kind === "eyebrow" || row.kind === "note" || row.kind === "value") return false;
       const path = row.path;
-      return sectionOff(path) || path.startsWith("context.prune.") && noWindow;
+      return sectionOff(model.draft, path) || path.startsWith("context.prune.") && noWindow;
     };
     const issueIndex = model.field === null ? -1 : rows.findIndex((row) => "path" in row && row.path === model.field);
     const labelColor = (disabled) => disabled ? PLACEHOLDER : INK2;
@@ -68422,7 +68421,8 @@ var SettingsSection = () => {
     if (tab === "connection" || doc === null) return void 0;
     const container = hostRef.current;
     if (container === null) return void 0;
-    const handle2 = mountEffectPage(SettingsPage, { doc, page: tab }, container);
+    const windowTokens = typeof doc?.windowTokens === "number" ? doc.windowTokens : null;
+    const handle2 = mountEffectPage(SettingsPage, { doc, page: tab, windowTokens }, container);
     return () => {
       void handle2.dispose();
     };

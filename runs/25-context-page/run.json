@@ -456,6 +456,19 @@
       "reversalCost": "low — one container style plus the two spec boards' column note",
       "needsApproval": true,
       "note": "Both spec boards (12L3-0 / 12L4-0) still say a fixed 620 px column at x 278 and need the same correction once Erik approves."
+    },
+    {
+      "id": "DEC-25-09",
+      "decision": "Roles edits must take effect in this run: implement the DSH agent-profile write (dsh.agents.<role>.model/.fallbacks[]/.enabled, dsh.advisor.parent) and per-role floors (policy.roles.<role>.floorTps) instead of recording a scope cut.",
+      "rationale": "Erik, 2026-12-02, answering the reviewer's BLK-3 directly: a Roles page whose edits change nothing is not acceptable, and AGENTS.md forbids parking an acceptance item behind an unapproved cut.",
+      "alternatives": [
+        "approve a recorded scope cut with a follow-up run (rejected by Erik)",
+        "make the Roles page read-only until the write exists (rejected by Erik)"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-02",
+      "reversalCost": "high — this adds a profile write path, per-role floors in the policy and a new verification surface",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -752,6 +765,18 @@
         "docs/assets/runs/25-context-page/verify-ui/settings-roles-1440.png"
       ],
       "verification": "tsc both 0; 21 settings tests pass; full suite 555/553/0/2 skipped; verify-ui --settings PASS with captures inspected by eye."
+    },
+    {
+      "id": "E-25-33",
+      "at": "2026-12-02T00:44:46.831Z",
+      "what": "Wave 3: the two UI defects the wave-2 verifier found are fixed, red-first",
+      "detail": "1) A disabled switch could still toggle: the guard only checked prune.enabled, so under the no-window state `spill to disk` flipped aria-pressed and dirtied the draft. Guard extended to windowTokens === null through one shared switchDisabled helper used by both the update and the view, so presentation and behaviour cannot disagree (switches stay aria-disabled rather than native-disabled because the acceptance test is a real click that must leave the draft unchanged; inputs and selects keep the native attribute). 2) Cancel erased an applied edit: reopening the editor after Apply (10 tools, dirty) then Cancel restored the SAVED document; the editor model now snapshots the draft at open and Cancel restores that snapshot, recomputing dirty from the document, with Reset still the escape to saved values. Two wave-1 assertions were changed because they encoded the bug; that is stated, not hidden. Window-state Scene coverage added: with no window the note shows and the prune rows are natively disabled; with a window the note is absent and the rows are enabled. Settings suite 26 tests (12 unit + 14 scene), tsc both clean. The full suite was transiently red at the time because the host agent was mid-edit (two window tests + a stale build id) — recorded as such rather than as a product failure.",
+      "artifacts": [
+        "packages/ui/src/SettingsPages.ts",
+        "packages/ui/src/SettingsPages.test.ts",
+        "packages/ui/src/SettingsPages.scene.test.ts"
+      ],
+      "verification": "Red observed first (23 pass / 3 fail with the switch flipping and Cancel reverting), then 26/26 green and tsc clean; full-suite instability attributed to concurrent host edits, not to these files."
     }
   ],
   "reviews": [
