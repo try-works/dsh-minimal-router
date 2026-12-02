@@ -129,7 +129,7 @@
       "label": "S1 Requirements and acceptance"
     },
     "S2A": {
-      "status": "in_progress",
+      "status": "done",
       "label": "S2 Analysis and impact"
     },
     "S2B": {
@@ -159,7 +159,18 @@
   },
   "stateMachineImpact": "none — audit and design recreation; no routing state changes",
   "decisions": [],
-  "analysis": [],
+  "analysis": [
+    {
+      "id": "A1",
+      "axis": "alignment",
+      "summary": "runs/34-ui-audit-kit/analysis/alignment.md — 22 measured findings (styling 8, design-system 7, component 4, layout 3). Baseline that holds: all seven tabs centre at max-width 1180 with a 32px gutter (1160 rendered) at 1440 and 20px at 390, no horizontal overflow. Biggest: zero focus treatment on Context/Roles controls (F-34-07); one hairline role rendered as three greys (F-34-01); Context/Roles bypass PageFrame with a hand-rolled footer (F-34-09); control heights form a 24/26/28/30/33/34/38 ladder (F-34-18); two select components (F-34-16); no vendored component library used at all (F-34-17); three empty/loading/error grammars (F-34-13); CSS re-injected up to 6x per mount (F-34-10); line-heights from four non-token sources (F-34-05); zero :hover rules while transitions imply them (F-34-06)."
+    },
+    {
+      "id": "A2",
+      "axis": "kit",
+      "summary": "runs/34-ui-audit-kit/analysis/kit-usage.md — 62 rows: KIT-USED 0, SHOULD-USE-KIT 32, NO-KIT-EQUIVALENT 30 (8 of the NO rows are React-shell elements where kit components are structurally unusable). @effect/ui-kit is imported by zero shipping files despite being vendored (48 modules, snapshot fb618d4); the published catalogue claims 55, so Dismissal, NavigationLinks, SortableList, Swipe, TimeField, Toaster and VirtualGrid are upstream-new and absent from the pin. Top should-use: Overview chip editor -> Popover+Positioning; settings switches -> Switch; role/context selects -> Select; Overview chip selects -> kit Select (drops ~110 lines of !important vendor overrides); table row movement -> ListNavigation. Dead imports: segmented-control, pagination, meter, progress."
+    }
+  ],
   "evidence": [],
   "reviews": [],
   "reviewRegister": [],
@@ -169,7 +180,7 @@
     "Started 2026-12-03 on Erik's request: a second UI audit that also covers Effect UI kit usage, then recreate every page in Paper with one design system and a canonical design-system page.",
     "Canonical pages p-2-0/p-4-0/p-G-0 are Erik-owned: this run builds its pages from the run template and proposes a new canonical set for his approval."
   ],
-  "nextAction": "S2A: three workers — page-by-page alignment audit, Effect UI kit inventory, and the Paper scaffold (run page + card).",
+  "nextAction": "S2B: write the R1b plan (the design-system page d34-system is in flight) and then recreate the seven pages on it.",
   "links": [],
   "checkpoints": {
     "agentsReconciled": false
