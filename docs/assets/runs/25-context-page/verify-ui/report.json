@@ -66,16 +66,16 @@
     }
   },
   "instance": {
-    "port": 52287,
+    "port": 52284,
     "cdpPort": 9344,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796175712969"
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796176026169"
   },
   "devtools": {
     "flag": "1",
     "sessions": {
       "result": [
         {
-          "session": "mx5g7ukh-kx",
+          "session": "mx5go2ye-kx",
           "app": "EnginePage",
           "host": "browser",
           "connected": false,
@@ -86,7 +86,7 @@
           "last": 3
         },
         {
-          "session": "mx5gniw4-k3",
+          "session": "mx5gu8jq-k3",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -97,7 +97,7 @@
           "last": 3
         },
         {
-          "session": "mx5gnlyr-k7",
+          "session": "mx5gubm7-k7",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -108,7 +108,7 @@
           "last": 3
         },
         {
-          "session": "mx5gnnxr-kb",
+          "session": "mx5gudkz-kb",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -119,7 +119,7 @@
           "last": 3
         },
         {
-          "session": "mx5gnpwv-kf",
+          "session": "mx5gufjs-kf",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -130,7 +130,7 @@
           "last": 3
         },
         {
-          "session": "mx5gnrvx-kj",
+          "session": "mx5guhih-kj",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -141,7 +141,7 @@
           "last": 3
         },
         {
-          "session": "mx5gnttn-kl",
+          "session": "mx5gujg4-kl",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -152,7 +152,7 @@
           "last": 2
         },
         {
-          "session": "mx5gnttp-kn",
+          "session": "mx5gujg6-kn",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -163,7 +163,7 @@
           "last": 3
         },
         {
-          "session": "mx5gnvro-kp",
+          "session": "mx5guleb-kp",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -174,7 +174,7 @@
           "last": 3
         },
         {
-          "session": "mx5gnxov-kr",
+          "session": "mx5gunbi-kr",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -187,7 +187,7 @@
       ]
     },
     "sessionCount": 10,
-    "sessionId": "mx5g7ukh-kx"
+    "sessionId": "mx5go2ye-kx"
   },
   "ledgerRows": 5,
   "results": {
@@ -201,7 +201,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 48min Convert AGENTS.md to JSON config 2d Fix implementation session request failures 3d Persistence Probe Turn 3d Third greeting after routing enabled 3d Show 3 more session"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 54min Convert AGENTS.md to JSON config 2d Fix implementation session request failures 3d Persistence Probe Turn 3d Third greeting after routing enabled 3d Show 3 more session"
     },
     "Activity": {
       "clicked": true,
@@ -213,7 +213,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 48min Convert AGENTS.md to JSON config 2d Fix implementation session request failures 3d Persistence Probe Turn 3d Third greeting after routing enabled 3d Show 3 more session"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 54min Convert AGENTS.md to JSON config 2d Fix implementation session request failures 3d Persistence Probe Turn 3d Third greeting after routing enabled 3d Show 3 more session"
     },
     "Engine": {
       "clicked": true,
@@ -225,21 +225,21 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 48min Convert AGENTS.md to JSON config 2d Fix implementation session request failures 3d Persistence Probe Turn 3d Third greeting after routing enabled 3d Show 3 more session"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 54min Convert AGENTS.md to JSON config 2d Fix implementation session request failures 3d Persistence Probe Turn 3d Third greeting after routing enabled 3d Show 3 more session"
     }
   },
   "forced": {
     "network": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n48min\nConvert AGENTS.md to JSON config\n2d\nFix implementation session request failures\n3d\nPersi"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n54min\nConvert AGENTS.md to JSON config\n2d\nFix implementation session request failures\n3d\nPersi"
     },
     "http401": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n48min\nConvert AGENTS.md to JSON config\n2d\nFix implementation session request failures\n3d\nPersi"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n54min\nConvert AGENTS.md to JSON config\n2d\nFix implementation session request failures\n3d\nPersi"
     },
     "decode": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n48min\nConvert AGENTS.md to JSON config\n2d\nFix implementation session request failures\n3d\nPersi"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n54min\nConvert AGENTS.md to JSON config\n2d\nFix implementation session request failures\n3d\nPersi"
     }
   },
   "buildChecks": [],
@@ -250,13 +250,13 @@
     "report": "runs/25-context-page/evidence/layout/layout.json"
   },
   "handshake": {
-    "committedBuildId": "2fb2c89caaee2900851fade21bb9509863aaaaf5f20374bd65152a36867a0ef7",
-    "hostBuildId": "2fb2c89caaee2900851fade21bb9509863aaaaf5f20374bd65152a36867a0ef7",
-    "clientBuildId": "2fb2c89caaee2900851fade21bb9509863aaaaf5f20374bd65152a36867a0ef7",
+    "committedBuildId": "94f3493d84fc180ca2e95d99a829007171509e3383979476b3868c217330de27",
+    "hostBuildId": "94f3493d84fc180ca2e95d99a829007171509e3383979476b3868c217330de27",
+    "clientBuildId": "94f3493d84fc180ca2e95d99a829007171509e3383979476b3868c217330de27",
     "result": "match",
     "problems": []
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-12-02T01:45:30.577Z"
+  "at": "2026-12-02T01:50:43.718Z"
 }
