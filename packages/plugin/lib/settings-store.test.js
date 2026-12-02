@@ -535,3 +535,24 @@ test("settings store: a stored document is never replaced by derived defaults", 
   })
   assert.equal(store.get().roles.l1.model, "deepseek-flash")
 })
+
+// Erik (2026-12-03) live bug: a document stored before the Advisor became
+// always-on kept enabled:false, the page had no switch to fix it, and Save was
+// blocked forever. The store repairs it on load, on read and on write.
+test("settings store: an older document with the Advisor off is repaired, not refused", () => {
+  const legacy = defaultSettings()
+  legacy.roles.advisor = { ...legacy.roles.advisor, enabled: false }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-legacy-"))
+  const file = path.join(dir, "settings-pages.json")
+  fs.writeFileSync(file, JSON.stringify(legacy))
+  const loaded = loadSettingsOr(file, (target) => fs.readFileSync(target, "utf8"))
+  assert.equal(loaded.source, undefined, "loadSettingsOr returns the document")
+  assert.equal(loaded.roles.advisor.enabled, true, "the Advisor loads on")
+  assert.deepEqual(validateRoles(loaded.roles), [], "and the document validates, so the page can save")
+
+  const store = createSettingsStore(legacy)
+  assert.equal(store.get().roles.advisor.enabled, true, "a read never serves the off state")
+  const saved = store.write({ roles: { ...store.get().roles, advisor: { ...store.get().roles.advisor, enabled: false } } }, store.get().rev)
+  assert.equal(saved.ok, true, "a write is repaired instead of refused: " + JSON.stringify(saved))
+  assert.equal(saved.settings.roles.advisor.enabled, true)
+})

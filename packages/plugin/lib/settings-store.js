@@ -53,7 +53,23 @@ export const defaultSettings = () => ({
 })
 
 export const ROLE_IDS = ["l1", "l2", "l3", "advisor"]
-const alwaysOn = (role) => role === "l1" || role === "l2"
+const alwaysOn = (role) => role === "l1" || role === "l2" || role === "advisor"
+
+// Erik (2026-12-03): L1, L2 and the Advisor cannot be off, and the page has no
+// switch to say so. An older document that stored "enabled: false" is repaired
+// on read and on write instead of being refused, which would leave the page
+// permanently unsaveable with no control to fix it.
+export const normaliseAlwaysOnRoles = (roles) => {
+  if (roles === null || typeof roles !== "object" || Array.isArray(roles)) return roles
+  const next = { ...roles }
+  for (const role of ["l1", "l2", "advisor"]) {
+    const entry = next[role]
+    if (entry !== null && typeof entry === "object" && !Array.isArray(entry) && entry.enabled !== true) {
+      next[role] = { ...entry, enabled: true }
+    }
+  }
+  return next
+}
 const validFloor = (value) => Number.isFinite(value) && Number.isInteger(value) && value >= 0 && value <= 100
 
 // --- shape helpers ---
@@ -275,7 +291,7 @@ export const loadSettingsWithSource = (file, readFile = (target) => readFileSync
     // windowTokens and catalogue are host-derived and read-only: a stored value
     // (from an older host or a hand-edited file) loads as null so the current
     // telemetry / engine wins and a stale list can never be judged against.
-    const normalized = { ...parsed, windowTokens: null, catalogue: null }
+    const normalized = { ...parsed, windowTokens: null, catalogue: null, roles: normaliseAlwaysOnRoles(parsed.roles) }
     if (validateDocument(normalized).length === 0) return { document: normalized, source: "file" }
   } catch {}
   // No usable document: the store may still derive its role chain from the live
@@ -411,7 +427,7 @@ export const createSettingsStore = (initial, options = {}) => {
   const catalogue = () => resolveCatalogue(options.catalogue)
   const document = () => ({
     context: state.context,
-    roles: state.roles,
+    roles: normaliseAlwaysOnRoles(state.roles),
     rev: state.rev,
     windowTokens: windowTokens(),
     catalogue: catalogue()
@@ -433,7 +449,9 @@ export const createSettingsStore = (initial, options = {}) => {
       }
       const next = {
         context: patch.context !== undefined ? patch.context : state.context,
-        roles: patch.roles !== undefined ? patch.roles : state.roles
+        // The always-on roles are repaired on write too: a page that still holds
+        // an older draft must not be stuck behind a rule it cannot control.
+        roles: normaliseAlwaysOnRoles(patch.roles !== undefined ? patch.roles : state.roles)
       }
       const issue = validateDocument(
         { context: next.context, roles: next.roles, rev: state.rev, windowTokens: null, catalogue: null },

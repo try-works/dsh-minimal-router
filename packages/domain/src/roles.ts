@@ -82,7 +82,7 @@ export const validateRoles = (chain: RoleChain, catalogue?: readonly string[]): 
       issues.push({ field: role + ".floorTps", message: "floor must be 0-100 tps" })
     }
     if (alwaysOn(role) && settings.enabled !== true) {
-      issues.push({ field: role + ".enabled", message: "L1 and L2 are always on" })
+      issues.push({ field: role + ".enabled", message: role === "advisor" ? "the Advisor is always on" : "L1 and L2 are always on" })
     }
     if (catalogue !== undefined) {
       // Name the actual offending entry: a bad fallback must not be reported on the

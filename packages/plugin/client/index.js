@@ -65968,7 +65968,7 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "d34b2e12ca6dba60e27560d4f9750fc7a72ae6e71e4790041ee5622ca937f6e9" : "";
+var clientBuildId = true ? "cf634ee1caf5683a08cdb37481dd571ca2377dfe57f8ac23f58cfc0cf0501e65" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -67330,7 +67330,7 @@ var validateRoles = (chain, catalogue) => {
       issues.push({ field: role + ".floorTps", message: "floor must be 0-100 tps" });
     }
     if (alwaysOn(role) && settings4.enabled !== true) {
-      issues.push({ field: role + ".enabled", message: "L1 and L2 are always on" });
+      issues.push({ field: role + ".enabled", message: role === "advisor" ? "the Advisor is always on" : "L1 and L2 are always on" });
     }
     if (catalogue !== void 0) {
       if (!catalogue.includes(settings4.model)) {

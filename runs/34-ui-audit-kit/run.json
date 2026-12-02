@@ -1,0 +1,191 @@
+{
+  "run": "34-ui-audit-kit",
+  "title": "UI audit: one design system and the Effect UI kit on every page",
+  "version": 1,
+  "specVersion": "2026-12-03",
+  "status": "in_progress",
+  "task": "T-039",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-12-03",
+  "updated": "2026-12-03",
+  "updatedLabel": "2026-12-03",
+  "goal": "Audit the Router UI for styling, design-system, component-usage and layout inconsistencies; inventory how the Effect UI kit is used and where a kit component should replace a bespoke one; then recreate every page in Paper on one canonical design system and kit component set.",
+  "paper": {
+    "pageId": "pending",
+    "pageName": "Run 34 — 34-ui-audit-kit",
+    "boards": {},
+    "t1Column": "in_progress",
+    "t1Card": null
+  },
+  "acceptance": [
+    "An audit that names every styling, design-system, component-usage and layout inconsistency with measured evidence (file:line and computed values), not impressions.",
+    "An Effect UI kit inventory: every page and component mapped to the kit component it uses or should use, sourced from the vendored @effect/ui-kit and https://ui.effect.website/#effect-ui-kit, with the gaps called out.",
+    "Every Router page (Overview, Models, Routing, Activity, Engine, Context, Roles) recreated in Paper on the same design system and the same kit components.",
+    "One canonical design system page (tokens, type, spacing, radii, hairlines, components) that the recreated pages reference, approved by Erik before it replaces the current canonical pages."
+  ],
+  "requirements": [
+    {
+      "id": "R-34-01",
+      "text": "Identify styling, design-system, component-usage and layout inconsistencies across the seven Router pages, with measured evidence",
+      "rationale": "Run 22 found drift but the fixes were per-page; this run re-checks the whole surface after 27/28/29/32 and against the kit.",
+      "acceptance": [
+        "every finding has F-34-nn, file:line, a measured value and the page(s) it shows on"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": [
+        "pending — R1b: red test, green code, refactor, verification"
+      ]
+    },
+    {
+      "id": "R-34-02",
+      "text": "Inventory Effect UI kit usage per page and component; name every bespoke control a kit component should replace",
+      "rationale": "Erik: ensure we use the components from the Effect UI kit.",
+      "acceptance": [
+        "a table: page -> element -> current implementation -> kit component -> verdict (used / should use / no kit equivalent)",
+        "the kit list is read from the vendored package, not from memory"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": [
+        "pending — R1b: red test, green code, refactor, verification"
+      ]
+    },
+    {
+      "id": "R-34-03",
+      "text": "Recreate every Router page in Paper on one consistent design system and kit component set",
+      "rationale": "Erik: recreate every page in paper with consistent design system and ui components.",
+      "acceptance": [
+        "seven page artboards, each built from the shared tokens and kit components",
+        "1440 and 390 for every page",
+        "a ui-reviewer compares them against the live app"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": [
+        "pending — R1b: red test, green code, refactor, verification"
+      ]
+    },
+    {
+      "id": "R-34-04",
+      "text": "Publish a canonical design system page: tokens, type scale, spacing, radii, hairlines, elevation and the component set",
+      "rationale": "Erik: create a proper canonical design system.",
+      "acceptance": [
+        "one page that the seven page artboards reference",
+        "every value matches the implemented CSS custom properties",
+        "Erik approves before it replaces p-4-0"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": [
+        "pending — R1b: red test, green code, refactor, verification"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "label": "S1 Requirements and acceptance"
+    },
+    "S2A": {
+      "status": "in_progress",
+      "label": "S2 Analysis and impact"
+    },
+    "S2B": {
+      "status": "pending",
+      "label": "S2 Plan"
+    },
+    "S3": {
+      "status": "pending",
+      "label": "S3 Implementation"
+    },
+    "S4": {
+      "status": "pending",
+      "label": "S4 Evidence and sync"
+    },
+    "S5": {
+      "status": "pending",
+      "label": "S5 Summary and decisions"
+    },
+    "S6": {
+      "status": "pending",
+      "label": "S6 Verification"
+    },
+    "S7": {
+      "status": "pending",
+      "label": "S7 Review and closeout"
+    }
+  },
+  "stateMachineImpact": "none — audit and design recreation; no routing state changes",
+  "decisions": [],
+  "analysis": [],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [],
+  "notes": [
+    "Started 2026-12-03 on Erik's request: a second UI audit that also covers Effect UI kit usage, then recreate every page in Paper with one design system and a canonical design-system page.",
+    "Canonical pages p-2-0/p-4-0/p-G-0 are Erik-owned: this run builds its pages from the run template and proposes a new canonical set for his approval."
+  ],
+  "nextAction": "S2A: three workers — page-by-page alignment audit, Effect UI kit inventory, and the Paper scaffold (run page + card).",
+  "links": [],
+  "checkpoints": {
+    "agentsReconciled": false
+  },
+  "agents": [
+    {
+      "name": "a34-align",
+      "role": "auditor",
+      "scope": "styling/design-system/component/layout inconsistencies",
+      "output": "runs/34-ui-audit-kit/analysis/alignment.md"
+    },
+    {
+      "name": "a34-kit",
+      "role": "auditor",
+      "scope": "Effect UI kit usage inventory",
+      "output": "runs/34-ui-audit-kit/analysis/kit-usage.md"
+    },
+    {
+      "name": "p34-scaffold",
+      "role": "paper",
+      "scope": "Run 34 page + T1 card",
+      "output": "Paper"
+    }
+  ],
+  "reviewer": null,
+  "reviewLines": []
+}
