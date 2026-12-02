@@ -1162,7 +1162,9 @@
     "R6b-10 verifier · PASS · b48a26d · R-25-01..07; PUT of the served default document unchanged -> 200; L3 1/2 live; Reset; saving barrier; captures 1440+390",
     "DECISIONS · DEC-25-08 fluid column · DEC-25-09 Erik: implement profile writes · DEC-25-10 binding through the router · DEC-25-11 L1 floor policy-owned · DEC-25-12 catalogue universe · DEC-25-13 L1/Advisor read-only, L3 maxDepth · DEC-25-14 catalogue-derived defaults — the last four await Erik",
     "FOLLOW-UPS · F-25-01 build id ignores UI · F-25-02 unconsumed fragments · F-25-03 parseInt If-Match · F-25-04 canonical --danger · F-25-05 harness opener · F-25-06 spec re-binding · F-25-07 live-profile test · F-25-08 L3 initial state · F-25-09 doc rows",
-    "R6b-12 implementer · PASS · DEC-25-16 · Erik: Context/Roles move from DSH Settings to main-page tabs (6th/7th). Shell TABS+fetch+fill extended; SettingsSection keeps Connection; status card serves both; verify-ui settings pass PASS via the tab bar (dirty/Reset, 1440+390, no overflow); five->seven tabs copy across pages/tests/docs."
+    "R6b-12 implementer · PASS · DEC-25-16 · Erik: Context/Roles move from DSH Settings to main-page tabs (6th/7th). Shell TABS+fetch+fill extended; SettingsSection keeps Connection; status card serves both; verify-ui settings pass PASS via the tab bar (dirty/Reset, 1440+390, no overflow); five->seven tabs copy across pages/tests/docs.",
+    "R6b-13 Erik review · FAIL (narrow) · 3d46063 · Context/Roles content sat flush on the sidebar divider (first ink x=280 at 1440, x=0 at 390; every other tab starts panel+32): SettingsPage has no PageFrame and gained no shell gutter as a main-page tab.",
+    "R6b-14 implementer · PASS · gutter fix · red guard test (shell-gutter.test.ts) then shell hosts the settings mount in .router-settings-host with the canonical 32/20 gutters; harness re-PASS: labels x=313 (panel+33) at 1440, x=21 at 390, dirty/Reset re-verified, no overflow; suite 646/648."
   ],
   "verification": {
     "uiEvidence": {
@@ -1174,7 +1176,7 @@
         "docs/assets/runs/25-context-page/verify-ui/settings-context-390.png",
         "docs/assets/runs/25-context-page/verify-ui/settings-roles-390.png"
       ],
-      "note": "Harness PASS on a fresh dsh instance (port 52281): Context and Roles render as main-page tabs in the shell tab bar; prune-switch dirty and Reset restore verified; captures at 1440 and 390, no horizontal overflow. Handshake 8d409e88… matches committed/host/client; layout check green. Independent verifier evidence for the pre-move run is retained at runs/25-context-page/review/verifier.md.",
+      "note": "Harness PASS on a fresh dsh instance (port 52281) after the gutter fix: Context/Roles render as main-page tabs with the canonical 32/20 gutters (measured first-ink x=313 at 1440 and x=21 at 390 — previously flush on the sidebar divider at 280/0); prune-switch dirty and Reset restore verified; no horizontal overflow; layout green; handshake 8d409e88.",
       "instancePort": 52281
     }
   }

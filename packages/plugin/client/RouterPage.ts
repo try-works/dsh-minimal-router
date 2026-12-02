@@ -227,7 +227,12 @@ const ShellCss = `
 [data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--ink); background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; }
 [data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: var(--radius-round); background: var(--ink); }
 [data-router-shell] [data-router-content] { min-height: 60vh; }
+/* The Context/Roles pages have no PageFrame of their own; the host node
+   carries the canonical frame gutters so their content starts 32px inside
+   the panel like every other tab, 20px under 760 (matches .page-frame). */
+[data-router-shell] .router-settings-host { padding: 32px; box-sizing: border-box; }
 @media (max-width: 760px) {
+  [data-router-shell] .router-settings-host { padding: 20px; }
   [data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { height: auto !important; min-height: 44px; padding: 0 20px !important; gap: 12px !important; flex-wrap: wrap !important; }
   [data-router-shell] .router-shell-tab { font-size: var(--type-small-size); line-height: var(--type-small-line); padding-bottom: 8px; }
   [data-router-shell] .router-shell-status { font-size: var(--type-mono-meta-size); padding-bottom: 8px; }
@@ -523,9 +528,15 @@ export const RouterPage = () => {
         const frame = frameFor(id, null)
         const state = settingsDocs[id] ?? { status: "loading" as const }
         if (state.status === "ready") {
-          const doc = state.doc as SettingsDoc & { windowTokens?: unknown }
-          const windowTokens = typeof doc.windowTokens === "number" ? doc.windowTokens : null
-          mount(content, SettingsPage, { doc: state.doc, page: id, windowTokens })
+          const servedDoc = state.doc as SettingsDoc & { windowTokens?: unknown }
+          const windowTokens = typeof servedDoc.windowTokens === "number" ? servedDoc.windowTokens : null
+          // SettingsPage carries no frame; the shell hosts it with the canonical
+          // PageFrame gutters (.router-settings-host) so it aligns with the other
+          // tabs instead of sitting flush on the sidebar divider.
+          const node = doc.createElement("div")
+          node.className = "router-settings-host"
+          content.wrapper.append(node)
+          content.mounted.push(mountEffectPage(SettingsPage, { doc: state.doc, page: id, windowTokens }, node))
         } else if (state.status === "error") {
           mount(content, EvidenceStatus, { tab: id, state: "error", message: state.message, retryable: true, ...frame })
         } else {
