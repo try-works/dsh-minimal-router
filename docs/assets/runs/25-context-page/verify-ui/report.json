@@ -66,104 +66,16 @@
     }
   },
   "instance": {
-    "port": 52281,
-    "cdpPort": 9350,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796171667468"
+    "port": 52287,
+    "cdpPort": 9347,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796172432959"
   },
   "devtools": {
     "flag": "1",
     "sessions": {
       "result": [
         {
-          "session": "mx5dtm32-kr",
-          "app": "RoutingPage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5e8tdk-k3",
-          "app": "Overview",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5e8wg1-k7",
-          "app": "RoutingPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5e8yew-kb",
-          "app": "ActivityPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5e90dz-kf",
-          "app": "EnginePage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5e92cj-kj",
-          "app": "ModelsPage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5e94a8-kl",
-          "app": "EvidenceNotice",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 1,
-          "entries": 2,
-          "first": 1,
-          "last": 2
-        },
-        {
-          "session": "mx5e94aa-kn",
-          "app": "ModelsPage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5e9689-kp",
+          "session": "mx5e985k-kr",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -174,7 +86,95 @@
           "last": 3
         },
         {
-          "session": "mx5e985k-kr",
+          "session": "mx5ep7y5-k3",
+          "app": "Overview",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5epb0r-k7",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5epcz7-k9",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5epey5-kb",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5epgwp-kd",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5epiuf-kf",
+          "app": "EvidenceNotice",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 1,
+          "entries": 2,
+          "first": 1,
+          "last": 2
+        },
+        {
+          "session": "mx5epiui-kh",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5epksg-kj",
+          "app": "EvidenceStatus",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5epmpl-kl",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -187,7 +187,7 @@
       ]
     },
     "sessionCount": 10,
-    "sessionId": "mx5dtm32-kr"
+    "sessionId": "mx5e985k-kr"
   },
   "ledgerRows": 5,
   "results": {
@@ -201,7 +201,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 13h Optimize Inkling Model Speed 1d Inkling Tinker training 2d LLMD concurrency benchmark with Inkling 2 mini 3d"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 13h Optimize Inkling Model Speed 2d Inkling Tinker training 2d LLMD concurrency benchmark with Inkling 2 mini 3d"
     },
     "Activity": {
       "clicked": true,
@@ -213,7 +213,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 13h Optimize Inkling Model Speed 1d Inkling Tinker training 2d LLMD concurrency benchmark with Inkling 2 mini 3d"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 13h Optimize Inkling Model Speed 2d Inkling Tinker training 2d LLMD concurrency benchmark with Inkling 2 mini 3d"
     },
     "Engine": {
       "clicked": true,
@@ -225,7 +225,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 13h Optimize Inkling Model Speed 1d Inkling Tinker training 2d LLMD concurrency benchmark with Inkling 2 mini 3d"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 13h Optimize Inkling Model Speed 2d Inkling Tinker training 2d LLMD concurrency benchmark with Inkling 2 mini 3d"
     }
   },
   "forced": {
@@ -250,13 +250,13 @@
     "report": "runs/25-context-page/evidence/layout/layout.json"
   },
   "handshake": {
-    "committedBuildId": "b4d3eacfaaac559ee09c8123e9971d773650f92a6f099de9397bb92c006a3864",
-    "hostBuildId": "b4d3eacfaaac559ee09c8123e9971d773650f92a6f099de9397bb92c006a3864",
-    "clientBuildId": "b4d3eacfaaac559ee09c8123e9971d773650f92a6f099de9397bb92c006a3864",
+    "committedBuildId": "fc3404dc6577353c51d7e5bec5fc73749e22f3ac6ee326dce6d121ecb7bc863e",
+    "hostBuildId": "fc3404dc6577353c51d7e5bec5fc73749e22f3ac6ee326dce6d121ecb7bc863e",
+    "clientBuildId": "fc3404dc6577353c51d7e5bec5fc73749e22f3ac6ee326dce6d121ecb7bc863e",
     "result": "match",
     "problems": []
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-12-02T00:38:05.085Z"
+  "at": "2026-12-02T00:50:50.756Z"
 }

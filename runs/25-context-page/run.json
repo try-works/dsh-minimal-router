@@ -777,6 +777,20 @@
         "packages/ui/src/SettingsPages.scene.test.ts"
       ],
       "verification": "Red observed first (23 pass / 3 fail with the switch flipping and Cancel reverting), then 26/26 green and tsc clean; full-suite instability attributed to concurrent host edits, not to these files."
+    },
+    {
+      "id": "E-25-34",
+      "at": "2026-12-02T00:51:07.356Z",
+      "what": "BLK-1 and BLK-2 fixed: the model window and the catalogue reach the pages from the host, and the reserve cap is enforced",
+      "detail": "The served settings document now carries `windowTokens` and `catalogue`, both host-derived and read-only: the document shape accepts only null or a live value, a stored value is never trusted (the loader nulls it), persistence strips them, and a PUT naming either is refused with 400 unknown field. The store takes a live function for both, so GET/validate always read the current state: windowTokensFromSnapshot reports the largest resident model window (null when no snapshot or no model reports one), and the catalogue comes from the same engine adapter list /api/router/engine-provider serves, refreshed with null on an empty or failed read (that is the catalogue-stale state, never a stale list). validateRoles now actually receives the catalogue, so an unknown assigned model is refused with roles.<role>.model 'not in the catalogue' when the catalogue is known and skipped when it is null. The reserve cap is finally enforceable: a reserve above a quarter of an 8192 window is refused with context.lazySummary.reserve, and the same write passes when the window is null. client/index.ts passes windowTokens at the production mount, which closes the reviewer's decisive finding (the prune block was permanently disabled). Red first: 3 route + 6 store + 3 boot tests failed on the missing fields before implementation. Verified live: verify-ui --settings PASS with build id fc3404dc…, and the 1440 capture now shows the prune block ENABLED with real values (reference / auto / 20000 / 10000 / 4000 / spill on) instead of the greyed no-telemetry state — the same instance reports 'CURRENT · oMLX 0.8.3' and '1 resident loaded' behind the dialog.",
+      "artifacts": [
+        "packages/plugin/lib/settings-store.js",
+        "packages/plugin/lib/index.js",
+        "packages/plugin/client/index.ts",
+        "docs/assets/runs/25-context-page/verify-ui/settings-context-1440.png",
+        "docs/assets/runs/25-context-page/verify-ui/report.json"
+      ],
+      "verification": "Host tests 133/133 across store/route/budget/index/evidence/pruner/build-id; tsc both clean; full suite 580 tests, 578 pass, 0 fail; verify-ui --settings PASS with handshake fc3404dc…; capture inspected and the prune rows are enabled."
     }
   ],
   "reviews": [
