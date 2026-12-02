@@ -137,6 +137,26 @@ test("tool subset: the selected tools render as one chip each and the editor app
   })))
 })
 
+// R-25-01 repair: Cancel restores the draft the editor opened with, not the
+// saved document, so an applied subset survives reopening and cancelling.
+test("tool subset: Cancel restores the draft the editor opened with, not the saved document", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "context" })
+    s.send(SettingsMessage.OpenSubsetEditor())
+    s.send(SettingsMessage.ToggledTool({ tool: "bash", checked: false }))
+    s.send(SettingsMessage.ApplySubset())
+    assert.equal(s.model.draft.context.toolSubset.tools.length, 10)
+    assert.equal(s.model.dirty, true)
+    s.send(SettingsMessage.OpenSubsetEditor())
+    s.send(SettingsMessage.ToggledTool({ tool: "read", checked: false }))
+    s.send(SettingsMessage.CancelSubset())
+    assert.equal(s.model.draft.context.toolSubset.tools.length, 10)
+    assert.equal(s.model.draft.context.toolSubset.tools.includes("bash"), false)
+    assert.equal(s.model.draft.context.toolSubset.tools.includes("read"), true)
+    assert.equal(s.model.dirty, true)
+  })))
+})
+
 // R-25-04: one select per existing fallback, not three fixed slots; a new
 // slot is an empty string that the page-level validation blocks until chosen.
 test("fallbacks: one select per existing fallback and an empty added slot blocks Save", async () => {

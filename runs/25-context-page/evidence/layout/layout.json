@@ -1,17 +1,17 @@
 {
   "run": "25-context-page",
   "instance": {
-    "port": 52450,
-    "cdpPort": 9443,
-    "dataDir": "/tmp/layout-check-1796170979392"
+    "port": 52426,
+    "cdpPort": 9461,
+    "dataDir": "/tmp/layout-check-1796171711611"
   },
   "servedBuildId": {
     "banner": null,
     "scripts": [
-      "http://127.0.0.1:52450/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=1bcb28d5e698",
-      "http://127.0.0.1:52450/assets/index-Ciz7DZxv.js"
+      "http://127.0.0.1:52426/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=03c1037fce4e",
+      "http://127.0.0.1:52426/assets/index-Ciz7DZxv.js"
     ],
-    "client": "http://127.0.0.1:52450/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=1bcb28d5e698"
+    "client": "http://127.0.0.1:52426/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=03c1037fce4e"
   },
   "probes": [
     {
@@ -3636,5 +3636,5 @@
     }
   ],
   "failures": [],
-  "at": "2026-12-02T00:25:36.721Z"
+  "at": "2026-12-02T00:37:49.038Z"
 }

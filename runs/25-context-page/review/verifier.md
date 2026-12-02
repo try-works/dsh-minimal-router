@@ -1,199 +1,132 @@
-# Run 25 — independent verification (re-verification after the mount fix)
+# Run 25 — independent verification (wave 2)
 
-- Verifier: `verifier` (independent subagent; not the author)
-- Run: `25-context-page` (T-030), surface: the DSH web GUI (fresh instances, my own data dirs)
-- Tree verified: HEAD `ff954aec493f15a96d66ca2687d4fc63a61390e8` plus the uncommitted repair set (sources, tests and the rebuilt bundle in the working tree); live host build id **b4d3eacfaaac559ee09c8123e9971d773650f92a6f099de9397bb92c006a3864** (verified through `/api/router/health` on my own instance)
-- Date: 2026-12-02 (Asia/Shanghai), second pass
-- Method: every command and capture below is mine; the author's evidence is not used as proof.
+- Verifier: verifier (independent subagent; not the author)
+- Tree verified: **c111098** "feat(run25): wave 2 — tool chips + subset editor, real add-fallback, disabled/no-telemetry states, Advisor labels, row-level errors" (clean except my own untracked captures); live build id **b4d3eacfaaac559ee09c8123e9971d773650f92a6f099de9397bb92c006a3864**
+- Surface: DSH web GUI, fresh instance per probe (my own data dirs), headless Chrome over CDP
+- Date: 2026-12-02 (Asia/Shanghai), third pass
+- Method: every command, DOM assertion and capture below is mine.
 
-**VERDICT: FAIL** — the mount fix is real and the pages now work, but six of the seven requirements still have an unmet acceptance item. The blocking issues are no longer "unreachable": they are the **620 px column clipping inside the Settings dialog** (worse at 390), the **inert Edit subset / + add fallback** controls, the **missing no-telemetry state**, the **missing off-disables-rows state**, and the **Advisor copy** ("strong", "spawned on demand"). Details per requirement in section 8.
+**VERDICT: FAIL** — the wave 2 feature work is real and most requirements now pass, but two requirement scopes still fail on adversarial checks: the **no-telemetry / window wiring** (the page is permanently in the no-window state because nothing passes windowTokens) and the **disabled-state integrity** (the "spill to disk" switch is marked aria-disabled yet still toggles). One defect on the subset editor (Cancel discards earlier applied edits) and one recorded deviation (620 -> 559/353 in the Settings modal) are also listed. Details in sections 4-7.
 
 ---
 
-## 0. What changed since the first verification
+## 1. Gates (my run)
 
-The blocking mount bug is **fixed and confirmed live**: `settings.section` now registers `SettingsSection` (`packages/plugin/client/index.ts:534`), and the served bundle contains the page (the settings section renders Context/Roles). The route gate, strict body, 409/400 payloads, boot load, shared store/pruner budget, token gate, and `--danger: #B4261A` are in the working tree and verified below. Building the page inside the DSH Settings modal exposed a layout problem that a full-page design did not have (section 6).
+    $ NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+    $ $NODE node_modules/typescript/bin/tsc -p tsconfig.json            exit=0
+    $ $NODE node_modules/typescript/bin/tsc -p tsconfig.test.json       exit=0
+    $ FILES=$(find packages scripts -type f -name '*.test.*' | sort)    # 51 files
+    $ $NODE --experimental-strip-types --test $FILES
+    ℹ tests 555
+    ℹ pass 553
+    ℹ fail 0
+    ℹ cancelled 0
+    ℹ skipped 2        (unrelated TensorFold catalogue checks)
 
-## 1. EXACT path to DSH Settings → Router (what you need for `verify-ui.mjs`)
+Run-25 settings suites all pass (store, loader, budget, boot, route, API, page rows and the new Scene suite covering the subset editor, empty fallback, no-window and disabled sections). **PASS.**
 
-The account menu is the missing link. The settings entry does **not** exist in the DOM until that menu is open, which is why your /settings|preferences/ enumeration only finds the Router tabbar (`Router views`) and the gear popover (`Router settings`). My working sequence:
+## 2. UI harness (my run, --settings)
 
-1. Open the Router page: click the sidebar item whose trimmed text is exactly `Router`.
-2. Click the element `[aria-label="Account menu"]` — it is the bottom-left avatar/"More" button of the sidebar.
-3. Wait ~1 s. The menu now contains `[role=menuitem]` whose text is exactly `Settings⌥⌘,` (the shortcut shown is **⌥⌘,** / Alt+Cmd+Comma). Click the first `[role=menuitem]` whose `textContent.trim().startsWith("Settings")`. An exact-text search for `Settings` fails because of the shortcut glyphs.
-4. Wait ~2.5 s. The DSH Settings dialog is the `[role=dialog]` whose `innerText` includes `Built-in plugins`. (There is a second dialog with `aria-label="Router settings"` — that is the gear popover; do not scope to it.)
-5. Inside that dialog, click the left-nav item whose trimmed text is exactly `Router` (a `<button>`; nav is General / Models / Built-in plugins / Agent presets / Router). Wait ~2.5 s. The section mounts Context (default tab).
+    $ node scripts/verify-ui.mjs --run runs/25-context-page/run.json --settings
+    [verify-ui] instance up on 52281
+    [verify-ui] host build id b4d3eacf...3864 === served client build id b4d3eacf...3864
+    [verify-ui] layout check: layout PASS — 100 probes ... 1440 ... 390
+    [verify-ui] PASS — three tabs rendered on a new instance, layout check green
+    [exit 0]
 
-Snippet you can drop into `scripts/verify-ui.mjs` (it replaces the `openers` loop):
+Settings block in report.json: openers [{More,open:false},{Account menu,open:false},{Settings,open:true}], openedBy "Settings", contextVisible true, interaction {toggled:true, dirtyShown:true, resetShown:true}, mobile {scrollW:390, clientW:390, overflows:false}. Five settings-*.png captures were written. This confirms the author's claim. Note for the harness owner: the opener loop passes **by luck** — the account-menu click leaves the menu open, and clickExact("Settings") matches the inner span of the "Settings⌥⌘," menu item. The deterministic sequence (Account menu -> [role=menuitem] starting with "Settings" -> dialog with "Built-in plugins" -> its Router button) is still the better encoding; see my previous report.
 
-```js
-// 1. sidebar Router page
-await ev("(()=>{const n=[...document.querySelectorAll('button,a,li')].find(x=>(x.textContent||'').trim()==='Router');if(!n)return 0;n.click();return 1})()")
-await sleep(3000)
-// 2. account menu (bottom-left)
-await ev("(()=>{const m=document.querySelector('[aria-label=\"Account menu\"]');if(!m)return 0;m.click();return 1})()")
-await sleep(1000)
-// 3. the Settings menu item; text is "Settings⌥⌘," so match by prefix
-await ev("(()=>{const hit=[...document.querySelectorAll('[role=menuitem]')].find(x=>(x.textContent||'').trim().startsWith('Settings'));if(!hit)return 0;hit.click();return 1})()")
-await sleep(2500)
-// 4+5. scope to the real Settings dialog (the one with "Built-in plugins"), click its Router nav
-await ev("(()=>{const d=[...document.querySelectorAll('[role=dialog]')].find(x=>x.innerText.includes('Built-in plugins'));if(!d)return 0;const b=[...d.querySelectorAll('button')].find(x=>(x.textContent||'').trim()==='Router');if(!b)return 0;b.click();return 1})()")
-await sleep(2500)
-```
+## 3. Host API contract (re-run on wave 2)
 
-Why the current loop fails (all verified by reading the current diff):
-- `clickExact("More")` hits the first sidebar "More" row (the collapsible panel header), not the account menu.
-- `clickAria("Account menu")` does open the menu, but the loop then checks `dialogOpen()` before selecting Settings, sees false, and calls `clickAria("Close")` (no such button) — the menu stays open and the loop moves on; the `Settings` opener then fails on exact text.
-- The post-open fallback that searches for a "Router" element "inside the dialog" matches the **gear popover** first, not the settings dialog.
-- `overflow390` uses `document.body.scrollWidth`, which is 390 even when the 620 px column is clipped by the dialog — it cannot catch the mobile defect in section 6. Check the column's right edge against the dialog/viewport instead.
+Fresh instance, cookie bootstrapped from /?token=...:
 
-## 2. Repo gates (my run, repaired tree)
-
-```
-$ NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
-$ $NODE node_modules/typescript/bin/tsc -p tsconfig.json
-exit=0
-$ $NODE node_modules/typescript/bin/tsc -p tsconfig.test.json
-exit=0
-
-$ FILES=$(find packages scripts -type f -name '*.test.*' | sort)   # 51 files
-$ $NODE --experimental-strip-types --test $FILES
-ℹ tests 545
-ℹ pass 543
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 2
-tests exit=0
-```
-
-The 2 skips are the unrelated TensorFold catalogue checks (endpoint not reachable). Run-25 tests pass, including the new store/route suites and the settings scene tests:
-
-```
-✔ roles: defaults match the approved page (35 / 45 / 40 / 30 tps)
-✔ settings store: roles missing l2 or l3 are refused, not skipped
-✔ settings: invalid roles are rejected with the field
-✔ tokens.ts carries the Run 25 row-error red
-```
-
-`packages/ui/src/SettingsPages.scene.test.ts` now exists (4 Scene tests: Context spec rows; toggle → dirty → Reset; Roles L1/L2 no switch plus Advisor; tools row). Gate result: **PASS**.
-
-## 3. Host API contract — curl with the real session auth
-
-The route is now gated by `authorize()` (`connection.requestRejection`). A Bearer token is **not** accepted; the app authenticates with the HttpOnly cookie set when the page bootstraps from `/?token=…`. I bootstrapped a cookie jar and replayed the contract:
-
-```
-$ curl -s -c jar -o /dev/null "http://127.0.0.1:52322/?token=<TOKEN>"   # 303, sets dsh-auth-…
-$ curl -s -b jar http://127.0.0.1:52322/api/router/settings/pages
-200  {"context":{…11 tools, trimAbove 20000, keepHead 10000, keepTail 4000, spill true…},
-      "roles":{l1 deepseek-flash [deepseek-v4-pro, flash-next] 35, l2 flash-next [deepseek-flash] 45,
-               l3 flash-next [] 40, advisor deepseek-v4-pro [] enabled:false parent:"l1" 30},
-      "rev":1}
-```
-
-| # | Request | Status | Response |
-|---|---|---|---|
-| 1b | GET with **no cookie** | **401** | `unauthorized` (the gate works) |
-| 2 | PUT `If-Match: 1`, `context.prune.spill=false` | 200 | same doc, **`rev:2`** |
-| 3 | GET after write | 200 | `rev:2`, `spill:false` |
-| 4 | PUT **stale** `If-Match: 1` | **409** | `{"ok":false,"conflict":true,"current":{…rev:2…},"error":{"field":"rev","message":"settings changed elsewhere"}}` |
-| 5 | PUT `If-Match: 2`, head+tail > trim | **400** | `{"ok":false,"error":{"field":"context.prune.keepTail","message":"head + tail exceed trim above"}}` |
-| 6 | PUT `If-Match: 2`, duplicate fallback | **400** | `{"ok":false,"error":{"field":"roles.l1.fallbacks.1","message":"already in this chain"}}` |
-| 7 | PUT `If-Match: 2`, unknown top-level key | **400** | `{"ok":false,"error":{"field":"bogus","message":"unknown field"}}` |
-| 8 | PUT with **no If-Match** | **400** | `{"ok":false,"error":{"field":"if-match","message":"If-Match must carry the rev the page loaded"}}` |
-| 9 | PUT `If-Match: 2` with the page's own duplicate `expectedRev` in the body | 200 | `rev:3` (duplicate tolerated, header authoritative) |
-
-API contract: **PASS**. `/api/router/health` on a fresh instance (port 52325) reports `buildId b4d3eacf…3864`, matching `packages/plugin/lib/build-id.js`.
-
-## 4. Live UI — DSH Settings → Router
-
-Using the path in section 1 on my own instance (port 52323), the section now mounts:
-
-- Tabs: **Context** (active), **Roles**, **Connection**.
-- Context rows (direct DOM children of `.router-settings`, in order): TOOL SUBSET FOR SUBAGENTS · restrict child tools · Edit subset · 11 of 26 · measured note · PRUNE TOOL RESULTS AT APPEND · prune at append · mode/trigger selects · trim above · keep head · keep tail · spill to disk · post-execute note · LAZY LOCAL SUMMARY · summarise locally · model · reserve · per result · identifiers · note · footer. **No header band**; page starts on the first eyebrow.
-- Initial values read from the host document: trim 20000 / head 10000 / tail 4000; reserve 4096; per result 1; mode `reference`; trigger `auto`; summary model `agent`; identifiers `index`; 4 switches all `aria-pressed="true"`.
-- Controls are h26: measured select height 26 px, number height 26 px. Column width 620 px.
-- Roles rows: L1 CONTROLLER — ALWAYS ON, L2 WORKER — ALWAYS ON, L3 ASSISTANT (**active**), ADVISOR — OUTSIDE THE LEVELS (**active**, off), each with model, three fallback slots, + add fallback, floor. Only **two** `active` switches exist (L3 + Advisor), so **L1 and L2 render no switch**. Sliders: 35 / 45 / 40 / 30. Advisor: `called by` = Controller, no L4 anywhere. No depth component.
-- Connection tab: the pre-existing S5 panel (Router defaults / Endpoint / ledger / poll / advisory), Context rows absent.
-- Console errors on the whole session: none.
-
-### 4a. States and persistence (live)
-
-| Interaction | Observed |
+| Request | Result |
 |---|---|
-| toggle `prune at append` | switch `false`, footer hint **`unsaved changes`** |
-| external PUT bumps rev 1 → 2, then click Save | **409** path: hint **`conflict — changed elsewhere, rev 2`**, alert `rev — settings changed elsewhere`, page still dirty (switch stays false) |
-| click Reset | hint **`no changes`**, switch back to **`true`** — restores the last saved document, not factory defaults |
-| toggle again + Save | hint **`saved · rev 3`**; GET confirms `rev:3`, `prune.enabled:false`, `spill:false` — the write went through with If-Match |
-| invalid numbers: trim above 100 with head 10000 + tail 4000, click Save | alert `context.prune.keepTail — head + tail exceed trim above`; **no write** (rev stays 1) — validation blocks Save |
+| GET with no cookie | **401** unauthorized |
+| GET with cookie | 200, rev 1, defaults (11 tools; 20000/10000/4000; floors 35/45/40/30; advisor disabled, parent l1) |
+| PUT If-Match 1, prune.spill=false | 200, **rev 2** |
+| PUT stale If-Match 1 | **409** {ok:false,conflict:true,current:{rev:2},error:{field:"rev",message:"settings changed elsewhere"}} |
+| PUT If-Match 2, head+tail > trim | **400** context.prune.keepTail |
+| PUT If-Match 2, duplicate fallback | **400** roles.l1.fallbacks.1 |
+| PUT If-Match 2, unknown key | **400** bogus |
+| PUT no If-Match | **400** if-match |
+| PUT If-Match 2 with duplicate expectedRev body | 200, **rev 3** |
 
-The footer hint and the alert sit below the fold in the 1440 captures; the state texts in this table were read from the live DOM at each step, not from the images.
+**PASS.**
 
-### 4b. Still-inert controls and missing copy (live)
+## 4. Live UI — Context (1440 and 390)
 
-| Control / state | Live result |
-|---|---|
-| `Edit subset · 11 of 26` | click does nothing; host innerText unchanged; **0 chips** in the DOM; no editor dialog |
-| `+ add fallback` (Roles) | 12 fallback selects before and after the click — no slot appended, no focus move |
-| Advisor `called by` | shows `Controller`; **`spawned on demand` absent**; model row **`strong` absent**; no L4 |
-| no-telemetry state | not implemented: the component receives only `{doc, page}`, the prune block never disables, no last-sample note |
-| switch off → rows disabled | not implemented: turning a switch off keeps every row enabled (no `disabled` on the selects/numbers/sliders) |
-| row-level error | a single footer `role=alert` in `--danger #B4261A`, not under the offending control (spec 14 states "under the control") |
+Path: sidebar Router -> [aria-label="Account menu"] -> [role=menuitem] "Settings⌥⌘," -> dialog containing "Built-in plugins" -> nav Router.
 
-### 4c. Captures (all mine, in this folder)
+At 1440 (dialog left 320 w 800, content right edge 1120):
 
-- `verifier2-context-1440.png`, `verifier2-roles-1440.png`
-- `verifier2-context-390.png`, `verifier2-roles-390.png`
-- `verifier2-context-dirty-1440.png`, `verifier2-context-conflict-1440.png`, `verifier2-context-saved-1440.png`
-- (first pass, kept for history) `verifier-settings-router-1440.png` etc.
+- Tabs **Context / Roles / Connection**; no header band; page starts on the TOOL SUBSET eyebrow.
+- **11 chips** (read, write, edit, bash, grep, glob, todo_write, working_directory, subagent, code_run, list_tools), ink #111111.
+- **Edit subset opens an inline editor** with 11 checkboxes (all checked) + Apply/Cancel. Uncheck bash -> Apply -> chips drop to 10, label "Edit subset · 10 of 26", hint **unsaved changes**. Capture verifier3-context-subset-applied-1440.png.
+- **Row-level error**: uncheck all tools -> Apply -> "choose at least one tool" appears **under the Edit subset row** and in the footer alert, both computed **rgb(180,38,26) = #B4261A**; Save click writes nothing (API rev stays 1). Capture verifier3-context-invalid-1440.png.
+- **No-window state**: the fresh instance reports no oMLX window, so the page renders "window unknown — prune stays disabled until the host reports the model window"; mode, trigger, trim above, keep head, keep tail have real disabled=true; the "spill to disk" switch has aria-disabled=true. Capture verifier3-context-no-window-1440.png.
+- **Off section**: toggling "summarise locally" off leaves its switch live (aria-disabled=false) while model, reserve, per result and identifiers are disabled=true. Toggling "restrict child tools" off disables the Edit subset button (disabled=true) and dims the chips to #AAAAAA; clicking the disabled button does not open the editor. Captures verifier3-context-section-off-1440.png, baseline verifier3-context-1440.png.
+- Tokens: eyebrow computed **rgb(180,180,180) = #B4B4B4**, note computed **rgb(163,163,163) = #A3A3A3**; controls h26; column **559 px** (right edge 1091 < dialog 1120) — no clipping.
+- **390**: column **353 px** (left 16, right 369 < 390); chips wrap; every switch/select/number/value visible. **The subset editor at 390 is usable**: editor 16-369, 11 checkboxes at x20, Apply/Cancel at y 526-552 inside the 844 viewport. Captures verifier3-context-390.png, verifier3-context-editor-390.png, verifier3-context-editor-1440.png.
+- Console errors: none.
 
-## 5. Gates that are green
+## 5. Live UI — Roles (1440 and 390)
 
-Mount fix, host build/client parity (b4d3eacf…), Context/Roles rendering, L1/L2 no switch, Advisor block/off-by-default/no L4, floors 35/45/40/30, dirty/conflict/Reset/saved-rev, If-Match save, validation blocking Save, 401 gate, strict body, 400 field names, 409-with-current-document, Connection tab retained, no console errors, both typechecks and 545 tests.
+- L1/L2 **no switch**; L3 and Advisor have one (two "active" switches, L3 on, Advisor off). No L4; no depth block.
+- **One select per existing fallback**: L1 has fallback 1/2, L2 has fallback 1, L3 and Advisor have none — matching the saved chain.
+- **+ add fallback appends an empty slot**: on L3 it adds fallback 1 with value choose, a row error "roles.l3.fallbacks.0 — choose a model" in **#B4261A**, hint unsaved; clicking Save writes nothing (API rev unchanged). Choosing deepseek-flash clears the error and Save succeeds -> "saved · rev 2", API l3.fallbacks=["deepseek-flash"]. Adding again and choosing none removes the empty slot and returns the page to "no changes". Captures verifier3-roles-empty-fallback-1440.png, verifier3-roles-added-fallback-saved-1440.png, verifier3-roles-added-fallback-removed-1440.png.
+- Floors are sliders with the tps value visible (35 / 45 / 40 / 30) — the previous clipping is gone.
+- **L3 off** disables its model/fallback/floor controls (disabled=true) while its switch stays live. Capture verifier3-roles-l3-off-1440.png.
+- Advisor: eyebrow "ADVISOR — OUTSIDE THE LEVELS", model row sub **"strong — the best you have"**, "called by" with sub **"spawned on demand"**, own floor 30, off by default.
+- 1440 column 559; **390 column 353**, all selects/switch/tps visible. Captures verifier3-roles-1440.png, verifier3-roles-390.png.
 
-## 6. The layout defect the mount exposed (new, must be fixed)
+## 6. Connection tab regression check
 
-The page is a fixed `width: 620px` column. The DSH Settings dialog is 800 px wide with a ~212 px left nav, so its content area is ~588 px:
+Clicking Connection shows the pre-existing S5 panel: "Router defaults", Endpoint, Ledger directory, Poll interval, Advisory, Save/Reset, read-only policy; **no Context rows**; the tab row is still present. No regression. (DOM-checked; no console errors.)
 
-- **1440**: column `left=532, w=620` → right edge 1152; dialog right edge 1120 → **32 px clipped**. The right-aligned controls are cut: select values (`referen…`, `auto`), number values (`200…`, `100…`, `40…`), and on Roles the **floor tps value is entirely off-screen** (screenshot shows the slider but no "35 tps"). The measured "620 px" is correct; the surface is too narrow.
-- **390**: column `left=16, w=620` in a 390 px viewport → **~246 px clipped**. The captures show labels only; switches, selects, number fields, tps values are invisible and unreachable. `document.body` reports no overflow because the dialog clips the column, so the harness's body-overflow check does not catch it.
-- Resolution options: make the column `width:100%; max-width:620px` inside the dialog (then it is 588 at 1440, not 620 — a spec decision), or widen the Settings dialog/surface to fit 620 + gutters. This needs a design decision; it is not a code-only fix.
+## 7. Adversarial findings
 
-## 7. Token fidelity finding
-
-The literal-colour gate is real (`tokens.test.ts` now includes `SettingsPages.ts` and asserts zero raw hexes; `--danger: #B4261A` is pinned). But the component now colours **both** the eyebrows and the notes with `var(--placeholder)` = **#AAAAAA** (live computed style `rgb(170,170,170)` for both). Spec 14 names eyebrow **#B4B4B4** and note **#A3A3A3**; neither value exists in `tokens.ts` after the change. The two spec greys were collapsed into one token. This is a token-fidelity miss for R-25-06, not a literal-colour regression.
+1. **The "spill to disk" switch is marked disabled but still toggles under the no-window state.** Live: aria-disabled="true", then a click changed aria-pressed **true -> false** (the draft changed). switchSuppressed only suppresses when prune.enabled is false; it does not check windowTokens === null, which is what sets aria-disabled on this row. A user can therefore change a control the page says is disabled. **This is the "disabled not actually disabled" miss.**
+2. **Cancel in the subset editor discards earlier applied edits.** After Apply (10 tools, dirty), reopening the editor and clicking Cancel restores the **saved** tools (11) and the hint becomes "no changes", not the pre-open draft (10). CancelSubset resets to model.doc, not to the draft at open time. Data-loss bug for an unsaved Apply.
+3. **The window is never supplied to the page.** SettingsSection mounts SettingsPage with { doc, page: tab } only (packages/plugin/client/index.ts:69), and the host route creates the store without a window (createSettingsStore in lib/index.js), so windowTokens is always null. The no-telemetry state is therefore unconditional: on a host that does report a window, the prune rows can never re-enable, and the "reserve caps at a quarter of the model window" rule can never fire. Spec 14 card 05 requires "controls re-enable when a window is reported again"; there is no path for that. P1.
+4. **Recorded deviation: 620 px is now a max-width.** Inside the 800 px Settings dialog the column is **559 px at 1440** and **353 px at 390**. This is what removes the clipping and makes 390 usable, but the spec's literal "one 620 px column at x 278" is not met in the mounted surface (x is the dialog content origin, 532). This needs a recorded decision (responsive max-width vs. a wider surface), not a code tweak.
+5. Minor: the harness opener loop passes by accident (section 2); keep the deterministic path.
 
 ## 8. Requirement verdicts
 
 | Req | Verdict | Evidence |
 |---|---|---|
-| **R-25-01** Context tool-subset block (switch, Edit subset, live chips) | **FAIL** | Switch is a labelled row (live), note keeps 6,814 → 2,970 and the 9-tool basis. But **Edit subset is inert and there are no chips** (live: click no-op, 0 chips, no editor) — acceptance item 2 unmet. |
-| **R-25-02** Prune-at-append rows + validation | **PASS** | Live: mode/trigger h26 selects, trim/head/tail mono number fields (26 px), post-execute note with −44 %/−40 %/−49 % (n=3). Live invalid trim (100) blocks Save (rev unchanged) and names `context.prune.keepTail`. Deviation flagged, not counted: the error is a footer alert, not under the control. |
-| **R-25-03** Lazy local summary + no-telemetry state | **FAIL** | Rows exist (agent model default, reserve 4096, per result 1, identifiers index). The **no-telemetry state is absent**: no window/telemetry input, prune rows never disable, no last-sample note; acceptance item 3 unmet. |
-| **R-25-04** Roles L1/L2/L3, ordered fallbacks, + add fallback, floor | **FAIL** | L1/L2 render no switch (only 2 `active` switches: L3, Advisor), fallback slots ordered and unique, floors 35/45/40/30. But **+ add fallback is inert** (12 selects before and after) and the floor's tps value is clipped off-screen (section 6) — acceptance items 2 and 3 unmet. |
-| **R-25-05** Advisor as a Controller-spawned subagent outside the levels | **FAIL** | No L4, block sits after L3, off by default, own fallbacks and floor, `called by` = Controller. **"spawned on demand" and "the model row states strong" are missing** — acceptance item 2 unmet. |
-| **R-25-06** 08-Settings tokens, one 620 px column, no header band | **FAIL** | No header band; switches are row values with labels; h26 controls; column width 620; token gate added. But **eyebrow/note are #AAAAAA instead of #B4B4B4/#A3A3A3**, and the 620 px column is **clipped at 1440 and unusable at 390** (section 6) — acceptance items 1 and 2 unmet in the mounted surface. |
-| **R-25-07** States and persistence; Save with If-Match | **FAIL (partial)** | PASS: dirty enables Save, 409 keeps the page dirty and says it changed elsewhere, Reset restores the last saved values, saved names the rev, Save honours If-Match (live rev 3). FAIL: **"off keeps the values and disables the rows"** is not implemented (rows stay enabled) and the **no-telemetry state** is missing — acceptance item 1 and the requirement's state list are unmet. |
+| **R-25-01** Context tool-subset block (switch, Edit subset, live chips) | **PASS** | Live: labelled row, 11 chips, inline editor with 11 checkboxes + Apply/Cancel, Apply -> 10 chips + dirty, note with 6,814 -> 2,970 (9-tool basis). Defect flagged: Cancel after Apply reverts to the saved doc (finding 2). |
+| **R-25-02** Prune-at-append rows + validation | **PASS** | Rows are h26 mono selects/number fields; post-execute note with -44 %/-40 %/-49 % (n=3); invalid draft blocks Save and the message is now **under the named row as well as the footer** (#B4261A). Caveat: on this no-window instance the prune rows are disabled by design, so the head+tail live edit was not re-run; the rule was verified at the API level and in tests. |
+| **R-25-03** Lazy local summary + no-telemetry state | **FAIL (partial)** | Summary rows/defaults correct and the no-window state renders and disables prune. But the window is never passed to the page (finding 3), so the state is unconditional, the reserve cap never applies, and the state cannot recover. |
+| **R-25-04** Roles L1/L2/L3, ordered fallbacks, + add fallback, floor | **PASS** | One select per existing entry; + add fallback appends choose, blocks Save with the field error; fill -> Save rev 2; none removes the slot; floors 35/45/40/30 with values; L1/L2 no switch. |
+| **R-25-05** Advisor outside the levels | **PASS** | No L4; "strong — the best you have"; called by Controller + "spawned on demand"; off by default; own fallbacks/floor; no depth. |
+| **R-25-06** 08-Settings tokens, one column, no header band | **PASS (with deviation)** | #B4B4B4 eyebrow and #A3A3A3 note computed; h26; switches as row values; one column; no header band; no clipping at 1440 or 390. Deviation: 620 max-width -> 559/353 in the modal (finding 4). |
+| **R-25-07** States and persistence; Save with If-Match | **FAIL (partial)** | Dirty, 409 (hint + alert, page stays dirty), Reset to last saved, saved · rev N, If-Match save all pass live. But a control the page marks disabled (spill to disk) is still operable under the no-window state (finding 1), and the no-telemetry state never recovers (finding 3). |
 
-## 9. Verdict
+## 9. Verdict and fixes
 
-```
-VERDICT: FAIL
-```
+    VERDICT: FAIL
 
-The previous blocker is gone: the pages are mounted, reachable through DSH Settings → Router, and the core states/persistence work end-to-end (I verified dirty, 409, Reset, saved rev, If-Match, and validation blocking a write against my own instance and my own curl session). The run still fails verification because:
+The wave 2 work closes the substantive gaps: the pages fit and are usable at 1440 and 390, chips/editor/add-fallback are real, the Advisor labels are correct, the tokens match, the error colour is #B4261A and the row-level message exists, and the core states/persistence/API contract are green. Two requirement scopes still fail:
 
-1. **Layout**: the fixed 620 px column is clipped inside the 800 px Settings dialog (32 px at 1440) and unusable at 390 (~246 px clipped). This is the most visible defect and needs a surface/width decision, not just code.
-2. **Inert controls**: `Edit subset` (and chips) and `+ add fallback` do nothing — both named in R-25-01/R-25-04 acceptance.
-3. **Missing states**: no-telemetry (R-25-03, R-25-07) and off-disables-rows (R-25-07).
-4. **Advisor copy**: "spawned on demand" and "strong" missing (R-25-05).
-5. **Grey fidelity**: eyebrow/note #AAAAAA vs spec #B4B4B4/#A3A3A3 (R-25-06).
-6. `Edit subset`/add-fallback have no Scene coverage (consistent with being inert).
+1. **R-25-07 disabled integrity**: make switchSuppressed also cover the no-window state (or set the button's real disabled and drop the click handler) so an aria-disabled control cannot change. Add a Scene test that clicks the disabled spill switch and asserts the state unchanged.
+2. **R-25-03 window wiring**: pass the reported window into SettingsPage (from the host document/overview/telemetry) and into the settings store so the reserve cap applies; add a scene/story test for "window unknown -> disabled" and "window reported -> enabled/cap".
+3. **R-25-01 defect**: CancelSubset should restore the draft at the moment the editor opened, not the saved document; add a Scene test for Apply -> reopen -> Cancel.
+4. **R-25-06 decision**: record the 620 -> responsive max-width ruling (and the x 278 -> dialog-content origin) in the run's S5/decisions; the current behaviour is the working choice.
 
-To reach PASS: choose and implement the width ruling (responsive max-width or wider surface), wire the two controls (or drop their rows from the spec contract with Erik's approval), add the no-telemetry and off states, restore the two spec greys, fix the Advisor copy, and add Scene tests for the new behaviours. Then re-run this verification with the section-1 path.
+With those four, every requirement is satisfiable; re-run this verification (gates + API + the live path + 1440/390 captures).
 
-## 10. Cleanup and artifacts
+## 10. Captures (mine, in this folder)
 
-- Leftovers killed: my probe dsh instances (ports 52320-52325) and their headless Chrome (9450-9453); verified no listener on 52320-52325/9450-9453 afterwards. My first pass's 4774 devtools server and 52310-52315 instances were killed after that pass.
-- **Not mine, left alone**: port 4774 currently has a devtools server started at 07:54:07 (PID 63555, detached, no harness or dsh process attached to it). It was already running when this re-verification began; I did not start or kill it. If it is not yours, it is a leftover to clean up before the next harness run.
-- No commits made. The working tree carries the author's repair set plus my harness/verification artifacts; this report and the `verifier2-*` captures are uncommitted.
-- My captures are listed in section 4c.
+- verifier3-context-1440.png, verifier3-roles-1440.png, verifier3-context-390.png, verifier3-roles-390.png
+- verifier3-context-editor-1440.png, verifier3-context-editor-390.png, verifier3-context-subset-applied-1440.png
+- verifier3-context-invalid-1440.png, verifier3-context-no-window-1440.png, verifier3-context-section-off-1440.png
+- verifier3-roles-empty-fallback-1440.png, verifier3-roles-added-fallback-saved-1440.png, verifier3-roles-added-fallback-removed-1440.png, verifier3-roles-l3-off-1440.png, verifier3-roles-saved-1440.png
+- Harness captures (my verify-ui --settings run): docs/assets/runs/25-context-page/verify-ui/settings-context-1440.png, settings-roles-1440.png, settings-context-390.png, settings-roles-390.png, settings-context-dirty-1440.png.
+
+## 11. Cleanup
+
+- My probe instances (ports 52330, 52331, 52332) and their Chrome (9460-9462) are stopped; the API-contract instance (52322) and the harness instance (52281) are stopped by their scripts. No listener remains on those ports.
+- Port 4774 still has the devtools server PID 63555 started at 07:54:07 by someone else; I reused it and did not kill it.
+- No commits made. My report and verifier3-* captures are untracked; my verify-ui run refreshed docs/assets/runs/25-context-page/verify-ui/ (uncommitted).

@@ -67,16 +67,16 @@
   },
   "instance": {
     "port": 52281,
-    "cdpPort": 9334,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796170935284"
+    "cdpPort": 9350,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796171667468"
   },
   "devtools": {
     "flag": "1",
     "sessions": {
       "result": [
         {
-          "session": "mx5dcl02-k3",
-          "app": "Overview",
+          "session": "mx5dtm32-kr",
+          "app": "RoutingPage",
           "host": "browser",
           "connected": false,
           "controllable": false,
@@ -86,7 +86,7 @@
           "last": 3
         },
         {
-          "session": "mx5dt4ek-k3",
+          "session": "mx5e8tdk-k3",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -97,7 +97,7 @@
           "last": 3
         },
         {
-          "session": "mx5dt7h5-k7",
+          "session": "mx5e8wg1-k7",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -108,7 +108,7 @@
           "last": 3
         },
         {
-          "session": "mx5dt9g0-kb",
+          "session": "mx5e8yew-kb",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -119,7 +119,7 @@
           "last": 3
         },
         {
-          "session": "mx5dtbek-kd",
+          "session": "mx5e90dz-kf",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -130,7 +130,7 @@
           "last": 3
         },
         {
-          "session": "mx5dtddr-kh",
+          "session": "mx5e92cj-kj",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -141,7 +141,7 @@
           "last": 3
         },
         {
-          "session": "mx5dtfbf-kj",
+          "session": "mx5e94a8-kl",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -152,7 +152,7 @@
           "last": 2
         },
         {
-          "session": "mx5dtfbh-kl",
+          "session": "mx5e94aa-kn",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -163,7 +163,7 @@
           "last": 3
         },
         {
-          "session": "mx5dth9h-kn",
+          "session": "mx5e9689-kp",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -174,7 +174,7 @@
           "last": 3
         },
         {
-          "session": "mx5dtj6r-kp",
+          "session": "mx5e985k-kr",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -187,7 +187,7 @@
       ]
     },
     "sessionCount": 10,
-    "sessionId": "mx5dcl02-k3"
+    "sessionId": "mx5dtm32-kr"
   },
   "ledgerRows": 5,
   "results": {
@@ -258,5 +258,5 @@
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-12-02T00:25:52.719Z"
+  "at": "2026-12-02T00:38:05.085Z"
 }

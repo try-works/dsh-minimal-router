@@ -441,6 +441,21 @@
       "status": "accepted",
       "decision": "Router pages do not carry a page header block (no title + subtitle band above the content). Content starts at the top of the content area, and the page is identified by the active tab. Columns that hold an ordered list are labelled with what they are and how they are used (for example FALLBACK ORDER - tried top to bottom).",
       "rationale": "Erik, three Paper comments on p-10-0 (E-25-03). The rule applies to every Router page: Roles and Context were both changed, and future pages must be built without the header band."
+    },
+    {
+      "id": "DEC-25-08",
+      "decision": "The settings column is fluid: width 100% with a 620px maximum, instead of a fixed 620px column at x278.",
+      "rationale": "The pages mount inside the DSH Settings dialog, whose content area is ~559px at 1440 and ~353px at 390. A fixed 620px column was clipped by the dialog (verifier measured 32px cut at 1440 and ~246px at 390, with all controls off-screen on mobile). The fluid column fixes clipping while keeping 620 as the design maximum; captured live at both widths.",
+      "alternatives": [
+        "keep 620px fixed and accept clipping",
+        "ask DSH to widen the dialog (not our surface)",
+        "compress the rows to 559px fixed"
+      ],
+      "decidedBy": "lead (pending Erik's approval at review)",
+      "decidedAt": "2026-12-02",
+      "reversalCost": "low — one container style plus the two spec boards' column note",
+      "needsApproval": true,
+      "note": "Both spec boards (12L3-0 / 12L4-0) still say a fixed 620 px column at x 278 and need the same correction once Erik approves."
     }
   ],
   "analysis": [
@@ -769,6 +784,16 @@
       "verdict": "revise",
       "findings": "Mount fixed and verified live: tabs mount, Context rows and Roles blocks render, state cycle works (dirty, 409 conflict, reset, saved rev 3), API gated 401 without the cookie. Remaining: column clipped in the 800px dialog, Edit subset inert with 0 chips, + add fallback inert, no no-telemetry state, off does not disable rows, Advisor lacks 'strong'/'spawned on demand', eyebrow and note both #AAAAAA",
       "report": "runs/25-context-page/review/verifier.md"
+    },
+    {
+      "id": "R6b-4",
+      "reviewer": "verifier",
+      "scope": "wave-2 re-verification on c111098 (live app, captures, API)",
+      "date": "2026-12-02",
+      "commit": "c111098",
+      "verdict": "revise",
+      "findings": "PASS: gates 555/553/0, harness exit 0 with build handshake, API 401/409/400 contract, chips + subset editor, row+footer error in #B4261A, empty fallback blocks Save, Advisor labels, L1/L2 no switch, off sections disable native controls, no clipping at 1440/390, Connection keeps S5. FAIL: (1) spill switch toggles while aria-disabled under no-window; (2) the model window is never passed to the page or store, so no-telemetry is unconditional and the reserve cap can never fire; (3) Cancel after Apply restores the saved document instead of the pre-open draft; (4) the fluid width is a deviation from the spec that needs a decision record",
+      "report": "runs/25-context-page/review/verifier.md"
     }
   ],
   "followUps": [
@@ -787,6 +812,10 @@
     {
       "id": "F-25-04",
       "text": "docs/DSH-UI-CANONICAL.md:20 and Paper p-4-0 D2 still print the old --danger #B42318; the token now follows the spec (#B4261A) and the canonical page needs Erik's correction."
+    },
+    {
+      "id": "F-25-05",
+      "text": "The settings pass in scripts/verify-ui.mjs passes partly by luck: after clicking the Account menu it clicks the menu item by text and the inner span receives the click, so the deterministic path (Account menu → [role=menuitem] whose text starts with 'Settings' → [role=dialog] containing 'Built-in plugins' → its Router nav button) should be encoded instead of the opener loop."
     }
   ],
   "notes": [
