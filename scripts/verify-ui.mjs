@@ -331,6 +331,51 @@ if (layoutCheck.status === 0) {
 // prove a switch marks the page dirty and Reset clears it.
 const settingsReport = {}
 if (args.includes("--settings")) {
+  // DevTools MCP (port 4774): the agent-control path. The settings tabs are
+  // driven through get_state -> dispatch -> wait -> diff_state, with a DOM
+  // cross-check, so a run records behaviour and not only pixels.
+  const dtUrl = "http://127.0.0.1:" + devtoolsPort + "/mcp"
+  const dtHeaders = { "content-type": "application/json", accept: "application/json, text/event-stream" }
+  const dtParse = async (response) => {
+    const type = response.headers.get("content-type") ?? ""
+    if (type.includes("text/event-stream")) {
+      const text = await response.text()
+      const line = text.split("\n").find((l) => l.startsWith("data:"))
+      return line === undefined ? { raw: text.slice(0, 200) } : JSON.parse(line.slice(5).trim())
+    }
+    return response.json()
+  }
+  const dtInit = await fetch(dtUrl, { method: "POST", headers: dtHeaders, body: JSON.stringify({ jsonrpc: "2.0", id: 900, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "verify-ui-devtools", version: "1" } } }) }).catch(() => null)
+  const dtSession = dtInit === null ? null : dtInit.headers.get("mcp-session-id")
+  if (dtInit !== null) await dtInit.text().catch(() => {})
+  const dtHeadersWith = dtSession === null ? dtHeaders : { ...dtHeaders, "mcp-session-id": dtSession }
+  if (dtSession !== null) await fetch(dtUrl, { method: "POST", headers: dtHeadersWith, body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) }).catch(() => {})
+  let dtSeq = 900
+  const dtCall = async (name, callArgs) => {
+    if (dtSession === null) return null
+    const res = await fetch(dtUrl, { method: "POST", headers: dtHeadersWith, body: JSON.stringify({ jsonrpc: "2.0", id: ++dtSeq, method: "tools/call", params: { name, arguments: callArgs ?? {} } }) }).catch(() => null)
+    if (res === null) return null
+    const body = await dtParse(res)
+    if (body?.error !== undefined) return { error: body.error }
+    const text = body?.result?.content?.[0]?.text
+    if (typeof text === "string") { try { return JSON.parse(text) } catch { return text } }
+    return body?.result?.structuredContent ?? body
+  }
+  const devtoolsDir = join(outDir, "devtools")
+  mkdirSync(devtoolsDir, { recursive: true })
+  // Both tabs mount SettingsPage, so pick by the page its Model says it is on,
+  // never by session order (the Roles tab is mounted before the Context pass).
+  const settingsSession = async (page) => {
+    const listed = await dtCall("list_sessions")
+    const rows = Array.isArray(listed?.result) ? listed.result : Array.isArray(listed) ? listed : []
+    const live = rows.filter((row) => row.app === "SettingsPage" && row.connected === true && row.controllable === true)
+    for (const row of [...live].reverse()) {
+      const state = await dtCall("get_state", { session: row.session, instance: 0 })
+      const model = state?.result?.model
+      if (model !== undefined && model.page === page) return row.session
+    }
+    return null
+  }
   const bodyFor = async (needle) => (await ev("(()=>document.body.innerText.includes(" + JSON.stringify(needle) + "))()")) === true
   const clickExact = (label) => ev("(()=>{const els=[...document.querySelectorAll('button,[role=button],a,[role=tab],li,div,span')];const el=els.find((x)=>(x.textContent||'').trim()===" + JSON.stringify(label) + ");if(!el)return 0;el.click();return 1})()")
   // The shell tab row: click the React-owned button inside the ui-tabs-tab host.
@@ -380,6 +425,109 @@ if (args.includes("--settings")) {
       await sleep(1000)
       const resetShown = await bodyFor("no changes")
       if (resetShown !== true) failures.push("settings: Reset did not restore the clean state")
+
+      // DevTools cycle: Context. Read the Model, dispatch a real message,
+      // re-read, diff, save through the Command, and cross-check the DOM.
+      const devtoolsEvidence = {}
+      const contextSession = await settingsSession("context")
+      if (contextSession === null) {
+        failures.push("devtools: no live SettingsPage session for the Context tab")
+      } else {
+        const before = await dtCall("get_state", { session: contextSession, instance: 0 })
+        const beforeModel = before?.result?.model ?? null
+        const dispatched = await dtCall("dispatch", { session: contextSession, instance: 0, messages: [{ _tag: "Toggled", path: "context.prune.enabled", value: false }] })
+        // Let the render settle: the DOM cross-check reads the painted page.
+        await sleep(900)
+        const afterToggle = await dtCall("get_state", { session: contextSession, instance: 0 })
+        const toggleSeq = Array.isArray(dispatched?.result?.outcomes) ? dispatched.result.outcomes[0]?.seq : null
+        const diff = toggleSeq === null ? null : await dtCall("diff_state", { session: contextSession, instance: 0, seq: toggleSeq })
+        const dirtyDom = await bodyFor("unsaved changes")
+        const inertDom = await ev(`(() => { const b = [...document.querySelectorAll("button[aria-label='spill to disk']")][0]; return b === undefined ? null : b.getAttribute('aria-disabled') })()`)
+        const entries = await dtCall("list_entries", { session: contextSession, limit: 12 })
+        const saveDispatched = await dtCall("dispatch", { session: contextSession, instance: 0, messages: [{ _tag: "RequestedSave" }] })
+        const waited = await dtCall("wait", { session: contextSession })
+        const afterSave = await dtCall("get_state", { session: contextSession, instance: 0 })
+        const savedModel = afterSave?.result?.model ?? null
+        const saveSeq = Array.isArray(saveDispatched?.result?.outcomes) ? saveDispatched.result.outcomes[0]?.seq : null
+        const chain = saveSeq === null ? null : await dtCall("get_chain", { session: contextSession, seq: saveSeq })
+        const chainSteps = Array.isArray(chain?.result) ? chain.result.map((step) => step.is ?? step.step) : []
+        const contextEvidence = {
+          session: contextSession,
+          instance: "/SettingsPage",
+          before: beforeModel === null ? null : { pruneEnabled: beforeModel.draft?.context?.prune?.enabled, dirty: beforeModel.dirty, status: beforeModel.status, docRev: beforeModel.docRev, windowTokens: beforeModel.windowTokens },
+          dispatched,
+          afterToggle: afterToggle?.result?.model === undefined ? null : { pruneEnabled: afterToggle.result.model.draft?.context?.prune?.enabled, dirty: afterToggle.result.model.dirty, status: afterToggle.result.model.status },
+          diffState: diff,
+          dom: { dirty: dirtyDom === true, spillAriaDisabled: inertDom },
+          entries: entries?.result?.rows ?? null,
+          savedThrough: { dispatched: saveDispatched, waited, model: savedModel === null ? null : { status: savedModel.status, dirty: savedModel.dirty, docRev: savedModel.docRev, pruneEnabled: savedModel.draft?.context?.prune?.enabled } },
+          chain: chainSteps
+        }
+        writeFileSync(join(devtoolsDir, "settings-context.json"), JSON.stringify(contextEvidence, null, 2) + "\n")
+        devtoolsEvidence.context = {
+          session: contextSession,
+          toggleChanged: contextEvidence.before?.pruneEnabled === true && contextEvidence.afterToggle?.pruneEnabled === false,
+          dirtyAfterToggle: contextEvidence.afterToggle?.dirty === true,
+          diffPaths: Array.isArray(diff?.result?.changes) ? diff.result.changes.map((change) => (change.path ?? []).join(".")) : [],
+          domDirty: dirtyDom === true,
+          spillInert: inertDom === "true",
+          savedStatus: savedModel?.status ?? null,
+          savedRev: savedModel?.docRev ?? null,
+          chain: chainSteps
+        }
+        if (devtoolsEvidence.context.toggleChanged !== true) failures.push("devtools: dispatch Toggled did not change draft.context.prune.enabled")
+        if (devtoolsEvidence.context.diffPaths.join(",") !== "draft.context.prune.enabled,dirty") failures.push("devtools: diff_state did not report the prune + dirty changes (" + devtoolsEvidence.context.diffPaths.join(",") + ")")
+        if (devtoolsEvidence.context.savedStatus !== "saved") failures.push("devtools: RequestedSave did not reach status saved (" + String(savedModel?.status) + ")")
+        if (devtoolsEvidence.context.savedRev !== (contextEvidence.before?.docRev ?? 0) + 1) failures.push("devtools: the saved document did not bump rev")
+        if (devtoolsEvidence.context.spillInert !== true) failures.push("devtools: the prune rows were not inert while the section switch was off")
+        await dtCall("dispatch", { session: contextSession, instance: 0, messages: [{ _tag: "Toggled", path: "context.prune.enabled", value: true }, { _tag: "RequestedSave" }] })
+        await dtCall("wait", { session: contextSession })
+      }
+
+      // DevTools cycle: Roles. Validate, refuse Save while invalid, fix, save.
+      await clickTab("Roles")
+      await sleep(2500)
+      const rolesSession = await settingsSession("roles")
+      if (rolesSession === null) {
+        failures.push("devtools: no live SettingsPage session for the Roles tab")
+      } else {
+        const rBefore = await dtCall("get_state", { session: rolesSession, instance: 0 })
+        const edit = await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "ActionPressed", path: "roles.l3.fallbacks" }] })
+        const editSeq = Array.isArray(edit?.result?.outcomes) ? edit.result.outcomes[0]?.seq : null
+        const editDiff = editSeq === null ? null : await dtCall("diff_state", { session: rolesSession, instance: 0, seq: editSeq })
+        const invalidSave = await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "RequestedSave" }] })
+        const afterInvalid = await dtCall("get_state", { session: rolesSession, instance: 0 })
+        const invalidEntries = await dtCall("list_entries", { session: rolesSession, limit: 20 })
+        const invalidRows = invalidEntries?.result?.rows ?? []
+        const commandsRan = invalidRows.filter((row) => row.tag === "CommandStarted").length
+        const roEdit = await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "ChangedNumber", path: "roles.advisor.floorTps", value: 99 }] })
+        const roSeq = Array.isArray(roEdit?.result?.outcomes) ? roEdit.result.outcomes[0]?.seq : null
+        const roDiff = roSeq === null ? null : await dtCall("diff_state", { session: rolesSession, instance: 0, seq: roSeq })
+        const roState = await dtCall("get_state", { session: rolesSession, instance: 0 })
+        const rolesEvidence = {
+          session: rolesSession,
+          instance: "/SettingsPage",
+          before: rBefore?.result?.model === undefined ? null : { l3: rBefore.result.model.draft?.roles?.l3, advisorFloor: rBefore.result.model.draft?.roles?.advisor?.floorTps, status: rBefore.result.model.status },
+          added: edit,
+          diffState: editDiff,
+          saveWhileInvalid: { dispatched: invalidSave, status: afterInvalid?.result?.model?.status ?? null, field: afterInvalid?.result?.model?.field ?? null, message: afterInvalid?.result?.model?.message ?? null, commandsStarted: commandsRan },
+          readOnly: { dispatched: roEdit, diff: roDiff, advisorFloor: roState?.result?.model?.draft?.roles?.advisor?.floorTps ?? null }
+        }
+        writeFileSync(join(devtoolsDir, "settings-roles.json"), JSON.stringify(rolesEvidence, null, 2) + "\n")
+        devtoolsEvidence.roles = {
+          session: rolesSession,
+          addedSlot: Array.isArray(editDiff?.result?.changes) ? editDiff.result.changes.some((change) => (change.path ?? []).join(".") === "draft.roles.l3.fallbacks.0") : false,
+          blockedWhileInvalid: afterInvalid?.result?.model?.status === "blocked",
+          commandsStartedWhileInvalid: commandsRan,
+          readOnlyRefused: Array.isArray(roDiff?.result?.changes) ? roDiff.result.changes.length === 0 : false
+        }
+        if (devtoolsEvidence.roles.addedSlot !== true) failures.push("devtools: adding a fallback slot did not reach the Model")
+        if (devtoolsEvidence.roles.blockedWhileInvalid !== true) failures.push("devtools: an empty fallback slot did not block Save")
+        if (commandsRan !== 0) failures.push("devtools: RequestedSave ran the Command while the draft was invalid")
+        if (devtoolsEvidence.roles.readOnlyRefused !== true) failures.push("devtools: a read-only L1/Advisor field accepted a dispatch")
+        await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "ResetDraft" }] })
+      }
+      settingsReport.devtools = devtoolsEvidence
       await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
       await sleep(1200)
       const shotContext390 = await send("Page.captureScreenshot", { format: "png" })

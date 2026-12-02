@@ -1,0 +1,121 @@
+{
+  "session": "mx65nnyj-k13",
+  "instance": "/SettingsPage",
+  "before": {
+    "l3": {
+      "model": "Inkling-2-Mini-Uncensored-oQ8-mtp",
+      "fallbacks": [],
+      "enabled": true,
+      "floorTps": 40
+    },
+    "advisorFloor": 30,
+    "status": "idle"
+  },
+  "added": {
+    "result": {
+      "outcomes": [
+        {
+          "_tag": "Updated",
+          "seq": 3
+        }
+      ],
+      "applied": 1,
+      "of": 1
+    }
+  },
+  "diffState": {
+    "result": {
+      "instance": 0,
+      "path": "/SettingsPage",
+      "from": 2,
+      "to": 3,
+      "changes": [
+        {
+          "kind": "added",
+          "path": [
+            "draft",
+            "roles",
+            "l3",
+            "fallbacks",
+            0
+          ],
+          "after": ""
+        },
+        {
+          "kind": "changed",
+          "path": [
+            "dirty"
+          ],
+          "before": false,
+          "after": true
+        },
+        {
+          "kind": "changed",
+          "path": [
+            "status"
+          ],
+          "before": "idle",
+          "after": "blocked"
+        },
+        {
+          "kind": "changed",
+          "path": [
+            "field"
+          ],
+          "before": null,
+          "after": "roles.l3.fallbacks.0"
+        },
+        {
+          "kind": "changed",
+          "path": [
+            "message"
+          ],
+          "before": null,
+          "after": "choose a model"
+        }
+      ]
+    }
+  },
+  "saveWhileInvalid": {
+    "dispatched": {
+      "result": {
+        "outcomes": [
+          {
+            "_tag": "Updated",
+            "seq": 4
+          }
+        ],
+        "applied": 1,
+        "of": 1
+      }
+    },
+    "status": "blocked",
+    "field": "roles.l3.fallbacks.0",
+    "message": "choose a model",
+    "commandsStarted": 0
+  },
+  "readOnly": {
+    "dispatched": {
+      "result": {
+        "outcomes": [
+          {
+            "_tag": "Updated",
+            "seq": 5
+          }
+        ],
+        "applied": 1,
+        "of": 1
+      }
+    },
+    "diff": {
+      "result": {
+        "instance": 0,
+        "path": "/SettingsPage",
+        "from": 4,
+        "to": 5,
+        "changes": []
+      }
+    },
+    "advisorFloor": 30
+  }
+}

@@ -1164,7 +1164,9 @@
     "FOLLOW-UPS · F-25-01 build id ignores UI · F-25-02 unconsumed fragments · F-25-03 parseInt If-Match · F-25-04 canonical --danger · F-25-05 harness opener · F-25-06 spec re-binding · F-25-07 live-profile test · F-25-08 L3 initial state · F-25-09 doc rows",
     "R6b-12 implementer · PASS · DEC-25-16 · Erik: Context/Roles move from DSH Settings to main-page tabs (6th/7th). Shell TABS+fetch+fill extended; SettingsSection keeps Connection; status card serves both; verify-ui settings pass PASS via the tab bar (dirty/Reset, 1440+390, no overflow); five->seven tabs copy across pages/tests/docs.",
     "R6b-13 Erik review · FAIL (narrow) · 3d46063 · Context/Roles content sat flush on the sidebar divider (first ink x=280 at 1440, x=0 at 390; every other tab starts panel+32): SettingsPage has no PageFrame and gained no shell gutter as a main-page tab.",
-    "R6b-14 implementer · PASS · gutter fix · red guard test (shell-gutter.test.ts) then shell hosts the settings mount in .router-settings-host with the canonical 32/20 gutters; harness re-PASS: labels x=313 (panel+33) at 1440, x=21 at 390, dirty/Reset re-verified, no overflow; suite 646/648."
+    "R6b-14 implementer · PASS · gutter fix · red guard test (shell-gutter.test.ts) then shell hosts the settings mount in .router-settings-host with the canonical 32/20 gutters; harness re-PASS: labels x=313 (panel+33) at 1440, x=21 at 390, dirty/Reset re-verified, no overflow; suite 646/648.",
+    "R6b-15 Erik review · verify the pages with DevTools, not only captures",
+    "R6b-16 implementer · PASS · verify-ui --settings now drives both tabs through the DevTools MCP (get_state → dispatch → wait → diff_state) and asserts the Model, the Command chain and the DOM: Context Toggled prune.enabled → diff [draft.context.prune.enabled, dirty] → rows inert → RequestedSave → SaveSettings Command → status saved, rev 1→2; Roles adds an empty fallback slot → status blocked, no Command runs, read-only advisor.floorTps dispatch refused (empty diff). Evidence: docs/assets/runs/25-context-page/verify-ui/devtools/*.json"
   ],
   "verification": {
     "uiEvidence": {
@@ -1176,8 +1178,43 @@
         "docs/assets/runs/25-context-page/verify-ui/settings-context-390.png",
         "docs/assets/runs/25-context-page/verify-ui/settings-roles-390.png"
       ],
-      "note": "Harness PASS on a fresh dsh instance (port 52281) after the gutter fix: Context/Roles render as main-page tabs with the canonical 32/20 gutters (measured first-ink x=313 at 1440 and x=21 at 390 — previously flush on the sidebar divider at 280/0); prune-switch dirty and Reset restore verified; no horizontal overflow; layout green; handshake 8d409e88.",
-      "instancePort": 52281
+      "note": "Harness PASS on a fresh dsh instance (port 52283): Context/Roles render as main-page tabs with the canonical 32/20 gutters, and both are driven end to end through the Effect UI DevTools MCP. Context: dispatch Toggled on context.prune.enabled → diff_state reports draft.context.prune.enabled + dirty, the prune rows turn inert, RequestedSave runs the SaveSettings Command (get_chain: dispatch → RequestedSave → Command started → SaveSucceeded → ended) and the document goes rev 1→2 with status saved. Roles: adding a fallback slot blocks Save (status blocked, field roles.l3.fallbacks.0, zero Commands started) and a read-only Advisor floor dispatch is refused (empty diff). Captures at 1440 and 390, no overflow, layout green, handshake 8d409e88.",
+      "instancePort": 52281,
+      "devtools": {
+        "endpoint": "http://127.0.0.1:4774/mcp (dispatch on)",
+        "evidence": [
+          "docs/assets/runs/25-context-page/verify-ui/devtools/settings-context.json",
+          "docs/assets/runs/25-context-page/verify-ui/devtools/settings-roles.json"
+        ],
+        "context": {
+          "session": "mx65nnjk-kz",
+          "toggleChanged": true,
+          "dirtyAfterToggle": true,
+          "diffPaths": [
+            "draft.context.prune.enabled",
+            "dirty"
+          ],
+          "domDirty": true,
+          "spillInert": true,
+          "savedStatus": "saved",
+          "savedRev": 2,
+          "chain": [
+            "source",
+            "Update RequestedSave",
+            "command",
+            "SaveSettings started",
+            "Update SaveSucceeded",
+            "SaveSettings ended"
+          ]
+        },
+        "roles": {
+          "session": "mx65nnyj-k13",
+          "addedSlot": true,
+          "blockedWhileInvalid": true,
+          "commandsStartedWhileInvalid": 0,
+          "readOnlyRefused": true
+        }
+      }
     }
   }
 }

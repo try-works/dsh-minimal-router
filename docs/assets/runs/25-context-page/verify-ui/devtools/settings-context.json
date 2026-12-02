@@ -1,0 +1,134 @@
+{
+  "session": "mx65nnjk-kz",
+  "instance": "/SettingsPage",
+  "before": {
+    "pruneEnabled": true,
+    "dirty": false,
+    "status": "idle",
+    "docRev": 1,
+    "windowTokens": 1048576
+  },
+  "dispatched": {
+    "result": {
+      "outcomes": [
+        {
+          "_tag": "Updated",
+          "seq": 5
+        }
+      ],
+      "applied": 1,
+      "of": 1
+    }
+  },
+  "afterToggle": {
+    "pruneEnabled": false,
+    "dirty": true,
+    "status": "idle"
+  },
+  "diffState": {
+    "result": {
+      "instance": 0,
+      "path": "/SettingsPage",
+      "from": 4,
+      "to": 5,
+      "changes": [
+        {
+          "kind": "changed",
+          "path": [
+            "draft",
+            "context",
+            "prune",
+            "enabled"
+          ],
+          "before": true,
+          "after": false
+        },
+        {
+          "kind": "changed",
+          "path": [
+            "dirty"
+          ],
+          "before": false,
+          "after": true
+        }
+      ]
+    }
+  },
+  "dom": {
+    "dirty": true,
+    "spillAriaDisabled": "true"
+  },
+  "entries": [
+    {
+      "seq": 1,
+      "tag": "SessionStarted",
+      "label": "SessionStarted SettingsPage"
+    },
+    {
+      "seq": 2,
+      "tag": "Mounted",
+      "instance": 0,
+      "path": "/SettingsPage",
+      "label": "Mounted",
+      "causedBy": 1
+    },
+    {
+      "seq": 3,
+      "tag": "Update",
+      "instance": 0,
+      "path": "/SettingsPage",
+      "label": "Toggled",
+      "changed": true
+    },
+    {
+      "seq": 4,
+      "tag": "Update",
+      "instance": 0,
+      "path": "/SettingsPage",
+      "label": "ResetDraft",
+      "changed": true
+    },
+    {
+      "seq": 5,
+      "tag": "Update",
+      "instance": 0,
+      "path": "/SettingsPage",
+      "label": "Toggled",
+      "changed": true
+    }
+  ],
+  "savedThrough": {
+    "dispatched": {
+      "result": {
+        "outcomes": [
+          {
+            "_tag": "Updated",
+            "seq": 6
+          }
+        ],
+        "applied": 1,
+        "of": 1
+      }
+    },
+    "waited": {
+      "result": {
+        "settled": true,
+        "last": 9
+      }
+    },
+    "model": {
+      "status": "saved",
+      "dirty": false,
+      "docRev": 2,
+      "pruneEnabled": false
+    }
+  },
+  "chain": [
+    "source",
+    "Update RequestedSave",
+    "command",
+    "SaveSettings started",
+    "Update SaveSucceeded",
+    "SaveSettings ended"
+  ]
+}

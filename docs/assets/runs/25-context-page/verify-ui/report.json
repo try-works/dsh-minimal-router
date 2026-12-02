@@ -3,6 +3,36 @@
   "settings": {
     "tabBarReady": true,
     "contextVisible": true,
+    "devtools": {
+      "context": {
+        "session": "mx65nnjk-kz",
+        "toggleChanged": true,
+        "dirtyAfterToggle": true,
+        "diffPaths": [
+          "draft.context.prune.enabled",
+          "dirty"
+        ],
+        "domDirty": true,
+        "spillInert": true,
+        "savedStatus": "saved",
+        "savedRev": 2,
+        "chain": [
+          "source",
+          "Update RequestedSave",
+          "command",
+          "SaveSettings started",
+          "Update SaveSucceeded",
+          "SaveSettings ended"
+        ]
+      },
+      "roles": {
+        "session": "mx65nnyj-k13",
+        "addedSlot": true,
+        "blockedWhileInvalid": true,
+        "commandsStartedWhileInvalid": 0,
+        "readOnlyRefused": true
+      }
+    },
     "captures": {
       "contextFile": "docs/assets/runs/25-context-page/verify-ui/settings-context-1440.png",
       "rolesFile": "docs/assets/runs/25-context-page/verify-ui/settings-roles-1440.png",
@@ -45,9 +75,9 @@
     }
   },
   "instance": {
-    "port": 52281,
-    "cdpPort": 9346,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796215635658"
+    "port": 52283,
+    "cdpPort": 9347,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796217523231"
   },
   "devtools": {
     "flag": "1",
@@ -120,18 +150,18 @@
           "last": 4
         },
         {
-          "session": "mx63uaqr-k11",
+          "session": "mx65hdtp-k13",
           "app": "SettingsPage",
           "host": "browser",
           "connected": false,
           "controllable": false,
           "instances": 1,
-          "entries": 4,
+          "entries": 6,
           "first": 1,
-          "last": 4
+          "last": 6
         },
         {
-          "session": "mx64f7ef-k3",
+          "session": "mx65joml-k3",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -142,7 +172,7 @@
           "last": 3
         },
         {
-          "session": "mx64fah5-k7",
+          "session": "mx65jrp4-k7",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -153,7 +183,7 @@
           "last": 3
         },
         {
-          "session": "mx64fcft-kb",
+          "session": "mx65jto2-k9",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -164,7 +194,7 @@
           "last": 3
         },
         {
-          "session": "mx64feeq-kf",
+          "session": "mx65jvn1-kd",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -175,7 +205,7 @@
           "last": 3
         },
         {
-          "session": "mx64fgdb-kh",
+          "session": "mx65jxlq-kf",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -186,7 +216,7 @@
           "last": 3
         },
         {
-          "session": "mx64fib5-kj",
+          "session": "mx65jzji-kh",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -197,7 +227,7 @@
           "last": 2
         },
         {
-          "session": "mx64fib7-kl",
+          "session": "mx65jzjn-kj",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -208,7 +238,7 @@
           "last": 3
         },
         {
-          "session": "mx64fk9c-kn",
+          "session": "mx65k1i1-kl",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -219,7 +249,7 @@
           "last": 3
         },
         {
-          "session": "mx64fm6g-kp",
+          "session": "mx65k3f4-kn",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -246,7 +276,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 8min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 26min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more session"
     },
     "Activity": {
       "clicked": true,
@@ -258,7 +288,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 8min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 26min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more session"
     },
     "Engine": {
       "clicked": true,
@@ -270,21 +300,21 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 8min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 26min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more session"
     }
   },
   "forced": {
     "network": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n8min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n26min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersi"
     },
     "http401": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n8min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n26min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersi"
     },
     "decode": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n8min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n26min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersi"
     }
   },
   "buildChecks": [],
@@ -303,5 +333,5 @@
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-12-02T12:50:46.335Z"
+  "at": "2026-12-02T13:22:18.597Z"
 }
