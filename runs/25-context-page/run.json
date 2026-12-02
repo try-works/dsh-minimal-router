@@ -567,7 +567,8 @@
       "decidedBy": "lead, pending Erik's approval (visual deviation from the approved boards)",
       "decidedAt": "2026-12-02",
       "reversalCost": "low",
-      "needsApproval": true
+      "needsApproval": true,
+      "approvalNote": "Erik (2026-12-02): 'what is the catalogue' — answered in session: the router's model universe = engine local ids + configured local ids + discovered remote ids + the policy main model, unioned every read, null only when all sources fail; role models must resolve it (save refuses unknown models) and first-boot defaults derive from it. Awaiting Erik's confirmation; not yet approved."
     },
     {
       "id": "DEC-25-15",
@@ -1067,7 +1068,8 @@
     },
     {
       "id": "F-25-06",
-      "text": "Spec board 12L3-0 binding table must be corrected to the real DSH surface (DEC-25-10) and the L1 floor row marked read-only (DEC-25-11) once Erik approves; docs/DSH-UI.md carries a matching note."
+      "text": "Spec board 12L3-0 binding table must be corrected to the real DSH surface (DEC-25-10) and the L1 floor row marked read-only (DEC-25-11) once Erik approves; docs/DSH-UI.md carries a matching note.",
+      "status": "covered"
     },
     {
       "id": "F-25-04",
@@ -1149,7 +1151,7 @@
   ],
   "verification": {
     "uiEvidence": {
-      "report": "runs/25-context-page/review/verifier.md",
+      "report": "docs/assets/runs/25-context-page/verify-ui/report.json",
       "captures": [
         "docs/assets/runs/25-context-page/verify-ui/settings-context-1440.png",
         "docs/assets/runs/25-context-page/verify-ui/settings-roles-1440.png",
@@ -1157,8 +1159,8 @@
         "docs/assets/runs/25-context-page/verify-ui/settings-context-390.png",
         "docs/assets/runs/25-context-page/verify-ui/settings-roles-390.png"
       ],
-      "note": "Independent verifier on its own fresh dsh instance with Effect DevTools; captures at 1440 and 390 plus the API contract and the profile maxDepth write.",
-      "instancePort": 52280
+      "note": "Harness PASS on a fresh dsh instance after the DEC-25-15 switch change: handshake 8d409e88… matches committed/host/client, layout check green, no console errors, settings-context + settings-roles captures at 1440 and 390. Independent verifier evidence retained at runs/25-context-page/review/verifier.md.",
+      "instancePort": 52281
     }
   }
 }
