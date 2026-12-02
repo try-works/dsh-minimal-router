@@ -269,16 +269,53 @@ export const validateRoles = (roles, catalogue) => {
  * document the page could not load. The reader is injected so the fallbacks are
  * unit-testable without touching the filesystem.
  */
-export const loadSettingsOr = (file, readFile = (target) => readFileSync(target, "utf8")) => {
+export const loadSettingsWithSource = (file, readFile = (target) => readFileSync(target, "utf8")) => {
   try {
     const parsed = JSON.parse(readFile(file))
     // windowTokens and catalogue are host-derived and read-only: a stored value
     // (from an older host or a hand-edited file) loads as null so the current
     // telemetry / engine wins and a stale list can never be judged against.
     const normalized = { ...parsed, windowTokens: null, catalogue: null }
-    return validateDocument(normalized).length === 0 ? normalized : defaultSettings()
-  } catch {
-    return defaultSettings()
+    if (validateDocument(normalized).length === 0) return { document: normalized, source: "file" }
+  } catch {}
+  // No usable document: the store may still derive its role chain from the live
+  // catalogue once it is known (run 25 verifier root cause).
+  return { document: defaultSettings(), source: "default" }
+}
+
+export const loadSettingsOr = (file, readFile) => loadSettingsWithSource(file, readFile).document
+
+/**
+ * Run 25 verifier root cause: the default role chain must derive from the LIVE
+ * catalogue, never from hard-coded ids a host may not advertise. Rules:
+ * l1.model is the policy main model when the catalogue has it, else the first
+ * catalogue id; l2.model and l3.model are the first engine/configured-local id
+ * (a child runs locally when a local model exists), else the first catalogue id;
+ * the remaining ids become ordered fallbacks, two for l1 and one for l2,
+ * skipping ids already used in that chain. Floors keep the designed
+ * 35/45/40/30. Without a catalogue the fixed defaults are all the host has.
+ */
+export const defaultSettingsFor = (catalogue, options = {}) => {
+  const ids = Array.isArray(catalogue) ? [...new Set(catalogue.filter((id) => isNonEmptyString(id)))] : []
+  if (ids.length === 0) return defaultSettings()
+  const localIds = Array.isArray(options.localIds)
+    ? new Set(options.localIds.filter((id) => isNonEmptyString(id)))
+    : null
+  const mainModel = isNonEmptyString(options.mainModel) ? options.mainModel : null
+  const l1Model = mainModel !== null && ids.includes(mainModel) ? mainModel : ids[0]
+  const localModel = localIds === null ? ids[0] : ids.find((id) => localIds.has(id)) ?? ids[0]
+  const nextIds = (used, count) => ids.filter((id) => !used.includes(id)).slice(0, count)
+  return {
+    context: defaultSettings().context,
+    roles: {
+      l1: roleModels(l1Model, nextIds([l1Model], 2), true, 35),
+      l2: roleModels(localModel, nextIds([localModel], 1), true, 45),
+      l3: roleModels(localModel, [], true, 40),
+      advisor: { ...roleModels(l1Model, [], false, 30), parent: "l1" }
+    },
+    rev: 1,
+    windowTokens: null,
+    catalogue: null
   }
 }
 
@@ -346,6 +383,30 @@ export const createSettingsStore = (initial, options = {}) => {
   // Run 25 T5: a write is committed only after the injected persist succeeded,
   // so a disk failure can never answer "Saved" (the handler used to swallow it).
   const persist = typeof options.persist === "function" ? options.persist : null
+  // Run 25 verifier root cause: a fresh store (no persisted document) replaces
+  // its fixed role chain with a catalogue-derived one as soon as the live
+  // catalogue is known. A stored document is never re-derived.
+  const deriveDefaults = typeof options.deriveDefaults === "function" ? options.deriveDefaults : null
+  let pendingDerivedDefaults = options.useDerivedDefaults === true && deriveDefaults !== null
+  const ensureDefaults = () => {
+    if (!pendingDerivedDefaults) return
+    let derived
+    try {
+      derived = deriveDefaults()
+    } catch {
+      return
+    }
+    // No catalogue yet: keep the fixed document and try again on the next read.
+    if (derived === null || derived === undefined) return
+    pendingDerivedDefaults = false
+    const candidate = {
+      context: derived.context,
+      roles: derived.roles,
+      rev: Number.isInteger(derived.rev) ? derived.rev : state.rev
+    }
+    if (validateDocument({ ...candidate, windowTokens: null, catalogue: null }).length > 0) return
+    state = candidate
+  }
   const windowTokens = () => resolveWindowTokens(options.windowTokens)
   const catalogue = () => resolveCatalogue(options.catalogue)
   const document = () => ({
@@ -356,8 +417,12 @@ export const createSettingsStore = (initial, options = {}) => {
     catalogue: catalogue()
   })
   return {
-    get: document,
+    get: () => {
+      ensureDefaults()
+      return document()
+    },
     write: (patch, expectedRev) => {
+      ensureDefaults()
       if (state.rev !== expectedRev) return { ok: false, conflict: true, current: document() }
       if (!isRecord(patch)) {
         return { ok: false, invalid: true, field: "body", message: "body must be an object" }

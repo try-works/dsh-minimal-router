@@ -38,7 +38,13 @@ import {
 import { buildId as committedBuildId } from "./build-id.js"
 // Run 24 (DEC-24-07): bundled tool-result pruner (pure module, wired below).
 import { createToolResultPruner, resolveBudget } from "./tool-result-pruner.js"
-import { budgetFromContext, createSettingsStore, loadSettingsOr, windowTokensFromSnapshot } from "./settings-store.js"
+import {
+  budgetFromContext,
+  createSettingsStore,
+  defaultSettingsFor,
+  loadSettingsWithSource,
+  windowTokensFromSnapshot
+} from "./settings-store.js"
 import { createSettingsHandlers } from "./settings-route.js"
 
 export { AUTH_HEADER, createEvidenceAdapter, createRouterRoutes, EVIDENCE_ROUTES, ROUTE_AUTH_LIMITATION } from "./evidence.js"
@@ -117,9 +123,27 @@ export function apply(ctx, config = {}) {
     const union = [...new Set(ids.filter((id) => typeof id === "string" && id.length > 0))]
     return union.length > 0 ? union : null
   }
-  const settingsStore = createSettingsStore(loadSettingsOr(settingsPagesFile), {
+  const settingsLoad = loadSettingsWithSource(settingsPagesFile)
+  const settingsStore = createSettingsStore(settingsLoad.document, {
     windowTokens: () => windowTokensFromSnapshot(readTelemetrySnapshot()),
     catalogue: settingsCatalogueNow,
+    // Run 25 verifier root cause: a fresh profile has no stored document, so its
+    // role chain is derived from the live catalogue at first read instead of
+    // hard-coded ids that may not be advertised. A stored document is never
+    // re-derived.
+    useDerivedDefaults: settingsLoad.source === "default",
+    deriveDefaults: () => {
+      const liveCatalogue = settingsCatalogueNow()
+      if (liveCatalogue === null) return null
+      const main = runtime.get().mainModel
+      return defaultSettingsFor(liveCatalogue, {
+        mainModel: main !== null && typeof main === "object" && typeof main.model === "string" ? main.model : null,
+        localIds: [
+          ...(Array.isArray(engineCatalogue) ? engineCatalogue : []),
+          ...(Array.isArray(configuredLocalCatalogue) ? configuredLocalCatalogue : [])
+        ]
+      })
+    },
     // Run 25 T5: a failed persist must reach the page as an error, never a
     // "Saved" that only lived in memory.
     persist:

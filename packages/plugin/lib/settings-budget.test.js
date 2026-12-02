@@ -660,53 +660,65 @@ test("settings boot: a settings write failure is a field error on roles.l3.enabl
   assert.equal(saved.payload.issue.field, "roles.l3.enabled")
   assert.match(saved.payload.issue.message, /maxDepth/)
 })
-// Run 25 verifier fix: the live profile's configured local model (flash-next)
-// is neither engine-advertised nor remote-discovered nor the policy main model,
-// so the union must include the DSH catalog for the local selection provider.
-// Fixture mirrors the live shape: engine ids + configured local id + remote ids.
+// Run 25 verifier root cause (final): on a real host the union is 9 ids - 7
+// engine ids plus deepseek-flash and deepseek-v4-pro - and NOTHING advertises
+// flash-next. The defaults must therefore derive from that catalogue; a mocked
+// source that invents flash-next hides the bug. This fixture mirrors the live
+// shape exactly and asserts every default id is a catalogue member.
 
-test("settings catalogue: a served default document saves when the configured local id is only in the local catalog", async () => {
-  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-configured-local-"))
+test("settings catalogue: the served default document is born saveable on the live shape (no flash-next anywhere)", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-live-shape-"))
   const engineIds = ["inkling-2-mini", "dory-1", "qwen-3", "tensorfold-a", "tensorfold-b", "lamq-1", "omlx-a"]
-  const configuredLocalIds = ["flash-next", "inkling-exl3"]
-  const remoteIds = ["deepseek-flash", "deepseek-v4-pro"]
+  const deepseekIds = ["deepseek-flash", "deepseek-v4-pro"]
   const booted = bootPlugin(dataDir, {
     fetchImpl: engineFetch(engineIds.map((id) => ({ id, contextWindow: 262144 }))),
     llm: {
       listProviders: async () => [{ id: "deepseek-official", name: "DeepSeek" }],
-      listModels: async (provider) =>
-        provider === "deepseek-official"
-          ? remoteIds.map((id) => ({ id, name: id }))
-          : configuredLocalIds.map((id) => ({ id, name: id }))
+      // On the live host the configured-local source returned the same two ids.
+      listModels: async () => deepseekIds.map((id) => ({ id, name: id }))
     }
   })
   const route = settingsRouteOf(booted)
   const loaded = await until(
     () => callRoute(route),
     (result) =>
-      Array.isArray(result.payload.catalogue) &&
-      result.payload.catalogue.includes("flash-next") &&
-      result.payload.catalogue.includes("deepseek-v4-pro")
+      Array.isArray(result.payload.catalogue) && result.payload.catalogue.length === engineIds.length + deepseekIds.length
   )
-  assert.deepEqual(loaded.payload.catalogue, [
-    ...engineIds,
-    ...configuredLocalIds.filter((id) => !engineIds.includes(id)),
-    ...remoteIds
-  ], "engine ids, then configured local ids, then discovered remote ids")
+  const catalogue = loaded.payload.catalogue
+  assert.deepEqual(catalogue, [...engineIds, ...deepseekIds], "the live union: 7 engine ids then the two deepseek ids")
+  assert.ok(!catalogue.includes("flash-next"), "the live shape has no flash-next")
 
-  // The decisive regression: the served default document must PUT as 200.
   const doc = loaded.payload
+  const chainIds = [
+    doc.roles.l1.model, ...doc.roles.l1.fallbacks,
+    doc.roles.l2.model, ...doc.roles.l2.fallbacks,
+    doc.roles.l3.model, ...doc.roles.l3.fallbacks,
+    doc.roles.advisor.model
+  ]
+  for (const id of chainIds) {
+    assert.ok(catalogue.includes(id), "every default model/fallback must come from the served catalogue: " + id)
+  }
+  // The derived chain: no policy main model, so the first catalogue id leads and
+  // the children run the first local (engine) id.
+  assert.equal(doc.roles.l1.model, engineIds[0])
+  assert.deepEqual(doc.roles.l1.fallbacks, [engineIds[1], engineIds[2]])
+  assert.equal(doc.roles.l2.model, engineIds[0])
+  assert.deepEqual(doc.roles.l2.fallbacks, [engineIds[1]])
+  assert.equal(doc.roles.l3.model, engineIds[0])
+  assert.equal(doc.roles.advisor.model, engineIds[0])
+
+  // The decisive regression: PUT of the served default document unchanged -> 200.
   const unchanged = await callRoute(route, {
     method: "PUT",
     headers: { "if-match": String(doc.rev) },
     body: { expectedRev: doc.rev, context: doc.context, roles: doc.roles }
   })
-  assert.equal(unchanged.status, 200, "a fresh default document is saveable")
+  assert.equal(unchanged.status, 200, "the served default document is born saveable")
   assert.equal(unchanged.payload.rev, doc.rev, "an unchanged save does not bump the rev")
 
-  // The bad-fallback error now names the fallback entry, not the primary.
+  // An offending entry is still named exactly.
   const badFallback = JSON.parse(JSON.stringify(doc))
-  badFallback.roles.l1.fallbacks = ["deepseek-v4-pro", "ghost-model"]
+  badFallback.roles.l1.fallbacks = [doc.roles.l1.fallbacks[0], "ghost-model"]
   const refused = await callRoute(route, {
     method: "PUT",
     headers: { "if-match": String(doc.rev) },

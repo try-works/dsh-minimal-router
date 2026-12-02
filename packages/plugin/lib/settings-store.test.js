@@ -6,7 +6,9 @@ import { test } from "node:test"
 import {
   createSettingsStore,
   defaultSettings,
+  defaultSettingsFor,
   loadSettingsOr,
+  loadSettingsWithSource,
   validateContext,
   validateDocument,
   validateRoles,
@@ -445,4 +447,91 @@ test("settings store: a bad model in the middle of a chain names its own index",
   const result = store.write({ context: doc.context, roles: doc.roles }, 1)
   assert.equal(result.ok, false)
   assert.equal(result.field, "roles.l2.fallbacks.1")
+})
+// Run 25 verifier root cause: the shipped defaults hard-coded flash-next, which
+// a real host does not advertise, so the served default document was born
+// unsaveable. A fresh store derives its role chain from the live catalogue.
+
+test("settings defaults: the default chain derives from the live catalogue", () => {
+  const catalogue = ["inkling-2-mini", "qwen-3", "deepseek-flash", "deepseek-v4-pro"]
+  const derived = defaultSettingsFor(catalogue, {
+    mainModel: "deepseek-flash",
+    localIds: ["inkling-2-mini", "qwen-3"]
+  })
+  assert.equal(derived.roles.l1.model, "deepseek-flash", "the policy main model wins when it is in the catalogue")
+  assert.deepEqual(derived.roles.l1.fallbacks, ["inkling-2-mini", "qwen-3"])
+  assert.equal(derived.roles.l2.model, "inkling-2-mini", "a child runs the first local id")
+  assert.deepEqual(derived.roles.l2.fallbacks, ["qwen-3"])
+  assert.equal(derived.roles.l3.model, "inkling-2-mini")
+  assert.deepEqual(derived.roles.l3.fallbacks, [])
+  assert.equal(derived.roles.advisor.model, "deepseek-flash")
+  assert.deepEqual(
+    [derived.roles.l1.floorTps, derived.roles.l2.floorTps, derived.roles.l3.floorTps, derived.roles.advisor.floorTps],
+    [35, 45, 40, 30],
+    "the designed floors are kept"
+  )
+  assert.equal(derived.roles.advisor.enabled, false)
+  assert.equal(derived.roles.advisor.parent, "l1")
+  assert.deepEqual(derived.context, defaultSettings().context, "only the roles derive")
+  const ids = [
+    derived.roles.l1.model, ...derived.roles.l1.fallbacks,
+    derived.roles.l2.model, ...derived.roles.l2.fallbacks,
+    derived.roles.l3.model, ...derived.roles.l3.fallbacks,
+    derived.roles.advisor.model
+  ]
+  for (const id of ids) assert.ok(catalogue.includes(id), id + " must be a member of the catalogue")
+  assert.equal(new Set([derived.roles.l1.model, ...derived.roles.l1.fallbacks]).size, 3, "l1 chain stays unique")
+  assert.equal(new Set([derived.roles.l2.model, ...derived.roles.l2.fallbacks]).size, 2, "l2 chain stays unique")
+  assert.deepEqual(validateDocument(derived), [])
+})
+
+test("settings defaults: no main model and no local id fall back to the first catalogue id", () => {
+  const catalogue = ["inkling-2-mini", "deepseek-flash", "deepseek-v4-pro"]
+  const derived = defaultSettingsFor(catalogue)
+  assert.equal(derived.roles.l1.model, "inkling-2-mini")
+  assert.deepEqual(derived.roles.l1.fallbacks, ["deepseek-flash", "deepseek-v4-pro"])
+  assert.equal(derived.roles.l2.model, "inkling-2-mini")
+  assert.deepEqual(derived.roles.l2.fallbacks, ["deepseek-flash"])
+  assert.equal(derived.roles.advisor.model, "inkling-2-mini")
+})
+
+test("settings defaults: a main model outside the catalogue falls back to the first id", () => {
+  const derived = defaultSettingsFor(["engine-a", "engine-b"], { mainModel: "not-advertised" })
+  assert.equal(derived.roles.l1.model, "engine-a")
+})
+
+test("settings defaults: no catalogue keeps the fixed defaults", () => {
+  assert.deepEqual(defaultSettingsFor(null), defaultSettings())
+  assert.deepEqual(defaultSettingsFor([]), defaultSettings())
+  assert.deepEqual(defaultSettingsFor(undefined), defaultSettings())
+})
+
+test("settings loader: reports whether the bytes were a document or the fallback", () => {
+  const stored = { ...defaultSettings(), rev: 3 }
+  assert.equal(loadSettingsWithSource("/d.json", () => JSON.stringify(stored)).source, "file")
+  assert.equal(loadSettingsWithSource("/d.json", () => "{").source, "default")
+  assert.equal(loadSettingsOr("/d.json", () => JSON.stringify(stored)).rev, 3, "loadSettingsOr keeps its contract")
+})
+
+test("settings store: a fresh store adopts catalogue-derived defaults on first read", () => {
+  let catalogueReady = false
+  const derived = defaultSettingsFor(["engine-a", "engine-b", "deepseek-flash"], {})
+  const store = createSettingsStore(defaultSettings(), {
+    useDerivedDefaults: true,
+    deriveDefaults: () => (catalogueReady ? derived : null)
+  })
+  assert.equal(store.get().roles.l2.model, "flash-next", "the fixed document is served while the catalogue is unknown")
+  catalogueReady = true
+  assert.equal(store.get().roles.l2.model, "engine-a", "the first read after the catalogue loads derives")
+  assert.deepEqual(store.get().roles.l2.fallbacks, ["engine-b"])
+  assert.equal(store.write({}, 1).ok, true, "the adopted document is valid and does not bump the rev")
+  assert.equal(store.get().rev, 1)
+})
+
+test("settings store: a stored document is never replaced by derived defaults", () => {
+  const store = createSettingsStore(defaultSettings(), {
+    useDerivedDefaults: false,
+    deriveDefaults: () => defaultSettingsFor(["engine-a"])
+  })
+  assert.equal(store.get().roles.l1.model, "deepseek-flash")
 })
