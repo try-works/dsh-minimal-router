@@ -238,8 +238,8 @@ test("scene: Save is disabled while a save is in flight", async () => {
     s.click(HtmlLocator.role("button", { name: /Save changes/ }))
     s.keepPending(SaveSettings)
     s.expect(HtmlLocator.role("button", { name: /Save changes/ })).toBeDisabled()
-    const draft = s.model.draft
-    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: { context: draft.context, roles: draft.roles, rev: 2 } }))
+    const saved: SettingsDoc = { ...doc, context: { ...doc.context, prune: { ...doc.context.prune, enabled: false } }, rev: 2 }
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: saved }))
     s.expect(Locator.text("saved · rev 2")).toExist()
   })))
 })

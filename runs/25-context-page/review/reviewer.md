@@ -329,6 +329,28 @@ are hermetic but use a fabricated catalogue that hides the live mismatch.
   save; the Engine capture lists that as the only resident model while the page's
   only options are `deepseek-flash, deepseek-v4-pro, flash-next`.
 
+## Addendum: the working tree is not frozen
+
+While this review ran (09:21-09:25 Asia/Shanghai) the working tree acquired
+**uncommitted** changes beyond `0b2394f`:
+
+- `packages/plugin/lib/index.js` now builds the served catalogue as a union
+  (`engineCatalogue` + discovered remote ids via `settingsCatalogueNow`) — the
+  BLK-1 fix in progress; `settings-budget.test.js` adds the union/stale tests
+  (they pass in isolation).
+- `packages/ui/src/SettingsPages.ts` adds catalogue-driven model/fallback options
+  and the "catalogue unreachable — showing current values" note; the new unit and
+  Scene tests pass in isolation; the client bundle and build id were regenerated.
+- Save is disabled while a write is in flight and a second `RequestedSave` is
+  dropped (SF-4/SF-3 in progress).
+
+This report judges **`0b2394f`** as instructed; the gates above were run against
+it. BLK-2 (governance) and BLK-3 (L1/Advisor/L3 spawn) are untouched by these
+edits (`routing.js`/`route-application.js` unchanged), and the in-flight work is
+uncommitted and not full-suite tested here. Before Review: commit it, re-run both
+typechecks and the full suite, and request a review of the committed commit. The
+BLK-1 finding below is exactly what the in-flight work is closing.
+
 ---
 
 VERDICT: CHANGES REQUESTED

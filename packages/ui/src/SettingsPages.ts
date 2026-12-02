@@ -506,7 +506,7 @@ export const SettingsPage = Html.component({
       h.span.style({ fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: FAINT }).children(hint),
       h.button.attr("type", "button").style({ marginLeft: "auto", border: "none", background: "transparent", fontFamily: SANS, fontSize: "var(--type-caption-size)", color: MUTED, cursor: "pointer" })
         .on("click", SettingsMessage.ResetDraft()).children("Reset"),
-      h.button.attr("type", "button").attr("aria-disabled", canSave ? "false" : "true").disabled(model.status === "saving")
+      h.button.attr("type", "button").attr("aria-label", "Save changes").attr("aria-disabled", canSave ? "false" : "true").disabled(model.status === "saving")
         .style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: canSave ? INK : "var(--stroke)", color: canSave ? "var(--bg)" : MUTED, fontFamily: SANS, fontSize: "var(--type-caption-size)", cursor: canSave ? "pointer" : "default" })
         .on("click", SettingsMessage.RequestedSave())
         .children(model.status === "saving" ? "Saving…" : "Save changes")
