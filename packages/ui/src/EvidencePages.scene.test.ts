@@ -295,7 +295,7 @@ test("scene: every evidence page mounts inside one shared page frame with the fo
         const root = yield* TestHost.mount(component, props)
         yield* TestHost.settle
         assert.equal(root.all(Locator.attr("data-page-frame", "")).length, 1)
-        assert.equal(root.all(Locator.text("read-only · five tabs")).length, 1)
+        assert.equal(root.all(Locator.text("read-only · seven tabs")).length, 1)
       }).pipe(Effect.provide(TestHost.layer()))
     ) as unknown as Effect.Effect<void, never, never>
   await Effect.runPromise(inFrame(ModelsPage, { payload: fixtureModelsPayload() }))

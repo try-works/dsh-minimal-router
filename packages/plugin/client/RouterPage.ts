@@ -38,6 +38,7 @@ import {
   ModelsPage,
   RoutingPage
 } from "../../ui/src/EvidencePages.ts"
+import { SettingsPage, type SettingsDoc } from "../../ui/src/SettingsPages.ts"
 import type {
   ActivityPayload,
   EnginePayload,
@@ -46,13 +47,20 @@ import type {
 } from "../../domain/src/evidence.ts"
 
 /**
- * Approved Router shell (R7e repair 3): five tabs, read-only health status and
+ * Approved Router shell (R7e repair 3): seven tabs, read-only health status and
  * one mounted Effect UI page. React owns the tab row, the same-origin fetch,
  * the stale/offline/partial recovery states and the mount container; the pages
  * own their approved layout.
  */
 
-type ShellTab = "overview" | EvidenceTab
+type SettingsTab = "context" | "roles"
+type ShellTab = "overview" | EvidenceTab | SettingsTab
+
+/** The Context/Roles tab state: the served settings document, or a read error. */
+type SettingsDocState =
+  | { readonly status: "loading" }
+  | { readonly status: "ready"; readonly doc: SettingsDoc }
+  | { readonly status: "error"; readonly message: string }
 
 type View =
   | { readonly status: "loading" }
@@ -87,7 +95,9 @@ const TABS: ReadonlyArray<{ readonly id: ShellTab; readonly label: string }> = [
   { id: "models", label: "Models" },
   { id: "routing", label: "Routing" },
   { id: "activity", label: "Activity" },
-  { id: "engine", label: "Engine" }
+  { id: "engine", label: "Engine" },
+  { id: "context", label: "Context" },
+  { id: "roles", label: "Roles" }
 ]
 
 const EMPTY_COPY: Record<EvidenceTab, string> = {
@@ -122,10 +132,11 @@ const clock = (iso: string | null | undefined): string => {
 // the flex request cell collapsed until its text stacked one glyph per line.
 // Its canonical design is full-width, so it goes railless (closes F-27-01).
 const variantFor = (tab: ShellTab): "railless" | "split" =>
-  tab === "overview" || tab === "engine" || tab === "activity" ? "railless" : "split"
+  tab === "overview" || tab === "engine" || tab === "activity" || tab === "context" || tab === "roles" ? "railless" : "split"
 
 const frameFor = (tab: ShellTab, payload: EvidencePagePayload | null): { variant: "railless" | "split"; footer: { left: string; right: string } } => {
-  const right = "read-only · five tabs"
+  const right = "read-only · seven tabs"
+  if (tab === "context" || tab === "roles") return { variant: "railless", footer: { left: "router settings", right: "seven tabs" } }
   if (tab === "overview") return { variant: "railless", footer: { left: "router policy", right } }
   if (payload !== null && payload.kind === "engine") {
     return { variant: "railless", footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · local backend ${payload.adapter.label} ${payload.adapter.version}`, right } }
@@ -229,7 +240,7 @@ const ShellCss = `
 }
 `
 
-const healthFor = (view: View, tab: ShellTab): { label: string; health: "ok" | "degraded" | "reading" } => {
+const healthFor = (view: View | SettingsDocState, tab: ShellTab): { label: string; health: "ok" | "degraded" | "reading" } => {
   if (tab === "overview") return { label: "healthy", health: "ok" }
   if (view.status === "loading") return { label: "reading", health: "reading" }
   if (view.status === "offline") return { label: "offline", health: "degraded" }
@@ -242,6 +253,8 @@ export const RouterPage = () => {
   // One view per evidence tab: a tab switch must not overwrite the data of the
   // tab being hidden (the overview page watches its own inputs, not this).
   const [views, setViews] = useState<Partial<Record<EvidenceTab, View>>>({})
+  // The Context/Roles tabs: the served settings document, or a read error.
+  const [settingsDocs, setSettingsDocs] = useState<Partial<Record<SettingsTab, SettingsDocState>>>({})
   const [revision, setRevision] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [overview, setOverview] = useState<Record<string, unknown> | null>(null)
@@ -272,7 +285,11 @@ export const RouterPage = () => {
   // The overview remount knob, bumped when a fresh payload arrives with no
   // editor open (Run 20, R-20-01).
   const overviewMountKey = useRef(0)
-  const viewFor = (id: EvidenceTab): View => views[id] ?? LOADING_VIEW
+  const viewFor = (id: ShellTab): View | SettingsDocState => {
+    if (id === "context" || id === "roles") return settingsDocs[id] ?? { status: "loading" }
+    if (id === "overview") return LOADING_VIEW
+    return views[id] ?? LOADING_VIEW
+  }
 
   // Run 30 (R-30-02): compare the stamped client build id against the host's
   // reported build id exactly once on mount. A mismatch renders a persistent
@@ -328,6 +345,7 @@ export const RouterPage = () => {
 
   useEffect(() => {
     if (tab === "overview") return
+    if (tab === "context" || tab === "roles") return
     if (fetchedRevision.current[tab] === revision) return
     const controller = new AbortController()
     const evidenceTab: EvidenceTab = tab
@@ -364,6 +382,38 @@ export const RouterPage = () => {
         write({ status: "offline", payload: lastGood.current[evidenceTab] ?? null })
       })
     return () => controller.abort()
+  }, [tab, revision])
+
+  // Context/Roles tabs load the served settings document on first activation
+  // and after Refresh, then mount the page from it.
+  useEffect(() => {
+    if (tab !== "context" && tab !== "roles") return
+    if (fetchedRevision.current[tab] === revision) return
+    let cancelled = false
+    const target = tab
+    setSettingsDocs((current) => ({ ...current, [target]: { status: "loading" } }))
+    fetch("/api/router/settings/pages", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { accept: "application/json" }
+    })
+      .then((response) => {
+        if (!response.ok) return Promise.reject(new Error(String(response.status)))
+        return response.json()
+      })
+      .then((data: SettingsDoc) => {
+        if (cancelled) return
+        fetchedRevision.current[target] = revision
+        setSettingsDocs((current) => ({ ...current, [target]: { status: "ready", doc: data } }))
+      })
+      .catch(() => {
+        if (cancelled) return
+        fetchedRevision.current[target] = revision
+        setSettingsDocs((current) => ({ ...current, [target]: { status: "error", message: "Could not load the settings document from the host" } }))
+      })
+    return () => {
+      cancelled = true
+    }
   }, [tab, revision])
 
   useEffect(() => {
@@ -469,6 +519,20 @@ export const RouterPage = () => {
     // Fill an active wrapper. The notices and the page composition are the
     // approved ones from before; the wrapper is the only per-tab addition.
     const fill = (content: TabContent, id: ShellTab) => {
+      if (id === "context" || id === "roles") {
+        const frame = frameFor(id, null)
+        const state = settingsDocs[id] ?? { status: "loading" as const }
+        if (state.status === "ready") {
+          const doc = state.doc as SettingsDoc & { windowTokens?: unknown }
+          const windowTokens = typeof doc.windowTokens === "number" ? doc.windowTokens : null
+          mount(content, SettingsPage, { doc: state.doc, page: id, windowTokens })
+        } else if (state.status === "error") {
+          mount(content, EvidenceStatus, { tab: id, state: "error", message: state.message, retryable: true, ...frame })
+        } else {
+          mount(content, EvidenceStatus, { tab: id, state: "loading", message: "", ...frame })
+        }
+        return
+      }
       if (id === "overview") {
         const frame = frameFor("overview", null)
         if (overviewError !== null) {
@@ -534,7 +598,7 @@ export const RouterPage = () => {
     }
     const inputs: TabInputs = {
       revision,
-      view: tab === "overview" ? LOADING_VIEW : views[tab] ?? LOADING_VIEW,
+      view: tab === "overview" ? LOADING_VIEW : tab === "context" || tab === "roles" ? settingsDocs[tab] ?? { status: "loading" } : views[tab] ?? LOADING_VIEW,
       overview,
       models,
       policyError,
@@ -580,7 +644,7 @@ export const RouterPage = () => {
         )
       }
     }
-  }, [tab, views, revision, overview, models, policyError, overviewError, editorOpen, buildMismatch])
+  }, [tab, views, settingsDocs, revision, overview, models, policyError, overviewError, editorOpen, buildMismatch])
 
   // The tab content outlives tab switches; it is disposed only when this page
   // unmounts (or the app tears the shell down).
@@ -616,7 +680,7 @@ export const RouterPage = () => {
     return () => globalWindow?.removeEventListener("router:open-overview", onOpen)
   }, [])
 
-  // S1 keyboard: Cmd/Ctrl+R focuses the Router overview; 1-5 switch tabs.
+  // S1 keyboard: Cmd/Ctrl+R focuses the Router overview; 1-7 switch tabs.
   useEffect(() => {
     const onKeyDown = (event: {
       key: string
@@ -631,7 +695,7 @@ export const RouterPage = () => {
         setTab("overview")
         return
       }
-      if (/^[1-5]$/.test(event.key)) {
+      if (/^[1-7]$/.test(event.key)) {
         const entry = TABS[Number(event.key) - 1]
         if (entry !== undefined) setTab(entry.id)
       }

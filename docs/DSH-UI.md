@@ -20,11 +20,11 @@ system: Router and Engine entries/pages plus Router Settings.
 | Surface | Slot | Key / id | Notes |
 |---|---|---|---|
 | Sidebar entry — Router | `sidebar.panellist` | id `router`, order 20 | Only the Router entry; **no Engine sidebar item** |
-| Main page — Router | `main` | key `router` | Tabs: Overview, Models, Routing, Activity, **Engine** |
-| Settings section — Router | `settings.section` | id `router`, order 70 | Router operational defaults only (ledger/retention/poll); no backend connection config |
+| Main page — Router | `main` | key `router` | Tabs: Overview, Models, Routing, Activity, **Engine, Context, Roles** |
+| Settings section — Router | `settings.section` | id `router`, order 70 | Router Connection only (ledger/retention/poll/advisory); no Context/Roles pages — those live in the main page tabs |
 
-**Surface ownership:** Engine is the fifth **tab in the Router main-page nav bar**,
-not a sidebar entry and not a separate main page. It owns backend adapter config:
+**Surface ownership:** Engine is the fifth **tab in the Router main-page nav bar**, Context and Roles the sixth and seventh;
+none of them is a sidebar entry or a separate main page. It owns backend adapter config:
 kind, endpoint, auth, model discovery, health, defaults. Router tabs keep policy
 and evidence. oMLX is the current adapter; mtplx/mlx-serve later.
 
@@ -59,10 +59,10 @@ continuous (06b) are alternatives, not two states of one page.
 ## Page IA
 
 - No page title or eyebrow: the page opens on the tab row. Tabs are Overview,
-  Models, Routing, Activity, **Engine**, with health/refresh/gear at the right.
+  Models, Routing, Activity, **Engine, Context, Roles**, with health/refresh/gear at the right.
   Models shows local and remote models; Engine shows only local engine models and
   engine information.
-- Tabs replace the standalone workspace sidebar. Shortcuts 1–4 inside the page;
+- Tabs replace the standalone workspace sidebar. Shortcuts 1–7 inside the page;
   ⌘R opens Router from anywhere; /router is the deep link.
 - Overview: the five-statement Story UX sentence, then Routing (floor slider),
   Headroom, and Recent decisions. Same content as the standalone Overview,
@@ -70,10 +70,8 @@ continuous (06b) are alternatives, not two states of one page.
 - Engine (fifth tab in the Router nav bar, not a sidebar entry): local engine only —
   backend kind, endpoint, auth, model discovery, health, default model and connection
   test. Models is a separate tab showing local and remote models.
-- Router Settings (DSH Settings → Router): ledger directory, retention, poll
-  interval, Reset / Save. Backend endpoint/auth/model config is not here.
-- No "Settings" item in the Router page tabs; settings live in DSH Settings, reached
-  by the gear.
+- Router Settings (DSH Settings → Router): the Connection section only — ledger directory, retention, poll interval, advisory, Reset / Save. Backend endpoint/auth/model config is not here, and neither are Context or Roles — those are main-page tabs.
+- No "Settings" item in the Router page tabs; the only DSH Settings content left there is Connection, reached by the gear. Context and Roles are main-page tabs, not settings pages.
 
 ## Visual language
 
@@ -124,7 +122,7 @@ does today and what a review must re-check.
   a page: that is how three languages appeared in the first place.
 - **Targets are 24×24 minimum.** Chips, filter chips, the export link, pager
   buttons, the editor's Close button and the range input all carry
-  `min-height: 24px` (or 24×24). Verified on all five tabs with data at 1440
+  `min-height: 24px` (or 24×24). Verified on all seven tabs with data at 1440
   and at 390, with no horizontal overflow.
 - **Semantics come from the element, not from ARIA sprinkled on a div.** Tabs are
   `role=tab` + `aria-selected` with a `role=tabpanel`; the bars are real

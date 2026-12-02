@@ -711,7 +711,7 @@ export const Overview = OverviewDef.make({
     return PageFrame(h, {
       props: {
         variant: "railless",
-        footer: { left: "router policy", right: "read-only · five tabs" }
+        footer: { left: "router policy", right: "read-only · seven tabs" }
       },
       slots: { content:
         h.div.class("router-overview").style({ position: "relative", fontFamily: "var(--font-prose)", color: "var(--ink)" }).children(

@@ -351,7 +351,9 @@ const GATE_ORDER = ["scope", "residency", "headroom", "floor", "fallback"] as co
 /* Shared states                                                       */
 /* ------------------------------------------------------------------ */
 
-export const EvidenceTabSchema = Schema.Literals(["models", "routing", "activity", "engine", "overview"])
+// Run 25 (DEC-25-16): the shared status card also serves the Context and Roles
+// main-page tabs, so the union carries the settings tab names too.
+export const EvidenceTabSchema = Schema.Literals(["models", "routing", "activity", "engine", "overview", "context", "roles"])
 export type EvidenceTab = typeof EvidenceTabSchema.Type
 
 const TAB_LABEL: Record<EvidenceTab, string> = {
@@ -359,8 +361,13 @@ const TAB_LABEL: Record<EvidenceTab, string> = {
   routing: "Routing",
   activity: "Activity",
   engine: "Engine",
-  overview: "Overview"
+  overview: "Overview",
+  context: "Context",
+  roles: "Roles"
 }
+
+/** Settings tabs read a document, not evidence; the copy says so. */
+const isSettingsTab = (tab: EvidenceTab): boolean => tab === "context" || tab === "roles"
 
 export const EvidenceStatusStateSchema = Schema.Literals(["loading", "empty", "error"])
 
@@ -392,8 +399,13 @@ export const EvidenceStatus = Html.component({
   update: ($) => $.model,
   view: (h) => {
     const { tab, state, message, field, retryable, hint, variant, footer } = h.props
-    const title =
-      state === "loading"
+    const title = isSettingsTab(tab)
+      ? state === "loading"
+        ? `Reading ${TAB_LABEL[tab].toLowerCase()} settings`
+        : state === "empty"
+          ? `No ${TAB_LABEL[tab].toLowerCase()} settings yet`
+          : `${TAB_LABEL[tab]} settings are unavailable`
+      : state === "loading"
         ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence`
         : state === "empty"
           ? `No ${TAB_LABEL[tab].toLowerCase()} evidence yet`
@@ -409,7 +421,7 @@ export const EvidenceStatus = Html.component({
     return PageFrame(h, {
       props: {
         variant: variant ?? "railless",
-        footer: footer ?? { left: "snapshot — · policy —", right: "read-only · five tabs" }
+        footer: footer ?? { left: "snapshot — · policy —", right: "read-only · seven tabs" }
       },
       slots: { content: [
       Styles(h),
@@ -611,7 +623,7 @@ export const ModelsPage = Html.component({
     return PageFrame(h, {
       props: {
         variant: "split",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right: "read-only · five tabs" }
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right: "read-only · seven tabs" }
       },
       slots: { content: [
       Styles(h),
@@ -798,7 +810,7 @@ export const RoutingPage = Html.component({
     return PageFrame(h, {
       props: {
         variant: "split",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${policy.rev}`, right: "read-only · five tabs" }
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${policy.rev}`, right: "read-only · seven tabs" }
       },
       slots: { content: [
       Styles(h),
@@ -1094,7 +1106,7 @@ export const ActivityPage = Html.component({
     return PageFrame(h, {
       props: {
         variant: "railless",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right: "read-only · five tabs" }
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right: "read-only · seven tabs" }
       },
       slots: { content: [
       Styles(h),
@@ -1380,7 +1392,7 @@ export const EnginePage = Html.component({
     return PageFrame(h, {
       props: {
         variant: "railless",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · local backend ${payload.adapter.label} ${payload.adapter.version}`, right: "read-only · five tabs" }
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · local backend ${payload.adapter.label} ${payload.adapter.version}`, right: "read-only · seven tabs" }
       },
       slots: { content: [
       Styles(h),

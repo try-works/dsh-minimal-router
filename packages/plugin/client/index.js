@@ -65119,7 +65119,7 @@ var Overview = OverviewDef.make({
     return PageFrame(h3, {
       props: {
         variant: "railless",
-        footer: { left: "router policy", right: "read-only \xB7 five tabs" }
+        footer: { left: "router policy", right: "read-only \xB7 seven tabs" }
       },
       slots: {
         content: h3.div.class("router-overview").style({ position: "relative", fontFamily: "var(--font-prose)", color: "var(--ink)" }).children(
@@ -66302,14 +66302,17 @@ var GATE_COPY = {
   fallback: { name: "Fallback", meaning: "remote, pin, or queue", source: "router" }
 };
 var GATE_ORDER = ["scope", "residency", "headroom", "floor", "fallback"];
-var EvidenceTabSchema = Schema_exports.Literals(["models", "routing", "activity", "engine", "overview"]);
+var EvidenceTabSchema = Schema_exports.Literals(["models", "routing", "activity", "engine", "overview", "context", "roles"]);
 var TAB_LABEL = {
   models: "Models",
   routing: "Routing",
   activity: "Activity",
   engine: "Engine",
-  overview: "Overview"
+  overview: "Overview",
+  context: "Context",
+  roles: "Roles"
 };
+var isSettingsTab = (tab) => tab === "context" || tab === "roles";
 var EvidenceStatusStateSchema = Schema_exports.Literals(["loading", "empty", "error"]);
 var RELOAD_HINT = "Reloading only re-reads this client bundle \u2014 if the mismatch persists, restart DSH.";
 var EvidenceStatusSchema = Schema_exports.Struct({
@@ -66332,12 +66335,12 @@ var EvidenceStatus = Html_exports.component({
   update: ($) => $.model,
   view: (h3) => {
     const { tab, state, message, field, retryable, hint, variant, footer } = h3.props;
-    const title = state === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence` : state === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} evidence yet` : `${TAB_LABEL[tab]} evidence is unavailable`;
+    const title = isSettingsTab(tab) ? state === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} settings` : state === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} settings yet` : `${TAB_LABEL[tab]} settings are unavailable` : state === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence` : state === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} evidence yet` : `${TAB_LABEL[tab]} evidence is unavailable`;
     const detail = message.length > 0 ? message : state === "loading" ? "The page keeps its filters and controls while the host answers." : state === "empty" ? "Nothing is invented; the empty state says what to do next." : "The last read failed. The recovery action is on this card.";
     return PageFrame(h3, {
       props: {
         variant: variant ?? "railless",
-        footer: footer ?? { left: "snapshot \u2014 \xB7 policy \u2014", right: "read-only \xB7 five tabs" }
+        footer: footer ?? { left: "snapshot \u2014 \xB7 policy \u2014", right: "read-only \xB7 seven tabs" }
       },
       slots: {
         content: [
@@ -66494,7 +66497,7 @@ var ModelsPage = Html_exports.component({
     return PageFrame(h3, {
       props: {
         variant: "split",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 policy r${payload.evidence.policy.rev}`, right: "read-only \xB7 five tabs" }
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 policy r${payload.evidence.policy.rev}`, right: "read-only \xB7 seven tabs" }
       },
       slots: {
         content: [
@@ -66655,7 +66658,7 @@ var RoutingPage = Html_exports.component({
     return PageFrame(h3, {
       props: {
         variant: "split",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 policy r${policy.rev}`, right: "read-only \xB7 five tabs" }
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 policy r${policy.rev}`, right: "read-only \xB7 seven tabs" }
       },
       slots: {
         content: [
@@ -66904,7 +66907,7 @@ var ActivityPage = Html_exports.component({
     return PageFrame(h3, {
       props: {
         variant: "railless",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 policy r${payload.evidence.policy.rev}`, right: "read-only \xB7 five tabs" }
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 policy r${payload.evidence.policy.rev}`, right: "read-only \xB7 seven tabs" }
       },
       slots: {
         content: [
@@ -67137,7 +67140,7 @@ var EnginePage = Html_exports.component({
     return PageFrame(h3, {
       props: {
         variant: "railless",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 local backend ${payload.adapter.label} ${payload.adapter.version}`, right: "read-only \xB7 five tabs" }
+        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} \xB7 local backend ${payload.adapter.label} ${payload.adapter.version}`, right: "read-only \xB7 seven tabs" }
       },
       slots: {
         content: [
@@ -67211,690 +67214,6 @@ var EnginePage = Html_exports.component({
     });
   }
 });
-
-// packages/plugin/client/RouterPage.ts
-var uiTabsRegistered = typeof customElements !== "undefined" && customElements.get("ui-tabs") !== void 0;
-var uiPopoverRegistered = typeof customElements !== "undefined" && customElements.get("ui-popover") !== void 0;
-var LOADING_VIEW = { status: "loading" };
-var disposeContent = (content) => {
-  for (const mounted of content.mounted) void mounted.dispose();
-  content.mounted = [];
-  content.wrapper.replaceChildren();
-};
-var TABS = [
-  { id: "overview", label: "Overview" },
-  { id: "models", label: "Models" },
-  { id: "routing", label: "Routing" },
-  { id: "activity", label: "Activity" },
-  { id: "engine", label: "Engine" }
-];
-var EMPTY_COPY = {
-  models: "Start a model in the backend, then Refresh.",
-  routing: "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts.",
-  activity: "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts.",
-  engine: "Choose an adapter, then test the connection."
-};
-var OFFLINE_COPY = {
-  models: ["Local backend offline", "Policy only. Remote models still routable."],
-  routing: ["No current decision", "Offline: routing falls back to remote. No edits."],
-  activity: ["Ledger offline", "Cached rows stay visible, labelled offline."],
-  engine: ["Backend unreachable", "Saved endpoint retained; routing policy untouched."]
-};
-var clock2 = (iso) => {
-  if (iso === null || iso === void 0) return "\u2014";
-  const ms = Date.parse(iso);
-  return Number.isFinite(ms) ? new Date(ms).toISOString().slice(11, 16) : "\u2014";
-};
-var variantFor = (tab) => tab === "overview" || tab === "engine" || tab === "activity" ? "railless" : "split";
-var frameFor = (tab, payload) => {
-  const right = "read-only \xB7 five tabs";
-  if (tab === "overview") return { variant: "railless", footer: { left: "router policy", right } };
-  if (payload !== null && payload.kind === "engine") {
-    return { variant: "railless", footer: { left: `snapshot ${clock2(payload.evidence.telemetry.readAt)} \xB7 local backend ${payload.adapter.label} ${payload.adapter.version}`, right } };
-  }
-  if (payload !== null) {
-    return { variant: variantFor(tab), footer: { left: `snapshot ${clock2(payload.evidence.telemetry.readAt)} \xB7 policy r${payload.evidence.policy.rev}`, right } };
-  }
-  return { variant: variantFor(tab), footer: { left: "snapshot \u2014 \xB7 policy \u2014", right } };
-};
-var noticeFor = (tab, payload, surface) => {
-  if (surface === "partial") {
-    if (tab === "models") return { state: "partial", title: "Pool metrics missing", message: "Model list and policy loaded; per-model metrics are not captured." };
-    if (tab === "routing") return { state: "partial", title: "Adapter metrics unavailable", message: "Gates and decisions render; adapter metrics are missing." };
-    if (tab === "activity") return { state: "partial", title: "Some rows lack adapter metrics", message: "Gaps are marked; values are never invented." };
-    return { state: "partial", title: "Connection OK \xB7 models failed", message: "0 models discovered; the connection is saved." };
-  }
-  if (surface !== "stale") return null;
-  if (tab === "models") {
-    return { state: "stale", title: `Snapshot ${clock2(payload.evidence.telemetry.readAt)} \xB7 stale`, message: "Pool memory and KV may have moved. Refresh." };
-  }
-  if (tab === "routing") {
-    const at = payload.kind === "routing" ? payload.view.current?.at ?? null : null;
-    return { state: "stale", title: `Decision ${clock2(at)} \xB7 superseded`, message: "A newer call may be pending; showing the last decision." };
-  }
-  if (tab === "activity") {
-    return { state: "stale", title: `Cached ledger \xB7 ${clock2(payload.evidence.telemetry.readAt)}`, message: "New rows wait for refresh; filters, selection and pager still apply." };
-  }
-  return { state: "stale", title: `Health ${clock2(payload.kind === "engine" ? payload.health.checkedAt : null)} \xB7 stale`, message: "Last health result shown with its timestamp." };
-};
-var pageFor = (tab, payload) => {
-  if (tab === "models" && payload.kind === "models") {
-    return { component: ModelsPage, props: { payload } };
-  }
-  if (tab === "routing" && payload.kind === "routing") {
-    return { component: RoutingPage, props: { payload } };
-  }
-  if (tab === "activity" && payload.kind === "activity") {
-    return { component: ActivityPage, props: { payload } };
-  }
-  if (tab === "engine" && payload.kind === "engine") {
-    return { component: EnginePage, props: { payload } };
-  }
-  return null;
-};
-var ShellCss = `
-[data-router-shell] { min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--font-prose); }
-/* ui-tabs-list is a vendor element: its part styles are inline, so the layout
-   rule needs !important to win against them. */
-[data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { display: flex !important; align-items: end !important; gap: 24px !important; height: 44px; padding: 0 32px; box-sizing: border-box; border-bottom: 1px solid var(--line); }
-[data-router-shell] .router-shell-tab { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 12px; margin-bottom: -4px; cursor: pointer; white-space: nowrap; }
-[data-router-shell] .router-shell-tab[data-active="true"] { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
-[data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--dim); padding-bottom: 12px; white-space: nowrap; }
-[data-router-shell] .router-shell-status[data-health="degraded"] { color: var(--danger); }
-[data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 6px; margin-left: 4px; }
-[data-router-shell] .router-shell-action { font-family: var(--font-ui); font-size: var(--type-meta-size); line-height: var(--type-meta-line); color: var(--muted-label); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
-[data-router-shell] .router-shell-action:hover { color: var(--ink); border-color: var(--stroke); }
-/* One focus language for the whole page (Run 17, R-17-01). The shell controls
-   had a ring, but every UI SDK part rendered inside the shell and every editor
-   control either fell back to the browser/vendor ring or had none. One grouped
-   rule covers them all so keyboard focus always looks identical. */
-[data-router-shell] .router-shell-action:focus-visible,
-[data-router-shell] .router-shell-tab:focus-visible,
-[data-router-shell] ui-select-trigger > button:focus-visible,
-[data-router-shell] ui-tabs-tab > button:focus-visible,
-[data-router-shell] .router-chip:focus-visible,
-[data-router-shell] .router-button:focus-visible,
-[data-router-shell] .router-pager button:focus-visible,
-[data-router-shell] .router-pager a:focus-visible,
-[data-router-shell] .router-export:focus-visible,
-[data-router-shell] .router-input:focus-visible,
-[data-router-shell] .router-model-button:focus-visible,
-[data-router-shell] .router-editor-popover button:focus-visible,
-[data-router-shell] .router-editor-popover input[type="range"]:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-[data-router-shell] .router-shell-gear { font-size: var(--type-body-size); line-height: var(--type-body-line); padding: 2px 8px; min-width: 28px; }
-[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-popover); box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
-[data-router-shell] .router-shell-settings-title { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); font-weight: 500; color: var(--ink); }
-[data-router-shell] .router-shell-settings-text { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label-2); }
-[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--ink); background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; }
-[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: var(--radius-round); background: var(--ink); }
-[data-router-shell] [data-router-content] { min-height: 60vh; }
-@media (max-width: 760px) {
-  [data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { height: auto !important; min-height: 44px; padding: 0 20px !important; gap: 12px !important; flex-wrap: wrap !important; }
-  [data-router-shell] .router-shell-tab { font-size: var(--type-small-size); line-height: var(--type-small-line); padding-bottom: 8px; }
-  [data-router-shell] .router-shell-status { font-size: var(--type-mono-meta-size); padding-bottom: 8px; }
-  [data-router-shell] .router-shell-actions { padding-bottom: 4px; gap: 6px; }
-  [data-router-shell] .router-shell-action { font-size: var(--type-meta-size); padding: 4px 6px; }
-  [data-router-shell] .router-shell-settings { right: 20px; top: 60px; width: calc(100vw - 40px); max-width: 300px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-router-shell] .router-shell-action { transition: none; }
-}
-`;
-var healthFor = (view2, tab) => {
-  if (tab === "overview") return { label: "healthy", health: "ok" };
-  if (view2.status === "loading") return { label: "reading", health: "reading" };
-  if (view2.status === "offline") return { label: "offline", health: "degraded" };
-  if (view2.status === "error") return { label: "unreachable", health: "degraded" };
-  return { label: "healthy", health: "ok" };
-};
-var RouterPage = () => {
-  const [tab, setTab] = (0, import_react2.useState)("overview");
-  const [views, setViews] = (0, import_react2.useState)({});
-  const [revision, setRevision] = (0, import_react2.useState)(0);
-  const [settingsOpen, setSettingsOpen] = (0, import_react2.useState)(false);
-  const [overview, setOverview] = (0, import_react2.useState)(null);
-  const [models, setModels] = (0, import_react2.useState)([]);
-  const [policyError, setPolicyError] = (0, import_react2.useState)(null);
-  const [overviewError, setOverviewError] = (0, import_react2.useState)(null);
-  const [editorOpen, setEditorOpen] = (0, import_react2.useState)(false);
-  const [buildMismatch, setBuildMismatch] = (0, import_react2.useState)(null);
-  const host = (0, import_react2.useRef)(null);
-  const buildMismatchHost = (0, import_react2.useRef)(null);
-  const tabsRef = (0, import_react2.useRef)(null);
-  const popoverRef = (0, import_react2.useRef)(null);
-  const lastGood = (0, import_react2.useRef)({});
-  const tabMounts = (0, import_react2.useRef)({});
-  const tabRegistry = (0, import_react2.useRef)({});
-  const fetchedRevision = (0, import_react2.useRef)({});
-  const lastOverviewPayload = (0, import_react2.useRef)(null);
-  const overviewMountKey = (0, import_react2.useRef)(0);
-  const viewFor = (id2) => views[id2] ?? LOADING_VIEW;
-  (0, import_react2.useEffect)(() => {
-    let cancelled = false;
-    fetchHealth().then((result3) => {
-      if (cancelled) return;
-      if (!result3.ok) return;
-      if (compareBuildIds(result3.health.buildId, clientBuildId) !== "mismatch") return;
-      const hostId = result3.health.buildId;
-      console.warn(buildMismatchCopy(hostId, clientBuildId));
-      setBuildMismatch({ hostId, clientId: clientBuildId });
-    }).catch(() => {
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  (0, import_react2.useEffect)(() => {
-    const hostEl = buildMismatchHost.current;
-    if (hostEl === null) return;
-    hostEl.replaceChildren();
-    if (buildMismatch === null) return;
-    const banner = renderBuildMismatchBanner(buildMismatch.hostId, buildMismatch.clientId, hostEl.ownerDocument);
-    if (banner !== null) hostEl.append(banner);
-  }, [buildMismatch]);
-  (0, import_react2.useEffect)(() => {
-    const el = tabsRef.current;
-    if (el === null) return;
-    const onValueChange = (event) => {
-      const v = event?.detail?.value;
-      if (v !== void 0) setTab(v);
-    };
-    el.addEventListener("valuechange", onValueChange);
-    return () => el.removeEventListener("valuechange", onValueChange);
-  }, []);
-  (0, import_react2.useEffect)(() => {
-    const el = popoverRef.current;
-    if (el === null) return;
-    const onOpenChange = (event) => {
-      const v = event?.detail?.value;
-      if (v !== void 0) setSettingsOpen(v);
-    };
-    el.addEventListener("openchange", onOpenChange);
-    return () => el.removeEventListener("openchange", onOpenChange);
-  }, []);
-  (0, import_react2.useEffect)(() => {
-    if (tab === "overview") return;
-    if (fetchedRevision.current[tab] === revision) return;
-    const controller = new AbortController();
-    const evidenceTab = tab;
-    const write2 = (next3) => setViews((current3) => ({ ...current3, [evidenceTab]: next3 }));
-    write2(LOADING_VIEW);
-    fetchEvidence(evidenceTab, { signal: controller.signal }).then((result3) => {
-      if (controller.signal.aborted) return;
-      fetchedRevision.current[evidenceTab] = revision;
-      if (!result3.ok) {
-        if (result3.status === null) {
-          write2({ status: "offline", payload: lastGood.current[evidenceTab] ?? null });
-        } else {
-          write2({
-            status: "error",
-            message: result3.message,
-            retryable: result3.retryable,
-            ...result3.field === void 0 ? {} : { field: result3.field }
-          });
-        }
-        return;
-      }
-      lastGood.current[evidenceTab] = result3.payload;
-      const surface = classifyEvidence(evidenceTab, result3.payload, Date.now());
-      if (surface === "empty") {
-        write2({ status: "empty", hint: emptyHint(evidenceTab, result3.payload) });
-        return;
-      }
-      write2({ status: "ready", payload: result3.payload, surface });
-    }).catch(() => {
-      if (controller.signal.aborted) return;
-      fetchedRevision.current[evidenceTab] = revision;
-      write2({ status: "offline", payload: lastGood.current[evidenceTab] ?? null });
-    });
-    return () => controller.abort();
-  }, [tab, revision]);
-  (0, import_react2.useEffect)(() => {
-    if (tab !== "overview") return;
-    if (fetchedRevision.current.overview === revision) return;
-    let cancelled = false;
-    let pending5 = 2;
-    const settled = () => {
-      if (cancelled) return;
-      pending5 -= 1;
-      if (pending5 === 0) fetchedRevision.current.overview = revision;
-    };
-    setOverviewError(null);
-    fetch("/api/router/overview", {
-      credentials: "same-origin",
-      cache: "no-store",
-      headers: { accept: "application/json" }
-    }).then(async (response) => {
-      if (!response.ok) return { ok: false, status: response.status };
-      return { ok: true, data: await response.json() };
-    }).then((result3) => {
-      if (cancelled) return;
-      if (result3.ok) {
-        setOverview(result3.data);
-        setOverviewError(null);
-        setPolicyError(null);
-      } else {
-        setOverviewError(evidenceStatusMessage(result3.status));
-      }
-      settled();
-    }).catch(() => {
-      if (cancelled) return;
-      setOverviewError("Cannot reach the router host.");
-      settled();
-    });
-    fetch("/api/router/models", {
-      credentials: "same-origin",
-      cache: "no-store",
-      headers: { accept: "application/json" }
-    }).then((response) => response.json()).then((data) => {
-      if (cancelled) return;
-      const refs = (data.view?.remoteModels ?? []).map((entry) => ({
-        provider: entry.provider,
-        model: entry.model,
-        label: typeof entry.label === "string" && entry.label.length > 0 ? entry.label : entry.model
-      }));
-      setModels(refs);
-      settled();
-    }).catch(() => {
-      if (cancelled) return;
-      setModels([]);
-      settled();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [tab, revision]);
-  (0, import_react2.useEffect)(() => {
-    const element2 = host.current;
-    if (element2 === null) return;
-    const doc = element2.ownerDocument;
-    const mounts = tabMounts.current;
-    const ensureWrapper = (id2) => {
-      const existing = mounts[id2];
-      if (existing !== void 0 && existing.wrapper.isConnected) return existing;
-      const wrapper = doc.createElement("div");
-      wrapper.setAttribute("data-router-tab", id2);
-      element2.append(wrapper);
-      const content = { wrapper, mounted: [] };
-      mounts[id2] = content;
-      return content;
-    };
-    const mount3 = (content, component2, props) => {
-      const node = doc.createElement("div");
-      content.wrapper.append(node);
-      content.mounted.push(mountEffectPage(component2, props, node));
-    };
-    const show = (content) => {
-      content.wrapper.hidden = false;
-      content.wrapper.style.display = "";
-    };
-    const hide = (content) => {
-      content.wrapper.hidden = true;
-      content.wrapper.style.display = "none";
-    };
-    const fill = (content, id2) => {
-      if (id2 === "overview") {
-        const frame3 = frameFor("overview", null);
-        if (overviewError !== null) {
-          mount3(content, EvidenceStatus, { tab: "overview", state: "error", message: overviewError, retryable: true, ...frame3 });
-        } else if (overview === null) {
-          mount3(content, EvidenceStatus, { tab: "overview", state: "loading", message: "", ...frame3 });
-        } else {
-          const node = doc.createElement("div");
-          content.wrapper.append(node);
-          content.mounted.push(mountRouter(node, overview, { models, policyError, buildMismatch: buildMismatch !== null }));
-        }
-        return;
-      }
-      const frame2 = frameFor(id2, lastGood.current[id2] ?? null);
-      const view2 = views[id2] ?? LOADING_VIEW;
-      if (view2.status === "ready") {
-        const notice = noticeFor(id2, view2.payload, view2.surface);
-        if (notice !== null) mount3(content, EvidenceNotice, notice);
-        const page = pageFor(id2, view2.payload);
-        if (page !== null) mount3(content, page.component, page.props);
-      } else if (view2.status === "empty") {
-        mount3(content, EvidenceStatus, { tab: id2, state: "empty", message: EMPTY_COPY[id2], hint: view2.hint, ...frame2 });
-      } else if (view2.status === "error") {
-        mount3(content, EvidenceStatus, {
-          tab: id2,
-          state: "error",
-          message: view2.message,
-          retryable: view2.retryable,
-          ...view2.field === void 0 ? {} : { field: view2.field },
-          ...frame2
-        });
-      } else if (view2.status === "offline") {
-        const [title, message] = OFFLINE_COPY[id2];
-        mount3(content, EvidenceNotice, { state: "offline", title, message });
-        if (view2.payload !== null) {
-          const page = pageFor(id2, view2.payload);
-          if (page !== null) mount3(content, page.component, page.props);
-        } else {
-          mount3(content, EvidenceStatus, { tab: id2, state: "error", message, ...frame2 });
-        }
-      } else {
-        mount3(content, EvidenceStatus, { tab: id2, state: "loading", message: "", ...frame2 });
-      }
-    };
-    let deliverOverview = false;
-    if (tab === "overview" && overview !== null) {
-      const payloadKey = signatureOf({ overview, models, policyError, buildMismatch: buildMismatch !== null });
-      const decision = planOverviewRefresh(lastOverviewPayload.current, payloadKey, editorOpen);
-      if (decision.bumpKey || decision.deliverEvent) lastOverviewPayload.current = payloadKey;
-      if (decision.bumpKey) overviewMountKey.current += 1;
-      if (decision.deliverEvent) deliverOverview = true;
-    }
-    const inputs = {
-      revision,
-      view: tab === "overview" ? LOADING_VIEW : views[tab] ?? LOADING_VIEW,
-      overview,
-      models,
-      policyError,
-      overviewError,
-      mountKey: overviewMountKey.current
-    };
-    const plan = planTabs(tabRegistry.current, tab, signatureForTab(tab, inputs));
-    tabRegistry.current = plan.registry;
-    for (const action of plan.actions) {
-      const id2 = action.id;
-      if (action.kind === "hide") {
-        const content = mounts[id2];
-        if (content !== void 0) hide(content);
-      } else if (action.kind === "dispose") {
-        const content = mounts[id2];
-        if (content !== void 0) disposeContent(content);
-      } else if (action.kind === "activate") {
-        const content = mounts[id2];
-        if (content !== void 0 && content.wrapper.isConnected) show(content);
-        else {
-          const created = ensureWrapper(id2);
-          show(created);
-          fill(created, id2);
-        }
-      } else {
-        const content = ensureWrapper(id2);
-        show(content);
-        fill(content, id2);
-      }
-    }
-    if (deliverOverview) {
-      const CustomEventCtor = globalThis.CustomEvent;
-      if (CustomEventCtor !== void 0) {
-        doc.dispatchEvent(
-          new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError, buildMismatch: buildMismatch !== null } })
-        );
-      }
-    }
-  }, [tab, views, revision, overview, models, policyError, overviewError, editorOpen, buildMismatch]);
-  (0, import_react2.useEffect)(() => {
-    return () => {
-      const disposal = planDispose(tabRegistry.current);
-      tabRegistry.current = disposal.registry;
-      for (const action of disposal.actions) {
-        const content = tabMounts.current[action.id];
-        if (content === void 0) continue;
-        disposeContent(content);
-        content.wrapper.remove();
-      }
-      tabMounts.current = {};
-    };
-  }, []);
-  (0, import_react2.useEffect)(() => {
-    if (!settingsOpen) return;
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") setSettingsOpen(false);
-    };
-    const globalWindow = globalThis.window;
-    globalWindow?.addEventListener("keydown", onKeyDown);
-    return () => globalWindow?.removeEventListener("keydown", onKeyDown);
-  }, [settingsOpen]);
-  (0, import_react2.useEffect)(() => {
-    const onOpen = () => setTab("overview");
-    const globalWindow = globalThis.window;
-    globalWindow?.addEventListener("router:open-overview", onOpen);
-    return () => globalWindow?.removeEventListener("router:open-overview", onOpen);
-  }, []);
-  (0, import_react2.useEffect)(() => {
-    const onKeyDown = (event) => {
-      if (isTypingTarget(event.target ?? null)) return;
-      if ((event.metaKey === true || event.ctrlKey === true) && (event.key === "r" || event.key === "R")) {
-        event.preventDefault?.();
-        setTab("overview");
-        return;
-      }
-      if (/^[1-5]$/.test(event.key)) {
-        const entry = TABS[Number(event.key) - 1];
-        if (entry !== void 0) setTab(entry.id);
-      }
-    };
-    const globalWindow = globalThis.window;
-    globalWindow?.addEventListener("keydown", onKeyDown);
-    return () => globalWindow?.removeEventListener("keydown", onKeyDown);
-  }, []);
-  const retry4 = () => setRevision((value3) => value3 + 1);
-  (0, import_react2.useEffect)(() => {
-    const onEngineRefresh = () => setRevision((value3) => value3 + 1);
-    const globalWindow = globalThis.window;
-    globalWindow?.addEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh);
-    return () => globalWindow?.removeEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh);
-  }, []);
-  (0, import_react2.useEffect)(() => {
-    const scope3 = globalThis;
-    const doc = scope3.document;
-    const CustomEventCtor = scope3.CustomEvent;
-    if (typeof doc?.addEventListener !== "function" || CustomEventCtor === void 0) return;
-    const onDocumentClick = (event) => {
-      const target2 = event.target;
-      if (target2 === null || typeof target2.closest !== "function") return;
-      if (target2.closest("[data-router-editor]") !== null) return;
-      if (target2.closest(".router-chip") !== null) return;
-      if (target2.closest(".router-shell-actions") !== null) return;
-      if (target2.closest(".router-shell-tabbar") !== null) return;
-      if (target2.closest("[data-router-settings-panel]") !== null) return;
-      doc.dispatchEvent?.(new CustomEventCtor("router:close-editor"));
-    };
-    const onEditorClosed = (event) => {
-      const key5 = event.detail?.key;
-      if (typeof key5 !== "string" || key5.length === 0) return;
-      const target2 = doc.querySelector?.(`[data-router-shell] [aria-label="Edit ${key5}"]`);
-      target2?.focus?.();
-    };
-    const onEditorState = (event) => {
-      const open3 = event.detail?.open;
-      if (typeof open3 === "boolean") setEditorOpen(open3);
-    };
-    doc.addEventListener("click", onDocumentClick);
-    doc.addEventListener("router:editor-closed", onEditorClosed);
-    doc.addEventListener("router:editor-state", onEditorState);
-    return () => {
-      doc.removeEventListener?.("click", onDocumentClick);
-      doc.removeEventListener?.("router:editor-closed", onEditorClosed);
-      doc.removeEventListener?.("router:editor-state", onEditorState);
-    };
-  }, []);
-  const onClick = (event) => {
-    const target2 = event.target;
-    if (target2 === null) return;
-    if (!uiPopoverRegistered) {
-      if (target2.closest("[data-router-settings-panel]") === null && target2.closest("[data-router-settings-toggle]") === null) {
-        setSettingsOpen(false);
-      }
-    }
-    if (target2.closest("[data-router-reload]") !== null) {
-      const scope3 = globalThis;
-      scope3.location?.reload?.();
-      return;
-    }
-    if (target2.closest("[data-router-retry]") !== null) {
-      retry4();
-      return;
-    }
-    if (target2.closest("[data-router-open-engine]") !== null) {
-      setTab("engine");
-      retry4();
-      return;
-    }
-  };
-  const health = healthFor(tab === "overview" ? LOADING_VIEW : viewFor(tab), tab);
-  return (0, import_react2.createElement)(
-    "div",
-    { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
-    (0, import_react2.createElement)("style", null, RouterTokensCss + "\n" + ShellCss),
-    (0, import_react2.createElement)("div", { ref: buildMismatchHost, "data-router-build-mismatch-host": "" }),
-    uiTabsRegistered ? (0, import_react2.createElement)(
-      "ui-tabs",
-      {
-        ref: tabsRef,
-        "data-router-shell-tabs": "",
-        value: tab
-      },
-      (0, import_react2.createElement)(
-        "ui-tabs-list",
-        { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },
-        ...TABS.map(
-          (entry) => (0, import_react2.createElement)(
-            "ui-tabs-tab",
-            { key: entry.id, value: entry.id, "data-router-shell-tab": "" },
-            (0, import_react2.createElement)(
-              "button",
-              {
-                type: "button",
-                "data-active": String(tab === entry.id),
-                className: "router-shell-tab",
-                onClick: () => setTab(entry.id)
-              },
-              entry.label
-            )
-          )
-        ),
-        (0, import_react2.createElement)(
-          "span",
-          { className: "router-shell-status", "data-health": health.health },
-          (0, import_react2.createElement)("span", { className: "router-shell-dot", "aria-hidden": true }),
-          health.label
-        ),
-        (0, import_react2.createElement)(
-          "span",
-          { className: "router-shell-actions" },
-          (0, import_react2.createElement)(
-            "button",
-            {
-              type: "button",
-              className: "router-shell-action",
-              "aria-label": "Refresh evidence",
-              onClick: retry4
-            },
-            "Refresh"
-          ),
-          uiPopoverRegistered ? (0, import_react2.createElement)(
-            "ui-popover",
-            { ref: popoverRef },
-            (0, import_react2.createElement)(
-              "ui-popover-trigger",
-              null,
-              (0, import_react2.createElement)(
-                "button",
-                {
-                  type: "button",
-                  className: "router-shell-action router-shell-gear",
-                  "aria-label": "Router settings",
-                  "data-router-settings-toggle": ""
-                },
-                "\u2699"
-              )
-            ),
-            (0, import_react2.createElement)(
-              "ui-popover-content",
-              { class: "router-shell-settings", role: "dialog", "aria-label": "Router settings", "data-router-settings-panel": "" },
-              (0, import_react2.createElement)("div", { className: "router-shell-settings-title" }, "Router settings"),
-              (0, import_react2.createElement)(
-                "div",
-                { className: "router-shell-settings-text" },
-                "Policy stays on Overview. Adapter configuration lives on Engine. DSH Settings \u2192 Router holds the remaining defaults."
-              ),
-              (0, import_react2.createElement)(
-                "button",
-                {
-                  type: "button",
-                  className: "router-shell-settings-action",
-                  "data-router-open-engine": ""
-                },
-                "Open Engine"
-              )
-            )
-          ) : (0, import_react2.createElement)(
-            "button",
-            {
-              type: "button",
-              className: "router-shell-action router-shell-gear",
-              "aria-label": "Router settings",
-              "aria-expanded": settingsOpen,
-              "data-router-settings-toggle": "",
-              onClick: () => setSettingsOpen((open3) => !open3)
-            },
-            "\u2699"
-          )
-        )
-      ),
-      (0, import_react2.createElement)("ui-tabs-panel", { ref: host, value: tab, "data-router-content": "" })
-    ) : (0, import_react2.createElement)(
-      "nav",
-      { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },
-      ...TABS.map(
-        (entry) => (0, import_react2.createElement)(
-          "button",
-          {
-            key: entry.id,
-            type: "button",
-            role: "tab",
-            "aria-selected": tab === entry.id,
-            "data-active": String(tab === entry.id),
-            className: "router-shell-tab",
-            onClick: () => setTab(entry.id)
-          },
-          entry.label
-        )
-      ),
-      (0, import_react2.createElement)(
-        "span",
-        { className: "router-shell-status", "data-health": health.health },
-        (0, import_react2.createElement)("span", { className: "router-shell-dot", "aria-hidden": true }),
-        health.label
-      ),
-      (0, import_react2.createElement)(
-        "span",
-        { className: "router-shell-actions" },
-        (0, import_react2.createElement)(
-          "button",
-          {
-            type: "button",
-            className: "router-shell-action",
-            "aria-label": "Refresh evidence",
-            onClick: retry4
-          },
-          "Refresh"
-        ),
-        (0, import_react2.createElement)(
-          "button",
-          {
-            type: "button",
-            className: "router-shell-action router-shell-gear",
-            "aria-label": "Router settings",
-            "aria-expanded": settingsOpen,
-            "data-router-settings-toggle": "",
-            onClick: () => setSettingsOpen((open3) => !open3)
-          },
-          "\u2699"
-        )
-      )
-    ),
-    !uiTabsRegistered ? (0, import_react2.createElement)("div", { ref: host, role: "tabpanel", "aria-label": tab, "data-router-content": "" }) : null
-  );
-};
 
 // packages/domain/src/context-settings.ts
 var ContextDefaults = { trimAbove: 2e4, keepHead: 1e4, keepTail: 4e3 };
@@ -68437,6 +67756,739 @@ var SettingsPage = Html_exports.component({
   }
 });
 
+// packages/plugin/client/RouterPage.ts
+var uiTabsRegistered = typeof customElements !== "undefined" && customElements.get("ui-tabs") !== void 0;
+var uiPopoverRegistered = typeof customElements !== "undefined" && customElements.get("ui-popover") !== void 0;
+var LOADING_VIEW = { status: "loading" };
+var disposeContent = (content) => {
+  for (const mounted of content.mounted) void mounted.dispose();
+  content.mounted = [];
+  content.wrapper.replaceChildren();
+};
+var TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "models", label: "Models" },
+  { id: "routing", label: "Routing" },
+  { id: "activity", label: "Activity" },
+  { id: "engine", label: "Engine" },
+  { id: "context", label: "Context" },
+  { id: "roles", label: "Roles" }
+];
+var EMPTY_COPY = {
+  models: "Start a model in the backend, then Refresh.",
+  routing: "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts.",
+  activity: "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts.",
+  engine: "Choose an adapter, then test the connection."
+};
+var OFFLINE_COPY = {
+  models: ["Local backend offline", "Policy only. Remote models still routable."],
+  routing: ["No current decision", "Offline: routing falls back to remote. No edits."],
+  activity: ["Ledger offline", "Cached rows stay visible, labelled offline."],
+  engine: ["Backend unreachable", "Saved endpoint retained; routing policy untouched."]
+};
+var clock2 = (iso) => {
+  if (iso === null || iso === void 0) return "\u2014";
+  const ms = Date.parse(iso);
+  return Number.isFinite(ms) ? new Date(ms).toISOString().slice(11, 16) : "\u2014";
+};
+var variantFor = (tab) => tab === "overview" || tab === "engine" || tab === "activity" || tab === "context" || tab === "roles" ? "railless" : "split";
+var frameFor = (tab, payload) => {
+  const right = "read-only \xB7 seven tabs";
+  if (tab === "context" || tab === "roles") return { variant: "railless", footer: { left: "router settings", right: "seven tabs" } };
+  if (tab === "overview") return { variant: "railless", footer: { left: "router policy", right } };
+  if (payload !== null && payload.kind === "engine") {
+    return { variant: "railless", footer: { left: `snapshot ${clock2(payload.evidence.telemetry.readAt)} \xB7 local backend ${payload.adapter.label} ${payload.adapter.version}`, right } };
+  }
+  if (payload !== null) {
+    return { variant: variantFor(tab), footer: { left: `snapshot ${clock2(payload.evidence.telemetry.readAt)} \xB7 policy r${payload.evidence.policy.rev}`, right } };
+  }
+  return { variant: variantFor(tab), footer: { left: "snapshot \u2014 \xB7 policy \u2014", right } };
+};
+var noticeFor = (tab, payload, surface) => {
+  if (surface === "partial") {
+    if (tab === "models") return { state: "partial", title: "Pool metrics missing", message: "Model list and policy loaded; per-model metrics are not captured." };
+    if (tab === "routing") return { state: "partial", title: "Adapter metrics unavailable", message: "Gates and decisions render; adapter metrics are missing." };
+    if (tab === "activity") return { state: "partial", title: "Some rows lack adapter metrics", message: "Gaps are marked; values are never invented." };
+    return { state: "partial", title: "Connection OK \xB7 models failed", message: "0 models discovered; the connection is saved." };
+  }
+  if (surface !== "stale") return null;
+  if (tab === "models") {
+    return { state: "stale", title: `Snapshot ${clock2(payload.evidence.telemetry.readAt)} \xB7 stale`, message: "Pool memory and KV may have moved. Refresh." };
+  }
+  if (tab === "routing") {
+    const at = payload.kind === "routing" ? payload.view.current?.at ?? null : null;
+    return { state: "stale", title: `Decision ${clock2(at)} \xB7 superseded`, message: "A newer call may be pending; showing the last decision." };
+  }
+  if (tab === "activity") {
+    return { state: "stale", title: `Cached ledger \xB7 ${clock2(payload.evidence.telemetry.readAt)}`, message: "New rows wait for refresh; filters, selection and pager still apply." };
+  }
+  return { state: "stale", title: `Health ${clock2(payload.kind === "engine" ? payload.health.checkedAt : null)} \xB7 stale`, message: "Last health result shown with its timestamp." };
+};
+var pageFor = (tab, payload) => {
+  if (tab === "models" && payload.kind === "models") {
+    return { component: ModelsPage, props: { payload } };
+  }
+  if (tab === "routing" && payload.kind === "routing") {
+    return { component: RoutingPage, props: { payload } };
+  }
+  if (tab === "activity" && payload.kind === "activity") {
+    return { component: ActivityPage, props: { payload } };
+  }
+  if (tab === "engine" && payload.kind === "engine") {
+    return { component: EnginePage, props: { payload } };
+  }
+  return null;
+};
+var ShellCss = `
+[data-router-shell] { min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--font-prose); }
+/* ui-tabs-list is a vendor element: its part styles are inline, so the layout
+   rule needs !important to win against them. */
+[data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { display: flex !important; align-items: end !important; gap: 24px !important; height: 44px; padding: 0 32px; box-sizing: border-box; border-bottom: 1px solid var(--line); }
+[data-router-shell] .router-shell-tab { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 12px; margin-bottom: -4px; cursor: pointer; white-space: nowrap; }
+[data-router-shell] .router-shell-tab[data-active="true"] { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
+[data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--dim); padding-bottom: 12px; white-space: nowrap; }
+[data-router-shell] .router-shell-status[data-health="degraded"] { color: var(--danger); }
+[data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 6px; margin-left: 4px; }
+[data-router-shell] .router-shell-action { font-family: var(--font-ui); font-size: var(--type-meta-size); line-height: var(--type-meta-line); color: var(--muted-label); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
+[data-router-shell] .router-shell-action:hover { color: var(--ink); border-color: var(--stroke); }
+/* One focus language for the whole page (Run 17, R-17-01). The shell controls
+   had a ring, but every UI SDK part rendered inside the shell and every editor
+   control either fell back to the browser/vendor ring or had none. One grouped
+   rule covers them all so keyboard focus always looks identical. */
+[data-router-shell] .router-shell-action:focus-visible,
+[data-router-shell] .router-shell-tab:focus-visible,
+[data-router-shell] ui-select-trigger > button:focus-visible,
+[data-router-shell] ui-tabs-tab > button:focus-visible,
+[data-router-shell] .router-chip:focus-visible,
+[data-router-shell] .router-button:focus-visible,
+[data-router-shell] .router-pager button:focus-visible,
+[data-router-shell] .router-pager a:focus-visible,
+[data-router-shell] .router-export:focus-visible,
+[data-router-shell] .router-input:focus-visible,
+[data-router-shell] .router-model-button:focus-visible,
+[data-router-shell] .router-editor-popover button:focus-visible,
+[data-router-shell] .router-editor-popover input[type="range"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+[data-router-shell] .router-shell-gear { font-size: var(--type-body-size); line-height: var(--type-body-line); padding: 2px 8px; min-width: 28px; }
+[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-popover); box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
+[data-router-shell] .router-shell-settings-title { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); font-weight: 500; color: var(--ink); }
+[data-router-shell] .router-shell-settings-text { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label-2); }
+[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--ink); background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; }
+[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: var(--radius-round); background: var(--ink); }
+[data-router-shell] [data-router-content] { min-height: 60vh; }
+@media (max-width: 760px) {
+  [data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { height: auto !important; min-height: 44px; padding: 0 20px !important; gap: 12px !important; flex-wrap: wrap !important; }
+  [data-router-shell] .router-shell-tab { font-size: var(--type-small-size); line-height: var(--type-small-line); padding-bottom: 8px; }
+  [data-router-shell] .router-shell-status { font-size: var(--type-mono-meta-size); padding-bottom: 8px; }
+  [data-router-shell] .router-shell-actions { padding-bottom: 4px; gap: 6px; }
+  [data-router-shell] .router-shell-action { font-size: var(--type-meta-size); padding: 4px 6px; }
+  [data-router-shell] .router-shell-settings { right: 20px; top: 60px; width: calc(100vw - 40px); max-width: 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-router-shell] .router-shell-action { transition: none; }
+}
+`;
+var healthFor = (view2, tab) => {
+  if (tab === "overview") return { label: "healthy", health: "ok" };
+  if (view2.status === "loading") return { label: "reading", health: "reading" };
+  if (view2.status === "offline") return { label: "offline", health: "degraded" };
+  if (view2.status === "error") return { label: "unreachable", health: "degraded" };
+  return { label: "healthy", health: "ok" };
+};
+var RouterPage = () => {
+  const [tab, setTab] = (0, import_react2.useState)("overview");
+  const [views, setViews] = (0, import_react2.useState)({});
+  const [settingsDocs, setSettingsDocs] = (0, import_react2.useState)({});
+  const [revision, setRevision] = (0, import_react2.useState)(0);
+  const [settingsOpen, setSettingsOpen] = (0, import_react2.useState)(false);
+  const [overview, setOverview] = (0, import_react2.useState)(null);
+  const [models, setModels] = (0, import_react2.useState)([]);
+  const [policyError, setPolicyError] = (0, import_react2.useState)(null);
+  const [overviewError, setOverviewError] = (0, import_react2.useState)(null);
+  const [editorOpen, setEditorOpen] = (0, import_react2.useState)(false);
+  const [buildMismatch, setBuildMismatch] = (0, import_react2.useState)(null);
+  const host = (0, import_react2.useRef)(null);
+  const buildMismatchHost = (0, import_react2.useRef)(null);
+  const tabsRef = (0, import_react2.useRef)(null);
+  const popoverRef = (0, import_react2.useRef)(null);
+  const lastGood = (0, import_react2.useRef)({});
+  const tabMounts = (0, import_react2.useRef)({});
+  const tabRegistry = (0, import_react2.useRef)({});
+  const fetchedRevision = (0, import_react2.useRef)({});
+  const lastOverviewPayload = (0, import_react2.useRef)(null);
+  const overviewMountKey = (0, import_react2.useRef)(0);
+  const viewFor = (id2) => {
+    if (id2 === "context" || id2 === "roles") return settingsDocs[id2] ?? { status: "loading" };
+    if (id2 === "overview") return LOADING_VIEW;
+    return views[id2] ?? LOADING_VIEW;
+  };
+  (0, import_react2.useEffect)(() => {
+    let cancelled = false;
+    fetchHealth().then((result3) => {
+      if (cancelled) return;
+      if (!result3.ok) return;
+      if (compareBuildIds(result3.health.buildId, clientBuildId) !== "mismatch") return;
+      const hostId = result3.health.buildId;
+      console.warn(buildMismatchCopy(hostId, clientBuildId));
+      setBuildMismatch({ hostId, clientId: clientBuildId });
+    }).catch(() => {
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  (0, import_react2.useEffect)(() => {
+    const hostEl = buildMismatchHost.current;
+    if (hostEl === null) return;
+    hostEl.replaceChildren();
+    if (buildMismatch === null) return;
+    const banner = renderBuildMismatchBanner(buildMismatch.hostId, buildMismatch.clientId, hostEl.ownerDocument);
+    if (banner !== null) hostEl.append(banner);
+  }, [buildMismatch]);
+  (0, import_react2.useEffect)(() => {
+    const el = tabsRef.current;
+    if (el === null) return;
+    const onValueChange = (event) => {
+      const v = event?.detail?.value;
+      if (v !== void 0) setTab(v);
+    };
+    el.addEventListener("valuechange", onValueChange);
+    return () => el.removeEventListener("valuechange", onValueChange);
+  }, []);
+  (0, import_react2.useEffect)(() => {
+    const el = popoverRef.current;
+    if (el === null) return;
+    const onOpenChange = (event) => {
+      const v = event?.detail?.value;
+      if (v !== void 0) setSettingsOpen(v);
+    };
+    el.addEventListener("openchange", onOpenChange);
+    return () => el.removeEventListener("openchange", onOpenChange);
+  }, []);
+  (0, import_react2.useEffect)(() => {
+    if (tab === "overview") return;
+    if (tab === "context" || tab === "roles") return;
+    if (fetchedRevision.current[tab] === revision) return;
+    const controller = new AbortController();
+    const evidenceTab = tab;
+    const write2 = (next3) => setViews((current3) => ({ ...current3, [evidenceTab]: next3 }));
+    write2(LOADING_VIEW);
+    fetchEvidence(evidenceTab, { signal: controller.signal }).then((result3) => {
+      if (controller.signal.aborted) return;
+      fetchedRevision.current[evidenceTab] = revision;
+      if (!result3.ok) {
+        if (result3.status === null) {
+          write2({ status: "offline", payload: lastGood.current[evidenceTab] ?? null });
+        } else {
+          write2({
+            status: "error",
+            message: result3.message,
+            retryable: result3.retryable,
+            ...result3.field === void 0 ? {} : { field: result3.field }
+          });
+        }
+        return;
+      }
+      lastGood.current[evidenceTab] = result3.payload;
+      const surface = classifyEvidence(evidenceTab, result3.payload, Date.now());
+      if (surface === "empty") {
+        write2({ status: "empty", hint: emptyHint(evidenceTab, result3.payload) });
+        return;
+      }
+      write2({ status: "ready", payload: result3.payload, surface });
+    }).catch(() => {
+      if (controller.signal.aborted) return;
+      fetchedRevision.current[evidenceTab] = revision;
+      write2({ status: "offline", payload: lastGood.current[evidenceTab] ?? null });
+    });
+    return () => controller.abort();
+  }, [tab, revision]);
+  (0, import_react2.useEffect)(() => {
+    if (tab !== "context" && tab !== "roles") return;
+    if (fetchedRevision.current[tab] === revision) return;
+    let cancelled = false;
+    const target2 = tab;
+    setSettingsDocs((current3) => ({ ...current3, [target2]: { status: "loading" } }));
+    fetch("/api/router/settings/pages", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { accept: "application/json" }
+    }).then((response) => {
+      if (!response.ok) return Promise.reject(new Error(String(response.status)));
+      return response.json();
+    }).then((data) => {
+      if (cancelled) return;
+      fetchedRevision.current[target2] = revision;
+      setSettingsDocs((current3) => ({ ...current3, [target2]: { status: "ready", doc: data } }));
+    }).catch(() => {
+      if (cancelled) return;
+      fetchedRevision.current[target2] = revision;
+      setSettingsDocs((current3) => ({ ...current3, [target2]: { status: "error", message: "Could not load the settings document from the host" } }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, revision]);
+  (0, import_react2.useEffect)(() => {
+    if (tab !== "overview") return;
+    if (fetchedRevision.current.overview === revision) return;
+    let cancelled = false;
+    let pending5 = 2;
+    const settled = () => {
+      if (cancelled) return;
+      pending5 -= 1;
+      if (pending5 === 0) fetchedRevision.current.overview = revision;
+    };
+    setOverviewError(null);
+    fetch("/api/router/overview", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { accept: "application/json" }
+    }).then(async (response) => {
+      if (!response.ok) return { ok: false, status: response.status };
+      return { ok: true, data: await response.json() };
+    }).then((result3) => {
+      if (cancelled) return;
+      if (result3.ok) {
+        setOverview(result3.data);
+        setOverviewError(null);
+        setPolicyError(null);
+      } else {
+        setOverviewError(evidenceStatusMessage(result3.status));
+      }
+      settled();
+    }).catch(() => {
+      if (cancelled) return;
+      setOverviewError("Cannot reach the router host.");
+      settled();
+    });
+    fetch("/api/router/models", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: { accept: "application/json" }
+    }).then((response) => response.json()).then((data) => {
+      if (cancelled) return;
+      const refs = (data.view?.remoteModels ?? []).map((entry) => ({
+        provider: entry.provider,
+        model: entry.model,
+        label: typeof entry.label === "string" && entry.label.length > 0 ? entry.label : entry.model
+      }));
+      setModels(refs);
+      settled();
+    }).catch(() => {
+      if (cancelled) return;
+      setModels([]);
+      settled();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, revision]);
+  (0, import_react2.useEffect)(() => {
+    const element2 = host.current;
+    if (element2 === null) return;
+    const doc = element2.ownerDocument;
+    const mounts = tabMounts.current;
+    const ensureWrapper = (id2) => {
+      const existing = mounts[id2];
+      if (existing !== void 0 && existing.wrapper.isConnected) return existing;
+      const wrapper = doc.createElement("div");
+      wrapper.setAttribute("data-router-tab", id2);
+      element2.append(wrapper);
+      const content = { wrapper, mounted: [] };
+      mounts[id2] = content;
+      return content;
+    };
+    const mount3 = (content, component2, props) => {
+      const node = doc.createElement("div");
+      content.wrapper.append(node);
+      content.mounted.push(mountEffectPage(component2, props, node));
+    };
+    const show = (content) => {
+      content.wrapper.hidden = false;
+      content.wrapper.style.display = "";
+    };
+    const hide = (content) => {
+      content.wrapper.hidden = true;
+      content.wrapper.style.display = "none";
+    };
+    const fill = (content, id2) => {
+      if (id2 === "context" || id2 === "roles") {
+        const frame3 = frameFor(id2, null);
+        const state = settingsDocs[id2] ?? { status: "loading" };
+        if (state.status === "ready") {
+          const doc2 = state.doc;
+          const windowTokens = typeof doc2.windowTokens === "number" ? doc2.windowTokens : null;
+          mount3(content, SettingsPage, { doc: state.doc, page: id2, windowTokens });
+        } else if (state.status === "error") {
+          mount3(content, EvidenceStatus, { tab: id2, state: "error", message: state.message, retryable: true, ...frame3 });
+        } else {
+          mount3(content, EvidenceStatus, { tab: id2, state: "loading", message: "", ...frame3 });
+        }
+        return;
+      }
+      if (id2 === "overview") {
+        const frame3 = frameFor("overview", null);
+        if (overviewError !== null) {
+          mount3(content, EvidenceStatus, { tab: "overview", state: "error", message: overviewError, retryable: true, ...frame3 });
+        } else if (overview === null) {
+          mount3(content, EvidenceStatus, { tab: "overview", state: "loading", message: "", ...frame3 });
+        } else {
+          const node = doc.createElement("div");
+          content.wrapper.append(node);
+          content.mounted.push(mountRouter(node, overview, { models, policyError, buildMismatch: buildMismatch !== null }));
+        }
+        return;
+      }
+      const frame2 = frameFor(id2, lastGood.current[id2] ?? null);
+      const view2 = views[id2] ?? LOADING_VIEW;
+      if (view2.status === "ready") {
+        const notice = noticeFor(id2, view2.payload, view2.surface);
+        if (notice !== null) mount3(content, EvidenceNotice, notice);
+        const page = pageFor(id2, view2.payload);
+        if (page !== null) mount3(content, page.component, page.props);
+      } else if (view2.status === "empty") {
+        mount3(content, EvidenceStatus, { tab: id2, state: "empty", message: EMPTY_COPY[id2], hint: view2.hint, ...frame2 });
+      } else if (view2.status === "error") {
+        mount3(content, EvidenceStatus, {
+          tab: id2,
+          state: "error",
+          message: view2.message,
+          retryable: view2.retryable,
+          ...view2.field === void 0 ? {} : { field: view2.field },
+          ...frame2
+        });
+      } else if (view2.status === "offline") {
+        const [title, message] = OFFLINE_COPY[id2];
+        mount3(content, EvidenceNotice, { state: "offline", title, message });
+        if (view2.payload !== null) {
+          const page = pageFor(id2, view2.payload);
+          if (page !== null) mount3(content, page.component, page.props);
+        } else {
+          mount3(content, EvidenceStatus, { tab: id2, state: "error", message, ...frame2 });
+        }
+      } else {
+        mount3(content, EvidenceStatus, { tab: id2, state: "loading", message: "", ...frame2 });
+      }
+    };
+    let deliverOverview = false;
+    if (tab === "overview" && overview !== null) {
+      const payloadKey = signatureOf({ overview, models, policyError, buildMismatch: buildMismatch !== null });
+      const decision = planOverviewRefresh(lastOverviewPayload.current, payloadKey, editorOpen);
+      if (decision.bumpKey || decision.deliverEvent) lastOverviewPayload.current = payloadKey;
+      if (decision.bumpKey) overviewMountKey.current += 1;
+      if (decision.deliverEvent) deliverOverview = true;
+    }
+    const inputs = {
+      revision,
+      view: tab === "overview" ? LOADING_VIEW : tab === "context" || tab === "roles" ? settingsDocs[tab] ?? { status: "loading" } : views[tab] ?? LOADING_VIEW,
+      overview,
+      models,
+      policyError,
+      overviewError,
+      mountKey: overviewMountKey.current
+    };
+    const plan = planTabs(tabRegistry.current, tab, signatureForTab(tab, inputs));
+    tabRegistry.current = plan.registry;
+    for (const action of plan.actions) {
+      const id2 = action.id;
+      if (action.kind === "hide") {
+        const content = mounts[id2];
+        if (content !== void 0) hide(content);
+      } else if (action.kind === "dispose") {
+        const content = mounts[id2];
+        if (content !== void 0) disposeContent(content);
+      } else if (action.kind === "activate") {
+        const content = mounts[id2];
+        if (content !== void 0 && content.wrapper.isConnected) show(content);
+        else {
+          const created = ensureWrapper(id2);
+          show(created);
+          fill(created, id2);
+        }
+      } else {
+        const content = ensureWrapper(id2);
+        show(content);
+        fill(content, id2);
+      }
+    }
+    if (deliverOverview) {
+      const CustomEventCtor = globalThis.CustomEvent;
+      if (CustomEventCtor !== void 0) {
+        doc.dispatchEvent(
+          new CustomEventCtor("router:overview-refreshed", { detail: { overview, models, policyError, buildMismatch: buildMismatch !== null } })
+        );
+      }
+    }
+  }, [tab, views, settingsDocs, revision, overview, models, policyError, overviewError, editorOpen, buildMismatch]);
+  (0, import_react2.useEffect)(() => {
+    return () => {
+      const disposal = planDispose(tabRegistry.current);
+      tabRegistry.current = disposal.registry;
+      for (const action of disposal.actions) {
+        const content = tabMounts.current[action.id];
+        if (content === void 0) continue;
+        disposeContent(content);
+        content.wrapper.remove();
+      }
+      tabMounts.current = {};
+    };
+  }, []);
+  (0, import_react2.useEffect)(() => {
+    if (!settingsOpen) return;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setSettingsOpen(false);
+    };
+    const globalWindow = globalThis.window;
+    globalWindow?.addEventListener("keydown", onKeyDown);
+    return () => globalWindow?.removeEventListener("keydown", onKeyDown);
+  }, [settingsOpen]);
+  (0, import_react2.useEffect)(() => {
+    const onOpen = () => setTab("overview");
+    const globalWindow = globalThis.window;
+    globalWindow?.addEventListener("router:open-overview", onOpen);
+    return () => globalWindow?.removeEventListener("router:open-overview", onOpen);
+  }, []);
+  (0, import_react2.useEffect)(() => {
+    const onKeyDown = (event) => {
+      if (isTypingTarget(event.target ?? null)) return;
+      if ((event.metaKey === true || event.ctrlKey === true) && (event.key === "r" || event.key === "R")) {
+        event.preventDefault?.();
+        setTab("overview");
+        return;
+      }
+      if (/^[1-7]$/.test(event.key)) {
+        const entry = TABS[Number(event.key) - 1];
+        if (entry !== void 0) setTab(entry.id);
+      }
+    };
+    const globalWindow = globalThis.window;
+    globalWindow?.addEventListener("keydown", onKeyDown);
+    return () => globalWindow?.removeEventListener("keydown", onKeyDown);
+  }, []);
+  const retry4 = () => setRevision((value3) => value3 + 1);
+  (0, import_react2.useEffect)(() => {
+    const onEngineRefresh = () => setRevision((value3) => value3 + 1);
+    const globalWindow = globalThis.window;
+    globalWindow?.addEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh);
+    return () => globalWindow?.removeEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh);
+  }, []);
+  (0, import_react2.useEffect)(() => {
+    const scope3 = globalThis;
+    const doc = scope3.document;
+    const CustomEventCtor = scope3.CustomEvent;
+    if (typeof doc?.addEventListener !== "function" || CustomEventCtor === void 0) return;
+    const onDocumentClick = (event) => {
+      const target2 = event.target;
+      if (target2 === null || typeof target2.closest !== "function") return;
+      if (target2.closest("[data-router-editor]") !== null) return;
+      if (target2.closest(".router-chip") !== null) return;
+      if (target2.closest(".router-shell-actions") !== null) return;
+      if (target2.closest(".router-shell-tabbar") !== null) return;
+      if (target2.closest("[data-router-settings-panel]") !== null) return;
+      doc.dispatchEvent?.(new CustomEventCtor("router:close-editor"));
+    };
+    const onEditorClosed = (event) => {
+      const key5 = event.detail?.key;
+      if (typeof key5 !== "string" || key5.length === 0) return;
+      const target2 = doc.querySelector?.(`[data-router-shell] [aria-label="Edit ${key5}"]`);
+      target2?.focus?.();
+    };
+    const onEditorState = (event) => {
+      const open3 = event.detail?.open;
+      if (typeof open3 === "boolean") setEditorOpen(open3);
+    };
+    doc.addEventListener("click", onDocumentClick);
+    doc.addEventListener("router:editor-closed", onEditorClosed);
+    doc.addEventListener("router:editor-state", onEditorState);
+    return () => {
+      doc.removeEventListener?.("click", onDocumentClick);
+      doc.removeEventListener?.("router:editor-closed", onEditorClosed);
+      doc.removeEventListener?.("router:editor-state", onEditorState);
+    };
+  }, []);
+  const onClick = (event) => {
+    const target2 = event.target;
+    if (target2 === null) return;
+    if (!uiPopoverRegistered) {
+      if (target2.closest("[data-router-settings-panel]") === null && target2.closest("[data-router-settings-toggle]") === null) {
+        setSettingsOpen(false);
+      }
+    }
+    if (target2.closest("[data-router-reload]") !== null) {
+      const scope3 = globalThis;
+      scope3.location?.reload?.();
+      return;
+    }
+    if (target2.closest("[data-router-retry]") !== null) {
+      retry4();
+      return;
+    }
+    if (target2.closest("[data-router-open-engine]") !== null) {
+      setTab("engine");
+      retry4();
+      return;
+    }
+  };
+  const health = healthFor(tab === "overview" ? LOADING_VIEW : viewFor(tab), tab);
+  return (0, import_react2.createElement)(
+    "div",
+    { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
+    (0, import_react2.createElement)("style", null, RouterTokensCss + "\n" + ShellCss),
+    (0, import_react2.createElement)("div", { ref: buildMismatchHost, "data-router-build-mismatch-host": "" }),
+    uiTabsRegistered ? (0, import_react2.createElement)(
+      "ui-tabs",
+      {
+        ref: tabsRef,
+        "data-router-shell-tabs": "",
+        value: tab
+      },
+      (0, import_react2.createElement)(
+        "ui-tabs-list",
+        { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },
+        ...TABS.map(
+          (entry) => (0, import_react2.createElement)(
+            "ui-tabs-tab",
+            { key: entry.id, value: entry.id, "data-router-shell-tab": "" },
+            (0, import_react2.createElement)(
+              "button",
+              {
+                type: "button",
+                "data-active": String(tab === entry.id),
+                className: "router-shell-tab",
+                onClick: () => setTab(entry.id)
+              },
+              entry.label
+            )
+          )
+        ),
+        (0, import_react2.createElement)(
+          "span",
+          { className: "router-shell-status", "data-health": health.health },
+          (0, import_react2.createElement)("span", { className: "router-shell-dot", "aria-hidden": true }),
+          health.label
+        ),
+        (0, import_react2.createElement)(
+          "span",
+          { className: "router-shell-actions" },
+          (0, import_react2.createElement)(
+            "button",
+            {
+              type: "button",
+              className: "router-shell-action",
+              "aria-label": "Refresh evidence",
+              onClick: retry4
+            },
+            "Refresh"
+          ),
+          uiPopoverRegistered ? (0, import_react2.createElement)(
+            "ui-popover",
+            { ref: popoverRef },
+            (0, import_react2.createElement)(
+              "ui-popover-trigger",
+              null,
+              (0, import_react2.createElement)(
+                "button",
+                {
+                  type: "button",
+                  className: "router-shell-action router-shell-gear",
+                  "aria-label": "Router settings",
+                  "data-router-settings-toggle": ""
+                },
+                "\u2699"
+              )
+            ),
+            (0, import_react2.createElement)(
+              "ui-popover-content",
+              { class: "router-shell-settings", role: "dialog", "aria-label": "Router settings", "data-router-settings-panel": "" },
+              (0, import_react2.createElement)("div", { className: "router-shell-settings-title" }, "Router settings"),
+              (0, import_react2.createElement)(
+                "div",
+                { className: "router-shell-settings-text" },
+                "Policy stays on Overview. Adapter configuration lives on Engine. DSH Settings \u2192 Router holds the remaining defaults."
+              ),
+              (0, import_react2.createElement)(
+                "button",
+                {
+                  type: "button",
+                  className: "router-shell-settings-action",
+                  "data-router-open-engine": ""
+                },
+                "Open Engine"
+              )
+            )
+          ) : (0, import_react2.createElement)(
+            "button",
+            {
+              type: "button",
+              className: "router-shell-action router-shell-gear",
+              "aria-label": "Router settings",
+              "aria-expanded": settingsOpen,
+              "data-router-settings-toggle": "",
+              onClick: () => setSettingsOpen((open3) => !open3)
+            },
+            "\u2699"
+          )
+        )
+      ),
+      (0, import_react2.createElement)("ui-tabs-panel", { ref: host, value: tab, "data-router-content": "" })
+    ) : (0, import_react2.createElement)(
+      "nav",
+      { className: "router-shell-tabbar", role: "tablist", "aria-label": "Router views" },
+      ...TABS.map(
+        (entry) => (0, import_react2.createElement)(
+          "button",
+          {
+            key: entry.id,
+            type: "button",
+            role: "tab",
+            "aria-selected": tab === entry.id,
+            "data-active": String(tab === entry.id),
+            className: "router-shell-tab",
+            onClick: () => setTab(entry.id)
+          },
+          entry.label
+        )
+      ),
+      (0, import_react2.createElement)(
+        "span",
+        { className: "router-shell-status", "data-health": health.health },
+        (0, import_react2.createElement)("span", { className: "router-shell-dot", "aria-hidden": true }),
+        health.label
+      ),
+      (0, import_react2.createElement)(
+        "span",
+        { className: "router-shell-actions" },
+        (0, import_react2.createElement)(
+          "button",
+          {
+            type: "button",
+            className: "router-shell-action",
+            "aria-label": "Refresh evidence",
+            onClick: retry4
+          },
+          "Refresh"
+        ),
+        (0, import_react2.createElement)(
+          "button",
+          {
+            type: "button",
+            className: "router-shell-action router-shell-gear",
+            "aria-label": "Router settings",
+            "aria-expanded": settingsOpen,
+            "data-router-settings-toggle": "",
+            onClick: () => setSettingsOpen((open3) => !open3)
+          },
+          "\u2699"
+        )
+      )
+    ),
+    !uiTabsRegistered ? (0, import_react2.createElement)("div", { ref: host, role: "tabpanel", "aria-label": tab, "data-router-content": "" }) : null
+  );
+};
+
 // packages/plugin/client/index.ts
 if (typeof document !== "undefined" && document.head !== null) {
   const existing = document.head.querySelector("style[data-router-tokens]");
@@ -68455,68 +68507,11 @@ try {
 } catch {
   PrimitiveSwitch = null;
 }
-var SettingsSection = () => {
-  const [tab, setTab] = (0, import_react3.useState)("context");
-  const [doc, setDoc] = (0, import_react3.useState)(null);
-  const [error, setError] = (0, import_react3.useState)(null);
-  const hostRef = (0, import_react3.useRef)(null);
-  (0, import_react3.useEffect)(() => {
-    if (tab === "connection") return;
-    let live2 = true;
-    setDoc(null);
-    setError(null);
-    fetch("/api/router/settings/pages", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } }).then((response) => response.ok ? response.json() : Promise.reject(new Error(String(response.status)))).then((data) => {
-      if (live2) setDoc(data);
-    }).catch(() => {
-      if (live2) setError("Could not load the settings document from the host");
-    });
-    return () => {
-      live2 = false;
-    };
-  }, [tab]);
-  (0, import_react3.useEffect)(() => {
-    if (tab === "connection" || doc === null) return void 0;
-    const container = hostRef.current;
-    if (container === null) return void 0;
-    const windowTokens = typeof doc?.windowTokens === "number" ? doc.windowTokens : null;
-    const handle2 = mountEffectPage(SettingsPage, { doc, page: tab, windowTokens }, container);
-    return () => {
-      void handle2.dispose();
-    };
-  }, [tab, doc]);
-  const tabButton = (id2, label) => (0, import_react3.createElement)(
-    "button",
-    {
-      type: "button",
-      key: id2,
-      "aria-pressed": tab === id2 ? "true" : "false",
-      onClick: () => setTab(id2),
-      style: {
-        height: "26px",
-        padding: "0 10px",
-        borderRadius: "var(--radius-input)",
-        border: "1px solid " + (tab === id2 ? "var(--ink)" : "var(--line)"),
-        background: tab === id2 ? "var(--ink)" : "transparent",
-        color: tab === id2 ? "var(--bg)" : "var(--muted-label-2)",
-        font: "inherit",
-        cursor: "pointer"
-      }
-    },
-    label
-  );
-  return (0, import_react3.createElement)(
-    "div",
-    { "data-router-settings": tab, style: { display: "flex", flexDirection: "column", gap: "12px", padding: "18px 0" } },
-    (0, import_react3.createElement)(
-      "div",
-      { style: { display: "flex", gap: "6px" } },
-      tabButton("context", "Context"),
-      tabButton("roles", "Roles"),
-      tabButton("connection", "Connection")
-    ),
-    tab === "connection" ? (0, import_react3.createElement)(SettingsStub) : error !== null ? (0, import_react3.createElement)("div", { role: "alert", style: { color: "var(--danger)", fontSize: "var(--type-meta-size)" } }, error) : (0, import_react3.createElement)("div", { ref: hostRef, "data-router-settings-host": tab })
-  );
-};
+var SettingsSection = () => (0, import_react3.createElement)(
+  "div",
+  { "data-router-settings": "connection", style: { display: "flex", flexDirection: "column", gap: "12px", padding: "18px 0" } },
+  (0, import_react3.createElement)(SettingsStub)
+);
 var SettingsStub = () => {
   const [draft, setDraft] = (0, import_react3.useState)(null);
   const [saved, setSaved] = (0, import_react3.useState)(null);

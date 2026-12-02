@@ -326,88 +326,77 @@ if (layoutCheck.status === 0) {
   failures.push("layout check failed: " + String(layoutCheck.stderr || layoutCheck.stdout).trim().split("\n").slice(-3).join(" | "))
 }
 
-// 6c-bis. Router Settings section (Run 25, gated by --settings): discover the
-// DSH Settings dialog, open the Router section, capture Context and Roles at
-// 1440 and 390, and prove a switch marks the page dirty and Reset clears it.
+// 6c-bis. Router main page: Context and Roles are tabs in the tab bar (the
+// page is no longer in the DSH Settings section). Capture both at 1440 and 390,
+// prove a switch marks the page dirty and Reset clears it.
 const settingsReport = {}
 if (args.includes("--settings")) {
   const bodyFor = async (needle) => (await ev("(()=>document.body.innerText.includes(" + JSON.stringify(needle) + "))()")) === true
   const clickExact = (label) => ev("(()=>{const els=[...document.querySelectorAll('button,[role=button],a,[role=tab],li,div,span')];const el=els.find((x)=>(x.textContent||'').trim()===" + JSON.stringify(label) + ");if(!el)return 0;el.click();return 1})()")
-  const clickAria = (label) => ev("(()=>{const el=document.querySelector('[aria-label=" + JSON.stringify(label) + "]');if(!el)return 0;el.click();return 1})()")
-  // The DSH Settings surface is a modal dialog with its own nav (General / Models /
-  // Built-in plugins / Agent presets / Router). Open it from a shell affordance, then
-  // click Router inside the dialog. Record which opener actually worked.
-  const dialogOpen = async () => (await bodyFor("Open configuration file")) || (await bodyFor("Built-in plugins"))
-  const openers = ["More", "Account menu", "Settings", "Preferences"]
-  settingsReport.openers = []
-  let openedBy = null
-  for (const opener of openers) {
-    let clicked = (await clickExact(opener)) === 1
-    if (!clicked) clicked = (await clickAria(opener)) === 1
-    await sleep(1500)
-    const open = await dialogOpen()
-    settingsReport.openers.push({ opener, clicked, open })
-    if (open === true) {
-      openedBy = opener
-      break
-    }
-    if (clicked === true) { await clickAria("Close"); await sleep(400) }
+  // The shell tab row: click the React-owned button inside the ui-tabs-tab host.
+  const clickTab = (label) => ev("(()=>{const els=[...document.querySelectorAll('.router-shell-tab')];const el=els.find((x)=>(x.textContent||'').trim()===" + JSON.stringify(label) + ");if(!el)return 0;el.click();return 1})()")
+  // Wait for the shell tab bar to render the Context and Roles tabs.
+  let tabBarReady = false
+  for (let i = 0; i < 60; i++) {
+    if ((await bodyFor("Context")) && (await bodyFor("Roles"))) { tabBarReady = true; break }
+    await sleep(500)
   }
-  settingsReport.openedBy = openedBy
-  if (openedBy !== null) {
-    const inRouter = (await bodyFor("Router defaults")) || (await bodyFor("restrict child tools"))
-    if (!inRouter) {
-      // The sidebar also has a Router item: click the match that lives inside the
-      // settings dialog (the one whose ancestor mentions the configuration file).
-      const clickedInDialog = await ev("(()=>{const all=[...document.querySelectorAll('button,a,li,div,span')].filter((x)=>(x.textContent||'').trim()==='Router');const inDialog=all.filter((x)=>{let n=x;while(n){if((n.textContent||'').includes('Open configuration file'))return true;n=n.parentElement}return false});const el=inDialog[inDialog.length-1];if(!el)return 0;el.click();return 1})()")
-      await sleep(2000)
-      settingsReport.routerClick = { clickedInDialog, inDialogMatches: true }
-    }
-  }
-  settingsReport.contextVisible = await bodyFor("restrict child tools")
-  if (!(await bodyFor("restrict child tools"))) {
-    failures.push("settings: the Context page did not render (openers: " + JSON.stringify(settingsReport.openers) + ")")
+  settingsReport.tabBarReady = tabBarReady
+  if (!tabBarReady) {
+    failures.push("settings: the shell tab bar did not render the Context and Roles tabs")
   } else {
-    const shotContext = await send("Page.captureScreenshot", { format: "png" })
-    const contextFile = join(outDir, "settings-context-1440.png")
-    if (shotContext.result?.data) writeFileSync(contextFile, Buffer.from(shotContext.result.data, "base64"))
-    await clickExact("Roles")
-    await sleep(2000)
-    const advisorVisible = await bodyFor("ADVISOR")
-    const shotRoles = await send("Page.captureScreenshot", { format: "png" })
-    const rolesFile = join(outDir, "settings-roles-1440.png")
-    if (shotRoles.result?.data) writeFileSync(rolesFile, Buffer.from(shotRoles.result.data, "base64"))
-    if (advisorVisible !== true) failures.push("settings: the Roles page did not render the Advisor block")
-    await clickExact("Context")
-    await sleep(1500)
-    const toggled = await ev("(()=>{const b=[...document.querySelectorAll('button[aria-label]')].find((x)=>x.getAttribute('aria-label')==='prune at append');if(!b)return 0;b.click();return 1})()")
-    await sleep(1200)
-    const dirtyShown = await bodyFor("unsaved changes")
-    const shotDirty = await send("Page.captureScreenshot", { format: "png" })
-    const dirtyFile = join(outDir, "settings-context-dirty-1440.png")
-    if (shotDirty.result?.data) writeFileSync(dirtyFile, Buffer.from(shotDirty.result.data, "base64"))
-    if (toggled !== 1) failures.push("settings: the prune switch was not found by aria-label")
-    if (dirtyShown !== true) failures.push("settings: toggling the switch did not mark the page dirty")
-    await clickExact("Reset")
-    await sleep(1000)
-    const resetShown = await bodyFor("no changes")
-    if (resetShown !== true) failures.push("settings: Reset did not restore the clean state")
-    await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
-    await sleep(1200)
-    const shotContext390 = await send("Page.captureScreenshot", { format: "png" })
-    const context390 = join(outDir, "settings-context-390.png")
-    if (shotContext390.result?.data) writeFileSync(context390, Buffer.from(shotContext390.result.data, "base64"))
-    await clickExact("Roles")
-    await sleep(1500)
-    const shotRoles390 = await send("Page.captureScreenshot", { format: "png" })
-    const roles390 = join(outDir, "settings-roles-390.png")
-    if (shotRoles390.result?.data) writeFileSync(roles390, Buffer.from(shotRoles390.result.data, "base64"))
-    const overflow390 = await ev("(()=>{const b=document.body;return {scrollW:b.scrollWidth,clientW:b.clientWidth,overflows:b.scrollWidth>b.clientWidth+1}})()")
-    if (overflow390?.overflows === true) failures.push("settings: horizontal overflow at 390")
-    await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
-    settingsReport.captures = { contextFile, rolesFile, dirtyFile, context390, roles390 }
-    settingsReport.interaction = { toggled: toggled === 1, dirtyShown: dirtyShown === true, resetShown: resetShown === true }
-    settingsReport.mobile = overflow390 ?? null
+    // Context tab: renders the tool subset and prune controls.
+    const openedContext = (await clickTab("Context")) === 1
+    let contextRendered = false
+    for (let i = 0; i < 40; i++) {
+      if (await bodyFor("restrict child tools")) { contextRendered = true; break }
+      await sleep(500)
+    }
+    settingsReport.contextVisible = contextRendered
+    if (!contextRendered) {
+      failures.push("settings: the Context tab did not render (clicked: " + openedContext + ")")
+    } else {
+      const shotContext = await send("Page.captureScreenshot", { format: "png" })
+      const contextFile = join(outDir, "settings-context-1440.png")
+      if (shotContext.result?.data) writeFileSync(contextFile, Buffer.from(shotContext.result.data, "base64"))
+      await clickTab("Roles")
+      await sleep(2000)
+      const advisorVisible = await bodyFor("ADVISOR")
+      const shotRoles = await send("Page.captureScreenshot", { format: "png" })
+      const rolesFile = join(outDir, "settings-roles-1440.png")
+      if (shotRoles.result?.data) writeFileSync(rolesFile, Buffer.from(shotRoles.result.data, "base64"))
+      if (advisorVisible !== true) failures.push("settings: the Roles tab did not render the Advisor block")
+      await clickTab("Context")
+      await sleep(1500)
+      const toggled = await ev("(()=>{const b=[...document.querySelectorAll('button[aria-label]')].find((x)=>x.getAttribute('aria-label')==='prune at append');if(!b)return 0;b.click();return 1})()")
+      await sleep(1200)
+      const dirtyShown = await bodyFor("unsaved changes")
+      const shotDirty = await send("Page.captureScreenshot", { format: "png" })
+      const dirtyFile = join(outDir, "settings-context-dirty-1440.png")
+      if (shotDirty.result?.data) writeFileSync(dirtyFile, Buffer.from(shotDirty.result.data, "base64"))
+      if (toggled !== 1) failures.push("settings: the prune switch was not found by aria-label")
+      if (dirtyShown !== true) failures.push("settings: toggling the switch did not mark the page dirty")
+      await clickExact("Reset")
+      await sleep(1000)
+      const resetShown = await bodyFor("no changes")
+      if (resetShown !== true) failures.push("settings: Reset did not restore the clean state")
+      await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+      await sleep(1200)
+      const shotContext390 = await send("Page.captureScreenshot", { format: "png" })
+      const context390 = join(outDir, "settings-context-390.png")
+      if (shotContext390.result?.data) writeFileSync(context390, Buffer.from(shotContext390.result.data, "base64"))
+      await clickTab("Roles")
+      await sleep(1500)
+      const shotRoles390 = await send("Page.captureScreenshot", { format: "png" })
+      const roles390 = join(outDir, "settings-roles-390.png")
+      if (shotRoles390.result?.data) writeFileSync(roles390, Buffer.from(shotRoles390.result.data, "base64"))
+      const overflow390 = await ev("(()=>{const b=document.body;return {scrollW:b.scrollWidth,clientW:b.clientWidth,overflows:b.scrollWidth>b.clientWidth+1}})()")
+      if (overflow390?.overflows === true) failures.push("settings: horizontal overflow at 390")
+      await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false })
+      settingsReport.captures = { contextFile, rolesFile, dirtyFile, context390, roles390 }
+      settingsReport.interaction = { toggled: toggled === 1, dirtyShown: dirtyShown === true, resetShown: resetShown === true }
+      settingsReport.mobile = overflow390 ?? null
+    }
   }
 }
 

@@ -7,7 +7,7 @@ import { RouterTokensCss } from "./tokens.ts"
  *
  * The frame owns the gutter, the content width (max-width), the min-height and
  * the footer (DEC-27-01). Every tab exports only its content; the frame is what
- * makes five tabs read as one page. The rail is an optional variant (DEC-27-02)
+ * makes seven tabs read as one page. The rail is an optional variant (DEC-27-02)
  * whose grid is carried by R-27-03, so this phase only declares the variant and
  * leaves the rail markup to each tab's existing content CSS.
  */

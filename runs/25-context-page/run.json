@@ -582,6 +582,18 @@
       "decidedAt": "2026-12-02",
       "reversalCost": "low",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-25-16",
+      "decision": "Context and Roles are Router main-page tabs (sixth and seventh), not DSH Settings pages. The settings.section slot keeps only Connection (ledger/retention/poll/advisory). Browser shortcuts 1-7.",
+      "rationale": "Erik (2026-12-02): the Context/Roles pages must be tabs in the tab bar next to the other pages, not under DSH Settings - 'you just duplicated the artboards they look identical', 'the rails are not adding anything just taking up space', 'why does this look at auto routing', 'just fucking look at paper, obviously it should be in the tab bar next to the other pages'. The DSH Settings section remains for Connection only.",
+      "alternatives": [
+        "Keep Context/Roles in the DSH Settings section (the previous placement)",
+        "Move Context/Roles to a separate top-level page"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-02",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -1064,7 +1076,9 @@
     },
     {
       "id": "F-25-05",
-      "text": "The settings pass in scripts/verify-ui.mjs passes partly by luck: after clicking the Account menu it clicks the menu item by text and the inner span receives the click, so the deterministic path (Account menu → [role=menuitem] whose text starts with 'Settings' → [role=dialog] containing 'Built-in plugins' → its Router nav button) should be encoded instead of the opener loop."
+      "text": "The settings pass in scripts/verify-ui.mjs passes partly by luck: after clicking the Account menu it clicks the menu item by text and the inner span receives the click, so the deterministic path (Account menu → [role=menuitem] whose text starts with 'Settings' → [role=dialog] containing 'Built-in plugins' → its Router nav button) should be encoded instead of the opener loop.",
+      "status": "covered",
+      "coveredBy": "scripts/verify-ui.mjs --settings pass now captures the main-page Context/Roles tabs directly (no DSH Settings dialog, no opener loop)"
     },
     {
       "id": "F-25-06",
@@ -1091,7 +1105,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "At Review, all gates green. Erik's decisions DEC-25-08/10/13/14 decide closeout; on approval, F-25-06 corrects the spec board binding table and the run can be marked Done.",
+  "nextAction": "At Review. DEC-25-16 landed and verified: Context/Roles are main-page tabs; verify-ui settings pass PASS with tab-bar captures at 1440 and 390. Erik's decisions DEC-25-08/10/13/14 decide closeout; on approval, F-25-06 corrects the spec board binding table and the run can be marked Done.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
@@ -1147,7 +1161,8 @@
     "R6b-11 reviewer · APPROVE · 2cac99b · record gates pass; code unchanged since the verifier's PASS at b48a26d",
     "R6b-10 verifier · PASS · b48a26d · R-25-01..07; PUT of the served default document unchanged -> 200; L3 1/2 live; Reset; saving barrier; captures 1440+390",
     "DECISIONS · DEC-25-08 fluid column · DEC-25-09 Erik: implement profile writes · DEC-25-10 binding through the router · DEC-25-11 L1 floor policy-owned · DEC-25-12 catalogue universe · DEC-25-13 L1/Advisor read-only, L3 maxDepth · DEC-25-14 catalogue-derived defaults — the last four await Erik",
-    "FOLLOW-UPS · F-25-01 build id ignores UI · F-25-02 unconsumed fragments · F-25-03 parseInt If-Match · F-25-04 canonical --danger · F-25-05 harness opener · F-25-06 spec re-binding · F-25-07 live-profile test · F-25-08 L3 initial state · F-25-09 doc rows"
+    "FOLLOW-UPS · F-25-01 build id ignores UI · F-25-02 unconsumed fragments · F-25-03 parseInt If-Match · F-25-04 canonical --danger · F-25-05 harness opener · F-25-06 spec re-binding · F-25-07 live-profile test · F-25-08 L3 initial state · F-25-09 doc rows",
+    "R6b-12 implementer · PASS · DEC-25-16 · Erik: Context/Roles move from DSH Settings to main-page tabs (6th/7th). Shell TABS+fetch+fill extended; SettingsSection keeps Connection; status card serves both; verify-ui settings pass PASS via the tab bar (dirty/Reset, 1440+390, no overflow); five->seven tabs copy across pages/tests/docs."
   ],
   "verification": {
     "uiEvidence": {
@@ -1159,7 +1174,7 @@
         "docs/assets/runs/25-context-page/verify-ui/settings-context-390.png",
         "docs/assets/runs/25-context-page/verify-ui/settings-roles-390.png"
       ],
-      "note": "Harness PASS on a fresh dsh instance after the DEC-25-15 switch change: handshake 8d409e88… matches committed/host/client, layout check green, no console errors, settings-context + settings-roles captures at 1440 and 390. Independent verifier evidence retained at runs/25-context-page/review/verifier.md.",
+      "note": "Harness PASS on a fresh dsh instance (port 52281): Context and Roles render as main-page tabs in the shell tab bar; prune-switch dirty and Reset restore verified; captures at 1440 and 390, no horizontal overflow. Handshake 8d409e88… matches committed/host/client; layout check green. Independent verifier evidence for the pre-move run is retained at runs/25-context-page/review/verifier.md.",
       "instancePort": 52281
     }
   }

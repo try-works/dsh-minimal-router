@@ -216,7 +216,7 @@ test("scene: the overview mounts inside the same page frame", async () => {
         const root = yield* TestHost.mount(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
         yield* TestHost.settle
         assert.equal(root.all(Locator.attr("data-page-frame", "")).length, 1)
-        assert.equal(root.all(Locator.text("read-only · five tabs")).length, 1)
+        assert.equal(root.all(Locator.text("read-only · seven tabs")).length, 1)
       }).pipe(Effect.provide(TestHost.layer()))
     ) as unknown as Effect.Effect<void, never, never>
   )

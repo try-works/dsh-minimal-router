@@ -70,7 +70,7 @@ only the referenced pages.
 ## UI entry points
 
 DSH owns the shell. Router contributes one sidebar entry and one main page with
-tabs Overview/Models/Routing/Activity/**Engine**, plus a Settings section. Models
+tabs Overview/Models/Routing/Activity/**Engine, Context, Roles**, plus a Settings section (Connection only). Models
 shows local and remote models; Engine shows only local engine models/config. Engine
 is a nav tab, **not a sidebar entry** and not a separate main page.
 
@@ -134,7 +134,8 @@ setup pages are **Process 01–04** (archived reference, not runs).
   adapter sees oMLX endpoints/payloads. oMLX is current; mtplx/mlx-serve are future
   adapters + contract tests, not engine forks. DSH provider mapping is separate.
 - **Engine tab:** Engine is the **fifth tab** (Overview/Models/Routing/Activity/
-  Engine). Models stays separate and shows local+remote models; Engine shows only
+  Engine); Context and Roles are sixth and seventh — they are main-page tabs, not
+  DSH Settings pages. Models stays separate and shows local+remote models; Engine shows only
   local engine models plus adapter kind/endpoint/auth/health. Not a sidebar entry or
   Router Settings. No backend field names in the other tabs.
 - **Closeout includes Paper architecture/states:** update p-3-0 architecture
