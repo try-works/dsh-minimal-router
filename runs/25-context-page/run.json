@@ -50,7 +50,9 @@
     "rolesFinal": "10H6-0",
     "requirementsBoardName": "R1c · Requirements — final design (v2)",
     "tddBoard": "13B9-0",
-    "tddBoardName": "R1b · TDD plans (v2)"
+    "tddBoardName": "R1b · TDD plans (v2)",
+    "reviewBoard": "13C2-0",
+    "reviewBoardName": "R6b · Review register, decisions and repairs"
   },
   "acceptance": [
     "Context and Roles render as specified: one 620 px column, no header band, 08-Settings row grammar, switches only as labelled row values.",
@@ -65,7 +67,7 @@
     {
       "id": "R-25-01",
       "status": "partial",
-      "text": "Context page: tool-subset block (switch, Edit subset, live chips)",
+      "text": "Context page: tool-subset block (labelled switch, 11 chips, working Edit subset editor)",
       "acceptance": [
         "the switch is a labelled row (restrict child tools), never a header control",
         "Edit subset returns the chosen tools and the chips re-render from the selection",
@@ -119,7 +121,7 @@
     {
       "id": "R-25-03",
       "status": "partial",
-      "text": "Context page: lazy local summary (model, reserve, per result, identifiers) and the no-telemetry state",
+      "text": "Context page: lazy local summary (model, reserve, per result, identifiers) with the no-telemetry and catalogue-stale states",
       "acceptance": [
         "reserve defaults to 4,096 and caps at a quarter of the model window",
         "the summary model defaults to the agent's own model",
@@ -146,7 +148,7 @@
     {
       "id": "R-25-04",
       "status": "partial",
-      "text": "Roles page: L1, L2, L3 with model, ordered fallbacks, + add fallback and a 0-100 tps floor",
+      "text": "Roles page: L1, L2, L3 with model, one ordered fallback slot per entry plus an empty-slot rule, and a 0-100 tps floor",
       "acceptance": [
         "L1 and L2 render no switch; only L3 carries one",
         "fallbacks are ordered and unique; a dashed none ends the list",
@@ -173,7 +175,7 @@
     {
       "id": "R-25-05",
       "status": "partial",
-      "text": "Roles page: the Advisor as a Controller-spawned subagent outside the levels",
+      "text": "Roles page: the Advisor as a Controller-spawned subagent outside the levels (strong model, called by the Controller)",
       "acceptance": [
         "the title carries no L4 prefix",
         "called by reads Controller, spawned on demand; the model row states strong",
@@ -201,7 +203,7 @@
     {
       "id": "R-25-06",
       "status": "partial",
-      "text": "Both pages: 08-Settings tokens, one 620 px column, no header band",
+      "text": "Both pages: 08-Settings tokens, one fluid column capped at 620 px, no header band (DEC-25-08)",
       "acceptance": [
         "mono 9 eyebrow, #EAEAEA hairline rows, Geist 11/500 labels, mono 10.5 values, #A3A3A3 notes, h26 controls",
         "sections stack in one column at x 278; there is no header band",
@@ -227,7 +229,7 @@
     {
       "id": "R-25-07",
       "status": "partial",
-      "text": "States and persistence: off, dirty, saving, saved, 409, no telemetry; Save writes with If-Match",
+      "text": "States and persistence: off, dirty, saving, saved, 409, no telemetry, disabled controls that cannot mutate; Save with If-Match",
       "acceptance": [
         "off keeps the values and disables the rows; dirty enables Save",
         "a 409 keeps the page dirty and says the policy changed elsewhere",
@@ -791,6 +793,18 @@
         "docs/assets/runs/25-context-page/verify-ui/report.json"
       ],
       "verification": "Host tests 133/133 across store/route/budget/index/evidence/pruner/build-id; tsc both clean; full suite 580 tests, 578 pass, 0 fail; verify-ui --settings PASS with handshake fc3404dc…; capture inspected and the prune rows are enabled."
+    },
+    {
+      "id": "E-25-35",
+      "at": "2026-12-02T00:55:13.961Z",
+      "what": "Run page resynced to the repaired truth: requirement texts, next action and a review register board",
+      "detail": "The Paper run page had drifted from run.json again after five repair waves. Updated: the seven requirement texts now describe what was actually built (labelled switch + 11 chips + working editor; per-entry fallback slots with the empty-slot rule; no-telemetry and catalogue-stale states; the Advisor as a Controller-spawned subagent; the fluid column with DEC-25-08 named; states including disabled controls that cannot mutate), pushed onto the mapped R1c nodes. Added a new board on p-10-0, R6b · Review register, decisions and repairs (13C2-0), which records every verdict including the failures — R6b-1 reviewer CHANGES REQUESTED, R6b-2 verifier FAIL (unreachable), R6b-3 FAIL (partial), R6b-4 FAIL (narrow), R6b-5 CHANGES REQUESTED (the three current blockers) — plus DEC-25-08 (fluid column, pending Erik), DEC-25-09 (implement the profile write, no cut), the nine repairs and the four open follow-ups. The R1 next-action card was mapped so it can no longer say 'S3 cycle 5b'. paper-sync check reports 45 nodes matched (was 43), run-state valid.",
+      "artifacts": [
+        "paper p-10-0: 13AC-0 (requirements), 13C2-0 (R6b review register), TQA-0 (RT1)",
+        "runs/25-context-page/paper-map.json",
+        "runs/25-context-page/paper-snapshot.json"
+      ],
+      "verification": "node scripts/paper-sync.mjs check -> paper matches run.json (45 nodes); node scripts/run-state.mjs -> valid; the register board screenshot reviewed."
     }
   ],
   "reviews": [
@@ -860,7 +874,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "Wave 2 re-verification by the same verifier and reviewer; then Review with all gates green.",
+  "nextAction": "BLK-3: implement the DSH agent-profile write from the profile-analyst plan (DEC-25-09), then a final verifier + reviewer pass on one commit and the run moves to Review.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
@@ -902,5 +916,16 @@
       "docs/DSH-UI.md · Page specs (Run 25) — the grammar rule"
     ]
   },
-  "reviewer": null
+  "reviewer": null,
+  "reviewLines": [
+    "R6b-1 reviewer · CHANGES REQUESTED · ff954ae · pages never mounted, document a dead end, TS/JS drift, Save cannot parse 409/400, inert actions, no Scene tests",
+    "R6b-2 verifier · FAIL · ff954ae · pages unreachable in DSH Settings (Router defaults shown); gates and API contract PASS",
+    "R6b-3 verifier · FAIL (partial) · b4d3eacf · mount fixed and state cycle verified; pruning clipped, inert actions, no no-telemetry state",
+    "R6b-4 verifier · FAIL (narrow) · c111098 · spill toggled while disabled, window never passed, Cancel erased an applied edit, width deviation",
+    "R6b-5 reviewer · CHANGES REQUESTED · c111098 · BLK-1 prune permanently disabled (fixed: window now served), BLK-2 catalogue rule absent (fixed), BLK-3 roles not bound to DSH profile (DEC-25-09: implement in this run)",
+    "DEC-25-08 · fluid column, 620 px maximum (pending Erik's approval; the spec boards still say fixed 620 at x278)",
+    "DEC-25-09 · Erik: roles edits must take effect in this run — implement the DSH agent-profile write, no scope cut",
+    "Wave repairs: mount, 409/400 contract, strict runtime store, boot load, pruner budget from the store, route authorize, token gate, build-id list, window + catalogue, disabled switches, Cancel snapshot",
+    "Follow-ups: F-25-01 build id ignores UI changes · F-25-02 toolSubset/lazySummary consumption · F-25-03 parseInt on If-Match · F-25-05 deterministic harness path"
+  ]
 }

@@ -4,7 +4,8 @@
   "boards": {
     "rt1": "TQA-0",
     "requirements": "13AC-0",
-    "tdd": "13B9-0"
+    "tdd": "13B9-0",
+    "review": "13C2-0"
   },
   "nodes": [
     {
@@ -225,6 +226,16 @@
       "node": "13C0-0",
       "kind": "lines",
       "from": "requirements.6.tdd"
+    },
+    {
+      "node": "13CB-0",
+      "kind": "lines",
+      "from": "reviewLines"
+    },
+    {
+      "node": "TV6-0",
+      "kind": "text",
+      "from": "nextAction"
     }
   ],
   "waivedStages": {
