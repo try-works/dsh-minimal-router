@@ -905,6 +905,16 @@
       "verdict": "revise",
       "findings": "PASS: gates 555/553/0, harness exit 0 with build handshake, API 401/409/400 contract, chips + subset editor, row+footer error in #B4261A, empty fallback blocks Save, Advisor labels, L1/L2 no switch, off sections disable native controls, no clipping at 1440/390, Connection keeps S5. FAIL: (1) spill switch toggles while aria-disabled under no-window; (2) the model window is never passed to the page or store, so no-telemetry is unconditional and the reserve cap can never fire; (3) Cancel after Apply restores the saved document instead of the pre-open draft; (4) the fluid width is a deviation from the spec that needs a decision record",
       "report": "runs/25-context-page/review/verifier.md"
+    },
+    {
+      "id": "R6b-6",
+      "reviewer": "verifier",
+      "scope": "final pass on 0b2394f (frozen tree, live app + API + captures)",
+      "date": "2026-12-02",
+      "commit": "0b2394f",
+      "verdict": "revise",
+      "findings": "PASS: gates 606/604/0, tsc both, harness build handshake 4a6f4856; windowTokens 1048576 and a 7-id catalogue served; PUT naming windowTokens/catalogue 400; reserve over window/4 400; persist failure 500 'storage' with rev unchanged and page dirty; prune enabled with the real window; spill switch cannot toggle when disabled; Cancel keeps an applied edit; L1 floor disabled 'set on Overview' with forced input ignored, L2/L3 editable; empty fallback blocks Save; Connection intact; 390 no overflow; per-role floors/models/fallbacks/roleReason verified in code and named tests. FAIL: (1) BLOCKER — the catalogue is only the engine's local ids while default role models are remote ids, so every default document is refused with 400 roles.l1.model and no Settings save is possible; the selects are hardcoded to three ids and the page ignores the catalogue; the catalogue-stale state never occurs in practice. (2) two rapid Save clicks produce rev 2→3 then a spurious 409 because the saving state disables nothing.",
+      "report": "runs/25-context-page/review/verifier.md"
     }
   ],
   "followUps": [
@@ -936,7 +946,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "BLK-3: implement the DSH agent-profile write from the profile-analyst plan (DEC-25-09), then a final verifier + reviewer pass on one commit and the run moves to Review.",
+  "nextAction": "Fix the catalogue universe (engine + remote ids) and the saving state, rebuild, then a final verifier pass; the run cannot reach Review while no Settings save is possible.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
