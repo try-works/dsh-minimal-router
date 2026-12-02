@@ -58,3 +58,85 @@ test("scene: the given-tools row renders and the Roles page shows the Advisor bl
     s.expect(Locator.text("restrict child tools")).toExist()
   })))
 })
+
+// R-25-01: chips are read-only; the inline editor's checkboxes drive the
+// applied subset, and Cancel returns to the last saved tools.
+test("scene: the tool-subset chips render and the inline editor applies or cancels", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
+    s.expect(Locator.attr("data-tool", "list_tools")).toHaveCount(1)
+    s.expect(Locator.text("Edit subset · 11 of 26")).toExist()
+    s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
+    s.expect(Locator.attr("type", "checkbox")).toHaveCount(11)
+    s.click(HtmlLocator.role("checkbox", { name: "bash" }))
+    s.click(HtmlLocator.role("button", { name: "Apply" }))
+    s.expect(Locator.attr("data-tool", "bash")).toHaveCount(0)
+    s.expect(Locator.attr("data-tool", "read")).toHaveCount(1)
+    s.expect(Locator.text("unsaved changes")).toExist()
+    s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
+    s.click(HtmlLocator.role("checkbox", { name: "read" }))
+    s.click(HtmlLocator.role("button", { name: "Cancel" }))
+    s.expect(Locator.attr("data-tool", "read")).toHaveCount(1)
+    s.expect(Locator.text("no changes")).toExist()
+  })))
+})
+
+// R-25-04: two L1 fallbacks render two selects, not three; + add fallback
+// appends an empty slot whose select shows "choose" and blocks Save.
+test("scene: fallbacks render per existing entry and a new empty slot blocks Save", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
+    s.expect(Locator.attr("aria-label", "fallback 2")).toHaveCount(1)
+    s.expect(Locator.attr("aria-label", "fallback 3")).toHaveCount(0)
+    s.click(HtmlLocator.role("button", { name: /add fallback l1/ }))
+    s.expect(Locator.attr("aria-label", "fallback 3")).toHaveCount(1)
+    s.expect(HtmlLocator.label("fallback 3")).toHaveValue("")
+    s.expect(Locator.text("unsaved changes")).toExist()
+    s.expect(Locator.attr("data-field", "roles.l1.fallbacks.2")).toHaveText("choose a model")
+    s.click(HtmlLocator.role("button", { name: /Save changes/ }))
+    s.expect(Locator.text("roles.l1.fallbacks.2 — choose a model")).toExist()
+  })))
+})
+
+// R-25-03 / R-25-07: an off section disables its rows; the switch itself
+// stays live, so turning the section back on re-enables them.
+test("scene: an off section disables its rows while its switch still works", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const off: SettingsDoc = { ...doc, context: { ...doc.context, prune: { ...doc.context.prune, enabled: false } } }
+    const s = yield* HtmlScene.make(SettingsPage, { doc: off, page: "context", windowTokens: 200000 })
+    s.expect(HtmlLocator.label("mode")).toBeDisabled()
+    s.click(HtmlLocator.role("button", { name: /prune at append/ }))
+    s.expect(HtmlLocator.label("mode")).toBeDisabled(false)
+  })))
+})
+
+// R-25-03: with no reported window the prune block says so and disables its
+// controls instead of guessing a ceiling.
+test("scene: no reported window shows the window-unknown note and disables prune", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: null })
+    s.expect(Locator.text("window unknown")).toExist()
+    s.expect(HtmlLocator.label("trim above")).toBeDisabled()
+    s.expect(HtmlLocator.label("keep tail")).toBeDisabled()
+    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-disabled", "true")
+  })))
+})
+
+// R-25-02: the field message renders under the row it names, not only in the footer.
+test("scene: an invalid draft shows its message under the named row", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: 200000 })
+    s.type(HtmlLocator.label("keep tail"), "99999")
+    s.expect(Locator.attr("data-field", "context.prune.keepTail")).toHaveText("head + tail exceed trim above")
+    s.expect(Locator.text("unsaved changes")).toExist()
+  })))
+})
+
+// R-25-05: the Advisor names the strong model and the Controller spawn.
+test("scene: the Advisor shows a strong model and a Controller spawn", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
+    s.expect(Locator.text("strong — the best you have")).toExist()
+    s.expect(Locator.text("spawned on demand")).toExist()
+  })))
+})

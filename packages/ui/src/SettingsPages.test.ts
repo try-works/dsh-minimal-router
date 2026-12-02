@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { readFileSync } from "node:fs"
 import { Effect } from "effect"
 import { Story } from "@effect/ui/testing"
 import {
@@ -13,7 +14,7 @@ import {
   draftErrors,
   type SettingsDoc
 } from "./SettingsPages.ts"
-import { defaultContextSettings } from "../../domain/src/context-settings.ts"
+import { DEFAULT_TOOLS, defaultContextSettings } from "../../domain/src/context-settings.ts"
 import { defaultRoleChain } from "../../domain/src/roles.ts"
 
 const doc: SettingsDoc = { context: defaultContextSettings, roles: defaultRoleChain, rev: 1 }
@@ -103,4 +104,94 @@ test("story: a 409 keeps the draft dirty and reports the conflict", async () => 
   assert.equal(s.model.draft.context.prune.enabled, false)
   assert.equal(s.model.docRev, 4)
   })))
+})
+
+// R-25-01: the tool subset is visible as read-only chips, and "Edit subset"
+// edits a working copy that Apply keeps and Cancel discards.
+test("tool subset: the selected tools render as one chip each and the editor applies or cancels", async () => {
+  const rows = contextRows(doc.context)
+  const chips = rows.find((row) => row.kind === "chips")
+  if (chips === undefined || chips.kind !== "chips") throw new Error("the tool-subset block renders a chips row")
+  assert.deepEqual(chips.values, [...DEFAULT_TOOLS])
+  assert.equal(chips.values.length, 11)
+  assert.equal(rows.some((row) => row.kind === "action" && row.label === "Edit subset · 11 of 26"), true)
+
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "context" })
+    s.send(SettingsMessage.OpenSubsetEditor())
+    assert.deepEqual(s.model.editor?.draft, [...DEFAULT_TOOLS])
+    s.send(SettingsMessage.ToggledTool({ tool: "bash", checked: false }))
+    assert.equal(s.model.draft.context.toolSubset.tools.includes("bash"), false)
+    assert.equal(s.model.dirty, true)
+    s.send(SettingsMessage.ApplySubset())
+    assert.equal(s.model.editor, null)
+    assert.equal(s.model.draft.context.toolSubset.tools.includes("bash"), false)
+    assert.equal(s.model.draft.context.toolSubset.tools.length, 10)
+
+    s.send(SettingsMessage.OpenSubsetEditor())
+    s.send(SettingsMessage.ToggledTool({ tool: "read", checked: false }))
+    s.send(SettingsMessage.CancelSubset())
+    assert.equal(s.model.editor, null)
+    assert.deepEqual(s.model.draft.context.toolSubset.tools, [...DEFAULT_TOOLS])
+    assert.equal(s.model.dirty, false)
+  })))
+})
+
+// R-25-04: one select per existing fallback, not three fixed slots; a new
+// slot is an empty string that the page-level validation blocks until chosen.
+test("fallbacks: one select per existing fallback and an empty added slot blocks Save", async () => {
+  const rows = rolesRows(doc.roles)
+  const l1 = rows.filter((row) => row.kind === "select" && row.path.startsWith("roles.l1.fallbacks"))
+  assert.deepEqual(l1.map((row) => row.kind === "select" ? row.value : null), ["deepseek-v4-pro", "flash-next"])
+  assert.equal(l1.length, 2)
+  const l3 = rows.filter((row) => row.kind === "select" && row.path.startsWith("roles.l3.fallbacks"))
+  assert.equal(l3.length, 0)
+
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
+    s.send(SettingsMessage.ActionPressed({ path: "roles.l1.fallbacks" }))
+    assert.deepEqual(s.model.draft.roles.l1.fallbacks, ["deepseek-v4-pro", "flash-next", ""])
+    assert.equal(s.model.dirty, true)
+    assert.deepEqual(draftErrors(s.model.draft)[0], { field: "roles.l1.fallbacks.2", message: "choose a model" })
+    s.send(SettingsMessage.RequestedSave())
+    assert.equal(s.model.status, "blocked")
+    assert.equal(s.model.field, "roles.l1.fallbacks.2")
+    s.send(SettingsMessage.PickedOption({ path: "roles.l1.fallbacks.2", value: "deepseek-flash" }))
+    assert.equal(s.model.draft.roles.l1.fallbacks[2], "deepseek-flash")
+    assert.equal(draftErrors(s.model.draft).some((issue) => issue.message === "choose a model"), false)
+    s.send(SettingsMessage.PickedOption({ path: "roles.l1.fallbacks.0", value: "none" }))
+    assert.deepEqual(s.model.draft.roles.l1.fallbacks, ["flash-next", "deepseek-flash"])
+  })))
+
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
+    s.send(SettingsMessage.ActionPressed({ path: "roles.l2.fallbacks" }))
+    s.send(SettingsMessage.PickedOption({ path: "roles.l2.fallbacks.1", value: "deepseek-v4-pro" }))
+    assert.deepEqual(s.model.draft.roles.l2.fallbacks, ["deepseek-flash", "deepseek-v4-pro"])
+    assert.deepEqual(draftErrors(s.model.draft), [])
+  })))
+})
+
+// R-25-05: the Advisor is a strong model the Controller spawns on demand.
+test("roles rows: the Advisor model is strong and the called-by row is a Controller spawn", () => {
+  const rows = rolesRows(doc.roles)
+  const advisorModel = rows.find((row) => row.kind === "select" && row.path === "roles.advisor.model")
+  if (advisorModel === undefined || advisorModel.kind !== "select") throw new Error("the Advisor has a model row")
+  assert.equal(advisorModel.sub, "strong — the best you have")
+  const calledBy = rows.find((row) => row.kind === "value" && row.label === "called by")
+  if (calledBy === undefined || calledBy.kind !== "value") throw new Error("the Advisor has a called-by row")
+  assert.equal(calledBy.value, "Controller")
+  assert.equal(calledBy.sub, "spawned on demand")
+})
+
+// R-25-06: eyebrow and note rows use the two Run 25 greys, not the single
+// placeholder grey they shared before.
+test("settings rows: eyebrow and note text use the new --text-eyebrow / --text-note tokens", () => {
+  const source = readFileSync(new URL("./SettingsPages.ts", import.meta.url), "utf8")
+  assert.ok(source.includes('const EYEBROW = "var(--text-eyebrow)"'), "eyebrow rows must read --text-eyebrow")
+  assert.ok(source.includes('const NOTE = "var(--text-note)"'), "notes must read --text-note")
+  assert.ok(source.includes("color: EYEBROW"), "the eyebrow row renders EYEBROW")
+  assert.ok(source.includes("color: NOTE"), "the note row renders NOTE")
+  assert.ok(!source.includes('letterSpacing: "0.1em", color: "var(--placeholder)"'), "the eyebrow must not use --placeholder")
+  assert.ok(!source.includes('lineHeight: "150%", color: "var(--placeholder)"'), "the note must not use --placeholder")
 })

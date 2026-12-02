@@ -723,6 +723,20 @@
         "runs/25-context-page/review/verifier.md"
       ],
       "verification": "verify-ui --settings exit PASS with settings.openers [{More:false},{Account menu:false},{Settings:true}], settings.interaction {toggled:true,dirtyShown:true,resetShown:true}, mobile 390 no overflow, failures []; both 1440 captures inspected by eye; tsc both clean; suite 545/543/0 before the UI wave-2 work."
+    },
+    {
+      "id": "E-25-32",
+      "at": "2026-12-02T00:26:11.056Z",
+      "what": "Wave 2: the remaining UI gaps implemented and verified in the live app",
+      "detail": "ui-implementer closed the verifier's list, red-first: tool-subset chips (11) plus a working inline Edit subset editor with checkbox list, Apply and Cancel (unchanged on cancel, dirty on apply); fallbacks render one select per existing entry and `+ add fallback` appends an empty `choose` slot that blocks Save with roles.<role>.fallbacks.<n> until filled; off sections disable their rows while the section switch stays live, and a null window renders the `window unknown` note with prune disabled; the Advisor model row reads `strong — the best you have` and `called by` reads Controller / spawned on demand; an invalid draft shows its message under the named row as well as in the footer; eyebrow and note use the new --text-eyebrow/--text-note tokens. 21 settings tests (11 unit + 10 scene), suite 555 tests / 553 pass / 0 fail / 2 skipped, both tsc configs clean. Bundle rebuilt and re-verified: verify-ui --settings PASS, build handshake b4d3eacf…, and the 1440 capture shows the chips row, the no-telemetry note and the disabled prune block inside the dialog with nothing clipped.",
+      "artifacts": [
+        "packages/ui/src/SettingsPages.ts",
+        "packages/ui/src/SettingsPages.test.ts",
+        "packages/ui/src/SettingsPages.scene.test.ts",
+        "docs/assets/runs/25-context-page/verify-ui/settings-context-1440.png",
+        "docs/assets/runs/25-context-page/verify-ui/settings-roles-1440.png"
+      ],
+      "verification": "tsc both 0; 21 settings tests pass; full suite 555/553/0/2 skipped; verify-ui --settings PASS with captures inspected by eye."
     }
   ],
   "reviews": [
@@ -757,11 +771,28 @@
       "report": "runs/25-context-page/review/verifier.md"
     }
   ],
-  "followUps": [],
+  "followUps": [
+    {
+      "id": "F-25-01",
+      "text": "BUILD_ID_FILES hashes lib + domain only, so a UI-only change (packages/ui) does not move the build id; a stale UI is undetectable by the handshake. Consider hashing the built client or a UI file list — Run 30 decision territory."
+    },
+    {
+      "id": "F-25-02",
+      "text": "The settings document's toolSubset, lazySummary and roles fragments are stored and validated but not yet consumed by the host: only the prune budget drives new requests. Wiring roles needs a DSH profile write that does not exist yet."
+    },
+    {
+      "id": "F-25-03",
+      "text": "parseInt accepts '1junk' as If-Match on the settings route (reviewer N8)."
+    },
+    {
+      "id": "F-25-04",
+      "text": "docs/DSH-UI-CANONICAL.md:20 and Paper p-4-0 D2 still print the old --danger #B42318; the token now follows the spec (#B4261A) and the canonical page needs Erik's correction."
+    }
+  ],
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "Wave 2: finish the UI gaps (ui-implementer), rebuild the bundle, re-run verify-ui --settings, then send the same verifier and reviewer back over the repaired tree.",
+  "nextAction": "Wave 2 re-verification by the same verifier and reviewer; then Review with all gates green.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"

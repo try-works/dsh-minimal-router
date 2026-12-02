@@ -21362,6 +21362,9 @@ var RouterTokensCss = `:root {
   --muted-label-2: #666666;
   --meta: #5F5F5F;
   --placeholder: #AAAAAA;
+  /* Run 25 settings-row greys (spec boards 13/14): eyebrow and note are two steps. */
+  --text-eyebrow: #B4B4B4;
+  --text-note: #A3A3A3;
   --stroke: #DFDFDD;
   --disabled: #D6D6D3;
   --row-line: #F0F0F0;
@@ -68029,15 +68032,21 @@ var INK2 = "var(--ink)";
 var MUTED2 = "var(--muted-label-2)";
 var FAINT2 = "var(--meta)";
 var HAIRLINE2 = "var(--line)";
+var EYEBROW = "var(--text-eyebrow)";
+var NOTE = "var(--text-note)";
+var PLACEHOLDER = "var(--placeholder)";
 var FIELD = { height: "26px", border: "1px solid " + HAIRLINE2, borderRadius: "var(--radius-input)", fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: INK2, paddingInline: "8px" };
 var LABEL = { fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK2 };
+var SUB = { fontFamily: SANS2, fontSize: "var(--type-mono-fine-size)", lineHeight: "var(--type-mono-fine-line)", color: FAINT2 };
 var ROWBAR = { display: "flex", alignItems: "center", gap: "10px", borderTop: "1px solid " + HAIRLINE2, paddingBlock: "8px" };
 var SettingsPageSchema = Schema_exports.Literals(["context", "roles"]);
 var SettingsDocSchema = Schema_exports.Struct({ context: ContextSettingsSchema, roles: RoleChainSchema, rev: Schema_exports.Number });
+var KnownTools = DEFAULT_TOOLS;
 var contextRows = (context4) => [
   { kind: "eyebrow", text: "TOOL SUBSET FOR SUBAGENTS" },
   { kind: "switch", label: "restrict child tools", path: "context.toolSubset.enabled", value: context4.toolSubset.enabled },
   { kind: "action", label: "Edit subset \xB7 " + String(context4.toolSubset.tools.length) + " of 26", path: "context.toolSubset.tools" },
+  { kind: "chips", path: "context.toolSubset.tools", values: context4.toolSubset.tools },
   { kind: "note", text: "Measured 6,814 \u2192 2,970 tokens (\u221256%) on the 9-tool set; code_run + list_tools deltas are unmeasured." },
   { kind: "eyebrow", text: "PRUNE TOOL RESULTS AT APPEND" },
   { kind: "switch", label: "prune at append", path: "context.prune.enabled", value: context4.prune.enabled },
@@ -68062,11 +68071,18 @@ var rolesRows = (roles) => {
     const settings4 = role === "advisor" ? roles.advisor : roles[role];
     rows.push({ kind: "eyebrow", text: eyebrow });
     if (hasSwitch(role)) rows.push({ kind: "switch", label: "active", path: "roles." + role + ".enabled", value: settings4.enabled });
-    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings4.model, options });
-    if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller" });
-    for (let i = 0; i < 3; i++) {
-      rows.push({ kind: "select", label: "fallback " + String(i + 1), path: "roles." + role + ".fallbacks." + String(i), value: settings4.fallbacks[i] ?? "none", options: ["none", ...options] });
-    }
+    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings4.model, options, ...role === "advisor" ? { sub: "strong \u2014 the best you have" } : {} });
+    if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller", sub: "spawned on demand" });
+    settings4.fallbacks.forEach((fallback2, index2) => {
+      rows.push({
+        kind: "select",
+        label: "fallback " + String(index2 + 1),
+        path: "roles." + role + ".fallbacks." + String(index2),
+        value: fallback2,
+        options: fallback2 === "" ? ["", "none", ...options] : ["none", ...options],
+        placeholder: "choose"
+      });
+    });
     rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks" });
     rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings4.floorTps });
     rows.push({ kind: "note", text: note });
@@ -68091,8 +68107,19 @@ var setPath = (doc, path, value3) => {
   return copy4;
 };
 var isDirty2 = (doc, draft) => JSON.stringify([doc.context, doc.roles]) !== JSON.stringify([draft.context, draft.roles]);
+var emptyFallbackIssues = (roles) => {
+  const issues = [];
+  for (const role of roleIds) {
+    const settings4 = role === "advisor" ? roles.advisor : roles[role];
+    settings4.fallbacks.forEach((model, index2) => {
+      if (model === "") issues.push({ field: "roles." + role + ".fallbacks." + String(index2), message: "choose a model" });
+    });
+  }
+  return issues;
+};
 var draftErrors = (draft, windowTokens) => [
   ...validateContext(draft.context, windowTokens).map((issue2) => ({ field: "context." + issue2.field, message: issue2.message })),
+  ...emptyFallbackIssues(draft.roles),
   ...validateRoles(draft.roles).map((issue2) => ({ field: "roles." + issue2.field, message: issue2.message }))
 ];
 var SettingsStatusSchema = Schema_exports.Literals(["idle", "blocked", "saving", "saved", "conflict", "error"]);
@@ -68104,13 +68131,22 @@ var SettingsModel = Schema_exports.Struct({
   dirty: Schema_exports.Boolean,
   status: SettingsStatusSchema,
   field: Schema_exports.NullOr(Schema_exports.String),
-  message: Schema_exports.NullOr(Schema_exports.String)
+  message: Schema_exports.NullOr(Schema_exports.String),
+  // The inline tool-subset editor: null when closed, otherwise its working copy.
+  editor: Schema_exports.NullOr(Schema_exports.Struct({ open: Schema_exports.Boolean, draft: Schema_exports.Array(Schema_exports.String) })),
+  // The model window when the host reported one; null is the no-telemetry state.
+  windowTokens: Schema_exports.NullOr(Schema_exports.Number)
 });
 var SettingsMessage = UiSchema_exports.TaggedEnum({
   OpenedPage: { page: SettingsPageSchema },
   Toggled: { path: Schema_exports.String, value: Schema_exports.Boolean },
   PickedOption: { path: Schema_exports.String, value: Schema_exports.String },
   ChangedNumber: { path: Schema_exports.String, value: Schema_exports.Number },
+  ActionPressed: { path: Schema_exports.String },
+  OpenSubsetEditor: {},
+  ToggledTool: { tool: Schema_exports.String, checked: Schema_exports.Boolean },
+  ApplySubset: {},
+  CancelSubset: {},
   ResetDraft: {},
   RequestedSave: {},
   SaveFailed: { status: Schema_exports.Number, field: Schema_exports.String, message: Schema_exports.String, current: SettingsDocSchema },
@@ -68145,15 +68181,22 @@ var SaveSettings = Command_exports.make(
     });
   })
 );
+var windowArg = (model) => model.windowTokens === null ? void 0 : model.windowTokens;
+var firstIssue = ($, draft) => draftErrors(draft, windowArg($.model))[0];
+var withDraft = ($, draft, extra = {}) => {
+  const issue2 = firstIssue($, draft);
+  return $.evolve({ ...extra, draft, dirty: isDirty2($.model.doc, draft), field: issue2?.field ?? null, message: issue2?.message ?? null, status: issue2 === void 0 ? "idle" : "blocked" });
+};
+var openSubsetEditor = ($) => $.evolve({ editor: { open: true, draft: [...$.model.draft.context.toolSubset.tools] } });
+var switchSuppressed = (draft, path) => path === "context.prune.spill" && !draft.context.prune.enabled;
 var applyEdit = ($, path, value3) => {
   const draft = setPath($.model.draft, path, value3);
   const next3 = path.startsWith("context.") ? { ...draft, context: normaliseContext(draft.context) } : draft;
-  const issue2 = draftErrors(next3)[0];
-  return $.evolve({ draft: next3, dirty: isDirty2($.model.doc, next3), field: issue2?.field ?? null, message: issue2?.message ?? null, status: issue2 === void 0 ? "idle" : "blocked" });
+  return withDraft($, next3);
 };
 var SettingsPage = Html_exports.component({
   name: "SettingsPage",
-  props: Schema_exports.Struct({ doc: SettingsDocSchema, page: SettingsPageSchema }),
+  props: Schema_exports.Struct({ doc: SettingsDocSchema, page: SettingsPageSchema, windowTokens: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)) }),
   model: SettingsModel,
   message: SettingsMessage
 }).make({
@@ -68165,11 +68208,13 @@ var SettingsPage = Html_exports.component({
     dirty: false,
     status: "idle",
     field: null,
-    message: null
+    message: null,
+    editor: null,
+    windowTokens: props.windowTokens ?? null
   }),
   update: {
-    OpenedPage: ($, { page }) => $.evolve({ page }),
-    Toggled: ($, { path, value: value3 }) => applyEdit($, path, value3),
+    OpenedPage: ($, { page }) => $.evolve({ page, editor: null }),
+    Toggled: ($, { path, value: value3 }) => switchSuppressed($.model.draft, path) ? $.model : applyEdit($, path, value3),
     PickedOption: ($, { path, value: value3 }) => {
       if (value3 === "none" && /fallbacks\.\d+$/.test(path)) {
         const segments2 = path.split(".");
@@ -68179,66 +68224,148 @@ var SettingsPage = Html_exports.component({
         const current3 = chain[role];
         if (current3 === void 0) return $.model;
         const fallbacks = current3.fallbacks.filter((_, i) => i !== index2);
-        const draft = setPath($.model.draft, "roles." + role + ".fallbacks", fallbacks);
-        const issue2 = draftErrors(draft)[0];
-        return $.evolve({ draft, dirty: isDirty2($.model.doc, draft), field: issue2?.field ?? null, message: issue2?.message ?? null, status: issue2 === void 0 ? "idle" : "blocked" });
+        return withDraft($, setPath($.model.draft, "roles." + role + ".fallbacks", fallbacks));
       }
       return applyEdit($, path, value3);
     },
     ChangedNumber: ($, { path, value: value3 }) => applyEdit($, path, value3),
-    ResetDraft: ($) => $.evolve({ draft: $.model.doc, dirty: false, status: "idle", field: null, message: null }),
+    ActionPressed: ($, { path }) => {
+      if (path === "context.toolSubset.tools") return openSubsetEditor($);
+      if (/^roles\.[a-z0-9]+\.fallbacks$/.test(path)) {
+        const role = path.split(".")[1];
+        const chain = $.model.draft.roles;
+        const current3 = chain[role]?.fallbacks ?? [];
+        return applyEdit($, path, [...current3, ""]);
+      }
+      return $.model;
+    },
+    OpenSubsetEditor: ($) => openSubsetEditor($),
+    ToggledTool: ($, { tool, checked: checked2 }) => {
+      const editor = $.model.editor;
+      if (editor === null) return $.model;
+      const draftTools = checked2 ? editor.draft.includes(tool) ? editor.draft : [...editor.draft, tool] : editor.draft.filter((entry) => entry !== tool);
+      const draft = setPath($.model.draft, "context.toolSubset.tools", draftTools);
+      return withDraft($, draft, { editor: { open: true, draft: draftTools } });
+    },
+    ApplySubset: ($) => $.evolve({ editor: null }),
+    CancelSubset: ($) => {
+      const draft = setPath($.model.draft, "context.toolSubset.tools", [...$.model.doc.context.toolSubset.tools]);
+      return withDraft($, draft, { editor: null });
+    },
+    ResetDraft: ($) => $.evolve({ draft: $.model.doc, dirty: false, status: "idle", field: null, message: null, editor: null }),
     RequestedSave: ($) => {
-      const issue2 = draftErrors($.model.draft)[0];
+      const issue2 = firstIssue($, $.model.draft);
       if (issue2 !== void 0) return $.evolve({ status: "blocked", field: issue2.field, message: issue2.message });
       if (!$.model.dirty) return $.model;
       return $.evolve({ status: "saving", field: null, message: null }).run(
         SaveSettings.make({ expectedRev: $.model.docRev, context: $.model.draft.context, roles: $.model.draft.roles })
       );
     },
-    SaveSucceeded: ($, { doc }) => $.evolve({ doc, draft: doc, docRev: doc.rev, dirty: false, status: "saved", field: null, message: null }),
+    SaveSucceeded: ($, { doc }) => $.evolve({ doc, draft: doc, docRev: doc.rev, dirty: false, status: "saved", field: null, message: null, editor: null }),
     SaveFailed: ($, { status, field, message, current: current3 }) => $.evolve({ doc: current3, docRev: current3.rev, status: status === 409 ? "conflict" : "error", field, message })
   },
   view: (h3, model) => {
     const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles);
-    const nodes = rows.map((row) => {
+    const noWindow = model.windowTokens === null;
+    const sectionOff = (path) => {
+      if (path.startsWith("context.toolSubset.")) return !model.draft.context.toolSubset.enabled;
+      if (path.startsWith("context.prune.")) return !model.draft.context.prune.enabled;
+      if (path.startsWith("context.lazySummary.")) return !model.draft.context.lazySummary.enabled;
+      const match9 = /^roles\.(l1|l2|l3|advisor)\./.exec(path);
+      if (match9 === null) return false;
+      const role = match9[1];
+      return hasSwitch(role) && !model.draft.roles[role].enabled;
+    };
+    const isSectionSwitch = (path) => path === "context.toolSubset.enabled" || path === "context.prune.enabled" || path === "context.lazySummary.enabled" || path === "roles.l3.enabled" || path === "roles.advisor.enabled";
+    const disabledFor = (row) => {
+      if (row.kind === "switch") {
+        if (isSectionSwitch(row.path)) return false;
+        return sectionOff(row.path) || row.path.startsWith("context.prune.") && noWindow;
+      }
+      if (row.kind === "eyebrow" || row.kind === "note" || row.kind === "value") return false;
+      const path = row.path;
+      return sectionOff(path) || path.startsWith("context.prune.") && noWindow;
+    };
+    const issueIndex = model.field === null ? -1 : rows.findIndex((row) => "path" in row && row.path === model.field);
+    const labelColor = (disabled) => disabled ? PLACEHOLDER : INK2;
+    const labelled = (label, sub, disabled) => h3.div.style({ display: "flex", flexDirection: "column", gap: "2px" }).children(
+      h3.div.style({ ...LABEL, color: labelColor(disabled) }).children(label),
+      ...sub === void 0 ? [] : [h3.div.style({ ...SUB, color: labelColor(disabled) }).children(sub)]
+    );
+    const render2 = (row, disabled) => {
       if (row.kind === "eyebrow") {
-        return h3.div.style({ fontFamily: MONO2, fontSize: "var(--type-mono-fine-size)", letterSpacing: "0.1em", color: "var(--placeholder)", paddingTop: "12px" }).children(row.text);
+        return h3.div.style({ fontFamily: MONO2, fontSize: "var(--type-mono-fine-size)", letterSpacing: "0.1em", color: EYEBROW, paddingTop: "12px" }).children(row.text);
       }
       if (row.kind === "note") {
-        return h3.div.style({ fontFamily: SANS2, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: "var(--placeholder)", paddingBlock: "8px" }).children(row.text);
+        return h3.div.style({ fontFamily: SANS2, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: NOTE, paddingBlock: "8px" }).children(row.text);
       }
       if (row.kind === "value") {
         return h3.div.style(ROWBAR).children(
-          h3.div.style(LABEL).children(row.label),
+          labelled(row.label, row.sub, false),
           h3.div.style({ marginLeft: "auto", fontFamily: MONO2, fontSize: "var(--type-caption-size)", color: INK2 }).children(row.value)
+        );
+      }
+      if (row.kind === "chips") {
+        return h3.div.style({ display: "flex", flexWrap: "wrap", gap: "4px", paddingBlock: "6px" }).children(
+          ...row.values.map(
+            (tool) => h3.span.attr("data-tool", tool).style({ display: "inline-flex", alignItems: "center", background: "var(--subtle)", color: labelColor(disabled), border: "1px solid " + HAIRLINE2, borderRadius: "var(--radius-chip)", padding: "2px 6px", fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", lineHeight: "var(--type-mono-meta-line)" }).children(tool)
+          )
         );
       }
       if (row.kind === "switch") {
         return h3.div.style(ROWBAR).children(
-          h3.div.style(LABEL).children(row.label),
-          h3.button.attr("type", "button").attr("aria-label", row.label).attr("aria-pressed", row.value ? "true" : "false").style({ marginLeft: "auto", width: "32px", height: "18px", borderRadius: "var(--radius-pill)", border: "none", padding: "2px", display: "flex", alignItems: "center", cursor: "pointer", background: row.value ? INK2 : "var(--stroke)" }).on("click", SettingsMessage.Toggled({ path: row.path, value: !row.value })).children(h3.div.style({ width: "14px", height: "14px", borderRadius: "var(--radius-round)", background: "var(--bg)", marginLeft: row.value ? "auto" : "0" }).children())
+          labelled(row.label, void 0, disabled),
+          h3.button.attr("type", "button").attr("aria-label", row.label).attr("aria-pressed", row.value ? "true" : "false").attr("aria-disabled", disabled ? "true" : "false").style({ marginLeft: "auto", width: "32px", height: "18px", borderRadius: "var(--radius-pill)", border: "none", padding: "2px", display: "flex", alignItems: "center", cursor: disabled ? "default" : "pointer", background: row.value ? disabled ? PLACEHOLDER : INK2 : "var(--stroke)" }).on("click", SettingsMessage.Toggled({ path: row.path, value: !row.value })).children(h3.div.style({ width: "14px", height: "14px", borderRadius: "var(--radius-round)", background: "var(--bg)", marginLeft: row.value ? "auto" : "0" }).children())
         );
       }
       if (row.kind === "select") {
         return h3.div.style(ROWBAR).children(
-          h3.div.style(LABEL).children(row.label),
-          h3.select.attr("aria-label", row.label).style({ ...FIELD, marginLeft: "auto" }).value(row.value).on("change", ({ value: value3 }) => SettingsMessage.PickedOption({ path: row.path, value: String(value3 ?? "") })).children(...row.options.map((option3) => h3.option.attr("value", option3).children(option3)))
+          labelled(row.label, row.sub, disabled),
+          h3.select.attr("aria-label", row.label).disabled(disabled).style({ ...FIELD, color: labelColor(disabled), marginLeft: "auto" }).value(row.value).on("change", ({ value: value3 }) => SettingsMessage.PickedOption({ path: row.path, value: String(value3 ?? "") })).children(...row.options.map((option3) => h3.option.attr("value", option3).children(option3 === "" ? row.placeholder ?? "choose" : option3)))
         );
       }
       if (row.kind === "number") {
         return h3.div.style(ROWBAR).children(
-          h3.div.style(LABEL).children(row.label),
-          h3.input.attr("type", "number").attr("aria-label", row.label).value(String(row.value)).style({ ...FIELD, marginLeft: "auto", width: "96px", background: "var(--surface)", textAlign: "right" }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) }))
+          labelled(row.label, void 0, disabled),
+          h3.input.attr("type", "number").attr("aria-label", row.label).value(String(row.value)).disabled(disabled).style({ ...FIELD, color: labelColor(disabled), marginLeft: "auto", width: "96px", background: "var(--surface)", textAlign: "right" }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) }))
         );
       }
       if (row.kind === "slider") {
         return h3.div.style(ROWBAR).children(
-          h3.div.style(LABEL).children(row.label),
-          h3.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", row.label).value(String(row.value)).style({ marginLeft: "auto", flex: "1 1 auto", maxWidth: "200px", minHeight: "24px", accentColor: INK2 }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) })),
-          h3.span.style({ fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: INK2, minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
+          labelled(row.label, void 0, disabled),
+          h3.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", row.label).value(String(row.value)).disabled(disabled).style({ marginLeft: "auto", flex: "1 1 auto", maxWidth: "200px", minHeight: "24px", accentColor: disabled ? PLACEHOLDER : INK2 }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) })),
+          h3.span.style({ fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: labelColor(disabled), minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
         );
       }
-      return h3.button.attr("type", "button").style({ display: "block", width: "100%", textAlign: "left", border: "none", borderTop: "1px solid " + HAIRLINE2, background: "transparent", padding: "10px 0", fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK2, cursor: "pointer" }).children(row.label);
+      const role = row.path.split(".")[1] ?? "";
+      const ariaLabel = row.path.startsWith("roles.") ? row.label + " " + role : row.label;
+      const opensEditor = row.path === "context.toolSubset.tools";
+      return h3.button.attr("type", "button").attr("aria-label", ariaLabel).disabled(disabled).style({ display: "block", width: "100%", textAlign: "left", border: "none", borderTop: "1px solid " + HAIRLINE2, background: "transparent", padding: "10px 0", fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeight: "500", color: labelColor(disabled), cursor: disabled ? "default" : "pointer" }).on("click", opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path })).children(row.label);
+    };
+    const nodes = [];
+    rows.forEach((row, index2) => {
+      const disabled = disabledFor(row);
+      nodes.push(render2(row, disabled));
+      if (row.kind === "eyebrow" && row.text === "PRUNE TOOL RESULTS AT APPEND" && noWindow) {
+        nodes.push(h3.div.attr("role", "note").style({ fontFamily: SANS2, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: NOTE, paddingBlock: "8px" }).children("window unknown \u2014 prune stays disabled until the host reports the model window"));
+      }
+      if (row.kind === "action" && row.path === "context.toolSubset.tools" && model.editor !== null) {
+        nodes.push(h3.div.attr("data-subset-editor", "").style({ display: "flex", flexDirection: "column", gap: "4px", borderTop: "1px solid " + HAIRLINE2, paddingBlock: "8px" }).children(
+          ...KnownTools.map(
+            (tool) => h3.label.style({ display: "flex", alignItems: "center", gap: "6px", fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", lineHeight: "var(--type-mono-meta-line)", color: INK2 }).children(
+              h3.input.attr("type", "checkbox").attr("aria-label", tool).checked(model.editor !== null && model.editor.draft.includes(tool)).on("change", ({ checked: checked2 }) => SettingsMessage.ToggledTool({ tool, checked: Boolean(checked2) })),
+              h3.span.children(tool)
+            )
+          ),
+          h3.div.style({ display: "flex", gap: "8px", paddingTop: "4px" }).children(
+            h3.button.attr("type", "button").style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: INK2, color: "var(--bg)", fontFamily: SANS2, fontSize: "var(--type-caption-size)", cursor: "pointer" }).on("click", SettingsMessage.ApplySubset()).children("Apply"),
+            h3.button.attr("type", "button").style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "1px solid " + HAIRLINE2, background: "transparent", color: MUTED2, fontFamily: SANS2, fontSize: "var(--type-caption-size)", cursor: "pointer" }).on("click", SettingsMessage.CancelSubset()).children("Cancel")
+          )
+        ));
+      }
+      if (index2 === issueIndex && model.message !== null) {
+        nodes.push(h3.div.attr("data-field", model.field ?? "").style({ fontFamily: SANS2, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: "var(--danger)", paddingBottom: "6px" }).children(model.message));
+      }
     });
     const hint = model.status === "saved" ? "saved \xB7 rev " + String(model.docRev) : model.status === "conflict" ? "conflict \u2014 changed elsewhere, rev " + String(model.docRev) : model.dirty ? "unsaved changes" : "no changes";
     const footer = h3.div.style({ display: "flex", alignItems: "center", gap: "12px", borderTop: "1px solid " + HAIRLINE2, marginTop: "18px", paddingTop: "12px" }).children(
