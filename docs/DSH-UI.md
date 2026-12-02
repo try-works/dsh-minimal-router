@@ -165,3 +165,26 @@ label, 15/600 heading, label/value rows) in a 1312 px three-column grid with
 is control → field → type → behaviour. A control that is not bound to a field in
 that table does not belong on the page.
 
+## Roles binding (Run 25, DEC-25-10 / DEC-25-11)
+
+The Roles page does not write a DSH agent profile, because DSH 0.2.2-rc.5 has no
+per-role configuration: agent config is a cordis profile
+(`~/.dsh/profiles/<name>/cordis.patch.yml`) keyed by plugin, never by role, and a
+grep over the whole harness archive for `dsh.agents` returns nothing. The page's
+controls take effect through the router instead:
+
+| Control | What it changes |
+|---|---|
+| model, fallbacks | the model the router applies to a child at `agent/inbox/claimed`; the gates still decide local vs remote, the chain only picks a model of that target |
+| floor (L2, L3, Advisor) | `policyForRole`, a derived view beside `policyForScope`; `decide()`'s floor gate is unchanged |
+| floor (L1) | read-only: the main session uses the policy's own `floorTps`, which the Overview sentence owns. One fact, one writer |
+| active (L3, Advisor) | a disabled role falls back to the global path and the ledger records `roleReason` |
+
+Role is derived from `session.header.delegationDepth`: 0 is L1, 1 is L2, 2 is L3.
+The Advisor is not a depth — a depth-1 agent is L2 whatever preset it was spawned
+with. Writing `tool-subagent.agentOptions` or `agent-default-model` was rejected:
+it pins fields, forces one route for every child, can break on upgrade, and would
+create a second writer for the fact `policy.mainModel` owns.
+
+The full analysis, with file:line evidence in the harness, is
+[runs/25-context-page/analysis/profile-write.md](../runs/25-context-page/analysis/profile-write.md).
