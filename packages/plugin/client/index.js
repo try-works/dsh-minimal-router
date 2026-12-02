@@ -65968,7 +65968,7 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "4497b1bc0927fb6534e0e97645bec6d8409421756c6214c2e2a1d29831a6bd64" : "";
+var clientBuildId = true ? "d34b2e12ca6dba60e27560d4f9750fc7a72ae6e71e4790041ee5622ca937f6e9" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -67410,7 +67410,8 @@ var rolesRows = (roles, catalogue) => {
     const settings4 = role === "advisor" ? roles.advisor : roles[role];
     rows.push({ kind: "eyebrow", text: eyebrow });
     if (role === "l3") rows.push({ kind: "switch", label: "active", path: "roles.l3.enabled", value: settings4.enabled });
-    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings4.model, options: uniqueValues([...known, settings4.model]), ...role === "advisor" ? { sub: "strong \u2014 the best you have" } : {} });
+    const modelSub = role === "l1" ? { sub: "the main model \u2014 the same slot as Overview" } : role === "advisor" ? { sub: "strong \u2014 the best you have" } : {};
+    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings4.model, options: uniqueValues([...known, settings4.model]), ...modelSub });
     if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller", sub: "spawned on demand" });
     if (role === "advisor") rows.push({ kind: "note", text: "planned \u2014 the router has no advisor spawn path yet" });
     settings4.fallbacks.forEach((fallback2, index2) => {

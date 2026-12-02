@@ -5,22 +5,22 @@
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
-  "updatedLabel": "2026-12-02",
+  "updatedLabel": "2026-12-03",
   "agents": [],
   "checkpoints": [],
   "agentsReconciled": false,
   "closeout": null,
   "paperSync": {
     "status": "matched",
-    "nodes": 43,
-    "checkedAt": "2026-12-02T00:13:47.006Z"
+    "nodes": 45,
+    "checkedAt": "2026-12-02T23:01:58.361Z"
   },
   "reviewRegister": [],
   "stageAudits": [],
   "run": "25-context-page",
   "title": "Context page: user-editable pruning budget in the policy",
   "task": "T-030",
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "goal": "Implement the Router Settings Context and Roles pages exactly as the canonical designs and their specs define them: a single 620 px settings column with no header band, every control bound to a named policy or DSH-profile field, and the spec boards 13/14 as the contract for behaviour, states and validation.",
   "sourceFollowUps": [
     "T-030"
@@ -604,6 +604,18 @@
       "alternatives": [
         "Keep L1/Advisor read-only and point at the Overview policy (DEC-25-13) - rejected by Erik",
         "Give L1/Advisor an on/off switch - rejected by Erik: they cannot be turned off"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-25-18",
+      "decision": "policy.mainModel is the single source for the L1 model: the Overview main-model selector and the Roles L1 model row are one slot. The settings document mirrors the policy on read and a changed roles.l1.model is written through to the policy on save.",
+      "rationale": "Erik, 2026-12-03: both selectors set the same slot and must reflect the same policy; two independent fields let them disagree.",
+      "alternatives": [
+        "Leave roles.l1.model independent and let the router prefer the policy (two fields, one fact)",
+        "Make the Roles row read-only again (rejected earlier as an inert control)"
       ],
       "decidedBy": "Erik",
       "decidedAt": "2026-12-03",
@@ -1192,7 +1204,11 @@
     "R6b-19 delegation · team of 4 (coord-25 + visual-reviewer, verifier, record-keeper, disjoint scopes). Verdicts: desktop centring/width PASS (hairlines 312..1407 identical to Routing's content box; 1728 = 1180 with 134/135 gutters); verifier PASS on six-value parity; record-keeper kept run.json + Paper in sync (45 nodes). Visual-reviewer FAIL on the 390 leg: settings-context-390.png was byte-identical to settings-roles-390.png, and enabled selects painted to x=411 inside a 350px box.",
     "R6b-20 implementer · PASS · mobile repair: the harness now opens Context before the 390 capture, hashes both captures and fails when they match, and asserts no control paints past the 20px gutter; rows wrap (ROWBAR flexWrap) and the native select caps at its column (minWidth 0 / maxWidth 100%), so a long model id no longer overflows. 390 report: contextCaptured true, distinct true, offenders 0, failures [].",
     "R6b-21 Erik review · FAIL · L1 and the Advisor must be user configurable; only their on/off is fixed",
-    "R6b-22 implementer · PASS · DEC-25-17: readOnlyPath keeps only the three enabled flags, L1/Advisor model+fallbacks+floor are writable, the Advisor becomes always-on (enabled true, hasSwitch false, validateRoles refuses off). Tests: rows editable, dispatch applies floors, toggles refused; DevTools: editableApplied (l1 35->44, advisor 30->25), l1Enabled/advisorEnabled true after a toggle attempt, readOnlyRefused; docs binding table rewritten; Paper board 13 labels updated."
+    "R6b-22 implementer · PASS · DEC-25-17: readOnlyPath keeps only the three enabled flags, L1/Advisor model+fallbacks+floor are writable, the Advisor becomes always-on (enabled true, hasSwitch false, validateRoles refuses off). Tests: rows editable, dispatch applies floors, toggles refused; DevTools: editableApplied (l1 35->44, advisor 30->25), l1Enabled/advisorEnabled true after a toggle attempt, readOnlyRefused; docs binding table rewritten; Paper board 13 labels updated.",
+    "R6b-23 Erik review · FAIL · the Overview main-model selector and the Roles L1 model row were two independent fields for one slot",
+    "R6b-24 implementer · PASS · DEC-25-18: policy.mainModel is the single source; the settings GET mirrors it into roles.l1.model, a changed L1 model on save writes the policy through (only when the value changed), and an id no catalogue knows is refused by the store with 400 roles.l1.model. DevTools proof: picking Qwen3.8-27B-oQ4e-mtp on Roles saved and moved policy.mainModel to the same id; document mirrors it. Tests: settings-l1-policy.test.js 3/3; suite 652/654.",
+    "R6b-25 verifier · PASS · DEC-25-18 independently checked: GET mirrors policy.mainModel (index.js withPolicyMainModel), the write-through fires only on a changed L1 model, the catalogue refuses an unknown id, and the DevTools assertion is real (policyModel === picked === documentModel). Evidence: runs/25-context-page/review/verify-l1-slot.md. Two findings: a 409 handed the page an unmirrored current document, and the write-through labelled the policy with the raw id.",
+    "R6b-26 implementer · PASS · both findings repaired: the 409 payload now applies the same mirror to current (test 4/4), and resolveRoleModel carries the model label (remote entry label, else the id) so the Overview shows the real name after a Roles-driven change. Suite 653/655."
   ],
   "verification": {
     "uiEvidence": {
@@ -1205,8 +1221,8 @@
         "docs/assets/runs/25-context-page/verify-ui/settings-roles-390.png",
         "docs/assets/runs/25-context-page/verify-ui/settings-context-wide-1728.png"
       ],
-      "note": "Harness PASS on a fresh dsh instance (port 52284, build 4497b1bc): Context/Roles are main-page tabs in the frame's centred 1180 column (32/20 gutters), verified at 1440/1728/390, and both are driven through the Effect UI DevTools MCP. Context: Toggled -> diff [draft.context.prune.enabled, dirty] -> inert rows -> RequestedSave -> SaveSettings Command -> saved rev 1->2. Roles: every block is editable (DEC-25-17) - L1 floor 35->44 and Advisor floor 30->25 land in the Model, L1/Advisor on/off toggles are refused (empty diff), an empty fallback slot blocks Save with zero Commands.",
-      "instancePort": 52281,
+      "note": "Harness PASS on a fresh dsh instance (port 52282, build d34b2e12): Context/Roles are main-page tabs in the frame's centred 1180 column (32/20 gutters), verified at 1440/1728/390, and both are driven through the Effect UI DevTools MCP. Context: Toggled -> diff [draft.context.prune.enabled, dirty] -> inert rows -> RequestedSave -> SaveSettings Command -> saved rev 1->2. Roles: every block is editable (DEC-25-17) - L1 floor 35->44 and Advisor floor 30->25 land in the Model, L1/Advisor on/off toggles are refused, an empty fallback slot blocks Save with zero Commands. DEC-25-18: picking an L1 model on Roles saved and moved policy.mainModel to the same id (l1Slot picked = policyModel = documentModel, status saved), so the Roles row and the Overview main-model selector are one slot. The harness reloads the page to a current rev before the Roles cycle, because the Context cycle saves twice - the refresh a person would do.",
+      "instancePort": 52282,
       "devtools": {
         "endpoint": "http://127.0.0.1:4774/mcp (dispatch on)",
         "evidence": [
@@ -1239,7 +1255,13 @@
           "addedSlot": true,
           "blockedWhileInvalid": true,
           "commandsStartedWhileInvalid": 0,
-          "readOnlyRefused": true
+          "readOnlyRefused": true,
+          "l1Slot": {
+            "picked": "Qwen3.8-27B-oQ4e-mtp",
+            "policyModel": "Qwen3.8-27B-oQ4e-mtp",
+            "documentModel": "Qwen3.8-27B-oQ4e-mtp",
+            "status": "saved"
+          }
         }
       },
       "geometry": {

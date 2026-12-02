@@ -499,6 +499,12 @@ if (args.includes("--settings")) {
       }
 
       // DevTools cycle: Roles. Validate, refuse Save while invalid, fix, save.
+      // The Context cycle above saved twice, so this page's document is stale by
+      // design (If-Match). Reload first, exactly as a person would refresh.
+      await send("Page.reload", {})
+      await sleep(6500)
+      await ev("(()=>{const n=[...document.querySelectorAll('button,a,li')].find(x=>(x.textContent||'').trim()==='Router');if(n){n.click();return 1}return 0})()")
+      await sleep(3500)
       await clickTab("Roles")
       await sleep(2500)
       const rolesSession = await settingsSession("roles")
@@ -554,6 +560,34 @@ if (args.includes("--settings")) {
         if (devtoolsEvidence.roles.l1Enabled !== true) failures.push("devtools: L1 was switched off by a dispatch")
         if (devtoolsEvidence.roles.advisorEnabled !== true) failures.push("devtools: the Advisor was switched off by a dispatch")
         if (devtoolsEvidence.roles.readOnlyRefused !== true) failures.push("devtools: a toggle on an always-on role changed the Model")
+        // DEC-25-18: the L1 model row and the Overview's main-model selector are
+        // one slot, so a save on Roles must move policy.mainModel.
+        // A clean draft first: the invalid fallback slot above would block Save.
+        await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "ResetDraft" }] })
+        await sleep(300)
+        const l1State = await dtCall("get_state", { session: rolesSession, instance: 0 })
+        const l1Model = l1State?.result?.model?.draft?.roles?.l1?.model ?? null
+        const l1Fallbacks = l1State?.result?.model?.draft?.roles?.l1?.fallbacks ?? []
+        const l1Catalogue = Array.isArray(l1State?.result?.model?.catalogue) ? l1State.result.model.catalogue : []
+        const l1Pick = l1Catalogue.find((id) => id !== l1Model && !l1Fallbacks.includes(id))
+        let l1Slot = null
+        if (typeof l1Pick === "string") {
+          await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "PickedOption", path: "roles.l1.model", value: l1Pick }, { _tag: "RequestedSave" }] })
+          await dtCall("wait", { session: rolesSession })
+          // The PUT is a Command effect: give it the moment before reading the policy.
+          await sleep(1500)
+          const policyNow = await ev("fetch('/api/router/policy',{credentials:'same-origin'}).then((r)=>r.json()).then((j)=>j.policy)")
+          const reread = await dtCall("get_state", { session: rolesSession, instance: 0 })
+          l1Slot = { picked: l1Pick, policyModel: policyNow?.mainModel?.model ?? null, documentModel: reread?.result?.model?.doc?.roles?.l1?.model ?? null, status: reread?.result?.model?.status ?? null, field: reread?.result?.model?.field ?? null, message: reread?.result?.model?.message ?? null }
+          if (typeof l1Model === "string") {
+            await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "PickedOption", path: "roles.l1.model", value: l1Model }, { _tag: "RequestedSave" }] })
+            await dtCall("wait", { session: rolesSession })
+          }
+        }
+        devtoolsEvidence.roles.l1Slot = l1Slot
+        if (l1Slot === null) failures.push("devtools: no catalogue id was available to test the L1/main-model slot")
+        else if (l1Slot.policyModel !== l1Slot.picked) failures.push("devtools: a Roles L1 model save did not move policy.mainModel (" + JSON.stringify(l1Slot) + ")")
+        else if (l1Slot.documentModel !== l1Slot.picked) failures.push("devtools: the saved document does not mirror the policy main model")
         await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "ResetDraft" }] })
       }
       settingsReport.devtools = devtoolsEvidence

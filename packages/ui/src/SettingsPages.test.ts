@@ -306,7 +306,7 @@ test("roles rows: L1 and the Advisor are editable and cannot be switched off", a
   const l1Model = rows.find((row) => row.kind === "select" && row.path === "roles.l1.model")
   if (l1Model === undefined || l1Model.kind !== "select") throw new Error("L1 has a model select")
   assert.notEqual(l1Model.editable, false)
-  assert.equal(l1Model.sub, undefined)
+  assert.equal(l1Model.sub, "the main model — the same slot as Overview")
   const l1Fallbacks = rows.filter((row) => row.kind === "select" && row.path.startsWith("roles.l1.fallbacks."))
   assert.equal(l1Fallbacks.length, 2)
   for (const row of l1Fallbacks) {

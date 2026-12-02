@@ -173,7 +173,8 @@ controls take effect through the router instead:
 
 | Control | What it changes |
 |---|---|
-| model, fallbacks | the model the router applies to a child at `agent/inbox/claimed`; the gates still decide local vs remote, the chain only picks a model of that target |
+| model (L1) | **is** `policy.mainModel` — the same slot the Overview's main-model selector writes. The settings document mirrors the policy on every read and a save on Roles writes it through (DEC-25-18), so the two selectors can never disagree |
+| model, fallbacks (L2, L3, Advisor) | the model the router applies to a child at `agent/inbox/claimed`; the gates still decide local vs remote, the chain only picks a model of that target |
 | floor (L1, L2, L3, Advisor) | `policyForRole`, a derived view beside `policyForScope`; `decide()`'s floor gate is unchanged. L1 is the depth-0 main session, so its floor is the one `decide()` reads |
 | active (L3) | writes `subagent.maxDepth` through `ctx.settings.update`: **2 when on, 1 when off**. DSH refuses a child when `delegationDepth + 1 > maxDepth`, so 2 is the smallest value that still admits the depth-2 L3 child and 1 forbids it; a failure is reported as a row error on `roles.l3.enabled` while the document still saves |
 | active (L1, L2, Advisor) | **no control and no writable flag**: the three always-on roles cannot be turned off. The page renders no switch for them and refuses a toggle dispatched at those paths |

@@ -257,6 +257,7 @@ test("scene: L1 model and fallbacks are editable while L2 stays editable", async
     const withCatalogue: SettingsDoc = { ...doc, catalogue: ["deepseek-flash", "deepseek-v4-pro", "flash-next"] }
     const s = yield* HtmlScene.make(SettingsPage, { doc: withCatalogue, page: "roles" })
     s.expect(Locator.text("edited on Overview")).toBeAbsent()
+    s.expect(Locator.text("the main model — the same slot as Overview")).toExist()
     s.expect(Locator.attr("data-control", "roles.l1.model")).toBeDisabled(false)
     s.expect(Locator.attr("data-control", "roles.l1.fallbacks.0")).toBeDisabled(false)
     s.expect(Locator.attr("data-control", "roles.l1.fallbacks.1")).toBeDisabled(false)

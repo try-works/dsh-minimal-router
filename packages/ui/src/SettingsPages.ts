@@ -106,7 +106,10 @@ export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | 
     rows.push({ kind: "eyebrow", text: eyebrow })
     // L1, L2 and the Advisor are permanently on: only L3 carries a switch.
     if (role === "l3") rows.push({ kind: "switch", label: "active", path: "roles.l3.enabled", value: settings.enabled })
-    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings.model, options: uniqueValues([...known, settings.model]), ...(role === "advisor" ? { sub: "strong — the best you have" } : {}) })
+    // DEC-25-18: the L1 model is the policy's main model, the same slot the
+    // Overview edits; the sub says so instead of letting two selectors drift.
+    const modelSub = role === "l1" ? { sub: "the main model — the same slot as Overview" } : role === "advisor" ? { sub: "strong — the best you have" } : {}
+    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings.model, options: uniqueValues([...known, settings.model]), ...modelSub })
     if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller", sub: "spawned on demand" })
     if (role === "advisor") rows.push({ kind: "note", text: "planned — the router has no advisor spawn path yet" })
     // One row per existing fallback. A slot added on the page is the empty

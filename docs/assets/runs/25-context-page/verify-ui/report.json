@@ -21,7 +21,7 @@
     },
     "devtools": {
       "context": {
-        "session": "mx6pd930-k11",
+        "session": "mx6qkagh-kz",
         "toggleChanged": true,
         "dirtyAfterToggle": true,
         "diffPaths": [
@@ -42,14 +42,22 @@
         ]
       },
       "roles": {
-        "session": "mx6pd9i3-k15",
+        "session": "mx6qknuc-k7",
         "addedSlot": true,
         "blockedWhileInvalid": true,
         "commandsStartedWhileInvalid": 0,
         "editableApplied": true,
         "l1Enabled": true,
         "advisorEnabled": true,
-        "readOnlyRefused": true
+        "readOnlyRefused": true,
+        "l1Slot": {
+          "picked": "Qwen3.8-27B-oQ4e-mtp",
+          "policyModel": "Qwen3.8-27B-oQ4e-mtp",
+          "documentModel": "Qwen3.8-27B-oQ4e-mtp",
+          "status": "saved",
+          "field": null,
+          "message": null
+        }
       }
     },
     "captures": {
@@ -108,27 +116,27 @@
     }
   },
   "instance": {
-    "port": 52284,
-    "cdpPort": 9339,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796250631425"
+    "port": 52282,
+    "cdpPort": 9338,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796252639176"
   },
   "devtools": {
     "flag": "1",
     "sessions": {
       "result": [
         {
-          "session": "mx6p8c88-k13",
+          "session": "mx6q3wjw-k7",
           "app": "SettingsPage",
           "host": "browser",
           "connected": false,
           "controllable": false,
           "instances": 1,
-          "entries": 9,
+          "entries": 20,
           "first": 1,
-          "last": 9
+          "last": 20
         },
         {
-          "session": "mx6p9aa3-k3",
+          "session": "mx6qgbim-k3",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -139,7 +147,7 @@
           "last": 3
         },
         {
-          "session": "mx6p9dcm-k7",
+          "session": "mx6qgel7-k7",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -150,7 +158,7 @@
           "last": 3
         },
         {
-          "session": "mx6p9fbr-kb",
+          "session": "mx6qggka-kb",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -161,7 +169,7 @@
           "last": 3
         },
         {
-          "session": "mx6p9hay-kf",
+          "session": "mx6qgijc-kf",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -172,7 +180,7 @@
           "last": 3
         },
         {
-          "session": "mx6p9j9y-kj",
+          "session": "mx6qgkho-kh",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -183,7 +191,7 @@
           "last": 3
         },
         {
-          "session": "mx6p9l7p-kl",
+          "session": "mx6qgmfm-kj",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -194,7 +202,7 @@
           "last": 2
         },
         {
-          "session": "mx6p9l7r-kn",
+          "session": "mx6qgmfo-kl",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -205,7 +213,7 @@
           "last": 3
         },
         {
-          "session": "mx6p9n5p-kp",
+          "session": "mx6qgodz-kn",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -216,7 +224,7 @@
           "last": 3
         },
         {
-          "session": "mx6p9p2z-kr",
+          "session": "mx6qgqb4-kp",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -229,7 +237,7 @@
       ]
     },
     "sessionCount": 10,
-    "sessionId": "mx6p8c88-k13"
+    "sessionId": "mx6q3wjw-k7"
   },
   "ledgerRows": 5,
   "results": {
@@ -243,7 +251,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 7min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 9min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 4d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
     },
     "Activity": {
       "clicked": true,
@@ -255,7 +263,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 7min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 9min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 4d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
     },
     "Engine": {
       "clicked": true,
@@ -267,21 +275,21 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 7min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 3d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 9min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 4d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
     }
   },
   "forced": {
     "network": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n7min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n9min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n4d\nPersis"
     },
     "http401": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n7min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n9min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n4d\nPersis"
     },
     "decode": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n7min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n3d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n9min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n4d\nPersis"
     }
   },
   "buildChecks": [],
@@ -292,13 +300,13 @@
     "report": "runs/25-context-page/evidence/layout/layout.json"
   },
   "handshake": {
-    "committedBuildId": "4497b1bc0927fb6534e0e97645bec6d8409421756c6214c2e2a1d29831a6bd64",
-    "hostBuildId": "4497b1bc0927fb6534e0e97645bec6d8409421756c6214c2e2a1d29831a6bd64",
-    "clientBuildId": "4497b1bc0927fb6534e0e97645bec6d8409421756c6214c2e2a1d29831a6bd64",
+    "committedBuildId": "d34b2e12ca6dba60e27560d4f9750fc7a72ae6e71e4790041ee5622ca937f6e9",
+    "hostBuildId": "d34b2e12ca6dba60e27560d4f9750fc7a72ae6e71e4790041ee5622ca937f6e9",
+    "clientBuildId": "d34b2e12ca6dba60e27560d4f9750fc7a72ae6e71e4790041ee5622ca937f6e9",
     "result": "match",
     "problems": []
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-12-02T22:34:09.866Z"
+  "at": "2026-12-02T23:07:49.757Z"
 }

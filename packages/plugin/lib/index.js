@@ -550,17 +550,19 @@ export function apply(ctx, config = {}) {
       (Array.isArray(engineCatalogue) && engineCatalogue.includes(modelId)) ||
       (Array.isArray(configuredLocalCatalogue) && configuredLocalCatalogue.includes(modelId))
     ) {
-      return { target: "local", provider: localSelectionProvider, model: modelId }
+      return { target: "local", provider: localSelectionProvider, model: modelId, label: modelId }
     }
     const remote = Array.isArray(remoteModels)
       ? remoteModels.find((entry) => entry !== null && typeof entry === "object" && entry.model === modelId)
       : undefined
     if (remote !== undefined && typeof remote.provider === "string" && remote.provider.length > 0) {
-      return { target: "remote", provider: remote.provider, model: modelId }
+      const label = typeof remote.label === "string" && remote.label.length > 0 ? remote.label : modelId
+      return { target: "remote", provider: remote.provider, model: modelId, label }
     }
     const main = runtime.get().mainModel
     if (main !== null && typeof main === "object" && main.model === modelId && typeof main.provider === "string") {
-      return { target: "remote", provider: main.provider, model: modelId }
+      const label = typeof main.label === "string" && main.label.length > 0 ? main.label : modelId
+      return { target: "remote", provider: main.provider, model: modelId, label }
     }
     return null
   }
@@ -1009,6 +1011,36 @@ export function apply(ctx, config = {}) {
         }
       }
     }
+    // DEC-25-18 (Erik, 2026-12-03): the Overview's main-model selector and the
+    // Roles page's L1 model row are one slot. policy.mainModel is the single
+    // source; the settings document mirrors it on every read and a save on Roles
+    // writes it through, so the two surfaces can never disagree.
+    const withPolicyMainModel = (payload) => {
+      const main = runtime.get().mainModel
+      if (main === null || typeof main !== "object" || typeof main.model !== "string") return payload
+      if (payload === null || typeof payload !== "object" || payload.roles?.l1 === undefined) return payload
+      return { ...payload, roles: { ...payload.roles, l1: { ...payload.roles.l1, model: main.model } } }
+    }
+    const applyL1Model = (document) => {
+      const wanted = document?.roles?.l1?.model
+      const current = runtime.get().mainModel?.model ?? null
+      if (typeof wanted !== "string" || wanted === current) return null
+      const resolved = resolveRoleModel(wanted)
+      if (resolved === null) {
+        return { field: "roles.l1.model", message: "not in the catalogue, so the policy main model is unchanged" }
+      }
+      const written = runtime.write(
+        { mainModel: { provider: resolved.provider, model: resolved.model, label: resolved.label ?? resolved.model } },
+        runtime.get().rev
+      )
+      if (written.conflict === true) {
+        return { field: "roles.l1.model", message: "the policy changed since it was read; retry the save" }
+      }
+      if (written.invalid === true) {
+        return { field: "roles.l1.model", message: "the policy refused this model" }
+      }
+      return null
+    }
     const settingsPagesHandler = async (req, res) => {
       const rejection = authorize(req)
       if (rejection === 401 || rejection === 403) {
@@ -1018,7 +1050,7 @@ export function apply(ctx, config = {}) {
       }
       if (req.method === "GET" || req.method === "HEAD") {
         const result = settingsHandlers.get()
-        respondJson(res, result.status, result.payload)
+        respondJson(res, result.status, withPolicyMainModel(result.payload))
         return
       }
       if (req.method !== "PUT") {
@@ -1036,24 +1068,27 @@ export function apply(ctx, config = {}) {
       const before = settingsStore.get()
       const result = settingsHandlers.put(body, req.headers?.["if-match"])
       if (result.status !== 200) {
-        respondJson(res, result.status, result.payload)
+        // A 409 hands the page the document it must adopt; it needs the same
+        // policy mirror as a 200, or the L1 row would show a stale model.
+        const body409 =
+          result.status === 409 && result.payload?.current !== undefined
+            ? { ...result.payload, current: withPolicyMainModel(result.payload.current) }
+            : result.payload
+        respondJson(res, result.status, body409)
         return
       }
       const l3Before = before?.roles?.l3?.enabled === true
       const l3After = result.payload?.roles?.l3?.enabled === true
-      if (l3Before === l3After) {
-        // The switch did not change: leave the profile's maxDepth alone.
-        respondJson(res, 200, result.payload)
-        return
-      }
-      const depth = await applyL3Depth(result.payload)
-      respondJson(
-        res,
-        200,
-        depth.ok === true
-          ? result.payload
-          : { ...result.payload, issue: { field: depth.field, message: depth.message } }
-      )
+      // The L1 model row writes the policy; a refused id is reported on the row
+      // and the document keeps mirroring whatever the policy holds.
+      // Only a save that CHANGES the L1 model writes the policy; a document that
+      // merely disagrees with an older policy did not touch that row.
+      const l1Issue = before?.roles?.l1?.model === result.payload?.roles?.l1?.model ? null : applyL1Model(result.payload)
+      const payload = withPolicyMainModel(result.payload)
+      const depth = l3Before === l3After ? null : await applyL3Depth(result.payload)
+      const depthIssue = depth !== null && depth.ok !== true ? { field: depth.field, message: depth.message } : null
+      const issue = l1Issue ?? depthIssue
+      respondJson(res, 200, issue === null ? payload : { ...payload, issue })
     }
     const settingsPagesRoute = { kind: "exact", path: "/api/router/settings/pages", handler: settingsPagesHandler }
     if (typeof webCtx.effect === "function") {
