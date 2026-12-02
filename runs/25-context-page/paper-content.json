@@ -1,0 +1,70 @@
+{
+  "run": "25-context-page",
+  "board": "13AC-0",
+  "note": "Each stage card names a token that also appears in run.json: requirement/decision ids, commit shas or test paths.",
+  "stages": [
+    {
+      "stage": "S1",
+      "nodes": [
+        {
+          "node": "TQA-0",
+          "text": "S1 Requirement & acceptance — R-25-01..R-25-07, decisions DEC-25-01..DEC-25-14"
+        }
+      ]
+    },
+    {
+      "stage": "S2A",
+      "nodes": [
+        {
+          "node": "TQA-0",
+          "text": "S2A Analysis & impact — runs/25-context-page/analysis/profile-write.md, DEC-25-10"
+        }
+      ]
+    },
+    {
+      "stage": "S3",
+      "nodes": [
+        {
+          "node": "TQA-0",
+          "text": "S3 Implementation — packages/ui/src/SettingsPages.test.ts, packages/plugin/lib/settings-store.test.js, commit 02f9983"
+        }
+      ]
+    },
+    {
+      "stage": "S4",
+      "nodes": [
+        {
+          "node": "TQA-0",
+          "text": "S4 Evidence & sync — runs/25-context-page/review/verifier.md, paper-sync 45 nodes, commit b48a26d"
+        }
+      ]
+    },
+    {
+      "stage": "S5",
+      "nodes": [
+        {
+          "node": "TQA-0",
+          "text": "S5 Summary & decisions — DEC-25-13, DEC-25-14, follow-ups F-25-06"
+        }
+      ]
+    },
+    {
+      "stage": "S6",
+      "nodes": [
+        {
+          "node": "TQA-0",
+          "text": "S6 Verification — independent verifier R6b-10 PASS at b48a26d"
+        }
+      ]
+    },
+    {
+      "stage": "S7",
+      "nodes": [
+        {
+          "node": "TQA-0",
+          "text": "S7 Review & closeout — reviewer closing verdict, DEC-25-08 awaiting Erik"
+        }
+      ]
+    }
+  ]
+}

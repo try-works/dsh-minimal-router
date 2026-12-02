@@ -1,0 +1,3748 @@
+{
+  "run": "25-context-page",
+  "board": "13AC-0",
+  "nodes": [
+    {
+      "node": "TQA-0",
+      "text": ""
+    },
+    {
+      "node": "TQB-0",
+      "text": ""
+    },
+    {
+      "node": "TW9-0",
+      "text": ""
+    },
+    {
+      "node": "TWC-0",
+      "text": "RUN TEMPLATE · PAPER-CORE"
+    },
+    {
+      "node": "TWF-0",
+      "text": "Run overview &amp; stage artifacts"
+    },
+    {
+      "node": "TWE-0",
+      "text": "Copy this page for every run, replace the placeholders, and write each stage as it happens. S1–S7 are the required artifa"
+    },
+    {
+      "node": "TWD-0",
+      "text": ""
+    },
+    {
+      "node": "TWA-0",
+      "text": "TEMPLATE"
+    },
+    {
+      "node": "TWB-0",
+      "text": ""
+    },
+    {
+      "node": "TW1-0",
+      "text": "25-context-page — Context page: user-editable pruning budget in the policy"
+    },
+    {
+      "node": "TW8-0",
+      "text": "T-030"
+    },
+    {
+      "node": "TW7-0",
+      "text": "lead"
+    },
+    {
+      "node": "TW6-0",
+      "text": "pending — must differ from the author"
+    },
+    {
+      "node": "TW5-0",
+      "text": "p-A-0"
+    },
+    {
+      "node": "TW4-0",
+      "text": "2026-11-29"
+    },
+    {
+      "node": "TW3-0",
+      "text": "2026-12-02"
+    },
+    {
+      "node": "TW2-0",
+      "text": ""
+    },
+    {
+      "node": "TUI-0",
+      "text": ""
+    },
+    {
+      "node": "TVG-0",
+      "text": "R1 · Identity &amp; acceptance"
+    },
+    {
+      "node": "TW0-0",
+      "text": "Run scope and stage state."
+    },
+    {
+      "node": "TVZ-0",
+      "text": ""
+    },
+    {
+      "node": "TVW-0",
+      "text": "Run"
+    },
+    {
+      "node": "TVY-0",
+      "text": "25-context-page"
+    },
+    {
+      "node": "TVX-0",
+      "text": ""
+    },
+    {
+      "node": "TVT-0",
+      "text": "Task"
+    },
+    {
+      "node": "TVV-0",
+      "text": "T-030"
+    },
+    {
+      "node": "TVU-0",
+      "text": ""
+    },
+    {
+      "node": "TVQ-0",
+      "text": "Owner"
+    },
+    {
+      "node": "TVS-0",
+      "text": "lead"
+    },
+    {
+      "node": "TVR-0",
+      "text": ""
+    },
+    {
+      "node": "TVN-0",
+      "text": "Reviewer"
+    },
+    {
+      "node": "TVP-0",
+      "text": "pending — must differ from the author"
+    },
+    {
+      "node": "TVO-0",
+      "text": ""
+    },
+    {
+      "node": "TVK-0",
+      "text": "Template"
+    },
+    {
+      "node": "TVM-0",
+      "text": "p-A-0"
+    },
+    {
+      "node": "TVL-0",
+      "text": ""
+    },
+    {
+      "node": "TVH-0",
+      "text": "Status"
+    },
+    {
+      "node": "TVJ-0",
+      "text": "Review"
+    },
+    {
+      "node": "TVI-0",
+      "text": ""
+    },
+    {
+      "node": "TV1-0",
+      "text": "R1 · Summary &amp; next action"
+    },
+    {
+      "node": "TVF-0",
+      "text": "What the run does and the next move."
+    },
+    {
+      "node": "TVE-0",
+      "text": ""
+    },
+    {
+      "node": "TVB-0",
+      "text": "Summary"
+    },
+    {
+      "node": "TVD-0",
+      "text": "Implement the Context and Roles settings pages from the approved designs and spec boards 13/14."
+    },
+    {
+      "node": "TVC-0",
+      "text": ""
+    },
+    {
+      "node": "TV8-0",
+      "text": "Acceptance"
+    },
+    {
+      "node": "TVA-0",
+      "text": "See R1c: seven requirements, each with its spec-derived acceptance."
+    },
+    {
+      "node": "TV9-0",
+      "text": ""
+    },
+    {
+      "node": "TV5-0",
+      "text": "Next action"
+    },
+    {
+      "node": "TV7-0",
+      "text": "Review: awaiting the reviewer's closing verdict on b48a26d and Erik's decisions DEC-25-08 (fluid column), DEC-25-10 (corr"
+    },
+    {
+      "node": "TV6-0",
+      "text": ""
+    },
+    {
+      "node": "TV2-0",
+      "text": "Links"
+    },
+    {
+      "node": "TV4-0",
+      "text": "p-5-0 · p-2-0 · p-3-0 · p-4-0"
+    },
+    {
+      "node": "TV3-0",
+      "text": ""
+    },
+    {
+      "node": "TUQ-0",
+      "text": "R1 · Stage checklist"
+    },
+    {
+      "node": "TV0-0",
+      "text": "Each stage gets an artifact."
+    },
+    {
+      "node": "TUZ-0",
+      "text": "✓ S1 Requirement and acceptance"
+    },
+    {
+      "node": "TUY-0",
+      "text": "✓ S2 Analysis and impact"
+    },
+    {
+      "node": "TUX-0",
+      "text": "✓ S3 Implementation"
+    },
+    {
+      "node": "TUW-0",
+      "text": "✓ S4 Evidence and sync"
+    },
+    {
+      "node": "TUV-0",
+      "text": "✓ S5 Summary and decisions"
+    },
+    {
+      "node": "TUU-0",
+      "text": "✓ S6 Verification"
+    },
+    {
+      "node": "TUT-0",
+      "text": "☐ S7 Review and closeout"
+    },
+    {
+      "node": "TUS-0",
+      "text": "☐ R8 agent rows reconciled"
+    },
+    {
+      "node": "TUR-0",
+      "text": ""
+    },
+    {
+      "node": "TUJ-0",
+      "text": "R1 · Evidence rule"
+    },
+    {
+      "node": "TUP-0",
+      "text": "No tick without a link."
+    },
+    {
+      "node": "TUO-0",
+      "text": "☐ Link, command, test name or node ID"
+    },
+    {
+      "node": "TUN-0",
+      "text": "☐ Waiver: reason + approver"
+    },
+    {
+      "node": "TUM-0",
+      "text": "☐ No evidence = not checked"
+    },
+    {
+      "node": "TUL-0",
+      "text": "☐ Freeze at Done"
+    },
+    {
+      "node": "TUK-0",
+      "text": ""
+    },
+    {
+      "node": "TQF-0",
+      "text": ""
+    },
+    {
+      "node": "TTX-0",
+      "text": ""
+    },
+    {
+      "node": "TUF-0",
+      "text": "S1"
+    },
+    {
+      "node": "TUH-0",
+      "text": "artifact"
+    },
+    {
+      "node": "TUG-0",
+      "text": "Requirement &amp; acceptance"
+    },
+    {
+      "node": "TUE-0",
+      "text": "Outcome, non-goals, acceptance, links."
+    },
+    {
+      "node": "TUD-0",
+      "text": ""
+    },
+    {
+      "node": "TUA-0",
+      "text": "Problem"
+    },
+    {
+      "node": "TUC-0",
+      "text": "—"
+    },
+    {
+      "node": "TUB-0",
+      "text": ""
+    },
+    {
+      "node": "TU7-0",
+      "text": "Outcome"
+    },
+    {
+      "node": "TU9-0",
+      "text": "—"
+    },
+    {
+      "node": "TU8-0",
+      "text": ""
+    },
+    {
+      "node": "TU4-0",
+      "text": "Non-goals"
+    },
+    {
+      "node": "TU6-0",
+      "text": "—"
+    },
+    {
+      "node": "TU5-0",
+      "text": ""
+    },
+    {
+      "node": "TU1-0",
+      "text": "Links"
+    },
+    {
+      "node": "TU3-0",
+      "text": "Paper/architecture/task"
+    },
+    {
+      "node": "TU2-0",
+      "text": "☐ Acceptance testable"
+    },
+    {
+      "node": "TU0-0",
+      "text": "☐ Reviewer named"
+    },
+    {
+      "node": "TTZ-0",
+      "text": "☐ DoR complete"
+    },
+    {
+      "node": "TTY-0",
+      "text": ""
+    },
+    {
+      "node": "TTC-0",
+      "text": ""
+    },
+    {
+      "node": "TTU-0",
+      "text": "S2"
+    },
+    {
+      "node": "TTW-0",
+      "text": "artifact"
+    },
+    {
+      "node": "TTV-0",
+      "text": "Analysis &amp; impact"
+    },
+    {
+      "node": "TTT-0",
+      "text": "Current state, affected surface, approach, test plan."
+    },
+    {
+      "node": "TTS-0",
+      "text": ""
+    },
+    {
+      "node": "TTP-0",
+      "text": "Current state"
+    },
+    {
+      "node": "TTR-0",
+      "text": "—"
+    },
+    {
+      "node": "TTQ-0",
+      "text": ""
+    },
+    {
+      "node": "TTM-0",
+      "text": "Affected files/screens"
+    },
+    {
+      "node": "TTO-0",
+      "text": "—"
+    },
+    {
+      "node": "TTN-0",
+      "text": ""
+    },
+    {
+      "node": "TTJ-0",
+      "text": "A/D rows"
+    },
+    {
+      "node": "TTL-0",
+      "text": "—"
+    },
+    {
+      "node": "TTK-0",
+      "text": ""
+    },
+    {
+      "node": "TTG-0",
+      "text": "Approach"
+    },
+    {
+      "node": "TTI-0",
+      "text": "—"
+    },
+    {
+      "node": "TTH-0",
+      "text": "☐ Alternatives considered"
+    },
+    {
+      "node": "TTF-0",
+      "text": "☐ Test plan set"
+    },
+    {
+      "node": "TTE-0",
+      "text": "☐ Shared tasks named"
+    },
+    {
+      "node": "TTD-0",
+      "text": ""
+    },
+    {
+      "node": "TSR-0",
+      "text": ""
+    },
+    {
+      "node": "TT9-0",
+      "text": "S3"
+    },
+    {
+      "node": "TTB-0",
+      "text": "artifact"
+    },
+    {
+      "node": "TTA-0",
+      "text": "Implementation"
+    },
+    {
+      "node": "TT8-0",
+      "text": "Changes, files, commands, manifest, deviations."
+    },
+    {
+      "node": "TT7-0",
+      "text": ""
+    },
+    {
+      "node": "TT4-0",
+      "text": "Changes"
+    },
+    {
+      "node": "TT6-0",
+      "text": "—"
+    },
+    {
+      "node": "TT5-0",
+      "text": ""
+    },
+    {
+      "node": "TT1-0",
+      "text": "Files/artifacts"
+    },
+    {
+      "node": "TT3-0",
+      "text": "—"
+    },
+    {
+      "node": "TT2-0",
+      "text": ""
+    },
+    {
+      "node": "TSY-0",
+      "text": "Commands"
+    },
+    {
+      "node": "TT0-0",
+      "text": "$ —"
+    },
+    {
+      "node": "TSZ-0",
+      "text": ""
+    },
+    {
+      "node": "TSV-0",
+      "text": "Diff/manifest"
+    },
+    {
+      "node": "TSX-0",
+      "text": "—"
+    },
+    {
+      "node": "TSW-0",
+      "text": "☐ No unrelated edits"
+    },
+    {
+      "node": "TSU-0",
+      "text": "☐ Errors/observability"
+    },
+    {
+      "node": "TST-0",
+      "text": "☐ Deviations declared"
+    },
+    {
+      "node": "TSS-0",
+      "text": ""
+    },
+    {
+      "node": "TS6-0",
+      "text": ""
+    },
+    {
+      "node": "TSO-0",
+      "text": "S4"
+    },
+    {
+      "node": "TSQ-0",
+      "text": "artifact"
+    },
+    {
+      "node": "TSP-0",
+      "text": "Evidence &amp; sync"
+    },
+    {
+      "node": "TSN-0",
+      "text": "Tests, UI captures, sync rows, no-delta reasons."
+    },
+    {
+      "node": "TSM-0",
+      "text": ""
+    },
+    {
+      "node": "TSJ-0",
+      "text": "Tests/commands"
+    },
+    {
+      "node": "TSL-0",
+      "text": "—"
+    },
+    {
+      "node": "TSK-0",
+      "text": ""
+    },
+    {
+      "node": "TSG-0",
+      "text": "UI U-IDs"
+    },
+    {
+      "node": "TSI-0",
+      "text": "U-NN-nn"
+    },
+    {
+      "node": "TSH-0",
+      "text": ""
+    },
+    {
+      "node": "TSD-0",
+      "text": "Sync rows"
+    },
+    {
+      "node": "TSF-0",
+      "text": "SYNC-NN-nn"
+    },
+    {
+      "node": "TSE-0",
+      "text": ""
+    },
+    {
+      "node": "TSA-0",
+      "text": "Captures"
+    },
+    {
+      "node": "TSC-0",
+      "text": "docs/assets/runs/NN-slug"
+    },
+    {
+      "node": "TSB-0",
+      "text": "☐ Every U-ID has a state/viewport"
+    },
+    {
+      "node": "TS9-0",
+      "text": "☐ A/D rows linked"
+    },
+    {
+      "node": "TS8-0",
+      "text": "☐ Zero linked at Done"
+    },
+    {
+      "node": "TS7-0",
+      "text": ""
+    },
+    {
+      "node": "TRM-0",
+      "text": ""
+    },
+    {
+      "node": "TS3-0",
+      "text": "S5"
+    },
+    {
+      "node": "TS5-0",
+      "text": "artifact"
+    },
+    {
+      "node": "TS4-0",
+      "text": "Summary &amp; decisions"
+    },
+    {
+      "node": "TS2-0",
+      "text": "What changed, decisions, deviations, follow-ups."
+    },
+    {
+      "node": "TS1-0",
+      "text": ""
+    },
+    {
+      "node": "TRY-0",
+      "text": "Summary"
+    },
+    {
+      "node": "TS0-0",
+      "text": "—"
+    },
+    {
+      "node": "TRZ-0",
+      "text": ""
+    },
+    {
+      "node": "TRV-0",
+      "text": "Decisions"
+    },
+    {
+      "node": "TRX-0",
+      "text": "—"
+    },
+    {
+      "node": "TRW-0",
+      "text": ""
+    },
+    {
+      "node": "TRS-0",
+      "text": "Deviations"
+    },
+    {
+      "node": "TRU-0",
+      "text": "—"
+    },
+    {
+      "node": "TRT-0",
+      "text": ""
+    },
+    {
+      "node": "TRP-0",
+      "text": "Follow-ups"
+    },
+    {
+      "node": "TRR-0",
+      "text": "—"
+    },
+    {
+      "node": "TRQ-0",
+      "text": "☐ Lessons captured"
+    },
+    {
+      "node": "TRO-0",
+      "text": "☐ Memory candidate linked"
+    },
+    {
+      "node": "TRN-0",
+      "text": ""
+    },
+    {
+      "node": "TR1-0",
+      "text": ""
+    },
+    {
+      "node": "TRJ-0",
+      "text": "S6"
+    },
+    {
+      "node": "TRL-0",
+      "text": "artifact"
+    },
+    {
+      "node": "TRK-0",
+      "text": "Verification"
+    },
+    {
+      "node": "TRI-0",
+      "text": "Build, tests, Story/Scene, manual, accessibility."
+    },
+    {
+      "node": "TRH-0",
+      "text": ""
+    },
+    {
+      "node": "TRE-0",
+      "text": "Typecheck/build"
+    },
+    {
+      "node": "TRG-0",
+      "text": "—"
+    },
+    {
+      "node": "TRF-0",
+      "text": ""
+    },
+    {
+      "node": "TRB-0",
+      "text": "Automated tests"
+    },
+    {
+      "node": "TRD-0",
+      "text": "—"
+    },
+    {
+      "node": "TRC-0",
+      "text": ""
+    },
+    {
+      "node": "TR8-0",
+      "text": "Story/Scene/domain Story"
+    },
+    {
+      "node": "TRA-0",
+      "text": "—"
+    },
+    {
+      "node": "TR9-0",
+      "text": ""
+    },
+    {
+      "node": "TR5-0",
+      "text": "Manual/smoke"
+    },
+    {
+      "node": "TR7-0",
+      "text": "—"
+    },
+    {
+      "node": "TR6-0",
+      "text": "☐ Exit codes recorded"
+    },
+    {
+      "node": "TR4-0",
+      "text": "☐ 1440×900 + 390×844"
+    },
+    {
+      "node": "TR3-0",
+      "text": "☐ Empty/loading/error checked"
+    },
+    {
+      "node": "TR2-0",
+      "text": ""
+    },
+    {
+      "node": "TQG-0",
+      "text": ""
+    },
+    {
+      "node": "TQY-0",
+      "text": "S7"
+    },
+    {
+      "node": "TR0-0",
+      "text": "artifact"
+    },
+    {
+      "node": "TQZ-0",
+      "text": "Review &amp; closeout"
+    },
+    {
+      "node": "TQX-0",
+      "text": "Independent verdict, audit, repair, freeze."
+    },
+    {
+      "node": "TQW-0",
+      "text": ""
+    },
+    {
+      "node": "TQT-0",
+      "text": "Reviewer/tier"
+    },
+    {
+      "node": "TQV-0",
+      "text": "native subagent / self-audit + Erik"
+    },
+    {
+      "node": "TQU-0",
+      "text": ""
+    },
+    {
+      "node": "TQQ-0",
+      "text": "Verdict"
+    },
+    {
+      "node": "TQS-0",
+      "text": "APPROVE / REVISE / parked"
+    },
+    {
+      "node": "TQR-0",
+      "text": ""
+    },
+    {
+      "node": "TQN-0",
+      "text": "Brief/reply"
+    },
+    {
+      "node": "TQP-0",
+      "text": "—"
+    },
+    {
+      "node": "TQO-0",
+      "text": ""
+    },
+    {
+      "node": "TQK-0",
+      "text": "Repair rounds"
+    },
+    {
+      "node": "TQM-0",
+      "text": "RP-01 / RP-02"
+    },
+    {
+      "node": "TQL-0",
+      "text": "☐ Five-part audit"
+    },
+    {
+      "node": "TQJ-0",
+      "text": "☐ Waivers recorded"
+    },
+    {
+      "node": "TQI-0",
+      "text": "☐ Closeout receipt + freeze"
+    },
+    {
+      "node": "TQH-0",
+      "text": ""
+    },
+    {
+      "node": "TQC-0",
+      "text": "Copy the page, fill every placeholder, update at each stage/review/repair; freeze at Done. Empty sections are findings."
+    },
+    {
+      "node": "TQE-0",
+      "text": "RT1 / run template"
+    },
+    {
+      "node": "TQD-0",
+      "text": ""
+    },
+    {
+      "node": "13AC-0",
+      "text": ""
+    },
+    {
+      "node": "13AD-0",
+      "text": ""
+    },
+    {
+      "node": "13AE-0",
+      "text": "R1C · REQUIREMENTS — FINAL DESIGN V2"
+    },
+    {
+      "node": "13AF-0",
+      "text": "Requirements and design references"
+    },
+    {
+      "node": "13AG-0",
+      "text": "These supersede the first-draft requirements on RT1: the run now implements the approved Context and Roles pages, and the"
+    },
+    {
+      "node": "13AH-0",
+      "text": ""
+    },
+    {
+      "node": "13AI-0",
+      "text": ""
+    },
+    {
+      "node": "13AJ-0",
+      "text": "R-25-01 · Context page: tool-subset block (labelled switch, 11 chips, working Edit subset editor)"
+    },
+    {
+      "node": "13AK-0",
+      "text": "the switch is a labelled row (restrict child tools), never a header control"
+    },
+    {
+      "node": "13AL-0",
+      "text": ""
+    },
+    {
+      "node": "13AM-0",
+      "text": "R-25-02 · Context page: prune-at-append (mode, trigger, trim above, keep head, keep tail, spill)"
+    },
+    {
+      "node": "13AN-0",
+      "text": "mode and trigger are h26 selects, trim/head/tail are mono number fields"
+    },
+    {
+      "node": "13AO-0",
+      "text": ""
+    },
+    {
+      "node": "13AP-0",
+      "text": "R-25-03 · Context page: lazy local summary (model, reserve, per result, identifiers) with the no-telemetry and catalogue-"
+    },
+    {
+      "node": "13AQ-0",
+      "text": "reserve defaults to 4,096 and caps at a quarter of the model wind"
+    },
+    {
+      "node": "13AR-0",
+      "text": ""
+    },
+    {
+      "node": "13AS-0",
+      "text": "R-25-04 · Roles page: L1, L2, L3 with model, one ordered fallback slot per entry plus an empty-slot rule, and a 0-100 tps"
+    },
+    {
+      "node": "13AT-0",
+      "text": "L1 and L2 render no switch; only L3 carries one"
+    },
+    {
+      "node": "13AU-0",
+      "text": ""
+    },
+    {
+      "node": "13AV-0",
+      "text": "R-25-05 · Roles page: the Advisor as a Controller-spawned subagent outside the levels (strong model, called by the Contro"
+    },
+    {
+      "node": "13AW-0",
+      "text": "the title carries no L4 prefix"
+    },
+    {
+      "node": "13AX-0",
+      "text": ""
+    },
+    {
+      "node": "13AY-0",
+      "text": "R-25-06 · Both pages: 08-Settings tokens, one fluid column capped at 620 px, no header band (DEC-25-08)"
+    },
+    {
+      "node": "13AZ-0",
+      "text": "mono 9 eyebrow, #EAEAEA hairline rows, Geist 11/500 labels, mono 10.5 values, #A3A3A3 notes, h2"
+    },
+    {
+      "node": "13B0-0",
+      "text": ""
+    },
+    {
+      "node": "13B1-0",
+      "text": "R-25-07 · States and persistence: off, dirty, saving, saved, 409, no telemetry, disabled controls that cannot mutate; Sav"
+    },
+    {
+      "node": "13B2-0",
+      "text": "off keeps the values and disables the rows; dirty enables Save"
+    },
+    {
+      "node": "13B3-0",
+      "text": ""
+    },
+    {
+      "node": "13B4-0",
+      "text": ""
+    },
+    {
+      "node": "13B5-0",
+      "text": "DESIGN REFERENCES — READ BEFORE S3"
+    },
+    {
+      "node": "13B6-0",
+      "text": "p-1-0 · 11 · Roles — canonical variant · 10H6-0"
+    },
+    {
+      "node": "13B7-0",
+      "text": ""
+    },
+    {
+      "node": "13B9-0",
+      "text": ""
+    },
+    {
+      "node": "13BA-0",
+      "text": ""
+    },
+    {
+      "node": "13BB-0",
+      "text": "R1B · TDD PLANS — V2"
+    },
+    {
+      "node": "13BC-0",
+      "text": "Red, green, refactor, verify"
+    },
+    {
+      "node": "13BD-0",
+      "text": "Every requirement is driven by a failing test first. Tests run with node --test against the vendored Effect 4.1.6; the UI"
+    },
+    {
+      "node": "13BE-0",
+      "text": ""
+    },
+    {
+      "node": "13BF-0",
+      "text": ""
+    },
+    {
+      "node": "13BG-0",
+      "text": "R-25-01 · Context page: tool-subset block (switch, Edit subset, live chips)"
+    },
+    {
+      "node": "13BH-0",
+      "text": "red: packages/domain/src/context-settings.test.ts — the tool subset defaults to the 11 tools and rejects an empty set"
+    },
+    {
+      "node": "13BI-0",
+      "text": ""
+    },
+    {
+      "node": "13BJ-0",
+      "text": "R-25-02 · Context page: prune-at-append (mode, trigger, trim above, keep head, keep tail, spill)"
+    },
+    {
+      "node": "13BK-0",
+      "text": "red: context-settings.test.ts — prune rejects head + tail &gt; trimAbove and defaults 20000/10000"
+    },
+    {
+      "node": "13BL-0",
+      "text": ""
+    },
+    {
+      "node": "13BM-0",
+      "text": "R-25-03 · Context page: lazy local summary (model, reserve, per result, identifiers) and the no-telemetry state"
+    },
+    {
+      "node": "13BN-0",
+      "text": "red: context-settings.test.ts — reserve caps at a quarter of the window; no model"
+    },
+    {
+      "node": "13BO-0",
+      "text": ""
+    },
+    {
+      "node": "13BP-0",
+      "text": "R-25-04 · Roles page: L1, L2, L3 with model, ordered fallbacks, + add fallback and a 0-100 tps floor"
+    },
+    {
+      "node": "13BQ-0",
+      "text": "red: roles.test.ts — fallbacks stay ordered and unique; floor is 0..100; a duplicate model is"
+    },
+    {
+      "node": "13BR-0",
+      "text": ""
+    },
+    {
+      "node": "13BS-0",
+      "text": "R-25-05 · Roles page: the Advisor as a Controller-spawned subagent outside the levels"
+    },
+    {
+      "node": "13BT-0",
+      "text": "red: roles.test.ts — the Advisor has no level index, parent is the Controller, and it is off by default"
+    },
+    {
+      "node": "13BU-0",
+      "text": ""
+    },
+    {
+      "node": "13BV-0",
+      "text": "R-25-06 · Both pages: 08-Settings tokens, one 620 px column, no header band"
+    },
+    {
+      "node": "13BW-0",
+      "text": "red: tokens.test.ts — the settings row grammar exists as tokens (eyebrow, hairline, label, value, note) and no page us"
+    },
+    {
+      "node": "13BX-0",
+      "text": ""
+    },
+    {
+      "node": "13BY-0",
+      "text": "R-25-07 · States and persistence: off, dirty, saving, saved, 409, no telemetry; Save writes with If-Match"
+    },
+    {
+      "node": "13BZ-0",
+      "text": "red: settings-page.test.ts — dirty enables Save; a 409 keeps it dirty; Reset restores th"
+    },
+    {
+      "node": "13C0-0",
+      "text": ""
+    },
+    {
+      "node": "13C2-0",
+      "text": ""
+    },
+    {
+      "node": "13C3-0",
+      "text": ""
+    },
+    {
+      "node": "13C4-0",
+      "text": "R6B · REVIEW REGISTER AND DECISIONS"
+    },
+    {
+      "node": "13C5-0",
+      "text": "What the reviewers found, and what changed"
+    },
+    {
+      "node": "13C6-0",
+      "text": "Two independent agents reviewed and verified this run. Every verdict is recorded here, including the ones that failed, to"
+    },
+    {
+      "node": "13C7-0",
+      "text": ""
+    },
+    {
+      "node": "13C8-0",
+      "text": ""
+    },
+    {
+      "node": "13C9-0",
+      "text": "VERDICTS, DECISIONS, REPAIRS — IN ORDER"
+    },
+    {
+      "node": "13CA-0",
+      "text": "R6b-1 reviewer · CHANGES REQUESTED · ff954ae · pages never mounted, document a dead end, TS/JS drift, Save cannot parse 4"
+    },
+    {
+      "node": "13CB-0",
+      "text": ""
+    },
+    {
+      "node": "TWG-0",
+      "text": ""
+    },
+    {
+      "node": "TWH-0",
+      "text": ""
+    },
+    {
+      "node": "TY1-0",
+      "text": ""
+    },
+    {
+      "node": "TY4-0",
+      "text": "RUN TEMPLATE · PAPER-CORE"
+    },
+    {
+      "node": "TY7-0",
+      "text": "Execution, index &amp; log"
+    },
+    {
+      "node": "TY6-0",
+      "text": "Scaffolded with the run page; snapshot agents/shared tasks, index artifacts and record events."
+    },
+    {
+      "node": "TY5-0",
+      "text": ""
+    },
+    {
+      "node": "TY2-0",
+      "text": "TEMPLATE"
+    },
+    {
+      "node": "TY3-0",
+      "text": ""
+    },
+    {
+      "node": "TX9-0",
+      "text": ""
+    },
+    {
+      "node": "TXU-0",
+      "text": "Agents"
+    },
+    {
+      "node": "TY0-0",
+      "text": "agent · parent/role · status · shared task · tokens/time"
+    },
+    {
+      "node": "TXZ-0",
+      "text": ""
+    },
+    {
+      "node": "TXY-0",
+      "text": ""
+    },
+    {
+      "node": "TXX-0",
+      "text": ""
+    },
+    {
+      "node": "TXW-0",
+      "text": "inactive ≠ success; token/time only if exposed."
+    },
+    {
+      "node": "TXV-0",
+      "text": ""
+    },
+    {
+      "node": "TXN-0",
+      "text": "Shared tasks"
+    },
+    {
+      "node": "TXT-0",
+      "text": "teamTaskId · owner · status · revision · artifact"
+    },
+    {
+      "node": "TXS-0",
+      "text": ""
+    },
+    {
+      "node": "TXR-0",
+      "text": ""
+    },
+    {
+      "node": "TXQ-0",
+      "text": ""
+    },
+    {
+      "node": "TXP-0",
+      "text": "work packet, not a T1 card; snapshot only."
+    },
+    {
+      "node": "TXO-0",
+      "text": ""
+    },
+    {
+      "node": "TXA-0",
+      "text": "Checkpoints"
+    },
+    {
+      "node": "TXM-0",
+      "text": ""
+    },
+    {
+      "node": "TXK-0",
+      "text": "☐ run start"
+    },
+    {
+      "node": "TXL-0",
+      "text": ""
+    },
+    {
+      "node": "TXI-0",
+      "text": "☐ before delegation"
+    },
+    {
+      "node": "TXJ-0",
+      "text": ""
+    },
+    {
+      "node": "TXG-0",
+      "text": "☐ stage change"
+    },
+    {
+      "node": "TXH-0",
+      "text": ""
+    },
+    {
+      "node": "TXE-0",
+      "text": "☐ review"
+    },
+    {
+      "node": "TXF-0",
+      "text": ""
+    },
+    {
+      "node": "TXC-0",
+      "text": "☐ closeout"
+    },
+    {
+      "node": "TXD-0",
+      "text": "source · revision · at on every row."
+    },
+    {
+      "node": "TXB-0",
+      "text": ""
+    },
+    {
+      "node": "TWL-0",
+      "text": ""
+    },
+    {
+      "node": "TX2-0",
+      "text": "Artifact index"
+    },
+    {
+      "node": "TX8-0",
+      "text": "artifact · type · location · producer · status"
+    },
+    {
+      "node": "TX7-0",
+      "text": ""
+    },
+    {
+      "node": "TX6-0",
+      "text": ""
+    },
+    {
+      "node": "TX5-0",
+      "text": ""
+    },
+    {
+      "node": "TX4-0",
+      "text": "links only; canonical homes elsewhere."
+    },
+    {
+      "node": "TX3-0",
+      "text": ""
+    },
+    {
+      "node": "TWY-0",
+      "text": "Run log"
+    },
+    {
+      "node": "TX1-0",
+      "text": ""
+    },
+    {
+      "node": "TWZ-0",
+      "text": "09:55 — started"
+    },
+    {
+      "node": "TX0-0",
+      "text": ""
+    },
+    {
+      "node": "TWM-0",
+      "text": "Freeze"
+    },
+    {
+      "node": "TWX-0",
+      "text": ""
+    },
+    {
+      "node": "TWV-0",
+      "text": "☐ every task completed/released"
+    },
+    {
+      "node": "TWW-0",
+      "text": ""
+    },
+    {
+      "node": "TWT-0",
+      "text": "☐ no running child"
+    },
+    {
+      "node": "TWU-0",
+      "text": ""
+    },
+    {
+      "node": "TWR-0",
+      "text": "☐ counts match DSH"
+    },
+    {
+      "node": "TWS-0",
+      "text": ""
+    },
+    {
+      "node": "TWP-0",
+      "text": "☐ rows reconciled"
+    },
+    {
+      "node": "TWQ-0",
+      "text": ""
+    },
+    {
+      "node": "TWN-0",
+      "text": "☐ R8 frozen with run"
+    },
+    {
+      "node": "TWO-0",
+      "text": ""
+    },
+    {
+      "node": "TWI-0",
+      "text": "Template · copy with the run page · update at checkpoints · freeze at closeout."
+    },
+    {
+      "node": "TWK-0",
+      "text": "RT2 / run template"
+    },
+    {
+      "node": "TWJ-0",
+      "text": ""
+    },
+    {
+      "node": "TY8-0",
+      "text": ""
+    },
+    {
+      "node": "TY9-0",
+      "text": ""
+    },
+    {
+      "node": "TZ6-0",
+      "text": "RUN TEMPLATE · PAPER-CORE"
+    },
+    {
+      "node": "TZ9-0",
+      "text": "Scaffolding rules"
+    },
+    {
+      "node": "TZ8-0",
+      "text": "A run page is never blank. It is copied from this template before In progress and filled continuously."
+    },
+    {
+      "node": "TZ7-0",
+      "text": ""
+    },
+    {
+      "node": "TYH-0",
+      "text": ""
+    },
+    {
+      "node": "TZ2-0",
+      "text": "01"
+    },
+    {
+      "node": "TZ5-0",
+      "text": "Copy the page"
+    },
+    {
+      "node": "TZ4-0",
+      "text": "Duplicate this template page; rename it Run NN — NN-slug."
+    },
+    {
+      "node": "TZ3-0",
+      "text": ""
+    },
+    {
+      "node": "TYY-0",
+      "text": "02"
+    },
+    {
+      "node": "TZ1-0",
+      "text": "Bind identity"
+    },
+    {
+      "node": "TZ0-0",
+      "text": "Set T1 card, owner, reviewer, template and start."
+    },
+    {
+      "node": "TYZ-0",
+      "text": ""
+    },
+    {
+      "node": "TYU-0",
+      "text": "03"
+    },
+    {
+      "node": "TYX-0",
+      "text": "Scaffold S1–S7"
+    },
+    {
+      "node": "TYW-0",
+      "text": "All seven artifact sections exist before work; replace placeholders."
+    },
+    {
+      "node": "TYV-0",
+      "text": ""
+    },
+    {
+      "node": "TYQ-0",
+      "text": "04"
+    },
+    {
+      "node": "TYT-0",
+      "text": "Update continuously"
+    },
+    {
+      "node": "TYS-0",
+      "text": "Write every stage, UI capture, sync row and review as it happens."
+    },
+    {
+      "node": "TYR-0",
+      "text": ""
+    },
+    {
+      "node": "TYM-0",
+      "text": "05"
+    },
+    {
+      "node": "TYP-0",
+      "text": "Review"
+    },
+    {
+      "node": "TYO-0",
+      "text": "R6/S7: independent subagent; no CLI; fail closed."
+    },
+    {
+      "node": "TYN-0",
+      "text": ""
+    },
+    {
+      "node": "TYI-0",
+      "text": "06"
+    },
+    {
+      "node": "TYL-0",
+      "text": "Freeze"
+    },
+    {
+      "node": "TYK-0",
+      "text": "Closeout receipt; freeze; no silent edits after Done."
+    },
+    {
+      "node": "TYJ-0",
+      "text": ""
+    },
+    {
+      "node": "TYD-0",
+      "text": ""
+    },
+    {
+      "node": "TYG-0",
+      "text": ""
+    },
+    {
+      "node": "TYF-0",
+      "text": ""
+    },
+    {
+      "node": "TYE-0",
+      "text": ""
+    },
+    {
+      "node": "TYA-0",
+      "text": "Template page p-A-0 · duplicate per run."
+    },
+    {
+      "node": "TYC-0",
+      "text": "RT3 / run template"
+    },
+    {
+      "node": "TYB-0",
+      "text": ""
+    },
+    {
+      "node": "U1D-0",
+      "text": ""
+    },
+    {
+      "node": "U1W-0",
+      "text": "RUN TEMPLATE · R1c"
+    },
+    {
+      "node": "U39-0",
+      "text": "Requirement spec — R-NN-xx"
+    },
+    {
+      "node": "U38-0",
+      "text": ""
+    },
+    {
+      "node": "U2U-0",
+      "text": ""
+    },
+    {
+      "node": "U31-0",
+      "text": "IDENTITY"
+    },
+    {
+      "node": "U37-0",
+      "text": "ID, title, description, rationale, priority (must/should/could), owner."
+    },
+    {
+      "node": "U36-0",
+      "text": "ACCEPTANCE"
+    },
+    {
+      "node": "U35-0",
+      "text": "Given/When/Then; every item maps to a named test or verification step."
+    },
+    {
+      "node": "U34-0",
+      "text": "BOUNDARIES"
+    },
+    {
+      "node": "U33-0",
+      "text": "Dependencies, out-of-scope, risks."
+    },
+    {
+      "node": "U32-0",
+      "text": ""
+    },
+    {
+      "node": "U2V-0",
+      "text": "DISCRETE PHASES + TASKS"
+    },
+    {
+      "node": "U30-0",
+      "text": "P1 contract/red test → P2 implementation → P3 integration/verification → P4 docs/closeout."
+    },
+    {
+      "node": "U2Z-0",
+      "text": "Each task: id, description, role/model, status, files, TDD red/green/refactor, verification."
+    },
+    {
+      "node": "U2Y-0",
+      "text": "VERIFICATION"
+    },
+    {
+      "node": "U2X-0",
+      "text": "Unit, integration and separate-DSH-instance steps with commands and expected results; verifier role/model."
+    },
+    {
+      "node": "U2W-0",
+      "text": ""
+    },
+    {
+      "node": "U20-0",
+      "text": "PHASE TABLE"
+    },
+    {
+      "node": "U2T-0",
+      "text": ""
+    },
+    {
+      "node": "U2M-0",
+      "text": "PHASE"
+    },
+    {
+      "node": "U2S-0",
+      "text": "TASK"
+    },
+    {
+      "node": "U2R-0",
+      "text": "TDD RED"
+    },
+    {
+      "node": "U2Q-0",
+      "text": "GREEN"
+    },
+    {
+      "node": "U2P-0",
+      "text": "VERIFY"
+    },
+    {
+      "node": "U2O-0",
+      "text": "STATUS"
+    },
+    {
+      "node": "U2N-0",
+      "text": ""
+    },
+    {
+      "node": "U2F-0",
+      "text": "P1"
+    },
+    {
+      "node": "U2L-0",
+      "text": "Write failing contract test"
+    },
+    {
+      "node": "U2K-0",
+      "text": "test name + assertion"
+    },
+    {
+      "node": "U2J-0",
+      "text": "smallest module/symbol"
+    },
+    {
+      "node": "U2I-0",
+      "text": "node --test ..."
+    },
+    {
+      "node": "U2H-0",
+      "text": "pending"
+    },
+    {
+      "node": "U2G-0",
+      "text": ""
+    },
+    {
+      "node": "U28-0",
+      "text": "P2"
+    },
+    {
+      "node": "U2E-0",
+      "text": "Implement behavior + typed rejection"
+    },
+    {
+      "node": "U2D-0",
+      "text": "failing tests"
+    },
+    {
+      "node": "U2C-0",
+      "text": "implementation files"
+    },
+    {
+      "node": "U2B-0",
+      "text": "tests + typecheck"
+    },
+    {
+      "node": "U2A-0",
+      "text": "pending"
+    },
+    {
+      "node": "U29-0",
+      "text": ""
+    },
+    {
+      "node": "U21-0",
+      "text": "P3"
+    },
+    {
+      "node": "U27-0",
+      "text": "Separate DSH instance verification"
+    },
+    {
+      "node": "U26-0",
+      "text": "n/a"
+    },
+    {
+      "node": "U25-0",
+      "text": "host mount/tool"
+    },
+    {
+      "node": "U24-0",
+      "text": "tool_call/tool_result evidence"
+    },
+    {
+      "node": "U23-0",
+      "text": "pending"
+    },
+    {
+      "node": "U22-0",
+      "text": ""
+    },
+    {
+      "node": "U1X-0",
+      "text": "p-A-0 · RT6"
+    },
+    {
+      "node": "U1Z-0",
+      "text": "JSON: runs/requirement-template.json · no phases/tasks/TDD = not Ready"
+    },
+    {
+      "node": "U1Y-0",
+      "text": ""
+    },
+    {
+      "node": "U1E-0",
+      "text": ""
+    },
+    {
+      "node": "U1R-0",
+      "text": "ARCHITECTURE CHANGES"
+    },
+    {
+      "node": "U1V-0",
+      "text": "status: none | changed | pending"
+    },
+    {
+      "node": "U1U-0",
+      "text": "aggregate/view/tool/slot, data flow, persistence, migration"
+    },
+    {
+      "node": "U1T-0",
+      "text": "p-3-0 A5/A7 rows + diagram impact"
+    },
+    {
+      "node": "U1S-0",
+      "text": ""
+    },
+    {
+      "node": "U1M-0",
+      "text": "UI CHANGES"
+    },
+    {
+      "node": "U1Q-0",
+      "text": "status: none | changed | pending"
+    },
+    {
+      "node": "U1P-0",
+      "text": "screens/tabs, components, states, viewports, captures"
+    },
+    {
+      "node": "U1O-0",
+      "text": "none ⇒ R7c no-UI record"
+    },
+    {
+      "node": "U1N-0",
+      "text": ""
+    },
+    {
+      "node": "U1F-0",
+      "text": "STACK"
+    },
+    {
+      "node": "U1L-0",
+      "text": "Effect: Schema, Ref, Layer, services"
+    },
+    {
+      "node": "U1K-0",
+      "text": "Effect UI: Html.component, BrowserHost, Story/Scene"
+    },
+    {
+      "node": "U1J-0",
+      "text": "UI SDK: ui-select, Html.customElement"
+    },
+    {
+      "node": "U1I-0",
+      "text": "Alchemy Domain: Aggregate, Command, Event, View"
+    },
+    {
+      "node": "U1H-0",
+      "text": "other: oMLX admin API; pinned versions"
+    },
+    {
+      "node": "U1G-0",
+      "text": ""
+    },
+    {
+      "node": "U3A-0",
+      "text": ""
+    },
+    {
+      "node": "U3B-0",
+      "text": "RUN TEMPLATE · R1a"
+    },
+    {
+      "node": "U40-0",
+      "text": "Analysis document"
+    },
+    {
+      "node": "U3Z-0",
+      "text": "How do we actually implement these requirements in this codebase with this stack? Mandatory before R1b."
+    },
+    {
+      "node": "U3Y-0",
+      "text": ""
+    },
+    {
+      "node": "U3F-0",
+      "text": ""
+    },
+    {
+      "node": "U3V-0",
+      "text": "1 · CODEBASE MAP"
+    },
+    {
+      "node": "U3X-0",
+      "text": "packages, files, entry points, symbols, data flow, tests, config, exact touch points."
+    },
+    {
+      "node": "U3W-0",
+      "text": ""
+    },
+    {
+      "node": "U3S-0",
+      "text": "2 · STACK / API INVESTIGATION"
+    },
+    {
+      "node": "U3U-0",
+      "text": "DSH hooks and signatures, provider/model config, Effect/Effect UI/UI SDK/Alchemy primitives, versions; cite source lines/"
+    },
+    {
+      "node": "U3T-0",
+      "text": ""
+    },
+    {
+      "node": "U3P-0",
+      "text": "3 · FEASIBILITY"
+    },
+    {
+      "node": "U3R-0",
+      "text": "works/doesn't, alternatives, trade-offs, unknowns, time-boxed spikes; unresolved API = blocker."
+    },
+    {
+      "node": "U3Q-0",
+      "text": ""
+    },
+    {
+      "node": "U3M-0",
+      "text": "4 · APPROACH"
+    },
+    {
+      "node": "U3O-0",
+      "text": "per requirement: files/symbols, integration, errors/fallback, test seams, verification."
+    },
+    {
+      "node": "U3N-0",
+      "text": ""
+    },
+    {
+      "node": "U3J-0",
+      "text": "5 · IMPACT"
+    },
+    {
+      "node": "U3L-0",
+      "text": "architecture rows, UI screens/U-IDs, package boundaries, migration/compatibility."
+    },
+    {
+      "node": "U3K-0",
+      "text": ""
+    },
+    {
+      "node": "U3G-0",
+      "text": "6 · OPEN QUESTIONS"
+    },
+    {
+      "node": "U3I-0",
+      "text": "decisions, recommended option, cost, owner."
+    },
+    {
+      "node": "U3H-0",
+      "text": ""
+    },
+    {
+      "node": "U3C-0",
+      "text": "p-A-0 · RT8"
+    },
+    {
+      "node": "U3E-0",
+      "text": "R1a accepted → R1b may be written; no R1a = not Ready"
+    },
+    {
+      "node": "U3D-0",
+      "text": ""
+    }
+  ],
+  "waived": [
+    {
+      "node": "TQA-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQB-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TW9-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWC-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWF-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWE-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWD-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWA-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWB-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TW1-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUI-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVG-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TW0-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVZ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVW-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVY-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVT-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVV-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVQ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVS-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVN-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVP-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVK-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVM-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVH-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVJ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TV1-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVF-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVE-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVB-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVD-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVC-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TV8-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TVA-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TV9-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TV5-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TV7-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TV2-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TV4-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TV3-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUQ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TV0-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUZ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUJ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUP-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUO-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUN-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUM-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUL-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUK-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQF-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTX-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUF-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUH-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUG-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUE-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUD-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUA-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUC-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TUB-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TU7-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TU9-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TU8-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TU4-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TU6-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TU5-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TU1-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TU3-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TU2-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TU0-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTZ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTY-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTC-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTU-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTW-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTV-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTT-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTS-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTP-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTR-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTQ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTM-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTO-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTN-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTJ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTL-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTK-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTG-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTI-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTH-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTF-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTE-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTD-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSR-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TT9-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTB-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TTA-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TT8-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TT7-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TT4-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TT6-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TT5-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TT1-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TT3-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TT2-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSY-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TT0-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSZ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSV-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSX-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSW-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSU-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TST-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSS-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TS6-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSO-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSQ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSP-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSN-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSM-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSJ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSL-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSK-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSG-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSI-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSH-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSD-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSF-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSE-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSA-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSC-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TSB-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TS9-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TS8-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TS7-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRM-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TS3-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TS5-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TS4-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TS2-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TS1-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRY-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TS0-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRZ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRV-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRX-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRW-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRS-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRU-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRT-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRP-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRR-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRQ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRO-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRN-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TR1-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRJ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRL-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRK-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRI-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRH-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRE-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRG-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRF-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRB-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRD-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRC-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TR8-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TRA-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TR9-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TR5-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TR7-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TR6-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TR4-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TR3-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TR2-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQG-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQY-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TR0-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQZ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQX-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQW-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQT-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQV-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQU-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQQ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQS-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQR-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQN-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQP-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQO-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQK-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQM-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQL-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQJ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQI-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQH-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQC-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQE-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TQD-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AC-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AD-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AE-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AF-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AG-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AH-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AI-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AJ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AM-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AP-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AS-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AV-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13AY-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13B1-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13B4-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13B5-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13B6-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13B9-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BA-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BB-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BC-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BD-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BE-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BF-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BG-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BH-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BJ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BK-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BM-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BN-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BP-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BQ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BS-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BT-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BV-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BW-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BY-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13BZ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13C2-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13C3-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13C4-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13C5-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13C6-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13C7-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13C8-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13C9-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "13CA-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWG-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWH-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TY1-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TY4-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TY7-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TY6-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TY5-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TY2-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TY3-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TX9-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXU-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TY0-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXZ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXY-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXX-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXW-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXV-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXN-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXT-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXS-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXR-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXQ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXP-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXO-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXA-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXM-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXK-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXL-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXI-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXJ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXG-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXH-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXE-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXF-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXC-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXD-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TXB-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWL-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TX2-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TX8-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TX7-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TX6-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TX5-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TX4-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TX3-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWY-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TX1-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWZ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TX0-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWM-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWX-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWV-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWW-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWT-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWU-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWR-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWS-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWP-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWQ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWN-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWO-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWI-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWK-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TWJ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TY8-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TY9-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TZ6-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TZ9-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TZ8-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TZ7-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYH-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TZ2-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TZ5-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TZ4-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TZ3-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYY-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TZ1-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TZ0-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYZ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYU-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYX-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYW-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYV-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYQ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYT-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYS-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYR-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYM-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYP-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYO-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYN-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYI-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYL-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYK-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYJ-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYD-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYG-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYF-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYE-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYA-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYC-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "TYB-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1D-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1W-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U39-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U38-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2U-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U31-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U37-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U36-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U35-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U34-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U33-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U32-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2V-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U30-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2Z-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2Y-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2X-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2W-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U20-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2T-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2M-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2S-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2R-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2Q-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2P-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2O-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2N-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2F-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2L-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2K-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2J-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2I-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2H-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2G-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U28-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2E-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2D-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2C-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2B-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U2A-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U29-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U21-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U27-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U26-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U25-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U24-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U23-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U22-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1X-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1Z-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1Y-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1E-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1R-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1V-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1U-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1T-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1S-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1M-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1Q-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1P-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1O-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1N-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1F-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1L-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1K-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1J-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1I-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1H-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U1G-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3A-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3B-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U40-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3Z-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3Y-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3F-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3V-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3X-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3W-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3S-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3U-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3T-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3P-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3R-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3Q-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3M-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3O-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3N-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3J-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3L-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3K-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3G-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3I-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3H-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3C-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3E-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    },
+    {
+      "node": "U3D-0",
+      "reason": "template label, decorative wrapper or stage checklist row; mirrored values are the mapped nodes"
+    }
+  ]
+}

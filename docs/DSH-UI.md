@@ -176,10 +176,10 @@ controls take effect through the router instead:
 | Control | What it changes |
 |---|---|
 | model, fallbacks | the model the router applies to a child at `agent/inbox/claimed`; the gates still decide local vs remote, the chain only picks a model of that target |
-| floor (L2, L3, Advisor) | `policyForRole`, a derived view beside `policyForScope`; `decide()`'s floor gate is unchanged |
+| floor (L2, L3) | `policyForRole`, a derived view beside `policyForScope`; `decide()`'s floor gate is unchanged. The Advisor floor is read-only and changes nothing |
 | floor (L1) | read-only: the main session uses the policy's own `floorTps`, which the Overview sentence owns. One fact, one writer |
 | active (L3) | writes `subagent.maxDepth` through `ctx.settings.update`: **2 when on, 1 when off**. DSH refuses a child when `delegationDepth + 1 > maxDepth`, so 2 is the smallest value that still admits the depth-2 L3 child and 1 forbids it; a failure is reported as a row error on `roles.l3.enabled` while the document still saves |
-| model, fallbacks (L1) | read-only and shown from the policy's main model, edited on Overview — one fact, one writer. The stored `roles.l1.model`/`fallbacks` are not displayed as if they applied |
+| model, fallbacks (L1) | read-only (`edited on Overview`): the main session's model comes from the policy, so these rows are not editable and do not influence routing. The display still echoes the stored values and should be switched to the policy main model (F-25-09) |
 | model, fallbacks, floor, active (Advisor) | read-only and marked `planned`: the Advisor is not a delegation depth, so the router has no spawn path for it yet and none of these rows changes routing |
 
 Role is derived from `session.header.delegationDepth`: 0 is L1, 1 is L2, 2 is L3. Because depth 0 is the main session, its model and floor are the policy's, so the page shows them read-only; only L2 and L3 are edited here. DEC-25-13 records this and awaits Erik's approval.

@@ -74,15 +74,16 @@
         "the note keeps the measured 6,814 -> 2,970 figures and states they are the 9-tool basis"
       ],
       "implementation": [
-        "packages/domain/src/context-settings.ts — ToolSubsetSchema + validateContext (11-tool default, at least one tool when on)",
-        "packages/ui/src/SettingsPages.ts — contextRows tool-subset block: restrict switch, 'Edit subset · 11 of 26' row, measured note; SettingsPage renders it"
+        "packages/ui/src/SettingsPages.ts (chips + subset editor)",
+        "packages/domain/src/context-settings.ts"
       ],
       "tests": [
-        "packages/domain/src/context-settings.test.ts — 6 passing",
-        "packages/ui/src/SettingsPages.test.ts — 7 passing (row table asserts context.toolSubset.enabled and the section eyebrows)"
+        "packages/ui/src/SettingsPages.test.ts (22)",
+        "packages/ui/src/SettingsPages.scene.test.ts (23)"
       ],
       "reviews": [
-        "pending"
+        "R6b-10 verifier PASS at b48a26d",
+        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
       ],
       "tdd": [
         "red: packages/domain/src/context-settings.test.ts — the tool subset defaults to the 11 tools and rejects an empty set",
@@ -101,15 +102,16 @@
         "the note states the post-execute behaviour and -44% prompt / -40% uncached / peak -49% at n=3"
       ],
       "implementation": [
-        "packages/domain/src/context-settings.ts — PruneSchema + validateContext (head + tail may not exceed trim above; mode off forces trigger off)",
-        "packages/ui/src/SettingsPages.ts — contextRows prune block: enabled/spill switches, mode/trigger selects, trim/head/tail number fields, measured note"
+        "packages/ui/src/SettingsPages.ts (prune rows)",
+        "packages/plugin/lib/settings-store.js (validateContext)"
       ],
       "tests": [
-        "packages/domain/src/context-settings.test.ts — 6 passing",
-        "packages/ui/src/SettingsPages.test.ts — 7 passing (row table asserts context.prune.enabled/spill and trimAbove/keepHead/keepTail)"
+        "packages/domain/src/context-settings.test.ts (6)",
+        "packages/ui/src/SettingsPages.test.ts"
       ],
       "reviews": [
-        "pending"
+        "R6b-10 verifier PASS at b48a26d",
+        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
       ],
       "tdd": [
         "red: context-settings.test.ts — prune rejects head + tail > trimAbove and defaults 20000/10000/4000",
@@ -128,15 +130,16 @@
         "without a reported window the prune block disables itself and the note names the last sample"
       ],
       "implementation": [
-        "packages/domain/src/context-settings.ts — LazySummarySchema + validateContext (4,096 reserve, at most a quarter of the window when one is supplied)",
-        "packages/ui/src/SettingsPages.ts — contextRows lazy-summary block: enabled switch, model/identifiers selects, reserve/per-result fields (the no-telemetry state is still open — review S1)"
+        "packages/plugin/lib/index.js (windowTokens from telemetry)",
+        "packages/ui/src/SettingsPages.ts (no-telemetry + catalogue-stale states)"
       ],
       "tests": [
-        "packages/domain/src/context-settings.test.ts — 6 passing",
-        "packages/ui/src/SettingsPages.test.ts — 7 passing (row table asserts context.lazySummary.enabled and reserve/perResult)"
+        "packages/plugin/lib/settings-budget.test.js",
+        "packages/ui/src/SettingsPages.scene.test.ts"
       ],
       "reviews": [
-        "pending"
+        "R6b-10 verifier PASS at b48a26d",
+        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
       ],
       "tdd": [
         "red: context-settings.test.ts — reserve caps at a quarter of the window; no model means the agent's own",
@@ -155,15 +158,18 @@
         "the floor is a slider with its value shown; the firing rule is stated once, in the L1 note"
       ],
       "implementation": [
-        "packages/domain/src/roles.ts — RoleSettings/RoleChain schemas + validateRoles (ordered unique fallbacks, floor 0..100, L1/L2 always on)",
-        "packages/ui/src/SettingsPages.ts — rolesRows L1/L2/L3 blocks: model select, three fallback slots, '+ add fallback' row, floor slider"
+        "packages/plugin/lib/routing.js (roleOf, policyForRole)",
+        "packages/plugin/lib/route-application.js (role chain after the gates)",
+        "packages/plugin/lib/index.js (maxDepth write)"
       ],
       "tests": [
-        "packages/domain/src/roles.test.ts — 7 passing",
-        "packages/ui/src/SettingsPages.test.ts — 7 passing (roles row table asserts no switch on L1/L2 and all four floors are sliders)"
+        "packages/plugin/lib/routing.test.js",
+        "packages/plugin/lib/route-application.test.js",
+        "packages/plugin/lib/settings-budget.test.js"
       ],
       "reviews": [
-        "pending"
+        "R6b-10 verifier PASS at b48a26d",
+        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
       ],
       "tdd": [
         "red: roles.test.ts — fallbacks stay ordered and unique; floor is 0..100; a duplicate model is rejected",
@@ -183,15 +189,15 @@
         "no depth component appears on the page"
       ],
       "implementation": [
-        "packages/domain/src/roles.ts — advisor entry: no level index, parent l1, off by default, own fallbacks and floor",
-        "packages/ui/src/SettingsPages.ts — rolesRows Advisor block: outside the levels, called-by Controller, own fallbacks and floor slider"
+        "packages/ui/src/SettingsPages.ts (Advisor block read-only planned)"
       ],
       "tests": [
-        "packages/domain/src/roles.test.ts — 7 passing",
-        "packages/ui/src/SettingsPages.test.ts — 7 passing (Advisor: switch on l3/advisor only, called-by row reads Controller, four floor sliders)"
+        "packages/ui/src/SettingsPages.test.ts",
+        "packages/ui/src/SettingsPages.scene.test.ts"
       ],
       "reviews": [
-        "pending"
+        "R6b-10 verifier PASS at b48a26d",
+        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
       ],
       "tdd": [
         "red: roles.test.ts — the Advisor has no level index, parent is the Controller, and it is off by default",
@@ -210,14 +216,15 @@
         "switches are row values with a label, never header controls"
       ],
       "implementation": [
-        "packages/ui/src/tokens.ts — one declaration per role: row hairlines, greys, radii and the six type steps consumed as var(--token)",
-        "packages/ui/src/SettingsPages.ts — one 620 px column, no header band, tokens only (no raw hex, radius or font-size; SettingsPages.ts is in the gate's SOURCES)"
+        "packages/ui/src/tokens.ts (--text-eyebrow, --text-note, --danger #B4261A)",
+        "packages/ui/src/SettingsPages.ts (fluid column)"
       ],
       "tests": [
-        "packages/ui/src/tokens.test.ts — 10 passing (raw hex, raw radius, raw font-size/line-height, canonical radius + type steps, --danger #B4261A)"
+        "packages/ui/src/tokens.test.ts (10)"
       ],
       "reviews": [
-        "pending"
+        "R6b-10 verifier PASS at b48a26d",
+        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
       ],
       "tdd": [
         "red: tokens.test.ts — the settings row grammar exists as tokens (eyebrow, hairline, label, value, note) and no page uses a literal colour",
@@ -237,21 +244,18 @@
         "the saved state names the policy rev"
       ],
       "implementation": [
-        "packages/plugin/host/settings-api.ts — typed document (context + roles) with rev guard, If-Match and field-scoped rejects",
-        "packages/plugin/lib/settings-store.js — runtime store (plain JS) with the same defaults and rules; a write bumps the rev, a stale rev is a conflict",
-        "packages/plugin/lib/settings-route.js — GET/PUT fragment route: If-Match required before any write, 409 carries the current document, 400 names the field",
-        "packages/plugin/lib/index.js — registers /api/router/settings/pages after the policy route",
-        "packages/ui/src/SettingsPages.ts — dirty/saving/saved/conflict/error model, SaveSettings command with If-Match, Reset",
-        "packages/plugin/client/index.ts — settings.section mount of the two pages (under repair for review B1)"
+        "packages/plugin/lib/settings-store.js (rev, persist, catalogue-derived defaults)",
+        "packages/plugin/lib/settings-route.js",
+        "packages/ui/src/SettingsPages.ts (dirty/saving/409/Reset)"
       ],
       "tests": [
-        "packages/plugin/host/settings-api.test.ts — 7 passing",
-        "packages/plugin/lib/settings-store.test.js — 7 passing",
-        "packages/plugin/lib/settings-route.test.js — route contract tests (missing If-Match 400, 409 current document, 400 field); red against the owner's in-flight route repair",
-        "packages/ui/src/SettingsPages.test.ts — 7 passing (blocked Save, 409 keeps the draft dirty)"
+        "packages/plugin/lib/settings-store.test.js",
+        "packages/plugin/lib/settings-route.test.js",
+        "packages/ui/src/SettingsPages.test.ts"
       ],
       "reviews": [
-        "pending"
+        "R6b-10 verifier PASS at b48a26d",
+        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
       ],
       "tdd": [
         "red: settings-page.test.ts — dirty enables Save; a 409 keeps it dirty; Reset restores the last saved values",
@@ -1032,10 +1036,6 @@
       "text": "parseInt accepts '1junk' as If-Match on the settings route (reviewer N8)."
     },
     {
-      "id": "F-25-04",
-      "text": "docs/DSH-UI-CANONICAL.md:20 and Paper p-4-0 D2 still print the old --danger #B42318; the token now follows the spec (#B4261A) and the canonical page needs Erik's correction."
-    },
-    {
       "id": "F-25-05",
       "text": "The settings pass in scripts/verify-ui.mjs passes partly by luck: after clicking the Account menu it clicks the menu item by text and the inner span receives the click, so the deterministic path (Account menu → [role=menuitem] whose text starts with 'Settings' → [role=dialog] containing 'Built-in plugins' → its Router nav button) should be encoded instead of the opener loop."
     },
@@ -1044,8 +1044,20 @@
       "text": "Spec board 12L3-0 binding table must be corrected to the real DSH surface (DEC-25-10) and the L1 floor row marked read-only (DEC-25-11) once Erik approves; docs/DSH-UI.md carries a matching note."
     },
     {
+      "id": "F-25-04",
+      "text": "docs/DSH-UI-CANONICAL.md:20 and Paper p-4-0 D2 still print the old --danger #B42318; the token now follows the spec (#B4261A)."
+    },
+    {
       "id": "F-25-07",
-      "text": "The served catalogue is only as complete as discovery: the shipped defaults (deepseek-flash, deepseek-v4-pro, flash-next) must appear in at least one advertised source or a default save still 400s on roles.l2/l3.model. Verify against a fresh profile and decide whether the defaults track discovery instead of being fixed ids."
+      "text": "Catalogue discovery churn: defaults now derive from the catalogue (DEC-25-14), so this is rewritten as the need for a live-profile test in CI, not a fixed-id question."
+    },
+    {
+      "id": "F-25-08",
+      "text": "L3 initial state: the derived default is L3 on while the DSH subagent row defaults maxDepth 1, and the depth is only written when the switch changes — reconcile once after derivation or render the profile state, so a fresh install does not show L3 active while the profile forbids it."
+    },
+    {
+      "id": "F-25-09",
+      "text": "docs/DSH-UI.md overclaims in two rows: the L1 model/fallbacks rows still display the stored roles.l1.* values (not the policy main model), and the floor row still lists the Advisor though policyForRole excludes it. Fix the doc or the code."
     }
   ],
   "notes": [
@@ -1107,5 +1119,19 @@
     "DEC-25-11 · depth 0 uses policy.floorTps only; the L1 floor row is read-only ('set on Overview')",
     "Analysis: runs/25-context-page/analysis/profile-write.md — three DSH write paths, atomicity/hot-reload/corruption modes, the smallest routing shape change",
     "Follow-ups: F-25-01 build id ignores UI changes · F-25-02 toolSubset/lazySummary consumption · F-25-03 parseInt on If-Match · F-25-05 deterministic harness path · F-25-06 spec re-binding awaits Erik"
-  ]
+  ],
+  "verification": {
+    "uiEvidence": {
+      "report": "runs/25-context-page/review/verifier.md",
+      "captures": [
+        "docs/assets/runs/25-context-page/verify-ui/settings-context-1440.png",
+        "docs/assets/runs/25-context-page/verify-ui/settings-roles-1440.png",
+        "docs/assets/runs/25-context-page/verify-ui/settings-context-dirty-1440.png",
+        "docs/assets/runs/25-context-page/verify-ui/settings-context-390.png",
+        "docs/assets/runs/25-context-page/verify-ui/settings-roles-390.png"
+      ],
+      "note": "Independent verifier on its own fresh dsh instance with Effect DevTools; captures at 1440 and 390 plus the API contract and the profile maxDepth write.",
+      "instancePort": 52280
+    }
+  }
 }

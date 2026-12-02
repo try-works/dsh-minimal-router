@@ -1,283 +1,228 @@
-# Run 25 — 25-context-page · FINAL independent review
+# Run 25 — 25-context-page · CLOSING independent review
 
-Reviewer: **reviewer** (not the author, not the verifier). Reviewed commit
-`153b4e5` (build `c13c3f5f…`), as requested. The working tree moved again during
-this review; see the addendum. Scope: `git diff ae2d013..HEAD -- packages/` plus
-the tests, `run.json`, `analysis/profile-write.md`, the committed captures and the
-verifier's fifth-pass report. I did not run the UI harness and did not modify
-implementation code.
+Reviewer: **reviewer** (not the author, not the verifier). Reviewed code commit
+`b48a26d` (build `8d409e88…`). The working tree additionally carries the
+**uncommitted** closing record: `runs/25-context-page/run.json` (status
+`review`, R6b-10), `runs/25-context-page/review/verifier.md` (the verifier's
+final PASS) and the `verifier7-*` captures. I reviewed both the code and that
+record; I did not run the UI harness and did not modify implementation code.
 
 Contract re-read: **14 · Context — spec** (`12L4-0`), **13 · Roles — spec**
-(`12L3-0`), the run acceptance, and DEC-25-12/13 + F-25-06. The DSH harness source
-was read directly for the delegation-depth semantics.
+(`12L3-0`), the run acceptance, DEC-25-08/10/11/12/13/14 and F-25-06.
 
 ---
 
-## Verdict: **CHANGES REQUESTED**
+## Verdict: **CHANGES REQUESTED** — record only; the code is APPROVE-worthy
 
-Two blocking findings at `153b4e5`:
-
-1. **The catalogue union is still incomplete.** The served catalogue has 9 ids
-   (engine first, then `deepseek-flash`, `deepseek-v4-pro`) but **not
-   `flash-next`**, which is the shipped default L1 fallback and the L2/L3 model.
-   PUTting the served default document back unchanged is still **400
-   `roles.l1.model`** — the default document is not saveable. The verifier's fifth
-   pass found exactly this (R6b-8, `review/verifier.md:10,33-51`); the lead's
-   "a default document PUTs back 200" is false at this commit.
-2. **The L3 "active" switch writes the wrong `maxDepth` values.** It writes 3
-   when on and 2 when off. DSH caps the *child's delegation depth*
-   (`childDepth = parentDepth + 1`, refused when `childDepth > maxDepth`;
-   `dsh-subagent/src/child-agent.ts:49-56`), so `maxDepth 2` still permits the
-   depth-2 L3 child and `maxDepth 3` permits an L3 agent to spawn a fourth level.
-   Spec 13 says L3 spawns nothing; DEC-25-13 says the switch "really removes L3
-   from spawning". The correct mapping is **on → 2, off → 1**. The tests assert
-   2/3 (`settings-budget.test.js:556,583`), so they certify the bug. The
-   verifier's live test confirmed the write values (2/3), not the spawn outcome.
-
-The wave-2/3 fixes are otherwise real: saving barrier, storage 500, read-only
-L1/Advisor blocks, the issue-on-save path, window/reserve, catalogue-driven
-selects and the stale note, layout and Connection all pass.
+The implementation at `b48a26d` meets the run's requirements and the verifier's
+final PASS is credible; I re-derived the catalogue-derived defaults, the L3
+depth mapping/gating and the Reset fix myself and they are correct. The blocking
+problem is the **closing record**: with `run.json` at `status: "review"`, the
+full suite fails two mandatory Review gates because the record lacks the UI
+evidence declaration and the Paper coverage/content inventory.
 
 ---
 
-## Gates (re-run by me at the frozen `153b4e5`)
+## Gates (re-run by me at this tree)
 
 | Gate | Result |
 |---|---|
-| `node node_modules/typescript/bin/tsc -p tsconfig.json` | **0 errors** |
-| `node node_modules/typescript/bin/tsc -p tsconfig.test.json` | **0 errors** |
-| `node --experimental-strip-types --test $(find packages scripts -type f -name '*.test.*' \| sort)` | **627 tests, 625 pass, 0 fail, 2 skipped** |
+| `tsc -p tsconfig.json` / `tsc -p tsconfig.test.json` | **0 errors / 0 errors** |
+| `node --experimental-strip-types --test $(find packages scripts -type f -name '*.test.*' \| sort)` | **644 tests, 640 pass, 2 fail** |
 | `node scripts/paper-sync.mjs check runs/25-context-page/run.json` | **paper matches run.json (45 nodes)** |
-| `node scripts/run-state.mjs runs/25-context-page/run.json` | **valid** |
+| `node scripts/run-state.mjs runs/25-context-page/run.json` | **valid** (next S7-1) |
 
-Build handshake: committed `build-id.js` = client stamp = `c13c3f5f…`; the
-bundled UI contains the catalogue note, read-only L1/Advisor and the save-issue
-handling. The 2 skips are the unrelated model-config TensorFold checks.
+The two failures are record gates activated by the uncommitted `status: review`:
 
----
+```
+✖ content gate: 25-context-page declares its board and every stage card is traceable
+  AssertionError: 25-context-page is at Review with no paper-coverage.json - its page is checklist-verified only
+✖ ui evidence: 25-context-page declares a UI verification or a waiver
+  AssertionError: 25-context-page is at review with no verification.uiEvidence and no verification.uiWaiver (>= 20 chars)
+```
 
-## Previous blockers — status at `153b4e5`
-
-### BLK-1 (catalogue) — **not fully fixed**
-The union is `engineCatalogue + remoteModels + policy main` — but at this commit
-the **configured local catalog is not a source yet** (that change landed after
-this commit in `61cc3a5`; see the addendum). The live profile's local model
-`flash-next` is not engine-advertised and the remote discovery does not return
-it, so the served catalogue misses it. The verifier's fifth pass: catalogue = 9
-ids, `flash-next` absent; PUT of the served default document → **400
-`roles.l1.model`**; the offending entries are the L1 fallback and the L2/L3
-primaries, but `validateRoles` reports the primary
-(`settings-store.js:243-256` at this commit). Primary blocker.
-
-### BLK-2 (governance) — **honestly recorded; still Erik's approval gate**
-DEC-25-10/13 are recorded with `needsApproval: true`, DEC-25-08 is pending Erik,
-and `docs/DSH-UI.md:168-192` states what each control does and that F-25-06 (the
-spec re-binding) awaits Erik. That is the right mechanism and I do **not** treat
-the existence of a pending approval as a hidden defect. Two caveats:
-- Acceptance #1 (620 px) and #2 (fields named in the spec table) are unchanged;
-  they hold only under DEC-25-08/10/13, which Erik has not approved. The run must
-  stay in Review and cannot move to Done; DEC-25-09 (Erik, accepted) still names
-  the profile write that DEC-25-10/13 replace, so his explicit approval of the
-  replacement is the remaining contract gate.
-- The table is not fully accurate: line 179 says "floor (L2, L3, Advisor) |
-  `policyForRole`" although `policyForRole` excludes the advisor
-  (`routing.js:148-156`), and line 182 says the L1 model/fallbacks are "edited on
-  Overview" while Overview has no fallback list and the row shows the unused
-  `roles.l1.model` (see SF-2).
-
-### BLK-3 (inert blocks) — **mostly fixed; the L3 mechanism is wrong (new blocker)**
-L1 model/fallbacks/floor are read-only with the "edited on Overview"/"set on
-Overview" sub-line and the update handlers refuse them; the Advisor block is
-read-only "planned — the router has no advisor spawn path yet"; the L3 switch is
-wired to `ctx.settings.update` with `describe()` revision, `SETTINGS_CONFLICT`
-handling and an `issue{field:"roles.l3.enabled"}` on a successful save when the
-depth write fails (tests + the verifier's live save confirm the write path). The
-values are wrong (BLK-2 above), so the switch still does not do what it claims.
+At the committed `b48a26d` (record still `in_progress`) those two gates are
+skipped; the verifier's 642/640/0 reflected that state. Every code test still
+passes (640/640 of the non-gate tests), including the new derivation, L3, Reset
+and issue tests.
 
 ---
 
-## BLOCKING
+## What I verified in the code (independently of the verifier's PASS)
 
-### BLK-1 — The default document is still unsaveable: `flash-next` is not in the served catalogue
-
-- Served catalogue (verifier, fifth pass): `Inkling-2-Mini-Uncensored-oQ8-mtp,
-  Dory-4B-q8, LFM3-VL-2B-MLX-8bit, Qwen3.8-27B-oQ4e-mtp, TensorFold--Qwen3.8-
-  Flash-Next-MLX-6bit-MTP, ddalcu--Qwen3.8-Flash-Next-MLX-Serve-8bit,
-  ddalcu--Qwen3.8-Flash-Next-MLX-Serve-iQ-MLX-4.7bpw, deepseek-flash,
-  deepseek-v4-pro` — no `flash-next`.
-- Default roles: L1 `deepseek-flash` with fallbacks `deepseek-v4-pro, flash-next`;
-  L2/L3 `flash-next` (`settings-store.js:33-46`).
-- PUT the served default document unchanged → **400
-  `{"error":{"field":"roles.l1.model","message":"not in the catalogue"}}`**
-  (verifier `review/verifier.md:33-40`).
-- `settingsCatalogueNow` at this commit (`lib/index.js:92-116`) does **not**
-  include the DSH catalog for the local selection provider, which is where
-  `flash-next` lives (`ctx.llm.listModels(localSelectionProvider)`). The later `61cc3a5` fix
-  adds exactly that source; it is not in `153b4e5`.
-- The catalogue error also names the primary even when the missing id is a
-  fallback (`settings-store.js:243-256` at this commit), so the page marks the
-  read-only L1 model row instead of the offending fallback/L2 row. The later `61cc3a5` fix corrects this too.
-- Fix (as the verifier says): add the configured local model universe to the
-  union (or change the shipped defaults to a catalogue id), name the actual
-  offending chain entry, and add the named regression test "PUT the served
-  default document back unchanged → 200".
-
-### BLK-2 — The L3 switch writes levels, not DSH depth: L3 stays spawnable when "off"; L3 can spawn when "on"
-
-- Code: `lib/index.js:909` — `const maxDepth = enabled ? 3 : 2`; written via
-  `ctx.settings.update("subagent", { maxDepth }, revision)` at `:946`.
-- DSH semantics: `resolveChildDepth(parent, maxDepth)` = `delegationDepthOf(parent)
-  + 1`, refused when `childDepth > maxDepth`
-  (`dsh-subagent/src/child-agent.ts:49-56`); the `subagent` row `maxDepth`
-  defaults to 1 and is the absolute child-depth cap
-  (`dsh-subagent/src/index.ts:186-198,239-245`); the tool's own doc says
-  "`0` forbids delegation" (`dsh-tool-subagent/src/index.ts:70-80`). L1=0,
-  L2=1, L3=2.
-  - "off" writes 2 → a depth-1 (L2) parent resolves child depth 2 ≤ 2 → **L3 is
-    allowed**; the switch removes nothing.
-  - "on" writes 3 → a depth-2 (L3) parent resolves child depth 3 ≤ 3 → **a fourth
-    level is allowed**, contradicting spec 13 "L3 spawns nothing" and DEC-25-13.
-- The correct mapping is `enabled ? 2 : 1`. The design/spec numbers (3/2) count
-  levels; DSH counts delegation depth. The docs `docs/DSH-UI.md:181` repeat the
-  level numbers as depth, so docs, DEC and code agree with each other and
-  disagree with the mechanism.
-- Tests encode the bug: `settings-budget.test.js:556` asserts
-  `{ maxDepth: 2 }` for "off" and `:583` `{ maxDepth: 3 }` for "on"; nothing
-  checks that a depth-2 spawn is refused when L3 is off.
-- The verifier's live test confirmed the write path and the 2/3 values
-  (`review/verifier.md:61`), not the spawn outcome. Fix: `enabled ? 2 : 1`,
-  correct docs/DEC text (state the levels→depth mapping), add a test derived from
-  the DSH arithmetic (or a live depth-2 spawn refusal), and re-verify.
+- **Catalogue-derived defaults (DEC-25-14).** `defaultSettingsFor(catalogue,
+  options)` (`lib/settings-store.js:288-320`) derives l1 from the policy main
+  model when the catalogue holds it, else the first id; l2/l3 from the first
+  engine/configured-local id; l1 gets two ordered fallbacks and l2 one, all
+  catalogue members; floors stay 35/45/40/30. A fresh store
+  (`settingsLoad.source === "default"`) derives lazily on the first read once the
+  live catalogue is known and validates the candidate before committing
+  (`settings-store.js:386-409`, `lib/index.js:135-148`); a stored document is
+  never re-derived. The live-shape test drives a catalogue with **no
+  `flash-next`** and proves the served default document PUTs back unchanged with
+  **200 and no rev bump** (`settings-budget.test.js:669-742`), and the offending
+  chain entry is named (`settings-store.js:243-262`). This closes the blocker
+  from my last review.
+- **L3 depth (DEC-25-13).** `enabled ? 2 : 1` (`lib/index.js:919`), gated on the
+  document's L3 value actually changing (`lib/index.js:1000-1020`), written via
+  `ctx.settings.update("subagent", { maxDepth }, revision)` with `describe()`
+  revision and `SETTINGS_CONFLICT` handling; a failure surfaces
+  `issue{field:"roles.l3.enabled"}` on the saved document. Tests are **rule-based**
+  on the DSH arithmetic (`delegationAllowed = parentDepth + 1 <= maxDepth`):
+  maxDepth 1 refuses the depth-2 child, 2 allows it and refuses depth 3
+  (`settings-budget.test.js:541-597`), and a Context-only save issues no settings
+  update (`:747-758`). The verifier's live profile showed 1 after L3-off, 2 after
+  L3-on, untouched by a Context-only save. This closes the off-by-one.
+- **Reset after a failed save (SF-1).** `SaveFailed` keeps the committed `doc`
+  for any non-409 status and only adopts it on a real conflict
+  (`SettingsPages.ts:430-437`); the typed draft stays dirty. Tests cover 400 and
+  500, and Reset after a successful-with-issue save (`SettingsPages.test.ts:
+  389-445`). Test-covered: after a 400, Reset restores the saved values
+  and clears dirty while the draft remains what the user typed until Reset.
+- **Docs.** The `maxDepth` mapping is corrected to 2/1 with the DSH rule stated
+  (`docs/DSH-UI.md:181`), the Advisor row is read-only planned (`:184`), and the
+  L1 rows are documented as policy-owned (`:183`). Two accuracy gaps remain
+  (SF-1/SF-2 below).
 
 ---
 
-## SHOULD-FIX
+## BLOCKING (record)
 
-### SF-1 — Reset is still a no-op after any 400/500
-The route's 400/500 payloads carry no `current` (`settings-route.js:35-50`), the
-page falls back to the request draft (`SettingsPages.ts:269-274`) and
-`SaveFailed` adopts it as `doc` (`:430-431`). Probe at this HEAD: after a 400,
-`doc` equals the draft and `Reset` leaves the toggled value in place. R-25-07 #3
-fails on the error path.
+### RG-1 — The run cannot sit at Review: the record lacks the UI evidence declaration and Paper coverage/content
 
-### SF-2 — The read-only L1 rows show unused values, not the policy's
-The L1 model displays `roles.l1.model` and the L1 fallbacks the stored (unused)
-chain, both "edited on Overview" (`SettingsPages.ts:109,114-129`). The applied
-main model is `policy.mainModel`, and Overview has no fallback list, so after an
-Overview edit the page shows a different model and a fallback list that exists
-nowhere; docs line 182 claims the policy value. Pass and render the policy main
-model (read-only) or label the rows "not applied — policy owns this".
+- `run.json` now has `status: "review"` (uncommitted) but **no `verification`
+  key**, so `scripts/ui-evidence.test.mjs` fails: "no
+  `verification.uiEvidence` and no `verification.uiWaiver` (>= 20 chars)".
+  The definitive verifier pass exists and is the natural evidence:
+  add
+  `"verification": { "uiEvidence": { "report": "runs/25-context-page/review/verifier.md", "instancePort": <the verifier's fresh-instance port> } }`
+  (the test requires a numeric port and an existing report).
+- `runs/25-context-page/paper-coverage.json` and
+  `runs/25-context-page/paper-content.json` do not exist, so
+  `scripts/paper-content.test.mjs` fails: "at Review with no
+  paper-coverage.json — its page is checklist-verified only". The gate needs a
+  coverage inventory of >= 100 board nodes with every live node declared (mapped
+  or waived, no template boilerplate), and stage cards each carrying at least
+  one token (R/DEC/F id, commit sha or test path) that also appears in
+  `run.json`. Generate/verify with `scripts/paper-coverage-gen.mjs` and the
+  run's `paper-map.json`; the run page p-10-0 already has the RT boards to
+  inventory.
+- The per-requirement traceability in `run.json` is also stale at Review:
+  entries still say "7 passing", "three fallback slots", "the no-telemetry state
+  is still open — review S1", "under repair for review B1" and "red against the
+  owner's in-flight route repair", and `reviews: ["pending"]` despite R6b-10
+  (referenced in the run's reviews array). Refresh R-25-01..07 implementation,
+  tests and reviews to the shipped files and tests.
+- The tree is uncommitted: the status/Review move and the verifier report must be
+  committed with the record fixes; the reviewed code commit `b48a26d` itself is
+  green.
 
-### SF-3 — The maxDepth write runs on every successful Save
-`applyL3Depth` runs for every 200 (`lib/index.js:985-1010`), so a Context-only
-save writes `subagent.maxDepth` (3 with the default L3 on) and can overwrite a
-manual depth setting; a failure surfaces a `roles.l3.enabled` issue on the
-Context page. Apply it only when the stored L3 value changed (or record the
-broader behaviour as intended).
-
-### SF-4 — The typed mirror is still not the runtime, and there is no parity test
-`packages/plugin/host/settings-api.ts` is unchanged: no catalogue/window sources
-and (with `Schema.String`) it still accepts empty fallbacks and unknown nested
-keys the runtime refuses. The runtime is the stricter, shipped side, so this is
-safe, but the "same rules" claim in `settings-store.js:1-12` remains
-one-directional. Add a parity test (imports both) and align the schema.
-
-### SF-5 — The saved hint still names the settings-document rev, not the policy rev
-`SettingsPages.ts:549-556` renders "saved · rev N" from `docRev`; spec 14 and
-R-25-07 #4 say "policy rev".
-
-### SF-6 — `run.json` traceability and next action are stale and contradict the tree
-- Requirement entries still say "7 passing", "three fallback slots", "the
-  no-telemetry state is still open — review S1" and "under repair for review B1"
-  (`run.json:132,159,245`) although those items shipped.
-- `nextAction` (`run.json:989`) still asks to "make the inert Roles controls
-  truthful ... L3 switch writes subagent.maxDepth", which `153b4e5` implemented.
-- S4-3's todo text still describes the wave-2 re-verification.
-  Refresh the per-requirement implementation/test/review lists, the next action
-  and S4-3.
-
-### SF-7 — Acceptance #1/#2 remain unchanged while the amendments are pending
-DEC-25-08/10/13 are `needsApproval`, F-25-06 is pending, and acceptance #1
-("one 620 px column") and #2 ("fields named in the spec table") are unmet as
-written. This is honest now, but the run must not be marked Done; when Erik
-approves DEC-25-13, reword acceptance #2 to the corrected binding in the same
-step.
-
-### SF-8 — Smaller carried items
-`loadSettingsOr` silently resets an invalid stored document
-(`settings-store.js:265-276`); the no-window note has no last sample; the test
-temp dirs are never removed; `--danger` remains #B4261A vs the canonical page
-(F-25-04); `parseInt` accepts "1junk" (F-25-03).
+**This is a record/paper-gate blocker, not a code defect.** Once those three
+record items are added, the suite is green and the implementation is approved in
+substance; the run can sit at Review awaiting Erik (not Done).
 
 ---
 
-## NITS
+## SHOULD-FIX (non-blocking)
 
-- Context spec row 14 binds `context.lazySummary.identifierMode`; code uses
-  `identifiers`.
-- The lazy-summary model select still shows the raw token `agent`.
-- Row-level error is duplicated in the footer alert.
-- A disabled-but-pressed switch paints `--placeholder`, reading as off.
-- `HEAD` returns a JSON body; two blank lines in `index.js`.
-- The Advisor "called by" value is hard-coded rather than read from
-  `roles.advisor.parent`.
-- `docs/DSH-UI.md:179` should say "floor (L2, L3)".
+### SF-1 — The docs overclaim the L1 model/fallbacks display
+`docs/DSH-UI.md:183` now says the L1 rows are "shown from the policy's main
+model" and "the stored `roles.l1.model`/fallbacks are not displayed as if they
+applied". The code still renders `roles.l1.model` and the stored fallbacks
+(`SettingsPages.ts:109,114-129`); there is no policy model prop. On the
+verifier's own live instance the derived l1 was the first engine id
+(`Inkling-2-Mini…`), not necessarily the policy main model, and the value never
+follows an Overview change. Either pass/render the policy main model read-only
+(the honest version of the doc sentence) or correct the doc to "the stored value
+is shown read-only; it does not apply; the main model is edited on Overview".
+
+### SF-2 — The Advisor floor row still contradicts the Advisor row
+`docs/DSH-UI.md:180` says "floor (L2, L3, **Advisor**) | `policyForRole`", but
+`policyForRole` excludes the Advisor (`routing.js:148-156`, `ROLE_IDS =
+["l1","l2","l3"]`) and the corrected Advisor row says none of these rows changes
+routing. Change the floor row to "floor (L2, L3)".
+
+### SF-3 — The L3 switch's default "on" is not applied to the profile on first boot
+The derived default has `roles.l3.enabled = true`, the DSH `subagent` row
+defaults to `maxDepth 1` (L3 blocked), and the new gating only writes when the
+document's L3 value changes. So on a fresh install the Roles page shows L3
+active while the profile is 1, and a Context-only save leaves it 1; the user must
+toggle L3 off and on to apply 2. Either reconcile the derived document once
+(e.g. on the first save after derivation) or read the profile's current
+`maxDepth` and render the switch truthfully. The verifier's live check started
+by writing 1, then 2, so it did not cover the initial-state mismatch.
+
+### SF-4 — The typed mirror still has no catalogue/derivation parity
+`packages/plugin/host/settings-api.ts` is unchanged: no catalogue/window
+sources, no derived defaults, and it still accepts empty fallbacks and unknown
+nested keys the runtime refuses. The shipped runtime is the stricter side, so
+this is safe, but the "same rules" claim in `settings-store.js:1-12` remains
+one-directional and there is no parity test. Align the schema (or record it as a
+test-only mirror) and add the parity test.
+
+### SF-5 — Wording and smaller carries
+The saved hint still says "saved · rev N" (`SettingsPages.ts:555-560`), not the
+policy rev; the no-window note still names no last sample; `F-25-07`'s text
+("the shipped defaults must appear in at least one advertised source") is
+obsoleted by DEC-25-14 and should be rewritten to the discovery-churn risk;
+`F-25-04` (the canonical `--danger` page) is still open and was omitted from the
+closing message's follow-up list.
 
 ---
 
-## Requirement coverage
+## Eric-approval items (run stays at Review; not Done)
+
+- **DEC-25-08** — fluid column (100%, max 620) instead of the spec's 620 px at
+  x 278; acceptance #1 is written to the old wording.
+- **DEC-25-10** — the corrected binding to the real DSH surface (no
+  `dsh.agents.*` profile) and **DEC-25-13** — L1/Advisor read-only, L3 maxDepth,
+  truthful controls. Acceptance #2 still names the spec-table fields; it must be
+  reworded when Erik approves.
+- **DEC-25-14** — first-boot defaults derive from the live catalogue, so the
+  model names on spec boards 13/14 are illustrative; needs Erik's visual/
+  contract approval.
+- **DEC-25-09** (Erik, accepted 2026-12-02) still orders the literal profile
+  write that DEC-25-10/13 replace on evidence; Erik must explicitly approve the
+  replacement, or the record still contains two conflicting decisions.
+- **F-25-06** — the spec board 12L3-0 binding table correction awaits the same
+  approval; the docs are now broadly right but see SF-1/SF-2 first.
+
+## Follow-ups (non-blocking)
+
+- **F-25-01** build-id hashes lib+domain only (UI-only change invisible).
+- **F-25-02** toolSubset/lazySummary (and the roles document's other fragments)
+  stored but not consumed by the host; only the prune budget drives requests, and
+  that budget is read at boot (SF-1 of the earlier review).
+- **F-25-03** `parseInt` accepts "1junk" as If-Match.
+- **F-25-04** canonical `--danger` page still #B42318 vs #B4261A.
+- **F-25-05** the harness settings opener path passes partly by luck.
+- **F-25-06** spec board 12L3-0 re-binding (above).
+- **F-25-07** catalogue discovery churn (rewrite for DEC-25-14).
+
+---
+
+## Requirement coverage (closing)
 
 | Req | Verdict | Evidence |
 |---|---|---|
-| R-25-01 tool subset | **PASS** | labelled switch, 11 chips, working editor with Apply/Cancel; note keeps the measured 9-tool figures |
-| R-25-02 prune at append | **PASS (carry-overs)** | controls render enabled with the real window; reserve cap enforced; the pruner budget still applies at boot only, and enabled/mode/trigger are stored but not consumed |
-| R-25-03 lazy summary + states | **PASS (nit)** | no-window and catalogue-stale states real and tested; last-sample note missing |
-| R-25-04 L1/L2/L3, fallbacks, floor | **PASS (SF-2)** | L1/L2 no switch; per-entry fallbacks; add fallback/empty slot; floors; L1 read-only but displays the unused roles value |
-| R-25-05 Advisor | **PASS (rendering, read-only planned)** | no L4, strong, called by Controller/spawned on demand, planned note; no effect claimed |
-| R-25-06 tokens / column / no header | **PASS (pending DEC-25-08)** | no header band, row grammar, token gate covers the page, both spec greys; fluid column needs Erik |
-| R-25-07 states + If-Match | **FAIL** | dirty/409/saved/If-Match/save barrier/storage issue pass, but the served default document cannot be saved (BLK-1) and Reset after 400/500 is broken (SF-1) |
-| DEC-25-13 L3 depth | **FAIL** | BLK-2: writes 2/3, DSH needs 1/2 |
+| R-25-01 tool subset | **PASS** | labelled switch, 11 chips, working editor with Apply/Cancel, measured 9-tool note |
+| R-25-02 prune at append | **PASS** | controls live with the real window, reserve cap enforced, validation blocks Save |
+| R-25-03 lazy summary + states | **PASS** | no-window and catalogue-stale states real and tested |
+| R-25-04 L1/L2/L3, fallbacks, floor | **PASS** | catalogue-derived defaults saveable; L1 read-only; per-entry fallbacks/empty-slot; floors |
+| R-25-05 Advisor | **PASS (read-only planned)** | no L4, strong, called-by Controller/spawned on demand, planned note |
+| R-25-06 tokens / column / no header | **PASS (pending DEC-25-08)** | token gate, no header band, fluid column, 1440/390 verified by the verifier |
+| R-25-07 states + If-Match | **PASS** | default PUT 200 (rev unchanged); 409/Reset; saving barrier; L3 depth 2/1; storage 500 |
 
 ---
 
-## TDD honesty
+## TDD honesty and test hygiene
 
-- **Honest and behavioural:** the window/catalogue matrix, the saving barrier, the
-  storage-500, the 409 payload, the maxDepth issue matrix (with a fake settings
-  service), the L1/Advisor read-only guards, the catalogue options/stale note and
-  the role floor/model/fallback routing tests are written against observable
-  behaviour. The save-issue path is tested on both host and page.
-- **Gap:** the maxDepth tests assert the implementation's 2/3 rather than the DSH
-  depth arithmetic, so they certify BLK-2; no test checks a depth-2 spawn
-  refusal. The served-default PUT regression was missing (the verifier's fifth
-  pass found the 400 live); the typed mirror has no parity test; Reset after a
-  400/500 is untested.
-- **No gate weakened:** the exact route/build-id lists and token/Scene gates
-  grew; the reviewed commit is clean.
-
-## Test hygiene / CI
-
-No new test touches the network, the clock or a live DSH instance; the host boot
-tests inject `fetchImpl`, telemetry, llm, the settings fake and a temp
-`dataDir`. Both typechecks and 627/625/0 pass on a clean run at the frozen
-commit. The maxDepth tests are hermetic but assert the wrong mapping.
-
-## Addendum: HEAD moved during this review
-
-While this review ran, two commits landed after the requested `153b4e5`:
-`ab6b7bd` (docs: R6b-8, the default document still unsaveable) and `61cc3a5`
-("catalogue union includes configured local ids; validation names the offending
-entry"). I re-ran the gates at `61cc3a5`: both typechecks **0 errors**, suite
-**630 tests / 628 pass / 0 fail / 2 skipped**. `61cc3a5` adds
-`configuredLocalCatalogue` (`ctx.llm.listModels(localSelectionProvider)`) to the
-union and to `resolveRoleModel`, names the offending fallback entry, and adds
-the live-shape regression tests — **BLK-1 (the catalogue) is closed at
-`61cc3a5`**.
-
-The L3 mapping is **unchanged** at `61cc3a5` (`lib/index.js:924`, `enabled ? 3 :
-2`), so **BLK-2 survives**. This report's verdict applies to the requested
-`153b4e5`; fix the L3 mapping (and consider the maxDepth-on-every-save side
-effect) and freeze again for the closing review.
+The new code is covered by behavioural tests: the live-shape default save, the
+derivation rules, the DSH-depth consequence tests, the no-write gating, Reset
+after 400/500 and the issue path. No test depends on network, clock or a live DSH
+instance (the settings service is injected). The only red tests are the two
+record gates above. The verifier's live pass (fresh instance, oMLX up, profile
+restored) corroborates the code-level checks.
 
 ---
 
