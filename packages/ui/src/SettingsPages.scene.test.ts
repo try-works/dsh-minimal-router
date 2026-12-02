@@ -91,13 +91,13 @@ test("scene: fallbacks render per existing entry and a new empty slot blocks Sav
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
     s.expect(Locator.attr("aria-label", "fallback 2")).toHaveCount(1)
     s.expect(Locator.attr("aria-label", "fallback 3")).toHaveCount(0)
-    s.click(HtmlLocator.role("button", { name: /add fallback l1/ }))
-    s.expect(Locator.attr("aria-label", "fallback 3")).toHaveCount(1)
-    s.expect(HtmlLocator.label("fallback 3")).toHaveValue("")
+    // L1 is read-only since DEC-25-13, so the added empty slot is on L2.
+    s.click(HtmlLocator.role("button", { name: /add fallback l2/ }))
+    s.expect(Locator.attr("data-control", "roles.l2.fallbacks.1")).toHaveValue("")
     s.expect(Locator.text("unsaved changes")).toExist()
-    s.expect(Locator.attr("data-field", "roles.l1.fallbacks.2")).toHaveText("choose a model")
+    s.expect(Locator.attr("data-field", "roles.l2.fallbacks.1")).toHaveText("choose a model")
     s.click(HtmlLocator.role("button", { name: /Save changes/ }))
-    s.expect(Locator.text("roles.l1.fallbacks.2 — choose a model")).toExist()
+    s.expect(Locator.text("roles.l2.fallbacks.1 — choose a model")).toExist()
   })))
 })
 
@@ -241,5 +241,72 @@ test("scene: Save is disabled while a save is in flight", async () => {
     const saved: SettingsDoc = { ...doc, context: { ...doc.context, prune: { ...doc.context.prune, enabled: false } }, rev: 2 }
     s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: saved }))
     s.expect(Locator.text("saved · rev 2")).toExist()
+  })))
+})
+// DEC-25-13: L1's model and fallbacks are read-only on Roles; L2 stays live.
+test("scene: L1 model and fallbacks are disabled while L2 stays editable", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const withCatalogue: SettingsDoc = { ...doc, catalogue: ["deepseek-flash", "deepseek-v4-pro", "flash-next"] }
+    const s = yield* HtmlScene.make(SettingsPage, { doc: withCatalogue, page: "roles" })
+    s.expect(Locator.attr("data-control", "roles.l1.model")).toBeDisabled()
+    s.expect(Locator.attr("data-control", "roles.l1.fallbacks.0")).toBeDisabled()
+    s.expect(Locator.attr("data-control", "roles.l1.fallbacks.1")).toBeDisabled()
+    s.expect(Locator.text("edited on Overview")).toExist()
+    s.expect(Locator.attr("data-control", "roles.l2.model")).toBeDisabled(false)
+    s.change(Locator.attr("data-control", "roles.l2.model"), "deepseek-v4-pro")
+    s.expect(Locator.attr("data-control", "roles.l2.model")).toHaveValue("deepseek-v4-pro")
+    s.expect(Locator.text("unsaved changes")).toExist()
+  })))
+})
+
+// DEC-25-13: the Advisor is planned, not wired: its controls stay disabled.
+test("scene: the Advisor block is planned and its controls are disabled", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const planned: SettingsDoc = {
+      ...doc,
+      catalogue: ["deepseek-flash", "deepseek-v4-pro", "flash-next"],
+      roles: { ...doc.roles, advisor: { ...doc.roles.advisor, fallbacks: ["deepseek-v4-pro"] } }
+    }
+    const s = yield* HtmlScene.make(SettingsPage, { doc: planned, page: "roles" })
+    s.expect(Locator.text("planned — the router has no advisor spawn path yet")).toExist()
+    s.expect(Locator.attr("data-control", "roles.advisor.model")).toBeDisabled()
+    s.expect(Locator.attr("data-control", "roles.advisor.fallbacks.0")).toBeDisabled()
+    s.expect(Locator.attr("data-control", "roles.advisor.enabled")).toHaveAttribute("aria-disabled", "true")
+    s.expect(Locator.attr("data-control", "roles.l3.model")).toBeDisabled(false)
+    s.change(Locator.attr("data-control", "roles.l3.model"), "deepseek-v4-pro")
+    s.expect(Locator.attr("data-control", "roles.l3.model")).toHaveValue("deepseek-v4-pro")
+  })))
+})
+
+// DEC-25-13 addendum: a saved document with a maxDepth issue still reads saved
+// and clean, while the L3 row and the footer carry the issue.
+test("scene: a saved document with a maxDepth issue shows it on the L3 row and stays saved", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
+    s.click(Locator.attr("data-control", "roles.l3.enabled"))
+    s.click(HtmlLocator.role("button", { name: /Save changes/ }))
+    s.keepPending(SaveSettings)
+    const saved: SettingsDoc = { ...doc, roles: { ...doc.roles, l3: { ...doc.roles.l3, enabled: false } }, rev: 2 }
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({
+      doc: saved,
+      issue: { field: "roles.l3.enabled", message: "subagent maxDepth not applied" }
+    }))
+    s.expect(Locator.text("saved · rev 2")).toExist()
+    s.expect(Locator.attr("data-field", "roles.l3.enabled")).toHaveText("subagent maxDepth not applied")
+    s.expect(Locator.text("roles.l3.enabled — subagent maxDepth not applied")).toExist()
+  })))
+})
+
+test("scene: a saved document without an issue shows no row error or alert", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
+    s.click(Locator.attr("data-control", "roles.l3.enabled"))
+    s.click(HtmlLocator.role("button", { name: /Save changes/ }))
+    s.keepPending(SaveSettings)
+    const saved: SettingsDoc = { ...doc, roles: { ...doc.roles, l3: { ...doc.roles.l3, enabled: false } }, rev: 2 }
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: saved }))
+    s.expect(Locator.text("saved · rev 2")).toExist()
+    s.expect(Locator.attr("data-field", "roles.l3.enabled")).toBeAbsent()
+    s.expect(Locator.attr("role", "alert")).toBeAbsent()
   })))
 })

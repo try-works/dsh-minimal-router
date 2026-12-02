@@ -45,12 +45,12 @@ export type SettingsDoc = typeof SettingsDocSchema.Type
 
 export type SettingsRow =
   | { readonly kind: "eyebrow"; readonly text: string }
-  | { readonly kind: "switch"; readonly label: string; readonly path: string; readonly value: boolean }
-  | { readonly kind: "select"; readonly label: string; readonly path: string; readonly value: string; readonly options: ReadonlyArray<string>; readonly sub?: string; readonly placeholder?: string }
+  | { readonly kind: "switch"; readonly label: string; readonly path: string; readonly value: boolean; readonly editable?: boolean }
+  | { readonly kind: "select"; readonly label: string; readonly path: string; readonly value: string; readonly options: ReadonlyArray<string>; readonly sub?: string; readonly placeholder?: string; readonly editable?: boolean }
   | { readonly kind: "number"; readonly label: string; readonly path: string; readonly value: number }
   | { readonly kind: "slider"; readonly label: string; readonly path: string; readonly value: number; readonly sub?: string; readonly editable?: boolean }
   | { readonly kind: "value"; readonly label: string; readonly value: string; readonly sub?: string }
-  | { readonly kind: "action"; readonly label: string; readonly path: string }
+  | { readonly kind: "action"; readonly label: string; readonly path: string; readonly editable?: boolean }
   | { readonly kind: "chips"; readonly path: string; readonly values: ReadonlyArray<string> }
   | { readonly kind: "note"; readonly text: string }
 
@@ -100,10 +100,15 @@ export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | 
   if (catalogue == null) rows.push({ kind: "note", text: "catalogue unreachable — showing current values" })
   const block = (role: RoleId, eyebrow: string, note: string, fallbackModels: ReadonlyArray<string>): void => {
     const settings = role === "advisor" ? roles.advisor : roles[role]
+    // L1 is the policy main agent (edited on Overview); the Advisor has no
+    // spawn path yet, so both blocks are shown read-only.
+    const locked = role === "l1" || role === "advisor"
+    const lockSub = role === "l1" ? { sub: "edited on Overview" } : {}
     rows.push({ kind: "eyebrow", text: eyebrow })
-    if (hasSwitch(role)) rows.push({ kind: "switch", label: "active", path: "roles." + role + ".enabled", value: settings.enabled })
-    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings.model, options: uniqueValues([...known, settings.model]), ...(role === "advisor" ? { sub: "strong — the best you have" } : {}) })
+    if (hasSwitch(role)) rows.push({ kind: "switch", label: "active", path: "roles." + role + ".enabled", value: settings.enabled, ...(role === "advisor" ? { editable: false } : {}) })
+    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings.model, options: uniqueValues([...known, settings.model]), ...(role === "l1" ? { editable: false, sub: "edited on Overview" } : role === "advisor" ? { editable: false, sub: "strong — the best you have" } : {}) })
     if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller", sub: "spawned on demand" })
+    if (role === "advisor") rows.push({ kind: "note", text: "planned — the router has no advisor spawn path yet" })
     // One row per existing fallback. A slot added on the page is the empty
     // string, so its select shows the "choose" placeholder until a model is picked.
     settings.fallbacks.forEach((fallback, index) => {
@@ -117,11 +122,13 @@ export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | 
         path: "roles." + role + ".fallbacks." + String(index),
         value: fallback,
         options,
-        placeholder: "choose"
+        placeholder: "choose",
+        ...(locked ? { editable: false } : {}),
+        ...lockSub
       })
     })
-    rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks" })
-    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings.floorTps, ...(role === "l1" ? { editable: false, sub: "set on Overview" } : {}) })
+    rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks", ...(locked ? { editable: false } : {}) })
+    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings.floorTps, ...(role === "l1" ? { editable: false, sub: "set on Overview" } : role === "advisor" ? { editable: false } : {}) })
     rows.push({ kind: "note", text: note })
   }
   const models = ["deepseek-flash", "deepseek-v4-pro", "flash-next"]
@@ -213,7 +220,11 @@ export const SettingsMessage = UiSchema.TaggedEnum({
   ResetDraft: {},
   RequestedSave: {},
   SaveFailed: { status: Schema.Number, field: Schema.String, message: Schema.String, current: SettingsDocSchema },
-  SaveSucceeded: { doc: SettingsDocSchema }
+  SaveSucceeded: {
+    doc: SettingsDocSchema,
+    // A post-save application issue (e.g. subagent.maxDepth); the document is saved.
+    issue: Schema.optional(Schema.NullOr(Schema.Struct({ field: Schema.String, message: Schema.String })))
+  }
 })
 
 export const SaveSettings = Command.make(
@@ -235,9 +246,25 @@ export const SaveSettings = Command.make(
         return SettingsMessage.SaveFailed({ status: 0, field: "network", message: "Could not reach the host", current: { context, roles, rev: expectedRev } })
       }
       const body = yield* Effect.tryPromise({ try: () => response.json(), catch: () => null }).pipe(Effect.orElseSucceed(() => null))
-      const parsed = body as { rev?: number; context?: ContextSettings; roles?: RoleChain; current?: SettingsDoc; error?: { field?: string; message?: string }; ok?: boolean } | null
+      const parsed = body as {
+        rev?: number
+        context?: ContextSettings
+        roles?: RoleChain
+        current?: SettingsDoc
+        error?: { field?: string; message?: string }
+        issue?: { field?: string; message?: string } | null
+        ok?: boolean
+      } | null
       if (response.ok && parsed !== null && typeof parsed.rev === "number") {
-        return SettingsMessage.SaveSucceeded({ doc: { context: parsed.context ?? context, roles: parsed.roles ?? roles, rev: parsed.rev } })
+        const doc = { context: parsed.context ?? context, roles: parsed.roles ?? roles, rev: parsed.rev }
+        // The document write succeeded; an issue is the follow-up application
+        // (subagent.maxDepth) failing, so the save still counts as saved.
+        const issue = parsed.issue === undefined || parsed.issue === null
+          ? undefined
+          : { field: String(parsed.issue.field ?? "roles.l3.enabled"), message: String(parsed.issue.message ?? "subagent maxDepth not applied") }
+        return issue === undefined
+          ? SettingsMessage.SaveSucceeded({ doc })
+          : SettingsMessage.SaveSucceeded({ doc, issue })
       }
       return SettingsMessage.SaveFailed({
         status: response.status,
@@ -291,8 +318,16 @@ const isSectionSwitch = (path: string): boolean =>
 const switchDisabled = (model: { readonly draft: SettingsDoc; readonly windowTokens: number | null }, path: string): boolean =>
   !isSectionSwitch(path) && (sectionOff(model.draft, path) || (path.startsWith("context.prune.") && model.windowTokens === null))
 
-/** Fields the policy owns and this page only shows: Roles never writes them. */
-const readOnlyFields = new Set(["roles.l1.floorTps"])
+/** Paths Roles only shows: the L1 policy-owned rows and the planned Advisor block. */
+const readOnlyPath = (path: string): boolean =>
+  path === "roles.l1.model" ||
+  path === "roles.l1.fallbacks" ||
+  path === "roles.l1.floorTps" ||
+  path === "roles.advisor.model" ||
+  path === "roles.advisor.fallbacks" ||
+  path === "roles.advisor.enabled" ||
+  path === "roles.advisor.floorTps" ||
+  /^roles\.(l1|advisor)\.fallbacks\.\d+$/.test(path)
 
 const applyEdit = ($: any, path: string, value: unknown) => {
   const draft = setPath($.model.draft, path, value)
@@ -321,8 +356,9 @@ export const SettingsPage = Html.component({
   }),
   update: {
     OpenedPage: ($, { page }) => $.evolve({ page, editor: null }),
-    Toggled: ($, { path, value }) => switchDisabled($.model, path) ? $.model : applyEdit($, path, value),
+    Toggled: ($, { path, value }) => switchDisabled($.model, path) || readOnlyPath(path) ? $.model : applyEdit($, path, value),
     PickedOption: ($, { path, value }) => {
+      if (readOnlyPath(path)) return $.model
       if (value === "none" && /fallbacks\.\d+$/.test(path)) {
         const segments = path.split(".")
         const index = Number(segments[segments.length - 1])
@@ -335,8 +371,9 @@ export const SettingsPage = Html.component({
       }
       return applyEdit($, path, value)
     },
-    ChangedNumber: ($, { path, value }) => readOnlyFields.has(path) ? $.model : applyEdit($, path, value),
+    ChangedNumber: ($, { path, value }) => readOnlyPath(path) ? $.model : applyEdit($, path, value),
     ActionPressed: ($, { path }) => {
+      if (readOnlyPath(path)) return $.model
       if (path === "context.toolSubset.tools") return openSubsetEditor($)
       if (/^roles\.[a-z0-9]+\.fallbacks$/.test(path)) {
         const role = path.split(".")[1] as RoleId
@@ -377,7 +414,19 @@ export const SettingsPage = Html.component({
         SaveSettings.make({ expectedRev: $.model.docRev, context: $.model.draft.context, roles: $.model.draft.roles })
       )
     },
-    SaveSucceeded: ($, { doc }) => $.evolve({ doc, draft: doc, docRev: doc.rev, dirty: false, status: "saved", field: null, message: null, editor: null, catalogue: doc.catalogue ?? $.model.catalogue }),
+    SaveSucceeded: ($, { doc, issue }) => $.evolve({
+      doc,
+      draft: doc,
+      docRev: doc.rev,
+      dirty: false,
+      status: "saved",
+      // A success issue keeps status saved and dirty clean, but the named row
+      // and the footer still show the application failure.
+      field: issue === undefined || issue === null ? null : issue.field,
+      message: issue === undefined || issue === null ? null : issue.message,
+      editor: null,
+      catalogue: doc.catalogue ?? $.model.catalogue
+    }),
     SaveFailed: ($, { status, field, message, current }) =>
       $.evolve({ doc: current, docRev: current.rev, status: status === 409 ? "conflict" : "error", field, message })
   },
@@ -419,18 +468,20 @@ export const SettingsPage = Html.component({
         )
       }
       if (row.kind === "switch") {
+        const inert = disabled || row.editable === false
         return h.div.style(ROWBAR).children(
-          labelled(row.label, undefined, disabled),
-          h.button.attr("type", "button").attr("aria-label", row.label).attr("aria-pressed", row.value ? "true" : "false").attr("aria-disabled", disabled ? "true" : "false")
-            .style({ marginLeft: "auto", width: "32px", height: "18px", borderRadius: "var(--radius-pill)", border: "none", padding: "2px", display: "flex", alignItems: "center", cursor: disabled ? "default" : "pointer", background: row.value ? (disabled ? PLACEHOLDER : INK) : "var(--stroke)" })
+          labelled(row.label, undefined, inert),
+          h.button.attr("type", "button").attr("aria-label", row.label).attr("data-control", row.path).attr("aria-pressed", row.value ? "true" : "false").attr("aria-disabled", inert ? "true" : "false")
+            .style({ marginLeft: "auto", width: "32px", height: "18px", borderRadius: "var(--radius-pill)", border: "none", padding: "2px", display: "flex", alignItems: "center", cursor: inert ? "default" : "pointer", background: row.value ? (inert ? PLACEHOLDER : INK) : "var(--stroke)" })
             .on("click", SettingsMessage.Toggled({ path: row.path, value: !row.value }))
             .children(h.div.style({ width: "14px", height: "14px", borderRadius: "var(--radius-round)", background: "var(--bg)", marginLeft: row.value ? "auto" : "0" }).children())
         )
       }
       if (row.kind === "select") {
+        const inert = disabled || row.editable === false
         return h.div.style(ROWBAR).children(
-          labelled(row.label, row.sub, disabled),
-          h.select.attr("aria-label", row.label).disabled(disabled).style({ ...FIELD, color: labelColor(disabled), marginLeft: "auto" }).value(row.value)
+          labelled(row.label, row.sub, inert),
+          h.select.attr("aria-label", row.label).attr("data-control", row.path).disabled(inert).style({ ...FIELD, color: labelColor(inert), marginLeft: "auto" }).value(row.value)
             .on("change", ({ value }) => SettingsMessage.PickedOption({ path: row.path, value: String(value ?? "") }))
             .children(...row.options.map((option) => h.option.attr("value", option).children(option === "" ? (row.placeholder ?? "choose") : option)))
         )
@@ -438,7 +489,7 @@ export const SettingsPage = Html.component({
       if (row.kind === "number") {
         return h.div.style(ROWBAR).children(
           labelled(row.label, undefined, disabled),
-          h.input.attr("type", "number").attr("aria-label", row.label).value(String(row.value)).disabled(disabled)
+          h.input.attr("type", "number").attr("aria-label", row.label).attr("data-control", row.path).value(String(row.value)).disabled(disabled)
             .style({ ...FIELD, color: labelColor(disabled), marginLeft: "auto", width: "96px", background: "var(--surface)", textAlign: "right" })
             .on("input", ({ value }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value ?? 0) }))
         )
@@ -460,8 +511,9 @@ export const SettingsPage = Html.component({
       const role = row.path.split(".")[1] ?? ""
       const ariaLabel = row.path.startsWith("roles.") ? row.label + " " + role : row.label
       const opensEditor = row.path === "context.toolSubset.tools"
-      return h.button.attr("type", "button").attr("aria-label", ariaLabel).disabled(disabled)
-        .style({ display: "block", width: "100%", textAlign: "left", border: "none", borderTop: "1px solid " + HAIRLINE, background: "transparent", padding: "10px 0", fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: labelColor(disabled), cursor: disabled ? "default" : "pointer" })
+      const inert = disabled || row.editable === false
+      return h.button.attr("type", "button").attr("aria-label", ariaLabel).attr("data-control", row.path).disabled(inert)
+        .style({ display: "block", width: "100%", textAlign: "left", border: "none", borderTop: "1px solid " + HAIRLINE, background: "transparent", padding: "10px 0", fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: labelColor(inert), cursor: inert ? "default" : "pointer" })
         .on("click", opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path }))
         .children(row.label)
     }

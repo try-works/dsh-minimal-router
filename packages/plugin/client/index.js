@@ -65968,7 +65968,7 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "10487135a088fc31858f32fd59e4402aea60b944097ab0a44350baf0e4f6014c" : "";
+var clientBuildId = true ? "c13c3f5f33a480f63a74acc6404e6d781ac67cfb3e9d3805048c5f8828e1e291" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -68040,7 +68040,13 @@ var LABEL = { fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeigh
 var SUB = { fontFamily: SANS2, fontSize: "var(--type-mono-fine-size)", lineHeight: "var(--type-mono-fine-line)", color: FAINT2 };
 var ROWBAR = { display: "flex", alignItems: "center", gap: "10px", borderTop: "1px solid " + HAIRLINE2, paddingBlock: "8px" };
 var SettingsPageSchema = Schema_exports.Literals(["context", "roles"]);
-var SettingsDocSchema = Schema_exports.Struct({ context: ContextSettingsSchema, roles: RoleChainSchema, rev: Schema_exports.Number });
+var SettingsDocSchema = Schema_exports.Struct({
+  context: ContextSettingsSchema,
+  roles: RoleChainSchema,
+  rev: Schema_exports.Number,
+  // The model ids the host will accept; absent/null means the catalogue is stale.
+  catalogue: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Array(Schema_exports.String)))
+});
 var KnownTools = DEFAULT_TOOLS;
 var contextRows = (context4) => [
   { kind: "eyebrow", text: "TOOL SUBSET FOR SUBAGENTS" },
@@ -68065,26 +68071,45 @@ var contextRows = (context4) => [
   { kind: "select", label: "identifiers", path: "context.lazySummary.identifiers", value: context4.lazySummary.identifiers, options: ["index", "drop"] },
   { kind: "note", text: "Only when the window is tight and the body is already in context, so the summary is warm; the identifier index is built by the plugin, not the model. 0.6s compaction." }
 ];
-var rolesRows = (roles) => {
+var uniqueValues = (values3) => {
+  const seen2 = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const value3 of values3) {
+    if (seen2.has(value3)) continue;
+    seen2.add(value3);
+    out.push(value3);
+  }
+  return out;
+};
+var rolesRows = (roles, catalogue) => {
   const rows = [];
-  const block = (role, eyebrow, note, options) => {
+  const known = catalogue == null ? [] : [...catalogue];
+  if (catalogue == null) rows.push({ kind: "note", text: "catalogue unreachable \u2014 showing current values" });
+  const block = (role, eyebrow, note, fallbackModels) => {
     const settings4 = role === "advisor" ? roles.advisor : roles[role];
+    const locked = role === "l1" || role === "advisor";
+    const lockSub = role === "l1" ? { sub: "edited on Overview" } : {};
     rows.push({ kind: "eyebrow", text: eyebrow });
-    if (hasSwitch(role)) rows.push({ kind: "switch", label: "active", path: "roles." + role + ".enabled", value: settings4.enabled });
-    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings4.model, options, ...role === "advisor" ? { sub: "strong \u2014 the best you have" } : {} });
+    if (hasSwitch(role)) rows.push({ kind: "switch", label: "active", path: "roles." + role + ".enabled", value: settings4.enabled, ...role === "advisor" ? { editable: false } : {} });
+    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings4.model, options: uniqueValues([...known, settings4.model]), ...role === "l1" ? { editable: false, sub: "edited on Overview" } : role === "advisor" ? { editable: false, sub: "strong \u2014 the best you have" } : {} });
     if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller", sub: "spawned on demand" });
+    if (role === "advisor") rows.push({ kind: "note", text: "planned \u2014 the router has no advisor spawn path yet" });
     settings4.fallbacks.forEach((fallback2, index2) => {
+      const base2 = fallback2 === "" ? ["", "none", ...known] : ["none", ...known];
+      const options = fallback2 === "" || fallback2 === "none" ? base2 : uniqueValues([...base2, fallback2]);
       rows.push({
         kind: "select",
         label: "fallback " + String(index2 + 1),
         path: "roles." + role + ".fallbacks." + String(index2),
         value: fallback2,
-        options: fallback2 === "" ? ["", "none", ...options] : ["none", ...options],
-        placeholder: "choose"
+        options,
+        placeholder: "choose",
+        ...locked ? { editable: false } : {},
+        ...lockSub
       });
     });
-    rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks" });
-    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings4.floorTps, ...role === "l1" ? { editable: false, sub: "set on Overview" } : {} });
+    rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks", ...locked ? { editable: false } : {} });
+    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings4.floorTps, ...role === "l1" ? { editable: false, sub: "set on Overview" } : role === "advisor" ? { editable: false } : {} });
     rows.push({ kind: "note", text: note });
   };
   const models = ["deepseek-flash", "deepseek-v4-pro", "flash-next"];
@@ -68135,7 +68160,9 @@ var SettingsModel = Schema_exports.Struct({
   // The inline tool-subset editor: null when closed, otherwise its working copy.
   editor: Schema_exports.NullOr(Schema_exports.Struct({ open: Schema_exports.Boolean, draft: Schema_exports.Array(Schema_exports.String), snapshot: Schema_exports.Array(Schema_exports.String) })),
   // The model window when the host reported one; null is the no-telemetry state.
-  windowTokens: Schema_exports.NullOr(Schema_exports.Number)
+  windowTokens: Schema_exports.NullOr(Schema_exports.Number),
+  // The served model catalogue; null is the catalogue-stale state.
+  catalogue: Schema_exports.NullOr(Schema_exports.Array(Schema_exports.String))
 });
 var SettingsMessage = UiSchema_exports.TaggedEnum({
   OpenedPage: { page: SettingsPageSchema },
@@ -68150,7 +68177,11 @@ var SettingsMessage = UiSchema_exports.TaggedEnum({
   ResetDraft: {},
   RequestedSave: {},
   SaveFailed: { status: Schema_exports.Number, field: Schema_exports.String, message: Schema_exports.String, current: SettingsDocSchema },
-  SaveSucceeded: { doc: SettingsDocSchema }
+  SaveSucceeded: {
+    doc: SettingsDocSchema,
+    // A post-save application issue (e.g. subagent.maxDepth); the document is saved.
+    issue: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Struct({ field: Schema_exports.String, message: Schema_exports.String })))
+  }
 });
 var SaveSettings = Command_exports.make(
   "SaveSettings",
@@ -68171,7 +68202,9 @@ var SaveSettings = Command_exports.make(
     const body = yield* Effect_exports.tryPromise({ try: () => response.json(), catch: () => null }).pipe(Effect_exports.orElseSucceed(() => null));
     const parsed2 = body;
     if (response.ok && parsed2 !== null && typeof parsed2.rev === "number") {
-      return SettingsMessage.SaveSucceeded({ doc: { context: parsed2.context ?? context4, roles: parsed2.roles ?? roles, rev: parsed2.rev } });
+      const doc = { context: parsed2.context ?? context4, roles: parsed2.roles ?? roles, rev: parsed2.rev };
+      const issue2 = parsed2.issue === void 0 || parsed2.issue === null ? void 0 : { field: String(parsed2.issue.field ?? "roles.l3.enabled"), message: String(parsed2.issue.message ?? "subagent maxDepth not applied") };
+      return issue2 === void 0 ? SettingsMessage.SaveSucceeded({ doc }) : SettingsMessage.SaveSucceeded({ doc, issue: issue2 });
     }
     return SettingsMessage.SaveFailed({
       status: response.status,
@@ -68199,7 +68232,7 @@ var sectionOff = (draft, path) => {
 };
 var isSectionSwitch = (path) => path === "context.toolSubset.enabled" || path === "context.prune.enabled" || path === "context.lazySummary.enabled" || path === "roles.l3.enabled" || path === "roles.advisor.enabled";
 var switchDisabled = (model, path) => !isSectionSwitch(path) && (sectionOff(model.draft, path) || path.startsWith("context.prune.") && model.windowTokens === null);
-var readOnlyFields = /* @__PURE__ */ new Set(["roles.l1.floorTps"]);
+var readOnlyPath = (path) => path === "roles.l1.model" || path === "roles.l1.fallbacks" || path === "roles.l1.floorTps" || path === "roles.advisor.model" || path === "roles.advisor.fallbacks" || path === "roles.advisor.enabled" || path === "roles.advisor.floorTps" || /^roles\.(l1|advisor)\.fallbacks\.\d+$/.test(path);
 var applyEdit = ($, path, value3) => {
   const draft = setPath($.model.draft, path, value3);
   const next3 = path.startsWith("context.") ? { ...draft, context: normaliseContext(draft.context) } : draft;
@@ -68221,12 +68254,14 @@ var SettingsPage = Html_exports.component({
     field: null,
     message: null,
     editor: null,
-    windowTokens: props.windowTokens ?? null
+    windowTokens: props.windowTokens ?? null,
+    catalogue: props.doc.catalogue ?? null
   }),
   update: {
     OpenedPage: ($, { page }) => $.evolve({ page, editor: null }),
-    Toggled: ($, { path, value: value3 }) => switchDisabled($.model, path) ? $.model : applyEdit($, path, value3),
+    Toggled: ($, { path, value: value3 }) => switchDisabled($.model, path) || readOnlyPath(path) ? $.model : applyEdit($, path, value3),
     PickedOption: ($, { path, value: value3 }) => {
+      if (readOnlyPath(path)) return $.model;
       if (value3 === "none" && /fallbacks\.\d+$/.test(path)) {
         const segments2 = path.split(".");
         const index2 = Number(segments2[segments2.length - 1]);
@@ -68239,8 +68274,9 @@ var SettingsPage = Html_exports.component({
       }
       return applyEdit($, path, value3);
     },
-    ChangedNumber: ($, { path, value: value3 }) => readOnlyFields.has(path) ? $.model : applyEdit($, path, value3),
+    ChangedNumber: ($, { path, value: value3 }) => readOnlyPath(path) ? $.model : applyEdit($, path, value3),
     ActionPressed: ($, { path }) => {
+      if (readOnlyPath(path)) return $.model;
       if (path === "context.toolSubset.tools") return openSubsetEditor($);
       if (/^roles\.[a-z0-9]+\.fallbacks$/.test(path)) {
         const role = path.split(".")[1];
@@ -68267,6 +68303,7 @@ var SettingsPage = Html_exports.component({
     },
     ResetDraft: ($) => $.evolve({ draft: $.model.doc, dirty: false, status: "idle", field: null, message: null, editor: null }),
     RequestedSave: ($) => {
+      if ($.model.status === "saving") return $.model;
       const issue2 = firstIssue($, $.model.draft);
       if (issue2 !== void 0) return $.evolve({ status: "blocked", field: issue2.field, message: issue2.message });
       if (!$.model.dirty) return $.model;
@@ -68274,11 +68311,23 @@ var SettingsPage = Html_exports.component({
         SaveSettings.make({ expectedRev: $.model.docRev, context: $.model.draft.context, roles: $.model.draft.roles })
       );
     },
-    SaveSucceeded: ($, { doc }) => $.evolve({ doc, draft: doc, docRev: doc.rev, dirty: false, status: "saved", field: null, message: null, editor: null }),
+    SaveSucceeded: ($, { doc, issue: issue2 }) => $.evolve({
+      doc,
+      draft: doc,
+      docRev: doc.rev,
+      dirty: false,
+      status: "saved",
+      // A success issue keeps status saved and dirty clean, but the named row
+      // and the footer still show the application failure.
+      field: issue2 === void 0 || issue2 === null ? null : issue2.field,
+      message: issue2 === void 0 || issue2 === null ? null : issue2.message,
+      editor: null,
+      catalogue: doc.catalogue ?? $.model.catalogue
+    }),
     SaveFailed: ($, { status, field, message, current: current3 }) => $.evolve({ doc: current3, docRev: current3.rev, status: status === 409 ? "conflict" : "error", field, message })
   },
   view: (h3, model) => {
-    const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles);
+    const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles, model.catalogue);
     const noWindow = model.windowTokens === null;
     const disabledFor = (row) => {
       if (row.kind === "switch") return switchDisabled(model, row.path);
@@ -68313,35 +68362,38 @@ var SettingsPage = Html_exports.component({
         );
       }
       if (row.kind === "switch") {
+        const inert2 = disabled || row.editable === false;
         return h3.div.style(ROWBAR).children(
-          labelled(row.label, void 0, disabled),
-          h3.button.attr("type", "button").attr("aria-label", row.label).attr("aria-pressed", row.value ? "true" : "false").attr("aria-disabled", disabled ? "true" : "false").style({ marginLeft: "auto", width: "32px", height: "18px", borderRadius: "var(--radius-pill)", border: "none", padding: "2px", display: "flex", alignItems: "center", cursor: disabled ? "default" : "pointer", background: row.value ? disabled ? PLACEHOLDER : INK2 : "var(--stroke)" }).on("click", SettingsMessage.Toggled({ path: row.path, value: !row.value })).children(h3.div.style({ width: "14px", height: "14px", borderRadius: "var(--radius-round)", background: "var(--bg)", marginLeft: row.value ? "auto" : "0" }).children())
+          labelled(row.label, void 0, inert2),
+          h3.button.attr("type", "button").attr("aria-label", row.label).attr("data-control", row.path).attr("aria-pressed", row.value ? "true" : "false").attr("aria-disabled", inert2 ? "true" : "false").style({ marginLeft: "auto", width: "32px", height: "18px", borderRadius: "var(--radius-pill)", border: "none", padding: "2px", display: "flex", alignItems: "center", cursor: inert2 ? "default" : "pointer", background: row.value ? inert2 ? PLACEHOLDER : INK2 : "var(--stroke)" }).on("click", SettingsMessage.Toggled({ path: row.path, value: !row.value })).children(h3.div.style({ width: "14px", height: "14px", borderRadius: "var(--radius-round)", background: "var(--bg)", marginLeft: row.value ? "auto" : "0" }).children())
         );
       }
       if (row.kind === "select") {
+        const inert2 = disabled || row.editable === false;
         return h3.div.style(ROWBAR).children(
-          labelled(row.label, row.sub, disabled),
-          h3.select.attr("aria-label", row.label).disabled(disabled).style({ ...FIELD, color: labelColor(disabled), marginLeft: "auto" }).value(row.value).on("change", ({ value: value3 }) => SettingsMessage.PickedOption({ path: row.path, value: String(value3 ?? "") })).children(...row.options.map((option3) => h3.option.attr("value", option3).children(option3 === "" ? row.placeholder ?? "choose" : option3)))
+          labelled(row.label, row.sub, inert2),
+          h3.select.attr("aria-label", row.label).attr("data-control", row.path).disabled(inert2).style({ ...FIELD, color: labelColor(inert2), marginLeft: "auto" }).value(row.value).on("change", ({ value: value3 }) => SettingsMessage.PickedOption({ path: row.path, value: String(value3 ?? "") })).children(...row.options.map((option3) => h3.option.attr("value", option3).children(option3 === "" ? row.placeholder ?? "choose" : option3)))
         );
       }
       if (row.kind === "number") {
         return h3.div.style(ROWBAR).children(
           labelled(row.label, void 0, disabled),
-          h3.input.attr("type", "number").attr("aria-label", row.label).value(String(row.value)).disabled(disabled).style({ ...FIELD, color: labelColor(disabled), marginLeft: "auto", width: "96px", background: "var(--surface)", textAlign: "right" }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) }))
+          h3.input.attr("type", "number").attr("aria-label", row.label).attr("data-control", row.path).value(String(row.value)).disabled(disabled).style({ ...FIELD, color: labelColor(disabled), marginLeft: "auto", width: "96px", background: "var(--surface)", textAlign: "right" }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) }))
         );
       }
       if (row.kind === "slider") {
-        const inert = disabled || row.editable === false;
+        const inert2 = disabled || row.editable === false;
         return h3.div.style(ROWBAR).children(
-          labelled(row.label, row.sub, inert),
-          h3.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", row.label).attr("data-floor", row.path.split(".")[1] ?? "").value(String(row.value)).disabled(inert).style({ marginLeft: "auto", flex: "1 1 auto", maxWidth: "200px", minHeight: "24px", accentColor: inert ? PLACEHOLDER : INK2 }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) })),
-          h3.span.style({ fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: labelColor(inert), minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
+          labelled(row.label, row.sub, inert2),
+          h3.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", row.label).attr("data-floor", row.path.split(".")[1] ?? "").value(String(row.value)).disabled(inert2).style({ marginLeft: "auto", flex: "1 1 auto", maxWidth: "200px", minHeight: "24px", accentColor: inert2 ? PLACEHOLDER : INK2 }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) })),
+          h3.span.style({ fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: labelColor(inert2), minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
         );
       }
       const role = row.path.split(".")[1] ?? "";
       const ariaLabel = row.path.startsWith("roles.") ? row.label + " " + role : row.label;
       const opensEditor = row.path === "context.toolSubset.tools";
-      return h3.button.attr("type", "button").attr("aria-label", ariaLabel).disabled(disabled).style({ display: "block", width: "100%", textAlign: "left", border: "none", borderTop: "1px solid " + HAIRLINE2, background: "transparent", padding: "10px 0", fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeight: "500", color: labelColor(disabled), cursor: disabled ? "default" : "pointer" }).on("click", opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path })).children(row.label);
+      const inert = disabled || row.editable === false;
+      return h3.button.attr("type", "button").attr("aria-label", ariaLabel).attr("data-control", row.path).disabled(inert).style({ display: "block", width: "100%", textAlign: "left", border: "none", borderTop: "1px solid " + HAIRLINE2, background: "transparent", padding: "10px 0", fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeight: "500", color: labelColor(inert), cursor: inert ? "default" : "pointer" }).on("click", opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path })).children(row.label);
     };
     const nodes = [];
     rows.forEach((row, index2) => {
@@ -68368,11 +68420,12 @@ var SettingsPage = Html_exports.component({
         nodes.push(h3.div.attr("data-field", model.field ?? "").style({ fontFamily: SANS2, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: "var(--danger)", paddingBottom: "6px" }).children(model.message));
       }
     });
+    const canSave = model.dirty && model.status !== "saving";
     const hint = model.status === "saved" ? "saved \xB7 rev " + String(model.docRev) : model.status === "conflict" ? "conflict \u2014 changed elsewhere, rev " + String(model.docRev) : model.dirty ? "unsaved changes" : "no changes";
     const footer = h3.div.style({ display: "flex", alignItems: "center", gap: "12px", borderTop: "1px solid " + HAIRLINE2, marginTop: "18px", paddingTop: "12px" }).children(
       h3.span.style({ fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: FAINT2 }).children(hint),
       h3.button.attr("type", "button").style({ marginLeft: "auto", border: "none", background: "transparent", fontFamily: SANS2, fontSize: "var(--type-caption-size)", color: MUTED2, cursor: "pointer" }).on("click", SettingsMessage.ResetDraft()).children("Reset"),
-      h3.button.attr("type", "button").attr("aria-disabled", model.dirty ? "false" : "true").style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: model.dirty ? INK2 : "var(--stroke)", color: model.dirty ? "var(--bg)" : MUTED2, fontFamily: SANS2, fontSize: "var(--type-caption-size)", cursor: model.dirty ? "pointer" : "default" }).on("click", SettingsMessage.RequestedSave()).children(model.status === "saving" ? "Saving\u2026" : "Save changes")
+      h3.button.attr("type", "button").attr("aria-label", "Save changes").attr("aria-disabled", canSave ? "false" : "true").disabled(model.status === "saving").style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: canSave ? INK2 : "var(--stroke)", color: canSave ? "var(--bg)" : MUTED2, fontFamily: SANS2, fontSize: "var(--type-caption-size)", cursor: canSave ? "pointer" : "default" }).on("click", SettingsMessage.RequestedSave()).children(model.status === "saving" ? "Saving\u2026" : "Save changes")
     );
     return h3.div.class("router-settings").style({ width: "100%", maxWidth: "620px", boxSizing: "border-box", display: "flex", flexDirection: "column", fontFamily: SANS2 }).children(
       ...nodes,

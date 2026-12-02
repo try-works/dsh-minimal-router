@@ -898,6 +898,68 @@ export function apply(ctx, config = {}) {
 
     // Run 25: the Router Settings page fragments (context + roles), PUT with If-Match.
     const settingsHandlers = createSettingsHandlers(settingsStore)
+    // Run 25 DEC-25-13: the L3 "active" switch is real - it maps to the subagent
+    // row's volatile maxDepth through ctx.settings.update (never a direct cordis
+    // profile write). L3 off means a child cannot spawn a third level, so
+    // maxDepth 2; on means 3. A conflict or an absent service never invalidates
+    // an otherwise valid document save: it is reported as a field error on
+    // roles.l3.enabled and the saved document stays authoritative.
+    const applyL3Depth = async (document) => {
+      const enabled = document?.roles?.l3?.enabled === true
+      const maxDepth = enabled ? 3 : 2
+      const unavailable = {
+        ok: false,
+        field: "roles.l3.enabled",
+        message: "subagent.maxDepth was not applied: the DSH settings service is unavailable"
+      }
+      let service = null
+      try {
+        service = typeof ctx.get === "function" ? ctx.get("settings") : null
+      } catch {
+        service = null
+      }
+      if (service === null || service === undefined) {
+        try {
+          service = ctx.settings ?? null
+        } catch {
+          service = null
+        }
+      }
+      if (service === null || service === undefined || typeof service.update !== "function") return unavailable
+      let revision
+      if (typeof service.describe === "function") {
+        try {
+          const descriptors = await Promise.resolve(service.describe())
+          const row = Array.isArray(descriptors)
+            ? descriptors.find((entry) => entry !== null && typeof entry === "object" && entry.ns === "subagent")
+            : undefined
+          if (row !== undefined && Number.isInteger(row.revision)) revision = row.revision
+        } catch {
+          return {
+            ok: false,
+            field: "roles.l3.enabled",
+            message: "subagent.maxDepth was not applied: the settings service could not be read"
+          }
+        }
+      }
+      try {
+        await service.update("subagent", { maxDepth }, revision)
+        return { ok: true }
+      } catch (error) {
+        if (error !== null && typeof error === "object" && error.code === "SETTINGS_CONFLICT") {
+          return {
+            ok: false,
+            field: "roles.l3.enabled",
+            message: "subagent.maxDepth was not applied: settings changed since they were read (revision conflict); retry the save"
+          }
+        }
+        return {
+          ok: false,
+          field: "roles.l3.enabled",
+          message: "subagent.maxDepth was not applied: " + (error instanceof Error ? error.message : String(error))
+        }
+      }
+    }
     const settingsPagesHandler = async (req, res) => {
       const rejection = authorize(req)
       if (rejection === 401 || rejection === 403) {
@@ -923,7 +985,18 @@ export function apply(ctx, config = {}) {
         return
       }
       const result = settingsHandlers.put(body, req.headers?.["if-match"])
-      respondJson(res, result.status, result.payload)
+      if (result.status !== 200) {
+        respondJson(res, result.status, result.payload)
+        return
+      }
+      const depth = await applyL3Depth(result.payload)
+      respondJson(
+        res,
+        200,
+        depth.ok === true
+          ? result.payload
+          : { ...result.payload, issue: { field: depth.field, message: depth.message } }
+      )
     }
     const settingsPagesRoute = { kind: "exact", path: "/api/router/settings/pages", handler: settingsPagesHandler }
     if (typeof webCtx.effect === "function") {

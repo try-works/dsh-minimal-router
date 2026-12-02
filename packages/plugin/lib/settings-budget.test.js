@@ -78,6 +78,7 @@ const bootPlugin = (dataDir, options = {}) => {
     tools: { register: () => {} },
     agents: { get: () => undefined },
     on: (event, handler) => hooks.push({ event, handler }),
+    ...(options.settingsService === undefined ? {} : { settings: options.settingsService }),
     logger: { warn: (message) => warnings.push(message) },
     llm: {
       registerAdapter: () => {},
@@ -511,4 +512,137 @@ test("settings catalogue: null only when every source fails", async () => {
   const result = await callRoute(settingsRouteOf(booted))
   assert.equal(result.status, 200)
   assert.equal(result.payload.catalogue, null, "the catalogue-stale state")
+})
+// Run 25 DEC-25-13: the L3 "active" switch must really remove L3 from spawning.
+// The router writes subagent.maxDepth through ctx.settings.update (volatile
+// path), tolerates an absent service, and never fails an otherwise valid save.
+
+const fakeSettings = (options = {}) => {
+  const updates = []
+  const descriptors = [{ ns: "subagent", revision: 4 }]
+  return {
+    updates,
+    describe: () => descriptors,
+    update: async (ns, patch, revision) => {
+      updates.push({ ns, patch: { ...patch }, revision })
+      if (options.conflict === true) {
+        const error = new Error('settings namespace "subagent" changed since it was read (expected revision 4, now 7)')
+        error.code = "SETTINGS_CONFLICT"
+        error.expected = 4
+        error.actual = 7
+        throw error
+      }
+      if (options.fail === true) throw new Error('Config field "maxDepth" is not volatile')
+    }
+  }
+}
+
+test("settings boot: disabling L3 writes subagent.maxDepth 2 exactly once", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-l3-off-"))
+  const settingsService = fakeSettings()
+  const booted = bootPlugin(dataDir, { settingsService })
+  const route = settingsRouteOf(booted)
+  const doc = defaultSettings()
+  doc.roles.l3.enabled = false
+  const saved = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { expectedRev: 1, context: doc.context, roles: doc.roles }
+  })
+  assert.equal(saved.status, 200)
+  assert.equal(saved.payload.rev, 2)
+  assert.equal(saved.payload.issue, undefined, "the depth write succeeded")
+  assert.equal(settingsService.updates.length, 1, "exactly one maxDepth update")
+  assert.deepEqual(settingsService.updates[0], { ns: "subagent", patch: { maxDepth: 2 }, revision: 4 })
+})
+
+test("settings boot: enabling L3 writes subagent.maxDepth 3", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-l3-on-"))
+  const settingsService = fakeSettings()
+  const booted = bootPlugin(dataDir, { settingsService })
+  const route = settingsRouteOf(booted)
+
+  const off = defaultSettings()
+  off.roles.l3.enabled = false
+  const disabled = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { expectedRev: 1, context: off.context, roles: off.roles }
+  })
+  assert.equal(disabled.status, 200)
+
+  const on = JSON.parse(JSON.stringify(disabled.payload))
+  on.roles.l3.enabled = true
+  const enabled = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": String(disabled.payload.rev) },
+    body: { expectedRev: disabled.payload.rev, context: on.context, roles: on.roles }
+  })
+  assert.equal(enabled.status, 200)
+  assert.equal(settingsService.updates.length, 2)
+  assert.deepEqual(settingsService.updates[1], { ns: "subagent", patch: { maxDepth: 3 }, revision: 4 })
+})
+
+test("settings boot: a conflicting settings revision surfaces roles.l3.enabled and keeps the document", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-l3-conflict-"))
+  const settingsService = fakeSettings({ conflict: true })
+  const booted = bootPlugin(dataDir, { settingsService })
+  const route = settingsRouteOf(booted)
+  const doc = defaultSettings()
+  doc.roles.l3.enabled = false
+  const saved = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { expectedRev: 1, context: doc.context, roles: doc.roles }
+  })
+  // The document save is valid, so it is not failed; the depth write is reported.
+  assert.equal(saved.status, 200)
+  assert.equal(saved.payload.rev, 2)
+  assert.equal(saved.payload.roles.l3.enabled, false)
+  assert.deepEqual(Object.keys(saved.payload.issue).sort(), ["field", "message"])
+  assert.equal(saved.payload.issue.field, "roles.l3.enabled")
+  assert.match(saved.payload.issue.message, /conflict/)
+  // The document is consistent: persisted and readable with the new value.
+  const after = await callRoute(route)
+  assert.equal(after.payload.rev, 2)
+  assert.equal(after.payload.roles.l3.enabled, false)
+  const onDisk = JSON.parse(fs.readFileSync(path.join(dataDir, "settings-pages.json"), "utf8"))
+  assert.equal(onDisk.rev, 2)
+})
+
+test("settings boot: a missing settings service surfaces roles.l3.enabled instead of ignoring it", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-l3-missing-"))
+  const booted = bootPlugin(dataDir)
+  const route = settingsRouteOf(booted)
+  const doc = defaultSettings()
+  doc.roles.l3.enabled = false
+  const saved = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { expectedRev: 1, context: doc.context, roles: doc.roles }
+  })
+  assert.equal(saved.status, 200)
+  assert.equal(saved.payload.rev, 2)
+  assert.equal(saved.payload.issue.field, "roles.l3.enabled")
+  assert.match(saved.payload.issue.message, /settings service is unavailable/)
+  const after = await callRoute(route)
+  assert.equal(after.payload.roles.l3.enabled, false, "the document still saves")
+})
+
+test("settings boot: a settings write failure is a field error on roles.l3.enabled", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-l3-fail-"))
+  const settingsService = fakeSettings({ fail: true })
+  const booted = bootPlugin(dataDir, { settingsService })
+  const route = settingsRouteOf(booted)
+  const doc = defaultSettings()
+  doc.roles.l3.enabled = false
+  const saved = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { expectedRev: 1, context: doc.context, roles: doc.roles }
+  })
+  assert.equal(saved.status, 200)
+  assert.equal(saved.payload.rev, 2)
+  assert.equal(saved.payload.issue.field, "roles.l3.enabled")
+  assert.match(saved.payload.issue.message, /maxDepth/)
 })

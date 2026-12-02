@@ -175,19 +175,20 @@ test("fallbacks: one select per existing fallback and an empty added slot blocks
   assert.equal(l3.length, 0)
 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    // L1 is read-only since DEC-25-13, so the add/fill/remove cycle runs on L2.
     const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
-    s.send(SettingsMessage.ActionPressed({ path: "roles.l1.fallbacks" }))
-    assert.deepEqual(s.model.draft.roles.l1.fallbacks, ["deepseek-v4-pro", "flash-next", ""])
+    s.send(SettingsMessage.ActionPressed({ path: "roles.l2.fallbacks" }))
+    assert.deepEqual(s.model.draft.roles.l2.fallbacks, ["deepseek-flash", ""])
     assert.equal(s.model.dirty, true)
-    assert.deepEqual(draftErrors(s.model.draft)[0], { field: "roles.l1.fallbacks.2", message: "choose a model" })
+    assert.deepEqual(draftErrors(s.model.draft)[0], { field: "roles.l2.fallbacks.1", message: "choose a model" })
     s.send(SettingsMessage.RequestedSave())
     assert.equal(s.model.status, "blocked")
-    assert.equal(s.model.field, "roles.l1.fallbacks.2")
-    s.send(SettingsMessage.PickedOption({ path: "roles.l1.fallbacks.2", value: "deepseek-flash" }))
-    assert.equal(s.model.draft.roles.l1.fallbacks[2], "deepseek-flash")
+    assert.equal(s.model.field, "roles.l2.fallbacks.1")
+    s.send(SettingsMessage.PickedOption({ path: "roles.l2.fallbacks.1", value: "deepseek-v4-pro" }))
+    assert.equal(s.model.draft.roles.l2.fallbacks[1], "deepseek-v4-pro")
     assert.equal(draftErrors(s.model.draft).some((issue) => issue.message === "choose a model"), false)
-    s.send(SettingsMessage.PickedOption({ path: "roles.l1.fallbacks.0", value: "none" }))
-    assert.deepEqual(s.model.draft.roles.l1.fallbacks, ["flash-next", "deepseek-flash"])
+    s.send(SettingsMessage.PickedOption({ path: "roles.l2.fallbacks.0", value: "none" }))
+    assert.deepEqual(s.model.draft.roles.l2.fallbacks, ["deepseek-v4-pro"])
   })))
 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
@@ -231,7 +232,8 @@ test("roles rows: the L1 floor is policy-owned and excluded from the editable ro
   assert.equal(l1.editable, false)
   assert.equal(l1.sub, "set on Overview")
   const editable = rows.filter((row) => row.kind === "slider" && row.editable !== false).map((row) => row.kind === "slider" ? row.path : "")
-  assert.deepEqual(editable, ["roles.l2.floorTps", "roles.l3.floorTps", "roles.advisor.floorTps"])
+  // The Advisor block is read-only too (DEC-25-13).
+  assert.deepEqual(editable, ["roles.l2.floorTps", "roles.l3.floorTps"])
 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
@@ -289,5 +291,98 @@ test("save: a second RequestedSave while saving dispatches nothing and a clean p
     assert.equal(s.model.status, "saved")
     s.send(SettingsMessage.RequestedSave())
     s.expectNone()
+  })))
+})
+// DEC-25-13: L1's model and fallbacks are owned by the Overview policy, and the
+// Advisor block is planned, so neither is editable on Roles.
+test("roles rows: L1 model/fallbacks are read-only and the Advisor block is planned", async () => {
+  const rows = rolesRows(doc.roles)
+  const l1Model = rows.find((row) => row.kind === "select" && row.path === "roles.l1.model")
+  if (l1Model === undefined || l1Model.kind !== "select") throw new Error("L1 has a model select")
+  assert.equal(l1Model.editable, false)
+  assert.equal(l1Model.sub, "edited on Overview")
+  const l1Fallbacks = rows.filter((row) => row.kind === "select" && row.path.startsWith("roles.l1.fallbacks."))
+  assert.equal(l1Fallbacks.length, 2)
+  for (const row of l1Fallbacks) {
+    if (row.kind !== "select") throw new Error("fallback is a select")
+    assert.equal(row.editable, false)
+    assert.equal(row.sub, "edited on Overview")
+  }
+  const planned = rows.find((row) => row.kind === "note" && row.text.startsWith("planned —"))
+  if (planned === undefined || planned.kind !== "note") throw new Error("the Advisor block carries the planned note")
+  assert.equal(planned.text, "planned — the router has no advisor spawn path yet")
+  const advisorModel = rows.find((row) => row.kind === "select" && row.path === "roles.advisor.model")
+  if (advisorModel === undefined || advisorModel.kind !== "select") throw new Error("the Advisor has a model select")
+  assert.equal(advisorModel.editable, false)
+  const advisorSwitch = rows.find((row) => row.kind === "switch" && row.path === "roles.advisor.enabled")
+  if (advisorSwitch === undefined || advisorSwitch.kind !== "switch") throw new Error("the Advisor has an active switch")
+  assert.equal(advisorSwitch.editable, false)
+  const withAdvisorFallback = rolesRows({ ...doc.roles, advisor: { ...doc.roles.advisor, fallbacks: ["deepseek-v4-pro"] } })
+  const advisorFallback = withAdvisorFallback.find((row) => row.kind === "select" && row.path === "roles.advisor.fallbacks.0")
+  if (advisorFallback === undefined || advisorFallback.kind !== "select") throw new Error("the Advisor has a fallback select")
+  assert.equal(advisorFallback.editable, false)
+  // L2 and L3 stay fully editable.
+  for (const path of ["roles.l2.model", "roles.l3.model"]) {
+    const row = rows.find((entry) => entry.kind === "select" && entry.path === path)
+    if (row === undefined || row.kind !== "select") throw new Error(path + " has a model select")
+    assert.notEqual(row.editable, false)
+  }
+  const l2Fallback = rows.find((row) => row.kind === "select" && row.path === "roles.l2.fallbacks.0")
+  if (l2Fallback === undefined || l2Fallback.kind !== "select") throw new Error("L2 has a fallback select")
+  assert.notEqual(l2Fallback.editable, false)
+
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
+    s.send(SettingsMessage.PickedOption({ path: "roles.l1.model", value: "deepseek-v4-pro" }))
+    s.send(SettingsMessage.PickedOption({ path: "roles.l1.fallbacks.0", value: "deepseek-flash" }))
+    s.send(SettingsMessage.ActionPressed({ path: "roles.l1.fallbacks" }))
+    s.send(SettingsMessage.Toggled({ path: "roles.advisor.enabled", value: true }))
+    s.send(SettingsMessage.ChangedNumber({ path: "roles.advisor.floorTps", value: 90 }))
+    assert.equal(s.model.draft.roles.l1.model, doc.roles.l1.model)
+    assert.deepEqual(s.model.draft.roles.l1.fallbacks, doc.roles.l1.fallbacks)
+    assert.equal(s.model.draft.roles.advisor.enabled, false)
+    assert.equal(s.model.draft.roles.advisor.floorTps, doc.roles.advisor.floorTps)
+    assert.equal(s.model.dirty, false)
+    s.send(SettingsMessage.PickedOption({ path: "roles.l2.model", value: "deepseek-v4-pro" }))
+    assert.equal(s.model.draft.roles.l2.model, "deepseek-v4-pro")
+    s.send(SettingsMessage.Toggled({ path: "roles.l3.enabled", value: false }))
+    assert.equal(s.model.draft.roles.l3.enabled, false)
+    assert.equal(s.model.dirty, true)
+  })))
+})
+// DEC-25-13 addendum: the document save can succeed while applying
+// subagent.maxDepth fails; the page stays saved and clean but names the issue.
+test("save: a success payload with an issue stays saved and clean while naming roles.l3.enabled", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
+    s.send(SettingsMessage.Toggled({ path: "roles.l3.enabled", value: false }))
+    const draft = s.model.draft
+    s.send(SettingsMessage.RequestedSave())
+    s.keepPending(SaveSettings)
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({
+      doc: { context: draft.context, roles: draft.roles, rev: 2 },
+      issue: { field: "roles.l3.enabled", message: "subagent maxDepth not applied" }
+    }))
+    assert.equal(s.model.status, "saved")
+    assert.equal(s.model.dirty, false)
+    assert.equal(s.model.docRev, 2)
+    assert.equal(s.model.field, "roles.l3.enabled")
+    assert.equal(s.model.message, "subagent maxDepth not applied")
+  })))
+})
+
+test("save: a success payload without an issue leaves no error behind", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
+    s.send(SettingsMessage.Toggled({ path: "roles.l3.enabled", value: false }))
+    const draft = s.model.draft
+    s.send(SettingsMessage.RequestedSave())
+    s.keepPending(SaveSettings)
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: { context: draft.context, roles: draft.roles, rev: 2 } }))
+    assert.equal(s.model.status, "saved")
+    assert.equal(s.model.dirty, false)
+    assert.equal(s.model.docRev, 2)
+    assert.equal(s.model.field, null)
+    assert.equal(s.model.message, null)
   })))
 })
