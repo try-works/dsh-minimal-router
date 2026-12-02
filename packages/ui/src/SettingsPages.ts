@@ -42,7 +42,7 @@ export type SettingsRow =
   | { readonly kind: "switch"; readonly label: string; readonly path: string; readonly value: boolean }
   | { readonly kind: "select"; readonly label: string; readonly path: string; readonly value: string; readonly options: ReadonlyArray<string>; readonly sub?: string; readonly placeholder?: string }
   | { readonly kind: "number"; readonly label: string; readonly path: string; readonly value: number }
-  | { readonly kind: "slider"; readonly label: string; readonly path: string; readonly value: number }
+  | { readonly kind: "slider"; readonly label: string; readonly path: string; readonly value: number; readonly sub?: string; readonly editable?: boolean }
   | { readonly kind: "value"; readonly label: string; readonly value: string; readonly sub?: string }
   | { readonly kind: "action"; readonly label: string; readonly path: string }
   | { readonly kind: "chips"; readonly path: string; readonly values: ReadonlyArray<string> }
@@ -96,7 +96,7 @@ export const rolesRows = (roles: RoleChain): ReadonlyArray<SettingsRow> => {
       })
     })
     rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks" })
-    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings.floorTps })
+    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings.floorTps, ...(role === "l1" ? { editable: false, sub: "set on Overview" } : {}) })
     rows.push({ kind: "note", text: note })
   }
   const models = ["deepseek-flash", "deepseek-v4-pro", "flash-next"]
@@ -264,6 +264,9 @@ const isSectionSwitch = (path: string): boolean =>
 const switchDisabled = (model: { readonly draft: SettingsDoc; readonly windowTokens: number | null }, path: string): boolean =>
   !isSectionSwitch(path) && (sectionOff(model.draft, path) || (path.startsWith("context.prune.") && model.windowTokens === null))
 
+/** Fields the policy owns and this page only shows: Roles never writes them. */
+const readOnlyFields = new Set(["roles.l1.floorTps"])
+
 const applyEdit = ($: any, path: string, value: unknown) => {
   const draft = setPath($.model.draft, path, value)
   const next = path.startsWith("context.") ? { ...draft, context: normaliseContext(draft.context) } : draft
@@ -304,7 +307,7 @@ export const SettingsPage = Html.component({
       }
       return applyEdit($, path, value)
     },
-    ChangedNumber: ($, { path, value }) => applyEdit($, path, value),
+    ChangedNumber: ($, { path, value }) => readOnlyFields.has(path) ? $.model : applyEdit($, path, value),
     ActionPressed: ($, { path }) => {
       if (path === "context.toolSubset.tools") return openSubsetEditor($)
       if (/^roles\.[a-z0-9]+\.fallbacks$/.test(path)) {
@@ -410,12 +413,17 @@ export const SettingsPage = Html.component({
         )
       }
       if (row.kind === "slider") {
+        // editable: false is a policy-owned value shown here read-only (the L1
+        // floor lives on the Overview); it is natively disabled so the browser
+        // cannot move it, and update refuses the same path.
+        const inert = disabled || row.editable === false
         return h.div.style(ROWBAR).children(
-          labelled(row.label, undefined, disabled),
-          h.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", row.label).value(String(row.value)).disabled(disabled)
-            .style({ marginLeft: "auto", flex: "1 1 auto", maxWidth: "200px", minHeight: "24px", accentColor: disabled ? PLACEHOLDER : INK })
+          labelled(row.label, row.sub, inert),
+          h.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", row.label)
+            .attr("data-floor", row.path.split(".")[1] ?? "").value(String(row.value)).disabled(inert)
+            .style({ marginLeft: "auto", flex: "1 1 auto", maxWidth: "200px", minHeight: "24px", accentColor: inert ? PLACEHOLDER : INK })
             .on("input", ({ value }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value ?? 0) })),
-          h.span.style({ fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: labelColor(disabled), minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
+          h.span.style({ fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: labelColor(inert), minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
         )
       }
       const role = row.path.split(".")[1] ?? ""

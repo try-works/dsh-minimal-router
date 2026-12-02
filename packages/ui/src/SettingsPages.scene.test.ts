@@ -198,3 +198,16 @@ test("scene: the Advisor shows a strong model and a Controller spawn", async () 
     s.expect(Locator.text("spawned on demand")).toExist()
   })))
 })
+// DEC-25-11: the L1 floor is read-only and says where it is set; L2 stays live.
+test("scene: the L1 floor is disabled and points at Overview while L2 stays editable", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
+    s.expect(Locator.text("set on Overview")).toExist()
+    s.expect(Locator.attr("data-floor", "l1")).toBeDisabled()
+    s.expect(Locator.attr("data-floor", "l1")).toHaveValue(String(doc.roles.l1.floorTps))
+    s.expect(Locator.attr("data-floor", "l2")).toBeDisabled(false)
+    s.type(Locator.attr("data-floor", "l2"), "60")
+    s.expect(Locator.attr("data-floor", "l2")).toHaveValue("60")
+    s.expect(Locator.text("unsaved changes")).toExist()
+  })))
+})

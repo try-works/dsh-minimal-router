@@ -221,3 +221,24 @@ test("settings rows: eyebrow and note text use the new --text-eyebrow / --text-n
   assert.ok(!source.includes('letterSpacing: "0.1em", color: "var(--placeholder)"'), "the eyebrow must not use --placeholder")
   assert.ok(!source.includes('lineHeight: "150%", color: "var(--placeholder)"'), "the note must not use --placeholder")
 })
+// DEC-25-11: the L1 floor is owned by the Overview policy, so it is shown
+// read-only on Roles and is not part of the editable row set.
+test("roles rows: the L1 floor is policy-owned and excluded from the editable rows", async () => {
+  const rows = rolesRows(doc.roles)
+  const l1 = rows.find((row) => row.kind === "slider" && row.path === "roles.l1.floorTps")
+  if (l1 === undefined || l1.kind !== "slider") throw new Error("L1 has a floor row")
+  assert.equal(l1.editable, false)
+  assert.equal(l1.sub, "set on Overview")
+  const editable = rows.filter((row) => row.kind === "slider" && row.editable !== false).map((row) => row.kind === "slider" ? row.path : "")
+  assert.deepEqual(editable, ["roles.l2.floorTps", "roles.l3.floorTps", "roles.advisor.floorTps"])
+
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
+    s.send(SettingsMessage.ChangedNumber({ path: "roles.l1.floorTps", value: 90 }))
+    assert.equal(s.model.draft.roles.l1.floorTps, doc.roles.l1.floorTps)
+    assert.equal(s.model.dirty, false)
+    s.send(SettingsMessage.ChangedNumber({ path: "roles.l2.floorTps", value: 60 }))
+    assert.equal(s.model.draft.roles.l2.floorTps, 60)
+    assert.equal(s.model.dirty, true)
+  })))
+})
