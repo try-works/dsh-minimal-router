@@ -82,7 +82,8 @@ const bootPlugin = (dataDir, options = {}) => {
     llm: {
       registerAdapter: () => {},
       listProviders: async () => [],
-      listModels: async () => []
+      listModels: async () => [],
+      ...(options.llm ?? {})
     },
     inject: (_names, callback) => callback(webCtx)
   }
@@ -411,4 +412,103 @@ test("settings role model: a depth-1 child selects the Roles page model through 
   assert.ok(status, "registers agent/status")
   status.handler({ agent, status: "running" })
   assert.deepEqual(calls, [{ provider: "engine", model: "flash-next" }], "roles.l2.model wins for the child")
+})
+// Run 25 verifier regression: the catalogue the store validates against must be
+// the router's full model universe - engine local ids plus the remote provider
+// ids the host already knows - not just the engine list. Otherwise a fresh
+// default document (deepseek-flash / flash-next / deepseek-v4-pro) can never be
+// saved, because every PUT carries the roles fragment.
+
+test("settings catalogue: a fresh default document is saveable with a live engine and a remote provider", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-union-"))
+  const remoteIds = ["deepseek-flash", "deepseek-v4-pro", "flash-next"]
+  const booted = bootPlugin(dataDir, {
+    fetchImpl: engineFetch([
+      { id: "inkling-2-mini", contextWindow: 1048576 },
+      { id: "qwen-3", contextWindow: 262144 }
+    ]),
+    llm: {
+      listProviders: async () => [{ id: "deepseek-official", name: "DeepSeek" }],
+      listModels: async (provider) =>
+        provider === "deepseek-official" ? remoteIds.map((id) => ({ id, name: id })) : []
+    }
+  })
+  const route = settingsRouteOf(booted)
+  const loaded = await until(
+    () => callRoute(route),
+    (result) => Array.isArray(result.payload.catalogue) && result.payload.catalogue.includes("deepseek-flash")
+  )
+  assert.deepEqual(loaded.payload.catalogue, [
+    "inkling-2-mini",
+    "qwen-3",
+    "deepseek-flash",
+    "deepseek-v4-pro",
+    "flash-next"
+  ], "engine ids first, then the remote provider ids, de-duplicated")
+
+  // The served default document must save: the blocker was 400 roles.l1.model.
+  const doc = loaded.payload
+  const unchanged = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": String(doc.rev) },
+    body: { expectedRev: doc.rev, context: doc.context, roles: doc.roles }
+  })
+  assert.equal(unchanged.status, 200, "no 400 roles.<role>.model for a default document")
+  assert.equal(unchanged.payload.ok, undefined)
+
+  // A real edit still applies and bumps the rev.
+  const edited = JSON.parse(JSON.stringify(doc))
+  edited.context.prune.keepTail = 2000
+  const saved = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": String(doc.rev) },
+    body: { expectedRev: doc.rev, context: edited.context, roles: edited.roles }
+  })
+  assert.equal(saved.status, 200)
+  assert.equal(saved.payload.rev, doc.rev + 1)
+  assert.equal(saved.payload.context.prune.keepTail, 2000)
+
+  // A genuinely unknown model is still refused with the field the page marks.
+  const unknown = JSON.parse(JSON.stringify(edited))
+  unknown.roles.l3.model = "ghost-model"
+  const refused = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": String(saved.payload.rev) },
+    body: { expectedRev: saved.payload.rev, context: unknown.context, roles: unknown.roles }
+  })
+  assert.equal(refused.status, 400)
+  assert.deepEqual(refused.payload, { ok: false, error: { field: "roles.l3.model", message: "not in the catalogue" } })
+})
+
+test("settings catalogue: the union keeps serving when only the remote source answers", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-remote-only-"))
+  const booted = bootPlugin(dataDir, {
+    fetchImpl: async () => {
+      throw new Error("engine down")
+    },
+    llm: {
+      listProviders: async () => [{ id: "deepseek-official" }],
+      listModels: async () => [{ id: "deepseek-flash" }, { id: "flash-next" }]
+    }
+  })
+  const route = settingsRouteOf(booted)
+  const loaded = await until(() => callRoute(route), (result) => Array.isArray(result.payload.catalogue))
+  assert.deepEqual(loaded.payload.catalogue, ["deepseek-flash", "flash-next"], "one live source is enough")
+})
+
+test("settings catalogue: null only when every source fails", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-no-source-"))
+  const booted = bootPlugin(dataDir, {
+    fetchImpl: async () => {
+      throw new Error("engine down")
+    },
+    llm: {
+      listProviders: async () => {
+        throw new Error("llm offline")
+      }
+    }
+  })
+  const result = await callRoute(settingsRouteOf(booted))
+  assert.equal(result.status, 200)
+  assert.equal(result.payload.catalogue, null, "the catalogue-stale state")
 })

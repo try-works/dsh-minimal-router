@@ -34,7 +34,13 @@ const ROWBAR = { display: "flex", alignItems: "center", gap: "10px", borderTop: 
 
 export const SettingsPageSchema = Schema.Literals(["context", "roles"])
 export type SettingsPageKind = typeof SettingsPageSchema.Type
-export const SettingsDocSchema = Schema.Struct({ context: ContextSettingsSchema, roles: RoleChainSchema, rev: Schema.Number })
+export const SettingsDocSchema = Schema.Struct({
+  context: ContextSettingsSchema,
+  roles: RoleChainSchema,
+  rev: Schema.Number,
+  // The model ids the host will accept; absent/null means the catalogue is stale.
+  catalogue: Schema.optional(Schema.NullOr(Schema.Array(Schema.String)))
+})
 export type SettingsDoc = typeof SettingsDocSchema.Type
 
 export type SettingsRow =
@@ -75,23 +81,42 @@ export const contextRows = (context: ContextSettings): ReadonlyArray<SettingsRow
   { kind: "note", text: "Only when the window is tight and the body is already in context, so the summary is warm; the identifier index is built by the plugin, not the model. 0.6s compaction." }
 ]
 
-export const rolesRows = (roles: RoleChain): ReadonlyArray<SettingsRow> => {
+const uniqueValues = (values: ReadonlyArray<string>): string[] => {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const value of values) {
+    if (seen.has(value)) continue
+    seen.add(value)
+    out.push(value)
+  }
+  return out
+}
+
+export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | null): ReadonlyArray<SettingsRow> => {
   const rows: SettingsRow[] = []
-  const block = (role: RoleId, eyebrow: string, note: string, options: ReadonlyArray<string>): void => {
+  const known = catalogue == null ? [] : [...catalogue]
+  // No catalogue means the host cannot tell us what it accepts, so the page
+  // keeps the current values and says why.
+  if (catalogue == null) rows.push({ kind: "note", text: "catalogue unreachable — showing current values" })
+  const block = (role: RoleId, eyebrow: string, note: string, fallbackModels: ReadonlyArray<string>): void => {
     const settings = role === "advisor" ? roles.advisor : roles[role]
     rows.push({ kind: "eyebrow", text: eyebrow })
     if (hasSwitch(role)) rows.push({ kind: "switch", label: "active", path: "roles." + role + ".enabled", value: settings.enabled })
-    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings.model, options, ...(role === "advisor" ? { sub: "strong — the best you have" } : {}) })
+    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings.model, options: uniqueValues([...known, settings.model]), ...(role === "advisor" ? { sub: "strong — the best you have" } : {}) })
     if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller", sub: "spawned on demand" })
     // One row per existing fallback. A slot added on the page is the empty
     // string, so its select shows the "choose" placeholder until a model is picked.
     settings.fallbacks.forEach((fallback, index) => {
+      const base = fallback === "" ? ["", "none", ...known] : ["none", ...known]
+      // An existing value the host did not list stays selectable so the
+      // document always renders; picking a new id replaces it.
+      const options = fallback === "" || fallback === "none" ? base : uniqueValues([...base, fallback])
       rows.push({
         kind: "select",
         label: "fallback " + String(index + 1),
         path: "roles." + role + ".fallbacks." + String(index),
         value: fallback,
-        options: fallback === "" ? ["", "none", ...options] : ["none", ...options],
+        options,
         placeholder: "choose"
       })
     })
@@ -170,7 +195,9 @@ export const SettingsModel = Schema.Struct({
   // The inline tool-subset editor: null when closed, otherwise its working copy.
   editor: Schema.NullOr(Schema.Struct({ open: Schema.Boolean, draft: Schema.Array(Schema.String), snapshot: Schema.Array(Schema.String) })),
   // The model window when the host reported one; null is the no-telemetry state.
-  windowTokens: Schema.NullOr(Schema.Number)
+  windowTokens: Schema.NullOr(Schema.Number),
+  // The served model catalogue; null is the catalogue-stale state.
+  catalogue: Schema.NullOr(Schema.Array(Schema.String))
 })
 
 export const SettingsMessage = UiSchema.TaggedEnum({
@@ -289,7 +316,8 @@ export const SettingsPage = Html.component({
     field: null,
     message: null,
     editor: null,
-    windowTokens: props.windowTokens ?? null
+    windowTokens: props.windowTokens ?? null,
+    catalogue: props.doc.catalogue ?? null
   }),
   update: {
     OpenedPage: ($, { page }) => $.evolve({ page, editor: null }),
@@ -339,6 +367,9 @@ export const SettingsPage = Html.component({
     },
     ResetDraft: ($) => $.evolve({ draft: $.model.doc, dirty: false, status: "idle", field: null, message: null, editor: null }),
     RequestedSave: ($) => {
+      // A second click while the first PUT is in flight would carry a stale
+      // If-Match and turn into a spurious conflict; share the one write.
+      if ($.model.status === "saving") return $.model
       const issue = firstIssue($, $.model.draft)
       if (issue !== undefined) return $.evolve({ status: "blocked", field: issue.field, message: issue.message })
       if (!$.model.dirty) return $.model
@@ -346,12 +377,12 @@ export const SettingsPage = Html.component({
         SaveSettings.make({ expectedRev: $.model.docRev, context: $.model.draft.context, roles: $.model.draft.roles })
       )
     },
-    SaveSucceeded: ($, { doc }) => $.evolve({ doc, draft: doc, docRev: doc.rev, dirty: false, status: "saved", field: null, message: null, editor: null }),
+    SaveSucceeded: ($, { doc }) => $.evolve({ doc, draft: doc, docRev: doc.rev, dirty: false, status: "saved", field: null, message: null, editor: null, catalogue: doc.catalogue ?? $.model.catalogue }),
     SaveFailed: ($, { status, field, message, current }) =>
       $.evolve({ doc: current, docRev: current.rev, status: status === 409 ? "conflict" : "error", field, message })
   },
   view: (h, model) => {
-    const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles)
+    const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles, model.catalogue)
     const noWindow = model.windowTokens === null
     // The section switch itself stays live; everything it governs turns disabled.
     const disabledFor = (row: SettingsRow): boolean => {
@@ -462,6 +493,7 @@ export const SettingsPage = Html.component({
         nodes.push(h.div.attr("data-field", model.field ?? "").style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: "var(--danger)", paddingBottom: "6px" }).children(model.message))
       }
     })
+    const canSave = model.dirty && model.status !== "saving"
     const hint =
       model.status === "saved"
         ? "saved · rev " + String(model.docRev)
@@ -474,8 +506,8 @@ export const SettingsPage = Html.component({
       h.span.style({ fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: FAINT }).children(hint),
       h.button.attr("type", "button").style({ marginLeft: "auto", border: "none", background: "transparent", fontFamily: SANS, fontSize: "var(--type-caption-size)", color: MUTED, cursor: "pointer" })
         .on("click", SettingsMessage.ResetDraft()).children("Reset"),
-      h.button.attr("type", "button").attr("aria-disabled", model.dirty ? "false" : "true")
-        .style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: model.dirty ? INK : "var(--stroke)", color: model.dirty ? "var(--bg)" : MUTED, fontFamily: SANS, fontSize: "var(--type-caption-size)", cursor: model.dirty ? "pointer" : "default" })
+      h.button.attr("type", "button").attr("aria-disabled", canSave ? "false" : "true").disabled(model.status === "saving")
+        .style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: canSave ? INK : "var(--stroke)", color: canSave ? "var(--bg)" : MUTED, fontFamily: SANS, fontSize: "var(--type-caption-size)", cursor: canSave ? "pointer" : "default" })
         .on("click", SettingsMessage.RequestedSave())
         .children(model.status === "saving" ? "Saving…" : "Save changes")
     )

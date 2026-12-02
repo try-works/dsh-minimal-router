@@ -3,7 +3,7 @@ import { Window } from "happy-dom"
 import { Effect } from "effect"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
 import { Locator } from "@effect/ui/testing"
-import { SettingsPage, SettingsMessage, type SettingsDoc } from "./SettingsPages.ts"
+import { SettingsPage, SettingsMessage, SaveSettings, type SettingsDoc } from "./SettingsPages.ts"
 import { defaultContextSettings } from "../../domain/src/context-settings.ts"
 import { defaultRoleChain } from "../../domain/src/roles.ts"
 
@@ -209,5 +209,37 @@ test("scene: the L1 floor is disabled and points at Overview while L2 stays edit
     s.type(Locator.attr("data-floor", "l2"), "60")
     s.expect(Locator.attr("data-floor", "l2")).toHaveValue("60")
     s.expect(Locator.text("unsaved changes")).toExist()
+  })))
+})
+// Catalogue: the served ids are offered and the stale note is hidden; with no
+// catalogue the note names why the current values are all there is.
+test("scene: the role selects offer the served catalogue and hide the stale note", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const withCatalogue: SettingsDoc = { ...doc, catalogue: ["alpha", "beta"] }
+    const s = yield* HtmlScene.make(SettingsPage, { doc: withCatalogue, page: "roles" })
+    s.expect(Locator.text("alpha")).toExist()
+    s.expect(Locator.text("catalogue unreachable — showing current values")).toBeAbsent()
+  })))
+})
+
+test("scene: without a catalogue the stale note shows and the current model stays selectable", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
+    s.expect(Locator.text("catalogue unreachable — showing current values")).toExist()
+    s.expect(Locator.text("deepseek-flash")).toExist()
+  })))
+})
+
+// R-25-07: the Save button is disabled while its write is in flight.
+test("scene: Save is disabled while a save is in flight", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
+    s.click(HtmlLocator.role("button", { name: /prune at append/ }))
+    s.click(HtmlLocator.role("button", { name: /Save changes/ }))
+    s.keepPending(SaveSettings)
+    s.expect(HtmlLocator.role("button", { name: /Save changes/ })).toBeDisabled()
+    const draft = s.model.draft
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: { context: draft.context, roles: draft.roles, rev: 2 } }))
+    s.expect(Locator.text("saved · rev 2")).toExist()
   })))
 })

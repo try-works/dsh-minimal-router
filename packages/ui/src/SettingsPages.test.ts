@@ -8,6 +8,7 @@ import {
   SettingsMessage,
   contextRows,
   rolesRows,
+  SaveSettings,
   isDirty,
   pathValue,
   setPath,
@@ -240,5 +241,53 @@ test("roles rows: the L1 floor is policy-owned and excluded from the editable ro
     s.send(SettingsMessage.ChangedNumber({ path: "roles.l2.floorTps", value: 60 }))
     assert.equal(s.model.draft.roles.l2.floorTps, 60)
     assert.equal(s.model.dirty, true)
+  })))
+})
+// DEC-25-11 / catalogue: the role selects offer what the host serves, while an
+// existing document's current value stays selectable even when stale.
+test("catalogue: model and fallback options come from the served catalogue and keep current values", () => {
+  const catalogue = ["alpha", "beta"]
+  const rows = rolesRows(doc.roles, catalogue)
+  const model = rows.find((row) => row.kind === "select" && row.path === "roles.l1.model")
+  if (model === undefined || model.kind !== "select") throw new Error("L1 has a model select")
+  assert.deepEqual(model.options, ["alpha", "beta", doc.roles.l1.model])
+  const fallback = rows.find((row) => row.kind === "select" && row.path === "roles.l1.fallbacks.0")
+  if (fallback === undefined || fallback.kind !== "select") throw new Error("L1 has a fallback select")
+  assert.deepEqual(fallback.options, ["none", "alpha", "beta", doc.roles.l1.fallbacks[0]])
+  assert.equal(rows.some((row) => row.kind === "note" && row.text.includes("catalogue unreachable")), false)
+
+  const withCurrent = rolesRows(doc.roles, [doc.roles.l1.model, "alpha"])
+  const deduped = withCurrent.find((row) => row.kind === "select" && row.path === "roles.l1.model")
+  if (deduped === undefined || deduped.kind !== "select") throw new Error("L1 has a model select")
+  assert.deepEqual(deduped.options, [doc.roles.l1.model, "alpha"])
+})
+
+test("catalogue: without one the current values stay selectable and the stale note shows", () => {
+  const rows = rolesRows(doc.roles, null)
+  assert.equal(rows[0]?.kind, "note")
+  if (rows[0]?.kind === "note") assert.equal(rows[0].text, "catalogue unreachable — showing current values")
+  const model = rows.find((row) => row.kind === "select" && row.path === "roles.l1.model")
+  if (model === undefined || model.kind !== "select") throw new Error("L1 has a model select")
+  assert.deepEqual(model.options, [doc.roles.l1.model])
+  const fallback = rows.find((row) => row.kind === "select" && row.path === "roles.l1.fallbacks.0")
+  if (fallback === undefined || fallback.kind !== "select") throw new Error("L1 has a fallback select")
+  assert.deepEqual(fallback.options, ["none", doc.roles.l1.fallbacks[0]])
+})
+
+// R-25-07: two Save clicks share one in-flight write; a clean page never dispatches.
+test("save: a second RequestedSave while saving dispatches nothing and a clean page does not save", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "context" })
+    s.send(SettingsMessage.Toggled({ path: "context.prune.enabled", value: false }))
+    const draft = s.model.draft
+    s.send(SettingsMessage.RequestedSave())
+    s.keepPending(SaveSettings)
+    s.send(SettingsMessage.RequestedSave())
+    s.expectExact(SaveSettings.make({ expectedRev: doc.rev, context: draft.context, roles: draft.roles }))
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: { context: draft.context, roles: draft.roles, rev: 2 } }))
+    assert.equal(s.model.dirty, false)
+    assert.equal(s.model.status, "saved")
+    s.send(SettingsMessage.RequestedSave())
+    s.expectNone()
   })))
 })

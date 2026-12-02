@@ -87,13 +87,33 @@ export function apply(ctx, config = {}) {
   // honestly know them, so the page shows its no-telemetry / catalogue-stale
   // state instead of a guessed value.
   let readTelemetrySnapshot = () => null
-  // The engine's model catalogue for the Settings pages; refreshed with the
-  // catalog below (the same source /api/router/engine-provider serves), and
-  // null while the engine cannot answer.
-  let settingsCatalogue = null
+  // The engine's own model list (the LOCAL half of the served catalogue); the
+  // remote half is the discovery list below. Refreshed with the catalog.
+  let engineCatalogue = null
+  // Remote models come only from runtime discovery. There is no config fallback:
+  // naming a model in config is the Run 23 defect the policy now owns.
+  let remoteModels = []
+  // Run 25 verifier fix: the catalogue the roles are validated against is the
+  // router's full model universe - engine local ids first, then the remote
+  // provider ids the host discovered, then the policy's explicit main-model
+  // mapping. Read live and de-duplicated, so whichever source answers is
+  // enough; null only when every source is unknown (the catalogue-stale state).
+  const settingsCatalogueNow = () => {
+    const ids = []
+    if (Array.isArray(engineCatalogue)) ids.push(...engineCatalogue)
+    for (const entry of Array.isArray(remoteModels) ? remoteModels : []) {
+      if (entry !== null && typeof entry === "object" && typeof entry.model === "string") ids.push(entry.model)
+    }
+    const main = runtime.get().mainModel
+    if (main !== null && typeof main === "object" && typeof main.model === "string" && main.model.length > 0) {
+      ids.push(main.model)
+    }
+    const union = [...new Set(ids.filter((id) => typeof id === "string" && id.length > 0))]
+    return union.length > 0 ? union : null
+  }
   const settingsStore = createSettingsStore(loadSettingsOr(settingsPagesFile), {
     windowTokens: () => windowTokensFromSnapshot(readTelemetrySnapshot()),
-    catalogue: () => settingsCatalogue,
+    catalogue: settingsCatalogueNow,
     // Run 25 T5: a failed persist must reach the page as an error, never a
     // "Saved" that only lived in memory.
     persist:
@@ -290,10 +310,10 @@ export function apply(ctx, config = {}) {
           }
         } catch {}
       }
-      // Run 25 wave 2 (BLK-2): the Settings catalogue is the engine's own model
-      // list, the same source /api/router/engine-provider serves. An empty or
-      // failed read is null, never the previous list: a disappeared model must
-      // show the catalogue-stale state rather than be accepted.
+      // Run 25 (BLK-2 + verifier): the engine's own model list is the LOCAL half
+      // of the served catalogue (see settingsCatalogueNow); the remote half is
+      // the discovery list. An empty or failed engine read is null for that
+      // half only - the union still serves whatever the other sources know.
       try {
         const engineModels = await engineAdapter.listModels(localSelectionProvider)
         const ids = Array.isArray(engineModels)
@@ -301,9 +321,9 @@ export function apply(ctx, config = {}) {
               .map((entry) => (typeof entry === "string" ? entry : entry?.id))
               .filter((id) => typeof id === "string" && id.length > 0)
           : []
-        settingsCatalogue = ids.length > 0 ? [...new Set(ids)] : null
+        engineCatalogue = ids.length > 0 ? [...new Set(ids)] : null
       } catch {
-        settingsCatalogue = null
+        engineCatalogue = null
       }
     } catch {
       // A transient provider error keeps the previous catalog state.
@@ -484,16 +504,13 @@ export function apply(ctx, config = {}) {
   const configuredEndpoint = config.oMLXBaseUrl !== undefined
   const environmentEndpoint =
     process.env.DSH_ROUTER_OMLX_URL !== undefined || process.env.OMLX_BASE_URL !== undefined
-  // Remote models come only from runtime discovery. There is no config fallback:
-  // naming a model in config is the Run 23 defect the policy now owns.
-  let remoteModels = []
   // Run 25 T3 (DEC-25-10): a role model is a bare id; turn it into a real route
   // against evidence the host already keeps. The engine catalogue means a local
   // route; a discovered remote model carries its provider; the policy main model
   // is the last remote match. Anything else is unavailable (null), never a guess.
   const resolveRoleModel = (modelId) => {
     if (typeof modelId !== "string" || modelId.length === 0) return null
-    if (Array.isArray(settingsCatalogue) && settingsCatalogue.includes(modelId)) {
+    if (Array.isArray(engineCatalogue) && engineCatalogue.includes(modelId)) {
       return { target: "local", provider: localSelectionProvider, model: modelId }
     }
     const remote = Array.isArray(remoteModels)

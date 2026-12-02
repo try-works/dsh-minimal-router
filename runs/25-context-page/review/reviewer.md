@@ -26,7 +26,7 @@ Three things still block:
 
 1. **The catalogue fix breaks every Save against the real engine catalogue.**
    The host validates role chains against the **engine-only** model list
-   (`packages/plugin/lib/index.js:93,296-306`), while the document's own defaults
+   (`packages/plugin/lib/index.js:93,290-307`), while the document's own defaults
    and legitimate role models include remote/TensorFold ids and the live engine
    serves one local model. A Context-only PUT with the live catalogue returns
    **400 `roles.l1.model` "not in the catalogue"** (probe below), and the page
@@ -187,8 +187,8 @@ restores the last saved values") fails on the error path. Keep the previous doc
 when `current` is absent (or return `current` on the 500).
 
 ### SF-2 — A saved prune budget still applies only after a restart
-`contextBudget`/`budget` are computed once at mount (`lib/index.js:1080-1092`)
-and the pruner is built from it; the PUT persists the file (`:929-931`) and does
+`contextBudget`/`budget` are computed once at mount (`lib/index.js:1057-1070`)
+and the pruner is built from it; the PUT persists the file (`:908-910`) and does
 not rebuild. spec 14's persistence card: "new requests pick it up; running turns
 keep theirs." The analysis notes the same defect (`profile-write.md:121-122`).
 
@@ -270,7 +270,7 @@ above) is exactly what a verifier save would have caught. Run the verifier on
 - Row-level error is duplicated in the footer alert (`:461-462` and `:487-488`).
 - A disabled-but-pressed switch paints `--placeholder` (`:394`), so a truthful
   `aria-pressed="true"` reads as off.
-- `HEAD` returns a JSON body (`index.js:902-905`); `parseInt` accepts "1junk"
+- `HEAD` returns a JSON body (`index.js:891-894`); `parseInt` accepts "1junk"
   (`settings-route.js:22`, F-25-03); two blank lines in `index.js`.
 - Test temp dirs are never removed (leaks per suite run).
 - `--danger` is `#B4261A` while the canonical page/docs still say `#B42318`
