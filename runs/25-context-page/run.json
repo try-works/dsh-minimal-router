@@ -471,6 +471,21 @@
       "decidedAt": "2026-12-02",
       "reversalCost": "high — this adds a profile write path, per-role floors in the policy and a new verification surface",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-25-10",
+      "decision": "The Roles bindings are corrected to what DSH actually exposes: role derived from session.header.delegationDepth (0=L1, 1=L2, 2=L3), per-role model and fallbacks applied by the router's own route application at agent/inbox/claimed, per-role floors via a policyForRole view beside policyForScope, and the L3 switch mapped to subagent.maxDepth. No cordis profile write and no dsh.agents.* keys, which do not exist in DSH 0.2.2-rc.5.",
+      "rationale": "Evidence: grep over the whole 210 MB app.asar returns 0 hits for dsh.agents and dsh.advisor; agent config is a cordis profile (~/.dsh/profiles/<name>/cordis.patch.yml) keyed by plugin, not by role. The only post-spawn model lever is agent.model.select at agent/inbox/claimed (dsh-agent/src/model-selection.ts:112-115, dsh-agent-loop/src/agent.ts:293-294), which the router already applies for children. Writing tool-subagent.agentOptions would pin fields, force one route for all children and can break on upgrade; writing agent-default-model would create a second writer for the fact policy.mainModel owns (the Run 23 defect). Analysis: runs/25-context-page/analysis/profile-write.md.",
+      "alternatives": [
+        "keep the spec keys and do nothing (rejected: leaves acceptance #2 unmet)",
+        "write cordis.patch.yml anyway (rejected as unsafe by the analysis)",
+        "make the Roles page read-only (rejected by Erik earlier)"
+      ],
+      "decidedBy": "lead, pending Erik's approval",
+      "decidedAt": "2026-12-02",
+      "reversalCost": "low — routing mapping; no persisted DSH profile changes",
+      "needsApproval": true,
+      "note": "Spec board 12L3-0's binding table must be corrected to these fields once Erik approves; the paper analysis carries the proposed replacement table."
     }
   ],
   "analysis": [

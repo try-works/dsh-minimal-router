@@ -341,3 +341,68 @@ test("settings store: catalogue must be null or a list of model ids in a documen
   notList.catalogue = "local-a"
   assert.deepEqual(validateDocument(notList).map((issue) => issue.field), ["catalogue"])
 })
+// Run 25 profile-write plan, T5: "Saved" must not be a lie. The store commits
+// only after the injected persist succeeds; a failure is a storage field error
+// with the document unchanged.
+
+test("settings store: a committed write hands the new document to persist", () => {
+  const persisted = []
+  const store = createSettingsStore(defaultSettings(), {
+    persist: (document) => persisted.push(JSON.parse(JSON.stringify(document)))
+  })
+  const doc = defaultSettings()
+  doc.context.prune.keepTail = 2000
+  const result = store.write({ context: doc.context, roles: doc.roles }, 1)
+  assert.equal(result.ok, true)
+  assert.equal(persisted.length, 1)
+  assert.equal(persisted[0].rev, 2)
+  assert.equal(persisted[0].context.prune.keepTail, 2000)
+  assert.deepEqual(Object.keys(persisted[0]).sort(), ["context", "rev", "roles"])
+})
+
+test("settings store: a failed persist keeps the document dirty and returns field storage", () => {
+  let fail = true
+  const store = createSettingsStore(defaultSettings(), {
+    persist: () => {
+      if (fail) throw new Error("ENOSPC: no space left on device")
+    }
+  })
+  const doc = defaultSettings()
+  doc.context.prune.keepTail = 2000
+  const refused = store.write({ context: doc.context, roles: doc.roles }, 1)
+  assert.equal(refused.ok, false)
+  assert.equal(refused.invalid, true)
+  assert.equal(refused.storage, true)
+  assert.equal(refused.field, "storage")
+  assert.match(refused.message, /ENOSPC/)
+  assert.equal(store.get().rev, 1, "a failed persist never commits")
+  assert.equal(store.get().context.prune.keepTail, 4000)
+
+  // The page can retry against the same rev once storage recovers.
+  fail = false
+  const retried = store.write({ context: doc.context, roles: doc.roles }, 1)
+  assert.equal(retried.ok, true)
+  assert.equal(retried.settings.rev, 2)
+})
+
+test("settings store: a no-op write does not persist", () => {
+  let calls = 0
+  const store = createSettingsStore(defaultSettings(), {
+    persist: () => {
+      calls += 1
+    }
+  })
+  assert.equal(store.write({}, 1).ok, true)
+  assert.equal(calls, 0)
+})
+
+test("settings store: a role model outside the catalogue is refused at write time", () => {
+  const store = createSettingsStore(defaultSettings(), {
+    catalogue: ["deepseek-flash", "flash-next", "deepseek-v4-pro"]
+  })
+  const doc = defaultSettings()
+  doc.roles.l2.model = "ghost-model"
+  const result = store.write({ context: doc.context, roles: doc.roles }, 1)
+  assert.equal(result.ok, false)
+  assert.deepEqual([result.invalid, result.field, result.message], [true, "roles.l2.model", "not in the catalogue"])
+})

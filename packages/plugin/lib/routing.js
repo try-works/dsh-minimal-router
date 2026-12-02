@@ -44,6 +44,7 @@ const remoteDecision = (policy, gate, reason, observedTps) => ({
   scope: policy.subagentScope,
   policyRev: policy.rev,
   floorTps: policy.floorTps,
+  role: policy.role ?? null,
   observedTps
 })
 
@@ -56,6 +57,7 @@ const localDecision = (policy, model, gate, reason, observedTps) => ({
   scope: policy.subagentScope,
   policyRev: policy.rev,
   floorTps: policy.floorTps,
+  role: policy.role ?? null,
   observedTps
 })
 
@@ -120,6 +122,37 @@ export const decide = (policy, telemetry) => {
 
 export const policyForScope = (policy, scope) =>
   scope === "main" ? { ...policy, subagentScope: policy.mainScope } : policy
+
+export const ROLE_IDS = ["l1", "l2", "l3"]
+
+/**
+ * Run 25 T1 (DEC-25-10): a role is a delegation depth, not a profile concept.
+ * depth 0 is L1 (the controller), 1 is L2, 2 is L3. The Advisor is a spawn role,
+ * not a depth, so it never appears here.
+ */
+export const roleOf = (agent) => {
+  const depth = agent?.session?.header?.delegationDepth
+  if (depth === 2) return "l3"
+  if (depth === 1) return "l2"
+  return "l1"
+}
+
+/**
+ * Run 25 T1/T2: per-role floors as a derived policy view beside policyForScope.
+ * The policy object is never mutated and roles never enter it, so isPolicy()
+ * (and therefore the fall-back-everything trap) is untouched. decide() already
+ * reads policy.floorTps for its floor gate, so a role floor needs no change to
+ * the gate order. A missing, disabled or out-of-range role keeps the global
+ * floor by returning the policy verbatim.
+ */
+export const policyForRole = (policy, chain, role) => {
+  if (!ROLE_IDS.includes(role)) return policy
+  const entry = chain !== null && typeof chain === "object" && !Array.isArray(chain) ? chain[role] : undefined
+  if (entry === null || typeof entry !== "object" || entry.enabled !== true) return policy
+  const floor = entry.floorTps
+  if (typeof floor !== "number" || !Number.isFinite(floor) || floor < 0 || floor > 100) return policy
+  return { ...policy, floorTps: floor, role }
+}
 
 const DEFAULT_FALLBACK_POLICY = {
   subagentScope: "localAndRemote",
@@ -233,6 +266,10 @@ export const buildDecisionRow = (fields) => {
   }
   if (typeof fields.turn === "number") row.turn = fields.turn
   if (typeof fields.step === "number") row.step = fields.step
+  // Run 25 T2: the role that governed the floor/model, and (when the role chain
+  // changed the route) why the ledger shows this model.
+  if (typeof fields.decision.role === "string") row.role = fields.decision.role
+  if (typeof fields.decision.roleReason === "string") row.roleReason = fields.decision.roleReason
   return row
 }
 

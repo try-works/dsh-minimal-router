@@ -332,3 +332,83 @@ test("settings catalogue: GET reports null when the engine is unreachable", asyn
   assert.equal(result.status, 200)
   assert.equal(result.payload.catalogue, null)
 })
+// Run 25 profile-write plan, T5: a successful PUT is persisted, a failed disk
+// write is not reported as Saved, and the in-memory document stays consistent.
+
+test("settings boot: a successful PUT writes the document to disk and answers 200", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-persist-"))
+  const booted = bootPlugin(dataDir)
+  const route = settingsRouteOf(booted)
+  const doc = defaultSettings()
+  doc.context.prune.keepTail = 2000
+  const saved = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { expectedRev: 1, context: doc.context, roles: doc.roles }
+  })
+  assert.equal(saved.status, 200)
+  assert.equal(saved.payload.rev, 2)
+  const onDisk = JSON.parse(fs.readFileSync(path.join(dataDir, "settings-pages.json"), "utf8"))
+  assert.deepEqual(Object.keys(onDisk).sort(), ["context", "rev", "roles"])
+  assert.equal(onDisk.rev, 2)
+  assert.equal(onDisk.context.prune.keepTail, 2000)
+})
+
+test("settings boot: a failed disk write is a 500 with field storage, not a Saved 200", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-persist-fail-"))
+  const booted = bootPlugin(dataDir, {
+    persistSettings: () => {
+      throw new Error("ENOSPC: no space left on device")
+    }
+  })
+  const route = settingsRouteOf(booted)
+  const doc = defaultSettings()
+  doc.context.prune.keepTail = 2000
+  const saved = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { expectedRev: 1, context: doc.context, roles: doc.roles }
+  })
+  assert.equal(saved.status, 500)
+  assert.deepEqual(saved.payload, {
+    ok: false,
+    error: { field: "storage", message: "settings could not be written: ENOSPC: no space left on device" }
+  })
+  const after = await callRoute(route)
+  assert.equal(after.payload.rev, 1, "the in-memory document did not advance")
+  assert.equal(after.payload.context.prune.keepTail, 4000)
+})
+
+// Run 25 T3 (DEC-25-10): the Roles page model reaches a child agent through the
+// host, resolved against the engine catalogue the settings document carries.
+
+test("settings role model: a depth-1 child selects the Roles page model through the host", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-role-model-"))
+  const routedSnapshot = { ...snapshot, observedTps: 64.5, residentModels: ["local-a"], preferredModel: "local-a" }
+  const booted = bootPlugin(dataDir, {
+    fetchImpl: engineFetch([
+      { id: "flash-next", contextWindow: 262144 },
+      { id: "local-a", contextWindow: 262144 }
+    ]),
+    telemetry: async () => routedSnapshot,
+    telemetrySnapshot: routedSnapshot,
+    routedSessions: ["child-1"]
+  })
+  const route = settingsRouteOf(booted)
+  const loaded = await until(() => callRoute(route), (result) => Array.isArray(result.payload.catalogue))
+  assert.ok(loaded.payload.catalogue.includes("flash-next"), "the engine catalogue is known")
+
+  const calls = []
+  const agent = {
+    id: "child-1",
+    session: { id: "child-1", header: { origin: "subagent", delegationDepth: 1 } },
+    model: {
+      current: () => ({ provider: "deepseek-official", model: "deepseek-v4-pro" }),
+      select: (selection) => calls.push(selection)
+    }
+  }
+  const status = booted.hooks.find((hook) => hook.event === "agent/status")
+  assert.ok(status, "registers agent/status")
+  status.handler({ agent, status: "running" })
+  assert.deepEqual(calls, [{ provider: "engine", model: "flash-next" }], "roles.l2.model wins for the child")
+})

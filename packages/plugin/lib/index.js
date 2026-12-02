@@ -93,7 +93,15 @@ export function apply(ctx, config = {}) {
   let settingsCatalogue = null
   const settingsStore = createSettingsStore(loadSettingsOr(settingsPagesFile), {
     windowTokens: () => windowTokensFromSnapshot(readTelemetrySnapshot()),
-    catalogue: () => settingsCatalogue
+    catalogue: () => settingsCatalogue,
+    // Run 25 T5: a failed persist must reach the page as an error, never a
+    // "Saved" that only lived in memory.
+    persist:
+      config.persistSettings ??
+      ((document) => {
+        fs.mkdirSync(dataDir, { recursive: true })
+        fs.writeFileSync(settingsPagesFile, JSON.stringify(document, null, 2))
+      })
   })
   const connectionFile = path.join(dataDir, "connection.json")
   const readPersistedConnection = () => {
@@ -366,7 +374,11 @@ export function apply(ctx, config = {}) {
       // A subagent inherits its parent session's routing choice.
       const parent = agent?.session?.header?.parentSession
       return typeof parent === "string" && sessionRouting.get(parent)?.enabled === true
-    }
+    },
+    // Run 25 (DEC-25-10): the Roles document is read live at every decision and
+    // a role model id is resolved against the catalogues the host already keeps.
+    readRoles: () => settingsStore.get().roles,
+    resolveRoleModel: (modelId) => resolveRoleModel(modelId)
   })
   if (config.telemetrySnapshot !== undefined) {
     application.primeTelemetry(config.telemetrySnapshot)
@@ -475,6 +487,27 @@ export function apply(ctx, config = {}) {
   // Remote models come only from runtime discovery. There is no config fallback:
   // naming a model in config is the Run 23 defect the policy now owns.
   let remoteModels = []
+  // Run 25 T3 (DEC-25-10): a role model is a bare id; turn it into a real route
+  // against evidence the host already keeps. The engine catalogue means a local
+  // route; a discovered remote model carries its provider; the policy main model
+  // is the last remote match. Anything else is unavailable (null), never a guess.
+  const resolveRoleModel = (modelId) => {
+    if (typeof modelId !== "string" || modelId.length === 0) return null
+    if (Array.isArray(settingsCatalogue) && settingsCatalogue.includes(modelId)) {
+      return { target: "local", provider: localSelectionProvider, model: modelId }
+    }
+    const remote = Array.isArray(remoteModels)
+      ? remoteModels.find((entry) => entry !== null && typeof entry === "object" && entry.model === modelId)
+      : undefined
+    if (remote !== undefined && typeof remote.provider === "string" && remote.provider.length > 0) {
+      return { target: "remote", provider: remote.provider, model: modelId }
+    }
+    const main = runtime.get().mainModel
+    if (main !== null && typeof main === "object" && main.model === modelId && typeof main.provider === "string") {
+      return { target: "remote", provider: main.provider, model: modelId }
+    }
+    return null
+  }
   // Every known local provider: the routed local provider, the profile's local
   // providers, and the built-in local set (omlx/mtplx/mtplx-inkling/lamq). A
   // provider in this set is never a remote model source.
@@ -873,18 +906,6 @@ export function apply(ctx, config = {}) {
         return
       }
       const result = settingsHandlers.put(body, req.headers?.["if-match"])
-      if (result.status === 200) {
-        try {
-          fs.mkdirSync(dataDir, { recursive: true })
-          // Only the persisted fragments: windowTokens and catalogue are
-          // host-derived and must never be replayed from disk.
-          const persisted = { context: result.payload.context, roles: result.payload.roles, rev: result.payload.rev }
-          fs.writeFileSync(settingsPagesFile, JSON.stringify(persisted, null, 2))
-        } catch (error) {
-          // A failed write must not turn a saved document into a 500; the
-          // in-memory document is still authoritative for this process.
-        }
-      }
       respondJson(res, result.status, result.payload)
     }
     const settingsPagesRoute = { kind: "exact", path: "/api/router/settings/pages", handler: settingsPagesHandler }

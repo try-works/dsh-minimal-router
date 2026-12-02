@@ -32,6 +32,10 @@ export const createSettingsHandlers = (store) => ({
     }
     const result = store.write({ context: body.context, roles: body.roles }, expectedRev)
     if (result.ok === true) return { status: 200, payload: result.settings }
+    if (result.storage === true) {
+      // Run 25 T5: a failed persist is a server-side failure, never a Saved 200.
+      return { status: 500, payload: { ok: false, error: { field: "storage", message: result.message } } }
+    }
     if (result.conflict === true) {
       return {
         status: 409,

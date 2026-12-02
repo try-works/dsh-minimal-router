@@ -336,6 +336,9 @@ export const createSettingsStore = (initial, options = {}) => {
   // from the host on every read/write so a refreshed snapshot or engine catalog
   // is picked up without a restart.
   let state = { context: initial.context, roles: initial.roles, rev: initial.rev }
+  // Run 25 T5: a write is committed only after the injected persist succeeded,
+  // so a disk failure can never answer "Saved" (the handler used to swallow it).
+  const persist = typeof options.persist === "function" ? options.persist : null
   const windowTokens = () => resolveWindowTokens(options.windowTokens)
   const catalogue = () => resolveCatalogue(options.catalogue)
   const document = () => ({
@@ -369,7 +372,23 @@ export const createSettingsStore = (initial, options = {}) => {
         return { ok: false, invalid: true, field: issue.field, message: issue.message }
       }
       if (same(next.context, state.context) && same(next.roles, state.roles)) return { ok: true, settings: document() }
-      state = { context: next.context, roles: next.roles, rev: state.rev + 1 }
+      const committed = { context: next.context, roles: next.roles, rev: state.rev + 1 }
+      if (persist !== null) {
+        try {
+          persist(committed)
+        } catch (error) {
+          // A failed write is a field the page can mark and a dirty document it
+          // can retry: the in-memory rev must not advance past what is on disk.
+          return {
+            ok: false,
+            invalid: true,
+            storage: true,
+            field: "storage",
+            message: "settings could not be written: " + (error instanceof Error ? error.message : String(error))
+          }
+        }
+      }
+      state = committed
       return { ok: true, settings: document() }
     }
   }

@@ -88,7 +88,9 @@ const makeApp = (options = {}) => {
     now: options.now ?? fixedNow,
     newId: options.newId ?? (() => "row-" + ++rowSequence),
     logger: { warn: (message) => warnings.push(message) },
-    isRouted: options.isRouted ?? (() => true)
+    isRouted: options.isRouted ?? (() => true),
+    ...options.readRoles === undefined ? {} : { readRoles: options.readRoles },
+    ...options.resolveRoleModel === undefined ? {} : { resolveRoleModel: options.resolveRoleModel }
   })
   const prime = options.prime === undefined ? options.snapshot ?? snapshot : options.prime
   if (prime !== null) app.primeTelemetry(prime)
@@ -615,4 +617,188 @@ test("telemetry cache: snapshots expire after the age bound", () => {
   assert.equal(cache.peek(), snapshot)
   current = 101
   assert.equal(cache.peek(), null)
+})
+// Run 25 profile-write plan, T1/T2: the role is derived from the session header
+// and the floors are read live from the settings store, at every decision site.
+
+const roleChain = (overrides = {}) => ({
+  l1: { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 35 },
+  l2: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 45 },
+  l3: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 40 },
+  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: false, floorTps: 30, parent: "l1" },
+  ...overrides
+})
+
+const atDepth = (depth, sessionId) =>
+  makeAgent(
+    { provider: "deepseek-official", model: "deepseek-v4-pro" },
+    { sessionId, header: { origin: "subagent", delegationDepth: depth } }
+  )
+
+const roleApp = (options = {}) =>
+  makeApp({
+    snapshot: remoteSnapshot,
+    readRoles: () => roleChain(),
+    ...options
+  })
+
+test("role application: a depth-1 child decides on L2, a depth-2 child on L3, depth 0 on L1", async () => {
+  // observedTps 40: below the L2 floor 45 (remote), at the L3 floor 40 (local).
+  const slow = { ...snapshot, observedTps: 40 }
+  for (const [depth, role, floorTps, decision] of [
+    [1, "l2", 45, "remote"],
+    [2, "l3", 40, "local"]
+  ]) {
+    const child = atDepth(depth, "child-" + role)
+    const { app, runtime } = roleApp({ snapshot: slow, resolveAgent: () => child.agent })
+    app.handleStatus({ agent: child.agent, status: "running" })
+    app.handleTurnStart(...turnStart(1, "child-" + role))
+    await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
+    const row = runtime.list().rows[0]
+    assert.equal(row.role, role, "depth " + depth + " decides as " + role)
+    assert.equal(row.floorTps, floorTps)
+    assert.equal(row.decision, decision)
+  }
+
+  const main = makeAgent({ provider: "deepseek-official", model: "deepseek-v4-pro" }, { sessionId: "main-role", header: {} })
+  const { app, runtime } = roleApp({ snapshot: slow, resolveAgent: () => main.agent })
+  app.handleStatus({ agent: main.agent, status: "running" })
+  app.handleTurnStart(...turnStart(1, "main-role"))
+  await app.handlePreStep(preStepPayload(main.agent, 1, 1), nextEnter)
+  const row = runtime.list().rows[0]
+  assert.equal(row.role, "l1")
+  assert.equal(row.floorTps, 35, "depth 0 uses the L1 floor")
+})
+
+test("role application: a missing or disabled role keeps the global floor", async () => {
+  const child = atDepth(1, "child-no-chain")
+  const { app, runtime } = makeApp({ snapshot: { ...snapshot, observedTps: 40 }, resolveAgent: () => child.agent })
+  app.handleStatus({ agent: child.agent, status: "running" })
+  app.handleTurnStart(...turnStart(1, "child-no-chain"))
+  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
+  const row = runtime.list().rows[0]
+  assert.equal(row.role, "l2", "the role is still reported")
+  assert.equal(row.floorTps, 50, "no roles chain keeps the global floor")
+})
+
+test("role application: the roles document is read live, so a later turn uses the new floor", async () => {
+  let chain = roleChain()
+  const child = atDepth(1, "child-live")
+  const { app, runtime } = roleApp({
+    snapshot: { ...snapshot, observedTps: 46 },
+    resolveAgent: () => child.agent,
+    readRoles: () => chain
+  })
+  app.handleStatus({ agent: child.agent, status: "running" })
+  app.handleTurnStart(...turnStart(1, "child-live"))
+  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
+  const first = runtime.list().rows[0]
+  assert.equal(first.floorTps, 45)
+  assert.equal(first.decision, "local")
+
+  // The user edits the Roles page between turns: L2 floor 49 now beats 46 tps.
+  chain = roleChain({ l2: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 49 } })
+  app.handleStatus({ agent: child.agent, status: "running" })
+  app.handleTurnStart({ id: "child-live" }, { type: "turn/start", data: { turn: 2 } })
+  await app.handlePreStep(preStepPayload(child.agent, 2, 1), nextEnter)
+
+  const rows = runtime.list().rows
+  const second = rows.find((row) => row.turn === 2)
+  assert.ok(second, "a second turn row was written")
+  assert.equal(second.floorTps, 49, "the second turn reads the edited roles document")
+  assert.equal(second.decision, "remote")
+})
+// Run 25 profile-write plan, T3 (DEC-25-10): the Roles page's model and ordered
+// fallbacks take effect for child agents through the router's own route
+// application. Depth 0 keeps the policy mainModel path untouched.
+
+const roleRoutes = {
+  "flash-next": { target: "local", provider: "omlx", model: "flash-next" },
+  "deepseek-flash": { target: "remote", provider: "deepseek-official", model: "deepseek-flash" }
+}
+
+const roleResolver = (seen = []) => (modelId) => {
+  seen.push(modelId)
+  return roleRoutes[modelId] ?? null
+}
+
+test("role model: a depth-1 child selects roles.l2.model", async () => {
+  const child = atDepth(1, "child-model")
+  const { app, runtime } = makeApp({
+    snapshot,
+    readRoles: () => roleChain({ l2: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 45 } }),
+    resolveRoleModel: roleResolver(),
+    resolveAgent: () => child.agent
+  })
+  app.handleStatus({ agent: child.agent, status: "running" })
+  app.handleTurnStart(...turnStart(1, "child-model"))
+  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
+
+  assert.deepEqual(child.calls, [{ provider: "omlx", model: "flash-next" }], "selects the role model")
+  const row = runtime.list().rows[0]
+  assert.equal(row.role, "l2")
+  assert.equal(row.model, "flash-next")
+  assert.equal(row.selectedModel, "flash-next")
+})
+
+test("role model: a disabled L2 uses the global main model and the ledger records why", async () => {
+  const child = atDepth(1, "child-off")
+  const { app, runtime } = makeApp({
+    snapshot: remoteSnapshot,
+    readRoles: () => roleChain({ l2: { model: "flash-next", fallbacks: [], enabled: false, floorTps: 45 } }),
+    resolveRoleModel: roleResolver(),
+    resolveAgent: () => child.agent
+  })
+  app.handleStatus({ agent: child.agent, status: "running" })
+  app.handleTurnStart(...turnStart(1, "child-off"))
+  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
+
+  assert.deepEqual(child.calls, [{ provider: "deepseek-official", model: "deepseek-flash" }], "uses the global main model")
+  const row = runtime.list().rows[0]
+  assert.equal(row.role, "l2")
+  assert.equal(row.model, "deepseek-flash")
+  assert.match(row.roleReason, /roles\.l2 is off/)
+})
+
+test("role model: fallbacks are tried in order when the primary is unavailable", async () => {
+  const child = atDepth(1, "child-fallback")
+  const seen = []
+  const { app, runtime } = makeApp({
+    snapshot,
+    readRoles: () =>
+      roleChain({ l2: { model: "ghost-primary", fallbacks: ["ghost-two", "flash-next"], enabled: true, floorTps: 45 } }),
+    resolveRoleModel: roleResolver(seen),
+    resolveAgent: () => child.agent
+  })
+  app.handleStatus({ agent: child.agent, status: "running" })
+  app.handleTurnStart(...turnStart(1, "child-fallback"))
+  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
+
+  assert.deepEqual(seen, ["ghost-primary", "ghost-two", "flash-next"], "the chain is tried in order")
+  assert.deepEqual(child.calls, [{ provider: "omlx", model: "flash-next" }])
+  const row = runtime.list().rows[0]
+  assert.equal(row.model, "flash-next")
+  assert.match(row.roleReason, /roles\.l2 primary unavailable; using fallback flash-next/)
+})
+
+test("role model: depth 0 keeps the policy mainModel path untouched", async () => {
+  const main = makeAgent(
+    { provider: "deepseek-official", model: "deepseek-v4-pro" },
+    { sessionId: "main-model", header: {} }
+  )
+  const { app, runtime } = makeApp({
+    snapshot: remoteSnapshot,
+    readRoles: () => roleChain({ l1: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 35 } }),
+    resolveRoleModel: roleResolver(),
+    resolveAgent: () => main.agent
+  })
+  app.handleStatus({ agent: main.agent, status: "running" })
+  app.handleTurnStart(...turnStart(1, "main-model"))
+  await app.handlePreStep(preStepPayload(main.agent, 1, 1), nextEnter)
+
+  assert.deepEqual(main.calls, [{ provider: "deepseek-official", model: "deepseek-flash" }], "the policy main model wins")
+  const row = runtime.list().rows[0]
+  assert.equal(row.role, "l1")
+  assert.equal(row.model, "deepseek-flash")
+  assert.equal(row.roleReason, undefined)
 })

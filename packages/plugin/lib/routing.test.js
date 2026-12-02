@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createRouterRuntime, initialPolicy } from "./host.js"
-import { createRoutingController, decide, MIN_HEADROOM_RATIO } from "./routing.js"
+import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
+import { buildDecisionRow, createRoutingController, decide, isPolicy, MIN_HEADROOM_RATIO, policyForRole, policyForScope, roleOf } from "./routing.js"
 
 const mainModel = { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }
 const policy = (overrides = {}) => ({ ...initialPolicy(), mainModel, ...overrides })
@@ -268,4 +268,85 @@ test("routing host: every decision writes exactly one row", async () => {
   await controller.route({ requestId: "two" })
   const rows = runtime.list().rows
   assert.deepEqual(rows.map((row) => row.requestId), ["two", "one"])
+})
+// Run 25 profile-write plan, T1/T2: per-role floors as a derived policy view.
+// Roles never enter the policy object, so isPolicy's fall-back-everything trap
+// stays closed and decide()'s floor gate is untouched.
+
+const rolesChain = (overrides = {}) => ({
+  l1: { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 35 },
+  l2: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 45 },
+  l3: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 40 },
+  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: false, floorTps: 30, parent: "l1" },
+  ...overrides
+})
+
+const agentAt = (depth) => ({ session: { header: depth === undefined ? {} : { delegationDepth: depth } } })
+
+test("role floors: the role comes from delegationDepth and the advisor is not a depth", () => {
+  assert.equal(roleOf(agentAt(0)), "l1")
+  assert.equal(roleOf(agentAt(1)), "l2")
+  assert.equal(roleOf(agentAt(2)), "l3")
+  assert.equal(roleOf(agentAt(undefined)), "l1")
+  // The advisor is a spawn role, not a depth: a depth-1 agent stays L2.
+  assert.equal(roleOf({ session: { header: { delegationDepth: 1, agentPreset: "advisor" } } }), "l2")
+})
+
+test("role floors: a role floor replaces the global floor at the floor gate", () => {
+  const base = policy({ floorTps: 50 })
+  const view = policyForRole(base, rolesChain(), "l2")
+  assert.equal(view.floorTps, 45)
+  assert.equal(view.role, "l2")
+  const local = decide(view, telemetry({ observedTps: 46 }))
+  assert.deepEqual([local.target, local.gate, local.floorTps, local.role], ["local", "floor", 45, "l2"])
+  assert.match(local.reason, /45\.0 tps/)
+  const below = decide(view, telemetry({ observedTps: 40 }))
+  assert.deepEqual([below.target, below.gate, below.floorTps], ["remote", "floor", 45])
+})
+
+test("role floors: no role chain keeps the single global floor verbatim", () => {
+  const base = policy({ floorTps: 50 })
+  assert.equal(policyForRole(base, undefined, "l1"), base)
+  assert.equal(policyForRole(base, null, "l2"), base)
+  assert.equal(policyForRole(base, {}, "l3"), base)
+  assert.equal(policyForRole(base, rolesChain(), "l1").floorTps, 35)
+  assert.equal(isPolicy(policyForRole(base, undefined, "l1")), true)
+})
+
+test("role floors: a missing, disabled or out-of-range role keeps the global floor", () => {
+  const base = policy({ floorTps: 50 })
+  assert.equal(policyForRole(base, rolesChain(), "advisor"), base, "the advisor is disabled by default")
+  assert.equal(policyForRole(base, rolesChain(), "nope"), base)
+  assert.equal(policyForRole(base, { l3: { enabled: true, floorTps: 200 } }, "l3"), base)
+  assert.equal(policyForRole(base, { l3: { enabled: true, floorTps: -1 } }, "l3"), base)
+})
+
+test("role floors: isPolicy accepts a role-scoped view, so no decision falls back to everything", () => {
+  const view = policyForRole(policy({ floorTps: 50 }), rolesChain(), "l3")
+  assert.equal(isPolicy(view), true)
+  assert.equal(isPolicy(policyForScope(view, "main")), true)
+  assert.equal(view.floorTps, 40)
+})
+
+test("role floors: the decision and the ledger row carry the role", () => {
+  const view = policyForRole(policy({ floorTps: 50 }), rolesChain(), "l2")
+  const decision = decide(view, telemetry({ observedTps: 46 }))
+  const row = buildDecisionRow({
+    id: "row-role",
+    requestId: "req-role",
+    decision,
+    contextTokens: 0,
+    latencyMs: 1,
+    at: "2026-11-27T09:00:00.000Z",
+    surface: "router_route",
+    applied: false
+  })
+  assert.equal(row.role, "l2")
+  assert.equal(row.floorTps, 45)
+  const runtime = createRouterRuntime(initialPolicy())
+  assert.equal(runtime.record(row).row.role, "l2")
+  const invalid = runtime.record({ ...row, role: 7 })
+  assert.deepEqual([invalid.invalid, invalid.field], [true, "role"])
+  const definitions = createToolDefinitions(runtime)
+  assert.deepEqual(definitions.router_ledger.parameters.properties.row.properties.role.enum, ["l1", "l2", "l3"])
 })

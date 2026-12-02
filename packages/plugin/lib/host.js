@@ -154,9 +154,11 @@ export function createRouterRuntime(initial = initialPolicy()) {
     for (const key of ["contextTokens", "floorTps", "latencyMs"]) {
       if (typeof row[key] !== "number" || !Number.isFinite(row[key])) return { field: key, value: row[key] }
     }
-    for (const key of ["gate", "scope", "surface", "limitation", "deferredTo", "appliedBy", "provider", "selectedModel"]) {
+    for (const key of ["gate", "scope", "surface", "limitation", "deferredTo", "appliedBy", "provider", "selectedModel", "role", "roleReason"]) {
       if (row[key] !== undefined && typeof row[key] !== "string") return { field: key, value: row[key] }
     }
+    // Run 25 T2: the role that governed the floor/model, when the router reports one.
+    if (row.role !== undefined && !["l1", "l2", "l3"].includes(row.role)) return { field: "role", value: row.role }
     for (const key of ["turn", "step", "policyRev"]) {
       if (row[key] !== undefined && (!Number.isInteger(row[key]) || row[key] < 0)) {
         return { field: key, value: row[key] }
@@ -295,7 +297,7 @@ export function createToolDefinitions(runtime, options = {}) {
       "A row requires id, requestId, omlxRequestId (string|null), agentId (string|null), " +
       "decision (local|remote), model, reason, contextTokens, floorTps, latencyMs (numbers) and " +
       "at (ISO timestamp string). Decision rows also carry gate (scope|residency|headroom|floor|fallback), " +
-      "scope, policyRev, turn, step, applied, surface, and optional deferredTo/appliedBy/provider/selectedModel/limitation strings.",
+      "scope, policyRev, turn, step, applied, surface, role (l1|l2|l3) and optional deferredTo/appliedBy/provider/selectedModel/limitation/roleReason strings.",
     parameters: {
       type: "object",
       properties: {
@@ -330,7 +332,9 @@ export function createToolDefinitions(runtime, options = {}) {
             deferredTo: { type: "string" },
             appliedBy: { type: "string" },
             provider: { type: "string" },
-            selectedModel: { type: "string" }
+            selectedModel: { type: "string" },
+            role: { type: "string", enum: ["l1", "l2", "l3"] },
+            roleReason: { type: "string" }
           },
           required: ["id", "requestId", "omlxRequestId", "agentId", "decision", "model", "reason", "contextTokens", "floorTps", "latencyMs", "at"]
         }

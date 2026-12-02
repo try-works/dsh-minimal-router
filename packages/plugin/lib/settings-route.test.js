@@ -123,3 +123,22 @@ test("route: catalogue is read-only, so a PUT naming it is refused", () => {
   assert.deepEqual(result.payload, { ok: false, error: { field: "catalogue", message: "unknown field" } })
   assert.equal(h.get().payload.catalogue, null)
 })
+test("route: a failed persist is a 500 naming storage, not a 200 Saved", () => {
+  const store = createSettingsStore(defaultSettings(), {
+    persist: () => {
+      throw new Error("ENOSPC: no space left on device")
+    }
+  })
+  const h = createSettingsHandlers(store)
+  const doc = defaultSettings()
+  doc.context.prune.keepTail = 2000
+  const result = h.put({ context: doc.context, roles: doc.roles }, "1")
+  assert.equal(result.status, 500)
+  assert.deepEqual(result.payload, {
+    ok: false,
+    error: { field: "storage", message: "settings could not be written: ENOSPC: no space left on device" }
+  })
+  const after = h.get()
+  assert.equal(after.payload.rev, 1)
+  assert.equal(after.payload.context.prune.keepTail, 4000)
+})

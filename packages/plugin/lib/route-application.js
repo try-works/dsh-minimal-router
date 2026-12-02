@@ -31,7 +31,10 @@ import {
   isPolicy,
   isTelemetry,
   mainModelLabel,
-  recordDecision
+  policyForRole,
+  policyForScope,
+  recordDecision,
+  roleOf
 } from "./routing.js"
 
 export const TURN_START_LIMITATION =
@@ -200,6 +203,11 @@ export const createRouteApplication = (options = {}) => {
   // Per-session opt-in: routing only applies to sessions the user explicitly
   // enabled. The host passes isRouted(sessionId) in; it defaults to false.
   const isRouted = options.isRouted ?? (() => false)
+  // Run 25 (DEC-25-10): the Roles document is read live, never snapshotted at
+  // boot; resolveRoleModel maps a bare role model id to a real route (null when
+  // the model is unavailable).
+  const readRoles = typeof options.readRoles === "function" ? options.readRoles : () => undefined
+  const resolveRoleModel = typeof options.resolveRoleModel === "function" ? options.resolveRoleModel : () => null
   const cache =
     options.cache ??
     createTelemetryCache({
@@ -222,8 +230,74 @@ export const createRouteApplication = (options = {}) => {
 
   // Main agents are governed by mainScope; subagents by subagentScope. The
   // pure decide() signature takes one scope, so narrow the policy view first.
-  const policyForAgent = (policy, agent) =>
-    isSubagent(agent) ? policy : { ...policy, subagentScope: policy.mainScope }
+  // Run 25 T1: the role view applies the per-role floor on top, never into the
+  // policy object.
+  const policyForAgent = (policy, agent) => {
+    const scoped = policyForScope(policy, isSubagent(agent) ? "subagent" : "main")
+    let chain
+    try {
+      chain = readRoles()
+    } catch {
+      chain = undefined
+    }
+    return policyForRole(scoped, chain, roleOf(agent))
+  }
+
+  /**
+   * Run 25 T3 (DEC-25-10): the role's model chain replaces the policy model for
+   * CHILD agents only (depth 0 keeps the mainModel/advisoryModel path). The gates
+   * have already decided local versus remote, so the chain only supplies a model
+   * of the same target; a role that is off falls back to the global path and
+   * records why. The policy object is never mutated.
+   */
+  const rolePlanFor = (agent) => {
+    const role = roleOf(agent)
+    if (role === "l1") return null
+    let chain
+    try {
+      chain = readRoles()
+    } catch {
+      chain = undefined
+    }
+    const entry = chain !== null && typeof chain === "object" && !Array.isArray(chain) ? chain[role] : undefined
+    if (entry === null || typeof entry !== "object") {
+      return { role, candidates: [], reason: "roles." + role + " is not configured; using the global model" }
+    }
+    if (entry.enabled !== true) {
+      return { role, candidates: [], reason: "roles." + role + " is off; using the global main model" }
+    }
+    const candidates = [entry.model, ...(Array.isArray(entry.fallbacks) ? entry.fallbacks : [])]
+      .filter((id) => typeof id === "string" && id.length > 0)
+    return { role, candidates, reason: null }
+  }
+
+  const withRoleModel = (decision, agent) => {
+    const plan = rolePlanFor(agent)
+    if (plan === null) return decision
+    const roleDecision = { ...decision, role: plan.role }
+    if (plan.reason !== null) return { ...roleDecision, roleReason: plan.reason }
+    for (let index = 0; index < plan.candidates.length; index += 1) {
+      const id = plan.candidates[index]
+      const route = resolveRoleModel(id)
+      if (route === null || typeof route !== "object") continue
+      // A role model never overrides the local/remote decision the gates made.
+      if (route.target !== decision.target) continue
+      const roleReason =
+        index === 0
+          ? undefined
+          : "roles." + plan.role + " primary unavailable; using fallback " + id
+      return {
+        ...roleDecision,
+        model: route.model,
+        provider: decision.target === "local" ? null : route.provider,
+        ...roleReason === undefined ? {} : { roleReason }
+      }
+    }
+    return {
+      ...roleDecision,
+      roleReason: "no roles." + plan.role + " model is available for a " + decision.target + " route; using the global model"
+    }
+  }
 
   const policyInput = () => {
     try {
@@ -259,9 +333,9 @@ export const createRouteApplication = (options = {}) => {
       return { decision: policyFailureDecision(scoped, error), policy, policyError: error, telemetry: null, telemetryError: null }
     }
     if (scoped.subagentScope === "remoteOnly") {
-      return { decision: decide(scoped, null), policy, policyError: null, telemetry: null, telemetryError: null }
+      return { decision: withRoleModel(decide(scoped, null), agent), policy, policyError: null, telemetry: null, telemetryError: null }
     }
-    return { decision: decide(scoped, telemetry), policy, policyError: null, telemetry, telemetryError: null }
+    return { decision: withRoleModel(decide(scoped, telemetry), agent), policy, policyError: null, telemetry, telemetryError: null }
   }
 
   const decisionFresh = async (signal, agent) => {
@@ -271,20 +345,20 @@ export const createRouteApplication = (options = {}) => {
       return { decision: policyFailureDecision(scoped, error), policy, policyError: error, telemetry: null, telemetryError: null }
     }
     if (scoped.subagentScope === "remoteOnly") {
-      return { decision: decide(scoped, null), policy, policyError: null, telemetry: null, telemetryError: null }
+      return { decision: withRoleModel(decide(scoped, null), agent), policy, policyError: null, telemetry: null, telemetryError: null }
     }
     if (readTelemetry === undefined) {
-      return { decision: decide(scoped, null), policy, policyError: null, telemetry: null, telemetryError: null }
+      return { decision: withRoleModel(decide(scoped, null), agent), policy, policyError: null, telemetry: null, telemetryError: null }
     }
     try {
       const snapshot = await readTelemetry({ signal })
       if (snapshot === null || snapshot === undefined) {
-        return { decision: decide(scoped, null), policy, policyError: null, telemetry: null, telemetryError: null }
+        return { decision: withRoleModel(decide(scoped, null), agent), policy, policyError: null, telemetry: null, telemetryError: null }
       }
       if (!isTelemetry(snapshot)) {
         throw new Error("invalid telemetry snapshot")
       }
-      return { decision: decide(scoped, snapshot), policy, policyError: null, telemetry: snapshot, telemetryError: null }
+      return { decision: withRoleModel(decide(scoped, snapshot), agent), policy, policyError: null, telemetry: snapshot, telemetryError: null }
     } catch (telemetryError) {
       return {
         decision: telemetryFailureDecision(scoped, telemetryError),
@@ -305,7 +379,7 @@ export const createRouteApplication = (options = {}) => {
     // Scope is the first gate, even when telemetry failed. Otherwise a
     // remoteOnly main agent records a telemetry reason and a scope gate.
     if (scoped.subagentScope === "remoteOnly") {
-      return { decision: decide(scoped, null), policy, policyError: null, telemetry: null, telemetryError: null }
+      return { decision: withRoleModel(decide(scoped, null), agent), policy, policyError: null, telemetry: null, telemetryError: null }
     }
     const telemetry = cache.peek()
     if (telemetry === null && cache.error() !== null) {
