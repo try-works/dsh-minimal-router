@@ -7,11 +7,12 @@ import { fileURLToPath } from "node:url"
 /**
  * Run 28 (T-033) design-token guards. These read the router sources as text
  * (like scripts/bundle-literal.test.mjs) so a raw hairline hex or raw radius
- * literal is a test failure, not a computed-style surprise. The five sources are
+ * literal is a test failure, not a computed-style surprise. The six sources are
  * the strings emitted verbatim into <style> by the shell and pages: PageFrameCss
  * (PageFrame.ts), EvidenceContentCss (EvidencePages.ts), ScopeStyle + inline
- * chips/editor (Overview.ts), ShellCss (RouterPage.ts) and the DSH Settings
- * section (index.ts). tokens.ts is the single definition site, read separately.
+ * chips/editor (Overview.ts), the settings-row styles (SettingsPages.ts), ShellCss
+ * (RouterPage.ts) and the DSH Settings section (index.ts). tokens.ts is the
+ * single definition site, read separately.
  */
 const srcDir = dirname(fileURLToPath(import.meta.url))
 const read = (rel: string): string => readFileSync(join(srcDir, rel), "utf8")
@@ -21,6 +22,7 @@ const SOURCES: Readonly<Record<string, string>> = {
   "PageFrame.ts": read("PageFrame.ts"),
   "EvidencePages.ts": read("EvidencePages.ts"),
   "Overview.ts": read("Overview.ts"),
+  "SettingsPages.ts": read("SettingsPages.ts"),
   "RouterPage.ts": read("../../plugin/client/RouterPage.ts"),
   "index.ts": read("../../plugin/client/index.ts")
 }
@@ -38,6 +40,26 @@ test("one hairline value per role; no near-duplicate grey", () => {
     assert.ok(!text.includes("#E3E3E1"), `${name} must not carry #E3E3E1`)
     assert.ok(!text.includes("#F0F0EE"), `${name} must not carry #F0F0EE`)
   }
+})
+
+// R-25-06 (P1): tokens only, no literal colour. SettingsPages.ts is the first
+// page shipped under this rule (spec boards 13/14); the five earlier sources are
+// already token-clean, so one rule covers all six.
+const RAW_HEX = /#[0-9A-Fa-f]{3,8}\b/g
+
+test("no router source carries a raw hex colour", () => {
+  for (const [name, text] of Object.entries(SOURCES)) {
+    const hits = Array.from(text.matchAll(RAW_HEX), (m) => m[0])
+    assert.deepEqual(hits, [], `${name} carries raw colour ${hits.join(", ")} — use a var(--token) from tokens.ts`)
+  }
+})
+
+// Run 25: the two spec boards (12L3-0 / 12L4-0) name the row-error red #B4261A;
+// tokens.ts carried the canonical-D2 #B42318. The token moved to the spec so the
+// page and the contract cannot disagree. Pinned here so it cannot drift back.
+test("tokens.ts carries the Run 25 row-error red", () => {
+  assert.ok(tokensText.includes("--danger: #B4261A"), "tokens.ts must define --danger: #B4261A (spec boards 13/14)")
+  assert.ok(!tokensText.includes("#B42318"), "tokens.ts must not keep the old #B42318")
 })
 
 // R-28-03 (P1): the disabled dashed chip uses canonical #D6D6D3, not --stroke.

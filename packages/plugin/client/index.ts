@@ -531,7 +531,7 @@ export function apply(ctx: any) {
   tryInject("settings.section", () =>
     slots.register(
       { name: "settings.section", id: "router", order: 70, label: "Router" },
-      SettingsStub
+      SettingsSection
     )
   )
   tryInject("conversation.input.model.options", () =>

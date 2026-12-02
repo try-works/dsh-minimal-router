@@ -38,7 +38,7 @@ import {
 import { buildId as committedBuildId } from "./build-id.js"
 // Run 24 (DEC-24-07): bundled tool-result pruner (pure module, wired below).
 import { createToolResultPruner, resolveBudget } from "./tool-result-pruner.js"
-import { createSettingsStore, defaultSettings } from "./settings-store.js"
+import { budgetFromContext, createSettingsStore, loadSettingsOr } from "./settings-store.js"
 import { createSettingsHandlers } from "./settings-route.js"
 
 export { AUTH_HEADER, createEvidenceAdapter, createRouterRoutes, EVIDENCE_ROUTES, ROUTE_AUTH_LIMITATION } from "./evidence.js"
@@ -76,6 +76,12 @@ export function apply(ctx, config = {}) {
   try {
     fs.mkdirSync(dataDir, { recursive: true })
   } catch {}
+  // Run 25 repair (review B2): the Router Settings document is durable. Load it
+  // from dataDir/settings-pages.json at boot (defaults when absent, unreadable
+  // or invalid) and share one store between the settings route and the pruner
+  // budget below, so a saved document is consumed, not a dead end.
+  const settingsPagesFile = path.join(dataDir, "settings-pages.json")
+  const settingsStore = createSettingsStore(loadSettingsOr(settingsPagesFile))
   const connectionFile = path.join(dataDir, "connection.json")
   const readPersistedConnection = () => {
     try {
@@ -806,9 +812,14 @@ export function apply(ctx, config = {}) {
     }
 
     // Run 25: the Router Settings page fragments (context + roles), PUT with If-Match.
-    const settingsStore = createSettingsStore(defaultSettings())
     const settingsHandlers = createSettingsHandlers(settingsStore)
     const settingsPagesHandler = async (req, res) => {
+      const rejection = authorize(req)
+      if (rejection === 401 || rejection === 403) {
+        res.writeHead(rejection, { "content-type": "text/plain; charset=utf-8", [AUTH_HEADER]: authLabel() })
+        res.end(rejection === 401 ? "unauthorized" : "forbidden")
+        return
+      }
       if (req.method === "GET" || req.method === "HEAD") {
         const result = settingsHandlers.get()
         respondJson(res, result.status, result.payload)
@@ -827,6 +838,15 @@ export function apply(ctx, config = {}) {
         return
       }
       const result = settingsHandlers.put(body, req.headers?.["if-match"])
+      if (result.status === 200) {
+        try {
+          fs.mkdirSync(dataDir, { recursive: true })
+          fs.writeFileSync(settingsPagesFile, JSON.stringify(result.payload, null, 2))
+        } catch (error) {
+          // A failed write must not turn a saved document into a 500; the
+          // in-memory document is still authoritative for this process.
+        }
+      }
       respondJson(res, result.status, result.payload)
     }
     const settingsPagesRoute = { kind: "exact", path: "/api/router/settings/pages", handler: settingsPagesHandler }
@@ -970,13 +990,27 @@ export function apply(ctx, config = {}) {
   }
   // The trigger follows the model's window when the operator declares it: a fixed
   // 20,000-char trigger is most of an 8k-token window and never fires usefully.
-  const budget = resolveBudget({
-    contextWindow: pruneConfig.contextWindow,
-    maxChars: pruneConfig.maxChars,
-    headChars: pruneConfig.headChars,
-    tailChars: pruneConfig.tailChars,
-    charRatio: pruneConfig.charRatio
-  })
+  // Run 25 repair (review B2): the Context page's prune budget is the runtime
+  // budget. The saved document wins; config.prune stays the fallback when the
+  // store has no usable context fragment, so an install without the page is
+  // unchanged. The mode stays config-owned because the pruner is default OFF
+  // until Erik approves the cap (DEC-24-04).
+  const contextBudget = budgetFromContext(settingsStore.get().context)
+  const budget = resolveBudget(
+    contextBudget === null
+      ? {
+          contextWindow: pruneConfig.contextWindow,
+          maxChars: pruneConfig.maxChars,
+          headChars: pruneConfig.headChars,
+          tailChars: pruneConfig.tailChars,
+          charRatio: pruneConfig.charRatio
+        }
+      : {
+          maxChars: contextBudget.maxChars,
+          headChars: contextBudget.headChars,
+          tailChars: contextBudget.tailChars
+        }
+  )
   const pruner = createToolResultPruner({
     mode: pruneConfig.mode,
     maxChars: budget.maxChars,
@@ -984,7 +1018,9 @@ export function apply(ctx, config = {}) {
     tailChars: budget.tailChars,
     summarise: summariseForPruner,
     preserve: preserveForPruner,
-    spill: spillForPruner,
+    // context.prune.spill is the page's switch: off means reference mode can no
+    // longer claim the body was retained, so the host wires no spiller.
+    spill: contextBudget === null || contextBudget.spill === true ? spillForPruner : null,
     now: config.now
   })
   if (pruner.invalidMode === true && typeof ctx.logger?.warn === "function") {

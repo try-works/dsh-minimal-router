@@ -19,7 +19,7 @@ const INK = "var(--ink)"
 const MUTED = "var(--muted-label-2)"
 const FAINT = "var(--meta)"
 const HAIRLINE = "var(--line)"
-const FIELD = { height: "26px", border: "1px solid #EAEAEA", borderRadius: "var(--radius-input)", fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: INK, paddingInline: "8px" } as const
+const FIELD = { height: "26px", border: "1px solid " + HAIRLINE, borderRadius: "var(--radius-input)", fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: INK, paddingInline: "8px" } as const
 const LABEL = { fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK } as const
 const ROWBAR = { display: "flex", alignItems: "center", gap: "10px", borderTop: "1px solid " + HAIRLINE, paddingBlock: "8px" } as const
 
@@ -159,15 +159,15 @@ export const SaveSettings = Command.make(
         return SettingsMessage.SaveFailed({ status: 0, field: "network", message: "Could not reach the host", current: { context, roles, rev: expectedRev } })
       }
       const body = yield* Effect.tryPromise({ try: () => response.json(), catch: () => null }).pipe(Effect.orElseSucceed(() => null))
-      const parsed = body as { rev?: number; context?: ContextSettings; roles?: RoleChain; current?: SettingsDoc; field?: string; message?: string } | null
+      const parsed = body as { rev?: number; context?: ContextSettings; roles?: RoleChain; current?: SettingsDoc; error?: { field?: string; message?: string }; ok?: boolean } | null
       if (response.ok && parsed !== null && typeof parsed.rev === "number") {
         return SettingsMessage.SaveSucceeded({ doc: { context: parsed.context ?? context, roles: parsed.roles ?? roles, rev: parsed.rev } })
       }
       return SettingsMessage.SaveFailed({
         status: response.status,
-        field: String(parsed?.field ?? "rev"),
-        message: String(parsed?.message ?? "Save failed"),
-        current: parsed?.current ?? { context, roles, rev: expectedRev }
+        field: String(parsed?.error?.field ?? "rev"),
+        message: String(parsed?.error?.message ?? "Save failed"),
+        current: parsed?.current ?? (parsed !== null && typeof parsed === "object" && parsed.rev !== undefined ? (parsed as SettingsDoc) : { context, roles, rev: expectedRev })
       })
     })
 )
@@ -198,7 +198,21 @@ export const SettingsPage = Html.component({
   update: {
     OpenedPage: ($, { page }) => $.evolve({ page }),
     Toggled: ($, { path, value }) => applyEdit($, path, value),
-    PickedOption: ($, { path, value }) => applyEdit($, path, value === "none" ? undefined : value),
+    PickedOption: ($, { path, value }) => {
+      if (value === "none" && /fallbacks\.\d+$/.test(path)) {
+        const segments = path.split(".");
+        const index = Number(segments[segments.length - 1]);
+        const role = segments[1] as RoleId;
+        const chain = $.model.draft.roles as unknown as Record<string, { readonly fallbacks: readonly string[] }>;
+        const current = chain[role];
+        if (current === undefined) return $.model;
+        const fallbacks = current.fallbacks.filter((_, i) => i !== index);
+        const draft = setPath($.model.draft, "roles." + role + ".fallbacks", fallbacks);
+        const issue = draftErrors(draft)[0];
+        return $.evolve({ draft, dirty: isDirty($.model.doc, draft), field: issue?.field ?? null, message: issue?.message ?? null, status: issue === undefined ? "idle" : "blocked" });
+      }
+      return applyEdit($, path, value);
+    },
     ChangedNumber: ($, { path, value }) => applyEdit($, path, value),
     ResetDraft: ($) => $.evolve({ draft: $.model.doc, dirty: false, status: "idle", field: null, message: null }),
     RequestedSave: ($) => {
@@ -217,10 +231,10 @@ export const SettingsPage = Html.component({
     const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles)
     const nodes = rows.map((row) => {
       if (row.kind === "eyebrow") {
-        return h.div.style({ fontFamily: MONO, fontSize: "var(--type-mono-fine-size)", letterSpacing: "0.1em", color: "#B4B4B4", paddingTop: "12px" }).children(row.text)
+        return h.div.style({ fontFamily: MONO, fontSize: "var(--type-mono-fine-size)", letterSpacing: "0.1em", color: "var(--placeholder)", paddingTop: "12px" }).children(row.text)
       }
       if (row.kind === "note") {
-        return h.div.style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: "#A3A3A3", paddingBlock: "8px" }).children(row.text)
+        return h.div.style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: "var(--placeholder)", paddingBlock: "8px" }).children(row.text)
       }
       if (row.kind === "value") {
         return h.div.style(ROWBAR).children(
@@ -249,7 +263,7 @@ export const SettingsPage = Html.component({
         return h.div.style(ROWBAR).children(
           h.div.style(LABEL).children(row.label),
           h.input.attr("type", "number").attr("aria-label", row.label).value(String(row.value))
-            .style({ ...FIELD, marginLeft: "auto", width: "96px", background: "#FAFAFA", textAlign: "right" })
+            .style({ ...FIELD, marginLeft: "auto", width: "96px", background: "var(--surface)", textAlign: "right" })
             .on("input", ({ value }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value ?? 0) }))
         )
       }
@@ -283,15 +297,7 @@ export const SettingsPage = Html.component({
         .on("click", SettingsMessage.RequestedSave())
         .children(model.status === "saving" ? "Saving…" : "Save changes")
     )
-    return h.div.class("router-settings").style({ width: "620px", display: "flex", flexDirection: "column", fontFamily: SANS }).children(
-      h.div.style({ display: "flex", gap: "6px", paddingBottom: "12px" }).children(
-        ...(["context", "roles"] as const).map((page) =>
-          h.button.attr("type", "button").attr("aria-pressed", model.page === page ? "true" : "false")
-            .style({ height: "26px", paddingInline: "10px", borderRadius: "var(--radius-input)", border: "1px solid " + (model.page === page ? INK : HAIRLINE), background: model.page === page ? INK : "transparent", color: model.page === page ? "var(--bg)" : MUTED, fontFamily: SANS, fontSize: "var(--type-caption-size)", cursor: "pointer" })
-            .on("click", SettingsMessage.OpenedPage({ page }))
-            .children(page === "context" ? "Context" : "Roles")
-        )
-      ),
+    return h.div.class("router-settings").style({ width: "100%", maxWidth: "620px", boxSizing: "border-box", display: "flex", flexDirection: "column", fontFamily: SANS }).children(
       ...nodes,
       footer,
       model.message === null

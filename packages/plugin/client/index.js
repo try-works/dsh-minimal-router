@@ -21357,7 +21357,7 @@ var RouterTokensCss = `:root {
   --line: #EAEAEA;
   --ink: #111111;
   --muted: #777777;
-  --danger: #B42318;
+  --danger: #B4261A;
   --muted-label: #555555;
   --muted-label-2: #666666;
   --meta: #5F5F5F;
@@ -65965,7 +65965,7 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "6d072fc7c9c73cf0a9d9315a62f080e20597100212bf8fb5a6cbbfbe6da34970" : "";
+var clientBuildId = true ? "b4d3eacfaaac559ee09c8123e9971d773650f92a6f099de9397bb92c006a3864" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -68029,7 +68029,7 @@ var INK2 = "var(--ink)";
 var MUTED2 = "var(--muted-label-2)";
 var FAINT2 = "var(--meta)";
 var HAIRLINE2 = "var(--line)";
-var FIELD = { height: "26px", border: "1px solid #EAEAEA", borderRadius: "var(--radius-input)", fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: INK2, paddingInline: "8px" };
+var FIELD = { height: "26px", border: "1px solid " + HAIRLINE2, borderRadius: "var(--radius-input)", fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: INK2, paddingInline: "8px" };
 var LABEL = { fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK2 };
 var ROWBAR = { display: "flex", alignItems: "center", gap: "10px", borderTop: "1px solid " + HAIRLINE2, paddingBlock: "8px" };
 var SettingsPageSchema = Schema_exports.Literals(["context", "roles"]);
@@ -68139,9 +68139,9 @@ var SaveSettings = Command_exports.make(
     }
     return SettingsMessage.SaveFailed({
       status: response.status,
-      field: String(parsed2?.field ?? "rev"),
-      message: String(parsed2?.message ?? "Save failed"),
-      current: parsed2?.current ?? { context: context4, roles, rev: expectedRev }
+      field: String(parsed2?.error?.field ?? "rev"),
+      message: String(parsed2?.error?.message ?? "Save failed"),
+      current: parsed2?.current ?? (parsed2 !== null && typeof parsed2 === "object" && parsed2.rev !== void 0 ? parsed2 : { context: context4, roles, rev: expectedRev })
     });
   })
 );
@@ -68170,7 +68170,21 @@ var SettingsPage = Html_exports.component({
   update: {
     OpenedPage: ($, { page }) => $.evolve({ page }),
     Toggled: ($, { path, value: value3 }) => applyEdit($, path, value3),
-    PickedOption: ($, { path, value: value3 }) => applyEdit($, path, value3 === "none" ? void 0 : value3),
+    PickedOption: ($, { path, value: value3 }) => {
+      if (value3 === "none" && /fallbacks\.\d+$/.test(path)) {
+        const segments2 = path.split(".");
+        const index2 = Number(segments2[segments2.length - 1]);
+        const role = segments2[1];
+        const chain = $.model.draft.roles;
+        const current3 = chain[role];
+        if (current3 === void 0) return $.model;
+        const fallbacks = current3.fallbacks.filter((_, i) => i !== index2);
+        const draft = setPath($.model.draft, "roles." + role + ".fallbacks", fallbacks);
+        const issue2 = draftErrors(draft)[0];
+        return $.evolve({ draft, dirty: isDirty2($.model.doc, draft), field: issue2?.field ?? null, message: issue2?.message ?? null, status: issue2 === void 0 ? "idle" : "blocked" });
+      }
+      return applyEdit($, path, value3);
+    },
     ChangedNumber: ($, { path, value: value3 }) => applyEdit($, path, value3),
     ResetDraft: ($) => $.evolve({ draft: $.model.doc, dirty: false, status: "idle", field: null, message: null }),
     RequestedSave: ($) => {
@@ -68188,10 +68202,10 @@ var SettingsPage = Html_exports.component({
     const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles);
     const nodes = rows.map((row) => {
       if (row.kind === "eyebrow") {
-        return h3.div.style({ fontFamily: MONO2, fontSize: "var(--type-mono-fine-size)", letterSpacing: "0.1em", color: "#B4B4B4", paddingTop: "12px" }).children(row.text);
+        return h3.div.style({ fontFamily: MONO2, fontSize: "var(--type-mono-fine-size)", letterSpacing: "0.1em", color: "var(--placeholder)", paddingTop: "12px" }).children(row.text);
       }
       if (row.kind === "note") {
-        return h3.div.style({ fontFamily: SANS2, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: "#A3A3A3", paddingBlock: "8px" }).children(row.text);
+        return h3.div.style({ fontFamily: SANS2, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: "var(--placeholder)", paddingBlock: "8px" }).children(row.text);
       }
       if (row.kind === "value") {
         return h3.div.style(ROWBAR).children(
@@ -68214,7 +68228,7 @@ var SettingsPage = Html_exports.component({
       if (row.kind === "number") {
         return h3.div.style(ROWBAR).children(
           h3.div.style(LABEL).children(row.label),
-          h3.input.attr("type", "number").attr("aria-label", row.label).value(String(row.value)).style({ ...FIELD, marginLeft: "auto", width: "96px", background: "#FAFAFA", textAlign: "right" }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) }))
+          h3.input.attr("type", "number").attr("aria-label", row.label).value(String(row.value)).style({ ...FIELD, marginLeft: "auto", width: "96px", background: "var(--surface)", textAlign: "right" }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) }))
         );
       }
       if (row.kind === "slider") {
@@ -68232,12 +68246,7 @@ var SettingsPage = Html_exports.component({
       h3.button.attr("type", "button").style({ marginLeft: "auto", border: "none", background: "transparent", fontFamily: SANS2, fontSize: "var(--type-caption-size)", color: MUTED2, cursor: "pointer" }).on("click", SettingsMessage.ResetDraft()).children("Reset"),
       h3.button.attr("type", "button").attr("aria-disabled", model.dirty ? "false" : "true").style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: model.dirty ? INK2 : "var(--stroke)", color: model.dirty ? "var(--bg)" : MUTED2, fontFamily: SANS2, fontSize: "var(--type-caption-size)", cursor: model.dirty ? "pointer" : "default" }).on("click", SettingsMessage.RequestedSave()).children(model.status === "saving" ? "Saving\u2026" : "Save changes")
     );
-    return h3.div.class("router-settings").style({ width: "620px", display: "flex", flexDirection: "column", fontFamily: SANS2 }).children(
-      h3.div.style({ display: "flex", gap: "6px", paddingBottom: "12px" }).children(
-        ...["context", "roles"].map(
-          (page) => h3.button.attr("type", "button").attr("aria-pressed", model.page === page ? "true" : "false").style({ height: "26px", paddingInline: "10px", borderRadius: "var(--radius-input)", border: "1px solid " + (model.page === page ? INK2 : HAIRLINE2), background: model.page === page ? INK2 : "transparent", color: model.page === page ? "var(--bg)" : MUTED2, fontFamily: SANS2, fontSize: "var(--type-caption-size)", cursor: "pointer" }).on("click", SettingsMessage.OpenedPage({ page })).children(page === "context" ? "Context" : "Roles")
-        )
-      ),
+    return h3.div.class("router-settings").style({ width: "100%", maxWidth: "620px", boxSizing: "border-box", display: "flex", flexDirection: "column", fontFamily: SANS2 }).children(
       ...nodes,
       footer,
       model.message === null ? h3.span.children() : h3.div.attr("role", "alert").style({ fontFamily: SANS2, fontSize: "var(--type-caption-size)", color: "var(--danger)", paddingTop: "6px" }).children(model.field === null ? model.message : model.field + " \u2014 " + model.message)
@@ -68263,6 +68272,67 @@ try {
 } catch {
   PrimitiveSwitch = null;
 }
+var SettingsSection = () => {
+  const [tab, setTab] = (0, import_react3.useState)("context");
+  const [doc, setDoc] = (0, import_react3.useState)(null);
+  const [error, setError] = (0, import_react3.useState)(null);
+  const hostRef = (0, import_react3.useRef)(null);
+  (0, import_react3.useEffect)(() => {
+    if (tab === "connection") return;
+    let live2 = true;
+    setDoc(null);
+    setError(null);
+    fetch("/api/router/settings/pages", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } }).then((response) => response.ok ? response.json() : Promise.reject(new Error(String(response.status)))).then((data) => {
+      if (live2) setDoc(data);
+    }).catch(() => {
+      if (live2) setError("Could not load the settings document from the host");
+    });
+    return () => {
+      live2 = false;
+    };
+  }, [tab]);
+  (0, import_react3.useEffect)(() => {
+    if (tab === "connection" || doc === null) return void 0;
+    const container = hostRef.current;
+    if (container === null) return void 0;
+    const handle2 = mountEffectPage(SettingsPage, { doc, page: tab }, container);
+    return () => {
+      void handle2.dispose();
+    };
+  }, [tab, doc]);
+  const tabButton = (id2, label) => (0, import_react3.createElement)(
+    "button",
+    {
+      type: "button",
+      key: id2,
+      "aria-pressed": tab === id2 ? "true" : "false",
+      onClick: () => setTab(id2),
+      style: {
+        height: "26px",
+        padding: "0 10px",
+        borderRadius: "var(--radius-input)",
+        border: "1px solid " + (tab === id2 ? "var(--ink)" : "var(--line)"),
+        background: tab === id2 ? "var(--ink)" : "transparent",
+        color: tab === id2 ? "var(--bg)" : "var(--muted-label-2)",
+        font: "inherit",
+        cursor: "pointer"
+      }
+    },
+    label
+  );
+  return (0, import_react3.createElement)(
+    "div",
+    { "data-router-settings": tab, style: { display: "flex", flexDirection: "column", gap: "12px", padding: "18px 0" } },
+    (0, import_react3.createElement)(
+      "div",
+      { style: { display: "flex", gap: "6px" } },
+      tabButton("context", "Context"),
+      tabButton("roles", "Roles"),
+      tabButton("connection", "Connection")
+    ),
+    tab === "connection" ? (0, import_react3.createElement)(SettingsStub) : error !== null ? (0, import_react3.createElement)("div", { role: "alert", style: { color: "var(--danger)", fontSize: "var(--type-meta-size)" } }, error) : (0, import_react3.createElement)("div", { ref: hostRef, "data-router-settings-host": tab })
+  );
+};
 var SettingsStub = () => {
   const [draft, setDraft] = (0, import_react3.useState)(null);
   const [saved, setSaved] = (0, import_react3.useState)(null);
@@ -68629,7 +68699,7 @@ function apply3(ctx) {
     "settings.section",
     () => slots.register(
       { name: "settings.section", id: "router", order: 70, label: "Router" },
-      SettingsStub
+      SettingsSection
     )
   );
   tryInject(

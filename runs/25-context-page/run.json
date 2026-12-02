@@ -11,8 +11,9 @@
   "agentsReconciled": false,
   "closeout": null,
   "paperSync": {
-    "status": "pending",
-    "nodes": 0
+    "status": "matched",
+    "nodes": 43,
+    "checkedAt": "2026-12-02T00:13:47.006Z"
   },
   "reviewRegister": [],
   "stageAudits": [],
@@ -71,11 +72,12 @@
         "the note keeps the measured 6,814 -> 2,970 figures and states they are the 9-tool basis"
       ],
       "implementation": [
-        "packages/domain/src/context-settings.ts (domain shape + validation)",
-        "UI page pending — S3 cycle 3/4"
+        "packages/domain/src/context-settings.ts — ToolSubsetSchema + validateContext (11-tool default, at least one tool when on)",
+        "packages/ui/src/SettingsPages.ts — contextRows tool-subset block: restrict switch, 'Edit subset · 11 of 26' row, measured note; SettingsPage renders it"
       ],
       "tests": [
-        "packages/domain/src/context-settings.test.ts — 6 passing"
+        "packages/domain/src/context-settings.test.ts — 6 passing",
+        "packages/ui/src/SettingsPages.test.ts — 7 passing (row table asserts context.toolSubset.enabled and the section eyebrows)"
       ],
       "reviews": [
         "pending"
@@ -97,11 +99,12 @@
         "the note states the post-execute behaviour and -44% prompt / -40% uncached / peak -49% at n=3"
       ],
       "implementation": [
-        "packages/domain/src/context-settings.ts (domain shape + validation)",
-        "UI page pending — S3 cycle 3/4"
+        "packages/domain/src/context-settings.ts — PruneSchema + validateContext (head + tail may not exceed trim above; mode off forces trigger off)",
+        "packages/ui/src/SettingsPages.ts — contextRows prune block: enabled/spill switches, mode/trigger selects, trim/head/tail number fields, measured note"
       ],
       "tests": [
-        "packages/domain/src/context-settings.test.ts — 6 passing"
+        "packages/domain/src/context-settings.test.ts — 6 passing",
+        "packages/ui/src/SettingsPages.test.ts — 7 passing (row table asserts context.prune.enabled/spill and trimAbove/keepHead/keepTail)"
       ],
       "reviews": [
         "pending"
@@ -123,11 +126,12 @@
         "without a reported window the prune block disables itself and the note names the last sample"
       ],
       "implementation": [
-        "packages/domain/src/context-settings.ts (domain shape + validation)",
-        "UI page pending — S3 cycle 3/4"
+        "packages/domain/src/context-settings.ts — LazySummarySchema + validateContext (4,096 reserve, at most a quarter of the window when one is supplied)",
+        "packages/ui/src/SettingsPages.ts — contextRows lazy-summary block: enabled switch, model/identifiers selects, reserve/per-result fields (the no-telemetry state is still open — review S1)"
       ],
       "tests": [
-        "packages/domain/src/context-settings.test.ts — 6 passing"
+        "packages/domain/src/context-settings.test.ts — 6 passing",
+        "packages/ui/src/SettingsPages.test.ts — 7 passing (row table asserts context.lazySummary.enabled and reserve/perResult)"
       ],
       "reviews": [
         "pending"
@@ -149,11 +153,12 @@
         "the floor is a slider with its value shown; the firing rule is stated once, in the L1 note"
       ],
       "implementation": [
-        "packages/domain/src/roles.ts (domain shape + validation)",
-        "UI page pending — S3 cycle 3/4"
+        "packages/domain/src/roles.ts — RoleSettings/RoleChain schemas + validateRoles (ordered unique fallbacks, floor 0..100, L1/L2 always on)",
+        "packages/ui/src/SettingsPages.ts — rolesRows L1/L2/L3 blocks: model select, three fallback slots, '+ add fallback' row, floor slider"
       ],
       "tests": [
-        "packages/domain/src/roles.test.ts — 7 passing"
+        "packages/domain/src/roles.test.ts — 7 passing",
+        "packages/ui/src/SettingsPages.test.ts — 7 passing (roles row table asserts no switch on L1/L2 and all four floors are sliders)"
       ],
       "reviews": [
         "pending"
@@ -176,11 +181,12 @@
         "no depth component appears on the page"
       ],
       "implementation": [
-        "packages/domain/src/roles.ts (domain shape + validation)",
-        "UI page pending — S3 cycle 3/4"
+        "packages/domain/src/roles.ts — advisor entry: no level index, parent l1, off by default, own fallbacks and floor",
+        "packages/ui/src/SettingsPages.ts — rolesRows Advisor block: outside the levels, called-by Controller, own fallbacks and floor slider"
       ],
       "tests": [
-        "packages/domain/src/roles.test.ts — 7 passing"
+        "packages/domain/src/roles.test.ts — 7 passing",
+        "packages/ui/src/SettingsPages.test.ts — 7 passing (Advisor: switch on l3/advisor only, called-by row reads Controller, four floor sliders)"
       ],
       "reviews": [
         "pending"
@@ -194,7 +200,7 @@
     },
     {
       "id": "R-25-06",
-      "status": "uncovered",
+      "status": "partial",
       "text": "Both pages: 08-Settings tokens, one 620 px column, no header band",
       "acceptance": [
         "mono 9 eyebrow, #EAEAEA hairline rows, Geist 11/500 labels, mono 10.5 values, #A3A3A3 notes, h26 controls",
@@ -202,10 +208,11 @@
         "switches are row values with a label, never header controls"
       ],
       "implementation": [
-        "pending — S3"
+        "packages/ui/src/tokens.ts — one declaration per role: row hairlines, greys, radii and the six type steps consumed as var(--token)",
+        "packages/ui/src/SettingsPages.ts — one 620 px column, no header band, tokens only (no raw hex, radius or font-size; SettingsPages.ts is in the gate's SOURCES)"
       ],
       "tests": [
-        "pending — S2B"
+        "packages/ui/src/tokens.test.ts — 10 passing (raw hex, raw radius, raw font-size/line-height, canonical radius + type steps, --danger #B4261A)"
       ],
       "reviews": [
         "pending"
@@ -228,11 +235,18 @@
         "the saved state names the policy rev"
       ],
       "implementation": [
-        "packages/plugin/host/settings-api.ts — rev guard, If-Match, field-scoped rejects",
-        "UI session pending — S3 cycle 4"
+        "packages/plugin/host/settings-api.ts — typed document (context + roles) with rev guard, If-Match and field-scoped rejects",
+        "packages/plugin/lib/settings-store.js — runtime store (plain JS) with the same defaults and rules; a write bumps the rev, a stale rev is a conflict",
+        "packages/plugin/lib/settings-route.js — GET/PUT fragment route: If-Match required before any write, 409 carries the current document, 400 names the field",
+        "packages/plugin/lib/index.js — registers /api/router/settings/pages after the policy route",
+        "packages/ui/src/SettingsPages.ts — dirty/saving/saved/conflict/error model, SaveSettings command with If-Match, Reset",
+        "packages/plugin/client/index.ts — settings.section mount of the two pages (under repair for review B1)"
       ],
       "tests": [
-        "packages/plugin/host/settings-api.test.ts — 7 passing"
+        "packages/plugin/host/settings-api.test.ts — 7 passing",
+        "packages/plugin/lib/settings-store.test.js — 7 passing",
+        "packages/plugin/lib/settings-route.test.js — route contract tests (missing If-Match 400, 409 current document, 400 field); red against the owner's in-flight route repair",
+        "packages/ui/src/SettingsPages.test.ts — 7 passing (blocked Save, 409 keeps the draft dirty)"
       ],
       "reviews": [
         "pending"
@@ -312,12 +326,12 @@
         {
           "id": "S3-4",
           "text": "Cycle 4: SettingsRoles page, Advisor block, floor sliders",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S3-5",
           "text": "Cycle 5: Save/Reset session (dirty, saving, 409) with If-Match through the policy command",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S3-6",
@@ -327,7 +341,7 @@
         {
           "id": "S3-7",
           "text": "Cycle 5: mount the settings pages in the settings.section slot + the settings read/write route, then verify-ui",
-          "status": "pending"
+          "status": "done"
         },
         {
           "id": "S3-8",
@@ -341,13 +355,18 @@
       "todos": [
         {
           "id": "S4-1",
-          "text": "verify-ui on a fresh instance: build ids match, five tabs rendered, DevTools sessions recorded, layout green at 20 widths, 1440 + 390 captures",
+          "text": "verify-ui on a fresh instance: build ids match, five tabs rendered, DevTools sessions, layout green at 20 widths, 1440 + 390 captures",
           "status": "done"
         },
         {
           "id": "S4-2",
-          "text": "Settings pass: open the Router settings section, capture Context and Roles at 1440 and 390, dispatch a toggle through DevTools and diff_state",
-          "status": "pending"
+          "text": "Settings pass: DSH Settings -> Router reached (Account menu -> Settings menu item), Context and Roles captured at 1440 and 390, toggle/dirty/reset cycle, no 390 overflow",
+          "status": "done"
+        },
+        {
+          "id": "S4-3",
+          "text": "Wave-2 re-verification by the same verifier after the remaining UI gaps are implemented (subset editor, add fallback, disabled/no-telemetry states, Advisor labels, row-level errors)",
+          "status": "in_progress"
         }
       ]
     },
@@ -687,14 +706,62 @@
         "docs/assets/runs/25-context-page/verify-ui/report.json"
       ],
       "verification": "verify-ui exit PASS; report.json records buildChecks, devtools.sessions, results per tab, mobile captures and the layout probe."
+    },
+    {
+      "id": "E-25-31",
+      "at": "2026-12-02T00:13:47.006Z",
+      "what": "Wave 1 review and verification failed; repairs landed; the harness now reaches and captures the settings pages",
+      "detail": "Both independent agents found the same decisive defect: the slot still registered SettingsStub, so the pages were unreachable and my E-25-29 claim was false — recorded here as a defect, not a footnote. Repairs: slot registers SettingsSection (verified in the rebuilt bundle); 409/400 payload contract aligned on both sides (route returns {ok:false,conflict:true,current,error}, page reads parsed.current and parsed.error.field); `none` splices the fallback instead of writing null; authorize() added to the write route (verifier now gets 401 without the session cookie); the runtime store validates the whole document strictly (unknown keys, missing roles, advisor.parent, null/empty fallbacks, missing prune) with 29 tests; the document loads at boot via loadSettingsOr and survives a restart; the pruner budget now comes from the stored context via budgetFromContext (config.prune remains the null fallback); BUILD_ID_FILES grew to 11 lib + 8 domain and the build id was regenerated to b4d3eacf…; the token gate now covers SettingsPages.ts and --danger moved to the spec value #B4261A; docs/DSH-UI.md links both spec boards; run.json traceability refreshed. The harness was fixed twice: it was clicking the Router gear (the wrong surface), and the settings dialog only exists after Account menu → the Settings menu item (text 'Settings⌥⌘,'), then the dialog's own Router nav button. With that, `verify-ui --settings` PASSES: five tabs, build ids match, Context/Roles/Connection mount, toggle → unsaved changes, Reset → no changes, 1440 and 390 captures, no 390 overflow. Visual inspection of the first passing captures then found a REAL defect the assertions missed: the fixed 620px column was clipped by the 800px dialog (values cut at 1440, ~246px cut at 390); the column is now width 100% maxWidth 620 and the re-run captures show Context and Roles fully rendered.",
+      "artifacts": [
+        "docs/assets/runs/25-context-page/verify-ui/settings-context-1440.png",
+        "docs/assets/runs/25-context-page/verify-ui/settings-roles-1440.png",
+        "docs/assets/runs/25-context-page/verify-ui/settings-context-dirty-1440.png",
+        "docs/assets/runs/25-context-page/verify-ui/settings-context-390.png",
+        "docs/assets/runs/25-context-page/verify-ui/settings-roles-390.png",
+        "docs/assets/runs/25-context-page/verify-ui/report.json",
+        "runs/25-context-page/review/reviewer.md",
+        "runs/25-context-page/review/verifier.md"
+      ],
+      "verification": "verify-ui --settings exit PASS with settings.openers [{More:false},{Account menu:false},{Settings:true}], settings.interaction {toggled:true,dirtyShown:true,resetShown:true}, mobile 390 no overflow, failures []; both 1440 captures inspected by eye; tsc both clean; suite 545/543/0 before the UI wave-2 work."
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "R6b-1",
+      "reviewer": "reviewer",
+      "scope": "git diff ae2d013..HEAD -- packages/",
+      "date": "2026-12-02",
+      "commit": "ff954ae",
+      "verdict": "revise",
+      "findings": "7 blocking, 14 should-fix, 10 nits: pages never mounted (SettingsStub still registered, SettingsSection tree-shaken), settings document a dead end, TS/JS validator drift, Save cannot parse a real 409/400, Edit subset and + add fallback inert, `none` fallback corrupts the document, no Scene tests and no Save-path test",
+      "report": "runs/25-context-page/review/reviewer.md"
+    },
+    {
+      "id": "R6b-2",
+      "reviewer": "verifier",
+      "scope": "fresh DSH instance, DevTools, curl, captures",
+      "date": "2026-12-02",
+      "commit": "ff954ae",
+      "verdict": "revise",
+      "findings": "Pages unreachable: DSH Settings → Router showed the old 'Router defaults' panel (hasContextTab false). Gates and API contract PASS. Also proved the harness clicked the wrong surface (Router gear, not the DSH Settings dialog)",
+      "report": "runs/25-context-page/review/verifier.md"
+    },
+    {
+      "id": "R6b-3",
+      "reviewer": "verifier",
+      "scope": "re-verification after the mount fix and repair wave",
+      "date": "2026-12-02",
+      "commit": "b4d3eacf",
+      "verdict": "revise",
+      "findings": "Mount fixed and verified live: tabs mount, Context rows and Roles blocks render, state cycle works (dirty, 409 conflict, reset, saved rev 3), API gated 401 without the cookie. Remaining: column clipped in the 800px dialog, Edit subset inert with 0 chips, + add fallback inert, no no-telemetry state, off does not disable rows, Advisor lacks 'strong'/'spawned on demand', eyebrow and note both #AAAAAA",
+      "report": "runs/25-context-page/review/verifier.md"
+    }
+  ],
   "followUps": [],
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "S3 cycle 5b — mount SettingsPage in the settings.section slot, add the page-fragment route (GET/PUT with If-Match) served by settings-store.js, then run verify-ui for the DevTools session and the 1440 + 390 captures.",
+  "nextAction": "Wave 2: finish the UI gaps (ui-implementer), rebuild the bundle, re-run verify-ui --settings, then send the same verifier and reviewer back over the repaired tree.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"

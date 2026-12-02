@@ -24,7 +24,7 @@ test("computeBuildId changes when any listed file changes by one byte", () => {
   assert.notEqual(computeBuildId(changed), base)
 })
 
-test("the canonical BUILD_ID_FILES list is exactly the 9 lib and 6 domain sources, in order, and excludes build-id.js and all test files", () => {
+test("the canonical BUILD_ID_FILES list is exactly the 11 lib and 8 domain sources, in order, and excludes build-id.js and all test files", () => {
   assert.deepEqual(BUILD_ID_FILES, [
     "packages/plugin/lib/index.js",
     "packages/plugin/lib/host.js",
@@ -35,12 +35,16 @@ test("the canonical BUILD_ID_FILES list is exactly the 9 lib and 6 domain source
     "packages/plugin/lib/engine-adapter.js",
     "packages/plugin/lib/capability-sync.js",
     "packages/plugin/lib/telemetry.js",
+    "packages/plugin/lib/settings-store.js",
+    "packages/plugin/lib/settings-route.js",
     "packages/domain/src/policy.ts",
     "packages/domain/src/policy-rules.ts",
     "packages/domain/src/routing.ts",
     "packages/domain/src/ledger.ts",
     "packages/domain/src/evidence.ts",
-    "packages/domain/src/Policy.aggregate.ts"
+    "packages/domain/src/Policy.aggregate.ts",
+    "packages/domain/src/context-settings.ts",
+    "packages/domain/src/roles.ts"
   ])
 })
 

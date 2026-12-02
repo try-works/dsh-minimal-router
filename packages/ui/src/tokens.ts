@@ -11,11 +11,14 @@ export const RouterTokensCss = `:root {
   --line: #EAEAEA;
   --ink: #111111;
   --muted: #777777;
-  --danger: #B42318;
+  --danger: #B4261A;
   --muted-label: #555555;
   --muted-label-2: #666666;
   --meta: #5F5F5F;
   --placeholder: #AAAAAA;
+  /* Run 25 settings-row greys (spec boards 13/14): eyebrow and note are two steps. */
+  --text-eyebrow: #B4B4B4;
+  --text-note: #A3A3A3;
   --stroke: #DFDFDD;
   --disabled: #D6D6D3;
   --row-line: #F0F0F0;

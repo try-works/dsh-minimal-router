@@ -1,5 +1,47 @@
 {
   "run": "25-context-page",
+  "settings": {
+    "openers": [
+      {
+        "opener": "More",
+        "clicked": true,
+        "open": false
+      },
+      {
+        "opener": "Account menu",
+        "clicked": true,
+        "open": false
+      },
+      {
+        "opener": "Settings",
+        "clicked": true,
+        "open": true
+      }
+    ],
+    "openedBy": "Settings",
+    "routerClick": {
+      "clickedInDialog": 1,
+      "inDialogMatches": true
+    },
+    "contextVisible": true,
+    "captures": {
+      "contextFile": "docs/assets/runs/25-context-page/verify-ui/settings-context-1440.png",
+      "rolesFile": "docs/assets/runs/25-context-page/verify-ui/settings-roles-1440.png",
+      "dirtyFile": "docs/assets/runs/25-context-page/verify-ui/settings-context-dirty-1440.png",
+      "context390": "docs/assets/runs/25-context-page/verify-ui/settings-context-390.png",
+      "roles390": "docs/assets/runs/25-context-page/verify-ui/settings-roles-390.png"
+    },
+    "interaction": {
+      "toggled": true,
+      "dirtyShown": true,
+      "resetShown": true
+    },
+    "mobile": {
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    }
+  },
   "mobile": {
     "Routing": {
       "clicked": true,
@@ -24,115 +66,16 @@
     }
   },
   "instance": {
-    "port": 52287,
-    "cdpPort": 9356,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796167068730"
+    "port": 52286,
+    "cdpPort": 9348,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796170163661"
   },
   "devtools": {
     "flag": "1",
     "sessions": {
       "result": [
         {
-          "session": "mx5bi97v-k3",
-          "app": "Overview",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5bicag-k7",
-          "app": "EvidenceNotice",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 1,
-          "entries": 2,
-          "first": 1,
-          "last": 2
-        },
-        {
-          "session": "mx5bicai-k9",
-          "app": "RoutingPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5bie9b-kd",
-          "app": "ActivityPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5big8p-kh",
-          "app": "EnginePage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5bii7x-kl",
-          "app": "EvidenceNotice",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 1,
-          "entries": 2,
-          "first": 1,
-          "last": 2
-        },
-        {
-          "session": "mx5bii7y-kn",
-          "app": "ModelsPage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5bik6a-kp",
-          "app": "EvidenceNotice",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 1,
-          "entries": 2,
-          "first": 1,
-          "last": 2
-        },
-        {
-          "session": "mx5bik6b-kr",
-          "app": "ModelsPage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx5bim3l-kt",
+          "session": "mx5d4bq1-kl",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -143,7 +86,95 @@
           "last": 3
         },
         {
-          "session": "mx5bio10-kv",
+          "session": "mx5dcl02-k3",
+          "app": "Overview",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5dco2m-k7",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5dcq1g-kb",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5dcrzz-kd",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5dctzf-kh",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5dcvx8-kj",
+          "app": "EvidenceNotice",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 1,
+          "entries": 2,
+          "first": 1,
+          "last": 2
+        },
+        {
+          "session": "mx5dcvxa-kl",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5dcxvd-kn",
+          "app": "EvidenceStatus",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx5dczsv-kp",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -155,8 +186,8 @@
         }
       ]
     },
-    "sessionCount": 11,
-    "sessionId": "mx5bi97v-k3"
+    "sessionCount": 10,
+    "sessionId": "mx5d4bq1-kl"
   },
   "ledgerRows": 5,
   "results": {
@@ -170,7 +201,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 9min Convert AGENTS.md to JSON config 2d Fix implementation session request failures 3d Persistence Probe Turn 3d Third greeting after routing enabled 3d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 12h Optimize Inkling Model Speed 1d Inkling Tinker training 2d LLMD concurrency benchmark with Inkling 2 mini 3d"
     },
     "Activity": {
       "clicked": true,
@@ -182,7 +213,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 9min Convert AGENTS.md to JSON config 2d Fix implementation session request failures 3d Persistence Probe Turn 3d Third greeting after routing enabled 3d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 12h Optimize Inkling Model Speed 1d Inkling Tinker training 2d LLMD concurrency benchmark with Inkling 2 mini 3d"
     },
     "Engine": {
       "clicked": true,
@@ -194,21 +225,21 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 9min Convert AGENTS.md to JSON config 2d Fix implementation session request failures 3d Persistence Probe Turn 3d Third greeting after routing enabled 3d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 12h Optimize Inkling Model Speed 1d Inkling Tinker training 2d LLMD concurrency benchmark with Inkling 2 mini 3d"
     }
   },
   "forced": {
     "network": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n9min\nConvert AGENTS.md to JSON config\n2d\nFix implementation session request failures\n3d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\n3 automation tasks\nWeekly Job Search Context\n12h\nOptimize Inkling Model Speed"
     },
     "http401": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n9min\nConvert AGENTS.md to JSON config\n2d\nFix implementation session request failures\n3d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\n3 automation tasks\nWeekly Job Search Context\n12h\nOptimize Inkling Model Speed"
     },
     "decode": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n9min\nConvert AGENTS.md to JSON config\n2d\nFix implementation session request failures\n3d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\n3 automation tasks\nWeekly Job Search Context\n12h\nOptimize Inkling Model Speed"
     }
   },
   "buildChecks": [],
@@ -219,13 +250,13 @@
     "report": "runs/25-context-page/evidence/layout/layout.json"
   },
   "handshake": {
-    "committedBuildId": "6d072fc7c9c73cf0a9d9315a62f080e20597100212bf8fb5a6cbbfbe6da34970",
-    "hostBuildId": "6d072fc7c9c73cf0a9d9315a62f080e20597100212bf8fb5a6cbbfbe6da34970",
-    "clientBuildId": "6d072fc7c9c73cf0a9d9315a62f080e20597100212bf8fb5a6cbbfbe6da34970",
+    "committedBuildId": "b4d3eacfaaac559ee09c8123e9971d773650f92a6f099de9397bb92c006a3864",
+    "hostBuildId": "b4d3eacfaaac559ee09c8123e9971d773650f92a6f099de9397bb92c006a3864",
+    "clientBuildId": "b4d3eacfaaac559ee09c8123e9971d773650f92a6f099de9397bb92c006a3864",
     "result": "match",
     "problems": []
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-12-01T23:21:11.076Z"
+  "at": "2026-12-02T00:13:01.404Z"
 }

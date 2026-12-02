@@ -149,6 +149,10 @@ Each settings page has a canonical spec board beside the page itself; the page
 shows the design, the spec is the contract. Both live on Paper page p-1-0
 ("Model router"), below the pages they describe:
 
+Board 13 · Roles — spec: https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-1-0 — node 12L3-0
+
+Board 14 · Context — spec: https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-1-0 — node 12L4-0
+
 | Board | Specifies |
 |---|---|
 | 13 · Roles — spec | the four role blocks (L1/L2/L3 plus the Advisor), the spawn graph, every control's field, fallback order, floor, states, interaction, validation, acceptance |
