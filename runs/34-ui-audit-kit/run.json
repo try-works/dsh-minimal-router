@@ -133,7 +133,7 @@
       "label": "S2 Analysis and impact"
     },
     "S2B": {
-      "status": "pending",
+      "status": "done",
       "label": "S2 Plan"
     },
     "S3": {
@@ -180,7 +180,7 @@
     "Started 2026-12-03 on Erik's request: a second UI audit that also covers Effect UI kit usage, then recreate every page in Paper with one design system and a canonical design-system page.",
     "Canonical pages p-2-0/p-4-0/p-G-0 are Erik-owned: this run builds its pages from the run template and proposes a new canonical set for his approval."
   ],
-  "nextAction": "S2B: write the R1b plan (the design-system page d34-system is in flight) and then recreate the seven pages on it.",
+  "nextAction": "S3: d34-system is building the canonical design-system page; then the seven page boards, then the code phases P1-P5 with their red tests.",
   "links": [],
   "checkpoints": {
     "agentsReconciled": false
