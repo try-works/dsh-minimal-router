@@ -178,9 +178,11 @@ controls take effect through the router instead:
 | model, fallbacks | the model the router applies to a child at `agent/inbox/claimed`; the gates still decide local vs remote, the chain only picks a model of that target |
 | floor (L2, L3, Advisor) | `policyForRole`, a derived view beside `policyForScope`; `decide()`'s floor gate is unchanged |
 | floor (L1) | read-only: the main session uses the policy's own `floorTps`, which the Overview sentence owns. One fact, one writer |
-| active (L3, Advisor) | a disabled role falls back to the global path and the ledger records `roleReason` |
+| active (L3) | writes `subagent.maxDepth` (2 when off, 3 when on) through `ctx.settings.update`; a failure is reported as a row error on `roles.l3.enabled` while the document still saves |
+| model, fallbacks (L1) | read-only: the main session's model comes from the policy, edited on Overview — one fact, one writer |
+| model, fallbacks, floor, active (Advisor) | read-only and marked `planned`: the Advisor is not a delegation depth, so the router has no spawn path for it yet |
 
-Role is derived from `session.header.delegationDepth`: 0 is L1, 1 is L2, 2 is L3.
+Role is derived from `session.header.delegationDepth`: 0 is L1, 1 is L2, 2 is L3. Because depth 0 is the main session, its model and floor are the policy's, so the page shows them read-only; only L2 and L3 are edited here. DEC-25-13 records this and awaits Erik's approval.
 The Advisor is not a depth — a depth-1 agent is L2 whatever preset it was spawned
 with. Writing `tool-subagent.agentOptions` or `agent-default-model` was rejected:
 it pins fields, forces one route for every child, can break on upgrade, and would
