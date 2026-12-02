@@ -513,6 +513,19 @@
       "decidedAt": "2026-12-02",
       "reversalCost": "low",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-25-13",
+      "decision": "Make every Roles control truthful instead of inert: L2 and L3 keep fully functional model, fallbacks and floor; the L1 model and fallbacks become read-only pointing at the policy main model (beside the already read-only L1 floor); the L3 active switch writes subagent.maxDepth through ctx.settings.update so it really removes L3 from spawning; the Advisor block stays visible but read-only marked planned until a spawn path exists.",
+      "rationale": "The final reviewer proved three of the four blocks were inert under the corrected binding: depth 0 uses the policy main model so roles.l1.model/fallbacks never apply, the Advisor is not a delegation depth so nothing spawns it, and the L3 switch only changed the global model path. Two attempts to ask Erik timed out, so this is the smallest honest scope that keeps every visible control connected to something real, and it needs his approval at review.",
+      "alternatives": [
+        "build an Advisor spawn tool in this run (recording #2, larger surface)",
+        "ship the page as designed with three inert blocks (reviewer treats that as blocking)"
+      ],
+      "decidedBy": "lead, pending Erik's approval",
+      "decidedAt": "2026-12-02",
+      "reversalCost": "medium — UI rows plus a maxDepth write",
+      "needsApproval": true
     }
   ],
   "analysis": [
@@ -928,6 +941,16 @@
       "verdict": "revise",
       "findings": "PASS: gates 606/604/0, tsc both, harness build handshake 4a6f4856; windowTokens 1048576 and a 7-id catalogue served; PUT naming windowTokens/catalogue 400; reserve over window/4 400; persist failure 500 'storage' with rev unchanged and page dirty; prune enabled with the real window; spill switch cannot toggle when disabled; Cancel keeps an applied edit; L1 floor disabled 'set on Overview' with forced input ignored, L2/L3 editable; empty fallback blocks Save; Connection intact; 390 no overflow; per-role floors/models/fallbacks/roleReason verified in code and named tests. FAIL: (1) BLOCKER — the catalogue is only the engine's local ids while default role models are remote ids, so every default document is refused with 400 roles.l1.model and no Settings save is possible; the selects are hardcoded to three ids and the page ignores the catalogue; the catalogue-stale state never occurs in practice. (2) two rapid Save clicks produce rev 2→3 then a spurious 409 because the saving state disables nothing.",
       "report": "runs/25-context-page/review/verifier.md"
+    },
+    {
+      "id": "R6b-7",
+      "reviewer": "reviewer",
+      "scope": "final review of 0b2394f (build 4a6f4856) with an addendum on the in-flight repair",
+      "date": "2026-12-02",
+      "commit": "0b2394f",
+      "verdict": "revise",
+      "findings": "Gates green at the reviewed commit (tsc both, 606/604/0, paper-sync 45, run-state valid) and the wave-2 repairs are real. Three blockers: (1) the engine-only catalogue makes every Save a 400 including Context-only (fixed after the review by the live union, committed 2d7618f); (2) acceptance #2 is not met and the corrected binding sat on a decision pending Erik's approval, with DEC-25-09 still saying 'implement the profile write'; (3) three of the four role blocks are inert — L1 model/fallbacks never apply, the Advisor is never spawned, the L3 switch only changes the global path and no maxDepth write exists — and docs/DSH-UI.md claims effects the code lacks. Should-fix: Reset is a no-op after a 400/500, a saved prune budget applies only after restart, prune enabled/mode/trigger unconsumed and mode vocabulary differs (summary vs summarise), saving only changes the label, typed mirror parity absent, no last-sample in the no-window note, hint shows settings rev, DEC-25-08 unapproved, Save fetch parsing untested, run.json traceability stale, loadSettingsOr silently resets.",
+      "report": "runs/25-context-page/review/reviewer.md"
     }
   ],
   "followUps": [
@@ -963,7 +986,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "Fix the catalogue universe (engine + remote ids) and the saving state, rebuild, then a final verifier pass; the run cannot reach Review while no Settings save is possible.",
+  "nextAction": "DEC-25-13: make the inert Roles controls truthful (L1 model/fallbacks read-only, Advisor read-only 'planned', L3 switch writes subagent.maxDepth), then rebuild, harness, final verifier pass, and Erik's approval on DEC-25-08/10/13.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
