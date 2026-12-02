@@ -66,7 +66,7 @@
   "requirements": [
     {
       "id": "R-25-01",
-      "status": "partial",
+      "status": "covered",
       "text": "Context page: tool-subset block (labelled switch, 11 chips, working Edit subset editor)",
       "acceptance": [
         "the switch is a labelled row (restrict child tools), never a header control",
@@ -83,7 +83,7 @@
       ],
       "reviews": [
         "R6b-10 verifier PASS at b48a26d",
-        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
+        "R6b-11 reviewer APPROVE at 2cac99b"
       ],
       "tdd": [
         "red: packages/domain/src/context-settings.test.ts — the tool subset defaults to the 11 tools and rejects an empty set",
@@ -94,7 +94,7 @@
     },
     {
       "id": "R-25-02",
-      "status": "partial",
+      "status": "covered",
       "text": "Context page: prune-at-append (mode, trigger, trim above, keep head, keep tail, spill)",
       "acceptance": [
         "mode and trigger are h26 selects, trim/head/tail are mono number fields",
@@ -111,7 +111,7 @@
       ],
       "reviews": [
         "R6b-10 verifier PASS at b48a26d",
-        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
+        "R6b-11 reviewer APPROVE at 2cac99b"
       ],
       "tdd": [
         "red: context-settings.test.ts — prune rejects head + tail > trimAbove and defaults 20000/10000/4000",
@@ -122,7 +122,7 @@
     },
     {
       "id": "R-25-03",
-      "status": "partial",
+      "status": "covered",
       "text": "Context page: lazy local summary (model, reserve, per result, identifiers) with the no-telemetry and catalogue-stale states",
       "acceptance": [
         "reserve defaults to 4,096 and caps at a quarter of the model window",
@@ -139,7 +139,7 @@
       ],
       "reviews": [
         "R6b-10 verifier PASS at b48a26d",
-        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
+        "R6b-11 reviewer APPROVE at 2cac99b"
       ],
       "tdd": [
         "red: context-settings.test.ts — reserve caps at a quarter of the window; no model means the agent's own",
@@ -150,7 +150,7 @@
     },
     {
       "id": "R-25-04",
-      "status": "partial",
+      "status": "covered",
       "text": "Roles page: L1, L2, L3 with model, one ordered fallback slot per entry plus an empty-slot rule, and a 0-100 tps floor",
       "acceptance": [
         "L1 and L2 render no switch; only L3 carries one",
@@ -169,7 +169,7 @@
       ],
       "reviews": [
         "R6b-10 verifier PASS at b48a26d",
-        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
+        "R6b-11 reviewer APPROVE at 2cac99b"
       ],
       "tdd": [
         "red: roles.test.ts — fallbacks stay ordered and unique; floor is 0..100; a duplicate model is rejected",
@@ -180,7 +180,7 @@
     },
     {
       "id": "R-25-05",
-      "status": "partial",
+      "status": "covered",
       "text": "Roles page: the Advisor as a Controller-spawned subagent outside the levels (strong model, called by the Controller)",
       "acceptance": [
         "the title carries no L4 prefix",
@@ -197,7 +197,7 @@
       ],
       "reviews": [
         "R6b-10 verifier PASS at b48a26d",
-        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
+        "R6b-11 reviewer APPROVE at 2cac99b"
       ],
       "tdd": [
         "red: roles.test.ts — the Advisor has no level index, parent is the Controller, and it is off by default",
@@ -208,7 +208,7 @@
     },
     {
       "id": "R-25-06",
-      "status": "partial",
+      "status": "covered",
       "text": "Both pages: 08-Settings tokens, one fluid column capped at 620 px, no header band (DEC-25-08)",
       "acceptance": [
         "mono 9 eyebrow, #EAEAEA hairline rows, Geist 11/500 labels, mono 10.5 values, #A3A3A3 notes, h26 controls",
@@ -224,7 +224,7 @@
       ],
       "reviews": [
         "R6b-10 verifier PASS at b48a26d",
-        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
+        "R6b-11 reviewer APPROVE at 2cac99b"
       ],
       "tdd": [
         "red: tokens.test.ts — the settings row grammar exists as tokens (eyebrow, hairline, label, value, note) and no page uses a literal colour",
@@ -235,7 +235,7 @@
     },
     {
       "id": "R-25-07",
-      "status": "partial",
+      "status": "covered",
       "text": "States and persistence: off, dirty, saving, saved, 409, no telemetry, disabled controls that cannot mutate; Save with If-Match",
       "acceptance": [
         "off keeps the values and disables the rows; dirty enables Save",
@@ -255,7 +255,7 @@
       ],
       "reviews": [
         "R6b-10 verifier PASS at b48a26d",
-        "R6b-11 reviewer closing: code approve-worthy, record fixes then approval"
+        "R6b-11 reviewer APPROVE at 2cac99b"
       ],
       "tdd": [
         "red: settings-page.test.ts — dirty enables Save; a 409 keeps it dirty; Reset restores the last saved values",
@@ -401,12 +401,12 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "Closing reviewer verdict on b48a26d",
-          "status": "in_progress"
+          "text": "Closing reviewer verdict on the record: APPROVE at 2cac99b",
+          "status": "done"
         },
         {
           "id": "S7-2",
-          "text": "Erik's decisions: DEC-25-08/10/13/14, then closeout and card to Done",
+          "text": "Erik's decisions: DEC-25-08/10/13/14 plus approval replacing DEC-25-09; then closeout and card to Done",
           "status": "pending"
         }
       ]
@@ -1020,6 +1020,16 @@
       "verdict": "approve",
       "findings": "PASS R-25-01..07. Decisive check: PUT of the served default document unchanged -> 200 with the rev unchanged, every default model and fallback a member of the 9-id catalogue (host-real ids, no flash-next). Re-confirmed: offending-entry naming (roles.l2.fallbacks.0 / roles.l2.model), L3 depth (profile 1 when off, 2 when on, untouched by a Context-only save), Reset after a failed save returns to the committed document while keeping the draft, saving barrier under a paused PUT (one request, disabled button, saved rev+1), prune enabled with windowTokens 1048576 and the reserve cap refused in #B4261A, L1/Advisor read-only rows, 390 column 353 no overflow, Connection keeps the S5 panel, no console errors. Pending Erik: DEC-25-08/10/13/14.",
       "report": "runs/25-context-page/review/verifier.md"
+    },
+    {
+      "id": "R6b-11",
+      "reviewer": "reviewer",
+      "scope": "closing review of the record at 2cac99b (code verified at b48a26d)",
+      "date": "2026-12-02",
+      "commit": "2cac99b",
+      "verdict": "approve",
+      "findings": "APPROVE. Confirmed at 2cac99b with a clean tree: tsc both 0 errors, suite 645/643/0/2, paper-sync 45 nodes, run-state valid. The two gates that blocked the record now pass and their artifacts were verified (verification.uiEvidence with the verifier report and instancePort 52280, paper-coverage.json 490 nodes / 445 waived, paper-content.json S1..S7 traceable), per-requirement traceability cites R6b-10/R6b-11, docs corrections landed, follow-ups completed. The code at b48a26d is unchanged and was verified there: catalogue-derived defaults with the live-shape saveable regression, L3 maxDepth 2/1 from the DSH depth rule with no write on unrelated saves, Reset-to-committed after failed saves, saving barrier, catalogue-stale/no-window states, tokens and column, L1/Advisor read-only. Outstanding for Erik: DEC-25-08/10/13/14 and his explicit approval of the replacement against DEC-25-09, then F-25-06 closes the spec re-binding.",
+      "report": "runs/25-context-page/review/reviewer.md"
     }
   ],
   "followUps": [
@@ -1063,7 +1073,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "Review: awaiting the reviewer's closing verdict on b48a26d and Erik's decisions DEC-25-08 (fluid column), DEC-25-10 (corrected binding), DEC-25-13 (L1/Advisor read-only, L3 maxDepth), DEC-25-14 (catalogue-derived defaults).",
+  "nextAction": "At Review, all gates green. Erik's decisions DEC-25-08/10/13/14 decide closeout; on approval, F-25-06 corrects the spec board binding table and the run can be marked Done.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
@@ -1112,13 +1122,14 @@
     "R6b-3 verifier · FAIL (partial) · b4d3eacf · mount fixed; pruning clipped, inert actions, no no-telemetry state",
     "R6b-4 verifier · FAIL (narrow) · c111098 · spill toggled while disabled, window never passed, Cancel erased an applied edit, width deviation",
     "R6b-5 reviewer · CHANGES REQUESTED · c111098 · prune permanently disabled, catalogue rule absent, roles not bound (BLK-3)",
-    "Repairs: mount · 409/400 contract · strict runtime store · boot load · pruner budget · route authorize · token gate · build-id list · window + catalogue · persist errors as 500 · disabled switches · Cancel snapshot · per-role floors · per-role model/fallbacks · L1 floor read-only",
-    "DEC-25-08 · fluid column, 620 px maximum (pending Erik; spec boards still say fixed 620 at x278)",
-    "DEC-25-09 · Erik: roles edits must take effect in this run — no scope cut",
-    "DEC-25-10 · corrected binding: no dsh.agents.* exists in DSH 0.2.2-rc.5; roles take effect through the router (depth, policyForRole, route application)",
-    "DEC-25-11 · depth 0 uses policy.floorTps only; the L1 floor row is read-only ('set on Overview')",
-    "Analysis: runs/25-context-page/analysis/profile-write.md — three DSH write paths, atomicity/hot-reload/corruption modes, the smallest routing shape change",
-    "Follow-ups: F-25-01 build id ignores UI changes · F-25-02 toolSubset/lazySummary consumption · F-25-03 parseInt on If-Match · F-25-05 deterministic harness path · F-25-06 spec re-binding awaits Erik"
+    "R6b-6 verifier · FAIL · 0b2394f · engine-only catalogue made every save a 400",
+    "R6b-7 reviewer · CHANGES REQUESTED · 0b2394f · catalogue, governance and three inert role blocks",
+    "R6b-8 verifier · FAIL · 153b4e5 · default document unsaveable (configured local id missing from the union)",
+    "R6b-9 verifier · FAIL · a3c6bf3 · defaults named an id no live source advertises (flash-next)",
+    "R6b-11 reviewer · APPROVE · 2cac99b · record gates pass; code unchanged since the verifier's PASS at b48a26d",
+    "R6b-10 verifier · PASS · b48a26d · R-25-01..07; PUT of the served default document unchanged -> 200; L3 1/2 live; Reset; saving barrier; captures 1440+390",
+    "DECISIONS · DEC-25-08 fluid column · DEC-25-09 Erik: implement profile writes · DEC-25-10 binding through the router · DEC-25-11 L1 floor policy-owned · DEC-25-12 catalogue universe · DEC-25-13 L1/Advisor read-only, L3 maxDepth · DEC-25-14 catalogue-derived defaults — the last four await Erik",
+    "FOLLOW-UPS · F-25-01 build id ignores UI · F-25-02 unconsumed fragments · F-25-03 parseInt If-Match · F-25-04 canonical --danger · F-25-05 harness opener · F-25-06 spec re-binding · F-25-07 live-profile test · F-25-08 L3 initial state · F-25-09 doc rows"
   ],
   "verification": {
     "uiEvidence": {
