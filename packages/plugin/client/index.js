@@ -65968,7 +65968,7 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "2fb2c89caaee2900851fade21bb9509863aaaaf5f20374bd65152a36867a0ef7" : "";
+var clientBuildId = true ? "94f3493d84fc180ca2e95d99a829007171509e3383979476b3868c217330de27" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -68326,7 +68326,7 @@ var SettingsPage = Html_exports.component({
       editor: null,
       catalogue: doc.catalogue ?? $.model.catalogue
     }),
-    SaveFailed: ($, { status, field, message, current: current3 }) => $.evolve({ doc: current3, docRev: current3.rev, status: status === 409 ? "conflict" : "error", field, message })
+    SaveFailed: ($, { status, field, message, current: current3 }) => status === 409 ? $.evolve({ doc: current3, docRev: current3.rev, status: "conflict", field, message }) : $.evolve({ doc: $.model.doc, docRev: current3.rev, status: "error", field, message })
   },
   view: (h3, model) => {
     const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles, model.catalogue);

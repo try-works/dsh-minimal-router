@@ -915,13 +915,23 @@ export function apply(ctx, config = {}) {
     const settingsHandlers = createSettingsHandlers(settingsStore)
     // Run 25 DEC-25-13: the L3 "active" switch is real - it maps to the subagent
     // row's volatile maxDepth through ctx.settings.update (never a direct cordis
-    // profile write). L3 off means a child cannot spawn a third level, so
-    // maxDepth 2; on means 3. A conflict or an absent service never invalidates
-    // an otherwise valid document save: it is reported as a field error on
-    // roles.l3.enabled and the saved document stays authoritative.
+    // profile write).
+    //
+    // Mapping from the harness rule (dsh-subagent/src/child-agent.ts
+    // resolveChildDepth): childDepth = delegationDepthOf(parent) + 1, and the
+    // child is refused when childDepth > maxDepth. Levels: L1 depth 0, L2 depth
+    // 1, L3 depth 2. So L3 ALLOWED needs maxDepth >= 2, and L3 FORBIDDEN needs
+    // maxDepth <= 1 (the subagent row defaults to 1; 0 would forbid the L2 level
+    // too). L3 on -> 2, off -> 1.
+    //
+    // This runs only when roles.l3.enabled actually changes, so a Context-only
+    // save never overwrites a manually tuned maxDepth. A conflict or an absent
+    // service never invalidates an otherwise valid document save: it is
+    // reported as a field error on roles.l3.enabled and the saved document stays
+    // authoritative.
     const applyL3Depth = async (document) => {
       const enabled = document?.roles?.l3?.enabled === true
-      const maxDepth = enabled ? 3 : 2
+      const maxDepth = enabled ? 2 : 1
       const unavailable = {
         ok: false,
         field: "roles.l3.enabled",
@@ -999,9 +1009,17 @@ export function apply(ctx, config = {}) {
         respondJson(res, 400, { ok: false, error: { field: "body", message: "invalid JSON body" } })
         return
       }
+      const before = settingsStore.get()
       const result = settingsHandlers.put(body, req.headers?.["if-match"])
       if (result.status !== 200) {
         respondJson(res, result.status, result.payload)
+        return
+      }
+      const l3Before = before?.roles?.l3?.enabled === true
+      const l3After = result.payload?.roles?.l3?.enabled === true
+      if (l3Before === l3After) {
+        // The switch did not change: leave the profile's maxDepth alone.
+        respondJson(res, 200, result.payload)
         return
       }
       const depth = await applyL3Depth(result.payload)

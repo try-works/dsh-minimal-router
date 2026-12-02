@@ -537,7 +537,12 @@ const fakeSettings = (options = {}) => {
   }
 }
 
-test("settings boot: disabling L3 writes subagent.maxDepth 2 exactly once", async () => {
+// dsh-subagent/src/child-agent.ts resolveChildDepth: childDepth = delegationDepthOf(parent) + 1,
+// refused when childDepth > maxDepth. Levels: L1 depth 0, L2 depth 1, L3 depth 2, so
+// L3 is possible only at maxDepth >= 2 and is refused at maxDepth <= 1 (the row defaults to 1).
+const delegationAllowed = (parentDepth, maxDepth) => parentDepth + 1 <= maxDepth
+
+test("settings boot: disabling L3 writes a maxDepth that refuses the depth-2 child (exactly once)", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-l3-off-"))
   const settingsService = fakeSettings()
   const booted = bootPlugin(dataDir, { settingsService })
@@ -553,10 +558,15 @@ test("settings boot: disabling L3 writes subagent.maxDepth 2 exactly once", asyn
   assert.equal(saved.payload.rev, 2)
   assert.equal(saved.payload.issue, undefined, "the depth write succeeded")
   assert.equal(settingsService.updates.length, 1, "exactly one maxDepth update")
-  assert.deepEqual(settingsService.updates[0], { ns: "subagent", patch: { maxDepth: 2 }, revision: 4 })
+  assert.equal(settingsService.updates[0].ns, "subagent")
+  assert.equal(settingsService.updates[0].revision, 4)
+  const maxDepth = settingsService.updates[0].patch.maxDepth
+  assert.equal(delegationAllowed(0, maxDepth), true, "L2 (depth 1) can still be spawned")
+  assert.equal(delegationAllowed(1, maxDepth), false, "an L2 at depth 1 cannot spawn an L3 depth-2 child")
+  assert.equal(delegationAllowed(2, maxDepth), false, "and no deeper level is possible")
 })
 
-test("settings boot: enabling L3 writes subagent.maxDepth 3", async () => {
+test("settings boot: enabling L3 writes a maxDepth that allows the depth-2 child but not depth 3", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-l3-on-"))
   const settingsService = fakeSettings()
   const booted = bootPlugin(dataDir, { settingsService })
@@ -580,7 +590,11 @@ test("settings boot: enabling L3 writes subagent.maxDepth 3", async () => {
   })
   assert.equal(enabled.status, 200)
   assert.equal(settingsService.updates.length, 2)
-  assert.deepEqual(settingsService.updates[1], { ns: "subagent", patch: { maxDepth: 3 }, revision: 4 })
+  assert.equal(settingsService.updates[1].ns, "subagent")
+  assert.equal(settingsService.updates[1].revision, 4)
+  const maxDepth = settingsService.updates[1].patch.maxDepth
+  assert.equal(delegationAllowed(1, maxDepth), true, "an L2 at depth 1 can spawn an L3 depth-2 child")
+  assert.equal(delegationAllowed(2, maxDepth), false, "an L3 at depth 2 cannot spawn a fourth level")
 })
 
 test("settings boot: a conflicting settings revision surfaces roles.l3.enabled and keeps the document", async () => {
@@ -703,4 +717,31 @@ test("settings catalogue: a served default document saves when the configured lo
     ok: false,
     error: { field: "roles.l1.fallbacks.1", message: "not in the catalogue" }
   })
+})
+test("settings boot: a save that does not change the L3 switch issues no settings update", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-l3-unrelated-"))
+  const settingsService = fakeSettings()
+  const booted = bootPlugin(dataDir, { settingsService })
+  const route = settingsRouteOf(booted)
+  const doc = defaultSettings()
+  doc.context.prune.keepTail = 2000
+  const saved = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": "1" },
+    body: { expectedRev: 1, context: doc.context, roles: doc.roles }
+  })
+  assert.equal(saved.status, 200)
+  assert.equal(saved.payload.rev, 2)
+  assert.equal(settingsService.updates.length, 0, "a Context-only save must not overwrite a tuned maxDepth")
+
+  const toggled = JSON.parse(JSON.stringify(saved.payload))
+  toggled.roles.l3.enabled = false
+  const changed = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": "2" },
+    body: { expectedRev: 2, context: toggled.context, roles: toggled.roles }
+  })
+  assert.equal(changed.status, 200)
+  assert.equal(settingsService.updates.length, 1, "the value-changing save issues exactly one update")
+  assert.equal(settingsService.updates[0].patch.maxDepth, 1)
 })
