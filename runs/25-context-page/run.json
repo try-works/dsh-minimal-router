@@ -1,7 +1,7 @@
 {
   "version": 1,
   "specVersion": "1.0",
-  "status": "in_progress",
+  "status": "review",
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-11-29",
@@ -37,7 +37,7 @@
       "RT6": "U1D-0",
       "RT8": "U3A-0"
     },
-    "t1Column": "in_progress",
+    "t1Column": "review",
     "t1Card": "U49-0",
     "contextBoard": "Z7Y-0",
     "contextBoardName": "D9 · Context — plugin levers (v4, nested spawn)",
@@ -338,27 +338,27 @@
       ]
     },
     "S4": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S4-1",
-          "text": "verify-ui on a fresh instance: build ids match, five tabs rendered, DevTools sessions, layout green at 20 widths, 1440 + 390 captures",
+          "text": "verify-ui on a fresh instance: build ids match, five tabs, DevTools sessions, layout at 20 widths, 1440 + 390 captures",
           "status": "done"
         },
         {
           "id": "S4-2",
-          "text": "Settings pass: DSH Settings -> Router reached (Account menu -> Settings menu item), Context and Roles captured at 1440 and 390, toggle/dirty/reset cycle, no 390 overflow",
+          "text": "Settings pass: DSH Settings -> Router reached, Context and Roles captured at 1440 and 390, toggle/dirty/reset cycle, no 390 overflow",
           "status": "done"
         },
         {
           "id": "S4-3",
-          "text": "Wave-2 re-verification by the same verifier after the remaining UI gaps are implemented (subset editor, add fallback, disabled/no-telemetry states, Advisor labels, row-level errors)",
-          "status": "in_progress"
+          "text": "Wave-2/3 verifier passes and the definitive pass on b48a26d: R-25-01..07 PASS",
+          "status": "done"
         }
       ]
     },
     "S5": {
-      "status": "in_progress",
+      "status": "done",
       "todos": [
         {
           "id": "S5-1",
@@ -367,23 +367,45 @@
         },
         {
           "id": "S5-2",
-          "text": "Decisions recorded: DEC-25-08 (fluid column, pending Erik), DEC-25-09 (implement profile writes), DEC-25-10 (corrected binding to the real DSH surface), DEC-25-11 (L1 floor policy-owned/read-only)",
+          "text": "Decisions recorded: DEC-25-08 (fluid column), DEC-25-09 (Erik: implement profile writes), DEC-25-10 (corrected binding), DEC-25-11 (L1 floor policy-owned), DEC-25-12 (catalogue universe), DEC-25-13 (truthful inert controls, L3 maxDepth), DEC-25-14 (catalogue-derived defaults)",
           "status": "done"
         },
         {
           "id": "S5-3",
-          "text": "Scope and deviation records: no acceptance item parked; F-25-06 (spec re-binding) awaits Erik's approval",
+          "text": "Scope/deviation record: no acceptance item parked; F-25-06 spec re-binding and DEC-25-08/10/13/14 await Erik",
           "status": "done"
         }
       ]
     },
     "S6": {
-      "status": "pending",
-      "todos": []
+      "status": "done",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "Independent verifier on its own DSH instance: gates, API contract, depth write, captures (PASS at b48a26d)",
+          "status": "done"
+        },
+        {
+          "id": "S6-2",
+          "text": "Verifier confirmed the previously failing check: PUT of the served default document unchanged -> 200",
+          "status": "done"
+        }
+      ]
     },
     "S7": {
-      "status": "pending",
-      "todos": []
+      "status": "in_progress",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Closing reviewer verdict on b48a26d",
+          "status": "in_progress"
+        },
+        {
+          "id": "S7-2",
+          "text": "Erik's decisions: DEC-25-08/10/13/14, then closeout and card to Done",
+          "status": "pending"
+        }
+      ]
     }
   },
   "stateMachineImpact": {
@@ -984,6 +1006,16 @@
       "verdict": "revise",
       "findings": "PASS: tsc 0/0 and 635/633/0; offending-entry naming (bad fallback roles.l2.fallbacks.0, bad primary roles.l2.model); L3 depth real — profile maxDepth 1 after L3-off, 2 after L3-on, and a context-only save writes nothing; Reset after a failed save returns to the committed document with the typed draft kept; saving barrier holds under a paused PUT (one request, disabled button, saved rev+1, no conflict); L1/Advisor read-only rows verified; prune enabled with the real window; reserve cap refused; 390 clean; Connection intact; no console errors. FAIL (decisive): the served default document is unsaveable on a real host because flash-next (l2/l3 model, l1 fallback 2) is in no catalogue source — PUT unchanged -> 400 roles.l1.fallbacks.1 — so R-25-07 fails and the run is not verifiable; the passing fixture test mocks the missing id.",
       "report": "runs/25-context-page/review/verifier.md"
+    },
+    {
+      "id": "R6b-10",
+      "reviewer": "verifier",
+      "scope": "definitive pass on b48a26d (build 8d409e88), live instance",
+      "date": "2026-12-02",
+      "commit": "b48a26d",
+      "verdict": "approve",
+      "findings": "PASS R-25-01..07. Decisive check: PUT of the served default document unchanged -> 200 with the rev unchanged, every default model and fallback a member of the 9-id catalogue (host-real ids, no flash-next). Re-confirmed: offending-entry naming (roles.l2.fallbacks.0 / roles.l2.model), L3 depth (profile 1 when off, 2 when on, untouched by a Context-only save), Reset after a failed save returns to the committed document while keeping the draft, saving barrier under a paused PUT (one request, disabled button, saved rev+1), prune enabled with windowTokens 1048576 and the reserve cap refused in #B4261A, L1/Advisor read-only rows, 390 column 353 no overflow, Connection keeps the S5 panel, no console errors. Pending Erik: DEC-25-08/10/13/14.",
+      "report": "runs/25-context-page/review/verifier.md"
     }
   ],
   "followUps": [
@@ -1019,7 +1051,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "Verifier pass on 02f9983: the served default document must PUT back 200 on a fresh instance, with L3 depth 2/1, Reset and the saving barrier confirmed; then Review with DEC-25-08/10/13/14 awaiting Erik.",
+  "nextAction": "Review: awaiting the reviewer's closing verdict on b48a26d and Erik's decisions DEC-25-08 (fluid column), DEC-25-10 (corrected binding), DEC-25-13 (L1/Advisor read-only, L3 maxDepth), DEC-25-14 (catalogue-derived defaults).",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
