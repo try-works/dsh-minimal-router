@@ -386,3 +386,60 @@ test("save: a success payload without an issue leaves no error behind", async ()
     assert.equal(s.model.message, null)
   })))
 })
+// Reviewer bug: a failed save must not adopt the draft as the saved document,
+// or Reset restores the failed draft instead of what is actually saved.
+test("save: after a failed save Reset restores the last saved values and clears dirty", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "context" })
+    s.send(SettingsMessage.Toggled({ path: "context.prune.enabled", value: false }))
+    s.send(SettingsMessage.RequestedSave())
+    s.keepPending(SaveSettings)
+    const typed = s.model.draft
+    s.resolve(SaveSettings, SettingsMessage.SaveFailed({ status: 500, field: "rev", message: "save failed", current: { ...typed, rev: 7 } }))
+    assert.equal(s.model.status, "error")
+    assert.equal(s.model.doc.context.prune.enabled, true)
+    assert.equal(s.model.docRev, 7)
+    s.send(SettingsMessage.ResetDraft())
+    assert.equal(s.model.draft.context.prune.enabled, true)
+    assert.equal(s.model.dirty, false)
+    assert.equal(s.model.status, "idle")
+    assert.equal(s.model.field, null)
+    assert.equal(s.model.message, null)
+  })))
+})
+
+test("save: after a failed save the draft is still what the user typed", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "context" })
+    s.send(SettingsMessage.Toggled({ path: "context.prune.enabled", value: false }))
+    s.send(SettingsMessage.RequestedSave())
+    s.keepPending(SaveSettings)
+    const typed = s.model.draft
+    s.resolve(SaveSettings, SettingsMessage.SaveFailed({ status: 400, field: "rev", message: "rejected", current: { ...typed, rev: 1 } }))
+    assert.equal(s.model.draft.context.prune.enabled, false)
+    assert.equal(s.model.doc.context.prune.enabled, true)
+    assert.equal(s.model.dirty, true)
+  })))
+})
+
+// A save that succeeded with an application issue is committed, so Reset must
+// return to that committed document.
+test("save: Reset after a successful save with an issue returns to the committed document", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
+    s.send(SettingsMessage.Toggled({ path: "roles.l3.enabled", value: false }))
+    const draft = s.model.draft
+    s.send(SettingsMessage.RequestedSave())
+    s.keepPending(SaveSettings)
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({
+      doc: { context: draft.context, roles: draft.roles, rev: 2 },
+      issue: { field: "roles.l3.enabled", message: "subagent maxDepth not applied" }
+    }))
+    assert.equal(s.model.status, "saved")
+    assert.equal(s.model.dirty, false)
+    s.send(SettingsMessage.ResetDraft())
+    assert.equal(s.model.draft.roles.l3.enabled, false)
+    assert.equal(s.model.dirty, false)
+    assert.equal(s.model.status, "idle")
+  })))
+})

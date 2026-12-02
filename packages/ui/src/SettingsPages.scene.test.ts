@@ -310,3 +310,19 @@ test("scene: a saved document without an issue shows no row error or alert", asy
     s.expect(Locator.attr("role", "alert")).toBeAbsent()
   })))
 })
+
+// Reviewer bug repro: failed save → Reset must return to the saved toggle state.
+test("scene: Reset after a failed save returns to the saved values", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
+    s.click(Locator.attr("data-control", "context.prune.enabled"))
+    s.click(HtmlLocator.role("button", { name: /Save changes/ }))
+    s.keepPending(SaveSettings)
+    const typed: SettingsDoc = { ...doc, context: { ...doc.context, prune: { ...doc.context.prune, enabled: false } } }
+    s.resolve(SaveSettings, SettingsMessage.SaveFailed({ status: 500, field: "rev", message: "save failed", current: { ...typed, rev: 1 } }))
+    s.expect(Locator.attr("data-control", "context.prune.enabled")).toHaveAttribute("aria-pressed", "false")
+    s.click(HtmlLocator.role("button", { name: /^Reset$/ }))
+    s.expect(Locator.attr("data-control", "context.prune.enabled")).toHaveAttribute("aria-pressed", "true")
+    s.expect(Locator.text("no changes")).toExist()
+  })))
+})

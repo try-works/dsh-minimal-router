@@ -428,7 +428,13 @@ export const SettingsPage = Html.component({
       catalogue: doc.catalogue ?? $.model.catalogue
     }),
     SaveFailed: ($, { status, field, message, current }) =>
-      $.evolve({ doc: current, docRev: current.rev, status: status === 409 ? "conflict" : "error", field, message })
+      status === 409
+        // A conflict means another write is the saved document; adopt it.
+        ? $.evolve({ doc: current, docRev: current.rev, status: "conflict", field, message })
+        // Any other failure still keeps the last saved document as `doc`, so
+        // Reset returns to what is actually saved; the server rev (when the
+        // response carries one) is kept for the next If-Match.
+        : $.evolve({ doc: $.model.doc, docRev: current.rev, status: "error", field, message })
   },
   view: (h, model) => {
     const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles, model.catalogue)
