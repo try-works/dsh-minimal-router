@@ -419,3 +419,30 @@ test("settings store: roles.l1.floorTps stays in the document shape", () => {
   assert.equal(result.ok, true)
   assert.equal(store.get().roles.l1.floorTps, 90, "the document keeps the value; routing ignores it")
 })
+// Run 25 verifier fix: a catalogue refusal must name the ACTUAL offending chain
+// entry. The verifier saw it land on the read-only L1 model row while the bad
+// id was the L1 fallback (flash-next).
+
+test("settings store: the catalogue error names the offending fallback, not the primary", () => {
+  const store = createSettingsStore(defaultSettings(), {
+    catalogue: ["deepseek-flash", "deepseek-v4-pro"]
+  })
+  const doc = defaultSettings()
+  const result = store.write({ context: doc.context, roles: doc.roles }, 1)
+  assert.equal(result.ok, false)
+  assert.equal(result.invalid, true)
+  assert.equal(result.field, "roles.l1.fallbacks.1", "flash-next is the L1 fallback, not the L1 model")
+  assert.equal(result.message, "not in the catalogue")
+  assert.equal(store.get().rev, 1)
+})
+
+test("settings store: a bad model in the middle of a chain names its own index", () => {
+  const store = createSettingsStore(defaultSettings(), {
+    catalogue: ["deepseek-flash", "flash-next", "deepseek-v4-pro"]
+  })
+  const doc = defaultSettings()
+  doc.roles.l2.fallbacks = ["deepseek-flash", "ghost-fallback"]
+  const result = store.write({ context: doc.context, roles: doc.roles }, 1)
+  assert.equal(result.ok, false)
+  assert.equal(result.field, "roles.l2.fallbacks.1")
+})

@@ -646,3 +646,61 @@ test("settings boot: a settings write failure is a field error on roles.l3.enabl
   assert.equal(saved.payload.issue.field, "roles.l3.enabled")
   assert.match(saved.payload.issue.message, /maxDepth/)
 })
+// Run 25 verifier fix: the live profile's configured local model (flash-next)
+// is neither engine-advertised nor remote-discovered nor the policy main model,
+// so the union must include the DSH catalog for the local selection provider.
+// Fixture mirrors the live shape: engine ids + configured local id + remote ids.
+
+test("settings catalogue: a served default document saves when the configured local id is only in the local catalog", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-configured-local-"))
+  const engineIds = ["inkling-2-mini", "dory-1", "qwen-3", "tensorfold-a", "tensorfold-b", "lamq-1", "omlx-a"]
+  const configuredLocalIds = ["flash-next", "inkling-exl3"]
+  const remoteIds = ["deepseek-flash", "deepseek-v4-pro"]
+  const booted = bootPlugin(dataDir, {
+    fetchImpl: engineFetch(engineIds.map((id) => ({ id, contextWindow: 262144 }))),
+    llm: {
+      listProviders: async () => [{ id: "deepseek-official", name: "DeepSeek" }],
+      listModels: async (provider) =>
+        provider === "deepseek-official"
+          ? remoteIds.map((id) => ({ id, name: id }))
+          : configuredLocalIds.map((id) => ({ id, name: id }))
+    }
+  })
+  const route = settingsRouteOf(booted)
+  const loaded = await until(
+    () => callRoute(route),
+    (result) =>
+      Array.isArray(result.payload.catalogue) &&
+      result.payload.catalogue.includes("flash-next") &&
+      result.payload.catalogue.includes("deepseek-v4-pro")
+  )
+  assert.deepEqual(loaded.payload.catalogue, [
+    ...engineIds,
+    ...configuredLocalIds.filter((id) => !engineIds.includes(id)),
+    ...remoteIds
+  ], "engine ids, then configured local ids, then discovered remote ids")
+
+  // The decisive regression: the served default document must PUT as 200.
+  const doc = loaded.payload
+  const unchanged = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": String(doc.rev) },
+    body: { expectedRev: doc.rev, context: doc.context, roles: doc.roles }
+  })
+  assert.equal(unchanged.status, 200, "a fresh default document is saveable")
+  assert.equal(unchanged.payload.rev, doc.rev, "an unchanged save does not bump the rev")
+
+  // The bad-fallback error now names the fallback entry, not the primary.
+  const badFallback = JSON.parse(JSON.stringify(doc))
+  badFallback.roles.l1.fallbacks = ["deepseek-v4-pro", "ghost-model"]
+  const refused = await callRoute(route, {
+    method: "PUT",
+    headers: { "if-match": String(doc.rev) },
+    body: { expectedRev: doc.rev, context: badFallback.context, roles: badFallback.roles }
+  })
+  assert.equal(refused.status, 400)
+  assert.deepEqual(refused.payload, {
+    ok: false,
+    error: { field: "roles.l1.fallbacks.1", message: "not in the catalogue" }
+  })
+})

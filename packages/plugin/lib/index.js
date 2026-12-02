@@ -90,6 +90,11 @@ export function apply(ctx, config = {}) {
   // The engine's own model list (the LOCAL half of the served catalogue); the
   // remote half is the discovery list below. Refreshed with the catalog.
   let engineCatalogue = null
+  // The DSH catalog for the local selection provider (the configured local
+  // model list the router already selects from). Distinct from the engine's own
+  // list: a profile can configure a local model the engine adapter does not
+  // advertise (the live profile's flash-next), which is still selectable.
+  let configuredLocalCatalogue = null
   // Remote models come only from runtime discovery. There is no config fallback:
   // naming a model in config is the Run 23 defect the policy now owns.
   let remoteModels = []
@@ -101,6 +106,7 @@ export function apply(ctx, config = {}) {
   const settingsCatalogueNow = () => {
     const ids = []
     if (Array.isArray(engineCatalogue)) ids.push(...engineCatalogue)
+    if (Array.isArray(configuredLocalCatalogue)) ids.push(...configuredLocalCatalogue)
     for (const entry of Array.isArray(remoteModels) ? remoteModels : []) {
       if (entry !== null && typeof entry === "object" && typeof entry.model === "string") ids.push(entry.model)
     }
@@ -293,6 +299,12 @@ export function apply(ctx, config = {}) {
         if (typeof model?.id === "string" && model.id.length > 0) catalogModels.add(model.id)
       }
       catalogKnown = true
+      // Run 25 verifier fix: the configured local catalog is a catalogue source
+      // in its own right (a local model the engine does not advertise).
+      const configuredIds = models
+        .map((model) => (typeof model === "string" ? model : model?.id))
+        .filter((id) => typeof id === "string" && id.length > 0)
+      configuredLocalCatalogue = configuredIds.length > 0 ? [...new Set(configuredIds)] : null
       if (localSelectionProvider === "engine" && engineRegistered) {
         try {
           const engineModels = await engineAdapter.listModels("engine")
@@ -510,7 +522,10 @@ export function apply(ctx, config = {}) {
   // is the last remote match. Anything else is unavailable (null), never a guess.
   const resolveRoleModel = (modelId) => {
     if (typeof modelId !== "string" || modelId.length === 0) return null
-    if (Array.isArray(engineCatalogue) && engineCatalogue.includes(modelId)) {
+    if (
+      (Array.isArray(engineCatalogue) && engineCatalogue.includes(modelId)) ||
+      (Array.isArray(configuredLocalCatalogue) && configuredLocalCatalogue.includes(modelId))
+    ) {
       return { target: "local", provider: localSelectionProvider, model: modelId }
     }
     const remote = Array.isArray(remoteModels)

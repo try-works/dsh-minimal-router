@@ -64,4 +64,10 @@ test("roles: an assigned model must exist in the catalogue when the host knows i
   assert.deepEqual(validateRoles(missing, catalogue), [
     { field: "l3.model", message: "not in the catalogue" }
   ])
+  // A bad fallback names its own index, not the primary row (the page marks the
+  // field it is given; a primary-only path pointed at a read-only row).
+  const badFallback = chain({ l1: { ...defaultRoleChain.l1, fallbacks: ["deepseek-v4-pro", "retired-model"] } })
+  assert.deepEqual(validateRoles(badFallback, catalogue), [
+    { field: "l1.fallbacks.1", message: "not in the catalogue" }
+  ])
 })

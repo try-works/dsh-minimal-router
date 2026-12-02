@@ -81,10 +81,15 @@ export const validateRoles = (chain: RoleChain, catalogue?: readonly string[]): 
       issues.push({ field: role + ".enabled", message: "L1 and L2 are always on" })
     }
     if (catalogue !== undefined) {
-      for (const model of [settings.model, ...settings.fallbacks]) {
-        if (!catalogue.includes(model)) {
-          issues.push({ field: role + ".model", message: "not in the catalogue" })
-          break
+      // Name the actual offending entry: a bad fallback must not be reported on the
+      // primary row (the page marks the field it is given, and a primary-only path
+      // pointed at a read-only row on the roles page).
+      if (!catalogue.includes(settings.model)) {
+        issues.push({ field: role + ".model", message: "not in the catalogue" })
+      } else {
+        const badIndex = settings.fallbacks.findIndex((model) => !catalogue.includes(model))
+        if (badIndex >= 0) {
+          issues.push({ field: role + ".fallbacks." + String(badIndex), message: "not in the catalogue" })
         }
       }
     }

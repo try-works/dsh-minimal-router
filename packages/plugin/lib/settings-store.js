@@ -243,9 +243,16 @@ export const validateRoles = (roles, catalogue) => {
       issues.push({ field: role + ".enabled", message: "L1 and L2 are always on" })
     }
     if (Array.isArray(catalogue)) {
-      for (const model of [settings.model, ...settings.fallbacks]) {
-        if (!catalogue.includes(model)) {
-          issues.push({ field: role + ".model", message: "not in the catalogue" })
+      // Run 25 verifier fix: name the entry that is actually missing. The chain
+      // is [primary, ...fallbacks]; the primary is roles.<role>.model and a
+      // fallback is roles.<role>.fallbacks.<index> (the page marks that row).
+      const chain = [settings.model, ...settings.fallbacks]
+      for (let index = 0; index < chain.length; index += 1) {
+        if (!catalogue.includes(chain[index])) {
+          issues.push({
+            field: index === 0 ? role + ".model" : role + ".fallbacks." + String(index - 1),
+            message: "not in the catalogue"
+          })
           break
         }
       }

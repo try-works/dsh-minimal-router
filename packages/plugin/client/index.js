@@ -65968,7 +65968,7 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "c13c3f5f33a480f63a74acc6404e6d781ac67cfb3e9d3805048c5f8828e1e291" : "";
+var clientBuildId = true ? "2fb2c89caaee2900851fade21bb9509863aaaaf5f20374bd65152a36867a0ef7" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -68014,10 +68014,12 @@ var validateRoles = (chain, catalogue) => {
       issues.push({ field: role + ".enabled", message: "L1 and L2 are always on" });
     }
     if (catalogue !== void 0) {
-      for (const model of [settings4.model, ...settings4.fallbacks]) {
-        if (!catalogue.includes(model)) {
-          issues.push({ field: role + ".model", message: "not in the catalogue" });
-          break;
+      if (!catalogue.includes(settings4.model)) {
+        issues.push({ field: role + ".model", message: "not in the catalogue" });
+      } else {
+        const badIndex = settings4.fallbacks.findIndex((model) => !catalogue.includes(model));
+        if (badIndex >= 0) {
+          issues.push({ field: role + ".fallbacks." + String(badIndex), message: "not in the catalogue" });
         }
       }
     }
