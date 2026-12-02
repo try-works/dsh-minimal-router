@@ -309,8 +309,26 @@ test("role floors: no role chain keeps the single global floor verbatim", () => 
   assert.equal(policyForRole(base, undefined, "l1"), base)
   assert.equal(policyForRole(base, null, "l2"), base)
   assert.equal(policyForRole(base, {}, "l3"), base)
-  assert.equal(policyForRole(base, rolesChain(), "l1").floorTps, 35)
+  assert.equal(policyForRole(base, rolesChain(), "l1"), base, "L1 has no floor writer of its own")
   assert.equal(isPolicy(policyForRole(base, undefined, "l1")), true)
+})
+
+// DEC-25-11: the main session (depth 0) keeps the global policy.floorTps as its
+// only writer. roles.l1.floorTps is not a routing input (the Roles page renders
+// it read-only), so a differing or disabled L1 floor changes nothing.
+test("role floors: depth 0 uses policy.floorTps, never roles.l1.floorTps", () => {
+  const base = policy({ floorTps: 50 })
+  const enabled = policyForRole(base, rolesChain({ l1: { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 10 } }), "l1")
+  assert.equal(enabled, base, "the L1 view is the policy verbatim")
+  assert.equal(enabled.floorTps, 50)
+  assert.deepEqual(
+    [decide(enabled, telemetry({ observedTps: 40 })).target, decide(enabled, telemetry({ observedTps: 40 })).floorTps],
+    ["remote", 50],
+    "40 tps is below the global 50, not above a 10 floor"
+  )
+  const disabled = policyForRole(base, rolesChain({ l1: { model: "deepseek-flash", fallbacks: [], enabled: false, floorTps: 10 } }), "l1")
+  assert.equal(disabled, base, "a disabled L1 changes nothing either")
+  assert.equal(decide(disabled, telemetry({ observedTps: 55 })).floorTps, 50)
 })
 
 test("role floors: a missing, disabled or out-of-range role keeps the global floor", () => {

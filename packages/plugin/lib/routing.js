@@ -146,7 +146,10 @@ export const roleOf = (agent) => {
  * floor by returning the policy verbatim.
  */
 export const policyForRole = (policy, chain, role) => {
-  if (!ROLE_IDS.includes(role)) return policy
+  // DEC-25-11: depth 0 (l1) keeps policy.floorTps as its only writer; the Roles
+  // page renders roles.l1.floorTps read-only and routing never reads it. L2 and
+  // L3 have no other floor source, so they keep their own.
+  if (!ROLE_IDS.includes(role) || role === "l1") return policy
   const entry = chain !== null && typeof chain === "object" && !Array.isArray(chain) ? chain[role] : undefined
   if (entry === null || typeof entry !== "object" || entry.enabled !== true) return policy
   const floor = entry.floorTps

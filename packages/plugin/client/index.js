@@ -65968,7 +65968,7 @@ var fetchEvidence = async (tab, options = {}) => {
 };
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "e4fdb0b3e685e1e017253f28cf379b8c89e2c910643cdd406ea4eb4a4d5ebef8" : "";
+var clientBuildId = true ? "4a6f4856588ac83e7b679eec3e107966d36cd3ad8d4abf213df7c7d76de5bc95" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -68084,7 +68084,7 @@ var rolesRows = (roles) => {
       });
     });
     rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks" });
-    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings4.floorTps });
+    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings4.floorTps, ...role === "l1" ? { editable: false, sub: "set on Overview" } : {} });
     rows.push({ kind: "note", text: note });
   };
   const models = ["deepseek-flash", "deepseek-v4-pro", "flash-next"];
@@ -68199,6 +68199,7 @@ var sectionOff = (draft, path) => {
 };
 var isSectionSwitch = (path) => path === "context.toolSubset.enabled" || path === "context.prune.enabled" || path === "context.lazySummary.enabled" || path === "roles.l3.enabled" || path === "roles.advisor.enabled";
 var switchDisabled = (model, path) => !isSectionSwitch(path) && (sectionOff(model.draft, path) || path.startsWith("context.prune.") && model.windowTokens === null);
+var readOnlyFields = /* @__PURE__ */ new Set(["roles.l1.floorTps"]);
 var applyEdit = ($, path, value3) => {
   const draft = setPath($.model.draft, path, value3);
   const next3 = path.startsWith("context.") ? { ...draft, context: normaliseContext(draft.context) } : draft;
@@ -68238,7 +68239,7 @@ var SettingsPage = Html_exports.component({
       }
       return applyEdit($, path, value3);
     },
-    ChangedNumber: ($, { path, value: value3 }) => applyEdit($, path, value3),
+    ChangedNumber: ($, { path, value: value3 }) => readOnlyFields.has(path) ? $.model : applyEdit($, path, value3),
     ActionPressed: ($, { path }) => {
       if (path === "context.toolSubset.tools") return openSubsetEditor($);
       if (/^roles\.[a-z0-9]+\.fallbacks$/.test(path)) {
@@ -68330,10 +68331,11 @@ var SettingsPage = Html_exports.component({
         );
       }
       if (row.kind === "slider") {
+        const inert = disabled || row.editable === false;
         return h3.div.style(ROWBAR).children(
-          labelled(row.label, void 0, disabled),
-          h3.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", row.label).value(String(row.value)).disabled(disabled).style({ marginLeft: "auto", flex: "1 1 auto", maxWidth: "200px", minHeight: "24px", accentColor: disabled ? PLACEHOLDER : INK2 }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) })),
-          h3.span.style({ fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: labelColor(disabled), minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
+          labelled(row.label, row.sub, inert),
+          h3.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", row.label).attr("data-floor", row.path.split(".")[1] ?? "").value(String(row.value)).disabled(inert).style({ marginLeft: "auto", flex: "1 1 auto", maxWidth: "200px", minHeight: "24px", accentColor: inert ? PLACEHOLDER : INK2 }).on("input", ({ value: value3 }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value3 ?? 0) })),
+          h3.span.style({ fontFamily: MONO2, fontSize: "var(--type-mono-meta-size)", color: labelColor(inert), minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
         );
       }
       const role = row.path.split(".")[1] ?? "";

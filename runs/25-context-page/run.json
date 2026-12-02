@@ -486,6 +486,19 @@
       "reversalCost": "low — routing mapping; no persisted DSH profile changes",
       "needsApproval": true,
       "note": "Spec board 12L3-0's binding table must be corrected to these fields once Erik approves; the paper analysis carries the proposed replacement table."
+    },
+    {
+      "id": "DEC-25-11",
+      "decision": "The main session (depth 0) keeps the global policy floorTps as its only writer; roles.l1.floorTps is not used for routing and the Roles page renders the L1 floor read-only, pointing at the policy value.",
+      "rationale": "host-fixer flagged a real conflict: its named test made depth 0 use roles.l1.floorTps while the plan says the global policy floor stays authoritative for the main session. Two writers for one fact is the Run 23 defect class (policy.mainModel duplicated). L2 and L3 keep their own floors because they have no other source.",
+      "alternatives": [
+        "depth 0 uses roles.l1.floorTps and policy.floorTps is retired (bigger change, the Overview sentence owns that number)",
+        "keep both writers and document the precedence (rejected: silent divergence)"
+      ],
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-02",
+      "reversalCost": "low — one routing read plus one read-only row",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -884,6 +897,10 @@
     {
       "id": "F-25-05",
       "text": "The settings pass in scripts/verify-ui.mjs passes partly by luck: after clicking the Account menu it clicks the menu item by text and the inner span receives the click, so the deterministic path (Account menu → [role=menuitem] whose text starts with 'Settings' → [role=dialog] containing 'Built-in plugins' → its Router nav button) should be encoded instead of the opener loop."
+    },
+    {
+      "id": "F-25-06",
+      "text": "Spec board 12L3-0 binding table must be corrected to the real DSH surface (DEC-25-10) and the L1 floor row marked read-only (DEC-25-11) once Erik approves; docs/DSH-UI.md carries a matching note."
     }
   ],
   "notes": [

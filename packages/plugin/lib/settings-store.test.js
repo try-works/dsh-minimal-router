@@ -406,3 +406,16 @@ test("settings store: a role model outside the catalogue is refused at write tim
   assert.equal(result.ok, false)
   assert.deepEqual([result.invalid, result.field, result.message], [true, "roles.l2.model", "not in the catalogue"])
 })
+// DEC-25-11: roles.l1.floorTps stays in the document (the Roles page renders the
+// L1 floor read-only against the policy value), but routing never reads it.
+
+test("settings store: roles.l1.floorTps stays in the document shape", () => {
+  const doc = defaultSettings()
+  assert.equal(doc.roles.l1.floorTps, 35)
+  doc.roles.l1.floorTps = 90
+  assert.deepEqual(validateDocument(doc), [], "the field is still a valid document field")
+  const store = createSettingsStore(defaultSettings())
+  const result = store.write({ context: doc.context, roles: doc.roles }, 1)
+  assert.equal(result.ok, true)
+  assert.equal(store.get().roles.l1.floorTps, 90, "the document keeps the value; routing ignores it")
+})

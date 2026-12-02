@@ -642,7 +642,7 @@ const roleApp = (options = {}) =>
     ...options
   })
 
-test("role application: a depth-1 child decides on L2, a depth-2 child on L3, depth 0 on L1", async () => {
+test("role application: a depth-1 child decides on L2, a depth-2 child on L3, depth 0 keeps the global floor", async () => {
   // observedTps 40: below the L2 floor 45 (remote), at the L3 floor 40 (local).
   const slow = { ...snapshot, observedTps: 40 }
   for (const [depth, role, floorTps, decision] of [
@@ -666,8 +666,37 @@ test("role application: a depth-1 child decides on L2, a depth-2 child on L3, de
   app.handleTurnStart(...turnStart(1, "main-role"))
   await app.handlePreStep(preStepPayload(main.agent, 1, 1), nextEnter)
   const row = runtime.list().rows[0]
-  assert.equal(row.role, "l1")
-  assert.equal(row.floorTps, 35, "depth 0 uses the L1 floor")
+  // DEC-25-11: depth 0 has no role floor; the policy floor 50 is the only writer,
+  // so 40 tps is below it and the decision is remote.
+  assert.equal(row.role, undefined)
+  assert.equal(row.floorTps, 50)
+  assert.equal(row.decision, "remote")
+})
+
+test("role application: depth 0 ignores roles.l1.floorTps, enabled or disabled", async () => {
+  const slow = { ...snapshot, observedTps: 40 }
+  for (const l1 of [
+    { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 10 },
+    { model: "deepseek-flash", fallbacks: [], enabled: false, floorTps: 10 }
+  ]) {
+    const main = makeAgent(
+      { provider: "deepseek-official", model: "deepseek-v4-pro" },
+      { sessionId: "main-global-floor", header: {} }
+    )
+    const { app, runtime } = makeApp({
+      snapshot: slow,
+      readRoles: () => roleChain({ l1 }),
+      resolveRoleModel: roleResolver(),
+      resolveAgent: () => main.agent
+    })
+    app.handleStatus({ agent: main.agent, status: "running" })
+    app.handleTurnStart(...turnStart(1, "main-global-floor"))
+    await app.handlePreStep(preStepPayload(main.agent, 1, 1), nextEnter)
+    const row = runtime.list().rows[0]
+    assert.equal(row.floorTps, 50, "the global policy floor is the only writer")
+    assert.equal(row.role, undefined)
+    assert.equal(row.decision, "remote")
+  }
 })
 
 test("role application: a missing or disabled role keeps the global floor", async () => {
@@ -798,7 +827,7 @@ test("role model: depth 0 keeps the policy mainModel path untouched", async () =
 
   assert.deepEqual(main.calls, [{ provider: "deepseek-official", model: "deepseek-flash" }], "the policy main model wins")
   const row = runtime.list().rows[0]
-  assert.equal(row.role, "l1")
+  assert.equal(row.role, undefined, "depth 0 is not a role-governed route")
   assert.equal(row.model, "deepseek-flash")
   assert.equal(row.roleReason, undefined)
 })
