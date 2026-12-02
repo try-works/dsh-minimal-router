@@ -526,6 +526,19 @@
       "decidedAt": "2026-12-02",
       "reversalCost": "medium — UI rows plus a maxDepth write",
       "needsApproval": true
+    },
+    {
+      "id": "DEC-25-14",
+      "decision": "First-boot role defaults derive from the live catalogue instead of fixed ids; the model names on the spec boards are illustrative examples, not shipped defaults.",
+      "rationale": "Three verification passes failed the same check because the shipped defaults named flash-next, which no source on a real host advertises — so the served default document was born unsaveable (PUT unchanged -> 400 roles.l1.fallbacks.1). Deriving l1 from the policy main model and l2/l3 from the first engine or configured-local id, with fallbacks from the remaining catalogue ids, guarantees saveability everywhere and is asserted by a test that every default model and fallback is a member of the served catalogue. Live result on the harness host: roles show Inkling-2-Mini-Uncensored-Q8-mtp / Dory-4B-q8 / LFM3-VL-2B-MLX-8bit.",
+      "alternatives": [
+        "keep fixed ids and require the user to fix them after an unsaveable first boot (rejected: the page cannot even save)",
+        "widen validation to accept ids the host does not serve (rejected: it would let the router select a model that cannot run)"
+      ],
+      "decidedBy": "lead, pending Erik's approval (visual deviation from the approved boards)",
+      "decidedAt": "2026-12-02",
+      "reversalCost": "low",
+      "needsApproval": true
     }
   ],
   "analysis": [
@@ -1006,7 +1019,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "Defaults must derive from the live catalogue so the served default document is saveable anywhere (flash-next is advertised by no source on a real host); then the default PUT must be 200 and the run moves to Review with DEC-25-08/10/13 awaiting Erik.",
+  "nextAction": "Verifier pass on 02f9983: the served default document must PUT back 200 on a fresh instance, with L3 depth 2/1, Reset and the saving barrier confirmed; then Review with DEC-25-08/10/13/14 awaiting Erik.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
