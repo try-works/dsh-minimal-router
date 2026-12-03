@@ -1,17 +1,17 @@
 {
   "run": "25-context-page",
   "instance": {
-    "port": 52433,
-    "cdpPort": 9458,
-    "dataDir": "/tmp/layout-check-1796252683289"
+    "port": 52420,
+    "cdpPort": 9444,
+    "dataDir": "/tmp/layout-check-1796256786593"
   },
   "servedBuildId": {
     "banner": null,
     "scripts": [
-      "http://127.0.0.1:52433/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=74f4fad2f1a0",
-      "http://127.0.0.1:52433/assets/index-Ciz7DZxv.js"
+      "http://127.0.0.1:52420/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=70f0a8bc445a",
+      "http://127.0.0.1:52420/assets/index-Ciz7DZxv.js"
     ],
-    "client": "http://127.0.0.1:52433/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=74f4fad2f1a0"
+    "client": "http://127.0.0.1:52420/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=70f0a8bc445a"
   },
   "probes": [
     {
@@ -2606,7 +2606,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 663
+          "w": 662
         },
         {
           "c": "router-cell router-state-cel",
@@ -2634,7 +2634,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 33
+          "w": 34
         }
       ],
       "skippedCustom": [],
@@ -2787,7 +2787,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 524
+          "w": 523
         },
         {
           "c": "router-cell router-state-cel",
@@ -2815,7 +2815,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 33
+          "w": 34
         }
       ],
       "skippedCustom": [],
@@ -2968,7 +2968,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 523
+          "w": 522
         },
         {
           "c": "router-cell router-state-cel",
@@ -2996,7 +2996,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 33
+          "w": 34
         }
       ],
       "skippedCustom": [],
@@ -3149,7 +3149,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 464
+          "w": 463
         },
         {
           "c": "router-cell router-state-cel",
@@ -3177,7 +3177,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 33
+          "w": 34
         }
       ],
       "skippedCustom": [],
@@ -3330,7 +3330,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 463
+          "w": 462
         },
         {
           "c": "router-cell router-state-cel",
@@ -3358,7 +3358,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 33
+          "w": 34
         }
       ],
       "skippedCustom": [],
@@ -3511,7 +3511,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 293
+          "w": 292
         },
         {
           "c": "router-cell router-state-cel",
@@ -3539,7 +3539,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 33
+          "w": 34
         }
       ],
       "skippedCustom": [],
@@ -3636,5 +3636,5 @@
     }
   ],
   "failures": [],
-  "at": "2026-12-02T23:07:20.904Z"
+  "at": "2026-12-03T00:15:44.065Z"
 }

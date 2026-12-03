@@ -1,12 +1,12 @@
 {
-  "session": "mx6qkagh-kz",
+  "session": "mx6t08h6-k19",
   "instance": "/SettingsPage",
   "before": {
     "pruneEnabled": true,
     "dirty": false,
     "status": "idle",
     "docRev": 1,
-    "windowTokens": 1048576
+    "windowTokens": null
   },
   "dispatched": {
     "result": {

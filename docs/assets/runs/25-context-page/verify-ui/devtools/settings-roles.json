@@ -1,9 +1,9 @@
 {
-  "session": "mx6qknuc-k7",
+  "session": "mx6t0lvt-k7",
   "instance": "/SettingsPage",
   "before": {
     "l3": {
-      "model": "Inkling-2-Mini-Uncensored-oQ8-mtp",
+      "model": "deepseek-flash",
       "fallbacks": [],
       "enabled": true,
       "floorTps": 40
@@ -132,7 +132,7 @@
         ]
       }
     },
-    "l1Model": "Inkling-2-Mini-Uncensored-oQ8-mtp",
+    "l1Model": "deepseek-flash",
     "advisorFloor": 25
   },
   "readOnly": {

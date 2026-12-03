@@ -158,7 +158,20 @@
     }
   },
   "stateMachineImpact": "none — audit and design recreation; no routing state changes",
-  "decisions": [],
+  "decisions": [
+    {
+      "id": "DEC-34-01",
+      "decision": "Every rebuild is re-verified through the Effect UI DevTools MCP before it counts: get_state, dispatch the real message, wait, diff_state (plus get_chain when a Command runs) and a DOM cross-check, then verify-ui --settings PASS and 1440/390 captures.",
+      "rationale": "Erik, 2026-12-03: 'you also need to test with devtools after rebuilding'. A green unit suite does not prove the built bundle mounts and behaves on a real host.",
+      "alternatives": [
+        "Rely on the unit suite and screenshots only",
+        "Run DevTools only at the end of the run"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
+    }
+  ],
   "analysis": [
     {
       "id": "A1",
@@ -203,6 +216,12 @@
       "role": "paper",
       "scope": "Run 34 page + T1 card",
       "output": "Paper"
+    },
+    {
+      "name": "d34-system",
+      "role": "designer",
+      "scope": "canonical design-system page (tokens, components, skeleton, states)",
+      "output": "Paper: DSH router — design system v2"
     }
   ],
   "reviewer": null,

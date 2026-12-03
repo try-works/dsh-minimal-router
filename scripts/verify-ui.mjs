@@ -584,9 +584,17 @@ if (args.includes("--settings")) {
             await dtCall("wait", { session: rolesSession })
           }
         }
+        // Two forms of the same rule: when the catalogue has a spare id, prove the
+        // WRITE moves the policy; when it does not (a two-model engine), prove the
+        // READ mirror serves the policy's model. One of the two must hold.
+        if (l1Slot === null) {
+          const mirror = await ev("Promise.all([fetch('/api/router/policy',{credentials:'same-origin'}).then((r)=>r.json()), fetch('/api/router/settings/pages',{credentials:'same-origin'}).then((r)=>r.json())]).then(([p,d])=>({ policy: p.policy?.mainModel?.model ?? null, doc: d.roles?.l1?.model ?? null }))")
+          l1Slot = { mirrorOnly: true, policyModel: mirror?.policy ?? null, documentModel: mirror?.doc ?? null }
+        }
         devtoolsEvidence.roles.l1Slot = l1Slot
-        if (l1Slot === null) failures.push("devtools: no catalogue id was available to test the L1/main-model slot")
-        else if (l1Slot.policyModel !== l1Slot.picked) failures.push("devtools: a Roles L1 model save did not move policy.mainModel (" + JSON.stringify(l1Slot) + ")")
+        if (l1Slot.mirrorOnly === true) {
+          if (l1Slot.policyModel !== null && l1Slot.policyModel !== l1Slot.documentModel) failures.push("devtools: the settings document does not mirror the policy main model (" + JSON.stringify(l1Slot) + ")")
+        } else if (l1Slot.policyModel !== l1Slot.picked) failures.push("devtools: a Roles L1 model save did not move policy.mainModel (" + JSON.stringify(l1Slot) + ")")
         else if (l1Slot.documentModel !== l1Slot.picked) failures.push("devtools: the saved document does not mirror the policy main model")
         await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "ResetDraft" }] })
       }

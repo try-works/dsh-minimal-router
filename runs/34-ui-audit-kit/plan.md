@@ -51,6 +51,18 @@ proves it on the running host. Phases 1–5 are code; phase 6 is the Paper recre
 - Seven page artboards at 1440 and 390, each assembled from that system and the kit component set.
 - ui-reviewer compares Paper against the running app; any delta is fixed or explained.
 
+## Standing rule: every rebuild is re-verified with DevTools
+A rebuild is not done until the DevTools pass passes on it. After `node scripts/build-client.mjs`
+(and any lib/domain change):
+1. Start the DevTools server with `--dispatch` and boot `scripts/devtools-session.mjs` on a fresh
+   port; the page must load with `localStorage.routerDevtools = "1"`.
+2. For every control the phase touched: `get_state` -> `dispatch` the real message -> `wait` ->
+   `diff_state` (and `get_chain` where a Command runs), plus a DOM cross-check.
+3. `node scripts/verify-ui.mjs --run runs/25-context-page/run.json --settings` must PASS (it drives
+   Context and Roles through the same MCP and asserts the Model, the chain and the DOM).
+4. Captures at 1440 and 390 for the touched pages; the report and the evidence JSONs are the record.
+Erik, 2026-12-03: "you also need to test with devtools after rebuilding".
+
 ## Verification gates for the run
 Both typechecks, full suite, verify-ui (layout + DevTools), 1440/390 captures per page, an
 independent ui-reviewer, and Erik's approval before the canonical pages are promoted.
