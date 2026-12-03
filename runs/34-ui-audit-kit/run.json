@@ -184,7 +184,7 @@
         },
         {
           "id": "P3",
-          "status": "pending",
+          "status": "done",
           "text": "One frame: Context/Roles inside PageFrame, tabbar token, one opener"
         },
         {
@@ -329,7 +329,7 @@
       "decidedBy": "Erik",
       "decidedAt": "2026-12-03",
       "needsApproval": false,
-      "openQuestion": "With the floor statement and the slider both gone, the tps floor has no editor in the UI - it needs a home (Routing contract limits, or the Meter tick made editable) before P2 ships."
+      "resolvedBy": "Erik, 2026-12-04: 'the tps floor editor is on the roles page' — each role block's floor slider (roles.<id>.floorTps) is the one editor; the Overview stays read-only."
     },
     {
       "id": "DEC-34-11",
@@ -363,6 +363,18 @@
       ],
       "decidedBy": "Erik",
       "decidedAt": "2026-12-03",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-34-14",
+      "decision": "The tps floor is edited only on the Roles page (one kit Slider per role block writing roles.<id>.floorTps). The Overview shows it read-only as the Meter's floor tick; nothing else edits it.",
+      "rationale": "Erik, 2026-12-04: 'the tps floor editor is on the roles page'.",
+      "alternatives": [
+        "An editable Meter tick on Overview",
+        "A floor row in Routing contract limits"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
       "needsApproval": false
     }
   ],
@@ -438,6 +450,12 @@
       "kind": "code",
       "what": "P2 kit adoption landed: kit Switch/Select/NumberField/Slider/Field on the settings pages, kit Select + Popover + Meter on Overview (host projection gained engineTps/headroomRatio), ListNavigation on Models/Activity rows. The integration gate caught a real 4-element overflow (kit Select trigger + Meter label could not shrink) which was repaired; layout-check green at all 20 widths.",
       "where": "phases/P2-settings.md, phases/P2-overview-evidence.md"
+    },
+    {
+      "id": "E11",
+      "kind": "code",
+      "what": "P3 frame + DEC-34-13 landed: Context/Roles inside PageFrame with an actions-only footer, one gap, measured --shell-header, no page opener, dead shell code deleted; and one settings document shared by Overview and Roles through settings-save.ts (Overview reads /api/router/overview's settings projection, 409 adopts current).",
+      "where": "phases/P3-frame.md, phases/P2-overview-roles.md"
     }
   ],
   "reviews": [],
@@ -448,7 +466,7 @@
     "Started 2026-12-03 on Erik's request: a second UI audit that also covers Effect UI kit usage, then recreate every page in Paper with one design system and a canonical design-system page.",
     "Canonical pages p-2-0/p-4-0/p-G-0 are Erik-owned: this run builds its pages from the run template and proposes a new canonical set for his approval."
   ],
-  "nextAction": "S3 P1: the token layer (65 design tokens into packages/ui/src/tokens.ts with legacy aliases), red test first, then build + DevTools gate. P2 kit adoption follows.",
+  "nextAction": "S3 P4: one state grammar (empty/loading/error) and one error-copy role; then P5 CSS hygiene (inject once, hover/focus everywhere, retire the legacy token aliases).",
   "links": [],
   "checkpoints": {
     "agentsReconciled": false

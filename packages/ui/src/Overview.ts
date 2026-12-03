@@ -52,8 +52,7 @@ export const OverviewCss = [
   ".router-meter-track { position: relative; width: 100%; height: 6px; flex-shrink: 0; border-radius: var(--radius-pill); background: var(--color-line-panel); }",
   ".router-meter-indicator { border-radius: var(--radius-pill); }",
   ".router-meter-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-bg); }",
-  ".router-meter-status { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }",
-  ".router-save-error { margin: 0 0 10px; color: var(--color-danger); font-size: var(--text-meta); line-height: var(--leading-meta); }"
+  ".router-meter-status { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }"
 ].join("\n")
 
 /** The local engine the sentence names: the adapter the host runs and its endpoint. */
@@ -573,8 +572,9 @@ export const Overview = OverviewDef.make({
             ...(settings === null
               ? [
                   h.div
-                    .class("router-save-error")
+                    .class("router-field-error")
                     .attr("role", "alert")
+                    .style({ margin: "0 0 10px" })
                     .children("The settings document is unavailable — refresh to reload it")
                 ]
               : lines.map((line) =>
@@ -585,7 +585,7 @@ export const Overview = OverviewDef.make({
           ),
           ...(model.saveError === null
             ? []
-            : [h.div.class("router-save-error").attr("role", "alert").attr("aria-live", "polite").children(model.saveError)]),
+            : [h.div.class("router-field-error").attr("role", "alert").attr("aria-live", "polite").style({ margin: "0 0 10px" }).children(model.saveError)]),
           ...(model.conflict === null
             ? []
             : [

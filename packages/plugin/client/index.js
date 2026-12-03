@@ -66350,8 +66350,7 @@ var OverviewCss = [
   ".router-meter-track { position: relative; width: 100%; height: 6px; flex-shrink: 0; border-radius: var(--radius-pill); background: var(--color-line-panel); }",
   ".router-meter-indicator { border-radius: var(--radius-pill); }",
   ".router-meter-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-bg); }",
-  ".router-meter-status { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }",
-  ".router-save-error { margin: 0 0 10px; color: var(--color-danger); font-size: var(--text-meta); line-height: var(--leading-meta); }"
+  ".router-meter-status { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }"
 ].join("\n");
 var EngineInfoSchema = Schema_exports.Struct({
   kind: Schema_exports.String,
@@ -66716,14 +66715,14 @@ var Overview = OverviewDef.make({
           // opening the page.
           h3.div.class("router-statements").children(
             ...settings4 === null ? [
-              h3.div.class("router-save-error").attr("role", "alert").children("The settings document is unavailable \u2014 refresh to reload it")
+              h3.div.class("router-field-error").attr("role", "alert").style({ margin: "0 0 10px" }).children("The settings document is unavailable \u2014 refresh to reload it")
             ] : lines.map(
               (line) => h3.div.class("router-statement").attr("data-sentence", line.key).children(
                 ...line.parts.map(renderPart)
               )
             )
           ),
-          ...model.saveError === null ? [] : [h3.div.class("router-save-error").attr("role", "alert").attr("aria-live", "polite").children(model.saveError)],
+          ...model.saveError === null ? [] : [h3.div.class("router-field-error").attr("role", "alert").attr("aria-live", "polite").style({ margin: "0 0 10px" }).children(model.saveError)],
           ...model.conflict === null ? [] : [
             h3.div.class("router-conflict-notice").attr("role", "status").children(
               h3.span("Settings changed elsewhere \u2014 the latest document has been loaded"),
@@ -67478,6 +67477,88 @@ var renderBuildMismatchBanner = (hostId, clientId, document2) => {
   return banner;
 };
 
+// packages/ui/src/StateComponent.ts
+var RouterStateToneSchema = Schema_exports.Literals(["neutral", "progress", "danger"]);
+var RouterStateDensitySchema = Schema_exports.Literals(["page", "inline"]);
+var RouterStateSchema = Schema_exports.Struct({
+  tone: RouterStateToneSchema,
+  density: RouterStateDensitySchema,
+  title: Schema_exports.String,
+  /** T5 message. Omitted when the existing copy is one sentence, never invented. */
+  message: Schema_exports.optional(Schema_exports.String),
+  /** The non-retryable explanation line; the message role, one step below. */
+  note: Schema_exports.optional(Schema_exports.String),
+  /** Optional mono code lines: a field path, or the payload summary. */
+  code: Schema_exports.optional(Schema_exports.Array(Schema_exports.String)),
+  /** Loading only: the 8px skeleton at 100 / 72 / 44%. */
+  loading: Schema_exports.optional(Schema_exports.Boolean)
+});
+var RouterStateCss = `
+.router-state { display: flex; flex-direction: column; gap: 10px; min-width: 0; box-sizing: border-box; }
+/* Two densities change only the padding (13RU-0 \xA701): the page state fills the
+   frame's body; the inline state sits in a table body, left aligned. */
+.router-state[data-density="page"] { padding-block: 56px; max-width: 620px; }
+.router-state[data-density="inline"] { padding-block: 16px; padding-inline: 10px; max-width: 620px; }
+.router-state-marker { display: flex; align-items: center; gap: 8px; }
+.router-state-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: var(--radius-round); background: var(--color-line-panel); }
+.router-state[data-tone="neutral"] .router-state-dot { background: var(--color-line-panel); }
+.router-state[data-tone="progress"] .router-state-dot { background: var(--color-ink); }
+.router-state[data-tone="danger"] .router-state-dot { background: var(--color-danger); }
+.router-state-tone { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
+.router-state-title { font-family: var(--font-prose); font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-snug); color: var(--color-ink); }
+.router-state-message, .router-state-note { font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-meta); margin: 0; max-width: 330px; }
+.router-state-code { font-family: var(--font-mono); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); margin: 0; overflow-wrap: anywhere; }
+.router-state-skeleton { display: flex; flex-direction: column; gap: 8px; width: 330px; max-width: 100%; padding-top: 2px; }
+.router-state-skeleton-line { height: 8px; flex-shrink: 0; border-radius: var(--radius-chip); background: var(--color-subtle); }
+.router-state-skeleton-line[data-width="100"] { width: 100%; }
+.router-state-skeleton-line[data-width="72"] { width: 72%; }
+.router-state-skeleton-line[data-width="44"] { width: 44%; }
+/* The action row is the board's Toolbar: md 30 controls, gap 8. The state
+   draws the recipe; the caller owns the message each button sends. */
+.router-state-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.router-state-actions .router-button { box-sizing: border-box; height: var(--container-control-md); padding: 0 var(--spacing-3); border: 1px solid var(--color-line-field); border-radius: var(--radius-input); background: var(--color-bg); color: var(--color-ink); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); cursor: pointer; }
+.router-state-actions .router-button[data-primary="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-bg); }
+@media (max-width: 760px) {
+  .router-state[data-density="page"] { padding-block: 32px; }
+}
+`;
+var TONE_LABEL = {
+  neutral: "neutral",
+  progress: "progress",
+  danger: "danger"
+};
+var RouterState = Html_exports.component({
+  name: "RouterState",
+  props: RouterStateSchema,
+  slots: ["actions"],
+  model: Schema_exports.Struct({}),
+  message: Schema_exports.Never
+}).make({
+  init: () => ({}),
+  update: ($) => $.model,
+  view: (h3) => {
+    const { tone, density, title, message, note, code, loading: loading2 } = h3.props;
+    const codes3 = code ?? [];
+    return h3.div.class("router-state").attr("data-state-component", "").attr("data-tone", tone).attr("data-density", density).children(
+      h3.el("style").children(RouterStateCss),
+      h3.div.class("router-state-marker").children(
+        h3.span.class("router-state-dot").attr("aria-hidden", "true").children(),
+        h3.span.class("router-state-tone").children(TONE_LABEL[tone])
+      ),
+      h3.div.class("router-state-title").children(title),
+      message === void 0 || message === "" ? null : h3.p.class("router-state-message").children(message),
+      loading2 === true ? h3.div.class("router-state-skeleton").attr("data-state-skeleton", "").children(
+        h3.div.class("router-state-skeleton-line").attr("data-width", "100").children(),
+        h3.div.class("router-state-skeleton-line").attr("data-width", "72").children(),
+        h3.div.class("router-state-skeleton-line").attr("data-width", "44").children()
+      ) : null,
+      ...codes3.map((line) => h3.p.class("router-state-code").children(line)),
+      note === void 0 || note === "" ? null : h3.p.class("router-state-note").children(note),
+      h3.div.class("router-state-actions").attr("role", "toolbar").attr("aria-label", "State actions").children(h3.slots.actions)
+    );
+  }
+});
+
 // packages/ui/src/EvidencePages.ts
 var MONO = "var(--font-mono)";
 var SANS = "var(--font-prose)";
@@ -67491,10 +67572,6 @@ var PANEL = "var(--surface)";
 var CARD = "var(--stroke)";
 var DISABLED = "var(--disabled)";
 var EvidenceContentCss = `
-.router-empty { display: flex; flex-direction: column; gap: 8px; padding: 28px 0 12px; max-width: 620px; }
-.router-empty-title { font-size: var(--type-body-size); line-height: var(--type-body-line); font-weight: 600; color: var(--ink); }
-.router-empty-copy { font-size: var(--type-table-name-size); line-height: var(--type-table-name-line); color: var(--muted-label); max-width: 560px; }
-.router-empty-hint { font-family: var(--font-mono); font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--muted); padding-top: 2px; }
 .router-kpis { display: flex; flex-wrap: wrap; gap: 24px; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 20px; }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 6px; padding-inline: 0; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
@@ -67599,7 +67676,6 @@ var EvidenceContentCss = `
 .router-pager-buttons { display: inline-flex; align-items: center; gap: 12px; }
 .router-pager-button { min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: var(--body); background: transparent; border: 0; cursor: pointer; padding: 0; }
 .router-pager-button:disabled { color: var(--placeholder); cursor: default; }
-.router-empty-row { font-family: ${INTER}; font-size: var(--type-meta-size); line-height: var(--type-meta-line); color: var(--muted); padding: 16px 10px; }
 
 /* Engine */
 .router-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--bg); border: 1px solid ${CARD}; border-radius: var(--radius-card); box-sizing: border-box; }
@@ -67633,18 +67709,7 @@ var EvidenceContentCss = `
 .router-engine-grid { display: flex; flex-direction: column; gap: 28px; align-items: stretch; width: 100%; }
 .router-engine-grid > .router-card { width: 100%; }
 
-/* Shared states */
-.router-state { display: flex; flex-direction: column; gap: 8px; padding: 28px 0 8px; max-width: 620px; }
-.router-skeleton { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
-.router-skeleton-line { height: 8px; background: var(--line); border-radius: var(--radius-chip); }
-.router-state-label { font-family: ${INTER}; font-size: var(--type-small-size); line-height: var(--type-small-line); letter-spacing: 0; text-transform: none; color: ${MUTED}; }
-.router-state-label[data-tone="error"] { color: var(--danger); }
-.router-state-box { border: 1px dashed var(--stroke); border-radius: var(--radius-chip); height: 34px; display: flex; align-items: center; justify-content: center; font-family: ${MONO}; font-size: var(--type-mono-meta-size); color: var(--placeholder); }
-.router-state-title { font-family: ${SANS}; font-size: var(--type-title-size); line-height: var(--type-title-line); font-weight: 500; color: ${INK}; }
-.router-state-message { font-family: ${INTER}; font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label-2); margin: 0; }
-.router-state-field { font-family: ${MONO}; font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--muted); margin: 0; overflow-wrap: anywhere; }
-.router-state-reload { font-family: var(--font-ui); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--muted); margin: 0; max-width: 560px; }
-.router-state-actions { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
+/* Shared notices (the state grammar lives in ./StateComponent.ts) */
 .router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); background: var(--surface); }
 .router-notice-tag { font-family: ${MONO}; font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); letter-spacing: 0; text-transform: none; color: var(--muted); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 4px; flex-shrink: 0; }
 .router-notice-title { font-family: ${INTER}; font-size: var(--type-meta-size); line-height: var(--type-meta-line); font-weight: 500; color: ${INK}; }
@@ -67810,32 +67875,36 @@ var EvidenceStatus = Html_exports.component({
     const { tab, state: state2, message, field: field2, retryable, hint, variant } = h3.props;
     const title = isSettingsTab(tab) ? state2 === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} settings` : state2 === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} settings yet` : `${TAB_LABEL[tab]} settings are unavailable` : state2 === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence` : state2 === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} evidence yet` : `${TAB_LABEL[tab]} evidence is unavailable`;
     const detail = message.length > 0 ? message : state2 === "loading" ? "The page keeps its filters and controls while the host answers." : state2 === "empty" ? "Nothing is invented; the empty state says what to do next." : "The last read failed. The recovery action is on this card.";
+    const tone = state2 === "error" ? "danger" : state2 === "loading" ? "progress" : "neutral";
+    const codes3 = [field2, hint].filter((line) => line !== void 0 && line !== "");
+    const actions = state2 === "error" ? [
+      h3.button.class("router-button").attr("type", "button").attr("data-control", "").attr(
+        retryable === false ? "data-router-reload" : "data-router-retry",
+        ""
+      ).children(retryable === false ? "Reload page" : "Retry"),
+      tab === "engine" ? null : h3.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine")
+    ].filter((button) => button !== null) : state2 === "empty" && tab === "models" ? [
+      h3.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine"),
+      h3.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-retry", "").children("Refresh")
+    ] : [];
     return PageFrame(h3, {
       props: { variant: variant ?? "railless" },
       slots: {
         content: [
           Styles(h3),
-          h3.div.class("router-state").attr("data-evidence-state", state2).children(
-            state2 === "loading" ? h3.div.class("router-skeleton").children(
-              h3.div.class("router-skeleton-line").style({ width: "62%" }).children(),
-              h3.div.class("router-skeleton-line").style({ width: "38%" }).children(),
-              h3.div.class("router-skeleton-line").style({ width: "74%" }).children()
-            ) : null,
-            state2 === "empty" ? h3.div.class("router-state-box").children("\u2014") : null,
-            h3.div.class("router-state-label").attr("data-tone", state2 === "error" ? "error" : "muted").children(state2),
-            h3.div.class("router-state-title").children(title),
-            h3.p.class("router-state-message").children(detail),
-            ...field2 === void 0 || field2 === "" ? [] : [h3.p.class("router-state-field").children(field2)],
-            ...retryable === false ? [h3.p.class("router-state-reload").children(RELOAD_HINT)] : [],
-            ...hint === void 0 || hint === "" ? [] : [h3.p.class("router-empty-hint").children(hint)],
-            state2 === "error" ? h3.div.class("router-state-actions").children(
-              retryable === false ? h3.button.class("router-button").attr("type", "button").attr("data-router-reload", "").children("Reload page") : h3.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
-              tab === "engine" ? null : h3.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine")
-            ) : state2 === "empty" && tab === "models" ? h3.div.class("router-state-actions").children(
-              h3.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine"),
-              h3.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Refresh")
-            ) : null
-          )
+          RouterState(h3, {
+            key: "evidence-state",
+            props: {
+              tone,
+              density: "page",
+              title,
+              message: detail,
+              ...retryable === false ? { note: RELOAD_HINT } : {},
+              ...codes3.length === 0 ? {} : { code: codes3 },
+              loading: state2 === "loading"
+            },
+            slots: { actions }
+          })
         ]
       }
     });
@@ -68016,7 +68085,15 @@ var ModelsPage = Html_exports.component({
                 h3.div.class("router-th router-num-cell").children("Ttft"),
                 h3.div.class("router-th router-context-cell").children("Context")
               ),
-              ...catalog.length === 0 ? [h3.div.class("router-empty-row").children("No models reported. Start a model in the backend, then Refresh.")] : catalog.map((row, index2) => {
+              ...catalog.length === 0 ? [RouterState(h3, {
+                key: "models-empty",
+                props: {
+                  tone: "neutral",
+                  density: "inline",
+                  title: "No models reported",
+                  message: "Start a model in the backend, then Refresh."
+                }
+              })] : catalog.map((row, index2) => {
                 const at = catalog.findIndex((entry) => entry.id === selected?.id);
                 const move = (event) => {
                   if (event.key === "Enter" || event.key === " ") {
@@ -68287,7 +68364,10 @@ var ActivityPageMessage = UiSchema_exports.TaggedEnum({
   PickedActivityDecision: { decision: Schema_exports.Literals(["all", "local", "remote"]) },
   PickedActivityGate: { gate: Schema_exports.NullOr(Schema_exports.String) },
   RequestedActivityPage: { page: Schema_exports.Number },
-  PickedActivityRow: { id: Schema_exports.String }
+  PickedActivityRow: { id: Schema_exports.String },
+  // Run 34 P4 (13RU-0 §04): the inline "filter matches none" state carries the
+  // Clear filter action; it is a real message, not a dead button.
+  ClearedActivityFilters: {}
 });
 var filterActivityRows = (rows, filters2, fetchedAt) => {
   const cutoff = Date.parse(fetchedAt) - 24 * 60 * 60 * 1e3;
@@ -68356,7 +68436,8 @@ var ActivityPage = Html_exports.component({
     PickedActivityDecision: ($, { decision }) => $.evolve({ decision, page: 1 }),
     PickedActivityGate: ($, { gate }) => $.evolve({ gate, page: 1 }),
     RequestedActivityPage: ($, { page }) => $.evolve({ page }),
-    PickedActivityRow: ($, { id: id2 }) => $.evolve({ selectedId: id2 })
+    PickedActivityRow: ($, { id: id2 }) => $.evolve({ selectedId: id2 }),
+    ClearedActivityFilters: ($) => $.evolve({ window: "all", decision: "all", gate: null, page: 1 })
   },
   view: (h3, model) => {
     const { payload } = h3.props;
@@ -68420,11 +68501,24 @@ var ActivityPage = Html_exports.component({
                   h3.div.class("router-th router-activity-outcome").children("Outcome"),
                   h3.div.class("router-th router-activity-decision").children("Decision")
                 ),
-                ...visible.length === 0 ? [
-                  h3.div.class("router-empty-row").children(
-                    payload.evidence.ledger.rows.length === 0 ? "No decisions in the ledger yet." : "No rows match these filters."
-                  )
-                ] : visible.map((row, index2) => {
+                ...visible.length === 0 ? [RouterState(h3, {
+                  key: "activity-empty",
+                  props: {
+                    tone: "neutral",
+                    density: "inline",
+                    title: payload.evidence.ledger.rows.length === 0 ? "No decisions in the ledger yet" : "No rows match these filters"
+                  },
+                  ...payload.evidence.ledger.rows.length === 0 ? {} : {
+                    slots: {
+                      actions: [
+                        h3.button.class("router-button").attr("type", "button").attr("data-control", "").on(
+                          "click",
+                          ActivityPageMessage.ClearedActivityFilters()
+                        ).children("Clear filter")
+                      ]
+                    }
+                  }
+                })] : visible.map((row, index2) => {
                   const at = visible.findIndex((entry) => entry.id === selected?.id);
                   const move = (event) => {
                     if (event.key === "Enter" || event.key === " ") {
@@ -68761,7 +68855,6 @@ var SETTINGS_CSS = `
    radius-card \u2014 with one internal rule between rows, never inside an edge. */
 .router-settings-panel { display: flex; flex-direction: column; min-width: 0; padding-inline: var(--spacing-4); background: var(--color-bg); border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); }
 .router-settings-panel > * + * { border-top: 1px solid var(--line); }
-.router-settings-alert { font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-danger); padding-block: 4px 0; }
 /* The frame's footer action cluster (DEC-34-03): Reset is the quiet action,
    Save changes the primary one; both are the board's control-lg height. */
 .router-footer-button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--container-control-lg); padding-inline: var(--spacing-3); border: 1px solid var(--color-line-field); border-radius: var(--radius-input); background: var(--color-bg); color: var(--color-ink); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); cursor: pointer; }
@@ -69085,6 +69178,9 @@ var SettingsPage = Html_exports.component({
       borderColor: invalid5 ? "var(--color-danger)" : inert ? "var(--color-line-rule)" : "var(--color-line-field)"
     });
     const render2 = (row, disabled) => {
+      const rowPath = "path" in row ? row.path : null;
+      const rowInvalid = rowPath !== null && model.field === rowPath;
+      const errorId = rowPath === null ? "" : "router-field-error-" + rowPath.replace(/[^A-Za-z0-9_-]/g, "-");
       if (row.kind === "eyebrow") {
         return h3.div.class("router-settings-label").children(row.text);
       }
@@ -69112,7 +69208,7 @@ var SettingsPage = Html_exports.component({
             props: { checked: row.value, disabled: inert2 },
             onToggle: ({ checked: checked2 }) => SettingsMessage.Toggled({ path: row.path, value: checked2 }),
             view: (parts2) => parts2.root(
-              h3.button.attr("aria-label", row.label).attr("data-control", row.path).style({
+              h3.button.attr("aria-label", row.label).attr("data-control", row.path).attr("aria-invalid", rowInvalid ? "true" : void 0).attr("aria-describedby", rowInvalid ? errorId : void 0).style({
                 marginLeft: "auto",
                 display: "flex",
                 alignItems: "center",
@@ -69142,7 +69238,7 @@ var SettingsPage = Html_exports.component({
       }
       if (row.kind === "select") {
         const inert2 = disabled || row.editable === false;
-        const invalid5 = model.field === row.path;
+        const invalid5 = rowInvalid;
         const open4 = model.openSelect === row.path;
         const items = row.options.map((option3) => ({
           value: option3,
@@ -69175,7 +69271,7 @@ var SettingsPage = Html_exports.component({
             ),
             h3.div.style({ marginLeft: "auto", display: "flex", alignItems: "center" }).children(
               select3.trigger(
-                h3.button.class("router-select-trigger").attr("data-control", row.path).attr("aria-invalid", invalid5 ? "true" : void 0).style(selectLook(inert2, invalid5, open4, row.value === ""))
+                h3.button.class("router-select-trigger").attr("data-control", row.path).attr("aria-invalid", invalid5 ? "true" : void 0).attr("aria-describedby", invalid5 ? errorId : void 0).style(selectLook(inert2, invalid5, open4, row.value === ""))
               ).children(
                 select3.value(h3.span.style({ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" })),
                 select3.icon(h3.span.style({ display: "inline-flex", flexShrink: "0" })).children(chevron2(h3))
@@ -69309,7 +69405,7 @@ var SettingsPage = Html_exports.component({
                       background: "var(--color-bg)",
                       cursor: inert2 ? "not-allowed" : "grab"
                     }),
-                    input: h3.input.attr("aria-label", row.label + " " + role2).attr("data-control", row.path).attr("data-floor", role2)
+                    input: h3.input.attr("aria-label", row.label + " " + role2).attr("data-control", row.path).attr("data-floor", role2).attr("aria-invalid", rowInvalid ? "true" : void 0).attr("aria-describedby", rowInvalid ? errorId : void 0)
                   })
                 )
               ),
@@ -69329,7 +69425,7 @@ var SettingsPage = Html_exports.component({
       const ariaLabel = row.path.startsWith("roles.") ? row.label + " " + role : row.label;
       const opensEditor = row.path === "context.toolSubset.tools";
       const inert = disabled || row.editable === false;
-      return h3.button.attr("type", "button").attr("aria-label", ariaLabel).attr("data-control", row.path).disabled(inert).style({ display: "block", width: "100%", textAlign: "left", border: "none", background: "transparent", padding: "10px 0", fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeight: "500", color: labelColor(inert), cursor: inert ? "default" : "pointer" }).on("click", opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path })).children(row.label);
+      return h3.button.attr("type", "button").attr("aria-label", ariaLabel).attr("data-control", row.path).attr("aria-invalid", rowInvalid ? "true" : void 0).attr("aria-describedby", rowInvalid ? errorId : void 0).disabled(inert).style({ display: "block", width: "100%", textAlign: "left", border: "none", background: "transparent", padding: "10px 0", fontFamily: SANS2, fontSize: "var(--type-caption-size)", fontWeight: "500", color: labelColor(inert), cursor: inert ? "default" : "pointer" }).on("click", opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path })).children(row.label);
     };
     const blocks = [];
     const currentBlock = () => {
@@ -69362,7 +69458,9 @@ var SettingsPage = Html_exports.component({
         ));
       }
       if (index2 === issueIndex && model.message !== null && row.kind !== "number") {
-        block.children.push(h3.div.attr("data-field", model.field ?? "").class("router-field-error").style({ paddingBottom: "6px" }).children(model.message));
+        const errorPath = "path" in row ? row.path : "";
+        const errorId = "router-field-error-" + errorPath.replace(/[^A-Za-z0-9_-]/g, "-");
+        block.children.push(h3.div.attr("id", errorId).attr("data-field", model.field ?? "").class("router-field-error").style({ paddingBottom: "6px" }).children(model.message));
       }
     });
     const canSave = model.dirty && model.status !== "saving";
@@ -69383,7 +69481,7 @@ var SettingsPage = Html_exports.component({
               h3.div.class("router-settings-panel").children(...entry.children)
             )),
             ...model.message === null ? [] : [
-              h3.div.class("router-settings-alert").attr("role", "alert").children(model.field === null ? model.message : model.field + " \u2014 " + model.message)
+              h3.div.class("router-field-error").attr("role", "alert").style({ paddingBlock: "4px 0" }).children(model.field === null ? model.message : model.field + " \u2014 " + model.message)
             ]
           )
         ],

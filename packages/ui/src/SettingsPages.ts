@@ -75,7 +75,6 @@ const SETTINGS_CSS = `
    radius-card — with one internal rule between rows, never inside an edge. */
 .router-settings-panel { display: flex; flex-direction: column; min-width: 0; padding-inline: var(--spacing-4); background: var(--color-bg); border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); }
 .router-settings-panel > * + * { border-top: 1px solid var(--line); }
-.router-settings-alert { font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-danger); padding-block: 4px 0; }
 /* The frame's footer action cluster (DEC-34-03): Reset is the quiet action,
    Save changes the primary one; both are the board's control-lg height. */
 .router-footer-button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--container-control-lg); padding-inline: var(--spacing-3); border: 1px solid var(--color-line-field); border-radius: var(--radius-input); background: var(--color-bg); color: var(--color-ink); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); cursor: pointer; }
@@ -515,6 +514,11 @@ export const SettingsPage = Html.component({
       borderColor: invalid ? "var(--color-danger)" : inert ? "var(--color-line-rule)" : "var(--color-line-field)"
     })
     const render = (row: SettingsRow, disabled: boolean): any => {
+      // Run 34 P4 (F-34-12): the one error role is attached to the control it
+      // names — aria-invalid plus aria-describedby pointing at the error line.
+      const rowPath = "path" in row ? row.path : null
+      const rowInvalid = rowPath !== null && model.field === rowPath
+      const errorId = rowPath === null ? "" : "router-field-error-" + rowPath.replace(/[^A-Za-z0-9_-]/g, "-")
       if (row.kind === "eyebrow") {
         // The block label: it sits above its panel, inside the block (13RT-0).
         return h.div.class("router-settings-label").children(row.text)
@@ -549,6 +553,8 @@ export const SettingsPage = Html.component({
               parts.root(h.button
                 .attr("aria-label", row.label)
                 .attr("data-control", row.path)
+                .attr("aria-invalid", rowInvalid ? "true" : undefined)
+                .attr("aria-describedby", rowInvalid ? errorId : undefined)
                 .style({
                   marginLeft: "auto",
                   display: "flex",
@@ -582,7 +588,7 @@ export const SettingsPage = Html.component({
         // role models and the fallback slots). It owns the ARIA, focus,
         // placement, typeahead and dismissal; the page owns open and value.
         const inert = disabled || row.editable === false
-        const invalid = model.field === row.path
+        const invalid = rowInvalid
         const open = model.openSelect === row.path
         const items = row.options.map((option) => ({
           value: option,
@@ -618,6 +624,7 @@ export const SettingsPage = Html.component({
                 .class("router-select-trigger")
                 .attr("data-control", row.path)
                 .attr("aria-invalid", invalid ? "true" : undefined)
+                .attr("aria-describedby", invalid ? errorId : undefined)
                 .style(selectLook(inert, invalid, open, row.value === ""))
               ).children(
                 select.value(h.span.style({ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" })),
@@ -778,6 +785,8 @@ export const SettingsPage = Html.component({
                       .attr("aria-label", row.label + " " + role)
                       .attr("data-control", row.path)
                       .attr("data-floor", role)
+                      .attr("aria-invalid", rowInvalid ? "true" : undefined)
+                      .attr("aria-describedby", rowInvalid ? errorId : undefined)
                   })
                 )
               ),
@@ -797,7 +806,7 @@ export const SettingsPage = Html.component({
       const ariaLabel = row.path.startsWith("roles.") ? row.label + " " + role : row.label
       const opensEditor = row.path === "context.toolSubset.tools"
       const inert = disabled || row.editable === false
-      return h.button.attr("type", "button").attr("aria-label", ariaLabel).attr("data-control", row.path).disabled(inert)
+      return h.button.attr("type", "button").attr("aria-label", ariaLabel).attr("data-control", row.path).attr("aria-invalid", rowInvalid ? "true" : undefined).attr("aria-describedby", rowInvalid ? errorId : undefined).disabled(inert)
         .style({ display: "block", width: "100%", textAlign: "left", border: "none", background: "transparent", padding: "10px 0", fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: labelColor(inert), cursor: inert ? "default" : "pointer" })
         .on("click", opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path }))
         .children(row.label)
@@ -842,7 +851,11 @@ export const SettingsPage = Html.component({
       // The number rows own their error inside the kit Field; every other row
       // keeps the page-level row error (the approved .router-field-error role).
       if (index === issueIndex && model.message !== null && row.kind !== "number") {
-        block.children.push(h.div.attr("data-field", model.field ?? "").class("router-field-error").style({ paddingBottom: "6px" }).children(model.message))
+        // The same error role as every other surface (F-34-12), with the id the
+        // row control points at through aria-describedby.
+        const errorPath = "path" in row ? row.path : ""
+        const errorId = "router-field-error-" + errorPath.replace(/[^A-Za-z0-9_-]/g, "-")
+        block.children.push(h.div.attr("id", errorId).attr("data-field", model.field ?? "").class("router-field-error").style({ paddingBottom: "6px" }).children(model.message))
       }
     })
     const canSave = model.dirty && model.status !== "saving"
@@ -877,7 +890,7 @@ export const SettingsPage = Html.component({
               ...(model.message === null
                 ? []
                 : [
-                    h.div.class("router-settings-alert").attr("role", "alert")
+                    h.div.class("router-field-error").attr("role", "alert").style({ paddingBlock: "4px 0" })
                       .children(model.field === null ? model.message : model.field + " — " + model.message)
                   ])
             )

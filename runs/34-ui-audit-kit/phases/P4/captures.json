@@ -1,0 +1,285 @@
+{
+  "capture": "full page, headless Chrome, deviceScaleFactor 1, app shell included",
+  "captures": [
+    {
+      "state": "loading",
+      "tab": "Overview",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-overview-1440.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Overview",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-overview-390.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Models",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-models-1440.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Models",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-models-390.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Routing",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-routing-1440.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Routing",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-routing-390.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Activity",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-activity-1440.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Activity",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-activity-390.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Engine",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-engine-1440.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Engine",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-engine-390.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Context",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-context-1440.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Context",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-context-390.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Roles",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-roles-1440.png"
+    },
+    {
+      "state": "loading",
+      "tab": "Roles",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/loading-roles-390.png"
+    },
+    {
+      "state": "error",
+      "tab": "Overview",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-overview-1440.png"
+    },
+    {
+      "state": "error",
+      "tab": "Overview",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-overview-390.png"
+    },
+    {
+      "state": "error",
+      "tab": "Models",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-models-1440.png"
+    },
+    {
+      "state": "error",
+      "tab": "Models",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-models-390.png"
+    },
+    {
+      "state": "error",
+      "tab": "Routing",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-routing-1440.png"
+    },
+    {
+      "state": "error",
+      "tab": "Routing",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-routing-390.png"
+    },
+    {
+      "state": "error",
+      "tab": "Activity",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-activity-1440.png"
+    },
+    {
+      "state": "error",
+      "tab": "Activity",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-activity-390.png"
+    },
+    {
+      "state": "error",
+      "tab": "Engine",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-engine-1440.png"
+    },
+    {
+      "state": "error",
+      "tab": "Engine",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-engine-390.png"
+    },
+    {
+      "state": "error",
+      "tab": "Context",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-context-1440.png"
+    },
+    {
+      "state": "error",
+      "tab": "Context",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-context-390.png"
+    },
+    {
+      "state": "error",
+      "tab": "Roles",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-roles-1440.png"
+    },
+    {
+      "state": "error",
+      "tab": "Roles",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/error-roles-390.png"
+    },
+    {
+      "state": "empty",
+      "tab": "Models",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/empty-models-1440.png"
+    },
+    {
+      "state": "empty",
+      "tab": "Models",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/empty-models-390.png"
+    },
+    {
+      "state": "empty",
+      "tab": "Routing",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/empty-routing-1440.png"
+    },
+    {
+      "state": "empty",
+      "tab": "Routing",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/empty-routing-390.png"
+    },
+    {
+      "state": "empty",
+      "tab": "Activity",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/empty-activity-1440.png"
+    },
+    {
+      "state": "empty",
+      "tab": "Activity",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/empty-activity-390.png"
+    },
+    {
+      "state": "empty",
+      "tab": "Engine",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/empty-engine-1440.png"
+    },
+    {
+      "state": "empty",
+      "tab": "Engine",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/empty-engine-390.png"
+    },
+    {
+      "state": "inline-activity",
+      "tab": "Activity",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/inline-activity-activity-1440.png"
+    },
+    {
+      "state": "inline-activity",
+      "tab": "Activity",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/inline-activity-activity-390.png"
+    },
+    {
+      "state": "inline-models",
+      "tab": "Models",
+      "width": 1440,
+      "height": 900,
+      "file": "runs/34-ui-audit-kit/phases/P4/inline-models-models-1440.png"
+    },
+    {
+      "state": "inline-models",
+      "tab": "Models",
+      "width": 390,
+      "height": 844,
+      "file": "runs/34-ui-audit-kit/phases/P4/inline-models-models-390.png"
+    }
+  ]
+}

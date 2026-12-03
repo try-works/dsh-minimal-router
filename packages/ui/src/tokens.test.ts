@@ -23,6 +23,7 @@ const read = (rel: string): string => readFileSync(join(srcDir, rel), "utf8")
 const tokensText = read("tokens.ts")
 const SOURCES: Readonly<Record<string, string>> = {
   "PageFrame.ts": read("PageFrame.ts"),
+  "StateComponent.ts": read("StateComponent.ts"),
   "EvidencePages.ts": read("EvidencePages.ts"),
   "Overview.ts": read("Overview.ts"),
   "SettingsPages.ts": read("SettingsPages.ts"),

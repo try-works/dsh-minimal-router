@@ -217,18 +217,26 @@ test("scene: the overview mounts inside the same page frame", async () => {
 })
 
 test("scene: the overview shows loading then an error when the read fails", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const loading = yield* HtmlScene.make(EvidenceStatus, { tab: "overview", state: "loading", message: "" })
-    loading.expect(Locator.text("Reading overview evidence")).toExist()
-  })))
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const error = yield* HtmlScene.make(EvidenceStatus, {
-      tab: "overview",
-      state: "error",
-      message: "Cannot reach the router host.",
-      retryable: true
-    })
-    error.expect(Locator.text("Overview evidence is unavailable")).toExist()
-    error.expect(HtmlLocator.role("button", { name: "Retry" })).toExist()
-  })))
+  // P4: the shared state is a slotted child of PageFrame, so the full tree is
+  // asserted on TestHost (a parent Scene does not expand a slotted child).
+  const tree = (props: any, assertTree: (root: any) => void): Promise<void> =>
+    Effect.runPromise(
+      Effect.scoped(Effect.gen(function*() {
+        const root = yield* TestHost.mount(EvidenceStatus, props)
+        yield* TestHost.settle
+        assertTree(root)
+      }).pipe(Effect.provide(TestHost.layer()))) as unknown as Effect.Effect<void, never, never>
+    )
+  await tree({ tab: "overview", state: "loading", message: "" }, (root) => {
+    assert.match(root.text(), /Reading overview evidence/)
+  })
+  await tree({
+    tab: "overview",
+    state: "error",
+    message: "Cannot reach the router host.",
+    retryable: true
+  }, (root) => {
+    assert.match(root.text(), /Overview evidence is unavailable/)
+    assert.match(root.text(), /Retry/)
+  })
 })

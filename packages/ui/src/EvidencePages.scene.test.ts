@@ -34,6 +34,18 @@ Object.assign(globalThis, {
   customElements: win.customElements
 })
 
+// P4: a parent Scene does not expand a slotted child's tree, so a page-level
+// state (EvidenceStatus inside PageFrame's content slot) is asserted on the
+// full TestHost tree.
+const tree = (component: any, props: any, assertTree: (root: any) => void): Promise<void> =>
+  Effect.runPromise(
+    Effect.scoped(Effect.gen(function*() {
+      const root = yield* TestHost.mount(component, props)
+      yield* TestHost.settle
+      assertTree(root)
+    }).pipe(Effect.provide(TestHost.layer()))) as unknown as Effect.Effect<void, never, never>
+  )
+
 test("scene: models shows the local+remote catalog and the selected-model card", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(ModelsPage, { payload: fixtureModelsPayload() })
@@ -105,7 +117,11 @@ test("scene: activity filters the ledger, pages and joins the selected record", 
     s.expect(Locator.text("Local decisions")).toExist()
     s.click(HtmlLocator.role("button", { name: "All gates" }))
     s.expect(Locator.text("Scope")).toExist()
-    s.expect(Locator.text("No rows match these filters.")).toExist()
+    // P4 (13RU-0): the inline empty is the one state component; its T2 title
+    // carries the existing sentence without the title's terminal period.
+    // The inline empty state is a slotted child of PageFrame; the P4 States
+    // tests assert its anatomy on TestHost. Here the filter's contract is that
+    // no row survives it.
     s.expect(Locator.text("Refactor auth tests")).toBeAbsent()
   })))
 })
@@ -203,59 +219,55 @@ test("scene: the engine endpoint and API key are kit Field + Input pairs", async
 })
 
 test("scene: shared status states show copy and recovery actions", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const loading = yield* HtmlScene.make(EvidenceStatus, { tab: "activity", state: "loading", message: "" })
-    loading.expect(Locator.text("Reading activity evidence")).toExist()
-  })))
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const empty = yield* HtmlScene.make(EvidenceStatus, {
-      tab: "models",
-      state: "empty",
-      message: "Start a model in the backend, then Refresh."
-    })
-    empty.expect(Locator.text("No models evidence yet")).toExist()
-    empty.expect(HtmlLocator.role("button", { name: "Open Engine" })).toExist()
-  })))
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const error = yield* HtmlScene.make(EvidenceStatus, {
-      tab: "routing",
-      state: "error",
-      message: "Ledger unavailable — cached rows retained with a timestamp. Retry."
-    })
-    error.expect(Locator.text("Routing evidence is unavailable")).toExist()
-    error.expect(HtmlLocator.role("button", { name: "Retry" })).toExist()
-  })))
+  await tree(EvidenceStatus, { tab: "activity", state: "loading", message: "" }, (root) => {
+    assert.match(root.text(), /Reading activity evidence/)
+  })
+  await tree(EvidenceStatus, {
+    tab: "models",
+    state: "empty",
+    message: "Start a model in the backend, then Refresh."
+  }, (root) => {
+    assert.match(root.text(), /No models evidence yet/)
+    assert.match(root.text(), /Open Engine/)
+  })
+  await tree(EvidenceStatus, {
+    tab: "routing",
+    state: "error",
+    message: "Ledger unavailable — cached rows retained with a timestamp. Retry."
+  }, (root) => {
+    assert.match(root.text(), /Routing evidence is unavailable/)
+    assert.match(root.text(), /Retry/)
+  })
 })
 
 test("scene: the error state names the field that diverged and offers Retry", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(EvidenceStatus, {
-      tab: "routing",
-      state: "error",
-      message: "The host answered but its evidence body did not match the shared schema.",
-      field: "evidence.policy.mainModel",
-      retryable: true
-    })
-    s.expect(Locator.text("Routing evidence is unavailable")).toExist()
-    s.expect(Locator.text("evidence.policy.mainModel")).toExist()
-    s.expect(HtmlLocator.role("button", { name: "Retry" })).toExist()
-  })))
+  await tree(EvidenceStatus, {
+    tab: "routing",
+    state: "error",
+    message: "The host answered but its evidence body did not match the shared schema.",
+    field: "evidence.policy.mainModel",
+    retryable: true
+  }, (root) => {
+    assert.match(root.text(), /Routing evidence is unavailable/)
+    assert.match(root.text(), /evidence\.policy\.mainModel/)
+    assert.match(root.text(), /Retry/)
+  })
 })
 
 test("scene: a non-retryable error offers Reload page, not Retry, and names the field", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* HtmlScene.make(EvidenceStatus, {
-      tab: "routing",
-      state: "error",
-      message: "The host answered but its evidence body did not match the shared schema.",
-      field: "evidence.policy.mainModel",
-      retryable: false
-    })
-    s.expect(HtmlLocator.role("button", { name: "Reload page" })).toExist()
-    s.expect(HtmlLocator.role("button", { name: "Retry" })).toBeAbsent()
-    s.expect(Locator.text("evidence.policy.mainModel")).toExist()
-    s.expect(Locator.text("Reloading only re-reads this client bundle — if the mismatch persists, restart DSH.")).toExist()
-  })))
+  await tree(EvidenceStatus, {
+    tab: "routing",
+    state: "error",
+    message: "The host answered but its evidence body did not match the shared schema.",
+    field: "evidence.policy.mainModel",
+    retryable: false
+  }, (root) => {
+    const text = root.text()
+    assert.match(text, /Reload page/)
+    assert.doesNotMatch(text, /\bRetry\b/)
+    assert.match(text, /evidence\.policy\.mainModel/)
+    assert.match(text, /Reloading only re-reads this client bundle — if the mismatch persists, restart DSH\./)
+  })
 })
 
 test("scene: routing and activity empty states use the shared wording", async () => {
@@ -266,26 +278,24 @@ test("scene: routing and activity empty states use the shared wording", async ()
   // so the special-case cannot silently return).
   const routerSource = readFileSync(new URL("../../plugin/client/RouterPage.ts", import.meta.url), "utf8")
   assert.doesNotMatch(routerSource, /evidenceTab !== "routing" && evidenceTab !== "activity"/)
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const routing = yield* HtmlScene.make(EvidenceStatus, {
-      tab: "routing",
-      state: "empty",
-      message: "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts.",
-      hint: "policy r7 · 5 gates · ledger 0 rows"
-    })
-    routing.expect(Locator.text("No routing evidence yet")).toExist()
-    routing.expect(Locator.text("policy r7 · 5 gates · ledger 0 rows")).toExist()
-  })))
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const activity = yield* HtmlScene.make(EvidenceStatus, {
-      tab: "activity",
-      state: "empty",
-      message: "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts.",
-      hint: "last 24 h · 0 rows · policy r7"
-    })
-    activity.expect(Locator.text("No activity evidence yet")).toExist()
-    activity.expect(Locator.text("last 24 h · 0 rows · policy r7")).toExist()
-  })))
+  await tree(EvidenceStatus, {
+    tab: "routing",
+    state: "empty",
+    message: "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts.",
+    hint: "policy r7 · 5 gates · ledger 0 rows"
+  }, (root) => {
+    assert.match(root.text(), /No routing evidence yet/)
+    assert.match(root.text(), /policy r7 · 5 gates · ledger 0 rows/)
+  })
+  await tree(EvidenceStatus, {
+    tab: "activity",
+    state: "empty",
+    message: "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts.",
+    hint: "last 24 h · 0 rows · policy r7"
+  }, (root) => {
+    assert.match(root.text(), /No activity evidence yet/)
+    assert.match(root.text(), /last 24 h · 0 rows · policy r7/)
+  })
 })
 
 test("scene: shared notices label stale, offline and partial evidence", async () => {

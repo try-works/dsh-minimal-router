@@ -15,6 +15,7 @@ import {
 } from "../../domain/src/evidence.ts"
 import type { LedgerRow } from "../../domain/src/ledger.ts"
 import { PageFrame, PageFrameVariantSchema } from "./PageFrame.ts"
+import { RouterState } from "./StateComponent.ts"
 
 /**
  * Approved Run 05 evidence pages (R7e repair 3): Models, Routing, Activity and
@@ -43,10 +44,6 @@ const DISABLED = "var(--disabled)"
 const DANGER = "var(--danger)"
 
 export const EvidenceContentCss = `
-.router-empty { display: flex; flex-direction: column; gap: 8px; padding: 28px 0 12px; max-width: 620px; }
-.router-empty-title { font-size: var(--type-body-size); line-height: var(--type-body-line); font-weight: 600; color: var(--ink); }
-.router-empty-copy { font-size: var(--type-table-name-size); line-height: var(--type-table-name-line); color: var(--muted-label); max-width: 560px; }
-.router-empty-hint { font-family: var(--font-mono); font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--muted); padding-top: 2px; }
 .router-kpis { display: flex; flex-wrap: wrap; gap: 24px; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 20px; }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 6px; padding-inline: 0; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
@@ -151,7 +148,6 @@ export const EvidenceContentCss = `
 .router-pager-buttons { display: inline-flex; align-items: center; gap: 12px; }
 .router-pager-button { min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--type-mono-sub-size); line-height: var(--type-mono-sub-line); color: var(--body); background: transparent; border: 0; cursor: pointer; padding: 0; }
 .router-pager-button:disabled { color: var(--placeholder); cursor: default; }
-.router-empty-row { font-family: ${INTER}; font-size: var(--type-meta-size); line-height: var(--type-meta-line); color: var(--muted); padding: 16px 10px; }
 
 /* Engine */
 .router-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--bg); border: 1px solid ${CARD}; border-radius: var(--radius-card); box-sizing: border-box; }
@@ -185,18 +181,7 @@ export const EvidenceContentCss = `
 .router-engine-grid { display: flex; flex-direction: column; gap: 28px; align-items: stretch; width: 100%; }
 .router-engine-grid > .router-card { width: 100%; }
 
-/* Shared states */
-.router-state { display: flex; flex-direction: column; gap: 8px; padding: 28px 0 8px; max-width: 620px; }
-.router-skeleton { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
-.router-skeleton-line { height: 8px; background: var(--line); border-radius: var(--radius-chip); }
-.router-state-label { font-family: ${INTER}; font-size: var(--type-small-size); line-height: var(--type-small-line); letter-spacing: 0; text-transform: none; color: ${MUTED}; }
-.router-state-label[data-tone="error"] { color: var(--danger); }
-.router-state-box { border: 1px dashed var(--stroke); border-radius: var(--radius-chip); height: 34px; display: flex; align-items: center; justify-content: center; font-family: ${MONO}; font-size: var(--type-mono-meta-size); color: var(--placeholder); }
-.router-state-title { font-family: ${SANS}; font-size: var(--type-title-size); line-height: var(--type-title-line); font-weight: 500; color: ${INK}; }
-.router-state-message { font-family: ${INTER}; font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label-2); margin: 0; }
-.router-state-field { font-family: ${MONO}; font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--muted); margin: 0; overflow-wrap: anywhere; }
-.router-state-reload { font-family: var(--font-ui); font-size: var(--type-caption-size); line-height: var(--type-caption-line); color: var(--muted); margin: 0; max-width: 560px; }
-.router-state-actions { display: flex; align-items: center; gap: 10px; padding-top: 2px; }
+/* Shared notices (the state grammar lives in ./StateComponent.ts) */
 .router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); background: var(--surface); }
 .router-notice-tag { font-family: ${MONO}; font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); letter-spacing: 0; text-transform: none; color: var(--muted); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 4px; flex-shrink: 0; }
 .router-notice-title { font-family: ${INTER}; font-size: var(--type-meta-size); line-height: var(--type-meta-line); font-weight: 500; color: ${INK}; }
@@ -418,44 +403,48 @@ export const EvidenceStatus = Html.component({
           : state === "empty"
             ? "Nothing is invented; the empty state says what to do next."
             : "The last read failed. The recovery action is on this card."
+    // Run 34 P4 (F-34-13): every state is the one RouterState component — tone
+    // picks neutral / progress / danger, density "page" fills the frame body.
+    // The frame is unchanged, so the shell chrome never moves when a page
+    // swaps into a state.
+    const tone = state === "error" ? "danger" : state === "loading" ? "progress" : "neutral"
+    const codes = [field, hint].filter((line): line is string => line !== undefined && line !== "")
+    const actions: Array<any> =
+      state === "error"
+        ? [
+            h.button.class("router-button").attr("type", "button").attr("data-control", "").attr(
+              retryable === false ? "data-router-reload" : "data-router-retry",
+              ""
+            ).children(retryable === false ? "Reload page" : "Retry"),
+            tab === "engine"
+              ? null
+              : h.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine")
+          ].filter((button): button is any => button !== null)
+        : state === "empty" && tab === "models"
+          ? [
+              h.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine"),
+              h.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-retry", "").children("Refresh")
+            ]
+          : []
     // Run 34 P3 (DEC-34-03): a state page has no footer — the frame's footer
     // slot is actions-only, and no read-only page carries a status line.
     return PageFrame(h, {
       props: { variant: variant ?? "railless" },
       slots: { content: [
       Styles(h),
-
-      h.div.class("router-state").attr("data-evidence-state", state).children(
-        state === "loading"
-          ? h.div.class("router-skeleton").children(
-              h.div.class("router-skeleton-line").style({ width: "62%" }).children(),
-              h.div.class("router-skeleton-line").style({ width: "38%" }).children(),
-              h.div.class("router-skeleton-line").style({ width: "74%" }).children()
-            )
-          : null,
-        state === "empty" ? h.div.class("router-state-box").children("—") : null,
-        h.div.class("router-state-label").attr("data-tone", state === "error" ? "error" : "muted").children(state),
-        h.div.class("router-state-title").children(title),
-        h.p.class("router-state-message").children(detail),
-        ...(field === undefined || field === "" ? [] : [h.p.class("router-state-field").children(field)]),
-        ...(retryable === false ? [h.p.class("router-state-reload").children(RELOAD_HINT)] : []),
-        ...(hint === undefined || hint === "" ? [] : [h.p.class("router-empty-hint").children(hint)]),
-        state === "error"
-          ? h.div.class("router-state-actions").children(
-              retryable === false
-                ? h.button.class("router-button").attr("type", "button").attr("data-router-reload", "").children("Reload page")
-                : h.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
-              tab === "engine"
-                ? null
-                : h.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine")
-            )
-          : state === "empty" && tab === "models"
-            ? h.div.class("router-state-actions").children(
-                h.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine"),
-                h.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Refresh")
-              )
-            : null
-      ),
+      RouterState(h, {
+        key: "evidence-state",
+        props: {
+          tone,
+          density: "page",
+          title,
+          message: detail,
+          ...(retryable === false ? { note: RELOAD_HINT } : {}),
+          ...(codes.length === 0 ? {} : { code: codes }),
+          loading: state === "loading"
+        },
+        slots: { actions }
+      })
       ]
       }
     })
@@ -673,7 +662,15 @@ export const ModelsPage = Html.component({
             h.div.class("router-th router-context-cell").children("Context")
           ),
           ...(catalog.length === 0
-            ? [h.div.class("router-empty-row").children("No models reported. Start a model in the backend, then Refresh.")]
+            ? [RouterState(h, {
+                key: "models-empty",
+                props: {
+                  tone: "neutral",
+                  density: "inline",
+                  title: "No models reported",
+                  message: "Start a model in the backend, then Refresh."
+                }
+              })]
             : catalog.map((row, index) => {
                 const at = catalog.findIndex((entry) => entry.id === selected?.id)
                 const move = (event: Html.KeyPayload) => {
@@ -989,7 +986,10 @@ export const ActivityPageMessage = UiSchema.TaggedEnum({
   PickedActivityDecision: { decision: Schema.Literals(["all", "local", "remote"]) },
   PickedActivityGate: { gate: Schema.NullOr(Schema.String) },
   RequestedActivityPage: { page: Schema.Number },
-  PickedActivityRow: { id: Schema.String }
+  PickedActivityRow: { id: Schema.String },
+  // Run 34 P4 (13RU-0 §04): the inline "filter matches none" state carries the
+  // Clear filter action; it is a real message, not a dead button.
+  ClearedActivityFilters: {}
 })
 
 export const filterActivityRows = (
@@ -1077,7 +1077,8 @@ export const ActivityPage = Html.component({
     PickedActivityDecision: ($, { decision }) => $.evolve({ decision, page: 1 }),
     PickedActivityGate: ($, { gate }) => $.evolve({ gate, page: 1 }),
     RequestedActivityPage: ($, { page }) => $.evolve({ page }),
-    PickedActivityRow: ($, { id }) => $.evolve({ selectedId: id })
+    PickedActivityRow: ($, { id }) => $.evolve({ selectedId: id }),
+    ClearedActivityFilters: ($) => $.evolve({ window: "all", decision: "all", gate: null, page: 1 })
   },
   view: (h, model) => {
     const { payload } = h.props
@@ -1156,13 +1157,28 @@ export const ActivityPage = Html.component({
               h.div.class("router-th router-activity-decision").children("Decision")
             ),
             ...(visible.length === 0
-              ? [
-                  h.div.class("router-empty-row").children(
-                    payload.evidence.ledger.rows.length === 0
-                      ? "No decisions in the ledger yet."
-                      : "No rows match these filters."
-                  )
-                ]
+              ? [RouterState(h, {
+                  key: "activity-empty",
+                  props: {
+                    tone: "neutral",
+                    density: "inline",
+                    title: payload.evidence.ledger.rows.length === 0
+                      ? "No decisions in the ledger yet"
+                      : "No rows match these filters"
+                  },
+                  ...(payload.evidence.ledger.rows.length === 0
+                    ? {}
+                    : {
+                        slots: {
+                          actions: [
+                            h.button.class("router-button").attr("type", "button").attr("data-control", "").on(
+                              "click",
+                              ActivityPageMessage.ClearedActivityFilters()
+                            ).children("Clear filter")
+                          ]
+                        }
+                      })
+                })]
               : visible.map((row, index) => {
                   const at = visible.findIndex((entry) => entry.id === selected?.id)
                   const move = (event: Html.KeyPayload) => {

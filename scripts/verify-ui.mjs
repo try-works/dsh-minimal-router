@@ -150,9 +150,10 @@ for (const tab of ["Routing", "Activity", "Engine"]) {
   if (clicked !== 1) failures.push("tab not found: " + tab)
   if (state?.schemaError === true || state?.unavailable === true) failures.push("error state on " + tab)
   // A decode failure must name the diverging field (Run 29 T-034); a schema
-  // mismatch without a .router-state-field line is a fidelity regression.
+  // mismatch without a .router-state-code line is a fidelity regression. Run 34
+  // P4: the state's optional mono code line is .router-state-code.
   if (state?.schemaError === true) {
-    const decodeField = await ev("(()=>{const f=document.querySelector('.router-state-field');return f?f.textContent.trim():null})()")
+    const decodeField = await ev("(()=>{const f=document.querySelector('.router-state-code');return f?f.textContent.trim():null})()")
     if ((decodeField ?? "") === "") failures.push("decode error without a field name on " + tab)
   }
 }
@@ -176,7 +177,7 @@ const FORCED_SCENARIOS = [
     respond: (requestId) => send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "content-type", value: "application/json" }], body: b64(JSON.stringify({ kind: "models" })) }),
     ok: async () => {
       const text = await ev("(()=>document.body.innerText)()")
-      const field = await ev("(()=>{const f=document.querySelector('.router-state-field');return f?f.textContent.trim():null})()")
+      const field = await ev("(()=>{const f=document.querySelector('.router-state-code');return f?f.textContent.trim():null})()")
       return text.includes("did not match the shared schema") && text.includes("Reload page") && !text.includes("Retry") && (field ?? "") !== ""
     }
   }
