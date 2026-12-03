@@ -24,9 +24,11 @@ test("the settings page keeps no dialog-width column", () => {
 // The 390 leg: a native select sizes to its widest option (a model id), so
 // "Inkling-2-Mini-Uncensored-oQ8-mtp" painted a 340px control that reached
 // x=411 inside a 350px content box: past the gutter, past the viewport.
+// Run 34 P2 replaces it with the kit Select, whose trigger caps at its column
+// and whose value ellipsizes, so the long id can only clip inside the control.
 test("controls cannot paint past the mobile gutter", () => {
   assert.match(settings, /const ROWBAR = \{[^}]*flexWrap: "wrap"/, "rows must wrap instead of overflowing")
   assert.match(settings, /const ROWBAR = \{[^}]*minWidth: "0"/, "rows must be able to shrink")
-  assert.match(settings, /h\.select[^\n]*minWidth: "0"/, "the select must shrink")
-  assert.match(settings, /h\.select[^\n]*maxWidth: "100%"/, "the select must cap at its column")
+  assert.match(settings, /const selectLook = [\s\S]*?maxWidth: "100%"/, "the kit Select trigger must cap at its column")
+  assert.match(settings, /select\.value\(h\.span\.style\(\{[^}]*textOverflow: "ellipsis"/, "a long model id ellipsizes inside the trigger")
 })

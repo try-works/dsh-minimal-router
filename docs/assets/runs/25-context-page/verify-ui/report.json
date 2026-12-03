@@ -21,7 +21,7 @@
     },
     "devtools": {
       "context": {
-        "session": "mx6t08h6-k19",
+        "session": "mx7ldn80-k15",
         "toggleChanged": true,
         "dirtyAfterToggle": true,
         "diffPaths": [
@@ -42,7 +42,7 @@
         ]
       },
       "roles": {
-        "session": "mx6t0lvt-k7",
+        "session": "mx7le0pr-k5",
         "addedSlot": true,
         "blockedWhileInvalid": true,
         "commandsStartedWhileInvalid": 0,
@@ -113,27 +113,27 @@
     }
   },
   "instance": {
-    "port": 52281,
-    "cdpPort": 9356,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796256742415"
+    "port": 52282,
+    "cdpPort": 9347,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796304396347"
   },
   "devtools": {
     "flag": "1",
     "sessions": {
       "result": [
         {
-          "session": "mx6sw9m6-k3",
+          "session": "mx7l9nnc-k3",
           "app": "Overview",
           "host": "browser",
           "connected": true,
           "controllable": true,
-          "instances": 2,
-          "entries": 3,
+          "instances": 8,
+          "entries": 9,
           "first": 1,
-          "last": 3
+          "last": 9
         },
         {
-          "session": "mx6swcoo-k7",
+          "session": "mx7l9qpk-k5",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": true,
@@ -144,7 +144,7 @@
           "last": 2
         },
         {
-          "session": "mx6swcor-k9",
+          "session": "mx7l9qpo-k7",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -155,7 +155,7 @@
           "last": 3
         },
         {
-          "session": "mx6swenr-kd",
+          "session": "mx7l9sp7-kb",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -166,18 +166,18 @@
           "last": 3
         },
         {
-          "session": "mx6swgmx-kh",
+          "session": "mx7l9up6-kf",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
           "controllable": true,
-          "instances": 2,
-          "entries": 3,
+          "instances": 4,
+          "entries": 5,
           "first": 1,
-          "last": 3
+          "last": 5
         },
         {
-          "session": "mx6swilo-kl",
+          "session": "mx7l9wou-kj",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -188,7 +188,7 @@
           "last": 2
         },
         {
-          "session": "mx6swilp-kn",
+          "session": "mx7l9wov-kl",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -199,7 +199,7 @@
           "last": 3
         },
         {
-          "session": "mx6swkjs-kp",
+          "session": "mx7l9ynh-kn",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -210,7 +210,7 @@
           "last": 2
         },
         {
-          "session": "mx6swkju-kr",
+          "session": "mx7l9ynj-kp",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -221,7 +221,7 @@
           "last": 3
         },
         {
-          "session": "mx6swmhi-kt",
+          "session": "mx7la0lb-kr",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -232,7 +232,7 @@
           "last": 3
         },
         {
-          "session": "mx6swoeo-kv",
+          "session": "mx7la2ic-kt",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -245,7 +245,7 @@
       ]
     },
     "sessionCount": 11,
-    "sessionId": "mx6sw9m6-k3"
+    "sessionId": "mx7l9nnc-k3"
   },
   "ledgerRows": 5,
   "results": {
@@ -259,7 +259,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 6min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 4d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 2d Optimize Inkling Model Speed 3d Inkling Tinker training 4d LLMD concurrency benchmark with Inkling 2 mini 5d "
     },
     "Activity": {
       "clicked": true,
@@ -271,7 +271,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 6min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 4d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 2d Optimize Inkling Model Speed 3d Inkling Tinker training 4d LLMD concurrency benchmark with Inkling 2 mini 5d "
     },
     "Engine": {
       "clicked": true,
@@ -283,21 +283,21 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router New Session Implementation 6min Convert AGENTS.md to JSON config 3d Fix implementation session request failures 4d Persistence Probe Turn 4d Third greeting after routing enabled 4d Show 3 more sessions"
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 2d Optimize Inkling Model Speed 3d Inkling Tinker training 4d LLMD concurrency benchmark with Inkling 2 mini 5d "
     }
   },
   "forced": {
     "network": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n6min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n4d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\n3 automation tasks\nWeekly Job Search Context\n2d\nOptimize Inkling Model Speed\n"
     },
     "http401": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n6min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n4d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\n3 automation tasks\nWeekly Job Search Context\n2d\nOptimize Inkling Model Speed\n"
     },
     "decode": {
       "ok": true,
-      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n6min\nConvert AGENTS.md to JSON config\n3d\nFix implementation session request failures\n4d\nPersis"
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nlocal-inference\ndsh-local-router\ntool-mode\nDEV\nDefault workspace\nNew Session\n3 automation tasks\nWeekly Job Search Context\n2d\nOptimize Inkling Model Speed\n"
     }
   },
   "buildChecks": [],
@@ -308,13 +308,13 @@
     "report": "runs/25-context-page/evidence/layout/layout.json"
   },
   "handshake": {
-    "committedBuildId": "ad2deeb708077e6872e6a29a2a3e5b0bbcec26e471c8f5e3d1353094b65126c4",
-    "hostBuildId": "ad2deeb708077e6872e6a29a2a3e5b0bbcec26e471c8f5e3d1353094b65126c4",
-    "clientBuildId": "ad2deeb708077e6872e6a29a2a3e5b0bbcec26e471c8f5e3d1353094b65126c4",
+    "committedBuildId": "bcde8d4a272c9b926ba299fd89dbc63e76806c513eef3322723815024c75cd4b",
+    "hostBuildId": "bcde8d4a272c9b926ba299fd89dbc63e76806c513eef3322723815024c75cd4b",
+    "clientBuildId": "bcde8d4a272c9b926ba299fd89dbc63e76806c513eef3322723815024c75cd4b",
     "result": "match",
     "problems": []
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-12-03T00:16:11.473Z"
+  "at": "2026-12-03T13:30:26.506Z"
 }

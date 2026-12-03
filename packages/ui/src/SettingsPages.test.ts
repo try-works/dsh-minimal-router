@@ -489,3 +489,47 @@ test("page: an always-on role served as off is repaired so Save is never blocked
     assert.equal(s.model.status, "saved", "the save that used to be blocked now lands")
   })))
 })
+// ── Run 34 P2: the kit controls' state is the page Model's state ────────────
+
+test("select state: the open Select is Model state and a pick closes it", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "context" })
+    assert.equal(s.model.openSelect, null, "no select is open on mount")
+    s.send(SettingsMessage.RequestedOpenSelect({ path: "context.prune.mode" }))
+    assert.equal(s.model.openSelect, "context.prune.mode")
+    assert.equal(s.model.dirty, false, "opening a Select is interaction state, not a draft edit")
+    s.send(SettingsMessage.RequestedCloseSelect({ path: "context.prune.mode" }))
+    assert.equal(s.model.openSelect, null)
+
+    s.send(SettingsMessage.RequestedOpenSelect({ path: "context.prune.trigger" }))
+    s.send(SettingsMessage.PickedOption({ path: "context.prune.mode", value: "summary" }))
+    assert.equal(s.model.openSelect, null, "picking closes the popup")
+    assert.equal(s.model.draft.context.prune.mode, "summary")
+    assert.equal(s.model.dirty, true)
+    s.send(SettingsMessage.ResetDraft())
+    assert.equal(s.model.openSelect, null, "Reset closes any popup")
+    assert.equal(s.model.draft.context.prune.mode, "reference", "Reset restores the saved value")
+  })))
+})
+
+test("select state: opening a page closes the popup and Reset leaves it closed", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "context" })
+    s.send(SettingsMessage.RequestedOpenSelect({ path: "context.prune.mode" }))
+    s.send(SettingsMessage.OpenedPage({ page: "roles" }))
+    assert.equal(s.model.openSelect, null)
+    assert.equal(s.model.page, "roles")
+  })))
+})
+
+test("settings source: no native select, number input or range input remains", () => {
+  const source = readFileSync(new URL("./SettingsPages.ts", import.meta.url), "utf8")
+  assert.ok(!source.includes("h.select"), "the kit Select replaces every native <select>")
+  assert.ok(!source.includes('"type", "number"'), "the kit NumberField replaces every number input")
+  assert.ok(!source.includes('"type", "range"'), "the kit Slider replaces every range input")
+  assert.ok(!source.includes("aria-pressed"), "the kit Switch is role=switch, not an aria-pressed button")
+  assert.ok(source.includes("Switch("), "the page renders the kit Switch")
+  assert.ok(source.includes("Select("), "the page renders the kit Select")
+  assert.ok(source.includes("NumberField("), "the page renders the kit NumberField")
+  assert.ok(source.includes("Slider("), "the page renders the kit Slider")
+})

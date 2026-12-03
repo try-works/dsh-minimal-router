@@ -1,0 +1,170 @@
+{
+ "host": {
+  "port": 52310,
+  "cdp": 9421,
+  "devtools": 4774,
+  "profile": "router-test",
+  "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/devtools-session-1796302816768"
+ },
+ "devtoolsSessions": {
+  "overview": "mx7kbqyl-k3 (visible root; also mx7kl1cp-k3 and mx7klyaa-k3 after 390 reloads)",
+  "models": "mx7khgpn-k9",
+  "routing": "mx7kht2o-kf",
+  "activity": "mx7khxoo-kj",
+  "engine": "mx7kigyo-kn"
+ },
+ "meter": {
+  "hostState": {
+   "ariaValueNow": "0",
+   "ariaValueText": "— tps",
+   "statusLine": "engine — tps · floor 30 tps · headroom —% · — of 3 local slots used · — open at this context"
+  },
+  "specimenState": {
+   "source": "RefreshedOverview dispatch (engineTps 64.5, headroomRatio 0.85, headroom {used 0, atFloor 3, engineMax 8}, policy floorTps 30)",
+   "ariaValueNow": "64.5",
+   "ariaValueText": "64.5 tps",
+   "ariaValueMin": "0",
+   "ariaValueMax": "100",
+   "labelledBy": "meter label id",
+   "labelText": "engine status",
+   "label": {
+    "font": "Geist Mono, ui-monospace, monospace",
+    "fontSize": "9.5px",
+    "letterSpacing": "0.57px",
+    "textTransform": "uppercase",
+    "color": "rgb(95, 95, 95)"
+   },
+   "readout": {
+    "text": "64.5 tps",
+    "font": "Geist Mono, ui-monospace, monospace",
+    "fontSize": "12px",
+    "color": "rgb(17, 17, 17)"
+   },
+   "track": {
+    "height": "6px",
+    "width": "1096px",
+    "background": "rgb(223, 223, 221)",
+    "borderRadius": "999px"
+   },
+   "indicator": {
+    "styleWidth": "706.906px",
+    "percentOfTrack": 64.5,
+    "background": "rgb(17, 17, 17)",
+    "borderRadius": "999px"
+   },
+   "floorTick": {
+    "left": "327.797px (29.9% of the track, i.e. 30% - 1px)",
+    "width": "2px",
+    "background": "rgb(255, 255, 255)"
+   },
+   "statusLine": "engine 64.5 tps · floor 30 tps · headroom 85% · 0 of 8 local slots used · 3 open at this context"
+  },
+  "belowFloor": "frame-level specimen on 13RS-0 (24 tps vs floor 30) => indicator var(--color-danger) and data-below-floor (scene test)"
+ },
+ "chip": {
+  "height": "24px",
+  "borderRadius": "4px",
+  "fontFamily": "Geist Mono, ui-monospace, monospace",
+  "fontSize": "12px",
+  "border": "rgb(223, 223, 221)",
+  "background": "rgb(255, 255, 255)"
+ },
+ "popover": {
+  "openChain": "Update OpenEditor -> Command AnnounceEditorState started/ended -> Update EditorStateAnnounced (get_chain seq 10)",
+  "popup": {
+   "width": "288px",
+   "padding": "12px",
+   "gap": "10px",
+   "borderRadius": "10px",
+   "border": "rgb(223, 223, 221)",
+   "boxShadow": "rgba(17, 17, 17, 0.1) 0px 8px 24px 0px",
+   "background": "rgb(255, 255, 255)"
+  },
+  "title": {
+   "text": "Floor",
+   "font": "Geist Mono, ui-monospace, monospace",
+   "fontSize": "9.5px",
+   "letterSpacing": "0.57px",
+   "textTransform": "uppercase",
+   "color": "rgb(95, 95, 95)"
+  },
+  "trigger": {
+   "ariaHaspopup": "dialog",
+   "ariaExpandedOpen": "true",
+   "ariaExpandedClosed": "false",
+   "ariaControls": "portal id while open"
+  },
+  "dialog": {
+   "labelledBy": "title id",
+   "topLayer": "popover (dialog has popover attribute)"
+  },
+  "initialFocus": "Entered on the floor range input (autofocus part); slider value 30, aria-label Edit floorTps",
+  "escape": {
+   "after": "dialogs 0, popup hidden, aria-expanded false, focus returned to button[aria-label=Edit floorTps], get_state editor null"
+  },
+  "outsidePress": {
+   "after": "dialogs 0, popup hidden, aria-expanded false, focus returned to the chip"
+  }
+ },
+ "select": {
+  "openChain": "dispatch RequestedOpenSelect mainModel -> page selectOpen=mainModel; select model mounted with placement bottom/start",
+  "chip": {
+   "role": "combobox",
+   "ariaHaspopup": "listbox",
+   "ariaExpanded": "true while open",
+   "ariaControls": "popup id",
+   "accessibleName": "hidden kit label (Main model)"
+  },
+  "pickChain": "Update PickedSelectChoice -> Command SavePolicy {key mainModel, value deepseek-flash, expectedRev 1} -> Update PolicySaved -> Command AnnounceEditorState -> ended",
+  "afterPick": {
+   "policyRev": 2,
+   "mainModel": {
+    "provider": "deepseek-official",
+    "model": "deepseek-flash",
+    "label": "DeepSeek-V4.1-Flash"
+   },
+   "selectOpen": null,
+   "pending": false,
+   "saveError": null,
+   "chipText": "DeepSeek-V4.1-Flash",
+   "chipBorder": "rgb(223, 223, 221)"
+  }
+ },
+ "listNavigation": {
+  "models": {
+   "before": "deepseek-flash",
+   "ArrowDown": "deepseek-v4-pro",
+   "Enter": "deepseek-v4-pro (kept)",
+   "Home": "deepseek-flash",
+   "dom": "row data-selected true on the selected row, detail title follows"
+  },
+  "activity": {
+   "before": "dt-3 (12:59 devtools:3)",
+   "ArrowDown": "dt-2 (12:58 devtools:2)",
+   "Enter": "dt-2 (kept)",
+   "End": "dt-1 (12:57 devtools:1)",
+   "dom": "row data-selected true + joined record follows"
+  },
+  "focusFollow": "not implemented: focus stays on the focused row button (refs do not resolve for array rows, F-17-01); selection moves, Enter keeps it"
+ },
+ "fieldInput": {
+  "endpoint": {
+   "labelForEqualsInputId": true,
+   "dataFilled": "",
+   "type": "text",
+   "value": "http://127.0.0.1:8000",
+   "height": "38px",
+   "borderRadius": "6px",
+   "border": "rgb(223, 223, 221)"
+  },
+  "apiKey": {
+   "labelForEqualsInputId": true,
+   "type": "password",
+   "filled": false,
+   "height": "38px",
+   "borderRadius": "6px",
+   "border": "rgb(223, 223, 221)"
+  },
+  "edit": "typing 127.0.0.1:9000/admin/api updated model.endpointDraft and stayed in the input"
+ }
+}

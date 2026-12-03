@@ -34,7 +34,15 @@ test("mounts the Overview and disposes it", async () => {
   const mounted = mountRouter(container as unknown as HTMLElement)
   await new Promise((resolve) => setTimeout(resolve, 20))
   assert.match(container.textContent ?? "", /Subagents can use/)
-  assert.ok(container.querySelector("ui-select[aria-label='Subagent scope']"), "scope editor is a ui-select")
+  // P2: the chip is the kit Select's combobox, named by its hidden kit label.
+  const combos = [...container.querySelectorAll("[role='combobox']")]
+  const labelledBy = (element: { getAttribute(name: string): string | null }, name: string) => {
+    const id = element.getAttribute("aria-labelledby")
+    return id !== null && (container.querySelector("#" + id)?.textContent ?? "") === name
+  }
+  assert.equal(combos.length, 3, "three policy chips are kit Select comboboxes")
+  assert.ok(combos.some((combobox) => labelledBy(combobox, "Subagent scope")), "scope editor is the kit Select")
+  assert.equal(container.querySelectorAll("ui-select").length, 0, "the UI SDK select is gone")
   assert.equal(container.querySelector("button[aria-label='Edit subagentScope']"), null)
   await mounted.dispose()
   await new Promise((resolve) => setTimeout(resolve, 20))
@@ -88,32 +96,43 @@ test("mounts the shared evidence loading state", async () => {
   assert.match(container.textContent ?? "", /Reading activity evidence/)
   await mounted.dispose()
 })
-test("mounts three UI SDK selects and no custom option lists", async () => {
+test("mounts three kit Select comboboxes and no UI SDK selects", async () => {
   const container = win.document.createElement("div")
   win.document.body.append(container)
   const mounted = mountRouter(container as unknown as HTMLElement, null, { models: [{ provider: "deepseek-official", model: "deepseek-flash", label: "deepseek-flash" }, { provider: "deepseek-official", model: "qwen", label: "qwen" }] })
   await new Promise((resolve) => setTimeout(resolve, 20))
-  const selects = container.querySelectorAll("ui-select")
-  assert.equal(selects.length, 3)
+  const combos = [...container.querySelectorAll("[role='combobox']")]
+  assert.equal(combos.length, 3)
+  assert.equal(container.querySelectorAll("ui-select").length, 0, "no UI SDK select remains")
+  const labelledBy = (element: { getAttribute(name: string): string | null }, name: string) => {
+    const id = element.getAttribute("aria-labelledby")
+    return id !== null && (container.querySelector("#" + id)?.textContent ?? "") === name
+  }
   for (const label of ["Subagent scope", "Main scope", "Main model"]) {
-    assert.ok(container.querySelector(`ui-select[aria-label='${label}']`), label + " is a ui-select")
-    assert.ok(container.querySelector(`ui-select[aria-label='${label}'] button[aria-label='${label}']`), label + " has a native button trigger")
+    assert.ok(combos.some((combobox) => labelledBy(combobox, label)), label + " is a kit Select combobox")
   }
   assert.equal(container.querySelectorAll("button[aria-label^='Set ']").length, 0, "no custom option buttons")
-  const mainModel = container.querySelector("ui-select[aria-label='Main model']")
-  assert.ok((mainModel?.textContent ?? "").trim().length > 0, "main model select renders the current policy value")
+  const mainModel = combos.find((combobox) => labelledBy(combobox, "Main model"))
+  assert.ok((mainModel?.textContent ?? "").trim().length > 0, "main model chip renders the current policy value")
   await mounted.dispose()
 })
 
-test("mounts UI SDK primitives with label, empty and indicator parts", async () => {
+test("mounts the kit Select parts and the kit Meter", async () => {
   const container = win.document.createElement("div")
   win.document.body.append(container)
   const mounted = mountRouter(container as unknown as HTMLElement, null, { models: [{ provider: "deepseek-official", model: "deepseek-flash", label: "deepseek-flash" }, { provider: "deepseek-official", model: "qwen", label: "qwen" }] })
   await new Promise((resolve) => setTimeout(resolve, 20))
-  assert.ok(container.querySelector("ui-select[aria-label='Subagent scope'] ui-select-label"), "ui-select-label names the select")
-  assert.ok(container.querySelector("ui-select[aria-label='Subagent scope'] ui-select-empty"), "ui-select-empty present")
-  assert.ok(container.querySelector("ui-select[aria-label='Subagent scope'] template")?.innerHTML?.includes("✓"), "template indicator present")
-  assert.ok(container.querySelector("meter"), "native meter renders headroom")
+  const combos = [...container.querySelectorAll("[role='combobox']")]
+  const scope = combos.find((combobox) => {
+    const id = combobox.getAttribute("aria-labelledby")
+    return id !== null && (container.querySelector("#" + id)?.textContent ?? "") === "Subagent scope"
+  })
+  assert.ok(scope, "the hidden kit label names the trigger")
+  assert.ok(container.querySelector(".router-chip-label"), "the kit Select label part renders")
+  assert.ok(container.querySelector("[role='listbox']"), "the kit Select listbox renders")
+  assert.ok(container.querySelectorAll("[role='option']").length >= 3, "the kit Select options render")
+  assert.ok(container.querySelector("[role='meter']"), "the kit Meter renders the engine status")
+  assert.equal(container.querySelector("meter"), null, "no native meter remains")
   await mounted.dispose()
 })
 

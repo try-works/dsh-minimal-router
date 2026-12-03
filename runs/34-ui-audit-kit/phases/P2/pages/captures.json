@@ -1,0 +1,85 @@
+{
+ "phase": "P2",
+ "area": "overview-evidence",
+ "host": "DSH web instance, profile router-test, port 52310, CDP 9421, DevTools MCP 4774 --dispatch",
+ "capturedAt": "2026-12-03T21:05+08:00",
+ "notes": [
+  "overview/models/routing/activity/engine-{1440,390}.png are the served document (policy rev 2 with mainModel deepseek-flash after the DevTools select write; oMLX telemetry null on this host, so the meter reads unavailable).",
+  "overview-meter-{1440,390}.png are the approved Meter specimen state, injected on the running host through the real RefreshedOverview message via the DevTools MCP: engineTps 64.5, floorTps 30, headroomRatio 0.85, headroom used 0 / atFloor 3 / engineMax 8."
+ ],
+ "captures": [
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/activity-1440.png",
+   "width": 1440,
+   "height": 900,
+   "bytes": 108888
+  },
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/activity-390.png",
+   "width": 390,
+   "height": 900,
+   "bytes": 50588
+  },
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/engine-1440.png",
+   "width": 1440,
+   "height": 900,
+   "bytes": 94487
+  },
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/engine-390.png",
+   "width": 390,
+   "height": 900,
+   "bytes": 44531
+  },
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/models-1440.png",
+   "width": 1440,
+   "height": 900,
+   "bytes": 113795
+  },
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/models-390.png",
+   "width": 390,
+   "height": 900,
+   "bytes": 47576
+  },
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/overview-1440.png",
+   "width": 1440,
+   "height": 900,
+   "bytes": 95836
+  },
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/overview-390.png",
+   "width": 390,
+   "height": 900,
+   "bytes": 46070
+  },
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/overview-meter-1440.png",
+   "width": 1440,
+   "height": 813,
+   "bytes": 96639
+  },
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/overview-meter-390.png",
+   "width": 390,
+   "height": 844,
+   "bytes": 38393
+  },
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/routing-1440.png",
+   "width": 1440,
+   "height": 900,
+   "bytes": 128473
+  },
+  {
+   "file": "runs/34-ui-audit-kit/phases/P2/pages/routing-390.png",
+   "width": 390,
+   "height": 900,
+   "bytes": 51864
+  }
+ ],
+ "repair": "Overview 1440/390 re-captured at 2026-12-03T21:25+08:00 from a fresh host after the chip/label overflow fix (layout gate PASS, 100 probes, 0 overflow at 1440/561/560/390)."
+}

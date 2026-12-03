@@ -180,6 +180,13 @@ export const RouterRecipesCss = `
 [data-control]:hover:not([aria-disabled="true"]), .router-interactive:hover { background: var(--color-subtle); transition: background 120ms ease; }
 [data-control][aria-disabled="true"] { color: var(--color-disabled); background: var(--color-surface); cursor: not-allowed; }
 [aria-invalid="true"] { border-color: var(--color-danger); }
+/* The kit Select draws a <button> trigger, which has no white UA ground: the
+   board's closed ground and its hover are the control's own recipe. */
+.router-select-trigger { background: var(--color-bg); }
+/* The kit Slider keeps its range input visually hidden inside the drawn thumb
+   (13RS-0), so the thumb carries the board's hover halo and focus ring. */
+.router-slider-thumb:hover { box-shadow: 0 0 0 4px var(--color-subtle); }
+.router-slider-thumb:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-ink); }
 .router-field-error { font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-danger); }
 `
 

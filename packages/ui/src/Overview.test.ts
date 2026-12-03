@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { Effect } from "effect"
 import { Story } from "@effect/ui/testing"
-import { AnnounceEditorState, Overview, OverviewMessage, SavePolicy, floorSliderValue, patchFor, saveResult, sentence } from "./Overview.ts"
+import { AnnounceEditorState, Overview, OverviewMessage, SavePolicy, engineStatus, floorSliderValue, patchFor, saveResult, sentence } from "./Overview.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
 
 test("story: the scope write is a Command, not an optimistic mutation", async () => {
@@ -216,6 +216,55 @@ test("story: SetDraft normalises the floor draft and keeps non-numeric text verb
     assert.equal(floorSliderValue("abc", 42), "42")
     assert.equal(floorSliderValue("", 42), "42")
   })))
+})
+
+test("status: the meter reads observed throughput against the policy floor", () => {
+  const status = engineStatus({
+    policy: { ...fixturePolicy, floorTps: 30 },
+    overview: {
+      headroom: { used: 0, atFloor: 3, engineMax: 8 },
+      recent: [],
+      staleAt: null,
+      engineTps: 64.5,
+      engineTpsSource: "live",
+      headroomRatio: 0.85
+    }
+  })
+  assert.equal(status.readout, "64.5 tps")
+  assert.equal(
+    status.statusLine,
+    "engine 64.5 tps · floor 30 tps · headroom 85% · 0 of 8 local slots used · 3 open at this context"
+  )
+  assert.equal(status.valuePercent, 64.5)
+  assert.equal(status.floorPercent, 30)
+  assert.equal(status.belowFloor, false)
+})
+
+test("status: a throughput below the floor turns the meter danger", () => {
+  const status = engineStatus({
+    policy: { ...fixturePolicy, floorTps: 30 },
+    overview: {
+      headroom: { used: 2, atFloor: 3, engineMax: 8 },
+      recent: [],
+      staleAt: null,
+      engineTps: 24,
+      headroomRatio: 0.5
+    }
+  })
+  assert.equal(status.readout, "24 tps")
+  assert.equal(status.belowFloor, true)
+  assert.equal(
+    status.statusLine,
+    "engine 24 tps · floor 30 tps · headroom 50% · 2 of 8 local slots used · 1 open at this context"
+  )
+})
+
+test("status: without a telemetry snapshot the meter reads unavailable, never a fabricated number", () => {
+  const status = engineStatus({ policy: fixturePolicy, overview: null })
+  assert.equal(status.readout, "— tps")
+  assert.equal(status.belowFloor, false)
+  assert.equal(status.statusLine, "engine — tps · floor 50 tps · headroom unavailable")
+  assert.equal(status.valuePercent, 0)
 })
 
 test("story: an unknown mainModel dispatches no command and sets saveError", async () => {

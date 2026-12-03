@@ -456,7 +456,9 @@ if (args.includes("--settings")) {
         const toggleSeq = Array.isArray(dispatched?.result?.outcomes) ? dispatched.result.outcomes[0]?.seq : null
         const diff = toggleSeq === null ? null : await dtCall("diff_state", { session: contextSession, instance: 0, seq: toggleSeq })
         const dirtyDom = await bodyFor("unsaved changes")
-        const inertDom = await ev(`(() => { const b = [...document.querySelectorAll("button[aria-label='spill to disk']")][0]; return b === undefined ? null : b.getAttribute('aria-disabled') })()`)
+        // Run 34 P2: the settings switch is the kit Switch, which reports inert
+        // with the native disabled attribute (no aria-disabled), so accept both.
+        const inertDom = await ev(`(() => { const b = [...document.querySelectorAll("button[aria-label='spill to disk']")][0]; if (b === undefined) return null; return b.disabled === true || b.getAttribute('aria-disabled') === 'true' ? 'true' : 'false' })()`)
         const entries = await dtCall("list_entries", { session: contextSession, limit: 12 })
         const saveDispatched = await dtCall("dispatch", { session: contextSession, instance: 0, messages: [{ _tag: "RequestedSave" }] })
         const waited = await dtCall("wait", { session: contextSession })

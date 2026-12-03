@@ -10,6 +10,7 @@ import {
   EnginePage,
   EnginePageMessage,
   EngineProbe,
+  EngineSave,
   EvidenceNotice,
   EvidenceStatus,
   ModelsPage,
@@ -142,6 +143,62 @@ test("scene: engine shows adapter, endpoint, masked key, models and health", asy
     s.expect(Locator.text("3 resident")).toExist()
     s.click(HtmlLocator.role("button", { name: "Test connection" }))
     s.resolve(EngineProbe, EnginePageMessage.ProbeSucceeded({ status: 200, latencyMs: 8 }))
+  })))
+})
+
+test("scene: the kit ListNavigation keys move the Models catalogue selection and Enter keeps it", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(ModelsPage, { payload: fixtureModelsPayload() })
+    const first = HtmlLocator.role("button", { name: /Llama 3\.3 70B/ })
+    s.expect(Locator.text("selected · default")).toExist()
+    // ArrowDown moves the selected row (and the detail) without re-clicking.
+    s.keydown(first, "ArrowDown")
+    s.expect(Locator.text("selected · resident")).toExist()
+    // Enter on the focused row keeps the joined selection: it never reverts to
+    // the row that still holds DOM focus.
+    s.keydown(first, "Enter")
+    s.expect(Locator.text("selected · resident")).toExist()
+    s.keydown(first, "End")
+    s.expect(Locator.text("selected · remote")).toExist()
+    s.keydown(first, "Home")
+    s.expect(Locator.text("selected · default")).toExist()
+  })))
+})
+
+test("scene: the kit ListNavigation keys move the Activity ledger selection and Enter keeps the joined record", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(ActivityPage, { payload: fixtureActivityPayload() })
+    const first = HtmlLocator.role("button", { name: /Refactor auth tests/ })
+    s.expect(Locator.text("Joined record · 14:32 · Refactor auth tests")).toExist()
+    s.keydown(first, "ArrowDown")
+    s.expect(Locator.text("Joined record · 14:31 · Summarise incident 2481")).toExist()
+    // Enter keeps the joined record the arrows just moved to.
+    s.keydown(first, "Enter")
+    s.expect(Locator.text("Joined record · 14:31 · Summarise incident 2481")).toExist()
+    s.keydown(first, "End")
+    s.expect(Locator.text("Joined record · 14:26 · Search index backfill")).toExist()
+  })))
+})
+
+test("scene: the engine endpoint and API key are kit Field + Input pairs", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(EnginePage, { payload: fixtureEnginePayload() })
+    // Field generates the control id and points the label at it, and reports
+    // the filled state; the input carries the value and the edit message.
+    const endpoint = HtmlLocator.label("Admin endpoint")
+    s.expect(endpoint).toHaveAttribute("id", /.+/)
+    s.expect(endpoint).toHaveAttribute("data-filled", "")
+    s.expect(endpoint).toHaveValue("127.0.0.1:8000/admin/api")
+    s.type(endpoint, "127.0.0.1:9000/admin/api")
+    s.expect(HtmlLocator.label("Admin endpoint")).toHaveValue("127.0.0.1:9000/admin/api")
+    const key = HtmlLocator.label("API key")
+    s.expect(key).toHaveAttribute("type", "password")
+    s.type(key, "sk-new")
+    s.expect(HtmlLocator.label("API key")).toHaveValue("sk-new")
+    // The save path is unchanged: the draft goes through EngineSave.
+    s.click(HtmlLocator.role("button", { name: "Save" }))
+    s.resolve(EngineSave, EnginePageMessage.SaveSucceeded())
+    s.expect(HtmlLocator.role("button", { name: "Save" })).toExist()
   })))
 })
 

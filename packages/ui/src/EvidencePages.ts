@@ -1,4 +1,5 @@
 import { Html } from "@effect/ui/html"
+import { Field, Input, ListNavigation } from "@effect/ui-kit"
 import { Command } from "@effect/ui"
 import { UiSchema } from "@effect/ui"
 import { Effect, Redacted, Schema } from "effect"
@@ -677,12 +678,31 @@ export const ModelsPage = Html.component({
           ),
           ...(catalog.length === 0
             ? [h.div.class("router-empty-row").children("No models reported. Start a model in the backend, then Refresh.")]
-            : catalog.map((row) =>
-                h.div.class("router-row").attr("data-selected", String(selected?.id === row.id)).children(
+            : catalog.map((row, index) => {
+                const at = catalog.findIndex((entry) => entry.id === selected?.id)
+                const move = (event: Html.KeyPayload) => {
+                  // Enter keeps the joined selection instead of re-picking the
+                  // row that still holds DOM focus (keyboard arrows move the
+                  // selection, not the focus ring yet).
+                  if (event.key === "Enter" || event.key === " ") {
+                    return ModelsPageMessage.PickedModelRow({ id: selected?.id ?? row.id })
+                  }
+                  if (!ListNavigation.isKey(event)) return undefined
+                  const target = ListNavigation.target(event.key, {
+                    at: at === -1 ? index : at,
+                    last: catalog.length - 1,
+                    orientation: "vertical",
+                    loop: "none"
+                  })
+                  const next = target === undefined || target < 0 ? undefined : catalog[target]
+                  return next === undefined ? undefined : ModelsPageMessage.PickedModelRow({ id: next.id })
+                }
+                return h.div.class("router-row").attr("data-selected", String(selected?.id === row.id)).children(
                   h.div.class("router-cell router-model-cell").children(
                     h.button
                       .class("router-model-button")
                       .attr("type", "button")
+                      .on("keydown", move, { preventDefault: true })
                       .on("click", ModelsPageMessage.PickedModelRow({ id: row.id }))
                       .children(
                         h.div.class("router-model-name").children(row.id),
@@ -707,7 +727,7 @@ export const ModelsPage = Html.component({
                     h.span.class("router-model-sub").children(row.memory)
                   )
                 )
-              ))
+              }))
         ),
         h.div.class("router-detail").children(
           h.div.class("router-detail-label").children("Selected model"),
@@ -1151,13 +1171,30 @@ export const ActivityPage = Html.component({
                       : "No rows match these filters."
                   )
                 ]
-              : visible.map((row) =>
-                  h.div.class("router-activity-row").attr("data-selected", String(selected?.id === row.id)).children(
+              : visible.map((row, index) => {
+                  const at = visible.findIndex((entry) => entry.id === selected?.id)
+                  const move = (event: Html.KeyPayload) => {
+                    // Enter keeps the joined record the arrows moved to.
+                    if (event.key === "Enter" || event.key === " ") {
+                      return ActivityPageMessage.PickedActivityRow({ id: selected?.id ?? row.id })
+                    }
+                    if (!ListNavigation.isKey(event)) return undefined
+                    const target = ListNavigation.target(event.key, {
+                      at: at === -1 ? index : at,
+                      last: visible.length - 1,
+                      orientation: "vertical",
+                      loop: "none"
+                    })
+                    const next = target === undefined || target < 0 ? undefined : visible[target]
+                    return next === undefined ? undefined : ActivityPageMessage.PickedActivityRow({ id: next.id })
+                  }
+                  return h.div.class("router-activity-row").attr("data-selected", String(selected?.id === row.id)).children(
                     h.div.class("router-time").children(clock(row.at)),
                     h.div.class("router-request").children(
                       h.button
                         .class("router-model-button")
                         .attr("type", "button")
+                        .on("keydown", move, { preventDefault: true })
                         .on("click", ActivityPageMessage.PickedActivityRow({ id: row.id }))
                         .children(
                           h.div.class("router-request-title").children(row.requestId),
@@ -1174,7 +1211,7 @@ export const ActivityPage = Html.component({
                     ),
                     h.div.class("router-activity-decision").children(shortDecision(row.id))
                   )
-                ))
+                }))
           ),
           h.nav.class("router-pager").attr("aria-label", "Activity pagination").children(
             h.span.class("router-pager-text").children(`${rows.length} rows · page ${page} of ${pageCount}`),
@@ -1429,24 +1466,34 @@ export const EnginePage = Html.component({
             )
           ),
           h.div.class("router-engine-columns").children(
-            h.label.class("router-field").children(
-              h.span.class("router-field-label").children("Admin endpoint"),
-              h.input
-                .class("router-input")
-                .attr("aria-label", "Admin endpoint")
-                .value(model.endpointDraft)
-                .on("input", ({ value }) => EnginePageMessage.UpdatedEndpoint({ endpoint: value }))
-            ),
-            h.label.class("router-field").children(
-              h.span.class("router-field-label").children("API key"),
-              h.input
-                .class("router-input")
-                .attr("type", "password")
-                .attr("aria-label", "API key")
-                .attr("placeholder", payload.connection.keyPresent ? "•••••••••• (unchanged)" : "paste API key")
-                .value(serializeKey(model.keyDraft))
-                .on("input", ({ value }) => EnginePageMessage.UpdatedKey({ key: value }))
-            )
+            Field(h, {
+              key: "endpoint",
+              props: { filled: model.endpointDraft !== "" },
+              view: (field) =>
+                field.root(h.div.class("router-field")).children(
+                  field.label(h.label.class("router-field-label")).children("Admin endpoint"),
+                  Input(h, {
+                    element: field.control(h.input.class("router-input")),
+                    props: { value: model.endpointDraft },
+                    onUpdate: ({ value }) => EnginePageMessage.UpdatedEndpoint({ endpoint: value })
+                  })
+                )
+            }),
+            Field(h, {
+              key: "apiKey",
+              props: { filled: serializeKey(model.keyDraft) !== "" },
+              view: (field) =>
+                field.root(h.div.class("router-field")).children(
+                  field.label(h.label.class("router-field-label")).children("API key"),
+                  Input(h, {
+                    element: field.control(h.input.class("router-input")),
+                    props: { value: serializeKey(model.keyDraft) },
+                    onUpdate: ({ value }) => EnginePageMessage.UpdatedKey({ key: value })
+                  })
+                    .attr("type", "password")
+                    .attr("placeholder", payload.connection.keyPresent ? "•••••••••• (unchanged)" : "paste API key")
+                )
+            })
           ),
           h.div.class("router-test-row").children(
             h.button

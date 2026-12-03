@@ -170,7 +170,34 @@
     },
     "S3": {
       "status": "in_progress",
-      "label": "S3 Implementation"
+      "label": "S3 Implementation",
+      "todos": [
+        {
+          "id": "P1",
+          "status": "done",
+          "text": "Token layer (68 canonical + 48 aliases, recipes once per document)"
+        },
+        {
+          "id": "P2",
+          "status": "in_progress",
+          "text": "Kit adoption: Switch, Select, NumberField, Meter, Popover, ListNavigation, Field/Input"
+        },
+        {
+          "id": "P3",
+          "status": "pending",
+          "text": "One frame: Context/Roles inside PageFrame, tabbar token, one opener"
+        },
+        {
+          "id": "P4",
+          "status": "pending",
+          "text": "States: one grammar, one error-copy role"
+        },
+        {
+          "id": "P5",
+          "status": "pending",
+          "text": "CSS hygiene: inject once, hover/focus everywhere, no duplicate blocks"
+        }
+      ]
     },
     "S4": {
       "status": "pending",
@@ -387,6 +414,12 @@
       "kind": "design",
       "what": "The 'Subagents start on the local pool…' paragraph was removed from both Overview widths: its subagent-local clause contradicted the role lines (Workers and Assistants run on the remote deepseek-flash) and its remaining clause duplicated the controller popover note.",
       "where": "Paper 15UX-0, 16X5-0"
+    },
+    {
+      "id": "E9",
+      "kind": "code",
+      "what": "P1 token layer landed (commit 95c9115): canonical role table + 48 aliases, recipes once per document, three-part verification recorded in phases/P1-tokens.md with 14 live captures.",
+      "where": "packages/ui/src/tokens.ts, phases/P1/"
     }
   ],
   "reviews": [],

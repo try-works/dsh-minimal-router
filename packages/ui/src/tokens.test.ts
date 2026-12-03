@@ -531,10 +531,13 @@ test("P1 · declared-but-unconsumed tokens are only the P1 primitives", () => {
   ]
   const unexpected = unconsumed.filter((name) => !allowedPrefixes.some((prefix) => name.startsWith(prefix)))
   assert.deepEqual(unexpected, [], "only the P1 role families are declared ahead of their first consumer")
-  // Of the 68 canonical declarations only the six radii and three font families
-  // have a consumer today; every other canonical role is adopted in P2/P3/P5.
+  // P1 shipped the six radii and three font families as the only consumed
+  // canonical roles and left the rest to P2/P3/P5. P2 adopts the control roles
+  // on the pages, so the census is now a floor: every P1 consumer stays.
   const consumedCanonical = Object.keys(CANONICAL).filter((name) => sourceText.includes("var(" + name + ")"))
-  assert.deepEqual(consumedCanonical.sort(), [...Object.keys(RADII), ...Object.keys(FONTS)].sort(), "the radii and font families are already consumed")
+  for (const name of [...Object.keys(RADII), ...Object.keys(FONTS)]) {
+    assert.ok(consumedCanonical.includes(name), name + " keeps its P1 consumer")
+  }
 })
 
 /* ── §06 the injected recipes ────────────────────────────────────────────── */

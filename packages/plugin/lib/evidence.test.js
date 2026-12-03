@@ -657,6 +657,10 @@ test("host plugin: GET /api/router/overview returns the S1 projection with an ET
   assert.equal(body.policy.mainModel, null)
   assert.equal(body.headroom.used, snapshot().activity.activeRequests)
   assert.equal(typeof body.headroom.atFloor, "number")
+  // P2: the engine status Meter's data rides the same projection.
+  assert.equal(body.engineTps, 64.5)
+  assert.equal(body.engineTpsSource, "live")
+  assert.equal(body.headroomRatio, 0.6)
   assert.ok(Array.isArray(body.recent))
   assert.match(res.headers.etag, /^".+"$/)
 

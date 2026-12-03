@@ -1,5 +1,5 @@
 {
-  "session": "mx6t08h6-k19",
+  "session": "mx7ldn80-k15",
   "instance": "/SettingsPage",
   "before": {
     "pruneEnabled": true,
@@ -13,7 +13,7 @@
       "outcomes": [
         {
           "_tag": "Updated",
-          "seq": 5
+          "seq": 24
         }
       ],
       "applied": 1,
@@ -29,8 +29,8 @@
     "result": {
       "instance": 0,
       "path": "/SettingsPage",
-      "from": 4,
-      "to": 5,
+      "from": 23,
+      "to": 24,
       "changes": [
         {
           "kind": "changed",
@@ -60,20 +60,79 @@
   },
   "entries": [
     {
-      "seq": 1,
-      "tag": "SessionStarted",
-      "label": "SessionStarted SettingsPage"
-    },
-    {
-      "seq": 2,
+      "seq": 13,
       "tag": "Mounted",
-      "instance": 0,
-      "path": "/SettingsPage",
+      "instance": 11,
+      "path": "/SettingsPage/NumberField[context.lazySummary.reserve]/Field[]",
       "label": "Mounted",
       "causedBy": 1
     },
     {
-      "seq": 3,
+      "seq": 14,
+      "tag": "Mounted",
+      "instance": 12,
+      "path": "/SettingsPage/NumberField[context.lazySummary.perResult]",
+      "label": "Mounted",
+      "causedBy": 1
+    },
+    {
+      "seq": 15,
+      "tag": "Mounted",
+      "instance": 13,
+      "path": "/SettingsPage/NumberField[context.lazySummary.perResult]/Field[]",
+      "label": "Mounted",
+      "causedBy": 1
+    },
+    {
+      "seq": 16,
+      "tag": "Mounted",
+      "instance": 14,
+      "path": "/SettingsPage/Select[context.lazySummary.identifiers]",
+      "label": "Mounted",
+      "causedBy": 1
+    },
+    {
+      "seq": 17,
+      "tag": "MountStarted",
+      "instance": 3,
+      "path": "/SettingsPage/NumberField[context.prune.trimAbove]",
+      "label": "MountStarted TrackInput",
+      "causedBy": 1
+    },
+    {
+      "seq": 18,
+      "tag": "MountStarted",
+      "instance": 5,
+      "path": "/SettingsPage/NumberField[context.prune.keepHead]",
+      "label": "MountStarted TrackInput",
+      "causedBy": 1
+    },
+    {
+      "seq": 19,
+      "tag": "MountStarted",
+      "instance": 7,
+      "path": "/SettingsPage/NumberField[context.prune.keepTail]",
+      "label": "MountStarted TrackInput",
+      "causedBy": 1
+    },
+    {
+      "seq": 20,
+      "tag": "MountStarted",
+      "instance": 10,
+      "path": "/SettingsPage/NumberField[context.lazySummary.reserve]",
+      "label": "MountStarted TrackInput",
+      "causedBy": 1
+    },
+    {
+      "seq": 21,
+      "tag": "MountStarted",
+      "instance": 12,
+      "path": "/SettingsPage/NumberField[context.lazySummary.perResult]",
+      "label": "MountStarted TrackInput",
+      "causedBy": 1
+    },
+    {
+      "seq": 22,
       "tag": "Update",
       "instance": 0,
       "path": "/SettingsPage",
@@ -81,7 +140,7 @@
       "changed": true
     },
     {
-      "seq": 4,
+      "seq": 23,
       "tag": "Update",
       "instance": 0,
       "path": "/SettingsPage",
@@ -89,7 +148,7 @@
       "changed": true
     },
     {
-      "seq": 5,
+      "seq": 24,
       "tag": "Update",
       "instance": 0,
       "path": "/SettingsPage",
@@ -103,7 +162,7 @@
         "outcomes": [
           {
             "_tag": "Updated",
-            "seq": 6
+            "seq": 25
           }
         ],
         "applied": 1,
@@ -113,7 +172,7 @@
     "waited": {
       "result": {
         "settled": true,
-        "last": 9
+        "last": 28
       }
     },
     "model": {

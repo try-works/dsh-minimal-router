@@ -286,6 +286,11 @@ export function createEvidenceAdapter(options = {}) {
       policy,
       floorTps,
       headroom: { used, atFloor, engineMax },
+      // P2: the Overview's engine status Meter reads the same observed
+      // throughput and memory headroom the Models/Routing evidence carries.
+      engineTps: snapshot === null ? null : snapshot.observedTps,
+      engineTpsSource: snapshot === null ? null : snapshot.observedTpsSource,
+      headroomRatio: snapshot === null ? null : snapshot.headroomRatio,
       ctxBucket,
       recent,
       staleAt: telemetry.staleAt,

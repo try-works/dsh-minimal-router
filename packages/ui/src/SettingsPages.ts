@@ -1,4 +1,5 @@
 import { Html } from "@effect/ui/html"
+import { Field, NumberField, Select, Slider, Switch } from "@effect/ui-kit"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
 import { ContextSettingsSchema, DEFAULT_TOOLS, normaliseContext, validateContext, type ContextSettings } from "../../domain/src/context-settings.ts"
@@ -27,9 +28,32 @@ const HAIRLINE = "var(--line)"
 const EYEBROW = "var(--text-eyebrow)"
 const NOTE = "var(--text-note)"
 const PLACEHOLDER = "var(--placeholder)"
-const FIELD = { height: "26px", border: "1px solid " + HAIRLINE, borderRadius: "var(--radius-input)", fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: INK, paddingInline: "8px" } as const
+// Run 34 P2: the control grammar is the kit's, drawn from the approved
+// component board (Paper p-1A-0 / 13RS-0): md 30 control height, 6px radius,
+// the field hairline, one drawn chevron, right-aligned numbers. Nothing here
+// declares a pixel the token table does not name.
+const CONTROL = {
+  boxSizing: "border-box",
+  height: "var(--container-control-md)",
+  display: "inline-flex",
+  alignItems: "center",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  borderRadius: "var(--radius-input)",
+  fontFamily: SANS,
+  fontSize: "var(--text-label)",
+  lineHeight: "var(--leading-label)"
+} as const
+const CONTROL_WIDTH = "146px"
 const LABEL = { fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK } as const
 const SUB = { fontFamily: SANS, fontSize: "var(--type-mono-fine-size)", lineHeight: "var(--type-mono-fine-line)", color: FAINT } as const
+/** The drawn chevron the board replaces the OS select arrow with (13RS-0). */
+const chevron = (h: any) =>
+  h.svg.attr("width", "9").attr("height", "6").attr("viewBox", "0 0 9 6").attr("aria-hidden", "true")
+    .style({ display: "block", flexShrink: "0" }).children(
+      h.path.attr("d", "M1 1.5 L4.5 5 L8 1.5").attr("fill", "none").attr("stroke", "var(--color-meta)")
+        .attr("stroke-width", "1.2").attr("stroke-linecap", "round").attr("stroke-linejoin", "round")
+    )
 // flexWrap + minWidth: 0 let a row fold a control onto its own line instead of
 // painting past the gutter (a native select sizes to its widest model id).
 const ROWBAR = { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", minWidth: "0", borderTop: "1px solid " + HAIRLINE, paddingBlock: "8px" } as const
@@ -202,6 +226,9 @@ export const SettingsModel = Schema.Struct({
   message: Schema.NullOr(Schema.String),
   // The inline tool-subset editor: null when closed, otherwise its working copy.
   editor: Schema.NullOr(Schema.Struct({ open: Schema.Boolean, draft: Schema.Array(Schema.String), snapshot: Schema.Array(Schema.String) })),
+  // Run 34 P2: the path of the kit Select whose popup is open, or null. The
+  // kit Select is controlled, so its open state is page Model state.
+  openSelect: Schema.NullOr(Schema.String),
   // The model window when the host reported one; null is the no-telemetry state.
   windowTokens: Schema.NullOr(Schema.Number),
   // The served model catalogue; null is the catalogue-stale state.
@@ -212,6 +239,8 @@ export const SettingsMessage = UiSchema.TaggedEnum({
   OpenedPage: { page: SettingsPageSchema },
   Toggled: { path: Schema.String, value: Schema.Boolean },
   PickedOption: { path: Schema.String, value: Schema.String },
+  RequestedOpenSelect: { path: Schema.String },
+  RequestedCloseSelect: { path: Schema.String },
   ChangedNumber: { path: Schema.String, value: Schema.Number },
   ActionPressed: { path: Schema.String },
   OpenSubsetEditor: {},
@@ -357,15 +386,22 @@ export const SettingsPage = Html.component({
     field: null,
     message: null,
     editor: null,
+    openSelect: null,
     windowTokens: props.windowTokens ?? null,
     catalogue: props.doc.catalogue ?? null
     }
   },
   update: {
-    OpenedPage: ($, { page }) => $.evolve({ page, editor: null }),
+    OpenedPage: ($, { page }) => $.evolve({ page, editor: null, openSelect: null }),
     Toggled: ($, { path, value }) => switchDisabled($.model, path) || readOnlyPath(path) ? $.model : applyEdit($, path, value),
+    // The kit Select is controlled: it asks, and the page owns whether a popup
+    // is open. Opening is interaction state, not a draft edit, so it never
+    // marks the page dirty.
+    RequestedOpenSelect: ($, { path }) => readOnlyPath(path) ? $.model : $.evolve({ openSelect: path }),
+    RequestedCloseSelect: ($, { path }) => $.model.openSelect === path ? $.evolve({ openSelect: null }) : $.model,
     PickedOption: ($, { path, value }) => {
       if (readOnlyPath(path)) return $.model
+      // A pick closes the popup it came from; the draft change is unchanged.
       if (value === "none" && /fallbacks\.\d+$/.test(path)) {
         const segments = path.split(".")
         const index = Number(segments[segments.length - 1])
@@ -374,9 +410,9 @@ export const SettingsPage = Html.component({
         const current = chain[role]
         if (current === undefined) return $.model
         const fallbacks = current.fallbacks.filter((_, i) => i !== index)
-        return withDraft($, setPath($.model.draft, "roles." + role + ".fallbacks", fallbacks))
+        return withDraft($, setPath($.model.draft, "roles." + role + ".fallbacks", fallbacks), { openSelect: null })
       }
-      return applyEdit($, path, value)
+      return applyEdit($, path, value).evolve({ openSelect: null })
     },
     ChangedNumber: ($, { path, value }) => readOnlyPath(path) ? $.model : applyEdit($, path, value),
     ActionPressed: ($, { path }) => {
@@ -409,7 +445,7 @@ export const SettingsPage = Html.component({
       const draft = setPath($.model.draft, "context.toolSubset.tools", [...tools])
       return withDraft($, draft, { editor: null })
     },
-    ResetDraft: ($) => $.evolve({ draft: $.model.doc, dirty: false, status: "idle", field: null, message: null, editor: null }),
+    ResetDraft: ($) => $.evolve({ draft: $.model.doc, dirty: false, status: "idle", field: null, message: null, editor: null, openSelect: null }),
     RequestedSave: ($) => {
       // A second click while the first PUT is in flight would carry a stale
       // If-Match and turn into a spurious conflict; share the one write.
@@ -432,6 +468,7 @@ export const SettingsPage = Html.component({
       field: issue === undefined || issue === null ? null : issue.field,
       message: issue === undefined || issue === null ? null : issue.message,
       editor: null,
+      openSelect: null,
       catalogue: doc.catalogue ?? $.model.catalogue
     }),
     SaveFailed: ($, { status, field, message, current }) =>
@@ -460,6 +497,48 @@ export const SettingsPage = Html.component({
         h.div.style({ ...LABEL, color: labelColor(disabled) }).children(label),
         ...(sub === undefined ? [] : [h.div.style({ ...SUB, color: labelColor(disabled) }).children(sub)])
       )
+    // The board's select trigger look (13RS-0): md 30, 6px radius, the field
+    // hairline, the drawn chevron, white ground. Disabled takes the board's
+    // disabled recipe (surface fill, line-rule edge, placeholder text); an
+    // invalid row takes the danger edge. The page never writes a literal.
+    const selectLook = (inert: boolean, invalid: boolean, open: boolean, empty: boolean) => ({
+      ...CONTROL,
+      minWidth: CONTROL_WIDTH,
+      maxWidth: "100%",
+      gap: "8px",
+      justifyContent: "space-between",
+      paddingInline: "10px",
+      // The enabled, closed ground and its hover live in the recipe sheet
+      // (.router-select-trigger), because a <button> has no white UA ground;
+      // the disabled and open grounds are inline state.
+      ...(inert
+        ? { background: "var(--color-surface)", borderColor: "var(--color-line-rule)" }
+        : open
+          ? { background: "var(--color-subtle)", borderColor: "var(--color-line-field)" }
+          : { borderColor: "var(--color-line-field)" }),
+      ...(invalid ? { borderColor: "var(--color-danger)" } : {}),
+      // An unset value reads as the placeholder inside the control, as it did
+      // in the native select's "choose" option (board 13RS-0, invalid/disabled).
+      color: inert || empty ? PLACEHOLDER : INK,
+      cursor: inert ? "not-allowed" : "pointer"
+    })
+    const numberLook = (inert: boolean, invalid: boolean) => ({
+      width: CONTROL_WIDTH,
+      height: "var(--container-control-md)",
+      boxSizing: "border-box",
+      margin: "0",
+      paddingInline: "10px",
+      textAlign: "right",
+      fontFamily: MONO,
+      fontSize: "var(--text-meta)",
+      lineHeight: "var(--leading-meta)",
+      color: inert ? "var(--color-disabled)" : INK,
+      ...(inert ? { background: "var(--color-surface)" } : {}),
+      borderStyle: "solid",
+      borderWidth: "1px",
+      borderRadius: "var(--radius-input)",
+      borderColor: invalid ? "var(--color-danger)" : inert ? "var(--color-line-rule)" : "var(--color-line-field)"
+    })
     const render = (row: SettingsRow, disabled: boolean): any => {
       if (row.kind === "eyebrow") {
         return h.div.style({ fontFamily: MONO, fontSize: "var(--type-mono-fine-size)", letterSpacing: "0.1em", color: EYEBROW, paddingTop: "12px" }).children(row.text)
@@ -481,45 +560,262 @@ export const SettingsPage = Html.component({
         )
       }
       if (row.kind === "switch") {
+        // Kit Switch: role=switch + aria-checked, the board's track and knob
+        // (line-panel track, line-field border, surface knob; ink track when
+        // on; surface track and disabled knob when inert).
         const inert = disabled || row.editable === false
         return h.div.style(ROWBAR).children(
           labelled(row.label, undefined, inert),
-          h.button.attr("type", "button").attr("aria-label", row.label).attr("data-control", row.path).attr("aria-pressed", row.value ? "true" : "false").attr("aria-disabled", inert ? "true" : "false")
-            .style({ marginLeft: "auto", width: "32px", height: "18px", borderRadius: "var(--radius-pill)", border: "none", padding: "2px", display: "flex", alignItems: "center", cursor: inert ? "default" : "pointer", background: row.value ? (inert ? PLACEHOLDER : INK) : "var(--stroke)" })
-            .on("click", SettingsMessage.Toggled({ path: row.path, value: !row.value }))
-            .children(h.div.style({ width: "14px", height: "14px", borderRadius: "var(--radius-round)", background: "var(--bg)", marginLeft: row.value ? "auto" : "0" }).children())
+          Switch(h, {
+            props: { checked: row.value, disabled: inert },
+            onToggle: ({ checked }) => SettingsMessage.Toggled({ path: row.path, value: checked }),
+            view: (parts) =>
+              parts.root(h.button
+                .attr("aria-label", row.label)
+                .attr("data-control", row.path)
+                .style({
+                  marginLeft: "auto",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: row.value ? "flex-end" : "flex-start",
+                  width: "32px",
+                  height: "18px",
+                  padding: "0 2px",
+                  boxSizing: "border-box",
+                  borderRadius: "var(--radius-pill)",
+                  borderStyle: "solid",
+                  borderWidth: "1px",
+                  borderColor: "var(--color-line-field)",
+                  background: inert ? "var(--color-surface)" : row.value ? INK : "var(--color-line-panel)",
+                  cursor: inert ? "not-allowed" : "pointer"
+                })
+              ).children(
+                parts.thumb(h.span.style({
+                  display: "block",
+                  width: "12px",
+                  height: "12px",
+                  borderRadius: "var(--radius-round)",
+                  background: inert ? "var(--color-disabled)" : "var(--color-surface)"
+                }))
+              )
+          })
         )
       }
       if (row.kind === "select") {
+        // Kit Select: one grammar for every choice row (Context choices, the
+        // role models and the fallback slots). It owns the ARIA, focus,
+        // placement, typeahead and dismissal; the page owns open and value.
         const inert = disabled || row.editable === false
-        return h.div.style(ROWBAR).children(
-          labelled(row.label, row.sub, inert),
-          h.select.attr("aria-label", row.label).attr("data-control", row.path).disabled(inert).style({ ...FIELD, color: labelColor(inert), marginLeft: "auto", minWidth: "0", maxWidth: "100%" }).value(row.value)
-            .on("change", ({ value }) => SettingsMessage.PickedOption({ path: row.path, value: String(value ?? "") }))
-            .children(...row.options.map((option) => h.option.attr("value", option).children(option === "" ? (row.placeholder ?? "choose") : option)))
-        )
+        const invalid = model.field === row.path
+        const open = model.openSelect === row.path
+        const items = row.options.map((option) => ({
+          value: option,
+          label: option === "" ? (row.placeholder ?? "choose") : option
+        }))
+        return Select(h, {
+          key: row.path,
+          props: {
+            open,
+            value: row.value,
+            items,
+            placeholder: row.placeholder ?? "choose",
+            disabled: inert,
+            modal: false,
+            alignItemWithTrigger: false,
+            side: "bottom",
+            align: "end",
+            sideOffset: 4
+          },
+          onEmit: {
+            RequestedOpen: () => SettingsMessage.RequestedOpenSelect({ path: row.path }),
+            RequestedClose: () => SettingsMessage.RequestedCloseSelect({ path: row.path }),
+            Picked: ({ value }) => SettingsMessage.PickedOption({ path: row.path, value: String(value ?? "") }),
+            Settled: () => undefined
+          },
+          view: (select) => h.div.style(ROWBAR).children(
+            h.div.style({ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }).children(
+              select.label(h.div.style({ ...LABEL, color: labelColor(inert) })).children(row.label),
+              ...(row.sub === undefined ? [] : [h.div.style({ ...SUB, color: labelColor(inert) }).children(row.sub)])
+            ),
+            h.div.style({ marginLeft: "auto", display: "flex", alignItems: "center" }).children(
+              select.trigger(h.button
+                .class("router-select-trigger")
+                .attr("data-control", row.path)
+                .attr("aria-invalid", invalid ? "true" : undefined)
+                .style(selectLook(inert, invalid, open, row.value === ""))
+              ).children(
+                select.value(h.span.style({ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" })),
+                select.icon(h.span.style({ display: "inline-flex", flexShrink: "0" })).children(chevron(h))
+              ),
+              // A manual popover in the top layer: reset the UA's popover box
+              // and style the popup, not the positioner (kit Select docs).
+              select.positioner(h.div.style({ margin: "0", padding: "0", border: "none", background: "transparent", overflow: "visible" })).children(
+                select.popup(h.div
+                  .attr("data-select-popup", row.path)
+                  .style({
+                    minWidth: "var(--anchor-width, " + CONTROL_WIDTH + ")",
+                    maxHeight: "260px",
+                    overflowY: "auto",
+                    padding: "4px",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "2px",
+                    background: "var(--color-bg)",
+                    border: "1px solid var(--color-line-panel)",
+                    borderRadius: "var(--radius-input)",
+                    boxShadow: "var(--elevation-popover)"
+                  })
+                ).children(
+                  ...items.map((item) =>
+                    select.item({
+                      element: h.div
+                        .class("router-interactive")
+                        .attr("data-control", row.path + ":" + item.value)
+                        .attr("data-option", item.value)
+                        .style({
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                          padding: "4px 8px",
+                          borderRadius: "var(--radius-chip)",
+                          fontFamily: SANS,
+                          fontSize: "var(--text-label)",
+                          lineHeight: "var(--leading-label)",
+                          color: item.value === row.value ? INK : "var(--color-body)",
+                          ...(item.value === row.value ? { background: "var(--color-subtle)" } : {}),
+                          cursor: "pointer"
+                        }),
+                      value: item.value
+                    }).children(
+                      select.itemText(h.div.style({ flex: "1 1 auto" })).children(item.label),
+                      select.itemIndicator({
+                        element: h.span.style({ color: INK, fontFamily: MONO }),
+                        value: item.value
+                      })?.children("✓")
+                    )
+                  )
+                )
+              )
+            )
+          )
+        })
       }
       if (row.kind === "number") {
-        return h.div.style(ROWBAR).children(
-          labelled(row.label, undefined, disabled),
-          h.input.attr("type", "number").attr("aria-label", row.label).attr("data-control", row.path).value(String(row.value)).disabled(disabled)
-            .style({ ...FIELD, color: labelColor(disabled), marginLeft: "auto", width: "96px", background: "var(--surface)", textAlign: "right" })
-            .on("input", ({ value }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value ?? 0) }))
-        )
+        // Kit NumberField wrapping the kit Field: the Field names the input
+        // (label for / id), carries the invalid state and owns the row error,
+        // so the page writes no aria wiring. NumberField keeps the text being
+        // typed, formats the value and owns the stepping; the page still writes
+        // the draft on each step, and the domain validators decide what saves.
+        const invalid = model.field === row.path
+        return NumberField(h, {
+          key: row.path,
+          props: { value: row.value, disabled, format: { useGrouping: false } },
+          onEmit: {
+            Updated: ({ value }) => SettingsMessage.ChangedNumber({ path: row.path, value: value ?? 0 }),
+            Committed: () => undefined
+          },
+          view: (numberField) => Field(h, {
+            props: { disabled, invalid: invalid ? true : undefined },
+            view: (field) => {
+              // The footer is the one live region for an invalid draft, so the
+              // row message drops the Field error's alert role (chained after
+              // the part, which is what wins).
+              const shown = invalid && model.message !== null
+                ? field.error(h.div.class("router-field-error").attr("data-field", row.path))
+                : undefined
+              const errorNode = shown === undefined ? undefined : shown.attr("role", undefined)
+              return h.div.children(
+                h.div.style(ROWBAR).children(
+                  field.label(h.label.style({ ...LABEL, color: labelColor(disabled) })).children(row.label),
+                  numberField.root(h.div.style({ marginLeft: "auto", display: "inline-flex", alignItems: "center", height: "var(--container-control-md)" })).children(
+                    numberField.group(h.div.style({ display: "inline-flex", alignItems: "center" })).children(
+                      numberField.input(
+                        field.control(h.input)
+                          .attr("role", "spinbutton")
+                          .attr("aria-valuenow", String(row.value))
+                          .attr("data-control", row.path)
+                          .style(numberLook(disabled, invalid))
+                      )
+                    )
+                  )
+                ),
+                ...(errorNode === undefined ? [] : [errorNode.children(model.message)])
+              )
+            }
+          })
+        })
       }
       if (row.kind === "slider") {
-        // editable: false is a policy-owned value shown here read-only (the L1
-        // floor lives on the Overview); it is natively disabled so the browser
-        // cannot move it, and update refuses the same path.
+        // Kit Slider: the board's 4px rule track with the ink fill and the
+        // 14px ring thumb; the native input it lays in the thumb keeps focus,
+        // the keys and aria-valuenow. The numeric label stays T6 mono.
         const inert = disabled || row.editable === false
-        return h.div.style(ROWBAR).children(
-          labelled(row.label, row.sub, inert),
-          h.input.attr("type", "range").attr("min", "0").attr("max", "100").attr("aria-label", row.label)
-            .attr("data-floor", row.path.split(".")[1] ?? "").value(String(row.value)).disabled(inert)
-            .style({ marginLeft: "auto", flex: "1 1 auto", maxWidth: "200px", minHeight: "24px", accentColor: inert ? PLACEHOLDER : INK })
-            .on("input", ({ value }) => SettingsMessage.ChangedNumber({ path: row.path, value: Number(value ?? 0) })),
-          h.span.style({ fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: labelColor(inert), minWidth: "52px", textAlign: "right" }).children(String(row.value) + " tps")
-        )
+        const role = row.path.split(".")[1] ?? ""
+        return Slider(h, {
+          key: row.path,
+          props: { value: row.value, min: 0, max: 100, step: 1, largeStep: 10, disabled: inert },
+          onEmit: {
+            Moved: ({ value }) => SettingsMessage.ChangedNumber({
+              path: row.path,
+              value: typeof value === "number" ? value : Number(value[0] ?? 0)
+            }),
+            Committed: () => undefined
+          },
+          view: (slider) => h.div.style(ROWBAR).children(
+            labelled(row.label, row.sub, inert),
+            slider.root(h.div.style({ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: "8px", width: "200px", maxWidth: "100%" })).children(
+              slider.control(h.div.style({
+                position: "relative",
+                flex: "1 1 auto",
+                height: "14px",
+                display: "flex",
+                alignItems: "center",
+                cursor: inert ? "not-allowed" : "pointer",
+                touchAction: "none"
+              })).children(
+                slider.track(h.div.style({ position: "relative", width: "100%", height: "4px", borderRadius: "var(--radius-pill)", background: "var(--color-line-rule)" })).children(
+                  slider.indicator(h.div.style({
+                    position: "absolute",
+                    left: "0",
+                    top: "0",
+                    height: "4px",
+                    width: "var(--slider-indicator-size, 0%)",
+                    borderRadius: "var(--radius-pill)",
+                    background: inert ? "var(--color-disabled)" : "var(--color-ink)"
+                  })),
+                  slider.thumb({
+                    element: h.div.class("router-slider-thumb").style({
+                      position: "absolute",
+                      top: "-5px",
+                      left: "calc(var(--slider-thumb-position, 0%) - 7px)",
+                      width: "14px",
+                      height: "14px",
+                      boxSizing: "border-box",
+                      borderRadius: "var(--radius-round)",
+                      borderStyle: "solid",
+                      borderWidth: "2px",
+                      borderColor: inert ? "var(--color-disabled)" : INK,
+                      background: "var(--color-bg)",
+                      cursor: inert ? "not-allowed" : "grab"
+                    }),
+                    input: h.input
+                      .attr("aria-label", row.label + " " + role)
+                      .attr("data-control", row.path)
+                      .attr("data-floor", role)
+                  })
+                )
+              ),
+              h.span.style({
+                fontFamily: MONO,
+                fontSize: "var(--text-meta)",
+                lineHeight: "var(--leading-meta)",
+                color: labelColor(inert),
+                minWidth: "52px",
+                textAlign: "right"
+              }).children(String(row.value) + " tps")
+            )
+          )
+        })
       }
       const role = row.path.split(".")[1] ?? ""
       const ariaLabel = row.path.startsWith("roles.") ? row.label + " " + role : row.label
@@ -554,8 +850,10 @@ export const SettingsPage = Html.component({
           )
         ))
       }
-      if (index === issueIndex && model.message !== null) {
-        nodes.push(h.div.attr("data-field", model.field ?? "").style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: "var(--danger)", paddingBottom: "6px" }).children(model.message))
+      // The number rows own their error inside the kit Field; every other row
+      // keeps the page-level row error (the approved .router-field-error role).
+      if (index === issueIndex && model.message !== null && row.kind !== "number") {
+        nodes.push(h.div.attr("data-field", model.field ?? "").class("router-field-error").style({ paddingBottom: "6px" }).children(model.message))
       }
     })
     const canSave = model.dirty && model.status !== "saving"

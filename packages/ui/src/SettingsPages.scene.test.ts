@@ -3,9 +3,19 @@ import { Window } from "happy-dom"
 import { Effect } from "effect"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
 import { Locator } from "@effect/ui/testing"
+import { NumberField, Select, Slider } from "@effect/ui-kit"
 import { SettingsPage, SettingsMessage, SaveSettings, type SettingsDoc } from "./SettingsPages.ts"
 import { defaultContextSettings } from "../../domain/src/context-settings.ts"
 import { defaultRoleChain } from "../../domain/src/roles.ts"
+
+/**
+ * Run 34 P2: the Settings page controls are kit controls (Switch, Select,
+ * NumberField, Slider), so the DOM is a kit DOM. A Scene cannot run a child's
+ * update — a kit control's events belong to the control — so this file drives
+ * the parent through the child events the kit would emit (childEmit) and
+ * asserts the rendered kit semantics. The real user gestures (click, type,
+ * keys) are covered in SettingsPages.play.test.ts, which runs the children.
+ */
 
 const win = new Window()
 Object.assign(globalThis, {
@@ -19,14 +29,17 @@ Object.assign(globalThis, {
 
 const doc: SettingsDoc = { context: defaultContextSettings, roles: defaultRoleChain, rev: 1 }
 
+const picked = (value: string) => ({ _tag: "Picked", value, reason: "item-press" } as const)
+const typed = (value: number) => ({ _tag: "Updated", value, reason: "input-change" } as const)
+
 test("scene: the Context page renders the spec rows with labelled switches", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
     s.expect(Locator.text("TOOL SUBSET FOR SUBAGENTS")).toExist()
     s.expect(Locator.text("PRUNE TOOL RESULTS AT APPEND")).toExist()
-    s.expect(Locator.attr("aria-label", "prune at append")).toExist()
-    s.expect(Locator.attr("aria-label", "trim above")).toExist()
-    s.expect(Locator.attr("aria-pressed", "true")).toExist()
+    s.expect(HtmlLocator.label("prune at append")).toExist()
+    s.expect(HtmlLocator.label("trim above")).toExist()
+    s.expect(HtmlLocator.role("switch", { name: "prune at append" })).toHaveAttribute("aria-checked", "true")
   })))
 })
 
@@ -34,10 +47,12 @@ test("scene: toggling a switch marks the page dirty and Reset clears it", async 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
     s.expect(Locator.text("no changes")).toExist()
-    s.click(HtmlLocator.role("button", { name: /prune at append/ }))
+    s.click(HtmlLocator.role("switch", { name: "prune at append" }))
     s.expect(Locator.text("unsaved changes")).toExist()
+    s.expect(HtmlLocator.role("switch", { name: "prune at append" })).toHaveAttribute("aria-checked", "false")
     s.click(HtmlLocator.role("button", { name: /^Reset$/ }))
     s.expect(Locator.text("no changes")).toExist()
+    s.expect(HtmlLocator.role("switch", { name: "prune at append" })).toHaveAttribute("aria-checked", "true")
   })))
 })
 
@@ -48,7 +63,8 @@ test("scene: only L3 carries an on/off switch; L1, L2 and the Advisor do not", a
     s.expect(Locator.text("ADVISOR — OUTSIDE THE LEVELS")).toExist()
     s.expect(Locator.text("Controller")).toExist()
     s.expect(Locator.text("called by")).toExist()
-    s.expect(HtmlLocator.role("button", { name: /^active$/ })).toHaveCount(1)
+    s.expect(HtmlLocator.role("switch", { name: "active" })).toHaveCount(1)
+    s.expect(HtmlLocator.role("switch")).toHaveCount(1)
     s.expect(Locator.attr("data-control", "roles.l3.enabled")).toExist()
     s.expect(Locator.attr("data-control", "roles.l1.enabled")).toBeAbsent()
     s.expect(Locator.attr("data-control", "roles.l2.enabled")).toBeAbsent()
@@ -93,11 +109,12 @@ test("scene: the tool-subset chips render and the inline editor applies or cance
 test("scene: fallbacks render per existing entry and a new empty slot blocks Save", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
-    s.expect(Locator.attr("aria-label", "fallback 2")).toHaveCount(1)
-    s.expect(Locator.attr("aria-label", "fallback 3")).toHaveCount(0)
+    s.expect(Locator.attr("data-control", "roles.l1.fallbacks.0")).toHaveText("deepseek-v4-pro")
+    s.expect(Locator.attr("data-control", "roles.l1.fallbacks.2")).toHaveCount(0)
     // L1 is read-only since DEC-25-13, so the added empty slot is on L2.
     s.click(HtmlLocator.role("button", { name: /add fallback l2/ }))
-    s.expect(Locator.attr("data-control", "roles.l2.fallbacks.1")).toHaveValue("")
+    s.expect(Locator.attr("data-control", "roles.l2.fallbacks.1")).toHaveAttribute("data-placeholder", "")
+    s.expect(Locator.text("choose")).toExist()
     s.expect(Locator.text("unsaved changes")).toExist()
     s.expect(Locator.attr("data-field", "roles.l2.fallbacks.1")).toHaveText("choose a model")
     s.click(HtmlLocator.role("button", { name: /Save changes/ }))
@@ -111,9 +128,9 @@ test("scene: an off section disables its rows while its switch still works", asy
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const off: SettingsDoc = { ...doc, context: { ...doc.context, prune: { ...doc.context.prune, enabled: false } } }
     const s = yield* HtmlScene.make(SettingsPage, { doc: off, page: "context", windowTokens: 200000 })
-    s.expect(HtmlLocator.label("mode")).toBeDisabled()
-    s.click(HtmlLocator.role("button", { name: /prune at append/ }))
-    s.expect(HtmlLocator.label("mode")).toBeDisabled(false)
+    s.expect(Locator.attr("data-control", "context.prune.mode")).toBeDisabled()
+    s.click(HtmlLocator.role("switch", { name: "prune at append" }))
+    s.expect(Locator.attr("data-control", "context.prune.mode")).toBeDisabled(false)
   })))
 })
 
@@ -123,12 +140,12 @@ test("scene: no reported window shows the window-unknown note and natively disab
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: null })
     s.expect(Locator.text("window unknown")).toExist()
-    s.expect(HtmlLocator.label("mode")).toBeDisabled()
-    s.expect(HtmlLocator.label("trigger")).toBeDisabled()
+    s.expect(Locator.attr("data-control", "context.prune.mode")).toBeDisabled()
+    s.expect(Locator.attr("data-control", "context.prune.trigger")).toBeDisabled()
     s.expect(HtmlLocator.label("trim above")).toBeDisabled()
     s.expect(HtmlLocator.label("keep head")).toBeDisabled()
     s.expect(HtmlLocator.label("keep tail")).toBeDisabled()
-    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-disabled", "true")
+    s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toBeDisabled()
   })))
 })
 
@@ -136,22 +153,22 @@ test("scene: a known window hides the unknown note and leaves the prune rows ena
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: 200000 })
     s.expect(Locator.text("window unknown")).toBeAbsent()
-    s.expect(HtmlLocator.label("mode")).toBeDisabled(false)
-    s.expect(HtmlLocator.label("trigger")).toBeDisabled(false)
+    s.expect(Locator.attr("data-control", "context.prune.mode")).toBeDisabled(false)
+    s.expect(Locator.attr("data-control", "context.prune.trigger")).toBeDisabled(false)
     s.expect(HtmlLocator.label("trim above")).toBeDisabled(false)
     s.expect(HtmlLocator.label("keep tail")).toBeDisabled(false)
-    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-disabled", "false")
+    s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toBeDisabled(false)
   })))
 })
 
-// R-25-07 repair: a disabled switch has aria-disabled and a click cannot
-// change the draft; with a known window the same switch toggles normally.
+// R-25-07 repair: a disabled switch cannot change the draft; the kit switch
+// is natively disabled (the browser sends a disabled button no press), which
+// is the kit's inert state, and the Model still refuses the toggle.
 test("scene: a disabled spill switch cannot change the draft without a window", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: null })
-    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-pressed", "true")
-    s.click(HtmlLocator.role("button", { name: /spill to disk/ }))
-    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-pressed", "true")
+    s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toHaveAttribute("aria-checked", "true")
+    s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toBeDisabled()
     s.expect(Locator.text("no changes")).toExist()
   })))
 })
@@ -159,9 +176,9 @@ test("scene: a disabled spill switch cannot change the draft without a window", 
 test("scene: the spill switch toggles when a window is known", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: 200000 })
-    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-pressed", "true")
-    s.click(HtmlLocator.role("button", { name: /spill to disk/ }))
-    s.expect(HtmlLocator.role("button", { name: /spill to disk/ })).toHaveAttribute("aria-pressed", "false")
+    s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toHaveAttribute("aria-checked", "true")
+    s.click(HtmlLocator.role("switch", { name: /spill to disk/ }))
+    s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toHaveAttribute("aria-checked", "false")
     s.expect(Locator.text("unsaved changes")).toExist()
   })))
 })
@@ -188,7 +205,7 @@ test("scene: reopening the editor and cancelling keeps the applied subset dirty"
 test("scene: an invalid draft shows its message under the named row", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: 200000 })
-    s.type(HtmlLocator.label("keep tail"), "99999")
+    s.childEmit(NumberField, "context.prune.keepTail", typed(99999))
     s.expect(Locator.attr("data-field", "context.prune.keepTail")).toHaveText("head + tail exceed trim above")
     s.expect(Locator.text("unsaved changes")).toExist()
   })))
@@ -209,11 +226,11 @@ test("scene: the L1 and Advisor floors are editable", async () => {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
     s.expect(Locator.text("set on Overview")).toBeAbsent()
     s.expect(Locator.attr("data-floor", "l1")).toBeDisabled(false)
-    s.type(Locator.attr("data-floor", "l1"), "90")
-    s.expect(Locator.attr("data-floor", "l1")).toHaveValue("90")
+    s.childEmit(Slider, "roles.l1.floorTps", { _tag: "Moved", value: 90 })
+    s.expect(HtmlLocator.role("slider", { name: "floor l1" })).toHaveAttribute("aria-valuenow", "90")
     s.expect(Locator.attr("data-floor", "advisor")).toBeDisabled(false)
-    s.type(Locator.attr("data-floor", "advisor"), "25")
-    s.expect(Locator.attr("data-floor", "advisor")).toHaveValue("25")
+    s.childEmit(Slider, "roles.advisor.floorTps", { _tag: "Moved", value: 25 })
+    s.expect(HtmlLocator.role("slider", { name: "floor advisor" })).toHaveAttribute("aria-valuenow", "25")
     s.expect(Locator.attr("data-floor", "l2")).toBeDisabled(false)
     s.expect(Locator.text("unsaved changes")).toExist()
   })))
@@ -241,7 +258,7 @@ test("scene: without a catalogue the stale note shows and the current model stay
 test("scene: Save is disabled while a save is in flight", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
-    s.click(HtmlLocator.role("button", { name: /prune at append/ }))
+    s.click(HtmlLocator.role("switch", { name: "prune at append" }))
     s.click(HtmlLocator.role("button", { name: /Save changes/ }))
     s.keepPending(SaveSettings)
     s.expect(HtmlLocator.role("button", { name: /Save changes/ })).toBeDisabled()
@@ -261,12 +278,12 @@ test("scene: L1 model and fallbacks are editable while L2 stays editable", async
     s.expect(Locator.attr("data-control", "roles.l1.model")).toBeDisabled(false)
     s.expect(Locator.attr("data-control", "roles.l1.fallbacks.0")).toBeDisabled(false)
     s.expect(Locator.attr("data-control", "roles.l1.fallbacks.1")).toBeDisabled(false)
-    s.change(Locator.attr("data-control", "roles.l1.model"), "deepseek-v4-pro")
-    s.expect(Locator.attr("data-control", "roles.l1.model")).toHaveValue("deepseek-v4-pro")
+    s.childEmit(Select, "roles.l1.model", picked("deepseek-v4-pro"))
+    s.expect(Locator.attr("data-control", "roles.l1.model")).toHaveText("deepseek-v4-pro")
     s.expect(Locator.text("unsaved changes")).toExist()
     s.expect(Locator.attr("data-control", "roles.l2.model")).toBeDisabled(false)
-    s.change(Locator.attr("data-control", "roles.l2.model"), "deepseek-v4-pro")
-    s.expect(Locator.attr("data-control", "roles.l2.model")).toHaveValue("deepseek-v4-pro")
+    s.childEmit(Select, "roles.l2.model", picked("deepseek-v4-pro"))
+    s.expect(Locator.attr("data-control", "roles.l2.model")).toHaveText("deepseek-v4-pro")
   })))
 })
 
@@ -283,12 +300,12 @@ test("scene: the Advisor block is editable and has no on/off control", async () 
     s.expect(Locator.text("planned — the router has no advisor spawn path yet")).toExist()
     s.expect(Locator.attr("data-control", "roles.advisor.model")).toBeDisabled(false)
     s.expect(Locator.attr("data-control", "roles.advisor.fallbacks.0")).toBeDisabled(false)
-    s.change(Locator.attr("data-control", "roles.advisor.model"), "deepseek-v4-pro")
-    s.expect(Locator.attr("data-control", "roles.advisor.model")).toHaveValue("deepseek-v4-pro")
+    s.childEmit(Select, "roles.advisor.model", picked("deepseek-v4-pro"))
+    s.expect(Locator.attr("data-control", "roles.advisor.model")).toHaveText("deepseek-v4-pro")
     s.expect(Locator.attr("data-control", "roles.advisor.enabled")).toBeAbsent()
     s.expect(Locator.attr("data-control", "roles.l3.model")).toBeDisabled(false)
-    s.change(Locator.attr("data-control", "roles.l3.model"), "deepseek-v4-pro")
-    s.expect(Locator.attr("data-control", "roles.l3.model")).toHaveValue("deepseek-v4-pro")
+    s.childEmit(Select, "roles.l3.model", picked("deepseek-v4-pro"))
+    s.expect(Locator.attr("data-control", "roles.l3.model")).toHaveText("deepseek-v4-pro")
   })))
 })
 
@@ -332,11 +349,88 @@ test("scene: Reset after a failed save returns to the saved values", async () =>
     s.click(Locator.attr("data-control", "context.prune.enabled"))
     s.click(HtmlLocator.role("button", { name: /Save changes/ }))
     s.keepPending(SaveSettings)
-    const typed: SettingsDoc = { ...doc, context: { ...doc.context, prune: { ...doc.context.prune, enabled: false } } }
-    s.resolve(SaveSettings, SettingsMessage.SaveFailed({ status: 500, field: "rev", message: "save failed", current: { ...typed, rev: 1 } }))
-    s.expect(Locator.attr("data-control", "context.prune.enabled")).toHaveAttribute("aria-pressed", "false")
+    const typedDoc: SettingsDoc = { ...doc, context: { ...doc.context, prune: { ...doc.context.prune, enabled: false } } }
+    s.resolve(SaveSettings, SettingsMessage.SaveFailed({ status: 500, field: "rev", message: "save failed", current: { ...typedDoc, rev: 1 } }))
+    s.expect(Locator.attr("data-control", "context.prune.enabled")).toHaveAttribute("aria-checked", "false")
     s.click(HtmlLocator.role("button", { name: /^Reset$/ }))
-    s.expect(Locator.attr("data-control", "context.prune.enabled")).toHaveAttribute("aria-pressed", "true")
+    s.expect(Locator.attr("data-control", "context.prune.enabled")).toHaveAttribute("aria-checked", "true")
     s.expect(Locator.text("no changes")).toExist()
+  })))
+})
+
+// ── P2 kit semantics: these fail on the pre-P2 hand-built controls ──────────
+
+test("scene: every switch is the kit switch — role=switch, aria-checked, no aria-pressed", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
+    s.expect(HtmlLocator.role("switch")).toHaveCount(4)
+    s.expect(Locator.attr("aria-pressed")).toHaveCount(0)
+    s.expect(HtmlLocator.role("switch", { name: "restrict child tools" })).toHaveAttribute("aria-checked", "true")
+    s.expect(HtmlLocator.role("switch", { name: "prune at append" })).toHaveAttribute("aria-checked", "true")
+    s.expect(HtmlLocator.role("switch", { name: "spill to disk" })).toHaveAttribute("aria-checked", "true")
+    s.expect(HtmlLocator.role("switch", { name: "summarise locally" })).toHaveAttribute("aria-checked", "true")
+  })))
+})
+
+test("scene: every choice row is the kit Select — combobox trigger, listbox popup, one option each", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: 200000 })
+    s.expect(Locator.tag("select")).toHaveCount(0)
+    s.expect(Locator.tag("option")).toHaveCount(0)
+    s.expect(HtmlLocator.role("combobox")).toHaveCount(4)
+    s.expect(Locator.attr("aria-haspopup", "listbox")).toHaveCount(4)
+    s.expect(Locator.attr("role", "listbox")).toHaveCount(4)
+    s.expect(Locator.attr("role", "option")).toHaveCount(11)
+    // A closed kit Select is a manual popover that is not showing: out of the
+    // accessibility tree, so only its role attributes remain.
+    s.expect(HtmlLocator.role("listbox")).toHaveCount(0)
+    s.expect(HtmlLocator.role("option")).toHaveCount(0)
+    s.childEmit(Select, "context.prune.mode", { _tag: "RequestedOpen", reason: "trigger-press" })
+    s.expect(Locator.attr("data-control", "context.prune.mode")).toHaveAttribute("aria-expanded", "true")
+    s.expect(HtmlLocator.role("listbox")).toHaveCount(1)
+    s.expect(HtmlLocator.role("option")).toHaveCount(3)
+    s.expect(Locator.attr("data-option", "reference")).toHaveCount(1)
+    s.expect(Locator.attr("data-option", "auto")).toHaveCount(1)
+    s.expect(Locator.attr("data-option", "index")).toHaveCount(1)
+  })))
+})
+
+test("scene: every number row is the kit NumberField — spinbutton with aria-valuenow", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: 200000 })
+    // The kit NumberField is a text input that reports itself as a spinbutton;
+    // its hidden type=number form value is aria-hidden, so it never surfaces.
+    s.expect(Locator.attr("type", "text")).toHaveCount(5)
+    s.expect(Locator.attr("inputmode", "numeric")).toHaveCount(5)
+    s.expect(HtmlLocator.role("spinbutton")).toHaveCount(5)
+    s.expect(HtmlLocator.label("trim above")).toHaveAttribute("aria-valuenow", "20000")
+    s.expect(HtmlLocator.label("keep head")).toHaveAttribute("aria-valuenow", "10000")
+    s.expect(HtmlLocator.label("keep tail")).toHaveAttribute("aria-valuenow", "4000")
+    s.expect(HtmlLocator.label("reserve")).toHaveAttribute("aria-valuenow", "4096")
+    s.expect(HtmlLocator.label("per result")).toHaveAttribute("aria-valuenow", "1")
+  })))
+})
+
+test("scene: every role floor is the kit Slider — slider role with aria-valuenow", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
+    s.expect(HtmlLocator.role("slider")).toHaveCount(4)
+    s.expect(HtmlLocator.role("slider", { name: "floor l1" })).toHaveAttribute("aria-valuenow", String(doc.roles.l1.floorTps))
+    s.expect(HtmlLocator.role("slider", { name: "floor l2" })).toHaveAttribute("aria-valuenow", String(doc.roles.l2.floorTps))
+    s.expect(HtmlLocator.role("slider", { name: "floor l3" })).toHaveAttribute("aria-valuenow", String(doc.roles.l3.floorTps))
+    s.expect(HtmlLocator.role("slider", { name: "floor advisor" })).toHaveAttribute("aria-valuenow", String(doc.roles.advisor.floorTps))
+    for (const role of ["l1", "l2", "l3", "advisor"]) {
+      s.expect(Locator.attr("data-floor", role)).toHaveAttribute("min", "0")
+      s.expect(Locator.attr("data-floor", role)).toHaveAttribute("max", "100")
+      s.expect(Locator.attr("data-floor", role)).toHaveAttribute("step", "1")
+    }
+  })))
+})
+
+test("scene: an inert kit switch takes the board's disabled recipe", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: null })
+    s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toBeDisabled()
+    s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toHaveAttribute("data-disabled", "")
   })))
 })

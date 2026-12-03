@@ -1,17 +1,17 @@
 {
   "run": "25-context-page",
   "instance": {
-    "port": 52420,
-    "cdpPort": 9444,
-    "dataDir": "/tmp/layout-check-1796256786593"
+    "port": 52425,
+    "cdpPort": 9452,
+    "dataDir": "/tmp/layout-check-1796304440698"
   },
   "servedBuildId": {
     "banner": null,
     "scripts": [
-      "http://127.0.0.1:52420/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=70f0a8bc445a",
-      "http://127.0.0.1:52420/assets/index-Ciz7DZxv.js"
+      "http://127.0.0.1:52425/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=6245f97e049c",
+      "http://127.0.0.1:52425/assets/index-Ciz7DZxv.js"
     ],
-    "client": "http://127.0.0.1:52420/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=70f0a8bc445a"
+    "client": "http://127.0.0.1:52425/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=6245f97e049c"
   },
   "probes": [
     {
@@ -30,29 +30,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 1440,
@@ -211,29 +190,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 1361,
@@ -392,29 +350,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 1360,
@@ -573,29 +510,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 1280,
@@ -754,29 +670,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 1181,
@@ -935,29 +830,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 1180,
@@ -1116,29 +990,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 1101,
@@ -1297,29 +1150,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 1100,
@@ -1478,29 +1310,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 1024,
@@ -1659,29 +1470,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 1000,
@@ -1840,29 +1630,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 929,
@@ -2021,29 +1790,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 901,
@@ -2202,29 +1950,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 900,
@@ -2383,29 +2110,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 761,
@@ -2564,29 +2270,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 760,
@@ -2606,7 +2291,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 662
+          "w": 661
         },
         {
           "c": "router-cell router-state-cel",
@@ -2634,7 +2319,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 34
+          "w": 35
         }
       ],
       "skippedCustom": [],
@@ -2745,29 +2430,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 621,
@@ -2787,7 +2451,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 523
+          "w": 522
         },
         {
           "c": "router-cell router-state-cel",
@@ -2815,7 +2479,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 34
+          "w": 35
         }
       ],
       "skippedCustom": [],
@@ -2926,29 +2590,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 620,
@@ -2968,7 +2611,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 522
+          "w": 521
         },
         {
           "c": "router-cell router-state-cel",
@@ -2996,7 +2639,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 34
+          "w": 35
         }
       ],
       "skippedCustom": [],
@@ -3107,29 +2750,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 561,
@@ -3149,7 +2771,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 463
+          "w": 462
         },
         {
           "c": "router-cell router-state-cel",
@@ -3177,7 +2799,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 34
+          "w": 35
         }
       ],
       "skippedCustom": [],
@@ -3288,29 +2910,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 560,
@@ -3330,7 +2931,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 462
+          "w": 461
         },
         {
           "c": "router-cell router-state-cel",
@@ -3358,7 +2959,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 34
+          "w": 35
         }
       ],
       "skippedCustom": [],
@@ -3469,29 +3070,8 @@
       "maxRow": 0,
       "requestWidth": null,
       "cells": [],
-      "skippedCustom": [
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item.",
-        "ui-select-item-indicator.",
-        "ui-select.",
-        "ui-select-label.",
-        "ui-select-trigger.",
-        "ui-select-value.",
-        "ui-select-content.",
-        "ui-select-empty.",
-        "ui-select-list.",
-        "ui-select-item."
-      ],
-      "skippedCount": 32
+      "skippedCustom": [],
+      "skippedCount": 0
     },
     {
       "width": 390,
@@ -3511,7 +3091,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 292
+          "w": 291
         },
         {
           "c": "router-cell router-state-cel",
@@ -3539,7 +3119,7 @@
         },
         {
           "c": "router-mobile-only",
-          "w": 34
+          "w": 35
         }
       ],
       "skippedCustom": [],
@@ -3636,5 +3216,5 @@
     }
   ],
   "failures": [],
-  "at": "2026-12-03T00:15:44.065Z"
+  "at": "2026-12-03T13:29:58.946Z"
 }
