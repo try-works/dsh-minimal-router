@@ -1,5 +1,5 @@
 import { createElement as h, useEffect, useRef, useState } from "react"
-import { injectRouterRecipes, RouterTokensCss } from "../../ui/src/tokens.ts"
+import { injectRouterRecipes } from "../../ui/src/tokens.ts"
 
 // Run 34 P1: the interaction recipes are one sheet per document, injected at
 // module load, not per tab mount (F-34-10 keeps the per-mount token block for P5).
@@ -33,6 +33,8 @@ import {
   type EvidenceSurfaceState,
   type EvidenceTab
 } from "./evidence-client.ts"
+// The shell stylesheet: imported for its one-per-document injection (F-34-10).
+import "./ShellCss.ts"
 import { buildMismatchCopy, clientBuildId, compareBuildIds } from "./build-id.ts"
 import { renderBuildMismatchBanner, type BuildMismatch } from "./build-mismatch.ts"
 import {
@@ -179,78 +181,6 @@ const pageFor = (tab: EvidenceTab, payload: EvidencePagePayload) => {
   }
   return null
 }
-
-const ShellCss = `
-/* Run 34 P3 (F-34-21): the shell is the column that owns the fold. The page
-   frame fills the remaining height, so no page subtracts the tab bar's height.
-   The header's measured height is the --shell-header token (DEC-34-05: 59 at
-   1440, 115 at 390); the page never reads it. */
-/* The DSH shell's main column already carries its own chrome, so the plugin
-   column fills the space it is given instead of asking for 100vh (which would
-   overflow that column by the host header's height). */
-[data-router-shell] { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; background: var(--bg); color: var(--ink); font-family: var(--font-prose); }
-[data-router-shell] > ui-tabs,
-[data-router-shell] > [data-router-content],
-[data-router-shell] [data-router-content] { display: flex !important; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-/* The page column owns its scroll: a page taller than the fold scrolls here,
-   inside the DSH shell's clipped center column, and the frame still ends on the
-   fold when it is shorter (F-34-21). */
-[data-router-shell] [data-router-content] { overflow-y: auto; overflow-x: hidden; }
-/* A mounted tab is a flex column too, so the page frame can fill it. These are
-   NOT !important: a hidden tab keeps its inline display:none. */
-[data-router-shell] [data-router-tab],
-[data-router-shell] [data-router-tab] > div { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
-/* ui-tabs-list is a vendor element: its part styles are inline, so the layout
-   rule needs !important to win against them. */
-[data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { display: flex !important; align-items: end !important; gap: 24px !important; min-height: var(--shell-header); padding: 0 32px; box-sizing: border-box; border-bottom: 1px solid var(--line); }
-[data-router-shell] .router-shell-tab { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 12px; margin-bottom: -4px; cursor: pointer; white-space: nowrap; }
-[data-router-shell] .router-shell-tab[data-active="true"] { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
-[data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--dim); padding-bottom: 12px; white-space: nowrap; }
-[data-router-shell] .router-shell-status[data-health="degraded"] { color: var(--danger); }
-[data-router-shell] .router-shell-actions { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 6px; margin-left: 4px; }
-[data-router-shell] .router-shell-action { font-family: var(--font-ui); font-size: var(--type-meta-size); line-height: var(--type-meta-line); color: var(--muted-label); background: transparent; border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; white-space: nowrap; min-height: 28px; transition: opacity 120ms ease-out, transform 120ms ease-out; }
-[data-router-shell] .router-shell-action:hover { color: var(--ink); border-color: var(--stroke); }
-/* One focus language for the whole page (Run 17, R-17-01). The shell controls
-   had a ring, but every UI SDK part rendered inside the shell and every editor
-   control either fell back to the browser/vendor ring or had none. One grouped
-   rule covers them all so keyboard focus always looks identical. */
-[data-router-shell] .router-shell-action:focus-visible,
-[data-router-shell] .router-shell-tab:focus-visible,
-[data-router-shell] ui-select-trigger > button:focus-visible,
-[data-router-shell] ui-tabs-tab > button:focus-visible,
-[data-router-shell] .router-chip:focus-visible,
-[data-router-shell] .router-button:focus-visible,
-[data-router-shell] .router-pager button:focus-visible,
-[data-router-shell] .router-pager a:focus-visible,
-[data-router-shell] .router-export:focus-visible,
-[data-router-shell] .router-input:focus-visible,
-[data-router-shell] .router-model-button:focus-visible,
-[data-router-shell] .router-editor-popover button:focus-visible,
-[data-router-shell] .router-editor-popover input[type="range"]:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-[data-router-shell] .router-shell-gear { font-size: var(--type-body-size); line-height: var(--type-body-line); padding: 2px 8px; min-width: 28px; }
-[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: var(--shell-header); z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-popover); box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
-[data-router-shell] .router-shell-settings-title { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); font-weight: 500; color: var(--ink); }
-[data-router-shell] .router-shell-settings-text { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label-2); }
-[data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--ink); background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; }
-[data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: var(--radius-round); background: var(--ink); }
-[data-router-shell] [data-router-content] { min-height: 60vh; }
-@media (max-width: 760px) {
-  /* DEC-34-05: the wrapped bar plus its status row is 115px at 390. */
-  [data-router-shell] { --shell-header: 115px; }
-  [data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { min-height: var(--shell-header); padding: 0 20px !important; gap: 12px !important; flex-wrap: wrap !important; }
-  [data-router-shell] .router-shell-tab { font-size: var(--type-small-size); line-height: var(--type-small-line); padding-bottom: 8px; }
-  [data-router-shell] .router-shell-status { font-size: var(--type-mono-meta-size); padding-bottom: 8px; }
-  [data-router-shell] .router-shell-actions { padding-bottom: 4px; gap: 6px; }
-  [data-router-shell] .router-shell-action { font-size: var(--type-meta-size); padding: 4px 6px; }
-  [data-router-shell] .router-shell-settings { right: 20px; top: var(--shell-header); width: calc(100vw - 40px); max-width: 300px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-router-shell] .router-shell-action { transition: none; }
-}
-`
 
 const healthFor = (view: View | SettingsDocState, tab: ShellTab): { label: string; health: "ok" | "degraded" | "reading" } => {
   if (tab === "overview") return { label: "healthy", health: "ok" }
@@ -780,7 +710,6 @@ export const RouterPage = () => {
   return h(
     "div",
     { "data-router-shell": "", style: { position: "relative" }, onClick },
-    h("style", null, RouterTokensCss + "\n" + ShellCss),
     h("div", { ref: buildMismatchHost, "data-router-build-mismatch-host": "" }),
     uiTabsRegistered
       ? h(

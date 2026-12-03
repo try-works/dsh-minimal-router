@@ -12,6 +12,9 @@ import { test } from "node:test"
  * P3 moves that ownership into the page frame itself.
  */
 const source = readFileSync(new URL("./RouterPage.ts", import.meta.url), "utf8")
+// P5 moved the shell stylesheet into its own module so it is injected once and
+// can be read by the hygiene tests without pulling React into the process.
+const shell = readFileSync(new URL("./ShellCss.ts", import.meta.url), "utf8")
 const entry = readFileSync(new URL("./index.ts", import.meta.url), "utf8")
 const preview = readFileSync(new URL("./preview.ts", import.meta.url), "utf8")
 const settings = readFileSync(new URL("../../ui/src/SettingsPages.ts", import.meta.url), "utf8")
@@ -23,13 +26,13 @@ test("the shell no longer hosts the settings pages in a second frame", () => {
 })
 
 test("the shell is the flex column that owns the fold", () => {
-  assert.match(source, /\[data-router-shell\] \{[^}]*display: flex/, "the shell is a flex container")
-  assert.match(source, /\[data-router-shell\] \{[^}]*flex-direction: column/, "the shell is a column")
-  assert.match(source, /\[data-router-content\][^{]*\{[^}]*flex: 1 1 auto/, "the content column takes the remaining height")
-  assert.match(source, /\[data-router-content\][^{]*\{[^}]*min-height: 0/, "the content column can shrink to the fold")
-  assert.match(source, /\[data-router-tab\][^{]*\{[^}]*min-height: 0/, "a mounted tab is a flex column with min-height 0")
-  assert.match(source, /height: var\(--shell-header\)/, "the tab bar's height is the measured token")
-  assert.match(source, /--shell-header: 115px/, "the measured 390 header figure is declared")
+  assert.match(shell, /\[data-router-shell\] \{[^}]*display: flex/, "the shell is a flex container")
+  assert.match(shell, /\[data-router-shell\] \{[^}]*flex-direction: column/, "the shell is a column")
+  assert.match(shell, /\[data-router-content\][^{]*\{[^}]*flex: 1 1 auto/, "the content column takes the remaining height")
+  assert.match(shell, /\[data-router-content\][^{]*\{[^}]*min-height: 0/, "the content column can shrink to the fold")
+  assert.match(shell, /\[data-router-tab\][^{]*\{[^}]*min-height: 0/, "a mounted tab is a flex column with min-height 0")
+  assert.match(shell, /height: var\(--shell-header\)/, "the tab bar's height is the measured token")
+  assert.match(shell, /--shell-header: 115px/, "the measured 390 header figure is declared")
 })
 
 test("the dead editor events and the unused select import are gone", () => {
@@ -51,8 +54,10 @@ test("the dead editor events and the unused select import are gone", () => {
 // Run 34 P2 replaces it with the kit Select, whose trigger caps at its column
 // and whose value ellipsizes, so the long id can only clip inside the control.
 test("controls cannot paint past the mobile gutter", () => {
-  assert.match(settings, /const ROWBAR = \{[^}]*flexWrap: "wrap"/, "rows must wrap instead of overflowing")
-  assert.match(settings, /const ROWBAR = \{[^}]*minWidth: "0"/, "rows must be able to shrink")
-  assert.match(settings, /const selectLook = [\s\S]*?maxWidth: "100%"/, "the kit Select trigger must cap at its column")
-  assert.match(settings, /select\.value\(h\.span\.style\(\{[^}]*textOverflow: "ellipsis"/, "a long model id ellipsizes inside the trigger")
+  // P5 (F-34-15): the row, the trigger cap and the ellipsis are class rules in
+  // the settings sheet, not inline styles on the view.
+  assert.match(settings, /\.router-settings-row \{[^}]*flex-wrap: wrap/, "rows must wrap instead of overflowing")
+  assert.match(settings, /\.router-settings-row \{[^}]*min-width: 0/, "rows must be able to shrink")
+  assert.match(settings, /\.router-select-trigger \{[^}]*max-width: 100%/, "the kit Select trigger must cap at its column")
+  assert.match(settings, /\.router-select-value \{[^}]*text-overflow: ellipsis/, "a long model id ellipsizes inside the trigger")
 })

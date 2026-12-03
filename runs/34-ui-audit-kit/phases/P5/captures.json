@@ -1,0 +1,182 @@
+{
+  "session": {
+    "port": 52310,
+    "cdpPort": 9420,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/devtools-session-1796338371374",
+    "token": "FRKmiBodNaPbRqef_cLheCGPA6MpZaVdEo1nLjxxlOY",
+    "tab": "Overview",
+    "clicked": 1,
+    "rendered": false
+  },
+  "captures": [
+    {
+      "width": 1440,
+      "tab": "Overview",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/overview-1440.png",
+      "height": 912,
+      "fit": {
+        "columnScroll": 853,
+        "columnClient": 853,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 1440,
+      "tab": "Models",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/models-1440.png",
+      "height": 912,
+      "fit": {
+        "columnScroll": 853,
+        "columnClient": 853,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 1440,
+      "tab": "Routing",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/routing-1440.png",
+      "height": 1020,
+      "fit": {
+        "columnScroll": 961,
+        "columnClient": 961,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 1440,
+      "tab": "Activity",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/activity-1440.png",
+      "height": 912,
+      "fit": {
+        "columnScroll": 853,
+        "columnClient": 853,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 1440,
+      "tab": "Engine",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/engine-1440.png",
+      "height": 912,
+      "fit": {
+        "columnScroll": 853,
+        "columnClient": 853,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 1440,
+      "tab": "Context",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/context-1440.png",
+      "height": 1111,
+      "fit": {
+        "columnScroll": 1052,
+        "columnClient": 1052,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 1440,
+      "tab": "Roles",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/roles-1440.png",
+      "height": 1205,
+      "fit": {
+        "columnScroll": 1146,
+        "columnClient": 1146,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 390,
+      "tab": "Overview",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/overview-390.png",
+      "height": 900,
+      "fit": {
+        "columnScroll": 737,
+        "columnClient": 737,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 390,
+      "tab": "Models",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/models-390.png",
+      "height": 1221,
+      "fit": {
+        "columnScroll": 1058,
+        "columnClient": 1058,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 390,
+      "tab": "Routing",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/routing-390.png",
+      "height": 1677,
+      "fit": {
+        "columnScroll": 1514,
+        "columnClient": 1514,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 390,
+      "tab": "Activity",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/activity-390.png",
+      "height": 1005,
+      "fit": {
+        "columnScroll": 842,
+        "columnClient": 842,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 390,
+      "tab": "Engine",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/engine-390.png",
+      "height": 900,
+      "fit": {
+        "columnScroll": 737,
+        "columnClient": 737,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 390,
+      "tab": "Context",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/context-390.png",
+      "height": 1285,
+      "fit": {
+        "columnScroll": 1122,
+        "columnClient": 1122,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    },
+    {
+      "width": 390,
+      "tab": "Roles",
+      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/roles-390.png",
+      "height": 1389,
+      "fit": {
+        "columnScroll": 1226,
+        "columnClient": 1226,
+        "fullPage": true,
+        "horizontalOverflow": false
+      }
+    }
+  ],
+  "at": "2026-12-03T23:00:42.799Z"
+}

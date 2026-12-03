@@ -40,8 +40,12 @@ test("the built client bundle carries token definitions and no forbidden router 
     "--radius-round: 50%",
     "--radius-pill: 999px",
     "--color-disabled: #D6D6D3",
-    "--row-line: var(--color-line-rule)",
-    "[data-control]:focus-visible"
+    "--color-meta: #5F5F5F",
+    "--tracking-caps: 0.06em",
+    "[data-control]:focus-visible",
+    // P5: every sheet is injected once per document through the one injector.
+    "injectRouterSheet",
+    'data-router-sheet'
   ]) {
     assert.ok(bundle.includes(literal), `bundle must carry token definition ${JSON.stringify(literal)}`)
   }
@@ -50,6 +54,12 @@ test("the built client bundle carries token definitions and no forbidden router 
     "#F0F0EE",
     "var(--hairline)",
     "--hairline:",
+    // P5 retired the pre-P1 aliases: not one may survive in the bundle.
+    "--row-line:",
+    "--muted-label:",
+    "--type-meta-size:",
+    "--control-md:",
+    "data-router-recipes",
     "--radius-modal",
     "--type-display-size",
     "--radius-button:",

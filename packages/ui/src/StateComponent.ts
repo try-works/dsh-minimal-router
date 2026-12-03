@@ -1,5 +1,6 @@
 import { Html } from "@effect/ui/html"
 import { Schema } from "effect"
+import { injectRouterSheet } from "./tokens.ts"
 
 /**
  * Run 34 P4 (F-34-13): ONE state grammar for empty, loading and error.
@@ -109,7 +110,6 @@ export const RouterState = Html.component({
       .attr("data-tone", tone)
       .attr("data-density", density)
       .children(
-        h.el("style").children(RouterStateCss),
         h.div.class("router-state-marker").children(
           h.span.class("router-state-dot").attr("aria-hidden", "true").children(),
           h.span.class("router-state-tone").children(TONE_LABEL[tone])
@@ -129,3 +129,7 @@ export const RouterState = Html.component({
       )
   }
 })
+
+if (typeof document !== "undefined" && document.head !== null) {
+  injectRouterSheet(document, "state", RouterStateCss)
+}

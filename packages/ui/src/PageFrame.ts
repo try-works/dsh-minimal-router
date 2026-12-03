@@ -1,6 +1,6 @@
 import { Html } from "@effect/ui/html"
 import { Schema } from "effect"
-import { RouterTokensCss } from "./tokens.ts"
+import { injectRouterSheet } from "./tokens.ts"
 
 /**
  * Run 34 P3 (F-34-09, F-34-20, F-34-21): the one page skeleton every Router tab
@@ -17,6 +17,9 @@ import { RouterTokensCss } from "./tokens.ts"
  *
  * The body slot is the page's content; the footer slot is placed only when the
  * page declares actions, so a read-only page ends with its content.
+ *
+ * Run 34 P5 (F-34-10): the frame's CSS is injected once per document at module
+ * load (`injectRouterSheet`), not rendered as a `<style>` child on every mount.
  */
 export const PageFrameCss = `
 .page-frame {
@@ -30,8 +33,8 @@ export const PageFrameCss = `
   min-height: 0;
   padding: 32px;
   box-sizing: border-box;
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--color-bg);
+  color: var(--color-ink);
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
@@ -46,7 +49,7 @@ export const PageFrameCss = `
   flex-direction: column;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--color-line-field);
 }
 .page-frame-footer-actions {
   display: flex;
@@ -94,8 +97,8 @@ export type PageFrameFooter = typeof PageFrameFooterSchema.Type
 
 /**
  * The frame every tab mounts inside. It renders the gutter, content width, the
- * single gap and the footer slot once, and injects the tokens + frame CSS once
- * per page render (the once-per-document move is P5, F-34-10).
+ * single gap and the footer slot; its stylesheet is injected once per document
+ * at module load, so six mounted tabs cannot inject six copies (F-34-10).
  */
 export const PageFrame = Html.component({
   name: "PageFrame",
@@ -115,7 +118,6 @@ export const PageFrame = Html.component({
       .attr("data-page-frame", "")
       .attr("data-variant", h.props.variant)
       .children(
-        h.el("style").children(RouterTokensCss + "\n" + PageFrameCss),
         h.slots.content,
         h.props.footer === "actions"
           ? h.div.class("page-frame-footer").attr("data-frame-footer", "").children(
@@ -124,3 +126,7 @@ export const PageFrame = Html.component({
           : null
       )
 })
+
+if (typeof document !== "undefined" && document.head !== null) {
+  injectRouterSheet(document, "frame", PageFrameCss)
+}

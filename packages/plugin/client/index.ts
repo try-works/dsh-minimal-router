@@ -8,20 +8,17 @@ import uiSdkBaseCss from "../../../vendor/ui-sdk-web/browser/web.css"
 import { createElement, useEffect, useRef, useState } from "react"
 import { RouterIcon } from "./RouterIcon.ts"
 import { RouterPage } from "./RouterPage.ts"
-import { injectRouterRecipes, RouterTokensCss } from "../../ui/src/tokens.ts"
+import { injectRouterSheet } from "../../ui/src/tokens.ts"
 
 if (typeof document !== "undefined" && document.head !== null) {
-  const existing = document.head.querySelector("style[data-router-tokens]")
-  if (existing === null) {
-    const style = document.createElement("style")
-    style.setAttribute("data-router-tokens", "")
-    // Vendor base styles go in a low-priority cascade layer so the app's
-    // scoped, unlayered styles always win without !important fights.
-    style.textContent = "@layer ui-sdk-base {\n" + uiSdkBaseCss + "\n}\n" + RouterTokensCss
-    document.head.appendChild(style)
-  }
-  // Run 34 P1: the four interaction recipes, once per document (F-34-06/07/12).
-  injectRouterRecipes(document)
+  // Vendor base styles go in a low-priority cascade layer so the app's scoped,
+  // unlayered styles always win without !important fights. Run 34 P5: the token
+  // block is injected once by tokens.ts at module load (F-34-10), so this entry
+  // owns only the vendor layer.
+  injectRouterSheet(document, "vendor", "@layer ui-sdk-base {\n" + uiSdkBaseCss + "\n}")
+  // Run 34 P1/P5: the interaction recipes and every page sheet are injected by
+  // the modules that own them (tokens.ts / ShellCss.ts / each page), which all
+  // evaluate before this entry body (F-34-10).
 }
 
 export const name = "router"
@@ -153,7 +150,7 @@ const SettingsStub = () => {
     background: "transparent",
     color: "inherit",
     font: "inherit",
-    fontSize: "var(--type-small-size)"
+    fontSize: "var(--text-label)"
   }
   const buttonStyle = {
     padding: "6px 12px",
@@ -162,25 +159,25 @@ const SettingsStub = () => {
     background: "transparent",
     color: "inherit",
     font: "inherit",
-    fontSize: "var(--type-small-size)",
+    fontSize: "var(--text-label)",
     cursor: "pointer"
   }
   const row = (caption: string, control: unknown) =>
     createElement(
       "div",
       { style: { display: "flex", alignItems: "center", gap: "12px" } },
-      createElement("span", { style: { fontSize: "var(--type-small-size)", lineHeight: "var(--type-small-line)", minWidth: "140px" } }, caption),
+      createElement("span", { style: { fontSize: "var(--text-label)", lineHeight: "var(--leading-label)", minWidth: "140px" } }, caption),
       control
     )
 
   if (draft === null) {
-    return createElement("div", { style: { padding: "16px", fontSize: "var(--type-small-size)", opacity: 0.7 } }, "Loading router settings…")
+    return createElement("div", { style: { padding: "16px", fontSize: "var(--text-label)", opacity: 0.7 } }, "Loading router settings…")
   }
 
   return createElement(
     "div",
     { style: { display: "flex", flexDirection: "column", gap: "12px", padding: "8px 0", maxWidth: "620px" } },
-    createElement("div", { style: { fontSize: "var(--type-body-size)", lineHeight: "var(--type-body-line)", fontWeight: 600 } }, "Router defaults"),
+    createElement("div", { style: { fontSize: "var(--text-body)", lineHeight: "var(--leading-body)", fontWeight: 600 } }, "Router defaults"),
     row(
       "Endpoint",
       createElement("input", {
@@ -226,8 +223,8 @@ const SettingsStub = () => {
       { style: { display: "flex", alignItems: "center", gap: "12px" } },
       createElement("button", { type: "button", "data-router-settings-save": "", onClick: save, style: buttonStyle }, "Save"),
       createElement("button", { type: "button", "data-router-settings-reset": "", onClick: reset, style: buttonStyle }, "Reset"),
-      dirty ? createElement("span", { style: { fontSize: "var(--type-meta-size)", opacity: 0.7 } }, "Unsaved changes") : null,
-      status === null ? null : createElement("span", { style: { fontSize: "var(--type-meta-size)", opacity: 0.7 } }, status)
+      dirty ? createElement("span", { style: { fontSize: "var(--text-meta)", opacity: 0.7 } }, "Unsaved changes") : null,
+      status === null ? null : createElement("span", { style: { fontSize: "var(--text-meta)", opacity: 0.7 } }, status)
     ),
     createElement(
       "div",
@@ -240,17 +237,17 @@ const SettingsStub = () => {
           borderTop: "1px solid rgba(127,127,127,0.25)"
         }
       },
-      createElement("span", { style: { fontSize: "var(--type-small-size)", fontWeight: 600 } }, "Policy (read-only)"),
+      createElement("span", { style: { fontSize: "var(--text-label)", fontWeight: 600 } }, "Policy (read-only)"),
       createElement(
         "span",
-        { style: { fontSize: "var(--type-meta-size)", opacity: 0.8 } },
+        { style: { fontSize: "var(--text-meta)", opacity: 0.8 } },
         policy === null
           ? "Overview unavailable"
           : "scope " + String(policy.subagentScope) + " · floor " + String(policy.floorTps) + " tps · main " + String(policy.mainModel)
       ),
       createElement(
         "span",
-        { style: { fontSize: "var(--type-meta-size)", opacity: 0.7 } },
+        { style: { fontSize: "var(--text-meta)", opacity: 0.7 } },
         "Edit the sentence on Overview; this page never writes policy."
       ),
       createElement(
@@ -268,7 +265,7 @@ const SettingsStub = () => {
             background: "transparent",
             color: "inherit",
             font: "inherit",
-            fontSize: "var(--type-small-size)",
+            fontSize: "var(--text-label)",
             cursor: "pointer"
           }
         },
@@ -371,7 +368,7 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
     createElement("span", null, "Auto routing"),
     createElement(
       "span",
-      { style: { fontSize: "var(--type-meta-size)", opacity: 0.7, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
+      { style: { fontSize: "var(--text-meta)", opacity: 0.7, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } },
       mainModel === null ? "Main model follows the model picker" : "Main model · " + mainModel
     )
   )
@@ -395,7 +392,7 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
             padding: 0,
             borderRadius: "var(--radius-pill)",
             border: "none",
-            background: enabled ? "var(--dsw-alias-bg-elevated, var(--bg))" : "rgba(127, 127, 127, 0.35)",
+            background: enabled ? "var(--dsw-alias-bg-elevated, var(--color-bg))" : "rgba(127, 127, 127, 0.35)",
             position: "relative",
             boxSizing: "border-box",
             cursor: "pointer",
@@ -410,7 +407,7 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
             width: "16px",
             height: "16px",
             borderRadius: "var(--radius-round)",
-            background: enabled ? "var(--ink)" : "var(--bg)",
+            background: enabled ? "var(--color-ink)" : "var(--color-bg)",
             boxShadow: "0 1px 2px rgba(0,0,0,0.25)",
             transition: "left 160ms ease, background 160ms ease"
           }
@@ -431,8 +428,8 @@ const AutoRoutingItem = (props: { sessionId?: string; session?: { id?: string } 
         boxSizing: "border-box",
         borderRadius: "var(--dsw-radius-md, 8px)",
         color: "var(--dsw-alias-label-primary, inherit)",
-        fontSize: "var(--type-small-size)",
-        lineHeight: "var(--type-small-line)",
+        fontSize: "var(--text-label)",
+        lineHeight: "var(--leading-label)",
         fontFamily: "inherit"
       }
     },

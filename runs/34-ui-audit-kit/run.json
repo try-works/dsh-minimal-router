@@ -189,12 +189,12 @@
         },
         {
           "id": "P4",
-          "status": "pending",
+          "status": "done",
           "text": "States: one grammar, one error-copy role"
         },
         {
           "id": "P5",
-          "status": "pending",
+          "status": "in_progress",
           "text": "CSS hygiene: inject once, hover/focus everywhere, no duplicate blocks"
         }
       ]
@@ -456,6 +456,12 @@
       "kind": "code",
       "what": "P3 frame + DEC-34-13 landed: Context/Roles inside PageFrame with an actions-only footer, one gap, measured --shell-header, no page opener, dead shell code deleted; and one settings document shared by Overview and Roles through settings-save.ts (Overview reads /api/router/overview's settings projection, 409 adopts current).",
       "where": "phases/P3-frame.md, phases/P2-overview-roles.md"
+    },
+    {
+      "id": "E12",
+      "kind": "code",
+      "what": "P4 states landed: one RouterState component (3 tones, 2 densities, skeleton) used by every page, one error role with aria-invalid/aria-describedby, retired .router-empty/.router-empty-row/.router-save-error/.router-settings-alert and the only font-weight: 600. Forced through DevTools (7 loading, 7 error, 4 empty, 2 inline) with 40 captures.",
+      "where": "phases/P4-states.md"
     }
   ],
   "reviews": [],

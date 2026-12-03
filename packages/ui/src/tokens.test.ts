@@ -28,6 +28,8 @@ const SOURCES: Readonly<Record<string, string>> = {
   "Overview.ts": read("Overview.ts"),
   "SettingsPages.ts": read("SettingsPages.ts"),
   "RouterPage.ts": read("../../plugin/client/RouterPage.ts"),
+  "ShellCss.ts": read("../../plugin/client/ShellCss.ts"),
+  "build-mismatch.ts": read("../../plugin/client/build-mismatch.ts"),
   "index.ts": read("../../plugin/client/index.ts")
 }
 const sourceText = Object.values(SOURCES).join("\n")
@@ -160,68 +162,22 @@ const CANONICAL: Readonly<Record<string, string>> = {
   ...SHELL
 }
 
-// The pre-P1 names the pages consume, each resolving to the role it becomes.
-// P3 = page CSS unification (colour, control heights); P5 = CSS hygiene (type).
-const ALIASES: Readonly<Record<string, string>> = {
-  "--bg": "--color-bg",
-  "--surface": "--color-surface",
-  "--subtle": "--color-subtle",
-  "--ink": "--color-ink",
-  "--body": "--color-body",
-  "--body-2": "--color-body",
-  "--muted": "--color-meta",
-  "--muted-label": "--color-meta",
-  "--muted-label-2": "--color-body",
-  "--meta": "--color-meta",
-  "--dim": "--color-meta",
-  "--placeholder": "--color-placeholder",
-  "--disabled": "--color-disabled",
-  "--danger": "--color-danger",
-  "--stroke": "--color-line-panel",
-  "--line": "--color-line-field",
-  "--row-line": "--color-line-rule",
-  "--text-eyebrow": "--color-meta",
-  "--text-note": "--color-meta",
-  "--type-title-size": "--text-title",
-  "--type-title-line": "--leading-title",
-  "--type-sentence-size": "--text-sentence",
-  "--type-sentence-line": "--leading-sentence",
-  "--type-body-size": "--text-body",
-  "--type-body-line": "--leading-body",
-  "--type-small-size": "--text-label",
-  "--type-small-line": "--leading-label",
-  "--type-meta-size": "--text-meta",
-  "--type-meta-line": "--leading-meta",
-  "--type-kpi-size": "--text-kpi",
-  "--type-kpi-line": "--leading-kpi",
-  "--type-detail-size": "--text-detail",
-  "--type-detail-line": "--leading-detail",
-  "--type-table-name-size": "--text-label",
-  "--type-table-name-line": "--leading-label",
-  "--type-caption-size": "--text-caption",
-  "--type-caption-line": "--leading-caption",
-  "--type-mono-meta-size": "--text-caption",
-  "--type-mono-meta-line": "--leading-caption",
-  "--type-mono-sub-size": "--text-caps",
-  "--type-mono-sub-line": "--leading-caps",
-  "--type-mono-fine-size": "--text-caps",
-  "--type-mono-fine-line": "--leading-caps",
-  "--type-ceiling-size": "--text-kpi",
-  "--type-ceiling-line": "--leading-kpi",
-  "--control-sm": "--container-control-sm",
-  "--control-md": "--container-control-md",
-  "--control-lg": "--container-control-lg"
-}
-
-const ALIAS_GROUPS = {
-  colour: "/* P3 removes — colour aliases (board §01) */",
-  type: "/* P5 removes — type aliases (board §02) */",
-  control: "/* P3 removes — control-height aliases (board §05) */"
-} as const
-
-const COLOUR_ALIASES = Object.keys(ALIASES).filter((name) => !name.startsWith("--type-") && !name.startsWith("--control-"))
-const TYPE_ALIASES = Object.keys(ALIASES).filter((name) => name.startsWith("--type-"))
-const CONTROL_ALIASES = Object.keys(ALIASES).filter((name) => name.startsWith("--control-"))
+// P5 retired all 48 pre-P1 names. The list stays here only so a guard can prove
+// that not one of them is declared or referenced again.
+const RETIRED = [
+  "--bg", "--surface", "--subtle", "--ink", "--body", "--body-2", "--muted",
+  "--muted-label", "--muted-label-2", "--meta", "--dim", "--placeholder",
+  "--disabled", "--danger", "--stroke", "--line", "--row-line", "--text-eyebrow",
+  "--text-note", "--type-title-size", "--type-title-line", "--type-sentence-size",
+  "--type-sentence-line", "--type-body-size", "--type-body-line",
+  "--type-small-size", "--type-small-line", "--type-meta-size", "--type-meta-line",
+  "--type-kpi-size", "--type-kpi-line", "--type-detail-size", "--type-detail-line",
+  "--type-table-name-size", "--type-table-name-line", "--type-caption-size",
+  "--type-caption-line", "--type-mono-meta-size", "--type-mono-meta-line",
+  "--type-mono-sub-size", "--type-mono-sub-line", "--type-mono-fine-size",
+  "--type-mono-fine-line", "--type-ceiling-size", "--type-ceiling-line",
+  "--control-sm", "--control-md", "--control-lg"
+] as const
 
 /** The declarations between RouterTokensCss and RouterRecipesCss, one per line. */
 const declarations = (): Map<string, string> => {
@@ -256,20 +212,16 @@ test("P1 · colour roles are the twelve approved roles with their single value",
   assert.deepEqual(colourTokens.sort(), Object.keys(COLOUR_ROLES).sort(), "the colour role set is closed at twelve")
 })
 
-// F-34-01 (P1): the three hairline roles are three tokens, and each pre-P1
-// name resolves to the role the board assigns it.
-test("P1 · the three hairlines are three roles wired through the legacy names", () => {
+// F-34-01 (P1) + P5: the three hairline roles are three tokens, and the pages
+// consume the canonical names directly (the pre-P1 aliases are retired).
+test("P1 · the three hairlines are three roles, consumed by their canonical names", () => {
   for (const [name, value] of Object.entries(HAIRLINES)) {
     assert.equal(TOKENS.get(name), value, "tokens.ts must declare " + name + ": " + value)
   }
   assert.notEqual(TOKENS.get("--color-line-rule"), TOKENS.get("--color-line-field"), "the row rule and the field edge are different roles")
-  assert.equal(TOKENS.get("--row-line"), "var(--color-line-rule)", "--row-line must resolve to the row/table rule role")
-  assert.equal(TOKENS.get("--stroke"), "var(--color-line-panel)", "--stroke must resolve to the panel/chip edge role")
-  assert.equal(TOKENS.get("--line"), "var(--color-line-field)", "--line must resolve to the field border role")
-  // The pre-P1 names are still what the six sources use, so no page changed.
-  assert.ok(sourceText.includes("var(--row-line)"), "pages must keep consuming var(--row-line) in P1")
-  assert.ok(sourceText.includes("var(--stroke)"), "pages must keep consuming var(--stroke) in P1")
-  assert.ok(sourceText.includes("var(--line)"), "pages must keep consuming var(--line) in P1")
+  assert.ok(sourceText.includes("var(--color-line-rule)"), "pages consume the row/table rule role")
+  assert.ok(sourceText.includes("var(--color-line-panel)"), "pages consume the panel/chip edge role")
+  assert.ok(sourceText.includes("var(--color-line-field)"), "pages consume the field border role")
 })
 
 // R-28-03 (P1), carried forward: no near-duplicate hairline grey exists.
@@ -289,17 +241,14 @@ test("one hairline value per role; no near-duplicate grey", () => {
 // Run 25: the two spec boards (12L3-0 / 12L4-0) name the row-error red #B4261A.
 test("tokens.ts carries the Run 25 row-error red", () => {
   assert.equal(TOKENS.get("--color-danger"), "#B4261A", "the danger role keeps the Run 25 red")
-  assert.equal(TOKENS.get("--danger"), "var(--color-danger)", "--danger must resolve to the danger role")
   assert.ok(!tokensText.includes("#B42318"), "tokens.ts must not keep the old #B42318")
 })
 
-// R-28-03 (P1): the disabled dashed chip uses canonical #D6D6D3, not --stroke.
-test("the disabled chip uses --disabled #D6D6D3", () => {
+// R-28-03 (P1) + P5: the disabled role is canonical #D6D6D3 and no source
+// reaches for a retired alias to get it.
+test("the disabled role is --color-disabled #D6D6D3", () => {
   assert.equal(TOKENS.get("--color-disabled"), "#D6D6D3")
-  assert.ok(
-    SOURCES["EvidencePages.ts"].includes('const DISABLED = "var(--disabled)"'),
-    "EvidencePages.ts DISABLED must point at var(--disabled), not var(--stroke)"
-  )
+  assert.ok(sourceText.includes("var(--color-disabled)"), "a source consumes the disabled role")
 })
 
 // R-25-06 (P1): tokens only, no literal colour in any page source.
@@ -342,14 +291,8 @@ const typeRefs = (text: string): Set<string> => {
   }
   return refs
 }
-const TYPE_SIZE_TOKENS = new Set([
-  ...Object.keys(TYPE_STEPS).map((step) => "--text-" + step),
-  ...Object.keys(ALIASES).filter((name) => name.startsWith("--type-") && name.endsWith("-size"))
-])
-const TYPE_LINE_TOKENS = new Set([
-  ...Object.keys(TYPE_STEPS).map((step) => "--leading-" + step),
-  ...Object.keys(ALIASES).filter((name) => name.startsWith("--type-") && name.endsWith("-line"))
-])
+const TYPE_SIZE_TOKENS = new Set(Object.keys(TYPE_STEPS).map((step) => "--text-" + step))
+const TYPE_LINE_TOKENS = new Set(Object.keys(TYPE_STEPS).map((step) => "--leading-" + step))
 
 const RAW_FONT_SIZE = [
   /font-size:\s*\d+(\.\d+)?px/,
@@ -437,10 +380,11 @@ test("every radius in the router sources resolves to a named --radius-* token", 
 // can match. React renders className as a lowercase classname attribute on custom
 // elements, so .router-shell-settings never matched and the panel computed 0px.
 test("the settings popover exposes a class the shell radius selector matches", () => {
-  const rp = SOURCES["RouterPage.ts"]
-  assert.ok(rp.includes('class: "router-shell-settings"'), "ui-popover-content must use class=, not className=")
+  // The element's class attribute is written by the React shell; the rule lives
+  // in the shell sheet (P5 moved ShellCss out of RouterPage.ts).
+  assert.ok(SOURCES["RouterPage.ts"].includes('class: "router-shell-settings"'), "ui-popover-content must use class=, not className=")
   assert.ok(
-    /\.router-shell-settings\s*\{[^}]*border-radius:\s*var\(--radius-popover\)/.test(rp),
+    /\.router-shell-settings\s*\{[^}]*border-radius:\s*var\(--radius-popover\)/.test(SOURCES["ShellCss.ts"]),
     ".router-shell-settings must resolve to --radius-popover (10px)"
   )
 })
@@ -450,9 +394,10 @@ test("P1 · control heights are sm 24 / md 30 / lg 38 with a 44px row", () => {
   for (const [name, value] of Object.entries(CONTROL_HEIGHTS)) {
     assert.equal(TOKENS.get(name), value, "tokens.ts must declare " + name + ": " + value)
   }
-  assert.equal(TOKENS.get("--control-sm"), "var(--container-control-sm)")
-  assert.equal(TOKENS.get("--control-md"), "var(--container-control-md)")
-  assert.equal(TOKENS.get("--control-lg"), "var(--container-control-lg)")
+  // P5 retired the --control-* aliases: the pages read the container roles.
+  assert.ok(sourceText.includes("var(--container-control-sm)"), "a control consumes the sm height")
+  assert.ok(sourceText.includes("var(--container-control-md)"), "a control consumes the md height")
+  assert.ok(sourceText.includes("var(--container-control-lg)"), "a control consumes the lg height")
 })
 
 test("P1 · the page geometry is the measured container and breakpoint set", () => {
@@ -469,26 +414,17 @@ test("P1 · elevation is one flat rule and one float, declared as CSS variables"
 
 /* ── the table itself: aliases, census, dead references ──────────────────── */
 
-// P1: every pre-P1 name is an alias to a canonical role, in a group that names
-// the phase that removes it, so no page changed and nothing regressed.
-test("P1 · every legacy alias resolves to a canonical role and names its removal phase", () => {
-  for (const header of Object.values(ALIAS_GROUPS)) {
-    assert.ok(tokensText.includes(header), "tokens.ts must carry the alias group header: " + header)
+// P5 (F-34-15): the alias list is empty. Every pre-P1 name is gone from the
+// block and no source references one, so a page cannot quietly slide back to a
+// second vocabulary.
+test("P5 · the legacy alias list is empty: no retired name is declared or referenced", () => {
+  assert.equal(RETIRED.length, 48, "the P1 alias list had 48 names")
+  for (const name of RETIRED) {
+    assert.equal(TOKENS.get(name), undefined, "tokens.ts must not declare the retired alias " + name)
+    for (const [file, source] of Object.entries(SOURCES)) {
+      assert.ok(!source.includes("var(" + name + ")"), file + " must not reference the retired alias " + name)
+    }
   }
-  assert.ok(tokensText.indexOf("legacy aliases") > tokensText.indexOf("--breakpoint-lg"), "aliases come after the canonical table")
-  const groupAt = (alias: string): number => {
-    if (alias.startsWith("--type-")) return tokensText.indexOf(ALIAS_GROUPS.type)
-    if (alias.startsWith("--control-")) return tokensText.indexOf(ALIAS_GROUPS.control)
-    return tokensText.indexOf(ALIAS_GROUPS.colour)
-  }
-  for (const [alias, target] of Object.entries(ALIASES)) {
-    assert.equal(TOKENS.get(alias), "var(" + target + ")", alias + " must resolve to var(" + target + ")")
-    assert.ok(CANONICAL[target] !== undefined, alias + " must resolve to a canonical role, not " + target)
-    assert.ok(tokensText.indexOf(alias + ": var(" + target + ")") > groupAt(alias), alias + " must sit after its phase header")
-  }
-  assert.equal(COLOUR_ALIASES.length, 19, "nineteen colour aliases")
-  assert.equal(TYPE_ALIASES.length, 26, "thirteen type size + thirteen line aliases")
-  assert.equal(CONTROL_ALIASES.length, 3, "three control-height aliases")
 })
 
 // R-34-04 (P1): the declared table is exactly the approved table. The board's
@@ -496,8 +432,7 @@ test("P1 · every legacy alias resolves to a canonical role and names its remova
 // for D3 (the board's §02 table states 0.01em, which the Paper token list does
 // not declare — see the P1 report, "could not resolve").
 test("P1 · the declared table is exactly the approved table (69 canonical declarations)", () => {
-  const declaredCanonical = [...TOKENS.keys()].filter((name) => ALIASES[name] === undefined)
-  assert.deepEqual(declaredCanonical.sort(), Object.keys(CANONICAL).sort(), "no canonical token is missing and none is extra")
+  assert.deepEqual([...TOKENS.keys()].sort(), Object.keys(CANONICAL).sort(), "no canonical token is missing and none is extra — and no alias survives")
   assert.equal(Object.keys(CANONICAL).length, 69, "65 Paper tokens + 2 elevation variables + 1 caption tracking token + 1 measured shell header (DEC-34-05)")
   const paperTokens = Object.keys(CANONICAL).filter((name) => !name.startsWith("--elevation-") && name !== "--tracking-caption" && name !== "--shell-header")
   assert.equal(paperTokens.length, 65, "the board declares 65 Paper tokens")
@@ -513,7 +448,7 @@ test("P1 · the declared table is exactly the approved table (69 canonical decla
     breakpoint: paperTokens.filter((name) => name.startsWith("--breakpoint-")).length
   }
   assert.deepEqual(counts, { colour: 12, font: 3, size: 10, line: 10, tracking: 5, spacing: 8, container: 8, radius: 6, breakpoint: 3 })
-  assert.equal(TOKENS.size, Object.keys(CANONICAL).length + Object.keys(ALIASES).length, "the block declares the canonical table plus the aliases and nothing else")
+  assert.equal(TOKENS.size, Object.keys(CANONICAL).length, "the block declares the canonical table and nothing else")
 })
 
 // P1 refactor guard: no source may reference a token the table no longer declares.
@@ -536,8 +471,7 @@ test("P1 · declared-but-unconsumed tokens are only the P1 primitives", () => {
     "--spacing-",
     "--container-",
     "--breakpoint-",
-    "--elevation-",
-    "--control-"
+    "--elevation-"
   ]
   const unexpected = unconsumed.filter((name) => !allowedPrefixes.some((prefix) => name.startsWith(prefix)))
   assert.deepEqual(unexpected, [], "only the P1 role families are declared ahead of their first consumer")
@@ -560,7 +494,7 @@ test("P1 · the recipes sheet declares focus, hover, disabled and invalid from t
   const css = mod.RouterRecipesCss ?? ""
   for (const rule of [
     "[data-control]:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }",
-    "[data-control]:hover:not([aria-disabled=\"true\"])",
+    ":where([data-control]):hover:where(:not([aria-disabled=\"true\"]):not(:disabled):not([aria-pressed=\"true\"]):not([aria-checked=\"true\"]):not([aria-current=\"page\"]):not([data-current=\"true\"]))",
     ".router-interactive:hover {",
     "background: var(--color-subtle);",
     "transition: background 120ms ease;",
@@ -595,7 +529,7 @@ test("P1 · the recipes sheet is injected once per document", async () => {
     return node
   }
   const head = {
-    querySelector: (selector: string) => (selector === "style[data-router-recipes]" ? injected[0] ?? null : null),
+    querySelector: (selector: string) => (selector === 'style[data-router-sheet="recipes"]' ? injected[0] ?? null : null),
     appendChild: (node: FakeStyle) => {
       injected.push(node)
     }
@@ -608,10 +542,11 @@ test("P1 · the recipes sheet is injected once per document", async () => {
   mod.injectRouterRecipes?.(doc)
   mod.injectRouterRecipes?.(doc)
   assert.equal(injected.length, 1, "a second mount must not inject a second recipes sheet")
-  assert.equal(injected[0].attrs["data-router-recipes"], "")
+  assert.equal(injected[0].attrs["data-router-sheet"], "recipes")
   assert.ok(injected[0].textContent.includes("[data-control]:focus-visible"))
-  // The two module entries that own the document head call it once, at module load.
-  assert.ok(SOURCES["index.ts"].includes("injectRouterRecipes(document)"), "the DSH client entry injects the recipes once")
-  assert.ok(SOURCES["RouterPage.ts"].includes("injectRouterRecipes(document)"), "the Router shell/page module injects the recipes once")
+  // One entry owns the document head: RouterPage evaluates before the DSH client
+  // entry body (a static import), so it is the single recipes injection site.
+  assert.ok(SOURCES["RouterPage.ts"].includes("injectRouterRecipes(document)"), "the Router shell module injects the recipes once")
+  assert.equal(SOURCES["index.ts"].split("injectRouterRecipes(").length - 1, 0, "the client entry must not inject the recipes a second time")
   assert.ok(!SOURCES["PageFrame.ts"].includes("injectRouterRecipes"), "the frame must not inject the recipes per mount")
 })

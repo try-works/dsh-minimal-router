@@ -212,16 +212,15 @@ test("roles rows: the Advisor model is strong and the called-by row is a Control
   assert.equal(calledBy.sub, "spawned on demand")
 })
 
-// R-25-06: eyebrow and note rows use the two Run 25 greys, not the single
-// placeholder grey they shared before.
-test("settings rows: eyebrow and note text use the new --text-eyebrow / --text-note tokens", () => {
+// R-25-06, restated by P5: eyebrow and note rows use the meta grey, not the
+// single placeholder grey they shared before. P5 retired the --text-eyebrow /
+// --text-note aliases, so both roles read the canonical --color-meta and both
+// are class rules rather than per-row inline styles (F-34-15).
+test("settings rows: eyebrow and note text use the canonical meta role", () => {
   const source = readFileSync(new URL("./SettingsPages.ts", import.meta.url), "utf8")
-  assert.ok(source.includes('const NOTE = "var(--text-note)"'), "notes must read --text-note")
-  assert.ok(source.includes("color: NOTE"), "the note row renders NOTE")
-  // Run 34 P3: the block label is a class rule (one paint for every label), not
-  // a per-row inline style; it still reads the --text-eyebrow role.
-  assert.match(source, /\.router-settings-label \{[^}]*color: var\(--text-eyebrow\)/, "the block label reads --text-eyebrow")
-  assert.ok(!source.includes('color: "var(--placeholder)"'), "the eyebrow/note rows must not fall back to --placeholder")
+  assert.match(source, /\.router-settings-label \{[^}]*color: var\(--color-meta\)/, "the block label reads the meta role")
+  assert.match(source, /\.router-settings-note \{[^}]*color: var\(--color-meta\)/, "the note row reads the meta role")
+  assert.ok(!source.includes('color: "var(--color-placeholder)"'), "the eyebrow/note rows must not fall back to the placeholder role")
 })
 // DEC-25-11: the L1 floor is owned by the Overview policy, so it is shown
 // read-only on Roles and is not part of the editable row set.

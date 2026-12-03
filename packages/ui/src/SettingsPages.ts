@@ -9,6 +9,7 @@ import { RoleChainSchema, hasSwitch, roleIds, validateRoles, withAlwaysOn, type 
 // ONE write (PUT + If-Match + 409-adopt) are shared with the Overview, so the
 // two pages cannot drift into two stores or two payloads.
 import { SettingsDocSchema, putSettings, setPath, type SettingsDoc } from "./settings-save.ts"
+import { injectRouterSheet } from "./tokens.ts"
 export { SettingsDocSchema, setPath, pathValue, type SettingsDoc } from "./settings-save.ts"
 
 /**
@@ -25,63 +26,103 @@ export { SettingsDocSchema, setPath, pathValue, type SettingsDoc } from "./setti
  * and an invalid draft names its row as well as the footer.
  */
 
-const MONO = "var(--font-mono)"
-const SANS = "var(--font-ui)"
-const INK = "var(--ink)"
-const MUTED = "var(--muted-label-2)"
-const FAINT = "var(--meta)"
-const HAIRLINE = "var(--line)"
-const NOTE = "var(--text-note)"
-const PLACEHOLDER = "var(--placeholder)"
 // Run 34 P2: the control grammar is the kit's, drawn from the approved
 // component board (Paper p-1A-0 / 13RS-0): md 30 control height, 6px radius,
 // the field hairline, one drawn chevron, right-aligned numbers. Nothing here
 // declares a pixel the token table does not name.
-const CONTROL = {
-  boxSizing: "border-box",
-  height: "var(--container-control-md)",
-  display: "inline-flex",
-  alignItems: "center",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  borderRadius: "var(--radius-input)",
-  fontFamily: SANS,
-  fontSize: "var(--text-label)",
-  lineHeight: "var(--leading-label)"
-} as const
-const CONTROL_WIDTH = "146px"
-const LABEL = { fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: INK } as const
-const SUB = { fontFamily: SANS, fontSize: "var(--type-mono-fine-size)", lineHeight: "var(--type-mono-fine-line)", color: FAINT } as const
+//
+// Run 34 P5 (F-34-15): every surface below is a class. The page's view writes
+// no inline style at all; the row carries its state as data attributes
+// (data-inert / data-open / data-empty / data-selected) and the sheet owns the
+// look, so the recipes sheet's hover and focus rules can reach the controls.
 /** The drawn chevron the board replaces the OS select arrow with (13RS-0). */
 const chevron = (h: any) =>
-  h.svg.attr("width", "9").attr("height", "6").attr("viewBox", "0 0 9 6").attr("aria-hidden", "true")
-    .style({ display: "block", flexShrink: "0" }).children(
-      h.path.attr("d", "M1 1.5 L4.5 5 L8 1.5").attr("fill", "none").attr("stroke", "var(--color-meta)")
-        .attr("stroke-width", "1.2").attr("stroke-linecap", "round").attr("stroke-linejoin", "round")
-    )
-// flexWrap + minWidth: 0 let a row fold a control onto its own line instead of
-// painting past the gutter (a native select sizes to its widest model id).
-// Run 34 P3: the row rule moved out of the inline style into the panel rule, so
-// a panel's first row has no doubled edge. The panel and block are the body's
-// units, and the PAGE FRAME owns the spacing between them (F-34-20).
-const ROWBAR = { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", minWidth: "0", paddingBlock: "8px" } as const
-const SETTINGS_CSS = `
+  h.svg.class("router-select-chevron").attr("width", "9").attr("height", "6").attr("viewBox", "0 0 9 6").attr("aria-hidden", "true").children(
+    h.path.attr("d", "M1 1.5 L4.5 5 L8 1.5").attr("fill", "none").attr("stroke", "var(--color-meta)")
+      .attr("stroke-width", "1.2").attr("stroke-linecap", "round").attr("stroke-linejoin", "round")
+  )
+export const SettingsCss = `
 /* The carrier adds no box, so its blocks are the frame's flex children and the
    frame's one gap spaces them (13RT-0 §01 "body slot"; F-34-20). */
 .router-settings { display: contents; }
 .router-settings-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.router-settings-label { font-family: var(--font-mono); font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); letter-spacing: 0.1em; color: var(--text-eyebrow); }
+.router-settings-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); color: var(--color-meta); }
 /* One panel per block: the board's raised surface — bg, 1px panel hairline,
    radius-card — with one internal rule between rows, never inside an edge. */
 .router-settings-panel { display: flex; flex-direction: column; min-width: 0; padding-inline: var(--spacing-4); background: var(--color-bg); border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); }
-.router-settings-panel > * + * { border-top: 1px solid var(--line); }
+.router-settings-panel > * + * { border-top: 1px solid var(--color-line-field); }
+/* A row: the label block on the left, the control on the right. Flex wrap lets
+   a row fold its control onto its own line instead of painting past the gutter. */
+.router-settings-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; padding-block: 8px; }
+.router-settings-row-label-block { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.router-settings-row-label { font-family: var(--font-ui); font-size: var(--text-caption); font-weight: 500; line-height: var(--leading-caption); color: var(--color-ink); }
+.router-settings-row-sub { font-family: var(--font-ui); font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
+.router-settings-row[data-inert="true"] .router-settings-row-label,
+.router-settings-row[data-inert="true"] .router-settings-row-sub { color: var(--color-placeholder); }
+.router-settings-value { margin-left: auto; font-family: var(--font-mono); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-ink); }
+.router-settings-note { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); padding-block: 8px; }
+.router-settings-chips { display: flex; flex-wrap: wrap; gap: 4px; padding-block: 6px; }
+.router-settings-chip { display: inline-flex; align-items: center; background: var(--color-subtle); color: var(--color-ink); border: 1px solid var(--color-line-field); border-radius: var(--radius-chip); padding: 2px 6px; font-family: var(--font-mono); font-size: var(--text-caption); line-height: var(--leading-caption); }
+.router-settings-chips[data-inert="true"] .router-settings-chip { color: var(--color-placeholder); }
+/* The kit Switch's drawn track and knob (13RS-0): line-field edge, line-panel
+   track, surface knob, ink track when on, surface track and disabled knob inert. */
+.router-switch { margin-left: auto; display: flex; align-items: center; justify-content: flex-start; width: 32px; height: 18px; padding: 0 2px; box-sizing: border-box; border: 1px solid var(--color-line-field); border-radius: var(--radius-pill); background: var(--color-line-panel); cursor: pointer; transition: background 120ms ease; }
+.router-switch[aria-checked="true"] { justify-content: flex-end; background: var(--color-ink); }
+.router-switch[data-inert="true"] { background: var(--color-surface); cursor: not-allowed; }
+.router-switch-thumb { display: block; width: 12px; height: 12px; border-radius: var(--radius-round); background: var(--color-surface); }
+.router-switch[data-inert="true"] .router-switch-thumb { background: var(--color-disabled); }
+/* The kit Select's trigger, value, chevron, popup and options (13RS-0). A
+   <button> trigger has no white UA ground, so the closed ground is declared
+   here; the hover is the recipes sheet's, and the disabled and open grounds are
+   row state attributes. */
+.router-select-trigger { box-sizing: border-box; height: var(--container-control-md); display: inline-flex; align-items: center; justify-content: space-between; min-width: 146px; max-width: 100%; gap: 8px; padding-inline: 10px; border-style: solid; border-width: 1px; border-color: var(--color-line-field); border-radius: var(--radius-input); background: var(--color-bg); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-ink); cursor: pointer; }
+.router-select-trigger[data-inert="true"] { background: var(--color-surface); border-color: var(--color-line-rule); color: var(--color-placeholder); cursor: not-allowed; }
+.router-select-trigger[data-open="true"] { background: var(--color-subtle); border-color: var(--color-line-field); }
+.router-select-trigger[data-empty="true"] { color: var(--color-placeholder); }
+.router-select-trigger[aria-invalid="true"] { border-color: var(--color-danger); }
+.router-select-anchor { margin-left: auto; display: flex; align-items: center; }
+.router-select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.router-select-icon { display: inline-flex; flex-shrink: 0; }
+.router-select-chevron { display: block; flex-shrink: 0; }
+.router-select-positioner { margin: 0; padding: 0; border: none; background: transparent; overflow: visible; }
+.router-settings-popup { min-width: var(--anchor-width, 146px); max-height: 260px; overflow-y: auto; padding: 4px; display: flex; flex-direction: column; gap: 2px; background: var(--color-bg); border: 1px solid var(--color-line-panel); border-radius: var(--radius-input); box-shadow: var(--elevation-popover); letter-spacing: var(--tracking-none); }
+.router-settings-option { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: var(--radius-chip); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); letter-spacing: var(--tracking-none); color: var(--color-body); cursor: pointer; }
+.router-settings-option[data-selected="true"] { background: var(--color-subtle); color: var(--color-ink); }
+.router-settings-option-text { flex: 1 1 auto; }
+.router-settings-option-check { color: var(--color-ink); font-family: var(--font-mono); }
+/* The kit NumberField: md 30, right-aligned mono, the field hairline. */
+.router-number { margin-left: auto; display: inline-flex; align-items: center; height: var(--container-control-md); }
+.router-number-group { display: inline-flex; align-items: center; }
+.router-number-input { width: 146px; height: var(--container-control-md); box-sizing: border-box; margin: 0; padding-inline: 10px; text-align: right; font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); border-style: solid; border-width: 1px; border-color: var(--color-line-field); border-radius: var(--radius-input); background: var(--color-bg); }
+.router-number-input[data-inert="true"] { color: var(--color-disabled); background: var(--color-surface); border-color: var(--color-line-rule); }
+/* The kit Slider: the 4px rule track, the ink fill and the 14px ring thumb. The
+   kit writes the two position variables as inline styles on the parts; the sheet
+   reads them, so the page writes no inline style at all. */
+.router-slider { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; width: 200px; max-width: 100%; }
+.router-slider-control { position: relative; flex: 1 1 auto; height: 14px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+.router-slider-control[data-inert="true"] { cursor: not-allowed; }
+.router-slider-track { position: relative; width: 100%; height: 4px; border-radius: var(--radius-pill); background: var(--color-line-rule); }
+.router-slider-indicator { position: absolute; left: 0; top: 0; height: 4px; border-radius: var(--radius-pill); background: var(--color-ink); }
+.router-slider-indicator[data-inert="true"] { background: var(--color-disabled); }
+.router-slider-thumb { position: absolute; top: -5px; left: calc(var(--slider-thumb-position, 0%) - 7px); width: 14px; height: 14px; box-sizing: border-box; border-radius: var(--radius-round); border: 2px solid var(--color-ink); background: var(--color-bg); cursor: grab; }
+.router-slider-thumb[data-inert="true"] { border-color: var(--color-disabled); cursor: not-allowed; }
+.router-slider-value { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); min-width: 52px; text-align: right; }
+.router-slider-value[data-inert="true"] { color: var(--color-placeholder); }
+/* The one row action ("Edit subset", "+ add fallback"): a full-width row button. */
+.router-settings-action { display: block; width: 100%; text-align: left; border: none; background: transparent; padding: 10px 0; font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); font-weight: 500; color: var(--color-ink); cursor: pointer; }
+.router-settings-action[data-inert="true"] { color: var(--color-placeholder); cursor: default; }
+/* The inline tool-subset editor. */
+.router-subset-editor { display: flex; flex-direction: column; gap: 4px; padding-block: 8px; }
+.router-subset-tool { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-ink); }
+.router-subset-actions { display: flex; gap: 8px; padding-top: 4px; }
+.router-subset-button { box-sizing: border-box; height: var(--container-control-sm); padding-inline: var(--spacing-3); border-radius: var(--radius-input); border: 1px solid var(--color-line-field); background: transparent; color: var(--color-body); font-family: var(--font-ui); font-size: var(--text-caption); cursor: pointer; }
+.router-subset-button[data-primary="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-bg); }
 /* The frame's footer action cluster (DEC-34-03): Reset is the quiet action,
    Save changes the primary one; both are the board's control-lg height. */
 .router-footer-button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--container-control-lg); padding-inline: var(--spacing-3); border: 1px solid var(--color-line-field); border-radius: var(--radius-input); background: var(--color-bg); color: var(--color-ink); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); cursor: pointer; }
 .router-footer-button[data-primary="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-bg); }
 .router-footer-button[aria-disabled="true"] { background: var(--color-subtle); border-color: var(--color-line-field); color: var(--color-disabled); cursor: not-allowed; }
 `
-
 export const SettingsPageSchema = Schema.Literals(["context", "roles"])
 export type SettingsPageKind = typeof SettingsPageSchema.Type
 
@@ -465,54 +506,15 @@ export const SettingsPage = Html.component({
       return sectionOff(model.draft, path) || (path.startsWith("context.prune.") && noWindow)
     }
     const issueIndex = model.field === null ? -1 : rows.findIndex((row) => "path" in row && row.path === model.field)
-    const labelColor = (disabled: boolean): string => disabled ? PLACEHOLDER : INK
-    const labelled = (label: string, sub: string | undefined, disabled: boolean) =>
-      h.div.style({ display: "flex", flexDirection: "column", gap: "2px" }).children(
-        h.div.style({ ...LABEL, color: labelColor(disabled) }).children(label),
-        ...(sub === undefined ? [] : [h.div.style({ ...SUB, color: labelColor(disabled) }).children(sub)])
+    // Run 34 P5 (F-34-15): every row is a class. The element carries only its
+    // state (data-inert / data-open / data-empty / data-selected) and the sheet
+    // owns the look, so the recipes sheet's hover and focus rules are not masked
+    // by an inline declaration.
+    const labelled = (label: string, sub: string | undefined) =>
+      h.div.class("router-settings-row-label-block").children(
+        h.div.class("router-settings-row-label").children(label),
+        ...(sub === undefined ? [] : [h.div.class("router-settings-row-sub").children(sub)])
       )
-    // The board's select trigger look (13RS-0): md 30, 6px radius, the field
-    // hairline, the drawn chevron, white ground. Disabled takes the board's
-    // disabled recipe (surface fill, line-rule edge, placeholder text); an
-    // invalid row takes the danger edge. The page never writes a literal.
-    const selectLook = (inert: boolean, invalid: boolean, open: boolean, empty: boolean) => ({
-      ...CONTROL,
-      minWidth: CONTROL_WIDTH,
-      maxWidth: "100%",
-      gap: "8px",
-      justifyContent: "space-between",
-      paddingInline: "10px",
-      // The enabled, closed ground and its hover live in the recipe sheet
-      // (.router-select-trigger), because a <button> has no white UA ground;
-      // the disabled and open grounds are inline state.
-      ...(inert
-        ? { background: "var(--color-surface)", borderColor: "var(--color-line-rule)" }
-        : open
-          ? { background: "var(--color-subtle)", borderColor: "var(--color-line-field)" }
-          : { borderColor: "var(--color-line-field)" }),
-      ...(invalid ? { borderColor: "var(--color-danger)" } : {}),
-      // An unset value reads as the placeholder inside the control, as it did
-      // in the native select's "choose" option (board 13RS-0, invalid/disabled).
-      color: inert || empty ? PLACEHOLDER : INK,
-      cursor: inert ? "not-allowed" : "pointer"
-    })
-    const numberLook = (inert: boolean, invalid: boolean) => ({
-      width: CONTROL_WIDTH,
-      height: "var(--container-control-md)",
-      boxSizing: "border-box",
-      margin: "0",
-      paddingInline: "10px",
-      textAlign: "right",
-      fontFamily: MONO,
-      fontSize: "var(--text-meta)",
-      lineHeight: "var(--leading-meta)",
-      color: inert ? "var(--color-disabled)" : INK,
-      ...(inert ? { background: "var(--color-surface)" } : {}),
-      borderStyle: "solid",
-      borderWidth: "1px",
-      borderRadius: "var(--radius-input)",
-      borderColor: invalid ? "var(--color-danger)" : inert ? "var(--color-line-rule)" : "var(--color-line-field)"
-    })
     const render = (row: SettingsRow, disabled: boolean): any => {
       // Run 34 P4 (F-34-12): the one error role is attached to the control it
       // names — aria-invalid plus aria-describedby pointing at the error line.
@@ -524,18 +526,18 @@ export const SettingsPage = Html.component({
         return h.div.class("router-settings-label").children(row.text)
       }
       if (row.kind === "note") {
-        return h.div.style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: NOTE, paddingBlock: "8px" }).children(row.text)
+        return h.div.class("router-settings-note").children(row.text)
       }
       if (row.kind === "value") {
-        return h.div.style(ROWBAR).children(
-          labelled(row.label, row.sub, false),
-          h.div.style({ marginLeft: "auto", fontFamily: MONO, fontSize: "var(--type-caption-size)", color: INK }).children(row.value)
+        return h.div.class("router-settings-row").children(
+          labelled(row.label, row.sub),
+          h.div.class("router-settings-value").children(row.value)
         )
       }
       if (row.kind === "chips") {
-        return h.div.style({ display: "flex", flexWrap: "wrap", gap: "4px", paddingBlock: "6px" }).children(
+        return h.div.class("router-settings-chips").attr("data-inert", String(disabled)).children(
           ...row.values.map((tool) =>
-            h.span.attr("data-tool", tool).style({ display: "inline-flex", alignItems: "center", background: "var(--subtle)", color: labelColor(disabled), border: "1px solid " + HAIRLINE, borderRadius: "var(--radius-chip)", padding: "2px 6px", fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", lineHeight: "var(--type-mono-meta-line)" }).children(tool)
+            h.span.class("router-settings-chip").attr("data-tool", tool).children(tool)
           )
         )
       }
@@ -544,41 +546,21 @@ export const SettingsPage = Html.component({
         // (line-panel track, line-field border, surface knob; ink track when
         // on; surface track and disabled knob when inert).
         const inert = disabled || row.editable === false
-        return h.div.style(ROWBAR).children(
-          labelled(row.label, undefined, inert),
+        return h.div.class("router-settings-row").attr("data-inert", String(inert)).children(
+          labelled(row.label, undefined),
           Switch(h, {
             props: { checked: row.value, disabled: inert },
             onToggle: ({ checked }) => SettingsMessage.Toggled({ path: row.path, value: checked }),
             view: (parts) =>
               parts.root(h.button
+                .class("router-switch")
                 .attr("aria-label", row.label)
                 .attr("data-control", row.path)
+                .attr("data-inert", String(inert))
                 .attr("aria-invalid", rowInvalid ? "true" : undefined)
                 .attr("aria-describedby", rowInvalid ? errorId : undefined)
-                .style({
-                  marginLeft: "auto",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: row.value ? "flex-end" : "flex-start",
-                  width: "32px",
-                  height: "18px",
-                  padding: "0 2px",
-                  boxSizing: "border-box",
-                  borderRadius: "var(--radius-pill)",
-                  borderStyle: "solid",
-                  borderWidth: "1px",
-                  borderColor: "var(--color-line-field)",
-                  background: inert ? "var(--color-surface)" : row.value ? INK : "var(--color-line-panel)",
-                  cursor: inert ? "not-allowed" : "pointer"
-                })
               ).children(
-                parts.thumb(h.span.style({
-                  display: "block",
-                  width: "12px",
-                  height: "12px",
-                  borderRadius: "var(--radius-round)",
-                  background: inert ? "var(--color-disabled)" : "var(--color-surface)"
-                }))
+                parts.thumb(h.span.class("router-switch-thumb"))
               )
           })
         )
@@ -614,65 +596,40 @@ export const SettingsPage = Html.component({
             Picked: ({ value }) => SettingsMessage.PickedOption({ path: row.path, value: String(value ?? "") }),
             Settled: () => undefined
           },
-          view: (select) => h.div.style(ROWBAR).children(
-            h.div.style({ display: "flex", flexDirection: "column", gap: "2px", minWidth: "0" }).children(
-              select.label(h.div.style({ ...LABEL, color: labelColor(inert) })).children(row.label),
-              ...(row.sub === undefined ? [] : [h.div.style({ ...SUB, color: labelColor(inert) }).children(row.sub)])
+          view: (select) => h.div.class("router-settings-row").attr("data-inert", String(inert)).children(
+            h.div.class("router-settings-row-label-block").children(
+              select.label(h.div.class("router-settings-row-label")).children(row.label),
+              ...(row.sub === undefined ? [] : [h.div.class("router-settings-row-sub").children(row.sub)])
             ),
-            h.div.style({ marginLeft: "auto", display: "flex", alignItems: "center" }).children(
+            h.div.class("router-select-anchor").children(
               select.trigger(h.button
                 .class("router-select-trigger")
                 .attr("data-control", row.path)
+                .attr("data-inert", String(inert))
+                .attr("data-open", String(open))
+                .attr("data-empty", String(row.value === ""))
                 .attr("aria-invalid", invalid ? "true" : undefined)
                 .attr("aria-describedby", invalid ? errorId : undefined)
-                .style(selectLook(inert, invalid, open, row.value === ""))
               ).children(
-                select.value(h.span.style({ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" })),
-                select.icon(h.span.style({ display: "inline-flex", flexShrink: "0" })).children(chevron(h))
+                select.value(h.span.class("router-select-value")),
+                select.icon(h.span.class("router-select-icon")).children(chevron(h))
               ),
               // A manual popover in the top layer: reset the UA's popover box
               // and style the popup, not the positioner (kit Select docs).
-              select.positioner(h.div.style({ margin: "0", padding: "0", border: "none", background: "transparent", overflow: "visible" })).children(
-                select.popup(h.div
-                  .attr("data-select-popup", row.path)
-                  .style({
-                    minWidth: "var(--anchor-width, " + CONTROL_WIDTH + ")",
-                    maxHeight: "260px",
-                    overflowY: "auto",
-                    padding: "4px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "2px",
-                    background: "var(--color-bg)",
-                    border: "1px solid var(--color-line-panel)",
-                    borderRadius: "var(--radius-input)",
-                    boxShadow: "var(--elevation-popover)"
-                  })
-                ).children(
+              select.positioner(h.div.class("router-select-positioner")).children(
+                select.popup(h.div.class("router-settings-popup").attr("data-select-popup", row.path)).children(
                   ...items.map((item) =>
                     select.item({
                       element: h.div
-                        .class("router-interactive")
+                        .class("router-interactive router-settings-option")
                         .attr("data-control", row.path + ":" + item.value)
                         .attr("data-option", item.value)
-                        .style({
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "6px",
-                          padding: "4px 8px",
-                          borderRadius: "var(--radius-chip)",
-                          fontFamily: SANS,
-                          fontSize: "var(--text-label)",
-                          lineHeight: "var(--leading-label)",
-                          color: item.value === row.value ? INK : "var(--color-body)",
-                          ...(item.value === row.value ? { background: "var(--color-subtle)" } : {}),
-                          cursor: "pointer"
-                        }),
+                        .attr("data-selected", String(item.value === row.value)),
                       value: item.value
                     }).children(
-                      select.itemText(h.div.style({ flex: "1 1 auto" })).children(item.label),
+                      select.itemText(h.div.class("router-settings-option-text")).children(item.label),
                       select.itemIndicator({
-                        element: h.span.style({ color: INK, fontFamily: MONO }),
+                        element: h.span.class("router-settings-option-check"),
                         value: item.value
                       })?.children("✓")
                     )
@@ -708,16 +665,17 @@ export const SettingsPage = Html.component({
                 : undefined
               const errorNode = shown === undefined ? undefined : shown.attr("role", undefined)
               return h.div.children(
-                h.div.style(ROWBAR).children(
-                  field.label(h.label.style({ ...LABEL, color: labelColor(disabled) })).children(row.label),
-                  numberField.root(h.div.style({ marginLeft: "auto", display: "inline-flex", alignItems: "center", height: "var(--container-control-md)" })).children(
-                    numberField.group(h.div.style({ display: "inline-flex", alignItems: "center" })).children(
+                h.div.class("router-settings-row").attr("data-inert", String(disabled)).children(
+                  field.label(h.label.class("router-settings-row-label")).children(row.label),
+                  numberField.root(h.div.class("router-number")).children(
+                    numberField.group(h.div.class("router-number-group")).children(
                       numberField.input(
                         field.control(h.input)
+                          .class("router-number-input")
                           .attr("role", "spinbutton")
                           .attr("aria-valuenow", String(row.value))
                           .attr("data-control", row.path)
-                          .style(numberLook(disabled, invalid))
+                          .attr("data-inert", String(disabled))
                       )
                     )
                   )
@@ -744,43 +702,14 @@ export const SettingsPage = Html.component({
             }),
             Committed: () => undefined
           },
-          view: (slider) => h.div.style(ROWBAR).children(
-            labelled(row.label, row.sub, inert),
-            slider.root(h.div.style({ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: "8px", width: "200px", maxWidth: "100%" })).children(
-              slider.control(h.div.style({
-                position: "relative",
-                flex: "1 1 auto",
-                height: "14px",
-                display: "flex",
-                alignItems: "center",
-                cursor: inert ? "not-allowed" : "pointer",
-                touchAction: "none"
-              })).children(
-                slider.track(h.div.style({ position: "relative", width: "100%", height: "4px", borderRadius: "var(--radius-pill)", background: "var(--color-line-rule)" })).children(
-                  slider.indicator(h.div.style({
-                    position: "absolute",
-                    left: "0",
-                    top: "0",
-                    height: "4px",
-                    width: "var(--slider-indicator-size, 0%)",
-                    borderRadius: "var(--radius-pill)",
-                    background: inert ? "var(--color-disabled)" : "var(--color-ink)"
-                  })),
+          view: (slider) => h.div.class("router-settings-row").attr("data-inert", String(inert)).children(
+            labelled(row.label, row.sub),
+            slider.root(h.div.class("router-slider")).children(
+              slider.control(h.div.class("router-slider-control").attr("data-inert", String(inert))).children(
+                slider.track(h.div.class("router-slider-track")).children(
+                  slider.indicator(h.div.class("router-slider-indicator").attr("data-inert", String(inert))),
                   slider.thumb({
-                    element: h.div.class("router-slider-thumb").style({
-                      position: "absolute",
-                      top: "-5px",
-                      left: "calc(var(--slider-thumb-position, 0%) - 7px)",
-                      width: "14px",
-                      height: "14px",
-                      boxSizing: "border-box",
-                      borderRadius: "var(--radius-round)",
-                      borderStyle: "solid",
-                      borderWidth: "2px",
-                      borderColor: inert ? "var(--color-disabled)" : INK,
-                      background: "var(--color-bg)",
-                      cursor: inert ? "not-allowed" : "grab"
-                    }),
+                    element: h.div.class("router-slider-thumb").attr("data-inert", String(inert)),
                     input: h.input
                       .attr("aria-label", row.label + " " + role)
                       .attr("data-control", row.path)
@@ -790,14 +719,7 @@ export const SettingsPage = Html.component({
                   })
                 )
               ),
-              h.span.style({
-                fontFamily: MONO,
-                fontSize: "var(--text-meta)",
-                lineHeight: "var(--leading-meta)",
-                color: labelColor(inert),
-                minWidth: "52px",
-                textAlign: "right"
-              }).children(String(row.value) + " tps")
+              h.span.class("router-slider-value").attr("data-inert", String(inert)).children(String(row.value) + " tps")
             )
           )
         })
@@ -806,8 +728,7 @@ export const SettingsPage = Html.component({
       const ariaLabel = row.path.startsWith("roles.") ? row.label + " " + role : row.label
       const opensEditor = row.path === "context.toolSubset.tools"
       const inert = disabled || row.editable === false
-      return h.button.attr("type", "button").attr("aria-label", ariaLabel).attr("data-control", row.path).attr("aria-invalid", rowInvalid ? "true" : undefined).attr("aria-describedby", rowInvalid ? errorId : undefined).disabled(inert)
-        .style({ display: "block", width: "100%", textAlign: "left", border: "none", background: "transparent", padding: "10px 0", fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: labelColor(inert), cursor: inert ? "default" : "pointer" })
+      return h.button.class("router-settings-action").attr("type", "button").attr("aria-label", ariaLabel).attr("data-control", row.path).attr("data-inert", String(inert)).attr("aria-invalid", rowInvalid ? "true" : undefined).attr("aria-describedby", rowInvalid ? errorId : undefined).disabled(inert)
         .on("click", opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path }))
         .children(row.label)
     }
@@ -825,25 +746,25 @@ export const SettingsPage = Html.component({
       if (row.kind === "eyebrow") {
         blocks.push({ label: row.text, children: [] })
         if (row.text === "PRUNE TOOL RESULTS AT APPEND" && noWindow) {
-          currentBlock().children.push(h.div.attr("role", "note").style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: NOTE, paddingBlock: "8px" }).children("window unknown — prune stays disabled until the host reports the model window"))
+          currentBlock().children.push(h.div.class("router-settings-note").attr("role", "note").children("window unknown — prune stays disabled until the host reports the model window"))
         }
         return
       }
       const block = currentBlock()
       block.children.push(render(row, disabled))
       if (row.kind === "action" && row.path === "context.toolSubset.tools" && model.editor !== null) {
-        block.children.push(h.div.attr("data-subset-editor", "").style({ display: "flex", flexDirection: "column", gap: "4px", paddingBlock: "8px" }).children(
+        block.children.push(h.div.class("router-subset-editor").attr("data-subset-editor", "").children(
           ...KnownTools.map((tool) =>
-            h.label.style({ display: "flex", alignItems: "center", gap: "6px", fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", lineHeight: "var(--type-mono-meta-line)", color: INK }).children(
+            h.label.class("router-subset-tool").children(
               h.input.attr("type", "checkbox").attr("aria-label", tool).checked(model.editor !== null && model.editor.draft.includes(tool))
                 .on("change", ({ checked }) => SettingsMessage.ToggledTool({ tool, checked: Boolean(checked) })),
               h.span.children(tool)
             )
           ),
-          h.div.style({ display: "flex", gap: "8px", paddingTop: "4px" }).children(
-            h.button.attr("type", "button").style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: INK, color: "var(--bg)", fontFamily: SANS, fontSize: "var(--type-caption-size)", cursor: "pointer" })
+          h.div.class("router-subset-actions").children(
+            h.button.class("router-subset-button").attr("type", "button").attr("data-control", "subset-apply").attr("data-primary", "true")
               .on("click", SettingsMessage.ApplySubset()).children("Apply"),
-            h.button.attr("type", "button").style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "1px solid " + HAIRLINE, background: "transparent", color: MUTED, fontFamily: SANS, fontSize: "var(--type-caption-size)", cursor: "pointer" })
+            h.button.class("router-subset-button").attr("type", "button").attr("data-control", "subset-cancel")
               .on("click", SettingsMessage.CancelSubset()).children("Cancel")
           )
         ))
@@ -855,7 +776,7 @@ export const SettingsPage = Html.component({
         // row control points at through aria-describedby.
         const errorPath = "path" in row ? row.path : ""
         const errorId = "router-field-error-" + errorPath.replace(/[^A-Za-z0-9_-]/g, "-")
-        block.children.push(h.div.attr("id", errorId).attr("data-field", model.field ?? "").class("router-field-error").style({ paddingBottom: "6px" }).children(model.message))
+        block.children.push(h.div.attr("id", errorId).attr("data-field", model.field ?? "").attr("data-error-layout", "row").class("router-field-error").children(model.message))
       }
     })
     const canSave = model.dirty && model.status !== "saving"
@@ -875,13 +796,11 @@ export const SettingsPage = Html.component({
       props: { variant: "railless", footer: "actions" },
       slots: {
         content: [
-          h.el("style").children(SETTINGS_CSS),
           h.div.class("router-settings")
             .attr("data-settings-page", model.page)
             .attr("data-dirty", String(model.dirty))
             .attr("data-status", model.status)
             .attr("data-rev", String(model.docRev))
-            .style({ display: "contents" })
             .children(
               ...blocks.map((entry) => h.div.class("router-settings-block").attr("data-settings-block", "").children(
                 ...(entry.label === null ? [] : [h.div.class("router-settings-label").children(entry.label)]),
@@ -890,7 +809,7 @@ export const SettingsPage = Html.component({
               ...(model.message === null
                 ? []
                 : [
-                    h.div.class("router-field-error").attr("role", "alert").style({ paddingBlock: "4px 0" })
+                    h.div.class("router-field-error").attr("data-error-layout", "alert").attr("role", "alert")
                       .children(model.field === null ? model.message : model.field + " — " + model.message)
                   ])
             )
@@ -900,3 +819,7 @@ export const SettingsPage = Html.component({
     })
   }
 })
+// The settings stylesheet is injected once per document (F-34-10).
+if (typeof document !== "undefined" && document.head !== null) {
+  injectRouterSheet(document, "settings", SettingsCss)
+}

@@ -6,6 +6,7 @@ import { MainModelSchema, PolicySchema, type MainModel, type Policy } from "../.
 import { RoleChainSchema, roleIds, type RoleId } from "../../domain/src/roles.ts"
 import { SettingsDocSchema, pathValue, putSettings, withRoleSetting, type SettingsDoc } from "./settings-save.ts"
 import { PageFrame } from "./PageFrame.ts"
+import { injectRouterSheet } from "./tokens.ts"
 
 /**
  * Run 34 (DEC-34-08 / DEC-34-09 / DEC-34-10 / DEC-34-13): the Overview sentence
@@ -27,22 +28,25 @@ export const OverviewCss = [
   ".router-statements { margin: 0 0 var(--spacing-6); }",
   /* One sentence line: text and chips flow, and at 390 the chips fold onto the
      next line instead of painting past the gutter. */
-  ".router-statement { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 6px; max-width: 752px; font-family: var(--font-prose); font-size: var(--type-sentence-size); line-height: var(--type-sentence-line); letter-spacing: var(--tracking-sentence); color: var(--color-ink); }",
+  ".router-statement { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 6px; max-width: 752px; font-family: var(--font-prose); font-size: var(--text-sentence); line-height: var(--leading-sentence); letter-spacing: var(--tracking-sentence); color: var(--color-ink); }",
   ".router-sentence-text { white-space: pre-wrap; }",
-  ".router-sentence-value { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); }",
+  ".router-sentence-value { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); }",
   ".router-rule { height: 1px; width: 100%; flex-shrink: 0; background: var(--color-line-rule); }",
   ".router-chip-anchor { display: inline-flex; align-items: center; vertical-align: baseline; min-width: 0; max-width: 100%; }",
-  ".router-chip { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: var(--container-control-sm); padding: 0 var(--spacing-2); box-sizing: border-box; background: var(--color-bg); color: var(--color-ink); border: 1px solid var(--line); border-radius: var(--radius-chip); font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: -0.012em; white-space: nowrap; cursor: pointer; vertical-align: baseline; }",
+  ".router-chip { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: var(--container-control-sm); padding: 0 var(--spacing-2); box-sizing: border-box; background: var(--color-bg); color: var(--color-ink); border: 1px solid var(--color-line-field); border-radius: var(--radius-chip); font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); white-space: nowrap; cursor: pointer; vertical-align: baseline; }",
   ".router-chip-value { color: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; }",
   ".router-chip-icon { display: inline-flex; align-items: center; flex: 0 0 auto; }",
   ".router-chip-label { position: absolute; width: 1px; height: 1px; min-width: 0; max-width: 100%; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; text-overflow: ellipsis; border: 0; }",
-  ".router-select-popup { min-width: 220px; max-width: calc(100vw - 32px); padding: 6px; background: var(--color-bg); border: 1px solid var(--stroke); border-radius: var(--radius-card); box-shadow: var(--elevation-popover); }",
-  ".router-select-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 6px 8px; border-radius: var(--radius-chip); color: var(--color-body); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); cursor: pointer; }",
+  /* The popup is a DOM child of the sentence (the kit renders it in place and
+     lifts it in the top layer), so it must declare its own tracking: otherwise
+     the sentence's -0.228px would be inherited by 13px options (F-34-04). */
+  ".router-select-popup { min-width: 220px; max-width: calc(100vw - 32px); padding: 6px; background: var(--color-bg); border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); box-shadow: var(--elevation-popover); letter-spacing: var(--tracking-none); }",
+  ".router-select-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 6px 8px; border-radius: var(--radius-chip); color: var(--color-body); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); letter-spacing: var(--tracking-none); cursor: pointer; }",
   ".router-select-item-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
   ".router-select-item[data-highlighted] { background: var(--color-subtle); color: var(--color-ink); }",
   ".router-select-item[data-selected] { color: var(--color-ink); }",
   ".router-select-item[data-disabled] { color: var(--color-disabled); cursor: not-allowed; }",
-  ".router-conflict-notice { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; padding: 4px 6px; border: 1px solid var(--stroke); border-radius: var(--radius-input); background: var(--color-subtle); font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); }",
+  ".router-conflict-notice { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; padding: 4px 6px; border: 1px solid var(--color-line-panel); border-radius: var(--radius-input); background: var(--color-subtle); font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); }",
   ".router-conflict-action { font: inherit; padding: 2px 8px; border-radius: var(--radius-input); border: 1px solid var(--color-ink); background: var(--color-ink); color: var(--color-bg); cursor: pointer; white-space: nowrap; }",
   ".router-meter { display: flex; flex-direction: column; gap: 10px; width: 100%; padding-bottom: var(--spacing-6); }",
   ".router-meter > span[role=\"presentation\"] { text-overflow: ellipsis; }",
@@ -52,7 +56,15 @@ export const OverviewCss = [
   ".router-meter-track { position: relative; width: 100%; height: 6px; flex-shrink: 0; border-radius: var(--radius-pill); background: var(--color-line-panel); }",
   ".router-meter-indicator { border-radius: var(--radius-pill); }",
   ".router-meter-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-bg); }",
-  ".router-meter-status { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }"
+  ".router-meter-status { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }",
+  /* The page's own error line (the one error role) and the recent-calls list:
+     classes, not inline styles (F-34-15). The two remaining inline values are
+     the meter's computed danger fill and the floor tick's computed position. */
+  ".router-recent-empty { max-width: 840px; border-top: 1px solid var(--color-line-rule); padding: 8px 0; font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
+  ".router-recent-row { display: flex; align-items: center; gap: 12px; max-width: 840px; border-top: 1px solid var(--color-line-rule); padding: 8px 0; font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); }",
+  ".router-recent-time { width: 44px; flex-shrink: 0; font-family: var(--font-mono); color: var(--color-meta); }",
+  ".router-recent-id { flex: 1 1 auto; min-width: 0; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; }",
+  ".router-recent-meta { font-family: var(--font-mono); color: var(--color-meta); }"
 ].join("\n")
 
 /** The local engine the sentence names: the adapter the host runs and its endpoint. */
@@ -564,7 +576,6 @@ export const Overview = OverviewDef.make({
       props: { variant: "railless" },
       slots: { content:
         h.div.class("router-overview").children(
-          h.el("style").children(OverviewCss),
           // The sentence is the page's first content unit (DEC-34-07): the
           // statements come first, and a state notice follows them rather than
           // opening the page.
@@ -573,8 +584,8 @@ export const Overview = OverviewDef.make({
               ? [
                   h.div
                     .class("router-field-error")
+                    .attr("data-error-layout", "page")
                     .attr("role", "alert")
-                    .style({ margin: "0 0 10px" })
                     .children("The settings document is unavailable — refresh to reload it")
                 ]
               : lines.map((line) =>
@@ -585,7 +596,7 @@ export const Overview = OverviewDef.make({
           ),
           ...(model.saveError === null
             ? []
-            : [h.div.class("router-field-error").attr("role", "alert").attr("aria-live", "polite").style({ margin: "0 0 10px" }).children(model.saveError)]),
+            : [h.div.class("router-field-error").attr("data-error-layout", "page").attr("role", "alert").attr("aria-live", "polite").children(model.saveError)]),
           ...(model.conflict === null
             ? []
             : [
@@ -594,6 +605,7 @@ export const Overview = OverviewDef.make({
                   h.button
                     .class("router-conflict-action")
                     .attr("type", "button")
+                    .attr("data-control", "")
                     .on("click", OverviewMessage.RetryRoleSave())
                     .children("Use " + model.conflict.value)
                 )
@@ -603,39 +615,26 @@ export const Overview = OverviewDef.make({
           h.div.class("router-rule"),
           ...(recent.length === 0
             ? [
-                h.div
-                  .style({
-                    borderTop: "1px solid var(--row-line)",
-                    padding: "8px 0",
-                    fontSize: "var(--type-meta-size)",
-                    color: "var(--muted)",
-                    maxWidth: "840px"
-                  })
-                  .children("No calls yet")
+                h.div.class("router-recent-empty").children("No calls yet")
               ]
             : recent.map((row) =>
-                h.div
-                  .style({
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    borderTop: "1px solid var(--row-line)",
-                    padding: "8px 0",
-                    fontSize: "var(--type-meta-size)",
-                    maxWidth: "840px"
-                  })
-                  .children(
-                    h.span.style({ width: "44px", color: "var(--muted)", fontFamily: "var(--font-mono)" }).children(
-                      row.at.length >= 16 ? row.at.slice(11, 16) : row.at
-                    ),
-                    h.span.style({ flex: "1", color: "var(--ink)" }).children(row.requestId),
-                    h.span.style({ color: "var(--muted)", fontFamily: "var(--font-mono)" }).children(
-                      row.decision + " · " + row.model + (row.gate === null ? "" : " · " + row.gate)
-                    )
+                h.div.class("router-recent-row").children(
+                  h.span.class("router-recent-time").children(
+                    row.at.length >= 16 ? row.at.slice(11, 16) : row.at
+                  ),
+                  h.span.class("router-recent-id").children(row.requestId),
+                  h.span.class("router-recent-meta").children(
+                    row.decision + " · " + row.model + (row.gate === null ? "" : " · " + row.gate)
                   )
+                )
               ))
         )
       }
     })
   }
 })
+
+// The Overview stylesheet is injected once per document (F-34-10).
+if (typeof document !== "undefined" && document.head !== null) {
+  injectRouterSheet(document, "overview", OverviewCss)
+}

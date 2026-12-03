@@ -52,7 +52,8 @@ const PAGE_SOURCES: Readonly<Record<string, string>> = {
   "EvidencePages.ts": read("EvidencePages.ts"),
   "SettingsPages.ts": read("SettingsPages.ts"),
   "PageFrame.ts": read("PageFrame.ts"),
-  "RouterPage.ts": read("../../plugin/client/RouterPage.ts")
+  "RouterPage.ts": read("../../plugin/client/RouterPage.ts"),
+  "ShellCss.ts": read("../../plugin/client/ShellCss.ts")
 }
 
 // The mount scope owns the rendered tree, so every assertion runs inside it:
@@ -126,8 +127,9 @@ test("P3 · the Context and Roles pages mount inside the frame and the footer ho
         const frameChild = firstElement(frame)
         assert.equal(frameChild?.attrs?.class, "router-settings", page + ": the settings root is the frame body child")
         // The settings root is display: contents, so its blocks are the frame's
-        // flex items and the frame gap spaces them (F-34-20).
-        assert.match(String(frameChild?.attrs?.style ?? ""), /display:\s*contents/, page + ": the settings root adds no box, so the frame gap spaces the blocks")
+        // flex items and the frame gap spaces them (F-34-20). Run 34 P5 (F-34-15)
+        // moved that declaration out of an inline style into the page sheet.
+        assert.match(readFileSync(new URL("./SettingsPages.ts", import.meta.url), "utf8"), /\.router-settings \{[^}]*display: contents/, page + ": the settings root adds no box, so the frame gap spaces the blocks")
         assert.ok(root.all(Locator.attr("data-settings-block", "")).length >= expectedBlocks, page + ": the settings body renders its blocks inside the frame")
         // The first content unit is a block, not a header.
         assert.equal(firstElement(frameChild)?.attrs?.["data-settings-block"], "", page + ": the first unit is a settings block")
@@ -158,7 +160,7 @@ test("P3 · no page subtracts the tab-bar height; the fold is the shell's flex c
   assert.match(frame[0], /min-height: 0/, "the frame's min-height is 0, not a viewport subtraction")
   // The shell declares the measured header token (DEC-34-05: 59 at 1440, 115 at
   // 390) and the content column that owns the fold.
-  const shell = PAGE_SOURCES["RouterPage.ts"]
+  const shell = PAGE_SOURCES["ShellCss.ts"]
   assert.match(shell, /\[data-router-shell\] \{[^}]*display: flex;[^}]*flex-direction: column/, "the shell is the flex column")
   assert.match(shell, /\[data-router-shell\] \{[^}]*flex: 1 1 auto/, "the shell fills the host column instead of asking for 100vh")
   assert.ok(!shell.includes("minHeight: \"100vh\""), "the shell root does not ask for 100vh (it overflows the host column)")
@@ -177,7 +179,7 @@ test("P3 · no page subtracts the tab-bar height; the fold is the shell's flex c
 test("P3 · the shell header height is a measured token, not a literal in page CSS", () => {
   const tokens = read("tokens.ts")
   assert.match(tokens, /--shell-header: 59px/, "tokens.ts declares the measured 1440 shell header (DEC-34-05)")
-  const shell = PAGE_SOURCES["RouterPage.ts"]
+  const shell = PAGE_SOURCES["ShellCss.ts"]
   assert.match(shell, /height: var\(--shell-header\)/, "the shell header's height is the token")
   assert.ok(!/height: 44px/.test(shell), "the shell header no longer carries the 44px literal")
   assert.ok(!/min-height: 44px/.test(shell), "the narrow shell header no longer carries the 44px literal")

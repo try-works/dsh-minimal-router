@@ -1,0 +1,128 @@
+{
+  "appSession": "mx85o3n2-kr",
+  "commands": [
+    {
+      "seq": 28,
+      "tag": "CommandStarted"
+    },
+    {
+      "seq": 30,
+      "tag": "CommandEnded"
+    }
+  ],
+  "chain": {
+    "result": [
+      {
+        "step": "source",
+        "source": {
+          "_tag": "Dispatch"
+        }
+      },
+      {
+        "step": "entry",
+        "seq": 26,
+        "is": "Update RequestedSave"
+      },
+      {
+        "step": "command",
+        "index": 0,
+        "command": {
+          "_tag": "Effect",
+          "name": "SaveSettings",
+          "group": null,
+          "args": {
+            "expectedRev": 1,
+            "context": {
+              "toolSubset": {
+                "enabled": true,
+                "tools": [
+                  "read",
+                  "write",
+                  "edit",
+                  "bash",
+                  "grep",
+                  "glob",
+                  "todo_write",
+                  "working_directory",
+                  "subagent",
+                  "code_run",
+                  "list_tools"
+                ]
+              },
+              "prune": {
+                "enabled": true,
+                "mode": "reference",
+                "trigger": "auto",
+                "trimAbove": 20000,
+                "keepHead": 10001,
+                "keepTail": 4000,
+                "spill": true
+              },
+              "lazySummary": {
+                "enabled": true,
+                "model": "agent",
+                "reserve": 4096,
+                "perResult": 1,
+                "identifiers": "index"
+              }
+            },
+            "roles": {
+              "l1": {
+                "model": "deepseek-flash",
+                "fallbacks": [
+                  "deepseek-v4-pro"
+                ],
+                "enabled": true,
+                "floorTps": 35
+              },
+              "l2": {
+                "model": "deepseek-flash",
+                "fallbacks": [
+                  "deepseek-v4-pro"
+                ],
+                "enabled": true,
+                "floorTps": 45
+              },
+              "l3": {
+                "model": "deepseek-flash",
+                "fallbacks": [],
+                "enabled": true,
+                "floorTps": 40
+              },
+              "advisor": {
+                "model": "deepseek-flash",
+                "fallbacks": [],
+                "enabled": true,
+                "floorTps": 30,
+                "parent": "l1"
+              }
+            }
+          }
+        }
+      },
+      {
+        "step": "started",
+        "seq": 28,
+        "is": "SaveSettings started"
+      },
+      {
+        "step": "result",
+        "seq": 29,
+        "is": "Update SaveSucceeded"
+      },
+      {
+        "step": "end",
+        "seq": 30,
+        "is": "SaveSettings ended",
+        "afterMs": 4
+      }
+    ]
+  },
+  "pager": {
+    "selector": ".router-pager-buttons button.router-pager-button:not(:disabled)",
+    "tag": null,
+    "base": null,
+    "hover": null,
+    "focus": null
+  }
+}

@@ -1,0 +1,656 @@
+{
+  "session": {
+    "port": 52310,
+    "cdpPort": 9420,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/devtools-session-1796338371374",
+    "token": "FRKmiBodNaPbRqef_cLheCGPA6MpZaVdEo1nLjxxlOY",
+    "tab": "Overview",
+    "clicked": 1,
+    "rendered": false
+  },
+  "clicked": {
+    "Models": 1,
+    "Routing": 1,
+    "Activity": 1,
+    "Engine": 1,
+    "Context": 1,
+    "Roles": 1,
+    "Overview": 1
+  },
+  "census": {
+    "totalStyleTags": 174,
+    "markedStyleTags": 9,
+    "bySheet": {
+      "unmarked": 165,
+      "tokens": 1,
+      "frame": 1,
+      "overview": 1,
+      "shell": 1,
+      "state": 1,
+      "evidence": 1,
+      "settings": 1,
+      "recipes": 1,
+      "vendor": 1
+    },
+    "tokenBlocks": 1,
+    "recipesSheets": 1,
+    "retiredEmpty": 0,
+    "retiredAliasRefs": 0,
+    "sheetSizes": {
+      "tokens": {
+        "chars": 5095,
+        "rules": 1,
+        "atBlocks": 0
+      },
+      "frame": {
+        "chars": 1954,
+        "rules": 8,
+        "atBlocks": 1
+      },
+      "overview": {
+        "chars": 5285,
+        "rules": 33,
+        "atBlocks": 0
+      },
+      "shell": {
+        "chars": 7847,
+        "rules": 30,
+        "atBlocks": 2
+      },
+      "state": {
+        "chars": 2997,
+        "rules": 21,
+        "atBlocks": 1
+      },
+      "evidence": {
+        "chars": 25458,
+        "rules": 182,
+        "atBlocks": 6
+      },
+      "settings": {
+        "chars": 10706,
+        "rules": 59,
+        "atBlocks": 0
+      },
+      "recipes": {
+        "chars": 2630,
+        "rules": 13,
+        "atBlocks": 0
+      },
+      "vendor": {
+        "chars": 87119,
+        "rules": 362,
+        "atBlocks": 1
+      }
+    }
+  },
+  "recipes": [
+    {
+      "selector": ".router-chip",
+      "note": "Overview sentence chip",
+      "present": true,
+      "base": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "hover": {
+        "background": "rgb(242, 242, 240)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focus": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-filter-chip[aria-pressed=\"true\"]",
+      "note": "pressed filter chip: state keeps its ground",
+      "present": true,
+      "base": {
+        "background": "rgb(17, 17, 17)",
+        "color": "rgb(255, 255, 255)",
+        "outline": "3px none rgb(255, 255, 255)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "hover": {
+        "background": "rgb(17, 17, 17)",
+        "color": "rgb(255, 255, 255)",
+        "outline": "3px none rgb(255, 255, 255)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "focus": {
+        "background": "rgb(17, 17, 17)",
+        "color": "rgb(255, 255, 255)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-filter-chip[aria-pressed=\"false\"]",
+      "note": "idle filter chip",
+      "present": true,
+      "base": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(51, 51, 51)",
+        "outline": "3px none rgb(51, 51, 51)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "hover": {
+        "background": "rgb(242, 242, 240)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focus": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(51, 51, 51)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-model-button",
+      "note": "Models row button",
+      "present": true,
+      "base": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "hover": {
+        "background": "rgb(242, 242, 240)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "focus": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-pager-button:not(:disabled)",
+      "note": "enabled pager button",
+      "present": true,
+      "base": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(51, 51, 51)",
+        "outline": "3px none rgb(51, 51, 51)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(51, 51, 51)"
+      },
+      "hover": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(51, 51, 51)",
+        "outline": "3px none rgb(51, 51, 51)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(51, 51, 51)"
+      },
+      "focus": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(51, 51, 51)",
+        "outline": "2px solid rgb(65, 118, 230)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(51, 51, 51)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-pager-button:disabled",
+      "note": "disabled pager: no hover fill",
+      "present": true,
+      "base": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(170, 170, 170)",
+        "outline": "3px none rgb(170, 170, 170)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(170, 170, 170)"
+      },
+      "hover": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(170, 170, 170)",
+        "outline": "3px none rgb(170, 170, 170)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(170, 170, 170)"
+      },
+      "focus": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(170, 170, 170)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(170, 170, 170)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-export",
+      "note": "csv link",
+      "present": true,
+      "base": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(95, 95, 95)",
+        "outline": "3px none rgb(95, 95, 95)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "hover": {
+        "background": "rgb(242, 242, 240)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focus": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(95, 95, 95)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-button",
+      "note": "Engine button",
+      "present": true,
+      "base": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "hover": {
+        "background": "rgb(242, 242, 240)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focus": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-input",
+      "note": "Engine input",
+      "present": true,
+      "base": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "hover": {
+        "background": "rgb(242, 242, 240)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focus": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-select-trigger[data-inert=\"false\"]",
+      "note": "enabled select trigger",
+      "present": true,
+      "base": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "hover": {
+        "background": "rgb(242, 242, 240)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focus": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-select-trigger[data-inert=\"true\"]",
+      "note": "inert select trigger: no hover fill",
+      "present": true,
+      "base": {
+        "background": "rgb(250, 250, 249)",
+        "color": "rgb(170, 170, 170)",
+        "outline": "3px none rgb(170, 170, 170)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(234, 234, 234)"
+      },
+      "hover": {
+        "background": "rgb(250, 250, 249)",
+        "color": "rgb(170, 170, 170)",
+        "outline": "3px none rgb(170, 170, 170)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(234, 234, 234)"
+      },
+      "focus": {
+        "background": "rgb(250, 250, 249)",
+        "color": "rgb(170, 170, 170)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(234, 234, 234)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-switch[aria-checked=\"false\"]",
+      "note": "switch off",
+      "present": false
+    },
+    {
+      "selector": ".router-switch[aria-checked=\"true\"]",
+      "note": "switch on: state keeps its ground",
+      "present": true,
+      "base": {
+        "background": "rgb(17, 17, 17)",
+        "color": "rgb(0, 0, 0)",
+        "outline": "3px none rgb(0, 0, 0)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "hover": {
+        "background": "rgb(17, 17, 17)",
+        "color": "rgb(0, 0, 0)",
+        "outline": "3px none rgb(0, 0, 0)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focus": {
+        "background": "rgb(17, 17, 17)",
+        "color": "rgb(0, 0, 0)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-settings-action",
+      "note": "settings row action",
+      "present": true,
+      "base": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "hover": {
+        "background": "rgb(242, 242, 240)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "focus": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-footer-button",
+      "note": "footer action",
+      "present": true,
+      "base": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "hover": {
+        "background": "rgb(242, 242, 240)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focus": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-slider-thumb",
+      "note": "slider thumb",
+      "present": true,
+      "base": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "hover": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "rgb(242, 242, 240) 0px 0px 0px 4px",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "focus": {
+        "background": "rgb(255, 255, 255)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "2px auto rgb(65, 118, 230)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-shell-tab[data-active=\"false\"]",
+      "note": "inactive shell tab",
+      "present": true,
+      "base": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(95, 95, 95)",
+        "outline": "3px none rgb(95, 95, 95)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(95, 95, 95)"
+      },
+      "hover": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "focus": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(95, 95, 95)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(95, 95, 95)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-shell-tab[data-active=\"true\"]",
+      "note": "active shell tab: state keeps its underline",
+      "present": true,
+      "base": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "hover": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "focus": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(17, 17, 17)"
+      },
+      "focusFallback": null
+    },
+    {
+      "selector": ".router-shell-action",
+      "note": "shell action (colour hover)",
+      "present": true,
+      "base": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(95, 95, 95)",
+        "outline": "3px none rgb(95, 95, 95)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "hover": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(17, 17, 17)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focus": {
+        "background": "rgba(0, 0, 0, 0)",
+        "color": "rgb(95, 95, 95)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px",
+        "boxShadow": "none",
+        "borderTopColor": "rgb(223, 223, 221)"
+      },
+      "focusFallback": null
+    }
+  ],
+  "sliderFocus": {
+    "background": "rgb(255, 255, 255)",
+    "color": "rgb(17, 17, 17)",
+    "outline": "3px none rgb(17, 17, 17)",
+    "outlineOffset": "0px",
+    "boxShadow": "rgb(255, 255, 255) 0px 0px 0px 2px, rgb(17, 17, 17) 0px 0px 0px 4px",
+    "borderTopColor": "rgb(17, 17, 17)"
+  },
+  "tracking": {
+    "histogram": {
+      "19px / -0.228px": 35,
+      "12px / normal": 31,
+      "19px / normal": 6,
+      "13px / normal": 32
+    },
+    "leaks": []
+  },
+  "aliases": {
+    "retiredResolvesTo": "rgb(15, 17, 21)",
+    "canonicalResolvesTo": "rgb(17, 17, 17)"
+  },
+  "at": "2026-12-03T22:58:12.323Z"
+}

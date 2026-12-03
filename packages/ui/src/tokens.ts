@@ -1,19 +1,20 @@
 /**
- * Router design tokens — Run 34 P1, canonical system v2.
+ * Router design tokens — Run 34 P1, canonical system v2; P5 retired the aliases.
  *
  * Approved source: Paper p-1A-0 "DSH router — design system v2", board 13RR-0
- * "T · Tokens" (T-039, approved 2026-12-03). P1 makes that board the single
- * `:root` and keeps every pre-P1 name the seven pages still consume as an alias
- * that resolves to a role, so no page changes in this phase.
+ * "T · Tokens" (T-039, approved 2026-12-03). P1 made that board the single
+ * `:root`. P5 deleted every pre-P1 name the pages used to consume as an alias,
+ * so this file now declares the canonical roles and nothing else: a reference to
+ * a retired name is an undeclared token, and the P1 guard fails on it.
  *
  * Rules this file keeps:
  *  - one declaration per role; pages reference var(--token), never a literal;
  *  - a type role is a triple: --text-{step} + --leading-{step} + a --tracking token;
  *  - the three hairlines are three roles (row rule, panel edge, field border);
- *  - aliases are grouped and each group names the phase that deletes it.
+ *  - one sheet, one injection per document (injectRouterSheet, F-34-10).
  *
- * Injected as one `<style>` per page/shell (RouterTokensCss) and one recipes
- * sheet per document (injectRouterRecipes → RouterRecipesCss, board §06).
+ * Injected as one marked `<style data-router-sheet="tokens">` per document at
+ * module load; the recipes sheet is `injectRouterRecipes` (board §06).
  */
 
 export const RouterTokensCss = `:root {
@@ -113,100 +114,71 @@ export const RouterTokensCss = `:root {
   --breakpoint-sm: 760px;
   --breakpoint-md: 1100px;
   --breakpoint-lg: 1440px;
-
-  /* ── legacy aliases — the pre-P1 names the pages still consume ───────────── */
-  /* P3 removes — colour aliases (board §01) */
-  --bg: var(--color-bg);
-  --surface: var(--color-surface);
-  --subtle: var(--color-subtle);
-  --ink: var(--color-ink);
-  --body: var(--color-body);
-  --body-2: var(--color-body);
-  --muted: var(--color-meta);
-  --muted-label: var(--color-meta);
-  --muted-label-2: var(--color-body);
-  --meta: var(--color-meta);
-  --dim: var(--color-meta);
-  --placeholder: var(--color-placeholder);
-  --disabled: var(--color-disabled);
-  --danger: var(--color-danger);
-  --stroke: var(--color-line-panel);
-  --line: var(--color-line-field);
-  --row-line: var(--color-line-rule);
-  --text-eyebrow: var(--color-meta);
-  --text-note: var(--color-meta);
-
-  /* P5 removes — type aliases (board §02) */
-  --type-title-size: var(--text-title);
-  --type-title-line: var(--leading-title);
-  --type-sentence-size: var(--text-sentence);
-  --type-sentence-line: var(--leading-sentence);
-  --type-body-size: var(--text-body);
-  --type-body-line: var(--leading-body);
-  --type-small-size: var(--text-label);
-  --type-small-line: var(--leading-label);
-  --type-meta-size: var(--text-meta);
-  --type-meta-line: var(--leading-meta);
-  --type-kpi-size: var(--text-kpi);
-  --type-kpi-line: var(--leading-kpi);
-  --type-detail-size: var(--text-detail);
-  --type-detail-line: var(--leading-detail);
-  --type-table-name-size: var(--text-label);
-  --type-table-name-line: var(--leading-label);
-  --type-caption-size: var(--text-caption);
-  --type-caption-line: var(--leading-caption);
-  --type-mono-meta-size: var(--text-caption);
-  --type-mono-meta-line: var(--leading-caption);
-  --type-mono-sub-size: var(--text-caps);
-  --type-mono-sub-line: var(--leading-caps);
-  --type-mono-fine-size: var(--text-caps);
-  --type-mono-fine-line: var(--leading-caps);
-  --type-ceiling-size: var(--text-kpi);
-  --type-ceiling-line: var(--leading-kpi);
-
-  /* P3 removes — control-height aliases (board §05) */
-  --control-sm: var(--container-control-sm);
-  --control-md: var(--container-control-md);
-  --control-lg: var(--container-control-lg);
 }`
 
 /**
- * Board §06 — four interaction recipes, one selector each. Every page control
- * carries the `[data-control]` hook, so a control cannot be added without a
+ * Board §06 — the interaction vocabulary, one recipe per interaction and one
+ * class list per recipe. Every page control carries either the `[data-control]`
+ * hook or one of the classes below, so a control cannot be added without a
  * hover, a focus ring, a disabled state or an invalid state (F-34-06, F-34-07,
  * F-34-12). Error copy is one role on every surface: --text-label/--leading-label
  * in --color-danger.
+ *
+ * The hover fill yields to a state fill by construction: the `:where()` wrapper
+ * contributes no specificity, so a pressed chip, a checked switch, a current
+ * segment or a primary button keeps its own ground, and the states that carry
+ * the attribute guards below cannot be overridden by the pointer.
  *
  * The sheet is injected once per document (never per mount) by
  * `injectRouterRecipes`, which both browser entries call at module load.
  */
 export const RouterRecipesCss = `
 [data-control]:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
-[data-control]:hover:not([aria-disabled="true"]), .router-interactive:hover { background: var(--color-subtle); transition: background 120ms ease; }
+:where([data-control]):hover:where(:not([aria-disabled="true"]):not(:disabled):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="page"]):not([data-current="true"])) { background: var(--color-subtle); color: var(--color-ink); transition: background 120ms ease; }
+.router-interactive:hover { background: var(--color-subtle); transition: background 120ms ease; }
 [data-control][aria-disabled="true"] { color: var(--color-disabled); background: var(--color-surface); cursor: not-allowed; }
 [aria-invalid="true"] { border-color: var(--color-danger); }
-/* The kit Select draws a <button> trigger, which has no white UA ground: the
-   board's closed ground and its hover are the control's own recipe. */
-.router-select-trigger { background: var(--color-bg); }
 /* The kit Slider keeps its range input visually hidden inside the drawn thumb
    (13RS-0), so the thumb carries the board's hover halo and focus ring. */
 .router-slider-thumb:hover { box-shadow: 0 0 0 4px var(--color-subtle); }
 .router-slider-thumb:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-ink); }
 .router-field-error { font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-danger); }
+/* One error role, three placements: the class stays exactly router-field-error
+   and the layout rides a data attribute, so a test/DevTools probe can still
+   match the role by class (F-34-12). */
+.router-field-error[data-error-layout="page"] { margin: 0 0 10px; }
+.router-field-error[data-error-layout="alert"] { padding-block: 4px 0; }
+.router-field-error[data-error-layout="row"] { padding-bottom: 6px; }
+/* The interactive class list: every class that can take a pointer or the
+   keyboard, so the two recipes cannot miss one (F-34-06/07). */
+:where(.router-chip, .router-filter-chip, .router-button, .router-model-button, .router-pager-button, .router-export, .router-input, .router-select-item, .router-conflict-action, .router-footer-button, .router-select-trigger, .router-settings-action, .router-subset-button, .router-switch):hover:where(:not([aria-disabled="true"]):not(:disabled):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="page"]):not([data-current="true"])) { background: var(--color-subtle); color: var(--color-ink); }
+:where(.router-chip, .router-filter-chip, .router-button, .router-model-button, .router-pager-button, .router-segment-button, .router-export, .router-input, .router-select-item, .router-interactive, .router-conflict-action, .router-footer-button, .router-select-trigger, .router-settings-action, .router-subset-button, .router-switch):focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 `
 
 /**
- * Inject the interaction recipes exactly once per document. Idempotent by the
- * `data-router-recipes` marker, so every mount after the first is a no-op
- * (F-34-10: the token block and recipe sheet must not be re-injected per mount).
+ * The one per-document stylesheet injector (F-34-10). Every sheet in the UI is
+ * injected exactly once, into `document.head`, marked by
+ * `data-router-sheet="<key>"`; a second call for the same key returns the
+ * existing element and changes nothing. That is why no page renders a `<style>`
+ * element per mount and why all seven mounted tabs cannot multiply the CSS.
  */
-export const injectRouterRecipes = (doc: Document): HTMLStyleElement | null => {
+export const injectRouterSheet = (doc: Document, key: string, css: string): HTMLStyleElement | null => {
   if (doc.head === null) return null
-  const existing = doc.head.querySelector("style[data-router-recipes]")
+  const existing = doc.head.querySelector('style[data-router-sheet="' + key + '"]')
   if (existing !== null) return existing as HTMLStyleElement
   const style = doc.createElement("style")
-  style.setAttribute("data-router-recipes", "")
-  style.textContent = RouterRecipesCss
+  style.setAttribute("data-router-sheet", key)
+  style.textContent = css
   doc.head.appendChild(style)
   return style
+}
+
+/** The interaction recipes, exactly once per document (F-34-06/07/12). */
+export const injectRouterRecipes = (doc: Document): HTMLStyleElement | null =>
+  injectRouterSheet(doc, "recipes", RouterRecipesCss)
+
+// The token block is injected by the module that owns it, at module load, so it
+// exists once per document regardless of how many tabs mount (F-34-10).
+if (typeof document !== "undefined" && document.head !== null) {
+  injectRouterSheet(document, "tokens", RouterTokensCss)
 }

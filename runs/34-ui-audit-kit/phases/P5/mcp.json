@@ -1,0 +1,202 @@
+{
+  "listSessions": [
+    {
+      "session": "mx85i6jw-kf",
+      "app": "RoutingPage",
+      "connected": false,
+      "controllable": false
+    },
+    {
+      "session": "mx85i7so-kj",
+      "app": "ActivityPage",
+      "connected": false,
+      "controllable": false
+    },
+    {
+      "session": "mx85i91j-kn",
+      "app": "EnginePage",
+      "connected": false,
+      "controllable": false
+    },
+    {
+      "session": "mx85iaa7-kr",
+      "app": "SettingsPage",
+      "connected": false,
+      "controllable": false
+    },
+    {
+      "session": "mx85ibj2-kv",
+      "app": "SettingsPage",
+      "connected": false,
+      "controllable": false
+    },
+    {
+      "session": "mx85nv9r-k3",
+      "app": "Overview",
+      "connected": true,
+      "controllable": true
+    },
+    {
+      "session": "mx85nycv-k7",
+      "app": "EvidenceNotice",
+      "connected": true,
+      "controllable": true
+    },
+    {
+      "session": "mx85nycx-k9",
+      "app": "ModelsPage",
+      "connected": true,
+      "controllable": true
+    },
+    {
+      "session": "mx85nzoe-kd",
+      "app": "EvidenceNotice",
+      "connected": true,
+      "controllable": true
+    },
+    {
+      "session": "mx85nzoh-kf",
+      "app": "RoutingPage",
+      "connected": true,
+      "controllable": true
+    },
+    {
+      "session": "mx85o0zy-kj",
+      "app": "ActivityPage",
+      "connected": true,
+      "controllable": true
+    },
+    {
+      "session": "mx85o2bl-kn",
+      "app": "EnginePage",
+      "connected": true,
+      "controllable": true
+    },
+    {
+      "session": "mx85o3n2-kr",
+      "app": "SettingsPage",
+      "connected": true,
+      "controllable": true
+    },
+    {
+      "session": "mx85o4yo-kv",
+      "app": "SettingsPage",
+      "connected": true,
+      "controllable": true
+    }
+  ],
+  "liveSettings": "mx85o3n2-kr",
+  "before": {
+    "pruneEnabled": true,
+    "dirty": false,
+    "status": "idle",
+    "docRev": 1,
+    "keepHead": 10000
+  },
+  "cycle": {
+    "dispatched": {
+      "result": {
+        "outcomes": [
+          {
+            "_tag": "Updated",
+            "seq": 23
+          }
+        ],
+        "applied": 1,
+        "of": 1
+      }
+    },
+    "afterToggle": {
+      "pruneEnabled": false,
+      "dirty": true,
+      "status": "idle"
+    },
+    "diffState": {
+      "result": {
+        "instance": 0,
+        "path": "/SettingsPage",
+        "from": 2,
+        "to": 23,
+        "changes": [
+          {
+            "kind": "changed",
+            "path": [
+              "draft",
+              "context",
+              "prune",
+              "enabled"
+            ],
+            "before": true,
+            "after": false
+          },
+          {
+            "kind": "changed",
+            "path": [
+              "dirty"
+            ],
+            "before": false,
+            "after": true
+          }
+        ]
+      }
+    },
+    "offSwitch": {
+      "base": {
+        "background": "rgb(223, 223, 221)",
+        "outline": "3px none rgb(0, 0, 0)",
+        "outlineOffset": "0px"
+      },
+      "hover": {
+        "background": "rgb(242, 242, 240)",
+        "outline": "3px none rgb(17, 17, 17)",
+        "outlineOffset": "0px"
+      },
+      "focus": {
+        "background": "rgb(223, 223, 221)",
+        "outline": "2px solid rgb(17, 17, 17)",
+        "outlineOffset": "2px"
+      },
+      "dom": {
+        "ariaChecked": "false",
+        "role": "switch",
+        "dataControl": "context.prune.enabled",
+        "dataInert": "false"
+      }
+    },
+    "save": {
+      "changed": {
+        "result": {
+          "outcomes": [
+            {
+              "_tag": "Updated",
+              "seq": 25
+            },
+            {
+              "_tag": "Updated",
+              "seq": 26
+            }
+          ],
+          "applied": 2,
+          "of": 2
+        }
+      },
+      "waited": {
+        "result": {
+          "settled": true,
+          "last": 30
+        }
+      },
+      "model": {
+        "status": "saved",
+        "dirty": false,
+        "docRev": 2,
+        "keepHead": 10001
+      }
+    },
+    "chain": [
+      "source",
+      "Update ChangedNumber"
+    ]
+  },
+  "at": "2026-12-03T22:58:44.407Z"
+}

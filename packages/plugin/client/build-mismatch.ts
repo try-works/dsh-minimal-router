@@ -20,21 +20,6 @@ export const renderBuildMismatchBanner = (
   banner.setAttribute("aria-live", "assertive")
   banner.setAttribute("data-router-build-mismatch", "")
   banner.textContent = buildMismatchCopy(hostId as string, clientId as string)
-  banner.setAttribute(
-    "style",
-    [
-      "display:flex",
-      "align-items:center",
-      "margin:12px 32px",
-      "padding:10px 14px",
-      "border:1px solid var(--danger)",
-      "border-radius:var(--radius-input)",
-      "background:var(--subtle)",
-      "color:var(--ink)",
-      "font-family:var(--font-ui)",
-      "font-size:var(--type-meta-size)",
-      "line-height:var(--type-meta-line)"
-    ].join(";")
-  )
+  banner.setAttribute("class", "router-build-mismatch")
   return banner
 }
