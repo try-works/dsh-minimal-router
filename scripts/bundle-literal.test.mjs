@@ -18,22 +18,30 @@ test("the built client bundle carries no fixed rail width", () => {
   }
 })
 
-// Run 28 (R-28-01/02/03, P4 bundle consequence): the bundle carries the token
-// definitions verbatim and none of the router's forbidden raw literals. The
-// forbidden literals are router-specific (the deleted #E3E3E1 hairline, the
-// blue-tinted #F0F0EE row line, the renamed radius tokens, the 5px chip and the
-// font shorthand), so the vendor CSS bundled alongside cannot trip them.
+// Run 28 (R-28-01/02/03) + Run 34 P1: the bundle carries the canonical token
+// table verbatim and none of the router's forbidden raw literals. The forbidden
+// literals are router-specific (the deleted #E3E3E1 hairline, the blue-tinted
+// #F0F0EE row line, the retired 12px modal radius and 30px display alias, the
+// renamed radius tokens, the 5px chip and the font shorthand), so the vendor CSS
+// bundled alongside cannot trip them.
 test("the built client bundle carries token definitions and no forbidden router literal", () => {
   const bundle = readFileSync(join(root, "packages/plugin/client/index.js"), "utf8")
   for (const literal of [
-    "--type-title-size: 20px",
-    "--type-meta-size: 12px",
+    "--color-line-rule: #EAEAEA",
+    "--color-line-panel: #DFDFDD",
+    "--color-line-field: #DFDFDD",
+    "--text-title: 20px",
+    "--text-meta: 12px",
+    "--container-control-sm: 24px",
+    "--container-control-md: 30px",
+    "--container-control-lg: 38px",
+    "--container-row: 44px",
     "--radius-chip: 4px",
-    "--radius-modal: 12px",
     "--radius-round: 50%",
     "--radius-pill: 999px",
-    "--disabled: #D6D6D3",
-    "--row-line: #F0F0F0"
+    "--color-disabled: #D6D6D3",
+    "--row-line: var(--color-line-rule)",
+    "[data-control]:focus-visible"
   ]) {
     assert.ok(bundle.includes(literal), `bundle must carry token definition ${JSON.stringify(literal)}`)
   }
@@ -42,6 +50,8 @@ test("the built client bundle carries token definitions and no forbidden router 
     "#F0F0EE",
     "var(--hairline)",
     "--hairline:",
+    "--radius-modal",
+    "--type-display-size",
     "--radius-button:",
     "--radius-large:",
     "font:12px/18px",

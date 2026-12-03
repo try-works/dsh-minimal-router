@@ -24,7 +24,39 @@
       "RT8": "13QS-0"
     },
     "t1Column": "In progress",
-    "t1Card": "13RJ-0"
+    "t1Card": "13RJ-0",
+    "designSystem": {
+      "pageId": "p-1A-0",
+      "boards": {
+        "tokens": "13RR-0",
+        "components": "13RS-0",
+        "skeleton": "13RT-0",
+        "states": "13RU-0"
+      },
+      "tokens": 65,
+      "approvedBy": "Erik",
+      "approvedAt": "2026-12-03"
+    },
+    "pagesV2": {
+      "pageId": "p-1B-0",
+      "pageName": "DSH router — pages v2",
+      "boards": {
+        "overview1440": "15UX-0",
+        "overview390": "16X5-0",
+        "models1440": "17Q9-0",
+        "models390": "180Y-0",
+        "routing1440": "15UZ-0",
+        "routing390": "16GZ-0",
+        "activity1440": "16S6-0",
+        "activity390": "16Y4-0",
+        "engine1440": "17RD-0",
+        "engine390": "17VD-0",
+        "context1440": "15UY-0",
+        "context390": "1678-0",
+        "roles1440": "16BI-0",
+        "roles390": "16NZ-0"
+      }
+    }
   },
   "acceptance": [
     "An audit that names every styling, design-system, component-usage and layout inconsistency with measured evidence (file:line and computed values), not impressions.",
@@ -137,7 +169,7 @@
       "label": "S2 Plan"
     },
     "S3": {
-      "status": "pending",
+      "status": "in_progress",
       "label": "S3 Implementation"
     },
     "S4": {
@@ -170,6 +202,129 @@
       "decidedBy": "Erik",
       "decidedAt": "2026-12-03",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-34-02",
+      "decision": "The canonical design system v2 (page p-1A-0: 65 tokens, 12 kit components, one skeleton, one state component) is approved by Erik and is the base for every page; the seven pages are rebuilt on it on page p-1B-0 at 1440 and 390.",
+      "rationale": "Erik, 2026-12-03: 'design system page looks good. i want to see the pages build on this'.",
+      "alternatives": [
+        "Keep per-page styling and fix findings one by one",
+        "Rebuild from the old canonical p-2-0 look"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-34-03",
+      "decision": "Page openers carry no eyebrow line and page footers carry no status text: the opener is title + lead only, and the bottom of a page is an action row (Reset / Save, Test connection / Save) with no saved/rev/meta label. The D4 micro-label role stays for table heads and section labels.",
+      "rationale": "Erik's review comments on the rebuilt pages, 2026-12-03: 'remove the eyebrows ... on every page', 'remove this type of status component ... on every page', 'remove all of these status components at the bottom of pages'.",
+      "alternatives": [
+        "Keep the eyebrow and status line as part of the frame recipe"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-34-04",
+      "decision": "No floating annotation or status labels anywhere: RAISED/INSET panel tags, sample counters like '2 of 26 shown', and caps commentary labels like ADAPTER SNAPSHOT are removed from the system boards and the pages. Column heads and section titles stay; where a value needs a name, it is a sentence-case row label.",
+      "rationale": "Erik's second review pass on Paper, 2026-12-03 (comments c-2aomdt, c-x48kq0, c-lvx3xy).",
+      "alternatives": [
+        "Keep the labels but restyle them",
+        "Remove only on the pages, not the system boards"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-34-05",
+      "decision": "The shell header is 59px at 1440 (24 top padding + 28 tab row + hairline) and 115px at 390 (70 wrapped bar + 44 status row + hairline); no page subtracts it. Prose in the skeleton uses these figures; the audit finding F-34-21 keeps the code's old 44/77/33 because it records the bug it found.",
+      "rationale": "Measured on the 14 rebuilt artboards and drawn on 13RT-0; the two figures must agree or the skeleton contradicts itself.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-34-06",
+      "decision": "Overview's floor is edited only through the sentence chip; the space below the sentence carries a kit Meter that shows ENGINE STATUS (observed throughput against the floor, mono readout + status line), not a slider. Switch OFF state is a visible light track (line-panel fill, line-field border, surface knob), never a blank white pill.",
+      "rationale": "Erik, 2026-12-03: 'the spill toggle looks wrong its just white' and 'replace the slider component with a component that shows engine status'. The floor already has an editor in the sentence, so the slider was a second control for the same value.",
+      "alternatives": [
+        "Keep the slider and add a status bar beside it (two controls for one fact)"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-34-07",
+      "decision": "Pages carry no header block: the tab names the page and the body starts with its first content unit. Copywriting is one register - short, direct, sentence case, no measured-arithmetic dumps; the three Context descriptions Erik rewrote on 390 are the reference strings.",
+      "rationale": "Erik, 2026-12-03: 'remove the header component that holds page title and description' and 'i updated the descriptive text inside 3 components in the context page 390. make sure the other sizes are consistent, update them to use the same copywriting'.",
+      "alternatives": [
+        "Keep the header but restyle it",
+        "Normalise copy page by page without a stated register"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-34-08",
+      "decision": "The Overview story sentence carries the same four roles as the Roles page: Controller agent runs on [model]; Workers use the [model] model; Assistants are [enabled/disabled] and use [model]; An advisory agent is available running on [model]. The policy statements (scope, minimum local speed) stay as they are. The controller chip opens the model editor.",
+      "rationale": "Erik, 2026-12-03: 'the sentences and selects here should mirror the roles on Roles page' - the Overview is the sentence for the same four seats the Roles page configures.",
+      "alternatives": [
+        "Keep 'Main model is' for the policy slot and add the roles elsewhere"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-34-09",
+      "decision": "The Overview sentence does not state a subagent scope: subagents may use local and remote, so the first statement names the local engine that local models run on instead ('Local models run on [oMLX] at [endpoint]'), with the adapter chip offering oMLX current and mtplx/mlx-serve as later, disabled options. The main-agent scope, the floor and the four role sentences stay.",
+      "rationale": "Erik, 2026-12-03: 'subagents can use both remote and local models. It should talk about the local engine that local models run on.'",
+      "alternatives": [
+        "Keep a scope sentence and add a second line for the engine"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-34-10",
+      "decision": "The Overview sentence keeps the local-engine statement ('Local models run on [oMLX] at 127.0.0.1:8000.') and the four role lines, and drops the main-agent scope statement and the minimum-local-speed statement (with their selects).",
+      "rationale": "Erik, 2026-12-03: 'remove all of these' then 'sorry keep the sentence about the local engine'.",
+      "alternatives": [
+        "Keep the sentence as the floor editor",
+        "Move the floor editor to Routing"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false,
+      "openQuestion": "With the floor statement and the slider both gone, the tps floor has no editor in the UI - it needs a home (Routing contract limits, or the Meter tick made editable) before P2 ships."
+    },
+    {
+      "id": "DEC-34-11",
+      "decision": "Overview has exactly one status graphic: the ENGINE STATUS meter (speed against the floor). Local-slot occupancy is text only, folded into the meter's status line; the tick-mark indicator row is removed so nothing reads as a second graph.",
+      "rationale": "Erik, 2026-12-03: 'theres two graphs both showing the slots? or one is speed? clean it up and remove duplication'.",
+      "alternatives": [
+        "Keep both graphics with clearer labels"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-34-12",
+      "decision": "The rebuilt page set (p-1B-0, seven pages at 1440/390) and the design system (p-1A-0) are APPROVED by Erik; implementation starts on them. Phase order: P1 token layer, P2 kit adoption, P3 one frame, P4 states, P5 CSS hygiene - each with a red test first and the DevTools gate after every rebuild.",
+      "rationale": "Erik, 2026-12-03: 'alright the new pages in paper are approved. lets implement'.",
+      "alternatives": [
+        "Implement page by page instead of layer by layer"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -184,7 +339,56 @@
       "summary": "runs/34-ui-audit-kit/analysis/kit-usage.md — 62 rows: KIT-USED 0, SHOULD-USE-KIT 32, NO-KIT-EQUIVALENT 30 (8 of the NO rows are React-shell elements where kit components are structurally unusable). @effect/ui-kit is imported by zero shipping files despite being vendored (48 modules, snapshot fb618d4); the published catalogue claims 55, so Dismissal, NavigationLinks, SortableList, Swipe, TimeField, Toaster and VirtualGrid are upstream-new and absent from the pin. Top should-use: Overview chip editor -> Popover+Positioning; settings switches -> Switch; role/context selects -> Select; Overview chip selects -> kit Select (drops ~110 lines of !important vendor overrides); table row movement -> ListNavigation. Dead imports: segmented-control, pagination, meter, progress."
     }
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "id": "E1",
+      "kind": "design",
+      "what": "Seven pages rebuilt on the v2 system at 1440 and 390, with Erik's four review comments applied (no opener eyebrow, no footer status, action rows aligned, KPI/notice harmonised).",
+      "where": "Paper p-1B-0"
+    },
+    {
+      "id": "E2",
+      "kind": "design",
+      "what": "Activity POLICY column and row sub-lines corrected to the real policy rev (r1) on both widths — the boards had rendered 'r—'.",
+      "where": "Paper 16S6-0, 16Y4-0"
+    },
+    {
+      "id": "E3",
+      "kind": "design",
+      "what": "Shell geometry normalised across all 14 artboards: every 1440 header is 1440x59 (24 top padding, 28 tab row, underline y 56-58, hairline y 58) and every 390 header is 390x115 (bar + healthy/Refresh row). Panel tags RAISED/INSET, sample counters and caps commentary labels removed from the system boards and the pages; the policy revision stays as a sentence-case sub-line in Current decision.",
+      "where": "Paper p-1B-0 + p-1A-0 (13RT-0)"
+    },
+    {
+      "id": "E4",
+      "kind": "design",
+      "what": "Meter adopted for engine status (Overview 1440/390) with three specimen states on 13RS-0; Switch off-state recipe fixed everywhere (line-panel track, line-field border, surface knob); kit coverage 12 -> 13 modules. The two slider captions were removed with the slider: the sentence above already states the escalation rule.",
+      "where": "Paper p-1A-0 (13RS-0) + p-1B-0 (15UX-0, 16X5-0, 15UY-0, 1678-0)"
+    },
+    {
+      "id": "E5",
+      "kind": "design",
+      "what": "Page opener removed from all 14 artboards and from the design system (13RT-0 is now 'body + footer, no page header'); '+ add fallback' right-aligned on all eight Roles action rows; Erik's three Context strings propagated to 1440 and the whole page set rewritten into the same register (Models note, Routing gate captions, Activity notice).",
+      "where": "Paper p-1A-0 + p-1B-0"
+    },
+    {
+      "id": "E6",
+      "kind": "design",
+      "what": "Overview sentence now mirrors the Roles page: Local models run on [oMLX] at 127.0.0.1:8000, Main agents can use [remote models only], the floor chip, then Controller agent runs on / Workers use the / Assistants are [enabled] and use / advisory agent sentences, each with its kit Select. The subagent-scope sentence is gone; the controller chip opens the model editor.",
+      "where": "Paper 15UX-0, 16X5-0"
+    },
+    {
+      "id": "E7",
+      "kind": "design",
+      "what": "Overview sentence reduced to the local-engine line + the four role lines; the main-agent scope and minimum-local-speed statements removed (DEC-34-10). One status graphic only: the ENGINE STATUS meter, with slot occupancy folded into its status line and the tick-mark row deleted (DEC-34-11).",
+      "where": "Paper 15UX-0, 16X5-0"
+    },
+    {
+      "id": "E8",
+      "kind": "design",
+      "what": "The 'Subagents start on the local pool…' paragraph was removed from both Overview widths: its subagent-local clause contradicted the role lines (Workers and Assistants run on the remote deepseek-flash) and its remaining clause duplicated the controller popover note.",
+      "where": "Paper 15UX-0, 16X5-0"
+    }
+  ],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
@@ -193,7 +397,7 @@
     "Started 2026-12-03 on Erik's request: a second UI audit that also covers Effect UI kit usage, then recreate every page in Paper with one design system and a canonical design-system page.",
     "Canonical pages p-2-0/p-4-0/p-G-0 are Erik-owned: this run builds its pages from the run template and proposes a new canonical set for his approval."
   ],
-  "nextAction": "S3: d34-system is building the canonical design-system page; then the seven page boards, then the code phases P1-P5 with their red tests.",
+  "nextAction": "S3 P1: the token layer (65 design tokens into packages/ui/src/tokens.ts with legacy aliases), red test first, then build + DevTools gate. P2 kit adoption follows.",
   "links": [],
   "checkpoints": {
     "agentsReconciled": false
@@ -222,6 +426,30 @@
       "role": "designer",
       "scope": "canonical design-system page (tokens, components, skeleton, states)",
       "output": "Paper: DSH router — design system v2"
+    },
+    {
+      "name": "d34-pages-a",
+      "role": "designer",
+      "scope": "Overview + Models (1440/390)",
+      "output": "Paper p-1B-0"
+    },
+    {
+      "name": "d34-pages-b",
+      "role": "designer",
+      "scope": "Routing + Activity + Engine (1440/390)",
+      "output": "Paper p-1B-0"
+    },
+    {
+      "name": "d34-pages-c",
+      "role": "designer",
+      "scope": "Context + Roles (1440/390)",
+      "output": "Paper p-1B-0"
+    },
+    {
+      "name": "i34-tokens",
+      "role": "implementer",
+      "scope": "P1 token layer (red test, aliases, focus/hover recipes)",
+      "output": "packages/ui/src/tokens.ts + runs/34-ui-audit-kit/phases/P1-tokens.md"
     }
   ],
   "reviewer": null,

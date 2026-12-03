@@ -1,5 +1,11 @@
 import { createElement as h, useEffect, useRef, useState } from "react"
-import { RouterTokensCss } from "../../ui/src/tokens.ts"
+import { injectRouterRecipes, RouterTokensCss } from "../../ui/src/tokens.ts"
+
+// Run 34 P1: the interaction recipes are one sheet per document, injected at
+// module load, not per tab mount (F-34-10 keeps the per-mount token block for P5).
+if (typeof document !== "undefined" && document.head !== null) {
+  injectRouterRecipes(document)
+}
 
 declare const customElements: { get: (name: string) => unknown } | undefined
 

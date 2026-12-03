@@ -9,7 +9,7 @@ import uiSdkBaseCss from "../../../vendor/ui-sdk-web/browser/web.css"
 import { createElement, useEffect, useRef, useState } from "react"
 import { RouterIcon } from "./RouterIcon.ts"
 import { RouterPage } from "./RouterPage.ts"
-import { RouterTokensCss } from "../../ui/src/tokens.ts"
+import { injectRouterRecipes, RouterTokensCss } from "../../ui/src/tokens.ts"
 
 if (typeof document !== "undefined" && document.head !== null) {
   const existing = document.head.querySelector("style[data-router-tokens]")
@@ -21,6 +21,8 @@ if (typeof document !== "undefined" && document.head !== null) {
     style.textContent = "@layer ui-sdk-base {\n" + uiSdkBaseCss + "\n}\n" + RouterTokensCss
     document.head.appendChild(style)
   }
+  // Run 34 P1: the four interaction recipes, once per document (F-34-06/07/12).
+  injectRouterRecipes(document)
 }
 
 export const name = "router"

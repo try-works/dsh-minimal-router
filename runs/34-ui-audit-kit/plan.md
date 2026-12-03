@@ -51,6 +51,15 @@ proves it on the running host. Phases 1–5 are code; phase 6 is the Paper recre
 - Seven page artboards at 1440 and 390, each assembled from that system and the kit component set.
 - ui-reviewer compares Paper against the running app; any delta is fixed or explained.
 
+## Standing rule: three-part verification on every phase
+Erik, 2026-12-03: "you should implement with tdd and verify with devtools and visually in the browser".
+A phase counts only when all three are recorded:
+1. **TDD** - a red test that fails for the right reason, then the green suite (exact counts).
+2. **DevTools** - the Effect UI DevTools MCP (get_state -> dispatch -> wait -> diff_state, get_chain
+   for Commands) plus CDP computed styles on a real page proving the change is applied.
+3. **Visual** - full-page captures from the running host at 1440 and 390 for every affected page,
+   saved under runs/34-ui-audit-kit/phases/P<phase>/ and listed in the report.
+
 ## Standing rule: every rebuild is re-verified with DevTools
 A rebuild is not done until the DevTools pass passes on it. After `node scripts/build-client.mjs`
 (and any lib/domain change):
