@@ -1,4 +1,3 @@
-import "@ui-sdk/web/select"
 import "@ui-sdk/web/tabs"
 import "@ui-sdk/web/popover"
 import "@ui-sdk/web/segmented-control"

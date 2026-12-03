@@ -179,7 +179,7 @@
         },
         {
           "id": "P2",
-          "status": "in_progress",
+          "status": "done",
           "text": "Kit adoption: Switch, Select, NumberField, Meter, Popover, ListNavigation, Field/Input"
         },
         {
@@ -352,6 +352,18 @@
       "decidedBy": "Erik",
       "decidedAt": "2026-12-03",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-34-13",
+      "decision": "The Overview's role sentences and the Roles page read and write ONE settings store: the settings document (roles.l1/l2/l3/advisor.model + roles.l3.enabled), saved with the same If-Match/PUT and 409-adopt-current discipline. The Controller row writes roles.l1.model and the host mirrors it to policy.mainModel (DEC-25-18); the Overview no longer writes the policy directly.",
+      "rationale": "Erik, 2026-12-03: 'roles page and overview page needs to be changing the same settings'. Two write paths for one seat let the pages disagree.",
+      "alternatives": [
+        "Keep the Overview on the policy and mirror the other roles into it",
+        "Make the Overview read-only for roles"
+      ],
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-03",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -420,6 +432,12 @@
       "kind": "code",
       "what": "P1 token layer landed (commit 95c9115): canonical role table + 48 aliases, recipes once per document, three-part verification recorded in phases/P1-tokens.md with 14 live captures.",
       "where": "packages/ui/src/tokens.ts, phases/P1/"
+    },
+    {
+      "id": "E10",
+      "kind": "code",
+      "what": "P2 kit adoption landed: kit Switch/Select/NumberField/Slider/Field on the settings pages, kit Select + Popover + Meter on Overview (host projection gained engineTps/headroomRatio), ListNavigation on Models/Activity rows. The integration gate caught a real 4-element overflow (kit Select trigger + Meter label could not shrink) which was repaired; layout-check green at all 20 widths.",
+      "where": "phases/P2-settings.md, phases/P2-overview-evidence.md"
     }
   ],
   "reviews": [],

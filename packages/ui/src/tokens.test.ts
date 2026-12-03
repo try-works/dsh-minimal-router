@@ -104,6 +104,7 @@ const RADII: Readonly<Record<string, string>> = {
 }
 
 // §05 three control heights + one row height.
+// (Run 34 P3 adds the shell header's measured height below, with ELEVATION.)
 const CONTROL_HEIGHTS: Readonly<Record<string, string>> = {
   "--container-control-sm": "24px",
   "--container-control-md": "30px",
@@ -136,6 +137,13 @@ const FONTS: Readonly<Record<string, string>> = {
   "--font-mono": '"Geist Mono", ui-monospace, monospace'
 }
 
+// Run 34 P3: the shell header's measured height (DEC-34-05) is an
+// implementation token, like the elevation pair — the Paper token table has no
+// shell geometry namespace, and no page reads it (the shell column owns the fold).
+const SHELL: Readonly<Record<string, string>> = {
+  "--shell-header": "59px"
+}
+
 const CANONICAL: Readonly<Record<string, string>> = {
   ...COLOUR_ROLES,
   ...FONTS,
@@ -147,7 +155,8 @@ const CANONICAL: Readonly<Record<string, string>> = {
   ...CONTROL_HEIGHTS,
   ...RADII,
   ...BREAKPOINTS,
-  ...ELEVATION
+  ...ELEVATION,
+  ...SHELL
 }
 
 // The pre-P1 names the pages consume, each resolving to the role it becomes.
@@ -485,11 +494,11 @@ test("P1 · every legacy alias resolves to a canonical role and names its remova
 // 65 Paper tokens + the two elevation variables it names + one tracking token
 // for D3 (the board's §02 table states 0.01em, which the Paper token list does
 // not declare — see the P1 report, "could not resolve").
-test("P1 · the declared table is exactly the approved table (68 canonical declarations)", () => {
+test("P1 · the declared table is exactly the approved table (69 canonical declarations)", () => {
   const declaredCanonical = [...TOKENS.keys()].filter((name) => ALIASES[name] === undefined)
   assert.deepEqual(declaredCanonical.sort(), Object.keys(CANONICAL).sort(), "no canonical token is missing and none is extra")
-  assert.equal(Object.keys(CANONICAL).length, 68, "65 Paper tokens + 2 elevation variables + 1 caption tracking token")
-  const paperTokens = Object.keys(CANONICAL).filter((name) => !name.startsWith("--elevation-") && name !== "--tracking-caption")
+  assert.equal(Object.keys(CANONICAL).length, 69, "65 Paper tokens + 2 elevation variables + 1 caption tracking token + 1 measured shell header (DEC-34-05)")
+  const paperTokens = Object.keys(CANONICAL).filter((name) => !name.startsWith("--elevation-") && name !== "--tracking-caption" && name !== "--shell-header")
   assert.equal(paperTokens.length, 65, "the board declares 65 Paper tokens")
   const counts = {
     colour: paperTokens.filter((name) => name.startsWith("--color-")).length,

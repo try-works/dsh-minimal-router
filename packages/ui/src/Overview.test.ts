@@ -1,220 +1,217 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { Effect } from "effect"
 import { Story } from "@effect/ui/testing"
-import { AnnounceEditorState, Overview, OverviewMessage, SavePolicy, engineStatus, floorSliderValue, patchFor, saveResult, sentence } from "./Overview.ts"
+import { Overview, OverviewMessage, SaveSettings, engineStatus, engineHost, roleSentence } from "./Overview.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
+import { defaultContextSettings } from "../../domain/src/context-settings.ts"
+import { defaultRoleChain } from "../../domain/src/roles.ts"
+import type { SettingsDoc } from "./settings-save.ts"
 
-test("story: the scope write is a Command, not an optimistic mutation", async () => {
+// DEC-34-13 (Erik, 2026-12-03): the Overview's role sentences and the Roles
+// page's four blocks read and write ONE settings document. The Overview writes
+// roles.l1.model, .l2.model, .l3.enabled, .l3.model and .advisor.model with the
+// same If-Match/PUT and 409-adopt discipline the Roles page uses; the host
+// mirrors roles.l1.model to the policy, so the page never writes the policy.
+
+const catalogue = ["deepseek-flash", "deepseek-v4-pro", "flash-next"]
+
+const doc = (overrides: Partial<SettingsDoc> = {}): SettingsDoc => ({
+  context: defaultContextSettings,
+  roles: defaultRoleChain,
+  rev: 3,
+  catalogue,
+  ...overrides
+})
+
+const engine = { kind: "omlx", label: "oMLX", endpoint: "http://127.0.0.1:8000" }
+
+const view = (settings: SettingsDoc | null = doc(), overrides: Record<string, unknown> = {}) => ({
+  headroom: { used: 0, atFloor: 3, engineMax: 8 },
+  recent: [],
+  staleAt: null,
+  settings,
+  engine,
+  ...overrides
+})
+
+const props = (settings: SettingsDoc | null = doc(), overrides: Record<string, unknown> = {}) => ({
+  initialPolicy: fixturePolicy,
+  overview: view(settings),
+  models: [],
+  policyError: null,
+  ...overrides
+})
+
+test("story: the role sentence reads the settings document, not the policy", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    s.send(OverviewMessage.CommittedScope({ scope: "remoteOnly" }))
-    // The model is unchanged until the Command result comes back.
-    assert.equal(s.model.policy.rev, 1)
-    assert.match(sentence(s.model.policy), /Subagents can use local and remote models\./)
-    s.resolve(
-      SavePolicy,
-      OverviewMessage.PolicySaved({ policy: { ...fixturePolicy, subagentScope: "remoteOnly", rev: 2 } })
-    )
-    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
-    assert.equal(s.model.policy.rev, 2)
-    assert.match(sentence(s.model.policy), /Subagents can use remote models only\./)
+    // The policy still names an older main model; the document is the source.
+    const settings = doc({ roles: { ...defaultRoleChain, l1: { ...defaultRoleChain.l1, model: "deepseek-v4-pro" } } })
+    const s = yield* Story.make(Overview, props(settings))
+    assert.equal(s.model.settings?.roles.l1.model, "deepseek-v4-pro")
+    const lines = roleSentence({ settings, engine })
+    const controller = lines.find((line) => line.key === "l1")
+    assert.ok(controller !== undefined)
+    const chip = controller.parts.find((part) => part.kind === "chip")
+    assert.ok(chip !== undefined && chip.kind === "chip")
+    if (chip === undefined || chip.kind !== "chip") return
+    assert.equal(chip.chip.path, "roles.l1.model")
+    assert.equal(chip.chip.value, "deepseek-v4-pro")
+    assert.notEqual(chip.chip.value, fixturePolicy.mainModel?.model)
+    assert.deepEqual(controller.parts.filter((part) => part.kind === "text").map((part) => part.text), [
+      "Controller agent runs on ",
+      "."
+    ])
   })))
 })
 
-test("story: a 409 surfaces a typed save error without advancing rev", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    s.send(OverviewMessage.CommittedScope({ scope: "remoteOnly" }))
-    s.resolve(
-      SavePolicy,
-      OverviewMessage.PolicySaveFailed({ key: "subagentScope", status: 409, policy: null, field: null, message: null })
-    )
-    assert.equal(s.model.policy.rev, 1)
-    assert.equal(s.model.saveError, "Policy changed elsewhere — reopen the editor")
-  })))
+test("story: the four role lines are the Roles page's four seats, in its copy", () => {
+  const lines = roleSentence({ settings: doc(), engine })
+  const text = (key: string) => (lines.find((line) => line.key === key)?.parts ?? [])
+    .filter((part) => part.kind === "text").map((part) => part.text).join("")
+  assert.equal(text("engine"), "Local models run on  at 127.0.0.1:8000.")
+  const engineChip = lines.find((line) => line.key === "engine")?.parts.find((part) => part.kind === "chip")
+  assert.ok(engineChip !== undefined && engineChip.kind === "chip")
+  if (engineChip === undefined || engineChip.kind !== "chip") return
+  assert.equal(engineChip.chip.value, "omlx", "the stored value is the adapter kind")
+  assert.equal(engineChip.chip.label, "oMLX", "the trigger prints the adapter's name")
+  assert.deepEqual(engineChip.chip.items.slice(1).map((item) => item.disabled), [true, true], "the later adapters are disabled, not dead picks")
+  assert.equal(text("l1"), "Controller agent runs on .")
+  assert.equal(text("l2"), "Workers use the  model.")
+  assert.equal(text("l3"), "Assistants are  and use .")
+  assert.equal(text("advisor"), "An advisory agent is available running on .")
+  // The Assistants line is the chip PAIR: the enabled state and the model.
+  const l3 = lines.find((line) => line.key === "l3")
+  const chips = (l3?.parts ?? []).filter((part) => part.kind === "chip")
+  assert.deepEqual(chips.map((part) => part.kind === "chip" ? part.chip.path : ""), ["roles.l3.enabled", "roles.l3.model"])
+  const enabled = chips[0]
+  assert.ok(enabled !== undefined && enabled.kind === "chip")
+  if (enabled === undefined || enabled.kind !== "chip") return
+  assert.equal(enabled.chip.value, "enabled")
+  assert.deepEqual(enabled.chip.items.map((item) => item.value), ["enabled", "disabled"])
 })
 
-test("story: a failed save keeps the editor and its draft", async () => {
+test("story: the controller pick dispatches the settings save with the changed role and the loaded rev", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
-    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
-    s.send(OverviewMessage.SetDraft({ value: "42" }))
-    s.send(OverviewMessage.SaveEditor())
-    // The editor stays open while the Command is in flight.
-    assert.deepEqual(s.model.editor, { key: "floorTps", draft: "42" })
+    const settings = doc()
+    const s = yield* Story.make(Overview, props(settings))
+    s.send(OverviewMessage.PickedRoleSetting({ path: "roles.l1.model", value: "deepseek-v4-pro" }))
+    // The model is unchanged until the Command result comes back (no optimistic
+    // write), and the Command carries the document it loaded.
+    assert.equal(s.model.settings?.roles.l1.model, "deepseek-flash")
     assert.equal(s.model.pending, true)
-    s.resolve(
-      SavePolicy,
-      OverviewMessage.PolicySaveFailed({ key: "floorTps", status: 400, policy: null, field: "floorTps", message: "invalid policy value" })
-    )
-    // A rejection leaves the draft to retry and shows the server's reason.
-    assert.deepEqual(s.model.editor, { key: "floorTps", draft: "42" })
-    assert.equal(s.model.pending, false)
-    assert.equal(s.model.saveError, "invalid policy value")
-  })))
-})
-
-test("story: a 400 write against a mismatched host says restart DSH, not the bare message", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null, buildMismatch: true })
-    s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
-    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
-    s.send(OverviewMessage.SetDraft({ value: "42" }))
-    s.send(OverviewMessage.SaveEditor())
-    s.resolve(
-      SavePolicy,
-      OverviewMessage.PolicySaveFailed({ key: "floorTps", status: 400, policy: null, field: "floorTps", message: "invalid policy value" })
-    )
-    // DEC-30-04: against a mismatched host the bare "invalid policy value" is
-    // replaced by the restart remedy; the matching-host case above keeps it.
-    assert.equal(s.model.saveError, "Host build differs from client build — restart DSH")
-  })))
-})
-
-test("story: an invalid draft dispatches no SavePolicy and sets saveError", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
-    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
-    s.send(OverviewMessage.SetDraft({ value: "abc" }))
-    s.send(OverviewMessage.SaveEditor())
-    // Nothing is pending, and the story's end check fails on a Command it
-    // never acknowledged, so a dispatched SavePolicy would fail here.
-    assert.equal(s.model.pending, false)
-    assert.equal(s.model.saveError, "Floor must be a whole number between 0 and 100")
-    assert.deepEqual(s.model.editor, { key: "floorTps", draft: "abc" })
-    s.send(OverviewMessage.OpenEditor({ key: "subagentScope", value: "localAndRemote" }))
-    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
-    s.send(OverviewMessage.SetDraft({ value: "everything" }))
-    s.send(OverviewMessage.SaveEditor())
-    assert.equal(s.model.pending, false)
-    assert.equal(s.model.saveError, "Scope must be local and remote, local only, or remote only")
-    assert.deepEqual(s.model.editor, { key: "subagentScope", draft: "everything" })
-  })))
-})
-
-test("story: a picked option is validated before SavePolicy", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    // localOnly is a valid subagent scope but not a valid mainScope.
-    s.send(OverviewMessage.PickedOption({ key: "mainScope", value: "localOnly" }))
-    assert.equal(s.model.pending, false)
-    assert.equal(s.model.saveError, "Main scope must be local and remote, or remote only")
-    assert.equal(s.model.policy.mainScope, "remoteOnly")
-    // A valid pick still dispatches the Command, and its result clears the error.
-    s.send(OverviewMessage.PickedOption({ key: "mainScope", value: "localAndRemote" }))
-    assert.equal(s.model.pending, true)
-    s.resolve(
-      SavePolicy,
-      OverviewMessage.PolicySaved({ policy: { ...fixturePolicy, mainScope: "localAndRemote", rev: 2 } })
-    )
-    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
+    s.expectExact(SaveSettings.make({
+      settings,
+      roles: { ...settings.roles, l1: { ...settings.roles.l1, model: "deepseek-v4-pro" } },
+      path: "roles.l1.model"
+    }))
+    const saved = doc({ rev: 4, roles: { ...settings.roles, l1: { ...settings.roles.l1, model: "deepseek-v4-pro" } } })
+    s.resolve(SaveSettings, OverviewMessage.SavedRoleSettings({ settings: saved, issue: null }))
+    assert.equal(s.model.settings?.roles.l1.model, "deepseek-v4-pro")
+    assert.equal(s.model.settings?.rev, 4)
     assert.equal(s.model.pending, false)
     assert.equal(s.model.saveError, null)
-    assert.equal(s.model.policy.mainScope, "localAndRemote")
   })))
 })
 
-test("story: issuing CommittedScope does not call fetch", async () => {
+test("story: the Assistants chip writes roles.l3.enabled", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    const original = globalThis.fetch
-    let calls = 0
-    globalThis.fetch = (() => { calls += 1; throw new Error("fetch must not run in update") }) as typeof fetch
-    try {
-      s.send(OverviewMessage.CommittedScope({ scope: "remoteOnly" }))
-      assert.equal(calls, 0)
-      s.resolve(SavePolicy, OverviewMessage.PolicySaved({ policy: { ...fixturePolicy, subagentScope: "remoteOnly", rev: 2 } }))
-      s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
-    } finally {
-      globalThis.fetch = original
-    }
+    const settings = doc()
+    const s = yield* Story.make(Overview, props(settings))
+    s.send(OverviewMessage.PickedRoleSetting({ path: "roles.l3.enabled", value: "disabled" }))
+    assert.equal(s.model.pending, true)
+    s.expectExact(SaveSettings.make({
+      settings,
+      roles: { ...settings.roles, l3: { ...settings.roles.l3, enabled: false } },
+      path: "roles.l3.enabled"
+    }))
+    s.resolve(SaveSettings, OverviewMessage.SavedRoleSettings({
+      settings: doc({ rev: 5, roles: { ...settings.roles, l3: { ...settings.roles.l3, enabled: false } } }),
+      issue: null
+    }))
+    assert.equal(s.model.settings?.roles.l3.enabled, false)
   })))
 })
 
-test("command mapping: patchFor and saveResult cover success, conflict and invalid", () => {
-  assert.deepEqual(patchFor("floorTps", "42"), { floorTps: 42 })
-  assert.deepEqual(patchFor("mainModel", "m", [{ provider: "p", model: "m", label: "m" }]), { mainModel: { provider: "p", model: "m", label: "m" } })
-  assert.deepEqual(patchFor("mainModel", "missing", []), { mainModel: null })
-  assert.deepEqual(patchFor("advisoryModel", "x"), {})
-  const ok = saveResult("floorTps", 200, true, { ok: true, policy: { ...fixturePolicy, floorTps: 42, rev: 2 } })
-  assert.equal(ok._tag, "PolicySaved")
-  if (ok._tag === "PolicySaved") assert.equal(ok.policy.rev, 2)
-  const conflictPolicy = { ...fixturePolicy, rev: 7 }
-  const conflict = saveResult("floorTps", 409, false, { ok: false, conflict: true, policy: conflictPolicy })
-  assert.equal(conflict._tag, "PolicySaveFailed")
-  if (conflict._tag === "PolicySaveFailed") {
-    assert.equal(conflict.status, 409)
-    assert.equal(conflict.policy?.rev, 7)
-  }
-  const invalid = saveResult("floorTps", 200, true, { ok: true, policy: { nope: true } })
-  assert.equal(invalid._tag, "PolicySaveFailed")
-})
-
-test("command mapping: a rejected value carries the server field and message", () => {
-  const rejected = saveResult("floorTps", 400, false, {
-    ok: false,
-    error: { field: "floorTps", message: "invalid policy value" }
-  })
-  assert.equal(rejected._tag, "PolicySaveFailed")
-  if (rejected._tag === "PolicySaveFailed") {
-    assert.equal(rejected.status, 400)
-    assert.equal(rejected.field, "floorTps")
-    assert.equal(rejected.message, "invalid policy value")
-  }
-  // A transport failure has no body, so both fields default to null.
-  const unreachable = saveResult("floorTps", 0, false, null)
-  assert.equal(unreachable._tag, "PolicySaveFailed")
-  if (unreachable._tag === "PolicySaveFailed") {
-    assert.equal(unreachable.field, null)
-    assert.equal(unreachable.message, null)
-  }
-})
-
-
-
-test("story: a 409 keeps the editor and shows the in-editor conflict notice", async () => {
+test("story: a saved document keeps the catalogue, so the next pick can use it", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
-    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
-    s.send(OverviewMessage.SetDraft({ value: "42" }))
-    s.send(OverviewMessage.SaveEditor())
-    s.resolve(
-      SavePolicy,
-      OverviewMessage.PolicySaveFailed({ key: "floorTps", status: 409, policy: { ...fixturePolicy, floorTps: 70, rev: 9 }, field: null, message: null })
-    )
-    assert.deepEqual(s.model.editor, { key: "floorTps", draft: "42" })
-    assert.equal(s.model.policy.rev, 9)
-    assert.equal(s.model.conflict?.rev, 9)
-    assert.equal(s.model.conflict?.value, "70")
-    s.send(OverviewMessage.UseReloadedValue())
-    assert.equal(s.model.editor?.draft, "70")
+    const settings = doc()
+    const s = yield* Story.make(Overview, props(settings))
+    s.send(OverviewMessage.PickedRoleSetting({ path: "roles.l3.enabled", value: "disabled" }))
+    s.resolve(SaveSettings, OverviewMessage.SavedRoleSettings({
+      settings: doc({ rev: 4, roles: { ...settings.roles, l3: { ...settings.roles.l3, enabled: false } } }),
+      issue: null
+    }))
+    assert.deepEqual(s.model.settings?.catalogue, catalogue)
+    // The next pick finds its model in the catalogue the save returned.
+    s.send(OverviewMessage.PickedRoleSetting({ path: "roles.l3.model", value: "deepseek-v4-pro" }))
+    assert.equal(s.model.pending, true)
+    assert.equal(s.model.saveError, null)
+    s.resolve(SaveSettings, OverviewMessage.SavedRoleSettings({
+      settings: doc({ rev: 5, roles: { ...settings.roles, l3: { ...settings.roles.l3, enabled: false, model: "deepseek-v4-pro" } } }),
+      issue: null
+    }))
+    assert.equal(s.model.settings?.roles.l3.model, "deepseek-v4-pro")
+  })))
+})
+
+test("story: a 409 makes the Overview adopt the returned current document and keep the attempt", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const settings = doc()
+    const s = yield* Story.make(Overview, props(settings))
+    s.send(OverviewMessage.PickedRoleSetting({ path: "roles.l2.model", value: "deepseek-v4-pro" }))
+    const current = doc({ rev: 9, roles: { ...settings.roles, l2: { ...settings.roles.l2, model: "flash-next" } } })
+    s.resolve(SaveSettings, OverviewMessage.RoleSettingsSaveFailed({
+      path: "roles.l2.model",
+      value: "deepseek-v4-pro",
+      status: 409,
+      current,
+      field: "rev",
+      message: "settings changed elsewhere"
+    }))
+    // The page adopts the served document, exactly like the Roles page does.
+    assert.equal(s.model.settings?.rev, 9)
+    assert.equal(s.model.settings?.roles.l2.model, "flash-next")
+    assert.equal(s.model.pending, false)
+    // The user's choice is not lost silently: it is offered as a retry against
+    // the adopted rev, and the retry dispatches with rev 9.
+    assert.deepEqual(s.model.conflict, { path: "roles.l2.model", value: "deepseek-v4-pro", rev: 9 })
+    s.send(OverviewMessage.RetryRoleSave())
+    assert.equal(s.model.pending, true)
+    s.expectExact(SaveSettings.make({
+      settings: current,
+      roles: { ...current.roles, l2: { ...current.roles.l2, model: "deepseek-v4-pro" } },
+      path: "roles.l2.model"
+    }))
+    s.resolve(SaveSettings, OverviewMessage.SavedRoleSettings({
+      settings: doc({ rev: 10, roles: { ...current.roles, l2: { ...current.roles.l2, model: "deepseek-v4-pro" } } }),
+      issue: null
+    }))
     assert.equal(s.model.conflict, null)
   })))
 })
 
-test("story: SetDraft normalises the floor draft and keeps non-numeric text verbatim", async () => {
+test("story: a rejected save keeps the adopted document and names the row", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null })
-    s.send(OverviewMessage.OpenEditor({ key: "floorTps", value: "50" }))
-    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
-    s.send(OverviewMessage.SetDraft({ value: "999" }))
-    assert.equal(s.model.editor?.draft, "100")
-    s.send(OverviewMessage.SetDraft({ value: "abc" }))
-    assert.equal(s.model.editor?.draft, "abc")
-    s.send(OverviewMessage.SetDraft({ value: "42.6" }))
-    assert.equal(s.model.editor?.draft, "43")
-    s.send(OverviewMessage.SetDraft({ value: "0" }))
-    assert.equal(s.model.editor?.draft, "0")
-    // The control and the label agree on the same stored draft for a numeric
-    // value: floorSliderValue returns "0", matching the verbatim label.
-    assert.equal(floorSliderValue("0", 50), "0")
-    assert.equal(floorSliderValue("999", 50), "100")
-    assert.equal(floorSliderValue("abc", 42), "42")
-    assert.equal(floorSliderValue("", 42), "42")
+    const settings = doc()
+    const s = yield* Story.make(Overview, props(settings))
+    s.send(OverviewMessage.PickedRoleSetting({ path: "roles.advisor.model", value: "no-such-model" }))
+    assert.equal(s.model.pending, false, "a model no catalogue knows never dispatches")
+    assert.equal(s.model.saveError, "Unknown model")
+    const known = ["deepseek-flash", "deepseek-v4-pro", "flash-next"]
+    s.send(OverviewMessage.PickedRoleSetting({ path: "roles.advisor.model", value: "deepseek-flash" }))
+    s.resolve(SaveSettings, OverviewMessage.RoleSettingsSaveFailed({
+      path: "roles.advisor.model",
+      value: "deepseek-flash",
+      status: 400,
+      current: settings,
+      field: "roles.advisor.model",
+      message: "not in the catalogue"
+    }))
+    assert.equal(s.model.settings?.rev, settings.rev)
+    assert.equal(s.model.saveError, "not in the catalogue")
+    assert.ok(known.length > 0)
   })))
 })
 
@@ -267,26 +264,17 @@ test("status: without a telemetry snapshot the meter reads unavailable, never a 
   assert.equal(status.valuePercent, 0)
 })
 
-test("story: an unknown mainModel dispatches no command and sets saveError", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [{ provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }], policyError: null })
-    s.send(OverviewMessage.PickedOption({ key: "mainModel", value: "Not A Real Model" }))
-    assert.equal(s.model.pending, false)
-    assert.equal(s.model.saveError, "Unknown model")
-    assert.equal(s.model.policy.mainModel?.label, "DeepSeek 4.1 Flash")
-  })))
+test("engine line: the endpoint reads host and port, and no value is invented", () => {
+  assert.equal(engineHost("http://127.0.0.1:8000"), "127.0.0.1:8000")
+  assert.equal(engineHost("https://engine.local:9000/admin/api"), "engine.local:9000")
+  assert.equal(engineHost(null), "the configured engine")
+  assert.equal(engineHost(""), "the configured engine")
 })
 
-test("story: picking a discovered model writes the provider/model/label reference", async () => {
-  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
-    const ref = { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }
-    const s = yield* Story.make(Overview, { initialPolicy: fixturePolicy, overview: null, models: [ref], policyError: null })
-    s.send(OverviewMessage.PickedOption({ key: "mainModel", value: "deepseek-flash" }))
-    assert.equal(s.model.pending, true)
-    s.resolve(SavePolicy, OverviewMessage.PolicySaved({ policy: { ...fixturePolicy, mainModel: ref, rev: 2 } }))
-    s.resolve(AnnounceEditorState, OverviewMessage.EditorStateAnnounced())
-    assert.deepEqual(s.model.policy.mainModel, ref)
-    assert.equal(s.model.pending, false)
-  })))
+test("source: the Overview writes the settings document and never the policy", () => {
+  const source = readFileSync(new URL("./Overview.ts", import.meta.url), "utf8")
+  assert.match(source, /SaveSettings = Command\.make\(/)
+  assert.match(source, /putSettings\(/)
+  assert.doesNotMatch(source, /"\/api\/router\/policy"/, "DEC-34-13: no second write path")
+  assert.doesNotMatch(source, /CommittedScope/, "the policy sentence editors are gone with the policy statements")
 })
-

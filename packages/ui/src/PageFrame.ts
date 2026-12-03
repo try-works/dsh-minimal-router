@@ -3,19 +3,31 @@ import { Schema } from "effect"
 import { RouterTokensCss } from "./tokens.ts"
 
 /**
- * Run 27 (R-27-01): the one page skeleton every Router tab mounts inside.
+ * Run 34 P3 (F-34-09, F-34-20, F-34-21): the one page skeleton every Router tab
+ * mounts inside, as approved on Paper p-1A-0 board 13RT-0 "S · Page skeleton —
+ * one frame for seven tabs".
  *
- * The frame owns the gutter, the content width (max-width), the min-height and
- * the footer (DEC-27-01). Every tab exports only its content; the frame is what
- * makes seven tabs read as one page. The rail is an optional variant (DEC-27-02)
- * whose grid is carried by R-27-03, so this phase only declares the variant and
- * leaves the rail markup to each tab's existing content CSS.
+ * The frame is one definition of four contracts, so no page can hold a second:
+ *  - the gutter and content width: 1180 centred, 32 at 1440 / 20 below 760;
+ *  - the ONE inter-child gap: 28, 20 below 760 (F-34-20);
+ *  - the fold: the frame fills the shell's content column with flex: 1 and
+ *    min-height: 0, so no page subtracts the tab-bar height (F-34-21);
+ *  - the footer slot: one hairline and one action cluster, never a status line
+ *    (DEC-34-03). Context/Roles render Reset + Save here (F-34-09).
+ *
+ * The body slot is the page's content; the footer slot is placed only when the
+ * page declares actions, so a read-only page ends with its content.
  */
 export const PageFrameCss = `
 .page-frame {
   display: flex;
   flex-direction: column;
   gap: 28px;
+  /* The frame fills the shell's content column (flex-grow) but never shrinks
+     below its content (flex-shrink: 0): a page taller than the fold scrolls its
+     column instead of painting past a clipped ancestor (F-34-21). */
+  flex: 1 0 auto;
+  min-height: 0;
   padding: 32px;
   box-sizing: border-box;
   background: var(--bg);
@@ -24,24 +36,24 @@ export const PageFrameCss = `
   max-width: 1180px;
   margin: 0 auto;
   min-width: 0;
-  min-height: calc(100vh - 44px);
   font-family: var(--font-prose);
   overflow-wrap: anywhere;
 }
+/* The footer slot: one hairline, one action cluster, no status or hint line
+   (13RT-0 §01 "footer slot"; DEC-34-03). */
 .page-frame-footer {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column;
   margin-top: auto;
-  padding: 10px 0 28px;
+  padding-top: 12px;
   border-top: 1px solid var(--line);
 }
-.page-frame-footer-text {
-  font-family: var(--font-mono);
-  font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line);
-  color: var(--dim);
-  white-space: nowrap;
+.page-frame-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 /* The split variant's two-pane body: the frame lays out the rail by grid
    (canonical 8/4 columns, gutter 24), never by a px basis (R-27-03). */
@@ -65,32 +77,33 @@ export const PageFrameCss = `
 @media (max-width: 760px) {
   .page-frame { padding: 20px; gap: 20px; }
   .page-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .page-frame-footer { flex-wrap: wrap; }
-  .page-frame-footer-text { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  .page-frame-footer-actions { justify-content: end; }
 }
 `
 
 export const PageFrameVariantSchema = Schema.Literals(["railless", "split"])
 export type PageFrameVariant = typeof PageFrameVariantSchema.Type
 
-export const PageFrameFooterSchema = Schema.Struct({
-  left: Schema.String,
-  right: Schema.String
-})
+/**
+ * The footer contract: "actions" places the footer slot (one hairline + one
+ * action cluster). Omitted means the page has no footer, which is the design's
+ * "0 page footers" for a read-only tab (13RT-0 footer).
+ */
+export const PageFrameFooterSchema = Schema.Literal("actions")
 export type PageFrameFooter = typeof PageFrameFooterSchema.Type
 
 /**
- * The frame every tab mounts inside. It renders the gutter, content width and
- * footer once, injects the tokens + frame CSS once per page render, and leaves
- * the rail grid to R-27-03 (the `variant` is plumbed now as `data-variant`).
+ * The frame every tab mounts inside. It renders the gutter, content width, the
+ * single gap and the footer slot once, and injects the tokens + frame CSS once
+ * per page render (the once-per-document move is P5, F-34-10).
  */
 export const PageFrame = Html.component({
   name: "PageFrame",
   props: Schema.Struct({
     variant: PageFrameVariantSchema,
-    footer: PageFrameFooterSchema
+    footer: Schema.optional(PageFrameFooterSchema)
   }),
-  slots: ["content"],
+  slots: ["content", "footer"],
   model: Schema.Struct({}),
   message: Schema.Never
 }).make({
@@ -104,9 +117,10 @@ export const PageFrame = Html.component({
       .children(
         h.el("style").children(RouterTokensCss + "\n" + PageFrameCss),
         h.slots.content,
-        h.div.class("page-frame-footer").children(
-          h.span.class("page-frame-footer-text").children(h.props.footer.left),
-          h.span.class("page-frame-footer-text").children(h.props.footer.right)
-        )
+        h.props.footer === "actions"
+          ? h.div.class("page-frame-footer").attr("data-frame-footer", "").children(
+              h.div.class("page-frame-footer-actions").children(h.slots.footer)
+            )
+          : null
       )
 })

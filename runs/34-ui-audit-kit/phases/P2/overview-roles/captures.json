@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-03T14:51:54.589Z",
+  "port": 52361,
+  "devtools": "off",
+  "openRouter": "opened",
+  "overviewTab": "clicked",
+  "sentence": [
+    "Local models run on oMLX at 127.0.0.1:8000.",
+    "Controller agent runs on deepseek-flash.",
+    "Workers use the deepseek-flash model.",
+    "Assistants are disabled and use deepseek-flash.",
+    "An advisory agent is available running on deepseek-flash."
+  ],
+  "captures": [
+    {
+      "name": "overview-1440.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 94753
+    },
+    {
+      "name": "roles-1440.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 102273
+    },
+    {
+      "name": "overview-390.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 46585
+    },
+    {
+      "name": "roles-390.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 43135
+    }
+  ]
+}

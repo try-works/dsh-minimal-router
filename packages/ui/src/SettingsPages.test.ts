@@ -216,12 +216,12 @@ test("roles rows: the Advisor model is strong and the called-by row is a Control
 // placeholder grey they shared before.
 test("settings rows: eyebrow and note text use the new --text-eyebrow / --text-note tokens", () => {
   const source = readFileSync(new URL("./SettingsPages.ts", import.meta.url), "utf8")
-  assert.ok(source.includes('const EYEBROW = "var(--text-eyebrow)"'), "eyebrow rows must read --text-eyebrow")
   assert.ok(source.includes('const NOTE = "var(--text-note)"'), "notes must read --text-note")
-  assert.ok(source.includes("color: EYEBROW"), "the eyebrow row renders EYEBROW")
   assert.ok(source.includes("color: NOTE"), "the note row renders NOTE")
-  assert.ok(!source.includes('letterSpacing: "0.1em", color: "var(--placeholder)"'), "the eyebrow must not use --placeholder")
-  assert.ok(!source.includes('lineHeight: "150%", color: "var(--placeholder)"'), "the note must not use --placeholder")
+  // Run 34 P3: the block label is a class rule (one paint for every label), not
+  // a per-row inline style; it still reads the --text-eyebrow role.
+  assert.match(source, /\.router-settings-label \{[^}]*color: var\(--text-eyebrow\)/, "the block label reads --text-eyebrow")
+  assert.ok(!source.includes('color: "var(--placeholder)"'), "the eyebrow/note rows must not fall back to --placeholder")
 })
 // DEC-25-11: the L1 floor is owned by the Overview policy, so it is shown
 // read-only on Roles and is not part of the editable row set.

@@ -120,6 +120,10 @@ export function createEvidenceAdapter(options = {}) {
   const baseUrl = typeof backend.baseUrl === "string" ? backend.baseUrl : null
   const engineInfo = isRecord(options.engine) ? options.engine : {}
   const getConnection = typeof options.getConnection === "function" ? options.getConnection : null
+  // Run 34 (DEC-34-13): the Overview's role sentence and the Roles page read ONE
+  // settings document. The host injects the document read (already mirrored to
+  // policy.mainModel, DEC-25-18) so the two pages cannot disagree.
+  const getSettings = typeof options.getSettings === "function" ? options.getSettings : null
   const probe = typeof options.probe === "function" ? options.probe : null
   const getRemoteModels = typeof options.getRemoteModels === "function" ? options.getRemoteModels : null
   const getModelCapabilities =
@@ -234,6 +238,38 @@ export function createEvidenceAdapter(options = {}) {
     return isPolicy(policy) ? policy : initialPolicy()
   }
 
+  const readSettings = () => {
+    if (getSettings === null) return null
+    try {
+      const settings = getSettings()
+      return isRecord(settings) ? settings : null
+    } catch {
+      return null
+    }
+  }
+
+  /** The settings rev is the cache key the Overview projection follows. */
+  const settingsRev = () => {
+    const settings = readSettings()
+    return settings !== null && Number.isInteger(settings.rev) ? settings.rev : null
+  }
+
+  /**
+   * The local-engine line ("Local models run on [oMLX] at 127.0.0.1:8000."):
+   * the adapter the host actually runs and the endpoint it is configured with.
+   * The endpoint is a UI fact here exactly as it already is on the Engine page.
+   */
+  const engineProjection = () => {
+    const connection = getConnection !== null ? getConnection() : null
+    const endpoint =
+      isRecord(connection) && typeof connection.endpoint === "string" ? connection.endpoint : baseUrl
+    return {
+      kind: typeof engineInfo.kind === "string" ? engineInfo.kind : backend.kind,
+      label: typeof engineInfo.label === "string" ? engineInfo.label : null,
+      endpoint: typeof endpoint === "string" ? endpoint : null
+    }
+  }
+
   const evidence = () => {
     const fetchedAt = at().toISOString()
     const telemetry = readTelemetry()
@@ -294,7 +330,11 @@ export function createEvidenceAdapter(options = {}) {
       ctxBucket,
       recent,
       staleAt: telemetry.staleAt,
-      fetchedAt: at().toISOString()
+      fetchedAt: at().toISOString(),
+      // The four role chips read this document (roles.l1/l2/l3/advisor.model and
+      // roles.l3.enabled); the local-engine line reads the adapter block below.
+      settings: readSettings(),
+      engine: engineProjection()
     }
   }
 
@@ -648,6 +688,9 @@ export function createEvidenceAdapter(options = {}) {
     activity,
     engine,
     probe,
+    // The overview projection's freshness key: a settings write moves the rev,
+    // and the handler rebuilds instead of serving the up-to-10s-old body.
+    settingsRev,
     telemetryState: () => telemetryState(evidence())
   }
 }
@@ -931,9 +974,12 @@ export function createRouterRoutes(adapter, options = {}) {
       }
     }
     const nowMs = Date.now()
-    if (overviewCache === null || nowMs - overviewCache.at > 10_000) {
+    // The settings rev is the projection's freshness key: a save on either page
+    // moves it, so the next read is rebuilt instead of served from the cache.
+    const revNow = typeof adapter.settingsRev === "function" ? adapter.settingsRev() : null
+    if (overviewCache === null || nowMs - overviewCache.at > 10_000 || overviewCache.settingsRev !== revNow) {
       const body = adapter.overview()
-      overviewCache = { at: nowMs, body, etag: etagOf(body) }
+      overviewCache = { at: nowMs, body, etag: etagOf(body), settingsRev: revNow }
     }
     const ifNoneMatch = req?.headers?.["if-none-match"]
     if (typeof ifNoneMatch === "string" && ifNoneMatch === overviewCache.etag) {

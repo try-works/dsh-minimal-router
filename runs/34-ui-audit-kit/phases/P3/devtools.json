@@ -1,0 +1,431 @@
+{
+  "port": 52337,
+  "generatedAt": "2026-12-03T13:50:20.756Z",
+  "captures": [
+    {
+      "page": "overview",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/overview-1440.png",
+      "width": 1440,
+      "height": 948,
+      "frame": {
+        "top": 71,
+        "height": 948,
+        "need": 948
+      }
+    },
+    {
+      "page": "models",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/models-1440.png",
+      "width": 1440,
+      "height": 972,
+      "frame": {
+        "top": 191,
+        "height": 972,
+        "need": 972
+      }
+    },
+    {
+      "page": "routing",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/routing-1440.png",
+      "width": 1440,
+      "height": 996,
+      "frame": {
+        "top": 125,
+        "height": 996,
+        "need": 996
+      }
+    },
+    {
+      "page": "activity",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/activity-1440.png",
+      "width": 1440,
+      "height": 1020,
+      "frame": {
+        "top": 71,
+        "height": 1020,
+        "need": 1020
+      }
+    },
+    {
+      "page": "engine",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/engine-1440.png",
+      "width": 1440,
+      "height": 1044,
+      "frame": {
+        "top": 71,
+        "height": 1044,
+        "need": 1044
+      }
+    },
+    {
+      "page": "context",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/context-1440.png",
+      "width": 1440,
+      "height": 1068,
+      "frame": {
+        "top": 71,
+        "height": 1068,
+        "need": 1068
+      }
+    },
+    {
+      "page": "roles",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/roles-1440.png",
+      "width": 1440,
+      "height": 1092,
+      "frame": {
+        "top": 71,
+        "height": 1092,
+        "need": 1092
+      }
+    },
+    {
+      "page": "overview",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/overview-390.png",
+      "width": 390,
+      "height": 1164,
+      "frame": {
+        "top": 175,
+        "height": 1164,
+        "need": 1164
+      }
+    },
+    {
+      "page": "models",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/models-390.png",
+      "width": 390,
+      "height": 1236,
+      "frame": {
+        "top": 241,
+        "height": 1236,
+        "need": 1236
+      }
+    },
+    {
+      "page": "routing",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/routing-390.png",
+      "width": 390,
+      "height": 1308,
+      "frame": {
+        "top": 225,
+        "height": 1308,
+        "need": 1308
+      }
+    },
+    {
+      "page": "activity",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/activity-390.png",
+      "width": 390,
+      "height": 1380,
+      "frame": {
+        "top": 175,
+        "height": 1380,
+        "need": 1380
+      }
+    },
+    {
+      "page": "engine",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/engine-390.png",
+      "width": 390,
+      "height": 1452,
+      "frame": {
+        "top": 175,
+        "height": 1452,
+        "need": 1452
+      }
+    },
+    {
+      "page": "context",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/context-390.png",
+      "width": 390,
+      "height": 1524,
+      "frame": {
+        "top": 175,
+        "height": 1524,
+        "need": 1524
+      }
+    },
+    {
+      "page": "roles",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/roles-390.png",
+      "width": 390,
+      "height": 1596,
+      "frame": {
+        "top": 175,
+        "height": 1596,
+        "need": 1596
+      }
+    }
+  ],
+  "geometry": {
+    "context1440": {
+      "mounted": true,
+      "rootInFrame": true,
+      "chain": [
+        "div",
+        "section[frame]",
+        "div",
+        "div[tab=context]",
+        "ui-tabs-panel[content]",
+        "ui-tabs",
+        "div"
+      ],
+      "frame": {
+        "maxWidth": "1180px",
+        "paddingLeft": "32px",
+        "rowGap": "28px",
+        "flexGrow": "1",
+        "flexShrink": "0",
+        "minHeight": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontFamily": "Geist, Inter, system-ui, sans-serif",
+        "width": 1155,
+        "height": 1021,
+        "top": -121,
+        "bottom": 900
+      },
+      "content": {
+        "overflowY": "auto",
+        "clientHeight": 841,
+        "scrollHeight": 1033
+      },
+      "footer": {
+        "buttons": [
+          "Reset",
+          "Save changes"
+        ],
+        "text": "Reset\nSave changes",
+        "statusRole": false,
+        "inFrame": true
+      },
+      "statusTextAnywhere": false,
+      "state": {
+        "dirty": "false",
+        "status": "saved",
+        "rev": "3",
+        "blocks": 3,
+        "display": "contents"
+      },
+      "header": {
+        "height": 59,
+        "minHeight": "59px"
+      },
+      "shellToken": "59px",
+      "scroll": {
+        "width": 1440,
+        "viewport": 1440
+      }
+    },
+    "models1440": {
+      "mounted": true,
+      "rootInFrame": null,
+      "chain": null,
+      "frame": {
+        "maxWidth": "1180px",
+        "paddingLeft": "32px",
+        "rowGap": "28px",
+        "flexGrow": "1",
+        "flexShrink": "0",
+        "minHeight": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontFamily": "Geist, Inter, system-ui, sans-serif",
+        "width": 1160,
+        "height": 733,
+        "top": 167,
+        "bottom": 900
+      },
+      "content": {
+        "overflowY": "auto",
+        "clientHeight": 841,
+        "scrollHeight": 841
+      },
+      "footer": null,
+      "statusTextAnywhere": false,
+      "state": null,
+      "header": {
+        "height": 59,
+        "minHeight": "59px"
+      },
+      "shellToken": "59px",
+      "scroll": {
+        "width": 1440,
+        "viewport": 1440
+      }
+    },
+    "roles1440": {
+      "mounted": true,
+      "rootInFrame": true,
+      "chain": [
+        "div",
+        "section[frame]",
+        "div",
+        "div[tab=roles]",
+        "ui-tabs-panel[content]",
+        "ui-tabs",
+        "div"
+      ],
+      "frame": {
+        "maxWidth": "1180px",
+        "paddingLeft": "32px",
+        "rowGap": "28px",
+        "flexGrow": "1",
+        "flexShrink": "0",
+        "minHeight": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontFamily": "Geist, Inter, system-ui, sans-serif",
+        "width": 1155,
+        "height": 1114,
+        "top": 71,
+        "bottom": 1185
+      },
+      "content": {
+        "overflowY": "auto",
+        "clientHeight": 841,
+        "scrollHeight": 1126
+      },
+      "footer": {
+        "buttons": [
+          "Reset",
+          "Save changes"
+        ],
+        "text": "Reset\nSave changes",
+        "statusRole": false,
+        "inFrame": true
+      },
+      "statusTextAnywhere": false,
+      "state": {
+        "dirty": "false",
+        "status": "idle",
+        "rev": "2",
+        "blocks": 4,
+        "display": "contents"
+      },
+      "header": {
+        "height": 59,
+        "minHeight": "59px"
+      },
+      "shellToken": "59px",
+      "scroll": {
+        "width": 1440,
+        "viewport": 1440
+      }
+    },
+    "overview1440": {
+      "mounted": true,
+      "rootInFrame": null,
+      "chain": null,
+      "frame": {
+        "maxWidth": "1180px",
+        "paddingLeft": "32px",
+        "rowGap": "28px",
+        "flexGrow": "1",
+        "flexShrink": "0",
+        "minHeight": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontFamily": "Geist, Inter, system-ui, sans-serif",
+        "width": 1160,
+        "height": 829,
+        "top": 71,
+        "bottom": 900
+      },
+      "content": {
+        "overflowY": "auto",
+        "clientHeight": 841,
+        "scrollHeight": 841
+      },
+      "footer": null,
+      "statusTextAnywhere": false,
+      "state": null,
+      "header": {
+        "height": 59,
+        "minHeight": "59px"
+      },
+      "shellToken": "59px",
+      "scroll": {
+        "width": 1440,
+        "viewport": 1440
+      }
+    },
+    "context390": {
+      "mounted": true,
+      "rootInFrame": true,
+      "chain": [
+        "div",
+        "section[frame]",
+        "div",
+        "div[tab=context]",
+        "ui-tabs-panel[content]",
+        "ui-tabs",
+        "div"
+      ],
+      "frame": {
+        "maxWidth": "1180px",
+        "paddingLeft": "20px",
+        "rowGap": "20px",
+        "flexGrow": "1",
+        "flexShrink": "0",
+        "minHeight": "0px",
+        "background": "rgb(255, 255, 255)",
+        "fontFamily": "Geist, Inter, system-ui, sans-serif",
+        "width": 385,
+        "height": 1100,
+        "top": 175,
+        "bottom": 1275
+      },
+      "content": {
+        "overflowY": "auto",
+        "clientHeight": 681,
+        "scrollHeight": 1112
+      },
+      "footer": {
+        "buttons": [
+          "Reset",
+          "Save changes"
+        ],
+        "text": "Reset\nSave changes",
+        "statusRole": false,
+        "inFrame": true
+      },
+      "statusTextAnywhere": false,
+      "state": {
+        "dirty": "false",
+        "status": "saved",
+        "rev": "3",
+        "blocks": 3,
+        "display": "contents"
+      },
+      "header": {
+        "height": 115,
+        "minHeight": "115px"
+      },
+      "shellToken": "115px",
+      "scroll": {
+        "width": 390,
+        "viewport": 390
+      }
+    },
+    "footerReach": {
+      "footerTop": 773,
+      "footerBottom": 824,
+      "viewport": 844,
+      "scrollTop": 431,
+      "scrollHeight": 1112,
+      "clientHeight": 681,
+      "visible": true
+    }
+  }
+}

@@ -120,6 +120,44 @@ test("l1 model: saving the Roles page writes policy.mainModel", async () => {
   assert.equal(reread.payload.roles.l1.model, engineIds[3], "the document keeps mirroring the policy")
 })
 
+// DEC-34-13: the Overview's role sentence and the Roles page's L1 block read
+// the SAME document through two routes. The Overview's read path is the overview
+// projection, so it must carry the same (mirrored) document the Roles route
+// serves, and a save from the Overview's payload must move the policy too.
+test("l1 model: the Overview's projection carries the same document the Roles page serves", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-l1-overview-"))
+  const booted = bootPlugin(dataDir, { fetchImpl: engineFetch(engineIds.map((id) => ({ id, contextWindow: 262144 }))) })
+  const settings = routeOf(booted, "/api/router/settings/pages")
+  const policy = routeOf(booted, "/api/router/policy")
+  const overview = routeOf(booted, "/api/router/overview")
+  const loaded = await until(() => callRoute(settings), (result) => Array.isArray(result.payload.catalogue))
+  const doc = loaded.payload
+
+  // The exact body the Overview's role chip sends: the document it loaded, with
+  // roles.l1.model changed and the loaded rev in If-Match.
+  const saved = await callRoute(settings, {
+    method: "PUT",
+    headers: { "if-match": String(doc.rev) },
+    body: {
+      expectedRev: doc.rev,
+      context: doc.context,
+      roles: { ...doc.roles, l1: { ...doc.roles.l1, model: engineIds[3] } }
+    }
+  })
+  assert.equal(saved.status, 200, JSON.stringify(saved.payload))
+  assert.equal(saved.payload.roles.l1.model, engineIds[3])
+
+  const policyNow = (await callRoute(policy)).payload.policy
+  assert.equal(policyNow.mainModel?.model, engineIds[3], "the host mirrors roles.l1.model to policy.mainModel")
+
+  const shown = (await callRoute(overview)).payload
+  assert.ok(shown.settings !== null, "the Overview projection carries the settings document")
+  assert.equal(shown.settings.roles.l1.model, engineIds[3], "the Overview shows the same L1 model")
+  const reread = (await callRoute(settings)).payload
+  assert.deepEqual(shown.settings.roles, reread.roles, "byte-identical roles to the Roles page's read")
+  assert.equal(shown.engine.label, "oMLX", "the local-engine line names the running adapter")
+})
+
 test("l1 model: an id no catalogue knows is refused and the policy is untouched", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-l1-policy-bad-"))
   const booted = bootPlugin(dataDir, { fetchImpl: engineFetch(engineIds.map((id) => ({ id, contextWindow: 262144 }))) })

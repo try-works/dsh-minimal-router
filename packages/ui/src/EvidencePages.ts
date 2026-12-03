@@ -14,7 +14,7 @@ import {
   type RoutingPayload
 } from "../../domain/src/evidence.ts"
 import type { LedgerRow } from "../../domain/src/ledger.ts"
-import { PageFrame, PageFrameFooterSchema, PageFrameVariantSchema } from "./PageFrame.ts"
+import { PageFrame, PageFrameVariantSchema } from "./PageFrame.ts"
 
 /**
  * Approved Run 05 evidence pages (R7e repair 3): Models, Routing, Activity and
@@ -386,8 +386,7 @@ export const EvidenceStatusSchema = Schema.Struct({
   field: Schema.optional(Schema.String),
   retryable: Schema.optional(Schema.Boolean),
   hint: Schema.optional(Schema.String),
-  variant: Schema.optional(PageFrameVariantSchema),
-  footer: Schema.optional(PageFrameFooterSchema)
+  variant: Schema.optional(PageFrameVariantSchema)
 })
 
 export const EvidenceStatus = Html.component({
@@ -399,7 +398,7 @@ export const EvidenceStatus = Html.component({
   init: () => ({}),
   update: ($) => $.model,
   view: (h) => {
-    const { tab, state, message, field, retryable, hint, variant, footer } = h.props
+    const { tab, state, message, field, retryable, hint, variant } = h.props
     const title = isSettingsTab(tab)
       ? state === "loading"
         ? `Reading ${TAB_LABEL[tab].toLowerCase()} settings`
@@ -419,11 +418,10 @@ export const EvidenceStatus = Html.component({
           : state === "empty"
             ? "Nothing is invented; the empty state says what to do next."
             : "The last read failed. The recovery action is on this card."
+    // Run 34 P3 (DEC-34-03): a state page has no footer — the frame's footer
+    // slot is actions-only, and no read-only page carries a status line.
     return PageFrame(h, {
-      props: {
-        variant: variant ?? "railless",
-        footer: footer ?? { left: "snapshot — · policy —", right: "read-only · seven tabs" }
-      },
+      props: { variant: variant ?? "railless" },
       slots: { content: [
       Styles(h),
 
@@ -622,10 +620,8 @@ export const ModelsPage = Html.component({
     const active = snapshot?.activity.activeRequests ?? 0
     const waiting = snapshot?.activity.waitingRequests ?? 0
     return PageFrame(h, {
-      props: {
-        variant: "split",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right: "read-only · seven tabs" }
-      },
+      // No footer: the frame's footer slot is actions-only (DEC-34-03).
+      props: { variant: "split" },
       slots: { content: [
       Styles(h),
       Kpis(h, [
@@ -828,10 +824,8 @@ export const RoutingPage = Html.component({
     const used = snapshot?.activity.memoryUsedBytes ?? 0
     const max = snapshot?.activity.memoryMaxBytes ?? 0
     return PageFrame(h, {
-      props: {
-        variant: "split",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${policy.rev}`, right: "read-only · seven tabs" }
-      },
+      // No footer: the frame's footer slot is actions-only (DEC-34-03).
+      props: { variant: "split" },
       slots: { content: [
       Styles(h),
       h.div.class("router-card").children(
@@ -1124,10 +1118,8 @@ export const ActivityPage = Html.component({
     // one glyph per line (Erik's screenshot at ~929px CSS width). Railless is
     // both the canonical design and the fix; the table no longer squeezes.
     return PageFrame(h, {
-      props: {
-        variant: "railless",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right: "read-only · seven tabs" }
-      },
+      // No footer: the frame's footer slot is actions-only (DEC-34-03).
+      props: { variant: "railless" },
       slots: { content: [
       Styles(h),
       h.div.class("router-filters").children(
@@ -1427,10 +1419,8 @@ export const EnginePage = Html.component({
     const capabilityDrift =
       capabilityReport !== null && capabilityReport !== undefined && capabilityReport.drift !== null && capabilityReport.drift !== undefined
     return PageFrame(h, {
-      props: {
-        variant: "railless",
-        footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · local backend ${payload.adapter.label} ${payload.adapter.version}`, right: "read-only · seven tabs" }
-      },
+      // No footer: the frame's footer slot is actions-only (DEC-34-03).
+      props: { variant: "railless" },
       slots: { content: [
       Styles(h),
       h.div.class("router-engine-grid").children(

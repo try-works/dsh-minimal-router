@@ -352,7 +352,9 @@ test("scene: every evidence page mounts inside one shared page frame with the fo
         const root = yield* TestHost.mount(component, props)
         yield* TestHost.settle
         assert.equal(root.all(Locator.attr("data-page-frame", "")).length, 1)
-        assert.equal(root.all(Locator.text("read-only · seven tabs")).length, 1)
+        // P3: the frame footer is actions-only; an evidence page carries no
+        // status footer (DEC-34-03).
+        assert.equal(root.all(Locator.attr("data-frame-footer", "")).length, 0)
       }).pipe(Effect.provide(TestHost.layer()))
     ) as unknown as Effect.Effect<void, never, never>
   await Effect.runPromise(inFrame(ModelsPage, { payload: fixtureModelsPayload() }))
@@ -361,4 +363,3 @@ test("scene: every evidence page mounts inside one shared page frame with the fo
   await Effect.runPromise(inFrame(EnginePage, { payload: fixtureEnginePayload() }))
   await Effect.runPromise(inFrame(EvidenceStatus, { tab: "models", state: "empty", message: "" }))
 })
-

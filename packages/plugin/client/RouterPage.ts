@@ -127,11 +127,10 @@ const clock = (iso: string | null | undefined): string => {
 }
 
 /**
- * Run 29 (DEC-29-06 / F-29-V3): a state keeps the frame shape of the tab it
- * replaces — the same variant and the same live footer. The pages own their
- * footer, so this mirrors their computation from the last good payload; before
- * the first read it falls back to the placeholder footer the state used to
- * hardcode.
+ * Run 34 P3 (F-34-09): one frame for seven tabs. The shell no longer keeps a
+ * parallel footer map; the page owns its own frame and its own footer slot, and
+ * the frame's footer is actions-only (DEC-34-03). The shell only names the
+ * variant the page renders with.
  */
 // Activity is a six-column table; inside the 8/12 split column the fixed cells
 // (612px) exceed the content column once the DSH sidebar is accounted for, and
@@ -139,19 +138,6 @@ const clock = (iso: string | null | undefined): string => {
 // Its canonical design is full-width, so it goes railless (closes F-27-01).
 const variantFor = (tab: ShellTab): "railless" | "split" =>
   tab === "overview" || tab === "engine" || tab === "activity" || tab === "context" || tab === "roles" ? "railless" : "split"
-
-const frameFor = (tab: ShellTab, payload: EvidencePagePayload | null): { variant: "railless" | "split"; footer: { left: string; right: string } } => {
-  const right = "read-only · seven tabs"
-  if (tab === "context" || tab === "roles") return { variant: "railless", footer: { left: "router settings", right: "seven tabs" } }
-  if (tab === "overview") return { variant: "railless", footer: { left: "router policy", right } }
-  if (payload !== null && payload.kind === "engine") {
-    return { variant: "railless", footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · local backend ${payload.adapter.label} ${payload.adapter.version}`, right } }
-  }
-  if (payload !== null) {
-    return { variant: variantFor(tab), footer: { left: `snapshot ${clock(payload.evidence.telemetry.readAt)} · policy r${payload.evidence.policy.rev}`, right } }
-  }
-  return { variant: variantFor(tab), footer: { left: "snapshot — · policy —", right } }
-}
 
 const noticeFor = (
   tab: EvidenceTab,
@@ -195,10 +181,28 @@ const pageFor = (tab: EvidenceTab, payload: EvidencePagePayload) => {
 }
 
 const ShellCss = `
-[data-router-shell] { min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--font-prose); }
+/* Run 34 P3 (F-34-21): the shell is the column that owns the fold. The page
+   frame fills the remaining height, so no page subtracts the tab bar's height.
+   The header's measured height is the --shell-header token (DEC-34-05: 59 at
+   1440, 115 at 390); the page never reads it. */
+/* The DSH shell's main column already carries its own chrome, so the plugin
+   column fills the space it is given instead of asking for 100vh (which would
+   overflow that column by the host header's height). */
+[data-router-shell] { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; background: var(--bg); color: var(--ink); font-family: var(--font-prose); }
+[data-router-shell] > ui-tabs,
+[data-router-shell] > [data-router-content],
+[data-router-shell] [data-router-content] { display: flex !important; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+/* The page column owns its scroll: a page taller than the fold scrolls here,
+   inside the DSH shell's clipped center column, and the frame still ends on the
+   fold when it is shorter (F-34-21). */
+[data-router-shell] [data-router-content] { overflow-y: auto; overflow-x: hidden; }
+/* A mounted tab is a flex column too, so the page frame can fill it. These are
+   NOT !important: a hidden tab keeps its inline display:none. */
+[data-router-shell] [data-router-tab],
+[data-router-shell] [data-router-tab] > div { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 /* ui-tabs-list is a vendor element: its part styles are inline, so the layout
    rule needs !important to win against them. */
-[data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { display: flex !important; align-items: end !important; gap: 24px !important; height: 44px; padding: 0 32px; box-sizing: border-box; border-bottom: 1px solid var(--line); }
+[data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { display: flex !important; align-items: end !important; gap: 24px !important; min-height: var(--shell-header); padding: 0 32px; box-sizing: border-box; border-bottom: 1px solid var(--line); }
 [data-router-shell] .router-shell-tab { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0 0 12px; margin-bottom: -4px; cursor: pointer; white-space: nowrap; }
 [data-router-shell] .router-shell-tab[data-active="true"] { color: var(--ink); font-weight: 500; border-bottom-color: var(--ink); }
 [data-router-shell] .router-shell-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--type-mono-meta-size); line-height: var(--type-mono-meta-line); color: var(--dim); padding-bottom: 12px; white-space: nowrap; }
@@ -227,24 +231,21 @@ const ShellCss = `
   outline-offset: 2px;
 }
 [data-router-shell] .router-shell-gear { font-size: var(--type-body-size); line-height: var(--type-body-line); padding: 2px 8px; min-width: 28px; }
-[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: 52px; z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-popover); box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
+[data-router-shell] .router-shell-settings { position: absolute; right: 32px; top: var(--shell-header); z-index: 20; width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-popover); box-shadow: 0 18px 44px rgba(0,0,0,.12), 0 2px 8px rgba(0,0,0,.06); }
 [data-router-shell] .router-shell-settings-title { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); font-weight: 500; color: var(--ink); }
 [data-router-shell] .router-shell-settings-text { font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--muted-label-2); }
 [data-router-shell] .router-shell-settings-action { align-self: flex-start; font-family: var(--font-ui); font-size: var(--type-small-size); line-height: var(--type-small-line); color: var(--ink); background: var(--bg); border: 1px solid var(--stroke); border-radius: var(--radius-input); padding: 4px 8px; cursor: pointer; }
 [data-router-shell] .router-shell-dot { width: 6px; height: 6px; border-radius: var(--radius-round); background: var(--ink); }
 [data-router-shell] [data-router-content] { min-height: 60vh; }
-/* The Context/Roles pages have no PageFrame of their own; the host node
-   carries the canonical frame gutters so their content starts 32px inside
-   the panel like every other tab, 20px under 760 (matches .page-frame). */
-[data-router-shell] .router-settings-host { width: 100%; max-width: 1180px; margin: 0 auto; padding: 32px; box-sizing: border-box; }
 @media (max-width: 760px) {
-  [data-router-shell] .router-settings-host { padding: 20px; }
-  [data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { height: auto !important; min-height: 44px; padding: 0 20px !important; gap: 12px !important; flex-wrap: wrap !important; }
+  /* DEC-34-05: the wrapped bar plus its status row is 115px at 390. */
+  [data-router-shell] { --shell-header: 115px; }
+  [data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { min-height: var(--shell-header); padding: 0 20px !important; gap: 12px !important; flex-wrap: wrap !important; }
   [data-router-shell] .router-shell-tab { font-size: var(--type-small-size); line-height: var(--type-small-line); padding-bottom: 8px; }
   [data-router-shell] .router-shell-status { font-size: var(--type-mono-meta-size); padding-bottom: 8px; }
   [data-router-shell] .router-shell-actions { padding-bottom: 4px; gap: 6px; }
   [data-router-shell] .router-shell-action { font-size: var(--type-meta-size); padding: 4px 6px; }
-  [data-router-shell] .router-shell-settings { right: 20px; top: 60px; width: calc(100vw - 40px); max-width: 300px; }
+  [data-router-shell] .router-shell-settings { right: 20px; top: var(--shell-header); width: calc(100vw - 40px); max-width: 300px; }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-router-shell] .router-shell-action { transition: none; }
@@ -531,32 +532,26 @@ export const RouterPage = () => {
     // approved ones from before; the wrapper is the only per-tab addition.
     const fill = (content: TabContent, id: ShellTab) => {
       if (id === "context" || id === "roles") {
-        const frame = frameFor(id, null)
         const state = settingsDocs[id] ?? { status: "loading" as const }
         if (state.status === "ready") {
           const servedDoc = state.doc as SettingsDoc & { windowTokens?: unknown }
           const windowTokens = typeof servedDoc.windowTokens === "number" ? servedDoc.windowTokens : null
-          // SettingsPage carries no frame; the shell hosts it with the canonical
-          // PageFrame gutters (.router-settings-host) so it aligns with the other
-          // tabs instead of sitting flush on the sidebar divider.
-          const node = doc.createElement("div")
-          node.className = "router-settings-host"
-          content.wrapper.append(node)
-          content.mounted.push(mountEffectPage(SettingsPage, { doc: state.doc, page: id, windowTokens }, node))
+          // Run 34 P3 (F-34-09): the page renders its own PageFrame, so it
+          // mounts straight into the tab wrapper like the other five tabs.
+          mount(content, SettingsPage, { doc: state.doc, page: id, windowTokens })
         } else if (state.status === "error") {
-          mount(content, EvidenceStatus, { tab: id, state: "error", message: state.message, retryable: true, ...frame })
+          mount(content, EvidenceStatus, { tab: id, state: "error", message: state.message, retryable: true, variant: variantFor(id) })
         } else {
-          mount(content, EvidenceStatus, { tab: id, state: "loading", message: "", ...frame })
+          mount(content, EvidenceStatus, { tab: id, state: "loading", message: "", variant: variantFor(id) })
         }
         return
       }
       if (id === "overview") {
-        const frame = frameFor("overview", null)
         if (overviewError !== null) {
-          mount(content, EvidenceStatus, { tab: "overview", state: "error", message: overviewError, retryable: true, ...frame })
+          mount(content, EvidenceStatus, { tab: "overview", state: "error", message: overviewError, retryable: true, variant: "railless" })
         } else if (overview === null) {
           // Initial in-flight read renders the shared loading state, not a raw text node.
-          mount(content, EvidenceStatus, { tab: "overview", state: "loading", message: "", ...frame })
+          mount(content, EvidenceStatus, { tab: "overview", state: "loading", message: "", variant: "railless" })
         } else {
           const node = doc.createElement("div")
           content.wrapper.append(node)
@@ -564,7 +559,7 @@ export const RouterPage = () => {
         }
         return
       }
-      const frame = frameFor(id, lastGood.current[id] ?? null)
+      const variant = variantFor(id)
       const view = views[id] ?? LOADING_VIEW
       if (view.status === "ready") {
         const notice = noticeFor(id, view.payload, view.surface)
@@ -572,7 +567,7 @@ export const RouterPage = () => {
         const page = pageFor(id, view.payload)
         if (page !== null) mount(content, page.component, page.props)
       } else if (view.status === "empty") {
-        mount(content, EvidenceStatus, { tab: id, state: "empty", message: EMPTY_COPY[id], hint: view.hint, ...frame })
+        mount(content, EvidenceStatus, { tab: id, state: "empty", message: EMPTY_COPY[id], hint: view.hint, variant })
       } else if (view.status === "error") {
         mount(content, EvidenceStatus, {
           tab: id,
@@ -580,7 +575,7 @@ export const RouterPage = () => {
           message: view.message,
           retryable: view.retryable,
           ...(view.field === undefined ? {} : { field: view.field }),
-          ...frame
+          variant
         })
       } else if (view.status === "offline") {
         const [title, message] = OFFLINE_COPY[id]
@@ -589,10 +584,10 @@ export const RouterPage = () => {
           const page = pageFor(id, view.payload)
           if (page !== null) mount(content, page.component, page.props)
         } else {
-          mount(content, EvidenceStatus, { tab: id, state: "error", message, ...frame })
+          mount(content, EvidenceStatus, { tab: id, state: "error", message, variant })
         }
       } else {
-        mount(content, EvidenceStatus, { tab: id, state: "loading", message: "", ...frame })
+        mount(content, EvidenceStatus, { tab: id, state: "loading", message: "", variant })
       }
     }
 
@@ -733,61 +728,28 @@ export const RouterPage = () => {
     return () => globalWindow?.removeEventListener(ENGINE_REFRESH_EVENT, onEngineRefresh)
   }, [])
 
-  // A click anywhere outside the chip editor closes it (Run 17, R-17-04). The
-  // editor's state lives in the Effect UI page, so the shell signals it by a
-  // document event; a document listener is needed because the DSH sidebar sits
-  // outside [data-router-shell], where the shell's own onClick never fires.
+  // The page announces whether an editor is open, so the shell can remount (no
+  // editor) or deliver an in-place refresh event (editor open) on Refresh.
+  // Run 34 P3: the kit Popover owns Escape, outside press and focus return, so
+  // the shell's router:close-editor dispatch and router:editor-closed listener
+  // have no producer or consumer left and are deleted. router:editor-state is
+  // the one live channel.
   useEffect(() => {
-    type AnyEvent = { target?: EventTarget | null; detail?: { key?: string; open?: boolean } }
+    type AnyEvent = { detail?: { open?: boolean } }
     const scope = globalThis as {
       document?: {
         addEventListener?: (type: string, handler: (event: AnyEvent) => void) => void
         removeEventListener?: (type: string, handler: (event: AnyEvent) => void) => void
-        dispatchEvent?: (event: unknown) => boolean
-        querySelector?: (selector: string) => { focus?: () => void } | null
       }
-      CustomEvent?: new (type: string) => unknown
     }
     const doc = scope.document
-    const CustomEventCtor = scope.CustomEvent
-    if (typeof doc?.addEventListener !== "function" || CustomEventCtor === undefined) return
-    const onDocumentClick = (event: AnyEvent) => {
-      const target = event.target as { closest?: (selector: string) => unknown } | null
-      if (target === null || typeof target.closest !== "function") return
-      if (target.closest("[data-router-editor]") !== null) return
-      if (target.closest(".router-chip") !== null) return
-      // The shell's own chrome (Refresh, the gear, the tab row) is navigation,
-      // not a dismissal of the editor: a refresh must not discard an open draft
-      // (Run 20, R-20-01).
-      if (target.closest(".router-shell-actions") !== null) return
-      if (target.closest(".router-shell-tabbar") !== null) return
-      if (target.closest("[data-router-settings-panel]") !== null) return
-      doc.dispatchEvent?.(new CustomEventCtor("router:close-editor"))
-    }
-    // The page announces a closed editor with the chip that opened it; the shell
-    // owns the document, so it restores focus (Run 17, F-17-01). A page-local
-    // Html.ref does not resolve for a chip rendered inside an array, which is
-    // why HtmlCommand.focus could not do this from the page.
-    const onEditorClosed = (event: AnyEvent) => {
-      const key = event.detail?.key
-      if (typeof key !== "string" || key.length === 0) return
-      const target = doc.querySelector?.(`[data-router-shell] [aria-label="Edit ${key}"]`) as { focus?: () => void } | null
-      target?.focus?.()
-    }
-    // The page announces whether an editor is open, so the shell can remount
-    // (no editor) or deliver an in-place refresh event (editor open) on Refresh.
+    if (typeof doc?.addEventListener !== "function") return
     const onEditorState = (event: AnyEvent) => {
       const open = event.detail?.open
       if (typeof open === "boolean") setEditorOpen(open)
     }
-    doc.addEventListener("click", onDocumentClick)
-    doc.addEventListener("router:editor-closed", onEditorClosed)
     doc.addEventListener("router:editor-state", onEditorState)
-    return () => {
-      doc.removeEventListener?.("click", onDocumentClick)
-      doc.removeEventListener?.("router:editor-closed", onEditorClosed)
-      doc.removeEventListener?.("router:editor-state", onEditorState)
-    }
+    return () => doc.removeEventListener?.("router:editor-state", onEditorState)
   }, [])
 
   const onClick = (event: { target: EventTarget | null }) => {
@@ -817,7 +779,7 @@ export const RouterPage = () => {
   const health = healthFor(tab === "overview" ? LOADING_VIEW : viewFor(tab), tab)
   return h(
     "div",
-    { "data-router-shell": "", style: { minHeight: "100vh", position: "relative" }, onClick },
+    { "data-router-shell": "", style: { position: "relative" }, onClick },
     h("style", null, RouterTokensCss + "\n" + ShellCss),
     h("div", { ref: buildMismatchHost, "data-router-build-mismatch-host": "" }),
     uiTabsRegistered
@@ -976,4 +938,3 @@ export const RouterPage = () => {
       : null
   )
 }
-

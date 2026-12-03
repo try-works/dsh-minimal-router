@@ -11,6 +11,8 @@ import "@ui-sdk/web/pagination"
 import "@ui-sdk/web/meter"
 import "@ui-sdk/web/progress"
 import { ActivityPage, EnginePage, EvidenceStatus, ModelsPage, RoutingPage } from "../../ui/src/EvidencePages.ts"
+import { defaultContextSettings } from "../../domain/src/context-settings.ts"
+import { defaultRoleChain } from "../../domain/src/roles.ts"
 import {
   fixtureActivityPayload,
   fixtureEnginePayload,
@@ -28,22 +30,43 @@ Object.assign(globalThis, {
   customElements: win.customElements
 })
 
+// DEC-34-13: the Overview's sentence is the Roles page's four seats, read from
+// the settings document the overview projection carries.
+const settingsDoc = () => ({
+  context: defaultContextSettings,
+  roles: defaultRoleChain,
+  rev: 3,
+  catalogue: ["deepseek-flash", "deepseek-v4-pro", "flash-next"]
+})
+const overviewPayload = () => ({
+  policy: { subagentScope: "localAndRemote", mainScope: "remoteOnly", floorTps: 35, mainModel: null, advisoryModel: null, rev: 1 },
+  headroom: { used: 0, atFloor: 3, engineMax: 8 },
+  recent: [],
+  staleAt: null,
+  settings: settingsDoc(),
+  engine: { kind: "omlx", label: "oMLX", endpoint: "http://127.0.0.1:8000" }
+})
+
 test("mounts the Overview and disposes it", async () => {
   const container = win.document.createElement("div")
   win.document.body.append(container)
-  const mounted = mountRouter(container as unknown as HTMLElement)
+  const mounted = mountRouter(container as unknown as HTMLElement, overviewPayload())
   await new Promise((resolve) => setTimeout(resolve, 20))
-  assert.match(container.textContent ?? "", /Subagents can use/)
-  // P2: the chip is the kit Select's combobox, named by its hidden kit label.
+  assert.match(container.textContent ?? "", /Controller agent runs on/)
+  assert.match(container.textContent ?? "", /Workers use the/)
+  assert.match(container.textContent ?? "", /Assistants are/)
+  assert.match(container.textContent ?? "", /An advisory agent is available running on/)
+  // The chip is the kit Select's combobox, named by its hidden kit label.
   const combos = [...container.querySelectorAll("[role='combobox']")]
   const labelledBy = (element: { getAttribute(name: string): string | null }, name: string) => {
     const id = element.getAttribute("aria-labelledby")
     return id !== null && (container.querySelector("#" + id)?.textContent ?? "") === name
   }
-  assert.equal(combos.length, 3, "three policy chips are kit Select comboboxes")
-  assert.ok(combos.some((combobox) => labelledBy(combobox, "Subagent scope")), "scope editor is the kit Select")
+  assert.equal(combos.length, 6, "the local engine and the five role controls are kit Select comboboxes")
+  for (const name of ["Local engine", "Controller model", "Workers model", "Assistants", "Assistants model", "Advisor model"]) {
+    assert.ok(combos.some((combobox) => labelledBy(combobox, name)), name + " is a kit Select combobox")
+  }
   assert.equal(container.querySelectorAll("ui-select").length, 0, "the UI SDK select is gone")
-  assert.equal(container.querySelector("button[aria-label='Edit subagentScope']"), null)
   await mounted.dispose()
   await new Promise((resolve) => setTimeout(resolve, 20))
   assert.equal(container.childElementCount, 0)
@@ -96,38 +119,37 @@ test("mounts the shared evidence loading state", async () => {
   assert.match(container.textContent ?? "", /Reading activity evidence/)
   await mounted.dispose()
 })
-test("mounts three kit Select comboboxes and no UI SDK selects", async () => {
+test("mounts the role kit Select comboboxes and no UI SDK selects", async () => {
   const container = win.document.createElement("div")
   win.document.body.append(container)
-  const mounted = mountRouter(container as unknown as HTMLElement, null, { models: [{ provider: "deepseek-official", model: "deepseek-flash", label: "deepseek-flash" }, { provider: "deepseek-official", model: "qwen", label: "qwen" }] })
+  const mounted = mountRouter(container as unknown as HTMLElement, overviewPayload())
   await new Promise((resolve) => setTimeout(resolve, 20))
   const combos = [...container.querySelectorAll("[role='combobox']")]
-  assert.equal(combos.length, 3)
+  assert.equal(combos.length, 6)
   assert.equal(container.querySelectorAll("ui-select").length, 0, "no UI SDK select remains")
   const labelledBy = (element: { getAttribute(name: string): string | null }, name: string) => {
     const id = element.getAttribute("aria-labelledby")
     return id !== null && (container.querySelector("#" + id)?.textContent ?? "") === name
   }
-  for (const label of ["Subagent scope", "Main scope", "Main model"]) {
+  for (const label of ["Controller model", "Workers model", "Assistants", "Assistants model", "Advisor model"]) {
     assert.ok(combos.some((combobox) => labelledBy(combobox, label)), label + " is a kit Select combobox")
   }
-  assert.equal(container.querySelectorAll("button[aria-label^='Set ']").length, 0, "no custom option buttons")
-  const mainModel = combos.find((combobox) => labelledBy(combobox, "Main model"))
-  assert.ok((mainModel?.textContent ?? "").trim().length > 0, "main model chip renders the current policy value")
+  const controller = combos.find((combobox) => labelledBy(combobox, "Controller model"))
+  assert.equal((controller?.textContent ?? "").trim(), defaultRoleChain.l1.model, "the chip renders the document's model")
   await mounted.dispose()
 })
 
 test("mounts the kit Select parts and the kit Meter", async () => {
   const container = win.document.createElement("div")
   win.document.body.append(container)
-  const mounted = mountRouter(container as unknown as HTMLElement, null, { models: [{ provider: "deepseek-official", model: "deepseek-flash", label: "deepseek-flash" }, { provider: "deepseek-official", model: "qwen", label: "qwen" }] })
+  const mounted = mountRouter(container as unknown as HTMLElement, overviewPayload())
   await new Promise((resolve) => setTimeout(resolve, 20))
   const combos = [...container.querySelectorAll("[role='combobox']")]
-  const scope = combos.find((combobox) => {
+  const controller = combos.find((combobox) => {
     const id = combobox.getAttribute("aria-labelledby")
-    return id !== null && (container.querySelector("#" + id)?.textContent ?? "") === "Subagent scope"
+    return id !== null && (container.querySelector("#" + id)?.textContent ?? "") === "Controller model"
   })
-  assert.ok(scope, "the hidden kit label names the trigger")
+  assert.ok(controller, "the hidden kit label names the trigger")
   assert.ok(container.querySelector(".router-chip-label"), "the kit Select label part renders")
   assert.ok(container.querySelector("[role='listbox']"), "the kit Select listbox renders")
   assert.ok(container.querySelectorAll("[role='option']").length >= 3, "the kit Select options render")

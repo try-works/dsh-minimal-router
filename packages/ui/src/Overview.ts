@@ -1,21 +1,35 @@
-import { Html, HtmlSubscription } from "@effect/ui/html"
+import { Html } from "@effect/ui/html"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
-import { Meter, Popover, Select } from "@effect/ui-kit"
-import { MainModelSchema, PolicySchema, mainScopes, project, sentence, scopes, validFloor, type MainModel, type Policy } from "../../domain/src/policy.ts"
+import { Meter, Select } from "@effect/ui-kit"
+import { MainModelSchema, PolicySchema, type MainModel, type Policy } from "../../domain/src/policy.ts"
+import { RoleChainSchema, roleIds, type RoleId } from "../../domain/src/roles.ts"
+import { SettingsDocSchema, pathValue, putSettings, withRoleSetting, type SettingsDoc } from "./settings-save.ts"
 import { PageFrame } from "./PageFrame.ts"
 
 /**
- * P2 · kit adoption: the page carries no control CSS with !important and no
- * vendor overrides. The chip is the kit Select's trigger (or the kit Popover's
- * trigger for the floor editor), the status area is the kit Meter, and the
- * popover is the kit Popover placed by Positioning. Every value below is a
- * token from the approved design system (Paper p-1A-0 board 13RR-0).
+ * Run 34 (DEC-34-08 / DEC-34-09 / DEC-34-10 / DEC-34-13): the Overview sentence
+ * names the local engine and the same four role seats the Roles page configures.
+ *
+ * Erik, 2026-12-03: "the sentences and selects here should mirror the roles on
+ * Roles page" and "roles page and overview page needs to be changing the same
+ * settings". The chips therefore read and write the settings document
+ * (roles.l1/l2/l3/advisor.model and roles.l3.enabled) through the ONE shared
+ * write in ./settings-save.ts, with the loaded rev as If-Match and the Roles
+ * page's 409-adopt-current discipline. The host mirrors roles.l1.model to
+ * policy.mainModel (DEC-25-18); this page never writes the policy.
+ *
+ * Every value below is a token or a kit part; the chip IS the kit Select's
+ * trigger and the status area IS the kit Meter (P2 kit adoption).
  */
 export const OverviewCss = [
   ".router-overview { position: relative; font-family: var(--font-prose); color: var(--color-ink); }",
   ".router-statements { margin: 0 0 var(--spacing-6); }",
-  ".router-statement { position: relative; margin: 0 0 6px; max-width: 752px; font-family: var(--font-prose); font-size: var(--type-sentence-size); line-height: var(--type-sentence-line); letter-spacing: var(--tracking-sentence); color: var(--color-ink); }",
+  /* One sentence line: text and chips flow, and at 390 the chips fold onto the
+     next line instead of painting past the gutter. */
+  ".router-statement { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 6px; max-width: 752px; font-family: var(--font-prose); font-size: var(--type-sentence-size); line-height: var(--type-sentence-line); letter-spacing: var(--tracking-sentence); color: var(--color-ink); }",
+  ".router-sentence-text { white-space: pre-wrap; }",
+  ".router-sentence-value { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); }",
   ".router-rule { height: 1px; width: 100%; flex-shrink: 0; background: var(--color-line-rule); }",
   ".router-chip-anchor { display: inline-flex; align-items: center; vertical-align: baseline; min-width: 0; max-width: 100%; }",
   ".router-chip { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: var(--container-control-sm); padding: 0 var(--spacing-2); box-sizing: border-box; background: var(--color-bg); color: var(--color-ink); border: 1px solid var(--line); border-radius: var(--radius-chip); font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: -0.012em; white-space: nowrap; cursor: pointer; vertical-align: baseline; }",
@@ -28,18 +42,7 @@ export const OverviewCss = [
   ".router-select-item[data-highlighted] { background: var(--color-subtle); color: var(--color-ink); }",
   ".router-select-item[data-selected] { color: var(--color-ink); }",
   ".router-select-item[data-disabled] { color: var(--color-disabled); cursor: not-allowed; }",
-  ".router-editor-popover { display: flex; flex-direction: column; gap: 10px; width: 288px; max-width: calc(100vw - 32px); padding: var(--spacing-3); background: var(--color-bg); border: 1px solid var(--stroke); border-radius: var(--radius-popover); box-shadow: var(--elevation-popover); font-family: var(--font-prose); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); }",
-  ".router-editor-head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); }",
-  ".router-editor-title { margin: 0; font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; font-weight: 400; color: var(--color-meta); }",
-  ".router-editor-close { border: 0; background: transparent; color: var(--color-meta); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); min-width: 24px; min-height: 24px; padding: 0 2px; cursor: pointer; }",
-  ".router-editor-row { display: flex; align-items: center; gap: 10px; }",
-  ".router-editor-range { flex: 1 1 auto; min-height: 24px; accent-color: var(--color-ink); }",
-  ".router-editor-readout { min-width: 52px; text-align: right; font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); }",
-  ".router-editor-actions { display: flex; gap: 8px; padding-top: 2px; }",
-  ".router-editor-primary { font: inherit; padding: 4px 10px; border-radius: var(--radius-input); border: 1px solid var(--color-ink); background: var(--color-ink); color: var(--color-bg); cursor: pointer; }",
-  ".router-editor-secondary { font: inherit; padding: 4px 10px; border-radius: var(--radius-input); border: 1px solid var(--stroke); background: var(--color-bg); color: var(--color-ink); cursor: pointer; }",
-  ".router-editor-error { color: var(--color-danger); font-size: var(--text-meta); line-height: var(--leading-meta); }",
-  ".router-conflict-notice { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px; border: 1px solid var(--stroke); border-radius: var(--radius-input); background: var(--color-subtle); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); }",
+  ".router-conflict-notice { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; padding: 4px 6px; border: 1px solid var(--stroke); border-radius: var(--radius-input); background: var(--color-subtle); font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); }",
   ".router-conflict-action { font: inherit; padding: 2px 8px; border-radius: var(--radius-input); border: 1px solid var(--color-ink); background: var(--color-ink); color: var(--color-bg); cursor: pointer; white-space: nowrap; }",
   ".router-meter { display: flex; flex-direction: column; gap: 10px; width: 100%; padding-bottom: var(--spacing-6); }",
   ".router-meter > span[role=\"presentation\"] { text-overflow: ellipsis; }",
@@ -53,7 +56,13 @@ export const OverviewCss = [
   ".router-save-error { margin: 0 0 10px; color: var(--color-danger); font-size: var(--text-meta); line-height: var(--leading-meta); }"
 ].join("\n")
 
-const ScopeSchema = Schema.Literals(["localAndRemote", "localOnly", "remoteOnly"])
+/** The local engine the sentence names: the adapter the host runs and its endpoint. */
+export const EngineInfoSchema = Schema.Struct({
+  kind: Schema.String,
+  label: Schema.NullOr(Schema.String),
+  endpoint: Schema.NullOr(Schema.String)
+})
+export type EngineInfo = typeof EngineInfoSchema.Type
 
 const OverviewViewSchema = Schema.NullOr(
   Schema.Struct({
@@ -77,180 +86,166 @@ const OverviewViewSchema = Schema.NullOr(
     // headroom from the same projection; both are optional so an older host
     // payload still decodes (the meter then reads unavailable).
     engineTps: Schema.optional(Schema.NullOr(Schema.Number)),
+    // The host sends null when it has no telemetry snapshot (never a guessed
+    // source), so the field accepts null as well as absence.
     engineTpsSource: Schema.optional(Schema.NullOr(Schema.Literals(["live", "historical"]))),
-    headroomRatio: Schema.optional(Schema.NullOr(Schema.Number))
+    headroomRatio: Schema.optional(Schema.NullOr(Schema.Number)),
+    // DEC-34-13: the same settings document the Roles page loads, mirrored to
+    // policy.mainModel by the host on every read.
+    settings: Schema.optional(Schema.NullOr(SettingsDocSchema)),
+    engine: Schema.optional(Schema.NullOr(EngineInfoSchema))
   })
 )
 
 type OverviewView = typeof OverviewViewSchema.Type
 
 export const OverviewMessage = UiSchema.TaggedEnum({
-  CommittedScope: { scope: ScopeSchema },
-  PickedOption: { key: Schema.String, value: Schema.String },
-  RequestedOpenSelect: { key: Schema.String },
-  RequestedCloseSelect: { key: Schema.String },
-  PickedSelectChoice: { key: Schema.String, value: Schema.String },
-  OpenEditor: { key: Schema.String, value: Schema.String },
-  CloseEditor: {},
-  SetDraft: { value: Schema.String },
-  UseReloadedValue: {},
-  SaveEditor: {},
-  PolicySaved: { policy: PolicySchema },
-  PolicySaveFailed: {
-    key: Schema.String,
+  RequestedOpenSelect: { path: Schema.String },
+  RequestedCloseSelect: { path: Schema.String },
+  PickedRoleSetting: { path: Schema.String, value: Schema.String },
+  SavedRoleSettings: {
+    settings: SettingsDocSchema,
+    issue: Schema.NullOr(Schema.Struct({ field: Schema.String, message: Schema.String }))
+  },
+  RoleSettingsSaveFailed: {
+    path: Schema.String,
+    // The value the save was carrying, kept so a 409's retry preserves it.
+    value: Schema.String,
     status: Schema.Number,
-    policy: Schema.NullOr(PolicySchema),
-    field: Schema.NullOr(Schema.String),
-    message: Schema.NullOr(Schema.String)
+    current: SettingsDocSchema,
+    field: Schema.String,
+    message: Schema.String
   },
-  RefreshedOverview: {
-    overview: OverviewViewSchema,
-    policy: PolicySchema,
-    models: Schema.Array(MainModelSchema),
-    policyError: Schema.NullOr(Schema.String),
-    buildMismatch: Schema.Boolean
-  },
-  EditorStateAnnounced: {}
+  RetryRoleSave: {}
 })
 
 type OverviewMessageType = typeof OverviewMessage.Type
 
-export const patchFor = (key: string, value: string, models: ReadonlyArray<MainModel> = []): Record<string, unknown> =>
-  key === "floorTps"
-    ? { floorTps: Number(value) }
-    : key === "mainScope"
-      ? { mainScope: value }
-      : key === "mainModel"
-        ? { mainModel: models.find((model) => model.model === value) ?? null }
-        : key === "subagentScope"
-          ? { subagentScope: value }
-          : {}
-
-// A draft or picked value is checked before SavePolicy dispatches, so an
-// invalid value from either path never reaches the write endpoint. The rules
-// are imported, not mirrored: validFloor, scopes and mainScopes come from
-// packages/domain/src/policy.ts, which imports only effect. The aggregate
-// (Policy.aggregate.ts) imports the same module, so there is one definition;
-// that file itself is not imported here because it pulls the Alchemy Domain
-// runtime and its own Effect copy, which the client build guard rejects.
-/** Normalise a floor draft: a numeric value is rounded and clamped to 0..100; non-numeric text is kept verbatim. */
-const normaliseFloorDraft = (value: string): string => {
-  if (value.trim() === "") return value
-  const n = Number(value)
-  if (!Number.isFinite(n)) return value
-  return String(Math.min(100, Math.max(0, Math.round(n))))
+/**
+ * The endpoint as the sentence shows it: host and port, never the scheme or the
+ * admin path ("http://127.0.0.1:8000/admin/api" reads "127.0.0.1:8000"). With
+ * no endpoint reported the line names the configured engine rather than
+ * inventing an address.
+ */
+export const engineHost = (endpoint: string | null): string => {
+  if (endpoint === null) return "the configured engine"
+  const trimmed = endpoint.trim()
+  if (trimmed === "") return "the configured engine"
+  return trimmed.replace(/^[a-z]+:\/\//iu, "").replace(/\/.*$/u, "")
 }
 
 /**
- * The value the floor range input renders. The draft stays verbatim in the
- * model (so "abc" is still refused by validation), but a range input cannot
- * display text: a non-numeric draft shows the committed floor, the closest
- * representable position, while the label keeps printing the raw draft.
+ * The sentence as data: five lines, each a flow of text and at most one chip
+ * per control. The Overview renders this; the Story tests assert it; the Roles
+ * page's four blocks configure the exact same paths.
  */
-export const floorSliderValue = (draft: string, committedFloor: number): string => {
-  // Number("") is 0, but an empty draft is not a value: treat it (and any
-  // whitespace-only draft) as non-numeric and fall back to the committed floor.
-  if (draft.trim() !== "") {
-    const n = Number(draft)
-    if (Number.isFinite(n)) return String(Math.min(100, Math.max(0, Math.round(n))))
+export type SentenceChip = {
+  readonly kind: "model" | "enabled" | "adapter"
+  readonly path: string
+  readonly name: string
+  readonly value: string
+  // What the trigger prints when it differs from the stored value: the adapter
+  // stores its kind ("omlx") but the sentence names the product ("oMLX").
+  readonly label?: string
+  readonly items: ReadonlyArray<{ readonly value: string; readonly label: string; readonly disabled?: boolean }>
+}
+export type SentencePart =
+  | { readonly kind: "text"; readonly text: string; readonly mono?: boolean }
+  | { readonly kind: "chip"; readonly chip: SentenceChip }
+export type SentenceLine = { readonly key: string; readonly parts: ReadonlyArray<SentencePart> }
+
+const textPart = (value: string, mono = false): SentencePart => ({ kind: "text", text: value, ...(mono ? { mono: true } : {}) })
+const chipPart = (chip: SentenceChip): SentencePart => ({ kind: "chip", chip })
+
+/** Every model the page may offer: the served catalogue plus every current role model. */
+const modelItems = (settings: SettingsDoc): ReadonlyArray<{ readonly value: string; readonly label: string }> => {
+  const seen = new Set<string>()
+  const out: Array<{ value: string; label: string }> = []
+  const add = (value: unknown): void => {
+    if (typeof value !== "string" || value.length === 0 || seen.has(value)) return
+    seen.add(value)
+    out.push({ value, label: value })
   }
-  const fallback = Number.isFinite(committedFloor) ? Math.round(committedFloor) : 0
-  return String(Math.min(100, Math.max(0, fallback)))
+  for (const id of settings.catalogue ?? []) add(id)
+  for (const role of roleIds) add(settings.roles[role].model)
+  return out
 }
 
-/** The refusal for an invalid draft, or null when the draft may be saved. */
-const draftError = (key: string, draft: string, models: ReadonlyArray<MainModel>): string | null => {
-  if (key === "floorTps") {
-    return validFloor(Number(draft)) ? null : "Floor must be a whole number between 0 and 100"
-  }
-  if (key === "subagentScope") {
-    return (scopes as readonly string[]).includes(draft) ? null : "Scope must be local and remote, local only, or remote only"
-  }
-  if (key === "mainScope") {
-    return (mainScopes as readonly string[]).includes(draft) ? null : "Main scope must be local and remote, or remote only"
-  }
-  if (key === "mainModel") {
-    return models.some((model) => model.model === draft) ? null : "Unknown model"
-  }
-  return null
+const adapterItems = (engine: EngineInfo): ReadonlyArray<{ readonly value: string; readonly label: string; readonly disabled?: boolean }> => {
+  const current = { value: engine.kind, label: engine.label ?? engine.kind }
+  // DEC-34-09: the adapter chip offers the running adapter and the later
+  // adapters as disabled options; nothing here is a live write target today.
+  const later = ["mtplx", "mlx-serve"]
+    .filter((kind) => kind !== engine.kind)
+    .map((kind) => ({ value: kind, label: kind, disabled: true }))
+  return [current, ...later]
 }
 
-const decodePolicy = (value: unknown): { readonly policy: typeof PolicySchema.Type } | null => {
-  try {
-    return { policy: Schema.decodeUnknownSync(PolicySchema)(value) }
-  } catch {
-    return null
-  }
-}
+const enabledItems = [
+  { value: "enabled", label: "enabled" },
+  { value: "disabled", label: "disabled" }
+]
 
-/** Pure mapping from the policy API response to a message (unit-tested). */
-export const saveResult = (key: string, status: number, ok: boolean, body: unknown) => {
-  const record = body !== null && typeof body === "object" ? (body as Record<string, unknown>) : null
-  if (ok && record !== null && record.ok === true) {
-    const decoded = decodePolicy(record.policy)
-    if (decoded !== null) return OverviewMessage.PolicySaved({ policy: decoded.policy })
+export const roleSentence = ({ settings, engine }: {
+  readonly settings: SettingsDoc
+  readonly engine: EngineInfo | null
+}): ReadonlyArray<SentenceLine> => {
+  const models = modelItems(settings)
+  const modelChip = (role: RoleId, name: string): SentencePart =>
+    chipPart({
+      kind: "model",
+      path: "roles." + role + ".model",
+      name,
+      value: settings.roles[role].model,
+      items: models
+    })
+  const lines: SentenceLine[] = []
+  if (engine !== null) {
+    lines.push({
+      key: "engine",
+      parts: [
+        textPart("Local models run on "),
+        chipPart({
+          kind: "adapter",
+          path: "engine.kind",
+          name: "Local engine",
+          value: engine.kind,
+          label: engine.label ?? engine.kind,
+          items: adapterItems(engine)
+        }),
+        textPart(" at "),
+        textPart(engineHost(engine.endpoint), true),
+        textPart(".")
+      ]
+    })
   }
-  const conflictPolicy = record !== null && record.conflict === true ? decodePolicy(record.policy) : null
-  // The write endpoint answers a rejected value with
-  // {"ok":false,"error":{"field":"floorTps","message":"invalid policy value"}}.
-  const error =
-    record !== null && record.error !== null && typeof record.error === "object"
-      ? (record.error as Record<string, unknown>)
-      : null
-  return OverviewMessage.PolicySaveFailed({
-    key,
-    status,
-    policy: conflictPolicy === null ? null : conflictPolicy.policy,
-    field: error !== null && typeof error.field === "string" ? error.field : null,
-    message: error !== null && typeof error.message === "string" ? error.message : null
+  lines.push({ key: "l1", parts: [textPart("Controller agent runs on "), modelChip("l1", "Controller model"), textPart(".")] })
+  lines.push({ key: "l2", parts: [textPart("Workers use the "), modelChip("l2", "Workers model"), textPart(" model.")] })
+  lines.push({
+    key: "l3",
+    parts: [
+      textPart("Assistants are "),
+      chipPart({
+        kind: "enabled",
+        path: "roles.l3.enabled",
+        name: "Assistants",
+        value: settings.roles.l3.enabled ? "enabled" : "disabled",
+        items: enabledItems
+      }),
+      textPart(" and use "),
+      modelChip("l3", "Assistants model"),
+      textPart(".")
+    ]
   })
+  lines.push({ key: "advisor", parts: [textPart("An advisory agent is available running on "), modelChip("advisor", "Advisor model"), textPart(".")] })
+  return lines
 }
 
-/**
- * Announces whether an editor is open, so the shell can choose a remount (no
- * editor, no draft to lose) or an in-place refresh event (editor open) on
- * Refresh (Run 20, R-20-01). Escape, outside press and focus return are the
- * kit Popover's; this event only feeds the shell's refresh decision.
- */
-export const AnnounceEditorState = Command.make(
-  "AnnounceEditorState",
-  { args: { open: Schema.Boolean } },
-  ({ open }) =>
-    Effect.sync(() => {
-      const scope = globalThis as {
-        document?: { dispatchEvent?: (event: unknown) => boolean }
-        CustomEvent?: new (type: string, init?: { detail?: unknown }) => unknown
-      }
-      const Ctor = scope.CustomEvent
-      if (typeof scope.document?.dispatchEvent === "function" && Ctor !== undefined) {
-        scope.document.dispatchEvent(new Ctor("router:editor-state", { detail: { open } }))
-      }
-      return OverviewMessage.EditorStateAnnounced()
-    })
-)
-
-export const SavePolicy = Command.make(
-  "SavePolicy",
-  { args: { key: Schema.String, value: Schema.String, expectedRev: Schema.Number, models: Schema.Array(MainModelSchema) } },
-  ({ key, value, expectedRev, models }) =>
-    Effect.gen(function*() {
-      const response = yield* Effect.tryPromise({
-        try: () =>
-          globalThis.fetch("/api/router/policy", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { "content-type": "application/json", accept: "application/json" },
-            body: JSON.stringify({ expectedRev, patch: patchFor(key, value, models) })
-          }),
-        catch: () => null
-      }).pipe(Effect.orElseSucceed(() => null))
-      if (response === null) return saveResult(key, 0, false, null)
-      const body = yield* Effect.tryPromise({ try: () => response.json(), catch: () => null }).pipe(
-        Effect.orElseSucceed(() => null)
-      )
-      return saveResult(key, response.status, response.ok, body)
-    })
-)
+/** The value a failed save was carrying, for the conflict's retry action. */
+export const roleAttemptedValue = (settings: SettingsDoc, roles: typeof RoleChainSchema.Type, path: string): string =>
+  path === "roles.l3.enabled"
+    ? roles.l3.enabled ? "enabled" : "disabled"
+    : String(pathValue({ ...settings, roles }, path) ?? "")
 
 /**
  * The Meter's data, derived from the policy and the overview projection.
@@ -328,17 +323,16 @@ const chevron = (h: H) =>
 /**
  * One sentence chip backed by a kit Select. The chip IS the Select's trigger,
  * and the hidden kit label names it (the design shows no visible chip label).
- * The chip text is the sentence fragment from the domain projection, so the
- * copy in the sentence does not change when the kit renders it.
+ * The chip text is the value the settings document holds, so the sentence and
+ * the Roles page's block for the same seat can never disagree.
  */
 const SelectChip = (h: H, options: {
   readonly name: string
   readonly text: string
   readonly value: string
-  readonly items: ReadonlyArray<{ readonly value: string; readonly label: string }>
+  readonly items: ReadonlyArray<{ readonly value: string; readonly label: string; readonly disabled?: boolean }>
   readonly key: string
   readonly open: boolean
-  readonly danger: boolean
   readonly onOpen: OverviewMessageType
   readonly onClose: OverviewMessageType
   readonly onPick: (value: string) => OverviewMessageType
@@ -365,9 +359,7 @@ const SelectChip = (h: H, options: {
     view: (select) =>
       h.span.class("router-chip-anchor").children(
         select.label(h.div.class("router-chip-label")).children(options.name),
-        select.trigger(h.button.class("router-chip")).style(
-          options.danger ? { borderColor: "var(--color-danger)", color: "var(--color-danger)" } : {}
-        ).children(
+        select.trigger(h.button.class("router-chip")).children(
           select.value(h.span.class("router-chip-value")).children(options.text),
           select.icon(h.span.class("router-chip-icon")).children(chevron(h))
         ),
@@ -385,100 +377,30 @@ const SelectChip = (h: H, options: {
   })
 
 /**
- * The floor (and any in-place) editor chip: the chip is the kit Popover's
- * trigger, and the popup is a kit Positioner + Popup. Escape, outside press
- * and focus return are the Popover's Dialog mount; the page only stores what
- * RequestedOpen and RequestedClose ask for.
+ * The ONE settings write (DEC-34-13). The body is the shared request in
+ * ./settings-save.ts: the same URL, the same If-Match rev and the same whole
+ * document the Roles page's Save sends, so for the same change the two pages
+ * produce byte-identical payloads. A 409 adopts the returned current document.
  */
-const EditorChip = (h: H, options: {
-  readonly editKey: string
-  readonly text: string
-  readonly value: string
-  readonly open: boolean
-  readonly title: string
-  readonly draft: string
-  readonly committedFloor: number
-  readonly conflict: { readonly rev: number; readonly value: string } | null
-  readonly policyError: string | null
-}) => {
-  const floor = options.editKey === "floorTps"
-  return Popover(h, {
-    key: options.editKey,
-    props: {
-      open: options.open,
-      modal: false,
-      side: "bottom",
-      align: "start",
-      sideOffset: 6
-    },
-    onEmit: {
-      RequestedOpen: () => OverviewMessage.OpenEditor({ key: options.editKey, value: options.value }),
-      RequestedClose: () => OverviewMessage.CloseEditor(),
-      Settled: () => undefined
-    },
-    view: (popover) =>
-      h.span.class("router-chip-anchor").children(
-        popover.trigger({ element: h.button.class("router-chip") })
-          .attr("aria-label", "Edit " + options.editKey)
-          .children(
-            h.span.class("router-chip-value").children(options.text),
-            h.span.class("router-chip-icon").children(chevron(h))
-          ),
-        popover.portal(h.dialog)?.children(
-          popover.positioner(h.div).children(
-            popover.popup(h.div.class("router-editor-popover")).children(
-              h.div.class("router-editor-head").children(
-                popover.title(h.h2.class("router-editor-title")).children(options.title),
-                popover.close(h.button.class("router-editor-close")).attr("aria-label", "Close editor").children("×")
-              ),
-              ...(options.conflict === null
-                ? []
-                : [
-                    h.div.class("router-conflict-notice").children(
-                      h.span("Policy changed (rev " + options.conflict.rev + ") — use the reloaded value?"),
-                      h.button
-                        .class("router-conflict-action")
-                        .attr("type", "button")
-                        .on("click", OverviewMessage.UseReloadedValue())
-                        .children("Use " + options.conflict.value)
-                    )
-                  ]),
-              ...(floor
-                ? [
-                    h.div.class("router-editor-row").children(
-                      popover.initialFocus(h.input
-                        .class("router-editor-range")
-                        .attr("type", "range")
-                        .attr("min", "0")
-                        .attr("max", "100")
-                        .attr("aria-label", "Edit floorTps")
-                        .value(floorSliderValue(options.draft, options.committedFloor))
-                        .on("input", ({ value }) => OverviewMessage.SetDraft({ value: String(value ?? "0") }))),
-                      h.span.class("router-editor-readout").children(options.draft + " tps")
-                    )
-                  ]
-                : []),
-              h.div.class("router-editor-actions").children(
-                h.button
-                  .class("router-editor-primary")
-                  .attr("type", "button")
-                  .on("click", OverviewMessage.SaveEditor())
-                  .children("Save"),
-                h.button
-                  .class("router-editor-secondary")
-                  .attr("type", "button")
-                  .on("click", OverviewMessage.CloseEditor())
-                  .children("Cancel")
-              ),
-              ...(options.policyError === null
-                ? []
-                : [h.span.class("router-editor-error").children(options.policyError)])
-            )
-          )
-        )
+export const SaveSettings = Command.make(
+  "SaveSettings",
+  { args: { settings: SettingsDocSchema, roles: RoleChainSchema, path: Schema.String } },
+  ({ settings, roles, path }) =>
+    putSettings(settings.rev, settings.context, roles).pipe(
+      Effect.map((outcome) =>
+        outcome.kind === "saved"
+          ? OverviewMessage.SavedRoleSettings({ settings: outcome.doc, issue: outcome.issue })
+          : OverviewMessage.RoleSettingsSaveFailed({
+              path,
+              value: roleAttemptedValue({ ...settings, roles }, roles, path),
+              status: outcome.status,
+              current: outcome.current,
+              field: outcome.field,
+              message: outcome.message
+            })
       )
-  })
-}
+    )
+)
 
 const OverviewDef = Html.component({
   name: "Overview",
@@ -495,13 +417,17 @@ const OverviewDef = Html.component({
     models: Schema.Array(MainModelSchema),
     policyError: Schema.NullOr(Schema.String),
     buildMismatch: Schema.Boolean,
-    editor: Schema.NullOr(Schema.Struct({ key: Schema.String, draft: Schema.String })),
+    // The settings document the role chips read and write; null when the host
+    // did not carry one (the page then says so instead of inventing values).
+    settings: Schema.NullOr(SettingsDocSchema),
+    engine: Schema.NullOr(EngineInfoSchema),
     selectOpen: Schema.NullOr(Schema.String),
+    pending: Schema.Boolean,
     saveError: Schema.NullOr(Schema.String),
+    // A 409's attempted change, offered as a retry against the adopted rev.
     conflict: Schema.NullOr(
-      Schema.Struct({ rev: Schema.Number, field: Schema.String, value: Schema.String })
-    ),
-    pending: Schema.Boolean
+      Schema.Struct({ path: Schema.String, value: Schema.String, rev: Schema.Number })
+    )
   }),
   message: OverviewMessage
 })
@@ -513,160 +439,97 @@ export const Overview = OverviewDef.make({
     models: props.models,
     policyError: props.policyError,
     buildMismatch: props.buildMismatch ?? false,
-    editor: null,
+    settings: props.overview?.settings ?? null,
+    engine: props.overview?.engine ?? null,
     selectOpen: null,
+    pending: false,
     saveError: null,
-    conflict: null,
-    pending: false
+    conflict: null
   }),
-  // The kit Popover owns Escape and outside-press dismissal, and its Dialog
-  // returns focus to the chip. The page keeps only the refresh subscription: a
-  // Refresh must reach a mounted page as a message so an open draft survives
-  // (Run 20, R-20-01). The shell remounts instead when no editor is open, so
-  // the subscription exists only while one is.
-  subscriptions: ({ model }) => [
-    model.editor !== null &&
-      HtmlSubscription.onCustomEvent("router:overview-refreshed", ({ detail }) => {
-      const raw = detail as { overview?: unknown; models?: unknown; policyError?: unknown; buildMismatch?: unknown } | null
-      if (raw === null || typeof raw !== "object") return undefined
-      const overviewRaw = raw.overview
-      const policy =
-        overviewRaw !== null && typeof overviewRaw === "object"
-          ? decodePolicy((overviewRaw as Record<string, unknown>).policy)
-          : null
-      if (policy === null) return undefined
-      let overview: OverviewView
-      try {
-        overview = Schema.decodeUnknownSync(OverviewViewSchema)(overviewRaw ?? null)
-      } catch {
-        overview = null
-      }
-      let models: ReadonlyArray<MainModel>
-      try {
-        models = Schema.decodeUnknownSync(Schema.Array(MainModelSchema))(raw.models ?? [])
-      } catch {
-        models = []
-      }
-      const policyError = typeof raw.policyError === "string" ? raw.policyError : null
-      const buildMismatch = raw.buildMismatch === true
-      return OverviewMessage.RefreshedOverview({ overview, policy: policy.policy, models, policyError, buildMismatch })
-    })
-  ],
+  // No subscription: the page holds no draft (the role chips commit through the
+  // one settings write), so a Refresh reaches it as a remount with the fresh
+  // document; there is nothing to preserve in place (Run 20 R-20-01 retired the
+  // editor that needed it).
   update: {
-    CommittedScope: ($, { scope }) =>
-      $.model.pending
-        ? $.model
-        : $.evolve({ saveError: null, pending: true }).run(
-            SavePolicy.make({ key: "subagentScope", value: scope, expectedRev: $.model.policy.rev, models: $.model.models })
-          ),
-    RequestedOpenSelect: ($, { key }) => $.evolve({ selectOpen: key }),
-    RequestedCloseSelect: ($, { key }) =>
-      $.model.selectOpen === key ? $.evolve({ selectOpen: null }) : $.model,
-    PickedSelectChoice: ($, { key, value }) => {
+    RequestedOpenSelect: ($, { path }) => $.evolve({ selectOpen: path }),
+    RequestedCloseSelect: ($, { path }) =>
+      $.model.selectOpen === path ? $.evolve({ selectOpen: null }) : $.model,
+    PickedRoleSetting: ($, { path, value }) => {
+      // A second pick while the first write is in flight would carry a stale
+      // If-Match and become a spurious conflict; share the one write.
       if ($.model.pending) return $.model
-      // A pick is validated like a draft: an invalid value never dispatches.
-      const invalid = draftError(key, value, $.model.models)
-      if (invalid !== null) return $.evolve({ saveError: invalid, selectOpen: null })
-      return $.evolve({ selectOpen: null, saveError: null, pending: true }).run(
-        SavePolicy.make({ key, value, expectedRev: $.model.policy.rev, models: $.model.models })
+      const settings = $.model.settings
+      if (settings === null) return $.model
+      // The adapter chip has no second adapter to select today: a pick closes.
+      if (path === "engine.kind") return $.evolve({ selectOpen: null })
+      if (path === "roles.l3.enabled") {
+        if (value !== "enabled" && value !== "disabled") return $.evolve({ selectOpen: null })
+      } else if (!modelItems(settings).some((item) => item.value === value)) {
+        // A value the document may not offer never dispatches, exactly like the
+        // Roles page's catalogue rule.
+        return $.evolve({ selectOpen: null, saveError: "Unknown model" })
+      }
+      const next = withRoleSetting(settings, path, value)
+      return $.evolve({ selectOpen: null, saveError: null, conflict: null, pending: true }).run(
+        SaveSettings.make({ settings, roles: next.roles, path })
       )
     },
-    OpenEditor: ($, { key, value }) =>
-      $.evolve({ editor: { key, draft: value }, conflict: null, selectOpen: null }).run(AnnounceEditorState.make({ open: true })),
-    PickedOption: ($, { key, value }) => {
-      if ($.model.pending) return $.model
-      // A pick is validated like a draft: an invalid value never dispatches.
-      const invalid = draftError(key, value, $.model.models)
-      if (invalid !== null) return $.evolve({ saveError: invalid })
-      return $.evolve({ selectOpen: null, editor: null, saveError: null, pending: true }).run(
-        SavePolicy.make({ key, value, expectedRev: $.model.policy.rev, models: $.model.models })
-      )
-    },
-    // Closing the editor is the kit Popover's dismissal, mapped here: the page
-    // only decides that the editor is closed and tells the shell (refresh
-    // decision). The kit restores focus to the trigger itself.
-    CloseEditor: ($) => $.evolve({ editor: null, conflict: null, selectOpen: null }).run(AnnounceEditorState.make({ open: false })),
-    EditorStateAnnounced: ($) => $.model,
-    SetDraft: ($, { value }) => {
-      const editor = $.model.editor
-      if (editor === null) return $.model
-      const draft = editor.key === "floorTps" ? normaliseFloorDraft(value) : value
-      return $.evolve({ editor: { ...editor, draft } })
-    },
-    UseReloadedValue: ($) =>
-      $.model.conflict === null || $.model.editor === null
-        ? $.model
-        : $.evolve({ editor: { ...$.model.editor, draft: $.model.conflict.value }, conflict: null }),
-    SaveEditor: ($) => {
-      const editor = $.model.editor
-      if (editor === null) return $.model
-      if ($.model.pending) return $.model
-      // An invalid draft never dispatches: the editor stays open with the
-      // draft intact and the reason replaces any earlier error.
-      const invalid = draftError(editor.key, editor.draft, $.model.models)
-      if (invalid !== null) return $.evolve({ saveError: invalid })
-      // The editor stays open while the Command runs, so a rejected save
-      // leaves the user's draft in place. PolicySaved closes it.
-      return $.evolve({ saveError: null, pending: true }).run(
-        SavePolicy.make({ key: editor.key, value: editor.draft, expectedRev: $.model.policy.rev, models: $.model.models })
-      )
-    },
-    PolicySaved: ($, { policy }) =>
-      $.evolve({ editor: null, selectOpen: null, policy, saveError: null, conflict: null, pending: false }).run(
-        AnnounceEditorState.make({ open: false })
-      ),
-    PolicySaveFailed: ($, { key, status, policy, field, message }) => {
-      const isConflict = status === 409 && policy !== null
-      return $.evolve({
-        // A 409 reloads the latest policy but keeps the editor open so the user
-        // can review the reloaded value; other failures leave the draft intact.
-        ...(policy === null ? {} : { policy }),
-        conflict:
-          isConflict && policy !== null
-            ? { rev: policy.rev, field: key, value: String((policy as Record<string, unknown>)[key] ?? "") }
-            : null,
+    SavedRoleSettings: ($, { settings, issue }) =>
+      $.evolve({
+        settings,
         pending: false,
-        saveError:
-          status === 409
-            ? policy === null
-              ? "Policy changed elsewhere — reopen the editor"
-              : "Policy changed elsewhere — the latest policy has been loaded"
-            : status === 0
-              ? "Could not reach the policy API"
-              : message !== null && message !== ""
-                ? $.model.buildMismatch && message === "invalid policy value"
-                  ? "Host build differs from client build — restart DSH"
-                  : message
-                : field !== null
-                  ? "Could not save " + field + " (status " + status + ")"
-                  : "Could not save " + key + " (status " + status + ")"
+        conflict: null,
+        saveError: issue === null ? null : issue.message
+      }),
+    RoleSettingsSaveFailed: ($, { path, value, status, current, field, message }) => {
+      const isConflict = status === 409
+      // A 409 adopts the served document, exactly like the Roles page; the
+      // attempt is kept and offered as a retry so it is never lost silently.
+      return $.evolve({
+        ...(isConflict ? { settings: current } : {}),
+        conflict: isConflict ? { path, value, rev: current.rev } : null,
+        pending: false,
+        saveError: isConflict
+          ? "Settings changed elsewhere — the latest document has been loaded"
+          : status === 0
+            ? "Could not reach the host"
+            : message !== ""
+              ? message
+              : "Could not save " + path + " (status " + status + ")"
       })
     },
-    RefreshedOverview: ($, { overview, policy, models, policyError, buildMismatch }) =>
-      $.evolve({ overview, policy, models, policyError, buildMismatch })
+    RetryRoleSave: ($) => {
+      const settings = $.model.settings
+      const conflict = $.model.conflict
+      if (settings === null || conflict === null || $.model.pending) return $.model
+      const next = withRoleSetting(settings, conflict.path, conflict.value)
+      return $.evolve({ conflict: null, saveError: null, pending: true }).run(
+        SaveSettings.make({ settings, roles: next.roles, path: conflict.path })
+      )
+    }
   },
   view: (h, model) => {
-    const fragments = project(model.policy, { editableKeys: ["subagentScope"] })
-    const statements = new Map<number, typeof fragments>()
-    for (const fragment of fragments) {
-      const current = statements.get(fragment.statement) ?? []
-      statements.set(fragment.statement, [...current, fragment])
+    const status = engineStatus({ policy: model.policy, overview: model.overview })
+    const settings = model.settings
+    const lines = settings === null ? [] : roleSentence({ settings, engine: model.engine })
+    const selectOpen = (path: string) => model.selectOpen === path
+    const renderPart = (part: SentencePart) => {
+      if (part.kind === "text") {
+        return h.span.class(part.mono === true ? "router-sentence-value" : "router-sentence-text").children(part.text)
+      }
+      const chip = part.chip
+      return SelectChip(h, {
+        name: chip.name,
+        text: chip.label ?? chip.value,
+        value: chip.value,
+        items: chip.items,
+        key: chip.path,
+        open: selectOpen(chip.path),
+        onOpen: OverviewMessage.RequestedOpenSelect({ path: chip.path }),
+        onClose: OverviewMessage.RequestedCloseSelect({ path: chip.path }),
+        onPick: (value) => OverviewMessage.PickedRoleSetting({ path: chip.path, value })
+      })
     }
-    const overview = model.overview
-    const recent = overview === null ? [] : overview.recent
-    const status = engineStatus({ policy: model.policy, overview })
-    // staleAt is a freshness deadline: data is stale only once fetchedAt is past it.
-    const stale =
-      overview !== null &&
-      overview.staleAt !== null &&
-      overview.fetchedAt !== null &&
-      overview.fetchedAt !== undefined &&
-      Date.parse(overview.fetchedAt) > Date.parse(overview.staleAt)
-    const editorOpen = model.editor !== null
-    const floorDraft = model.editor !== null && model.editor.key === "floorTps" ? model.editor.draft : String(model.policy.floorTps)
-    const selectOpen = (key: string) => model.selectOpen === key
-    const modelItems = model.models.map((entry) => ({ value: entry.model, label: entry.label }))
-    const needsChoice = model.policy.mainModel === null && !model.buildMismatch
     const meter = Meter(h, {
       props: { value: status.valuePercent, min: 0, max: 100, valueText: status.readout },
       view: (engineMeter) =>
@@ -695,103 +558,46 @@ export const Overview = OverviewDef.make({
             h.div.class("router-meter-status").children(status.statusLine)
           )
     })
-    const statementChip = (fragment: (typeof fragments)[number]) => {
-      if (fragment.kind !== "chip") return h.span(fragment.text)
-      if (fragment.key === "subagentScope") {
-        return SelectChip(h, {
-          name: "Subagent scope",
-          text: fragment.text,
-          value: model.policy.subagentScope,
-          items: [
-            { value: "localAndRemote", label: "Local and remote models" },
-            { value: "localOnly", label: "Local models only" },
-            { value: "remoteOnly", label: "Remote models only" }
-          ],
-          key: "subagentScope",
-          open: selectOpen("subagentScope"),
-          danger: false,
-          onOpen: OverviewMessage.RequestedOpenSelect({ key: "subagentScope" }),
-          onClose: OverviewMessage.RequestedCloseSelect({ key: "subagentScope" }),
-          onPick: (value) =>
-            value === "localAndRemote" || value === "localOnly" || value === "remoteOnly"
-              ? OverviewMessage.CommittedScope({ scope: value })
-              : OverviewMessage.RequestedCloseSelect({ key: "subagentScope" })
-        })
-      }
-      if (fragment.key === "mainScope") {
-        return SelectChip(h, {
-          name: "Main scope",
-          text: fragment.text,
-          value: model.policy.mainScope,
-          items: [
-            { value: "localAndRemote", label: "Local and remote" },
-            { value: "remoteOnly", label: "Remote models only" }
-          ],
-          key: "mainScope",
-          open: selectOpen("mainScope"),
-          danger: false,
-          onOpen: OverviewMessage.RequestedOpenSelect({ key: "mainScope" }),
-          onClose: OverviewMessage.RequestedCloseSelect({ key: "mainScope" }),
-          onPick: (value) => OverviewMessage.PickedSelectChoice({ key: "mainScope", value })
-        })
-      }
-      if (fragment.key === "mainModel") {
-        return SelectChip(h, {
-          name: "Main model",
-          text: fragment.text,
-          value: model.policy.mainModel?.model ?? "",
-          items: modelItems,
-          key: "mainModel",
-          open: selectOpen("mainModel"),
-          danger: needsChoice,
-          onOpen: OverviewMessage.RequestedOpenSelect({ key: "mainModel" }),
-          onClose: OverviewMessage.RequestedCloseSelect({ key: "mainModel" }),
-          onPick: (value) => OverviewMessage.PickedSelectChoice({ key: "mainModel", value })
-        })
-      }
-      // The floor chip is the only editor-backed chip on this page today; any
-      // other editable key keeps the same Popover with an actions-only body.
-      return EditorChip(h, {
-        editKey: fragment.key,
-        text: fragment.text,
-        value: String(model.policy[fragment.key] ?? ""),
-        open: editorOpen && model.editor?.key === fragment.key,
-        title: fragment.key === "floorTps" ? "Floor" : "Main model",
-        draft: floorDraft,
-        committedFloor: model.policy.floorTps,
-        conflict: model.conflict,
-        policyError: model.policyError
-      })
-    }
+    const recent = model.overview === null ? [] : model.overview.recent
     return PageFrame(h, {
-      props: {
-        variant: "railless",
-        footer: { left: "router policy", right: "read-only · seven tabs" }
-      },
+      // Run 34 P3 (DEC-34-04 / DEC-34-07): no footer status line and no page
+      // badge — the body starts on the sentence, as on the approved artboard.
+      props: { variant: "railless" },
       slots: { content:
         h.div.class("router-overview").children(
           h.el("style").children(OverviewCss),
-          h.div
-            .class("router-freshness")
-            .style({
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              margin: "0 0 12px",
-              fontFamily: "var(--font-mono)",
-              fontSize: "var(--type-mono-meta-size)",
-              lineHeight: "var(--type-mono-meta-line)",
-              color: "var(--muted)"
-            })
-            .children(stale ? "STALE · showing last known" : "LIVE"),
+          // The sentence is the page's first content unit (DEC-34-07): the
+          // statements come first, and a state notice follows them rather than
+          // opening the page.
+          h.div.class("router-statements").children(
+            ...(settings === null
+              ? [
+                  h.div
+                    .class("router-save-error")
+                    .attr("role", "alert")
+                    .children("The settings document is unavailable — refresh to reload it")
+                ]
+              : lines.map((line) =>
+                  h.div.class("router-statement").attr("data-sentence", line.key).children(
+                    ...line.parts.map(renderPart)
+                  )
+                ))
+          ),
           ...(model.saveError === null
             ? []
             : [h.div.class("router-save-error").attr("role", "alert").attr("aria-live", "polite").children(model.saveError)]),
-          h.div.class("router-statements").children(
-            ...[...statements.entries()].map(([, parts]) =>
-              h.div.class("router-statement").children(...parts.map(statementChip))
-            )
-          ),
+          ...(model.conflict === null
+            ? []
+            : [
+                h.div.class("router-conflict-notice").attr("role", "status").children(
+                  h.span("Settings changed elsewhere — the latest document has been loaded"),
+                  h.button
+                    .class("router-conflict-action")
+                    .attr("type", "button")
+                    .on("click", OverviewMessage.RetryRoleSave())
+                    .children("Use " + model.conflict.value)
+                )
+              ]),
           h.div.class("router-rule"),
           meter,
           h.div.class("router-rule"),
@@ -833,5 +639,3 @@ export const Overview = OverviewDef.make({
     })
   }
 })
-
-export { sentence }

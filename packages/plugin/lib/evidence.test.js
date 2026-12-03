@@ -21,6 +21,7 @@ import {
   decodeActivityPayload,
   decodeEnginePayload
 } from "../../domain/src/evidence.ts"
+import { defaultSettings } from "./settings-store.js"
 
 const NOW = () => new Date("2026-11-27T09:00:05.000Z")
 const READ_AT = Date.parse("2026-11-27T09:00:00.000Z")
@@ -123,6 +124,10 @@ const adapter = (options = {}) => {
     engine: engineInfo(options.engine),
     probe: options.probe,
     getModelCapabilities: options.getModelCapabilities,
+    // Run 34 (DEC-34-13): the Overview reads the settings document from the
+    // same projection it already loads, so the Roles page and the Overview can
+    // never disagree about the four role seats.
+    getSettings: options.getSettings,
     getRemoteModels: options.getRemoteModels ?? (() => [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main", label: "deepseek-v4-pro" }])
   })
 }
@@ -689,6 +694,40 @@ test("host plugin: overview emits the mainModel struct after a policy write", as
   assert.equal(res.statusCode, 200)
   const body = JSON.parse(res.body)
   assert.deepEqual(body.policy.mainModel, ref)
+})
+
+test("evidence adapter: the overview carries the settings document and the engine", () => {
+  const settings = { ...defaultSettings(), rev: 4 }
+  const host = adapter({ getSettings: () => settings })
+  const view = host.overview()
+  assert.equal(view.settings.rev, 4, "the Overview reads the document, not a second copy")
+  assert.equal(view.settings.roles.l1.model, "deepseek-flash")
+  assert.equal(view.engine.kind, "omlx")
+  assert.equal(view.engine.label, "oMLX")
+  assert.equal(view.engine.endpoint, "http://127.0.0.1:8000")
+  assert.equal(adapter().overview().settings, null, "a host without a settings source says so")
+})
+
+test("overview route: a settings write invalidates the cached projection", async () => {
+  let settings = { ...defaultSettings(), rev: 1 }
+  const host = adapter({ getSettings: () => settings })
+  const routes = createRouterRoutes(host)
+  const route = routes.find((candidate) => candidate.path === "/api/router/overview")
+  const first = await invoke(route, { method: "GET", headers: {} })
+  assert.equal(JSON.parse(first.body).settings.rev, 1)
+  settings = {
+    ...settings,
+    rev: 2,
+    roles: { ...settings.roles, l1: { ...settings.roles.l1, model: "deepseek-v4-pro" } }
+  }
+  const second = await invoke(route, { method: "GET", headers: {} })
+  assert.equal(second.statusCode, 200)
+  assert.equal(
+    JSON.parse(second.body).settings.roles.l1.model,
+    "deepseek-v4-pro",
+    "the 10s projection cache follows the settings rev, so a save is visible on the next read"
+  )
+  assert.notEqual(second.headers.etag, first.headers.etag)
 })
 
 test("host plugin: GET /api/router/settings returns the S5 defaults", async () => {

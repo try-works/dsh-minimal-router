@@ -1,17 +1,17 @@
 {
   "run": "25-context-page",
   "instance": {
-    "port": 52425,
-    "cdpPort": 9452,
-    "dataDir": "/tmp/layout-check-1796304440698"
+    "port": 52440,
+    "cdpPort": 9471,
+    "dataDir": "/tmp/layout-check-1796309689202"
   },
   "servedBuildId": {
     "banner": null,
     "scripts": [
-      "http://127.0.0.1:52425/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=6245f97e049c",
-      "http://127.0.0.1:52425/assets/index-Ciz7DZxv.js"
+      "http://127.0.0.1:52440/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=ea4f1072e592",
+      "http://127.0.0.1:52440/assets/index-Ciz7DZxv.js"
     ],
-    "client": "http://127.0.0.1:52425/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=6245f97e049c"
+    "client": "http://127.0.0.1:52440/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=ea4f1072e592"
   },
   "probes": [
     {
@@ -2291,7 +2291,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 661
+          "w": 656
         },
         {
           "c": "router-cell router-state-cel",
@@ -2451,7 +2451,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 522
+          "w": 517
         },
         {
           "c": "router-cell router-state-cel",
@@ -2611,7 +2611,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 521
+          "w": 516
         },
         {
           "c": "router-cell router-state-cel",
@@ -2771,7 +2771,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 462
+          "w": 457
         },
         {
           "c": "router-cell router-state-cel",
@@ -2931,7 +2931,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 461
+          "w": 456
         },
         {
           "c": "router-cell router-state-cel",
@@ -3091,7 +3091,7 @@
       "cells": [
         {
           "c": "router-cell router-model-cel",
-          "w": 291
+          "w": 286
         },
         {
           "c": "router-cell router-state-cel",
@@ -3166,7 +3166,7 @@
         },
         {
           "c": "router-request",
-          "w": 240
+          "w": 235
         },
         {
           "c": "router-activity-model",
@@ -3216,5 +3216,5 @@
     }
   ],
   "failures": [],
-  "at": "2026-12-03T13:29:58.946Z"
+  "at": "2026-12-03T14:57:27.608Z"
 }

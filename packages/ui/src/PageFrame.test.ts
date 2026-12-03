@@ -4,13 +4,14 @@ import { EvidenceContentCss } from "./EvidencePages.ts"
 import { PageFrameCss } from "./PageFrame.ts"
 
 /**
- * Run 27 (R-27-02): the frame owns the gutter, the content width and the
- * footer (R-27-01 moved those into PageFrameCss). The content CSS that remains
- * here must not re-introduce a page frame, a page gutter, a page width, or the
- * non-canonical fixed two-pane split the R7f block carried (flex: 0 0 760px for
- * the main/table, flex: 0 0 328px for the rail/detail/panel). The canonical rail
- * widths (Models detail 264, Routing rail 340) stay content-level until R-27-03
- * turns the rail into a grid track.
+ * Run 34 P3 (F-34-09, F-34-20, F-34-21): the approved source is Paper p-1A-0
+ * board 13RT-0 "S · Page skeleton — one frame for seven tabs". The frame owns
+ * the gutter, the content width, the ONE inter-child gap and the ONE footer
+ * slot; no page owns a frame, a gutter, a width, a block margin between units
+ * or a viewport subtraction.
+ *
+ * Run 27 (R-27-02) kept the content CSS from re-introducing a frame; this file
+ * now also pins the P3 contract the skeleton states (F-34-20, F-34-21).
  */
 // \b after the class name keeps these from matching longer names such as
 // .router-pager, while still matching .page-frame-footer.
@@ -41,6 +42,7 @@ test("content CSS defines no page frame, gutter, width or rail layout", () => {
     assert.ok(PageFrameCss.includes(literal), `PageFrameCss must own ${JSON.stringify(literal)}`)
   }
 })
+
 test("the railless variant actually collapses the page body to one column", () => {
   // Run 32 (R-32-02): the variant was declared in Run 27 and never applied, so a
   // railless tab kept an empty 4/12 column. This guard makes that named.
@@ -62,12 +64,41 @@ test("the frame CSS lays out the rail by grid with no hard-coded rail width", ()
   assert.ok(!/flex:\s*0\s*0\s*\d+px/.test(PageFrameCss), "PageFrameCss must not carry a fixed px flex-basis")
   assert.ok(!/width:\s*(328|340|264)px/.test(PageFrameCss), "PageFrameCss must not carry a fixed px rail/detail width")
 })
-test("the frame footer wraps and shrinks at narrow widths", () => {
-  // Engine@390 (F-V27-01): the two nowrap footer labels overflowed the frame
-  // box (right label ended at x=409 vs a 390 frame). A Scene cannot measure
-  // computed layout, so pin the narrow-width rule the fix relies on.
-  assert.ok(/.page-frame-footer\s*\{[^}]*flex-wrap:\s*wrap/.test(PageFrameCss), "frame footer must wrap at narrow widths")
-  assert.ok(/.page-frame-footer-text\s*\{[^}]*text-overflow:\s*ellipsis/.test(PageFrameCss), "frame footer text must ellipsize")
+
+/* ── F-34-20 · one gap, declared once, on the frame ──────────────────────── */
+
+test("the frame declares the one inter-child gap and collapses it at 760", () => {
+  const collapsed = PageFrameCss.replace(/\s+/g, " ")
+  assert.match(collapsed, /\.page-frame \{[^}]*gap: 28px/, "the frame's one gap is 28px")
+  assert.match(collapsed, /@media \(max-width: 760px\)[\s\S]*\.page-frame \{[^}]*gap: 20px/, "the same gap is 20px below 760")
+  // One gap per frame rule: a second gap in the same rule would be a second
+  // contract, and the footer must not introduce a third block rhythm.
+  const frameRule = /\.page-frame \{([^}]*)\}/.exec(collapsed)
+  assert.ok(frameRule !== null, "the frame rule exists")
+  assert.equal([...frameRule[1].matchAll(/gap:/g)].length, 1, "the frame declares exactly one inter-child gap")
+  const footerRule = /\.page-frame-footer \{([^}]*)\}/.exec(collapsed)
+  assert.ok(footerRule !== null, "the frame footer rule exists")
+  assert.equal([...footerRule[1].matchAll(/gap:/g)].length, 0, "the footer adds no gap of its own; the action cluster carries it")
 })
 
+/* ── F-34-21 · the fold is the shell's flex column, not a subtraction ────── */
 
+test("the frame carries no viewport subtraction and no hardcoded tab-bar height", () => {
+  assert.ok(!/calc\(\s*100(vh|dvh)\s*-\s*\d+px\s*\)/.test(PageFrameCss), "the frame must not subtract a literal from the viewport")
+  assert.ok(!/\b44px\b/.test(PageFrameCss), "the frame must not carry the retired 44px tab-bar height")
+  const frame = /\.page-frame \{([^}]*)\}/.exec(PageFrameCss.replace(/\s+/g, " "))
+  assert.ok(frame !== null, "the frame rule exists")
+  assert.match(frame[0], /flex: 1 0 auto/, "the frame fills the shell's content column without shrinking below its content")
+  assert.match(frame[0], /min-height: 0/, "the frame's min-height is 0 so the column owns the fold")
+})
+
+/* ── the footer slot ─────────────────────────────────────────────────────── */
+
+test("the frame footer is one hairline and one action cluster, never a status bar", () => {
+  const collapsed = PageFrameCss.replace(/\s+/g, " ")
+  assert.match(collapsed, /\.page-frame-footer \{[^}]*border-top: 1px solid/, "the footer is one hairline")
+  assert.match(collapsed, /\.page-frame-footer \{[^}]*margin-top: auto/, "the footer sits at the end of the frame")
+  assert.match(collapsed, /\.page-frame-footer-actions \{[^}]*justify-content: end/, "the action cluster is right aligned")
+  assert.match(collapsed, /\.page-frame-footer-actions \{[^}]*flex-wrap: wrap/, "the action cluster wraps at 390")
+  assert.ok(!PageFrameCss.includes("page-frame-footer-text"), "no status text role survives in the footer")
+})

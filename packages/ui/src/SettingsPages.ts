@@ -1,9 +1,15 @@
 import { Html } from "@effect/ui/html"
 import { Field, NumberField, Select, Slider, Switch } from "@effect/ui-kit"
+import { PageFrame } from "./PageFrame.ts"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
 import { ContextSettingsSchema, DEFAULT_TOOLS, normaliseContext, validateContext, type ContextSettings } from "../../domain/src/context-settings.ts"
 import { RoleChainSchema, hasSwitch, roleIds, validateRoles, withAlwaysOn, type RoleChain, type RoleId } from "../../domain/src/roles.ts"
+// Run 34 (DEC-34-13): the settings document schema, the dotted-path edit and the
+// ONE write (PUT + If-Match + 409-adopt) are shared with the Overview, so the
+// two pages cannot drift into two stores or two payloads.
+import { SettingsDocSchema, putSettings, setPath, type SettingsDoc } from "./settings-save.ts"
+export { SettingsDocSchema, setPath, pathValue, type SettingsDoc } from "./settings-save.ts"
 
 /**
  * Router Settings pages (spec boards 13 · Roles and 14 · Context).
@@ -25,7 +31,6 @@ const INK = "var(--ink)"
 const MUTED = "var(--muted-label-2)"
 const FAINT = "var(--meta)"
 const HAIRLINE = "var(--line)"
-const EYEBROW = "var(--text-eyebrow)"
 const NOTE = "var(--text-note)"
 const PLACEHOLDER = "var(--placeholder)"
 // Run 34 P2: the control grammar is the kit's, drawn from the approved
@@ -56,18 +61,30 @@ const chevron = (h: any) =>
     )
 // flexWrap + minWidth: 0 let a row fold a control onto its own line instead of
 // painting past the gutter (a native select sizes to its widest model id).
-const ROWBAR = { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", minWidth: "0", borderTop: "1px solid " + HAIRLINE, paddingBlock: "8px" } as const
+// Run 34 P3: the row rule moved out of the inline style into the panel rule, so
+// a panel's first row has no doubled edge. The panel and block are the body's
+// units, and the PAGE FRAME owns the spacing between them (F-34-20).
+const ROWBAR = { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", minWidth: "0", paddingBlock: "8px" } as const
+const SETTINGS_CSS = `
+/* The carrier adds no box, so its blocks are the frame's flex children and the
+   frame's one gap spaces them (13RT-0 §01 "body slot"; F-34-20). */
+.router-settings { display: contents; }
+.router-settings-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.router-settings-label { font-family: var(--font-mono); font-size: var(--type-mono-fine-size); line-height: var(--type-mono-fine-line); letter-spacing: 0.1em; color: var(--text-eyebrow); }
+/* One panel per block: the board's raised surface — bg, 1px panel hairline,
+   radius-card — with one internal rule between rows, never inside an edge. */
+.router-settings-panel { display: flex; flex-direction: column; min-width: 0; padding-inline: var(--spacing-4); background: var(--color-bg); border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); }
+.router-settings-panel > * + * { border-top: 1px solid var(--line); }
+.router-settings-alert { font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-danger); padding-block: 4px 0; }
+/* The frame's footer action cluster (DEC-34-03): Reset is the quiet action,
+   Save changes the primary one; both are the board's control-lg height. */
+.router-footer-button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--container-control-lg); padding-inline: var(--spacing-3); border: 1px solid var(--color-line-field); border-radius: var(--radius-input); background: var(--color-bg); color: var(--color-ink); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); cursor: pointer; }
+.router-footer-button[data-primary="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-bg); }
+.router-footer-button[aria-disabled="true"] { background: var(--color-subtle); border-color: var(--color-line-field); color: var(--color-disabled); cursor: not-allowed; }
+`
 
 export const SettingsPageSchema = Schema.Literals(["context", "roles"])
 export type SettingsPageKind = typeof SettingsPageSchema.Type
-export const SettingsDocSchema = Schema.Struct({
-  context: ContextSettingsSchema,
-  roles: RoleChainSchema,
-  rev: Schema.Number,
-  // The model ids the host will accept; absent/null means the catalogue is stale.
-  catalogue: Schema.optional(Schema.NullOr(Schema.Array(Schema.String)))
-})
-export type SettingsDoc = typeof SettingsDocSchema.Type
 
 export type SettingsRow =
   | { readonly kind: "eyebrow"; readonly text: string }
@@ -164,28 +181,6 @@ export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | 
   return rows
 }
 
-export const pathValue = (doc: SettingsDoc, path: string): unknown => {
-  let cursor: unknown = doc
-  for (const segment of path.split(".")) {
-    if (cursor === null || cursor === undefined) return undefined
-    cursor = (cursor as Record<string, unknown>)[segment]
-  }
-  return cursor
-}
-
-export const setPath = (doc: SettingsDoc, path: string, value: unknown): SettingsDoc => {
-  const segments = path.split(".")
-  const copy = JSON.parse(JSON.stringify(doc)) as Record<string, unknown>
-  let cursor = copy
-  for (let i = 0; i < segments.length - 1; i++) {
-    const segment = segments[i] as string
-    if (cursor[segment] === undefined || cursor[segment] === null) cursor[segment] = {}
-    cursor = cursor[segment] as Record<string, unknown>
-  }
-  cursor[segments[segments.length - 1] as string] = value
-  return copy as unknown as SettingsDoc
-}
-
 export const isDirty = (doc: SettingsDoc, draft: SettingsDoc): boolean =>
   JSON.stringify([doc.context, doc.roles]) !== JSON.stringify([draft.context, draft.roles])
 
@@ -257,52 +252,32 @@ export const SettingsMessage = UiSchema.TaggedEnum({
   }
 })
 
+/**
+ * Run 34 (DEC-34-13): the Roles page's Save is the shared settings write from
+ * ./settings-save.ts, mapped into this page's messages. The Overview issues the
+ * same request through the same module, so one change cannot produce two
+ * payloads; only the message wrapper differs.
+ */
 export const SaveSettings = Command.make(
   "SaveSettings",
   { args: { expectedRev: Schema.Number, context: ContextSettingsSchema, roles: RoleChainSchema } },
   ({ expectedRev, context, roles }) =>
-    Effect.gen(function*() {
-      const response = yield* Effect.tryPromise({
-        try: () =>
-          globalThis.fetch("/api/router/settings/pages", {
-            method: "PUT",
-            credentials: "same-origin",
-            headers: { "content-type": "application/json", accept: "application/json", "if-match": String(expectedRev) },
-            body: JSON.stringify({ expectedRev, context, roles })
-          }),
-        catch: () => null
-      }).pipe(Effect.orElseSucceed(() => null))
-      if (response === null) {
-        return SettingsMessage.SaveFailed({ status: 0, field: "network", message: "Could not reach the host", current: { context, roles, rev: expectedRev } })
-      }
-      const body = yield* Effect.tryPromise({ try: () => response.json(), catch: () => null }).pipe(Effect.orElseSucceed(() => null))
-      const parsed = body as {
-        rev?: number
-        context?: ContextSettings
-        roles?: RoleChain
-        current?: SettingsDoc
-        error?: { field?: string; message?: string }
-        issue?: { field?: string; message?: string } | null
-        ok?: boolean
-      } | null
-      if (response.ok && parsed !== null && typeof parsed.rev === "number") {
-        const doc = { context: parsed.context ?? context, roles: parsed.roles ?? roles, rev: parsed.rev }
-        // The document write succeeded; an issue is the follow-up application
-        // (subagent.maxDepth) failing, so the save still counts as saved.
-        const issue = parsed.issue === undefined || parsed.issue === null
-          ? undefined
-          : { field: String(parsed.issue.field ?? "roles.l3.enabled"), message: String(parsed.issue.message ?? "subagent maxDepth not applied") }
-        return issue === undefined
-          ? SettingsMessage.SaveSucceeded({ doc })
-          : SettingsMessage.SaveSucceeded({ doc, issue })
-      }
-      return SettingsMessage.SaveFailed({
-        status: response.status,
-        field: String(parsed?.error?.field ?? "rev"),
-        message: String(parsed?.error?.message ?? "Save failed"),
-        current: parsed?.current ?? (parsed !== null && typeof parsed === "object" && parsed.rev !== undefined ? (parsed as SettingsDoc) : { context, roles, rev: expectedRev })
-      })
-    })
+    putSettings(expectedRev, context, roles).pipe(
+      Effect.map((outcome) =>
+        outcome.kind === "saved"
+          ? // The document write succeeded; an issue is the follow-up application
+            // (subagent.maxDepth) failing, so the save still counts as saved.
+            outcome.issue === null
+            ? SettingsMessage.SaveSucceeded({ doc: outcome.doc })
+            : SettingsMessage.SaveSucceeded({ doc: outcome.doc, issue: outcome.issue })
+          : SettingsMessage.SaveFailed({
+              status: outcome.status,
+              field: outcome.field,
+              message: outcome.message,
+              current: outcome.current
+            })
+      )
+    )
 )
 
 const windowArg = (model: { readonly windowTokens: number | null }): number | undefined =>
@@ -541,7 +516,8 @@ export const SettingsPage = Html.component({
     })
     const render = (row: SettingsRow, disabled: boolean): any => {
       if (row.kind === "eyebrow") {
-        return h.div.style({ fontFamily: MONO, fontSize: "var(--type-mono-fine-size)", letterSpacing: "0.1em", color: EYEBROW, paddingTop: "12px" }).children(row.text)
+        // The block label: it sits above its panel, inside the block (13RT-0).
+        return h.div.class("router-settings-label").children(row.text)
       }
       if (row.kind === "note") {
         return h.div.style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: NOTE, paddingBlock: "8px" }).children(row.text)
@@ -822,19 +798,32 @@ export const SettingsPage = Html.component({
       const opensEditor = row.path === "context.toolSubset.tools"
       const inert = disabled || row.editable === false
       return h.button.attr("type", "button").attr("aria-label", ariaLabel).attr("data-control", row.path).disabled(inert)
-        .style({ display: "block", width: "100%", textAlign: "left", border: "none", borderTop: "1px solid " + HAIRLINE, background: "transparent", padding: "10px 0", fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: labelColor(inert), cursor: inert ? "default" : "pointer" })
+        .style({ display: "block", width: "100%", textAlign: "left", border: "none", background: "transparent", padding: "10px 0", fontFamily: SANS, fontSize: "var(--type-caption-size)", fontWeight: "500", color: labelColor(inert), cursor: inert ? "default" : "pointer" })
         .on("click", opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path }))
         .children(row.label)
     }
-    const nodes: Array<any> = []
+    // Run 34 P3 (F-34-20): the body is one block per section label, and the
+    // blocks are the frame's children — the frame's single gap spaces them, no
+    // margin here does. The page's state rides a display:contents carrier so a
+    // test or DevTools reads it without adding a box between the blocks.
+    const blocks: Array<{ label: string | null; children: Array<any> }> = []
+    const currentBlock = (): { label: string | null; children: Array<any> } => {
+      if (blocks.length === 0) blocks.push({ label: null, children: [] })
+      return blocks[blocks.length - 1]!
+    }
     rows.forEach((row, index) => {
       const disabled = disabledFor(row)
-      nodes.push(render(row, disabled))
-      if (row.kind === "eyebrow" && row.text === "PRUNE TOOL RESULTS AT APPEND" && noWindow) {
-        nodes.push(h.div.attr("role", "note").style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: NOTE, paddingBlock: "8px" }).children("window unknown — prune stays disabled until the host reports the model window"))
+      if (row.kind === "eyebrow") {
+        blocks.push({ label: row.text, children: [] })
+        if (row.text === "PRUNE TOOL RESULTS AT APPEND" && noWindow) {
+          currentBlock().children.push(h.div.attr("role", "note").style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", lineHeight: "150%", color: NOTE, paddingBlock: "8px" }).children("window unknown — prune stays disabled until the host reports the model window"))
+        }
+        return
       }
+      const block = currentBlock()
+      block.children.push(render(row, disabled))
       if (row.kind === "action" && row.path === "context.toolSubset.tools" && model.editor !== null) {
-        nodes.push(h.div.attr("data-subset-editor", "").style({ display: "flex", flexDirection: "column", gap: "4px", borderTop: "1px solid " + HAIRLINE, paddingBlock: "8px" }).children(
+        block.children.push(h.div.attr("data-subset-editor", "").style({ display: "flex", flexDirection: "column", gap: "4px", paddingBlock: "8px" }).children(
           ...KnownTools.map((tool) =>
             h.label.style({ display: "flex", alignItems: "center", gap: "6px", fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", lineHeight: "var(--type-mono-meta-line)", color: INK }).children(
               h.input.attr("type", "checkbox").attr("aria-label", tool).checked(model.editor !== null && model.editor.draft.includes(tool))
@@ -853,36 +842,48 @@ export const SettingsPage = Html.component({
       // The number rows own their error inside the kit Field; every other row
       // keeps the page-level row error (the approved .router-field-error role).
       if (index === issueIndex && model.message !== null && row.kind !== "number") {
-        nodes.push(h.div.attr("data-field", model.field ?? "").class("router-field-error").style({ paddingBottom: "6px" }).children(model.message))
+        block.children.push(h.div.attr("data-field", model.field ?? "").class("router-field-error").style({ paddingBottom: "6px" }).children(model.message))
       }
     })
     const canSave = model.dirty && model.status !== "saving"
-    const hint =
-      model.status === "saved"
-        ? "saved · rev " + String(model.docRev)
-        : model.status === "conflict"
-          ? "conflict — changed elsewhere, rev " + String(model.docRev)
-          : model.dirty
-            ? "unsaved changes"
-            : "no changes"
-    const footer = h.div.style({ display: "flex", alignItems: "center", gap: "12px", borderTop: "1px solid " + HAIRLINE, marginTop: "18px", paddingTop: "12px" }).children(
-      h.span.style({ fontFamily: MONO, fontSize: "var(--type-mono-meta-size)", color: FAINT }).children(hint),
-      h.button.attr("type", "button").style({ marginLeft: "auto", border: "none", background: "transparent", fontFamily: SANS, fontSize: "var(--type-caption-size)", color: MUTED, cursor: "pointer" })
+    // DEC-34-03: the footer is an action cluster only. No saved/rev/unsaved hint
+    // line — the Save control's own aria-disabled state carries it.
+    const footerActions = [
+      h.button.attr("type", "button").class("router-footer-button").attr("data-control", "settings-reset")
         .on("click", SettingsMessage.ResetDraft()).children("Reset"),
-      h.button.attr("type", "button").attr("aria-label", "Save changes").attr("aria-disabled", canSave ? "false" : "true").disabled(model.status === "saving")
-        .style({ height: "26px", paddingInline: "12px", borderRadius: "var(--radius-input)", border: "none", background: canSave ? INK : "var(--stroke)", color: canSave ? "var(--bg)" : MUTED, fontFamily: SANS, fontSize: "var(--type-caption-size)", cursor: canSave ? "pointer" : "default" })
+      h.button.attr("type", "button").class("router-footer-button").attr("data-control", "settings-save").attr("data-primary", "true")
+        .attr("aria-label", "Save changes").attr("aria-disabled", canSave ? "false" : "true").disabled(model.status === "saving")
         .on("click", SettingsMessage.RequestedSave())
         .children(model.status === "saving" ? "Saving…" : "Save changes")
-    )
-    // No column cap here: as a main-page tab the section fills the same
-    // centered frame as every other tab (PageFrame: 1180 centered, 32/20 gutter).
-    return h.div.class("router-settings").style({ width: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", fontFamily: SANS }).children(
-      ...nodes,
-      footer,
-      model.message === null
-        ? h.span.children()
-        : h.div.attr("role", "alert").style({ fontFamily: SANS, fontSize: "var(--type-caption-size)", color: "var(--danger)", paddingTop: "6px" })
-            .children(model.field === null ? model.message : model.field + " — " + model.message)
-    )
+    ]
+    return PageFrame(h, {
+      // Both settings tabs mount inside the one frame (F-34-09): the same 1180
+      // column, gutter, gap, ground and font as the other five.
+      props: { variant: "railless", footer: "actions" },
+      slots: {
+        content: [
+          h.el("style").children(SETTINGS_CSS),
+          h.div.class("router-settings")
+            .attr("data-settings-page", model.page)
+            .attr("data-dirty", String(model.dirty))
+            .attr("data-status", model.status)
+            .attr("data-rev", String(model.docRev))
+            .style({ display: "contents" })
+            .children(
+              ...blocks.map((entry) => h.div.class("router-settings-block").attr("data-settings-block", "").children(
+                ...(entry.label === null ? [] : [h.div.class("router-settings-label").children(entry.label)]),
+                h.div.class("router-settings-panel").children(...entry.children)
+              )),
+              ...(model.message === null
+                ? []
+                : [
+                    h.div.class("router-settings-alert").attr("role", "alert")
+                      .children(model.field === null ? model.message : model.field + " — " + model.message)
+                  ])
+            )
+        ],
+        footer: footerActions
+      }
+    })
   }
 })

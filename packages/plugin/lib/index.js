@@ -527,6 +527,20 @@ export function apply(ctx, config = {}) {
   })
   const definitions = createToolDefinitions(runtime, { routing })
 
+  // DEC-25-18 (Erik, 2026-12-03): the Overview's main-model selector and the
+  // Roles page's L1 model row are one slot. policy.mainModel is the single
+  // source; the settings document mirrors it on every read and a save on Roles
+  // writes it through, so the two surfaces can never disagree.
+  //
+  // Run 34 (DEC-34-13): the Overview reads the SAME document from the overview
+  // projection, so the mirror is defined once and used by both read paths.
+  const withPolicyMainModel = (payload) => {
+    const main = runtime.get().mainModel
+    if (main === null || typeof main !== "object" || typeof main.model !== "string") return payload
+    if (payload === null || typeof payload !== "object" || payload.roles?.l1 === undefined) return payload
+    return { ...payload, roles: { ...payload.roles, l1: { ...payload.roles.l1, model: main.model } } }
+  }
+
   // Host evidence data path: one backend-agnostic model, four exact read-only
   // routes on ctx.webServer. ctx.inject keeps the plugin loadable on hosts that
   // do not compose a web server (the routes simply never mount there).
@@ -654,6 +668,10 @@ export function apply(ctx, config = {}) {
       keyPresent: effectiveApiKey().length > 0,
       source: "config"
     }),
+    // Run 34 (DEC-34-13): the Overview reads the settings document from the
+    // projection it already loads. The mirror is the same one the Roles route
+    // applies, so both pages see roles.l1.model === policy.mainModel.
+    getSettings: () => withPolicyMainModel(settingsStore.get()),
     probe: () => application.refreshTelemetry().then(syncCapabilities)
   })
   const updateEngineConnection = (body) => {
@@ -1010,16 +1028,6 @@ export function apply(ctx, config = {}) {
           message: "subagent.maxDepth was not applied: " + (error instanceof Error ? error.message : String(error))
         }
       }
-    }
-    // DEC-25-18 (Erik, 2026-12-03): the Overview's main-model selector and the
-    // Roles page's L1 model row are one slot. policy.mainModel is the single
-    // source; the settings document mirrors it on every read and a save on Roles
-    // writes it through, so the two surfaces can never disagree.
-    const withPolicyMainModel = (payload) => {
-      const main = runtime.get().mainModel
-      if (main === null || typeof main !== "object" || typeof main.model !== "string") return payload
-      if (payload === null || typeof payload !== "object" || payload.roles?.l1 === undefined) return payload
-      return { ...payload, roles: { ...payload.roles, l1: { ...payload.roles.l1, model: main.model } } }
     }
     const applyL1Model = (document) => {
       const wanted = document?.roles?.l1?.model

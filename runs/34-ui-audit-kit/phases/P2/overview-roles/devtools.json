@@ -1,0 +1,183 @@
+{
+  "at": "2026-12-03T14:51:24.538Z",
+  "port": 52361,
+  "cdpPort": 9488,
+  "steps": [
+    {
+      "step": "overview:before",
+      "session": "mx7o84dt-k3",
+      "rev": 1,
+      "l3": {
+        "model": "deepseek-flash",
+        "fallbacks": [],
+        "enabled": true,
+        "floorTps": 40
+      },
+      "engine": {
+        "kind": "omlx",
+        "label": "oMLX",
+        "endpoint": "http://127.0.0.1:8000"
+      }
+    },
+    {
+      "step": "overview:toggle-assistants:dispatch",
+      "outcomes": [
+        {
+          "_tag": "Updated",
+          "seq": 11
+        }
+      ],
+      "applied": 1,
+      "of": 1
+    },
+    {
+      "step": "overview:toggle-assistants:wait",
+      "settled": true,
+      "last": 14
+    },
+    {
+      "step": "overview:disable-assistants",
+      "update": "SavedRoleSettings",
+      "command": [
+        "\"name\":\"SaveSettings\""
+      ],
+      "rev": 2,
+      "l3": {
+        "model": "deepseek-flash",
+        "fallbacks": [],
+        "enabled": false,
+        "floorTps": 40
+      },
+      "saveError": null
+    },
+    {
+      "step": "overview:assistants-model:dispatch",
+      "outcomes": [
+        {
+          "_tag": "Updated",
+          "seq": 16
+        }
+      ],
+      "applied": 1,
+      "of": 1
+    },
+    {
+      "step": "overview:assistants-model:wait",
+      "settled": true,
+      "last": 19
+    },
+    {
+      "step": "overview:assistants-model",
+      "update": "SavedRoleSettings",
+      "rev": 3,
+      "l3": {
+        "model": "deepseek-v4-pro",
+        "fallbacks": [],
+        "enabled": false,
+        "floorTps": 40
+      },
+      "saveError": null
+    },
+    {
+      "step": "roles:read-back",
+      "clicked": "clicked",
+      "session": "mx7oad0b-k7",
+      "docL3": {
+        "model": "deepseek-v4-pro",
+        "fallbacks": [],
+        "enabled": false,
+        "floorTps": 40
+      },
+      "draftL3": {
+        "model": "deepseek-v4-pro",
+        "fallbacks": [],
+        "enabled": false,
+        "floorTps": 40
+      },
+      "docRev": 3
+    },
+    {
+      "step": "roles:save:dispatch",
+      "outcomes": [
+        {
+          "_tag": "Updated",
+          "seq": 22
+        },
+        {
+          "_tag": "Updated",
+          "seq": 23
+        }
+      ],
+      "applied": 2,
+      "of": 2
+    },
+    {
+      "step": "roles:save:wait",
+      "settled": true,
+      "last": 27
+    },
+    {
+      "step": "roles:save",
+      "rev": 4,
+      "docL3": {
+        "model": "deepseek-flash",
+        "fallbacks": [],
+        "enabled": false,
+        "floorTps": 40
+      },
+      "status": "saved",
+      "message": null
+    },
+    {
+      "step": "overview:read-back",
+      "clickedOverview": "clicked",
+      "clickedRefresh": "clicked",
+      "session": "mx7oage7-k9",
+      "rev": 4,
+      "l3": {
+        "model": "deepseek-flash",
+        "fallbacks": [],
+        "enabled": false,
+        "floorTps": 40
+      }
+    },
+    {
+      "step": "dom:cross-check",
+      "sentence": [
+        "Local models run on at .",
+        "Controller agent runs on .",
+        "Workers use the model.",
+        "Assistants are and use .",
+        "An advisory agent is available running on ."
+      ],
+      "chips": [
+        [
+          "oMLX"
+        ],
+        [
+          "deepseek-flash"
+        ],
+        [
+          "deepseek-flash"
+        ],
+        [
+          "disabled",
+          "deepseek-flash"
+        ],
+        [
+          "deepseek-flash"
+        ]
+      ],
+      "assistants": "disabled",
+      "assistantsModel": "deepseek-flash",
+      "controller": "deepseek-flash",
+      "rolesSwitch": "false",
+      "rolesL3Model": "deepseek-flash"
+    },
+    {
+      "step": "roles:dom",
+      "switchChecked": "false",
+      "modelValue": "deepseek-flash"
+    }
+  ]
+}

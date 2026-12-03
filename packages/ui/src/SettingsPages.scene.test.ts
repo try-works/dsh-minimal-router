@@ -46,12 +46,12 @@ test("scene: the Context page renders the spec rows with labelled switches", asy
 test("scene: toggling a switch marks the page dirty and Reset clears it", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
-    s.expect(Locator.text("no changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "false")).toExist()
     s.click(HtmlLocator.role("switch", { name: "prune at append" }))
-    s.expect(Locator.text("unsaved changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "true")).toExist()
     s.expect(HtmlLocator.role("switch", { name: "prune at append" })).toHaveAttribute("aria-checked", "false")
     s.click(HtmlLocator.role("button", { name: /^Reset$/ }))
-    s.expect(Locator.text("no changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "false")).toExist()
     s.expect(HtmlLocator.role("switch", { name: "prune at append" })).toHaveAttribute("aria-checked", "true")
   })))
 })
@@ -92,7 +92,7 @@ test("scene: the tool-subset chips render and the inline editor applies or cance
     s.click(HtmlLocator.role("button", { name: "Apply" }))
     s.expect(Locator.attr("data-tool", "bash")).toHaveCount(0)
     s.expect(Locator.attr("data-tool", "read")).toHaveCount(1)
-    s.expect(Locator.text("unsaved changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "true")).toExist()
     s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
     s.click(HtmlLocator.role("checkbox", { name: "read" }))
     s.click(HtmlLocator.role("button", { name: "Cancel" }))
@@ -100,7 +100,7 @@ test("scene: the tool-subset chips render and the inline editor applies or cance
     // and the dirty state survive.
     s.expect(Locator.attr("data-tool", "read")).toHaveCount(1)
     s.expect(Locator.attr("data-tool", "bash")).toHaveCount(0)
-    s.expect(Locator.text("unsaved changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "true")).toExist()
   })))
 })
 
@@ -115,7 +115,7 @@ test("scene: fallbacks render per existing entry and a new empty slot blocks Sav
     s.click(HtmlLocator.role("button", { name: /add fallback l2/ }))
     s.expect(Locator.attr("data-control", "roles.l2.fallbacks.1")).toHaveAttribute("data-placeholder", "")
     s.expect(Locator.text("choose")).toExist()
-    s.expect(Locator.text("unsaved changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "true")).toExist()
     s.expect(Locator.attr("data-field", "roles.l2.fallbacks.1")).toHaveText("choose a model")
     s.click(HtmlLocator.role("button", { name: /Save changes/ }))
     s.expect(Locator.text("roles.l2.fallbacks.1 — choose a model")).toExist()
@@ -169,7 +169,7 @@ test("scene: a disabled spill switch cannot change the draft without a window", 
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: null })
     s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toHaveAttribute("aria-checked", "true")
     s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toBeDisabled()
-    s.expect(Locator.text("no changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "false")).toExist()
   })))
 })
 
@@ -179,7 +179,7 @@ test("scene: the spill switch toggles when a window is known", async () => {
     s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toHaveAttribute("aria-checked", "true")
     s.click(HtmlLocator.role("switch", { name: /spill to disk/ }))
     s.expect(HtmlLocator.role("switch", { name: /spill to disk/ })).toHaveAttribute("aria-checked", "false")
-    s.expect(Locator.text("unsaved changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "true")).toExist()
   })))
 })
 
@@ -197,7 +197,7 @@ test("scene: reopening the editor and cancelling keeps the applied subset dirty"
     s.click(HtmlLocator.role("button", { name: "Cancel" }))
     s.expect(Locator.attr("data-tool", "bash")).toHaveCount(0)
     s.expect(Locator.attr("data-tool", "read")).toHaveCount(1)
-    s.expect(Locator.text("unsaved changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "true")).toExist()
   })))
 })
 
@@ -207,7 +207,7 @@ test("scene: an invalid draft shows its message under the named row", async () =
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", windowTokens: 200000 })
     s.childEmit(NumberField, "context.prune.keepTail", typed(99999))
     s.expect(Locator.attr("data-field", "context.prune.keepTail")).toHaveText("head + tail exceed trim above")
-    s.expect(Locator.text("unsaved changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "true")).toExist()
   })))
 })
 
@@ -232,7 +232,7 @@ test("scene: the L1 and Advisor floors are editable", async () => {
     s.childEmit(Slider, "roles.advisor.floorTps", { _tag: "Moved", value: 25 })
     s.expect(HtmlLocator.role("slider", { name: "floor advisor" })).toHaveAttribute("aria-valuenow", "25")
     s.expect(Locator.attr("data-floor", "l2")).toBeDisabled(false)
-    s.expect(Locator.text("unsaved changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "true")).toExist()
   })))
 })
 // Catalogue: the served ids are offered and the stale note is hidden; with no
@@ -264,7 +264,8 @@ test("scene: Save is disabled while a save is in flight", async () => {
     s.expect(HtmlLocator.role("button", { name: /Save changes/ })).toBeDisabled()
     const saved: SettingsDoc = { ...doc, context: { ...doc.context, prune: { ...doc.context.prune, enabled: false } }, rev: 2 }
     s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: saved }))
-    s.expect(Locator.text("saved · rev 2")).toExist()
+    s.expect(Locator.attr("data-status", "saved")).toExist()
+    s.expect(Locator.attr("data-rev", "2")).toExist()
   })))
 })
 // Erik (2026-12-03): L1's model and fallbacks are user configurable too; only
@@ -280,7 +281,7 @@ test("scene: L1 model and fallbacks are editable while L2 stays editable", async
     s.expect(Locator.attr("data-control", "roles.l1.fallbacks.1")).toBeDisabled(false)
     s.childEmit(Select, "roles.l1.model", picked("deepseek-v4-pro"))
     s.expect(Locator.attr("data-control", "roles.l1.model")).toHaveText("deepseek-v4-pro")
-    s.expect(Locator.text("unsaved changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "true")).toExist()
     s.expect(Locator.attr("data-control", "roles.l2.model")).toBeDisabled(false)
     s.childEmit(Select, "roles.l2.model", picked("deepseek-v4-pro"))
     s.expect(Locator.attr("data-control", "roles.l2.model")).toHaveText("deepseek-v4-pro")
@@ -322,7 +323,8 @@ test("scene: a saved document with a maxDepth issue shows it on the L3 row and s
       doc: saved,
       issue: { field: "roles.l3.enabled", message: "subagent maxDepth not applied" }
     }))
-    s.expect(Locator.text("saved · rev 2")).toExist()
+    s.expect(Locator.attr("data-status", "saved")).toExist()
+    s.expect(Locator.attr("data-rev", "2")).toExist()
     s.expect(Locator.attr("data-field", "roles.l3.enabled")).toHaveText("subagent maxDepth not applied")
     s.expect(Locator.text("roles.l3.enabled — subagent maxDepth not applied")).toExist()
   })))
@@ -336,7 +338,8 @@ test("scene: a saved document without an issue shows no row error or alert", asy
     s.keepPending(SaveSettings)
     const saved: SettingsDoc = { ...doc, roles: { ...doc.roles, l3: { ...doc.roles.l3, enabled: false } }, rev: 2 }
     s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: saved }))
-    s.expect(Locator.text("saved · rev 2")).toExist()
+    s.expect(Locator.attr("data-status", "saved")).toExist()
+    s.expect(Locator.attr("data-rev", "2")).toExist()
     s.expect(Locator.attr("data-field", "roles.l3.enabled")).toBeAbsent()
     s.expect(Locator.attr("role", "alert")).toBeAbsent()
   })))
@@ -354,7 +357,7 @@ test("scene: Reset after a failed save returns to the saved values", async () =>
     s.expect(Locator.attr("data-control", "context.prune.enabled")).toHaveAttribute("aria-checked", "false")
     s.click(HtmlLocator.role("button", { name: /^Reset$/ }))
     s.expect(Locator.attr("data-control", "context.prune.enabled")).toHaveAttribute("aria-checked", "true")
-    s.expect(Locator.text("no changes")).toExist()
+    s.expect(Locator.attr("data-dirty", "false")).toExist()
   })))
 })
 

@@ -1,0 +1,263 @@
+{
+  "port": 52337,
+  "generatedAt": "2026-12-03T14:02:08.330Z",
+  "captures": [
+    {
+      "page": "overview",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/overview-1440.png",
+      "width": 1440,
+      "height": 900,
+      "frame": {
+        "top": 71,
+        "height": 829,
+        "bottom": 900
+      },
+      "natural": {
+        "top": 71,
+        "height": 403,
+        "need": 494
+      },
+      "scrollHeight": 900
+    },
+    {
+      "page": "models",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/models-1440.png",
+      "width": 1440,
+      "height": 900,
+      "frame": {
+        "top": 167,
+        "height": 733,
+        "bottom": 900
+      },
+      "natural": {
+        "top": 167,
+        "height": 693,
+        "need": 880
+      },
+      "scrollHeight": 900
+    },
+    {
+      "page": "routing",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/routing-1440.png",
+      "width": 1440,
+      "height": 1015,
+      "frame": {
+        "top": 134,
+        "height": 881,
+        "bottom": 1015
+      },
+      "natural": {
+        "top": 121,
+        "height": 874,
+        "need": 1015
+      },
+      "scrollHeight": 1015
+    },
+    {
+      "page": "activity",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/activity-1440.png",
+      "width": 1440,
+      "height": 900,
+      "frame": {
+        "top": 71,
+        "height": 829,
+        "bottom": 900
+      },
+      "natural": {
+        "top": 71,
+        "height": 605,
+        "need": 696
+      },
+      "scrollHeight": 900
+    },
+    {
+      "page": "engine",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/engine-1440.png",
+      "width": 1440,
+      "height": 900,
+      "frame": {
+        "top": 71,
+        "height": 829,
+        "bottom": 900
+      },
+      "natural": {
+        "top": 71,
+        "height": 530,
+        "need": 621
+      },
+      "scrollHeight": 900
+    },
+    {
+      "page": "context",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/context-1440.png",
+      "width": 1440,
+      "height": 1112,
+      "frame": {
+        "top": 71,
+        "height": 1041,
+        "bottom": 1112
+      },
+      "natural": {
+        "top": 71,
+        "height": 1021,
+        "need": 1112
+      },
+      "scrollHeight": 1112
+    },
+    {
+      "page": "roles",
+      "viewport": 1440,
+      "file": "runs/34-ui-audit-kit/phases/P3/roles-1440.png",
+      "width": 1440,
+      "height": 1206,
+      "frame": {
+        "top": 71,
+        "height": 1135,
+        "bottom": 1206
+      },
+      "natural": {
+        "top": 71,
+        "height": 1114,
+        "need": 1206
+      },
+      "scrollHeight": 1206
+    },
+    {
+      "page": "overview",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/overview-390.png",
+      "width": 390,
+      "height": 844,
+      "frame": {
+        "top": 175,
+        "height": 669,
+        "bottom": 844
+      },
+      "natural": {
+        "top": 175,
+        "height": 443,
+        "need": 638
+      },
+      "scrollHeight": 844
+    },
+    {
+      "page": "models",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/models-390.png",
+      "width": 390,
+      "height": 1214,
+      "frame": {
+        "top": 241,
+        "height": 976,
+        "bottom": 1217
+      },
+      "natural": {
+        "top": 217,
+        "height": 976,
+        "need": 1214
+      },
+      "scrollHeight": 1214
+    },
+    {
+      "page": "routing",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/routing-390.png",
+      "width": 390,
+      "height": 1654,
+      "frame": {
+        "top": 242,
+        "height": 1413,
+        "bottom": 1654
+      },
+      "natural": {
+        "top": 221,
+        "height": 1412,
+        "need": 1654
+      },
+      "scrollHeight": 1654
+    },
+    {
+      "page": "activity",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/activity-390.png",
+      "width": 390,
+      "height": 989,
+      "frame": {
+        "top": 175,
+        "height": 814,
+        "bottom": 989
+      },
+      "natural": {
+        "top": 175,
+        "height": 794,
+        "need": 989
+      },
+      "scrollHeight": 989
+    },
+    {
+      "page": "engine",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/engine-390.png",
+      "width": 390,
+      "height": 844,
+      "frame": {
+        "top": 175,
+        "height": 669,
+        "bottom": 844
+      },
+      "natural": {
+        "top": 175,
+        "height": 628,
+        "need": 823
+      },
+      "scrollHeight": 844
+    },
+    {
+      "page": "context",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/context-390.png",
+      "width": 390,
+      "height": 1295,
+      "frame": {
+        "top": 175,
+        "height": 1120,
+        "bottom": 1295
+      },
+      "natural": {
+        "top": 175,
+        "height": 1100,
+        "need": 1295
+      },
+      "scrollHeight": 1295
+    },
+    {
+      "page": "roles",
+      "viewport": 390,
+      "file": "runs/34-ui-audit-kit/phases/P3/roles-390.png",
+      "width": 390,
+      "height": 1404,
+      "frame": {
+        "top": 175,
+        "height": 1229,
+        "bottom": 1404
+      },
+      "natural": {
+        "top": 175,
+        "height": 1208,
+        "need": 1404
+      },
+      "scrollHeight": 1404
+    }
+  ],
+  "context390": {
+    "top": 175,
+    "height": 1349,
+    "bottom": 1524
+  }
+}

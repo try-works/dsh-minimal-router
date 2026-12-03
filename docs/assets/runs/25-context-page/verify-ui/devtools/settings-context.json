@@ -1,5 +1,5 @@
 {
-  "session": "mx7ldn80-k15",
+  "session": "mx7oi549-k17",
   "instance": "/SettingsPage",
   "before": {
     "pruneEnabled": true,
@@ -13,7 +13,7 @@
       "outcomes": [
         {
           "_tag": "Updated",
-          "seq": 24
+          "seq": 25
         }
       ],
       "applied": 1,
@@ -29,8 +29,8 @@
     "result": {
       "instance": 0,
       "path": "/SettingsPage",
-      "from": 23,
-      "to": 24,
+      "from": 24,
+      "to": 25,
       "changes": [
         {
           "kind": "changed",
@@ -60,18 +60,10 @@
   },
   "entries": [
     {
-      "seq": 13,
-      "tag": "Mounted",
-      "instance": 11,
-      "path": "/SettingsPage/NumberField[context.lazySummary.reserve]/Field[]",
-      "label": "Mounted",
-      "causedBy": 1
-    },
-    {
       "seq": 14,
       "tag": "Mounted",
       "instance": 12,
-      "path": "/SettingsPage/NumberField[context.lazySummary.perResult]",
+      "path": "/SettingsPage/PageFrame[]/[content]/NumberField[context.lazySummary.reserve]/Field[]",
       "label": "Mounted",
       "causedBy": 1
     },
@@ -79,7 +71,7 @@
       "seq": 15,
       "tag": "Mounted",
       "instance": 13,
-      "path": "/SettingsPage/NumberField[context.lazySummary.perResult]/Field[]",
+      "path": "/SettingsPage/PageFrame[]/[content]/NumberField[context.lazySummary.perResult]",
       "label": "Mounted",
       "causedBy": 1
     },
@@ -87,52 +79,60 @@
       "seq": 16,
       "tag": "Mounted",
       "instance": 14,
-      "path": "/SettingsPage/Select[context.lazySummary.identifiers]",
+      "path": "/SettingsPage/PageFrame[]/[content]/NumberField[context.lazySummary.perResult]/Field[]",
       "label": "Mounted",
       "causedBy": 1
     },
     {
       "seq": 17,
-      "tag": "MountStarted",
-      "instance": 3,
-      "path": "/SettingsPage/NumberField[context.prune.trimAbove]",
-      "label": "MountStarted TrackInput",
+      "tag": "Mounted",
+      "instance": 15,
+      "path": "/SettingsPage/PageFrame[]/[content]/Select[context.lazySummary.identifiers]",
+      "label": "Mounted",
       "causedBy": 1
     },
     {
       "seq": 18,
       "tag": "MountStarted",
-      "instance": 5,
-      "path": "/SettingsPage/NumberField[context.prune.keepHead]",
+      "instance": 4,
+      "path": "/SettingsPage/PageFrame[]/[content]/NumberField[context.prune.trimAbove]",
       "label": "MountStarted TrackInput",
       "causedBy": 1
     },
     {
       "seq": 19,
       "tag": "MountStarted",
-      "instance": 7,
-      "path": "/SettingsPage/NumberField[context.prune.keepTail]",
+      "instance": 6,
+      "path": "/SettingsPage/PageFrame[]/[content]/NumberField[context.prune.keepHead]",
       "label": "MountStarted TrackInput",
       "causedBy": 1
     },
     {
       "seq": 20,
       "tag": "MountStarted",
-      "instance": 10,
-      "path": "/SettingsPage/NumberField[context.lazySummary.reserve]",
+      "instance": 8,
+      "path": "/SettingsPage/PageFrame[]/[content]/NumberField[context.prune.keepTail]",
       "label": "MountStarted TrackInput",
       "causedBy": 1
     },
     {
       "seq": 21,
       "tag": "MountStarted",
-      "instance": 12,
-      "path": "/SettingsPage/NumberField[context.lazySummary.perResult]",
+      "instance": 11,
+      "path": "/SettingsPage/PageFrame[]/[content]/NumberField[context.lazySummary.reserve]",
       "label": "MountStarted TrackInput",
       "causedBy": 1
     },
     {
       "seq": 22,
+      "tag": "MountStarted",
+      "instance": 13,
+      "path": "/SettingsPage/PageFrame[]/[content]/NumberField[context.lazySummary.perResult]",
+      "label": "MountStarted TrackInput",
+      "causedBy": 1
+    },
+    {
+      "seq": 23,
       "tag": "Update",
       "instance": 0,
       "path": "/SettingsPage",
@@ -140,7 +140,7 @@
       "changed": true
     },
     {
-      "seq": 23,
+      "seq": 24,
       "tag": "Update",
       "instance": 0,
       "path": "/SettingsPage",
@@ -148,7 +148,7 @@
       "changed": true
     },
     {
-      "seq": 24,
+      "seq": 25,
       "tag": "Update",
       "instance": 0,
       "path": "/SettingsPage",
@@ -162,7 +162,7 @@
         "outcomes": [
           {
             "_tag": "Updated",
-            "seq": 25
+            "seq": 26
           }
         ],
         "applied": 1,
@@ -172,7 +172,7 @@
     "waited": {
       "result": {
         "settled": true,
-        "last": 28
+        "last": 29
       }
     },
     "model": {

@@ -2,23 +2,47 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
-// Run 25 (post-DEC-25-16): the Context/Roles pages are main-page tabs, so they
-// must sit in the SAME centered column as every other tab: PageFrame is
-// width:100% / max-width:1180px / margin:0 auto with 32px gutters (20 under
-// 760). SettingsPage must not keep its own 620px Settings-dialog column.
+/**
+ * Run 34 P3 (F-34-09, F-34-21): the Context/Roles pages are main-page tabs and
+ * mount inside PageFrame like the other five. The shell is the flex column that
+ * owns the fold and carries the measured shell-header token; it no longer hosts
+ * the settings pages in a second frame (the .router-settings-host is deleted).
+ *
+ * Run 25 kept these tabs in the same 1180 centred column with a 32/20 gutter;
+ * P3 moves that ownership into the page frame itself.
+ */
 const source = readFileSync(new URL("./RouterPage.ts", import.meta.url), "utf8")
+const entry = readFileSync(new URL("./index.ts", import.meta.url), "utf8")
+const preview = readFileSync(new URL("./preview.ts", import.meta.url), "utf8")
 const settings = readFileSync(new URL("../../ui/src/SettingsPages.ts", import.meta.url), "utf8")
 
-test("settings tabs mount into a host that carries the frame geometry", () => {
-  assert.match(source, /className = "router-settings-host"/, "settings branch must mount into .router-settings-host")
-  assert.match(source, /\[data-router-shell\] \.router-settings-host \{[^}]*max-width: 1180px/, "host must cap at the frame's 1180")
-  assert.match(source, /\[data-router-shell\] \.router-settings-host \{[^}]*margin: 0 auto/, "host must center like the frame")
-  assert.match(source, /\[data-router-shell\] \.router-settings-host \{[^}]*padding: 32px/, "32px gutter")
-  assert.match(source, /\.router-settings-host \{ padding: 20px/, "20px gutter under 760")
+test("the shell no longer hosts the settings pages in a second frame", () => {
+  assert.ok(!source.includes("router-settings-host"), "the deleted settings host must not come back")
+  assert.ok(!settings.includes("router-settings-host"), "the page owns no host either")
+  assert.match(source, /mount\(content, SettingsPage/, "the settings page mounts straight into the tab wrapper")
 })
 
-test("the settings page keeps no dialog-width column", () => {
-  assert.doesNotMatch(settings, /maxWidth: "620px"/, "the 620px Settings-dialog column must not survive on a main tab")
+test("the shell is the flex column that owns the fold", () => {
+  assert.match(source, /\[data-router-shell\] \{[^}]*display: flex/, "the shell is a flex container")
+  assert.match(source, /\[data-router-shell\] \{[^}]*flex-direction: column/, "the shell is a column")
+  assert.match(source, /\[data-router-content\][^{]*\{[^}]*flex: 1 1 auto/, "the content column takes the remaining height")
+  assert.match(source, /\[data-router-content\][^{]*\{[^}]*min-height: 0/, "the content column can shrink to the fold")
+  assert.match(source, /\[data-router-tab\][^{]*\{[^}]*min-height: 0/, "a mounted tab is a flex column with min-height 0")
+  assert.match(source, /height: var\(--shell-header\)/, "the tab bar's height is the measured token")
+  assert.match(source, /--shell-header: 115px/, "the measured 390 header figure is declared")
+})
+
+test("the dead editor events and the unused select import are gone", () => {
+  // Run 34 P2 moved the Overview editor to the kit Popover, which owns Escape,
+  // outside press and focus return: the shell's document close-editor dispatch
+  // and its editor-closed listener have no producer/consumer left.
+  assert.ok(!source.includes('"router:close-editor"'), "the shell must not dispatch router:close-editor")
+  assert.ok(!source.includes('"router:editor-closed"'), "the shell must not listen for router:editor-closed")
+  // The refresh decision still reads the open-editor announcement: that channel
+  // is live, so it must stay.
+  assert.match(source, /"router:editor-state"/, "router:editor-state is still the live refresh channel")
+  assert.ok(!entry.includes("@ui-sdk/web/select"), "the client entry must not import the retired ui-select")
+  assert.ok(!preview.includes("@ui-sdk/web/select"), "the preview entry must not import the retired ui-select")
 })
 
 // The 390 leg: a native select sizes to its widest option (a model id), so

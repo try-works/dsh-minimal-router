@@ -377,6 +377,13 @@ if (args.includes("--settings")) {
     return null
   }
   const bodyFor = async (needle) => (await ev("(()=>document.body.innerText.includes(" + JSON.stringify(needle) + "))()")) === true
+  // Run 34 P3: the settings page carries its state as data attributes on the
+  // display:contents carrier; the footer is actions-only (no hint line).
+  const settingsState = async (page) =>
+    (await ev("(function(p){const el=document.querySelector('[data-settings-page=\"' + p + '\"]');return el===null?null:{dirty:el.getAttribute('data-dirty'),status:el.getAttribute('data-status'),rev:el.getAttribute('data-rev'),inFrame:el.closest('[data-page-frame]')!==null}})(" + JSON.stringify(page) + ")"))
+  // The frame's footer slot: one hairline and the action cluster, no status line.
+  const settingsFooter = async (page) =>
+    (await ev("(function(p){const tab=document.querySelector('[data-router-tab=\"' + p + '\"]');if(tab===null)return null;const footer=tab.querySelector('[data-frame-footer]');if(footer===null)return null;const buttons=[...footer.querySelectorAll('button')].map((b)=>(b.textContent||'').trim());return {buttons,text:(footer.innerText||'').trim()}})(" + JSON.stringify(page) + ")"))
   const clickExact = (label) => ev("(()=>{const els=[...document.querySelectorAll('button,[role=button],a,[role=tab],li,div,span')];const el=els.find((x)=>(x.textContent||'').trim()===" + JSON.stringify(label) + ");if(!el)return 0;el.click();return 1})()")
   // The shell tab row: click the React-owned button inside the ui-tabs-tab host.
   const clickTab = (label) => ev("(()=>{const els=[...document.querySelectorAll('.router-shell-tab')];const el=els.find((x)=>(x.textContent||'').trim()===" + JSON.stringify(label) + ");if(!el)return 0;el.click();return 1})()")
@@ -401,17 +408,29 @@ if (args.includes("--settings")) {
     // Geometry parity with every other tab: PageFrame is 1180 centred with a
     // 32px gutter; the settings host must compute to the same box.
     const geometry = await ev(`(() => {
-      const host = document.querySelector('[data-router-tab="context"] .router-settings-host')
-      const frameEl = document.querySelector('.page-frame')
-      if (host === null || frameEl === null) return { missing: true }
-      const pick = (el) => { const s = getComputedStyle(el); return { maxWidth: s.maxWidth, paddingLeft: s.paddingLeft, boxSizing: s.boxSizing, width: Math.round(el.getBoundingClientRect().width) } }
+      const host = document.querySelector('[data-router-tab="context"] .page-frame')
+      const other = document.querySelector('[data-router-tab="models"] .page-frame')
+      if (host === null) return { missing: true }
+      const pick = (el) => { const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return { maxWidth: s.maxWidth, paddingLeft: s.paddingLeft, boxSizing: s.boxSizing, rowGap: s.rowGap, minHeight: s.minHeight, width: Math.round(r.width), height: Math.round(r.height) } }
       const h = pick(host)
-      const f = pick(frameEl)
-      return { host: h, frame: f, sameMax: h.maxWidth === f.maxWidth, samePadding: h.paddingLeft === f.paddingLeft }
+      const f = other === null ? null : pick(other)
+      return { host: h, otherFrame: f, sameMax: f === null ? null : h.maxWidth === f.maxWidth, samePadding: f === null ? null : h.paddingLeft === f.paddingLeft, sameGap: f === null ? null : h.rowGap === f.rowGap }
     })()`)
     settingsReport.geometry = geometry
-    if (geometry?.missing === true) failures.push("layout: the settings host or a page frame is missing")
-    else if (geometry.sameMax !== true || geometry.samePadding !== true) failures.push("layout: the settings host does not share the page frame geometry (" + JSON.stringify(geometry) + ")")
+    if (geometry?.missing === true) failures.push("layout: the Context page renders no page frame")
+    else {
+      if (geometry.host?.maxWidth !== "1180px") failures.push("layout: the settings frame is not 1180 wide (" + String(geometry.host?.maxWidth) + ")")
+      if (geometry.host?.paddingLeft !== "32px") failures.push("layout: the settings frame has no 32px gutter (" + String(geometry.host?.paddingLeft) + ")")
+      if (geometry.sameMax === false || geometry.samePadding === false || geometry.sameGap === false) failures.push("layout: the settings frame does not match the other tabs' frame (" + JSON.stringify(geometry) + ")")
+    }
+    settingsReport.state = await settingsState("context")
+    settingsReport.footer = await settingsFooter("context")
+    if (settingsReport.footer === null) failures.push("layout: the settings page has no frame footer slot")
+    else {
+      if (!settingsReport.footer.buttons.includes("Reset")) failures.push("layout: the frame footer lost Reset")
+      if (!settingsReport.footer.buttons.some((label) => label.startsWith("Save"))) failures.push("layout: the frame footer lost Save changes")
+      if (/saved|unsaved|no changes|rev \d|snapshot/i.test(String(settingsReport.footer.text))) failures.push("layout: the frame footer carries a status line (" + String(settingsReport.footer.text) + ")")
+    }
     if (!contextRendered) {
       failures.push("settings: the Context tab did not render (clicked: " + openedContext + ")")
     } else {
@@ -429,7 +448,7 @@ if (args.includes("--settings")) {
       await sleep(1500)
       const toggled = await ev("(()=>{const b=[...document.querySelectorAll('button[aria-label]')].find((x)=>x.getAttribute('aria-label')==='prune at append');if(!b)return 0;b.click();return 1})()")
       await sleep(1200)
-      const dirtyShown = await bodyFor("unsaved changes")
+      const dirtyShown = (await settingsState("context"))?.dirty === "true"
       const shotDirty = await send("Page.captureScreenshot", { format: "png" })
       const dirtyFile = join(outDir, "settings-context-dirty-1440.png")
       if (shotDirty.result?.data) writeFileSync(dirtyFile, Buffer.from(shotDirty.result.data, "base64"))
@@ -437,7 +456,7 @@ if (args.includes("--settings")) {
       if (dirtyShown !== true) failures.push("settings: toggling the switch did not mark the page dirty")
       await clickExact("Reset")
       await sleep(1000)
-      const resetShown = await bodyFor("no changes")
+      const resetShown = (await settingsState("context"))?.dirty === "false"
       if (resetShown !== true) failures.push("settings: Reset did not restore the clean state")
 
       // DevTools cycle: Context. Read the Model, dispatch a real message,
@@ -455,7 +474,7 @@ if (args.includes("--settings")) {
         const afterToggle = await dtCall("get_state", { session: contextSession, instance: 0 })
         const toggleSeq = Array.isArray(dispatched?.result?.outcomes) ? dispatched.result.outcomes[0]?.seq : null
         const diff = toggleSeq === null ? null : await dtCall("diff_state", { session: contextSession, instance: 0, seq: toggleSeq })
-        const dirtyDom = await bodyFor("unsaved changes")
+        const dirtyDom = (await settingsState("context"))?.dirty === "true"
         // Run 34 P2: the settings switch is the kit Switch, which reports inert
         // with the native disabled attribute (no aria-disabled), so accept both.
         const inertDom = await ev(`(() => { const b = [...document.querySelectorAll("button[aria-label='spill to disk']")][0]; if (b === undefined) return null; return b.disabled === true || b.getAttribute('aria-disabled') === 'true' ? 'true' : 'false' })()`)
@@ -614,7 +633,7 @@ if (args.includes("--settings")) {
       if (context390Text !== true) failures.push("settings: the 390 Context capture did not show the Context page")
       // No control may paint past the 20px gutter at 390.
       const bleed390 = await ev(`(() => {
-        const host = document.querySelector('[data-router-tab="context"] .router-settings-host')
+        const host = document.querySelector('[data-router-tab="context"] .page-frame')
         if (host === null) return null
         const box = host.getBoundingClientRect()
         const innerRight = box.right - 20
@@ -647,7 +666,7 @@ if (args.includes("--settings")) {
       await sleep(1500)
       const wideBox = await ev(`(() => {
         const wrapper = document.querySelector('[data-router-tab="context"]')
-        const host = wrapper === null ? null : wrapper.querySelector('.router-settings-host')
+        const host = wrapper === null ? null : wrapper.querySelector('.page-frame')
         if (wrapper === null || host === null) return null
         const w = wrapper.getBoundingClientRect()
         const h = host.getBoundingClientRect()
@@ -657,7 +676,7 @@ if (args.includes("--settings")) {
       const wideFile = join(outDir, "settings-context-wide-1728.png")
       if (shotWide.result?.data) writeFileSync(wideFile, Buffer.from(shotWide.result.data, "base64"))
       settingsReport.wide = { ...(wideBox ?? {}), file: wideFile }
-      if (wideBox === null) failures.push("layout: the wide capture found no settings host")
+      if (wideBox === null) failures.push("layout: the wide capture found no settings page frame")
       else {
         if (wideBox.width !== Math.min(1180, wideBox.wrapperWidth)) failures.push("layout: the settings column is not the frame width at 1728 (" + wideBox.width + " vs " + Math.min(1180, wideBox.wrapperWidth) + ")")
         if (wideBox.centred !== true) failures.push("layout: the settings column is not centred at 1728 (" + JSON.stringify(wideBox) + ")")

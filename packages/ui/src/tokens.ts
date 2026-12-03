@@ -91,6 +91,11 @@ export const RouterTokensCss = `:root {
   --container-row: 44px;        /* table row and form row */
 
   /* ── page geometry (measured, already holds) ────────────────────────────── */
+  /* The shell header's measured height (DEC-34-05: 24 top pad + the 28px tab
+     row + hairline at 1440; the wrapped bar plus the status row at 390). It is
+     the SHELL's value: no page reads or subtracts it, because the shell's flex
+     column owns the fold (F-34-21). ShellCss overrides it to 115px below 760. */
+  --shell-header: 59px;
   --container-page: 1180px;
   --container-gutter: 32px;
   --container-gutter-sm: 20px;
