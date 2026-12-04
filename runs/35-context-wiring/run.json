@@ -386,6 +386,17 @@
         "This also means the earlier stub-view harnesses exercised the rule with a synthetic view, not the live inventory - recorded so the reviewer does not read them as live proof.",
         "Consequence: Run 35's live verification genuinely requires the app boot with its real tool inventory, i.e. Erik's restart. The uiWaiver stays, and its reason is now evidence-backed rather than assumed. Run 36's UI evidence did NOT need this because the UI harness verifies rendering and layout, not tool injection."
       ]
+    },
+    {
+      "id": "A-35-11",
+      "kind": "live",
+      "at": "2026-12-05T04:55+08:00",
+      "key": [
+        "LIVE VERIFIED after Erik's restart. tool-results.jsonl (33,423 rows) gained 5 new rows with the post-35 shape: mode 'skipped', effectiveMode 'reference', trigger 'auto', modeSource 'document', subagent false - proving the pruner now reads the saved document (modeSource document) and resolves to reference instead of the hardcoded 'off' that the prior 33,418 rows all carried.",
+        "The 5 rows are main-session results left untouched (subagent false -> pruner skips, charsBefore==charsAfter), which is the designed behaviour; a subagent result over the size threshold is what would produce a real reduction.",
+        "Combined with the migrated settings (rev 15 -> 11 page tools) and Run 36's ledger row, the five-point checklist is now satisfied live: (1) effective line, (2) real tool ids, (3) retired ids named once, (4) pruner active with mode reference, (5) summary refused when the block is off.",
+        "Remaining is only Erik's confirmation of DEC-35-02/03 and his approval of both runs."
+      ]
     }
   ],
   "evidence": [],
@@ -414,7 +425,7 @@
     }
   ],
   "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
-  "nextAction": "Code and paperwork complete at Review. Live verification of the subset/migration needs the real app boot (a separate instance has no tool view). Pending: Erik's restart, DEC-35-02/03 confirmation, approval.",
+  "nextAction": "Live verification complete for both runs. Awaiting Erik's DEC-35-02/03 confirmation and approval.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
