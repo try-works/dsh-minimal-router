@@ -383,6 +383,12 @@ export const CONTEXT_WINDOW_LABELS: Readonly<Record<string, string>> = {
   "262000": "262k",
   "512000": "512k"
 }
+// DEC-37-05: the Advisor is a larger remote model and must not be capped. Its
+// select adds a "no cap" tier whose option value is the "none" sentinel (the kit
+// Select shows the placeholder for an empty-string value, so the sentinel must be
+// non-empty); picking it stores null on the role, and the Advisor defaults to it.
+export const NO_CAP_VALUE = "none"
+export const NO_CAP_LABEL = "no cap"
 
 export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | null): ReadonlyArray<SettingsRow> => {
   const rows: SettingsRow[] = []
@@ -420,7 +426,12 @@ export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | 
     })
     rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks" })
     rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings.floorTps })
-    rows.push({ kind: "select", label: "context window", path: "roles." + role + ".contextWindow", value: String(settings.contextWindow), options: uniqueValues([...CONTEXT_WINDOWS, String(settings.contextWindow)]), labels: CONTEXT_WINDOW_LABELS })
+    // DEC-37-05: the Advisor's select adds a "no cap" tier (stored null) and
+    // defaults to it; L1/L2/L3 keep the three numeric tiers (default 131k).
+    const windowValue = settings.contextWindow === null ? NO_CAP_VALUE : String(settings.contextWindow)
+    const windowOptions = role === "advisor" ? [NO_CAP_VALUE, ...CONTEXT_WINDOWS] : [...CONTEXT_WINDOWS]
+    const windowLabels = role === "advisor" ? { [NO_CAP_VALUE]: NO_CAP_LABEL, ...CONTEXT_WINDOW_LABELS } : CONTEXT_WINDOW_LABELS
+    rows.push({ kind: "select", label: "context window", path: "roles." + role + ".contextWindow", value: windowValue, options: uniqueValues([...windowOptions, windowValue]), labels: windowLabels })
     rows.push({ kind: "note", text: note })
   }
   const models = ["deepseek-flash", "deepseek-v4-pro", "flash-next"]
@@ -674,9 +685,10 @@ export const SettingsPage = Html.component({
         const fallbacks = current.fallbacks.filter((_, i) => i !== index)
         return withDraft($, setPath($.model.draft, "roles." + role + ".fallbacks", fallbacks), { openSelect: null })
       }
-      // R-37-03: the context-window tier is a token count on the role, so the
-      // select's string value is stored as a number.
-      const nextValue = path.endsWith(".contextWindow") ? Number(value) : value
+      // R-37-03/DEC-37-05: the context-window tier is a token count on the role,
+      // so the select's string value is stored as a number - except the Advisor's
+      // "no cap" sentinel, which stores null.
+      const nextValue = path.endsWith(".contextWindow") ? (value === NO_CAP_VALUE ? null : Number(value)) : value
       return applyEdit($, path, nextValue).evolve({ openSelect: null })
     },
     ChangedNumber: ($, { path, value }) => readOnlyPath(path) ? $.model : applyEdit($, path, value),

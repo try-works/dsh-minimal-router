@@ -34,19 +34,26 @@ test("settings store: defaults match the approved pages", () => {
   assert.equal(s.rev, 1)
 })
 
-// R-37-03: every role carries a context window, default 131k; a stored document
-// that predates the field is filled on load, not refused.
-test("settings store: roles default to a 131k context window and older docs are filled", () => {
+// R-37-03/DEC-37-05: every role carries a context window. The numbered levels
+// default to 131k; the Advisor defaults to null (no cap). A stored document that
+// predates the field is filled on load (131k for levels, null for the Advisor),
+// never refused.
+test("settings store: levels default to 131k, the Advisor to null, and older docs are filled", () => {
   const s = defaultSettings()
-  for (const role of ["l1", "l2", "l3", "advisor"]) {
+  for (const role of ["l1", "l2", "l3"]) {
     assert.equal(s.roles[role].contextWindow, 131000, role + " defaults to 131000")
   }
+  assert.equal(s.roles.advisor.contextWindow, null, "the Advisor defaults to null (no cap)")
   const stored = JSON.parse(JSON.stringify(defaultSettings()))
   for (const role of ["l1", "l2", "l3", "advisor"]) delete stored.roles[role].contextWindow
   const filled = normaliseAlwaysOnRoles(stored.roles)
-  for (const role of ["l1", "l2", "l3", "advisor"]) {
+  for (const role of ["l1", "l2", "l3"]) {
     assert.equal(filled[role].contextWindow, 131000, role + " is filled to 131000 on load")
   }
+  assert.equal(filled.advisor.contextWindow, null, "the Advisor is filled to null (no cap) on load")
+  // An already-null Advisor is left as null, never forced to 131k.
+  const keptNull = normaliseAlwaysOnRoles({ ...stored.roles, advisor: { ...stored.roles.advisor, contextWindow: null } })
+  assert.equal(keptNull.advisor.contextWindow, null)
 })
 
 test("settings store: L1, L2 and the Advisor are always on, so validation refuses turning them off", () => {

@@ -64929,7 +64929,9 @@ var AdvisorSchema = Schema_exports.Struct({
   fallbacks: Schema_exports.Array(Schema_exports.String),
   enabled: Schema_exports.Boolean,
   floorTps: Schema_exports.Number,
-  contextWindow: Schema_exports.Number,
+  // DEC-37-05: the Advisor is a larger remote model and must not be capped.
+  // null means no cap, so the host injects no context window at spawn.
+  contextWindow: Schema_exports.NullOr(Schema_exports.Number),
   parent: Schema_exports.Literal("l1")
 });
 var RoleChainSchema = Schema_exports.Struct({
@@ -66503,7 +66505,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "e683b8a6ded2b42aac5d3fbe90b96243a391beb06282877358425e1397ca7c8b" : "";
+var clientBuildId = true ? "917097713cefc752f35caa3438def90fd75eabd2dc1d3a7c9ec9f6383f8a5efa" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -68291,6 +68293,14 @@ var uniqueValues = (values3) => {
   }
   return out;
 };
+var CONTEXT_WINDOWS = ["131000", "262000", "512000"];
+var CONTEXT_WINDOW_LABELS = {
+  "131000": "131k",
+  "262000": "262k",
+  "512000": "512k"
+};
+var NO_CAP_VALUE = "none";
+var NO_CAP_LABEL = "no cap";
 var rolesRows = (roles, catalogue) => {
   const rows = [];
   const known = catalogue == null ? [] : [...catalogue];
@@ -68317,6 +68327,10 @@ var rolesRows = (roles, catalogue) => {
     });
     rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks" });
     rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings.floorTps });
+    const windowValue = settings.contextWindow === null ? NO_CAP_VALUE : String(settings.contextWindow);
+    const windowOptions = role === "advisor" ? [NO_CAP_VALUE, ...CONTEXT_WINDOWS] : [...CONTEXT_WINDOWS];
+    const windowLabels = role === "advisor" ? { [NO_CAP_VALUE]: NO_CAP_LABEL, ...CONTEXT_WINDOW_LABELS } : CONTEXT_WINDOW_LABELS;
+    rows.push({ kind: "select", label: "context window", path: "roles." + role + ".contextWindow", value: windowValue, options: uniqueValues([...windowOptions, windowValue]), labels: windowLabels });
     rows.push({ kind: "note", text: note });
   };
   const models = ["deepseek-flash", "deepseek-v4-pro", "flash-next"];
@@ -68495,7 +68509,8 @@ var SettingsPage = Html_exports.component({
         const fallbacks = current3.fallbacks.filter((_, i) => i !== index2);
         return withDraft($, setPath($.model.draft, "roles." + role + ".fallbacks", fallbacks), { openSelect: null });
       }
-      return applyEdit($, path, value3).evolve({ openSelect: null });
+      const nextValue = path.endsWith(".contextWindow") ? value3 === NO_CAP_VALUE ? null : Number(value3) : value3;
+      return applyEdit($, path, nextValue).evolve({ openSelect: null });
     },
     ChangedNumber: ($, { path, value: value3 }) => readOnlyPath(path) ? $.model : applyEdit($, path, value3),
     ActionPressed: ($, { path }) => {
@@ -68617,7 +68632,7 @@ var SettingsPage = Html_exports.component({
         const open4 = model.openSelect === row.path;
         const items = row.options.map((option3) => ({
           value: option3,
-          label: option3 === "" ? row.placeholder ?? "choose" : option3
+          label: option3 === "" ? row.placeholder ?? "choose" : row.labels?.[option3] ?? option3
         }));
         return Select(h3, {
           key: row.path,

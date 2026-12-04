@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 .dsh35-src/
+
+# worker scratch extracts (not evidence)
+.scratch/

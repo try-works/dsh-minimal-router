@@ -46,6 +46,8 @@ export const IDENTIFIER_MODES = ["index", "drop"]
 
 // R-37-03: per-role context window (tokens), default 131k. The window is a role
 // property applied to whatever model the role uses, not a per-model pin.
+// DEC-37-05: the Advisor is a larger remote model and defaults to null (no cap);
+// the numbered levels default to 131k.
 export const DEFAULT_ROLE_WINDOW = 131000
 const roleModels = (model, fallbacks, enabled, floorTps, contextWindow = DEFAULT_ROLE_WINDOW) => ({ model, fallbacks: [...fallbacks], enabled, floorTps, contextWindow })
 
@@ -59,7 +61,7 @@ export const defaultSettings = () => ({
     l1: roleModels("deepseek-flash", ["deepseek-v4-pro", "flash-next"], true, 35),
     l2: roleModels("flash-next", ["deepseek-flash"], true, 45),
     l3: roleModels("flash-next", [], true, 40),
-    advisor: { ...roleModels("deepseek-v4-pro", [], true, 30), parent: "l1" }
+    advisor: { ...roleModels("deepseek-v4-pro", [], true, 30, null), parent: "l1" }
   },
   rev: 1,
   // Host-derived, read-only: the model window the Settings page may rely on.
@@ -87,12 +89,14 @@ export const normaliseAlwaysOnRoles = (roles) => {
       next[role] = { ...entry, enabled: true }
     }
   }
-  // R-37-03: fill a missing per-role context window so older documents (rev 15)
-  // load as 131k instead of failing validation and falling back to defaults.
+  // R-37-03/DEC-37-05: fill a missing per-role context window so older documents
+  // (rev 15) load without failing validation. The numbered levels fill to 131k;
+  // the Advisor fills to null (no cap), and an already-null Advisor is left as is.
   for (const role of ROLE_IDS) {
     const entry = next[role]
-    if (entry !== null && typeof entry === "object" && !Array.isArray(entry) && typeof entry.contextWindow !== "number") {
-      next[role] = { ...entry, contextWindow: DEFAULT_ROLE_WINDOW }
+    if (entry !== null && typeof entry === "object" && !Array.isArray(entry) &&
+        entry.contextWindow !== null && typeof entry.contextWindow !== "number") {
+      next[role] = { ...entry, contextWindow: role === "advisor" ? null : DEFAULT_ROLE_WINDOW }
     }
   }
   return next
@@ -146,6 +150,11 @@ const booleanField = (value, field, issues) => {
 
 const numberField = (value, field, issues) => {
   if (typeof value !== "number" || !Number.isFinite(value)) push(issues, field, "must be a number")
+}
+
+// DEC-37-05: a role's context window may be null (the Advisor's "no cap").
+const nullableNumberField = (value, field, issues) => {
+  if (value !== null && (typeof value !== "number" || !Number.isFinite(value))) push(issues, field, "must be a number or null")
 }
 
 const stringField = (value, field, issues) => {
@@ -209,7 +218,7 @@ export const validateRolesShape = (roles, issues = []) => {
     stringListField(settings.fallbacks, "roles." + role + ".fallbacks", "must be a model id", issues)
     booleanField(settings.enabled, "roles." + role + ".enabled", issues)
     numberField(settings.floorTps, "roles." + role + ".floorTps", issues)
-    numberField(settings.contextWindow, "roles." + role + ".contextWindow", issues)
+    nullableNumberField(settings.contextWindow, "roles." + role + ".contextWindow", issues)
     if (role === "advisor" && settings.parent !== "l1") {
       push(issues, "roles.advisor.parent", "advisor parent must be l1")
     }

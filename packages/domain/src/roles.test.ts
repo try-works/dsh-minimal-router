@@ -19,6 +19,14 @@ test("roles: defaults match the approved page (35 / 45 / 40 / 30 tps)", () => {
   assert.deepEqual(RoleChainSchema.make(defaultRoleChain), defaultRoleChain)
 })
 
+test("roles: DEC-37-05 the Advisor defaults to no cap (null) while the levels default to 131k", () => {
+  assert.equal(defaultRoleChain.l1.contextWindow, 131000)
+  assert.equal(defaultRoleChain.l2.contextWindow, 131000)
+  assert.equal(defaultRoleChain.l3.contextWindow, 131000)
+  assert.equal(defaultRoleChain.advisor.contextWindow, null)
+  assert.deepEqual(RoleChainSchema.make(defaultRoleChain), defaultRoleChain)
+})
+
 test("roles: L1, L2 and the Advisor are always on and carry no switch; only L3 does", () => {
   assert.equal(alwaysOn("l1"), true)
   assert.equal(alwaysOn("l2"), true)

@@ -89,26 +89,28 @@
         "the default is 131k",
         "the tier is applied to the role's model at spawn regardless of model"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "packages/domain/src/roles.ts (contextWindow + DEFAULT_ROLE_WINDOW=131000)",
-        "packages/plugin/lib/settings-store.js (role schema, validation, migration fill, DEFAULT_ROLE_WINDOW)",
-        "packages/plugin/lib/route-application.js (handlePreStep injects preparedCall.context.contextWindow from the role)"
+        "packages/domain/src/roles.ts (contextWindow; DEFAULT_ROLE_WINDOW=131000; AdvisorSchema nullable)",
+        "packages/plugin/lib/settings-store.js (role schema, validation, migration fill: levels 131k, advisor null)",
+        "packages/plugin/lib/route-application.js (pre-step injects the role window; null = no cap, no injection)",
+        "packages/ui/src/SettingsPages.ts (per-role context window select; levels 131k/262k/512k, advisor no cap/131k/262k/512k)"
       ],
       "tests": [
-        "settings-store.test.js: 'roles default to a 131k context window and older docs are filled'",
-        "roles.test.ts (schema decodes contextWindow)",
-        "index.test.js: pre-step return carries context.contextWindow=131000",
-        "route-application.test.js: handlePreStep injects the role window"
+        "roles.test.ts: 'roles: DEC-37-05 the Advisor defaults to no cap (null) while the levels default to 131k'",
+        "settings-store.test.js: 'levels default to 131k, the Advisor to null, and older docs are filled'",
+        "SettingsPages.test.ts: 'roles rows: every role carries a context-window select; levels default to 131k and the Advisor to no cap', 'story: the Advisor defaults to no cap', 'story: picking no cap stores null and saves it', 'story: L2 defaults to 131k...'",
+        "SettingsPages.scene.test.ts: 'scene: levels show 131k and the Advisor shows no cap...', 'scene: picking no cap on a capped Advisor writes null and marks dirty'",
+        "route-application.test.js: a null role window injects no contextWindow"
       ],
       "reviews": [
         "pending — R6b"
       ],
       "tdd": [
-        "red: defaultSettings lacked contextWindow; pre-step returned the decision unchanged",
-        "green: schema + migration + pre-step injection (131k default)"
+        "red: advisor defaulted to 131k (capped) and the empty-string select rendered the placeholder",
+        "green: advisor null (no cap), 'none' sentinel, pre-step no-injection on null"
       ],
-      "note": "Per-role window, 131k default for L2/L3. The ADVISOR is not capped to 131k (DEC-37-05): its contextWindow should be null/its model window, since it is a larger remote model. The pre-step injection must treat an absent/null advisor window as 'no cap'."
+      "note": "Covered: domain + settings + pre-step injection + Roles UI (levels 131k default, advisor no cap default). Live test that DSH honors the injected window remains an S6 verification item."
     }
   ],
   "decisions": [
@@ -236,5 +238,5 @@
       ]
     }
   ],
-  "nextAction": "R-37-01 partial: three preset entries drafted + reviewed. Remaining: apply lean-worker/lean-assistant/advisor to the profile (Erik's config) + select per role + live spawn assertion. r37-window-ui fixing the advisor no-cap default."
+  "nextAction": "R-37-03 covered. R-37-01 partial (presets drafted/reviewed; applying to the profile + per-role selection remain). Next: independent verifier on a separate instance, then S5/S6 and Review."
 }

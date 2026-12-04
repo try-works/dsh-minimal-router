@@ -265,9 +265,10 @@ test("roles rows: the L1 and Advisor floors are editable", async () => {
     assert.equal(s.model.draft.roles.advisor.floorTps, 25)
   })))
 })
-// R-37-03: every role carries a context-window tier (131k default) with the
-// three tiers offered and their human labels.
-test("roles rows: every role carries a context-window select defaulting to 131k", () => {
+// R-37-03/DEC-37-05: every role carries a context-window select. L1/L2/L3
+// default to 131k with the three tiers; the Advisor adds a "no cap" tier and
+// defaults to it.
+test("roles rows: every role carries a context-window select; levels default to 131k and the Advisor to no cap", () => {
   const rows = rolesRows(doc.roles)
   const windows = rows.filter((row) => row.kind === "select").filter((row) => row.path.endsWith(".contextWindow"))
   assert.deepEqual(windows.map((row) => row.path), [
@@ -276,13 +277,20 @@ test("roles rows: every role carries a context-window select defaulting to 131k"
     "roles.l3.contextWindow",
     "roles.advisor.contextWindow"
   ])
-  for (const row of windows) {
-    if (row.kind !== "select") throw new Error("context window is a select")
+  for (const role of ["l1", "l2", "l3"]) {
+    const row = rows.find((r) => r.kind === "select" && r.path === "roles." + role + ".contextWindow")
+    if (row === undefined || row.kind !== "select") throw new Error(role + " has a context-window select")
     assert.equal(row.value, "131000")
     assert.deepEqual(row.options, ["131000", "262000", "512000"])
     assert.deepEqual(row.labels, { "131000": "131k", "262000": "262k", "512000": "512k" })
     assert.notEqual(row.editable, false)
   }
+  const advisor = rows.find((r) => r.kind === "select" && r.path === "roles.advisor.contextWindow")
+  if (advisor === undefined || advisor.kind !== "select") throw new Error("the Advisor has a context-window select")
+  assert.equal(advisor.value, "none")
+  assert.deepEqual(advisor.options, ["none", "131000", "262000", "512000"])
+  assert.deepEqual(advisor.labels, { "none": "no cap", "131000": "131k", "262000": "262k", "512000": "512k" })
+  assert.notEqual(advisor.editable, false)
 })
 // R-37-03: picking a tier stores the token count as a number and the one Save
 // carries roles.<role>.contextWindow through the shared write path.
@@ -300,6 +308,44 @@ test("story: changing a role's context window stores the token count and saves i
     s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: { context: draft.context, roles: draft.roles, rev: 2 } }))
     assert.equal(s.model.dirty, false)
     assert.equal(s.model.draft.roles.l1.contextWindow, 262000)
+  })))
+})
+// DEC-37-05: the Advisor defaults to no cap (null).
+test("story: the Advisor defaults to no cap", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
+    assert.equal(s.model.draft.roles.advisor.contextWindow, null)
+  })))
+})
+// DEC-37-05: picking "no cap" from a capped tier stores null and the one Save
+// carries roles.advisor.contextWindow: null.
+test("story: picking no cap stores null and saves it", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const capped: SettingsDoc = { ...doc, roles: { ...doc.roles, advisor: { ...doc.roles.advisor, contextWindow: 131000 } } }
+    const s = yield* Story.make(SettingsPage, { doc: capped, page: "roles" })
+    assert.equal(s.model.draft.roles.advisor.contextWindow, 131000)
+    s.send(SettingsMessage.PickedOption({ path: "roles.advisor.contextWindow", value: "none" }))
+    assert.equal(s.model.draft.roles.advisor.contextWindow, null)
+    assert.equal(s.model.dirty, true)
+    const draft = s.model.draft
+    s.send(SettingsMessage.RequestedSave())
+    s.keepPending(SaveSettings)
+    s.expectExact(SaveSettings.make({ expectedRev: capped.rev, context: draft.context, roles: draft.roles }))
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: { context: draft.context, roles: draft.roles, rev: 2 } }))
+    assert.equal(s.model.dirty, false)
+    assert.equal(s.model.draft.roles.advisor.contextWindow, null)
+  })))
+})
+// DEC-37-05: the numbered levels keep the 131k default; only the Advisor offers
+// the no-cap tier.
+test("story: L2 defaults to 131k and levels pick numeric tiers only", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
+    assert.equal(s.model.draft.roles.l2.contextWindow, 131000)
+    s.send(SettingsMessage.PickedOption({ path: "roles.l2.contextWindow", value: "512000" }))
+    assert.equal(s.model.draft.roles.l2.contextWindow, 512000)
+    assert.equal(typeof s.model.draft.roles.l2.contextWindow, "number")
+    assert.equal(s.model.dirty, true)
   })))
 })
 // DEC-25-11 / catalogue: the role selects offer what the host serves, while an

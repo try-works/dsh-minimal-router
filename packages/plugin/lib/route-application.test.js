@@ -50,11 +50,13 @@ const REMOTE_MAIN = { provider: "deepseek-official", model: "deepseek-flash", la
 const localPolicy = () => ({ floorTps: 50, mainModel: LOCAL_MAIN, advisoryModel: "GPT 6.1 Sol", rev: 1 })
 const remotePolicy = () => ({ floorTps: 50, mainModel: REMOTE_MAIN, advisoryModel: "GPT 6.1 Sol", rev: 1 })
 
+// DEC-37-05: levels default to a 131k context window; the Advisor defaults to
+// null (no cap).
 const roleChain = (overrides = {}) => ({
-  l1: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 35 },
-  l2: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 45 },
-  l3: { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 40 },
-  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: true, floorTps: 30, parent: "l1" },
+  l1: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 35, contextWindow: 131000 },
+  l2: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 45, contextWindow: 131000 },
+  l3: { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 40, contextWindow: 131000 },
+  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: true, floorTps: 30, contextWindow: null, parent: "l1" },
   ...overrides
 })
 
@@ -204,13 +206,27 @@ test("route application: agent/status selects the policy model and one applied r
   assert.equal(later.requestId, "session-1:1")
 
   const localSelection = agent.model.current()
-  // R-37-03: the prepared call is passed through with the role's context
-  // window injected (default 131k), not reference-equal to the next decision.
+  // R-37-03/DEC-37-05: the prepared call is passed through with the role's
+  // context window injected (131k for L1), not reference-equal to the next
+  // decision.
   const s1 = await app.handlePreStep(preStepPayload(agent, 1, 1, localSelection), nextEnter)
   assert.equal(s1.kind, "enter")
   assert.equal(s1.context.contextWindow, 131000)
   const s2 = await app.handlePreStep(preStepPayload(agent, 1, 2, localSelection), nextEnter)
   assert.equal(s2.context.contextWindow, 131000)
+
+  // DEC-37-05: a null or absent role window injects nothing (no cap), so the
+  // prepared call carries no injected contextWindow.
+  const uncappedAgent = makeAgent()
+  const uncapped = makeApp({
+    resolveAgent: () => uncappedAgent.agent,
+    readRoles: () => roleChain({ l1: { model: "local-a", fallbacks: [], enabled: true, floorTps: 35, contextWindow: null } })
+  })
+  uncapped.app.handleStatus({ agent: uncappedAgent.agent, status: "running" })
+  uncapped.app.handleTurnStart(...turnStart(1))
+  const s3 = await uncapped.app.handlePreStep(preStepPayload(uncappedAgent.agent, 1, 1), nextEnter)
+  assert.equal(s3.kind, "enter")
+  assert.equal(s3.context.contextWindow, undefined, "a null role window injects no contextWindow")
 
   const rows = runtime.list().rows
   assert.equal(rows.length, 1, "one decision row per turn")

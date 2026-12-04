@@ -31,7 +31,9 @@ export const AdvisorSchema = Schema.Struct({
   fallbacks: Schema.Array(Schema.String),
   enabled: Schema.Boolean,
   floorTps: Schema.Number,
-  contextWindow: Schema.Number,
+  // DEC-37-05: the Advisor is a larger remote model and must not be capped.
+  // null means no cap, so the host injects no context window at spawn.
+  contextWindow: Schema.NullOr(Schema.Number),
   parent: Schema.Literal("l1")
 })
 
@@ -50,7 +52,9 @@ export const defaultRoleChain: RoleChain = {
   l1: { model: "deepseek-flash", fallbacks: ["deepseek-v4-pro", "flash-next"], enabled: true, floorTps: 35, contextWindow: DEFAULT_ROLE_WINDOW },
   l2: { model: "flash-next", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 45, contextWindow: DEFAULT_ROLE_WINDOW },
   l3: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 40, contextWindow: DEFAULT_ROLE_WINDOW },
-  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: true, floorTps: 30, contextWindow: DEFAULT_ROLE_WINDOW, parent: "l1" }
+  // DEC-37-05: the Advisor is a larger remote model, so it defaults to no cap
+  // (null) instead of the 131k the numbered levels default to.
+  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: true, floorTps: 30, contextWindow: null, parent: "l1" }
 }
 
 /**
