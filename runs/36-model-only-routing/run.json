@@ -14,11 +14,18 @@
     "pageId": "p-1D-0",
     "pageName": "Run 36 — 36-model-only-routing",
     "boards": {
-      "RT1": "1AD1-0"
+      "RT1": "1AD1-0",
+      "RT2": "1AEN-0"
     },
     "t1Column": "In progress",
     "t1Card": "1ADP-0",
-    "note": "RT1 carries the identity, goal, R-36-01..07 and DEC-36-01..11; the template's full R1-R8 boards were not cloned (one compact board instead). Record as the S1 gap to fill if the reviewer requires the full scaffold."
+    "note": "RT1 carries the identity, goal, R-36-01..07 and DEC-36-01..11; the template's full R1-R8 boards were not cloned (one compact board instead). Record as the S1 gap to fill if the reviewer requires the full scaffold.",
+    "sliceBlocks": {
+      "A": "1AES-0",
+      "B": "1AEW-0",
+      "C": "1AF0-0",
+      "D": "1AF4-0"
+    }
   },
   "acceptance": [
     "The scope gate no longer exists: GATES is residency/headroom/floor/fallback and no decision carries gate 'scope'.",
@@ -413,6 +420,14 @@
       "id": "DEC-36-15",
       "decision": "The per-role chain lives inside the routing decision, not beside it. decide() takes the role's chain as an input and returns the whole decision: the chosen model, its target, the gate that selected it, every skipped candidate with its reason, and the residual floor/headroom facts. route-application only applies what decide() returned; it never chooses a model. The Routing page renders that decision - the model line, the gate order (residency, headroom, floor, fallback) and the Fallback row's meaning become 'the next model in this role's chain'.",
       "rationale": "Erik, 2026-12-04: 'and that needs to be part of routing'. A chain resolved outside decide() would be a second decision path and could disagree with the ledger.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-36-16",
+      "decision": "Delegated work writes its own Paper evidence. Every delegation names the exact node(s) a child may write (a per-child block on the run page or its own scratch board), the child fills its block before reporting, and a child that cannot reach the Paper tools says so instead of skipping silently. The parent writes the integrated stage summary. Canonical pages are never a child's target.",
+      "rationale": "Erik, 2026-12-04: 'i never see the subagents updating the paper board thats a workflow issue'. Root cause: the briefs told workers not to touch Paper, so the board only moved when the lead edited it.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false

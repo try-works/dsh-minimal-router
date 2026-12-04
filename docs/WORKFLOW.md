@@ -864,3 +864,20 @@ Rules, in force from Run 27 onward:
 Checklist before asking Erik to approve a run: paper-sync check green, paper-content green,
 every stage card visible on the page with its real content, and the run's own record naming
 the same commits.
+
+## Delegated Paper writes (2026-12-04, Erik)
+
+A subagent that does work writes its own evidence to Paper **before it reports**. This is the
+lead's responsibility to set up, and it failed once: children were told "no Paper edits", so the
+run page only moved when the lead touched it and Erik never saw progress.
+
+Rules:
+
+- Every delegation names the exact node(s) the child may write (a per-child block on the run page,
+  or its own scratch board). A child writes only there.
+- Before reporting, the child replaces its block with: files changed, the red test that failed
+  first, the green evidence with counts, and any open item.
+- A child that cannot reach the Paper tools says so in its report. The parent then writes that
+  line itself and names it as the parent's.
+- The parent writes the integrated summary for the stage once the gates are green.
+- Canonical pages (p-2-0, p-3-0, p-4-0, p-G-0, p-5-0, p-1A-0, p-1B-0) are never a child's target.
