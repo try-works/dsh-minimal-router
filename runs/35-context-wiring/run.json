@@ -1,0 +1,179 @@
+{
+  "run": "35-context-wiring",
+  "title": "Context management: wire the page to the runtime",
+  "version": 1,
+  "specVersion": "2026-12-03",
+  "status": "in_progress",
+  "task": "T-040",
+  "owner": "lead",
+  "template": "p-A-0",
+  "started": "2026-12-04",
+  "updated": "2026-12-04",
+  "updatedLabel": "2026-12-04",
+  "goal": "Run 35 S1-S7: make the Context page's three blocks actually control the runtime — prune on/off + mode + trigger from the saved document, the tool subset enforced on subagent spawn, and the lazy-summary block driving per-result summarisation — each with a red test first, DevTools + live verification, both typechecks and the full suite green, records synced (run.json, Paper page, T1 card), left at Review for Erik's approval.",
+  "paper": {
+    "pageId": null,
+    "pageName": "Run 35 — 35-context-wiring",
+    "boards": {},
+    "t1Column": "In progress",
+    "t1Card": null
+  },
+  "acceptance": [
+    "Turning prune OFF in the Context page stops the tools/post-execute pruner; turning it ON with a saved mode runs it (proved by an audit row appearing/not appearing).",
+    "The page's mode and trigger select saved values are the ones the host uses; config.prune remains the fallback when the document has no usable value.",
+    "Saving a tool subset actually restricts a subagent's tools (an excluded tool is absent from the child's tool list, an included one is present), and an empty/absent subset keeps today's behaviour.",
+    "The lazy-summary block drives the per-result summary: enabled routes results through the summariser, model selects agent/local/remote, reserve/perResult bound how many results are summarised, identifiers=index keeps the deterministic identifier index and drop omits it.",
+    "Every requirement has a red test that fails on the pre-run code, then green; both typechecks and the full suite pass (the 5 external model-config failures excepted and named).",
+    "Verification uses a live dsh instance with the real oMLX engine, plus DevTools dispatch/diff_state where the behaviour is observable, and captures are recorded."
+  ],
+  "requirements": [
+    {
+      "id": "R-35-01",
+      "text": "Prune enable/mode/trigger come from the saved Context document (config.prune as fallback), and the enable switch gates the tools/post-execute hook.",
+      "rationale": "Today the page writes context.prune.enabled/mode/trigger and the host reads only trimAbove/keepHead/keepTail/spill; the mode comes from config, so in Erik's install the pruner is OFF while the page shows ON.",
+      "acceptance": [
+        "prune.enabled=false => no audit row and the result body unchanged",
+        "prune.enabled=true + mode=reference => audit row, body replaced by the pointer",
+        "mode/trigger missing from the document => config.prune.mode used",
+        "an unknown mode disables the pruner with a warning, never a silent no-op"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b: red test, green code, refactor, verification"
+      ]
+    },
+    {
+      "id": "R-35-02",
+      "text": "The tool subset is enforced on subagent spawn: the child's tool list is the saved list when enabled, unchanged when disabled.",
+      "rationale": "context.toolSubset has no host consumer today; the page's 11-of-26 chips change nothing.",
+      "acceptance": [
+        "subset enabled with N tools => the child agent's tools are exactly those N",
+        "subset disabled => the child gets the harness default list",
+        "an unknown tool id in the list is ignored with a warning",
+        "no subset saved => today's behaviour"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b: red test, green code, refactor, verification"
+      ]
+    },
+    {
+      "id": "R-35-03",
+      "text": "The lazy-summary block drives per-result summarisation: enabled, model (agent/local/remote), reserve, perResult and identifiers are honoured.",
+      "rationale": "context.lazySummary is persisted only; the pruner's summarise mode is separate and config-driven.",
+      "acceptance": [
+        "enabled=false => results are not summarised",
+        "enabled=true + model=agent => the summariser call happens for the first perResult results",
+        "identifiers=index keeps the deterministic index, drop omits it",
+        "reserve bounds the summary length/budget"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b: red test, green code, refactor, verification"
+      ]
+    },
+    {
+      "id": "R-35-04",
+      "text": "The Context page reflects the runtime truth: when the pruner is off or the subset is unsupported, the page says so instead of showing an inert switch.",
+      "rationale": "A control that does nothing is worse than an absent one (Erik, 2026-12-04).",
+      "acceptance": [
+        "the page shows the effective runtime state after load",
+        "a save that cannot be applied is refused or shown as not applied"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b: red test, green code, refactor, verification"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "label": "Requirements and acceptance"
+    },
+    "S2A": {
+      "status": "in_progress",
+      "label": "Analysis"
+    },
+    "S2B": {
+      "status": "pending",
+      "label": "Plan"
+    },
+    "S3": {
+      "status": "pending",
+      "label": "Implementation"
+    },
+    "S4": {
+      "status": "pending",
+      "label": "Evidence and sync"
+    },
+    "S5": {
+      "status": "pending",
+      "label": "Summary and decisions"
+    },
+    "S6": {
+      "status": "pending",
+      "label": "Verification"
+    },
+    "S7": {
+      "status": "pending",
+      "label": "Review and closeout"
+    }
+  },
+  "stateMachineImpact": [
+    "SM4 policy write: unchanged",
+    "SM3 evidence/UI: the Context page now reports the effective prune/subset/summary state"
+  ],
+  "decisions": [],
+  "analysis": [],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [],
+  "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04.",
+  "nextAction": "S2A: write the analysis (R1a) naming every consumer that is missing, with file:line, and the DSH hooks each requirement must use.",
+  "links": {
+    "prev": "runs/34-ui-audit-kit/run.json"
+  },
+  "checkpoints": [],
+  "agents": [],
+  "reviewer": null,
+  "reviewLines": []
+}

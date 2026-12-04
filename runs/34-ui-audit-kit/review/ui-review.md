@@ -605,6 +605,27 @@ The four blockers are fixed with real measurements: the 390 frame is flat; the 3
 
     { "reviewer": "ui34", "pass": 2, "scope": "re-measure all 25 first-pass findings on commit 46b278d, 7 pages x 1440/390, fresh instance", "verdict": "revise", "buildId": "7b76274b", "clientSha256": "efe665db493e6e32749e31f389b3e79db77e8eebc2df6cdaa8807fd4ed8b5cc6", "blockersClosed": 4, "majorsClosed": 7, "majorsResidual": 5, "minorsResidual": 2, "residuals": ["Roles 390 model row select wraps (78 vs 54)", "Models 390 row 51 vs 61, provider/role lost", "Activity 390 time wraps (36x34 vs 36x16)", "Routing 390 gate rows 53/71 vs 69", "Models 1440 table grid 82/609/170/88/74 vs 200/flex/200/120/100"], "commit": "none (review only)" }
 
+## Third pass - focused
+
+Focused re-verification of seven fixes on commit 5d4e52f, live store (oMLX connected), fresh isolated instance (dsh 52700 / chrome 9522). Every number below is from my own getComputedStyle dump. Data-driven differences (row counts, tps, pool sizes, extra fallback) are context, not findings.
+
+| # | Check | Measured | Expected | Verdict |
+|---|---|---|---|---|
+| 1 | Roles@390 L1 model row + select | 54px; select x=206 beside label x=33–194 (y overlap) | ~54px; select beside label | PASS |
+| 2 | Models@390 catalogue row / 2nd line / state | 85px; 12/16; 13/18 | ~61px; 12/16; 13/18 | FAIL (row height) |
+| 3 | Activity@390 time cell wrap | "05:48" one line, white-space nowrap, scrollH=clientH=18 | no wrap | PASS |
+| 4 | Routing@390 gate rows / padding / name | 69px; 16px; 13/18 | ~69px; 16px; 13/18 | PASS |
+| 5 | Models@1440 columns / gap | body 200/339/200/120/100 gap 16; header 200/403/200/120/100 gap 0 | 200/388/200/120/100; 16 | FAIL (model 339/403, header gap 0) |
+| 6 | Models@1440 State header + note | State th Geist Mono uppercase; "NOTE" Geist Mono uppercase | mono caps; caps NOTE | PASS |
+| 7 | Models@1440 facts grid / model cell | 2 cols (507.5px ea), 5 rows each; model sub display:none | 2-col (5 ea); single line | PASS |
+
+Details:
+- #2: catalogue row is 85px, not ~61px. The row is flex-wrap:wrap; .router-model-cell takes the full 287px, so .router-mobile-only ("pinned · 33.1 GB") wraps to a third line. The second line (.router-mobile-sub "engine · subagent · pinned") is 12/16 and the state value (.router-mobile-state "pinned") is 13/18 — both correct; only the row height is off.
+- #5: Model column is 339px (body) / 403px (header), not 388px. Header .router-thead has no gap (0) while body .router-row has 16px, so header and body columns are misaligned (header Model x=546 w=403 vs body Model x=562 w=339).
+
+Verdict: REVISE — failures #2 and #5.
+
+
 
 
 

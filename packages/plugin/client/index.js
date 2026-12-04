@@ -66619,7 +66619,7 @@ var EvidenceContentCss = `
    band drops its own rules and the card's padding. */
 .router-card .router-kpis { border-top: 0; border-bottom: 0; padding-block: 0; }
 /* P8: 17YX-0 provider cell is the 12/16 mono meta role; the header overrides it. */
-.router-provider-cell { width: 200px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
+.router-provider-cell { flex: 200 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 6px; padding-inline: 0; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
 /* P8 (ui-review blocker 4 / finding 25): the KPI VALUE is the mono data role on
@@ -66652,8 +66652,8 @@ var EvidenceContentCss = `
 .router-row[data-selected="true"] { background: ${PANEL}; box-shadow: inset 2px 0 0 ${INK}; }
 .router-cell { min-width: 0; }
 /* The Models head cell grows with the model column (was an inline flex). */
-.router-th-model { flex: 1 1 0%; min-width: 0; }
-.router-model-cell { flex: 0 0 388px; min-width: 200px; max-width: 388px; }
+.router-model-cell { flex: 388 1 0; min-width: 0; }
+.router-th-model { flex: 388 1 0; min-width: 0; }
 .router-model-button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; max-width: 100%; transition: color 120ms ease; }
 .router-model-name { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 400; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Board 17Q9-0 at 1440: the model cell is one line - role, state and context
@@ -66662,10 +66662,10 @@ var EvidenceContentCss = `
 .router-mobile-sub { display: none; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); white-space: normal; overflow-wrap: anywhere; }
 /* P8 (\xA76): 17Z0-0 state Inter 13/18 body ink; 17YZ-0 role caps 9.5; 17Z1-0 context
    mono 12/16 ink. */
-.router-state-cell { width: 120px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
-.router-role-cell { width: 200px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; }
+.router-state-cell { flex: 120 1 0; min-width: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
+.router-role-cell { flex: 200 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; }
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
-.router-context-cell { width: 100px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
+.router-context-cell { flex: 100 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
 .router-mobile-only { display: none; }
 /* P8 (ui-review major 6): 17ZO-0/1842-0 the selected card pads 20 and gaps 16. */
 .router-detail { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-4); padding: var(--spacing-5); }

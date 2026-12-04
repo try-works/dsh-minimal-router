@@ -11,7 +11,7 @@
         "rowGap": "28px",
         "minHeight": "0px",
         "width": 1155,
-        "height": 987
+        "height": 1070
       },
       "otherFrame": {
         "maxWidth": "1180px",
@@ -41,7 +41,7 @@
     },
     "devtools": {
       "context": {
-        "session": "mx8bywy0-k11",
+        "session": "mx8qtvf8-k13",
         "toggleChanged": true,
         "dirtyAfterToggle": true,
         "diffPaths": [
@@ -62,7 +62,7 @@
         ]
       },
       "roles": {
-        "session": "mx8bzb32-k7",
+        "session": "mx8qu8th-k5",
         "addedSlot": true,
         "blockedWhileInvalid": true,
         "commandsStartedWhileInvalid": 0,
@@ -71,12 +71,9 @@
         "advisorEnabled": true,
         "readOnlyRefused": true,
         "l1Slot": {
-          "picked": "Qwen3.8-27B-oQ4e-mtp",
-          "policyModel": "Qwen3.8-27B-oQ4e-mtp",
-          "documentModel": "Qwen3.8-27B-oQ4e-mtp",
-          "status": "saved",
-          "field": null,
-          "message": null
+          "mirrorOnly": true,
+          "policyModel": null,
+          "documentModel": "deepseek-flash"
         }
       }
     },
@@ -136,27 +133,16 @@
     }
   },
   "instance": {
-    "port": 52280,
-    "cdpPort": 9355,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796349053598"
+    "port": 52281,
+    "cdpPort": 9345,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796374018333"
   },
   "devtools": {
     "flag": "1",
     "sessions": {
       "result": [
         {
-          "session": "mx8aur6h-k3",
-          "app": "Overview",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 9,
-          "entries": 10,
-          "first": 1,
-          "last": 10
-        },
-        {
-          "session": "mx8buuee-k3",
+          "session": "mx8qpwa8-k3",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -167,7 +153,7 @@
           "last": 10
         },
         {
-          "session": "mx8buxgs-k7",
+          "session": "mx8qpzct-k7",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -178,7 +164,7 @@
           "last": 9
         },
         {
-          "session": "mx8buzig-kb",
+          "session": "mx8qq1c5-kb",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -189,7 +175,7 @@
           "last": 3
         },
         {
-          "session": "mx8bv1iq-kf",
+          "session": "mx8qq3b5-kf",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -200,18 +186,7 @@
           "last": 5
         },
         {
-          "session": "mx8bv3kn-kj",
-          "app": "ModelsPage",
-          "host": "browser",
-          "connected": false,
-          "controllable": false,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx8bv5ii-kl",
+          "session": "mx8qq5a3-kj",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -222,7 +197,7 @@
           "last": 2
         },
         {
-          "session": "mx8bv5io-kn",
+          "session": "mx8qq5a5-kl",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -233,7 +208,29 @@
           "last": 3
         },
         {
-          "session": "mx8bv7hq-kp",
+          "session": "mx8qq78j-kn",
+          "app": "EvidenceNotice",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 1,
+          "entries": 2,
+          "first": 1,
+          "last": 2
+        },
+        {
+          "session": "mx8qq78l-kp",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx8qq965-kr",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -244,7 +241,7 @@
           "last": 4
         },
         {
-          "session": "mx8bv9e4-kr",
+          "session": "mx8qqb3n-kt",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -257,7 +254,7 @@
       ]
     },
     "sessionCount": 10,
-    "sessionId": "mx8aur6h-k3"
+    "sessionId": "mx8qpwa8-k3"
   },
   "ledgerRows": 5,
   "results": {
@@ -265,8 +262,8 @@
       "clicked": true,
       "file": "docs/assets/runs/25-context-page/verify-ui/routing-1440.png",
       "rail": {
-        "width": 355,
-        "right": 1402
+        "width": 356.7,
+        "right": 1407
       },
       "empty": false,
       "schemaError": false,
@@ -328,5 +325,5 @@
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-12-04T01:54:52.165Z"
+  "at": "2026-12-04T08:50:47.735Z"
 }
