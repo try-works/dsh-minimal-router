@@ -806,10 +806,20 @@
       "kind": "live",
       "at": "2026-12-05",
       "key": [
-        "Erik switched the main model to flash and it reverted to pro. Root cause located in the host: withPolicyMainModel (index.js:861-866) overwrites roles.l1.model with runtime.get().mainModel (the DSH native model picker) on every read, and resolveRoleModel/decide derive policy.mainModel from runtime.get().mainModel too.",
+        "CORRECTION (r36-mainmodel STEP 0): runtime.get().mainModel is NOT the DSH native picker - it is the router's OWN in-memory policy.mainModel (host.js createRouterRuntime get:()=>policy), seeded null and written only by the Roles write-through (applyL1Model). The DSH native picker is per-session, read via ctx.agents.get(sessionId).model.current(). The clobber loop was withPolicyMainModel <-> applyL1Model, not the native picker.",
         "So 'main model' is controlled by the DSH native picker, not the Roles page. roles.l1.model=deepseek-flash was written to settings-pages.json, but the native picker still holds deepseek-v4-pro, so the mirror clobbers flash back to pro on the next read and routing serves pro (gate fallback).",
         "The DEC-25-18 'one slot' intent is only half-implemented: the native picker flows into the Roles page, but editing the Roles page never sets the native picker back.",
         "Recorded as F-36-12 (open); it is a product decision (which surface owns the main model), not a silent fix."
+      ]
+    },
+    {
+      "id": "A-36-23",
+      "kind": "implementation",
+      "at": "2026-12-05",
+      "key": [
+        "DEC-36-24 implemented (r36-mainmodel): 390/390 plugin lib tests, tsc 0+0. withPolicyMainModel and applyL1Model removed; policy.mainModel now built from roles.l1.model (the router default); the DSH native picker is read per-session (agent.model.current().model) and threaded into decide() as a session-local L1-only override, captured into session-routing.json without touching roles.l1.model.",
+        "New L1 order: session picker (if differs from default) -> roles.l1.model -> roles.l1.fallbacks. Subagent roles unaffected.",
+        "Concurrent sibling: r35-allowlist was editing settings-store.js/SettingsPages.ts; index.js carries both agents' edits, so the code is NOT yet committed - integration after r35-allowlist reports."
       ]
     }
   ],
