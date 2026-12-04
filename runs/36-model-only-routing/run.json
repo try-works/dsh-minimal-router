@@ -590,6 +590,17 @@
         "Client evidence decode tests fail now that the domain view is scopeless - that is slice 3 (client + bundle), not a backend bug.",
         "Still red for slice 3: evidence client x6, Routing page mount/scene/story, OneFrame, routing bands, build-id freshness."
       ]
+    },
+    {
+      "id": "A-36-09",
+      "kind": "record",
+      "at": "2026-12-04",
+      "key": [
+        "i36-backend's closing handoff (runs/36-model-only-routing/backend.md) is STALE: it reports the host slice unfinished and policy-api.ts broken.",
+        "Verified now: policy-api.ts has 0 ScopeSchema/MainScopeSchema references, tsc -p tsconfig.json exit 0, tsc -p tsconfig.test.json exit 0, host/index/settings-store/evidence 130/130.",
+        "The superseded route-application draft in stash@{0} was dropped: r2-routing's in-tree version is the one under test (43/43).",
+        "R8 roster is therefore two generations: the stopped local fan-out (a36/b36/c36/d36, only analysis + seam) and the deepseek-flash set (r2-routing, r2-host, r2-domain, r2-probe, r2-consumers)."
+      ]
     }
   ],
   "evidence": [],
@@ -597,7 +608,7 @@
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [],
-  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05).",
+  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
   "nextAction": "S3: the backend implementer covers slices 1+2; slice 2c (role attribution, R-36-08) joins it. UI slice 3 follows.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
@@ -615,7 +626,7 @@
         "child C host wiring (host.js/index.js/settings-store.js/evidence.js)",
         "child D speed probe (telemetry.js)"
       ],
-      "note": "Erik asked the implementer to fan out to its own children on disjoint files; the parent integrates and does not commit."
+      "note": "STALE HANDOFF: backend.md was written before the r2-* slices landed and is superseded. Its 'UNFINISHED' list (host wiring, maxDepth read-sync, policy-api scope imports) is all DONE in the tree: policy-api.ts has 0 ScopeSchema references, both typechecks exit 0, host/index/settings-store/evidence are 130/130. Treat backend.md as history, not state."
     },
     {
       "name": "r2-routing",
