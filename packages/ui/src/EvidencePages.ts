@@ -1307,7 +1307,9 @@ export const ActivityPage = Html.component({
                           )
                         )
                     ),
-                    h.div.class("router-activity-model").children(row.model),
+                    // A deferred decision has no model yet: show the em dash, never a
+                    // blank cell (the board's rows always carry a value).
+                    h.div.class("router-activity-model").children(row.model ?? "—"),
                     h.div.class("router-activity-gate").children(row.gate ?? "—"),
                     h.div.class("router-activity-policy").children(`r${row.policyRev ?? "—"}`),
                     h.div.class("router-activity-outcome").attr("data-deferred", String(row.applied !== true)).children(
