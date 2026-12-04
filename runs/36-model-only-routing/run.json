@@ -759,6 +759,17 @@
         "Conclusion: live-ledger verification requires a session with routing already enabled - i.e. Erik's app (his sessions have 488 agent/status rows and routing on) after a restart. A fresh instance cannot produce a routing row without a UI interaction the harness does not have.",
         "This is the last open item in the objective; everything else (code, gates, verifier, pages, live UI evidence) is done."
       ]
+    },
+    {
+      "id": "A-36-19",
+      "kind": "live",
+      "at": "2026-12-05",
+      "key": [
+        "Second live-ledger attempt found the mechanism but not the handle: auto-routing is per session (POST /api/router/session-routing {sessionId, enabled} persisted to dataDir/session-routing.json, hook at index.js:401/1161/1229).",
+        "The route needs the sessionId, and the instance's UI does not expose it to a CDP probe (location.pathname is '/', no data-session-id, no uuid in the body). Sessions are stored outside the instance data dir, so a fresh instance cannot be pre-seeded either.",
+        "Conclusion: the live-ledger check needs an app where routing is already on for a session - Erik's desktop app (488 agent/status rows already in the real ledger). Both the API route and the UI toggle are closed to a headless harness.",
+        "Everything else in the objective is done; this single evidence item is the blocker."
+      ]
     }
   ],
   "evidence": [],
