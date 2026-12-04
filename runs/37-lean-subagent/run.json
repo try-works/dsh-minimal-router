@@ -3,7 +3,7 @@
   "run": "37-lean-subagent",
   "title": "Lean subagent spawn: smaller context, on-demand tool discovery",
   "task": "T-043",
-  "status": "in_progress",
+  "status": "review",
   "started": "2026-12-05",
   "owner": "lead",
   "reviewer": "pending — must differ from the author",
@@ -23,8 +23,32 @@
       "label": "Requirements and acceptance"
     },
     "S2A": {
+      "status": "done",
+      "label": "Analysis (R1a-1..6)"
+    },
+    "S2B": {
+      "status": "done",
+      "label": "Plan + TDD"
+    },
+    "S3": {
+      "status": "done",
+      "label": "Implementation (R-37-02, R-37-03; R-37-01 presets drafted)"
+    },
+    "S4": {
+      "status": "done",
+      "label": "Evidence + sync"
+    },
+    "S5": {
+      "status": "done",
+      "label": "Summary + decisions (D1-D7, DEC-37-01..05)"
+    },
+    "S6": {
+      "status": "done",
+      "label": "Independent verification V-37-02 4/4 PASS"
+    },
+    "S7": {
       "status": "in_progress",
-      "label": "Analysis"
+      "label": "Review/closeout - R-37-01 profile application pending Erik"
     }
   },
   "requirements": [
@@ -238,14 +262,28 @@
       ]
     }
   ],
-  "nextAction": "Re-spawn the independent verifier with a tighter, more robust brief (repo test commands only, quote output, report even if a surface is unreachable). Then S5/S6/S7.",
+  "nextAction": "At Review. Erik decides: apply profile-patch.yml to the desktop profile (then one restart + live spawn confirms R-37-01), or hand it over. Nothing to Done without Erik's approval.",
   "verification": [
     {
       "id": "V-37-01",
       "at": "2026-12-05",
       "agent": "r37-verify",
       "verdict": "FAILED",
-      "note": "The verifier failed before finishing with no closing message; a parked/failed child is NOT approval. Verification must be re-run; the run stays at Review until an independent PASS."
+      "note": "The verifier failed before finishing with no closing message; a parked/failed child is NOT approval. Verification must be re-run; the run stays at Review until an independent PASS. Re-run as V-37-02 PASSED 4/4."
+    },
+    {
+      "id": "V-37-02",
+      "at": "2026-12-05",
+      "agent": "r37-verify2",
+      "verdict": "PASS",
+      "scope": "R-37-02 + R-37-03",
+      "evidence": [
+        "list_tools: host+index tests 81/81 PASS incl 'list_tools returns the full tool inventory'",
+        "settings/route/roles: 113/113 PASS incl advisor null (no cap) and levels 131000",
+        "UI: SettingsPages tests 81/81 PASS incl the context-window select (levels 131k, advisor no cap)",
+        "defaultSettings(): {\"l1\":131000,\"l2\":131000,\"l3\":131000,\"advisor\":null}"
+      ]
     }
-  ]
+  ],
+  "summary": "R-37-02 (list_tools) and R-37-03 (per-role context window, levels 131k / advisor no cap) are implemented, tested and independently verified (V-37-02 4/4 PASS). R-37-01 (three lean presets) is drafted from the source-verified built-in ptc, reviewed, and shipped as an apply-ready profile patch (runs/37-lean-subagent/profile-patch.yml); applying it to the live profile + per-role selection is Erik's config step, and the live 'lean child at spawn' assertion is the remaining acceptance."
 }
