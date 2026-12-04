@@ -39,12 +39,12 @@
         "the advisor's context window is not capped to 131k (it is a larger remote model)",
         "lean-worker/assistant spawns show Object.keys(tools)=9 core; the advisor spawn is not restricted"
       ],
-      "status": "uncovered",
+      "status": "partial",
       "implementation": [
-        "pending"
+        "docs/lean-preset-draft.md: three source-verified preset entries (lean-worker, lean-assistant, advisor) + built-in reference + 9-core->plugin map"
       ],
       "tests": [
-        "pending"
+        "none yet (proposal; live application + spawn assertion pending)"
       ],
       "reviews": [
         "pending — R6b"
@@ -52,7 +52,7 @@
       "tdd": [
         "pending"
       ],
-      "note": "DEC-37-05 (Erik): the advisor is a larger remote model and does NOT need the lean tool/context restrictions. Only lean-worker and lean-assistant are lean; the advisor keeps full tools + a full window."
+      "note": "R1a-6 (review): built-in presets are dsh-web-app/presets/{standard,ptc,minimal,cordis}.patch.yml. 9-core -> 7 plugin rows + tool-executor-ptc. lean-worker/lean-assistant = 13 rows (lean persona, agent-instructions 16384, tools, compaction isolate-group, PTC). advisor = full ptc. KEY REVIEW POINT: the preset composes the preset-scoped tool set, but dsh-base still registers global tools, so Run 35's tools.restrict remains the actual hiding mechanism - the two must work together. token-meter is global (do not re-list: it would leak as a Service row and fail the mount)."
     },
     {
       "id": "R-37-02",
@@ -221,7 +221,20 @@
         "So minimal mode is native-executor, image-read + terminal + working dir only, with compaction and a token meter always on. Its optimizations to copy: (a) compaction always on in the preset, (b) include dsh-token-meter to measure context usage, (c) a short lean system prompt, (d) defaultContextWindow as the window knob.",
         "Difference from our lean presets: minimal uses tool-executor-native with a tiny tool set; ours is PTC (run_code envelope) with 9 core. Its defaultContextWindow confirms the provider window is configurable (llm-deepseek config), useful for R-37-03."
       ]
+    },
+    {
+      "id": "R1a-6",
+      "kind": "analysis",
+      "at": "2026-12-05",
+      "where": "dsh-web-app/presets/*.patch.yml (asar)",
+      "key": [
+        "Built-in preset cards: standard (native, order 1), ptc (order 2), minimal (order 3), cordis (order 4) - each an -insert: row {id: preset-<x>, name: '@deepseek-ai/dsh-agent-preset', config:{id, order, plugins}}.",
+        "ptc = 24 plugin rows incl. persona, agent-instructions(maxBytes 65536), tool-* (bash/fs/fs-search/todo/subagent/web/office/present), compaction isolate-group (compaction-basic + command-compact + tool-result-pruner), tool-executor-ptc.",
+        "9-core -> plugin rows: tool-fs (read/write/edit), tool-bash, tool-fs-search (grep/glob), tool-todo, tool-working-directory, tool-subagent (spawn), tool-executor-ptc.",
+        "lean-worker/lean-assistant composed as 13 rows (lean persona, agent-instructions 16384, tools, compaction isolate-group, PTC). advisor = full ptc (no restrict, no cap).",
+        "CRITICAL: the preset composes the preset-scoped tool set but dsh-base still registers tools globally, so Run 35's register(tools).restrict remains the hiding mechanism; the preset trims instructions. token-meter is global - re-listing it fails the mount (Preset services require isolate realms)."
+      ]
     }
   ],
-  "nextAction": "r37-preset: lean-worker + lean-assistant only; advisor = full-capability preset (no restrict, no cap). r37-window-ui: advisor window is not 131k (no cap). Lead reviews both."
+  "nextAction": "R-37-01 partial: three preset entries drafted + reviewed. Remaining: apply lean-worker/lean-assistant/advisor to the profile (Erik's config) + select per role + live spawn assertion. r37-window-ui fixing the advisor no-cap default."
 }
