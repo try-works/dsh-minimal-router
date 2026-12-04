@@ -1,0 +1,183 @@
+{
+  "run": "36-model-only-routing",
+  "page": "p-1D-0",
+  "board": "1AQP-0",
+  "stages": [
+    {
+      "stage": "S1",
+      "card": "1AQP-0",
+      "nodes": [
+        {
+          "node": "1AQW-0",
+          "text": "S1"
+        },
+        {
+          "node": "1AQX-0",
+          "text": "DONE"
+        },
+        {
+          "node": "1AQZ-0",
+          "text": "Requirements and acceptance"
+        },
+        {
+          "node": "1AR0-0",
+          "text": "R-36-01, R-36-02, R-36-03, R-36-04, R-36-05, R-36-06, R-36-07, R-36-08, R-36-09, R-36-10 and acceptance 1–5 in run.json; DEC-36-01…21 approved by Erik 2026-12-04 before implementation."
+        }
+      ]
+    },
+    {
+      "stage": "S2A",
+      "card": "1AQP-0",
+      "nodes": [
+        {
+          "node": "1AR2-0",
+          "text": "S2A"
+        },
+        {
+          "node": "1AR3-0",
+          "text": "DONE"
+        },
+        {
+          "node": "1AR5-0",
+          "text": "Analysis"
+        },
+        {
+          "node": "1AR6-0",
+          "text": "A-36-01 advisor critique — no persisted policy document, so R-36-03's 'old document loads' premise was vacuous; A-36-03 live ledger (671 of 725 rows carried no role); A-36-04 the five-session oMLX collapse."
+        }
+      ]
+    },
+    {
+      "stage": "S2B",
+      "card": "1AQP-0",
+      "nodes": [
+        {
+          "node": "1AR8-0",
+          "text": "S2B"
+        },
+        {
+          "node": "1AR9-0",
+          "text": "DONE"
+        },
+        {
+          "node": "1ARB-0",
+          "text": "Plan"
+        },
+        {
+          "node": "1ARC-0",
+          "text": "plan.md: domain + host in one commit, then the probe, role attribution, maxDepth sync and the per-role chain inside decide() (DEC-36-15), then UI + bundle, then scripts and docs."
+        }
+      ]
+    },
+    {
+      "stage": "S3",
+      "card": "1AQP-0",
+      "nodes": [
+        {
+          "node": "1ARE-0",
+          "text": "S3"
+        },
+        {
+          "node": "1ARF-0",
+          "text": "DONE"
+        },
+        {
+          "node": "1ARH-0",
+          "text": "Implementation"
+        },
+        {
+          "node": "1ARI-0",
+          "text": "Commit 52121fd (backend + UI + bundle) and b452024 (repairs); both typechecks exit 0; routing.test.js 27/27 and EvidencePages.test.ts 20."
+        }
+      ]
+    },
+    {
+      "stage": "S4",
+      "card": "1AQP-0",
+      "nodes": [
+        {
+          "node": "1ARK-0",
+          "text": "S4"
+        },
+        {
+          "node": "1ARL-0",
+          "text": "DONE"
+        },
+        {
+          "node": "1ARN-0",
+          "text": "Evidence and sync"
+        },
+        {
+          "node": "1ARO-0",
+          "text": "verification.md (773/773 ledger rows, 6 PASS / 4 PARTIAL; every legacy R-36-03 row with gate 'scope' still loads), the R5 sync board, and this page's paper-coverage.json plus paper-content.json — read back from Paper, not from memory."
+        }
+      ]
+    },
+    {
+      "stage": "S5",
+      "card": "1AQP-0",
+      "nodes": [
+        {
+          "node": "1ARQ-0",
+          "text": "S5"
+        },
+        {
+          "node": "1ARR-0",
+          "text": "PENDING"
+        },
+        {
+          "node": "1ART-0",
+          "text": "Summary and decisions"
+        },
+        {
+          "node": "1ARU-0",
+          "text": "The R2c summary is written, but run.json stages.S5 is still pending: open closeout items are the p-3-0 blueprint, the p-G-0 mirror for Erik, and F-36-06 (per-model tpsSource is a proxy)."
+        }
+      ]
+    },
+    {
+      "stage": "S6",
+      "card": "1AQP-0",
+      "nodes": [
+        {
+          "node": "1ARW-0",
+          "text": "S6"
+        },
+        {
+          "node": "1ARX-0",
+          "text": "DONE"
+        },
+        {
+          "node": "1ARZ-0",
+          "text": "Verification"
+        },
+        {
+          "node": "1AS0-0",
+          "text": "v36-verify, independent of every author: verdict REVISE, F-36-V1…V4 repaired in b452024; the live surface stays blocked on the DSH restart (see the R7c waiver)."
+        }
+      ]
+    },
+    {
+      "stage": "S7",
+      "card": "1AQP-0",
+      "nodes": [
+        {
+          "node": "1AS2-0",
+          "text": "S7"
+        },
+        {
+          "node": "1AS3-0",
+          "text": "PENDING"
+        },
+        {
+          "node": "1AS5-0",
+          "text": "Review and closeout"
+        },
+        {
+          "node": "1AS6-0",
+          "text": "R6b records REVISE and run.json reviewer is null: a second independent review of b452024 and Erik's explicit approval are still open, so the run stays at Review."
+        }
+      ]
+    }
+  ]
+}

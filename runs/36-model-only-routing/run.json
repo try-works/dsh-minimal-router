@@ -15,11 +15,20 @@
     "pageName": "Run 36 — 36-model-only-routing",
     "boards": {
       "RT1": "1AD1-0",
-      "RT2": "1AEN-0"
+      "RT2": "1AEN-0",
+      "S1S7": "1AQP-0",
+      "R1": "1AGK-0",
+      "R2c": "1AIJ-0",
+      "R3": "1AJZ-0",
+      "R4": "1AL4-0",
+      "R5": "1AM3-0",
+      "R6b": "1AMY-0",
+      "R7c": "1ANV-0",
+      "R8": "1AOR-0"
     },
     "t1Column": "Review",
     "t1Card": "1ADP-0",
-    "note": "RT1 carries the identity, goal, R-36-01..07 and DEC-36-01..11; the template's full R1-R8 boards were not cloned (one compact board instead). Record as the S1 gap to fill if the reviewer requires the full scaffold.",
+    "note": "Run page p-1D-0 now carries RT1 (compact summary), the S1–S7 stage-card board (1AQP-0) and the R1–R8 boards (R1 1AGK-0, R2c 1AIJ-0, R3 1AJZ-0, R4 1AL4-0, R5 1AM3-0, R6b 1AMY-0, R7c 1ANV-0, R8 1AOR-0), each filled from run.json, plan.md and verification.md. RT2 stays the children's scratch board. Node inventory: paper-coverage.json (324 text nodes read back from Paper); stage cards: paper-content.json.",
     "sliceBlocks": {
       "A": "1AES-0",
       "B": "1AEW-0",
@@ -482,20 +491,24 @@
       "needsApproval": false
     },
     {
-      "id": "DEC-36-16",
+      "id": "DEC-36-22",
       "decision": "The floor gate reads pool-contended throughput, not an idle measurement, and the concurrency ceiling is enforced before the floor: when the local engine's active sessions reach the ceiling (or the per-session tps implied by pool_tps / active falls below the floor), a new request queues or goes to the next model in the role's chain instead of joining the contention. A session that is already running is never pre-empted; the decision applies to new steps.",
       "rationale": "Erik, 2026-12-04: five concurrent subagents on one local model collapse to ~5 tps each. A model that looks fast when measured alone can be unusable when shared, so the measured tps must be divided by the sessions sharing it.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
-      "needsApproval": false
+      "needsApproval": false,
+      "renamedFrom": "DEC-36-16",
+      "note": " Renumbered from DEC-36-16 because two decisions shared an id."
     },
     {
-      "id": "DEC-36-17",
+      "id": "DEC-36-23",
       "decision": "The domain stays the two-argument scopeless contract; the per-role chain walk, the skips[] and the notAppliedReason are produced in routing.js decide() and carried by the ledger row. The domain gains only what the UI needs to render a decision: role, skips, notAppliedReason (already added) and tpsSource. This keeps the typed contract honest instead of mirroring a runtime walk in TS.",
       "rationale": "r2-domain's open item 3 after A-36-01: mirroring the chain in the domain schema would create the second decision path DEC-36-15 forbids.",
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
-      "needsApproval": false
+      "needsApproval": false,
+      "renamedFrom": "DEC-36-17",
+      "note": " Renumbered from DEC-36-17 because two decisions shared an id."
     },
     {
       "id": "DEC-36-18",
@@ -844,5 +857,8 @@
       "Erik approval before Done"
     ]
   },
-  "statusLine": "Status: REVIEW. Two commits: 52121fd (backend + UI + bundle) and b452024 (fixes from independent verification). Four gates residency -> headroom -> floor -> fallback; decide() walks each role chain and returns the whole decision; no deferred state; role attribution records l2/l3 and unknown; the probe gates the floor with measured|probe|unknown; the ceiling falls back instead of queueing (5 sessions on a 40-tps pool = 8 tps effective)."
+  "statusLine": "Status: REVIEW. Two commits: 52121fd (backend + UI + bundle) and b452024 (fixes from independent verification). Four gates residency -> headroom -> floor -> fallback; decide() walks each role chain and returns the whole decision; no deferred state; role attribution records l2/l3 and unknown; the probe gates the floor with measured|probe|unknown; the ceiling falls back instead of queueing (5 sessions on a 40-tps pool = 8 tps effective).",
+  "verification": {
+    "uiWaiver": "Live UI verification is not possible yet: the running DSH process (PID 15280, started 2026-12-04 17:08:19) predates the Run 36 change (written 21:59:18–22:01:15) and still executes the pre-change build — its newest ledger rows carry scope:'localAndRemote'. A full DSH restart is required, because the host modules are fixed at process start and reloading the client bundle alone is not enough. After the restart, check that a new ledger row has no scope and gains observedTps, tpsSource, skips, notAppliedReason, poolTps, activeLocalSessions and concurrencyCeiling; that Routing shows four gates and a model-first decision line; that Models has no engine/remote provider column; that Activity shows ROLE, no DEFERRED badge and no 'Remote · 52 tps pool' copy; and re-measure Activity at 1181 and 1101 for F-36-09 (3px horizontal scroll, 96px request column). No instancePort and no report path are claimed, because neither exists yet."
+  }
 }

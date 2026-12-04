@@ -1,0 +1,1316 @@
+{
+  "run": "36-model-only-routing",
+  "page": "p-1D-0",
+  "boards": {
+    "1AQP-0": "S1–S7 stage cards",
+    "1AGK-0": "R1 identity / spec / decisions",
+    "1AIJ-0": "R2c implementation summary",
+    "1AJZ-0": "R3 TDD evidence",
+    "1AL4-0": "R4 migrations and compatibility",
+    "1AM3-0": "R5 sync",
+    "1AMY-0": "R6b review register",
+    "1ANV-0": "R7c UI verification",
+    "1AOR-0": "R8 agent roster",
+    "1AD1-0": "RT1 compact summary",
+    "1AEN-0": "RT2 scratch (children, not evidence)"
+  },
+  "nodeCount": 324,
+  "nodes": [
+    {
+      "node": "1AQR-0",
+      "text": "S1–S7 · Stage cards"
+    },
+    {
+      "node": "1AQS-0",
+      "text": "Seven stages, each traceable to run.json"
+    },
+    {
+      "node": "1AQW-0",
+      "text": "S1"
+    },
+    {
+      "node": "1AQX-0",
+      "text": "DONE"
+    },
+    {
+      "node": "1AQZ-0",
+      "text": "Requirements and acceptance"
+    },
+    {
+      "node": "1AR0-0",
+      "text": "R-36-01, R-36-02, R-36-03, R-36-04, R-36-05, R-36-06, R-36-07, R-36-08, R-36-09, R-36-10 and acceptance 1–5 in run.json; DEC-36-01…21 approved by Erik 2026-12-04 before implementation."
+    },
+    {
+      "node": "1AR2-0",
+      "text": "S2A"
+    },
+    {
+      "node": "1AR3-0",
+      "text": "DONE"
+    },
+    {
+      "node": "1AR5-0",
+      "text": "Analysis"
+    },
+    {
+      "node": "1AR6-0",
+      "text": "A-36-01 advisor critique — no persisted policy document, so R-36-03's 'old document loads' premise was vacuous; A-36-03 live ledger (671 of 725 rows carried no role); A-36-04 the five-session oMLX collapse."
+    },
+    {
+      "node": "1AR8-0",
+      "text": "S2B"
+    },
+    {
+      "node": "1AR9-0",
+      "text": "DONE"
+    },
+    {
+      "node": "1ARB-0",
+      "text": "Plan"
+    },
+    {
+      "node": "1ARC-0",
+      "text": "plan.md: domain + host in one commit, then the probe, role attribution, maxDepth sync and the per-role chain inside decide() (DEC-36-15), then UI + bundle, then scripts and docs."
+    },
+    {
+      "node": "1ARE-0",
+      "text": "S3"
+    },
+    {
+      "node": "1ARF-0",
+      "text": "DONE"
+    },
+    {
+      "node": "1ARH-0",
+      "text": "Implementation"
+    },
+    {
+      "node": "1ARI-0",
+      "text": "Commit 52121fd (backend + UI + bundle) and b452024 (repairs); both typechecks exit 0; routing.test.js 27/27 and EvidencePages.test.ts 20."
+    },
+    {
+      "node": "1ARK-0",
+      "text": "S4"
+    },
+    {
+      "node": "1ARL-0",
+      "text": "DONE"
+    },
+    {
+      "node": "1ARN-0",
+      "text": "Evidence and sync"
+    },
+    {
+      "node": "1ARO-0",
+      "text": "verification.md (773/773 ledger rows, 6 PASS / 4 PARTIAL; every legacy R-36-03 row with gate 'scope' still loads), the R5 sync board, and this page's paper-coverage.json plus paper-content.json — read back from Paper, not from memory."
+    },
+    {
+      "node": "1ARQ-0",
+      "text": "S5"
+    },
+    {
+      "node": "1ARR-0",
+      "text": "PENDING"
+    },
+    {
+      "node": "1ART-0",
+      "text": "Summary and decisions"
+    },
+    {
+      "node": "1ARU-0",
+      "text": "The R2c summary is written, but run.json stages.S5 is still pending: open closeout items are the p-3-0 blueprint, the p-G-0 mirror for Erik, and F-36-06 (per-model tpsSource is a proxy)."
+    },
+    {
+      "node": "1ARW-0",
+      "text": "S6"
+    },
+    {
+      "node": "1ARX-0",
+      "text": "DONE"
+    },
+    {
+      "node": "1ARZ-0",
+      "text": "Verification"
+    },
+    {
+      "node": "1AS0-0",
+      "text": "v36-verify, independent of every author: verdict REVISE, F-36-V1…V4 repaired in b452024; the live surface stays blocked on the DSH restart (see the R7c waiver)."
+    },
+    {
+      "node": "1AS2-0",
+      "text": "S7"
+    },
+    {
+      "node": "1AS3-0",
+      "text": "PENDING"
+    },
+    {
+      "node": "1AS5-0",
+      "text": "Review and closeout"
+    },
+    {
+      "node": "1AS6-0",
+      "text": "R6b records REVISE and run.json reviewer is null: a second independent review of b452024 and Erik's explicit approval are still open, so the run stays at Review."
+    },
+    {
+      "node": "1AGM-0",
+      "text": "R1 · Identity — run page header"
+    },
+    {
+      "node": "1AGN-0",
+      "text": "Run 36 — 36-model-only-routing"
+    },
+    {
+      "node": "1AGQ-0",
+      "text": "Identity"
+    },
+    {
+      "node": "1AGR-0",
+      "text": "T-041 · owner lead · started 2026-12-04 · status REVIEW"
+    },
+    {
+      "node": "1AGS-0",
+      "text": "Paper page p-1D-0 · T1 card 1ADP-0 in the Review column · previous run runs/34-ui-audit-kit/run.json"
+    },
+    {
+      "node": "1AGT-0",
+      "text": "Approved by Erik 2026-12-04 for the design and DEC-36-01…21; implementation started after that approval."
+    },
+    {
+      "node": "1AGU-0",
+      "text": "Two commits carry the run: 52121fd (backend + UI + bundle) and b452024 (repairs from independent verification)."
+    },
+    {
+      "node": "1AGX-0",
+      "text": "Goal"
+    },
+    {
+      "node": "1AGY-0",
+      "text": "Remove the local/remote distinction from routing, policy, ledger and UI so a role picks a model."
+    },
+    {
+      "node": "1AGZ-0",
+      "text": "The one local-specific rule that survives is the floor fallback: a local model whose measured tps is below its role's floor falls back to the role's remote model."
+    },
+    {
+      "node": "1AH0-0",
+      "text": "Red tests first; backend and UI in one change; gates green; the run left at Review."
+    },
+    {
+      "node": "1AH3-0",
+      "text": "State machines · stack"
+    },
+    {
+      "node": "1AH4-0",
+      "text": "State machines: CHANGES — SM1 loses the scope gate and the deferred terminal state; SM2's deferred becomes not-applied-with-reason; SM4 loses the scope fields. Canonical boards stay Erik's."
+    },
+    {
+      "node": "1AH5-0",
+      "text": "Stack primitives: @effect/ui EvidencePages (Effect UI), packages/domain Effect schemas, the DSH cordis host plugin and its oMLX telemetry client. Alchemy domain primitives: not used in this run."
+    },
+    {
+      "node": "1AH8-0",
+      "text": "S1 · Acceptance"
+    },
+    {
+      "node": "1AH9-0",
+      "text": "Acceptance 1 · the scope gate no longer exists: GATES is residency/headroom/floor/fallback and no decision carries gate 'scope'."
+    },
+    {
+      "node": "1AHA-0",
+      "text": "Acceptance 2 · policy has no subagentScope/mainScope; a document that still carries them loads, is ignored, and is rewritten without them on the next save."
+    },
+    {
+      "node": "1AHB-0",
+      "text": "Acceptance 3 · a local model below its role's floor falls back to the role's remote fallback, recorded with gate 'floor' and a reason naming the measured tps against the floor."
+    },
+    {
+      "node": "1AHC-0",
+      "text": "Acceptance 4 · the UI shows models, not locals vs remotes: Models loses the engine/remote provider column, Routing's decision order shows four gates, Activity's rows and filters stop mentioning scope."
+    },
+    {
+      "node": "1AHD-0",
+      "text": "Acceptance 5 · every change is covered by a red-then-green test; both typechecks, the suite, layout-check and verify-ui pass; captures come from a running host with the live engine — captures NOT obtained, see R7c."
+    },
+    {
+      "node": "1AHG-0",
+      "text": "R1c · Requirements (run.json requirements)"
+    },
+    {
+      "node": "1AHH-0",
+      "text": "R-36-01 Drop the scope gate from the routing decision."
+    },
+    {
+      "node": "1AHI-0",
+      "text": "R-36-02 A candidate that cannot serve is skipped to the next model in that role's configured chain — L1, L2, L3 (when enabled), Advisor — ending at the role's last fallback."
+    },
+    {
+      "node": "1AHJ-0",
+      "text": "R-36-03 Policy no longer carries subagentScope/mainScope; the ledger gate enum loses 'scope' for new rows while old rows keep loading; the config seed cannot re-introduce scope."
+    },
+    {
+      "node": "1AHK-0",
+      "text": "R-36-04 The UI speaks models and roles, not local/remote scopes."
+    },
+    {
+      "node": "1AHL-0",
+      "text": "R-36-05 The routing evidence payload decodes without scope."
+    },
+    {
+      "node": "1AHM-0",
+      "text": "R-36-06 No deferred state and no inert decision: every route resolves to a model, falling back through the role chain, and non-application by the host is an integration fact that never replaces the decision."
+    },
+    {
+      "node": "1AHN-0",
+      "text": "R-36-07 Probe the catalogue at boot and on catalogue change, expire the samples, and re-probe below-floor models every 10 minutes."
+    },
+    {
+      "node": "1AHO-0",
+      "text": "R-36-08 Role attribution is reliable: every routed step records its role, unknown depth is recorded as unknown rather than guessed as L1, and an L3 session routes with the L3 chain."
+    },
+    {
+      "node": "1AHP-0",
+      "text": "R-36-09 The Assistants switch and DSH subagent.maxDepth are one setting, synced in both directions with maxDepth authoritative."
+    },
+    {
+      "node": "1AHQ-0",
+      "text": "R-36-10 Concurrency is part of the decision: pool-contended tps (pool tps / active sessions) feeds the floor gate, and the ceiling falls back instead of adding another session to a saturated local engine."
+    },
+    {
+      "node": "1AHT-0",
+      "text": "R1c · Decision register (DEC-36-01…21)"
+    },
+    {
+      "node": "1AHU-0",
+      "text": "DEC-36-01 Scope gate removed; the decision still records local|remote because the DSH mapping is two-target by construction. (Erik)"
+    },
+    {
+      "node": "1AHV-0",
+      "text": "DEC-36-02 Gate order residency → headroom → floor → fallback; a below-floor local falls back and the reason names tps against floor. (Erik)"
+    },
+    {
+      "node": "1AHW-0",
+      "text": "DEC-36-03 No deferred state: a candidate that cannot serve is skipped to the next model; exhausting the chain is one 'no usable model' decision. (Erik)"
+    },
+    {
+      "node": "1AHX-0",
+      "text": "DEC-36-04 The Engine tab stays the only surface with backend field names; Models keeps a resident-vs-remote state marker once the provider column goes. (advisor, accepted by lead; approved by Erik)"
+    },
+    {
+      "node": "1AHY-0",
+      "text": "DEC-36-05 Legacy rows survive the enum change: LOAD_GATES keeps 'scope' for disk rows, new writes accept the four gates only. (lead)"
+    },
+    {
+      "node": "1AHZ-0",
+      "text": "DEC-36-06 Probe every model without a sample at boot and on catalogue change, never inside a request; remote models are never probed. (Erik)"
+    },
+    {
+      "node": "1AI0-0",
+      "text": "DEC-36-07 Samples expire; a below-floor model is re-probed every 10 minutes and a recovered model is preferred again — no sticky penalty, no cooldown. (Erik)"
+    },
+    {
+      "node": "1AI1-0",
+      "text": "DEC-36-08 Fallback order is the role's configured chain, never reordered; exhaustion is one decision with the skip list. (Erik)"
+    },
+    {
+      "node": "1AI2-0",
+      "text": "DEC-36-09 The sentence is model and role only: Controller, Workers, Assistants, Advisor each name a model (or enabled/disabled). (Erik)"
+    },
+    {
+      "node": "1AI3-0",
+      "text": "DEC-36-10 15-minute healthy-sample TTL refreshed by traffic; below-floor models keep being re-probed, never parked. (Erik)"
+    },
+    {
+      "node": "1AI4-0",
+      "text": "DEC-36-11 Local and remote both stay supported: the user configures roles and models freely, and the floor applies where a local speed can be measured. (Erik)"
+    },
+    {
+      "node": "1AI5-0",
+      "text": "DEC-36-12 Role attribution is part of this run: role from the session's delegation depth, 'unknown' when unreadable, never a silent L1. (Erik)"
+    },
+    {
+      "node": "1AI6-0",
+      "text": "DEC-36-13 The Assistants switch and subagent.maxDepth are ONE setting — maxDepth authoritative, roles.l3.enabled a mirror on read and write. (Erik)"
+    },
+    {
+      "node": "1AI7-0",
+      "text": "DEC-36-14 Fallback is per role: L1 = main model then roles.l1.fallbacks; L2; L3 only when enabled; Advisor. (Erik)"
+    },
+    {
+      "node": "1AI8-0",
+      "text": "DEC-36-15 The chain walk lives inside decide(), which returns the whole decision; route-application only applies it. (Erik)"
+    },
+    {
+      "node": "1AI9-0",
+      "text": "DEC-36-16 Children write their own scratch; the lead reviews the diff, runs the gates and writes the run page. (Erik)"
+    },
+    {
+      "node": "1AIA-0",
+      "text": "DEC-36-17 RT2 is the children's scratch board, never cited as evidence; the lead updates RT1. (Erik)"
+    },
+    {
+      "node": "1AIB-0",
+      "text": "DEC-36-16 (2nd) Second entry under the same id: the floor gate reads pool-contended throughput and the ceiling is enforced before the floor. (Erik)"
+    },
+    {
+      "node": "1AIC-0",
+      "text": "DEC-36-17 (2nd) Second entry under the same id: the domain stays the two-argument scopeless contract; role, skips, notAppliedReason and tpsSource are what it gains. (lead)"
+    },
+    {
+      "node": "1AID-0",
+      "text": "DEC-36-18 Residency is pool-level, not candidate-level: a role model is admissible while the engine is up, because oMLX loads models on demand. (lead)"
+    },
+    {
+      "node": "1AIE-0",
+      "text": "DEC-36-19 Concurrency falls back, never queues or pre-empts; an invalid or missing ceiling means no ceiling at the decision layer. (Erik)"
+    },
+    {
+      "node": "1AIF-0",
+      "text": "DEC-36-20 The ceiling comes from snapshot.engineMax (scheduler.max_concurrent_requests), default 16 at the host; effective tps = poolTps / max(1, active) when shared. (lead)"
+    },
+    {
+      "node": "1AIG-0",
+      "text": "DEC-36-21 activeLocalSessions counts turn/start → turn/end with session/disposed as the net; a missed decrement leaks one slot and biases to remote, never overloads the engine. (lead)"
+    },
+    {
+      "node": "1AIH-0",
+      "text": "Recorded as found: run.json carries DEC-36-16 and DEC-36-17 twice (process and technical entries share an id). Not renumbered here, so the page and the source of truth agree."
+    },
+    {
+      "node": "1AIL-0",
+      "text": "R2c · Implementation summary"
+    },
+    {
+      "node": "1AIM-0",
+      "text": "What shipped, in one place"
+    },
+    {
+      "node": "1AIP-0",
+      "text": "Commits"
+    },
+    {
+      "node": "1AIQ-0",
+      "text": "52121fd · backend + UI + bundle — the merge state the verifier reviewed, carrying slices 1–4."
+    },
+    {
+      "node": "1AIR-0",
+      "text": "b452024 · repairs for F-36-V1…V4 after the independent review: 124/124 plugin, 72/72 domain, 220/220 UI."
+    },
+    {
+      "node": "1AIS-0",
+      "text": "Scope of the diff: packages/plugin/lib, packages/domain/src, packages/ui/src, packages/plugin/client; both typechecks exit 0."
+    },
+    {
+      "node": "1AIV-0",
+      "text": "Slices as shipped"
+    },
+    {
+      "node": "1AIW-0",
+      "text": "Slice 1 · domain contract — policy, routing, ledger, Policy.aggregate, evidence: no scope, four gates, skips + notAppliedReason, model-only sentence."
+    },
+    {
+      "node": "1AIX-0",
+      "text": "Slice 2 · host mirror in the same commit — GATES, LOAD_GATES, config-seed strip, dropped-row logging, four-gate tool descriptions."
+    },
+    {
+      "node": "1AIY-0",
+      "text": "Slice 2b · speed probe — boot and catalogue sweeps, 15-minute TTL, 10-minute below-floor re-probe, tpsSource measured|probe|unknown."
+    },
+    {
+      "node": "1AIZ-0",
+      "text": "Slice 2c · role attribution — roleOf returns unknown instead of l1, callers pass it through, Activity and the CSV carry role."
+    },
+    {
+      "node": "1AJ0-0",
+      "text": "Slice 2d · maxDepth sync — l3.enabled derived on read, written as 2/1 on toggle, mirrored so routing and DSH never disagree."
+    },
+    {
+      "node": "1AJ1-0",
+      "text": "Slice 2e · per-role chain inside decide() — L1 main model plus its fallbacks, L2, L3 only when enabled, Advisor."
+    },
+    {
+      "node": "1AJ2-0",
+      "text": "Slice 3 · UI + client bundle — EvidencePages four gates and a model-first line, Models State column, Activity ROLE column, bundle rebuilt."
+    },
+    {
+      "node": "1AJ3-0",
+      "text": "Slice 4 · scripts, docs, seeds — verify-ui, layout-check, devtools-session and -390; STORY-UX, DSH-UI, DSH-UI-CANONICAL, ARCHITECTURE, AGENTS."
+    },
+    {
+      "node": "1AJ6-0",
+      "text": "Files"
+    },
+    {
+      "node": "1AJ7-0",
+      "text": "packages/plugin/lib/routing.js — GATES four, policyForScope deleted, decide() walks the role chain and returns model/target/gate/skips/reason; roleOf unknown; concurrencyCeilingFor and the pool-contended floor."
+    },
+    {
+      "node": "1AJ8-0",
+      "text": "packages/plugin/lib/route-application.js — the four null returns become decision + notAppliedReason; activeLocalSessions counted from turn/start and turn/end."
+    },
+    {
+      "node": "1AJ9-0",
+      "text": "packages/plugin/lib/host.js — LOAD_GATES via record({ load: true }), scopeless initialPolicy/PATCH_KEYS, a scope write rejected by field name, four-gate tool descriptions."
+    },
+    {
+      "node": "1AJA-0",
+      "text": "packages/plugin/lib/index.js — config-seed strip with a warning, ledger boot logging, probe sweeps, maxDepth read at boot/GET/PUT, loadFactsNow into both controllers."
+    },
+    {
+      "node": "1AJB-0",
+      "text": "packages/plugin/lib/telemetry.js — SPEED_SAMPLE_TTL_MS 15 min, BELOW_FLOOR_REPROBE_MS 10 min, createSpeedProber (sampleFor/speedFor/sweep/reprobeDue), an expired sample is unknown."
+    },
+    {
+      "node": "1AJC-0",
+      "text": "packages/plugin/lib/settings-store.js — l3EnabledFromMaxDepth / maxDepthFromL3Enabled / mirrorL3Enabled."
+    },
+    {
+      "node": "1AJD-0",
+      "text": "packages/plugin/lib/evidence.js — GATE_DESCRIPTIONS for the four gates, a scopeless routingView.policy, role/skips/tpsSource on the row."
+    },
+    {
+      "node": "1AJE-0",
+      "text": "packages/domain/src/{policy,routing,ledger,Policy.aggregate,evidence}.ts — no scope, four gates, skips/notAppliedReason, model-only sentence, DecisionTpsSourceSchema."
+    },
+    {
+      "node": "1AJF-0",
+      "text": "packages/ui/src/EvidencePages.ts — four gates, a model-first decision line, skips, applied | not applied, Models State column, Activity ROLE column, CSV role."
+    },
+    {
+      "node": "1AJG-0",
+      "text": "packages/plugin/client/index.js — rebuilt to 2443650 chars; client/mount.ts and host/policy-api.ts made scopeless (A-36-05)."
+    },
+    {
+      "node": "1AJJ-0",
+      "text": "Tests and gates"
+    },
+    {
+      "node": "1AJK-0",
+      "text": "Domain 55/55 · routing 27/27 · route-application 25/25 · telemetry 18/18 · settings-store + settings-budget 25/25 · host+index+settings-store+evidence 130/130."
+    },
+    {
+      "node": "1AJL-0",
+      "text": "UI and client 120/120 after the bundle rebuild; the ceiling slice is 79/79 with 146/146 adjacent."
+    },
+    {
+      "node": "1AJM-0",
+      "text": "Repairs: 124/124 plugin · 72/72 domain · 220/220 UI · suite 818/825 (5 known external model-config failures, 2 skipped)."
+    },
+    {
+      "node": "1AJN-0",
+      "text": "The verifier's own re-run at 52121fd: 813 tests, 806 pass, 5 fail, 2 skipped; both typechecks exit 0."
+    },
+    {
+      "node": "1AJO-0",
+      "text": "Bundle: packages/plugin/client/index.js rebuilt to 2443650 chars — the build-id freshness guard is green."
+    },
+    {
+      "node": "1AJP-0",
+      "text": "layout-check found real defects at content-independent widths: 3px horizontal scroll at 1181 and a 96px request column — follow-up F-36-09."
+    },
+    {
+      "node": "1AJQ-0",
+      "text": "verify-ui against a live host: NOT RUN for this run — see R7c for the waiver and the restart."
+    },
+    {
+      "node": "1AJT-0",
+      "text": "Not shipped, on purpose"
+    },
+    {
+      "node": "1AJU-0",
+      "text": "Queueing or pre-empting at the ceiling — DEC-36-19 routes the request elsewhere instead."
+    },
+    {
+      "node": "1AJV-0",
+      "text": "A deferred state, or an inert 'not applied' decision — DEC-36-03 forbids both."
+    },
+    {
+      "node": "1AJW-0",
+      "text": "A scope field on policy, or a scope gate in routing — DEC-36-01 and DEC-36-02."
+    },
+    {
+      "node": "1AJX-0",
+      "text": "A per-model tpsSource on the Models payload — F-36-06 records the proxy rather than inventing a field."
+    },
+    {
+      "node": "1AK1-0",
+      "text": "R3 · TDD evidence"
+    },
+    {
+      "node": "1AK2-0",
+      "text": "Red first, green after — per slice"
+    },
+    {
+      "node": "1AK5-0",
+      "text": "Domain · slice 1"
+    },
+    {
+      "node": "1AK6-0",
+      "text": "red · packages/domain/src/routing.test.ts — four gates, a scopeless decision, floor reasons that name tps and floor, every route ends in a decision."
+    },
+    {
+      "node": "1AK7-0",
+      "text": "red · packages/domain/src/ledger.test.ts — the gate enum loses 'scope' for new rows while a loaded legacy row keeps it; notAppliedReason replaces deferredTo."
+    },
+    {
+      "node": "1AK8-0",
+      "text": "red · packages/domain/src/Policy.aggregate.test.ts — scope commands and events gone (Story given/when/then)."
+    },
+    {
+      "node": "1AK9-0",
+      "text": "red · packages/domain/src/policy.node.test.ts — the sentence is model and role only, or deleted with a DEC."
+    },
+    {
+      "node": "1AKA-0",
+      "text": "red · packages/domain/src/evidence.test.ts — RoutingViewSchema.policy is scopeless and tpsSource is optional."
+    },
+    {
+      "node": "1AKB-0",
+      "text": "green · domain 55/55, both typechecks exit 0."
+    },
+    {
+      "node": "1AKE-0",
+      "text": "Plugin · slice 2"
+    },
+    {
+      "node": "1AKF-0",
+      "text": "red · packages/plugin/lib/routing.test.js — GATES=4, decide(policy, telemetry, { role, chain, speedFor }) returns the whole decision, roleOf 'unknown', the chain walk with skips[], an exhausted chain as one 'no usable model', never scope or deferredTo."
+    },
+    {
+      "node": "1AKG-0",
+      "text": "green · routing 27/27 after the chain and ceiling slices (22 before them)."
+    },
+    {
+      "node": "1AKH-0",
+      "text": "red · packages/plugin/lib/route-application.test.js — the four null returns become decisions with a notAppliedReason; no mainScope/remoteOnly plumbing."
+    },
+    {
+      "node": "1AKI-0",
+      "text": "green · route-application 25/25, including the depth-1 role-model case."
+    },
+    {
+      "node": "1AKJ-0",
+      "text": "red · packages/plugin/lib/host.test.js + index.test.js — scopeless initialPolicy, a scope write rejected by field name, a gate:'scope' row on disk still loads, dropped rows are logged."
+    },
+    {
+      "node": "1AKK-0",
+      "text": "green · host + index + settings-store + evidence 130/130."
+    },
+    {
+      "node": "1AKL-0",
+      "text": "red · packages/plugin/lib/settings-store.test.js + settings-budget.test.js — l3.enabled derived from maxDepth on boot and GET, toggling writes 2/1, an external change shows on load, an unavailable service reports not-applied."
+    },
+    {
+      "node": "1AKM-0",
+      "text": "green · settings-store + settings-budget 25/25, both typechecks exit 0."
+    },
+    {
+      "node": "1AKN-0",
+      "text": "red · packages/plugin/lib/telemetry.test.js — a model without a sample is probed, a failed probe records unknown and never blocks, samples carry a timestamp and expire, tpsSource is recorded."
+    },
+    {
+      "node": "1AKO-0",
+      "text": "green · telemetry 18/18 — the lead fixed two phantom imports (createSpeedProbe, PROBE_TIMEOUT_MS) to get there (A-36-07)."
+    },
+    {
+      "node": "1AKR-0",
+      "text": "UI · slice 3"
+    },
+    {
+      "node": "1AKS-0",
+      "text": "red · packages/ui/src/EvidencePages.test.ts — four gates in GATE_ORDER, no provider column but a resident/remote state marker, a legacy gate:'scope' row renders by name, the outcome reads 'not applied · reason', no 'deferred' string; green 20."
+    },
+    {
+      "node": "1AKT-0",
+      "text": "red · packages/ui/src/EvidencePages.scene.test.ts — the Routing tab mounts and renders the four-gate stepper and the model line; green 19."
+    },
+    {
+      "node": "1AKU-0",
+      "text": "red · packages/ui/src/States.scene.test.ts — no scope copy and no 'deferred'; green 8."
+    },
+    {
+      "node": "1AKV-0",
+      "text": "source guard test · 'deferred' absent from packages/ui/src (R-36-06)."
+    },
+    {
+      "node": "1AKW-0",
+      "text": "green · UI + client 120/120 after the client bundle was rebuilt."
+    },
+    {
+      "node": "1AKZ-0",
+      "text": "What the tests do not prove"
+    },
+    {
+      "node": "1AL0-0",
+      "text": "The author's unit tests are not verification: v36-verify re-derived every verdict from direct calls against the shipped functions (verification.md, Method)."
+    },
+    {
+      "node": "1AL1-0",
+      "text": "A test that asserts an internal constant proves nothing by itself — concurrencyCeilingFor(null) === 16 mirrors the code, so the verifier checked the behaviour instead."
+    },
+    {
+      "node": "1AL2-0",
+      "text": "Expected-until-slice-3 failures were tracked, not waived: evidence client, Routing mount/scene/story, OneFrame, routing bands and the build-id freshness guard (A-36-08)."
+    },
+    {
+      "node": "1AL6-0",
+      "text": "R4 · Migrations and compatibility"
+    },
+    {
+      "node": "1AL7-0",
+      "text": "Nothing in the ledger history was lost"
+    },
+    {
+      "node": "1ALA-0",
+      "text": "Migration surfaces"
+    },
+    {
+      "node": "1ALB-0",
+      "text": "No persisted policy document exists (A-36-01), so the original R-36-03 premise 'an old document still loads' was vacuous; the real surfaces are the ledger rows and the config seed."
+    },
+    {
+      "node": "1ALC-0",
+      "text": "Ledger rows read from disk keep the removed gate 'scope' through LOAD_GATES = GATES + 'scope'; writes accept only the four gates."
+    },
+    {
+      "node": "1ALD-0",
+      "text": "The config seed in cordis.patch.yml is stripped with a warning when it names scope."
+    },
+    {
+      "node": "1ALE-0",
+      "text": "The domain schema strips legacy policy.subagentScope/mainScope on decode, and an old payload still decodes."
+    },
+    {
+      "node": "1ALF-0",
+      "text": "The client bundle was rebuilt in the same commit (2443650 chars), so the Run 30 build-id handshake stays green."
+    },
+    {
+      "node": "1ALI-0",
+      "text": "What the real ledger did (verification §1–2)"
+    },
+    {
+      "node": "1ALJ-0",
+      "text": "773 non-empty rows, 773 loaded, 0 dropped; 580 carry the removed gate:'scope', 68 carry role l2, 705 carry no role, 199 carry deferredTo."
+    },
+    {
+      "node": "1ALK-0",
+      "text": "Boot is not destructive: the copied ledger still had 773 lines after boot, and a second boot did not duplicate rows."
+    },
+    {
+      "node": "1ALL-0",
+      "text": "Six deliberately corrupted lines or rows were each logged with a field name — invalid JSON, not a row object, bad gate, bad role, missing floorTps, and the legacy row loading."
+    },
+    {
+      "node": "1ALM-0",
+      "text": "Only a duplicate id is skipped silently (index.js:675) — verification finding F-36-V5."
+    },
+    {
+      "node": "1ALN-0",
+      "text": "Roles accepted: l1, l2, l3, advisor, unknown. Rejected: l9, '' and null, on field 'role'."
+    },
+    {
+      "node": "1ALO-0",
+      "text": "Gates accepted: residency, headroom, floor, fallback. Rejected: bogus and 'scope', on field 'gate'."
+    },
+    {
+      "node": "1ALR-0",
+      "text": "Residual compatibility risk"
+    },
+    {
+      "node": "1ALS-0",
+      "text": "199 historical rows still carry deferredTo: the host keeps the field for compatibility and only the domain schema drops it (run follow-up F-36-V4 — decide at closeout)."
+    },
+    {
+      "node": "1ALT-0",
+      "text": "tpsSource is advertised as measured|probe|unknown, but validateRow only checks 'is a string', so 'live' and 'bogus' are accepted (verification finding F-36-V4)."
+    },
+    {
+      "node": "1ALU-0",
+      "text": "A missing or invalid engineMax becomes a 16-session cap at the host rather than 'no ceiling' — the two documented layers disagree in practice (F-36-V6)."
+    },
+    {
+      "node": "1ALV-0",
+      "text": "Blast radius outside the original slices: packages/plugin/host/policy-api.ts and packages/plugin/client/mount.ts broke on the domain change and were owned by r2-consumers (A-36-05)."
+    },
+    {
+      "node": "1ALY-0",
+      "text": "Deliberately unchanged"
+    },
+    {
+      "node": "1ALZ-0",
+      "text": "decision: local|remote stays, because the DSH provider mapping is two-target by construction (DEC-36-01)."
+    },
+    {
+      "node": "1AM0-0",
+      "text": "The Engine tab keeps backend field names (R-05-05, DEC-36-04); 'local' stops being a routing input, not a configuration fact."
+    },
+    {
+      "node": "1AM1-0",
+      "text": "Legacy gate rendering keeps a named fallback — GATE_COPY[gate]?.name ?? gate — so an unknown gate still paints its name."
+    },
+    {
+      "node": "1AM5-0",
+      "text": "R5 · Sync"
+    },
+    {
+      "node": "1AM6-0",
+      "text": "What this change touches outside the code"
+    },
+    {
+      "node": "1AM9-0",
+      "text": "Paper"
+    },
+    {
+      "node": "1AMA-0",
+      "text": "p-G-0 canonical: SM1 loses the scope gate and the deferred terminal state, SM2's deferred becomes not-applied-with-reason, SM4 loses the scope fields (stateMachineImpact: changes)."
+    },
+    {
+      "node": "1AMB-0",
+      "text": "p-G-0 update is NOT DONE: the canonical board is Erik-owned and this run may not edit it; the run page mirrors the change until he acts (plan.md slice 4)."
+    },
+    {
+      "node": "1AMC-0",
+      "text": "p-3-0 architecture blueprint: not updated in this run — recorded as closeout work, not claimed as done."
+    },
+    {
+      "node": "1AMD-0",
+      "text": "Run page: R1 identity/spec/decisions, R2c summary, R3 TDD, R4 migrations, R5 sync, R6b register, R7c UI, R8 roster — all on p-1D-0; RT2 stays the children's scratch board."
+    },
+    {
+      "node": "1AMG-0",
+      "text": "Docs (A-36-13)"
+    },
+    {
+      "node": "1AMH-0",
+      "text": "docs/STORY-UX.md — the sentence is model and role only, and the five-statement test follows the new shape (DEC-36-09)."
+    },
+    {
+      "node": "1AMI-0",
+      "text": "docs/DSH-UI.md, docs/DSH-UI-CANONICAL.md and docs/ARCHITECTURE.md — four gates and the model+role sentence."
+    },
+    {
+      "node": "1AMJ-0",
+      "text": "AGENTS.md — decision order residency → headroom → floor → fallback; the Assistants switch IS subagent.maxDepth; scratch belongs to children."
+    },
+    {
+      "node": "1AMK-0",
+      "text": "Stale instruction files fixed by the lead: .agents/skills/architecture-blueprint/SKILL.md taught five gates, docs/DEVTOOLS.md dispatched the removed CommittedScope, and README.md said the fragments ARE the policy."
+    },
+    {
+      "node": "1AMN-0",
+      "text": "Screens and rows"
+    },
+    {
+      "node": "1AMO-0",
+      "text": "p-2-0 screen mapping: NOT RECORDED — the UI delta is column and gate copy on Models, Routing and Activity, with no canonical screen redesign (R-36-04)."
+    },
+    {
+      "node": "1AMP-0",
+      "text": "p-4-0 D rows: NOT RECORDED in run.json — open at S5 closeout."
+    },
+    {
+      "node": "1AMQ-0",
+      "text": "UI design review: no canonical p-2-0/p-4-0 edit was made; the run page is the record, because DEC-36-16 gives the page to the lead."
+    },
+    {
+      "node": "1AMT-0",
+      "text": "Scripts and gates"
+    },
+    {
+      "node": "1AMU-0",
+      "text": "verify-ui.mjs, layout-check.mjs, devtools-session.mjs and devtools-session-390.mjs now seed four-gate rows with role/skips/tpsSource/outcome plus exactly one labelled legacy gate:'scope' row."
+    },
+    {
+      "node": "1AMV-0",
+      "text": "scripts/verify-ui-sdk-select.mjs was deleted — dead code since DEC-34-13."
+    },
+    {
+      "node": "1AMW-0",
+      "text": "Open sync item F-36-09: Activity needs 3px of horizontal scroll at 1181, and its request column is 96px (below the 140px minimum) at 1181 and 125px at 1101."
+    },
+    {
+      "node": "1AN0-0",
+      "text": "R6b · Review register"
+    },
+    {
+      "node": "1AN1-0",
+      "text": "Every verdict, with its commit and its repair"
+    },
+    {
+      "node": "1AN4-0",
+      "text": "Register"
+    },
+    {
+      "node": "1AN5-0",
+      "text": "R6b-36 · reviewer v36-verify (independent of every author) · commit 52121fd · 2026-12-04 · verdict REVISE."
+    },
+    {
+      "node": "1AN6-0",
+      "text": "Scope: code, real ledger migration, concurrency decisions, role attribution, gates."
+    },
+    {
+      "node": "1AN7-0",
+      "text": "Result: 6 PASS / 4 PARTIAL — R-36-01, 02, 03, 05, 07 and 09 PASS; R-36-04, 06, 08 and 10 PARTIAL."
+    },
+    {
+      "node": "1ANA-0",
+      "text": "Findings and repairs"
+    },
+    {
+      "node": "1ANB-0",
+      "text": "F-36-V1 (high) · router_route recorded role 'l1' for a depth-2 agent and for a no-depth agent — the silent L1 that R-36-08 forbids. Fixed in b452024 by r5-fix-core."
+    },
+    {
+      "node": "1ANC-0",
+      "text": "F-36-V2 (medium) · the ledger row omitted concurrencyCeiling, so R-36-10's own acceptance ('records the ceiling') failed. Fixed in b452024."
+    },
+    {
+      "node": "1AND-0",
+      "text": "F-36-V3 (medium) · the no-model decision rendered ' · l1 · remote · 65 tps' — a dangling separator with no model and no 'no usable model' text. Fixed by r5-fix-ui, pending the lead gate."
+    },
+    {
+      "node": "1ANE-0",
+      "text": "F-36-V4 (verification, low) · the tpsSource enum is not enforced on record: 'live' and 'bogus' are accepted. run.json records b452024 as fixing V1–V4; no second review confirms it."
+    },
+    {
+      "node": "1ANF-0",
+      "text": "F-36-V5 (low) · duplicate ids are skipped without a log at boot (index.js:675). OPEN."
+    },
+    {
+      "node": "1ANG-0",
+      "text": "F-36-V6 and F-36-V7 (low) · two-layer ceiling semantics, and per-model floor evidence is really per-pool until a probe sample exists. OPEN."
+    },
+    {
+      "node": "1ANJ-0",
+      "text": "Decision verdicts (verification §Decision register)"
+    },
+    {
+      "node": "1ANK-0",
+      "text": "DEC-36-01…08 PASS, except 03's display half (PARTIAL) and 04 (PARTIAL, not rendered live)."
+    },
+    {
+      "node": "1ANL-0",
+      "text": "DEC-36-09, 16 and 17 NOT VERIFIED — docs and Paper content sit outside that verification."
+    },
+    {
+      "node": "1ANM-0",
+      "text": "DEC-36-12 PARTIAL (the router_route surface), 19 PARTIAL at the host ceiling, 21 PARTIAL (no end-to-end turn/end leak test)."
+    },
+    {
+      "node": "1ANP-0",
+      "text": "Still open before approval"
+    },
+    {
+      "node": "1ANQ-0",
+      "text": "A second independent review of b452024 has NOT happened; run.json reviewer is null and the register verdict is still 'revise'."
+    },
+    {
+      "node": "1ANR-0",
+      "text": "R0 traceability rows (requirement → implementation → named test → review id) are empty in run.json, and reviewRegister[] plus stageAudits[] are empty arrays."
+    },
+    {
+      "node": "1ANS-0",
+      "text": "The verifier's own limits are recorded, not papered over: no rendered page, no live oMLX ceiling value, no Paper review, no end-to-end leak test."
+    },
+    {
+      "node": "1ANT-0",
+      "text": "This board is not an approval: Erik's explicit approval is required before Done, and the run stays at Review until then."
+    },
+    {
+      "node": "1ANX-0",
+      "text": "R7c · UI verification"
+    },
+    {
+      "node": "1ANY-0",
+      "text": "Nothing is claimed that a running host did not show"
+    },
+    {
+      "node": "1AO1-0",
+      "text": "Live status"
+    },
+    {
+      "node": "1AO2-0",
+      "text": "NOT VERIFIED LIVE. The Run 36 code was written 21:59:18–22:01:15 on 2026-12-04; the process serving this GUI (PID 15280, 127.0.0.1:58103) started 17:08:19 the same day and still executes the pre-change build."
+    },
+    {
+      "node": "1AO3-0",
+      "text": "Proof: the newest live ledger rows (14:13:52Z, 14:14:14Z, 14:14:30Z = 22:13–22:14 +08) still carry scope:'localAndRemote', a field buildDecisionRow can no longer write."
+    },
+    {
+      "node": "1AO4-0",
+      "text": "GET /api/router/health answers HTTP 401, so even the live build id could not be read over HTTP."
+    },
+    {
+      "node": "1AO5-0",
+      "text": "verification.uiWaiver is written in run.json instead of a fake instancePort or a report path that does not exist."
+    },
+    {
+      "node": "1AO8-0",
+      "text": "After Erik restarts DSH, check"
+    },
+    {
+      "node": "1AO9-0",
+      "text": "A new ledger row has no scope and gains observedTps, tpsSource, skips, notAppliedReason, poolTps, activeLocalSessions and concurrencyCeiling."
+    },
+    {
+      "node": "1AOA-0",
+      "text": "Routing shows four gates and a model-first decision line; Models has no engine/remote provider column; Activity shows ROLE and no DEFERRED badge."
+    },
+    {
+      "node": "1AOB-0",
+      "text": "The copy no longer says 'Remote · 52 tps pool', and a legacy gate:'scope' row still paints its gate name through the GATE_COPY fallback."
+    },
+    {
+      "node": "1AOC-0",
+      "text": "Activity at 1181 and 1101: the 3px horizontal scroll and the 96px request column of F-36-09 are re-measured against MIN_REQUEST_PX 140."
+    },
+    {
+      "node": "1AOF-0",
+      "text": "What did pass, at source level (R-36-04 PARTIAL)"
+    },
+    {
+      "node": "1AOG-0",
+      "text": "Models thead State/Model/Role/Context — no provider column; Routing GATE_COPY and GATE_ORDER are exactly the four gates."
+    },
+    {
+      "node": "1AOH-0",
+      "text": "Activity thead has Role and Gate; the CSV header is at,requestId,decision,role,gate,model and a real row emits …,remote,l2,floor,…."
+    },
+    {
+      "node": "1AOI-0",
+      "text": "No 'remote models only', 'local and remote' or 'deferred' string exists in packages/ui/src."
+    },
+    {
+      "node": "1AOL-0",
+      "text": "Not done, and not claimed"
+    },
+    {
+      "node": "1AOM-0",
+      "text": "DevTools session on port 4774: NOT RUN — it needs the restarted host and localStorage.routerDevtools = 1; no report path is claimed."
+    },
+    {
+      "node": "1AON-0",
+      "text": "Captures at 1440 and 390: NOT TAKEN for acceptance; preview-harness images would be design aids, never review evidence."
+    },
+    {
+      "node": "1AOO-0",
+      "text": "ui-reviewer pass on a second isolated instance: NOT DONE for this run."
+    },
+    {
+      "node": "1AOP-0",
+      "text": "The waiver does not approve the UI, does not close R-36-04 and does not move the run past Review."
+    },
+    {
+      "node": "1AOT-0",
+      "text": "R8 · Agent roster"
+    },
+    {
+      "node": "1AOU-0",
+      "text": "Two generations, every child accounted for"
+    },
+    {
+      "node": "1AOX-0",
+      "text": "Generation 1 · stopped local fan-out"
+    },
+    {
+      "node": "1AOZ-0",
+      "text": "a36-domain"
+    },
+    {
+      "node": "1AP0-0",
+      "text": "implementer · slice 1 domain (packages/domain/src) · done: 55/55."
+    },
+    {
+      "node": "1AP2-0",
+      "text": "b36-routing"
+    },
+    {
+      "node": "1AP3-0",
+      "text": "implementer · slice 2 routing.js decide() and the role chain · done: 22/22, 27/27 after."
+    },
+    {
+      "node": "1AP5-0",
+      "text": "c36-host"
+    },
+    {
+      "node": "1AP6-0",
+      "text": "implementer · slice 2c/2d host wiring · STOPPED in analysis, nothing written; its RT2 block is stale scratch."
+    },
+    {
+      "node": "1AP8-0",
+      "text": "d36-probe"
+    },
+    {
+      "node": "1AP9-0",
+      "text": "implementer · slice 2b telemetry.js probe · lib done 18/18; its 'no edits' closing report is stale."
+    },
+    {
+      "node": "1APB-0",
+      "text": "i36-backend"
+    },
+    {
+      "node": "1APC-0",
+      "text": "implementer · route-application seam + integration · PARTIAL; backend.md is historical, superseded by A-36-09."
+    },
+    {
+      "node": "1APF-0",
+      "text": "Generation 2 · deepseek-flash (deepseek-official), disjoint files"
+    },
+    {
+      "node": "1APH-0",
+      "text": "r2-routing"
+    },
+    {
+      "node": "1API-0",
+      "text": "routing.js + route-application.js — decide() owns the role chain, isPolicy fixed, roleOf unknown, four gates."
+    },
+    {
+      "node": "1APK-0",
+      "text": "r2-host"
+    },
+    {
+      "node": "1APL-0",
+      "text": "host.js + index.js + settings-store.js + evidence.js — LOAD_GATES, seed strip, maxDepth ⇄ l3.enabled, descriptions, evidence."
+    },
+    {
+      "node": "1APN-0",
+      "text": "r2-domain"
+    },
+    {
+      "node": "1APO-0",
+      "text": "packages/domain/src — no scope, four gates, skips/notAppliedReason, model-only sentence."
+    },
+    {
+      "node": "1APQ-0",
+      "text": "r2-probe"
+    },
+    {
+      "node": "1APR-0",
+      "text": "telemetry.js — boot and catalogue sweeps, TTL, 10-minute re-probe, tpsSource."
+    },
+    {
+      "node": "1APT-0",
+      "text": "r2-consumers"
+    },
+    {
+      "node": "1APU-0",
+      "text": "host/policy-api.ts + client/mount.ts — the two files no slice owned (A-36-05)."
+    },
+    {
+      "node": "1APW-0",
+      "text": "r3-ui"
+    },
+    {
+      "node": "1APX-0",
+      "text": "EvidencePages.ts + client bundle — four gates, Models State, Activity ROLE, bundle rebuilt to 2443650 chars."
+    },
+    {
+      "node": "1APZ-0",
+      "text": "r4-ceiling"
+    },
+    {
+      "node": "1AQ0-0",
+      "text": "R-36-10 concurrency ceiling and the pool-contended floor (DEC-36-16/19) — 79/79."
+    },
+    {
+      "node": "1AQ2-0",
+      "text": "r4-scripts"
+    },
+    {
+      "node": "1AQ3-0",
+      "text": "verify-ui, layout-check, devtools-session(-390) + docs — slice 4 seeds and prose, landed (A-36-13)."
+    },
+    {
+      "node": "1AQ5-0",
+      "text": "r5-fix-core"
+    },
+    {
+      "node": "1AQ6-0",
+      "text": "F-36-V1/V2 repairs in routing and host — fixed, pending review."
+    },
+    {
+      "node": "1AQ8-0",
+      "text": "r5-fix-ui"
+    },
+    {
+      "node": "1AQ9-0",
+      "text": "F-36-V3 no-model decision line — fixed, pending the lead gate."
+    },
+    {
+      "node": "1AQB-0",
+      "text": "v36-verify"
+    },
+    {
+      "node": "1AQC-0",
+      "text": "verifier, independent of every author — verification.md, 6 PASS / 4 PARTIAL, verdict REVISE."
+    },
+    {
+      "node": "1AQF-0",
+      "text": "Accounting"
+    },
+    {
+      "node": "1AQG-0",
+      "text": "Two generations, one accounting: the local fan-out was stopped after five sessions on one oMLX model collapsed to about 5 tps each (A-36-04)."
+    },
+    {
+      "node": "1AQH-0",
+      "text": "Pinned routes: every r2/r3/r4/r5 child ran on deepseek-official / deepseek-flash with a disjoint file scope and scratch-only Paper writes."
+    },
+    {
+      "node": "1AQI-0",
+      "text": "Shared tasks are in-run work packets and appear as rows here, not as T1 cards; token and time are 'not captured', because no source exposes them."
+    },
+    {
+      "node": "1AQJ-0",
+      "text": "The lead reviewed every child diff, ran the gates and wrote this page; no child wrote a run page (DEC-36-16 and DEC-36-17)."
+    },
+    {
+      "node": "1AD4-0",
+      "text": "Run 36 — 36-model-only-routing"
+    },
+    {
+      "node": "1AD5-0",
+      "text": "Route by model, not by local/remote: drop the scope gate, fall back through the role chain, fall back on the speed floor. Lead: lead · Task T-041 · Started 2026-12-04 · Status: REVIEW · Approved by Erik 2026-12-04"
+    },
+    {
+      "node": "1AD7-0",
+      "text": "RUN GOAL"
+    },
+    {
+      "node": "1AD8-0",
+      "text": "Remove the local/remote distinction from routing, policy, ledger and UI so a role picks a model. Nothing is ever deferred: a candidate that cannot serve is skipped to the next model in the role configuration, ending at the last fallback. Speed is measured: the catalogue is probed at boot and on catalogue change, samples expire after 15 minutes, and a below-floor model is re-probed every 10 minutes so a temporary slowdown never permanently demotes it."
+    },
+    {
+      "node": "1ADA-0",
+      "text": "REQUIREMENTS"
+    },
+    {
+      "node": "1ADB-0",
+      "text": "R-36-01 Drop the scope gate: four gates (residency, headroom, floor, fallback); decision local|remote stays."
+    },
+    {
+      "node": "1ADC-0",
+      "text": "R-36-02 A candidate that cannot serve is skipped to the next model in the role chain, recording every skip."
+    },
+    {
+      "node": "1ADD-0",
+      "text": "R-36-03 Policy carries no scope; legacy ledger rows with gate scope still load; the config seed cannot re-add scope."
+    },
+    {
+      "node": "1ADE-0",
+      "text": "R-36-04 The UI speaks models and roles, not local/remote scopes."
+    },
+    {
+      "node": "1ADF-0",
+      "text": "R-36-05 The routing evidence payload decodes without scope."
+    },
+    {
+      "node": "1ADG-0",
+      "text": "R-36-06 No deferred state and no inert decision: every route resolves to a model, non-application is a recorded reason."
+    },
+    {
+      "node": "1ADH-0",
+      "text": "R-36-07 Probe the catalogue at boot and on catalogue change, expire samples, re-probe below-floor models every 10 minutes."
+    },
+    {
+      "node": "1AQL-0",
+      "text": "R-36-08 Role attribution is reliable: every routed step records its role, unknown depth is unknown rather than L1, an L3 session routes with the L3 chain."
+    },
+    {
+      "node": "1AQM-0",
+      "text": "R-36-09 The Assistants switch and DSH subagent.maxDepth are one setting, synced both ways with maxDepth authoritative."
+    },
+    {
+      "node": "1AQN-0",
+      "text": "R-36-10 Concurrency is part of the decision: pool-contended tps feeds the floor, and the ceiling falls back instead of joining a saturated engine."
+    },
+    {
+      "node": "1ADJ-0",
+      "text": "DECISIONS"
+    },
+    {
+      "node": "1ADK-0",
+      "text": "DEC-36-01…21 — the full register is on this page's R1 board: scope gate removed, four gates, no deferred state, per-role chains, the speed probe, the concurrency ceiling and role attribution. DEC-36-16 and DEC-36-17 each appear twice in run.json and are recorded as found."
+    },
+    {
+      "node": "1ADM-0",
+      "text": "STAGES"
+    },
+    {
+      "node": "1ADN-0",
+      "text": "S1 done · S2A done · S2B done · S3 done · S4 done · S6 done — S5 (summary/decisions) and S7 (review/closeout) are still pending in run.json. Open follow-ups: F-36-06 per-model tpsSource proxy, F-36-08 two sentence builders, F-36-09 Activity widths at 1181/1101."
+    },
+    {
+      "node": "1AFY-0",
+      "text": "S3 / S4 / S6 — WHAT LANDED (lead, verified)"
+    },
+    {
+      "node": "1AFZ-0",
+      "text": "Status: REVIEW. Two commits: 52121fd (backend + UI + bundle) and b452024 (fixes from independent verification). Four gates residency -> headroom -> floor -> fallback; decide() walks each role chain and returns the whole decision; no deferred state; role attribution records l2/l3 and unknown; the probe gates the floor with measured|probe|unknown; the ceiling falls back instead of queueing (5 sessions on a 40-tps pool = 8 tps effective)."
+    },
+    {
+      "node": "1AG0-0",
+      "text": "Verification (independent, v36-verify): 6 PASS / 4 PARTIAL, real ledger 773 rows loaded with 0 dropped, then F-36-V1..V4 fixed and re-tested. Gates: tsc 0+0, suite 818/825 (the 5 failures are the external model-config profile drift), bundle rebuilt."
+    },
+    {
+      "node": "1AG1-0",
+      "text": "Open: a DSH restart is required before the running app serves this code (its process predates the change); F-36-08 (two sentences) and F-36-09 (Activity widths at 1181/1101) are recorded, not fixed."
+    },
+    {
+      "node": "1AEP-0",
+      "text": "Run 36 slice log — each child appends its own line here before reporting"
+    },
+    {
+      "node": "1AEQ-0",
+      "text": "Rule: a worker writes its slice evidence to its own block on the run page before it reports. No canonical pages, no other worker's block."
+    },
+    {
+      "node": "1AET-0",
+      "text": "A · domain"
+    },
+    {
+      "node": "1AEU-0",
+      "text": "files: packages/domain/src/{policy,routing,ledger,Policy.aggregate,evidence}.ts + their 5 tests\nred: 21 fail / 32 pass (53) — gate enum, scope fields, sentence, ledger fields\ngreen: 53/53 pass; isolated tsc of the 5 src files and their 5 tests exits 0\nrouting: four gates residency → headroom → floor → fallback; Decision has no scope; no-sample reason names the model\nledger: 4-gate enum for new rows; legacy scope gate loads via the load union; scope field optional; skips[] + notAppliedReason replace deferredTo; role/roleReason added\npolicy: no subagentScope/mainScope; SetSubagentScope/SetMainScope and their events deleted\nsentence: Controller, Workers, Assistants, Advisor + engine line; no scope chips\nevidence: RoutingViewSchema.policy {floorTps, mainModel, rev}; current.gate accepts a legacy scope row\nopen: full tsc still red OUTSIDE my slice — mount.ts:60 Policy literal, host/policy-api.ts ScopeSchema/MainScopeSchema, policy-api.test.ts:64"
+    },
+    {
+      "node": "1AEX-0",
+      "text": "B · routing.js decide()"
+    },
+    {
+      "node": "1AEY-0",
+      "text": "files: packages/plugin/lib/routing.js + route-application.js (+ routing.test.js, route-application.test.js)\nred: routing 21/22 fail (5-gate GATES, scopeless isPolicy rejected, roleOf l1, no role chain, scope/deferred row); route-application import fail (PRE_STEP_LIMITATION, deferred)\ngreen: 43/43 pass. GATES=4; LOAD_GATES=+scope; decide(policy,telemetry,{role,chain,resolve}) walks L1(mainModel+l1.fallbacks)/L2/L3(when on)/Advisor; skips[]={model,reason}; row role+skips+tpsSource+notAppliedReason, no scope/deferred\ngates: tsc -p tsconfig.json exit 0; tsc -p tsconfig.test.json exit 0; node --test routing.test.js route-application.test.js 43 pass 0 fail\ncontract: no-sample reason exactly \"no local speed sample yet for <modelId>\"; below-floor names tps vs floor; decision scopeless; createRouteMapper untouched\nopen: host.js validateRow still imports GATES (needs LOAD_GATES to load legacy gate:'scope' rows) and role enum still l1/l2/l3 (needs advisor/unknown)\nopen: domain decide stays 2-arg while host decide is 3-arg by design; host.js/index.js wiring is the host child's slice\nfollow-up (lead): speedFor wired into the decide context; floor prefers a fresh probe sample, unknown/expired never skips, tpsSource records the source used\nfollow-up (lead): residency is pool-level (\"no local model is resident\"), so roles.l2.model wins over a different resident; settings-budget host test green"
+    },
+    {
+      "node": "1AF1-0",
+      "text": "C · host wiring"
+    },
+    {
+      "node": "1AF2-0",
+      "text": "r2-consumers · 2026-12-04 · C · host wiring — scopeless policy consumers\npolicy-api.ts: dropped the ScopeSchema/MainScopeSchema import, both patch keys and both next-policy fields; unknown-key, floor, mainModel and advisoryModel validation kept.\nmount.ts noModelPolicy lost subagentScope/mainScope; client/index.ts:242 no longer prints scope.\nbefore: tsconfig.json 8 errors, exit 2 · tsconfig.test.json 9 errors, exit 2\nafter: tsconfig.json 0, exit 0 · tsconfig.test.json 0, exit 0 · policy-api.test 7/7\nnot committed, no client build; residual scope refs outside packages/domain listed to lead.\n\nr2-host · 2026-12-04 · C · host wiring — scope removal, legacy rows, maxDepth mirror, speed probe\nfiles: packages/plugin/lib/{host,index,settings-store,evidence}.js + their 4 test files.\nred: 8 new/changed tests failed first (scopeless policy+seed strip, LOAD_GATES legacy row, dropped-row log, depth mirror read/save, four-gate evidence, probe sweep/traffic).\ngreen: 130/130 across host/index/settings-store/evidence tests; tsc -p tsconfig.json 0, tsc -p tsconfig.test.json 0.\nhost: LOAD_GATES imported from routing.js, write gate enum GATES; roles l1|l2|l3|advisor|unknown; policy scopeless; tool copy/patch schemas four gates, no scope, no deferred.\nindex: config.policy scope warn-drop; loadLedgerRows -> runtime.load + warn per dropped row/line; maxDepth read at boot/GET/PUT, l3 mirror no rev bump, toggle writes maxDepth 2/1.\nprobe: createSpeedProber({baseUrl, apiKey, now}); sweep(localIds) on first catalogue read and every catalogue change; reprobeBelowFloor on 10-min tick; samples.measured for live traffic; sampleFor as speedFor into routing+application.\nevidence: GATE_DESCRIPTIONS four gates, fallback = \"the next model in this role's chain\"; routing.current carries role/skips/tpsSource; legacy gate 'scope' row still renders.\nopen: routing.js decide()/localGateFailure still read telemetry.observedTps and route-application contextFor omits speedFor, so probe samples do not yet gate the floor (outside my files; flagged to lead). Nothing committed.\n\nr5-fix-core · 2026-12-04 · C · host wiring — F-36-V1/V2/V4/V5 repair\nrouting: router_route passes roleOf(agent); contextFor default 'unknown'; concurrencyCeiling on every decision + row; TPS_SOURCES exported.\nhost: tpsSource enum measured|probe|unknown enforced on record (field \"tpsSource\"), legacy rows without it still load; ceiling type-checked.\nindex: duplicate ledger id now logged — router: dropped ledger row \"<id>\" (duplicate id).\nevidence (lead-granted): routingView.current.concurrencyCeiling = row number or null; evidence.test asserts 5 and null.\nred: depth-2 'l1' on decision+row, no-depth 'l1', ceiling undefined, tpsSource 'live' accepted, duplicate id 0 warnings, view ceiling undefined.\ngreen: 124/124 routing+host+index+evidence, 316/316 plugin lib, tsc 0/0; build-id 846770e9 (client stamp stale — client not rebuilt per instruction)."
+    },
+    {
+      "node": "1AF5-0",
+      "text": "D · speed probe"
+    },
+    {
+      "node": "1AF6-0",
+      "text": "files: packages/plugin/lib/telemetry.js + telemetry.test.js\nred: 6 host pass / 12 new fail (probe API absent)\ngreen: 18/18 pass; tsc -p tsconfig.json exit 0\nships: createSpeedSamples (15m TTL), createModelProbe (8 tokens, 20s bound), createSpeedProber (sweep / reprobeBelowFloor / sync sampleFor)\nsources: measured | probe | unknown + error; remote and in-request probes refused\nopen: index.js wiring (boot + catalogue-change sweep, 10m below-floor re-probe, measured samples) - r2-host"
+    },
+    {
+      "node": "1AFU-0",
+      "text": "E · UI + client contract (slice 3)"
+    },
+    {
+      "node": "1AFV-0",
+      "text": "r3-ui · 2026-12-04 · E · UI + client contract (slice 3)\nfiles: packages/ui/src/{EvidencePages.ts,evidence.fixtures.ts,EvidencePages.test.ts,EvidencePages.scene.test.ts,States.scene.test.ts}; packages/plugin/client/{evidence-client.ts,evidence-client.test.ts,mount.test.ts}. No generated bundle, no scripts.\nred: 6 fail of 67 (missing decisionDetail/decisionSkips/outcomeText, 5-gate stepper+escapes, Provider column, deferred outcome, no role column).\ngreen 120/120: EvidencePages.test 20 · scene 19 · evidence-client 22 · mount 9 · States.scene 8 · OneFrame 8 · hygiene 15 · UiParity 19.\ngates: tsc -p tsconfig.json exit 0 · tsc -p tsconfig.test.json exit 0 (node_modules/.bin/tsc).\nrouter: GATE_ORDER four (residency, headroom, floor, fallback); stepper 4 steps, escapes 4 rows; fallback meaning = \"the next model in this role's chain\"; no scope copy.\nrouting decision: model always first, then role · target · tps · tpsSource; meta shows the gate by name; one skips line per skipped candidate; outcome \"applied\" / \"not applied · reason\"; the word deferred is gone from packages/ui/src.\nmodels: Provider column replaced by a mono State column (resident · measured | resident · probe | remote | probing); remote rows carry no tps; the 390 line carries the role.\nactivity: Role column (l1|l2|l3|advisor|unknown, em dash when absent) + role in the CSV and the 390 request line; outcome cell as above; legacy gate 'scope' renders by name.\nfixtures/client: scopeless policy, role/skips/notAppliedReason/tpsSource in the payloads, legacy gate:'scope' row retained. Not committed; emptyHint now says 4 gates. Client bundle NOT rebuilt (lead).\n\nr4-scripts · 2026-12-04 · slice 4 — scripts + docs catch up with 52121fd\nfiles: scripts/{verify-ui,layout-check,devtools-session,devtools-session-390}.mjs; docs/{STORY-UX,DSH-UI,DSH-UI-CANONICAL,ARCHITECTURE}.md; AGENTS.md.\nscripts: four-gate seeds + role/skips/notAppliedReason/tpsSource; ONE legacy gate:'scope' row in verify-ui (labelled, exercises LOAD_GATES); no scope seed in the other three.\ndocs: four gates; models per role (L1/L2/L3/Advisor); floor = local speed only; Assistants switch = subagent.maxDepth; applied or not applied with a reason, never deferred; STORY-UX = the domain sentence (Controller/Workers/Assistants/Advisor/engine).\nverify: node --check 4/4 OK; host loader accepts a modern row and a legacy gate:'scope' load, rejects a NEW gate:'scope' write; role advisor/unknown and tpsSource probe accepted.\ncontradictions: .agents/skills/architecture-blueprint/SKILL.md still says five-gate scope order; docs/DEVTOOLS.md dispatches CommittedScope; docs/ISSUE-route-mapper-pins-local-provider.md still uses mainScope (historical); the UI roleSentence renders the engine line first + endpoint, the domain projection puts it last and names the engine only.\nlayout-check: not run against a repo run page (it writes runs/<slug>/evidence/layout); harness started against /tmp for layout validation only.\n\nr5-fix-ui · 2026-12-04 · F-36-V3 no-model decision + F-36-V2 ceiling on the row\nfiles: packages/ui/src/EvidencePages.ts, EvidencePages.test.ts, EvidencePages.scene.test.ts only; no bundle, domain, plugin, docs or runs.\nbefore: \" · l1 · remote · 65 tps\" - model \"\" joined as an empty part: dangling separator with no subject.\nafter: \"no usable model · l1 · remote · 65 tps\"; role kept; outcome still \"not applied · model.select unavailable\".\ndetail: blank parts are dropped and NO_MODEL_LABEL = \"no usable model\"; no leading, trailing or doubled separator.\nceiling: a row with concurrencyCeiling renders \" · ceiling 16\" after the sentence in mono (.router-decision-ceiling); null/NaN omitted.\ntests: EvidencePages.test 22 (+2) · scene 20 (+1) · full UI 220 pass; tsc -p tsconfig.json 0 · tsc -p tsconfig.test.json 0.\nlive note: view.current must carry concurrencyCeiling (domain CurrentDecisionSchema + plugin evidence.js); the UI reads that name."
+    },
+    {
+      "node": "1AG3-0",
+      "text": "r35-core · 2026-12-04 · Run 35 A-C + follow-ups wired in lib (not committed)\nfiles: packages/plugin/lib/{index.js,settings-store.js,summariser.js} + their tests; no ui/domain/client/docs/runs.\nA · doc-first plan: document enabled/mode/trigger wins, config.prune fallback; \"summary\" only with the block's summariser, else ONE warning and pruning OFF; row.mode + effectiveMode = effective mode; trigger always/off; no row when off.\nB · agent/created (subagent only) calls agent.ctx.tools.restrict({allow}) with existing inherited global ids; no subset -> no call; unknown/run_code ignored + warned; all-unknown -> no mask; failures never reject creation.\nC · summariser opt-in via lazySummary.enabled: model agent/local/remote, reserve floor + maxTokens, perResult per turn; identifiers index|drop; failures null + row summarySkipped; reference mode never sums.\neffective: GET/PUT/409 payload carries {prune{enabled,mode,trigger,reason}, subset{supported,limitation,applied}, summary{supported,model}} derived at read time from resolvePrunePlan/resolveToolSubset/summariser availability; RouterPage passthrough is client-side (out of lib scope).\nmigration: load drops ids neither live nor page-known (code_run/list_tools), logs ONE warning naming them, persists the cleaned document rev-safe (same rev, only if disk rev matches); live ∪ DEFAULT_TOOLS protects against boot load-order races; all-unknown disables the subset.\nred: 6 fail across the two red runs (no effective key, no migration warning/persist, missing helper exports, migration dropped page-known skill on a partial boot view).\ngreen: lib 355/355 (settings-store 61 · summariser 8 · index 37 · settings-budget 25); tsc -p tsconfig.json 0, tsc -p tsconfig.test.json 0.\ndocument reads/writes: boot load + migration read/write settings-pages.json (index.js:165-216); per-result/per-spawn/per-summary context reads via readContextNow; runtime never writes except boot migration and settings route PUT (store.write -> persist)."
+    },
+    {
+      "node": "1AGH-0",
+      "text": "r35-ui slice D — the Context tab tells the runtime truth\nKNOWN_TOOLS = host DEFAULT_TOOLS: read, write, edit, bash, grep, glob, todo_write, working_directory, subagent, skill, ask_user_question (code_run, list_tools, run_code dropped)\nprune copy: \"mode off — nothing is pruned · (reason)\" when off; \"mode (mode) · trigger (trigger) — tool results are pruned\" when on\nsubset copy: \"approximate — inherited global tools only; scoped tools stay visible; run_code cannot be named\"; subset.applied=false renders \"not applied — no restrictable tool in this subset; inherited global tools only\"\nsummary copy: \"unsupported on this platform — results are not summarised\" / \"per-result summary · model (model)\"\nrenders the served effective block from an optional prop (also on SaveSucceeded); no prop = the page mirrors resolvePrunePlan from the SAVED doc; explicit null = \"runtime state not reported — the host sent no effective block\"\nan unsupported block is inert, switch included, warn tone (data-effective=subset|prune|summary|tools)\npayload now carries effective incl. subset.applied (r35-core follow-up); host also migrates retired ids on load\ntests: SettingsPages.test 37 + .scene.test 37 + .play.test 7 = 81/81; hygiene+tokens+UiParity 61; tsc tsconfig.json + tsconfig.test.json EXIT 0\nopen: RouterPage.ts still sends doc+page+windowTokens — it must pass effective: data.effective or the live tab keeps using the mirror"
+    }
+  ]
+}
