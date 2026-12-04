@@ -210,6 +210,17 @@
         "Built-ins standard/ptc/minimal/cordis are the same entries shipped by the dsh-base bundle; the preset UI has builtInGroup/customGroup, set-as-default, and an agent-assisted create flow.",
         "So the lean preset is creatable by adding a dsh-agent-preset entry to the profile's cordis.patch.yml; the exact built-in plugin list must be mirrored from dsh-base (not in this extraction)."
       ]
+    },
+    {
+      "id": "R1a-5",
+      "kind": "analysis",
+      "at": "2026-12-05",
+      "where": "app.asar dsh/node_modules/@deepseek-ai/dsh-sdk-minimal/cordis.patch.yml (extracted via asar header parse)",
+      "key": [
+        "Minimal mode = the dsh-sdk-minimal bundle composition (5815 bytes): llm-deepseek defaultContextWindow = DSH_CONTEXT_WINDOW ?? 1000000; tool-fs {read:false, readImage:true, write:false, edit:false} (image reading only); working-directory + tool-working-directory; token-meter; compaction-basic + compaction-image-offload (compaction always on); sandbox + sandbox-policy(danger-full-access); subprocess + pty; persistent-bash/pwsh (terminal); tools + tool-executor-NATIVE (not PTC); agent + agent-loop(agents:[]); llm-retry; jobs. Short persona ('...engineer assistant.').",
+        "So minimal mode is native-executor, image-read + terminal + working dir only, with compaction and a token meter always on. Its optimizations to copy: (a) compaction always on in the preset, (b) include dsh-token-meter to measure context usage, (c) a short lean system prompt, (d) defaultContextWindow as the window knob.",
+        "Difference from our lean presets: minimal uses tool-executor-native with a tiny tool set; ours is PTC (run_code envelope) with 9 core. Its defaultContextWindow confirms the provider window is configurable (llm-deepseek config), useful for R-37-03."
+      ]
     }
   ],
   "nextAction": "r37-preset: lean-worker + lean-assistant only; advisor = full-capability preset (no restrict, no cap). r37-window-ui: advisor window is not 131k (no cap). Lead reviews both."
