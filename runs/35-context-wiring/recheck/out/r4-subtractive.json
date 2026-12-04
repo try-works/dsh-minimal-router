@@ -1,0 +1,433 @@
+{
+  "run": {
+    "commit": "554f37f",
+    "docSource": "/Users/erik/.dsh/storages/dsh-local-router/settings-pages.json",
+    "sourceHashBefore": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199",
+    "sourceHashAfter": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199"
+  },
+  "one": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-subtract-bash-g69PzL",
+    "bootWarnings": [],
+    "selection": [
+      "read",
+      "write",
+      "edit",
+      "grep",
+      "glob",
+      "todo_write",
+      "working_directory",
+      "subagent",
+      "skill",
+      "ask_user_question"
+    ],
+    "allow": [
+      "read",
+      "write",
+      "edit",
+      "grep",
+      "glob",
+      "todo_write",
+      "working_directory",
+      "subagent",
+      "skill",
+      "ask_user_question",
+      "mcp__paper__get_basic_info",
+      "mcp__paper__create_artboard",
+      "mcp__paper__write_html",
+      "mcp__effect-ui-devtools__list_sessions",
+      "mcp__effect-ui-devtools__get_state",
+      "team_task_create",
+      "team_task_update",
+      "team_task_list",
+      "agent_teams"
+    ]
+  },
+  "two": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-all-page-tools-MeUOg2",
+    "bootWarnings": [],
+    "selection": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "grep",
+      "glob",
+      "todo_write",
+      "working_directory",
+      "subagent",
+      "skill",
+      "ask_user_question"
+    ],
+    "calls": [],
+    "servedEffective": {
+      "supported": true,
+      "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+      "applied": true
+    }
+  },
+  "twoB": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-default-doc-GrXUuw",
+    "calls": []
+  },
+  "three": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-real-migrate-jmWU6r",
+    "bootWarnings": [
+      "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they name no DSH tool, so they are dropped and the rest of the saved selection is kept"
+    ],
+    "persisted": {
+      "enabled": true,
+      "tools": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent"
+      ]
+    },
+    "rev": 15,
+    "allow": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "grep",
+      "glob",
+      "todo_write",
+      "working_directory",
+      "subagent",
+      "mcp__paper__get_basic_info",
+      "mcp__paper__create_artboard",
+      "mcp__paper__write_html",
+      "mcp__effect-ui-devtools__list_sessions",
+      "mcp__effect-ui-devtools__get_state",
+      "team_task_create",
+      "team_task_update",
+      "team_task_list",
+      "agent_teams"
+    ],
+    "lost": [
+      "ask_user_question",
+      "skill"
+    ],
+    "effective": {
+      "supported": true,
+      "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+      "applied": true
+    }
+  },
+  "four": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-enabled-false-tL6X9y",
+    "calls": []
+  },
+  "extras": {
+    "onlyRetiredDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-only-retired-r9JkKB",
+    "onlyRetiredCalls": [],
+    "onlyRetiredWarnings": [
+      "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they name no DSH tool and nothing else is left to select, so the subset is now OFF (enabled:false); re-choose it in the Context tab"
+    ],
+    "nonPageDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-non-page-id-TsPD7O",
+    "nonPageCalls": [
+      {
+        "sessionId": "child-E2",
+        "allow": [
+          "read",
+          "mcp__paper__get_basic_info",
+          "mcp__paper__create_artboard",
+          "mcp__paper__write_html",
+          "mcp__effect-ui-devtools__list_sessions",
+          "mcp__effect-ui-devtools__get_state",
+          "team_task_create",
+          "team_task_update",
+          "team_task_list",
+          "agent_teams"
+        ]
+      }
+    ],
+    "nonPageWarnings": [
+      "router: the tool subset ignores 1 id that is not a page tool: \"mcp__paper__get_basic_info\" - it cannot select or remove anything"
+    ],
+    "notInheritedDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-deselect-not-inherited-JBwkrz",
+    "notInheritedCalls": []
+  },
+  "verdict": {
+    "section": "DEC-35-07",
+    "allPass": true,
+    "rows": [
+      {
+        "id": "1.call",
+        "expectation": "exactly one restrict() call",
+        "observed": 1,
+        "pass": true
+      },
+      {
+        "id": "1.bash-out",
+        "expectation": "the allow set does NOT contain bash",
+        "observed": false,
+        "pass": true
+      },
+      {
+        "id": "1.mcp-team-in",
+        "expectation": "the allow set contains every mcp__paper__*, mcp__effect-ui-devtools__*, team_task_* and agent_teams name",
+        "observed": {
+          "paper": [
+            "mcp__paper__get_basic_info",
+            "mcp__paper__create_artboard",
+            "mcp__paper__write_html"
+          ],
+          "devtools": [
+            "mcp__effect-ui-devtools__list_sessions",
+            "mcp__effect-ui-devtools__get_state"
+          ],
+          "team": [
+            "team_task_create",
+            "team_task_update",
+            "team_task_list",
+            "agent_teams"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "1.subtraction-exact",
+        "expectation": "allow equals the inherited view minus bash (nothing else removed)",
+        "observed": {
+          "allow": [
+            "read",
+            "write",
+            "edit",
+            "grep",
+            "glob",
+            "todo_write",
+            "working_directory",
+            "subagent",
+            "skill",
+            "ask_user_question",
+            "mcp__paper__get_basic_info",
+            "mcp__paper__create_artboard",
+            "mcp__paper__write_html",
+            "mcp__effect-ui-devtools__list_sessions",
+            "mcp__effect-ui-devtools__get_state",
+            "team_task_create",
+            "team_task_update",
+            "team_task_list",
+            "agent_teams"
+          ],
+          "expected": [
+            "read",
+            "write",
+            "edit",
+            "grep",
+            "glob",
+            "todo_write",
+            "working_directory",
+            "subagent",
+            "skill",
+            "ask_user_question",
+            "mcp__paper__get_basic_info",
+            "mcp__paper__create_artboard",
+            "mcp__paper__write_html",
+            "mcp__effect-ui-devtools__list_sessions",
+            "mcp__effect-ui-devtools__get_state",
+            "team_task_create",
+            "team_task_update",
+            "team_task_list",
+            "agent_teams"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "1.boot-silent",
+        "expectation": "0 boot warnings for a valid in-page selection",
+        "observed": [],
+        "pass": true
+      },
+      {
+        "id": "2.zero-calls",
+        "expectation": "0 restrict() calls when nothing is deselected",
+        "observed": {
+          "calls": [],
+          "warnings": []
+        },
+        "pass": true
+      },
+      {
+        "id": "2.silent",
+        "expectation": "0 boot warnings",
+        "observed": [],
+        "pass": true
+      },
+      {
+        "id": "2.effective-applied",
+        "expectation": "the served effective block still reports the selection as applied (it is in force, it just removes nothing)",
+        "observed": {
+          "supported": true,
+          "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+          "applied": true
+        },
+        "pass": true
+      },
+      {
+        "id": "3.warning",
+        "expectation": "exactly one boot warning naming code_run and list_tools",
+        "observed": [
+          "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they name no DSH tool, so they are dropped and the rest of the saved selection is kept"
+        ],
+        "pass": true
+      },
+      {
+        "id": "3.persisted",
+        "expectation": "migrated to {enabled:true, tools:[nine]} at rev 15",
+        "observed": {
+          "subset": {
+            "enabled": true,
+            "tools": [
+              "read",
+              "write",
+              "edit",
+              "bash",
+              "grep",
+              "glob",
+              "todo_write",
+              "working_directory",
+              "subagent"
+            ]
+          },
+          "rev": 15
+        },
+        "pass": true
+      },
+      {
+        "id": "3.rest-intact",
+        "expectation": "prune and roles are the stored ones",
+        "observed": {
+          "prune": true,
+          "roles": true
+        },
+        "pass": true
+      },
+      {
+        "id": "3.call",
+        "expectation": "one restrict() call with the exact allow set",
+        "observed": 1,
+        "pass": true
+      },
+      {
+        "id": "3.mcp-team-kept",
+        "expectation": "the child keeps every mcp__paper__*, mcp__effect-ui-devtools__*, team_task_* and agent_teams name",
+        "observed": {
+          "paper": [
+            "mcp__paper__get_basic_info",
+            "mcp__paper__create_artboard",
+            "mcp__paper__write_html"
+          ],
+          "devtools": [
+            "mcp__effect-ui-devtools__list_sessions",
+            "mcp__effect-ui-devtools__get_state"
+          ],
+          "team": [
+            "team_task_create",
+            "team_task_update",
+            "team_task_list",
+            "agent_teams"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "3.lost-exactly-skill-ask",
+        "expectation": "the child loses exactly skill and ask_user_question",
+        "observed": [
+          "ask_user_question",
+          "skill"
+        ],
+        "pass": true
+      },
+      {
+        "id": "3.effective",
+        "expectation": "served effective.subset.applied true",
+        "observed": {
+          "supported": true,
+          "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+          "applied": true
+        },
+        "pass": true
+      },
+      {
+        "id": "3.idempotent",
+        "expectation": "second boot: 0 warnings, byte-identical file",
+        "observed": {
+          "warnings": [],
+          "identical": true
+        },
+        "pass": true
+      },
+      {
+        "id": "2b.default-no-call",
+        "expectation": "a fresh dataDir (the shipped default selects all 11 page tools) makes 0 restrict() calls",
+        "observed": {
+          "calls": [],
+          "warnings": []
+        },
+        "pass": true
+      },
+      {
+        "id": "4.no-call",
+        "expectation": "enabled:false: 0 restrict() calls, 0 warnings",
+        "observed": {
+          "calls": [],
+          "warnings": []
+        },
+        "pass": true
+      },
+      {
+        "id": "E.no-call",
+        "expectation": "a stored list with no usable id migrates OFF (one warning saying nothing is left) and makes 0 restrict() calls",
+        "observed": {
+          "calls": [],
+          "warnings": [
+            "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they name no DSH tool and nothing else is left to select, so the subset is now OFF (enabled:false); re-choose it in the Context tab"
+          ],
+          "persisted": {
+            "enabled": false,
+            "tools": []
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "E2.ignored",
+        "expectation": "a non-page id: one ignored-id warning at spawn and nothing removed by it",
+        "observed": {
+          "calls": 1,
+          "allow": [
+            "read",
+            "mcp__paper__get_basic_info",
+            "mcp__paper__create_artboard",
+            "mcp__paper__write_html",
+            "mcp__effect-ui-devtools__list_sessions",
+            "mcp__effect-ui-devtools__get_state",
+            "team_task_create",
+            "team_task_update",
+            "team_task_list",
+            "agent_teams"
+          ],
+          "warnings": [
+            "router: the tool subset ignores 1 id that is not a page tool: \"mcp__paper__get_basic_info\" - it cannot select or remove anything"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "F.no-call",
+        "expectation": "a deselected page tool this child does not inherit: 0 calls (nothing to remove)",
+        "observed": [],
+        "pass": true
+      }
+    ]
+  }
+}

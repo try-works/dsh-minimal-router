@@ -1,0 +1,14 @@
+Live surface on 554f37f - 2026-12-04 23:27:50 +0800
+
+Commit: 554f37f 2026-12-04 23:26:41 +0800.
+GUI http://127.0.0.1:58103 served by PID 15280, started Fri Dec 4 17:08:19 2026 (~6h18m older
+than this commit; the process is the same one as the first pass and still holds pre-35 ESM modules
+through the profile symlink).
+
+Rows written by this session's own tool calls 67 seconds AFTER the commit still carry the pre-35
+shape (mode "off", no effectiveMode/modeSource):
+  {"at":"2026-12-04T15:27:48.088Z","tool":"read","sessionId":"78691399-...","subagent":true,"charsBefore":15026,"charsAfter":15026,"mode":"off"}
+  {"at":"2026-12-04T15:27:48.093Z","tool":"run_code","sessionId":"78691399-...","subagent":true,"charsBefore":236,"charsAfter":236,"mode":"off"}
+
+Verdict: the running host cannot serve 554f37f either; restart still required. No process was
+restarted or stopped.

@@ -250,6 +250,14 @@
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-35-09",
+      "decision": "When migration drops retired ids from a saved tool subset, the list predates the current page vocabulary, so the migrated selection is unioned with every current page tool. The result selects all page tools, applies no mask, and the child loses nothing; one warning names the retired ids and says the selection was widened. A list with no retired ids is never widened; an all-retired list still disables the subset.",
+      "rationale": "Second recheck residual 1: migration treated tools that did not exist at authoring time as deselected, silently removing skill and ask_user_question from every child of Erik's install.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -317,6 +325,16 @@
         "Migration now restores a stale selection instead of disabling it: on Erik's file it yields {enabled:true, tools:[9 page ids]} at rev 15 with one warning naming code_run/list_tools.",
         "Consequence Erik should know: with his saved selection the children keep all MCP/team tools but lose skill and ask_user_question, because those two page tools are not in his list. That is the rule, not a bug.",
         "Gates after rebuild: tsc 0+0, suite 901/906 (5 external)."
+      ]
+    },
+    {
+      "id": "A-35-06",
+      "kind": "verification",
+      "at": "2026-12-04",
+      "key": [
+        "Second recheck (21/21 checks on 554f37f): subtractive rule verified - the exact allow set keeps every mcp__paper__*/mcp__effect-ui-devtools__*/team_task_*/agent_teams name and drops only the deselected page tool; all-11 selection makes 0 calls; enabled:false makes 0 calls; gates 901/906 (5 external).",
+        "Residual accepted as a real defect and fixed: migration read 'absent' as 'deselected', so Erik's children lost skill and ask_user_question silently. DEC-35-09 unions a pre-vocabulary list with every current page tool, which makes the selection complete and applies no mask.",
+        "Live still blocked: PID 15280 predates 554f37f; its own calls 67s after the commit still record mode off without effectiveMode."
       ]
     }
   ],

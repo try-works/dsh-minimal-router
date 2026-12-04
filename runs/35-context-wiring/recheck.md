@@ -19,6 +19,8 @@
   identical before and after all runs).
 - Evidence: `recheck/out/r1-subset.json`, `r2-unknown-mode.json`, `r3-kept-smaller.json`,
   `gates.txt`, `suite.log`, `live-surface.txt`; harness and scenarios in `recheck/`.
+- **Second pass:** a later commit, `554f37f` (DEC-35-07 subtractive tool subset), was verified with
+  the same harness and method; its findings are appended at the end ("Second pass — DEC-35-07").
 
 ## Verdicts
 
@@ -295,3 +297,169 @@ and any re-enabling from the Context tab — silently masks `skill`, `ask_user_q
 served field that names them. That is finding D / F-35-01 moving from "stale file" to "the feature
 itself"; it needs the wider rule described in §1c before the subset is considered safe beyond
 Erik's current document.
+
+---
+
+# Second pass — DEC-35-07 subtractive tool subset (`554f37f`)
+
+- Verified code: `554f37f` ("run 35: DEC-35-07 subtractive tool subset …", committed
+  2026-12-04 23:26:41 +0800). HEAD; only `runs/35-context-wiring/recheck*` is new in the worktree.
+- Verified at: 2026-12-04 23:26–23:30 +0800. Node v24.21.0. Same harness and method as the first
+  pass: the shipped `packages/plugin/lib/index.js` booted in-process with a stub cordis context,
+  every document a COPY of Erik's real `settings-pages.json` in a fresh temp dataDir. Erik's
+  source file sha256 `9573451e…199` is identical before and after all runs.
+- Command:
+
+      node runs/35-context-wiring/recheck/r4-subtractive.mjs    # raw: recheck/out/r4-subtractive.json
+      # 21/21 checks pass
+
+- Gates: `recheck/out/gates-554f37f.txt` and `recheck/out/suite-554f37f.log`.
+
+## Verdicts
+
+| # | Item | Verdict |
+|---|---|---|
+| 1 | selection deselecting `bash` → exact allow set contains every mcp__paper__*/mcp__effect-ui-devtools__*/team_task_*/agent_teams name and not `bash` | **PASS** |
+| 2 | selection listing all 11 page tools → 0 `restrict()` calls | **PASS** |
+| 3 | Erik's real file → `{enabled:true, tools:[9]}` at rev 15, one warning; child keeps MCP/team, loses `skill` and `ask_user_question` | **PASS** (behavior exactly as stated); **judgement: not acceptable as the migrated live state** — see 3c |
+| 4 | `enabled:false` → no call | **PASS** |
+| 5 | both tsc configs + full suite | **PASS** — tsc 0+0; suite 908 tests / 901 pass / 5 fail / 2 skipped |
+
+## 1. Selection that deselects `bash` — PASS
+
+Copy at rev 15 with `toolSubset {enabled:true, tools:[all 11 page tools except bash]}`; boot
+warnings 0; one child created against the harness's realistic inherited view (the 11 page tools +
+Paper/DevTools MCP + the agent-team tools). The exact allow set passed to `restrict()`:
+
+    ["read","write","edit","grep","glob","todo_write","working_directory","subagent",
+     "skill","ask_user_question",
+     "mcp__paper__get_basic_info","mcp__paper__create_artboard","mcp__paper__write_html",
+     "mcp__effect-ui-devtools__list_sessions","mcp__effect-ui-devtools__get_state",
+     "team_task_create","team_task_update","team_task_list","agent_teams"]
+
+- contains every `mcp__paper__*`, `mcp__effect-ui-devtools__*`, `team_task_*` and `agent_teams`
+  name of the inherited view;
+- **does not contain `bash`**;
+- equals the inherited view minus `bash` exactly — nothing else was removed.
+
+## 2. All 11 page tools selected — PASS
+
+Copy with `toolSubset {enabled:true, tools:[all 11 page tools]}`: **0 `restrict()` calls**, 0
+warnings. The served `effective.subset` is `{supported:true, limitation:"…", applied:true}` —
+"in force, removes nothing". The shipped default document (a fresh dataDir) is the same selection
+and also makes **0** calls. So the old "default masks MCP/team" harm is gone.
+
+## 3. Erik's real document — PASS on behavior, and the judgement
+
+### 3a. Migration
+
+Copy of the real file (rev 15, stored subset `[nine real + code_run, list_tools]`) booted:
+
+- exactly one warning:
+
+      router: removed 2 unknown tool ids from the saved tool subset: "code_run", "list_tools" -
+      they name no DSH tool, so they are dropped and the rest of the saved selection is kept
+
+- persisted document: `{"enabled": true, "tools": [read, write, edit, bash, grep, glob,
+  todo_write, working_directory, subagent]}` at **rev 15** (unchanged); `prune` and `roles`
+  deep-equal to the source; second boot 0 warnings and byte-identical (idempotent);
+- served `effective.subset.applied: true`.
+
+### 3b. The child (one `restrict` call)
+
+    ["read","write","edit","bash","grep","glob","todo_write","working_directory","subagent",
+     "mcp__paper__get_basic_info","mcp__paper__create_artboard","mcp__paper__write_html",
+     "mcp__effect-ui-devtools__list_sessions","mcp__effect-ui-devtools__get_state",
+     "team_task_create","team_task_update","team_task_list","agent_teams"]
+
+- keeps every `mcp__paper__*`, `mcp__effect-ui-devtools__*`, `team_task_*` and `agent_teams`;
+- loses exactly `skill` and `ask_user_question` — confirmed, and nothing else.
+
+### 3c. Judgement: I do NOT consider this acceptable as the migrated live state
+
+The subtractive mechanism is right and the critical Paper/MCP/team masking is fixed. The migration
+outcome is a smaller version of the same class of problem:
+
+1. **Erik never deselected `skill` or `ask_user_question`; they did not exist when the list was
+   authored.** The page vocabulary before Run 35 S3 was exactly `[nine real, code_run, list_tools]`
+   (git: `6e77c80:packages/domain/src/context-settings.ts`); `skill` and `ask_user_question` were
+   added to the page in `db42e1c`. His rev-15 list (file written 18:31) selects every real page
+   tool that existed. Reading "absent from a pre-existing list" as "deselected" turns "all tools
+   that existed then" into "all tools that existed then, minus the two added since".
+2. **The consequence is real**: every new subagent loses `skill` (the way a child loads a
+   reference skill) and `ask_user_question`, while the only warning talks about
+   `code_run`/`list_tools`. The page's effective block says `applied:true` and never names the
+   removed page tools.
+3. It is visible and reversible (the nine chips are on, `skill`/`ask_user_question` are off, a
+   tick restores them), so it is not as dangerous as the old masking of MCP/team tools. But a
+   silent capability loss on the first restart after the review is exactly the kind of thing this
+   run exists to remove.
+
+What I would do instead — any one of these closes it:
+
+- **On migration, treat page tools that postdate the saved vocabulary as kept** (union the kept
+  nine with the page tools that were not offered when the list was authored). Erik's file then
+  migrates to all 11, which under subtraction is a no-op: **0 restrict calls**, and the user can
+  still deselect deliberately on the page afterward. This also makes the migration honest: the
+  shipped default is not silently overridden by a list that predates it.
+- Or keep `disable on stale list` (the previous repair) for lists that predate the vocabulary, and
+  use subtraction only for lists authored on the current page.
+- Or, minimally, warn once at boot naming the page tools the migrated selection will now remove
+  (`skill`, `ask_user_question`) and surface that list in `effective.subset`, so the loss is
+  visible before a child is created.
+
+None of these is a revert: the subtractive `resolveToolSubset` itself is correct and should stay.
+
+## 4. `enabled:false` — PASS
+
+Copy with `{enabled:false, tools:[nine]}`: **0 `restrict()` calls**, 0 warnings.
+
+## 5. Gates — PASS
+
+    node node_modules/typescript/bin/tsc -p tsconfig.json        # exit 0
+    node node_modules/typescript/bin/tsc -p tsconfig.test.json   # exit 0
+
+    node --experimental-strip-types --test $(find packages scripts -type f -name '*.test.*' | sort)
+    # exit 1
+      tests 908
+      suites 0
+      pass 901
+      fail 5
+      cancelled 0
+      skipped 2
+      todo 0
+      duration_ms 1258.542625
+
+901 pass of 906 executed (908 − 2 skipped), matching the commit message's 901/906. The same five
+external `scripts/model-config.test.mjs` tensorfold-provider failures as the first pass, same names
+and cause; 554f37f touches no `scripts/` file (test file last changed by 6fc4c2a, Run 24).
+
+## Extras measured (all pass)
+
+- A stored list with no usable id (`[code_run, list_tools]`): migrates OFF with one "nothing else
+  is left to select" warning and makes no call (the enabled-empty-list case).
+- A hand-edited non-page id that is a live tool (`[read, mcp__paper__get_basic_info]`): one
+  "not a page tool … it cannot select or remove anything" warning at spawn, and the id removes
+  nothing (it stays in the allow set because it is inherited, not page).
+- A deselected page tool the child does not inherit: 0 calls (nothing to remove — no borrowed
+  names).
+
+## Residuals after this pass
+
+1. **The single residual: the migration drops `skill` and `ask_user_question` for Erik's file**
+   (§3c). Everything else in DEC-35-07 verified cleanly. This is a one-line policy decision
+   (widen the kept set on migration, or warn/name what the migrated selection removes) rather than
+   a new mechanism.
+2. **The running host still predates `554f37f`.** PID 15280 (started 17:08:19, ~6h18m before the
+   commit) served this session's own tool calls 67 s after the commit as
+   `{"mode":"off", …, "charsAfter":<same>}` with no `effectiveMode` — pre-35 code. Restart still
+   required before any of this is live; `recheck/out/live-surface-554f37f.txt`.
+3. **`applied:true` now means "the selection is in force", including "removes nothing".** The page
+   must not read `applied` as "a restriction was applied"; worth one label check at UI review.
+4. **The live restrictable set is still unobserved** (same as pass 1): the harness supplies the
+   inherited view; DSH source and this session's own tool list agree that MCP/team/skill tools are
+   inherited globals, but a live child's exact `restrictableNames` was not read.
+5. The earlier F-35-01 harm is now bounded: a nine-valid-id file under subtraction removes only
+   the page tools it does not select (here `skill`, `ask_user_question`) — MCP/team are safe. So
+   the "feature itself" critical risk is resolved in direction; only the intent question in (1)
+   remains.
