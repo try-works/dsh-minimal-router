@@ -95,12 +95,12 @@
         "a ledger row with gate 'scope' still loads and renders",
         "a scope write is rejected with a named field"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "packages/domain/src (r2-domain, 53/53 green)"
+        "packages/domain/src/{policy,Policy.aggregate,ledger,evidence}.ts (r2-domain)"
       ],
       "tests": [
-        "pending — S3"
+        "policy.node.test.ts, Policy.aggregate.test.ts, ledger.test.ts (55/55 green incl. a legacy doc that decodes and loses scope)"
       ],
       "reviews": [
         "pending — R6b"
@@ -141,12 +141,12 @@
         "the routing payload decodes from a scopeless host response",
         "the Routing tab mounts in a Scene test"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "packages/domain/src (r2-domain, 53/53 green)"
+        "packages/domain/src/evidence.ts (scopeless RoutingViewSchema.policy + DecisionTpsSourceSchema)"
       ],
       "tests": [
-        "pending — S3"
+        "evidence.test.ts (routing evidence decodes without scope; tpsSource optional; old payload decodes)"
       ],
       "reviews": [
         "pending — R6b"
