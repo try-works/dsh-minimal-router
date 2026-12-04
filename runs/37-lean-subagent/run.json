@@ -101,7 +101,7 @@
       "tdd": [
         "pending"
       ],
-      "note": "OPEN (R1a): contextWindow is model-determined; no plugin-settable override found. Decide model-by-window vs a window cap."
+      "note": "R1a-3: the loop reads preparedCall.context.contextWindow (dsh-agent-loop:1079), where preparedCall is the pre-step hook's return value. So the router's agent/pre-step hook is a plausible injection point to cap the window per role, regardless of model - pending a live test that DSH honors an injected (smaller) contextWindow for compaction budgeting. Recommendation: option (b) window cap via pre-step; fall back to (a) model-by-window if the live test shows it is ignored."
     }
   ],
   "decisions": [
@@ -165,7 +165,17 @@
         "Conclusion: the preset-authoring surface (where 'standard'/'ptc' compose their tool plugins) is DSH-app-side, unreachable from this repo. The router cannot author a preset; it can only select one and restrict tools.",
         "Net: R-37-01's router-side contribution is already shipped (Run 35 9-core restrict) plus list_tools (R-37-02); the 'lean instructions' preset is a DSH-side draft Erik applies."
       ]
+    },
+    {
+      "id": "R1a-3",
+      "kind": "analysis",
+      "at": "2026-12-05",
+      "where": "dsh-agent-loop/lib/index.js:1079-1084",
+      "key": [
+        "preparedCall.context.contextWindow is what the request/context event records; preparedCall is the pre-step hook's result, so the router's agent/pre-step hook can inject { context: { contextWindow } } into the decision it returns.",
+        "This makes a per-role window cap feasible in the router: pre-step injects the role's window (default 131k) independent of the model. Needs a live test to confirm DSH uses the injected value (compaction headroom) rather than the model's own window."
+      ]
     }
   ],
-  "nextAction": "R-37-02 done; R-37-01 router-side already shipped via Run 35 restrict + list_tools (record a DSH-side draft preset for Erik); R-37-03 still awaiting Erik's model-by-window vs cap decision. Ask Erik to pick R-37-03 and confirm the R-37-01 preset is DSH-side."
+  "nextAction": "R-37-02 done; R-37-01 router-side shipped + DSH draft preset doc; R-37-03 has a recommended approach (pre-step window cap). Await Erik: (1) confirm R-37-03 option (b) cap vs (a) model-by-window, (2) confirm R-37-01 preset is DSH-side to author."
 }
