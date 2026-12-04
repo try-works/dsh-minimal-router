@@ -1,0 +1,35 @@
+service dsh-router-client {
+  at packages/plugin/client/index.ts | export const name = "router"
+  on typescript at packages/plugin/client/index.ts | export const inject = ["slots"]
+  call dsh-router-host at packages/plugin/client/mount.ts | export const mountRouter = (
+  call dsh-runtime at packages/plugin/client/mount.ts | export const mountRouter = (
+}
+service dsh-router-host {
+  at packages/plugin/lib/index.js | export const name = "router"
+  on node at packages/plugin/lib/index.js | export const inject = ["tools", "agents", "llm"]
+  call dsh-runtime at packages/plugin/lib/index.js | ctx.on("tools/post-execute"
+  call omlx at packages/plugin/lib/engine-adapter.js | Read both engine surfaces: /v1/models carries model_type + max_model_len,
+  call remote-provider at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
+  write ledger at packages/plugin/lib/index.js | let ledgerFile = path.join(ledgerDir, "ledger.jsonl")
+  write settings-doc at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
+}
+service dsh-runtime {
+  at packages/plugin/lib/index.js | export const inject = ["tools", "agents", "llm"]
+  on node at packages/plugin/lib/index.js | export const inject = ["tools", "agents", "llm"]
+}
+service omlx {
+  at packages/plugin/lib/engine-adapter.js | Read both engine surfaces: /v1/models carries model_type + max_model_len,
+  on node at packages/plugin/lib/engine-adapter.js | Read both engine surfaces: /v1/models carries model_type + max_model_len,
+}
+service remote-provider {
+  at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
+  on http at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
+}
+store ledger {
+  at packages/plugin/lib/index.js | let ledgerFile = path.join(ledgerDir, "ledger.jsonl")
+  on jsonl at packages/plugin/lib/index.js | let ledgerFile = path.join(ledgerDir, "ledger.jsonl")
+}
+store settings-doc {
+  at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
+  on json at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
+}

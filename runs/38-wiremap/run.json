@@ -1,0 +1,147 @@
+{
+  "run": "38-wiremap",
+  "title": "Architecture map in the repo (wiremap) kept in sync with Paper",
+  "task": "T-042",
+  "status": "in_progress",
+  "owner": "lead",
+  "reviewer": "pending — must differ from the author",
+  "goal": "Keep a machine-checkable architecture model of the plugin in the repo (wiremap/model.txt + evidence.txt) that is written from the code, verified by `wiremap check`, and kept in step with the Paper architecture blueprint on p-3-0 so drift is impossible to hide.",
+  "paper": {
+    "pageId": "p-1F-0",
+    "pageName": "Run 38 — 38-wiremap",
+    "boards": {
+      "RT1": "1AF8-0"
+    },
+    "t1Column": "In progress"
+  },
+  "stages": {
+    "S1": {
+      "status": "done",
+      "label": "Requirements and acceptance"
+    },
+    "S2A": {
+      "status": "in_progress",
+      "label": "Analysis"
+    },
+    "S3": {
+      "status": "in_progress",
+      "label": "Implementation"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-38-01",
+      "text": "The repo carries a wiremap model of the plugin: services, stores and edges, each with evidence pointing at a real line.",
+      "rationale": "Architecture diagrams rot; the model is written from the code and every edge is anchored so it cannot be invented.",
+      "acceptance": [
+        "wiremap/model.txt and wiremap/evidence.txt exist and are canonical",
+        "`wiremap check` passes at the repo root",
+        "every node and edge names a file and a snippet that exists"
+      ],
+      "status": "partial",
+      "implementation": [
+        "wiremap/model.txt",
+        "wiremap/evidence.txt"
+      ],
+      "tests": [
+        "scripts/wiremap.test.mjs"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": []
+    },
+    {
+      "id": "R-38-02",
+      "text": "The suite fails when the model goes stale or an edge loses its evidence.",
+      "rationale": "A model nobody checks is a diagram.",
+      "acceptance": [
+        "the test suite runs the wiremap check",
+        "a broken snippet or a broken rule fails the suite with the wiremap output"
+      ],
+      "status": "partial",
+      "implementation": [
+        "scripts/wiremap.test.mjs"
+      ],
+      "tests": [
+        "scripts/wiremap.test.mjs"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": []
+    },
+    {
+      "id": "R-38-03",
+      "text": "Architecture rules live in the model and fail the check.",
+      "rationale": "Wiremap's rules are the part that keeps the architecture the one we intend (e.g. only the host talks to the engine).",
+      "acceptance": [
+        "wiremap/model.txt carries at least the rule that the client never calls the engine directly",
+        "`wiremap check` enforces it"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "scripts/wiremap.test.mjs"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": []
+    },
+    {
+      "id": "R-38-04",
+      "text": "The model stays in step with Paper: every wiremap node maps to a Paper architecture row on p-3-0, and the mapping is checked.",
+      "rationale": "Paper p-3-0 is the canonical blueprint (Erik-owned); the repo model must not drift from it.",
+      "acceptance": [
+        "wiremap/paper-map.json maps every node to a p-3-0 node id",
+        "a check fails when a node has no Paper mapping or a mapping is stale"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-38-01",
+      "decision": "wiremap is installed from its GitHub release (0.1.0) into ~/.local/bin; the model lives in wiremap/ at the repo root; `wiremap check` becomes a suite gate. Paper p-3-0 stays the canonical blueprint and the model is kept in step by a mapping file, not by hand-drawn exports.",
+      "rationale": "Erik, 2026-12-04: 'install wiremap and use it to document the plugins architecture in the repo, and keep it synced with paper'.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04"
+    },
+    {
+      "id": "DEC-38-02",
+      "decision": "The model describes deployable components and their edges (host plugin, DSH client, DSH runtime, oMLX engine, remote provider, settings store, ledger). Tabs, components and page structure stay in Paper p-1A-0/p-1B-0 — wiremap does not model what is inside a component.",
+      "rationale": "The wiremap format is deliberately shallow; duplicating UI structure in it would create a second source for the UI.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-04"
+    }
+  ],
+  "analysis": [
+    {
+      "id": "A-38-01",
+      "kind": "tool",
+      "at": "2026-12-04",
+      "key": [
+        "wiremap 0.1.0 installed via install.sh (macOS arm64) at ~/.local/bin/wiremap.",
+        "Commands: check, fmt, report --base, view. Exit 1 on model problems.",
+        "Syntax facts learned the hard way: block bodies must be indented 2 spaces; order is canonical and `wiremap fmt` fixes it; a node cannot both read and write the same store (a write also reads); evidence.txt has exactly one block per node carrying its `at`/`on` lines and every edge; snippets must appear verbatim in the named file.",
+        "First model covers: dsh-router-client -> dsh-router-host; host -> runtime, omlx, remote-provider; host writes ledger and settings-doc."
+      ]
+    }
+  ],
+  "notes": "PROCESS DEVIATION: the model and evidence were written during S2A exploration before this run page and T1 card existed (AGENTS: task first). Recorded rather than hidden; the card and page follow immediately.",
+  "nextAction": "S2A continues: add rules (R-38-03), the suite gate (R-38-02), the Paper mapping (R-38-04), then the page and T1 card.",
+  "version": 1
+}

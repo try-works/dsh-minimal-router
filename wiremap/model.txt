@@ -1,0 +1,23 @@
+service dsh-router-client on typescript {
+  call dsh-router-host
+  call dsh-runtime
+}
+service dsh-router-host on node {
+  call dsh-runtime
+  call omlx
+  call remote-provider
+  write ledger
+  write settings-doc
+}
+service dsh-runtime on node
+service omlx on node
+service remote-provider on http
+store ledger on jsonl
+store settings-doc on json
+
+# Rules: the client never talks to the engine or the provider directly - only the
+# host adapter does (AGENTS: backend boundary).
+rule no call to omlx except from dsh-router-host
+rule no call to remote-provider except from dsh-router-host
+rule no write to ledger except from dsh-router-host
+rule no write to settings-doc except from dsh-router-host
