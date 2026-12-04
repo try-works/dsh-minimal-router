@@ -47,14 +47,13 @@
     },
     {
       "id": "R-36-02",
-      "text": "Floor fallback and chain walking: a model that cannot serve is skipped to the next candidate, ending at the role's remote fallback.",
+      "text": "A candidate that cannot serve is skipped to the next model in the role's configured chain, ending at the last configured fallback.",
       "rationale": "Erik, 2026-12-04: fall back or choose another model. The floor is the trigger; the role chain is the mechanism.",
       "acceptance": [
-        "a local model below its floor is skipped and the next candidate is tried, ending at the remote fallback",
-        "a model that is not resident or has no headroom is skipped for the same reason",
-        "the row records every skipped candidate with its reason (gate + model + measured tps where relevant)",
-        "exhausting the chain is one explicit decision with a 'no usable model' reason, not a deferral",
-        "when the local speed is unknown the router still decides (F-36-01 decides which way)"
+        "the order is the role's configured chain: primary, then each fallback as listed - never a target-based reordering",
+        "a candidate below floor / not resident / no headroom is skipped to the next in that chain",
+        "the row records every skipped candidate with its reason",
+        "exhausting the chain is one explicit 'no usable model' decision with the reason and the skip list"
       ],
       "status": "uncovered",
       "implementation": [
@@ -96,8 +95,8 @@
     },
     {
       "id": "R-36-04",
-      "text": "The UI drops local/remote wording.",
-      "rationale": "Models, Routing and Activity must read as one model pool.",
+      "text": "The UI speaks models and roles, not local/remote scopes.",
+      "rationale": "DEC-36-09/11: the user configures roles and models freely; local/remote remains an engine fact on the Engine and Models pages, not a routing restriction.",
       "acceptance": [
         "Models table has no engine/remote provider column",
         "Routing's decision order has four gates",
@@ -267,7 +266,9 @@
       "rationale": "Advisor A-36-01 §2 Q2.",
       "decidedBy": "advisor (accepted by lead)",
       "decidedAt": "2026-12-04",
-      "needsApproval": true
+      "needsApproval": false,
+      "approvedBy": "Erik",
+      "approvedAt": "2026-12-04"
     },
     {
       "id": "DEC-36-05",
@@ -289,6 +290,38 @@
       "id": "DEC-36-07",
       "decision": "Samples expire, and a model that is below its floor is re-probed every 10 minutes so it can come back. Under load a model can be slow for minutes and then recover, so a below-floor reading is temporary: the floor gate reads the newest sample only inside its TTL, an expired sample no longer skips a model (it is treated as unknown until traffic or the next 10-minute re-probe refreshes it), and a model that recovers is preferred again on the next decision - no sticky penalty, no cooldown. The 10-minute re-probe applies only to models currently below floor; nothing else is probed again after boot.",
       "rationale": "Erik, 2026-12-04: 'models can get slower temporarily when under load but recover'.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-36-08",
+      "decision": "The fallback order is the role's configured chain, in order: primary, then each fallback as configured. A candidate that cannot serve (below floor, not resident, no headroom, unavailable) is skipped to the NEXT model in that hierarchy, whatever its target. Only when the whole configured chain is exhausted is there no usable model, and that is one explicit decision with the reason and the skip list.",
+      "rationale": "Erik, 2026-12-04: 'fallback to the configured next model in the fallback hierarchy for that role'.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-36-09",
+      "decision": "The sentence is rewritten to model and role only: Controller, Workers, Assistants and Advisor each name a model (or are enabled/disabled), plus the engine line. No scope chip, no 'local and remote' wording, no statement that the user must choose a target. docs/STORY-UX.md is rewritten with it and the five-statement test follows the new shape.",
+      "rationale": "Erik, 2026-12-04: 'yes rewrite it to model and role only, not local/remote based'.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-36-10",
+      "decision": "Samples expire: a healthy sample TTL of 15 minutes, refreshed by real traffic. Below-floor models are re-probed every 10 minutes with no time limit - the router keeps checking rather than parking a model indefinitely - and an expired sample is unknown (it cannot skip a model) until traffic or the next re-probe refreshes it.",
+      "rationale": "Erik, 2026-12-04: 'do not keep indefinitely keep probing'.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-36-11",
+      "decision": "Local and remote models both remain supported; what changes is that the user configures roles and models freely, with no scope restriction on which model may sit where. The router routes between roles and falls back on speed floors; the floor applies only where a local speed can be measured. The Engine tab stays because local models still need their own data (adapter, connection, health, speed).",
+      "rationale": "Erik, 2026-12-04: 'the router still supports local and remote models and mainly routes between roles and falls back on speed floors. we just let the user configure roles and models freely regardless if remote or local'.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false
@@ -334,26 +367,9 @@
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
-  "followUps": [
-    {
-      "id": "F-36-03",
-      "text": "The five-statement sentence (project()/sentence()) and docs/STORY-UX.md must be rewritten to a model-only statement set or deleted with a recorded DEC — it is a tested domain contract, unused by the UI since DEC-34-13."
-    },
-    {
-      "id": "F-36-02",
-      "text": "Confirm the full skip order for a role whose chain has both local and remote models: primary -> fallbacks in order (local skipped when below floor/not resident/no headroom) -> remote fallback -> explicit 'no usable model'. The ledger will list each skip."
-    },
-    {
-      "id": "F-36-05",
-      "text": "Two numbers to confirm: the healthy-sample TTL (suggest 15 minutes, refreshed by traffic), and whether a model that has been below floor for a long time keeps its 10-minute re-probe indefinitely or reverts to boot/catalogue sweeps only after a while."
-    },
-    {
-      "id": "F-36-06",
-      "text": "Confirm DEC-36-04: the Engine tab stays as the adapter/connection/health surface and the local model list, with local/remote no longer being routing concepts."
-    }
-  ],
+  "followUps": [],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first.",
-  "nextAction": "Slice 1 red tests must express chain walking: a below-floor local primary is skipped, the next candidate is chosen, and the row lists the skip.",
+  "nextAction": "Slice 1 red tests: four gates in domain/routing.test.ts; the configured-chain skip order; the sentence rewritten model-only in policy.node.test.ts; ledger without deferred and with a skip list; RoutingViewSchema.policy scopeless.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },

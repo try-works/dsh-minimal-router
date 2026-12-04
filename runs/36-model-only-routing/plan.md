@@ -27,14 +27,8 @@ Red: telemetry.test.js — a model without a sample is probed; a probe failure r
 Green: telemetry.js (probe runner: tiny prompt, max tokens, timeout, per-model sample store with TTL), index.js (background probe on boot + on catalogue change; on-demand probe in the floor branch), routing.js (floor reads the newest sample and reports its source), evidence.js (Models rows carry tps + source), EvidencePages.ts (throughput column shows the measured value and a 'probing' state while unknown).
 Boundaries: local engines only — remote models have no local tps; a probe is never sent to a remote model.
 
-### Probe policy (DEC-36-06 + DEC-36-07)
-| Trigger | Action |
-|---|---|
-| boot | one probe per catalogue model (tiny timed generation) |
-| catalogue change | probe the models that appeared or changed, before they can be routed to |
-| sample inside TTL, above floor | use it |
-| sample inside TTL, below floor | skip the candidate, re-probe every 10 minutes |
-| sample expired | treated as unknown - it cannot skip a model; traffic, the catalogue sweep or the 10-minute re-probe refreshes it |
-| probe failed | unknown with the error; the chain continues |
-| recovered above floor | preferred again on the next decision, no cooldown |
-No probe inside a request. Remote models are never probed.
+### Probe policy (final)
+Healthy sample TTL 15 minutes, refreshed by traffic. Below-floor models are re-probed every 10 minutes with no time limit. Boot sweep and catalogue-change sweep only otherwise; never in a request. An expired sample is unknown and cannot skip a model.
+
+### Fallback order (DEC-36-08)
+The role's configured chain, in order: primary -> fallback 1 -> fallback 2 ... A candidate that cannot serve is skipped to the next; exhaustion is one "no usable model" decision listing the skips.
