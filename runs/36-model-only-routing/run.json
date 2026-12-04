@@ -1,0 +1,274 @@
+{
+  "run": "36-model-only-routing",
+  "title": "Route by model, not by local/remote: drop the scope gate, fall back on the floor",
+  "version": 1,
+  "specVersion": 1,
+  "status": "in_progress",
+  "task": "T-041",
+  "owner": "lead",
+  "started": "2026-12-04",
+  "updated": "2026-12-04",
+  "updatedLabel": "2026-12-04",
+  "goal": "Run 36: remove the local/remote distinction from routing, policy, ledger and UI so a role picks a model; the only local-specific rule left is the floor fallback - when the local model's measured tps is below the role floor, the request falls back to a remote model. Red tests first, backend and UI in one change, gates green, run left at Review.",
+  "paper": {
+    "pageId": "pending",
+    "pageName": "Run 36 — 36-model-only-routing",
+    "pendingPageNote": "Paper page and T1 card not created; S1 gap recorded."
+  },
+  "acceptance": [
+    "The scope gate no longer exists: GATES is residency/headroom/floor/fallback and no decision carries gate 'scope'.",
+    "Policy has no subagentScope/mainScope; an old document that still carries them loads, is ignored, and is rewritten without them on the next save.",
+    "A local model below its role's floor falls back to the role's remote fallback, recorded with gate 'floor' and a reason that names the measured tps against the floor.",
+    "The UI shows models, not locals vs remotes: Models loses the engine/remote provider column, Routing's decision order shows four gates, Activity's rows/filters stop mentioning scope.",
+    "Every change is covered by a red-then-green test; both typechecks, the suite, layout-check and verify-ui pass; captures from a running host with the live engine."
+  ],
+  "requirements": [
+    {
+      "id": "R-36-01",
+      "text": "Drop the scope gate from the routing decision.",
+      "rationale": "Erik, 2026-12-04: 'we no longer need to use local / remote distinction. we can just do by model.'",
+      "acceptance": [
+        "GATES loses 'scope'",
+        "no reason string mentions remoteOnly/localOnly"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b"
+      ]
+    },
+    {
+      "id": "R-36-02",
+      "text": "Floor fallback: a local model slower than the role floor falls back to a remote model.",
+      "rationale": "This is the only local-specific rule that survives.",
+      "acceptance": [
+        "below floor => remote fallback with gate 'floor'",
+        "above floor => local model applied",
+        "the ledger row names the measured tps and the floor"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b"
+      ]
+    },
+    {
+      "id": "R-36-03",
+      "text": "Policy no longer carries subagentScope/mainScope; the ledger gate enum loses 'scope' for new rows while old rows keep loading; the config seed cannot re-introduce scope.",
+      "rationale": "One policy, one model list. Advisor A-36-01 corrected the premise: there is no persisted policy document, so the real migrations are the ledger rows and the config seed.",
+      "acceptance": [
+        "the policy type has no scope field and isPolicy does not require one",
+        "a config seed naming scope is stripped with a warning",
+        "a ledger row with gate 'scope' still loads and renders",
+        "a scope write is rejected with a named field"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b"
+      ]
+    },
+    {
+      "id": "R-36-04",
+      "text": "The UI drops local/remote wording.",
+      "rationale": "Models, Routing and Activity must read as one model pool.",
+      "acceptance": [
+        "Models table has no engine/remote provider column",
+        "Routing's decision order has four gates",
+        "no visible copy says 'remote models only' or 'local and remote'"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b"
+      ]
+    },
+    {
+      "id": "R-36-05",
+      "text": "The routing evidence payload decodes without scope.",
+      "rationale": "domain/evidence.ts RoutingViewSchema.policy requires subagentScope/mainScope; if the host stops sending them the Routing tab dies on decode.",
+      "acceptance": [
+        "RoutingViewSchema.policy has no scope fields",
+        "the routing payload decodes from a scopeless host response",
+        "the Routing tab mounts in a Scene test"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b"
+      ]
+    }
+  ],
+  "stages": {
+    "S1": {
+      "status": "done",
+      "label": "Requirements and acceptance"
+    },
+    "S2A": {
+      "status": "in_progress",
+      "label": "Analysis"
+    },
+    "S2B": {
+      "status": "pending",
+      "label": "Plan"
+    },
+    "S3": {
+      "status": "pending",
+      "label": "Implementation"
+    },
+    "S4": {
+      "status": "pending",
+      "label": "Evidence and sync"
+    },
+    "S5": {
+      "status": "pending",
+      "label": "Summary and decisions"
+    },
+    "S6": {
+      "status": "pending",
+      "label": "Verification"
+    },
+    "S7": {
+      "status": "pending",
+      "label": "Review and closeout"
+    }
+  },
+  "stateMachines": [],
+  "stateMachineImpact": {
+    "status": "changes",
+    "reason": "SM1 routing loses the scope gate: the machine becomes residency -> headroom -> floor -> fallback, with the floor's below-floor branch pointing at the remote fallback. SM4 policy write loses the scope fields."
+  },
+  "decisions": [
+    {
+      "id": "DEC-36-01",
+      "decision": "Remove the scope gate (the intent gate) from routing. The role chain picks the model; the gates decide which target (local or remote) serves it. decision: local|remote and the Activity 'Ran locally / Remote' KPIs stay — the DSH host mapping is two-target by construction.",
+      "rationale": "Erik, 2026-12-04; advisor review A-36-01 §1.2 shows removing the target enum would break the provider mapping.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false,
+      "revisedFrom": "the original text claimed local/remote disappears from routing and the ledger"
+    },
+    {
+      "id": "DEC-36-02",
+      "decision": "The 5-gate order becomes residency -> headroom -> floor -> fallback. Scope is gone; residency, headroom and the no-sample floor branch are local evidence rules that stay. Below-floor local falls back to the role's remote fallback, recorded with gate 'floor' and a reason naming the measured tps and the floor.",
+      "rationale": "Erik's floor instruction; advisor A-36-01 §1.3 corrected the original 'only surviving local rule' claim.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false,
+      "revisedFrom": "the original text said the floor was the only local-specific rule"
+    },
+    {
+      "id": "DEC-36-03",
+      "decision": "'deferred' keeps its current meaning (applied !== true plus deferredTo/limitation: no route, agent missing, model.select failed or threw, step mismatch). It is an application-lifecycle fact, not a scope concept; only the reason strings stop saying remoteOnly.",
+      "rationale": "Advisor A-36-01 §2 Q1: redefining it would make the APPLIED/DEFERRED badge, the CSV applied column, the applied KPI and the SM2 board statuses lie about every existing row.",
+      "decidedBy": "advisor (accepted by lead)",
+      "decidedAt": "2026-12-04",
+      "needsApproval": true
+    },
+    {
+      "id": "DEC-36-04",
+      "decision": "The Engine tab stays unchanged (adapter/connection/health + local model list): it is the only surface allowed to carry backend field names (R-05-05) and it is where local models live. 'Local' stops being a routing input, not a configuration fact. Models keeps a resident-vs-remote state marker after the provider column goes, so the floor fallback stays explainable.",
+      "rationale": "Advisor A-36-01 §2 Q2.",
+      "decidedBy": "advisor (accepted by lead)",
+      "decidedAt": "2026-12-04",
+      "needsApproval": true
+    },
+    {
+      "id": "DEC-36-05",
+      "decision": "Legacy rows survive the enum change: validateRow accepts a LOAD_GATES set (GATES + 'scope') for rows read from disk, new writes accept only the new enum, and the UI's existing GATE_COPY fallback renders an unknown gate by name. Pinned by a red test that seeds a gate:'scope' row and boots the runtime.",
+      "rationale": "Advisor A-36-01 §5: index.js silently drops rejected rows, so history would vanish without a trace.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
+    }
+  ],
+  "analysis": [
+    {
+      "id": "A-36-01",
+      "kind": "advisor",
+      "at": "2026-12-04",
+      "agent": "advisor (DeepSeek-V4-Pro)",
+      "brief": "Adversarial review of the proposal before any code.",
+      "key": [
+        "There is NO persisted policy document (host.js:56-59, :91-95) — the R-36-03 'old document loads' premise was vacuous.",
+        "The real migration surfaces are (a) old ledger rows with gate 'scope' silently dropped at boot (host.js:170 validateRow + index.js:486-490 loadLedgerRows, no log), and (b) config.policy re-seeding scope from cordis.patch.yml (index.js:61-65).",
+        "decision: local|remote must stay: the DSH mapping is two-target by construction (domain/routing.ts:23-25, route-application.js:142-181, index.js:561-582). 'By model' means the role chain picks the model and the gates pick the target.",
+        "DEC-36-02 was factually wrong: residency, headroom and the no-sample floor branch are also local-specific and survive.",
+        "isPolicy (routing.js:187-195) requires SCOPES.includes(subagentScope): if the field goes but the check stays, EVERY route falls into the fallback-everything trap.",
+        "domain/evidence.ts:216-224 RoutingViewSchema.policy requires subagentScope/mainScope as String — the routing payload would fail schema decode and the tab would die unless changed in the same commit.",
+        "project()/sentence() (policy.ts:86-92) still emit five statements incl. the scope chips; STORY-UX.md:11-22 and policy.node.test.ts:10 assert them. Unused by the UI since DEC-34-13; must be rewritten or deleted with a DEC.",
+        "Advisor ran a live probe against the vendored effect 4.1.6: Schema.Struct strips excess properties by default, so 'old documents load' is free on schema-decoded paths — the danger is exclusively the hand-validated plain-JS host.",
+        "Scope appears in scripts too: verify-ui.mjs:51-60, layout-check.mjs:43-54, devtools-session.mjs:31-33 and -390.mjs:26-28 seed gate 'scope' rows; verify-ui-sdk-select.mjs:41-55 is dead code and should be deleted.",
+        "build-id.mjs covers 19 files and every scope-bearing one is touched: host and client must be rebuilt in the same commit (Run 30 handshake).",
+        "Housekeeping: two runs numbered 36 existed; runs/36-shell-parity renumbered to runs/37-shell-tabbar."
+      ]
+    }
+  ],
+  "evidence": [],
+  "reviews": [],
+  "reviewRegister": [],
+  "stageAudits": [],
+  "followUps": [
+    {
+      "id": "F-36-01",
+      "text": "Unknown local tps (cold start) currently routes remote with gate 'floor' and reason 'no local speed sample yet'. Under model-only routing that fires on the first request after every boot; Erik must decide whether to keep it or trust the role's model until measured. DEC candidate, do not decide silently."
+    },
+    {
+      "id": "F-36-02",
+      "text": "No remote fallback configured + local below floor: defer with a floor row naming tps/floor/'no remote fallback configured' (do not serve the slow local model). Confirm this is the intended behaviour."
+    },
+    {
+      "id": "F-36-03",
+      "text": "The five-statement sentence (project()/sentence()) and docs/STORY-UX.md must be rewritten to a model-only statement set or deleted with a recorded DEC — it is a tested domain contract, unused by the UI since DEC-34-13."
+    }
+  ],
+  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first.",
+  "nextAction": "S2B: write the TDD plan from the advisor's ordered slices (S1+S2 one backend commit, S3 UI+bundle, S4 scripts/docs). Three items need Erik: DEC-36-03/04 confirmation, F-36-01 (cold-start tps), F-36-03 (sentence).",
+  "links": {
+    "prev": "runs/34-ui-audit-kit/run.json"
+  },
+  "checkpoints": [],
+  "agents": [],
+  "reviewer": null,
+  "reviewLines": []
+}
