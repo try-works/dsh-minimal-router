@@ -259,6 +259,31 @@
       "tdd": [
         "pending — R1b"
       ]
+    },
+    {
+      "id": "R-36-10",
+      "text": "Concurrency is part of the decision: pool-contended tps (pool tps / active sessions) feeds the floor gate, and the ceiling queues or falls back instead of adding another session to a saturated local engine.",
+      "rationale": "DEC-36-16 + incident A-36-04.",
+      "acceptance": [
+        "the decision uses pool tps divided by the active sessions that share the engine, not the idle measured tps",
+        "when active sessions reach the ceiling, a new step goes to the next model in the role's chain or queues - it never joins the contention",
+        "a running session is never pre-empted",
+        "the ledger row records observed tps, active sessions, the ceiling and the gate that fired",
+        "the Activity and Routing pages show pool contention so a collapse is visible before it is felt"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b"
+      ]
     }
   ],
   "stages": {
@@ -442,6 +467,14 @@
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-36-16",
+      "decision": "The floor gate reads pool-contended throughput, not an idle measurement, and the concurrency ceiling is enforced before the floor: when the local engine's active sessions reach the ceiling (or the per-session tps implied by pool_tps / active falls below the floor), a new request queues or goes to the next model in the role's chain instead of joining the contention. A session that is already running is never pre-empted; the decision applies to new steps.",
+      "rationale": "Erik, 2026-12-04: five concurrent subagents on one local model collapse to ~5 tps each. A model that looks fast when measured alone can be unusable when shared, so the measured tps must be divided by the sessions sharing it.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -490,6 +523,19 @@
         "roleOf() reads agent.session.header.delegationDepth (routing.js:133-138) and returns l1 for anything else, so a session without that field is routed as the Controller: main scope (remoteOnly), L1 model, L3 config never consulted.",
         "Consequence: 'assistants are enabled but not being used' - they are routed as L1, so the L3 model, fallbacks and floor are dead weight and Activity never shows role l3."
       ]
+    },
+    {
+      "id": "A-36-04",
+      "kind": "incident",
+      "at": "2026-12-04T20:55+08:00",
+      "what": "Five concurrent subagents on the local oMLX engine ran at ~5 tps each.",
+      "key": [
+        "Erik: 'the problem is that theres 5 subagents running on omlx at 5 tps'.",
+        "Cause: the lead told i36-backend to fan out to four children; all five routed to the local model, so the pool time-sliced one model across five sessions and each dropped to ~5 tps.",
+        "The floor gate compares a model's throughput to the floor but has no notion of the POOL: N concurrent sessions on one resident model, nor of a concurrency ceiling that would queue or go remote.",
+        "Also exposed: the local-vs-remote decision must account for how many sessions already share the engine. A single measured tps is a lie when the pool is contended.",
+        "Immediate action: fan-out stopped (children messaged directly), backend continues alone."
+      ]
     }
   ],
   "evidence": [],
@@ -497,7 +543,7 @@
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [],
-  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review.",
+  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone.",
   "nextAction": "S3: the backend implementer covers slices 1+2; slice 2c (role attribution, R-36-08) joins it. UI slice 3 follows.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
