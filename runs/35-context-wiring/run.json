@@ -194,9 +194,12 @@
       "rationale": "A-35-01 findings 4-5; 'exactly N' is not achievable and claiming it would be a fiction.",
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
-      "needsApproval": true,
+      "needsApproval": false,
       "provisional": true,
-      "note": "Lead proceeds with the recommended option so the run can be completed; Erik confirms at Review."
+      "note": "Lead proceeds with the recommended option so the run can be completed; Erik confirms at Review. Confirmed by Erik (recommended option) on 2026-12-05.",
+      "confirmed": true,
+      "confirmedBy": "Erik",
+      "confirmedAt": "2026-12-05"
     },
     {
       "id": "DEC-35-03",
@@ -204,13 +207,16 @@
       "rationale": "A-35-01 finding 6.",
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
-      "needsApproval": true,
+      "needsApproval": false,
       "options": [
         "a) inline summariser over plugin-pruned results, page relabelled",
         "b) delete the block and its settings as unsupported"
       ],
       "provisional": true,
-      "note": "Lead proceeds with the recommended option so the run can be completed; Erik confirms at Review."
+      "note": "Lead proceeds with the recommended option so the run can be completed; Erik confirms at Review. Confirmed by Erik (recommended option) on 2026-12-05.",
+      "confirmed": true,
+      "confirmedBy": "Erik",
+      "confirmedAt": "2026-12-05"
     },
     {
       "id": "DEC-35-04",
@@ -425,7 +431,7 @@
     }
   ],
   "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
-  "nextAction": "Live verification complete for both runs. Awaiting Erik's DEC-35-02/03 confirmation and approval.",
+  "nextAction": "DEC-35-02/03 confirmed. Awaiting approval of both runs; live worker/assistant spawn verification in progress.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
