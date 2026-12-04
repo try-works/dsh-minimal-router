@@ -658,7 +658,7 @@
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
-  "nextAction": "S3: the backend implementer covers slices 1+2; slice 2c (role attribution, R-36-08) joins it. UI slice 3 follows.",
+  "nextAction": "Finish Run 36: r4-ceiling (R-36-10), r4-scripts (slice 4), then rebuild + typechecks + suite + live-ledger verification + independent verifier + RT1 promotion. Then Run 35 S2A (r35-analyst running) through S7.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
@@ -708,10 +708,29 @@
       "model": "deepseek-flash",
       "scope": "packages/plugin/lib/telemetry.js + test",
       "slice": "boot/catalogue sweeps, TTL, 10-min re-probe, tpsSource"
+    },
+    {
+      "name": "r4-ceiling",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "routing.js + route-application.js + index.js (+ tests)",
+      "slice": "R-36-10 concurrency ceiling + pool-contended floor (DEC-36-16/19)",
+      "note": "running"
+    },
+    {
+      "name": "r4-scripts",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "scripts/{verify-ui,layout-check,devtools-session,devtools-session-390}.mjs + docs/{STORY-UX,DSH-UI,DSH-UI-CANONICAL,ARCHITECTURE}.md + AGENTS.md",
+      "slice": "slice 4: seeds and prose catch up with the four-gate code",
+      "note": "running"
     }
   ],
   "reviewer": null,
   "reviewLines": [],
   "approvedBy": "Erik",
-  "approvedAt": "2026-12-04"
+  "approvedAt": "2026-12-04",
+  "goalId": "goal-5341843d-4cd9-4a8f-b060-3113b8d8ddb4"
 }

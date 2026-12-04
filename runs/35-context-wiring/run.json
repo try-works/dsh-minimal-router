@@ -131,7 +131,7 @@
       "label": "Requirements and acceptance"
     },
     "S2A": {
-      "status": "pending",
+      "status": "in_progress",
       "label": "Analysis"
     },
     "S2B": {
@@ -176,7 +176,17 @@
     "prev": "runs/34-ui-audit-kit/run.json"
   },
   "checkpoints": [],
-  "agents": [],
+  "agents": [
+    {
+      "name": "r35-analyst",
+      "role": "analyst",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "read-only S2A mapping",
+      "output": "runs/35-context-wiring/analysis.md",
+      "note": "running now so 35 can start the moment 36 reaches Review"
+    }
+  ],
   "reviewer": null,
   "reviewLines": [],
   "queue": {
@@ -185,5 +195,6 @@
     "queuedAt": "2026-12-04",
     "queuedBy": "Erik",
     "reason": "Both runs touch packages/plugin/lib/index.js and telemetry.js in one working tree; 36 (routing) lands first, then 35 (context) starts with S2A."
-  }
+  },
+  "goalId": "goal-5341843d-4cd9-4a8f-b060-3113b8d8ddb4"
 }
