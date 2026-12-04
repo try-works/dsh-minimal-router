@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "run": "37-lean-subagent",
+  "title": "Lean subagent spawn: smaller context, on-demand tool discovery",
+  "task": "T-043",
+  "status": "ready",
+  "started": "2026-12-05",
+  "owner": "lead",
+  "reviewer": "pending — must differ from the author",
+  "goal": "Reduce the context a spawned subagent is seeded with: a lean PTC preset for Workers and Assistants, a built list_tools discovery tool, and a per-role context-window tier defaulting to 131k - while keeping the other tools discoverable on demand.",
+  "paper": {
+    "pageId": "p-1G-0",
+    "pageName": "Run 37 — 37-lean-subagent",
+    "boards": {
+      "RT1": "1B1O-0"
+    },
+    "t1Column": "Ready"
+  },
+  "stages": {
+    "S1": {
+      "status": "done",
+      "label": "Requirements and acceptance"
+    },
+    "S2A": {
+      "status": "in_progress",
+      "label": "Analysis"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-37-01",
+      "text": "A lean PTC preset for Workers and Assistants: run_code + the 9 core tools + lean instructions, so the spawn seed's tools:sdk is ~10 schemas instead of ~110.",
+      "rationale": "docs/lean-subagent-preset.md §3: the tools:sdk section is the dominant spawn-context cost and scales with tool count.",
+      "acceptance": [
+        "a preset exists (dsh-side) composed of the PTC executor + 9 core tools + lean instructions",
+        "Workers and Assistants spawn with that preset selected",
+        "a spawned child's Object.keys(tools) is the 9 core (not 110)",
+        "the tools:sdk prompt section is measurably smaller"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending"
+      ],
+      "tests": [
+        "pending"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-37-02",
+      "text": "A built list_tools discovery tool that returns the registry's tool names (names only, no schemas injected), so a child can discover tools without their schemas in the seed.",
+      "rationale": "docs/lean-subagent-preset.md §4: DSH has no list_tools (0 occurrences); discovery is Object.keys(tools) over the restricted set.",
+      "acceptance": [
+        "a list_tools tool exists and returns the registry's known names",
+        "it injects no tool schemas into the seed",
+        "a child that calls it sees the full tool list, not just its own"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending"
+      ],
+      "tests": [
+        "pending"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending"
+      ]
+    },
+    {
+      "id": "R-37-03",
+      "text": "A per-role context-window tier on the Roles page (131k default), applied to whatever model the role uses at spawn.",
+      "rationale": "Erik 2026-12-05: set the context per role, simpler UX, applied to any model in that role.",
+      "acceptance": [
+        "Roles page has a context-window tier selector per role (L2/L3/Advisor)",
+        "the default is 131k",
+        "the tier is applied to the role's model at spawn regardless of model"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending"
+      ],
+      "tests": [
+        "pending"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-37-01",
+      "decision": "Per-role context window, simpler UX: a window tier (default 131k) set per role and applied to any model in that role - the window is a property we attach to the role, not to a specific model.",
+      "rationale": "Erik, 2026-12-05: 'we can just set the context per role, and it is automatically applied to any model in that role. simpler ux.'",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-05",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-37-02",
+      "decision": "Build list_tools ourselves: DSH has no list_tools tool (0 occurrences), and restrict masks the registry so discovery via Object.keys(tools) only shows the restricted set. A small router-side tool returns the registry's known names without injecting schemas.",
+      "rationale": "Erik, 2026-12-05: 'we need to reduce context injection of tool schemas but still let the subagents find tools with a list_tools command or similar.'",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-05",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-37-03",
+      "decision": "The lean preset is a DSH-side plugin composition ({id, plugins} in the agentPresets registry), authored in DSH; the router selects it for Workers/Assistants via the subagent tool's agentPreset config. The router cannot author presets, only select them.",
+      "rationale": "Erik, 2026-12-05: 'users can create custom presets in dsh. our preset should be based on PTC, and be leaner at spawn.'",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-05",
+      "needsApproval": false
+    }
+  ],
+  "analysis": [
+    {
+      "id": "A-37-01",
+      "kind": "analysis",
+      "at": "2026-12-05",
+      "where": "docs/lean-subagent-preset.md",
+      "key": [
+        "Current preset is ptc (selectedDefault: ptc in cordis.patch.yml); PTC injects a generated TypeScript SDK (tools:sdk) of every registered tool schema into the seed.",
+        "Spawn context cost, largest first: tools:sdk (scales with tool count), instructions/persona, task prompt, inherited turns (forks only).",
+        "Levers: lean preset (dominant), 9-core restrict (shipped in Run 35, but also removes callability), lean instructions, fresh subagent over fork, per-role window (caps budget, not seed).",
+        "list_tools does not exist; a built tool returning registry knownNames is the discovery path."
+      ]
+    }
+  ],
+  "nextAction": "S2A: map each requirement to the exact DSH/Router surfaces (preset registry shape, subagent agentPreset selection, the registry knownNames API, the Roles-page role schema), then S2B plan, then S3 with red tests."
+}
