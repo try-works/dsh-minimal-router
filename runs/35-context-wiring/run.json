@@ -212,6 +212,18 @@
         "No per-result summarisation hook exists in DSH: ctx.compaction is history-span only (dsh-compaction:169-171), ctx.toolResultPruner is deterministic/model-free. The only summariser is the plugin's own summariseForPruner (index.js:1386-1413), pinned to the main model.",
         "Verdict: R-35-01 fully implementable in the plugin; R-35-02 only approximately (restrict, not an exact set); R-35-03 only as an inline plugin feature; R-35-04 needs the page/route effective contract extended."
       ]
+    },
+    {
+      "id": "A-35-02",
+      "kind": "implementation",
+      "at": "2026-12-04",
+      "key": [
+        "r35-ui landed the Context tab's effective block (79/79 own tests, 110/110 neighbours, both tsc 0): 'mode off - nothing is pruned', 'approximate - inherited global tools only; scoped tools stay visible; run_code cannot be named', 'unsupported on this platform - results are not summarised', 'not a DSH tool: code_run, list_tools - ignored at spawn'; a block the host reports unsupported is inert including its own switch.",
+        "Gap 1 (assigned to r35-core): the route does not send `effective`, so live the page renders a mirror of the saved document; the UI already renders the host block and falls back only when absent.",
+        "Gap 2 (assigned to r35-core): stored tool ids are sticky - Erik's settings-pages.json holds code_run/list_tools, unremovable in the editor; the host must drop non-DSH ids on load with one warning.",
+        "Gap 3 (assigned to r2-domain): packages/domain/src/context-settings.ts still defaults to code_run/list_tools and says 'the eleven-tool subset'.",
+        "Real DSH tool ids pinned by both slices: read, write, edit, bash, grep, glob, todo_write, working_directory, subagent, skill, ask_user_question."
+      ]
     }
   ],
   "evidence": [],
