@@ -45,9 +45,9 @@
         "GATES loses 'scope'",
         "no reason string mentions remoteOnly/localOnly"
       ],
-      "status": "uncovered",
+      "status": "partial",
       "implementation": [
-        "pending — S3"
+        "packages/domain/src (r2-domain, 53/53 green)"
       ],
       "tests": [
         "pending — S3"
@@ -95,9 +95,9 @@
         "a ledger row with gate 'scope' still loads and renders",
         "a scope write is rejected with a named field"
       ],
-      "status": "uncovered",
+      "status": "partial",
       "implementation": [
-        "pending — S3"
+        "packages/domain/src (r2-domain, 53/53 green)"
       ],
       "tests": [
         "pending — S3"
@@ -141,9 +141,9 @@
         "the routing payload decodes from a scopeless host response",
         "the Routing tab mounts in a Scene test"
       ],
-      "status": "uncovered",
+      "status": "partial",
       "implementation": [
-        "pending — S3"
+        "packages/domain/src (r2-domain, 53/53 green)"
       ],
       "tests": [
         "pending — S3"
@@ -195,12 +195,12 @@
         "a failed probe never blocks a decision: the model is unknown with the error and the chain continues",
         "probes are cheap and bounded, and are never sent to a remote model"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "packages/plugin/lib/telemetry.js (createSpeedSamples / createModelProbe / createSpeedProber)"
       ],
       "tests": [
-        "pending — S3"
+        "packages/plugin/lib/telemetry.test.js (18 tests green)"
       ],
       "reviews": [
         "pending — R6b"
@@ -473,6 +473,14 @@
       "decision": "The floor gate reads pool-contended throughput, not an idle measurement, and the concurrency ceiling is enforced before the floor: when the local engine's active sessions reach the ceiling (or the per-session tps implied by pool_tps / active falls below the floor), a new request queues or goes to the next model in the role's chain instead of joining the contention. A session that is already running is never pre-empted; the decision applies to new steps.",
       "rationale": "Erik, 2026-12-04: five concurrent subagents on one local model collapse to ~5 tps each. A model that looks fast when measured alone can be unusable when shared, so the measured tps must be divided by the sessions sharing it.",
       "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-36-17",
+      "decision": "The domain stays the two-argument scopeless contract; the per-role chain walk, the skips[] and the notAppliedReason are produced in routing.js decide() and carried by the ledger row. The domain gains only what the UI needs to render a decision: role, skips, notAppliedReason (already added) and tpsSource. This keeps the typed contract honest instead of mirroring a runtime walk in TS.",
+      "rationale": "r2-domain's open item 3 after A-36-01: mirroring the chain in the domain schema would create the second decision path DEC-36-15 forbids.",
+      "decidedBy": "lead",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     }
