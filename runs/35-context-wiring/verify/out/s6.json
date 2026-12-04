@@ -1,0 +1,76 @@
+{
+  "referenceModeWithBlockOn": {
+    "effective": {
+      "prune": {
+        "enabled": true,
+        "mode": "reference",
+        "trigger": "auto",
+        "reason": ""
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": true,
+        "model": "agent"
+      }
+    },
+    "modelCalls": 0,
+    "row": {
+      "at": "2026-12-04T14:00:00.000Z",
+      "tool": "read",
+      "sessionId": "child-session-v35",
+      "subagent": true,
+      "charsBefore": 408,
+      "charsAfter": 328,
+      "mode": "reference",
+      "spillPath": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-summary-coupling-X6kr3G/tool-results/read-cdd3c155fa94b064.txt",
+      "effectiveMode": "reference",
+      "trigger": "auto",
+      "modeSource": "document"
+    },
+    "body": "[tool result pruned: reference]\nread produced a 408-character result; the body is not copied here.\nThe full text is written to /var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-summary-coupling-X6kr3G/tool-results/read-cdd3c155fa94b064.txt and can be read back on request.\nReference: call call-v35, session child-session-v35."
+  },
+  "summaryModeWithBlockOn": {
+    "putStatus": 200,
+    "effective": {
+      "prune": {
+        "enabled": true,
+        "mode": "summarise",
+        "trigger": "auto",
+        "reason": ""
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": true,
+        "model": "agent"
+      }
+    },
+    "modelCalls": 1,
+    "row": {
+      "at": "2026-12-04T14:00:00.000Z",
+      "tool": "read",
+      "sessionId": "child-session-v35",
+      "subagent": true,
+      "charsBefore": 408,
+      "charsAfter": 46,
+      "mode": "summarise",
+      "effectiveMode": "summarise",
+      "trigger": "auto",
+      "modeSource": "document",
+      "summarised": true,
+      "summariser": {
+        "provider": "deepseek-official",
+        "model": "child-v35-model"
+      }
+    },
+    "body": "SUMMARISED-V35\n\nIdentifiers preserved: ID-1234"
+  },
+  "readme": "The lazy-summary switch is consulted only when the saved prune mode is 'summary'."
+}

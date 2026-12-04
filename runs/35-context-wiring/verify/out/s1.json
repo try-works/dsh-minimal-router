@@ -1,0 +1,200 @@
+{
+  "reference": {
+    "hookRegistered": true,
+    "decisionKind": "accept",
+    "replaced": true,
+    "textStart": "[tool result pruned: reference]\nread produced a 30008-character result; the body is not copied here.\nThe full text is written to /var/folders/8l/50q1kc_x7q1f12t",
+    "rowCount": 1,
+    "row": {
+      "at": "2026-12-04T14:00:00.000Z",
+      "tool": "read",
+      "sessionId": "child-session-v35",
+      "subagent": true,
+      "charsBefore": 30008,
+      "charsAfter": 323,
+      "mode": "reference",
+      "spillPath": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-prune-ref-U8lfRN/tool-results/read-6edb78043dab7f86.txt",
+      "effectiveMode": "reference",
+      "trigger": "auto",
+      "modeSource": "document"
+    },
+    "spillExists": true,
+    "spillBytes": 30008,
+    "originalBytes": 30008,
+    "warnings": []
+  },
+  "enabledFalseLive": {
+    "getStatus": 200,
+    "putStatus": 200,
+    "putEffective": {
+      "prune": {
+        "enabled": false,
+        "mode": "reference",
+        "trigger": "auto",
+        "reason": "the switch is off"
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": true,
+        "model": "agent"
+      }
+    },
+    "decisionKind": "accept",
+    "contentReplaced": false,
+    "rowCount": 0,
+    "onDiskPruneEnabled": false
+  },
+  "enabledFalseBoot": {
+    "contentReplaced": false,
+    "rowCount": 0,
+    "warnings": []
+  },
+  "modeOff": {
+    "contentReplaced": false,
+    "rowCount": 0,
+    "effective": {
+      "prune": {
+        "enabled": false,
+        "mode": "off",
+        "trigger": "auto",
+        "reason": ""
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": true,
+        "model": "agent"
+      }
+    },
+    "warnings": []
+  },
+  "summaryWithoutSummariser": {
+    "content1": null,
+    "content2": null,
+    "rowCount": 0,
+    "warnings": [
+      "router: prune mode \"summary\" needs the inline summariser; enable the lazy-summary block or choose reference - the tool-result pruner is OFF"
+    ],
+    "effective": {
+      "prune": {
+        "enabled": false,
+        "mode": "off",
+        "trigger": "auto",
+        "reason": "summary needs the inline summariser — enable the lazy-summary block or choose reference"
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": false,
+        "model": "agent"
+      }
+    }
+  },
+  "unknownModeInFile": {
+    "getStatus": 200,
+    "servedRev": 1,
+    "servedPrune": {
+      "enabled": true,
+      "mode": "reference",
+      "trigger": "auto",
+      "trimAbove": 20000,
+      "keepHead": 10000,
+      "keepTail": 4000,
+      "spill": true
+    },
+    "servedEffective": {
+      "prune": {
+        "enabled": true,
+        "mode": "reference",
+        "trigger": "auto",
+        "reason": ""
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": true,
+        "model": "agent"
+      }
+    },
+    "onDiskPruneMode": "bogus-mode",
+    "bootWarnings": [],
+    "contentReplaced": true,
+    "rowCount": 1,
+    "rowMode": "reference"
+  },
+  "unknownModePut": {
+    "status": 400,
+    "payload": {
+      "ok": false,
+      "error": {
+        "field": "context.prune.mode",
+        "message": "must be one of reference, summary, off"
+      }
+    }
+  },
+  "unknownConfigMode": {
+    "bootWarnings": [],
+    "contentReplaced": true,
+    "rowCount": 1,
+    "rowMode": "reference",
+    "modeSource": "document"
+  },
+  "unitInvalidMode": {
+    "enabled": false,
+    "enabledValue": true,
+    "mode": "off",
+    "requestedMode": "bogus-mode",
+    "modeSource": "document",
+    "trigger": "auto",
+    "invalidMode": true,
+    "warning": "router: unknown prune mode \"bogus-mode\" - the tool-result pruner is OFF"
+  },
+  "configFallbackReachability": {
+    "servedRev": 1,
+    "servedTrigger": "auto",
+    "servedMode": "reference",
+    "bootWarnings": [],
+    "contentReplaced": true,
+    "rowCount": 1,
+    "rowMode": "reference"
+  },
+  "triggerAlways": {
+    "contentReplaced": true,
+    "rowCount": 1,
+    "row": {
+      "at": "2026-12-04T14:00:00.000Z",
+      "tool": "read",
+      "sessionId": "child-session-v35",
+      "subagent": true,
+      "charsBefore": 10,
+      "charsAfter": 331,
+      "mode": "reference",
+      "spillPath": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-prune-trigger-always-wNNLT9/tool-results/read-0070b69bea9ab195.txt",
+      "effectiveMode": "reference",
+      "trigger": "always",
+      "modeSource": "document"
+    }
+  },
+  "triggerOff": {
+    "contentReplaced": false,
+    "rowCount": 0
+  },
+  "mainAgent": {
+    "contentReplaced": false,
+    "rowCount": 1,
+    "rowMode": "skipped"
+  }
+}

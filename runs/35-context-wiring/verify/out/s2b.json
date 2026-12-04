@@ -1,0 +1,13 @@
+{
+  "bootWarnings": [
+    "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they are not DSH tools"
+  ],
+  "spawnWarnings": [
+    "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they are not DSH tools"
+  ],
+  "restrictCalls": [],
+  "onDiskSubset": {
+    "enabled": false,
+    "tools": []
+  }
+}

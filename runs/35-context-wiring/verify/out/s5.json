@@ -1,0 +1,109 @@
+{
+  "source": {
+    "path": "/Users/erik/.dsh/storages/dsh-local-router/settings-pages.json",
+    "sha256": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199",
+    "mtime": "2026-12-04T10:31:13.215Z"
+  },
+  "realDocument": {
+    "bootWarnings": [
+      "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they are not DSH tools"
+    ],
+    "warningCount": 1,
+    "before": {
+      "rev": 15,
+      "subset": {
+        "enabled": true,
+        "tools": [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "grep",
+          "glob",
+          "todo_write",
+          "working_directory",
+          "subagent",
+          "code_run",
+          "list_tools"
+        ]
+      }
+    },
+    "after": {
+      "rev": 15,
+      "subset": {
+        "enabled": true,
+        "tools": [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "grep",
+          "glob",
+          "todo_write",
+          "working_directory",
+          "subagent"
+        ]
+      }
+    },
+    "revUnchanged": true,
+    "pruneUnchanged": true,
+    "lazySummaryUnchanged": true,
+    "rolesUnchanged": true,
+    "servedSubset": {
+      "enabled": true,
+      "tools": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent"
+      ]
+    },
+    "servedEffectiveSubset": {
+      "supported": true,
+      "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+      "applied": true
+    },
+    "servedRev": 15,
+    "secondBoot": {
+      "warnings": [],
+      "mtimeSame": true,
+      "subset": {
+        "enabled": true,
+        "tools": [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "grep",
+          "glob",
+          "todo_write",
+          "working_directory",
+          "subagent"
+        ]
+      }
+    }
+  },
+  "allRetired": {
+    "bootWarnings": [
+      "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they are not DSH tools"
+    ],
+    "afterSubset": {
+      "enabled": false,
+      "tools": []
+    },
+    "rev": 4
+  },
+  "noLiveView": {
+    "bootWarnings": [],
+    "subsetUnchanged": true
+  },
+  "sourceAfter": {
+    "sha256": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199",
+    "mtime": "2026-12-04T10:31:13.215Z"
+  }
+}

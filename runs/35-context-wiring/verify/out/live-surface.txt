@@ -1,0 +1,41 @@
+sampled-at: 2026-12-04T23:06:07+0800
+
+=== code commit ===
+db42e1c09115a7369bce11b2beb4f089fd0b419d 2026-12-04 22:57:53 +0800 run 35 S3: the Context page drives the runtime
+
+=== HEAD ===
+c2b8f1d15b28599f03143412d9983150854e37b6 2026-12-04 23:03:55 +0800 run 35: full run page (226 nodes, R1-R8 + stage cards), paper-coverage/content, paper-map/snapshot synced, uiWaiver naming the five post-restart checks
+
+=== running DSH desktop host (pid 15280) ===
+  PID STARTED                       ELAPSED COMMAND
+15280 Fri Dec  4 17:08:19 2026     05:57:49 /Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness --expose-internals /Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-desktop-host/
+
+=== listener on the GUI port 58103 ===
+COMMAND     PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+DeepSeek  15280 erik   27u  IPv4 0xccc94c9a7e942cab      0t0  TCP 127.0.0.1:58103 (LISTEN)
+
+=== profile plugin link ===
+total 0
+lrwxr-xr-x@ 1 erik  staff  48 Nov 27 13:42 plugin -> /Users/erik/DEV/dsh-local-router/packages/plugin
+
+=== plugin file mtimes ===
+-rw-r--r--@ 2 erik  staff  2452641 Dec  4 22:46 packages/plugin/client/index.js
+-rw-------@ 1 erik  staff    83285 Dec  4 22:44 packages/plugin/lib/index.js
+-rw-r--r--@ 1 erik  staff    32727 Dec  4 22:42 packages/plugin/lib/settings-store.js
+-rw-------@ 1 erik  staff     6773 Dec  4 22:35 packages/plugin/lib/summariser.js
+
+=== newest audit rows (written while this check ran) ===
+2026-12-04T15:06:08Z
+{"at":"2026-12-04T15:05:57.501Z","tool":"bash","sessionId":"be53b565-d654-4c9c-a71b-2fb352de708c","subagent":true,"charsBefore":186,"charsAfter":186,"mode":"off"}
+{"at":"2026-12-04T15:05:57.502Z","tool":"run_code","sessionId":"be53b565-d654-4c9c-a71b-2fb352de708c","subagent":true,"charsBefore":164,"charsAfter":164,"mode":"off"}
+{"at":"2026-12-04T15:06:03.859Z","tool":"bash","sessionId":"be53b565-d654-4c9c-a71b-2fb352de708c","subagent":true,"charsBefore":282,"charsAfter":282,"mode":"off"}
+{"at":"2026-12-04T15:06:03.859Z","tool":"run_code","sessionId":"be53b565-d654-4c9c-a71b-2fb352de708c","subagent":true,"charsBefore":283,"charsAfter":283,"mode":"off"}
+
+=== live settings route without the Connection token ===
+http=401
+unauthorized
+=== real settings document (rev + subset + prune + summary) ===
+rev 15
+subset {'enabled': True, 'tools': ['read', 'write', 'edit', 'bash', 'grep', 'glob', 'todo_write', 'working_directory', 'subagent', 'code_run', 'list_tools']}
+prune {'enabled': True, 'mode': 'reference', 'trigger': 'auto', 'trimAbove': 20000, 'keepHead': 10000, 'keepTail': 4000, 'spill': True}
+lazySummary {'enabled': True, 'model': 'agent', 'reserve': 4096, 'perResult': 1, 'identifiers': 'index'}

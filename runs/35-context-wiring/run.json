@@ -212,6 +212,30 @@
       ],
       "provisional": true,
       "note": "Lead proceeds with the recommended option so the run can be completed; Erik confirms at Review."
+    },
+    {
+      "id": "DEC-35-04",
+      "decision": "A saved tool subset that predates the current tool vocabulary is disabled on load, not narrowed: if the list contains ids that are no longer real DSH tools, the subset is switched off (enabled:false, tools:[]) with one warning naming the removed ids and saying it must be re-chosen, persisted rev-safely. A user's old list must never silently strip tools (skill, ask_user_question, mcp_*, team tools) that it never mentioned.",
+      "rationale": "A-35-04: the verifier proved the saved 9-id subset would mask Paper MCP and every mcp_/team tool from every subagent after a restart.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-04",
+      "needsApproval": true
+    },
+    {
+      "id": "DEC-35-05",
+      "decision": "An unknown prune mode warns once and disables pruning while keeping the loaded document; it never falls back to defaults, and a typo must never prune behind the user's back.",
+      "rationale": "A-35-04: mode 'bogus-mode' currently replaces the whole document with defaults and prunes.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-35-06",
+      "decision": "A pruner replacement must never be larger than the body it replaces: when the pointer/audit replacement would be longer, the original body is kept and the row records that. trigger 'always' means always evaluate, not always enlarge.",
+      "rationale": "A-35-04: trigger always turned a 10-char result into a 331-char pointer.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -252,6 +276,21 @@
         "Slice C: new lib/summariser.js, opt-in via context.lazySummary.enabled; model agent|local|remote; reserve is a 4-chars-per-token floor capping maxTokens; perResult is a per-(session,turn) allowance; identifiers drop passes no preserve function; every failure returns null and records summarise-unavailable; the row records summarised + summariser{provider,model} or summarySkipped.",
         "Still open: the served effective block and the stored-tool-id migration (asked of r35-core again).",
         "Live behaviour change to capture in S4: the saved document on this machine is enabled/reference/auto, so after a restart subagent results start being pruned and rows will say mode reference instead of 29k 'off' rows."
+      ]
+    },
+    {
+      "id": "A-35-04",
+      "kind": "verification",
+      "at": "2026-12-04",
+      "where": "runs/35-context-wiring/verification.md",
+      "key": [
+        "Independent verification of db42e1c: PRUNER partial, TOOL SUBSET pass, SUMMARISER partial, EFFECTIVE BLOCK pass, MIGRATION pass, gates pass (890 tests, 883 pass, 5 external failures).",
+        "CRITICAL live risk: after the restart, every subagent is restricted to Erik's saved 9-id subset, masking skill, ask_user_question, all mcp_* tools (Paper MCP included) and team tools. The saved list predates the real vocabulary. No test used the real document.",
+        "Pruner edges: a document mode 'bogus-mode' is rejected wholesale by the loader (defaults, no warning, pruning on); a missing trigger makes config.prune unreachable; trigger always grew a 10-char result to a 331-char pointer.",
+        "Summariser is inert unless prune.mode is 'summary', so with Erik's saved 'reference' mode the block never runs while effective says summary.supported true.",
+        "Effective block verified against an independent document-derived truth (PASS) and tracks PUTs.",
+        "Migration verified against the real file (rev 15 kept, 2 ids dropped, one warning, idempotent).",
+        "Live surface: GUI 58103 PID 15280 started 17:08, before the 22:57 commit; its own rows still write mode 'off' with no effectiveMode - restart required. Verifier did not restart."
       ]
     }
   ],
@@ -310,6 +349,15 @@
       "provider": "deepseek-official",
       "model": "deepseek-flash",
       "scope": "independent verification (code, real data, gates, live eligibility)",
+      "note": "running"
+    },
+    {
+      "name": "r35-fix",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "index.js + settings-store.js + tests",
+      "slice": "verifier repairs: subset migration safety, unknown-mode warning, no-enlarging replacement",
       "note": "running"
     }
   ],

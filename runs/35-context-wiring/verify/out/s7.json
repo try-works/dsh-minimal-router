@@ -1,0 +1,54 @@
+{
+  "bootWarnings": [
+    "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they are not DSH tools"
+  ],
+  "restrictCalls": [
+    {
+      "allow": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent"
+      ]
+    }
+  ],
+  "allowed": [
+    "read",
+    "write",
+    "edit",
+    "bash",
+    "grep",
+    "glob",
+    "todo_write",
+    "working_directory",
+    "subagent"
+  ],
+  "masked": [
+    "skill",
+    "ask_user_question",
+    "mcp__paper__get_basic_info",
+    "mcp__effect-ui-devtools__list_sessions",
+    "team_task_create",
+    "agent_teams"
+  ],
+  "liveGlobalCount": 15,
+  "onDiskSubset": {
+    "enabled": true,
+    "tools": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "grep",
+      "glob",
+      "todo_write",
+      "working_directory",
+      "subagent"
+    ]
+  }
+}

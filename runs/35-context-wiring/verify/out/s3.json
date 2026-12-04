@@ -1,0 +1,149 @@
+{
+  "enabled": {
+    "decisionKind": "accept",
+    "body": "VERIFIED-CONDENSED\n\nIdentifiers preserved: ID-1234",
+    "modelCalls": 1,
+    "request": {
+      "provider": "deepseek-official",
+      "model": "child-v35-model",
+      "maxTokens": 4,
+      "messageRoles": [
+        "user",
+        "user"
+      ],
+      "promptHasBody": true
+    },
+    "row": {
+      "at": "2026-12-04T14:00:00.000Z",
+      "tool": "read",
+      "sessionId": "child-session-v35",
+      "subagent": true,
+      "charsBefore": 208,
+      "charsAfter": 50,
+      "mode": "summarise",
+      "effectiveMode": "summarise",
+      "trigger": "auto",
+      "modeSource": "document",
+      "summarised": true,
+      "summariser": {
+        "provider": "deepseek-official",
+        "model": "child-v35-model"
+      }
+    },
+    "warnings": []
+  },
+  "identifiersDrop": {
+    "body": "VERIFIED-CONDENSED",
+    "rowMode": "summarise"
+  },
+  "disabled": {
+    "decisionKind": "accept",
+    "contentReplaced": false,
+    "modelCalls": 0,
+    "rowCount": 0,
+    "warnings": [
+      "router: prune mode \"summary\" needs the inline summariser; enable the lazy-summary block or choose reference - the tool-result pruner is OFF"
+    ],
+    "effective": {
+      "prune": {
+        "enabled": false,
+        "mode": "off",
+        "trigger": "auto",
+        "reason": "summary needs the inline summariser — enable the lazy-summary block or choose reference"
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": false,
+        "model": "agent"
+      }
+    }
+  },
+  "throwingModel": {
+    "decisionKind": "accept",
+    "contentReplaced": false,
+    "modelCalls": 1,
+    "row": {
+      "at": "2026-12-04T14:00:00.000Z",
+      "tool": "read",
+      "sessionId": "child-session-v35",
+      "subagent": true,
+      "charsBefore": 208,
+      "charsAfter": 208,
+      "mode": "summarise-unavailable",
+      "effectiveMode": "summarise",
+      "trigger": "auto",
+      "modeSource": "document",
+      "summarised": false,
+      "summarySkipped": "model-error: model unreachable"
+    }
+  },
+  "emptySummary": {
+    "contentReplaced": false,
+    "row": {
+      "at": "2026-12-04T14:00:00.000Z",
+      "tool": "read",
+      "sessionId": "child-session-v35",
+      "subagent": true,
+      "charsBefore": 208,
+      "charsAfter": 208,
+      "mode": "summarise-unavailable",
+      "effectiveMode": "summarise",
+      "trigger": "auto",
+      "modeSource": "document",
+      "summarised": false,
+      "summarySkipped": "empty-summary"
+    }
+  },
+  "perResult": {
+    "firstReplaced": true,
+    "secondReplaced": false,
+    "modelCalls": 1,
+    "rows": [
+      {
+        "mode": "summarise",
+        "summarised": true
+      },
+      {
+        "mode": "summarise-unavailable",
+        "summarised": false,
+        "summarySkipped": "per-result-limit"
+      }
+    ],
+    "secondText": null
+  },
+  "localRoute": {
+    "replaced": true,
+    "request": {
+      "provider": "engine",
+      "model": "local-v35"
+    },
+    "row": {
+      "provider": "engine",
+      "model": "local-v35"
+    }
+  },
+  "remoteRoute": {
+    "policyWriteOk": true,
+    "replaced": true,
+    "request": {
+      "provider": "deepseek-official",
+      "model": "remote-v35"
+    },
+    "row": {
+      "provider": "deepseek-official",
+      "model": "remote-v35"
+    }
+  },
+  "reserveFloor": {
+    "modelCalls": 0,
+    "row": {
+      "mode": "summarise-unavailable",
+      "summarySkipped": "below-reserve"
+    },
+    "contentReplaced": false
+  }
+}

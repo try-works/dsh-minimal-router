@@ -1,0 +1,18 @@
+=== tsc tsconfig.json ===
+exit=0
+=== tsc tsconfig.test.json ===
+exit=0
+=== suite summary (out/suite.log) ===
+ℹ tests 890
+ℹ suites 0
+ℹ pass 883
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 1218.825916
+=== suite wall clock (time -p) ===
+  }
+real 1.25
+user 12.26
+sys 3.18

@@ -1,0 +1,83 @@
+{
+  "oneRealOneBogus": {
+    "handlerReturn": "undefined",
+    "restrictCalls": [
+      {
+        "allow": [
+          "read"
+        ]
+      },
+      {
+        "allow": [
+          "read"
+        ]
+      }
+    ],
+    "warnings": [
+      "router: the tool subset ignores \"bash\" - no such inherited global tool"
+    ]
+  },
+  "retiredId": {
+    "bootWarnings": [
+      "router: removed 1 unknown tool id from the saved tool subset: \"code_run\" - they are not DSH tools"
+    ],
+    "restrictCalls": [
+      {
+        "allow": [
+          "read"
+        ]
+      }
+    ],
+    "onDiskSubset": {
+      "enabled": true,
+      "tools": [
+        "read"
+      ]
+    }
+  },
+  "mainAgent": {
+    "restrictCalls": 0,
+    "noHeaderCalls": 0,
+    "returns": [
+      true,
+      true
+    ],
+    "warnings": []
+  },
+  "allBogus": {
+    "restrictCalls": [],
+    "warnings": [
+      "router: the tool subset ignores \"bash\" - no such inherited global tool",
+      "router: the saved tool subset names no inherited global tool, so the child keeps the harness default"
+    ]
+  },
+  "throwingRestrict": {
+    "threw": false,
+    "returned": "undefined",
+    "warnings": [
+      "router: the saved tool subset was not applied: scope exploded"
+    ]
+  },
+  "serviceFailures": {
+    "returns": [
+      true,
+      true
+    ],
+    "warnings": [
+      "router: the saved tool subset was not applied: this agent has no scoped tools service",
+      "router: the saved tool subset was not applied: the tool view could not be read (view exploded)"
+    ]
+  },
+  "livePut": {
+    "putStatus": 200,
+    "beforeCalls": 0,
+    "afterCalls": [
+      {
+        "allow": [
+          "read"
+        ]
+      }
+    ],
+    "warnings": []
+  }
+}

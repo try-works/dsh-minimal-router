@@ -1,0 +1,189 @@
+{
+  "defaults": {
+    "status": 200,
+    "rev": 1,
+    "documentPrune": {
+      "enabled": true,
+      "mode": "reference",
+      "trigger": "auto",
+      "trimAbove": 20000,
+      "keepHead": 10000,
+      "keepTail": 4000,
+      "spill": true
+    },
+    "effective": {
+      "prune": {
+        "enabled": true,
+        "mode": "reference",
+        "trigger": "auto",
+        "reason": ""
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": true,
+        "model": "agent"
+      }
+    },
+    "expected": {
+      "prune": {
+        "enabled": true,
+        "mode": "reference",
+        "trigger": "auto",
+        "reason": ""
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": true,
+        "model": "agent"
+      }
+    }
+  },
+  "switchOff": {
+    "putStatus": 200,
+    "putEffective": {
+      "prune": {
+        "enabled": false,
+        "mode": "reference",
+        "trigger": "auto",
+        "reason": "the switch is off"
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": true,
+        "model": "agent"
+      }
+    },
+    "getAfterPut": {
+      "prune": {
+        "enabled": false,
+        "mode": "reference",
+        "trigger": "auto",
+        "reason": "the switch is off"
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": true,
+        "model": "agent"
+      }
+    },
+    "same": true,
+    "runtimeReplaced": false,
+    "newRows": 0,
+    "rev": 2
+  },
+  "summaryMode": {
+    "putStatus": 200,
+    "effective": {
+      "prune": {
+        "enabled": true,
+        "mode": "summarise",
+        "trigger": "auto",
+        "reason": ""
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": true,
+        "model": "agent"
+      }
+    },
+    "runtimeReplaced": true,
+    "row": {
+      "at": "2026-12-04T14:00:00.000Z",
+      "tool": "read",
+      "sessionId": "child-session-v35",
+      "subagent": true,
+      "charsBefore": 408,
+      "charsAfter": 41,
+      "mode": "summarise",
+      "effectiveMode": "summarise",
+      "trigger": "auto",
+      "modeSource": "document",
+      "summarised": true,
+      "summariser": {
+        "provider": "deepseek-official",
+        "model": "child-v35-model"
+      }
+    },
+    "newRows": 1
+  },
+  "summaryUnsupported": {
+    "putStatus": 200,
+    "effective": {
+      "prune": {
+        "enabled": false,
+        "mode": "off",
+        "trigger": "auto",
+        "reason": "summary needs the inline summariser — enable the lazy-summary block or choose reference"
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": false,
+        "model": "agent"
+      }
+    }
+  },
+  "subset": {
+    "off": {
+      "status": 200,
+      "effective": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": false
+      }
+    },
+    "on": {
+      "status": 200,
+      "effective": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      }
+    },
+    "retiredIdAccepted": {
+      "status": 200,
+      "effective": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "storedTools": [
+        "read",
+        "code_run"
+      ]
+    },
+    "limitationExact": true
+  },
+  "triggerOff": {
+    "putStatus": 200,
+    "effective": {
+      "enabled": false,
+      "mode": "reference",
+      "trigger": "off",
+      "reason": "trigger is off"
+    }
+  }
+}
