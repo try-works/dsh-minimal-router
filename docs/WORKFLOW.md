@@ -865,19 +865,19 @@ Checklist before asking Erik to approve a run: paper-sync check green, paper-con
 every stage card visible on the page with its real content, and the run's own record naming
 the same commits.
 
-## Delegated Paper writes (2026-12-04, Erik)
 
-A subagent that does work writes its own evidence to Paper **before it reports**. This is the
-lead's responsibility to set up, and it failed once: children were told "no Paper edits", so the
-run page only moved when the lead touched it and Erik never saw progress.
+## Delegated Paper writes (2026-12-04, Erik - corrected)
 
-Rules:
+Children write **scratch**, the lead writes the **run page**.
 
-- Every delegation names the exact node(s) the child may write (a per-child block on the run page,
-  or its own scratch board). A child writes only there.
-- Before reporting, the child replaces its block with: files changed, the red test that failed
-  first, the green evidence with counts, and any open item.
-- A child that cannot reach the Paper tools says so in its report. The parent then writes that
-  line itself and names it as the parent's.
-- The parent writes the integrated summary for the stage once the gates are green.
-- Canonical pages (p-2-0, p-3-0, p-4-0, p-G-0, p-5-0, p-1A-0, p-1B-0) are never a child's target.
+- A delegated child records its work on its OWN scratch block/board only (freeform: what it
+  changed, the red test that failed first, green evidence, open items). Scratch is not evidence
+  and is never reviewed as such.
+- The lead is the only writer of the run page: after reviewing the child's diff and running the
+  gates, the lead promotes the findings into S1-S7/R6 and updates the stage cards.
+- A child may never write a run page, a canonical page, or another child's scratch.
+- If a child cannot reach the Paper tools it says so in its report; the content still goes into
+  its report and the lead transcribes it.
+
+This is the AGENTS.md scratch rule (p-A-0 RT4/RT5) applied to delegations: scratch is the child's,
+the run page is the lead's.

@@ -24,7 +24,9 @@
       "A": "1AES-0",
       "B": "1AEW-0",
       "C": "1AF0-0",
-      "D": "1AF4-0"
+      "D": "1AF4-0",
+      "kind": "scratch",
+      "note": "children write here; the lead never cites these blocks as evidence"
     }
   },
   "acceptance": [
@@ -426,8 +428,17 @@
     },
     {
       "id": "DEC-36-16",
-      "decision": "Delegated work writes its own Paper evidence. Every delegation names the exact node(s) a child may write (a per-child block on the run page or its own scratch board), the child fills its block before reporting, and a child that cannot reach the Paper tools says so instead of skipping silently. The parent writes the integrated stage summary. Canonical pages are never a child's target.",
-      "rationale": "Erik, 2026-12-04: 'i never see the subagents updating the paper board thats a workflow issue'. Root cause: the briefs told workers not to touch Paper, so the board only moved when the lead edited it.",
+      "decision": "Children write scratch; the lead writes the run page. A delegated child records its work on its OWN scratch block, never on a run page or a canonical page; the lead reviews the child's diff, runs the gates, and only then promotes the findings into the run page's stage cards. A child that cannot reach the Paper tools says so and the lead transcribes from its report.",
+      "rationale": "Erik, 2026-12-04: 'subagents should be updating their scratch pad etc, while you the main agent need to be responsible for updating paper after reviewing their changes'. This restores the AGENTS.md scratch rule (scratch is the child's, the run page is the lead's) and corrects my earlier instruction that had children writing the run page.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false,
+      "revisedAt": "2026-12-04"
+    },
+    {
+      "id": "DEC-36-17",
+      "decision": "Run 36's RT2 board is the children's scratch board ('scratch - children write here, not evidence'). The lead updates RT1 (identity, requirements, decisions, stage cards) after reviewing the integrated backend; RT2 content is never cited as evidence and is never reviewed.",
+      "rationale": "Same instruction: children get scratch, the lead owns the run page. Scratch stays freeform and is archived with the run.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false
