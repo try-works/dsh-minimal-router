@@ -735,7 +735,7 @@
     },
     {
       "id": "F-36-V3",
-      "text": "FIXED-PENDING-REVIEW: a no-model decision rendered ' · l1 · remote · 65 tps' with a dangling separator. r5-fix-ui."
+      "text": "FIXED (r5-fix-ui, pending lead gate): a no-model decision now renders 'no usable model · l1 · remote · 65 tps' with no dangling separator and keeps the role; a recorded ceiling renders in mono ('ceiling 16'); 42/42 UI+scene tests, 220/220 package, both tsc 0. Wiring pending: concurrencyCeiling must reach routingView.current (evidence.js) and CurrentDecisionSchema (domain)."
     },
     {
       "id": "F-36-V4",
