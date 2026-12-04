@@ -50,7 +50,8 @@
       ],
       "tdd": [
         "pending"
-      ]
+      ],
+      "note": "Scope clarified (R1a round 2): dsh-base/lib/index.js is empty (a stub in the extraction) and cordis.patch.yml lists no individual tool plugins - the core-tool composition lives in the DSH app's own preset definitions (standard/ptc), not in the plugin checkout or profile. The router cannot author the preset. Router-side 'lean tools at spawn' is ALREADY delivered by Run 35's 9-core restrict; the remaining 'lean instructions/persona' is DSH-side authoring by Erik. Deliverable = a documented draft preset + the router's list_tools (done)."
     },
     {
       "id": "R-37-02",
@@ -152,7 +153,19 @@
         "R-37-02 list_tools: tools view(scope) returns knownNames (ALL known tools incl. masked) plus visible (post-restrict) and restrictableNames (dsh-tools/lib/types/index.js:124-153). A router list_tools tool returns view(scope).knownNames, the FULL inventory, while the 9-core restrict keeps visible (injected schemas) small. Names only, no schemas.",
         "R-37-03 context window: contextWindow is model-determined. The official provider pins OFFICIAL_CONTEXT_WINDOW per model (dsh-llm-deepseek:72); the loop reads preparedCall.context.contextWindow (dsh-agent-loop:1079-1084). No plugin-settable per-agent override found. OPEN: per-role 131k applied to any model is either model-by-window routing or a window cap if DSH honors a contextWindow on the prepared call."
       ]
+    },
+    {
+      "id": "R1a-2",
+      "kind": "analysis",
+      "at": "2026-12-05",
+      "where": ".dsh35-src + ~/.dsh/profiles/desktop/cordis.patch.yml",
+      "key": [
+        "dsh-base/lib/index.js is 'export {};' - no tool registration, a stub in this extraction (package.json absent, so deps are unreadable).",
+        "cordis.patch.yml top-level plugins: ui-chat, ui-settings, permission, dsh-memory, llm-pi-ai, session-log-deepseek, llm-deepseek, agent-preset-registry, subagent-model-selection-settings, ptc-runtime, agent-team, speech-to-text, ui-theme, mcp-client, subagent, compaction-basic - NO individual dsh-tool-* entries. So read/write/bash/grep/... come from the app's preset definitions (standard/ptc), not the profile.",
+        "Conclusion: the preset-authoring surface (where 'standard'/'ptc' compose their tool plugins) is DSH-app-side, unreachable from this repo. The router cannot author a preset; it can only select one and restrict tools.",
+        "Net: R-37-01's router-side contribution is already shipped (Run 35 9-core restrict) plus list_tools (R-37-02); the 'lean instructions' preset is a DSH-side draft Erik applies."
+      ]
     }
   ],
-  "nextAction": "R-37-02 covered (list_tools implemented + tested). Remaining: R-37-01 lean preset (DSH-side), R-37-03 context window (await Erik's model-by-window vs cap decision). Then R1b plan + rebuild + full gate."
+  "nextAction": "R-37-02 done; R-37-01 router-side already shipped via Run 35 restrict + list_tools (record a DSH-side draft preset for Erik); R-37-03 still awaiting Erik's model-by-window vs cap decision. Ask Erik to pick R-37-03 and confirm the R-37-01 preset is DSH-side."
 }
