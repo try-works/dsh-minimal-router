@@ -1,7 +1,7 @@
 import { Html } from "@effect/ui/html"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
-import { Meter, Select } from "@effect/ui-kit"
+import { Button, Meter, Select, Separator } from "@effect/ui-kit"
 import { MainModelSchema, PolicySchema, type MainModel, type Policy } from "../../domain/src/policy.ts"
 import { RoleChainSchema, roleIds, type RoleId } from "../../domain/src/roles.ts"
 import { SettingsDocSchema, pathValue, putSettings, withRoleSetting, type SettingsDoc } from "./settings-save.ts"
@@ -602,17 +602,15 @@ export const Overview = OverviewDef.make({
             : [
                 h.div.class("router-conflict-notice").attr("role", "status").children(
                   h.span("Settings changed elsewhere — the latest document has been loaded"),
-                  h.button
+                  Button(h, { onPress: OverviewMessage.RetryRoleSave() })
                     .class("router-conflict-action")
-                    .attr("type", "button")
                     .attr("data-control", "")
-                    .on("click", OverviewMessage.RetryRoleSave())
                     .children("Use " + model.conflict.value)
                 )
               ]),
-          h.div.class("router-rule"),
+          Separator(h).class("router-rule"),
           meter,
-          h.div.class("router-rule"),
+          Separator(h).class("router-rule"),
           ...(recent.length === 0
             ? [
                 h.div.class("router-recent-empty").children("No calls yet")

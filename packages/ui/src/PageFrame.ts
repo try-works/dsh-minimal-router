@@ -25,18 +25,17 @@ export const PageFrameCss = `
 .page-frame {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--spacing-7);
   /* The frame fills the shell's content column (flex-grow) but never shrinks
      below its content (flex-shrink: 0): a page taller than the fold scrolls its
      column instead of painting past a clipped ancestor (F-34-21). */
   flex: 1 0 auto;
   min-height: 0;
-  padding: 32px;
+  padding: var(--container-gutter);
   box-sizing: border-box;
-  background: var(--color-bg);
   color: var(--color-ink);
   width: 100%;
-  max-width: 1180px;
+  max-width: var(--container-page);
   margin: 0 auto;
   min-width: 0;
   font-family: var(--font-prose);
@@ -49,7 +48,7 @@ export const PageFrameCss = `
   flex-direction: column;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--color-line-field);
+  border-top: 1px solid var(--color-line-rule);
 }
 .page-frame-footer-actions {
   display: flex;
@@ -75,11 +74,15 @@ export const PageFrameCss = `
    glyph per line. The variant now actually changes the layout. */
 .page-frame[data-variant="railless"] .page-body {
   grid-template-columns: minmax(0, 1fr);
-  gap: 0;
+  /* P6 (D2 rebuild): a railless body can carry several units (Models:
+     note banner, stats card, Catalogue, Selected model), so it stacks them with
+     the frame's one gap. A single-child body (Activity) is unaffected. */
+  gap: var(--spacing-7);
 }
 @media (max-width: 760px) {
-  .page-frame { padding: 20px; gap: 20px; }
+  .page-frame { padding: var(--container-gutter-sm); gap: var(--spacing-5); }
   .page-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .page-frame[data-variant="railless"] .page-body { gap: var(--spacing-5); }
   .page-frame-footer-actions { justify-content: end; }
 }
 `
@@ -114,7 +117,8 @@ export const PageFrame = Html.component({
   update: ($) => $.model,
   view: (h) =>
     h.section
-      .class("page-frame")
+      .class("page-frame router-panel")
+      .attr("data-surface", "raised")
       .attr("data-page-frame", "")
       .attr("data-variant", h.props.variant)
       .children(

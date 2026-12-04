@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-04T01:08:10.852Z",
+  "pages": {
+    "ModelsPage": {
+      "session": "mx8aal1w-k7",
+      "note": "message: Schema.Never — dispatch is not part of this page's grammar; recorded state + causal chain instead",
+      "state": "{\"result\":{\"instance\":0,\"path\":\"/ModelsPage\",\"at\":3,\"model\":{\"selected\":\"Qwen3.8-27B-oQ4e-mtp\"},\"props\":{\"payload\":{\"kind\":\"models\",\"backend\":{\"kind\":\"omlx\"},\"evidence\":{\"fetchedAt\":\"2026-12-04T01:07:26.601Z\",\"staleAt\":\"2026-12-04T01:07:34.676Z\",\"policy\":{\"subagentScope\":\"localAndRemote\",\"mainScope\":\"remoteOnly\",\"floorTps\":30,\"mainModel\":null,\"advisoryModel\":null,\"rev\":1},\"ledger\":{\"rows\":[{\"id\":\"dt-3\",\"requestId\":\"devtools:3\",\"omlxRequestId\":null,\"agentId\":null,\"decision\":\"remote\",\"model\":\"deepseek-flash\",\"reason\":\"scope\",\"contextTokens\":14000,\"floorTps\":9,\"latencyMs\":122,\"at\":\"2026-12-04T00:",
+      "chain": "{\"result\":[{\"step\":\"causedBy\",\"seq\":1,\"is\":\"SessionStarted ModelsPage\"},{\"step\":\"entry\",\"seq\":3,\"is\":\"Mounted\"}]}"
+    },
+    "RoutingPage": {
+      "session": "mx8aam57-kb",
+      "note": "message: Schema.Never — dispatch is not part of this page's grammar; recorded state + causal chain instead",
+      "state": "{\"result\":{\"instance\":0,\"path\":\"/RoutingPage\",\"at\":9,\"model\":{},\"props\":{\"payload\":{\"kind\":\"routing\",\"backend\":{\"kind\":\"omlx\"},\"evidence\":{\"fetchedAt\":\"2026-12-04T01:07:28.017Z\",\"staleAt\":\"2026-12-04T01:07:36.736Z\",\"policy\":{\"subagentScope\":\"localAndRemote\",\"mainScope\":\"remoteOnly\",\"floorTps\":30,\"mainModel\":null,\"advisoryModel\":null,\"rev\":1},\"ledger\":{\"rows\":[{\"id\":\"dt-3\",\"requestId\":\"devtools:3\",\"omlxRequestId\":null,\"agentId\":null,\"decision\":\"remote\",\"model\":\"deepseek-flash\",\"reason\":\"scope\",\"contextTokens\":14000,\"floorTps\":9,\"latencyMs\":122,\"at\":\"2026-12-04T00:59:58.630Z\",\"gate\":\"scope\",\"tur",
+      "chain": "{\"result\":[{\"step\":\"causedBy\",\"seq\":1,\"is\":\"SessionStarted RoutingPage\"},{\"step\":\"entry\",\"seq\":9,\"is\":\"Mounted\"}]}"
+    },
+    "ActivityPage": {
+      "session": "mx8aan8n-kf",
+      "dispatchApplied": "PickedActivityRow dt-2 -> Updated seq 4 (see devtools-cycles.json)",
+      "showsDt2": true,
+      "state": "{\"result\":{\"instance\":0,\"path\":\"/ActivityPage\",\"at\":4,\"model\":{\"window\":\"24h\",\"decision\":\"all\",\"gate\":null,\"page\":1,\"selectedId\":\"dt-2\"},\"props\":{\"payload\":{\"kind\":\"activity\",\"backend\":{\"kind\":\"omlx\"},\"evidence\":{\"fetchedAt\":\"2026-12-04T01:07:29.434Z\",\"staleAt\":\"2026-12-04T01:07:38.539Z\",\"policy\":{\"subagentScope\":\"localAndRemote\",\"mainScope\":\"remoteOnly\",\"floorTps\":30,\"mainModel\":null,\"advisoryMod",
+      "diff": "{\"result\":{\"instance\":0,\"path\":\"/ActivityPage\",\"from\":2,\"to\":4,\"changes\":[{\"kind\":\"changed\",\"path\":[\"selectedId\"],\"before\":null,\"after\":\"dt-2\"}]}}",
+      "entries": "{\"result\":{\"total\":3,\"rows\":[{\"seq\":2,\"tag\":\"Mounted\",\"instance\":0,\"path\":\"/ActivityPage\",\"label\":\"Mounted\",\"causedBy\":1},{\"seq\":3,\"tag\":\"Mounted\",\"instance\":1,\"path\":\"/ActivityPage/PageFrame[]\",\"label\":\"Mounted\",\"causedBy\":1},{\"seq\":4,\"tag\":\"Update\",\"instance\":0,\"path\":\"/ActivityPage\",\"label\":\"Pick"
+    },
+    "EnginePage": {
+      "session": "mx8aaoc3-kj",
+      "dispatches": "UpdatedEndpoint 8123 (seq 6) then revert 8000 (seq 7), both applied 1/1",
+      "stateAfterRevert": "{\"result\":{\"instance\":0,\"path\":\"/EnginePage\",\"at\":7,\"model\":{\"endpointDraft\":\"http://127.0.0.1:8000\",\"keyDraft\":{\"~redacted\":true},\"pending\":false,\"saveError\":null},\"props\":{\"payload\":{\"kind\":\"engine\",\"backend\":{\"kind\":\"omlx\"},\"adapter\":{\"kind\":\"omlx\",\"label\":\"oMLX\",\"version\":\"0.8.3\",\"adapters\":[{\"id\":\"omlx\",\"label\":\"oMLX\",\"current\":true,\"enabled\":true},{\"id\":\"mtplx\",\"label\":\"mtplx\",\"current\":fals",
+      "showsReverted8000": true
+    },
+    "SettingsPage": [
+      {
+        "session": "mx8aapf8-kn",
+        "messageTags": [],
+        "snippet": "{\"result\":{\"schema\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"_tag\":{\"type\":\"string\",\"enum\":[\"OpenedPage\"]},\"page\":{\"type\":\"string\",\"enum\":[\"context\",\"roles\"]}},\"required\":[\"_tag\",\"page\"],\"additionalP"
+      },
+      {
+        "session": "mx8aaqin-kr",
+        "messageTags": [],
+        "snippet": "{\"result\":{\"schema\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"_tag\":{\"type\":\"string\",\"enum\":[\"OpenedPage\"]},\"page\":{\"type\":\"string\",\"enum\":[\"context\",\"roles\"]}},\"required\":[\"_tag\",\"page\"],\"additionalP"
+      }
+    ]
+  },
+  "SettingsPage": {
+    "note": "get_state -> dispatch(Toggled context.toolSubset.enabled) -> wait -> get_state -> diff_state -> revert (transcript in settings-cycle run, 2026-12-04)",
+    "context": {
+      "session": "mx8aapf8-kn",
+      "apply": "seq 23 applied 1/1",
+      "diff": "draft.context.toolSubset.enabled true->false; dirty false->true",
+      "revert": "seq 24 applied 1/1"
+    },
+    "roles": {
+      "session": "mx8aaqin-kr",
+      "apply": "seq 23 applied 1/1",
+      "diff": "draft.context.toolSubset.enabled true->false; dirty false->true",
+      "revert": "seq 24 applied 1/1"
+    }
+  }
+}

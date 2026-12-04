@@ -344,6 +344,10 @@ const inlineStyleKeys = (text: string): string[] => {
       }
     }
   }
+  // F-34-15 repair (P6): an inline style can also ride a raw attr("style", …),
+  // which hides it from the .style( scan. Count those too — one pseudo-key per
+  // occurrence, so an attr-styled element can never slip past the allow-list.
+  for (const match of text.matchAll(/\.attr\(\s*["']style["']/g)) keys.push("<attr-style>")
   return keys
 }
 
@@ -374,4 +378,106 @@ test("F-34-15 · one base class has exactly one owner sheet", () => {
   }
   const shared = [...owners.entries()].filter(([, set]) => set.size > 1).map(([cls, set]) => cls + " <- " + [...set].join(", "))
   assert.deepEqual(shared, [], "a base class is owned by one sheet only: " + shared.join(" | "))
+})
+
+/* ── P6 repair: F-34-19 one panel surface ─────────────────────────────────── */
+
+const PANEL_CLASSES = ["router-detail", "router-record", "router-card", "router-notice", "router-settings-panel", "page-frame"]
+
+test("F-34-19 · one panel recipe, exactly two variants, owned by the recipes sheet", () => {
+  const panel = parseCss(sheetOf("recipes").css).rules.filter((rule) => rule.head.trim().startsWith(".router-panel"))
+  assert.deepEqual(
+    panel.map((rule) => rule.head.trim()),
+    [".router-panel", ".router-panel[data-surface=\"raised\"]", ".router-panel[data-surface=\"flush\"]"],
+    "the recipes sheet declares the panel base and exactly the raised and flush variants"
+  )
+  const base = panel[0]!
+  const raised = panel[1]!
+  const flush = panel[2]!
+  assert.match(base.body, /border:\s*1px solid var\(--color-line-panel\)/, "the panel hairline is the panel-line role")
+  assert.match(base.body, /border-radius:\s*var\(--radius-card\)/, "the panel corner is the one card radius")
+  assert.match(raised.body, /background:\s*var\(--color-bg\)/, "raised sits on the page ground")
+  assert.match(flush.body, /background:\s*var\(--color-surface\)/, "flush sits on the inset ground")
+})
+
+test("F-34-19 · no page sheet paints a competing panel surface", () => {
+  for (const sheet of SHEETS) {
+    if (sheet.key === "recipes") continue
+    for (const rule of parseCss(sheet.css).rules) {
+      const head = rule.head.trim()
+      const isPanel = PANEL_CLASSES.some((cls) => new RegExp("\\" + cls + "(?![a-z0-9-])").test(head))
+      if (!isPanel) continue
+      for (const prop of ["background", "border", "border-radius"]) {
+        assert.ok(
+          !new RegExp("(^|[;\\s])" + prop + "\\s*:").test(rule.body),
+          sheet.key + " paints " + prop + " on " + head + " instead of taking the panel recipe"
+        )
+      }
+    }
+  }
+})
+
+test("F-34-19 · every panel view carries .router-panel with a surface variant", () => {
+  const sites: ReadonlyArray<readonly [string, string, number]> = [
+    ["packages/ui/src/EvidencePages.ts", "router-detail router-panel", 1],
+    ["packages/ui/src/EvidencePages.ts", "router-record router-panel", 1],
+    ["packages/ui/src/EvidencePages.ts", "router-card router-panel", 9],
+    ["packages/ui/src/EvidencePages.ts", "router-notice router-panel", 2],
+    ["packages/ui/src/SettingsPages.ts", "router-settings-panel router-panel", 1],
+    ["packages/ui/src/PageFrame.ts", "page-frame router-panel", 1]
+  ]
+  for (const [file, classes, count] of sites) {
+    const base = classes.split(" ")[0]!
+    const withSurface = new RegExp('class\\("' + classes + '"\\)(?:\\s*\\.attr\\("[^"]*"(?:, "[^"]*")?\\))*\\s*\\.attr\\("data-surface", "(?:raised|flush)"\\)', "g")
+    const found = [...read(file).matchAll(withSurface)].length
+    assert.equal(found, count, file + " must render ." + base + " " + count + " time(s), each chained with data-surface")
+  }
+})
+
+/* ── P6 repair: F-34-01 hairline roles ────────────────────────────────────── */
+
+test("F-34-01 · row rules and the frame footer are the rule role; fields are the field role", () => {
+  assert.match(
+    sheetOf("settings").css,
+    /\.router-settings-panel > \* \+ \* \{[^}]*border-top: 1px solid var\(--color-line-rule\)/,
+    "the settings internal row rule takes the row-rule token"
+  )
+  assert.match(
+    sheetOf("frame").css,
+    /\.page-frame-footer \{[^}]*border-top: 1px solid var\(--color-line-rule\)/,
+    "the frame footer hairline takes the row-rule token"
+  )
+  assert.match(
+    sheetOf("evidence").css,
+    /\.router-input \{[^}]*border: 1px solid var\(--color-line-field\)/,
+    "the Engine input border takes the field-role token"
+  )
+})
+
+/* ── P6 repair: F-34-17 kit adoption, dead imports, dead selector ─────────── */
+
+test("F-34-17 · the pages build with the kit parts the board approves", () => {
+  const ev = read("packages/ui/src/EvidencePages.ts")
+  const st = read("packages/ui/src/SettingsPages.ts")
+  const ov = read("packages/ui/src/Overview.ts")
+  assert.match(ev, /import \{[^}]*\bButton\b[^}]*\bMeter\b[^}]*\bProgress\b[^}]*\} from "@effect\/ui-kit"/, "EvidencePages builds with kit Button, Meter and Progress")
+  assert.match(st, /import \{[^}]*\bButton\b[^}]*\bCheckbox\b[^}]*\} from "@effect\/ui-kit"/, "SettingsPages builds with kit Button and Checkbox")
+  assert.match(ov, /import \{[^}]*\bButton\b[^}]*\} from "@effect\/ui-kit"/, "Overview builds with kit Button")
+  assert.match(ov, /import \{[^}]*\bSeparator\b[^}]*\} from "@effect\/ui-kit"/, "Overview builds with kit Separator")
+  assert.ok(!ev.includes('h.el("progress"') && !ev.includes('h.el("meter"'), "no hand-built progress or meter elements remain")
+  assert.ok(!st.includes('\"type\", \"checkbox\"'), "the subset checklist is the kit Checkbox, not a raw input")
+})
+
+test("F-34-17 repair · no dead SDK import and no dead shell selector", () => {
+  const shellCss = sheetOf("shell").css
+  assert.ok(shellCss.length > 0, "the shell sheet is loaded for this guard")
+  assert.ok(!shellCss.includes("ui-select-trigger"), "the removed ui-select-trigger element has no focus selector")
+  const index = read("packages/plugin/client/index.ts")
+  const page = read("packages/plugin/client/RouterPage.ts")
+  const tags = new Set<string>()
+  for (const match of index.matchAll(/@ui-sdk\/web\/([a-z][a-z-]+)/g)) tags.add("ui-" + match[1]!)
+  assert.ok(tags.size >= 2, "the shell imports its SDK elements")
+  for (const tag of tags) {
+    assert.ok(page.includes('\"' + tag + '\"') || index.includes('\"' + tag + '\"'), tag + " is imported but rendered nowhere")
+  }
 })

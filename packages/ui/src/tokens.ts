@@ -100,7 +100,11 @@ export const RouterTokensCss = `:root {
   --container-page: 1180px;
   --container-gutter: 32px;
   --container-gutter-sm: 20px;
-  --container-measure: 720px;
+  /* F-34-14 repair (P6): --container-measure (720px) is deleted — no source
+     declares or needs a 720px measure. --breakpoint-sm/-md/-lg are deleted for
+     the same reason: a CSS @media condition cannot read a var(), and no JS
+     matchMedia consumes them, so the tokens could have no consumer. Every
+     media budget is pinned by name in tokens.test.ts instead. */
 
   /* ── §04 radii — four corners + two shapes ──────────────────────────────── */
   --radius-chip: 4px;           /* chip, tag, badge */
@@ -109,11 +113,6 @@ export const RouterTokensCss = `:root {
   --radius-popover: 10px;       /* popover surface */
   --radius-pill: 999px;         /* switch track, on filter chip */
   --radius-round: 50%;          /* status dot, slider thumb */
-
-  /* ── breakpoints ────────────────────────────────────────────────────────── */
-  --breakpoint-sm: 760px;
-  --breakpoint-md: 1100px;
-  --breakpoint-lg: 1440px;
 }`
 
 /**
@@ -149,6 +148,18 @@ export const RouterRecipesCss = `
 .router-field-error[data-error-layout="page"] { margin: 0 0 10px; }
 .router-field-error[data-error-layout="alert"] { padding-block: 4px 0; }
 .router-field-error[data-error-layout="row"] { padding-bottom: 6px; }
+/* F-34-19 (P6): the ONE panel surface. Before this rule the pages carried four
+   competing surface grammars (detail/record were flat surface wells, card a
+   raised white panel, notice a chip-cornered box) plus the settings panel's
+   own copy. Every panel now takes .router-panel with data-surface:
+   raised — a panel lifted off the page ground (cards, settings blocks);
+   flush  — a panel set into the page ground (detail, record, notice).
+   Both are the board's one panel: a 1px --color-line-panel hairline and the
+   --radius-card corner; only the ground differs (DEC: "the one panel: raised
+   or inset", tokens §04). Pages keep only padding and layout in their class. */
+.router-panel { box-sizing: border-box; border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); }
+.router-panel[data-surface="raised"] { background: var(--color-bg); }
+.router-panel[data-surface="flush"] { background: var(--color-surface); }
 /* The interactive class list: every class that can take a pointer or the
    keyboard, so the two recipes cannot miss one (F-34-06/07). */
 :where(.router-chip, .router-filter-chip, .router-button, .router-model-button, .router-pager-button, .router-export, .router-input, .router-select-item, .router-conflict-action, .router-footer-button, .router-select-trigger, .router-settings-action, .router-subset-button, .router-switch):hover:where(:not([aria-disabled="true"]):not(:disabled):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="page"]):not([data-current="true"])) { background: var(--color-subtle); color: var(--color-ink); }

@@ -1,0 +1,122 @@
+{
+  "models@1440": {
+    "units": [
+      {
+        "cls": "router-notice router-panel",
+        "surface": "flush",
+        "label": "Context and resident size co"
+      },
+      {
+        "cls": "router-card router-panel",
+        "surface": "raised",
+        "label": "Pool2 of 42 remoteMemory34.3"
+      },
+      {
+        "cls": "router-card router-panel",
+        "surface": "raised",
+        "label": "CatalogueProviderModelRoleSt"
+      },
+      {
+        "cls": "router-detail router-panel",
+        "surface": "flush",
+        "label": "Selected modelQwen3.8-27B-oQ"
+      }
+    ],
+    "head": [
+      "Provider",
+      "Model",
+      "Role",
+      "State",
+      "Context"
+    ],
+    "detailW": 1089,
+    "catalogueW": 1089,
+    "bodyW": 1089
+  },
+  "context-editor@1440": {
+    "subsetButtons": [
+      {
+        "tag": "button",
+        "role": null,
+        "ariaChecked": null,
+        "key": "subset-apply"
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "ariaChecked": null,
+        "key": "subset-cancel"
+      }
+    ],
+    "totalCheckboxes": 11,
+    "firstClass": "router-subset-check",
+    "firstAriaChecked": "true",
+    "firstDataChecked": "",
+    "checkedCount": 0
+  },
+  "roles-align@1440": {
+    "gapToContentRight": 1,
+    "hostPadRight": "16px",
+    "hostTag": "DIV.router-settings-panel"
+  },
+  "models@390": {
+    "units": [
+      {
+        "cls": "router-notice router-panel",
+        "surface": "flush",
+        "label": "Context and resident size co"
+      },
+      {
+        "cls": "router-card router-panel",
+        "surface": "raised",
+        "label": "Pool2 of 42 remoteMemory34.3"
+      },
+      {
+        "cls": "router-card router-panel",
+        "surface": "raised",
+        "label": "CatalogueProviderModelRoleSt"
+      },
+      {
+        "cls": "router-detail router-panel",
+        "surface": "flush",
+        "label": "Selected modelQwen3.8-27B-oQ"
+      }
+    ],
+    "head": [
+      "Provider",
+      "Model",
+      "Role",
+      "State",
+      "Context"
+    ],
+    "detailW": 343,
+    "catalogueW": 343,
+    "bodyW": 343
+  },
+  "context-editor@390": {
+    "subsetButtons": [
+      {
+        "tag": "button",
+        "role": null,
+        "ariaChecked": null,
+        "key": "subset-apply"
+      },
+      {
+        "tag": "button",
+        "role": null,
+        "ariaChecked": null,
+        "key": "subset-cancel"
+      }
+    ],
+    "totalCheckboxes": 11,
+    "firstClass": "router-subset-check",
+    "firstAriaChecked": "true",
+    "firstDataChecked": "",
+    "checkedCount": 0
+  },
+  "roles-align@390": {
+    "gapToContentRight": 1,
+    "hostPadRight": "16px",
+    "hostTag": "DIV.router-settings-panel"
+  }
+}

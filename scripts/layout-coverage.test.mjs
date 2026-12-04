@@ -16,7 +16,10 @@ const breakpoints = [...css.matchAll(/@media\s*\(max-width:\s*(\d+)px\)/g)].map(
 const unique = [...new Set(breakpoints)].sort((a, b) => b - a)
 
 test("the CSS has the breakpoints this guard is written for", () => {
-  assert.deepEqual(unique, [1360, 1180, 1100, 900, 760], "update WIDTHS and this assertion together")
+  // P6 repair: the 1360px evidence breakpoint retired with the Models rebuild
+  // (the Catalogue fits 1180 without a column drop), so the guard now pins the
+  // four live budgets. WIDTHS keeps its 1360/1361 samples.
+  assert.deepEqual(unique, [1180, 1100, 900, 760], "update WIDTHS and this assertion together")
 })
 
 test("WIDTHS brackets every breakpoint on both sides", () => {

@@ -179,7 +179,7 @@ test("mounts Engine page with the canonical non-interactive adapter chips", asyn
   await mounted.dispose()
 })
 
-test("mounts Routing page with progress-styled escape bars", async () => {
+test("mounts Routing page with kit escape bars and a kit ceiling meter", async () => {
   const container = win.document.createElement("div")
   win.document.body.append(container)
   const mounted = mountEffectPage(
@@ -188,7 +188,16 @@ test("mounts Routing page with progress-styled escape bars", async () => {
     container as unknown as HTMLElement
   )
   await new Promise((resolve) => setTimeout(resolve, 20))
-  assert.ok(container.querySelector("progress"), "escape bars are native progress")
+  // F-34-17 repair (P6): the escape bars and the ceiling gauge are the kit
+  // Progress and Meter parts — the same kit vocabulary the board approves —
+  // not hand-built native elements dressed by an inline style.
+  assert.ok(
+    container.querySelectorAll('[role="progressbar"]').length >= 2,
+    "escape bars are kit progress parts"
+  )
+  assert.ok(container.querySelector('[role="meter"]'), "the ceiling gauge is a kit meter part")
+  assert.equal(container.querySelector("progress"), null, "no native progress element remains")
+  assert.equal(container.querySelector("meter"), null, "no native meter element remains")
   await mounted.dispose()
 })
 

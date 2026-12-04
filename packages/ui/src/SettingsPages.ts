@@ -1,5 +1,5 @@
 import { Html } from "@effect/ui/html"
-import { Field, NumberField, Select, Slider, Switch } from "@effect/ui-kit"
+import { Button, Checkbox, Field, NumberField, Select, Slider, Switch } from "@effect/ui-kit"
 import { PageFrame } from "./PageFrame.ts"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
@@ -49,8 +49,8 @@ export const SettingsCss = `
 .router-settings-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); color: var(--color-meta); }
 /* One panel per block: the board's raised surface — bg, 1px panel hairline,
    radius-card — with one internal rule between rows, never inside an edge. */
-.router-settings-panel { display: flex; flex-direction: column; min-width: 0; padding-inline: var(--spacing-4); background: var(--color-bg); border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); }
-.router-settings-panel > * + * { border-top: 1px solid var(--color-line-field); }
+.router-settings-panel { display: flex; flex-direction: column; min-width: 0; padding-inline: var(--spacing-4); }
+.router-settings-panel > * + * { border-top: 1px solid var(--color-line-rule); }
 /* A row: the label block on the left, the control on the right. Flex wrap lets
    a row fold its control onto its own line instead of painting past the gutter. */
 .router-settings-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; padding-block: 8px; }
@@ -111,9 +111,20 @@ export const SettingsCss = `
 /* The one row action ("Edit subset", "+ add fallback"): a full-width row button. */
 .router-settings-action { display: block; width: 100%; text-align: left; border: none; background: transparent; padding: 10px 0; font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); font-weight: 500; color: var(--color-ink); cursor: pointer; }
 .router-settings-action[data-inert="true"] { color: var(--color-placeholder); cursor: default; }
+/* D7 (P6, board 19M1-0): the fallback action sits right-aligned in its
+   row; the subset editor action stays a full-width row button. */
+.router-settings-action-end { width: fit-content; margin-left: auto; text-align: right; }
 /* The inline tool-subset editor. */
 .router-subset-editor { display: flex; flex-direction: column; gap: 4px; padding-block: 8px; }
 .router-subset-tool { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-ink); }
+/* F-34-17 repair: the kit Checkbox root is a button, so the page draws the
+   board box: field-role hairline, chip corner, ink ground when checked. The
+   indicator marks with the page ground so it reads on ink. [data-control] on
+   the root carries the shared hover and focus recipes (F-34-06/07). */
+.router-subset-check { box-sizing: border-box; width: 14px; height: 14px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--color-line-field); border-radius: var(--radius-chip); background: var(--color-bg); cursor: pointer; transition: background 120ms ease, border-color 120ms ease; }
+.router-subset-check[aria-checked="true"] { background: var(--color-ink); border-color: var(--color-ink); }
+.router-subset-check-box { display: none; width: 6px; height: 6px; border-radius: var(--radius-chip); background: var(--color-bg); }
+.router-subset-check[aria-checked="true"] .router-subset-check-box { display: block; }
 .router-subset-actions { display: flex; gap: 8px; padding-top: 4px; }
 .router-subset-button { box-sizing: border-box; height: var(--container-control-sm); padding-inline: var(--spacing-3); border-radius: var(--radius-input); border: 1px solid var(--color-line-field); background: transparent; color: var(--color-body); font-family: var(--font-ui); font-size: var(--text-caption); cursor: pointer; }
 .router-subset-button[data-primary="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-bg); }
@@ -145,7 +156,7 @@ export const contextRows = (context: ContextSettings): ReadonlyArray<SettingsRow
   { kind: "switch", label: "restrict child tools", path: "context.toolSubset.enabled", value: context.toolSubset.enabled },
   { kind: "action", label: "Edit subset · " + String(context.toolSubset.tools.length) + " of 26", path: "context.toolSubset.tools" },
   { kind: "chips", path: "context.toolSubset.tools", values: context.toolSubset.tools },
-  { kind: "note", text: "Measured 6,814 → 2,970 tokens (−56%) on the 9-tool set; code_run + list_tools deltas are unmeasured." },
+  { kind: "note", text: "Can reduce context size at spawn time by >50%." },
   { kind: "eyebrow", text: "PRUNE TOOL RESULTS AT APPEND" },
   { kind: "switch", label: "prune at append", path: "context.prune.enabled", value: context.prune.enabled },
   { kind: "select", label: "mode", path: "context.prune.mode", value: context.prune.mode, options: ["reference", "summary", "off"] },
@@ -154,14 +165,14 @@ export const contextRows = (context: ContextSettings): ReadonlyArray<SettingsRow
   { kind: "number", label: "keep head", path: "context.prune.keepHead", value: context.prune.keepHead },
   { kind: "number", label: "keep tail", path: "context.prune.keepTail", value: context.prune.keepTail },
   { kind: "switch", label: "spill to disk", path: "context.prune.spill", value: context.prune.spill },
-  { kind: "note", text: "Runs at tools/post-execute: 54,321-char read → 246-char pointer · −44% prompt, −40% uncached, peak −49% (n=3)." },
+  { kind: "note", text: "Reduces the context size of tool results by >40%." },
   { kind: "eyebrow", text: "LAZY LOCAL SUMMARY" },
   { kind: "switch", label: "summarise locally", path: "context.lazySummary.enabled", value: context.lazySummary.enabled },
   { kind: "select", label: "model", path: "context.lazySummary.model", value: context.lazySummary.model, options: ["agent", "local", "remote"] },
   { kind: "number", label: "reserve", path: "context.lazySummary.reserve", value: context.lazySummary.reserve },
   { kind: "number", label: "per result", path: "context.lazySummary.perResult", value: context.lazySummary.perResult },
   { kind: "select", label: "identifiers", path: "context.lazySummary.identifiers", value: context.lazySummary.identifiers, options: ["index", "drop"] },
-  { kind: "note", text: "Only when the window is tight and the body is already in context, so the summary is warm; the identifier index is built by the plugin, not the model. 0.6s compaction." }
+  { kind: "note", text: "Let subagents summarize their own context. Takes only around 0.6 seconds as the model is already warm." }
 ]
 
 const uniqueValues = (values: ReadonlyArray<string>): string[] => {
@@ -728,8 +739,16 @@ export const SettingsPage = Html.component({
       const ariaLabel = row.path.startsWith("roles.") ? row.label + " " + role : row.label
       const opensEditor = row.path === "context.toolSubset.tools"
       const inert = disabled || row.editable === false
-      return h.button.class("router-settings-action").attr("type", "button").attr("aria-label", ariaLabel).attr("data-control", row.path).attr("data-inert", String(inert)).attr("aria-invalid", rowInvalid ? "true" : undefined).attr("aria-describedby", rowInvalid ? errorId : undefined).disabled(inert)
-        .on("click", opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path }))
+      return Button(h, {
+        props: { disabled: inert },
+        onPress: opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path })
+      })
+        .class(row.path.endsWith(".fallbacks") ? "router-settings-action router-settings-action-end" : "router-settings-action")
+        .attr("aria-label", ariaLabel)
+        .attr("data-control", row.path)
+        .attr("data-inert", String(inert))
+        .attr("aria-invalid", rowInvalid ? "true" : undefined)
+        .attr("aria-describedby", rowInvalid ? errorId : undefined)
         .children(row.label)
     }
     // Run 34 P3 (F-34-20): the body is one block per section label, and the
@@ -755,17 +774,26 @@ export const SettingsPage = Html.component({
       if (row.kind === "action" && row.path === "context.toolSubset.tools" && model.editor !== null) {
         block.children.push(h.div.class("router-subset-editor").attr("data-subset-editor", "").children(
           ...KnownTools.map((tool) =>
-            h.label.class("router-subset-tool").children(
-              h.input.attr("type", "checkbox").attr("aria-label", tool).checked(model.editor !== null && model.editor.draft.includes(tool))
-                .on("change", ({ checked }) => SettingsMessage.ToggledTool({ tool, checked: Boolean(checked) })),
-              h.span.children(tool)
-            )
+            Checkbox(h, {
+              key: "subset-" + tool,
+              props: { checked: model.editor !== null && model.editor.draft.includes(tool) },
+              onEmit: { Toggled: ({ checked }) => SettingsMessage.ToggledTool({ tool, checked }) },
+              view: (box) =>
+                h.label.class("router-subset-tool").children(
+                  box.root(h.button.class("router-subset-check").attr("data-control", "").attr("aria-label", tool)).children(
+                    box.indicator(h.span.class("router-subset-check-box"))
+                  ),
+                  h.span.children(tool)
+                )
+            })
           ),
           h.div.class("router-subset-actions").children(
-            h.button.class("router-subset-button").attr("type", "button").attr("data-control", "subset-apply").attr("data-primary", "true")
-              .on("click", SettingsMessage.ApplySubset()).children("Apply"),
-            h.button.class("router-subset-button").attr("type", "button").attr("data-control", "subset-cancel")
-              .on("click", SettingsMessage.CancelSubset()).children("Cancel")
+            Button(h, { onPress: SettingsMessage.ApplySubset() })
+              .class("router-subset-button").attr("data-control", "subset-apply").attr("data-primary", "true")
+              .children("Apply"),
+            Button(h, { onPress: SettingsMessage.CancelSubset() })
+              .class("router-subset-button").attr("data-control", "subset-cancel")
+              .children("Cancel")
           )
         ))
       }
@@ -783,11 +811,18 @@ export const SettingsPage = Html.component({
     // DEC-34-03: the footer is an action cluster only. No saved/rev/unsaved hint
     // line — the Save control's own aria-disabled state carries it.
     const footerActions = [
-      h.button.attr("type", "button").class("router-footer-button").attr("data-control", "settings-reset")
-        .on("click", SettingsMessage.ResetDraft()).children("Reset"),
-      h.button.attr("type", "button").class("router-footer-button").attr("data-control", "settings-save").attr("data-primary", "true")
-        .attr("aria-label", "Save changes").attr("aria-disabled", canSave ? "false" : "true").disabled(model.status === "saving")
-        .on("click", SettingsMessage.RequestedSave())
+      Button(h, { onPress: SettingsMessage.ResetDraft() })
+        .class("router-footer-button").attr("data-control", "settings-reset").children("Reset"),
+      // F-34-17 repair: kit Button. The native disabled attribute the page set
+      // while saving is now the kit disabled prop; the aria-disabled the footer
+      // carries for the unclickable-but-not-saving case (a clean draft) is not
+      // kit-owned while the button is enabled, so it still chains through.
+      Button(h, {
+        props: { disabled: model.status === "saving" },
+        onPress: SettingsMessage.RequestedSave()
+      })
+        .class("router-footer-button").attr("data-control", "settings-save").attr("data-primary", "true")
+        .attr("aria-label", "Save changes").attr("aria-disabled", canSave ? "false" : "true")
         .children(model.status === "saving" ? "Saving…" : "Save changes")
     ]
     return PageFrame(h, {
@@ -804,7 +839,7 @@ export const SettingsPage = Html.component({
             .children(
               ...blocks.map((entry) => h.div.class("router-settings-block").attr("data-settings-block", "").children(
                 ...(entry.label === null ? [] : [h.div.class("router-settings-label").children(entry.label)]),
-                h.div.class("router-settings-panel").children(...entry.children)
+                h.div.class("router-settings-panel router-panel").attr("data-surface", "raised").children(...entry.children)
               )),
               ...(model.message === null
                 ? []

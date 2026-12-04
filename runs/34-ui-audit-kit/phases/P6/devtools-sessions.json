@@ -1,0 +1,149 @@
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"result\":[{\"session\":\"mx8a3oz8-kb\",\"app\":\"RoutingPage\",\"host\":\"browser\",\"connected\":false,\"controllable\":false,\"instances\":8,\"entries\":9,\"first\":1,\"last\":9},{\"session\":\"mx8a3q95-kf\",\"app\":\"ActivityPage\",\"host\":\"browser\",\"connected\":false,\"controllable\":false,\"instances\":2,\"entries\":3,\"first\":1,\"last\":3},{\"session\":\"mx8a3riy-kj\",\"app\":\"EnginePage\",\"host\":\"browser\",\"connected\":false,\"controllable\":false,\"instances\":4,\"entries\":5,\"first\":1,\"last\":5},{\"session\":\"mx8a3sst-kl\",\"app\":\"SettingsPage\",\"host\":\"browser\",\"connected\":false,\"controllable\":false,\"instances\":27,\"entries\":35,\"first\":1,\"last\":35},{\"session\":\"mx8a3u2n-kp\",\"app\":\"SettingsPage\",\"host\":\"browser\",\"connected\":false,\"controllable\":false,\"instances\":13,\"entries\":22,\"first\":1,\"last\":22},{\"session\":\"mx8a9upe-k3\",\"app\":\"Overview\",\"host\":\"browser\",\"connected\":true,\"controllable\":true,\"instances\":9,\"entries\":10,\"first\":1,\"last\":10},{\"session\":\"mx8aal1w-k7\",\"app\":\"ModelsPage\",\"host\":\"browser\",\"connected\":true,\"controllable\":true,\"instances\":2,\"entries\":3,\"first\":1,\"last\":3},{\"session\":\"mx8aam57-kb\",\"app\":\"RoutingPage\",\"host\":\"browser\",\"connected\":true,\"controllable\":true,\"instances\":8,\"entries\":9,\"first\":1,\"last\":9},{\"session\":\"mx8aan8n-kf\",\"app\":\"ActivityPage\",\"host\":\"browser\",\"connected\":true,\"controllable\":true,\"instances\":2,\"entries\":3,\"first\":1,\"last\":3},{\"session\":\"mx8aaoc3-kj\",\"app\":\"EnginePage\",\"host\":\"browser\",\"connected\":true,\"controllable\":true,\"instances\":4,\"entries\":5,\"first\":1,\"last\":5},{\"session\":\"mx8aapf8-kn\",\"app\":\"SettingsPage\",\"host\":\"browser\",\"connected\":true,\"controllable\":true,\"instances\":16,\"entries\":22,\"first\":1,\"last\":22},{\"session\":\"mx8aaqin-kr\",\"app\":\"SettingsPage\",\"host\":\"browser\",\"connected\":true,\"controllable\":true,\"instances\":13,\"entries\":22,\"first\":1,\"last\":22}]}"
+      }
+    ],
+    "structuredContent": {
+      "result": [
+        {
+          "session": "mx8a3oz8-kb",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 8,
+          "entries": 9,
+          "first": 1,
+          "last": 9
+        },
+        {
+          "session": "mx8a3q95-kf",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx8a3riy-kj",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 4,
+          "entries": 5,
+          "first": 1,
+          "last": 5
+        },
+        {
+          "session": "mx8a3sst-kl",
+          "app": "SettingsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 27,
+          "entries": 35,
+          "first": 1,
+          "last": 35
+        },
+        {
+          "session": "mx8a3u2n-kp",
+          "app": "SettingsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 13,
+          "entries": 22,
+          "first": 1,
+          "last": 22
+        },
+        {
+          "session": "mx8a9upe-k3",
+          "app": "Overview",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 9,
+          "entries": 10,
+          "first": 1,
+          "last": 10
+        },
+        {
+          "session": "mx8aal1w-k7",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx8aam57-kb",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 8,
+          "entries": 9,
+          "first": 1,
+          "last": 9
+        },
+        {
+          "session": "mx8aan8n-kf",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mx8aaoc3-kj",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 4,
+          "entries": 5,
+          "first": 1,
+          "last": 5
+        },
+        {
+          "session": "mx8aapf8-kn",
+          "app": "SettingsPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 16,
+          "entries": 22,
+          "first": 1,
+          "last": 22
+        },
+        {
+          "session": "mx8aaqin-kr",
+          "app": "SettingsPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 13,
+          "entries": 22,
+          "first": 1,
+          "last": 22
+        }
+      ]
+    },
+    "isError": false
+  }
+}

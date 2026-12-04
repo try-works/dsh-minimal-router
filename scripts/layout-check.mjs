@@ -138,9 +138,13 @@ const PROBE =
   "const isEllipsis=(el)=>getComputedStyle(el).textOverflow==='ellipsis'&&clips(el);" +
   "const formish=['INPUT','SELECT','TEXTAREA','SVG','CANVAS'];" +
   "const vendor=(el)=>el.tagName.toLowerCase().startsWith('ui-');" +
+  // Kit headless components ship a visually-hidden value-text span (the a11y
+  // clip pattern: absolute, 1x1 box, overflow hidden). Its scrollWidth exceeds
+  // the 1px box by design; it is not a layout overflow (Run 34 P6, kit Progress).
+  "const srOnly=(el)=>{const cs=getComputedStyle(el);if(cs.position!=='absolute')return false;const r=el.getBoundingClientRect();return r.width<=2&&r.height<=2&&cs.overflowX==='hidden';};" +
   "const nodes=root===null?[]:[...root.querySelectorAll('*')];" +
   "const skipped=nodes.filter((el)=>vendor(el)||formish.includes(el.tagName)).map((el)=>el.tagName.toLowerCase()+'.'+String(el.className).slice(0,20));" +
-  "const over=nodes.filter((el)=>!formish.includes(el.tagName)&&!vendor(el)&&el.tagName!=='STYLE'&&el.scrollWidth>el.clientWidth+2&&!isEllipsis(el)).map((el)=>(el.tagName+'.'+String(el.className)).slice(0,44));" +
+  "const over=nodes.filter((el)=>!formish.includes(el.tagName)&&!vendor(el)&&el.tagName!=='STYLE'&&el.scrollWidth>el.clientWidth+2&&!isEllipsis(el)&&!srOnly(el)).map((el)=>(el.tagName+'.'+String(el.className)).slice(0,44));" +
   "const table=root===null?null:root.querySelector('.router-table');" +
   "const tableScroll=table===null?null:Math.max(0,table.scrollWidth-table.clientWidth);" +
   "const rows=root===null?[]:[...root.querySelectorAll('.router-activity-row, .router-row')].map((el)=>Math.round(el.getBoundingClientRect().height));" +

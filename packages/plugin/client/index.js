@@ -74,27 +74,27 @@ function pageNonce(doc) {
   nonces.set(doc, nonce);
   return nonce;
 }
-function writeStyle(doc, id2, css3) {
+function writeStyle(doc, id2, css2) {
   if (!doc.head) {
     return;
   }
   const view2 = doc.defaultView;
   if (pageNonce(doc) === "" && view2 && "adoptedStyleSheets" in doc) {
-    adoptStyle(doc, view2, id2, css3);
+    adoptStyle(doc, view2, id2, css2);
   } else {
-    appendStyle(doc, id2, css3);
+    appendStyle(doc, id2, css2);
   }
 }
-function appendStyle(doc, id2, css3) {
+function appendStyle(doc, id2, css2) {
   const existing = doc.getElementById(id2);
   if (existing) {
-    if (styleText.get(existing) === css3) {
+    if (styleText.get(existing) === css2) {
       return;
     }
-    if (existing.textContent !== css3) {
-      existing.textContent = css3;
+    if (existing.textContent !== css2) {
+      existing.textContent = css2;
     }
-    styleText.set(existing, css3);
+    styleText.set(existing, css2);
     return;
   }
   const style = doc.createElement("style");
@@ -103,8 +103,8 @@ function appendStyle(doc, id2, css3) {
   if (nonce) {
     style.nonce = nonce;
   }
-  style.textContent = css3;
-  styleText.set(style, css3);
+  style.textContent = css2;
+  styleText.set(style, css2);
   const ours = doc.head.querySelectorAll(':scope > style[id^="ui-sdk-"]');
   if (ours.length) {
     ours[ours.length - 1].after(style);
@@ -112,7 +112,7 @@ function appendStyle(doc, id2, css3) {
     doc.head.prepend(style);
   }
 }
-function adoptStyle(doc, view2, id2, css3) {
+function adoptStyle(doc, view2, id2, css2) {
   let sheets2 = adopted().get(doc);
   if (!sheets2) {
     adopted().set(doc, sheets2 = /* @__PURE__ */ new Map());
@@ -121,9 +121,9 @@ function adoptStyle(doc, view2, id2, css3) {
   if (!entry) {
     sheets2.set(id2, entry = { sheet: new view2.CSSStyleSheet(), css: "" });
   }
-  if (entry.css !== css3) {
-    entry.sheet.replaceSync(css3);
-    entry.css = css3;
+  if (entry.css !== css2) {
+    entry.sheet.replaceSync(css2);
+    entry.css = css2;
   }
   if (!doc.adoptedStyleSheets.includes(entry.sheet)) {
     doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, entry.sheet];
@@ -389,54 +389,54 @@ var init_spring = __esm({
 function initialState(extent, restingIndex) {
   return { phase: "idle", extent, restingIndex };
 }
-function next(state2, event, config) {
+function next(state3, event, config) {
   switch (event.type) {
     case "down":
-      return onDown(state2, event, config);
+      return onDown(state3, event, config);
     case "move":
-      return onMove(state2, event, config);
+      return onMove(state3, event, config);
     case "up":
-      return onUp(state2, event, config);
+      return onUp(state3, event, config);
     case "settled":
-      return onSettled(state2);
+      return onSettled(state3);
     case "rest":
-      return onRest(state2, event, config);
+      return onRest(state3, event, config);
     case "snap-to":
-      return onSnapTo(state2, event, config);
+      return onSnapTo(state3, event, config);
     case "nudge":
-      return onNudge(state2, event, config);
+      return onNudge(state3, event, config);
     case "close":
-      return settleTo(state2, config, {
+      return settleTo(state3, config, {
         targetIndex: -1,
-        motion: currentMotion(state2, event.time),
+        motion: currentMotion(state3, event.time),
         time: event.time,
         reason: "imperative",
         outcome: { type: "dismiss", reason: "imperative" }
       });
   }
 }
-function currentMotion(state2, time) {
-  if (state2.phase !== "settling") {
-    return { extent: state2.extent, velocity: 0 };
+function currentMotion(state3, time) {
+  if (state3.phase !== "settling") {
+    return { extent: state3.extent, velocity: 0 };
   }
   const solver = solveSpring(
-    state2.response,
-    state2.dampingRatio,
-    state2.from - state2.to,
-    state2.velocity
+    state3.response,
+    state3.dampingRatio,
+    state3.from - state3.to,
+    state3.velocity
   );
-  const elapsed = Math.max(0, time - state2.startTime);
+  const elapsed = Math.max(0, time - state3.startTime);
   return {
-    extent: state2.to + solver.position(elapsed),
+    extent: state3.to + solver.position(elapsed),
     velocity: solver.velocity(elapsed)
   };
 }
-function onDown(state2, event, config) {
+function onDown(state3, event, config) {
   const slop = event.pointer === "mouse" ? config.physics.mouseSlop : config.physics.touchSlop;
-  if (state2.phase === "idle" && state2.restingIndex >= 0) {
+  if (state3.phase === "idle" && state3.restingIndex >= 0) {
     return {
       state: {
-        ...state2,
+        ...state3,
         phase: "pending",
         originX: event.x,
         originY: event.y,
@@ -445,14 +445,14 @@ function onDown(state2, event, config) {
       effects: none
     };
   }
-  if (state2.phase !== "settling") {
-    return { state: state2, effects: none };
+  if (state3.phase !== "settling") {
+    return { state: state3, effects: none };
   }
-  const { extent } = currentMotion(state2, event.time);
+  const { extent } = currentMotion(state3, event.time);
   const dragging = {
     phase: "dragging",
     extent,
-    restingIndex: state2.restingIndex,
+    restingIndex: state3.restingIndex,
     anchorY: event.y,
     anchorExtent: unconstrainExtent(extent, config),
     lastY: event.y,
@@ -463,36 +463,36 @@ function onDown(state2, event, config) {
     effects: [{ type: "move", extent }]
   };
 }
-function onMove(state2, event, config) {
-  if (state2.phase === "pending") {
-    return leavePending(state2, event, config);
+function onMove(state3, event, config) {
+  if (state3.phase === "pending") {
+    return leavePending(state3, event, config);
   }
-  if (state2.phase === "scrolling" && config.contentScroll) {
-    return config.contentScroll.move(state2, event);
+  if (state3.phase === "scrolling" && config.contentScroll) {
+    return config.contentScroll.move(state3, event);
   }
-  if (state2.phase === "dragging") {
-    return drag(state2, event, config);
+  if (state3.phase === "dragging") {
+    return drag(state3, event, config);
   }
-  return { state: state2, effects: none };
+  return { state: state3, effects: none };
 }
-function leavePending(state2, event, config) {
-  const dx = event.x - state2.originX;
-  const dy = event.y - state2.originY;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < state2.slop) {
-    return { state: state2, effects: none };
+function leavePending(state3, event, config) {
+  const dx = event.x - state3.originX;
+  const dy = event.y - state3.originY;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < state3.slop) {
+    return { state: state3, effects: none };
   }
   if (Math.abs(dx) > Math.abs(dy)) {
     return {
-      state: initialState(state2.extent, state2.restingIndex),
+      state: initialState(state3.extent, state3.restingIndex),
       effects: none
     };
   }
-  const scrolling2 = config.contentScroll?.claim(state2, event, dy < 0, config);
+  const scrolling2 = config.contentScroll?.claim(state3, event, dy < 0, config);
   if (scrolling2) {
     return { state: scrolling2, effects: none };
   }
   const dragging = {
-    ...startDragging(state2, state2.originY + Math.sign(dy) * state2.slop),
+    ...startDragging(state3, state3.originY + Math.sign(dy) * state3.slop),
     lastY: event.y
   };
   const extent = constrainExtent(
@@ -504,23 +504,23 @@ function leavePending(state2, event, config) {
     effects: [{ type: "move", extent }]
   };
 }
-function startDragging(state2, y) {
+function startDragging(state3, y) {
   return {
     phase: "dragging",
-    extent: state2.extent,
-    restingIndex: state2.restingIndex,
+    extent: state3.extent,
+    restingIndex: state3.restingIndex,
     anchorY: y,
-    anchorExtent: state2.extent,
+    anchorExtent: state3.extent,
     lastY: y,
     isScrollingContent: false
   };
 }
-function drag(state2, event, config) {
-  const delta = state2.lastY - event.y;
-  const anchor = state2.isScrollingContent ? { anchorY: state2.lastY, anchorExtent: state2.extent } : state2;
+function drag(state3, event, config) {
+  const delta = state3.lastY - event.y;
+  const anchor = state3.isScrollingContent ? { anchorY: state3.lastY, anchorExtent: state3.extent } : state3;
   const fingerExtent = anchor.anchorExtent + (anchor.anchorY - event.y);
   const scrolled = config.contentScroll?.drag(
-    state2,
+    state3,
     event,
     delta,
     fingerExtent,
@@ -531,7 +531,7 @@ function drag(state2, event, config) {
   }
   const extent = constrainExtent(fingerExtent, config);
   const dragging = {
-    ...state2,
+    ...state3,
     anchorY: anchor.anchorY,
     anchorExtent: anchor.anchorExtent,
     extent,
@@ -543,21 +543,21 @@ function drag(state2, event, config) {
     effects: [{ type: "move", extent }]
   };
 }
-function onUp(state2, event, config) {
-  if (state2.phase === "pending" || state2.phase === "scrolling") {
+function onUp(state3, event, config) {
+  if (state3.phase === "pending" || state3.phase === "scrolling") {
     return {
-      state: initialState(state2.extent, state2.restingIndex),
+      state: initialState(state3.extent, state3.restingIndex),
       effects: none
     };
   }
-  if (state2.phase !== "dragging") {
-    return { state: state2, effects: none };
+  if (state3.phase !== "dragging") {
+    return { state: state3, effects: none };
   }
-  const released3 = config.contentScroll?.release(state2, event, config);
+  const released3 = config.contentScroll?.release(state3, event, config);
   if (released3) {
     return released3;
   }
-  const velocity = -event.velocity * bandSlope(state2.extent, config);
+  const velocity = -event.velocity * bandSlope(state3.extent, config);
   const candidates2 = [0, ...snapExtents(config)];
   const physics = config.physics;
   const target2 = {
@@ -568,25 +568,25 @@ function onUp(state2, event, config) {
   };
   const candidate = chooseSnapTarget({
     ...target2,
-    extent: state2.extent,
+    extent: state3.extent,
     velocity
   });
   const release3 = {
-    motion: { extent: state2.extent, velocity },
+    motion: { extent: state3.extent, velocity },
     time: event.time,
     reason: "swipe"
   };
   if (config.dismissible) {
     if (candidate > 0) {
-      return settleTo(state2, config, { ...release3, targetIndex: candidate - 1 });
+      return settleTo(state3, config, { ...release3, targetIndex: candidate - 1 });
     }
-    return settleTo(state2, config, {
+    return settleTo(state3, config, {
       ...release3,
       targetIndex: -1,
       outcome: { type: "dismiss", reason: "swipe" }
     });
   }
-  const fingerExtent = state2.anchorExtent + (state2.anchorY - state2.lastY);
+  const fingerExtent = state3.anchorExtent + (state3.anchorY - state3.lastY);
   const wouldDismiss = chooseSnapTarget({
     ...target2,
     extent: fingerExtent,
@@ -594,21 +594,21 @@ function onUp(state2, event, config) {
   }) === 0;
   const index2 = Math.max(0, candidate - 1);
   if (!wouldDismiss) {
-    return settleTo(state2, config, { ...release3, targetIndex: index2 });
+    return settleTo(state3, config, { ...release3, targetIndex: index2 });
   }
-  return settleTo(state2, config, {
+  return settleTo(state3, config, {
     ...release3,
     targetIndex: 0,
     outcome: { type: "attempt-dismiss", reason: "swipe" }
   });
 }
-function onSettled(state2) {
-  if (state2.phase !== "settling") {
-    return { state: state2, effects: none };
+function onSettled(state3) {
+  if (state3.phase !== "settling") {
+    return { state: state3, effects: none };
   }
-  return { state: initialState(state2.to, state2.targetIndex), effects: none };
+  return { state: initialState(state3.to, state3.targetIndex), effects: none };
 }
-function onRest(state2, event, config) {
+function onRest(state3, event, config) {
   if (event.extent < 1 && config.dismissible) {
     return {
       state: initialState(0, -1),
@@ -616,33 +616,33 @@ function onRest(state2, event, config) {
     };
   }
   const index2 = nearestIndex(snapExtents(config), event.extent);
-  const effects = index2 === state2.restingIndex ? [] : [{ type: "snap", id: config.snapPoints[index2].id, reason: "swipe" }];
+  const effects = index2 === state3.restingIndex ? [] : [{ type: "snap", id: config.snapPoints[index2].id, reason: "swipe" }];
   return { state: initialState(event.extent, index2), effects };
 }
-function onSnapTo(state2, event, config) {
+function onSnapTo(state3, event, config) {
   const index2 = config.snapPoints.findIndex((point) => point.id === event.id);
-  if (index2 === -1 || state2.phase === "dragging") {
-    return { state: state2, effects: none };
+  if (index2 === -1 || state3.phase === "dragging") {
+    return { state: state3, effects: none };
   }
-  return settleTo(state2, config, {
+  return settleTo(state3, config, {
     targetIndex: index2,
-    motion: currentMotion(state2, event.time),
+    motion: currentMotion(state3, event.time),
     time: event.time,
     reason: event.reason
   });
 }
-function onNudge(state2, event, config) {
-  if (state2.phase !== "idle" || state2.restingIndex < 0) {
-    return { state: state2, effects: none };
+function onNudge(state3, event, config) {
+  if (state3.phase !== "idle" || state3.restingIndex < 0) {
+    return { state: state3, effects: none };
   }
-  return settleTo(state2, config, {
-    targetIndex: state2.restingIndex,
-    motion: { extent: state2.extent, velocity: -nudgeVelocity },
+  return settleTo(state3, config, {
+    targetIndex: state3.restingIndex,
+    motion: { extent: state3.extent, velocity: -nudgeVelocity },
     time: event.time,
     reason: "imperative"
   });
 }
-function settleTo(state2, config, options) {
+function settleTo(state3, config, options) {
   const { targetIndex, motion, time, reason } = options;
   const physics = config.physics;
   const to = targetIndex < 0 ? 0 : config.snapPoints[targetIndex].extent;
@@ -651,7 +651,7 @@ function settleTo(state2, config, options) {
   const settling2 = {
     phase: "settling",
     extent: motion.extent,
-    restingIndex: state2.restingIndex,
+    restingIndex: state3.restingIndex,
     targetIndex,
     from: motion.extent,
     to,
@@ -670,7 +670,7 @@ function settleTo(state2, config, options) {
       dampingRatio
     }
   ];
-  if (targetIndex >= 0 && targetIndex !== state2.restingIndex) {
+  if (targetIndex >= 0 && targetIndex !== state3.restingIndex) {
     effects.push({
       type: "snap",
       id: config.snapPoints[targetIndex].id,
@@ -756,59 +756,59 @@ var init_content_scroll = __esm({
     contentScroll = {
       // Past the slop, whether the scroll area under the finger takes the gesture.
       // Returns the scrolling state when it does.
-      claim(state2, event, towardMore, config) {
+      claim(state3, event, towardMore, config) {
         if (!event.scroll) {
           return;
         }
-        const owner3 = handoff({
+        const owner2 = handoff({
           towardMore,
           scrollAtStart: event.scroll.atStart,
-          atLargest: state2.extent >= largestExtent(config) - 0.5,
+          atLargest: state3.extent >= largestExtent(config) - 0.5,
           expandOnScroll: config.expandOnScroll
         });
-        if (owner3 !== "scroll") {
+        if (owner2 !== "scroll") {
           return;
         }
         return {
           phase: "scrolling",
-          extent: state2.extent,
-          restingIndex: state2.restingIndex,
+          extent: state3.extent,
+          restingIndex: state3.restingIndex,
           lastY: event.y
         };
       },
       // A move while the content scrolls. The content reached its top while the
       // finger keeps pulling down: the rest of the same gesture moves the sheet.
-      move(state2, event) {
-        const isMovingDown = event.y > state2.lastY;
+      move(state3, event) {
+        const isMovingDown = event.y > state3.lastY;
         if (isMovingDown && event.scroll?.atStart) {
-          return { state: startDragging(state2, event.y), effects: none2 };
+          return { state: startDragging(state3, event.y), effects: none2 };
         }
-        return { state: { ...state2, lastY: event.y }, effects: none2 };
+        return { state: { ...state3, lastY: event.y }, effects: none2 };
       },
       // A drag move the content takes, or undefined when the sheet moves.
       // `delta` is positive when the finger moves up, and `fingerExtent` is where
       // the finger would put the sheet.
-      drag(state2, event, delta, fingerExtent, config) {
+      drag(state3, event, delta, fingerExtent, config) {
         const scroll = event.scroll;
         if (!scroll) {
           return;
         }
-        if (state2.isScrollingContent && (delta > 0 ? !scroll.atEnd : !scroll.atStart)) {
+        if (state3.isScrollingContent && (delta > 0 ? !scroll.atEnd : !scroll.atStart)) {
           const effects2 = [{ type: "scroll", delta }];
-          return { state: { ...state2, lastY: event.y }, effects: effects2 };
+          return { state: { ...state3, lastY: event.y }, effects: effects2 };
         }
         const largest = largestExtent(config);
-        if (!(delta > 0 && fingerExtent > largest && state2.extent <= largest && !scroll.atEnd)) {
+        if (!(delta > 0 && fingerExtent > largest && state3.extent <= largest && !scroll.atEnd)) {
           return;
         }
         const effects = [
           { type: "scroll", delta: fingerExtent - largest }
         ];
-        if (state2.extent !== largest) {
+        if (state3.extent !== largest) {
           effects.unshift({ type: "move", extent: largest });
         }
         const scrolling2 = {
-          ...state2,
+          ...state3,
           extent: largest,
           anchorY: event.y,
           anchorExtent: largest,
@@ -819,22 +819,22 @@ var init_content_scroll = __esm({
       },
       // A release while the content scrolls: the sheet reached its largest snap
       // point on the way, rests there, and the content coasts.
-      release(state2, event, config) {
-        if (!state2.isScrollingContent) {
+      release(state3, event, config) {
+        if (!state3.isScrollingContent) {
           return;
         }
         const largestIndex = config.snapPoints.length - 1;
         const effects = [
           { type: "fling-scroll", velocity: -event.velocity }
         ];
-        if (state2.restingIndex !== largestIndex) {
+        if (state3.restingIndex !== largestIndex) {
           effects.push({
             type: "snap",
             id: config.snapPoints[largestIndex].id,
             reason: "swipe"
           });
         }
-        return { state: initialState(state2.extent, largestIndex), effects };
+        return { state: initialState(state3.extent, largestIndex), effects };
       }
     };
   }
@@ -1173,14 +1173,14 @@ var init_curves = __esm({
 
 // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/sheet-effects.js
 function registerVariables(doc) {
-  const css3 = doc.defaultView?.CSS;
-  if (registered2.has(doc) || !css3?.registerProperty) {
+  const css2 = doc.defaultView?.CSS;
+  if (registered2.has(doc) || !css2?.registerProperty) {
     return;
   }
   registered2.add(doc);
   for (const name3 of variables) {
     try {
-      css3.registerProperty({
+      css2.registerProperty({
         name: name3,
         syntax: "<number>",
         inherits: false,
@@ -1255,17 +1255,17 @@ function createSheetEffects(targets) {
     dimHold.currentTime = 0;
     return dimHold;
   }
-  function writeStack(progress2) {
+  function writeStack(progress) {
     const ancestors = targets.ancestors();
     for (let depth = 0; depth < ancestors.length; depth++) {
       ancestors[depth].style.setProperty(
         "--drawer-stack",
-        String(depth + progress2)
+        String(depth + progress)
       );
     }
   }
-  function writeVariables(el, { dim, progress: progress2, expand: expand2 }) {
-    el.style.setProperty("--drawer-progress", String(progress2));
+  function writeVariables(el, { dim, progress, expand: expand2 }) {
+    el.style.setProperty("--drawer-progress", String(progress));
     el.style.setProperty("--drawer-dim", String(dim));
     el.style.setProperty("--drawer-expand", String(expand2));
   }
@@ -1369,9 +1369,9 @@ function createSheetEffects(targets) {
       expand: []
     };
     const point = { dim: 0, progress: 0, expand: 0 };
-    const count4 = motion.type === "settle" ? Math.max(2, Math.ceil(motion.duration / sampleStep) + 1) : 61;
-    for (let index2 = 0; index2 < count4; index2++) {
-      const at = index2 / (count4 - 1);
+    const count3 = motion.type === "settle" ? Math.max(2, Math.ceil(motion.duration / sampleStep) + 1) : 61;
+    for (let index2 = 0; index2 < count3; index2++) {
+      const at = index2 / (count3 - 1);
       const extent = motion.type === "settle" ? motion.extentAt(Math.min(motion.duration, index2 * sampleStep)) : motion.extentAt(at);
       compute(extent, point);
       curves.dim.push(point.dim);
@@ -1457,12 +1457,12 @@ var init_sheet_effects = __esm({
 
 // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/motion/velocity.js
 function leastSquaresVelocity(times, positions2, start4 = 0, end4 = times.length) {
-  const count4 = end4 - start4;
-  if (count4 < 2) {
+  const count3 = end4 - start4;
+  if (count3 < 2) {
     return 0;
   }
   const newest = times[end4 - 1];
-  if (count4 < 4) {
+  if (count3 < 4) {
     return linearSlope(times, positions2, start4, end4);
   }
   let s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0;
@@ -1489,10 +1489,10 @@ function leastSquaresVelocity(times, positions2, start4 = 0, end4 = times.length
 }
 function linearSlope(times, positions2, start4, end4) {
   let meanTime = 0, meanPosition = 0;
-  const count4 = end4 - start4;
+  const count3 = end4 - start4;
   for (let index2 = start4; index2 < end4; index2++) {
-    meanTime += times[index2] / count4;
-    meanPosition += positions2[index2] / count4;
+    meanTime += times[index2] / count3;
+    meanPosition += positions2[index2] / count3;
   }
   let covariance = 0, variance3 = 0;
   for (let index2 = start4; index2 < end4; index2++) {
@@ -1511,19 +1511,19 @@ function createVelocityTracker(options = {}) {
   const positions2 = new Float64Array(capacity);
   const windowTimes = new Float64Array(capacity);
   const windowPositions = new Float64Array(capacity);
-  let count4 = 0;
+  let count3 = 0;
   let newestIndex = -1;
   function add4(time, position3) {
-    if (count4 > 0 && time <= times[newestIndex]) {
+    if (count3 > 0 && time <= times[newestIndex]) {
       return;
     }
     newestIndex = (newestIndex + 1) % capacity;
     times[newestIndex] = time;
     positions2[newestIndex] = position3;
-    count4 = Math.min(count4 + 1, capacity);
+    count3 = Math.min(count3 + 1, capacity);
   }
   function velocity(now4) {
-    if (count4 < 2) {
+    if (count3 < 2) {
       return 0;
     }
     const newest = times[newestIndex];
@@ -1531,7 +1531,7 @@ function createVelocityTracker(options = {}) {
       return 0;
     }
     let windowCount = 0;
-    for (let age = count4 - 1; age >= 0; age--) {
+    for (let age = count3 - 1; age >= 0; age--) {
       const index2 = (newestIndex - age + capacity) % capacity;
       if (newest - times[index2] > horizon) {
         continue;
@@ -1549,7 +1549,7 @@ function createVelocityTracker(options = {}) {
     return Math.max(-maxSpeed, Math.min(maxSpeed, fitted));
   }
   function reset2() {
-    count4 = 0;
+    count3 = 0;
     newestIndex = -1;
   }
   return { add: add4, velocity, reset: reset2 };
@@ -1611,7 +1611,7 @@ function createPointerDriver(options) {
   const { sheet } = options;
   const doc = sheet.ownerDocument;
   const view2 = doc.defaultView ?? window;
-  let state2 = initialState(0, -1);
+  let state3 = initialState(0, -1);
   let shown3 = 0;
   let pendingExtent = null;
   let pendingScroll = 0;
@@ -1654,13 +1654,13 @@ function createPointerDriver(options) {
     if (destroyed) {
       return;
     }
-    const result3 = next(state2, event, options.config());
-    state2 = result3.state;
+    const result3 = next(state3, event, options.config());
+    state3 = result3.state;
     const time = "time" in event ? event.time : performance.now();
     for (const effect2 of result3.effects) {
       run7(effect2, time, source);
     }
-    const isDragging = state2.phase === "dragging";
+    const isDragging = state3.phase === "dragging";
     if (isDragging === dragging) {
       return;
     }
@@ -1796,15 +1796,15 @@ function createPointerDriver(options) {
   function finishSettle() {
     stopAnimation();
     dispatch({ type: "settled" });
-    if (state2.phase !== "idle") {
+    if (state3.phase !== "idle") {
       return;
     }
-    if (state2.restingIndex < 0) {
+    if (state3.restingIndex < 0) {
       closing = null;
       targetId = null;
       return options.onRest(null);
     }
-    targetId = options.config().snapPoints[state2.restingIndex].id;
+    targetId = options.config().snapPoints[state3.restingIndex].id;
     options.onRest(targetId);
   }
   function schedule4() {
@@ -1885,7 +1885,7 @@ function createPointerDriver(options) {
     }
     axisPoint(options.side(), current3.clientX, current3.clientY, point);
     tracker.add(event.timeStamp, point.y);
-    const wasDragging = state2.phase === "dragging";
+    const wasDragging = state3.phase === "dragging";
     const context4 = scroll(event.target);
     dispatch(
       {
@@ -1897,10 +1897,10 @@ function createPointerDriver(options) {
       },
       event
     );
-    if (state2.phase === "pending") {
+    if (state3.phase === "pending") {
       return claimEarly(event, current3, context4);
     }
-    if (state2.phase !== "dragging") {
+    if (state3.phase !== "dragging") {
       return;
     }
     if (event.cancelable) {
@@ -1921,13 +1921,13 @@ function createPointerDriver(options) {
       return;
     }
     const largest = options.config().snapPoints.at(-1)?.extent ?? 0;
-    const owner3 = context4 ? handoff({
+    const owner2 = context4 ? handoff({
       towardMore: point.y < origin.y,
       scrollAtStart: context4.atStart,
       atLargest: shown3 >= largest - 0.5,
       expandOnScroll: options.config().expandOnScroll
     }) : "sheet";
-    if (owner3 === "sheet") {
+    if (owner2 === "sheet") {
       event.preventDefault();
     }
   }
@@ -1964,7 +1964,7 @@ function createPointerDriver(options) {
     }
     pointerId = event.pointerId;
     mouseDragged = false;
-    caught = state2.phase === "settling" && state2.targetIndex >= 0 ? targetId : null;
+    caught = state3.phase === "settling" && state3.targetIndex >= 0 ? targetId : null;
     coast = null;
     tracker.reset();
     axisPoint(options.side(), event.clientX, event.clientY, point);
@@ -2006,7 +2006,7 @@ function createPointerDriver(options) {
       },
       event
     );
-    if (state2.phase !== "dragging" || mouseDragged) {
+    if (state3.phase !== "dragging" || mouseDragged) {
       return;
     }
     mouseDragged = true;
@@ -2038,7 +2038,7 @@ function createPointerDriver(options) {
     const time = event.timeStamp;
     const index2 = options.config().snapPoints.findIndex((point2) => point2.id === resume);
     if (resume !== null && index2 >= 0) {
-      state2 = initialState(state2.extent, index2);
+      state3 = initialState(state3.extent, index2);
       dispatch({ type: "snap-to", time, id: resume, reason: "imperative" });
     } else {
       dispatch({ type: "up", time, velocity }, event);
@@ -2054,11 +2054,11 @@ function createPointerDriver(options) {
       stopAnimation();
       const index2 = options.config().snapPoints.findIndex((point2) => point2.id === id2);
       if (!animate && index2 >= 0) {
-        state2 = initialState(options.config().snapPoints[index2].extent, index2);
-        writeTranslate(state2.extent);
+        state3 = initialState(options.config().snapPoints[index2].extent, index2);
+        writeTranslate(state3.extent);
         return options.onRest(id2);
       }
-      state2 = initialState(0, -1);
+      state3 = initialState(0, -1);
       writeTranslate(options.closedExtent());
       dispatch({
         type: "snap-to",
@@ -2071,11 +2071,11 @@ function createPointerDriver(options) {
         return;
       }
       afterFirstFrame(view2, (frameTime) => {
-        if (animation2 !== opening || state2.phase !== "settling") {
+        if (animation2 !== opening || state3.phase !== "settling") {
           return;
         }
         opening.startTime = frameTime;
-        state2 = { ...state2, startTime: frameTime };
+        state3 = { ...state3, startTime: frameTime };
         options.onMotionStart(frameTime);
       });
     },
@@ -2100,7 +2100,7 @@ function createPointerDriver(options) {
     },
     relayout(immediate, fallback2) {
       const points = options.config().snapPoints;
-      if (closing || targetId === null || state2.phase === "dragging" || state2.phase === "pending") {
+      if (closing || targetId === null || state3.phase === "dragging" || state3.phase === "pending") {
         return writeTranslate(shown3);
       }
       const kept2 = points.findIndex((point2) => point2.id === targetId);
@@ -2110,10 +2110,10 @@ function createPointerDriver(options) {
         shown3
       );
       const { id: id2, extent } = points[index2];
-      if (state2.phase === "idle") {
-        state2 = initialState(shown3, kept2);
+      if (state3.phase === "idle") {
+        state3 = initialState(shown3, kept2);
         if (immediate || Math.abs(extent - shown3) < 0.5) {
-          state2 = initialState(extent, index2);
+          state3 = initialState(extent, index2);
           writeTranslate(extent);
           if (!immediate) {
             return;
@@ -2135,7 +2135,7 @@ function createPointerDriver(options) {
       });
     },
     target: () => closing ? null : targetId,
-    isMoving: () => state2.phase !== "idle",
+    isMoving: () => state3.phase !== "idle",
     destroy() {
       destroyed = true;
       stopAnimation();
@@ -2176,7 +2176,7 @@ function createScrollSnapDriver(options) {
   const { sheet, host } = options;
   const doc = sheet.ownerDocument;
   const view2 = doc.defaultView ?? window;
-  let state2 = initialState(0, -1);
+  let state3 = initialState(0, -1);
   let extentAtTop = 0;
   let markers = [];
   let flip5 = null;
@@ -2325,16 +2325,16 @@ function createScrollSnapDriver(options) {
       return;
     }
     const config = options.config();
-    const result3 = next(state2, { type: "rest", extent: scrollExtent() }, config);
-    state2 = result3.state;
+    const result3 = next(state3, { type: "rest", extent: scrollExtent() }, config);
+    state3 = result3.state;
     for (const effect2 of result3.effects) {
       if (effect2.type === "snap") {
         targetId = effect2.id;
         options.onSnap(effect2.id, effect2.reason);
       }
     }
-    if (state2.restingIndex >= 0) {
-      settle3(config.snapPoints[state2.restingIndex].id);
+    if (state3.restingIndex >= 0) {
+      settle3(config.snapPoints[state3.restingIndex].id);
     }
   }
   function onVisibility(entries3) {
@@ -2412,7 +2412,7 @@ function createScrollSnapDriver(options) {
   function settle3(id2) {
     const config = options.config();
     const index2 = config.snapPoints.findIndex((point) => point.id === id2);
-    state2 = initialState(config.snapPoints[index2].extent, index2);
+    state3 = initialState(config.snapPoints[index2].extent, index2);
     targetId = id2;
     host.style.pointerEvents = options.isInteractive(id2) ? "none" : "auto";
     const atLargest = index2 === config.snapPoints.length - 1;
@@ -2435,7 +2435,7 @@ function createScrollSnapDriver(options) {
     options.onMotion({
       type: "timeline",
       timeline,
-      extentAt: (progress2) => Math.min(largestExtent2(), progress2 * max6 + extentAtTop)
+      extentAt: (progress) => Math.min(largestExtent2(), progress * max6 + extentAtTop)
     });
   }
   function moveTo2(id2, reason) {
@@ -2786,7 +2786,7 @@ function attachSheet(el, input2) {
     return changed2;
   }
   let destroyed = false;
-  const valueOf3 = (id2) => id2 === null ? null : resolved.find((point) => point.id === id2)?.value ?? null;
+  const valueOf2 = (id2) => id2 === null ? null : resolved.find((point) => point.id === id2)?.value ?? null;
   const driverOptions = {
     sheet: el,
     host,
@@ -2798,7 +2798,7 @@ function attachSheet(el, input2) {
     owns: (target2) => sheetAt(target2) === el,
     canMouseDrag: options.canMouseDrag,
     onSnap: (id2, reason, event) => {
-      const value3 = valueOf3(id2);
+      const value3 = valueOf2(id2);
       if (value3 !== null) {
         options.onSnap(value3, reason, event);
       }
@@ -2809,7 +2809,7 @@ function attachSheet(el, input2) {
       }
       const point = resolved.find((entry) => entry.id === id2);
       effects.apply(point?.extent ?? closedExtentFor(side), { rest: true });
-      options.onRest(valueOf3(id2));
+      options.onRest(valueOf2(id2));
       if (revealAtRest && id2 !== null) {
         revealFocused();
       }
@@ -2818,7 +2818,7 @@ function attachSheet(el, input2) {
     onDismiss: options.onDismiss,
     onDismissAttempt: options.onDismissAttempt,
     onDragChange: options.onDragChange,
-    isInteractive: (id2) => sheet.isInteractiveAt(valueOf3(id2)),
+    isInteractive: (id2) => sheet.isInteractiveAt(valueOf2(id2)),
     onFrame: (extent) => destroyed || effects.apply(extent),
     onMotion: (motion) => destroyed || effects.play(motion),
     onMotionStart: (startTime) => destroyed || effects.sync(startTime)
@@ -2988,7 +2988,7 @@ function attachSheet(el, input2) {
     },
     nudge: () => driver.nudge(),
     snapPoints: () => resolved,
-    target: () => valueOf3(driver.target()),
+    target: () => valueOf2(driver.target()),
     isInteractiveAt: (point) => isAtOrBelow(resolved, point, options.modalAbove()),
     refresh() {
       relayout(false);
@@ -3219,12 +3219,12 @@ module.exports = __toCommonJS(index_exports);
 
 // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/focus/collection.js
 var orientationOf = (value3, fallback2) => value3 === "horizontal" || value3 === "vertical" ? value3 : fallback2;
-function stepFor(key5, orientation2, rtl) {
-  if (orientation2 === "both") {
+function stepFor(key5, orientation, rtl) {
+  if (orientation === "both") {
     return radioStep(key5, rtl) ?? (key5 === "Home" ? "first" : key5 === "End" ? "last" : void 0);
   }
-  const forward = orientation2 === "vertical" ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
-  const backward = orientation2 === "vertical" ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
+  const forward = orientation === "vertical" ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
+  const backward = orientation === "vertical" ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
   if (key5 === forward) {
     return 1;
   }
@@ -3254,18 +3254,18 @@ function rovingStop(items, remembered = null) {
   const enabled = focusable.filter((item) => !item.disabled);
   return (enabled.find((item) => item.preferred) ?? enabled[0] ?? focusable[0])?.key ?? null;
 }
-function moveIndex(index2, step3, count4, loop) {
+function moveIndex(index2, step3, count3, loop) {
   if (step3 === "first") {
     return 0;
   }
   if (step3 === "last") {
-    return count4 - 1;
+    return count3 - 1;
   }
   const next3 = index2 + step3;
   if (loop) {
-    return (next3 % count4 + count4) % count4;
+    return (next3 % count3 + count3) % count3;
   }
-  return Math.max(0, Math.min(count4 - 1, next3));
+  return Math.max(0, Math.min(count3 - 1, next3));
 }
 function scrollToShow(scroll, viewport, start4, size6, before = 0, after = 0) {
   if (start4 - before < scroll) {
@@ -3341,7 +3341,7 @@ function sameValue(a, b) {
   return a.every((item, index2) => Object.is(item, b[index2]));
 }
 function createStore(initial3, live2) {
-  let state2 = initial3;
+  let state3 = initial3;
   let renders2 = 0;
   let writes2 = 0;
   let followed3;
@@ -3360,7 +3360,7 @@ function createStore(initial3, live2) {
     set(patch2, delivered = false) {
       if (followed3 && !delivered && !reading) {
         const over = withFollowed();
-        if (over !== state2) {
+        if (over !== state3) {
           const rest = { ...over };
           for (const key5 in patch2) {
             delete rest[key5];
@@ -3370,15 +3370,15 @@ function createStore(initial3, live2) {
       }
       const changed2 = [];
       for (const key5 in patch2) {
-        if (!sameValue(state2[key5], patch2[key5])) {
+        if (!sameValue(state3[key5], patch2[key5])) {
           changed2.push(key5);
         }
       }
       if (!changed2.length) {
         return;
       }
-      const previous = state2;
-      state2 = { ...state2, ...patch2 };
+      const previous = state3;
+      state3 = { ...state3, ...patch2 };
       const liveOnly = changed2.every((key5) => live2.includes(key5));
       notify(changed2, previous, liveOnly, delivered);
     },
@@ -3412,29 +3412,29 @@ function createStore(initial3, live2) {
   };
   function withFollowed() {
     if (!followed3 || reading) {
-      return state2;
+      return state3;
     }
     reading = true;
     let over;
     try {
-      over = followed3(state2);
+      over = followed3(state3);
     } finally {
       reading = false;
     }
     if (!over) {
-      return state2;
+      return state3;
     }
-    if (merged?.state === state2 && merged.over === over) {
+    if (merged?.state === state3 && merged.over === over) {
       return merged.result;
     }
-    let result3 = state2;
+    let result3 = state3;
     for (const key5 in over) {
-      if (!sameValue(state2[key5], over[key5])) {
-        result3 = { ...state2, ...over };
+      if (!sameValue(state3[key5], over[key5])) {
+        result3 = { ...state3, ...over };
         break;
       }
     }
-    merged = { state: state2, over, result: result3 };
+    merged = { state: state3, over, result: result3 };
     return result3;
   }
   function notify(changed2, previous, liveOnly, delivered) {
@@ -3454,10 +3454,10 @@ function createStore(initial3, live2) {
     fanout?.(changed2, previous, run7);
   }
   held.set(store, {
-    state: () => state2,
+    state: () => state3,
     renders: () => renders2,
     writes: () => writes2,
-    touch: () => notify([], state2, false, false),
+    touch: () => notify([], state3, false, false),
     skipping
   });
   return store;
@@ -3481,8 +3481,8 @@ function join(groups, group, listener2) {
 }
 var heldState = (store) => held.get(store).state();
 var renders = (store) => held.get(store).renders();
-var standFor = (owner3, store) => {
-  held.set(owner3, held.get(store));
+var standFor = (owner2, store) => {
+  held.set(owner2, held.get(store));
 };
 var touch = (store) => held.get(store).touch();
 
@@ -3500,7 +3500,7 @@ function narrowedOf(store) {
   };
   narrowedStores.set(store, narrowed);
   store.setFanout((changed2, previous, run7) => {
-    const state2 = store.get();
+    const state3 = store.get();
     for (const key5 of changed2) {
       const movers = narrowed.selecting.get(key5);
       if (!movers) {
@@ -3509,7 +3509,7 @@ function narrowedOf(store) {
       const notify = (value3) => narrowed.selectors.get(`${String(key5)}:${value3}`)?.forEach(run7);
       const before = previous[key5];
       for (const [moved, naming] of movers) {
-        if (moved(before, state2[key5], notify) === true) {
+        if (moved(before, state3[key5], notify) === true) {
           naming.forEach(run7);
         }
       }
@@ -3670,35 +3670,35 @@ function lease(part) {
     if (--part.leases) {
       return;
     }
-    const { owner: owner3 } = part;
-    if (!owner3.released.length) {
-      queueMicrotask(() => sweep(owner3));
+    const { owner: owner2 } = part;
+    if (!owner2.released.length) {
+      queueMicrotask(() => sweep(owner2));
     }
-    owner3.released.push(part);
+    owner2.released.push(part);
   };
 }
 function provisional(part) {
-  const { owner: owner3 } = part;
-  if (!owner3.released.length) {
-    queueMicrotask(() => sweep(owner3));
+  const { owner: owner2 } = part;
+  if (!owner2.released.length) {
+    queueMicrotask(() => sweep(owner2));
   }
-  owner3.released.push(part);
+  owner2.released.push(part);
 }
-function sweep(owner3) {
-  for (const part of owner3.released) {
+function sweep(owner2) {
+  for (const part of owner2.released) {
     const mapKey = `${part.slot}:${part.key}`;
-    if (!part.leases && owner3.parts.get(mapKey) === part) {
-      owner3.parts.delete(mapKey);
+    if (!part.leases && owner2.parts.get(mapKey) === part) {
+      owner2.parts.delete(mapKey);
     }
   }
-  owner3.released = [];
+  owner2.released = [];
 }
-function attrs(part, props = part.props, state2 = part.store.get()) {
+function attrs(part, props = part.props, state3 = part.store.get()) {
   const definition = definitionOf(part);
   const context22 = view(part, props);
-  const own = definition.attrs?.(state2, context22);
+  const own = definition.attrs?.(state3, context22);
   const declared = definition.role;
-  const role = typeof declared === "function" ? declared(state2, context22) : declared;
+  const role = typeof declared === "function" ? declared(state3, context22) : declared;
   if (dev) {
     checkRole(
       definition,
@@ -3706,7 +3706,7 @@ function attrs(part, props = part.props, state2 = part.store.get()) {
       own,
       role,
       { component: ownerOf(part).label, id: part.id },
-      definition.live?.read(state2, context22)
+      definition.live?.read(state3, context22)
     );
   }
   const { name: name3 } = ownerOf(part);
@@ -3733,11 +3733,8 @@ var authorOwned = /* @__PURE__ */ new Set([
   "enterkeyhint"
 ]);
 var madeLabel = (value3) => typeof value3 === "string" && value3.split(/\s+/).every((id2) => id2.startsWith("ui-sdk-"));
-function partState(part, props = part.props, state2 = part.store.get()) {
-  return definitionOf(part).state?.(state2, view(part, props)) ?? {};
-}
-function present(part, props = part.props, state2 = part.store.get()) {
-  return definitionOf(part).present?.(state2, view(part, props)) ?? true;
+function present(part, props = part.props, state3 = part.store.get()) {
+  return definitionOf(part).present?.(state3, view(part, props)) ?? true;
 }
 function conditional(part) {
   return definitionOf(part).present !== void 0;
@@ -3914,11 +3911,11 @@ var madeId = (part) => definitionOf(part).attrs?.(
   view(part, { ...part.props, id: void 0 })
 ).id;
 function aliased(part, attrs2) {
-  const { owner: owner3 } = part;
-  if (!owner3.named?.size || !references.some((name3) => attrs2[name3])) {
+  const { owner: owner2 } = part;
+  if (!owner2.named?.size || !references.some((name3) => attrs2[name3])) {
     return attrs2;
   }
-  const aliases = aliasesOf(owner3, part.store);
+  const aliases = aliasesOf(owner2, part.store);
   if (!aliases.size) {
     return attrs2;
   }
@@ -3931,19 +3928,19 @@ function aliased(part, attrs2) {
   }
   return result3;
 }
-function aliasesOf(owner3, store) {
+function aliasesOf(owner2, store) {
   const version = renders(store);
-  if (owner3.aliases?.version === version) {
-    return owner3.aliases.map;
+  if (owner2.aliases?.version === version) {
+    return owner2.aliases.map;
   }
   const map15 = /* @__PURE__ */ new Map();
-  for (const part of owner3.named) {
+  for (const part of owner2.named) {
     const made = madeId(part);
     if (made !== void 0 && made !== part.own) {
       map15.set(made, part.own);
     }
   }
-  owner3.aliases = { version, map: map15 };
+  owner2.aliases = { version, map: map15 };
   return map15;
 }
 function followId(part, el) {
@@ -3955,18 +3952,18 @@ function followId(part, el) {
   return () => observer.disconnect();
 }
 function readIdLater(part) {
-  const { owner: owner3 } = part;
-  if (!owner3.unread) {
-    owner3.unread = /* @__PURE__ */ new Set();
-    afterBind(() => readIds(owner3, part.store));
+  const { owner: owner2 } = part;
+  if (!owner2.unread) {
+    owner2.unread = /* @__PURE__ */ new Set();
+    afterBind(() => readIds(owner2, part.store));
   }
-  owner3.unread.add(part);
+  owner2.unread.add(part);
 }
-function readIds(owner3, store) {
-  const parts2 = owner3.unread;
-  owner3.unread = void 0;
-  let renamed = owner3.renamed === true;
-  owner3.renamed = void 0;
+function readIds(owner2, store) {
+  const parts2 = owner2.unread;
+  owner2.unread = void 0;
+  let renamed = owner2.renamed === true;
+  owner2.renamed = void 0;
   for (const part of parts2) {
     renamed = rename(part, part.el && idOf(part.el)) || renamed;
   }
@@ -3981,15 +3978,15 @@ function rename(part, id2) {
   if (own === part.own) {
     return false;
   }
-  const { owner: owner3 } = part;
+  const { owner: owner2 } = part;
   part.own = own;
-  owner3.named ??= /* @__PURE__ */ new Set();
+  owner2.named ??= /* @__PURE__ */ new Set();
   if (own === void 0) {
-    owner3.named.delete(part);
+    owner2.named.delete(part);
   } else {
-    owner3.named.add(part);
+    owner2.named.add(part);
   }
-  owner3.aliases = void 0;
+  owner2.aliases = void 0;
   return made !== void 0;
 }
 function ignoredKey(event) {
@@ -4110,15 +4107,15 @@ function animateOut(el, done5) {
   el.setAttribute("inert", "");
   const Observer = el.ownerDocument?.defaultView?.MutationObserver;
   let written3 = false;
-  const owner3 = Observer && new Observer(() => written3 = true);
-  owner3?.observe(el, { attributeFilter: ["inert"] });
+  const owner2 = Observer && new Observer(() => written3 = true);
+  owner2?.observe(el, { attributeFilter: ["inert"] });
   let frame = 0;
   const reset2 = () => {
     cancelAnimationFrame(frame);
     pendingResets.delete(el);
     el.removeAttribute("data-ending-style");
-    written3 ||= !!owner3?.takeRecords().length;
-    owner3?.disconnect();
+    written3 ||= !!owner2?.takeRecords().length;
+    owner2?.disconnect();
     if (!written3) {
       el.toggleAttribute("inert", wasInert);
     }
@@ -4405,15 +4402,15 @@ function bindIndicator(options) {
     flips?.disconnect();
   };
 }
-function directionBetween(from, to, orientation2) {
+function directionBetween(from, to, orientation) {
   if (!from || !to) {
     return "none";
   }
-  const [a, b] = orientation2 === "vertical" ? [from.top, to.top] : [from.left, to.left];
+  const [a, b] = orientation === "vertical" ? [from.top, to.top] : [from.left, to.left];
   if (b === a) {
     return "none";
   }
-  if (orientation2 === "vertical") {
+  if (orientation === "vertical") {
     return b > a ? "down" : "up";
   }
   return b > a ? "right" : "left";
@@ -4501,8 +4498,8 @@ function itemIconPart(placement2) {
       id: "id",
       item: { kind: "string", from: "item.value" }
     },
-    state: (state2, { props }) => ({ mirror: !!props.mirror }),
-    attrs: (state2, { props }) => ({
+    state: (state3, { props }) => ({ mirror: !!props.mirror }),
+    attrs: (state3, { props }) => ({
       "aria-hidden": "true",
       "data-mirror": props.mirror ? "" : void 0
     }),
@@ -4682,8 +4679,8 @@ function createRovingFocus(context4, options) {
   };
   let pending4 = null;
   let holder = null;
-  const orientation2 = () => options.orientation?.() ?? "vertical";
-  const isDisabled3 = (item) => options.disabled?.(item) ?? false;
+  const orientation = () => options.orientation?.() ?? "vertical";
+  const isDisabled2 = (item) => options.disabled?.(item) ?? false;
   const isFocusable = (item) => options.focusable?.(item) ?? true;
   const isPreferred = (item) => options.preferred?.(item) ?? false;
   function stopFor(preferred = isPreferred) {
@@ -4696,7 +4693,7 @@ function createRovingFocus(context4, options) {
     }
     const candidates2 = list.map(({ part }) => ({
       key: part.key,
-      disabled: isDisabled3(part),
+      disabled: isDisabled2(part),
       focusable: isFocusable(part),
       preferred: preferred(part)
     }));
@@ -4809,13 +4806,13 @@ function createRovingFocus(context4, options) {
       };
       el.addEventListener("focus", focused);
       el.addEventListener("blur", blurred2);
-      let wasDisabled = isDisabled3(part);
+      let wasDisabled = isDisabled2(part);
       let wasPreferred = isPreferred(part);
       const unwatch2 = onProps(part, () => {
-        if (isDisabled3(part) === wasDisabled && isPreferred(part) === wasPreferred) {
+        if (isDisabled2(part) === wasDisabled && isPreferred(part) === wasPreferred) {
           return;
         }
-        wasDisabled = isDisabled3(part);
+        wasDisabled = isDisabled2(part);
         wasPreferred = isPreferred(part);
         queue(false);
       });
@@ -4844,12 +4841,12 @@ function createRovingFocus(context4, options) {
       };
     },
     /** The item's `tabindex`: `"0"` for the item with the stop, `"-1"` for the rest. Pure, so `attrs` can call it. */
-    tabIndex(state2, part) {
-      const stop22 = state2[key5] ?? null;
+    tabIndex(state3, part) {
+      const stop22 = state3[key5] ?? null;
       if (stop22 !== null) {
         return stop22 === part.key ? "0" : "-1";
       }
-      const eligible = options.claims ? options.claims(state2, part) : !isDisabled3(part) && isFocusable(part);
+      const eligible = options.claims ? options.claims(state3, part) : !isDisabled2(part) && isFocusable(part);
       return claim(part.key, eligible) ? "0" : "-1";
     },
     /**
@@ -4872,7 +4869,7 @@ function createRovingFocus(context4, options) {
       if (options.move) {
         to = options.move(event, { from, items: list, rtl });
       } else if (!event.ctrlKey && !event.metaKey) {
-        const step3 = stepFor(event.key, orientation2(), rtl);
+        const step3 = stepFor(event.key, orientation(), rtl);
         if (step3 !== void 0) {
           to = list[moveIndex(
             list.indexOf(from),
@@ -5247,7 +5244,7 @@ function deriveFromOptions(context4, keys3, derive) {
     derive
   });
 }
-function withDerived(store, options, synced2, state2) {
+function withDerived(store, options, synced2, state3) {
   const list = derivations.get(store);
   if (!list) {
     return synced2;
@@ -5257,8 +5254,8 @@ function withDerived(store, options, synced2, state2) {
     if (!synced2 && derivation.from === "state") {
       continue;
     }
-    const next3 = { ...state2, ...result3 };
-    const derived = derivation.from === "state" ? store.view(next3, () => derivation.derive(next3)) : derivation.derive(result3, state2, options);
+    const next3 = { ...state3, ...result3 };
+    const derived = derivation.from === "state" ? store.view(next3, () => derivation.derive(next3)) : derivation.derive(result3, state3, options);
     result3 = { ...result3 };
     for (const key5 of derivation.keys) {
       if (derived && key5 in derived) {
@@ -5344,14 +5341,14 @@ function definePrimitive(definition) {
       wake2();
       feature.extend?.(api);
     }
-    const owner3 = {
+    const owner2 = {
       name: name3,
       label,
       slots: own,
       parts: /* @__PURE__ */ new Map(),
       released: []
     };
-    const { parts: parts2 } = owner3;
+    const { parts: parts2 } = owner2;
     function keyOf5(props = {}) {
       return props.id ?? (props.value == null ? "" : String(props.value));
     }
@@ -5374,7 +5371,7 @@ function definePrimitive(definition) {
             store,
             props,
             el: void 0,
-            owner: owner3,
+            owner: owner2,
             leases: 0
           }
         );
@@ -5388,7 +5385,7 @@ function definePrimitive(definition) {
       propsRendered(found3);
       return found3;
     }
-    function element2(slot2, key5) {
+    function element(slot2, key5) {
       if (key5 === void 0) {
         for (const part2 of parts2.values()) {
           if (part2.slot === slot2 && part2.el?.isConnected) {
@@ -5408,7 +5405,7 @@ function definePrimitive(definition) {
       onOptions: (listener2) => optionsListeners.push(listener2),
       onDestroy: (cleanup) => destroys.push(cleanup),
       parts: () => parts2.values(),
-      element: element2,
+      element,
       props: (slot2, key5 = "") => {
         const shown3 = viewedParts?.[slot2];
         return shown3 && keyOf5(shown3) === key5 ? shown3 : parts2.get(`${slot2}:${key5}`)?.props;
@@ -5430,25 +5427,25 @@ function definePrimitive(definition) {
       }
     }
     function wake2() {
-      const { sleeping } = owner3;
+      const { sleeping } = owner2;
       if (!sleeping) {
         return;
       }
-      owner3.sleeping = void 0;
+      owner2.sleeping = void 0;
       extendLifecycle(instance, build4);
       for (const bind5 of [...sleeping.binds]) {
         bind5();
       }
     }
     if (definition.asleep?.(options)) {
-      owner3.sleeping = { wake: wake2, binds: /* @__PURE__ */ new Set() };
+      owner2.sleeping = { wake: wake2, binds: /* @__PURE__ */ new Set() };
     } else {
       build4();
     }
     let handing = false;
     let following3 = false;
     let destroyed = false;
-    const syncFrom = (options2, state2) => withDerived(store, options2, definition.sync?.(options2), state2);
+    const syncFrom = (options2, state3) => withDerived(store, options2, definition.sync?.(options2), state3);
     const instance = {
       // Type-only. Lets adapters read slot props, state and api types.
       types: void 0,
@@ -5477,11 +5474,11 @@ function definePrimitive(definition) {
       // parts in `around` with the props given there, so a framework that
       // renders a preview reads the api, like a list's items or a radio
       // group's value, from it too.
-      view(state2, read4, around) {
+      view(state3, read4, around) {
         const outer = viewedParts;
         viewedParts = around;
         try {
-          return store.view(state2, read4);
+          return store.view(state3, read4);
         } finally {
           viewedParts = outer;
         }
@@ -5494,7 +5491,7 @@ function definePrimitive(definition) {
         if (dev) {
           checkControlled(from, controlled2, options);
         }
-        if (owner3.sleeping && !definition.asleep(options)) {
+        if (owner2.sleeping && !definition.asleep(options)) {
           wake2();
         }
         const synced2 = syncFrom(options, held3);
@@ -5534,17 +5531,17 @@ function definePrimitive(definition) {
         following3 = true;
         let last;
         let synced2;
-        const read4 = (state2 = heldState(store), before) => {
+        const read4 = (state3 = heldState(store), before) => {
           if (before) {
-            return syncFrom({ ...before, id: id2 }, state2);
+            return syncFrom({ ...before, id: id2 }, state3);
           }
           if (destroyed) {
             return synced2;
           }
           const options2 = current3();
-          if (last?.options !== options2 || last.state !== state2) {
-            last = { options: options2, state: state2 };
-            synced2 = syncFrom({ ...options2, id: id2 }, state2);
+          if (last?.options !== options2 || last.state !== state3) {
+            last = { options: options2, state: state3 };
+            synced2 = syncFrom({ ...options2, id: id2 }, state3);
           }
           return synced2;
         };
@@ -5770,9 +5767,9 @@ function keepsId(id2, channels2, channel) {
   return !id2.startsWith("ui-sdk-") || Object.values(channels2).some((written3) => written3.get("id") === id2);
 }
 var isTextField = (el) => el.localName === "textarea" || el.localName === "input" && el.type !== "file";
-function styleDeclarations(css3) {
+function styleDeclarations(css2) {
   const declarations = [];
-  for (const declaration of css3.split(";")) {
+  for (const declaration of css2.split(";")) {
     const index2 = declaration.indexOf(":");
     if (index2 > 0) {
       declarations.push([
@@ -6068,7 +6065,7 @@ function writeIndicator(el, rect) {
   }
 }
 function tabsApiBody(context4) {
-  const { id: id2, store, options, element: element2, props } = context4;
+  const { id: id2, store, options, element, props } = context4;
   const change = createChange(context4);
   const panels = /* @__PURE__ */ new Set();
   let changed2 = false;
@@ -6076,18 +6073,18 @@ function tabsApiBody(context4) {
   let awaited = options().defaultValue ?? null;
   let standIn = null;
   const tabsChanged = /* @__PURE__ */ new Set();
-  const orientation2 = () => store.get().orientation;
+  const orientation = () => store.get().orientation;
   const controlled2 = () => options().value !== void 0;
   const enabled = (tab) => !tab.props?.disabled;
   const roving = createRovingFocus(context4, {
     slot: "tab",
     key: "stop",
-    orientation: orientation2,
+    orientation,
     loop: () => options().loop ?? true,
     remember: false,
     disabled: (tab) => !enabled(tab),
     preferred: (tab) => store.get().value === tab.key,
-    claims: (state2, tab) => state2.value === null ? enabled(tab) : state2.value === tab.key,
+    claims: (state3, tab) => state3.value === null ? enabled(tab) : state3.value === tab.key,
     onItemsChange: check3
   });
   let navigation;
@@ -6127,16 +6124,16 @@ function tabsApiBody(context4) {
       listener2();
     }
   }
-  function shows2(state2, key5) {
-    if (checked2 || state2.value !== null || controlled2()) {
-      return state2.value === key5;
+  function shows2(state3, key5) {
+    if (checked2 || state3.value !== null || controlled2()) {
+      return state3.value === key5;
     }
     const tab = props("tab", key5);
-    return !!tab && roving.tabIndex(state2, { key: key5, props: tab }) === "0";
+    return !!tab && roving.tabIndex(state3, { key: key5, props: tab }) === "0";
   }
   function reveal(value3) {
-    const list = element2("list");
-    const tab = value3 === null ? void 0 : element2("tab", value3);
+    const list = element("list");
+    const tab = value3 === null ? void 0 : element("tab", value3);
     if (!list || !tab) {
       return;
     }
@@ -6159,48 +6156,48 @@ function tabsApiBody(context4) {
       rect.height
     );
   }
-  function selecting(state2, value3) {
-    const from = state2.value;
-    const rect = (key5) => key5 === null ? void 0 : element2("tab", key5)?.getBoundingClientRect();
+  function selecting(state3, value3) {
+    const from = state3.value;
+    const rect = (key5) => key5 === null ? void 0 : element("tab", key5)?.getBoundingClientRect();
     return {
       direction: directionBetween(
         rect(from),
         rect(value3),
-        state2.orientation
+        state3.orientation
       ),
       exiting: [
-        ...state2.exiting.filter((key5) => key5 !== value3),
-        ...from !== null && panels.has(from) && !state2.exiting.includes(from) ? [from] : []
+        ...state3.exiting.filter((key5) => key5 !== value3),
+        ...from !== null && panels.has(from) && !state3.exiting.includes(from) ? [from] : []
       ]
     };
   }
   deriveFromOptions(
     context4,
     ["direction", "exiting", "stop"],
-    (synced2, state2) => {
-      if (!("value" in synced2) || synced2.value === state2.value) {
+    (synced2, state3) => {
+      if (!("value" in synced2) || synced2.value === state3.value) {
         return;
       }
       const value3 = synced2.value ?? null;
       const stop2 = roving.stopFor((tab) => tab.key === value3);
-      return { ...selecting(state2, value3), ...stop2 !== void 0 && { stop: stop2 } };
+      return { ...selecting(state3, value3), ...stop2 !== void 0 && { stop: stop2 } };
     }
   );
   let previous = store.get().value;
   store.subscribe(() => {
-    const state2 = store.get();
-    if (state2.value === previous) {
+    const state3 = store.get();
+    if (state3.value === previous) {
       return;
     }
     const from = previous;
-    previous = state2.value;
-    if (state2.value !== standIn) {
+    previous = state3.value;
+    if (state3.value !== standIn) {
       awaited = null;
     }
     changed2 = true;
-    store.set(selecting({ ...state2, value: from }, state2.value));
+    store.set(selecting({ ...state3, value: from }, state3.value));
     roving.check();
-    reveal(state2.value);
+    reveal(state3.value);
   });
   function select3(value3, { reason = "imperative", event } = {}) {
     if (value3 !== null && props("tab", value3)?.disabled) {
@@ -6217,11 +6214,11 @@ function tabsApiBody(context4) {
     internal: {
       id: id2,
       options,
-      orientation: orientation2,
+      orientation,
       shows: shows2,
       isChanged: () => changed2,
-      listElement: () => element2("list"),
-      tabElement: (value3) => element2("tab", value3),
+      listElement: () => element("list"),
+      tabElement: (value3) => element("tab", value3),
       onTabsChange(listener2) {
         tabsChanged.add(listener2);
         return () => tabsChanged.delete(listener2);
@@ -6240,10 +6237,10 @@ function tabsApiBody(context4) {
         };
       },
       setElement(key5, el) {
-        const element22 = buttonElement(el);
+        const element2 = buttonElement(el);
         const { elements: elements2 } = store.get();
-        if ((elements2[key5] ?? "button") !== element22) {
-          store.set({ elements: { ...elements2, [key5]: element22 } });
+        if ((elements2[key5] ?? "button") !== element2) {
+          store.set({ elements: { ...elements2, [key5]: element2 } });
         }
       },
       finishExit(key5) {
@@ -6296,7 +6293,7 @@ function tabsApiBody(context4) {
   return api;
 }
 var tabsApi = tabsApiBody;
-var findable = (state2, props) => props.hiddenUntilFound ?? state2.hiddenUntilFound;
+var findable = (state3, props) => props.hiddenUntilFound ?? state3.hiddenUntilFound;
 var tabsPrimitive = /* @__PURE__ */ definePrimitive({
   name: "tabs",
   options: {
@@ -6328,30 +6325,30 @@ var tabsPrimitive = /* @__PURE__ */ definePrimitive({
   api: tabsApi,
   slots: (slot2) => ({
     root: slot2({
-      state: (state2, { api }) => ({
-        value: state2.value,
+      state: (state3, { api }) => ({
+        value: state3.value,
         orientation: api.internal.orientation(),
-        direction: state2.direction
+        direction: state3.direction
       }),
-      attrs: (state2, { api }) => ({
+      attrs: (state3, { api }) => ({
         "data-orientation": api.internal.orientation(),
-        "data-activation-direction": state2.direction
+        "data-activation-direction": state3.direction
       })
     }),
     list: slot2({
       role: "tablist",
-      keys: (state2) => [
-        ...state2.orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"],
+      keys: (state3) => [
+        ...state3.orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"],
         "Home",
         "End",
         "Enter",
         " "
       ],
-      state: (state2, { api }) => ({ orientation: api.internal.orientation() }),
-      attrs: (state2, { api }) => ({
+      state: (state3, { api }) => ({ orientation: api.internal.orientation() }),
+      attrs: (state3, { api }) => ({
         "aria-orientation": api.internal.orientation() === "vertical" ? "vertical" : void 0,
         "data-orientation": api.internal.orientation(),
-        "data-activation-direction": state2.direction
+        "data-activation-direction": state3.direction
       }),
       on: {
         keydown: (event, { api }) => api.internal.onKeyDown(event)
@@ -6372,28 +6369,28 @@ var tabsPrimitive = /* @__PURE__ */ definePrimitive({
         panels: ({ key: key5 }) => [key5],
         elements: ({ key: key5 }) => [key5]
       }),
-      state: (state2, { key: key5, props, api }) => ({
-        selected: api.internal.shows(state2, key5),
+      state: (state3, { key: key5, props, api }) => ({
+        selected: api.internal.shows(state3, key5),
         disabled: !!props.disabled
       }),
-      attrs: (state2, { id: id2, key: key5, props, api }) => {
-        const selected = api.internal.shows(state2, key5);
+      attrs: (state3, { id: id2, key: key5, props, api }) => {
+        const selected = api.internal.shows(state3, key5);
         return {
           id: `${id2}-tab-${idPart(key5)}`,
           // On a link, `type` names the linked file's kind, so only a button gets one.
-          type: (state2.elements[key5] ?? "button") === "button" ? "button" : void 0,
-          tabindex: api.internal.roving.tabIndex(state2, { key: key5, props }),
+          type: (state3.elements[key5] ?? "button") === "button" ? "button" : void 0,
+          tabindex: api.internal.roving.tabIndex(state3, { key: key5, props }),
           "aria-selected": String(selected),
           "aria-disabled": props.disabled ? "true" : void 0,
           "data-selected": selected ? "" : void 0,
           "data-disabled": props.disabled ? "" : void 0,
           "data-orientation": api.internal.orientation(),
-          "data-activation-direction": state2.direction
+          "data-activation-direction": state3.direction
         };
       },
       // Only panels in the page can be pointed at.
-      live: live((state2, { id: id2, key: key5 }) => ({
-        "aria-controls": state2.panels.includes(key5) ? `${id2}-panel-${idPart(key5)}` : void 0
+      live: live((state3, { id: id2, key: key5 }) => ({
+        "aria-controls": state3.panels.includes(key5) ? `${id2}-panel-${idPart(key5)}` : void 0
       })),
       press({ api, el, key: key5, props }, event) {
         if (props.disabled) {
@@ -6422,13 +6419,13 @@ var tabsPrimitive = /* @__PURE__ */ definePrimitive({
     ),
     indicator: slot2({
       role: "presentation",
-      state: (state2, { api }) => ({
+      state: (state3, { api }) => ({
         orientation: api.internal.orientation(),
-        direction: state2.direction
+        direction: state3.direction
       }),
-      attrs: (state2, { api }) => ({
+      attrs: (state3, { api }) => ({
         "data-orientation": api.internal.orientation(),
-        "data-activation-direction": state2.direction
+        "data-activation-direction": state3.direction
       }),
       bind(el, { api, store }) {
         let value3 = store.get().value;
@@ -6478,20 +6475,20 @@ var tabsPrimitive = /* @__PURE__ */ definePrimitive({
         panels: [],
         elements: []
       }),
-      present: (state2, { key: key5, props, api }) => !!props.keepMounted || findable(state2, props) || api.internal.shows(state2, key5) || state2.exiting.includes(key5),
-      state: (state2, { key: key5, api }) => ({
-        selected: api.internal.shows(state2, key5)
+      present: (state3, { key: key5, props, api }) => !!props.keepMounted || findable(state3, props) || api.internal.shows(state3, key5) || state3.exiting.includes(key5),
+      state: (state3, { key: key5, api }) => ({
+        selected: api.internal.shows(state3, key5)
       }),
-      attrs: (state2, { id: id2, key: key5, props, api }) => ({
+      attrs: (state3, { id: id2, key: key5, props, api }) => ({
         id: `${id2}-panel-${idPart(key5)}`,
         "aria-labelledby": `${id2}-tab-${idPart(key5)}`,
         ...hiddenAttrs(
-          api.internal.shows(state2, key5) || state2.exiting.includes(key5),
-          findable(state2, props)
+          api.internal.shows(state3, key5) || state3.exiting.includes(key5),
+          findable(state3, props)
         ),
-        "data-selected": api.internal.shows(state2, key5) ? "" : void 0,
+        "data-selected": api.internal.shows(state3, key5) ? "" : void 0,
         "data-orientation": api.internal.orientation(),
-        "data-activation-direction": state2.direction
+        "data-activation-direction": state3.direction
       }),
       bind(el, part) {
         const { api, key: key5, store } = part;
@@ -6702,38 +6699,6 @@ function matchesShortcut(event, shortcut, apple2 = isApple()) {
 function hasCommandModifier(keys3) {
   return /(^|\+)(Meta|Control|Alt)(\+|$)/.test(ariaKeyshortcuts(keys3, true));
 }
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/text/locale.js
-function toLocale(tag2) {
-  try {
-    return Intl.getCanonicalLocales(
-      tag2 ? tag2.split(/[.@]/)[0].replaceAll("_", "-") : []
-    )[0];
-  } catch {
-  }
-}
-function userLocale() {
-  if (typeof navigator === "undefined") {
-    return void 0;
-  }
-  return toLocale(navigator.languages?.[0] ?? navigator.language);
-}
-function pageLocale(el) {
-  if (typeof document === "undefined") {
-    return void 0;
-  }
-  const lang = (el ?? document.documentElement).closest("[lang]")?.getAttribute("lang");
-  return toLocale(lang) ?? userLocale();
-}
-function bindPageLocale(el, set6) {
-  const read4 = () => set6(pageLocale(el) ?? null);
-  if (el.isConnected) {
-    read4();
-  } else {
-    queueMicrotask(read4);
-  }
-}
-var localeOf = (state2) => state2.locale ?? state2.pageLocale ?? "en-US";
 
 // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/popup.js
 init_events();
@@ -7186,13 +7151,13 @@ function guardTouch(modal) {
   if (marked) {
     modal.setAttribute("data-scroll-guard", "");
   }
-  let owner3 = "browser";
+  let owner2 = "browser";
   const offStart = on(
     doc,
     "touchstart",
     (event) => {
       const target2 = event.target instanceof Element ? event.target : null;
-      owner3 = touchOwner({
+      owner2 = touchOwner({
         fingers: event.touches.length,
         zoomed: (view2.visualViewport?.scale ?? 1) !== 1,
         scroller: !!target2 && insideScroller(target2, view2),
@@ -7206,7 +7171,7 @@ function guardTouch(modal) {
     doc,
     "touchmove",
     (event) => {
-      if (owner3 === "page" && event.cancelable) {
+      if (owner2 === "page" && event.cancelable) {
         event.preventDefault();
       }
     },
@@ -7250,12 +7215,12 @@ function applyInert(keep3) {
         if (keepSet.has(sibling) || !(sibling instanceof HTMLElement)) {
           continue;
         }
-        const count4 = shared.inert.get(sibling) ?? (sibling.inert ? Infinity : 0);
-        if (count4 === 0) {
+        const count3 = shared.inert.get(sibling) ?? (sibling.inert ? Infinity : 0);
+        if (count3 === 0) {
           sibling.inert = true;
         }
-        if (count4 !== Infinity) {
-          shared.inert.set(sibling, count4 + 1);
+        if (count3 !== Infinity) {
+          shared.inert.set(sibling, count3 + 1);
         }
         changed2.push(sibling);
       }
@@ -7263,15 +7228,15 @@ function applyInert(keep3) {
   }
   return () => {
     for (const el of changed2) {
-      const count4 = shared.inert.get(el);
-      if (count4 === void 0) {
+      const count3 = shared.inert.get(el);
+      if (count3 === void 0) {
         continue;
       }
-      if (count4 <= 1) {
+      if (count3 <= 1) {
         el.inert = false;
         shared.inert.delete(el);
       } else {
-        shared.inert.set(el, count4 - 1);
+        shared.inert.set(el, count3 - 1);
       }
     }
   };
@@ -7389,9 +7354,9 @@ function registerPopupElement(el) {
       return;
     }
     done5 = true;
-    const count4 = (elements2.get(el) ?? 1) - 1;
-    if (count4 > 0) {
-      elements2.set(el, count4);
+    const count3 = (elements2.get(el) ?? 1) - 1;
+    if (count3 > 0) {
+      elements2.set(el, count3);
     } else {
       elements2.delete(el);
     }
@@ -7524,17 +7489,17 @@ function deriveOpen(context4, keys3, derive) {
   deriveFromOptions(
     context4,
     keys3,
-    (synced2, state2) => "open" in synced2 && synced2.open !== state2.open ? derive(!!synced2.open, state2) : void 0
+    (synced2, state3) => "open" in synced2 && synced2.open !== state3.open ? derive(!!synced2.open, state3) : void 0
   );
 }
-function popupTriggerAttrs(state2, id2, haspopup, key5 = "") {
-  const active2 = state2.trigger == null || state2.trigger === key5;
-  const open4 = state2.open && active2;
+function popupTriggerAttrs(state3, id2, haspopup, key5 = "") {
+  const active2 = state3.trigger == null || state3.trigger === key5;
+  const open4 = state3.open && active2;
   return {
     id: active2 ? `${id2}-trigger` : void 0,
     "aria-haspopup": haspopup,
     "aria-expanded": String(open4),
-    "aria-controls": active2 && state2.mounted ? `${id2}-content` : void 0,
+    "aria-controls": active2 && state3.mounted ? `${id2}-content` : void 0,
     ...openAttrs(open4)
   };
 }
@@ -7546,12 +7511,12 @@ function disabledTriggerAttrs(props) {
     "data-disabled": props.disabled ? "" : void 0
   };
 }
-function popupContentAttrs(state2, id2) {
+function popupContentAttrs(state3, id2) {
   return {
     id: `${id2}-content`,
     tabindex: "-1",
-    hidden: state2.mounted ? void 0 : "",
-    ...openAttrs(state2.open)
+    hidden: state3.mounted ? void 0 : "",
+    ...openAttrs(state3.open)
   };
 }
 var focusableSelector = "a[href],button,input,select,textarea,summary,[tabindex],[contenteditable]";
@@ -7909,7 +7874,7 @@ function createPopupLayer(options) {
     }
     firstUsable(chain, take4);
   }
-  function initialFocus(resolve5) {
+  function initialFocus(resolve7) {
     if (!focusPending || !shown3 || !store.get().open || !behavior.movesFocus) {
       return;
     }
@@ -7922,7 +7887,7 @@ function createPopupLayer(options) {
       if (!shown3 || !store.get().open) {
         return;
       }
-      const target2 = plan === "popup" ? shown3.el : resolve5?.();
+      const target2 = plan === "popup" ? shown3.el : resolve7?.();
       if (!target2) {
         return;
       }
@@ -8584,11 +8549,11 @@ function createOpenSteps(config) {
   });
   function result3(signal) {
     if (!pending4) {
-      let resolve5;
+      let resolve7;
       const promise3 = popupResult(
-        new Promise((done5) => resolve5 = done5)
+        new Promise((done5) => resolve7 = done5)
       );
-      pending4 = { promise: promise3, resolve: resolve5 };
+      pending4 = { promise: promise3, resolve: resolve7 };
     }
     if (signal && !signal.aborted) {
       const abort = () => popup.requestClose("imperative");
@@ -8720,7 +8685,7 @@ function createOpenSteps(config) {
 // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/create-popup.js
 function createPopup(primitiveContext, config) {
   const context4 = primitiveContext;
-  const { store, element: element2, options } = context4;
+  const { store, element, options } = context4;
   const { preset } = config;
   const contentSlot = config.slot ?? "content";
   const triggerSlot = config.trigger ?? "trigger";
@@ -8731,7 +8696,7 @@ function createPopup(primitiveContext, config) {
       return rules2.trigger();
     }
     const key5 = store.get().trigger;
-    return key5 !== null && element2(triggerSlot, key5) || element2(triggerSlot);
+    return key5 !== null && element(triggerSlot, key5) || element(triggerSlot);
   };
   let goneAtOpen = null;
   let onlyTrigger;
@@ -8741,7 +8706,7 @@ function createPopup(primitiveContext, config) {
       return triggerElement();
     }
     const only = onlyTrigger ?? elements(context4, triggerSlot).length <= 1;
-    return element2(triggerSlot, key5) ?? (only ? element2(triggerSlot) : void 0);
+    return element(triggerSlot, key5) ?? (only ? element(triggerSlot) : void 0);
   };
   let wasOpen = store.get().open;
   store.subscribe(() => {
@@ -8753,7 +8718,7 @@ function createPopup(primitiveContext, config) {
     if (!open4) {
       return;
     }
-    goneAtOpen = trigger !== null && !element2(triggerSlot, trigger) ? trigger : null;
+    goneAtOpen = trigger !== null && !element(triggerSlot, trigger) ? trigger : null;
     onlyTrigger = elements(context4, triggerSlot).length <= 1;
   });
   const core = {
@@ -8763,7 +8728,7 @@ function createPopup(primitiveContext, config) {
     options,
     onOptions: context4.onOptions,
     onDestroy: context4.onDestroy,
-    element: element2,
+    element,
     parts: context4.parts,
     preset,
     // The layer and the steps are made last, since they call the features,
@@ -8789,12 +8754,12 @@ function createPopup(primitiveContext, config) {
   const triggerName2 = preset.triggerName?.(core);
   preset.resetStyles?.prepare(context4.label, contentSlot);
   preset.placement?.prepare();
-  function modalOf(arriving, state2) {
+  function modalOf(arriving, state3) {
     if (preset.modal === void 0) {
       return;
     }
     return {
-      modal: arriving.modal ?? (state2.presentation === "sheet" ? true : preset.modal)
+      modal: arriving.modal ?? (state3.presentation === "sheet" ? true : preset.modal)
     };
   }
   function updateModal() {
@@ -8885,7 +8850,7 @@ function createPopup(primitiveContext, config) {
   deriveFromOptions(
     context4,
     ["modal"],
-    (synced2, state2, arriving) => modalOf(arriving, { ...state2, ...synced2 })
+    (synced2, state3, arriving) => modalOf(arriving, { ...state3, ...synced2 })
   );
   let modalShown = store.get().modal;
   store.subscribe(() => {
@@ -8920,7 +8885,7 @@ function createPopup(primitiveContext, config) {
 }
 function popupState(options) {
   const open4 = options.open ?? options.defaultOpen ?? false;
-  const state2 = {
+  const state3 = {
     open: open4,
     mounted: open4,
     trigger: null,
@@ -8930,7 +8895,7 @@ function popupState(options) {
     modal: false,
     presentation: "popover"
   };
-  return state2;
+  return state3;
 }
 
 // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/popups/dismissal.js
@@ -9372,7 +9337,7 @@ function visibleViewport() {
 function position(anchorOrGetter, el, optionsOrGetter = {}) {
   const read4 = () => typeof optionsOrGetter === "function" ? optionsOrGetter() : optionsOrGetter;
   const anchorOf = () => typeof anchorOrGetter === "function" ? anchorOrGetter() : anchorOrGetter;
-  const resolve5 = (options) => ({
+  const resolve7 = (options) => ({
     side: options.side ?? "bottom",
     align: options.align ?? "start",
     sideOffset: Number(options.sideOffset ?? 4),
@@ -9423,7 +9388,7 @@ function position(anchorOrGetter, el, optionsOrGetter = {}) {
       return false;
     }
     const options = read4();
-    const resolved = resolve5(options);
+    const resolved = resolve7(options);
     const arrowPadding = Number(options.arrowPadding ?? 6);
     const anchor = anchorOf();
     if (!anchor) {
@@ -10009,18 +9974,18 @@ function pressOpening(core) {
     // Until the content binds, as on the server, the trigger names it: a title
     // may not render, and a missing one would leave it with no name at all.
     // Only a popup that can present as a sheet says how it presents.
-    contentAttrs: (state2, id2, role) => ({
-      "aria-labelledby": role ? state2.titled ? `${id2}-title` : `${id2}-trigger` : void 0,
-      "aria-describedby": state2.described ? `${id2}-description` : void 0,
-      "aria-modal": (role === "dialog" || role === "alertdialog") && state2.modal === true ? "true" : void 0,
-      "data-presentation": preset.presentation && state2.presentation
+    contentAttrs: (state3, id2, role) => ({
+      "aria-labelledby": role ? state3.titled ? `${id2}-title` : `${id2}-trigger` : void 0,
+      "aria-describedby": state3.described ? `${id2}-description` : void 0,
+      "aria-modal": (role === "dialog" || role === "alertdialog") && state3.modal === true ? "true" : void 0,
+      "data-presentation": preset.presentation && state3.presentation
     }),
     // A button that says what kind of popup it opens, and whether it's open.
     // Content without a role, like a navigation menu's panel, is no popup to name.
-    triggerAttrs(state2, id2, key5, props, role) {
+    triggerAttrs(state3, id2, key5, props, role) {
       const haspopup = role === "menu" || role === "listbox" ? role : role && "dialog";
       return {
-        ...popupTriggerAttrs(state2, id2, haspopup ?? "", key5),
+        ...popupTriggerAttrs(state3, id2, haspopup ?? "", key5),
         "aria-haspopup": haspopup,
         type: "button",
         ...disabledTriggerAttrs(props)
@@ -10161,12 +10126,12 @@ var loading;
 var load = () => loading ??= Promise.resolve().then(() => (init_sheet_presentation(), sheet_presentation_exports));
 var matches = (query) => isBrowser && matchMedia(query).matches;
 function createPresentation(store, layer4, setting, fallback2, dismissal) {
-  const resolve5 = () => {
+  const resolve7 = () => {
     const value22 = setting();
     const phone = value22 === "auto" && matches("(max-width: 640px) and (pointer: coarse)");
     return value22 === "sheet" || phone ? "sheet" : fallback2;
   };
-  const open4 = () => store.set({ presentation: resolve5() });
+  const open4 = () => store.set({ presentation: resolve7() });
   const value3 = setting();
   if (value3 === "sheet") {
     open4();
@@ -10180,7 +10145,7 @@ function createPresentation(store, layer4, setting, fallback2, dismissal) {
   return {
     open: open4,
     /** How it would present if it opened now. */
-    resolve: resolve5,
+    resolve: resolve7,
     bind(el, config) {
       const popup = layer4();
       if (setting() === "auto" && popup.opener() === "initial" && store.get().open) {
@@ -10246,13 +10211,6 @@ var popoverPreset = {
 };
 
 // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/forms/value.js
-function afterReset(event, run7) {
-  setTimeout(() => {
-    if (!event.defaultPrevented) {
-      run7();
-    }
-  });
-}
 var scriptWrites = /* @__PURE__ */ new Set();
 function writeFromScript(el, write2) {
   if (scriptWrites.has(el)) {
@@ -10264,17 +10222,6 @@ function writeFromScript(el, write2) {
   } finally {
     scriptWrites.delete(el);
   }
-}
-function writingFromScript(el) {
-  for (let node = el; node; node = node.parentElement) {
-    if (scriptWrites.has(node)) {
-      return true;
-    }
-  }
-  return false;
-}
-function keepsValueOnReset(value3, defaultValue) {
-  return value3 !== void 0 && defaultValue === void 0;
 }
 
 // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/forms/form.js
@@ -10298,216 +10245,24 @@ function focusControl(el) {
 }
 var focusing = /* @__PURE__ */ new WeakSet();
 function claimInvalidFocus(el, form) {
-  const owner3 = form ?? el.ownerDocument;
-  if (focusing.has(owner3)) {
+  const owner2 = form ?? el.ownerDocument;
+  if (focusing.has(owner2)) {
     return;
   }
-  focusing.add(owner3);
-  setTimeout(() => focusing.delete(owner3));
+  focusing.add(owner2);
+  setTimeout(() => focusing.delete(owner2));
   focusControl(el);
 }
 function attachFormInternals(el, internals2, bind5) {
   internalsOf.set(el, { internals: internals2, bind: bind5 });
 }
-function formInternals(el) {
-  return el ? internalsOf.get(el)?.internals : void 0;
-}
-var messages = /* @__PURE__ */ new Map();
-function valueMissingMessage(type) {
-  if (typeof document === "undefined") {
-    return "";
-  }
-  if (!messages.has(type)) {
-    const control2 = type === "select" ? document.createElement("select") : Object.assign(document.createElement("input"), { type });
-    control2.name = "message";
-    control2.required = true;
-    messages.set(type, control2.validationMessage);
-  }
-  return messages.get(type);
-}
 var validityListeners = /* @__PURE__ */ new Set();
 function validityChanged(el) {
   validityListeners.forEach((listener2) => listener2(el));
 }
-var blocksImplicitSubmission = /* @__PURE__ */ new Set([
-  "text",
-  "search",
-  "url",
-  "tel",
-  "email",
-  "password",
-  "date",
-  "month",
-  "week",
-  "time",
-  "datetime-local",
-  "number"
-]);
-var segments = /* @__PURE__ */ new WeakSet();
-var defaultButton = (form) => Array.from(
-  form.getRootNode().querySelectorAll("button, input[type=submit], input[type=image]")
-).find(
-  (el) => el.form === form && (el.type === "submit" || el.type === "image")
-);
-var blocking = (elements2) => elements2.filter(
-  (el) => el instanceof HTMLInputElement && blocksImplicitSubmission.has(el.type)
-);
-function submitImplicitly(form) {
-  if (!form) {
-    return;
-  }
-  const button = defaultButton(form);
-  if (button) {
-    if (!button.disabled) {
-      button.click();
-    }
-    return;
-  }
-  if (blocking(Array.from(form.elements)).filter((el) => !segments.has(el)).length <= 1) {
-    form.requestSubmit();
-  }
-}
-function dispatchChange(el, types = ["input", "change"]) {
-  if (!el || writingFromScript(el)) {
-    return;
-  }
-  queueMicrotask(() => {
-    if (!el.isConnected) {
-      return;
-    }
-    if (types.includes("input")) {
-      el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
-    }
-    if (types.includes("change")) {
-      el.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  });
-}
-function fieldsetDisabled(el) {
-  for (let node = el.parentElement; node; node = node.parentElement) {
-    if (!(node instanceof HTMLFieldSetElement) || !node.disabled) {
-      continue;
-    }
-    const legend = node.querySelector(":scope > legend");
-    if (!legend?.contains(el)) {
-      return true;
-    }
-  }
-  return false;
-}
-var hiddenInputStyle = "position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none";
-function associate(input2, options) {
-  const cleanups = [];
-  const onReset = (event) => {
-    if (event.target !== input2.form) {
-      return;
-    }
-    afterReset(event, () => {
-      options.reset();
-      options.write();
-    });
-  };
-  input2.ownerDocument.addEventListener("reset", onReset, true);
-  cleanups.push(
-    () => input2.ownerDocument.removeEventListener("reset", onReset, true)
-  );
-  const onFocus = () => options.focus();
-  input2.addEventListener("focus", onFocus);
-  cleanups.push(() => input2.removeEventListener("focus", onFocus));
-  cleanups.push(watchFieldsets(input2, options.disabled));
-  return () => cleanups.forEach((cleanup) => cleanup());
-}
 var moves = /* @__PURE__ */ new WeakMap();
-function watchFieldsets(el, onChange) {
-  let disabled;
-  let observer;
-  let active2 = true;
-  const check3 = () => {
-    if (observer) {
-      observer.disconnect();
-      for (let node = el.parentElement; node?.closest("fieldset"); node = node.parentElement) {
-        observer.observe(node, {
-          childList: true,
-          attributeFilter: ["disabled"]
-        });
-      }
-    }
-    const now4 = fieldsetDisabled(el);
-    if (now4 !== disabled) {
-      onChange(disabled = now4);
-    }
-  };
-  const watch2 = () => {
-    if (!active2) {
-      return;
-    }
-    if (typeof MutationObserver !== "undefined") {
-      observer = new MutationObserver(check3);
-    }
-    check3();
-    moves.set(el, check3);
-  };
-  if (el.isConnected) {
-    watch2();
-  } else {
-    queueMicrotask(watch2);
-  }
-  return () => {
-    active2 = false;
-    observer?.disconnect();
-    moves.delete(el);
-  };
-}
 var elementMoved = (el) => moves.get(el)?.();
-var isDisabled = (state2) => state2.disabled || state2.formDisabled;
-function bindHiddenInput(input2, options) {
-  const write2 = () => {
-    const checked2 = options.checked();
-    if (input2.checked !== checked2) {
-      input2.checked = checked2;
-    }
-    const indeterminate = options.indeterminate?.() ?? false;
-    if (input2.indeterminate !== indeterminate) {
-      input2.indeterminate = indeterminate;
-    }
-  };
-  write2();
-  const cleanups = [
-    options.subscribe(write2),
-    associate(input2, { ...options, write: write2 })
-  ];
-  const onClick = (event) => {
-    const control2 = options.control?.();
-    if (!control2 || isLabelable(control2)) {
-      return;
-    }
-    event.preventDefault();
-    options.focus();
-    options.activate?.(event);
-  };
-  input2.addEventListener("click", onClick);
-  cleanups.push(() => input2.removeEventListener("click", onClick));
-  queueMicrotask(() => {
-    const control2 = options.control?.();
-    if (control2 && !isLabelable(control2)) {
-      cleanups.push(labelledBy(control2, () => labelsOf(input2)));
-    }
-  });
-  return () => cleanups.forEach((cleanup) => cleanup());
-}
-function bindInternals(el, options) {
-  const attached = internalsOf.get(el);
-  return attached ? attached.bind(el, attached.internals, options) : () => {
-  };
-}
 var labelCount = globalThis[/* @__PURE__ */ Symbol.for("ui-sdk.label-ids@1")] ??= { count: 0 };
-function isLabelable(el) {
-  return el instanceof HTMLButtonElement || el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement || el instanceof HTMLMeterElement || el instanceof HTMLOutputElement || el instanceof HTMLProgressElement || internalsOf.has(el);
-}
-function nameFromLabels(el, target2 = el) {
-  return formInternals(el) ? labelledBy(target2, () => labelsOf(el), el) : () => {
-  };
-}
 function labelsOf(el) {
   const labels2 = [];
   const around = el.closest("label");
@@ -10577,11 +10332,11 @@ function shortcutOrder(layer4, find2, persistent2 = () => false, inPopup = () =>
   }
   return inPopup(el) ? null : 0;
 }
-function isShortcutAllowed(order, blocking3) {
+function isShortcutAllowed(order, blocking2) {
   if (order === null) {
     return false;
   }
-  return blocking3 === void 0 || order >= blocking3;
+  return blocking2 === void 0 || order >= blocking2;
 }
 function isTypingIn(target2) {
   if (!target2 || !target2.tagName) {
@@ -10620,7 +10375,7 @@ function createShortcuts() {
   function topBlocking() {
     return activeLayers().filter((layer4) => layer4.blocking).at(-1)?.order;
   }
-  function runnable(entry, blocking3) {
+  function runnable(entry, blocking2) {
     const { scope: scope3, when: when3, layer: layer4 } = entry.options;
     if (scope3 !== void 0 && !scopes2.has(scope3)) {
       return null;
@@ -10634,7 +10389,7 @@ function createShortcuts() {
       inPersistentLayer,
       inPopupElement
     );
-    return isShortcutAllowed(order, blocking3) ? order : null;
+    return isShortcutAllowed(order, blocking2) ? order : null;
   }
   function onKeydown(event) {
     if (event.defaultPrevented || isComposing(event)) {
@@ -10707,10 +10462,10 @@ function createShortcuts() {
     },
     /** The shortcuts that would run now, oldest first, formatted for this platform. For a help screen. */
     list() {
-      const blocking3 = isBrowser ? topBlocking() : void 0;
+      const blocking2 = isBrowser ? topBlocking() : void 0;
       const apple2 = isApple();
       return entries3.filter(
-        (entry) => !!keysOf(entry) && runnable(entry, blocking3) !== null
+        (entry) => !!keysOf(entry) && runnable(entry, blocking2) !== null
       ).map((entry) => ({
         keys: keysOf(entry),
         hint: formatShortcut(keysOf(entry), apple2),
@@ -10772,16 +10527,16 @@ function bindPartShortcut(keys3, handler, options, onProps2) {
   };
 }
 function shortcutOf(context4, slot2, el, { beside = false } = {}) {
-  const owner3 = elements(context4, slot2).find(
+  const owner2 = elements(context4, slot2).find(
     (entry) => entry.el.contains(el) || beside && !!el.parentElement?.contains(entry.el)
   );
-  return owner3?.props?.shortcut;
+  return owner2?.props?.shortcut;
 }
 function shortcutSlot(slot2, inherited) {
   return slot2({
     props: { shortcut: "string" },
-    state: (state2, { props, api }) => ({
-      text: shortcutText(props.shortcut ?? inherited(state2, api), state2.apple)
+    state: (state3, { props, api }) => ({
+      text: shortcutText(props.shortcut ?? inherited(state3, api), state3.apple)
     }),
     attrs: () => ({ "aria-hidden": "true", translate: "no" }),
     bind(el, { store, api, props }) {
@@ -10790,10 +10545,10 @@ function shortcutSlot(slot2, inherited) {
         return;
       }
       const write2 = () => {
-        const state2 = store.get();
+        const state3 = store.get();
         el.textContent = shortcutText(
-          props.shortcut ?? inherited(state2, api, el),
-          state2.apple
+          props.shortcut ?? inherited(state3, api, el),
+          state3.apple
         );
       };
       write2();
@@ -10878,9 +10633,9 @@ function bindElementInternals(el, internals2, options) {
       sync8();
     },
     disabled: (disabled) => options.disabled(disabled),
-    restore: (state2) => {
-      if (typeof state2 === "string") {
-        options.restore(state2);
+    restore: (state3) => {
+      if (typeof state3 === "string") {
+        options.restore(state3);
       }
     },
     customValidity: sync8
@@ -10903,39 +10658,6 @@ function bindElementInternals(el, internals2, options) {
 
 // node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/renderer.js
 init_style();
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/number/steps.js
-function clamp2(value3, min6, max6) {
-  return Math.min(Math.max(value3, min6), max6);
-}
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/number/format.js
-var formatters = /* @__PURE__ */ new Map();
-function numberFormatter(locale, options = {}) {
-  const key5 = `${locale ?? ""}|${JSON.stringify(options)}`;
-  let formatter = formatters.get(key5);
-  if (!formatter) {
-    formatter = new Intl.NumberFormat(locale, options);
-    formatters.set(key5, formatter);
-  }
-  return formatter;
-}
-function formatNumber(value3, locale, format10) {
-  if (value3 === null || !Number.isFinite(value3)) {
-    return "";
-  }
-  if (typeof format10 === "function") {
-    return format10(value3);
-  }
-  const formatter = numberFormatter(locale, format10);
-  const text2 = formatter.format(value3);
-  if (value3 < 0 && !formatter.formatToParts(value3).some((part) => part.type === "integer")) {
-    const parts2 = formatter.formatToParts(-3);
-    const sign2 = parts2.findIndex((part) => part.type === "minusSign");
-    return `${parts2.slice(0, sign2 + 1).map((part) => part.value).join("")}${text2}`;
-  }
-  return text2;
-}
 
 // vendor/ui-sdk-web/dist/action.js
 function waitList() {
@@ -11068,10 +10790,10 @@ function upgradeProperties(el, names3) {
   }
 }
 var quiet = /* @__PURE__ */ new Set();
-function restoreQuietly(el, state2, mode) {
+function restoreQuietly(el, state3, mode) {
   quiet.add(el);
   try {
-    return formCallback(el, "restore", state2, mode);
+    return formCallback(el, "restore", state3, mode);
   } finally {
     quiet.delete(el);
   }
@@ -11084,7 +10806,7 @@ function wroteFromScript(el) {
     }
   }
 }
-function restoreOnceBound(el, state2, mode) {
+function restoreOnceBound(el, state3, mode) {
   const token = {};
   pendingRestores.set(el, token);
   queueMicrotask(() => {
@@ -11092,12 +10814,12 @@ function restoreOnceBound(el, state2, mode) {
       return;
     }
     pendingRestores.delete(el);
-    restoreQuietly(el, state2, mode);
+    restoreQuietly(el, state3, mode);
   });
 }
 function quietNow(el) {
-  const owner3 = partOwners.get(el);
-  if (quiet.has(el) || !!owner3 && quiet.has(owner3)) {
+  const owner2 = partOwners.get(el);
+  if (quiet.has(el) || !!owner2 && quiet.has(owner2)) {
     return true;
   }
   for (const inside of quiet) {
@@ -11280,8 +11002,8 @@ function inheritedPortal(el) {
 }
 var partOwners = /* @__PURE__ */ new WeakMap();
 var slotParts = /* @__PURE__ */ new WeakMap();
-function innerPart(part, owner3) {
-  for (let node = part.el; node && node !== owner3; node = node.parentElement) {
+function innerPart(part, owner2) {
+  for (let node = part.el; node && node !== owner2; node = node.parentElement) {
     const other = slotParts.get(node);
     if (other === part) {
       return;
@@ -11312,10 +11034,10 @@ function handOver(part) {
 var registered3 = /* @__PURE__ */ new WeakSet();
 var findOwnerAgain = /* @__PURE__ */ new WeakMap();
 var hasRichValue = (props) => props.value !== void 0 && typeof props.value !== "string";
-function propsAround(el, slot2, owner3) {
+function propsAround(el, slot2, owner2) {
   for (let node = el.parentElement; node; node = node.parentElement) {
     const part = slotParts.get(node);
-    if (part?.slot !== slot2 || partOwners.get(node) !== owner3) {
+    if (part?.slot !== slot2 || partOwners.get(node) !== owner2) {
       continue;
     }
     return part.keyed && hasRichValue(part.props) ? { ...part.props, value: part.props.id } : part.props;
@@ -11325,18 +11047,18 @@ function findOwner(el, selector) {
   const target2 = el.getAttribute("for");
   if (target2) {
     const root = el.getRootNode();
-    const owner3 = "getElementById" in root ? root.getElementById(target2) : null;
-    if (owner3?.matches(selector)) {
-      return owner3;
+    const owner2 = "getElementById" in root ? root.getElementById(target2) : null;
+    if (owner2?.matches(selector)) {
+      return owner2;
     }
   }
   for (let node = el.parentElement; node; node = node.parentElement) {
     if (node.matches(selector)) {
       return node;
     }
-    const owner3 = partOwners.get(node);
-    if (owner3?.matches(selector)) {
-      return owner3;
+    const owner2 = partOwners.get(node);
+    if (owner2?.matches(selector)) {
+      return owner2;
     }
   }
 }
@@ -11367,7 +11089,7 @@ function whenGone(el, run7) {
   });
 }
 var formStates = /* @__PURE__ */ new WeakMap();
-var bindInternals2 = (el, internals2, options) => {
+var bindInternals = (el, internals2, options) => {
   formStates.set(el, options.state);
   return bindElementInternals(el, internals2, options);
 };
@@ -11378,7 +11100,7 @@ function formAssociated(Base) {
     constructor() {
       super();
       this.#internals = this.attachInternals();
-      attachFormInternals(this, this.#internals, bindInternals2);
+      attachFormInternals(this, this.#internals, bindInternals);
     }
     get form() {
       return this.#internals.form;
@@ -11422,10 +11144,10 @@ function formAssociated(Base) {
     formDisabledCallback(disabled) {
       formCallback(this, "disabled", disabled);
     }
-    formStateRestoreCallback(state2, mode) {
+    formStateRestoreCallback(state3, mode) {
       pendingRestores.delete(this);
-      if (!restoreQuietly(this, state2, mode)) {
-        restoreOnceBound(this, state2, mode);
+      if (!restoreQuietly(this, state3, mode)) {
+        restoreOnceBound(this, state3, mode);
       }
     }
   };
@@ -11440,7 +11162,7 @@ function defineRootElement(tagName, primitive, config) {
     debug: "boolean",
     ...config.attributes
   };
-  const state2 = config.state ?? {};
+  const state3 = config.state ?? {};
   const optionsOf = (el, properties2, rendered3) => {
     const options = readAttributes(el, schema);
     for (const name3 of rendered3) {
@@ -11451,7 +11173,7 @@ function defineRootElement(tagName, primitive, config) {
         options[name3] = value3;
       }
     }
-    for (const name3 of Object.keys(state2)) {
+    for (const name3 of Object.keys(state3)) {
       if (!(name3 in options)) {
         continue;
       }
@@ -11502,7 +11224,7 @@ function defineRootElement(tagName, primitive, config) {
       // which it restores when it's back.
       #saved;
       static {
-        for (const [name3, { get: get6, set: set6 }] of Object.entries(state2)) {
+        for (const [name3, { get: get6, set: set6 }] of Object.entries(state3)) {
           Object.defineProperty(Owner.prototype, name3, {
             get() {
               if (name3 in this.#state) {
@@ -11570,7 +11292,7 @@ function defineRootElement(tagName, primitive, config) {
           /-(\w)/g,
           (_, char) => char.toUpperCase()
         );
-        if (key5 in state2 && value3 !== previous && !this.#rendering) {
+        if (key5 in state3 && value3 !== previous && !this.#rendering) {
           wroteFromScript(this);
         }
         if (!this.#rendering || value3 === null) {
@@ -11583,13 +11305,13 @@ function defineRootElement(tagName, primitive, config) {
         }
         this.#configure();
         reconfigureInside(this);
-        if (!(key5 in state2) || value3 === previous) {
+        if (!(key5 in state3) || value3 === previous) {
           return;
         }
         const type = schema[key5];
         const cleared = type === "boolean" ? false : type === "list" ? [] : null;
         this.#quietly(
-          () => state2[key5].set(
+          () => state3[key5].set(
             this.#instance.api,
             value3 === null ? cleared : parseAttribute(type, value3)
           )
@@ -11621,7 +11343,7 @@ function defineRootElement(tagName, primitive, config) {
           return;
         }
         upgradeProperties(this, [
-          ...Object.keys(state2),
+          ...Object.keys(state3),
           ...config.properties ?? [],
           ...Object.keys(schema)
         ]);
@@ -11633,7 +11355,7 @@ function defineRootElement(tagName, primitive, config) {
         const restore2 = this.#gone && !Object.keys(this.#state).length ? this.#saved : void 0;
         const starts = {};
         if (this.#gone && restore2 === void 0) {
-          for (const [name3, { get: get6 }] of Object.entries(state2)) {
+          for (const [name3, { get: get6 }] of Object.entries(state3)) {
             starts[name3] = get6(this.#instance.api);
           }
         }
@@ -12126,15 +11848,15 @@ function definePartElement(tagName, config) {
           this.#children = new MutationObserver(() => this.#retarget());
           this.#children.observe(this, { childList: true });
         }
-        const owner3 = findOwner(this, config.owner) ?? this.#owner;
-        if (!owner3) {
+        const owner2 = findOwner(this, config.owner) ?? this.#owner;
+        if (!owner2) {
           return queueMicrotask(() => this.#findOwnerLater());
         }
-        if (!("register" in owner3)) {
-          customElements.whenDefined(owner3.localName).then(() => this.isConnected && this.connectedCallback());
+        if (!("register" in owner2)) {
+          customElements.whenDefined(owner2.localName).then(() => this.isConnected && this.connectedCallback());
           return;
         }
-        if (owner3 === this.#owner && this.#part && registered3.has(this.#part)) {
+        if (owner2 === this.#owner && this.#part && registered3.has(this.#part)) {
           return;
         }
         if (this.#owner && this.#part) {
@@ -12154,7 +11876,7 @@ function definePartElement(tagName, config) {
             return;
           }
         }
-        this.#owner = owner3;
+        this.#owner = owner2;
         this.#part = {
           slot: config.slot,
           feature: config.feature,
@@ -12163,9 +11885,9 @@ function definePartElement(tagName, config) {
           reread: (config.context || config.from) && (() => this.#props()),
           keyed: config.keyed
         };
-        partOwners.set(this, owner3);
+        partOwners.set(this, owner2);
         slotParts.set(this, this.#part);
-        owner3.register(this.#part);
+        owner2.register(this.#part);
       }
       // Put back on the page, a part can connect before what leads to its owner
       // does, like an item in a list its owner renders again. Warned only when
@@ -12357,29 +12079,29 @@ function partElement(primitive, key5, tagOrOptions, root) {
 }
 function partElements(primitive, tags2) {
   const { root, ...parts2 } = tags2;
-  const owner3 = partElement(primitive, "root", root);
+  const owner2 = partElement(primitive, "root", root);
   return [
-    owner3,
+    owner2,
     ...Object.entries(
       parts2
     ).flatMap(
-      ([key5, tag2]) => tag2 ? [partElement(primitive, key5, tag2, owner3.tagName)] : []
+      ([key5, tag2]) => tag2 ? [partElement(primitive, key5, tag2, owner2.tagName)] : []
     )
   ];
 }
-function defineElement(primitive, element2) {
-  if (element2.kind === "owner") {
-    defineRootElement(element2.tagName, primitive, element2.config);
+function defineElement(primitive, element) {
+  if (element.kind === "owner") {
+    defineRootElement(element.tagName, primitive, element.config);
   } else {
-    definePartElement(element2.tagName, element2.config);
+    definePartElement(element.tagName, element.config);
   }
 }
 var pascal = (name3) => name3.replace(/(^|-)(\w)/g, (_, _dash, char) => char.toUpperCase());
 function createParts(primitive, tags2) {
   const parts2 = {};
-  for (const element2 of partElements(primitive, tags2)) {
-    defineElement(primitive, element2);
-    parts2[pascal(element2.key)] = typeof customElements === "undefined" ? void 0 : customElements.get(element2.tagName);
+  for (const element of partElements(primitive, tags2)) {
+    defineElement(primitive, element);
+    parts2[pascal(element.key)] = typeof customElements === "undefined" ? void 0 : customElements.get(element.tagName);
   }
   return parts2;
 }
@@ -12452,7 +12174,7 @@ function bindPopupContent(el, internal, key5, part) {
     control: control2,
     contentProps,
     triggerElement,
-    element: element2,
+    element,
     popup,
     press: press3,
     rules: rules2,
@@ -12469,7 +12191,7 @@ function bindPopupContent(el, internal, key5, part) {
     position: placement2 && !inline ? () => placement2.options(
       contentProps(key5),
       { side: preset.side, align: "center" },
-      element2("arrow")
+      element("arrow")
     ) : void 0,
     rendered: part && ((listener2) => onProps(part, listener2)),
     // Where focus goes once the popup and its children have bound. Hover content takes none.
@@ -12478,7 +12200,7 @@ function bindPopupContent(el, internal, key5, part) {
       contentProps().initialFocus,
       rules2?.preferredFocus
     )),
-    backdrop: () => element2("backdrop"),
+    backdrop: () => element("backdrop"),
     ...rules2?.bind?.()
   });
 }
@@ -12500,15 +12222,15 @@ function popupTrigger(slot2) {
       focusableWhenDisabled: "boolean",
       payload: "value"
     },
-    state: (state2, { key: key5, props }) => ({
-      open: state2.open && (state2.trigger === null || state2.trigger === key5),
+    state: (state3, { key: key5, props }) => ({
+      open: state3.open && (state3.trigger === null || state3.trigger === key5),
       disabled: !!props.disabled
     }),
     // What the trigger says it opens comes from the feature that opens it: a
     // press's button, or a hover's link that a tooltip describes.
-    attrs: (state2, { id: id2, key: key5, props, api }) => {
+    attrs: (state3, { id: id2, key: key5, props, api }) => {
       const { press: press3, focus, role } = api.internal;
-      return (press3 ?? focus)?.triggerAttrs(state2, id2, key5, props, role) ?? {};
+      return (press3 ?? focus)?.triggerAttrs(state3, id2, key5, props, role) ?? {};
     },
     on: {
       pointerenter: (event, { api, key: key5, props }) => !props.disabled && api.internal.hover?.enter(event, key5, props.payload),
@@ -12542,25 +12264,25 @@ function popupContent(slot2) {
       keepMounted: "boolean"
     },
     connect: registerPopupElement,
-    role: (state2, { api }) => api.internal.role,
+    role: (state3, { api }) => api.internal.role,
     roles: ["dialog", "alertdialog", "menu", "tooltip"],
     // Only Tab: a menu built on these parts brings its own arrow keys.
     keys: ["Tab"],
-    state: (state2) => ({
-      open: state2.open,
-      modal: state2.modal,
-      presentation: state2.presentation,
-      payload: state2.payload
+    state: (state3) => ({
+      open: state3.open,
+      modal: state3.modal,
+      presentation: state3.presentation,
+      payload: state3.payload
     }),
-    present: (state2, { props, api }) => state2.mounted || !!props.keepMounted || api.internal.role === "tooltip",
-    attrs: (state2, { id: id2, api }) => {
+    present: (state3, { props, api }) => state3.mounted || !!props.keepMounted || api.internal.role === "tooltip",
+    attrs: (state3, { id: id2, api }) => {
       const { role, press: press3, triggerName: triggerName2 } = api.internal;
       return {
-        ...popupContentAttrs(state2, id2),
+        ...popupContentAttrs(state3, id2),
         // A tooltip never takes focus, so it needs no tabindex.
         tabindex: role === "tooltip" ? void 0 : "-1",
-        ...press3?.contentAttrs(state2, id2, role),
-        ...triggerName2?.contentAttrs(state2, id2)
+        ...press3?.contentAttrs(state3, id2, role),
+        ...triggerName2?.contentAttrs(state3, id2)
       };
     },
     on: {
@@ -12575,17 +12297,17 @@ function popupContent(slot2) {
   });
 }
 function popupViewport(slot2) {
-  return slot2({ present: (state2) => state2.presentation === "sheet" });
+  return slot2({ present: (state3) => state3.presentation === "sheet" });
 }
 function popupTitle(slot2) {
   return slot2({
-    attrs: (state2, { id: id2 }) => ({ id: `${id2}-title` }),
+    attrs: (state3, { id: id2 }) => ({ id: `${id2}-title` }),
     bind: (el, { store }) => flagWhileBound(store, "titled", { now: true })
   });
 }
 function popupDescription(slot2) {
   return slot2({
-    attrs: (state2, { id: id2 }) => ({ id: `${id2}-description` }),
+    attrs: (state3, { id: id2 }) => ({ id: `${id2}-description` }),
     bind: (el, { store }) => flagWhileBound(store, "described", { now: true })
   });
 }
@@ -12597,8 +12319,8 @@ function popupClose(slot2) {
 }
 function popupArrow(slot2) {
   return slot2({
-    state: (state2) => ({ open: state2.open }),
-    attrs: (state2) => ({ "aria-hidden": "true", ...openAttrs(state2.open) }),
+    state: (state3) => ({ open: state3.open }),
+    attrs: (state3) => ({ "aria-hidden": "true", ...openAttrs(state3.open) }),
     // An arrow that binds after its popup was placed, like one Svelte binds
     // after the content, points at the trigger at once.
     bind(_, { api }) {
@@ -12657,9 +12379,9 @@ var popoverPrimitive = /* @__PURE__ */ definePrimitive({
           shortcut: "string"
         },
         state: trigger.state,
-        attrs: (state2, part) => ({
-          ...trigger.attrs(state2, part),
-          "aria-keyshortcuts": part.props.shortcut ? ariaKeyshortcuts(part.props.shortcut, state2.apple) : void 0
+        attrs: (state3, part) => ({
+          ...trigger.attrs(state3, part),
+          "aria-keyshortcuts": part.props.shortcut ? ariaKeyshortcuts(part.props.shortcut, state3.apple) : void 0
         }),
         on: trigger.on,
         press: trigger.press,
@@ -12708,11 +12430,11 @@ var popoverPrimitive = /* @__PURE__ */ definePrimitive({
           }
           return content.bind(el, part);
         },
-        state: (state2) => ({
-          open: state2.open,
-          modal: state2.modal,
-          presentation: state2.presentation,
-          payload: state2.payload
+        state: (state3) => ({
+          open: state3.open,
+          modal: state3.modal,
+          presentation: state3.presentation,
+          payload: state3.payload
         })
       }),
       viewport: popupViewport(slot2),
@@ -12849,1223 +12571,6 @@ function definePopoverElements() {
 
 // vendor/ui-sdk-web/dist/entries/popover.js
 definePopoverElements();
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/components/radio/radio-api.js
-function radioGroupState(options, extra = {}) {
-  const value3 = options.value !== void 0 ? options.value : options.defaultValue ?? null;
-  return {
-    value: value3,
-    initial: value3,
-    disabled: !!options.disabled,
-    readOnly: !!options.readOnly,
-    required: !!options.required,
-    name: options.name,
-    form: options.form,
-    formDisabled: false,
-    stop: null,
-    exiting: [],
-    ...extra
-  };
-}
-function syncRadioGroup(options) {
-  return {
-    disabled: !!options.disabled,
-    readOnly: !!options.readOnly,
-    required: !!options.required,
-    name: options.name,
-    form: options.form,
-    // Like a native radio's `defaultChecked`, changing it changes what a reset returns to.
-    ...options.defaultValue === void 0 ? {} : { initial: options.defaultValue },
-    ...options.value === void 0 ? {} : { value: options.value }
-  };
-}
-var isNativeButton = (el) => el instanceof HTMLButtonElement;
-function radioGroupApiBody(context4, slots = { group: "group", item: "root" }) {
-  const { id: id2, store, options, element: element2, props } = context4;
-  const change = createChange(context4);
-  let changed2 = false;
-  const enabled = (item) => !item.props?.disabled && !isDisabled(store.get());
-  const roving = createRovingFocus(context4, {
-    slot: slots.item,
-    key: "stop",
-    remember: false,
-    disabled: (item) => !enabled(item),
-    focusable: enabled,
-    preferred: (item) => store.get().value === item.key,
-    claims: (state2, item) => (state2.value ?? item.key) === item.key,
-    move(event, { from, items, rtl }) {
-      if (event.shiftKey) {
-        return;
-      }
-      const step3 = radioStep(event.key, rtl);
-      if (step3 === void 0) {
-        return;
-      }
-      return items[moveIndex(
-        items.indexOf(from),
-        step3,
-        items.length,
-        options().loop ?? true
-      )].key;
-    }
-  });
-  const exitingAfter = (from, value3, exiting) => [
-    ...exiting.filter((key5) => key5 !== value3),
-    ...from !== null && hasIndicator(from) && !exiting.includes(from) ? [from] : []
-  ];
-  deriveFromOptions(context4, ["exiting", "stop"], (synced2, state2) => {
-    if (!("value" in synced2) || synced2.value === state2.value) {
-      return;
-    }
-    const value3 = synced2.value ?? null;
-    const stop2 = roving.stopFor((item) => item.key === value3);
-    return {
-      exiting: exitingAfter(state2.value, value3, state2.exiting),
-      ...stop2 !== void 0 && { stop: stop2 }
-    };
-  });
-  let previous = store.get().value;
-  store.subscribe(() => {
-    const { value: value3, exiting } = store.get();
-    if (value3 === previous) {
-      return;
-    }
-    const from = previous;
-    previous = value3;
-    changed2 = true;
-    store.set({ exiting: exitingAfter(from, value3, exiting) });
-    roving.check();
-  });
-  const hasIndicator = (value3) => !!element2("indicator", value3)?.isConnected;
-  const formElement = () => {
-    const root = element2(slots.group);
-    if (formInternals(root)) {
-      return root;
-    }
-    const { value: value3 } = store.get();
-    return value3 === null ? void 0 : element2("input", value3);
-  };
-  const api = {
-    id: id2,
-    getValue: () => store.get().value,
-    isChanged: () => changed2,
-    // Checks a radio, as a user would. Disabled radios and read-only groups ignore it.
-    setValue(value3, { reason = "imperative", event } = {}) {
-      const details = { reason, event };
-      const state2 = store.get();
-      if (isDisabled(state2) || state2.readOnly) {
-        return false;
-      }
-      if (value3 !== null && props(slots.item, value3)?.disabled) {
-        return false;
-      }
-      const done5 = change("value", value3, details);
-      if (done5 && reason !== "restore") {
-        dispatchChange(formElement());
-      }
-      return done5;
-    },
-    // Moves focus to the item that holds the tab stop, the checked one if it is enabled.
-    focus: () => roving.focus(),
-    form: () => formInternals(element2(slots.group))?.form ?? elements(context4, "input")[0]?.el?.form ?? null,
-    internal: {
-      // Checks the radio a press landed on. Rating unchecks a checked one.
-      check: (key5, details) => api.setValue(key5, details),
-      reset() {
-        if (keepsValueOnReset(options().value, options().defaultValue)) {
-          return;
-        }
-        change("value", store.get().initial, { reason: "reset" });
-      },
-      // The browser restores a disabled or read-only group too, as a native one.
-      restore(saved2) {
-        change("value", saved2 || null, { reason: "restore" });
-      },
-      setFormDisabled(formDisabled) {
-        store.set({ formDisabled });
-      },
-      finishExit(key5) {
-        store.set({
-          exiting: store.get().exiting.filter((value3) => value3 !== key5)
-        });
-      },
-      roving,
-      group: () => element2(slots.group),
-      radio: (key5) => element2(slots.item, key5),
-      // The props its item rendered with, for parts inside an item.
-      itemProps: (key5) => props(slots.item, key5) ?? {},
-      anchor: () => (roving.items()[0] ?? elements(context4, slots.item)[0])?.el,
-      onKeyDown(event, el) {
-        if (event.altKey || event.ctrlKey || event.metaKey) {
-          return;
-        }
-        if (event.key === "Enter") {
-          event.preventDefault();
-          if (!event.repeat) {
-            submitImplicitly(api.form());
-          }
-          return;
-        }
-        if (event.key === " ") {
-          if (!isNativeButton(el)) {
-            event.preventDefault();
-          }
-          return;
-        }
-        const moved = roving.keydown(event, el);
-        if (moved && moved.key !== moved.from && !store.get().readOnly) {
-          api.setValue(moved.key, { reason: "list-navigation", event });
-        }
-      }
-    }
-  };
-  return api;
-}
-var radioGroupApi = radioGroupApiBody;
-function itemState(state2, key5, props) {
-  return {
-    checked: state2.value === key5,
-    disabled: !!props.disabled || isDisabled(state2),
-    readOnly: state2.readOnly,
-    required: state2.required
-  };
-}
-function itemData(state2, key5, props) {
-  const { checked: checked2, disabled } = itemState(state2, key5, props);
-  return {
-    "data-checked": checked2 ? "" : void 0,
-    "data-unchecked": checked2 ? void 0 : "",
-    "data-disabled": disabled ? "" : void 0,
-    "data-readonly": state2.readOnly ? "" : void 0,
-    "data-required": state2.required ? "" : void 0
-  };
-}
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/components/radio/radio-parts.js
-function bindRadioGroup(el, api, store) {
-  const unbind = bindInternals(el, {
-    value: () => store.get().value,
-    state: () => store.get().value ?? "",
-    restore: api.internal.restore,
-    valueMissing: () => store.get().required && store.get().value === null,
-    message: () => valueMissingMessage("radio"),
-    anchor: api.internal.anchor,
-    focus: api.focus,
-    reset: api.internal.reset,
-    disabled: api.internal.setFormDisabled,
-    subscribe: store.subscribe
-  });
-  const onClick = (event) => {
-    if (event.target === el) {
-      api.focus();
-    }
-  };
-  let pressedLabel = null;
-  const onPointerDown = (event) => {
-    pressedLabel = isDisabled(store.get()) ? event.target?.closest?.("label") ?? null : null;
-  };
-  const onFocusIn = (event) => {
-    const label = pressedLabel;
-    pressedLabel = null;
-    const target2 = event.target;
-    if (label?.control === target2 && target2 !== el) {
-      target2.blur();
-    }
-  };
-  const doc = el.ownerDocument;
-  el.addEventListener("click", onClick);
-  el.addEventListener("focusin", onFocusIn);
-  doc.addEventListener("pointerdown", onPointerDown, true);
-  return () => {
-    unbind();
-    el.removeEventListener("click", onClick);
-    el.removeEventListener("focusin", onFocusIn);
-    doc.removeEventListener("pointerdown", onPointerDown, true);
-  };
-}
-var radioGroupAttrs = (state2) => ({
-  "aria-orientation": state2.orientation,
-  "data-orientation": state2.orientation,
-  "aria-required": state2.required ? "true" : void 0,
-  "aria-readonly": state2.readOnly ? "true" : void 0,
-  "aria-disabled": isDisabled(state2) ? "true" : void 0,
-  "data-disabled": isDisabled(state2) ? "" : void 0,
-  "data-readonly": state2.readOnly ? "" : void 0,
-  "data-required": state2.required ? "" : void 0
-});
-function radioSlots(slot2, groupState, radioAttrs = () => ({})) {
-  return {
-    group: slot2({
-      role: "radiogroup",
-      keys: { none: "Focus stays on a radio, whose keydown handles them." },
-      state: groupState,
-      attrs: radioGroupAttrs,
-      bind: (el, { api, store }) => bindRadioGroup(el, api, store)
-    }),
-    item: slot2({
-      role: "radio",
-      focus: "roving",
-      keys: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter", " "],
-      props: { value: "string", disabled: "boolean" },
-      // Until there's a stop, the checked item holds it, or with nothing
-      // checked, the first enabled one claims it: those hear a change to null.
-      // Radios never read which indicators are exiting.
-      selects: selects({
-        value: ({ key: key5 }) => [key5, null],
-        stop: ({ key: key5 }) => [key5, null],
-        exiting: []
-      }),
-      state: (state2, { key: key5, props }) => itemState(state2, key5, props),
-      attrs: (state2, { key: key5, props, api }) => {
-        const { checked: checked2, disabled } = itemState(state2, key5, props);
-        return {
-          type: "button",
-          "aria-checked": String(checked2),
-          // Disabled items are skipped, like native radios.
-          disabled: props.disabled ? "" : void 0,
-          "aria-disabled": disabled ? "true" : void 0,
-          tabindex: disabled ? props.disabled ? void 0 : "-1" : api.internal.roving.tabIndex(state2, { key: key5, props }),
-          ...itemData(state2, key5, props),
-          ...radioAttrs(state2, key5, api)
-        };
-      },
-      press({ api, key: key5, props }, event) {
-        event?.preventDefault();
-        if (props.disabled) {
-          return;
-        }
-        api.internal.check(key5, { reason: "item-press", event });
-      },
-      on: {
-        // A group's disabled leaves the item focusable to scripts, so a press
-        // mustn't focus it either, like a disabled native radio.
-        mousedown: (event, { store, key: key5, props }) => {
-          if (itemState(store.get(), key5, props).disabled) {
-            event.preventDefault();
-          }
-        },
-        keydown: (event, { api, el }) => api.internal.onKeyDown(event, el),
-        keyup: (event, { api, el, key: key5, props }) => {
-          if (event.key === " " && !isNativeButton(el) && !props.disabled) {
-            api.internal.check(key5, { reason: "item-press", event });
-          }
-        }
-      },
-      bind(el, part) {
-        const unregister = part.api.internal.roving.bind(el, part);
-        const unname = nameFromLabels(el);
-        return () => {
-          unname();
-          unregister();
-        };
-      }
-    }),
-    // React and Vue: a native radio per item, so the form submits, resets and validates them.
-    input: slot2({
-      props: { value: "string", disabled: "boolean" },
-      attrs: (state2, { id: id2, key: key5, props }) => ({
-        type: "radio",
-        // Required radios need a group to validate as one.
-        name: state2.name ?? (state2.required ? id2 : void 0),
-        value: key5,
-        form: state2.form,
-        checked: state2.initial === key5 ? "" : void 0,
-        required: state2.required ? "" : void 0,
-        disabled: state2.disabled || props.disabled ? "" : void 0,
-        "aria-hidden": "true",
-        tabindex: "-1",
-        style: hiddenInputStyle
-      }),
-      bind: (el, { api, store, key: key5 }) => bindHiddenInput(el, {
-        checked: () => store.get().value === key5,
-        subscribe: store.subscribe,
-        // The browser focuses an invalid radio on submit. Focus goes to the group's tab stop.
-        focus: api.focus,
-        control: () => api.internal.radio(key5),
-        activate: (event) => {
-          if (!api.internal.itemProps(key5).disabled) {
-            api.internal.check(key5, { reason: "item-press", event });
-          }
-        },
-        reset: api.internal.reset,
-        disabled: api.internal.setFormDisabled
-      })
-    })
-  };
-}
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/components/segmented-control/segmented-control.js
-var slotNames = { group: "root", item: "item" };
-var indicatorVariables2 = [
-  "left",
-  "right",
-  "top",
-  "bottom",
-  "width",
-  "height"
-];
-var orientation = (options) => orientationOf(options.orientation, "horizontal");
-var segmentedControlPrimitive = /* @__PURE__ */ definePrimitive({
-  name: "segmented-control",
-  options: {
-    value: "string",
-    defaultValue: "string",
-    onValueChange: "callback",
-    disabled: "boolean",
-    readOnly: "boolean",
-    required: "boolean",
-    name: "string",
-    form: "string",
-    loop: "boolean",
-    orientation: "string",
-    controller: "value"
-  },
-  state: (options) => radioGroupState(options, {
-    orientation: orientation(options),
-    direction: "none"
-  }),
-  sync: (options) => ({
-    ...syncRadioGroup(options),
-    orientation: orientation(options)
-  }),
-  api: (context4) => radioGroupApi(context4, slotNames),
-  slots: (slot2) => {
-    const { group, item, input: input2 } = radioSlots(slot2, (state2) => ({
-      value: state2.value,
-      disabled: isDisabled(state2),
-      readOnly: state2.readOnly,
-      required: state2.required,
-      orientation: state2.orientation ?? "horizontal"
-    }));
-    return {
-      root: group,
-      item,
-      input: input2,
-      indicator: slot2({
-        role: "presentation",
-        state: (state2) => ({
-          value: state2.value,
-          orientation: state2.orientation ?? "horizontal",
-          direction: state2.direction ?? "none"
-        }),
-        attrs: (state2) => ({
-          "data-orientation": state2.orientation,
-          "data-activation-direction": state2.direction ?? "none"
-        }),
-        bind(el, { api, store }) {
-          let value3 = store.get().value;
-          const rect = (key5) => key5 === null ? void 0 : api.internal.radio(key5)?.getBoundingClientRect();
-          return bindIndicator({
-            list: () => api.internal.group() ?? el.parentElement,
-            active: () => {
-              const { value: value22 } = store.get();
-              return value22 === null ? void 0 : api.internal.radio(value22);
-            },
-            itemSelector: '[role="radio"]',
-            subscribe: (remeasure) => store.subscribe(() => {
-              if (store.get().value === value3) {
-                return;
-              }
-              const direction = directionBetween(
-                rect(value3),
-                rect(store.get().value),
-                store.get().orientation ?? "horizontal"
-              );
-              value3 = store.get().value;
-              el.setAttribute("data-activation-direction", direction);
-              store.set({ direction });
-              remeasure();
-            }),
-            write(box) {
-              for (const name3 of indicatorVariables2) {
-                if (box) {
-                  el.style.setProperty(
-                    `--segmented-control-indicator-${name3}`,
-                    `${box[name3]}px`
-                  );
-                } else {
-                  el.style.removeProperty(
-                    `--segmented-control-indicator-${name3}`
-                  );
-                }
-              }
-            }
-          });
-        }
-      })
-    };
-  },
-  agent: { actions: ["setValue"], closed: true }
-});
-var segmentedControl = segmentedControlPrimitive;
-
-// vendor/ui-sdk-web/dist/segmented-control.js
-function defineSegmentedControlElements() {
-  createParts(segmentedControl, {
-    root: {
-      tag: "ui-segmented-control",
-      defaults: { loop: true },
-      display: "block",
-      formAssociated: true,
-      state: {
-        value: {
-          get: (api) => api.getValue(),
-          set: (api, value3) => api.setValue(value3)
-        }
-      },
-      api: ["getValue", "setValue", "focus"]
-    },
-    // Form-associated, so a <label> around or pointing at an item checks it.
-    item: { tag: "ui-segmented-control-item", formAssociated: true },
-    indicator: "ui-segmented-control-indicator"
-  });
-}
-
-// vendor/ui-sdk-web/dist/entries/segmented-control.js
-defineSegmentedControlElements();
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/components/pagination/pagination-range.js
-var count2 = (value3, fallback2) => Number.isFinite(value3) ? Math.max(0, Math.floor(value3)) : fallback2;
-var span = (start4, end4) => Array.from({ length: end4 - start4 + 1 }, (_, index2) => start4 + index2);
-function paginationRange({
-  page,
-  pageCount,
-  siblings,
-  boundaries
-}) {
-  const total = count2(pageCount, 0);
-  const around = count2(siblings, 1);
-  const ends = count2(boundaries, 1);
-  if (total === 0) {
-    return [];
-  }
-  const current3 = clampPage(page, total);
-  const slots = 2 * ends + 2 * around + 3;
-  if (total <= slots) {
-    return span(1, total);
-  }
-  const start4 = Math.min(
-    Math.max(current3 - around, ends + 2),
-    total - ends - 1 - 2 * around
-  );
-  const end4 = start4 + 2 * around;
-  return [
-    ...span(1, ends),
-    start4 > ends + 2 ? "ellipsis-start" : ends + 1,
-    ...span(start4, end4),
-    end4 < total - ends - 1 ? "ellipsis-end" : total - ends,
-    ...span(total - ends + 1, total)
-  ];
-}
-function clampPage(page, pageCount) {
-  if (!Number.isFinite(page)) {
-    return 1;
-  }
-  return Math.min(Math.max(Math.round(page), 1), Math.max(1, pageCount));
-}
-function pageCountOf(total, pageSize) {
-  if (!Number.isFinite(total) || !Number.isFinite(pageSize) || pageSize <= 0) {
-    return 1;
-  }
-  return Math.max(1, Math.ceil(total / pageSize));
-}
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/components/pagination/pagination.js
-var currentPage = (state2) => clampPage(state2.page, state2.pageCount);
-function stepTarget(state2, step3, holds3 = true) {
-  if (holds3 && state2.held?.step === step3) {
-    return { page: state2.held.page, disabled: false };
-  }
-  const page = currentPage(state2);
-  const target2 = {
-    previous: page - 1,
-    next: page + 1,
-    first: 1,
-    last: state2.pageCount
-  }[step3];
-  const atEnd = step3 === "previous" || step3 === "first" ? page === 1 : page === state2.pageCount;
-  return { page: clampPage(target2, state2.pageCount), disabled: atEnd };
-}
-function stepPart(state2, step3) {
-  const target2 = stepTarget(state2, step3);
-  return state2.disabled ? { ...target2, disabled: true } : target2;
-}
-function partAttrs(state2, page, disabled) {
-  const disabledAttrs = {
-    "aria-disabled": disabled ? "true" : void 0,
-    "data-disabled": disabled ? "" : void 0
-  };
-  if (!state2.getHref) {
-    return { type: "button", ...disabledAttrs };
-  }
-  if (disabled) {
-    return { tabindex: "-1", ...disabledAttrs };
-  }
-  return { href: state2.getHref(page) };
-}
-var settings = (options) => ({
-  pageCount: options.pageCount !== void 0 ? Math.max(1, Math.floor(options.pageCount) || 1) : options.total !== void 0 ? pageCountOf(options.total, options.pageSize ?? 10) : 1,
-  siblings: options.siblings ?? 1,
-  boundaries: options.boundaries ?? 1,
-  getHref: options.getHref,
-  disabled: !!options.disabled
-});
-var paginationPrimitive = /* @__PURE__ */ definePrimitive({
-  name: "pagination",
-  options: {
-    page: "number",
-    defaultPage: "number",
-    onPageChange: "callback",
-    pageCount: "number",
-    total: "number",
-    pageSize: "number",
-    siblings: "number",
-    boundaries: "number",
-    getHref: "value",
-    disabled: "boolean",
-    controller: "value"
-  },
-  state: (options) => ({
-    page: options.page ?? options.defaultPage ?? 1,
-    held: null,
-    ...settings(options)
-  }),
-  controlled: ["page"],
-  sync: (options) => ({
-    ...options.page === void 0 ? {} : { page: options.page },
-    ...settings(options)
-  }),
-  api: (context4) => {
-    const { store, element: element2 } = context4;
-    const change = createChange(context4);
-    let cached4;
-    function items() {
-      const state2 = store.get();
-      const page = currentPage(state2);
-      const key5 = `${page}:${state2.pageCount}:${state2.siblings}:${state2.boundaries}`;
-      if (cached4?.key !== key5) {
-        cached4 = {
-          key: key5,
-          items: paginationRange({
-            ...state2,
-            page,
-            pageCount: state2.pageCount
-          })
-        };
-      }
-      return cached4.items;
-    }
-    function keepFocus(pressed) {
-      const root = element2("root");
-      const doc = root?.ownerDocument;
-      if (!pressed || !doc || !root.contains(doc.activeElement)) {
-        return;
-      }
-      requestAnimationFrame(() => {
-        if (doc.activeElement && doc.activeElement !== doc.body) {
-          return;
-        }
-        const page = currentPage(store.get());
-        const target2 = pressed.el.isConnected ? pressed.el : pressed.slot === "link" ? elements(context4, "link").find(
-          (link2) => link2.props?.page === page
-        )?.el : element2(pressed.slot);
-        target2?.focus({ preventScroll: true });
-      });
-    }
-    function go(page, reason, event, pressed) {
-      const state2 = store.get();
-      const target2 = clampPage(page, state2.pageCount);
-      if (target2 === currentPage(state2)) {
-        return false;
-      }
-      keepFocus(pressed);
-      return change("page", target2, { reason, event });
-    }
-    const step3 = (kind) => ({ reason = "imperative", event } = {}) => {
-      const target2 = stepTarget(store.get(), kind, false);
-      return !target2.disabled && go(target2.page, reason, event);
-    };
-    return {
-      getPage: () => currentPage(store.get()),
-      getPageCount: () => store.get().pageCount,
-      setPage: (page, { reason = "imperative", event } = {}) => go(page, reason, event),
-      next: step3("next"),
-      previous: step3("previous"),
-      first: step3("first"),
-      last: step3("last"),
-      internal: {
-        items,
-        // A press on a page link or a step part. A link pressed with a
-        // modifier opens elsewhere and leaves the page as it is. A canceled
-        // change stops a link from navigating.
-        press(slot2, target2, event, el) {
-          if (target2.disabled) {
-            return event?.preventDefault();
-          }
-          if (opensElsewhere(event, el) || target2.page === currentPage(store.get())) {
-            return;
-          }
-          const reason = slot2 === "link" ? "item-press" : `${slot2}-press`;
-          if (slot2 !== "link" && el?.matches("a[href]")) {
-            store.set({ held: { step: slot2, page: target2.page } });
-            setTimeout(() => store.set({ held: null }));
-          }
-          if (!go(target2.page, reason, event, el && { el, slot: slot2 })) {
-            event?.preventDefault();
-          }
-        }
-      }
-    };
-  },
-  slots: (slot2) => {
-    const rangeState = (state2, { api }) => ({
-      page: currentPage(state2),
-      pageCount: state2.pageCount,
-      items: api.internal.items()
-    });
-    const stepSlot = (kind) => slot2({
-      role: (state2) => state2.getHref && stepPart(state2, kind).disabled ? "link" : void 0,
-      roles: ["link"],
-      focus: "native",
-      state: (state2) => stepPart(state2, kind),
-      attrs: (state2) => {
-        const target2 = stepPart(state2, kind);
-        return partAttrs(state2, target2.page, target2.disabled);
-      },
-      press: ({ api, store, el }, event) => api.internal.press(kind, stepPart(store.get(), kind), event, el)
-    });
-    return {
-      root: slot2({
-        // A <nav>, or a web component, which needs the role.
-        role: "navigation",
-        state: rangeState,
-        attrs: (state2) => ({
-          "data-disabled": state2.disabled ? "" : void 0
-        })
-      }),
-      list: slot2({
-        // Safari drops list semantics from lists styled with `list-style: none`, like Tailwind's reset does.
-        role: "list",
-        state: rangeState
-      }),
-      item: slot2({ role: "listitem" }),
-      link: slot2({
-        props: { page: "number" },
-        role: (state2) => state2.getHref && state2.disabled ? "link" : void 0,
-        roles: ["link"],
-        focus: "native",
-        state: (state2, { props }) => ({
-          page: props.page,
-          current: props.page === currentPage(state2)
-        }),
-        attrs: (state2, { props }) => {
-          const current3 = props.page === currentPage(state2);
-          return {
-            ...partAttrs(state2, props.page, state2.disabled),
-            "aria-current": current3 ? "page" : void 0,
-            "data-current": current3 ? "" : void 0
-          };
-        },
-        press: ({ api, props, store, el }, event) => api.internal.press(
-          "link",
-          { page: props.page, disabled: store.get().disabled },
-          event,
-          el
-        )
-      }),
-      previous: stepSlot("previous"),
-      next: stepSlot("next"),
-      first: stepSlot("first"),
-      last: stepSlot("last"),
-      // Only the gap's look. The links on each side already say which pages there are.
-      ellipsis: slot2({ attrs: () => ({ "aria-hidden": "true" }) })
-    };
-  },
-  agent: {
-    actions: ["setPage", "next", "previous", "first", "last"],
-    reveals: true
-  }
-});
-var pagination = paginationPrimitive;
-
-// vendor/ui-sdk-web/dist/list.js
-function copy(template, tagName, deep = true) {
-  const model = template?.content.querySelector(tagName);
-  return model ? model.cloneNode(deep) : document.createElement(tagName);
-}
-function element(tagName, attributes2 = {}, text2, template) {
-  const el = copy(template, tagName);
-  for (const [name3, value3] of Object.entries(attributes2)) {
-    if (value3 === void 0 || value3 === false) {
-      continue;
-    }
-    el.setAttribute(name3, value3 === true ? "" : value3);
-  }
-  if (text2) {
-    const slot2 = el.querySelector(`${tagName}-text`);
-    if (slot2) {
-      slot2.textContent = text2;
-    } else {
-      el.prepend(text2);
-    }
-  }
-  return el;
-}
-
-// vendor/ui-sdk-web/dist/pagination.js
-var owner2 = "ui-pagination";
-function definePaginationElements() {
-  createParts(pagination, {
-    root: {
-      tag: owner2,
-      display: "block",
-      state: {
-        page: {
-          get: (api) => api.getPage(),
-          set: (api, page) => api.setPage(Number(page))
-        }
-      },
-      api: [
-        "getPage",
-        "getPageCount",
-        "setPage",
-        "next",
-        "previous",
-        "first",
-        "last"
-      ],
-      // Lists follow the range.
-      render(el, { api, subscribe: subscribe3 }) {
-        const render2 = () => renderLists(el, api);
-        render2();
-        queueMicrotask(render2);
-        return subscribe3(render2);
-      }
-    },
-    list: { tag: "ui-pagination-list", display: "block" },
-    item: { tag: "ui-pagination-item", display: "block" },
-    link: {
-      tag: "ui-pagination-link",
-      display: "contents",
-      target: wrappedButton
-    },
-    previous: {
-      tag: "ui-pagination-previous",
-      display: "contents",
-      target: wrappedButton
-    },
-    next: {
-      tag: "ui-pagination-next",
-      display: "contents",
-      target: wrappedButton
-    },
-    first: {
-      tag: "ui-pagination-first",
-      display: "contents",
-      target: wrappedButton
-    },
-    last: {
-      tag: "ui-pagination-last",
-      display: "contents",
-      target: wrappedButton
-    },
-    ellipsis: { tag: "ui-pagination-ellipsis", display: "block" }
-  });
-}
-var renderedItems = /* @__PURE__ */ new WeakMap();
-var itemOf = /* @__PURE__ */ new WeakMap();
-function createEntry(list, item) {
-  const isPage = typeof item === "number";
-  const template = list.querySelector(
-    isPage ? ":scope > template:not([data-ellipsis])" : ":scope > template[data-ellipsis]"
-  );
-  const copy4 = template?.content.firstElementChild?.cloneNode(true);
-  if (!isPage) {
-    if (copy4) {
-      return copy4;
-    }
-    const entry = element("ui-pagination-item");
-    entry.append(element("ui-pagination-ellipsis", {}, "\u2026"));
-    return entry;
-  }
-  if (!copy4) {
-    return void 0;
-  }
-  const link2 = copy4.localName === "ui-pagination-link" ? copy4 : copy4.querySelector("ui-pagination-link");
-  link2?.setAttribute("page", String(item));
-  const content = link2 && wrappedButton(link2);
-  if (content && !content.textContent?.trim()) {
-    content.textContent = String(item);
-  }
-  return copy4;
-}
-function renderLists(el, api) {
-  const items = api.internal.items();
-  for (const list of el.querySelectorAll("ui-pagination-list")) {
-    const templates = list.querySelectorAll(":scope > template");
-    if (list.closest(owner2) !== el || !templates.length || renderedItems.get(list) === items) {
-      continue;
-    }
-    renderedItems.set(list, items);
-    const existing = /* @__PURE__ */ new Map();
-    for (const child of [...list.children]) {
-      const item = itemOf.get(child);
-      if (item === void 0) {
-        continue;
-      }
-      if (items.includes(item)) {
-        existing.set(item, child);
-      } else {
-        child.remove();
-      }
-    }
-    let previous = templates[templates.length - 1];
-    for (const item of items) {
-      const entry = existing.get(item) ?? createEntry(list, item);
-      if (!entry) {
-        continue;
-      }
-      itemOf.set(entry, item);
-      if (previous.nextElementSibling !== entry) {
-        previous.after(entry);
-      }
-      previous = entry;
-    }
-  }
-}
-
-// vendor/ui-sdk-web/dist/entries/pagination.js
-definePaginationElements();
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/kernel/inline-style.js
-function css2(declarations) {
-  let text2 = "";
-  for (const property in declarations) {
-    const value3 = declarations[property];
-    if (value3 !== void 0) {
-      text2 += `${text2 ? ";" : ""}${property}:${value3}`;
-    }
-  }
-  return text2;
-}
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/foundation/gauge/gauge.js
-function gaugeSettings(options) {
-  const min6 = finite(options.min, 0);
-  return {
-    min: min6,
-    max: Math.max(min6, finite(options.max, 100)),
-    format: options.format,
-    locale: options.locale,
-    getValueLabel: options.getValueLabel
-  };
-}
-function finite(value3, fallback2) {
-  return typeof value3 === "number" && Number.isFinite(value3) ? value3 : fallback2;
-}
-function percentBetween(value3, min6, max6) {
-  if (max6 <= min6) {
-    return value3 >= max6 ? 100 : 0;
-  }
-  return (clamp2(value3, min6, max6) - min6) / (max6 - min6) * 100;
-}
-function formatGaugeValue(value3, settings4) {
-  if (value3 === null) {
-    return "";
-  }
-  const { format: format10, min: min6, max: max6 } = settings4;
-  const locale = localeOf(settings4);
-  if (typeof format10 === "function") {
-    return format10(value3);
-  }
-  if (format10 && format10.style !== "percent") {
-    return formatNumber(value3, locale, format10);
-  }
-  return formatNumber(
-    percentBetween(value3, min6, max6) / 100,
-    locale,
-    format10 ?? { style: "percent" }
-  );
-}
-function gaugeValueText(value3, settings4) {
-  const formatted = formatGaugeValue(value3, settings4);
-  if (!settings4.getValueLabel) {
-    return formatted || void 0;
-  }
-  const percent3 = value3 === null ? null : percentBetween(value3, settings4.min, settings4.max);
-  return settings4.getValueLabel(value3, {
-    formatted,
-    percent: percent3,
-    min: settings4.min,
-    max: settings4.max
-  });
-}
-function gaugeAria(value3, settings4) {
-  return {
-    "aria-valuemin": String(settings4.min),
-    "aria-valuemax": String(settings4.max),
-    "aria-valuenow": value3 === null ? void 0 : String(clamp2(value3, settings4.min, settings4.max)),
-    "aria-valuetext": gaugeValueText(value3, settings4)
-  };
-}
-function indicatorStyle(percent3) {
-  return percent3 === null ? void 0 : css2({ "inset-inline-start": 0, width: `${roundPercent(percent3)}%` });
-}
-function roundPercent(percent3) {
-  return Math.round(percent3 * 1e4) / 1e4;
-}
-var labelId = (id2) => `${id2}-label`;
-var labelledBy2 = (state2, id2) => state2.labels || !state2.bound ? labelId(id2) : void 0;
-function gaugeApi(store) {
-  return {
-    internal: {
-      label: () => {
-        store.set({ labels: store.get().labels + 1 });
-        let bound = true;
-        return () => {
-          if (!bound) {
-            return;
-          }
-          bound = false;
-          store.set({ labels: store.get().labels - 1 });
-        };
-      }
-    }
-  };
-}
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/components/meter/meter.js
-var percentOf = (state2) => percentBetween(state2.value, state2.min, state2.max);
-function meterState(state2) {
-  return { value: state2.value, percent: percentOf(state2) };
-}
-function settings2(options) {
-  const shared3 = gaugeSettings(options);
-  return { ...shared3, value: finite(options.value, shared3.min) };
-}
-var meterPrimitive = /* @__PURE__ */ definePrimitive({
-  name: "meter",
-  options: {
-    min: "number",
-    max: "number",
-    format: "value",
-    locale: "string",
-    getValueLabel: "value",
-    value: "number"
-  },
-  state: (options) => ({
-    ...settings2(options),
-    labels: 0,
-    bound: false,
-    pageLocale: null
-  }),
-  sync: settings2,
-  // `value` is a reading, not state a user changes, so it has no `onValueChange`.
-  controlled: [],
-  api: ({ store }) => gaugeApi(store),
-  slots: (slot2) => ({
-    root: slot2({
-      role: "meter",
-      state: meterState,
-      attrs: (state2, { id: id2 }) => ({
-        ...gaugeAria(state2.value, state2),
-        "aria-labelledby": labelledBy2(state2, id2),
-        // For anything else that should follow the value, like a ring's sweep.
-        style: css2({ "--meter-value": `${roundPercent(percentOf(state2))}%` })
-      }),
-      bind: (el, { store, id: id2 }) => {
-        bindPageLocale(el, (pageLocale2) => store.set({ pageLocale: pageLocale2 }));
-        if (dev) {
-          checkName(el, "Meter", { component: "meter", id: id2 });
-        }
-        return flagWhileBound(store, "bound");
-      }
-    }),
-    track: slot2({ state: meterState }),
-    // Placed with inline styles, from the track's start, as wide as the value.
-    indicator: slot2({
-      state: meterState,
-      attrs: (state2) => ({ style: indicatorStyle(percentOf(state2)) })
-    }),
-    label: slot2({
-      state: meterState,
-      attrs: (_, { id: id2 }) => ({ id: labelId(id2) }),
-      bind: (_, { api }) => api.internal.label()
-    }),
-    // The meter reads the value through `aria-valuetext`. Chromium still exposes a
-    // meter's text, so the visible value is hidden to keep it from being read twice.
-    value: slot2({
-      state: (state2) => ({
-        ...meterState(state2),
-        text: formatGaugeValue(state2.value, state2)
-      }),
-      attrs: () => ({ "aria-hidden": "true" })
-    })
-  })
-});
-var meter = meterPrimitive;
-
-// vendor/ui-sdk-web/dist/default-text.js
-function showDefaultText(owner3, instance, selector, text2) {
-  const update2 = () => {
-    const parts2 = Array.from(
-      owner3.querySelectorAll(selector)
-    ).filter((el) => el.closest(owner3.localName) === owner3);
-    parts2.forEach((el, index2) => {
-      if (!("text" in el.dataset) && el.childNodes.length) {
-        return;
-      }
-      el.dataset.text = "";
-      const next3 = text2(el, instance, index2);
-      if (el.textContent !== next3) {
-        el.textContent = next3;
-      }
-    });
-  };
-  const unsubscribe2 = instance.subscribe(update2);
-  queueMicrotask(update2);
-  return unsubscribe2;
-}
-
-// vendor/ui-sdk-web/dist/meter.js
-var valueText = (_, instance) => partState(instance.part("value")).text;
-function defineMeterElements() {
-  createParts(meter, {
-    root: {
-      tag: "ui-meter",
-      display: "block",
-      render: (el, instance) => showDefaultText(el, instance, "ui-meter-value", valueText)
-    },
-    track: { tag: "ui-meter-track", display: "block" },
-    indicator: { tag: "ui-meter-indicator", display: "block" },
-    label: "ui-meter-label",
-    value: "ui-meter-value"
-  });
-}
-
-// vendor/ui-sdk-web/dist/entries/meter.js
-defineMeterElements();
-
-// node_modules/.pnpm/@ui-sdk+core@0.1.0-beta.17/node_modules/@ui-sdk/core/dist/components/progress/progress.js
-var valueOf = (options) => options.value === null || options.value === void 0 ? null : finite(options.value, 0);
-function percentOf2(state2) {
-  return state2.value === null ? null : percentBetween(state2.value, state2.min, state2.max);
-}
-function statusOf(state2) {
-  if (state2.value === null) {
-    return "indeterminate";
-  }
-  return state2.value >= state2.max ? "complete" : "progressing";
-}
-function progressState(state2) {
-  return {
-    value: state2.value,
-    percent: percentOf2(state2),
-    status: statusOf(state2)
-  };
-}
-function statusAttrs(state2) {
-  const status = statusOf(state2);
-  return {
-    "data-indeterminate": status === "indeterminate" ? "" : void 0,
-    "data-progressing": status === "progressing" ? "" : void 0,
-    "data-complete": status === "complete" ? "" : void 0
-  };
-}
-var settings3 = (options) => ({
-  ...gaugeSettings(options),
-  value: valueOf(options)
-});
-var progressPrimitive = /* @__PURE__ */ definePrimitive({
-  name: "progress",
-  options: {
-    min: "number",
-    max: "number",
-    format: "value",
-    locale: "string",
-    getValueLabel: "value",
-    value: "number"
-  },
-  state: (options) => ({
-    ...settings3(options),
-    labels: 0,
-    bound: false,
-    pageLocale: null
-  }),
-  sync: settings3,
-  // `value` is a reading, not state a user changes, so it has no `onValueChange`.
-  controlled: [],
-  api: ({ store }) => gaugeApi(store),
-  slots: (slot2) => ({
-    root: slot2({
-      role: "progressbar",
-      state: progressState,
-      attrs: (state2, { id: id2 }) => {
-        const percent3 = percentOf2(state2);
-        return {
-          ...gaugeAria(state2.value, state2),
-          "aria-labelledby": labelledBy2(state2, id2),
-          ...statusAttrs(state2),
-          // For anything else that should follow the value, like a gradient stop.
-          style: percent3 === null ? void 0 : css2({ "--progress-value": `${roundPercent(percent3)}%` })
-        };
-      },
-      bind: (el, { store, id: id2 }) => {
-        bindPageLocale(el, (pageLocale2) => store.set({ pageLocale: pageLocale2 }));
-        if (dev) {
-          checkName(el, "Progress", { component: "progress", id: id2 });
-        }
-        return flagWhileBound(store, "bound");
-      }
-    }),
-    track: slot2({
-      state: progressState,
-      attrs: statusAttrs
-    }),
-    // Placed with inline styles, from the track's start, as wide as the value.
-    indicator: slot2({
-      state: progressState,
-      attrs: (state2) => ({
-        ...statusAttrs(state2),
-        style: indicatorStyle(percentOf2(state2))
-      })
-    }),
-    label: slot2({
-      state: progressState,
-      attrs: (state2, { id: id2 }) => ({ id: labelId(id2), ...statusAttrs(state2) }),
-      bind: (_, { api }) => api.internal.label()
-    }),
-    // The bar reads the value through `aria-valuetext`. Chromium still exposes a
-    // progressbar's text, so the visible value is hidden to keep it from being read twice.
-    value: slot2({
-      state: (state2) => ({
-        ...progressState(state2),
-        text: formatGaugeValue(state2.value, state2)
-      }),
-      attrs: (state2) => ({ ...statusAttrs(state2), "aria-hidden": "true" })
-    })
-  })
-});
-var progress = progressPrimitive;
-
-// vendor/ui-sdk-web/dist/progress.js
-var valueText2 = (_, instance) => partState(instance.part("value")).text;
-function defineProgressElements() {
-  createParts(progress, {
-    root: {
-      tag: "ui-progress",
-      display: "block",
-      render: (el, instance) => showDefaultText(el, instance, "ui-progress-value", valueText2)
-    },
-    track: { tag: "ui-progress-track", display: "block" },
-    indicator: { tag: "ui-progress-indicator", display: "block" },
-    label: "ui-progress-label",
-    value: "ui-progress-value"
-  });
-}
-
-// vendor/ui-sdk-web/dist/entries/progress.js
-defineProgressElements();
 
 // vendor/ui-sdk-web/browser/web.css
 var web_default = `@layer ui-sdk {
@@ -17662,7 +16167,11 @@ var RouterTokensCss = `:root {
   --container-page: 1180px;
   --container-gutter: 32px;
   --container-gutter-sm: 20px;
-  --container-measure: 720px;
+  /* F-34-14 repair (P6): --container-measure (720px) is deleted \u2014 no source
+     declares or needs a 720px measure. --breakpoint-sm/-md/-lg are deleted for
+     the same reason: a CSS @media condition cannot read a var(), and no JS
+     matchMedia consumes them, so the tokens could have no consumer. Every
+     media budget is pinned by name in tokens.test.ts instead. */
 
   /* \u2500\u2500 \xA704 radii \u2014 four corners + two shapes \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */
   --radius-chip: 4px;           /* chip, tag, badge */
@@ -17671,11 +16180,6 @@ var RouterTokensCss = `:root {
   --radius-popover: 10px;       /* popover surface */
   --radius-pill: 999px;         /* switch track, on filter chip */
   --radius-round: 50%;          /* status dot, slider thumb */
-
-  /* \u2500\u2500 breakpoints \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 */
-  --breakpoint-sm: 760px;
-  --breakpoint-md: 1100px;
-  --breakpoint-lg: 1440px;
 }`;
 var RouterRecipesCss = `
 [data-control]:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
@@ -17694,18 +16198,30 @@ var RouterRecipesCss = `
 .router-field-error[data-error-layout="page"] { margin: 0 0 10px; }
 .router-field-error[data-error-layout="alert"] { padding-block: 4px 0; }
 .router-field-error[data-error-layout="row"] { padding-bottom: 6px; }
+/* F-34-19 (P6): the ONE panel surface. Before this rule the pages carried four
+   competing surface grammars (detail/record were flat surface wells, card a
+   raised white panel, notice a chip-cornered box) plus the settings panel's
+   own copy. Every panel now takes .router-panel with data-surface:
+   raised \u2014 a panel lifted off the page ground (cards, settings blocks);
+   flush  \u2014 a panel set into the page ground (detail, record, notice).
+   Both are the board's one panel: a 1px --color-line-panel hairline and the
+   --radius-card corner; only the ground differs (DEC: "the one panel: raised
+   or inset", tokens \xA704). Pages keep only padding and layout in their class. */
+.router-panel { box-sizing: border-box; border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); }
+.router-panel[data-surface="raised"] { background: var(--color-bg); }
+.router-panel[data-surface="flush"] { background: var(--color-surface); }
 /* The interactive class list: every class that can take a pointer or the
    keyboard, so the two recipes cannot miss one (F-34-06/07). */
 :where(.router-chip, .router-filter-chip, .router-button, .router-model-button, .router-pager-button, .router-export, .router-input, .router-select-item, .router-conflict-action, .router-footer-button, .router-select-trigger, .router-settings-action, .router-subset-button, .router-switch):hover:where(:not([aria-disabled="true"]):not(:disabled):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="page"]):not([data-current="true"])) { background: var(--color-subtle); color: var(--color-ink); }
 :where(.router-chip, .router-filter-chip, .router-button, .router-model-button, .router-pager-button, .router-segment-button, .router-export, .router-input, .router-select-item, .router-interactive, .router-conflict-action, .router-footer-button, .router-select-trigger, .router-settings-action, .router-subset-button, .router-switch):focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 `;
-var injectRouterSheet = (doc, key5, css3) => {
+var injectRouterSheet = (doc, key5, css2) => {
   if (doc.head === null) return null;
   const existing = doc.head.querySelector('style[data-router-sheet="' + key5 + '"]');
   if (existing !== null) return existing;
   const style = doc.createElement("style");
   style.setAttribute("data-router-sheet", key5);
-  style.textContent = css3;
+  style.textContent = css2;
   doc.head.appendChild(style);
   return style;
 };
@@ -18073,15 +16589,15 @@ var structureKeys = (o, keys3) => {
 var structure = (o) => structureKeys(o, getAllObjectKeys(o));
 var unordered = (seed, f) => (iter) => {
   let h3 = seed;
-  for (const element2 of iter) {
-    h3 ^= f(element2);
+  for (const element of iter) {
+    h3 ^= f(element);
   }
   return optimize(h3);
 };
 var array = (arr) => {
   let h3 = 6151;
-  for (const element2 of arr) {
-    h3 = combine(h3, hash(element2));
+  for (const element of arr) {
+    h3 = combine(h3, hash(element));
   }
   return optimize(h3);
 };
@@ -18094,7 +16610,7 @@ var hashIndexed = (arr) => {
 };
 var hashMap = /* @__PURE__ */ unordered(/* @__PURE__ */ string("Map"), ([k, v]) => combine(hash(k), hash(v)));
 var setSeed = /* @__PURE__ */ string("Set");
-var hashSet = /* @__PURE__ */ unordered(setSeed, (element2) => combine(setSeed, hash(element2)));
+var hashSet = /* @__PURE__ */ unordered(setSeed, (element) => combine(setSeed, hash(element)));
 var randomHashCache = /* @__PURE__ */ new WeakMap();
 var visitedObjects = /* @__PURE__ */ new WeakSet();
 
@@ -18462,9 +16978,9 @@ function redactingView(object) {
   return view2;
 }
 function isJsonPrimitiveWrapper(object) {
-  for (const valueOf3 of [Number.prototype.valueOf, Boolean.prototype.valueOf, String.prototype.valueOf]) {
+  for (const valueOf2 of [Number.prototype.valueOf, Boolean.prototype.valueOf, String.prototype.valueOf]) {
     try {
-      Reflect.apply(valueOf3, object, []);
+      Reflect.apply(valueOf2, object, []);
       return true;
     } catch {
     }
@@ -19202,8 +17718,8 @@ SuccessImpl.prototype = SuccessProto;
 var succeed = (success) => new SuccessImpl(success);
 
 // vendor/effect/dist/Order.js
-function make2(compare3) {
-  return (self, that) => self === that ? 0 : compare3(self, that);
+function make2(compare4) {
+  return (self, that) => self === that ? 0 : compare4(self, that);
 }
 var String2 = /* @__PURE__ */ make2((self, that) => self < that ? -1 : 1);
 var Number2 = /* @__PURE__ */ make2((self, that) => {
@@ -21033,8 +19549,8 @@ var FiberImpl = class {
     this.cache = cache3;
   }
   get currentSpanLocal() {
-    const span3 = this.cache.span;
-    return span3?._tag === "Span" ? span3 : void 0;
+    const span2 = this.cache.span;
+    return span2?._tag === "Span" ? span2 : void 0;
   }
 };
 var makeFiberContextCache = (context4) => {
@@ -21378,7 +19894,7 @@ var makeFn = (name3, bodyOrOptions, defError, pipeables, addSpan, spanOptions) =
       callError = new globalThis.Error();
       setStackTraceLimit(prevLimit);
     }
-    return updateService(addSpan ? useSpan(name3, spanOptions, (span3) => provideParentSpan(result3, span3)) : result3, CurrentStackFrame, makeCallFrame(callError));
+    return updateService(addSpan ? useSpan(name3, spanOptions, (span2) => provideParentSpan(result3, span2)) : result3, CurrentStackFrame, makeCallFrame(callError));
   });
 };
 var fnUntracedEager = (bodyOrOptions, ...pipeables) => {
@@ -21398,22 +19914,22 @@ var fromIteratorEagerUnsafe = (evaluate2) => {
     const iterator = evaluate2();
     let value3 = void 0;
     while (true) {
-      const state2 = iterator.next(value3);
-      if (state2.done) {
-        return succeed3(state2.value);
+      const state3 = iterator.next(value3);
+      if (state3.done) {
+        return succeed3(state3.value);
       }
-      const primitive = state2.value;
+      const primitive = state3.value;
       if (primitive && primitive._tag === "Success") {
         value3 = primitive.value;
         continue;
       } else if (primitive && primitive._tag === "Failure") {
-        return state2.value;
+        return state3.value;
       } else {
         let isFirstExecution = true;
         return suspend(() => {
           if (isFirstExecution) {
             isFirstExecution = false;
-            return flatMap3(state2.value, (value4) => fromIteratorUnsafe(iterator, value4));
+            return flatMap3(state3.value, (value4) => fromIteratorUnsafe(iterator, value4));
           } else {
             return suspend(() => fromIteratorUnsafe(evaluate2()));
           }
@@ -21430,15 +19946,15 @@ var fromIteratorUnsafe = /* @__PURE__ */ (function() {
     [contA](value3, fiber3) {
       const iter = this.iterator;
       while (true) {
-        const state2 = iter.next(value3);
-        if (state2.done) return succeed3(state2.value);
-        if (!effectIsExit(state2.value)) {
+        const state3 = iter.next(value3);
+        if (state3.done) return succeed3(state3.value);
+        if (!effectIsExit(state3.value)) {
           fiber3._stack.push(this);
-          return state2.value;
-        } else if (state2.value._tag === "Failure") {
-          return state2.value;
+          return state3.value;
+        } else if (state3.value._tag === "Failure") {
+          return state3.value;
         }
-        value3 = state2.value.value;
+        value3 = state3.value.value;
       }
     },
     [evaluate](fiber3) {
@@ -21818,8 +20334,8 @@ var orDie = (self) => catch_(self, die);
 var orElseSucceed = /* @__PURE__ */ dual(2, (self, f) => catch_(self, (error) => sync(() => f(error))));
 var firstSuccessOf = (effects) => suspend(() => {
   const iterator = effects[Symbol.iterator]();
-  let state2 = iterator.next();
-  if (state2.done) {
+  let state3 = iterator.next();
+  if (state3.done) {
     return die(new Error("Received an empty collection of effects"));
   }
   function loop(current3) {
@@ -21827,7 +20343,7 @@ var firstSuccessOf = (effects) => suspend(() => {
     if (next3.done) return current3.value;
     return catch_(current3.value, (_) => loop(next3));
   }
-  return loop(state2);
+  return loop(state3);
 });
 var eventually = (self) => catch_(self, (_) => flatMap3(yieldNow, () => eventually(self)));
 var ignoreCauseLogger = (log2) => log2 === "Unhandled" ? (...message) => withFiber((fiber3) => {
@@ -21980,8 +20496,8 @@ var scopeClose = (self, exit_) => withFiber((fiber3) => {
   return scopeCloseUnsafe(self, exit_) ?? void_;
 });
 var scopeCloseUnsafe = (self, exit_) => {
-  const state2 = self.state;
-  if (state2._tag === "Closed") return;
+  const state3 = self.state;
+  if (state3._tag === "Closed") return;
   self.state = {
     _tag: "Closed",
     exit: exit_
@@ -21989,11 +20505,11 @@ var scopeCloseUnsafe = (self, exit_) => {
   if (self.parent !== void 0) {
     scopeRemoveFinalizerUnsafe(self.parent, self);
   }
-  if (state2._tag === "Empty") return;
-  if (state2.finalizer !== void 0) {
-    return runFinalizer(state2.finalizer, exit_);
+  if (state3._tag === "Empty") return;
+  if (state3.finalizer !== void 0) {
+    return runFinalizer(state3.finalizer, exit_);
   }
-  const finalizers = state2.finalizers;
+  const finalizers = state3.finalizers;
   if (finalizers.size === 1) {
     return runFinalizer(finalizers.values().next().value, exit_);
   }
@@ -22054,25 +20570,25 @@ var scopeAddFinalizerUnsafe = (scope3, key5, finalizer) => {
       finalizers: void 0
     };
   } else if (scope3.state._tag === "Open") {
-    const state2 = scope3.state;
-    if (state2.finalizer !== void 0) {
-      state2.finalizers = /* @__PURE__ */ new Map([[state2.finalizerKey, state2.finalizer]]);
-      state2.finalizerKey = void 0;
-      state2.finalizer = void 0;
-      state2.finalizers.set(key5, finalizer);
+    const state3 = scope3.state;
+    if (state3.finalizer !== void 0) {
+      state3.finalizers = /* @__PURE__ */ new Map([[state3.finalizerKey, state3.finalizer]]);
+      state3.finalizerKey = void 0;
+      state3.finalizer = void 0;
+      state3.finalizers.set(key5, finalizer);
     } else {
-      state2.finalizers.set(key5, finalizer);
+      state3.finalizers.set(key5, finalizer);
     }
   }
 };
 var scopeRemoveFinalizerUnsafe = (scope3, key5) => {
   if (scope3.state._tag !== "Open") return;
-  const state2 = scope3.state;
-  if (state2.finalizerKey === key5) {
+  const state3 = scope3.state;
+  if (state3.finalizerKey === key5) {
     scope3.state = constScopeEmpty;
-  } else if (state2.finalizers !== void 0) {
-    state2.finalizers.delete(key5);
-    if (state2.finalizers.size === 0) {
+  } else if (state3.finalizers !== void 0) {
+    state3.finalizers.delete(key5);
+    if (state3.finalizers.size === 0) {
       scope3.state = constScopeEmpty;
     }
   }
@@ -22295,15 +20811,15 @@ var reduce = /* @__PURE__ */ dual(3, (elements2, zero4, f) => {
   if (arr.length === 0) return sync(zero4);
   return suspend(() => {
     let index2 = 0;
-    let state2 = zero4();
+    let state3 = zero4();
     return map5(whileLoop({
       while: () => index2 < arr.length,
-      body: () => f(state2, arr[index2], index2),
+      body: () => f(state3, arr[index2], index2),
       step(next3) {
-        state2 = next3;
+        state3 = next3;
         index2++;
       }
-    }), () => state2);
+    }), () => state3);
   });
 });
 var validate = /* @__PURE__ */ dual((args2) => isIterable(args2[0]) && !isEffect(args2[0]), (elements2, f, options) => flatMap3(partition2(elements2, f, {
@@ -22394,14 +20910,14 @@ var head = (self) => flatMap3(self, (elements2) => {
 var forEachSequential = (iterable, f, options) => suspend(() => {
   const out = options?.discard ? void 0 : [];
   const iterator = iterable[Symbol.iterator]();
-  let state2 = iterator.next();
+  let state3 = iterator.next();
   let index2 = 0;
   return as(whileLoop({
-    while: () => !state2.done,
-    body: () => f(state2.value, index2++),
+    while: () => !state3.done,
+    body: () => f(state3.value, index2++),
     step: (b) => {
       if (out) out.push(b);
-      state2 = iterator.next();
+      state3 = iterator.next();
     }
   }), out);
 });
@@ -22409,15 +20925,15 @@ var resolveConcurrency = (concurrency) => concurrency === "unbounded" ? Number.P
 var iterateEager = () => (options) => {
   const onItem = options.onItem;
   const step3 = options.step;
-  const resumeSequential = (state2, items, index2, end4, effect2) => flatMap3(exit(effect2), (itemExit) => step3(state2, items[index2], itemExit, index2) ?? runSequential(state2, items, index2 + 1, end4) ?? void_);
-  const runSequential = (state2, items, index2 = 0, end4 = items.length) => {
+  const resumeSequential = (state3, items, index2, end4, effect2) => flatMap3(exit(effect2), (itemExit) => step3(state3, items[index2], itemExit, index2) ?? runSequential(state3, items, index2 + 1, end4) ?? void_);
+  const runSequential = (state3, items, index2 = 0, end4 = items.length) => {
     for (; index2 < end4; index2++) {
       const item = items[index2];
-      const effect2 = onItem(state2, item, index2);
+      const effect2 = onItem(state3, item, index2);
       if (!effectIsExit(effect2)) {
-        return resumeSequential(state2, items, index2, end4, effect2);
+        return resumeSequential(state3, items, index2, end4, effect2);
       }
-      const terminal = step3(state2, item, effect2, index2);
+      const terminal = step3(state3, item, effect2, index2);
       if (terminal) return terminal._tag === "Failure" ? terminal : void 0;
     }
   };
@@ -22426,7 +20942,7 @@ var iterateEager = () => (options) => {
 var iterateConcurrentImpl = (options) => {
   const onItem = options.onItem;
   const step3 = options.step;
-  return (state2, items, opts) => {
+  return (state3, items, opts) => {
     let index2 = 0;
     const end4 = opts.end ?? items.length;
     const concurrency = opts.concurrency;
@@ -22446,9 +20962,9 @@ var iterateConcurrentImpl = (options) => {
       let paused = false;
       for (; !terminal && index2 < end4; index2++) {
         const item = items[index2];
-        const eff = effect2 ?? onItem(state2, item, index2);
+        const eff = effect2 ?? onItem(state3, item, index2);
         if (effectIsExit(eff)) {
-          terminal = step3(state2, item, eff, index2);
+          terminal = step3(state3, item, eff, index2);
           if (terminal) break;
         } else if (!parentFiber) {
           return callback((cb) => {
@@ -22472,7 +20988,7 @@ var iterateConcurrentImpl = (options) => {
           effect2 = void 0;
           const fiber3 = forkUnsafe(parentFiber, eff, true, true, "inherit");
           if (fiber3._exit) {
-            terminal = step3(state2, item, fiber3._exit, index2);
+            terminal = step3(state3, item, fiber3._exit, index2);
             if (terminal) break;
             continue;
           }
@@ -22490,7 +21006,7 @@ var iterateConcurrentImpl = (options) => {
                   }
                 }
               } else {
-                const result3 = step3(state2, item, exit3, currentIndex);
+                const result3 = step3(state3, item, exit3, currentIndex);
                 if (result3) {
                   terminal = result3;
                   go();
@@ -22535,13 +21051,13 @@ var iterateConcurrentImpl = (options) => {
 };
 var iterateConcurrent = () => (options) => iterateConcurrentImpl(options);
 var forEachConcurrent = /* @__PURE__ */ iterateConcurrentImpl({
-  onItem(state2, item, index2) {
-    return state2.f(item, index2);
+  onItem(state3, item, index2) {
+    return state3.f(item, index2);
   },
-  step(state2, _, exit3, index2) {
+  step(state3, _, exit3, index2) {
     if (exit3._tag === "Failure") return exit3;
-    else if (state2.out) {
-      state2.out[index2] = exit3.value;
+    else if (state3.out) {
+      state3.out[index2] = exit3.value;
     }
   }
 });
@@ -22689,8 +21205,8 @@ var runPromiseExitWith = (context4) => {
   const runFork3 = runForkWith(context4);
   return (effect2, options) => {
     const fiber3 = runFork3(effect2, options);
-    return new Promise((resolve5) => {
-      fiber3.addObserver((exit3) => resolve5(exit3));
+    return new Promise((resolve7) => {
+      fiber3.addObserver((exit3) => resolve7(exit3));
     });
   };
 };
@@ -22837,16 +21353,16 @@ var NoopSpanProto = {
   }
 };
 var noopSpan = (options) => Object.assign(Object.create(NoopSpanProto), options);
-var filterDisablePropagation = (span3) => {
-  if (!span3) return none5();
-  return get(span3.annotations, DisablePropagation) ? span3._tag === "Span" ? filterDisablePropagation(getOrUndefined(span3.parent)) : none5() : some2(span3);
+var filterDisablePropagation = (span2) => {
+  if (!span2) return none5();
+  return get(span2.annotations, DisablePropagation) ? span2._tag === "Span" ? filterDisablePropagation(getOrUndefined(span2.parent)) : none5() : some2(span2);
 };
 var makeSpanUnsafe = (fiber3, name3, options) => {
   const disablePropagation = !fiber3.cache.tracerEnabled || options?.annotations && get(options.annotations, DisablePropagation);
   const parent = options?.parent !== void 0 ? some2(options.parent) : options?.root ? none5() : filterDisablePropagation(fiber3.cache.span);
-  let span3;
+  let span2;
   if (disablePropagation) {
-    span3 = noopSpan({
+    span2 = noopSpan({
       name: name3,
       parent,
       annotations: add(options?.annotations ?? empty(), DisablePropagation, true)
@@ -22859,7 +21375,7 @@ var makeSpanUnsafe = (fiber3, name3, options) => {
     const linksFromEnv = fiber3.getRef(TracerSpanLinks);
     const level = options?.level ?? fiber3.getRef(CurrentTraceLevel);
     const links = options?.links !== void 0 ? [...linksFromEnv, ...options.links] : linksFromEnv.length === 0 ? [] : linksFromEnv.slice();
-    span3 = tracer3.span({
+    span2 = tracer3.span({
       name: name3,
       parent,
       annotations: options?.annotations ?? empty(),
@@ -22870,23 +21386,23 @@ var makeSpanUnsafe = (fiber3, name3, options) => {
       sampled: options?.sampled ?? (isSome2(parent) && parent.value.sampled === false ? false : !isLogLevelGreaterThan(fiber3.getRef(MinimumTraceLevel), level))
     });
     for (const key5 in annotationsFromEnv) {
-      span3.attribute(key5, annotationsFromEnv[key5]);
+      span2.attribute(key5, annotationsFromEnv[key5]);
     }
     if (options?.attributes !== void 0) {
       for (const key5 in options.attributes) {
-        span3.attribute(key5, options.attributes[key5]);
+        span2.attribute(key5, options.attributes[key5]);
       }
     }
   }
-  return span3;
+  return span2;
 };
 var makeSpan = (name3, options) => withFiber((fiber3) => succeed3(makeSpanUnsafe(fiber3, name3, options)));
 var makeSpanScoped = (name3, options) => uninterruptible(withFiber((fiber3) => {
   const scope3 = getUnsafe(fiber3.context, scopeTag);
-  const span3 = makeSpanUnsafe(fiber3, name3, options ?? {});
+  const span2 = makeSpanUnsafe(fiber3, name3, options ?? {});
   const clock3 = fiber3.getRef(ClockRef);
   const timingEnabled = fiber3.getRef(TracerTimingEnabled);
-  return as(scopeAddFinalizerExit(scope3, (exit3) => endSpan(span3, exit3, clock3, timingEnabled)), span3);
+  return as(scopeAddFinalizerExit(scope3, (exit3) => endSpan(span2, exit3, clock3, timingEnabled)), span2);
 }));
 var withSpanScoped = function() {
   const dataFirst = typeof arguments[0] !== "string";
@@ -22894,9 +21410,9 @@ var withSpanScoped = function() {
   const options = addSpanStackTrace(dataFirst ? arguments[2] : arguments[1]);
   if (dataFirst) {
     const self = arguments[0];
-    return flatMap3(makeSpanScoped(name3, options), (span3) => withParentSpan(self, span3, options));
+    return flatMap3(makeSpanScoped(name3, options), (span2) => withParentSpan(self, span2, options));
   }
-  return (self) => flatMap3(makeSpanScoped(name3, options), (span3) => withParentSpan(self, span3, options));
+  return (self) => flatMap3(makeSpanScoped(name3, options), (span2) => withParentSpan(self, span2, options));
 };
 var provideSpanStackFrame = (name3, stack) => {
   stack = typeof stack === "function" ? stack : constUndefined;
@@ -22908,43 +21424,43 @@ var provideSpanStackFrame = (name3, stack) => {
 };
 var spanAnnotations = TracerSpanAnnotations;
 var spanLinks = TracerSpanLinks;
-var linkSpans = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, span3, attributes2 = {}) => {
-  const spans = Array.isArray(span3) ? span3 : [span3];
-  const links = spans.map((span4) => ({
-    span: span4,
+var linkSpans = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (self, span2, attributes2 = {}) => {
+  const spans = Array.isArray(span2) ? span2 : [span2];
+  const links = spans.map((span3) => ({
+    span: span3,
     attributes: attributes2
   }));
   return updateService(self, TracerSpanLinks, (current3) => [...current3, ...links]);
 });
-var endSpan = (span3, exit3, clock3, timingEnabled) => sync(() => {
-  if (span3.status._tag === "Ended") return;
-  span3.end(timingEnabled ? clock3.currentTimeNanosUnsafe() : bigint02, exit3);
+var endSpan = (span2, exit3, clock3, timingEnabled) => sync(() => {
+  if (span2.status._tag === "Ended") return;
+  span2.end(timingEnabled ? clock3.currentTimeNanosUnsafe() : bigint02, exit3);
 });
 var useSpan = (name3, ...args2) => {
   const options = args2.length === 1 ? void 0 : args2[0];
   const evaluate2 = args2[args2.length - 1];
   return withFiber((fiber3) => {
-    const span3 = makeSpanUnsafe(fiber3, name3, options);
+    const span2 = makeSpanUnsafe(fiber3, name3, options);
     const clock3 = fiber3.getRef(ClockRef);
     const timingEnabled = fiber3.getRef(TracerTimingEnabled);
-    onExitUnsafe(fiber3, (exit3) => endSpan(span3, exit3, clock3, timingEnabled));
-    return evaluate2(span3);
+    onExitUnsafe(fiber3, (exit3) => endSpan(span2, exit3, clock3, timingEnabled));
+    return evaluate2(span2);
   });
 };
 var provideParentSpan = /* @__PURE__ */ provideService(ParentSpan);
 var withParentSpan = function() {
   const dataFirst = isEffect(arguments[0]);
-  const span3 = dataFirst ? arguments[1] : arguments[0];
+  const span2 = dataFirst ? arguments[1] : arguments[0];
   let options = dataFirst ? arguments[2] : arguments[1];
   let provideStackFrame = identity;
-  if (span3._tag === "Span") {
+  if (span2._tag === "Span") {
     options = addSpanStackTrace(options);
-    provideStackFrame = provideSpanStackFrame(span3.name, options?.captureStackTrace);
+    provideStackFrame = provideSpanStackFrame(span2.name, options?.captureStackTrace);
   }
   if (dataFirst) {
-    return provideParentSpan(provideStackFrame(arguments[0]), span3);
+    return provideParentSpan(provideStackFrame(arguments[0]), span2);
   }
-  return (self) => provideParentSpan(provideStackFrame(self), span3);
+  return (self) => provideParentSpan(provideStackFrame(self), span2);
 };
 var withSpan = function() {
   const dataFirst = typeof arguments[0] !== "string";
@@ -22952,11 +21468,11 @@ var withSpan = function() {
   const traceOptions = addSpanStackTrace(arguments[2]);
   if (dataFirst) {
     const self = arguments[0];
-    return useSpan(name3, arguments[2], (span3) => withParentSpan(self, span3, traceOptions));
+    return useSpan(name3, arguments[2], (span2) => withParentSpan(self, span2, traceOptions));
   }
   const fnArg = typeof arguments[1] === "function" ? arguments[1] : void 0;
   const options = fnArg ? void 0 : arguments[1];
-  return (self, ...args2) => useSpan(name3, fnArg ? fnArg(...args2) : options, (span3) => withParentSpan(self, span3, traceOptions));
+  return (self, ...args2) => useSpan(name3, fnArg ? fnArg(...args2) : options, (span2) => withParentSpan(self, span2, traceOptions));
 };
 var annotateSpans = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (effect2, ...args2) => updateService(effect2, TracerSpanAnnotations, (annotations) => {
   const newAnnotations = args2.length === 1 ? {
@@ -22973,21 +21489,21 @@ var annotateSpans = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (effect2
   return newAnnotations;
 }));
 var annotateCurrentSpan = (...args2) => withFiber((fiber3) => {
-  const span3 = fiber3.currentSpanLocal;
-  if (span3 && span3.status._tag !== "Ended") {
+  const span2 = fiber3.currentSpanLocal;
+  if (span2 && span2.status._tag !== "Ended") {
     if (args2.length === 1) {
       for (const [key5, value3] of Object.entries(args2[0])) {
-        span3.attribute(key5, value3);
+        span2.attribute(key5, value3);
       }
     } else {
-      span3.attribute(args2[0], args2[1]);
+      span2.attribute(args2[0], args2[1]);
     }
   }
   return void_;
 });
 var currentSpan = /* @__PURE__ */ withFiber((fiber3) => {
-  const span3 = fiber3.currentSpanLocal;
-  return span3 ? succeed3(span3) : fail3(new NoSuchElementError());
+  const span2 = fiber3.currentSpanLocal;
+  return span2 ? succeed3(span2) : fail3(new NoSuchElementError());
 });
 var currentParentSpan = /* @__PURE__ */ serviceOptional(ParentSpan);
 var ClockRef = /* @__PURE__ */ Reference("effect/Clock", {
@@ -23266,8 +21782,8 @@ var defaultLogger = /* @__PURE__ */ loggerMake(({
   const now4 = date.getTime();
   const spans = fiber3.getRef(CurrentLogSpans);
   let spanString = "";
-  for (const span3 of spans) {
-    spanString += ` ${formatLogSpan(span3, now4)}`;
+  for (const span2 of spans) {
+    spanString += ` ${formatLogSpan(span2, now4)}`;
   }
   const annotations = fiber3.getRef(CurrentLogAnnotations);
   if (Object.keys(annotations).length > 0) {
@@ -23285,8 +21801,8 @@ var tracerLogger = /* @__PURE__ */ loggerMake(({
 }) => {
   const clock3 = fiber3.getRef(ClockRef);
   const annotations = fiber3.getRef(CurrentLogAnnotations);
-  const span3 = fiber3.cache.span;
-  if (span3 === void 0 || span3._tag === "ExternalSpan" || span3.status._tag === "Ended") return;
+  const span2 = fiber3.cache.span;
+  if (span2 === void 0 || span2._tag === "ExternalSpan" || span2.status._tag === "Ended") return;
   const attributes2 = {};
   for (const [key5, value3] of Object.entries(annotations)) {
     assignProperty(attributes2, key5, value3);
@@ -23296,7 +21812,7 @@ var tracerLogger = /* @__PURE__ */ loggerMake(({
   if (cause2.reasons.length > 0) {
     attributes2["effect.cause"] = causePretty(cause2);
   }
-  span3.event(toStringUnknown(Array.isArray(message) && message.length === 1 ? message[0] : message), clock3.currentTimeNanosUnsafe(), attributes2);
+  span2.event(toStringUnknown(Array.isArray(message) && message.length === 1 ? message[0] : message), clock3.currentTimeNanosUnsafe(), attributes2);
 });
 function interruptChildrenPatch() {
   fiberMiddleware.interruptChildren ??= fiberInterruptChildren;
@@ -23620,7 +22136,7 @@ __export(Layer_exports, {
   satisfiesErrorType: () => satisfiesErrorType,
   satisfiesServicesType: () => satisfiesServicesType,
   satisfiesSuccessType: () => satisfiesSuccessType,
-  span: () => span2,
+  span: () => span,
   succeed: () => succeed5,
   succeedContext: () => succeedContext,
   suspend: () => suspend2,
@@ -23884,31 +22400,31 @@ var ChannelTypeId = "~effect/Channel";
 var satisfiesSuccessType = () => (layer4) => layer4;
 var satisfiesErrorType = () => (layer4) => layer4;
 var satisfiesServicesType = () => (layer4) => layer4;
-var span2 = (name3, options) => {
+var span = (name3, options) => {
   options = addSpanStackTrace(options);
-  return effect(ParentSpan, options?.onEnd ? tap(makeSpanScoped(name3, options), (span3) => addFinalizer((exit3) => options.onEnd(span3, exit3))) : makeSpanScoped(name3, options));
+  return effect(ParentSpan, options?.onEnd ? tap(makeSpanScoped(name3, options), (span2) => addFinalizer((exit3) => options.onEnd(span2, exit3))) : makeSpanScoped(name3, options));
 };
-var parentSpan = (span3) => succeedContext(ParentSpan.context(span3));
+var parentSpan = (span2) => succeedContext(ParentSpan.context(span2));
 var withSpan2 = function() {
   const dataFirst = typeof arguments[0] !== "string";
   const name3 = dataFirst ? arguments[1] : arguments[0];
   const options = addSpanStackTrace(dataFirst ? arguments[2] : arguments[1]);
   if (dataFirst) {
     const self = arguments[0];
-    return unwrap(map5(options?.onEnd !== void 0 ? tap(makeSpanScoped(name3, options), (span3) => addFinalizer((exit3) => options.onEnd(span3, exit3))) : makeSpanScoped(name3, options), (span3) => withParentSpan2(self, span3, options)));
+    return unwrap(map5(options?.onEnd !== void 0 ? tap(makeSpanScoped(name3, options), (span2) => addFinalizer((exit3) => options.onEnd(span2, exit3))) : makeSpanScoped(name3, options), (span2) => withParentSpan2(self, span2, options)));
   }
-  return (self) => unwrap(map5(options?.onEnd !== void 0 ? tap(makeSpanScoped(name3, options), (span3) => addFinalizer((exit3) => options.onEnd(span3, exit3))) : makeSpanScoped(name3, options), (span3) => withParentSpan2(self, span3, options)));
+  return (self) => unwrap(map5(options?.onEnd !== void 0 ? tap(makeSpanScoped(name3, options), (span2) => addFinalizer((exit3) => options.onEnd(span2, exit3))) : makeSpanScoped(name3, options), (span2) => withParentSpan2(self, span2, options)));
 };
 var withParentSpan2 = function() {
   const dataFirst = isLayer(arguments[0]);
-  const span3 = dataFirst ? arguments[1] : arguments[0];
+  const span2 = dataFirst ? arguments[1] : arguments[0];
   let options = dataFirst ? arguments[2] : arguments[1];
   let provideStackFrame = identity;
-  if (span3._tag === "Span") {
+  if (span2._tag === "Span") {
     options = addSpanStackTrace(options);
-    provideStackFrame = provideSpanStackFrame2(span3.name, options?.captureStackTrace);
+    provideStackFrame = provideSpanStackFrame2(span2.name, options?.captureStackTrace);
   }
-  const parentSpanLayer = parentSpan(span3);
+  const parentSpanLayer = parentSpan(span2);
   if (dataFirst) {
     return provide2(provideStackFrame(arguments[0]), parentSpanLayer);
   }
@@ -24691,7 +23207,7 @@ var makeEventEmitter = (onEvent, currentMetadata) => {
         stepAttempt = 0;
       }
       stepAttempt++;
-      const state2 = {
+      const state3 = {
         attempt: meta.attempt,
         stepAttempt,
         stepIndex: meta.stepIndex,
@@ -24699,24 +23215,24 @@ var makeEventEmitter = (onEvent, currentMetadata) => {
       };
       return as(emit2({
         _tag: "AttemptStart",
-        attempt: state2.attempt,
-        stepAttempt: state2.stepAttempt,
-        stepIndex: state2.stepIndex
-      }), state2);
+        attempt: state3.attempt,
+        stepAttempt: state3.stepAttempt,
+        stepIndex: state3.stepIndex
+      }), state3);
     })),
-    end: (state2, exit3) => clockWith((clock3) => {
-      const duration2 = nanos(clock3.monotonicTimeNanosUnsafe() - state2.startNanos);
+    end: (state3, exit3) => clockWith((clock3) => {
+      const duration2 = nanos(clock3.monotonicTimeNanosUnsafe() - state3.startNanos);
       return emit2(exit3._tag === "Success" ? {
         _tag: "AttemptSuccess",
-        attempt: state2.attempt,
-        stepAttempt: state2.stepAttempt,
-        stepIndex: state2.stepIndex,
+        attempt: state3.attempt,
+        stepAttempt: state3.stepAttempt,
+        stepIndex: state3.stepIndex,
         duration: duration2
       } : {
         _tag: "AttemptFailure",
-        attempt: state2.attempt,
-        stepAttempt: state2.stepAttempt,
-        stepIndex: state2.stepIndex,
+        attempt: state3.attempt,
+        stepAttempt: state3.stepAttempt,
+        stepIndex: state3.stepIndex,
         duration: duration2,
         cause: exit3.cause
       });
@@ -24737,7 +23253,7 @@ var withExecutionPlan = /* @__PURE__ */ dual((args2) => isEffect(args2[0]), (sel
     return meta;
   }));
   const emitter = options?.onEvent === void 0 ? void 0 : makeEventEmitter(options.onEvent, () => meta);
-  const instrument = emitter === void 0 ? identity : (attempt2) => uninterruptibleMask((restore2) => flatMap3(emitter.begin, (state2) => onExit(restore2(attempt2), (exit3) => emitter.end(state2, exit3))));
+  const instrument = emitter === void 0 ? identity : (attempt2) => uninterruptibleMask((restore2) => flatMap3(emitter.begin, (state3) => onExit(restore2(attempt2), (exit3) => emitter.end(state3, exit3))));
   let result3;
   return flatMap3(whileLoop({
     while: () => i < plan.steps.length && (result3 === void 0 || isFailure2(result3)),
@@ -25359,8 +23875,8 @@ var annotateLogs = /* @__PURE__ */ dual((args2) => isEffect2(args2[0]), (effect2
 }));
 var annotateLogsScoped2 = annotateLogsScoped;
 var withLogSpan = /* @__PURE__ */ dual(2, (effect2, label) => flatMap3(currentTimeMillis, (now4) => updateService(effect2, CurrentLogSpans2, (spans) => {
-  const span3 = [label, now4];
-  return [span3, ...spans];
+  const span2 = [label, now4];
+  return [span2, ...spans];
 })));
 var track = /* @__PURE__ */ dual((args2) => isEffect2(args2[0]), (self, metric, f) => onExit2(self, (exit3) => {
   const input2 = f === void 0 ? exit3 : f(exit3);
@@ -25390,8 +23906,8 @@ var trackDuration = /* @__PURE__ */ dual((args2) => isEffect2(args2[0]), (self, 
 var Transaction = class extends (/* @__PURE__ */ Service()("effect/Effect/Transaction")) {
 };
 var tx = (effect2) => withFiber2((fiber3) => {
-  const state2 = getOrUndefined2(fiber3.context, Transaction);
-  if (state2 && !completedTransactions.has(state2)) {
+  const state3 = getOrUndefined2(fiber3.context, Transaction);
+  if (state3 && !completedTransactions.has(state3)) {
     return effect2;
   }
   const clock3 = fiber3.getRef(ClockRef);
@@ -25444,27 +23960,27 @@ var tx = (effect2) => withFiber2((fiber3) => {
   });
 });
 var completedTransactions = /* @__PURE__ */ new WeakSet();
-var stampTransaction = (state2, now4) => {
-  state2.elapsedSincePrevious = now4 - state2.now;
-  state2.now = now4;
-  state2.elapsed = now4 - state2.start;
+var stampTransaction = (state3, now4) => {
+  state3.elapsedSincePrevious = now4 - state3.now;
+  state3.now = now4;
+  state3.elapsed = now4 - state3.start;
 };
-var isTransactionConsistent = (state2) => {
+var isTransactionConsistent = (state3) => {
   for (const [ref4, {
     version
-  }] of state2.journal) {
+  }] of state3.journal) {
     if (ref4.version !== version) {
       return false;
     }
   }
   return true;
 };
-var awaitPendingTransaction = (state2) => callback2((resume) => {
-  if (!isTransactionConsistent(state2)) {
+var awaitPendingTransaction = (state3) => callback2((resume) => {
+  if (!isTransactionConsistent(state3)) {
     return resume(void_3);
   }
   const key5 = {};
-  const refs = Array.from(state2.journal.keys());
+  const refs = Array.from(state3.journal.keys());
   const clearPending = () => {
     for (const clear3 of refs) {
       clear3.pending.delete(key5);
@@ -25479,11 +23995,11 @@ var awaitPendingTransaction = (state2) => callback2((resume) => {
   }
   return sync3(clearPending);
 });
-function commitTransaction(fiber3, state2) {
+function commitTransaction(fiber3, state3) {
   for (const [ref4, {
     value: value3,
     written: written3
-  }] of state2.journal) {
+  }] of state3.journal) {
     if (!written3) continue;
     if (!Object.is(value3, ref4.value)) {
       ref4.version = ref4.version + 1;
@@ -25495,12 +24011,12 @@ function commitTransaction(fiber3, state2) {
     ref4.pending.clear();
   }
 }
-function clearTransaction(state2) {
-  state2.retry = false;
-  state2.journal.clear();
+function clearTransaction(state3) {
+  state3.retry = false;
+  state3.journal.clear();
 }
-var txRetry = /* @__PURE__ */ flatMap5(Transaction, (state2) => {
-  const mutable3 = state2;
+var txRetry = /* @__PURE__ */ flatMap5(Transaction, (state3) => {
+  const mutable3 = state3;
   mutable3.retry = true;
   return interrupt2;
 });
@@ -25647,18 +24163,18 @@ var takeNVoid = (self, n) => {
     clear(self);
     return;
   }
-  let count4 = 0;
+  let count3 = 0;
   let chunk = self.head;
   while (chunk) {
     const size6 = chunk.array.length - chunk.offset;
-    if (count4 + size6 > n) {
-      chunk.offset += n - count4;
+    if (count3 + size6 > n) {
+      chunk.offset += n - count3;
       self.head = chunk;
       self.length -= n;
       compactHead(self);
       return;
     }
-    count4 += size6;
+    count3 += size6;
     chunk = chunk.next;
   }
   clear(self);
@@ -25810,9 +24326,9 @@ var clear2 = (self) => suspendTake(() => {
   if (self.state._tag === "Done") {
     return catchDone(self.state.exit, () => succeed3([]));
   }
-  const messages2 = takeAllUnsafe(self);
+  const messages = takeAllUnsafe(self);
   releaseCapacity(self);
-  return succeed3(messages2);
+  return succeed3(messages);
 });
 var takeAll2 = (self) => takeBetween(self, 1, Number.POSITIVE_INFINITY);
 var takeBetween = /* @__PURE__ */ dual(3, (self, min6, max6) => {
@@ -25873,9 +24389,9 @@ var takeBetweenUnsafe = (self, min6, max6) => {
   } else if (!canTake(self, min6)) {
     return void 0;
   }
-  const messages2 = self.messages.length > 0 ? takeN(self.messages, max6) : [takeOfferUnsafe(self.state.offers)];
+  const messages = self.messages.length > 0 ? takeN(self.messages, max6) : [takeOfferUnsafe(self.state.offers)];
   releaseCapacity(self);
-  return exitSucceed(messages2);
+  return exitSucceed(messages);
 };
 var suspendTake = /* @__PURE__ */ makePrimitive({
   op: "QueueTake",
@@ -25955,22 +24471,22 @@ var releaseCapacity = (self) => {
       self.state.offers.delete(entry);
       entry.resume(exitSucceed([]));
     }
-    const state2 = self.state;
-    if (state2._tag === "Done") {
-      return isDoneCause(state2.exit.cause);
+    const state3 = self.state;
+    if (state3._tag === "Done") {
+      return isDoneCause(state3.exit.cause);
     }
   }
   return false;
 };
 var takeAllUnsafe = (self) => {
   if (self.messages.length > 0) {
-    const messages2 = takeAll(self.messages);
+    const messages = takeAll(self.messages);
     releaseCapacity(self);
-    return messages2;
+    return messages;
   } else if (self.state._tag !== "Done" && self.state.offers.size > 0) {
-    const messages2 = [takeOfferUnsafe(self.state.offers)];
+    const messages = [takeOfferUnsafe(self.state.offers)];
     releaseCapacity(self);
-    return messages2;
+    return messages;
   }
   return [];
 };
@@ -26864,7 +25380,7 @@ var toNumber2 = toNumber;
 
 // vendor/effect/dist/Chunk.js
 var TypeId16 = "~effect/Chunk";
-function copy2(src, srcPos, dest, destPos, len) {
+function copy(src, srcPos, dest, destPos, len) {
   for (let i = srcPos; i < Math.min(src.length, srcPos + len); i++) {
     dest[destPos + i - srcPos] = src[i];
   }
@@ -26978,7 +25494,7 @@ var of2 = (a) => makeChunk({
 var copyToArray = (self, array2, initial3) => {
   switch (self.backing._tag) {
     case "IArray": {
-      copy2(self.backing.array, 0, array2, initial3, self.length);
+      copy(self.backing.array, 0, array2, initial3, self.length);
       break;
     }
     case "IConcat": {
@@ -26991,7 +25507,7 @@ var copyToArray = (self, array2, initial3) => {
       break;
     }
     case "ISlice": {
-      copy2(toReadonlyArray(self.backing.chunk), self.backing.offset, array2, initial3, self.length);
+      copy(toReadonlyArray(self.backing.chunk), self.backing.offset, array2, initial3, self.length);
       break;
     }
   }
@@ -28564,21 +27080,21 @@ var read = (bytes2, offset, end4 = bytes2.length) => {
   };
 };
 var readOnly = (bytes2, tag2) => {
-  const element2 = read(bytes2, 0);
-  return element2 !== void 0 && element2.tag === tag2 && element2.end === bytes2.length ? element2 : void 0;
+  const element = read(bytes2, 0);
+  return element !== void 0 && element.tag === tag2 && element.end === bytes2.length ? element : void 0;
 };
 var children = (bytes2, parent) => {
   const out = [];
   let offset = parent.start;
   while (offset < parent.end) {
-    const element2 = read(bytes2, offset, parent.end);
-    if (element2 === void 0) return void 0;
-    out.push(element2);
-    offset = element2.end;
+    const element = read(bytes2, offset, parent.end);
+    if (element === void 0) return void 0;
+    out.push(element);
+    offset = element.end;
   }
   return out;
 };
-var slice = (bytes2, element2) => bytes2.subarray(element2.offset, element2.end);
+var slice = (bytes2, element) => bytes2.subarray(element.offset, element.end);
 var length = (n) => n < 128 ? [n] : n < 256 ? [129, n] : n < 65536 ? [130, n >> 8, n & 255] : [131, n >> 16, n >> 8 & 255, n & 255];
 var encode4 = (tag2, ...contents) => {
   const size6 = contents.reduce((sum3, part) => sum3 + part.length, 0);
@@ -29524,10 +28040,10 @@ var ArrayNode = class _ArrayNode extends Node2 {
   _size;
   count;
   children;
-  constructor(edit, count4, children3) {
+  constructor(edit, count3, children3) {
     super();
     this.edit = edit;
-    this.count = count4;
+    this.count = count3;
     this.children = children3;
   }
   get size() {
@@ -30826,7 +29342,7 @@ __export(SchemaAST_exports, {
   collectSentinels: () => collectSentinels,
   decodeTo: () => decodeTo,
   defaultParseOptions: () => defaultParseOptions,
-  finite: () => finite2,
+  finite: () => finite,
   flip: () => flip3,
   getAST: () => getAST,
   getCandidateIndex: () => getCandidateIndex,
@@ -31490,10 +30006,10 @@ function makeTreeRecord(bracketPathEntries) {
     const tokens = bracketPathToTokens(key5);
     let cur = out;
     for (let i = 0; i < tokens.length; i++) {
-      const state2 = indexed.get(cur);
-      const token = tokens[i] === "" && state2 !== void 0 ? state2.length : tokens[i];
-      if (state2 !== void 0 && typeof token === "number") {
-        state2.length = Math.max(state2.length, token + 1);
+      const state3 = indexed.get(cur);
+      const token = tokens[i] === "" && state3 !== void 0 ? state3.length : tokens[i];
+      if (state3 !== void 0 && typeof token === "number") {
+        state3.length = Math.max(state3.length, token + 1);
       }
       const hasOwn = Object.hasOwn(cur, token);
       const current3 = hasOwn ? cur[token] : void 0;
@@ -32131,8 +30647,8 @@ function templateLiteralParser(parts2) {
 }
 function templateLiteralTransformation(template) {
   return new Transformation(transformEffect((s, options) => {
-    const segments2 = segmentTemplateLiteralParts(template, s, options);
-    if (segments2) return succeed6(segments2);
+    const segments = segmentTemplateLiteralParts(template, s, options);
+    if (segments) return succeed6(segments);
     return fail6(new InvalidValue({
       expected: "a string matching template literal parts"
     }, s, options));
@@ -32354,32 +30870,32 @@ var Arrays = class extends ASTNodeImpl {
       }
       return rest[0];
     }
-    const finish2 = (state2) => {
+    const finish2 = (state3) => {
       const {
         input: input2,
         len,
         options
-      } = state2;
+      } = state3;
       if (ast.rest.length === 0 && len > elementLen) {
         for (let i = elementLen; i < len; i++) {
           const unexpected = new UnexpectedKey(ast, input2[i], options);
           const issue2 = new Pointer([i], unexpected);
           if (options.errors === "all") {
-            if (state2.issues) state2.issues.push(issue2);
-            else state2.issues = [issue2];
+            if (state3.issues) state3.issues.push(issue2);
+            else state3.issues = [issue2];
           } else {
             return fail6(new Composite(ast, [issue2], input2, options));
           }
         }
       }
-      if (state2.issues) {
-        return fail6(new Composite(ast, state2.issues, input2, options));
+      if (state3.issues) {
+        return fail6(new Composite(ast, state3.issues, input2, options));
       }
-      return succeed7(state2.output);
+      return succeed7(state3.output);
     };
     const parse4 = (input2, options) => {
       const len = input2.length;
-      const state2 = {
+      const state3 = {
         ast,
         getParser,
         input: input2,
@@ -32391,17 +30907,17 @@ var Arrays = class extends ASTNodeImpl {
       };
       const end4 = ast.rest.length === 0 ? elementLen : Math.max(len, elementLen + tailLen);
       const concurrency = options.concurrency === void 0 ? 1 : resolveConcurrency(options.concurrency);
-      const eff = concurrency === 1 ? parseArray(state2, input2, 0, end4) : parseArrayConcurrent(state2, input2, {
+      const eff = concurrency === 1 ? parseArray(state3, input2, 0, end4) : parseArrayConcurrent(state3, input2, {
         concurrency,
         end: end4
       });
-      if (!eff) return finish2(state2);
-      if (effectIsExit(eff)) return flatMapEager2(eff, () => finish2(state2));
+      if (!eff) return finish2(state3);
+      if (effectIsExit(eff)) return flatMapEager2(eff, () => finish2(state3));
       let first2 = true;
       return suspend3(() => {
         if (!first2) return parse4(input2, options);
         first2 = false;
-        return flatMap5(eff, () => finish2(state2));
+        return flatMap5(eff, () => finish2(state3));
       });
     };
     return (input2, options) => {
@@ -32646,7 +31162,7 @@ var Objects = class extends ASTNodeImpl {
         compileMembers();
         const record3 = input2;
         const out = {};
-        const state2 = {
+        const state3 = {
           ast,
           input: record3,
           out,
@@ -32671,10 +31187,10 @@ var Objects = class extends ASTNodeImpl {
               const unexpected = new UnexpectedKey(ast, record3[key5], options);
               const issue2 = new Pointer([key5], unexpected);
               if (errorsAllOption) {
-                if (state2.issues) {
-                  state2.issues.push(issue2);
+                if (state3.issues) {
+                  state3.issues.push(issue2);
                 } else {
-                  state2.issues = [issue2];
+                  state3.issues = [issue2];
                 }
                 continue;
               } else {
@@ -32684,7 +31200,7 @@ var Objects = class extends ASTNodeImpl {
           }
         }
         if (hasProperties) {
-          const eff = concurrency === 1 ? parseProperties(state2, properties2) : parsePropertiesConcurrent(state2, properties2, {
+          const eff = concurrency === 1 ? parseProperties(state3, properties2) : parsePropertiesConcurrent(state3, properties2, {
             concurrency
           });
           if (eff) yield* eff;
@@ -32695,7 +31211,7 @@ var Objects = class extends ASTNodeImpl {
             const parse4 = index2.is.parameter === string2 ? parseStringIndex : parseIndex;
             const keys3 = indexKeys?.[i] ?? (index2.is.parameter === string2 ? Object.keys(record3) : getIndexSignatureKeys(record3, index2.is.parameter, options));
             for (let j = 0; j < keys3.length; j++) {
-              const eff = parse4(state2, keys3[j], index2);
+              const eff = parse4(state3, keys3[j], index2);
               if (!effectIsExit(eff)) yield* eff;
               else if (eff._tag === "Failure") return yield* eff;
             }
@@ -32709,13 +31225,13 @@ var Objects = class extends ASTNodeImpl {
               keyPairs.push([keys3[j], index2]);
             }
           }
-          const eff = parseIndexes(state2, keyPairs, {
+          const eff = parseIndexes(state3, keyPairs, {
             concurrency
           });
           if (eff) yield* eff;
         }
-        if (state2.issues) {
-          return yield* fail6(new Composite(ast, state2.issues, input2, options));
+        if (state3.issues) {
+          return yield* fail6(new Composite(ast, state3.issues, input2, options));
         }
         return out;
       });
@@ -32725,16 +31241,16 @@ var Objects = class extends ASTNodeImpl {
     const resume = (snapshot2, index2, pending4) => {
       const property = properties2[index2];
       return flatMap5(exit2(pending4), (exit3) => {
-        const state2 = {
+        const state3 = {
           ...snapshot2,
           out: {
             ...snapshot2.out
           }
         };
-        const terminal = stepProperty(state2, property, exit3);
+        const terminal = stepProperty(state3, property, exit3);
         if (terminal) return terminal;
-        const done5 = () => succeed7(state2.out);
-        const eff = parseProperties(state2, properties2.slice(index2 + 1));
+        const done5 = () => succeed7(state3.out);
+        const eff = parseProperties(state3, properties2.slice(index2 + 1));
         return eff ? flatMapEager2(eff, done5) : done5();
       });
     };
@@ -32749,7 +31265,7 @@ var Objects = class extends ASTNodeImpl {
       const props = compileMembers();
       const record3 = input2;
       const out = {};
-      const state2 = {
+      const state3 = {
         ast,
         input: record3,
         out,
@@ -32764,13 +31280,13 @@ var Objects = class extends ASTNodeImpl {
           const value3 = hasKey ? record3[name3] : missing;
           const exit3 = property.parser(value3, options);
           if (!effectIsExit(exit3)) {
-            return resume(state2, index2, exit3);
+            return resume(state3, index2, exit3);
           }
           if (isSameExit(exit3)) {
             if (hasKey) assignProperty(out, name3, value3);
             continue;
           }
-          const terminal = stepProperty(state2, property, exit3);
+          const terminal = stepProperty(state3, property, exit3);
           if (terminal) return terminal;
         }
       } catch (error) {
@@ -33209,7 +31725,7 @@ function catchSingleUnionCandidate(ast, result3, input2, options) {
   return catchCause3(result3, (cause2) => failSingleUnionCandidate(ast, cause2, input2, options));
 }
 function parseUnionCandidates(ast, parser, candidates2, input2, options) {
-  const state2 = {
+  const state3 = {
     ast,
     parser,
     input: input2,
@@ -33218,23 +31734,23 @@ function parseUnionCandidates(ast, parser, candidates2, input2, options) {
     issues: void 0,
     options
   };
-  const eff = parseUnion(state2, candidates2);
+  const eff = parseUnion(state3, candidates2);
   if (!eff) {
-    if (state2.out) return state2.out;
-    return fail6(new AnyOf(ast, state2.issues ?? [], input2, options));
+    if (state3.out) return state3.out;
+    return fail6(new AnyOf(ast, state3.issues ?? [], input2, options));
   }
-  if (effectIsExit(eff)) return resumeUnion(eff, state2);
+  if (effectIsExit(eff)) return resumeUnion(eff, state3);
   let first2 = true;
   return suspend3(() => {
     if (!first2) return parseUnionCandidates(ast, parser, candidates2, input2, options);
     first2 = false;
-    return resumeUnion(eff, state2);
+    return resumeUnion(eff, state3);
   });
 }
-function resumeUnion(eff, state2) {
+function resumeUnion(eff, state3) {
   return flatMapEager2(eff, (_) => {
-    if (state2.out) return isSameExit(state2.out) ? succeed6(state2.input) : state2.out;
-    return fail6(new AnyOf(state2.ast, state2.issues ?? [], state2.input, state2.options));
+    if (state3.out) return isSameExit(state3.out) ? succeed6(state3.input) : state3.out;
+    return fail6(new AnyOf(state3.ast, state3.issues ?? [], state3.input, state3.options));
   });
 }
 var parseUnion = /* @__PURE__ */ iterateEager()({
@@ -33368,17 +31884,17 @@ function isFinite2(annotations) {
     ...annotations
   });
 }
-var finite2 = /* @__PURE__ */ appendChecks(number2, [/* @__PURE__ */ isFinite2()]);
-var numberToJson = /* @__PURE__ */ new Link(/* @__PURE__ */ new Union([finite2, nonFiniteLiterals]), /* @__PURE__ */ new Transformation(/* @__PURE__ */ Number4(), /* @__PURE__ */ transform((n) => globalThis.Number.isFinite(n) ? n : globalThis.String(n))));
+var finite = /* @__PURE__ */ appendChecks(number2, [/* @__PURE__ */ isFinite2()]);
+var numberToJson = /* @__PURE__ */ new Link(/* @__PURE__ */ new Union([finite, nonFiniteLiterals]), /* @__PURE__ */ new Transformation(/* @__PURE__ */ Number4(), /* @__PURE__ */ transform((n) => globalThis.Number.isFinite(n) ? n : globalThis.String(n))));
 function isPattern(regExp, annotations) {
-  const copy4 = new globalThis.RegExp(regExp);
+  const copy3 = new globalThis.RegExp(regExp);
   const payload = {
-    source: copy4.source,
-    flags: copy4.flags
+    source: copy3.source,
+    flags: copy3.flags
   };
   return makeFilter((s) => {
-    copy4.lastIndex = 0;
-    return copy4.test(s);
+    copy3.lastIndex = 0;
+    return copy3.test(s);
   }, {
     expected: `a string matching the RegExp ${payload.source}`,
     representation: {
@@ -33395,7 +31911,7 @@ function isPattern(regExp, annotations) {
   });
 }
 var bodyOwners = /* @__PURE__ */ new WeakMap();
-function copy3(ast, changes2) {
+function copy2(ast, changes2) {
   const out = Object.assign(Object.create(Object.getPrototypeOf(ast)), ast, changes2);
   if (Reflect.ownKeys(changes2).every((key5) => key5 === "context" || key5 === "encoding")) {
     bodyOwners.set(out, getContextOwner(ast));
@@ -33406,14 +31922,14 @@ function getContextOwner(ast) {
   const existing = bodyOwners.get(ast);
   if (existing !== void 0) return existing;
   if (ast.encoding === void 0) return ast;
-  const owner3 = Object.assign(Object.create(Object.getPrototypeOf(ast)), ast, {
+  const owner2 = Object.assign(Object.create(Object.getPrototypeOf(ast)), ast, {
     encoding: void 0
   });
-  bodyOwners.set(ast, owner3);
-  return owner3;
+  bodyOwners.set(ast, owner2);
+  return owner2;
 }
 function replaceEncoding(ast, encoding) {
-  return ast.encoding === encoding ? ast : copy3(ast, {
+  return ast.encoding === encoding ? ast : copy2(ast, {
     encoding
   });
 }
@@ -33421,11 +31937,11 @@ function replaceContext(ast, context4) {
   if (ast.context === context4) {
     return ast;
   }
-  const owner3 = getContextOwner(ast);
-  if (owner3.context === context4 && owner3.encoding === ast.encoding) {
-    return owner3;
+  const owner2 = getContextOwner(ast);
+  if (owner2.context === context4 && owner2.encoding === ast.encoding) {
+    return owner2;
   }
-  return copy3(ast, {
+  return copy2(ast, {
     context: context4
   });
 }
@@ -33437,7 +31953,7 @@ function annotate2(ast, annotations) {
     const last = ast.checks[ast.checks.length - 1];
     return replaceChecks(ast, append(ast.checks.slice(0, -1), last.annotate(annotations)));
   }
-  return copy3(ast, {
+  return copy2(ast, {
     annotations: {
       ...ast.annotations,
       ...annotations
@@ -33451,7 +31967,7 @@ function replaceChecks(ast, checks) {
   if (ast.checks === checks) {
     return ast;
   }
-  return copy3(ast, {
+  return copy2(ast, {
     checks
   });
 }
@@ -33617,15 +32133,15 @@ function canPreserveEncodingChecks(ast) {
   return preserve;
 }
 var toType = /* @__PURE__ */ memoizeIdempotent((ast) => {
-  const owner3 = getContextOwner(ast);
-  if (owner3 !== ast) {
-    const type2 = toType(owner3);
-    return type2 === owner3 && ast.encoding === void 0 ? ast : replaceContext(type2, ast.context);
+  const owner2 = getContextOwner(ast);
+  if (owner2 !== ast) {
+    const type2 = toType(owner2);
+    return type2 === owner2 && ast.encoding === void 0 ? ast : replaceContext(type2, ast.context);
   }
   const type = "recur" in ast ? ast.recur(toType) : ast;
   if ("encodingChecks" in type && type.encodingChecks) {
     const checks = canPreserveEncodingChecks(ast) ? type.encodingChecks : isArrays(type) || isObjects(type) || isDeclaration(type) && type.typeParameters.length > 0 ? extractStructuralChecks(type.encodingChecks) : void 0;
-    return copy3(type, {
+    return copy2(type, {
       encodingChecks: void 0,
       // Match parsing order and preserve annotation precedence for decoded checks.
       checks: combineChecks(checks, type.checks)
@@ -33655,10 +32171,10 @@ var flip3 = /* @__PURE__ */ memoize((ast) => {
   if (ast.encoding) {
     return flipEncoding(ast, ast.encoding);
   }
-  const owner3 = getContextOwner(ast);
-  if (owner3 !== ast) {
-    const flipped = flip3(owner3);
-    return flipped === owner3 ? ast : replaceContext(flipped, ast.context);
+  const owner2 = getContextOwner(ast);
+  if (owner2 !== ast) {
+    const flipped = flip3(owner2);
+    return flipped === owner2 ? ast : replaceContext(flipped, ast.context);
   }
   return "flip" in ast ? ast.flip(flip3) : "recur" in ast ? ast.recur(flip3) : ast;
 });
@@ -34143,10 +32659,10 @@ var InterpretedEntry = class {
 var CompilerEntry = class extends InterpretedEntry {
   compiled;
   resolve;
-  constructor(ast, compiled, resolve5) {
+  constructor(ast, compiled, resolve7) {
     super(ast);
     this.compiled = compiled;
-    this.resolve = resolve5;
+    this.resolve = resolve7;
   }
   save(key5, value3) {
     Object.defineProperty(this, key5, {
@@ -34198,8 +32714,8 @@ function withDecode(fastDecode, decodeEffect3) {
     return (detailed ??= decodeEffect3())(input2, options);
   };
 }
-function lazyParser(resolve5, ast, operation) {
-  const entry = resolve5(ast);
+function lazyParser(resolve7, ast, operation) {
+  const entry = resolve7(ast);
   if (entry.compiled === void 0 || Object.hasOwn(entry, operation)) {
     return entry[operation];
   }
@@ -34975,8 +33491,8 @@ function toCodecJson(schema) {
 }
 var toCodecJsonAST = /* @__PURE__ */ makeCodecDerivation(toCodecJsonASTStep);
 function makeCodecDerivation(step3, options) {
-  const deriveBody = memoize((owner3) => {
-    const body = replaceContext(owner3, void 0);
+  const deriveBody = memoize((owner2) => {
+    const body = replaceContext(owner2, void 0);
     const out = step3(body, recur3);
     return out === body ? null : out;
   });
@@ -35696,9 +34212,9 @@ function compileJsonSchema(representations, rootPaths, references2, options) {
           type: "array"
         };
         let minItems = representation.elements.length;
-        const prefixItems = representation.elements.map((element2, index2) => {
-          if (element2.isOptional) minItems--;
-          return compileAnnotatedMember(element2, [...path, "elements", index2], dependencies);
+        const prefixItems = representation.elements.map((element, index2) => {
+          if (element.isOptional) minItems--;
+          return compileAnnotatedMember(element, [...path, "elements", index2], dependencies);
         });
         if (prefixItems.length > 0) {
           out.prefixItems = prefixItems;
@@ -36074,19 +34590,19 @@ function toRepresentations(asts, options) {
       ast = last.to;
       encodingLength = ast.encoding?.length ?? 0;
     }
-    const owner3 = getContextOwner(ast);
+    const owner2 = getContextOwner(ast);
     let identifier2 = resolveIdentifier(ast);
     const fallback2 = identifier2 === void 0 ? (ast !== input2 ? resolveIdentifier(input2) : void 0) ?? resolveIdentifierFallback(ast) : void 0;
     if (fallback2 !== void 0) identifier2 = `${fallback2}Encoded`;
-    let variants = candidates2.get(owner3);
+    let variants = candidates2.get(owner2);
     if (variants === void 0) {
       variants = [];
-      candidates2.set(owner3, variants);
+      candidates2.set(owner2, variants);
     }
     let candidate = variants.find((candidate2) => candidate2.identifier === identifier2 && candidate2.content?.mediaType === content?.mediaType && candidate2.content?.schema === content?.schema);
     if (candidate === void 0) {
       candidate = {
-        ast: owner3,
+        ast: owner2,
         identifier: identifier2,
         fallback: fallback2,
         content,
@@ -36202,12 +34718,12 @@ function toRepresentations(asts, options) {
       case "Arrays":
         return {
           _tag: ast._tag,
-          elements: ast.elements.map((element2) => {
-            const projected = getLastEncoding(element2);
+          elements: ast.elements.map((element) => {
+            const projected = getLastEncoding(element);
             const annotations = projected.context?.annotations;
             return {
               isOptional: isOptional(projected),
-              type: recur3(element2),
+              type: recur3(element),
               ...annotationsField(annotations)
             };
           }),
@@ -36315,9 +34831,9 @@ function toStandardSchemaV1(self, options) {
     if (exit3) {
       return makeStandardResult(exit3);
     }
-    return new Promise((resolve5) => {
+    return new Promise((resolve7) => {
       fiber3.addObserver((exit4) => {
-        resolve5(makeStandardResult(exit4));
+        resolve7(makeStandardResult(exit4));
       });
     });
   };
@@ -36561,15 +35077,15 @@ function rebuildFromStack(stack, newParent) {
       token
     } = stack[i];
     if (Array.isArray(container)) {
-      const copy4 = container.slice();
-      copy4[token] = acc;
-      acc = copy4;
+      const copy3 = container.slice();
+      copy3[token] = acc;
+      acc = copy3;
     } else {
-      const copy4 = {
+      const copy3 = {
         ...container
       };
-      assignProperty(copy4, token, acc);
-      acc = copy4;
+      assignProperty(copy3, token, acc);
+      acc = copy3;
     }
   }
   return acc;
@@ -37010,7 +35526,7 @@ function toFormatter(ast, options) {
         }
       }
       case "Arrays": {
-        const elements2 = ast2.elements.map((element2) => recur3(element2));
+        const elements2 = ast2.elements.map((element) => recur3(element));
         const rest = ast2.rest.map(recur3);
         const [head3, ...tail] = rest;
         const tailLength = tail.length;
@@ -37230,17 +35746,17 @@ var OptionalImpl = class {
   }
   optionalKey(key5) {
     return make20(compose2(this.node, primitiveNode("Lens", (s) => s[key5], (a, s) => {
-      const copy4 = cloneShallow(s);
+      const copy3 = cloneShallow(s);
       if (a === void 0) {
-        if (Array.isArray(copy4) && (typeof key5 === "number" || typeof key5 === "string" && isCanonicalArrayIndex(key5))) {
-          copy4.splice(Number(key5), 1);
+        if (Array.isArray(copy3) && (typeof key5 === "number" || typeof key5 === "string" && isCanonicalArrayIndex(key5))) {
+          copy3.splice(Number(key5), 1);
         } else {
-          delete copy4[key5];
+          delete copy3[key5];
         }
       } else {
-        assignProperty(copy4, key5, a);
+        assignProperty(copy3, key5, a);
       }
-      return copy4;
+      return copy3;
     })));
   }
   check(...checks) {
@@ -37259,9 +35775,9 @@ var OptionalImpl = class {
     const err = fail2(new Pointer([key5], new MissingKey(void 0)));
     return make20(compose2(this.node, primitiveNode("Optional", (s) => Object.hasOwn(s, key5) ? succeed2(s[key5]) : err, (a, s) => {
       if (Object.hasOwn(s, key5)) {
-        const copy4 = cloneShallow(s);
-        assignProperty(copy4, key5, a);
-        return succeed2(copy4);
+        const copy3 = cloneShallow(s);
+        assignProperty(copy3, key5, a);
+        return succeed2(copy3);
       } else {
         return err;
       }
@@ -37620,11 +36136,11 @@ var ipv4FromOctets = (octets) => {
   }
   return succeed2(makeIpv4(packOctets(octets[0], octets[1], octets[2], octets[3])));
 };
-var ipv6FromSegments = (segments2) => {
-  if (!allIntegersInRange(segments2, 65535)) {
-    return addressError(segments2, "segments must be integers from 0 through 65535");
+var ipv6FromSegments = (segments) => {
+  if (!allIntegersInRange(segments, 65535)) {
+    return addressError(segments, "segments must be integers from 0 through 65535");
   }
-  return succeed2(makeIpv6(segments2[0] * 65536 + segments2[1], segments2[2] * 65536 + segments2[3], segments2[4] * 65536 + segments2[5], segments2[6] * 65536 + segments2[7]));
+  return succeed2(makeIpv6(segments[0] * 65536 + segments[1], segments[2] * 65536 + segments[3], segments[4] * 65536 + segments[5], segments[6] * 65536 + segments[7]));
 };
 var macAddressFromString = (input2) => {
   if (!/^(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$/.test(input2)) {
@@ -37685,7 +36201,7 @@ var parseIpv6Segments = (input2) => {
   return succeed2([...parsedHead, ...Array(8 - explicit2).fill(0), ...parsedTail, ...embedded ?? []]);
 };
 var ipv6FromString = (input2) => {
-  return flatMap2(parseIpv6Segments(input2), (segments2) => ipv6FromSegments(segments2));
+  return flatMap2(parseIpv6Segments(input2), (segments) => ipv6FromSegments(segments));
 };
 var ipFromString = (input2) => {
   const result3 = input2.includes(":") ? ipv6FromString(input2) : ipv4FromString(input2);
@@ -37737,15 +36253,15 @@ var isMacLocallyAdministered = (self) => (getMacBytes(self)[0] & 2) !== 0;
 var isMacUniversallyAdministered = (self) => (getMacBytes(self)[0] & 2) === 0;
 var formatIp = (self) => {
   if (isIpv4Address(self)) return ipv4ToOctets(self).join(".");
-  const segments2 = ipv6ToSegments(self);
+  const segments = ipv6ToSegments(self);
   if (isIpv4Mapped(self)) {
-    return `::ffff:${segments2[6] >> 8}.${segments2[6] & 255}.${segments2[7] >> 8}.${segments2[7] & 255}`;
+    return `::ffff:${segments[6] >> 8}.${segments[6] & 255}.${segments[7] >> 8}.${segments[7] & 255}`;
   }
   let bestStart = -1;
   let bestLength = 0;
   let start4 = -1;
   for (let index2 = 0; index2 <= 8; index2++) {
-    if (index2 < 8 && segments2[index2] === 0) {
+    if (index2 < 8 && segments[index2] === 0) {
       if (start4 === -1) start4 = index2;
     } else if (start4 !== -1) {
       if (index2 - start4 > bestLength) {
@@ -37755,9 +36271,9 @@ var formatIp = (self) => {
       start4 = -1;
     }
   }
-  if (bestLength < 2) return segments2.map((segment2) => segment2.toString(16)).join(":");
-  const head3 = segments2.slice(0, bestStart).map((segment2) => segment2.toString(16)).join(":");
-  const tail = segments2.slice(bestStart + bestLength).map((segment2) => segment2.toString(16)).join(":");
+  if (bestLength < 2) return segments.map((segment2) => segment2.toString(16)).join(":");
+  const head3 = segments.slice(0, bestStart).map((segment2) => segment2.toString(16)).join(":");
+  const tail = segments.slice(bestStart + bestLength).map((segment2) => segment2.toString(16)).join(":");
   return `${head3}::${tail}`;
 };
 var isUnspecified = (self) => {
@@ -39610,7 +38126,7 @@ function isUncapitalized(annotations) {
     ...annotations
   });
 }
-var Finite = /* @__PURE__ */ make25(finite2);
+var Finite = /* @__PURE__ */ make25(finite);
 var isFinite3 = isFinite2;
 function makeIsGreaterThan(options) {
   const gt = isGreaterThan(options.order);
@@ -40174,8 +38690,8 @@ function isBetweenCodePoints(minimum, maximum, annotations) {
   minimum = normalizeCardinality(minimum);
   maximum = normalizeCardinality(maximum);
   return makeFilter2((input2) => {
-    const count4 = countCodePointsUpTo(input2, maximum + 1);
-    return count4 >= minimum && count4 <= maximum;
+    const count3 = countCodePointsUpTo(input2, maximum + 1);
+    return count3 >= minimum && count3 <= maximum;
   }, {
     expected: minimum === maximum ? `a string with ${minimum} code points` : `a string with between ${minimum} and ${maximum} code points`,
     representation: {
@@ -40201,11 +38717,11 @@ function isBetweenCodePoints(minimum, maximum, annotations) {
 }
 function countCodePointsUpTo(input2, limit) {
   if (limit === 0) return 0;
-  let count4 = 0;
+  let count3 = 0;
   for (const _ of input2) {
-    if (++count4 >= limit) break;
+    if (++count3 >= limit) break;
   }
-  return count4;
+  return count3;
 }
 function normalizeCardinality(value3) {
   if (!globalThis.Number.isFinite(value3)) {
@@ -42452,9 +40968,9 @@ var subscribe2 = (self) => uninterruptible2(contextWith2((services) => {
   const subscription = makeSubscriptionUnsafe(self.pubsub, self.subscribers, self.strategy, self.ended);
   return addFinalizer2(scope3, unsubscribe(subscription)).pipe(andThen2(addFinalizerExit(localScope, (exit3) => close(scope3, exit3))), as2(subscription));
 }));
-var unsubscribe = (self) => uninterruptible2(withFiber2((state2) => {
+var unsubscribe = (self) => uninterruptible2(withFiber2((state3) => {
   set4(self.shutdownFlag, true);
-  return forEach2(takeAll(self.pollers), (d) => interruptWith(d, state2.id), {
+  return forEach2(takeAll(self.pollers), (d) => interruptWith(d, state3.id), {
     discard: true,
     concurrency: "unbounded"
   }).pipe(tap3(() => sync3(() => {
@@ -43356,9 +41872,9 @@ var ReplayWindowImpl = class {
     if (slides === 0 || this.remaining === 0) {
       return;
     }
-    const count4 = Math.min(slides, this.buffer.capacity);
-    const start4 = this.buffer.index - count4;
-    for (let i = 0; i < count4; i++) {
+    const count3 = Math.min(slides, this.buffer.capacity);
+    const start4 = this.buffer.index - count3;
+    for (let i = 0; i < count3; i++) {
       const entry = this.buffer.slideValues[(start4 + i) % this.buffer.capacity];
       if (entry.index > this.newestIndex) {
         this.index = (this.index + 1) % this.values.length;
@@ -44197,7 +42713,7 @@ var replace = (from, to) => {
   ;
   (replaced ??= /* @__PURE__ */ new WeakMap()).set(to, from);
 };
-var make30 = (component2, options, alive, owner3) => {
+var make30 = (component2, options, alive, owner2) => {
   const {
     onEmit
   } = options;
@@ -44212,13 +42728,13 @@ var make30 = (component2, options, alive, owner3) => {
     view: options.view,
     slots: options.slots,
     alive,
-    owner: owner3
+    owner: owner2
   };
 };
 var ComposedTypeId = "~@effect/ui/Component/Composed";
 var isComposed = (u) => typeof u === "object" && u !== null && ComposedTypeId in u;
 var refused = ["view", "slots", "fallback"];
-var compose3 = (owner3, component2, options) => {
+var compose3 = (owner2, component2, options) => {
   for (const name3 of refused) {
     if (options[name3] !== void 0) {
       throw new Error(`p.child(${component2.definition.name}) takes no \`${name3}\``);
@@ -44226,7 +42742,7 @@ var compose3 = (owner3, component2, options) => {
   }
   return {
     [ComposedTypeId]: ComposedTypeId,
-    child: make30(component2, options, void 0, owner3),
+    child: make30(component2, options, void 0, owner2),
     parts: options.parts
   };
 };
@@ -44257,8 +42773,8 @@ var isLazy = (u) => hasProperty(u, TypeId45);
 var stateOf = (lazy) => lazy.state;
 var componentOf = (component2) => {
   if (!isLazy(component2)) return component2;
-  const state2 = stateOf(component2);
-  return state2._tag === "Loaded" ? state2.component : void 0;
+  const state3 = stateOf(component2);
+  return state3._tag === "Loaded" ? state3.component : void 0;
 };
 var watched = /* @__PURE__ */ new WeakMap();
 var unwatch = (rec) => {
@@ -44448,9 +42964,9 @@ var shownIn = (paths, rec, content) => {
 var checkLayers = (inst, layers) => {
   const set6 = /* @__PURE__ */ new Set();
   for (const layer4 of layers) {
-    const owner3 = layer4.owner;
-    if (owner3?.closed) {
-      throw new Error(inst.path + ": a part of " + owner3.path + " was applied outside its view");
+    const owner2 = layer4.owner;
+    if (owner2?.closed) {
+      throw new Error(inst.path + ": a part of " + owner2.path + " was applied outside its view");
     }
     for (const event in layer4.eventOptions) {
       const option3 = layer4.eventOptions[event];
@@ -44744,13 +43260,13 @@ var makeCopier = (proto, first2) => {
   return copier;
 };
 var wrapPart = (_part, wrapper) => wrapper;
-var makePart = (owner3, tags2, decorate) => (target2, ...args2) => {
+var makePart = (owner2, tags2, decorate) => (target2, ...args2) => {
   const builder = target2;
   if (!(builder instanceof ElementBuilder)) {
-    throw new Error(owner3.path + ": a part takes an element builder, such as h.button");
+    throw new Error(owner2.path + ": a part takes an element builder, such as h.button");
   }
   if (tags2 !== void 0 && !tags2.includes(builder.tag)) {
-    throw new Error(owner3.path + ": a part for <" + tags2.join("> or <") + "> was given <" + builder.tag + ">");
+    throw new Error(owner2.path + ": a part for <" + tags2.join("> or <") + "> was given <" + builder.tag + ">");
   }
   const blank3 = Object.assign(Object.create(Object.getPrototypeOf(builder)), blankFields, {
     tag: builder.tag,
@@ -44758,13 +43274,13 @@ var makePart = (owner3, tags2, decorate) => (target2, ...args2) => {
   });
   const patch2 = decorate(blank3, ...args2);
   if (!(patch2 instanceof ElementBuilder)) {
-    throw new Error(owner3.path + ": a part returns the builder it was given");
+    throw new Error(owner2.path + ": a part returns the builder it was given");
   }
   if (patch2.elementKey !== void 0) {
-    throw new Error(owner3.path + ": a part can't set an element's key");
+    throw new Error(owner2.path + ": a part can't set an element's key");
   }
   if (patch2.owned.length > 0) {
-    throw new Error(owner3.path + ": a part can't apply another part");
+    throw new Error(owner2.path + ": a part can't apply another part");
   }
   const attrs2 = {
     ...builder.elementAttrs
@@ -44780,7 +43296,7 @@ var makePart = (owner3, tags2, decorate) => (target2, ...args2) => {
     } else attrs2[name3] = patch2.elementAttrs[name3];
   }
   const layer4 = {
-    owner: owner3,
+    owner: owner2,
     handlers: patch2.handlers,
     eventOptions: patch2.eventOptions,
     refKey: patch2.refKey,
@@ -45319,19 +43835,19 @@ var makeHelper = (props, elements2, running3, path, store) => {
 var propsEqual = (a, b) => {
   if (a === b) return true;
   if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return equals(a, b);
-  let count4 = 0;
+  let count3 = 0;
   for (const key5 in a) {
     if (!Object.hasOwn(a, key5)) continue;
     if (!Object.hasOwn(b, key5)) return false;
     const x = a[key5];
     const y = b[key5];
     if (x !== y && (differsPlainly(x, y) || !equals(x, y))) return false;
-    count4++;
+    count3++;
   }
   for (const key5 in b) {
-    if (Object.hasOwn(b, key5)) count4--;
+    if (Object.hasOwn(b, key5)) count3--;
   }
-  return count4 === 0;
+  return count3 === 0;
 };
 var isPrimitive = (u) => u === null || typeof u !== "object" && typeof u !== "function";
 var isPlainRecord = (value3) => {
@@ -45428,35 +43944,35 @@ var emptyText = {
   _tag: "Text",
   text: ""
 };
-var fallbackOf = (owner3, view2, cause2) => {
+var fallbackOf = (owner2, view2, cause2) => {
   const fallback2 = view2.fallback;
   if (dev2) shown++;
   if (fallback2 === void 0) return emptyText;
   try {
     return children2([fallback2(cause2 === void 0 ? initial(true) : failure2(cause2))])[0] ?? emptyText;
   } catch (error) {
-    owner3.tree.schedule(() => fail12(owner3, "fallback", die2(error)));
+    owner2.tree.schedule(() => fail12(owner2, "fallback", die2(error)));
     return emptyText;
   }
 };
-var loadingIn = (owner3, view2, cause2, show) => {
+var loadingIn = (owner2, view2, cause2, show) => {
   if (view2.alive === void 0) {
-    return inFallback(owner3, () => show(fallbackOf(owner3, view2, cause2)));
+    return inFallback(owner2, () => show(fallbackOf(owner2, view2, cause2)));
   }
   const outer = slot;
   slot = void 0;
   try {
-    return inFallback(owner3, () => {
-      const fallback2 = fallbackOf(owner3, view2, cause2);
-      return show(dev2 ? keeperOf(view2).shows(owner3, view2, fallback2) : fallback2);
+    return inFallback(owner2, () => {
+      const fallback2 = fallbackOf(owner2, view2, cause2);
+      return show(dev2 ? keeperOf(view2).shows(owner2, view2, fallback2) : fallback2);
     });
   } finally {
     slot = outer;
   }
 };
-var inFallback = (owner3, f) => {
+var inFallback = (owner2, f) => {
   const outer = fallen;
-  fallen = owner3;
+  fallen = owner2;
   try {
     return f();
   } finally {
@@ -45839,34 +44355,34 @@ var close2 = (inst) => {
   }
 };
 var released = void 0;
-var release2 = (owner3, rec) => {
-  if (owner3.live === 0) return;
+var release2 = (owner2, rec) => {
+  if (owner2.live === 0) return;
   const view2 = rec.v;
   const kids = rec.kids;
   if (view2._tag === "Child") {
-    if (keeperOf(view2)?.release(owner3, rec)) return;
+    if (keeperOf(view2)?.release(owner2, rec)) return;
     if (kids === void 0) return close2(rec.inst);
-    if (rec.inst === owner3) {
-      owner3.live--;
+    if (rec.inst === owner2) {
+      owner2.live--;
       rec.inst = released;
     }
   } else if (view2._tag === "Element") {
     if (view2.mount !== void 0) {
-      owner3.live--;
+      owner2.live--;
       view2.mount["~detach"](rec);
     }
   } else if (view2._tag === "Outlet") {
-    if (rec.inst !== owner3) return;
+    if (rec.inst !== owner2) return;
     rec.inst = released;
-    owner3.live--;
-    if (owner3.placed.get(view2.name)?.rec === rec) {
-      owner3.placed.delete(view2.name);
+    owner2.live--;
+    if (owner2.placed.get(view2.name)?.rec === rec) {
+      owner2.placed.delete(view2.name);
     }
-    owner3 = owner3.parent;
+    owner2 = owner2.parent;
   }
   if (kids !== void 0) {
     for (let index2 = kids.length - 1; index2 >= 0; index2--) {
-      release2(owner3, kids[index2]);
+      release2(owner2, kids[index2]);
     }
   }
 };
@@ -45911,15 +44427,15 @@ var unplace = (host, parent, rec) => {
   for (const node of nodesOf(rec, [])) host.remove(parent, node);
 };
 var keeperOf = (view2) => view2.alive === void 0 ? void 0 : view2.component["~kept"];
-var mountChild = (owner3, rec, fresh2) => {
+var mountChild = (owner2, rec, fresh2) => {
   const view2 = rec.v;
   let component2 = view2.component;
   if (!fresh2) {
     const keeper2 = keeperOf(view2);
-    if (keeper2 !== void 0) return keeper2.mount(owner3, rec, slot);
+    if (keeper2 !== void 0) return keeper2.mount(owner2, rec, slot);
   }
-  let env = owner3.env;
-  if (owner3 === fallen) {
+  let env = owner2.env;
+  if (owner2 === fallen) {
     while (env.ctx === void 0 && env.parent !== void 0) {
       env = env.parent;
     }
@@ -45927,21 +44443,21 @@ var mountChild = (owner3, rec, fresh2) => {
   const at = slot;
   let held3;
   const lazy = component2["~load"] !== void 0;
-  if (lazy) component2 = component2["~load"](owner3, rec, at) ?? component2;
+  if (lazy) component2 = component2["~load"](owner2, rec, at) ?? component2;
   if (lazy && component2 === view2.component) {
-    held3 = loadingIn(owner3, view2, component2["~cause"](), (fallback2) => create(owner3, fallback2));
+    held3 = loadingIn(owner2, view2, component2["~cause"](), (fallback2) => create(owner2, fallback2));
   } else if (TypeId44 in component2) {
     const ctx = env.ctx;
     if (ctx === void 0) {
-      if (dev2) checkFallback(owner3.path, view2);
-      held3 = inFallback(owner3, () => create(owner3, fallbackOf(owner3, view2, env.cause)));
+      if (dev2) checkFallback(owner2.path, view2);
+      held3 = inFallback(owner2, () => create(owner2, fallbackOf(owner2, view2, env.cause)));
       if (env.cause === void 0) {
-        env.waiting.push(() => settle(owner3, rec, at));
+        env.waiting.push(() => settle(owner2, rec, at));
       }
     } else {
       const found3 = getOrUndefined2(ctx, component2);
       if (found3 === void 0) {
-        throw new Error(owner3.path + ": nothing provides " + component2.key);
+        throw new Error(owner2.path + ": nothing provides " + component2.key);
       }
       component2 = found3.component;
       env = {
@@ -45950,43 +44466,43 @@ var mountChild = (owner3, rec, fresh2) => {
         waiting: []
       };
     }
-  } else if (owner3.tree.host.hold?.(owner3, rec, at, component2)) {
-    held3 = create(owner3, emptyText);
+  } else if (owner2.tree.host.hold?.(owner2, rec, at, component2)) {
+    held3 = create(owner2, emptyText);
   }
-  const child = rec.inst = held3 === void 0 ? new Instance(owner3.tree, component2, owner3, rec, view2.props, env) : owner3;
-  owner3.live++;
-  born.push(owner3, rec);
+  const child = rec.inst = held3 === void 0 ? new Instance(owner2.tree, component2, owner2, rec, view2.props, env) : owner2;
+  owner2.live++;
+  born.push(owner2, rec);
   if (held3 !== void 0) rec.kids = [held3];
   else if (start(child) === void 0) rec.kids = [stand(child, child.failure)];
-  else if (owner3.closed) close2(child);
+  else if (owner2.closed) close2(child);
 };
-var settle = (owner3, rec, at) => {
-  if (rec.inst !== owner3 || owner3.closed) return;
-  const host = owner3.tree.host;
+var settle = (owner2, rec, at) => {
+  if (rec.inst !== owner2 || owner2.closed) return;
+  const host = owner2.tree.host;
   const old = rec.kids[0];
   const outer = slot;
   slot = at;
   try {
-    if (owner3.env.ctx === void 0 && TypeId44 in rec.v.component) {
-      rec.kids[0] = inFallback(owner3, () => patch(owner3, old, fallbackOf(owner3, rec.v, owner3.env.cause)));
+    if (owner2.env.ctx === void 0 && TypeId44 in rec.v.component) {
+      rec.kids[0] = inFallback(owner2, () => patch(owner2, old, fallbackOf(owner2, rec.v, owner2.env.cause)));
       return;
     }
     const first2 = nodeOf(old);
     const parentNode = host.parentOf(first2);
     rec.kids = void 0;
-    owner3.live--;
+    owner2.live--;
     try {
-      mountChild(owner3, rec);
+      mountChild(owner2, rec);
     } catch (error) {
       rec.kids = [old];
-      owner3.live++;
+      owner2.live++;
       throw error;
     }
     place3(host, parentNode, rec, first2);
     unplace(host, parentNode, old);
-    release2(owner3, old);
+    release2(owner2, old);
   } catch (error) {
-    fail12(owner3, "view", die2(error));
+    fail12(owner2, "view", die2(error));
   } finally {
     slot = outer;
   }
@@ -46235,13 +44751,13 @@ var restore = (host, rec) => {
   return found3;
 };
 var sameAttrs = (before, attrs2) => {
-  let count4 = 0;
+  let count3 = 0;
   for (const name3 in before) {
     if (before[name3] !== attrs2[name3]) return false;
-    count4++;
+    count3++;
   }
-  for (const _ in attrs2) count4--;
-  return count4 === 0;
+  for (const _ in attrs2) count3--;
+  return count3 === 0;
 };
 var patchAttrs = (host, node, before, attrs2) => {
   if (sameAttrs(before, attrs2)) return;
@@ -46350,8 +44866,8 @@ var patchList = (inst, parent, olds, views, after, whole) => {
     oldEnd--;
     end4--;
   }
-  const count4 = end4 - start4 + 1;
-  const sources = count4 > 0 && start4 <= oldEnd ? new Int32Array(count4) : void 0;
+  const count3 = end4 - start4 + 1;
+  const sources = count3 > 0 && start4 <= oldEnd ? new Int32Array(count3) : void 0;
   let byKey;
   let same2;
   for (let index2 = sources === void 0 ? -1 : end4; index2 >= start4; index2--) {
@@ -46360,7 +44876,7 @@ var patchList = (inst, parent, olds, views, after, whole) => {
     const next3 = (byKey ??= /* @__PURE__ */ new Map()).get(key5);
     if (next3 !== void 0) {
       ;
-      (same2 ??= new Int32Array(count4))[index2 - start4] = next3 + 1;
+      (same2 ??= new Int32Array(count3))[index2 - start4] = next3 + 1;
     }
     byKey.set(key5, index2);
   }
@@ -46409,7 +44925,7 @@ var patchList = (inst, parent, olds, views, after, whole) => {
   const stay = increasing(sources);
   let at = stay.length - 1;
   let ref4 = end4 + 1 < views.length ? nodeOf(out[end4 + 1]) : after;
-  for (let offset = count4 - 1; offset >= 0; offset--) {
+  for (let offset = count3 - 1; offset >= 0; offset--) {
     const index2 = start4 + offset;
     if (sources[offset] !== 0 && at >= 0 && stay[at] === offset) at--;
     else place3(host, parent, out[index2], ref4);
@@ -46837,28 +45353,28 @@ var Runs = class {
         path: inst.path,
         mode: command.mode
       }
-    }, (span3) => {
+    }, (span2) => {
       if (run7.done || inst.closed) return interrupt2;
-      run7.spanId = span3.spanId;
-      run7.traceId = span3.traceId;
+      run7.spanId = span2.spanId;
+      run7.traceId = span2.traceId;
       const log2 = tree.log;
       if (log2 !== void 0) {
         begun(() => log2(inst, {
           _tag: "CommandStarted",
           name: command.name,
           issued: run7.issued,
-          spanId: span3.spanId,
-          traceId: span3.traceId
+          spanId: span2.spanId,
+          traceId: span2.traceId
         }));
       }
       source = {
         _tag: "Command",
         name: command.name,
         issued: run7.issued,
-        spanId: span3.spanId,
-        traceId: span3.traceId
+        spanId: span2.spanId,
+        traceId: span2.traceId
       };
-      const work = command._tag === "Effect" ? command.work : runForEach2(command.work, (element2) => sync3(() => send3(command.resolve(element2))));
+      const work = command._tag === "Effect" ? command.work : runForEach2(command.work, (element) => sync3(() => send3(command.resolve(element))));
       const writes = command.writes;
       if (run7.handle !== void 0) return run7.handle.run(work, writes);
       if (writes === void 0) return work;
@@ -47181,16 +45697,16 @@ var UnmatchedProto = {
 var makeIssued = (fields, unmatched2 = false) => {
   const {
     reject,
-    resolve: resolve5,
+    resolve: resolve7,
     work
   } = fields;
   let effect2;
   let stream;
   if (fields._tag === "Effect") {
-    const mapped = resolve5 === identity2 ? work : map7(work, resolve5);
+    const mapped = resolve7 === identity2 ? work : map7(work, resolve7);
     effect2 = reject === void 0 ? mapped : catch_3(mapped, (error) => sync3(() => reject(error)));
   } else {
-    const mapped = resolve5 === identity2 ? work : map12(work, resolve5);
+    const mapped = resolve7 === identity2 ? work : map12(work, resolve7);
     stream = reject === void 0 ? mapped : catch_5(mapped, (error) => sync5(() => reject(error)));
   }
   return Object.assign(Object.create(unmatched2 ? UnmatchedProto : Proto8), fields, {
@@ -47303,11 +45819,11 @@ var map13 = /* @__PURE__ */ dual(2, (self, f) => {
   if (self._tag === "Interrupt") return self;
   const {
     reject,
-    resolve: resolve5
+    resolve: resolve7
   } = self;
   return makeIssued({
     ...self,
-    resolve: (result3) => f(resolve5(result3)),
+    resolve: (result3) => f(resolve7(result3)),
     reject: reject === void 0 ? void 0 : (error) => f(reject(error))
   });
 });
@@ -47764,22 +46280,22 @@ var keeper = {
     entry.round = inst.writing > 0 ? table.round : -1;
     return void 0;
   },
-  release(owner3, rec) {
-    const entry = owner3.kept?.kids.get(segment(rec.v));
-    if (rec.inst === owner3) {
-      if (entry === void 0 || entry.loading !== rec || entry.rec !== rec || owner3.closed) return !held2(owner3, rec);
+  release(owner2, rec) {
+    const entry = owner2.kept?.kids.get(segment(rec.v));
+    if (rec.inst === owner2) {
+      if (entry === void 0 || entry.loading !== rec || entry.rec !== rec || owner2.closed) return !held2(owner2, rec);
       entry.rec = void 0;
       unwatch(rec);
-      keep2(owner3.tree, entry);
+      keep2(owner2.tree, entry);
       return true;
     }
-    if (entry === void 0 || entry.rec !== rec || owner3.closed) return false;
+    if (entry === void 0 || entry.rec !== rec || owner2.closed) return false;
     entry.rec = void 0;
-    if (!entry.inst.closed) keep2(owner3.tree, entry);
+    if (!entry.inst.closed) keep2(owner2.tree, entry);
     else {
       const kids = rec.kids;
       for (let index2 = kids.length - 1; index2 >= 0; index2--) {
-        release2(owner3, kids[index2]);
+        release2(owner2, kids[index2]);
       }
       rec.kids = void 0;
     }
@@ -47806,14 +46322,14 @@ var scopeAddFinalizerUnsafe2 = (scope3, key5, finalizer) => {
       finalizers: void 0
     };
   } else if (scope3.state._tag === "Open") {
-    const state2 = scope3.state;
-    if (state2.finalizer !== void 0) {
-      state2.finalizers = /* @__PURE__ */ new Map([[state2.finalizerKey, state2.finalizer]]);
-      state2.finalizerKey = void 0;
-      state2.finalizer = void 0;
-      state2.finalizers.set(key5, finalizer);
+    const state3 = scope3.state;
+    if (state3.finalizer !== void 0) {
+      state3.finalizers = /* @__PURE__ */ new Map([[state3.finalizerKey, state3.finalizer]]);
+      state3.finalizerKey = void 0;
+      state3.finalizer = void 0;
+      state3.finalizers.set(key5, finalizer);
     } else {
-      state2.finalizers.set(key5, finalizer);
+      state3.finalizers.set(key5, finalizer);
     }
   }
 };
@@ -47848,15 +46364,15 @@ var Mounts = class {
     const next3 = [];
     if (this.own !== void 0) this.own["~attach"](rec);
     for (const {
-      owner: owner3,
+      owner: owner2,
       mount: mount3
     } of this.owned) {
       if (mount3 === void 0) continue;
       const name3 = mount3.name;
-      const at = was.find((entry) => entry.owner === owner3 && entry.name === name3)?.rec ?? new Rec(rec.v, rec.node, void 0, owner3);
+      const at = was.find((entry) => entry.owner === owner2 && entry.name === name3)?.rec ?? new Rec(rec.v, rec.node, void 0, owner2);
       mount3["~attach"](at);
       next3.push({
-        owner: owner3,
+        owner: owner2,
         name: name3,
         rec: at,
         mount: mount3
@@ -47916,8 +46432,8 @@ var layer = (inst, view2) => {
     mount: mount3
   };
 };
-var failed = (owner3, error) => {
-  const inst = owner3;
+var failed = (owner2, error) => {
+  const inst = owner2;
   failLater(inst, error);
   return blank2;
 };
@@ -48004,12 +46520,12 @@ var check2 = (definition) => {
       }
     }
     if (entry.onChange === void 0) continue;
-    const owner3 = entry.owner === "self" ? definition : entry.owner.definition;
-    const before = handled.get(owner3);
+    const owner2 = entry.owner === "self" ? definition : entry.owner.definition;
+    const before = handled.get(owner2);
     if (before !== void 0) {
-      throw new Error(`${name3} lists ${owner3.name} under ${before} and ${key5}, each with an onChange. A reader gets one message per change of an owner: keep one onChange.`);
+      throw new Error(`${name3} lists ${owner2.name} under ${before} and ${key5}, each with an onChange. A reader gets one message per change of an owner: keep one onChange.`);
     }
-    handled.set(owner3, key5);
+    handled.set(owner2, key5);
   }
 };
 
@@ -48045,14 +46561,14 @@ var sharedOf = (tree) => {
 };
 var run4 = (shared3, idle2) => {
   if (shared3.rounds.length > 0) {
-    for (const owner3 of shared3.rounds.splice(0)) round3(owner3);
+    for (const owner2 of shared3.rounds.splice(0)) round3(owner2);
     return true;
   }
   if (!idle2) return false;
   if (shared3.due.size > 0) {
-    for (const owner3 of Array.from(shared3.due)) {
-      shared3.due.delete(owner3);
-      collect(owner3);
+    for (const owner2 of Array.from(shared3.due)) {
+      shared3.due.delete(owner2);
+      collect(owner2);
     }
     return true;
   }
@@ -48075,15 +46591,15 @@ var above2 = (inst, test) => {
     if (at.under !== void 0) paths.push(at.under + "/");
   }
   if (inst.under !== void 0) paths.push(inst.under + "/");
-  for (const owner3 of sharedOf(inst.tree).owners) {
-    const prefix = owner3.path + "/";
-    if (!owner3.closed && paths.some((path) => path.startsWith(prefix)) && test(owner3) && (found3 === void 0 || owner3.path.length > found3.path.length)) found3 = owner3;
+  for (const owner2 of sharedOf(inst.tree).owners) {
+    const prefix = owner2.path + "/";
+    if (!owner2.closed && paths.some((path) => path.startsWith(prefix)) && test(owner2) && (found3 === void 0 || owner2.path.length > found3.path.length)) found3 = owner2;
   }
   return found3;
 };
-var nearest2 = (inst, definition) => above2(inst, (owner3) => definitionOf2(owner3) === definition);
+var nearest2 = (inst, definition) => above2(inst, (owner2) => definitionOf2(owner2) === definition);
 var absent = (inst, definition) => {
-  const other = above2(inst, (owner3) => definitionOf2(owner3).name === definition.name);
+  const other = above2(inst, (owner2) => definitionOf2(owner2).name === definition.name);
   return other === void 0 ? "and no " + definition.name + " is above it" : "but a different component with the same name is above it at " + other.path;
 };
 var bindAll = (inst) => {
@@ -48091,8 +46607,8 @@ var bindAll = (inst) => {
   for (const read4 of readsOf(definitionOf2(inst))) {
     const owned3 = read4.owner.definition;
     const was = reading.owners.get(owned3);
-    const owner3 = nearest2(inst, owned3);
-    if (owner3 === was && (owner3 !== void 0 || read4.optional)) continue;
+    const owner2 = nearest2(inst, owned3);
+    if (owner2 === was && (owner2 !== void 0 || read4.optional)) continue;
     markDirty(inst);
     if (was !== void 0) {
       reading.owners.delete(owned3);
@@ -48100,15 +46616,15 @@ var bindAll = (inst) => {
       was.owning.readers.delete(inst);
       if (read4.report !== void 0) due(was);
     }
-    if (owner3 === void 0) {
+    if (owner2 === void 0) {
       if (read4.optional) continue;
       fail13(inst, "shared", new Error(inst.path + " reads the shared state of " + owned3.name + ", " + absent(inst, owned3)));
       return false;
     }
-    const owning = owner3.owning;
-    reading.owners.set(owned3, owner3);
+    const owning = owner2.owning;
+    reading.owners.set(owned3, owner2);
     owning.readers.add(inst);
-    if (read4.onChange !== void 0) reading.seen.set(owner3, owning.value);
+    if (read4.onChange !== void 0) reading.seen.set(owner2, owning.value);
   }
   return true;
 };
@@ -48123,7 +46639,7 @@ var first = (inst) => {
     inst.reading = reading;
     if (!bindAll(inst)) return;
     sharedOf(inst.tree).readers.add(inst);
-    inst.look = (owner3) => reading.owners.get(owner3.definition)?.owning?.value;
+    inst.look = (owner2) => reading.owners.get(owner2.definition)?.owning?.value;
   }
   if (definition.shares !== void 0) {
     const saved2 = inst.owning;
@@ -48142,18 +46658,18 @@ var first = (inst) => {
   report3(inst);
   (inst.closers ??= []).push(() => leave(inst));
 };
-var due = (owner3) => {
-  const tree = owner3.tree;
-  sharedOf(tree).due.add(owner3);
+var due = (owner2) => {
+  const tree = owner2.tree;
+  sharedOf(tree).due.add(owner2);
   wake(tree);
 };
 var leave = (inst) => {
   report3(inst);
   const reading = inst.reading;
   if (reading !== void 0) {
-    for (const owner3 of reading.owners.values()) {
+    for (const owner2 of reading.owners.values()) {
       ;
-      owner3.owning.readers.delete(inst);
+      owner2.owning.readers.delete(inst);
     }
   }
   const shared3 = sharedOf(inst.tree);
@@ -48200,36 +46716,36 @@ var report3 = (inst) => {
   if (reading === void 0) return;
   for (const read4 of readsOf(definitionOf2(inst))) {
     if (read4.report === void 0) continue;
-    const owner3 = reading.owners.get(read4.owner.definition);
-    if (owner3 !== void 0 && definitionOf2(owner3).collects !== void 0) {
-      due(owner3);
+    const owner2 = reading.owners.get(read4.owner.definition);
+    if (owner2 !== void 0 && definitionOf2(owner2).collects !== void 0) {
+      due(owner2);
     }
   }
 };
-var count3 = (passes, inst, where, message) => {
+var count2 = (passes, inst, where, message) => {
   const passed = (passes.get(inst) ?? 0) + 1;
   passes.set(inst, passed);
   if (passed <= max5) return true;
   fail13(inst, where, new Error(inst.path + message));
   return false;
 };
-var countShared = (owner3) => count3(sharedOf(owner3.tree).passes, owner3, "shares", " sent its readers' onChange or its own collects.onChange " + max5 + " times in one flush. A reader whose onChange or report answers the shared value with a change of it loops: answer with a value that settles.");
-var round3 = (owner3) => {
-  const owning = owner3.owning;
+var countShared = (owner2) => count2(sharedOf(owner2.tree).passes, owner2, "shares", " sent its readers' onChange or its own collects.onChange " + max5 + " times in one flush. A reader whose onChange or report answers the shared value with a change of it loops: answer with a value that settles.");
+var round3 = (owner2) => {
+  const owning = owner2.owning;
   owning.round = false;
-  if (owner3.closed) return;
+  if (owner2.closed) return;
   const value3 = owning.value;
   const seq = owning.seq;
   let counted = false;
   for (const reader of Array.from(owning.readers)) {
     const reading = reader.reading;
-    if (reader.closed || !reading.seen.has(owner3) || sharedEqual(reading.seen.get(owner3), value3)) continue;
+    if (reader.closed || !reading.seen.has(owner2) || sharedEqual(reading.seen.get(owner2), value3)) continue;
     if (!counted) {
       counted = true;
-      if (!countShared(owner3)) return;
+      if (!countShared(owner2)) return;
     }
-    reading.seen.set(owner3, value3);
-    const read4 = readsOf(definitionOf2(reader)).find((read5) => read5.onChange !== void 0 && reading.owners.get(read5.owner.definition) === owner3);
+    reading.seen.set(owner2, value3);
+    const read4 = readsOf(definitionOf2(reader)).find((read5) => read5.onChange !== void 0 && reading.owners.get(read5.owner.definition) === owner2);
     let message;
     try {
       message = read4.onChange(value3);
@@ -48240,24 +46756,24 @@ var round3 = (owner3) => {
       send(reader, message, {
         _tag: "Shared",
         name: read4.name,
-        path: owner3.path,
+        path: owner2.path,
         seq
       });
     }
-    if (owner3.closed) return;
+    if (owner2.closed) return;
   }
 };
-var collect = (owner3) => {
-  const collects = definitionOf2(owner3).collects;
-  const owning = owner3.owning;
-  if (collects === void 0 || owner3.closed || owning.held) return;
+var collect = (owner2) => {
+  const collects = definitionOf2(owner2).collects;
+  const owning = owner2.owning;
+  if (collects === void 0 || owner2.closed || owning.held) return;
   const reports = [];
-  const hidden3 = sharedOf(owner3.tree).hidden;
+  const hidden3 = sharedOf(owner2.tree).hidden;
   for (const reader of owning.readers) {
     if (reader.closed || hidden3.has(reader)) continue;
     const reading = reader.reading;
     for (const read4 of readsOf(definitionOf2(reader))) {
-      if (read4.report === void 0 || reading.owners.get(read4.owner.definition) !== owner3) continue;
+      if (read4.report === void 0 || reading.owners.get(read4.owner.definition) !== owner2) continue;
       try {
         reports.push(read4.report(reader.model, reader.props, (name3, key5) => idOf2(reader.path, name3, key5)));
       } catch (error) {
@@ -48272,26 +46788,26 @@ var collect = (owner3) => {
     };
     message = collects.onChange(reports);
   } catch (error) {
-    return fail13(owner3, "shares", error);
+    return fail13(owner2, "shares", error);
   }
   if (sharedEqual(owning.collected.message, message)) return;
   owning.collected = {
     message
   };
-  if (countShared(owner3)) {
-    send(owner3, message, {
+  if (countShared(owner2)) {
+    send(owner2, message, {
       _tag: "Collected"
     });
   }
 };
 var send2 = (inst, sends, seq) => {
-  if (!count3(sharedOf(inst.tree).sends, inst, "send", " sent to its owners " + max5 + " times in one flush. Updates that answer each other loop: answer a send with state, or send from a user event.")) return;
+  if (!count2(sharedOf(inst.tree).sends, inst, "send", " sent to its owners " + max5 + " times in one flush. Updates that answer each other loop: answer a send with state, or send from a user event.")) return;
   for (let index2 = 0; index2 < sends.length; index2++) {
     if (inst.closed) return;
     const definition = sends[index2].owner.definition;
-    const owner3 = nearest2(inst, definition);
-    if (owner3 !== void 0) {
-      send(owner3, sends[index2].message, {
+    const owner2 = nearest2(inst, definition);
+    if (owner2 !== void 0) {
+      send(owner2, sends[index2].message, {
         _tag: "Send",
         path: inst.path,
         seq
@@ -48387,10 +46903,10 @@ var StepProto = {
       }]
     });
   },
-  send(owner3, message) {
+  send(owner2, message) {
     return stepWith(this, {
       sends: [...this.sends, {
-        owner: owner3,
+        owner: owner2,
         message
       }]
     });
@@ -48653,13 +47169,13 @@ var finish = (definition, options) => {
       }
     }),
     parts: parts2 === void 0 ? void 0 : (model, props, context4) => {
-      const owner3 = context4.owner;
+      const owner2 = context4.owner;
       const p = {
         props,
         isRunning: (command, group) => context4.running === void 0 ? false : context4.running(nameOf(command), groupKeyOf(command, group)),
-        id: (name3, key5) => idOf2(owner3.path, name3, key5),
-        part: (...args2) => typeof args2[0] === "function" ? makePart(owner3, void 0, args2[0]) : makePart(owner3, typeof args2[0] === "string" ? [args2[0]] : args2[0], args2[1]),
-        child: (component3, options2) => compose3(owner3, component3, options2)
+        id: (name3, key5) => idOf2(owner2.path, name3, key5),
+        part: (...args2) => typeof args2[0] === "function" ? makePart(owner2, void 0, args2[0]) : makePart(owner2, typeof args2[0] === "string" ? [args2[0]] : args2[0], args2[1]),
+        child: (component3, options2) => compose3(owner2, component3, options2)
       };
       if (bound !== void 0) {
         const opened = bound.context(model, props, context4.queries);
@@ -48803,9 +47319,9 @@ var stateCodecOf = (component2) => {
           model,
           queries: results2 ?? bound.empty
         }),
-        decode: (encoded) => mapEager2(codec.decode(encoded), (state2) => ({
-          model: state2.model,
-          results: state2.queries
+        decode: (encoded) => mapEager2(codec.decode(encoded), (state3) => ({
+          model: state3.model,
+          results: state3.queries
         }))
       };
     }
@@ -48817,18 +47333,18 @@ var forgetStateCodec = (component2) => {
   stateCodecs.delete(component2);
 };
 var encodePage = (component2, model, results2, owning) => {
-  const state2 = stateCodecOf(component2).encode(model, results2);
+  const state3 = stateCodecOf(component2).encode(model, results2);
   const last = owning?.collected;
   if (last === void 0) {
-    return mapEager2(state2, (state3) => ({
-      state: state3,
+    return mapEager2(state3, (state4) => ({
+      state: state4,
       reported: void 0
     }));
   }
   const message = component2.definition.message;
   const reported = holdsRedacted(message.ast) ? failRedacted : jsonCodecOf(message).encode(last.message);
-  return flatMapEager2(state2, (state3) => mapEager2(reported, (reported2) => ({
-    state: state3,
+  return flatMapEager2(state3, (state4) => mapEager2(reported, (reported2) => ({
+    state: state4,
     reported: reported2
   })));
 };
@@ -49037,10 +47553,10 @@ var make32 = (options) => {
     const component2 = componentOf(view2.component);
     if (component2 === void 0) return;
     const restore2 = component2.definition.restore;
-    const state2 = saved2[path];
-    if (state2 === void 0 || restore2 === false) return;
+    const state3 = saved2[path];
+    if (state3 === void 0 || restore2 === false) return;
     const found3 = {
-      state: state2,
+      state: state3,
       reported: reported?.[path]
     };
     const inst = {
@@ -49049,14 +47565,14 @@ var make32 = (options) => {
     };
     if (restore2 === void 0) return write2(inst, to, succeed4(found3));
     const codec = stateCodecOf(component2);
-    settle3(inst, to, runCodec(flatMapEager2(codec.decode(state2), (decoded) => mapEager2(codec.encode(restore2(decoded.model, view2.props), savedResults(component2, decoded.results)), (state3) => ({
-      state: state3,
+    settle3(inst, to, runCodec(flatMapEager2(codec.decode(state3), (decoded) => mapEager2(codec.encode(restore2(decoded.model, view2.props), savedResults(component2, decoded.results)), (state4) => ({
+      state: state4,
       reported: found3.reported
     })))));
   };
-  const heldFor = (owner3, rec, path, found3) => {
+  const heldFor = (owner2, rec, path, found3) => {
     waitingFor.set(rec, {
-      owner: owner3,
+      owner: owner2,
       rec,
       path,
       saved: {
@@ -49070,14 +47586,14 @@ var make32 = (options) => {
     return () => waitingFor.delete(rec);
   };
   const taken = /* @__PURE__ */ new Map();
-  const hold2 = (owner3, rec, at, resolved) => {
+  const hold2 = (owner2, rec, at, resolved) => {
     const view2 = rec.v;
     const component2 = resolved;
     if (component2.definition?.restore === false) return false;
-    const path = (view2.alive === void 0 && at || owner3.path) + "/" + segmentOf(view2.component, view2.key);
+    const path = (view2.alive === void 0 && at || owner2.path) + "/" + segmentOf(view2.component, view2.key);
     let own;
-    if (view2.alive !== void 0) own = waits2.get(owner3)?.[path];
-    for (let up = owner3; !own && up; up = up.parent) {
+    if (view2.alive !== void 0) own = waits2.get(owner2)?.[path];
+    for (let up = owner2; !own && up; up = up.parent) {
       own = supplies.get(up);
     }
     const found3 = own === void 0 ? restoreAt(path) : pageAt(own, path);
@@ -49106,18 +47622,18 @@ var make32 = (options) => {
       }
     }
     waitingFor.set(rec, {
-      owner: owner3,
+      owner: owner2,
       rec,
       path,
       saved: saved2,
       notes
     });
     decoded.addObserver((exit3) => {
-      const tree = owner3.tree;
+      const tree = owner2.tree;
       tree.schedule(() => {
         waitingFor.delete(rec);
         taken.set(path, [found3, exit3]);
-        settle(owner3, rec, at);
+        settle(owner2, rec, at);
         taken.delete(path);
         flush(tree);
       });
@@ -49214,12 +47730,12 @@ var parsePayload = (raw) => {
     return void 0;
   }
 };
-var saveWindow = (view2, state2) => {
-  if (state2.roots.size === 0) return;
-  state2.pending = void 0;
-  state2.scroll = void 0;
+var saveWindow = (view2, state3) => {
+  if (state3.roots.size === 0) return;
+  state3.pending = void 0;
+  state3.scroll = void 0;
   const roots2 = [];
-  for (const capture of state2.roots.values()) {
+  for (const capture of state3.roots.values()) {
     const captured = capture();
     if (captured !== void 0) roots2.push(captured);
   }
@@ -49243,8 +47759,8 @@ var saveWindow = (view2, state2) => {
   });
 };
 var stateOf2 = (view2) => {
-  let state2 = states.get(view2);
-  if (state2 === void 0) {
+  let state3 = states.get(view2);
+  if (state3 === void 0) {
     const made = {
       roots: /* @__PURE__ */ new Map(),
       pending: void 0,
@@ -49253,42 +47769,42 @@ var stateOf2 = (view2) => {
       swapHook: (first2, next3, names3) => swap(made, first2, next3, names3),
       claim: () => claimHooks(view2, made)
     };
-    states.set(view2, state2 = made);
+    states.set(view2, state3 = made);
   }
-  return state2;
+  return state3;
 };
-var claimHooks = (view2, state2) => {
+var claimHooks = (view2, state3) => {
   const hooks = view2;
   if (hooks[hotKey] !== void 0) return;
-  hooks[hotKey] = state2.saveHook;
-  hooks[swapKey] = state2.swapHook;
+  hooks[hotKey] = state3.saveHook;
+  hooks[swapKey] = state3.swapHook;
 };
-var releaseHooks = (view2, state2) => {
-  view2.removeEventListener(releasedEvent, state2.claim);
+var releaseHooks = (view2, state3) => {
+  view2.removeEventListener(releasedEvent, state3.claim);
   const hooks = view2;
-  if (hooks[hotKey] !== state2.saveHook) return;
+  if (hooks[hotKey] !== state3.saveHook) return;
   delete hooks[hotKey];
   delete hooks[swapKey];
   view2.dispatchEvent(new Event(releasedEvent));
 };
-var loadPending = (view2, state2) => {
+var loadPending = (view2, state3) => {
   const raw = takeStorage(view2);
   if (raw !== null) {
     const parsed2 = parsePayload(raw);
-    state2.pending = parsed2?.url === urlOf(view2) ? parsed2 : void 0;
-    state2.scroll = state2.pending?.scroll;
-    if (state2.pending?.error !== void 0) warn2(state2.pending.error);
+    state3.pending = parsed2?.url === urlOf(view2) ? parsed2 : void 0;
+    state3.scroll = state3.pending?.scroll;
+    if (state3.pending?.error !== void 0) warn2(state3.pending.error);
   }
-  return state2.pending;
+  return state3.pending;
 };
 var takeRoot = (pending4, path, containerId) => {
   const index2 = pending4?.roots.findIndex((entry) => entry.path === path && entry.containerId === containerId) ?? -1;
   return index2 < 0 ? void 0 : pending4.roots.splice(index2, 1)[0];
 };
-var restoreScroll = (view2, state2) => {
-  const scroll = state2.scroll;
+var restoreScroll = (view2, state3) => {
+  const scroll = state3.scroll;
   if (scroll === void 0) return;
-  state2.scroll = void 0;
+  state3.scroll = void 0;
   if (scroll.x === 0 && scroll.y === 0) return;
   view2.requestAnimationFrame(() => view2.scrollTo(scroll.x, scroll.y));
 };
@@ -49330,10 +47846,10 @@ var instancesInRec = (rec, out) => {
   for (const kid of rec.kids ?? []) instancesInRec(kid, out);
 };
 var holdsChild = (rec) => rec.v._tag === "Child" || (rec.kids?.some(holdsChild) ?? false);
-var reuses = (rec, view2, resolve5) => {
+var reuses = (rec, view2, resolve7) => {
   const old = rec.v;
   if (old._tag === "Child") {
-    return view2._tag === "Child" && view2.key === old.key && resolve5(view2.component) === old.component && view2.view === void 0 && view2.slots === void 0 && view2.alive === void 0 === (old.alive === void 0) && // A fallback on show is drawn again, so a child in it may be made again.
+    return view2._tag === "Child" && view2.key === old.key && resolve7(view2.component) === old.component && view2.view === void 0 && view2.slots === void 0 && view2.alive === void 0 === (old.alive === void 0) && // A fallback on show is drawn again, so a child in it may be made again.
     !(rec.kids?.some(holdsChild) ?? false);
   }
   if (!pairs2(old, view2)) return false;
@@ -49341,9 +47857,9 @@ var reuses = (rec, view2, resolve5) => {
   const next3 = view2;
   if (old.owned?.length || next3.owned?.length) return false;
   const kids = rec.kids;
-  return kids.length === next3.children.length && kids.every((kid, index2) => reuses(kid, next3.children[index2], resolve5));
+  return kids.length === next3.children.length && kids.every((kid, index2) => reuses(kid, next3.children[index2], resolve7));
 };
-var keepsChildren = (inst, to, resolve5) => {
+var keepsChildren = (inst, to, resolve7) => {
   const kept2 = inst.kept;
   for (const entry of kept2?.kids.values() ?? []) {
     if (entry.rec === void 0) return false;
@@ -49355,9 +47871,9 @@ var keepsChildren = (inst, to, resolve5) => {
     return false;
   }
   if (node === void 0) return false;
-  return inst.rendered === void 0 || reuses(inst.rendered, node, resolve5);
+  return inst.rendered === void 0 || reuses(inst.rendered, node, resolve7);
 };
-var swap = (state2, first2, next3, names3) => {
+var swap = (state3, first2, next3, names3) => {
   const pairs3 = /* @__PURE__ */ new Map();
   const firstOf = /* @__PURE__ */ new Map();
   for (const name3 of names3) {
@@ -49368,14 +47884,14 @@ var swap = (state2, first2, next3, names3) => {
     pairs3.set(from, to);
     firstOf.set(to, from);
   }
-  const resolve5 = (component2) => firstOf.get(component2) ?? component2;
+  const resolve7 = (component2) => firstOf.get(component2) ?? component2;
   const mounted = /* @__PURE__ */ new Set();
-  for (const root of state2.roots.keys()) instancesIn(root, mounted);
+  for (const root of state3.roots.keys()) instancesIn(root, mounted);
   const found3 = [];
   for (const inst of mounted) {
     const to = pairs3.get(inst.component);
     if (to === void 0) continue;
-    if (inst.failure !== void 0 || !fits(to.model, inst.model) || !fits(to.definition.props, inst.props) || !keepsChildren(inst, to, resolve5)) return false;
+    if (inst.failure !== void 0 || !fits(to.model, inst.model) || !fits(to.definition.props, inst.props) || !keepsChildren(inst, to, resolve7)) return false;
     found3.push(inst);
   }
   for (const [from, to] of pairs3) {
@@ -49454,7 +47970,7 @@ var open = (component2, container) => {
       } : next3;
     },
     restored: restore2.restored,
-    hold: (owner3, rec, at, component3) => active2 ? restore2.hold(owner3, rec, at, component3) : void 0,
+    hold: (owner2, rec, at, component3) => active2 ? restore2.hold(owner2, rec, at, component3) : void 0,
     attach: (inst) => {
       instance = inst;
       restore2.watch(inst.tree);
@@ -49621,12 +48137,12 @@ var fromDom = (makeDom, elements2) => ({
 var mountCore = (component2, rootProps, container, hostOf, options) => withProps(rootProps, (props) => {
   const path = "/" + component2.definition.name;
   const go = (decoded) => uninterruptible2(contextWith2((ctx) => {
-    const owner3 = get(ctx, Scope);
-    if (isClosed(owner3)) return interrupt2;
+    const owner2 = get(ctx, Scope);
+    if (isClosed(owner2)) return interrupt2;
     let made;
     let ready = false;
     let waiters;
-    scopeAddFinalizerUnsafe2(owner3, {}, () => {
+    scopeAddFinalizerUnsafe2(owner2, {}, () => {
       const close4 = suspend3(() => made?.close ?? void_3);
       return suspend3(() => ready ? close4 : flatMap5(callback2((resume) => {
         if (ready) resume(void_3);
@@ -49641,7 +48157,7 @@ var mountCore = (component2, rootProps, container, hostOf, options) => withProps
         for (const wake2 of waiters) wake2();
       }
     }
-    return isClosed(owner3) ? interrupt2 : succeed6(made.root);
+    return isClosed(owner2) ? interrupt2 : succeed6(made.root);
   }));
   const hydrate2 = options?.hydrate;
   return hydrate2 === void 0 ? go(void 0) : hydrate2.decode(component2, path, go);
@@ -49707,11 +48223,11 @@ var start2 = (component2, props, container, caller, options, hostInput, server, 
   };
   const hooks = getOrUndefined2(ctx, RootHooks);
   const building = (flush2) => {
-    let count4 = 0;
+    let count3 = 0;
     for (const stamp of kernelRoot?.instance.tree.building ?? []) {
-      if (stamp.flush >= flush2) count4++;
+      if (stamp.flush >= flush2) count3++;
     }
-    return count4;
+    return count3;
   };
   const ownsHead = options?.head !== false;
   const {
@@ -49736,7 +48252,7 @@ var start2 = (component2, props, container, caller, options, hostInput, server, 
   });
   const bridged = {
     ...base2,
-    hold: hot === void 0 ? routing?.hold : (owner3, rec, at, component3) => hot.hold(owner3, rec, at, component3) ?? routing?.hold(owner3, rec, at, component3) ?? false,
+    hold: hot === void 0 ? routing?.hold : (owner2, rec, at, component3) => hot.hold(owner2, rec, at, component3) ?? routing?.hold(owner2, rec, at, component3) ?? false,
     commit: () => {
       base2.commit?.();
       hydrating?.commit();
@@ -49935,7 +48451,7 @@ var unmoved = {
   settle: () => {
   }
 };
-var paintCore = (component2, rootProps, container, state2, hostOf) => contextWith2((caller) => {
+var paintCore = (component2, rootProps, container, state3, hostOf) => contextWith2((caller) => {
   const ctx = onScheduler(caller);
   const executor = get(ctx, CurrentExecutor);
   const fellBack = [];
@@ -49961,7 +48477,7 @@ var paintCore = (component2, rootProps, container, state2, hostOf) => contextWit
     init: (inst) => {
       let recorded;
       try {
-        recorded = state2(inst.path);
+        recorded = state3(inst.path);
       } catch (error) {
         broke = {
           error
@@ -49996,7 +48512,7 @@ var paintCore = (component2, rootProps, container, state2, hostOf) => contextWit
     skipped: Array.from(skipped)
   });
 });
-var paintDom = (component2, rootProps, container, state2, makeDom, elements2) => paintCore(component2, rootProps, container, state2, () => fromDom(makeDom, elements2));
+var paintDom = (component2, rootProps, container, state3, makeDom, elements2) => paintCore(component2, rootProps, container, state3, () => fromDom(makeDom, elements2));
 var fallbacksIn = (inst, out) => {
   if (!inst.closed && inst.rendered !== void 0) {
     fallbacksInRec(inst.rendered, out);
@@ -50537,10 +49053,10 @@ var HtmlScheduler = class {
     this.budget = budget2;
   }
   shouldYield(fiber3) {
-    const count4 = fiber3.currentOpCount;
-    if (count4 >= fiber3.cache.maxOpsBeforeYield) return this.yieldInLane(fiber3);
-    const fresh2 = fiber3.id !== this.sampled || count4 <= this.sampledAt;
-    if (!fresh2 && count4 < this.sampledAt + this.stride) return false;
+    const count3 = fiber3.currentOpCount;
+    if (count3 >= fiber3.cache.maxOpsBeforeYield) return this.yieldInLane(fiber3);
+    const fresh2 = fiber3.id !== this.sampled || count3 <= this.sampledAt;
+    if (!fresh2 && count3 < this.sampledAt + this.stride) return false;
     const time = now3();
     if (time >= this.deadline) {
       if (!fresh2 || this.active !== void 0 || this.pending.size > 0) {
@@ -50551,11 +49067,11 @@ var HtmlScheduler = class {
     if (fresh2) {
       this.stride = 1;
     } else {
-      const perOp = (time - this.sampledTime) / (count4 - this.sampledAt);
+      const perOp = (time - this.sampledTime) / (count3 - this.sampledAt);
       this.stride = Math.max(1, Math.min(this.stride * 2, 32, Math.floor((this.deadline - time) / perOp / 2)));
     }
     this.sampled = fiber3.id;
-    this.sampledAt = count4;
+    this.sampledAt = count3;
     this.sampledTime = time;
     return false;
   }
@@ -50870,15 +49386,15 @@ var noSelection = {
   selectionEnd: null
 };
 var isEditable = (target2) => {
-  const element2 = target2;
-  if (element2?.namespaceURI === HTML) {
-    const tag2 = element2.localName;
+  const element = target2;
+  if (element?.namespaceURI === HTML) {
+    const tag2 = element.localName;
     if (tag2 === "textarea" || tag2 === "select") return true;
     if (tag2 === "input") {
-      return !nonTextInputTypes.has(element2.type);
+      return !nonTextInputTypes.has(element.type);
     }
   }
-  return element2?.isContentEditable === true;
+  return element?.isContentEditable === true;
 };
 var selectionOf = (target2) => {
   const field2 = target2;
@@ -50902,14 +49418,14 @@ var pastedText = (event) => {
     return "";
   }
 };
-var containsTarget = (element2, target2) => {
+var containsTarget = (element, target2) => {
   try {
-    return element2.contains(target2);
+    return element.contains(target2);
   } catch {
     return false;
   }
 };
-var isDisabled2 = (target2) => typeof target2?.matches === "function" && target2.matches(":disabled");
+var isDisabled = (target2) => typeof target2?.matches === "function" && target2.matches(":disabled");
 var isFocusVisible = (target2) => {
   if (typeof target2?.matches !== "function") {
     return true;
@@ -50920,8 +49436,8 @@ var isFocusVisible = (target2) => {
     return true;
   }
 };
-var fieldOf = (target2, element2) => target2 !== null && "value" in target2 ? target2 : element2;
-var payloadOf = (name3, event, target2, element2, pointer) => {
+var fieldOf = (target2, element) => target2 !== null && "value" in target2 ? target2 : element;
+var payloadOf = (name3, event, target2, element, pointer) => {
   switch (name3) {
     case "click":
     case "dblclick":
@@ -50963,22 +49479,22 @@ var payloadOf = (name3, event, target2, element2, pointer) => {
     }
     case "input":
     case "change":
-      return controlPayload(fieldOf(target2, element2), event);
+      return controlPayload(fieldOf(target2, element), event);
     case "compositionend":
       return {
-        value: String(fieldOf(target2, element2).value ?? "")
+        value: String(fieldOf(target2, element).value ?? "")
       };
     case "paste":
       return {
         text: pastedText(event)
       };
     case "submit": {
-      const form = element2.localName === "form" ? element2 : target2;
+      const form = element.localName === "form" ? element : target2;
       return fieldsOf(form, event.submitter ?? null);
     }
     case "toggle": {
       const e = event;
-      const open4 = element2.hasAttribute("popover") ? e.newState === "open" : element2.open === true;
+      const open4 = element.hasAttribute("popover") ? e.newState === "open" : element.open === true;
       const newState = e.newState === "open" || e.newState === "closed" ? e.newState : open4 ? "open" : "closed";
       const oldState = e.oldState === "open" || e.oldState === "closed" ? e.oldState : newState === "open" ? "closed" : "open";
       return {
@@ -50989,7 +49505,7 @@ var payloadOf = (name3, event, target2, element2, pointer) => {
     }
     case "close":
       return {
-        returnValue: element2.returnValue ?? ""
+        returnValue: element.returnValue ?? ""
       };
     case "cancel":
       return {
@@ -50997,25 +49513,25 @@ var payloadOf = (name3, event, target2, element2, pointer) => {
       };
     case "scroll":
       return {
-        top: element2.scrollTop,
-        left: element2.scrollLeft
+        top: element.scrollTop,
+        left: element.scrollLeft
       };
     case "focus":
       return {
         focusVisible: isFocusVisible(target2)
       };
     case "blur":
-      return target2 === element2 ? {
-        disabled: isDisabled2(target2)
+      return target2 === element ? {
+        disabled: isDisabled(target2)
       } : {};
     case "focusin":
       return {
-        within: containsTarget(element2, event.relatedTarget)
+        within: containsTarget(element, event.relatedTarget)
       };
     case "focusout":
       return {
-        within: containsTarget(element2, event.relatedTarget),
-        disabled: isDisabled2(target2)
+        within: containsTarget(element, event.relatedTarget),
+        disabled: isDisabled(target2)
       };
     default:
       return {};
@@ -51151,16 +49667,16 @@ var kindOf2 = (form, submitter) => {
 
 // vendor/effect-ui/dist/html/internal/dom.js
 var SVG = "http://www.w3.org/2000/svg";
-var attributeOf = (element2, name3) => {
+var attributeOf = (element, name3) => {
   const html = attributeName(name3, false);
-  return html === name3 || element2.namespaceURI !== SVG ? html : attributeName(name3, true);
+  return html === name3 || element.namespaceURI !== SVG ? html : attributeName(name3, true);
 };
 var controlled = /* @__PURE__ */ new Set(["value", "checked", "selected", "open", "popoverOpen"]);
 var restoring2 = /* @__PURE__ */ new Set(["input", "change", "compositionend", "toggle", "close", "reset"]);
 var dropTargetEvents = /* @__PURE__ */ new Set(["dragenter", "dragleave", "dragover", "drop"]);
 var typesOf = (event) => Array.from(event.dataTransfer?.types ?? [], (type) => type.toLowerCase());
-var boxOf = (event, element2) => {
-  const rect = element2.getBoundingClientRect();
+var boxOf = (event, element) => {
+  const rect = element.getBoundingClientRect();
   return {
     x: (event.clientX ?? 0) - rect.left,
     y: (event.clientY ?? 0) - rect.top,
@@ -51169,9 +49685,9 @@ var boxOf = (event, element2) => {
   };
 };
 var isDialog = (node) => node.localName === "dialog";
-var matches2 = (element2, selector) => {
+var matches2 = (element, selector) => {
   try {
-    return element2.matches(selector);
+    return element.matches(selector);
   } catch {
     return false;
   }
@@ -51205,38 +49721,38 @@ var makeHost = (container, options) => {
   let pending4;
   let scratch;
   const step3 = options.step ?? ((f) => f());
-  const remember2 = (node, state2) => {
-    if (state2 === void 0) return;
+  const remember2 = (node, state3) => {
+    if (state3 === void 0) return;
     let states2 = edits.get(node);
     if (states2 === void 0) edits.set(node, states2 = /* @__PURE__ */ new Map());
-    states2.set(state2.value, state2);
+    states2.set(state3.value, state3);
   };
   let lastPointer2;
   let restore2;
   let transition;
   const later2 = typeof view2?.requestAnimationFrame === "function" ? (f) => view2.requestAnimationFrame(f) : (f) => setTimeout(f, 0);
-  const writeControlled = (element2, name3, value3) => {
-    if (name3 === "value" && (composing.has(element2) || value3 !== "" && element2.type === "file")) return;
-    const state2 = name3 === "value" && element2.getRootNode().activeElement === element2 ? fieldStateOf(element2) : void 0;
-    if (state2 === void 0) {
-      element2[name3] = value3;
+  const writeControlled = (element, name3, value3) => {
+    if (name3 === "value" && (composing.has(element) || value3 !== "" && element.type === "file")) return;
+    const state3 = name3 === "value" && element.getRootNode().activeElement === element ? fieldStateOf(element) : void 0;
+    if (state3 === void 0) {
+      element[name3] = value3;
       return;
     }
     const {
       scrollLeft,
       scrollTop
-    } = element2;
-    element2.value = value3;
-    const shown4 = element2.value;
-    const before = edits.get(element2)?.get(shown4);
+    } = element;
+    element.value = value3;
+    const shown4 = element.value;
+    const before = edits.get(element)?.get(shown4);
     if (before !== void 0) {
-      element2.setSelectionRange(before.start, before.end, before.direction);
-    } else if (state2.start !== state2.end || state2.end !== state2.value.length) {
-      const start5 = offsetIn2(state2.value, shown4, state2.start);
-      element2.setSelectionRange(start5, state2.end === state2.start ? start5 : offsetIn2(state2.value, shown4, state2.end), state2.direction);
+      element.setSelectionRange(before.start, before.end, before.direction);
+    } else if (state3.start !== state3.end || state3.end !== state3.value.length) {
+      const start5 = offsetIn2(state3.value, shown4, state3.start);
+      element.setSelectionRange(start5, state3.end === state3.start ? start5 : offsetIn2(state3.value, shown4, state3.end), state3.direction);
     } else return;
-    element2.scrollLeft = scrollLeft;
-    element2.scrollTop = scrollTop;
+    element.scrollLeft = scrollLeft;
+    element.scrollTop = scrollTop;
   };
   const keepingScroll = (show) => {
     const focused = document2.activeElement;
@@ -51325,12 +49841,12 @@ var makeHost = (container, options) => {
   };
   const manualPopovers = /* @__PURE__ */ new Set();
   const popoverModes = /* @__PURE__ */ new WeakMap();
-  const applyPopover = (element2, want, now4) => {
+  const applyPopover = (element, want, now4) => {
     if (want !== true) {
-      popoversToShow.delete(element2);
-      if (matches2(element2, ":popover-open")) element2.hidePopover();
-    } else if (!now4) popoversToShow.add(element2);
-    else if (element2.isConnected && element2.hasAttribute("popover") && !matches2(element2, ":popover-open")) keepingScroll(() => element2.showPopover());
+      popoversToShow.delete(element);
+      if (matches2(element, ":popover-open")) element.hidePopover();
+    } else if (!now4) popoversToShow.add(element);
+    else if (element.isConnected && element.hasAttribute("popover") && !matches2(element, ":popover-open")) keepingScroll(() => element.showPopover());
   };
   const restoreNode = (node) => {
     const values3 = written.get(node);
@@ -51351,14 +49867,14 @@ var makeHost = (container, options) => {
   };
   const restoreAffected = (node) => {
     restoreNode(node);
-    const element2 = node;
-    if (isRadio(element2)) {
-      for (const other of radioGroup2(element2)) restoreNode(other);
-    } else if (element2.localName === "select") {
+    const element = node;
+    if (isRadio(element)) {
+      for (const other of radioGroup2(element)) restoreNode(other);
+    } else if (element.localName === "select") {
       for (const option3 of node.options) {
         restoreNode(option3);
       }
-    } else if (element2.localName === "form") {
+    } else if (element.localName === "form") {
       for (const control2 of node.elements) {
         restoreAffected(control2);
       }
@@ -51380,10 +49896,10 @@ var makeHost = (container, options) => {
   const elementOf2 = (node) => node.$r?.v;
   const dispatch = (node, name3, payload, event) => {
     const rec = node.$r;
-    const element2 = rec?.v;
-    const handler = element2?.handlers[name3];
+    const element = rec?.v;
+    const handler = element?.handlers[name3];
     if (handler === void 0) return false;
-    const prevents = element2.eventOptions[name3]?.preventDefault;
+    const prevents = element.eventOptions[name3]?.preventDefault;
     if (prevents === "always") event?.preventDefault();
     const inst = rec.inst;
     step3(() => {
@@ -51415,8 +49931,8 @@ var makeHost = (container, options) => {
   let over;
   let overSent;
   const accepts = (node, types) => {
-    const element2 = elementOf2(node);
-    return element2?.handlers.drop !== void 0 && element2.eventOptions.drop?.accepts?.some((type) => types.includes(type.toLowerCase())) === true;
+    const element = elementOf2(node);
+    return element?.handlers.drop !== void 0 && element.eventOptions.drop?.accepts?.some((type) => types.includes(type.toLowerCase())) === true;
   };
   const dropTargetOf = (event, path) => {
     const types = typesOf(event);
@@ -51438,9 +49954,9 @@ var makeHost = (container, options) => {
     entered = null;
     activate2(void 0);
   };
-  const queueOver = (element2, event) => {
-    if (elementOf2(element2)?.handlers.dragover === void 0) return;
-    over = [element2, boxOf(event, element2), typesOf(event)];
+  const queueOver = (element, event) => {
+    if (elementOf2(element)?.handlers.dragover === void 0) return;
+    over = [element, boxOf(event, element), typesOf(event)];
     if (overFrame) return;
     overFrame = true;
     later2(() => {
@@ -51448,10 +49964,10 @@ var makeHost = (container, options) => {
       const queued3 = over;
       over = void 0;
       if (queued3 === void 0) return;
-      const [element3, next3, types] = queued3;
-      if (active2 !== element3 || !element3.isConnected || !accepts(element3, types) || overSent !== void 0 && overSent.x === next3.x && overSent.y === next3.y && overSent.width === next3.width && overSent.height === next3.height) return;
+      const [element2, next3, types] = queued3;
+      if (active2 !== element2 || !element2.isConnected || !accepts(element2, types) || overSent !== void 0 && overSent.x === next3.x && overSent.y === next3.y && overSent.width === next3.width && overSent.height === next3.height) return;
       overSent = next3;
-      dispatch(element3, "dragover", () => next3);
+      dispatch(element2, "dragover", () => next3);
     });
   };
   const onDropTarget = (name3, event, path) => {
@@ -51557,10 +50073,10 @@ var makeHost = (container, options) => {
     }
     if (name3 === "pointerdown") lastPointer2 = pointerTypeOf(event) || void 0;
     else if (name3 === "beforeinput") {
-      const state2 = composed || composing.has(target2) ? void 0 : fieldStateOf(target2);
-      const edit = pending4 = state2 === void 0 ? void 0 : {
+      const state3 = composed || composing.has(target2) ? void 0 : fieldStateOf(target2);
+      const edit = pending4 = state3 === void 0 ? void 0 : {
         node: target2,
-        state: state2,
+        state: state3,
         event
       };
       if (edit !== void 0) {
@@ -51634,9 +50150,9 @@ var makeHost = (container, options) => {
   return {
     createElement(tag2) {
       if (svgTagSet.has(tag2)) return document2.createElementNS(SVG, tag2);
-      const element2 = document2.createElement(tag2);
-      if (tag2.length === 4 && tag2.toLowerCase() === "form") form(element2);
-      return element2;
+      const element = document2.createElement(tag2);
+      if (tag2.length === 4 && tag2.toLowerCase() === "form") form(element);
+      return element;
     },
     form,
     createText: (text2) => document2.createTextNode(text2),
@@ -51653,18 +50169,18 @@ var makeHost = (container, options) => {
       return attrs2;
     },
     setAttr(node, name3, value3, previous) {
-      const element2 = node;
-      const normalized2 = attributeOf(element2, name3);
+      const element = node;
+      const normalized2 = attributeOf(element, name3);
       if (normalized2 === void 0) return;
-      if (value3 !== void 0 && blockedAttribute(element2.localName, normalized2, value3)) {
+      if (value3 !== void 0 && blockedAttribute(element.localName, normalized2, value3)) {
         value3 = void 0;
       }
-      if (normalized2 !== "style" || element2.style === void 0 || element2.getAttribute("style") === (previous ?? null)) {
-        if (value3 === void 0) element2.removeAttribute(normalized2);
-        else element2.setAttribute(normalized2, value3);
+      if (normalized2 !== "style" || element.style === void 0 || element.getAttribute("style") === (previous ?? null)) {
+        if (value3 === void 0) element.removeAttribute(normalized2);
+        else element.setAttribute(normalized2, value3);
         return;
       }
-      const style = element2.style;
+      const style = element.style;
       const before = scratch ??= document2.createElement("div").style;
       before.cssText = previous ?? "";
       const kept2 = [];
@@ -51676,16 +50192,16 @@ var makeHost = (container, options) => {
           kept2.push(property, own, priority);
         }
       }
-      if (value3 === void 0) element2.removeAttribute("style");
-      else element2.setAttribute("style", value3);
+      if (value3 === void 0) element.removeAttribute("style");
+      else element.setAttribute("style", value3);
       for (let index2 = 0; index2 < kept2.length; index2 += 3) {
         style.setProperty(kept2[index2], kept2[index2 + 1], kept2[index2 + 2]);
       }
     },
     setProp(node, name3, value3) {
-      const element2 = node;
+      const element = node;
       const control2 = controlled.has(name3);
-      if (control2 && name3 !== "popoverOpen" && isCustomTag(element2.localName)) {
+      if (control2 && name3 !== "popoverOpen" && isCustomTag(element.localName)) {
         let values3 = plain3.get(node);
         if (values3 === void 0) plain3.set(node, values3 = /* @__PURE__ */ new Map());
         if (values3.has(name3) && values3.get(name3) === value3) return;
@@ -51706,14 +50222,14 @@ var makeHost = (container, options) => {
           listen3("beforeinput");
           if (popover2) {
             value3 = value3 === true;
-            const mode = element2.getAttribute("popover");
+            const mode = element.getAttribute("popover");
             const same2 = values3.get(name3) === value3 && popoverModes.get(node) === mode;
             values3.set(name3, value3);
             popoverModes.set(node, mode);
-            manualPopovers[mode === "manual" ? "add" : "delete"](element2);
+            manualPopovers[mode === "manual" ? "add" : "delete"](element);
             if (mode !== "auto" || !same2) {
               releaseNode(node);
-              applyPopover(element2, value3);
+              applyPopover(element, value3);
             }
             return;
           }
@@ -51732,15 +50248,15 @@ var makeHost = (container, options) => {
           }
           values3.set(name3, value3);
         }
-        if (element2[name3] !== value3) writeControlled(element2, name3, value3);
+        if (element[name3] !== value3) writeControlled(element, name3, value3);
         if (name3 === "value" && !composing.has(node)) edits.delete(node);
         return;
       }
-      if (blockedProperty(element2.localName, name3, value3)) {
-        element2.removeAttribute(name3.toLowerCase());
+      if (blockedProperty(element.localName, name3, value3)) {
+        element.removeAttribute(name3.toLowerCase());
         return;
       }
-      element2[name3] = value3 === void 0 ? typeof element2[name3] === "string" ? "" : typeof element2[name3] === "boolean" ? false : null : value3;
+      element[name3] = value3 === void 0 ? typeof element[name3] === "string" ? "" : typeof element[name3] === "boolean" ? false : null : value3;
     },
     setEvents(node, record3, first2) {
       if (first2) node.$r = record3;
@@ -51777,18 +50293,18 @@ var makeHost = (container, options) => {
           else if (!held3) showDialog(dialog, "modal");
         }
       }
-      for (const element2 of manualPopovers) {
-        if (!element2.isConnected) manualPopovers.delete(element2);
-        else if (written.get(element2)?.get("popoverOpen") === true) {
-          popoversToShow.add(element2);
-        } else applyPopover(element2, false);
+      for (const element of manualPopovers) {
+        if (!element.isConnected) manualPopovers.delete(element);
+        else if (written.get(element)?.get("popoverOpen") === true) {
+          popoversToShow.add(element);
+        } else applyPopover(element, false);
       }
       if (popoversToShow.size > 0) {
         const popovers = inOrder([...popoversToShow]);
         popoversToShow.clear();
-        for (const element2 of popovers) {
-          if (held3 && !manualPopovers.has(element2)) popoversToShow.add(element2);
-          else applyPopover(element2, true, true);
+        for (const element of popovers) {
+          if (held3 && !manualPopovers.has(element)) popoversToShow.add(element);
+          else applyPopover(element, true, true);
         }
       }
     },
@@ -51799,16 +50315,16 @@ var makeHost = (container, options) => {
         heldNodes.clear();
         return;
       }
-      const popovers = Array.from(container.querySelectorAll("[popover]")).filter((element2) => !manualPopovers.has(element2) && written.get(element2)?.get("popoverOpen") === true && matches2(element2, ":popover-open"));
+      const popovers = Array.from(container.querySelectorAll("[popover]")).filter((element) => !manualPopovers.has(element) && written.get(element)?.get("popoverOpen") === true && matches2(element, ":popover-open"));
       for (const dialog of [...shown3].reverse()) {
         if (!modals.has(dialog)) continue;
         closeDialog(dialog, true);
         holdNode(dialog);
       }
-      for (const element2 of popovers.reverse()) {
-        if (matches2(element2, ":popover-open")) element2.hidePopover();
-        popoversToShow.add(element2);
-        holdNode(element2);
+      for (const element of popovers.reverse()) {
+        if (matches2(element, ":popover-open")) element.hidePopover();
+        popoversToShow.add(element);
+        holdNode(element);
       }
     },
     head: sync8 === void 0 ? void 0 : (head3) => sync8.sync(head3),
@@ -51892,13 +50408,13 @@ var build3 = (document2, options) => {
     warn: warn3
   });
   const make46 = (container, options2) => {
-    const element2 = container;
-    const made = raw(element2, options2);
-    mounted.set(element2, made);
+    const element = container;
+    const made = raw(element, options2);
+    mounted.set(element, made);
     return {
       ...made,
       dispose: () => {
-        if (mounted.get(element2) === made) mounted.delete(element2);
+        if (mounted.get(element) === made) mounted.delete(element);
         made.dispose();
       }
     };
@@ -51918,11 +50434,11 @@ var build3 = (document2, options) => {
   };
 };
 var htmlHost = {
-  focus: (element2, options) => element2.focus(options),
-  blur: (element2) => element2.blur(),
-  scrollIntoView: (element2, options) => element2.scrollIntoView(options),
-  measure: (element2) => {
-    const box = element2.getBoundingClientRect();
+  focus: (element, options) => element.focus(options),
+  blur: (element) => element.blur(),
+  scrollIntoView: (element, options) => element.scrollIntoView(options),
+  measure: (element) => {
+    const box = element.getBoundingClientRect();
     return {
       x: box.x,
       y: box.y,
@@ -51934,20 +50450,20 @@ var htmlHost = {
       left: box.left
     };
   },
-  select: (element2) => {
-    const field2 = element2;
+  select: (element) => {
+    const field2 = element;
     const value3 = written.get(field2)?.get("value");
     if (typeof value3 === "string" && field2.value !== value3) field2.value = value3;
     if (typeof field2.select === "function") field2.select();
   },
-  requestSubmit: (element2) => {
-    const form = element2.localName === "form" ? element2 : element2.form ?? null;
+  requestSubmit: (element) => {
+    const form = element.localName === "form" ? element : element.form ?? null;
     if (form === null || typeof form.requestSubmit !== "function") return false;
     form.requestSubmit();
     return true;
   },
-  showPicker: (element2) => {
-    const field2 = element2;
+  showPicker: (element) => {
+    const field2 = element;
     try {
       if (typeof field2.showPicker === "function") field2.showPicker();
       else if (field2.type === "file" && !field2.matches(":disabled")) {
@@ -52027,7 +50543,7 @@ var painting = (host) => ({
   }
 });
 var controllable = (component2, root, container, context4, makePaintDom, hold2, release3) => {
-  const owner3 = get(context4, Scope);
+  const owner2 = get(context4, Scope);
   const style = container.style;
   let painted;
   let shown3;
@@ -52057,20 +50573,20 @@ var controllable = (component2, root, container, context4, makePaintDom, hold2, 
   return {
     session: root.session,
     path: root.path,
-    pause: (state2) => uninterruptible2(gen2(function* () {
-      const scope3 = yield* fork(owner3, "sequential");
-      const copy4 = container.cloneNode(false);
-      show(copy4.style, hide2());
-      copy4.setAttribute("inert", "");
-      (painted?.copy ?? container).after(copy4);
-      const result3 = yield* paintDom(component2, root.instance.props, copy4, state2, makePaintDom, [name]).pipe(provideContext2(add(context4, Scope, scope3)), onError2(() => andThen2(unpaint({
+    pause: (state3) => uninterruptible2(gen2(function* () {
+      const scope3 = yield* fork(owner2, "sequential");
+      const copy3 = container.cloneNode(false);
+      show(copy3.style, hide2());
+      copy3.setAttribute("inert", "");
+      (painted?.copy ?? container).after(copy3);
+      const result3 = yield* paintDom(component2, root.instance.props, copy3, state3, makePaintDom, [name]).pipe(provideContext2(add(context4, Scope, scope3)), onError2(() => andThen2(unpaint({
         scope: scope3,
-        copy: copy4
+        copy: copy3
       }), painted === void 0 ? reveal : void_3)));
       const was = painted;
       painted = {
         scope: scope3,
-        copy: copy4
+        copy: copy3
       };
       yield* unpaint(was);
       return result3;
@@ -52538,10 +51054,10 @@ var define3 = (name3, options, stream, run7) => {
   });
 };
 var map14 = /* @__PURE__ */ dual(2, (self, f) => {
-  const resolve5 = self.resolve;
+  const resolve7 = self.resolve;
   return makeIssued2({
     ...self,
-    resolve: (result3) => f(resolve5(result3))
+    resolve: (result3) => f(resolve7(result3))
   });
 });
 var sameArgs2 = (self, that) => {
@@ -52592,7 +51108,7 @@ var is3 = (tag2) => (u) => isTagged(u, tag2);
 
 // vendor/effect-ui/dist/html/HtmlCommand.js
 var lookup2 = (ref4) => Refs2.use((refs) => refs.lookup(ref4));
-var withElement = (ref4, f) => flatMap5(lookup2(ref4), (element2) => isNone2(element2) ? succeed6(none5()) : Host2.useSync((host) => some2(f(host, element2.value))));
+var withElement = (ref4, f) => flatMap5(lookup2(ref4), (element) => isNone2(element) ? succeed6(none5()) : Host2.useSync((host) => some2(f(host, element.value))));
 var found2 = (ref4, f) => map7(withElement(ref4, f), (done5) => ({
   found: isSome2(done5)
 }));
@@ -52607,7 +51123,7 @@ var Focus = /* @__PURE__ */ make31("HtmlCommand.focus", {
 }, ({
   options,
   ref: ref4
-}) => found2(ref4, (host, element2) => host.focus(element2, options ?? {})));
+}) => found2(ref4, (host, element) => host.focus(element, options ?? {})));
 
 // vendor/effect-ui/dist/html/HtmlSubscription.js
 var GlobalEvents2 = GlobalEvents;
@@ -53512,8 +52028,8 @@ var encodeArray = (ast, value3, walk2) => {
   const [rest, ...tail] = ast.rest;
   const tailStart = Math.max(ast.elements.length, value3.length - tail.length);
   return value3.map((item, i) => {
-    const element2 = i < ast.elements.length ? ast.elements[i] : rest === void 0 ? void 0 : i >= tailStart ? tail[i - tailStart] : rest;
-    return element2 === void 0 ? walk2.leaf(ast, item) : encodeAt(element2, item, walk2);
+    const element = i < ast.elements.length ? ast.elements[i] : rest === void 0 ? void 0 : i >= tailStart ? tail[i - tailStart] : rest;
+    return element === void 0 ? walk2.leaf(ast, item) : encodeAt(element, item, walk2);
   });
 };
 var fallback = (ast, value3) => holdsRedacted(ast) ? redacted : guarded(() => structural(value3));
@@ -53673,8 +52189,8 @@ var socket = (url, options) => effect(MessageLog2, gen2(function* () {
     host: options?.host ?? "browser"
   });
   const isState2 = (tag2) => tag2 === "Waiting" || tag2 === "Mounted" || tag2 === "Update";
-  const issues = (owner3, slot2) => {
-    for (const run7 of pending4.get(owner3) ?? []) {
+  const issues = (owner2, slot2) => {
+    for (const run7 of pending4.get(owner2) ?? []) {
       if (run7.startsWith(slot2 + "/")) return true;
     }
     return false;
@@ -53682,18 +52198,18 @@ var socket = (url, options) => effect(MessageLog2, gen2(function* () {
   const keep3 = (sent) => {
     const {
       tag: tag2,
-      owner: owner3,
+      owner: owner2,
       slot: slot2
     } = sent;
-    if (tag2 === "SessionStarted") return void sessions2.set(owner3, sent);
-    if (tag2 === "Unmounted") return void live2.delete(owner3);
-    let kept2 = live2.get(owner3);
+    if (tag2 === "SessionStarted") return void sessions2.set(owner2, sent);
+    if (tag2 === "Unmounted") return void live2.delete(owner2);
+    let kept2 = live2.get(owner2);
     if (isState2(tag2)) {
-      if (kept2 === void 0) live2.set(owner3, kept2 = /* @__PURE__ */ new Map());
+      if (kept2 === void 0) live2.set(owner2, kept2 = /* @__PURE__ */ new Map());
       const replaced2 = /* @__PURE__ */ new Set();
       for (const [at, old] of kept2) {
         if (at === "props" || at.startsWith("query/")) kept2.delete(at);
-        else if (isState2(old.tag) && old.tag !== "Mounted" && !issues(owner3, at)) replaced2.add(at);
+        else if (isState2(old.tag) && old.tag !== "Mounted" && !issues(owner2, at)) replaced2.add(at);
       }
       for (const [at, old] of kept2) {
         if (replaced2.has(at) || old.tag !== "CommandStarted" && replaced2.has(at.split("/")[0])) kept2.delete(at);
@@ -53709,21 +52225,21 @@ var socket = (url, options) => effect(MessageLog2, gen2(function* () {
   const log2 = yield* makeEncoded((batch) => sync3(() => {
     for (const encoded of batch) {
       const frame = JSON.stringify(encoded);
-      const owner3 = "instance" in encoded ? encoded.session + "/" + encoded.instance : encoded.session;
+      const owner2 = "instance" in encoded ? encoded.session + "/" + encoded.instance : encoded.session;
       const slot2 = slotOf2(encoded);
-      if (encoded._tag === "Unmounted") pending4.delete(owner3);
+      if (encoded._tag === "Unmounted") pending4.delete(owner2);
       else if ("commands" in encoded) {
         encoded.commands.forEach((command, index2) => {
           if (command._tag === "Interrupt") return;
-          let runs = pending4.get(owner3);
-          if (runs === void 0) pending4.set(owner3, runs = /* @__PURE__ */ new Set());
+          let runs = pending4.get(owner2);
+          if (runs === void 0) pending4.set(owner2, runs = /* @__PURE__ */ new Set());
           runs.add(slot2 + "/" + index2);
         });
-      } else if (slot2 !== "") pending4.get(owner3)?.delete(slot2);
+      } else if (slot2 !== "") pending4.get(owner2)?.delete(slot2);
       replay.push({
         seq: encoded.seq,
         tag: encoded._tag,
-        owner: owner3,
+        owner: owner2,
         slot: slot2,
         frame
       });
@@ -54119,11 +52635,11 @@ var instanceOf3 = (entry) => "instance" in entry ? entry.instance : void 0;
 var statusesOf = (summary) => {
   const statuses = [];
   for (const {
-    count: count4,
+    count: count3,
     reason
   } of summary.ended) {
     statuses.push({
-      text: count4 + " " + reasonText[reason],
+      text: count3 + " " + reasonText[reason],
       tone: reasonTone[reason] === "bad" ? "bad" : void 0
     });
   }
@@ -54479,7 +52995,7 @@ var treeOf = (value3, changes2, expanded) => {
   visit2(value3, void 0, [], 0);
   return rows;
 };
-var statusOf2 = (changes2) => changes2.length === 0 ? "same" : changes2.some((change) => change.kind !== "unknown") ? "changed" : "unknown";
+var statusOf = (changes2) => changes2.length === 0 ? "same" : changes2.some((change) => change.kind !== "unknown") ? "changed" : "unknown";
 var reasonText = {
   ended: "ended",
   completed: "completed",
@@ -54637,9 +53153,9 @@ var makeSession2 = (id2, size6, isExcluded) => {
       else inst.running += by;
       return;
     }
-    const count4 = (inst.ended.get(record3.reason) ?? 0) + by;
-    if (count4 === 0) inst.ended.delete(record3.reason);
-    else inst.ended.set(record3.reason, count4);
+    const count3 = (inst.ended.get(record3.reason) ?? 0) + by;
+    if (count3 === 0) inst.ended.delete(record3.reason);
+    else inst.ended.set(record3.reason, count3);
   };
   const refresh4 = (inst) => {
     let failing = false;
@@ -54911,11 +53427,11 @@ var makeSession2 = (id2, size6, isExcluded) => {
     }
     back.delete(seq);
     for (const record3 of ended2.get(seq) ?? []) {
-      const owner3 = instances2.get(record3.instance);
-      owner3.records.splice(owner3.records.indexOf(record3), 1);
+      const owner2 = instances2.get(record3.instance);
+      owner2.records.splice(owner2.records.indexOf(record3), 1);
       if (record3.issued !== void 0) runs.delete(runKey(record3.issued));
       tally(record3, -1);
-      refresh4(owner3);
+      refresh4(owner2);
     }
     ended2.delete(seq);
     if (entry._tag === "SessionStarted" || entry._tag === "FetchStarted") return;
@@ -54934,9 +53450,9 @@ var makeSession2 = (id2, size6, isExcluded) => {
     },
     waiting: inst.waiting,
     running: inst.running,
-    ended: Array.from(inst.ended, ([reason, count4]) => ({
+    ended: Array.from(inst.ended, ([reason, count3]) => ({
       reason,
-      count: count4
+      count: count3
     })),
     ...inst.lastActive === void 0 ? void 0 : {
       latest: inst.lastActive
@@ -55030,15 +53546,15 @@ var make41 = (options) => {
   return {
     ingest: (batch) => {
       for (const entry of batch) {
-        let state2 = sessions2.get(entry.session);
-        if (state2 === void 0) {
-          state2 = makeSession2(entry.session, size6, options.isExcluded);
-          sessions2.set(entry.session, state2);
+        let state3 = sessions2.get(entry.session);
+        if (state3 === void 0) {
+          state3 = makeSession2(entry.session, size6, options.isExcluded);
+          sessions2.set(entry.session, state3);
         }
-        state2.ingest(entry);
+        state3.ingest(entry);
       }
     },
-    sessions: () => Array.from(sessions2.values(), (state2) => state2.session),
+    sessions: () => Array.from(sessions2.values(), (state3) => state3.session),
     remove: (session) => {
       sessions2.delete(session);
     }
@@ -55102,10 +53618,10 @@ var textInputDefaults = {
   autocorrect: "off",
   spellcheck: "false"
 };
-var separatorAttrs = (builder, orientation2) => builder.attrs({
+var separatorAttrs = (builder, orientation) => builder.attrs({
   role: "separator",
-  "aria-orientation": orientation2,
-  "data-orientation": orientation2
+  "aria-orientation": orientation,
+  "data-orientation": orientation
 });
 
 // vendor/effect-ui-kit/dist/internal/dom.js
@@ -55122,9 +53638,9 @@ var perDocument = (make46) => {
     return value3;
   };
 };
-var focusVisible = (element2) => {
+var focusVisible = (element) => {
   try {
-    return element2.matches(":focus-visible");
+    return element.matches(":focus-visible");
   } catch {
     return true;
   }
@@ -55147,12 +53663,12 @@ var focusFinal = (document2, popupId, fallback2, lost, keyboard) => {
     });
   }
 };
-var saved = (element2, names3) => {
-  const values3 = names3.map((name3) => element2.style[name3]);
-  return () => names3.forEach((name3, i) => element2.style[name3] = values3[i]);
+var saved = (element, names3) => {
+  const values3 = names3.map((name3) => element.style[name3]);
+  return () => names3.forEach((name3, i) => element.style[name3] = values3[i]);
 };
-var override = (element2, styles2, priority = "") => {
-  const style = element2.style;
+var override = (element, styles2, priority = "") => {
+  const style = element.style;
   const before = Object.keys(styles2).map((name3) => [name3, style.getPropertyValue(name3), style.getPropertyPriority(name3)]);
   for (const [name3, value3] of Object.entries(styles2)) {
     style.setProperty(name3, value3, priority);
@@ -55168,7 +53684,7 @@ var override = (element2, styles2, priority = "") => {
 // vendor/effect-ui-kit/dist/internal/direction.js
 var isRtl = (node) => node.ownerDocument.defaultView?.getComputedStyle(node).direction === "rtl";
 var provided = (provider) => provider === void 0 ? null : provider.direction === "rtl";
-var rightToLeft = (provider, css3) => provided(provider) ?? css3;
+var rightToLeft = (provider, css2) => provided(provider) ?? css2;
 var watchers2 = /* @__PURE__ */ new WeakMap();
 var above3 = (node) => node.parentNode ?? node.host ?? null;
 var observeIn = (root, Observer, node, read4, signal) => {
@@ -55178,8 +53694,8 @@ var observeIn = (root, Observer, node, read4, signal) => {
     const observer2 = new Observer((records) => {
       const changed2 = /* @__PURE__ */ new Set();
       for (const record3 of records) changed2.add(record3.target);
-      for (const [element2, read5] of reads3) {
-        for (let at = element2; at !== null; at = above3(at)) {
+      for (const [element, read5] of reads3) {
+        for (let at = element; at !== null; at = above3(at)) {
           if (changed2.has(at)) {
             read5();
             break;
@@ -55242,18 +53758,18 @@ var TrackDirection = /* @__PURE__ */ makeStream("TrackDirection", {
 }, (node) => callback3((queue) => isElement(node) ? watchDirectionScoped(node, (rtl) => offerUnsafe(queue, rtl)) : void_3));
 
 // vendor/effect-ui-kit/dist/internal/list.js
-var keyed = (part) => wrapPart(part, (element2, value3, ...rest) => part(element2.key(value3), value3, ...rest));
+var keyed = (part) => wrapPart(part, (element, value3, ...rest) => part(element.key(value3), value3, ...rest));
 var valued = (part) => wrapPart(part, ({
-  element: element2,
+  element,
   value: value3
-}) => part(element2.key(value3), value3));
+}) => part(element.key(value3), value3));
 var grouped = (part) => wrapPart(part, ({
-  element: element2,
+  element,
   group
-}) => part(element2, group));
+}) => part(element, group));
 
 // vendor/effect-ui-kit/dist/internal/transition.js
-var finite3 = (animation2) => {
+var finite2 = (animation2) => {
   const end4 = animation2.effect?.getComputedTiming().endTime;
   return typeof end4 === "number" && Number.isFinite(end4);
 };
@@ -55263,12 +53779,12 @@ var frameOf = (view2) => (f) => {
 };
 var whenFinished2 = (elements2, frame, live2, done5) => {
   if (!live2()) return;
-  const running3 = elements2().flatMap((element2) => element2?.getAnimations?.() ?? []).filter(finite3);
+  const running3 = elements2().flatMap((element) => element?.getAnimations?.() ?? []).filter(finite2);
   Promise.all(running3.map((animation2) => animation2.finished)).then(() => {
     if (live2()) done5();
   }, () => frame(() => whenFinished2(elements2, frame, live2, done5)));
 };
-var statusOf3 = (model, props) => props.open ? model.started ? null : "starting" : model.mounted ? "ending" : null;
+var statusOf2 = (model, props) => props.open ? model.started ? null : "starting" : model.mounted ? "ending" : null;
 var transitionAttrs = (builder, open4, status) => builder.attrs({
   "data-open": flag(open4),
   "data-closed": flag(!open4),
@@ -55276,11 +53792,11 @@ var transitionAttrs = (builder, open4, status) => builder.attrs({
   "data-ending-style": flag(status === "ending")
 });
 var waits = (phase) => phase.open ? phase.started ? true : void 0 : phase.mounted && !phase.holdExit ? false : void 0;
-var settling = (node, element2, frame, done5) => {
+var settling = (node, element, frame, done5) => {
   let generation = 0;
   const settle3 = (open4) => {
     const mine = ++generation;
-    frame(() => whenFinished2(() => [element2()], frame, () => mine === generation && node.isConnected, () => done5(open4)));
+    frame(() => whenFinished2(() => [element()], frame, () => mine === generation && node.isConnected, () => done5(open4)));
   };
   const cancel = () => {
     generation++;
@@ -55310,7 +53826,7 @@ __export(ListNavigation_exports, {
 var Orientation = /* @__PURE__ */ Literals(["horizontal", "vertical"]);
 var Loop = /* @__PURE__ */ Literals(["none", "wrap", "escape"]);
 var available2 = (item) => item !== void 0 && item.disabled !== true;
-var arrowKeys = (orientation2, rtl = false) => orientation2 === "vertical" ? {
+var arrowKeys = (orientation, rtl = false) => orientation === "vertical" ? {
   next: "ArrowDown",
   previous: "ArrowUp"
 } : {
@@ -55340,12 +53856,12 @@ var target = (key5, options) => {
   if (key5 === previous) return step(at, last, -1, loop);
   return void 0;
 };
-var isKey6 = (event, orientation2 = "vertical") => {
+var isKey6 = (event, orientation = "vertical") => {
   if (event.composing || event.alt || event.ctrl || event.meta || event.shift) return false;
   const {
     next: next3,
     previous
-  } = arrowKeys(orientation2, false);
+  } = arrowKeys(orientation, false);
   return event.key === next3 || event.key === previous || event.key === "Home" || event.key === "End";
 };
 
@@ -55572,21 +54088,21 @@ var linkPanels = (root, controls2) => {
   return link2(root);
 };
 var MAX_LAYOUT_ROUNDING_ERROR = 2;
-var cssSize = (element2, style) => {
+var cssSize = (element, style) => {
   const width2 = parseFloat(style.width) || 0;
   const height = parseFloat(style.height) || 0;
-  return Math.round(width2) !== element2.offsetWidth || Math.round(height) !== element2.offsetHeight ? {
-    width: element2.offsetWidth,
-    height: element2.offsetHeight
+  return Math.round(width2) !== element.offsetWidth || Math.round(height) !== element.offsetHeight ? {
+    width: element.offsetWidth,
+    height: element.offsetHeight
   } : {
     width: width2,
     height
   };
 };
-var cumulativeOffset = (element2) => {
+var cumulativeOffset = (element) => {
   let left = 0;
   let top = 0;
-  let current3 = element2;
+  let current3 = element;
   while (current3 !== null) {
     left += current3.offsetLeft;
     top += current3.offsetTop;
@@ -55827,7 +54343,7 @@ var makeTabs = (options) => {
     parts: (p, model) => {
       const props = p.props;
       const tabs2 = props.tabs;
-      const orientation2 = props.orientation ?? "horizontal";
+      const orientation = props.orientation ?? "horizontal";
       const rtl = rightToLeft(p.reads.provider, model.rtl);
       const phase = phaseOf(model, props, rtl);
       const entries3 = /* @__PURE__ */ new Map();
@@ -55853,7 +54369,7 @@ var makeTabs = (options) => {
       const drawn = /* @__PURE__ */ new Set();
       const stop2 = phase.highlighted !== null && entries3.has(phase.highlighted) ? phase.highlighted : (tabs2.find((tab) => tab.disabled !== true) ?? tabs2[0])?.value ?? null;
       const common = (builder) => builder.attrs({
-        "data-orientation": orientation2,
+        "data-orientation": orientation,
         "data-activation-direction": phase.direction
       });
       const tabPart = keyed(p.part(["button", "a"], (b, value3) => {
@@ -55875,7 +54391,7 @@ var makeTabs = (options) => {
           value: value3
         }), disabled ? {
           preventDefault: "always"
-        } : void 0).on("keydown", (event) => isKey6(event, orientation2) ? TabsMessage.PressedKey({
+        } : void 0).on("keydown", (event) => isKey6(event, orientation) ? TabsMessage.PressedKey({
           value: value3,
           key: event.key
         }) : void 0, {
@@ -55897,7 +54413,7 @@ var makeTabs = (options) => {
         } = entryOf2(value3, "panel");
         const open4 = value3 === props.value;
         const shown3 = mounted(value3);
-        const status = statusOf3({
+        const status = statusOf2({
           mounted: phase.leaving.includes(value3),
           started: phase.started
         }, {
@@ -55929,30 +54445,30 @@ var makeTabs = (options) => {
       })));
       return {
         value: props.value,
-        orientation: orientation2,
+        orientation,
         activationDirection: phase.direction,
         root: p.part((b) => common(b).forward((node) => drawn.size === 0 ? node : linkPanels(build2(node, []), new Map([...drawn].map((value3) => [tabId(value3), panelId(value3)]))))),
         list: p.part((b) => common(b).attrs({
           role: "tablist",
-          "aria-orientation": orientation2 === "vertical" ? "vertical" : void 0
+          "aria-orientation": orientation === "vertical" ? "vertical" : void 0
         }).onMount(ActivateFromKeys({}))),
         tab: wrapPart(tabPart, ({
-          element: element2,
+          element,
           value: value3
-        }) => tabPart(element2, value3)),
+        }) => tabPart(element, value3)),
         panel: wrapPart(panelPart, ({
-          element: element2,
+          element,
           value: value3
         }) => {
-          const panel = panelPart(element2, value3);
+          const panel = panelPart(element, value3);
           if (!mounted(value3) && !(entryOf2(value3, "panel").tab.keepMounted ?? props.keepMounted === true)) {
             return void 0;
           }
           drawn.add(value3);
           return panel;
         }),
-        indicator: (element2) => {
-          const indicator = indicatorPart(element2);
+        indicator: (element) => {
+          const indicator = indicatorPart(element);
           return props.value === null ? void 0 : indicator;
         }
       };
@@ -55964,13 +54480,13 @@ var Tabs = /* @__PURE__ */ makeTabs({
 });
 
 // vendor/effect-ui-kit/dist/internal/range.js
-var clamp6 = (value3, min6, max6) => Math.min(Math.max(value3, min6), max6);
+var clamp5 = (value3, min6, max6) => Math.min(Math.max(value3, min6), max6);
 var placeInRange = (value3, min6, max6) => {
-  const span3 = max6 - min6;
-  const raw = span3 <= 0 ? 0 : (value3 - min6) * 100 / span3;
+  const span2 = max6 - min6;
+  const raw = span2 <= 0 ? 0 : (value3 - min6) * 100 / span2;
   return {
-    value: clamp6(Number.isNaN(value3) ? min6 : value3, min6, max6),
-    percentage: clamp6(Number.isNaN(raw) ? 0 : raw, 0, 100)
+    value: clamp5(Number.isNaN(value3) ? min6 : value3, min6, max6),
+    percentage: clamp5(Number.isNaN(raw) ? 0 : raw, 0, 100)
   };
 };
 var percentText = (percentage) => `${Math.round(percentage)}%`;
@@ -56190,27 +54706,27 @@ var current2 = (model, props) => {
   });
 };
 var resolve4 = (props, ref4, fallback2) => {
-  const count4 = countOf(props);
+  const count3 = countOf(props);
   if (ref4.key !== null) {
     const at = props.keys?.indexOf(ref4.key) ?? -1;
     if (at >= 0) return at;
     if (!fallback2) return null;
   }
-  return count4 === 0 ? null : clamp6(Math.floor(ref4.index), 0, count4 - 1);
+  return count3 === 0 ? null : clamp5(Math.floor(ref4.index), 0, count3 - 1);
 };
 var layoutOf = (model, props) => {
-  const count4 = countOf(props);
+  const count3 = countOf(props);
   const flow2 = props.layout !== "absolute";
   const lanes = flow2 ? Math.max(1, model.lanes) : 1;
   const gap = flow2 ? model.gap : 0;
-  const rows = Math.ceil(count4 / lanes);
+  const rows = Math.ceil(count3 / lanes);
   const measured3 = props.measure !== false;
   const known = measured3 ? Object.values(model.sizes) : [];
   const estimate = known.length === 0 ? props.itemSize : known.reduce((sum3, size6) => sum3 + size6, 0) / known.length;
   const offsets = [0];
   for (let row = 0; row < rows; row++) {
     let size6 = 0;
-    for (let index2 = row * lanes; index2 < Math.min(count4, (row + 1) * lanes); index2++) {
+    for (let index2 = row * lanes; index2 < Math.min(count3, (row + 1) * lanes); index2++) {
       const given = props.sizes?.[index2];
       const item = measured3 ? model.sizes[sizeKey(props, index2)] ?? given ?? estimate : given ?? props.itemSize;
       size6 = Math.max(size6, item);
@@ -56218,7 +54734,7 @@ var layoutOf = (model, props) => {
     offsets.push(offsets[row] + size6 + gap);
   }
   return {
-    count: count4,
+    count: count3,
     lanes,
     gap,
     rows,
@@ -56268,7 +54784,7 @@ var pendingOf = (scrollTo, props, layout) => {
     case "Index":
       return {
         scrollTo,
-        index: clamp6(Math.floor(target2.index), 0, layout.count - 1),
+        index: clamp5(Math.floor(target2.index), 0, layout.count - 1),
         offset: null
       };
     case "Key": {
@@ -56372,7 +54888,7 @@ var measured2 = (model, props, {
   } = model;
   let reset2 = model.width !== 0 && !same(width2, model.width);
   let changed2 = reset2 || model.width === 0;
-  const count4 = countOf(props);
+  const count3 = countOf(props);
   const flow2 = props.layout !== "absolute";
   const found3 = lanesOf(items);
   const lanesChanged = flow2 && items.length > 0 && found3 !== lanes && (found3 < items.length || found3 > lanes);
@@ -56419,7 +54935,7 @@ var measured2 = (model, props, {
     }
   }
   if (!changed2) return model;
-  if (props.keys !== void 0 && Object.keys(sizes).length > 2 * count4 + 64) {
+  if (props.keys !== void 0 && Object.keys(sizes).length > 2 * count3 + 64) {
     const live2 = new Set(props.keys);
     sizes = Object.fromEntries(Object.entries(sizes).filter(([key5]) => live2.has(key5)));
   }
@@ -56522,8 +55038,8 @@ var TrackVirtualList = /* @__PURE__ */ makeStream("TrackVirtualList", {
   const scroller = () => viewport ?? document2.scrollingElement ?? document2.documentElement;
   const movedByUser = () => {
     const top = scrollTop();
-    const element2 = scroller();
-    const moved = !same(top, Math.min(seen2, element2.scrollHeight - element2.clientHeight));
+    const element = scroller();
+    const moved = !same(top, Math.min(seen2, element.scrollHeight - element.clientHeight));
     seen2 = top;
     return moved;
   };
@@ -56689,16 +55205,16 @@ var TrackVirtualList = /* @__PURE__ */ makeStream("TrackVirtualList", {
     sync8();
   });
   const observeOnly = (current3, next3, options) => {
-    for (const element2 of current3) {
-      if (!next3.has(element2)) {
-        resizeObserver?.unobserve(element2);
-        current3.delete(element2);
+    for (const element of current3) {
+      if (!next3.has(element)) {
+        resizeObserver?.unobserve(element);
+        current3.delete(element);
       }
     }
-    for (const element2 of next3) {
-      if (!current3.has(element2)) {
-        resizeObserver?.observe(element2, options);
-        current3.add(element2);
+    for (const element of next3) {
+      if (!current3.has(element)) {
+        resizeObserver?.observe(element, options);
+        current3.add(element);
       }
     }
   };
@@ -56706,8 +55222,8 @@ var TrackVirtualList = /* @__PURE__ */ makeStream("TrackVirtualList", {
     const ancestors = [];
     const before = /* @__PURE__ */ new Set();
     if (viewport !== list) {
-      const owner3 = viewport ?? document2.documentElement;
-      for (let child = list; child !== owner3 && child.parentElement !== null; child = child.parentElement) {
+      const owner2 = viewport ?? document2.documentElement;
+      for (let child = list; child !== owner2 && child.parentElement !== null; child = child.parentElement) {
         ancestors.push(child.parentElement);
         for (let sibling = child.previousElementSibling; sibling !== null; sibling = sibling.previousElementSibling) {
           before.add(sibling);
@@ -56716,14 +55232,14 @@ var TrackVirtualList = /* @__PURE__ */ makeStream("TrackVirtualList", {
     }
     observeOnly(watched2, before);
     structureObserver?.disconnect();
-    for (const element2 of before) {
-      structureObserver?.observe(element2, {
+    for (const element of before) {
+      structureObserver?.observe(element, {
         attributes: true,
         attributeFilter: layoutAttributes
       });
     }
-    for (const element2 of ancestors) {
-      structureObserver?.observe(element2, {
+    for (const element of ancestors) {
+      structureObserver?.observe(element, {
         childList: true,
         attributes: true,
         attributeFilter: layoutAttributes
@@ -56738,8 +55254,8 @@ var TrackVirtualList = /* @__PURE__ */ makeStream("TrackVirtualList", {
     if (container !== "nearest") {
       return list.parentElement?.closest(container.selector) ?? null;
     }
-    for (let element2 = list.parentElement; element2 !== null && element2 !== document2.body && element2 !== document2.documentElement; element2 = element2.parentElement) {
-      if (/^(auto|scroll|overlay)$/.test(window2.getComputedStyle(element2).overflowY)) return element2;
+    for (let element = list.parentElement; element !== null && element !== document2.body && element !== document2.documentElement; element = element.parentElement) {
+      if (/^(auto|scroll|overlay)$/.test(window2.getComputedStyle(element).overflowY)) return element;
     }
     return null;
   };
@@ -56833,11 +55349,11 @@ var TrackVirtualList = /* @__PURE__ */ makeStream("TrackVirtualList", {
     } else if (offset !== null) scrollBy(origin() + offset - view2.top);
     else scrollBy(toEnd());
   };
-  const take4 = (element2) => {
-    element2.focus({
+  const take4 = (element) => {
+    element.focus({
       preventScroll: true
     });
-    return activeOf(document2) === element2;
+    return activeOf(document2) === element;
   };
   const focusList = () => {
     if (list.hasAttribute("tabindex")) {
@@ -57147,9 +55663,9 @@ var VirtualList = /* @__PURE__ */ component({
         });
       }),
       item: wrapPart(itemPart, ({
-        element: element2,
+        element,
         index: index2
-      }) => itemPart(element2, index2))
+      }) => itemPart(element, index2))
     };
   }
 });
@@ -57417,11 +55933,11 @@ var CornerPicker = (h3, model) => h3.div.class("corner-wrap").on("keydown", ({
 }).children(h3.button.class("corner", model.pickingCorner && "on").attr("aria-label", "Move inspector to another corner").attr("aria-expanded", String(model.pickingCorner)).attr("title", "Move inspector to another corner").on("click", OverlayMessage.ClickedCornerPicker()).children(h3.span.class("corner-icon").attr("aria-hidden", "true").children(corners.map(([corner]) => h3.i.key(corner).class(model.position === corner && "here")))), !model.pickingCorner ? null : h3.div.class("corner-menu").attr("role", "group").attr("aria-label", "Inspector corner").children(corners.map(([corner, label]) => h3.button.key(corner).class("corner-option", model.position === corner && "on").attr("aria-pressed", String(model.position === corner)).on("click", OverlayMessage.ChosePosition({
   position: corner
 })).children(label))));
-var Header = (h3, session, count4, model) => {
+var Header = (h3, session, count3, model) => {
   const following3 = model.selected === null && model.pinned;
   const page = pageAt2(model);
-  const canClear = session !== void 0 && count4 > 0 && page === null;
-  return h3.header.class("bar").children(h3.span.class("logo").attr("aria-hidden", "true"), h3.h2.class("title").children("Effect UI inspector"), session?.app === void 0 ? null : h3.span.class("app").children(session.app), h3.span.class("spacer"), page === null ? null : PausedBadge(h3, page.seq), h3.span.class("count").children(count4 === 1 ? "1 entry" : count4 + " entries"), h3.button.class("clear").disabled(!canClear).attr("title", page !== null ? "Resume before clearing" : "Clear the timeline").on("click", OverlayMessage.ClickedClear()).children("Clear"), h3.button.class("follow", following3 && "on").attr("aria-pressed", String(following3)).on("click", OverlayMessage.ClickedFollowLatest()).children(h3.span.class("dot").attr("aria-hidden", "true"), "Follow latest"), CornerPicker(h3, model), h3.button.class("close").attr("aria-label", "Close the inspector").on("click", OverlayMessage.ClickedClose()).children("\u2715"));
+  const canClear = session !== void 0 && count3 > 0 && page === null;
+  return h3.header.class("bar").children(h3.span.class("logo").attr("aria-hidden", "true"), h3.h2.class("title").children("Effect UI inspector"), session?.app === void 0 ? null : h3.span.class("app").children(session.app), h3.span.class("spacer"), page === null ? null : PausedBadge(h3, page.seq), h3.span.class("count").children(count3 === 1 ? "1 entry" : count3 + " entries"), h3.button.class("clear").disabled(!canClear).attr("title", page !== null ? "Resume before clearing" : "Clear the timeline").on("click", OverlayMessage.ClickedClear()).children("Clear"), h3.button.class("follow", following3 && "on").attr("aria-pressed", String(following3)).on("click", OverlayMessage.ClickedFollowLatest()).children(h3.span.class("dot").attr("aria-hidden", "true"), "Follow latest"), CornerPicker(h3, model), h3.button.class("close").attr("aria-label", "Close the inspector").on("click", OverlayMessage.ClickedClose()).children("\u2715"));
 };
 var flatRow = (summary, split = false) => ({
   summary,
@@ -57482,7 +55998,7 @@ var instanceMarks = {
   open: "start",
   calm: "message"
 };
-var InstanceItem = (h3, session, row, model, owner3, tree) => {
+var InstanceItem = (h3, session, row, model, owner2, tree) => {
   const {
     summary
   } = row;
@@ -57492,13 +56008,13 @@ var InstanceItem = (h3, session, row, model, owner3, tree) => {
   const tone = toneOf(summary);
   return [!tree ? null : summary.below.instances === 0 ? h3.span.class("chev").attr("aria-hidden", "true") : h3.button.class("chev").attr("aria-expanded", String(row.expanded)).attr("aria-label", "Instances under " + name3).on("click", OverlayMessage.ToggledBranch({
     instance: summary.instance
-  })).children(row.expanded ? "\u25BE" : "\u25B8"), h3.button.class("irow", scoped4 && "on", owner3 === summary.instance && "owner").attr("aria-pressed", String(scoped4)).attr("aria-current", owner3 === summary.instance ? "true" : void 0).attr("data-instance", name3).attr("title", "Show only " + name3 + " and the instances under it").on("click", OverlayMessage.ClickedScope({
+  })).children(row.expanded ? "\u25BE" : "\u25B8"), h3.button.class("irow", scoped4 && "on", owner2 === summary.instance && "owner").attr("aria-pressed", String(scoped4)).attr("aria-current", owner2 === summary.instance ? "true" : void 0).attr("data-instance", name3).attr("title", "Show only " + name3 + " and the instances under it").on("click", OverlayMessage.ClickedScope({
     instance: summary.instance
   })).children(tree ? null : Mark(h3, instanceMarks[tone ?? "calm"], "imark", toneClass(tone)), h3.span.class("id").children(h3.span.class("iname", "code").children(name3), parent === void 0 ? null : h3.span.class("in").children(" in ", Code(h3, nameOf2(parent.path)))), tree && summary.below.instances > 0 ? Rollup(h3, summary.below) : Statuses(h3, summary))];
 };
-var InstanceList = (h3, session, rows, model, owner3, mode) => {
+var InstanceList = (h3, session, rows, model, owner2, mode) => {
   const keys3 = rows.map((row) => String(row.summary.instance));
-  const target2 = owner3 === void 0 || model.selected === null ? void 0 : String(owner3);
+  const target2 = owner2 === void 0 || model.selected === null ? void 0 : String(owner2);
   return VirtualList(h3, {
     key: "instances",
     props: {
@@ -57522,7 +56038,7 @@ var InstanceList = (h3, session, rows, model, owner3, mode) => {
       return list.item({
         element: h3.li.key(keys3[index2]).class("iitem", row.split && "split").attr("style", mode === "tree" ? "padding-left:" + (8 + row.depth * 14) + "px" : void 0),
         index: index2
-      }).children(...InstanceItem(h3, session, row, model, owner3, mode === "tree"));
+      }).children(...InstanceItem(h3, session, row, model, owner2, mode === "tree"));
     })))
   });
 };
@@ -57533,23 +56049,23 @@ var ownerSlots = (session, listed, timeline) => {
     return at !== void 0 && !shown3.has(at) && session.summary(at) !== void 0;
   }) ? listed.length + 1 : void 0;
 };
-var Instances = (h3, session, model, owner3, timeline) => {
-  const count4 = session.instanceCount();
+var Instances = (h3, session, model, owner2, timeline) => {
+  const count3 = session.instanceCount();
   const find2 = model.find.trim();
   const mode = find2 !== "" ? "find" : model.browse ? "tree" : "active";
   const scoped4 = model.scope === null ? void 0 : session.summary(model.scope);
-  const rows = mode === "find" ? session.find(find2).map((summary) => flatRow(summary)) : mode === "tree" ? treeRows(session, new Set(model.branches)) : activeRows(session, [scoped4, owner3]);
+  const rows = mode === "find" ? session.find(find2).map((summary) => flatRow(summary)) : mode === "tree" ? treeRows(session, new Set(model.branches)) : activeRows(session, [scoped4, owner2]);
   const slots = mode === "active" && pageAt2(model) !== null ? ownerSlots(session, activeRows(session, [scoped4]), timeline) : void 0;
-  return h3.section.class("instances").attr("aria-label", "Instances").attr("style", slots === void 0 ? void 0 : "--slots:" + slots).children(h3.div.class("ihead").children(h3.h3.class("heading").children("Instances"), h3.span.class("icount").children(count4.toLocaleString("en-US")), h3.input.class("find").attr("type", "search").attr("aria-label", "Find an instance").attr("placeholder", "Find an instance").attr("spellcheck", "false").value(model.find).on("input", ({
+  return h3.section.class("instances").attr("aria-label", "Instances").attr("style", slots === void 0 ? void 0 : "--slots:" + slots).children(h3.div.class("ihead").children(h3.h3.class("heading").children("Instances"), h3.span.class("icount").children(count3.toLocaleString("en-US")), h3.input.class("find").attr("type", "search").attr("aria-label", "Find an instance").attr("placeholder", "Find an instance").attr("spellcheck", "false").value(model.find).on("input", ({
     value: value3
   }) => OverlayMessage.TypedFind({
     text: value3
-  }))), rows.length === 0 ? h3.p.class("inote").children(mode === "find" ? "No instance matches." : "No instance has run a Command or taken a message yet.") : InstanceList(h3, session, rows, model, owner3?.instance, mode), mode === "find" ? null : h3.button.class("browse").on("click", OverlayMessage.ClickedBrowse({
+  }))), rows.length === 0 ? h3.p.class("inote").children(mode === "find" ? "No instance matches." : "No instance has run a Command or taken a message yet.") : InstanceList(h3, session, rows, model, owner2?.instance, mode), mode === "find" ? null : h3.button.class("browse").on("click", OverlayMessage.ClickedBrowse({
     browse: !model.browse,
-    branches: model.browse || owner3 === void 0 ? [] : lineage(session, owner3).slice(0, -1).map(({
+    branches: model.browse || owner2 === void 0 ? [] : lineage(session, owner2).slice(0, -1).map(({
       instance
     }) => instance)
-  })).children(model.browse ? "Back to active instances" : "Browse all " + count4.toLocaleString("en-US")));
+  })).children(model.browse ? "Back to active instances" : "Browse all " + count3.toLocaleString("en-US")));
 };
 var Filters = (h3, model) => h3.div.class("filters").attr("role", "group").attr("aria-label", "Show in the timeline").children(filters.map(([filter10, label]) => h3.button.key(filter10).class("filter", model.filter === filter10 && "on").attr("aria-pressed", String(model.filter === filter10)).on("click", OverlayMessage.ClickedFilter({
   filter: filter10
@@ -57724,7 +56240,7 @@ var Chain = (h3, steps) => h3.ol.class("chain").attr("aria-label", "Causal chain
       }), h3.span.class("muted").children(" (" + link2.rel + ")")])]);
   }
 }));
-var changesText = (count4) => count4 + (count4 === 1 ? " change" : " changes");
+var changesText = (count3) => count3 + (count3 === 1 ? " change" : " changes");
 var treeRow = (h3, row) => {
   const {
     branch,
@@ -57782,8 +56298,8 @@ var Lifecycle = (h3, session, info) => {
   return h3.table.class("life").attr("aria-label", "Lifecycle of " + nameOf2(info.path)).children(h3.tbody.children(h3.tr.attr("data-kind", "instance").children(h3.th.attr("scope", "row").children("Instance"), h3.td.children(info.path), h3.td.children(info.mounted === void 0 ? "mounted before the buffer" : h3.span.children("mounted ", SeqLink(h3, refOf(session, info.mounted)))), h3.td.class(info.unmounted === void 0 ? null : "tone-bad").children(info.unmounted === void 0 ? "mounted" : h3.span.children("unmounted ", SeqLink(h3, refOf(session, info.unmounted)), cause2 === void 0 || cause2.entry._tag === "Outside" ? "" : " by " + labelOf(cause2.entry).text))), session.records(info.instance).map((record3) => recordRow(h3, session, record3))));
 };
 var Details = (h3, session, entry, info, model) => {
-  const state2 = entry._tag === "Update" || entry._tag === "Mounted" || entry._tag === "Waiting" ? entry : void 0;
-  const previous = state2 === void 0 ? void 0 : session.previous(entry.seq);
+  const state3 = entry._tag === "Update" || entry._tag === "Mounted" || entry._tag === "Waiting" ? entry : void 0;
+  const previous = state3 === void 0 ? void 0 : session.previous(entry.seq);
   const resolved = previous === void 0 ? void 0 : session.resolve(previous.seq);
   const before = resolved !== void 0 && resolved._tag !== "Outside" && "model" in resolved ? resolved : previous?.model !== void 0 && previous.props !== void 0 ? {
     seq: previous.seq,
@@ -57791,17 +56307,17 @@ var Details = (h3, session, entry, info, model) => {
     props: previous.props
   } : void 0;
   const unavailable = previous !== void 0 && before === void 0;
-  const changes2 = state2 === void 0 || before === void 0 ? [] : diff2(before.model, state2.model);
+  const changes2 = state3 === void 0 || before === void 0 ? [] : diff2(before.model, state3.model);
   const changed2 = changes2.filter((change) => change.kind !== "unknown").length;
   const commands = isIssuing(entry) ? entry.commands : [];
   const events = isIssuing(entry) ? entry.events : [];
   const name3 = "path" in entry ? nameOf2(entry.path) : "this instance";
   const Props = () => {
-    if (state2 === void 0) return [];
-    const propChanges = before === void 0 ? [] : diff2(before.props, state2.props);
-    return [h3.h4.children("Props", before === void 0 ? null : h3.span.class("muted").children(" \xB7 " + propsText[statusOf2(propChanges)], SeqLink(h3, refOf(session, before.seq)))), Tree2(h3, state2.props, propChanges)];
+    if (state3 === void 0) return [];
+    const propChanges = before === void 0 ? [] : diff2(before.props, state3.props);
+    return [h3.h4.children("Props", before === void 0 ? null : h3.span.class("muted").children(" \xB7 " + propsText[statusOf(propChanges)], SeqLink(h3, refOf(session, before.seq)))), Tree2(h3, state3.props, propChanges)];
   };
-  const sections = [...state2 === void 0 ? [] : [{
+  const sections = [...state3 === void 0 ? [] : [{
     value: "model",
     label: "Model",
     ...unavailable ? {
@@ -57810,12 +56326,12 @@ var Details = (h3, session, entry, info, model) => {
       count: String(changed2),
       unit: changed2 === 1 ? "change" : "changes"
     },
-    body: () => [h3.p.class("note").children(previous === void 0 ? "First state of " + name3 : unavailable ? h3.span.children(previous.changed === true ? "Changed since " : "No diff against ", SeqLink(h3, refOf(session, previous.seq)), ", which is outside the buffer") : h3.span.children("Since ", SeqLink(h3, refOf(session, previous.seq)), ", the previous state of " + name3)), VirtualTree(h3, "Model after #" + entry.seq, String(entry.seq), treeOf(state2.model, changes2, new Set(model.expanded)))]
+    body: () => [h3.p.class("note").children(previous === void 0 ? "First state of " + name3 : unavailable ? h3.span.children(previous.changed === true ? "Changed since " : "No diff against ", SeqLink(h3, refOf(session, previous.seq)), ", which is outside the buffer") : h3.span.children("Since ", SeqLink(h3, refOf(session, previous.seq)), ", the previous state of " + name3)), VirtualTree(h3, "Model after #" + entry.seq, String(entry.seq), treeOf(state3.model, changes2, new Set(model.expanded)))]
   }], ...entry._tag === "Update" ? [{
     value: "message",
     label: "Message",
     body: () => [h3.p.class("note").children("From " + sourceText(entry.source)), Tree2(h3, entry.message, []), ...Props()]
-  }] : state2 === void 0 ? [] : [{
+  }] : state3 === void 0 ? [] : [{
     value: "props",
     label: "Props",
     body: Props
@@ -57928,10 +56444,10 @@ var Panel = (h3, model) => {
   const entry = selected === void 0 || selected._tag === "Outside" ? void 0 : selected;
   const steps = entry === void 0 ? [] : chainOf(session, entry);
   const at = entry === void 0 ? void 0 : instanceOf3(entry);
-  const owner3 = at === void 0 ? void 0 : session.summary(at);
-  const shown3 = scope3 === null ? owner3 : session.summary(scope3);
+  const owner2 = at === void 0 ? void 0 : session.summary(at);
+  const shown3 = scope3 === null ? owner2 : session.summary(scope3);
   const page = pageAt2(model);
-  return h3.div.class("panel", page !== null && "pausing").attr("role", "dialog").attr("aria-label", "Effect UI inspector").attr("data-pane", model.pane).children(h3.span.class("grip").attr("aria-hidden", "true"), Header(h3, session, entries3.length, model), page === null ? null : PausedBar(h3, page, model.paused, timeline, feed.paintable), h3.div.class("body").children(h3.div.class("left").children(Instances(h3, session, model, owner3, timeline), Filters(h3, model), Timeline(h3, session, model, timeline, entries3.at(-1)?.seq ?? 0, hidden3, selected?.seq, steps)), h3.div.class("right").children(h3.button.class("back").attr("aria-label", "Back to the timeline").on("click", OverlayMessage.ClickedBack()).children("\u2190 Timeline"), entry === void 0 ? h3.section.class("ehead").children(h3.h3.class("headline").children(selected === void 0 ? "No entry" : "#" + selected.seq), h3.p.class("sub").children(selected === void 0 ? "Nothing matches the filter." : "Outside the buffer.")) : Inspected(h3, feed, session, entry, shown3, steps, model))));
+  return h3.div.class("panel", page !== null && "pausing").attr("role", "dialog").attr("aria-label", "Effect UI inspector").attr("data-pane", model.pane).children(h3.span.class("grip").attr("aria-hidden", "true"), Header(h3, session, entries3.length, model), page === null ? null : PausedBar(h3, page, model.paused, timeline, feed.paintable), h3.div.class("body").children(h3.div.class("left").children(Instances(h3, session, model, owner2, timeline), Filters(h3, model), Timeline(h3, session, model, timeline, entries3.at(-1)?.seq ?? 0, hidden3, selected?.seq, steps)), h3.div.class("right").children(h3.button.class("back").attr("aria-label", "Back to the timeline").on("click", OverlayMessage.ClickedBack()).children("\u2190 Timeline"), entry === void 0 ? h3.section.class("ehead").children(h3.h3.class("headline").children(selected === void 0 ? "No entry" : "#" + selected.seq), h3.p.class("sub").children(selected === void 0 ? "Nothing matches the filter." : "Outside the buffer.")) : Inspected(h3, feed, session, entry, shown3, steps, model))));
 };
 var synced = (model, feed) => {
   const paused = feed.paused() ?? null;
@@ -58281,10 +56797,10 @@ var makeHandler = (controller) => {
         return gen2(function* () {
           const found3 = yield* target2(request3.session, request3.instance);
           const decode5 = decodeUnknownEffect2(toCodecJson2(found3.message));
-          const messages2 = yield* forEach2(request3.messages, (message, index2) => mapError3(decode5(message), (error) => "Message " + index2 + " does not decode: " + error.message));
+          const messages = yield* forEach2(request3.messages, (message, index2) => mapError3(decode5(message), (error) => "Message " + index2 + " does not decode: " + error.message));
           const deadline = Date.now() + request3.within;
           const outcomes = [];
-          for (const message of messages2) {
+          for (const message of messages) {
             const left = deadline - Date.now();
             if (left <= 0) break;
             const outcome = yield* found3.dispatch(message).pipe(timeoutOrElse2({
@@ -58312,13 +56828,13 @@ var connect2 = (url, controller) => {
     const writer = yield* socket2.writer;
     const pull = yield* readerString(socket2);
     const send3 = (message) => writer.write(encodeToServer(message));
-    const state2 = suspend3(() => send3({
+    const state3 = suspend3(() => send3({
       _tag: "State",
       sessions: Array.from(controller.roots.keys()),
       paused: controller.paused() ?? null
     }));
-    yield* state2;
-    yield* controller.changes.pipe(runForEach2(() => state2), ignore2, forkScoped2);
+    yield* state3;
+    yield* controller.changes.pipe(runForEach2(() => state3), ignore2, forkScoped2);
     return yield* forever3(flatMap5(pull, (chunks) => forEach2(chunks, (chunk) => {
       const decoded = decodeToPage(chunk);
       if (decoded._tag === "None") return void_3;
@@ -60066,18 +58582,18 @@ var handlers2 = (server) => {
       session
     }) => map7(sessionOf2(session), (s) => {
       const entries3 = {};
-      const messages2 = {};
+      const messages = {};
       for (const entry of s.entries()) {
         if (instance !== void 0 && instanceOf3(entry) !== instance) {
           continue;
         }
         entries3[entry._tag] = (entries3[entry._tag] ?? 0) + 1;
         const tag2 = entry._tag === "Update" ? tagOf2(entry.message) : void 0;
-        if (tag2 !== void 0) messages2[tag2] = (messages2[tag2] ?? 0) + 1;
+        if (tag2 !== void 0) messages[tag2] = (messages[tag2] ?? 0) + 1;
       }
       return ok({
         entries: entries3,
-        messages: messages2
+        messages
       });
     }),
     get_entry: fnUntraced2(function* ({
@@ -60111,7 +58627,7 @@ var handlers2 = (server) => {
       if (held3 === void 0) {
         return yield* fail14("Instance " + instance + " has no state at #" + seq + ".");
       }
-      const state2 = omitNull({
+      const state3 = omitNull({
         instance,
         path: held3.path,
         at: seq,
@@ -60120,7 +58636,7 @@ var handlers2 = (server) => {
         props: held3.props,
         queries: held3.queries
       });
-      return ok(yield* fit(state2, path));
+      return ok(yield* fit(state3, path));
     }),
     diff_state: fnUntraced2(function* ({
       from,
@@ -60209,7 +58725,7 @@ var handlers2 = (server) => {
     }),
     dispatch: fnUntraced2(function* ({
       instance,
-      messages: messages2,
+      messages,
       session
     }) {
       if (!options.dispatch) {
@@ -60222,7 +58738,7 @@ var handlers2 = (server) => {
         _tag: "Dispatch",
         session: s.id,
         instance,
-        messages: messages2,
+        messages,
         within: server.within
       }).pipe(mapError3((error) => new ToolError({
         message: error.lost ? "No reply: " + error.message + ". Any of the messages may have been applied, or none. Read the entries " + (before === void 0 ? "" : "after #" + before + " ") + "before resending." : error.message
@@ -60245,14 +58761,14 @@ var handlers2 = (server) => {
       const sent = reply.outcomes.length;
       const last = reply.outcomes.at(-1);
       const notSent = Array.from({
-        length: messages2.length - sent
+        length: messages.length - sent
       }, (_, i) => sent + i);
       const seqs = (list) => list.map((seq) => "#" + seq).join(", ");
       const notes = [last?._tag === "Unknown" ? "Message " + (sent - 1) + " was sent but did not finish in time, so it may still be applied. Read before resending it." : void 0, notSent.length === 0 ? void 0 : "Messages " + notSent.join(", ") + " were not sent, " + (last === void 0 || last._tag === "Updated" ? "because the batch ran out of time." : last._tag === "Unknown" ? "because message " + (sent - 1) + "'s outcome is unknown." : "because message " + (sent - 1) + " did not update."), unseen.length === 0 ? void 0 : "Entries " + seqs(unseen) + " were logged by the page but have not reached the server yet, so a read may not show them.", unavailable.length === 0 ? void 0 : "Entries " + seqs(unavailable.map((u) => u.seq)) + " were logged by the page, but the server can't show them: a skipped entry was dropped from the page's buffer before it was sent, an evicted one is older than the entries kept, and an excluded one matched exclude.", reply.paused === null ? void 0 : "The page is paused: resume to see the live page."].filter((note) => note !== void 0);
       return ok(omitNull({
         outcomes: reply.outcomes,
         applied: reply.outcomes.filter((outcome) => outcome._tag === "Updated").length,
-        of: messages2.length,
+        of: messages.length,
         notSent: notSent.length === 0 ? void 0 : notSent,
         paused: reply.paused,
         unseen: unseen.length === 0 ? void 0 : unseen,
@@ -60442,9 +58958,9 @@ var makeInternal = (options, auto) => effectContext(gen2(function* () {
   const resume = lock2.withPermit(unpause);
   const paint = (session, seq) => lock2.withPermit(uninterruptible2(suspend3(() => {
     const root2 = roots2.get(session);
-    const state2 = history.at(session, seq);
-    if (root2 === void 0 || state2 === void 0) return undefined_2;
-    return (paused === void 0 || paused.root === root2 ? void_3 : unpause).pipe(andThen2(root2.pause(state2)), map7((painted) => {
+    const state3 = history.at(session, seq);
+    if (root2 === void 0 || state3 === void 0) return undefined_2;
+    return (paused === void 0 || paused.root === root2 ? void_3 : unpause).pipe(andThen2(root2.pause(state3)), map7((painted) => {
       paused = {
         root: root2,
         at: {
@@ -60541,7 +59057,7 @@ var makeInternal = (options, auto) => effectContext(gen2(function* () {
     event.preventDefault();
     event.stopImmediatePropagation();
   }, true);
-  const clamp8 = (value3, min6, max6) => Math.min(Math.max(value3, min6), Math.max(min6, max6));
+  const clamp7 = (value3, min6, max6) => Math.min(Math.max(value3, min6), Math.max(min6, max6));
   container.addEventListener("pointerdown", (event) => {
     const target2 = event.target;
     const grip = target2.closest(".grip");
@@ -60592,8 +59108,8 @@ var makeInternal = (options, auto) => effectContext(gen2(function* () {
       }
       const vw = view2?.innerWidth ?? 0;
       const vh = view2?.innerHeight ?? 0;
-      left = clamp8(start4.rect.left + dx, 12, vw - start4.rect.width - 12);
-      top = clamp8(start4.rect.top + dy, 12, vh - start4.rect.height - 12);
+      left = clamp7(start4.rect.left + dx, 12, vw - start4.rect.width - 12);
+      top = clamp7(start4.rect.top + dy, 12, vh - start4.rect.height - 12);
       frame.style.left = Math.round(left) + "px";
       frame.style.top = Math.round(top) + "px";
       frame.style.right = "auto";
@@ -60837,8 +59353,8 @@ var hide = ({
   };
   const roots2 = [body];
   const keep3 = /* @__PURE__ */ new Set();
-  const keepPath = (element2) => {
-    for (let node = element2; node != null && !keep3.has(node); node = node.parentNode ?? node.host) {
+  const keepPath = (element) => {
+    for (let node = element; node != null && !keep3.has(node); node = node.parentNode ?? node.host) {
       keep3.add(node);
       if (node.nodeType === 11) roots2.push(node);
     }
@@ -60865,9 +59381,9 @@ var hide = ({
   };
   roots2.forEach(walk2);
   return () => {
-    for (const [element2, before] of hidden3) {
-      if (before === null) element2.removeAttribute("aria-hidden");
-      else element2.setAttribute("aria-hidden", before);
+    for (const [element, before] of hidden3) {
+      if (before === null) element.removeAttribute("aria-hidden");
+      else element.setAttribute("aria-hidden", before);
     }
   };
 };
@@ -60989,23 +59505,23 @@ var isGecko = (view2) => view2 !== null && !isWebKit(view2) && /firefox/i.test(v
 
 // vendor/effect-ui-kit/dist/internal/topLayer.js
 var kept = /* @__PURE__ */ new Set();
-var showing = (element2) => {
+var showing = (element) => {
   try {
-    return element2.matches(":popover-open");
+    return element.matches(":popover-open");
   } catch {
     return false;
   }
 };
 var inKept = (target2) => {
-  for (const element2 of kept) if (element2.contains(target2)) return true;
+  for (const element of kept) if (element.contains(target2)) return true;
   return false;
 };
 var raiseAbove = (shown3) => {
   if (!shown3.hasAttribute("popover")) return;
-  for (const element2 of kept) {
-    if (element2.contains(shown3) || shown3.contains(element2) || !showing(element2)) continue;
-    element2.hidePopover();
-    element2.showPopover();
+  for (const element of kept) {
+    if (element.contains(shown3) || shown3.contains(element) || !showing(element)) continue;
+    element.hidePopover();
+    element.showPopover();
   }
 };
 var boxReset = "max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:visible;background:transparent;color:inherit";
@@ -61207,7 +59723,7 @@ var alignmentOf = (placement2) => placement2.split("-")[1];
 var sideAxisOf = (placement2) => placement2[0] === "t" || placement2[0] === "b" ? "y" : "x";
 var otherAxis = (axis) => axis === "x" ? "y" : "x";
 var lengthOf = (axis) => axis === "y" ? "height" : "width";
-var clamp7 = (start4, value3, end4) => Math.max(start4, Math.min(value3, end4));
+var clamp6 = (start4, value3, end4) => Math.max(start4, Math.min(value3, end4));
 var oppositePlacement = (placement2) => {
   const side = sideOf(placement2);
   return opposite2[side] + placement2.slice(side.length);
@@ -61336,13 +59852,13 @@ var place5 = (input2) => {
   const placements = [initialPlacement, ...options.align === "center" ? [oppositePlacement(initialPlacement)] : [oppositeAlignment(initialPlacement), oppositePlacement(initialPlacement), oppositeAlignment(oppositePlacement(initialPlacement))], ...fallbackAxisSide === "none" ? [] : oppositeAxisPlacements(initialPlacement, fallbackAxisSide, rtl)];
   const flip5 = {
     name: "flip",
-    fn: (state2) => {
+    fn: (state3) => {
       const {
         data,
         placement: placement3
-      } = state2;
+      } = state3;
       if (data.arrow?.alignmentOffset) return {};
-      const overflow3 = overflowAt(state2, flipPadding);
+      const overflow3 = overflowAt(state3, flipPadding);
       const overflows2 = [];
       if (flipMainAxis) overflows2.push(overflow3[sideOf(placement3)]);
       if (flipCrossAxis) {
@@ -61384,20 +59900,20 @@ var place5 = (input2) => {
   const limit = (axis) => arrow === null ? 0 : axis === "x" ? arrow.width / 2 + (padding2.left + padding2.right) / 2 : arrow.height / 2 + (padding2.top + padding2.bottom) / 2;
   const shift = {
     name: "shift",
-    fn: (state2) => {
+    fn: (state3) => {
       const {
         placement: placement3,
         x: x2,
         y: y2
-      } = state2;
-      const overflow3 = overflowAt(state2, padding2);
+      } = state3;
+      const overflow3 = overflowAt(state3, padding2);
       const crossAxis = sideAxisOf(placement3);
       const mainAxis = otherAxis(crossAxis);
       const coords = {
         x: x2,
         y: y2
       };
-      const clampAxis = (axis, coord) => clamp7(coord + overflow3[axis === "y" ? "top" : "left"], coord, coord - overflow3[axis === "y" ? "bottom" : "right"]);
+      const clampAxis = (axis, coord) => clamp6(coord + overflow3[axis === "y" ? "top" : "left"], coord, coord - overflow3[axis === "y" ? "bottom" : "right"]);
       const checkMain = avoidAlign !== "none";
       if (checkMain) coords[mainAxis] = clampAxis(mainAxis, coords[mainAxis]);
       if (crossAxisShift) {
@@ -61411,7 +59927,7 @@ var place5 = (input2) => {
         else if (coords[mainAxis] > mainMax) coords[mainAxis] = mainMax;
         const crossLength = lengthOf(crossAxis);
         const originSide = isBefore(sideOf(placement3));
-        const offsetData = state2.data.offset?.[crossAxis] ?? 0;
+        const offsetData = state3.data.offset?.[crossAxis] ?? 0;
         const crossMin = anchor[crossAxis] - popup[crossLength] + (originSide ? offsetData : 0);
         const crossMax = anchor[crossAxis] + anchor[crossLength] + (originSide ? 0 : offsetData);
         if (coords[crossAxis] < crossMin) coords[crossAxis] = crossMin;
@@ -61458,7 +59974,7 @@ var place5 = (input2) => {
       const min6 = Math.min(arrowPadding, popup[length2] / 2 - arrowSize[length2] / 2 - 1);
       const max6 = popup[length2] - arrowSize[length2] - min6;
       const center = popup[length2] / 2 - arrowSize[length2] / 2 + centerToReference;
-      const at = clamp7(min6, center, max6);
+      const at = clamp6(min6, center, max6);
       const addOffset = data.arrow === void 0 && alignmentOf(placement3) !== void 0 && center !== at && anchor[length2] / 2 - min6 - arrowSize[length2] / 2 < 0;
       const alignmentOffset = addOffset ? center < min6 ? center - min6 : center - max6 : 0;
       coords[axis] += alignmentOffset;
@@ -61634,13 +60150,13 @@ var intersect = (a, b) => {
     height: Math.max(0, Math.min(a.y + a.height, b.y + b.height) - y)
   };
 };
-var clientRect = (element2) => {
+var clientRect = (element) => {
   const {
     height,
     left,
     top,
     width: width2
-  } = element2.getBoundingClientRect();
+  } = element.getBoundingClientRect();
   return {
     x: left,
     y: top,
@@ -61648,8 +60164,8 @@ var clientRect = (element2) => {
     height
   };
 };
-var scaleOf = (element2, rect) => {
-  const html = element2;
+var scaleOf = (element, rect) => {
+  const html = element;
   const x = html.offsetWidth ? rect.width / html.offsetWidth : 1;
   const y = html.offsetHeight ? rect.height / html.offsetHeight : 1;
   return {
@@ -61657,14 +60173,14 @@ var scaleOf = (element2, rect) => {
     y: y || 1
   };
 };
-var innerRect = (element2) => {
-  const rect = element2.getBoundingClientRect();
-  const scale = scaleOf(element2, rect);
+var innerRect = (element) => {
+  const rect = element.getBoundingClientRect();
+  const scale = scaleOf(element, rect);
   return {
-    x: rect.left + element2.clientLeft * scale.x,
-    y: rect.top + element2.clientTop * scale.y,
-    width: element2.clientWidth * scale.x,
-    height: element2.clientHeight * scale.y
+    x: rect.left + element.clientLeft * scale.x,
+    y: rect.top + element.clientTop * scale.y,
+    width: element.clientWidth * scale.x,
+    height: element.clientHeight * scale.y
   };
 };
 var clipping = /auto|scroll|hidden|clip/;
@@ -61676,19 +60192,19 @@ var set5 = (value3, none7 = "none") => value3 !== void 0 && value3 !== "" && val
 var paintContained = (style) => painting2.test(style.contain) || set5(style.contentVisibility, "visible");
 var containsFixed = (style) => fixedProperties.some((name3) => set5(style.getPropertyValue(name3))) || style.transformStyle === "preserve-3d" || style.willChange.toLowerCase().split(",").some((name3) => fixedChanges.has(name3.trim())) || containing.test(style.contain) || paintContained(style);
 var contains = (style, position3) => position3 === "fixed" ? containsFixed(style) : position3 === "absolute" ? set5(style.position, "static") || containsFixed(style) : true;
-var inTopLayer = (element2) => [":popover-open", ":modal"].some((selector) => {
+var inTopLayer = (element) => [":popover-open", ":modal"].some((selector) => {
   try {
-    return element2.matches(selector);
+    return element.matches(selector);
   } catch {
     return false;
   }
 });
-var clippersOf = (element2) => {
-  const view2 = element2.ownerDocument.defaultView;
-  const root = element2.ownerDocument.documentElement;
+var clippersOf = (element) => {
+  const view2 = element.ownerDocument.defaultView;
+  const root = element.ownerDocument.documentElement;
   const clippers = [];
-  let position3 = view2.getComputedStyle(element2).position;
-  for (let current3 = inTopLayer(element2) ? null : element2.parentElement; current3 !== null && current3 !== root && current3 !== element2.ownerDocument.body; current3 = current3.parentElement) {
+  let position3 = view2.getComputedStyle(element).position;
+  for (let current3 = inTopLayer(element) ? null : element.parentElement; current3 !== null && current3 !== root && current3 !== element.ownerDocument.body; current3 = current3.parentElement) {
     const style = view2.getComputedStyle(current3);
     if (contains(style, position3)) {
       if (clipping.test(style.overflow + style.overflowX + style.overflowY) || paintContained(style)) {
@@ -61700,9 +60216,9 @@ var clippersOf = (element2) => {
   }
   return clippers;
 };
-var clipOf = (element2, viewport) => {
+var clipOf = (element, viewport) => {
   let clip = viewport;
-  for (const clipper of clippersOf(element2)) {
+  for (const clipper of clippersOf(element)) {
     clip = intersect(clip, innerRect(clipper));
   }
   return clip;
@@ -61734,10 +60250,10 @@ var pageOrigin = (view2, position3, webkit2) => {
     }
   };
 };
-var originOf = (element2, position3, webkit2) => {
-  const document2 = element2.ownerDocument;
+var originOf = (element, position3, webkit2) => {
+  const document2 = element.ownerDocument;
   const view2 = document2.defaultView;
-  for (let current3 = element2.parentElement; current3 !== null && current3 !== document2.documentElement; current3 = current3.parentElement) {
+  for (let current3 = element.parentElement; current3 !== null && current3 !== document2.documentElement; current3 = current3.parentElement) {
     const style = view2.getComputedStyle(current3);
     if (style.display === "contents" || !contains(style, position3)) continue;
     const rect = current3.getBoundingClientRect();
@@ -61751,13 +60267,13 @@ var originOf = (element2, position3, webkit2) => {
   return pageOrigin(view2, position3, webkit2);
 };
 var sameRect = (a, b) => a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
-var observeMove = (element2, onMove2) => {
-  const view2 = element2.ownerDocument.defaultView;
+var observeMove = (element, onMove2) => {
+  const view2 = element.ownerDocument.defaultView;
   if (view2 === null || typeof view2.IntersectionObserver !== "function") {
     return () => {
     };
   }
-  const root = element2.ownerDocument.documentElement;
+  const root = element.ownerDocument.documentElement;
   let observer = null;
   let timer;
   const cleanup = () => {
@@ -61767,14 +60283,14 @@ var observeMove = (element2, onMove2) => {
   };
   const refresh4 = (skip, threshold = 1) => {
     cleanup();
-    const before = element2.getBoundingClientRect();
+    const before = element.getBoundingClientRect();
     if (!skip) onMove2();
     if (!before.width || !before.height) return;
     const rootMargin = [-Math.floor(before.top), -Math.floor(root.clientWidth - (before.left + before.width)), -Math.floor(root.clientHeight - (before.top + before.height)), -Math.floor(before.left)].map((inset) => inset + "px").join(" ");
     let first2 = true;
     const onIntersect = (entries3) => {
       const ratio = entries3[0].intersectionRatio;
-      if (!sameRect(before, element2.getBoundingClientRect())) {
+      if (!sameRect(before, element.getBoundingClientRect())) {
         return refresh4(false);
       }
       if (ratio !== threshold) {
@@ -61786,17 +60302,17 @@ var observeMove = (element2, onMove2) => {
     };
     const init = {
       rootMargin,
-      threshold: clamp7(0, threshold, 1) || 1
+      threshold: clamp6(0, threshold, 1) || 1
     };
     try {
       observer = new view2.IntersectionObserver(onIntersect, {
         ...init,
-        root: element2.ownerDocument
+        root: element.ownerDocument
       });
     } catch {
       observer = new view2.IntersectionObserver(onIntersect, init);
     }
-    observer.observe(element2);
+    observer.observe(element);
   };
   const onResize = () => refresh4(true);
   view2.addEventListener("resize", onResize);
@@ -61839,8 +60355,8 @@ var trackPosition = (node, args2, changes2) => callback3((queue) => {
       return current3.topLayer === false ? clipOf(node, viewport) : viewport;
     }
     if ("id" in boundary) {
-      const element2 = document2.getElementById(boundary.id);
-      return element2 === null ? viewport : intersect(innerRect(element2), viewport);
+      const element = document2.getElementById(boundary.id);
+      return element === null ? viewport : intersect(innerRect(element), viewport);
     }
     return intersect(boundary, viewport);
   };
@@ -61981,8 +60497,8 @@ var trackPosition = (node, args2, changes2) => callback3((queue) => {
         for (const clipper of clippersOf(node)) sizes?.observe(clipper);
       }
     } else if ("id" in boundary) {
-      const element2 = document2.getElementById(boundary.id);
-      if (element2 !== null) sizes?.observe(element2);
+      const element = document2.getElementById(boundary.id);
+      if (element !== null) sizes?.observe(element);
     }
     watch2();
     const moves2 = anchor === null ? () => {
@@ -62038,12 +60554,12 @@ var matchOf = (items, text2, start4) => {
   }
   return -1;
 };
-var step2 = (state2, key5, items, from = -1) => {
-  let typed = state2.typed;
-  let typedFrom = typed === "" ? from : state2.typedFrom;
+var step2 = (state3, key5, items, from = -1) => {
+  let typed = state3.typed;
+  let typedFrom = typed === "" ? from : state3.typedFrom;
   if (typed.toLowerCase() === key5.toLowerCase() && matchOf(items, typed + key5, 0) === -1) {
     typed = "";
-    typedFrom = state2.matched;
+    typedFrom = state3.matched;
   }
   typed += key5;
   const index2 = matchOf(items, typed, typedFrom + 1);
@@ -62061,16 +60577,16 @@ var step2 = (state2, key5, items, from = -1) => {
     state: {
       typed: key5 === " " ? typed : "",
       typedFrom,
-      matched: state2.matched
+      matched: state3.matched
     },
     index: index2
   };
 };
-var reset = (state2) => state2.typed === "" ? state2 : {
-  ...state2,
+var reset = (state3) => state3.typed === "" ? state3 : {
+  ...state3,
   typed: ""
 };
-var isTyping = (state2) => state2.typed !== "";
+var isTyping = (state3) => state3.typed !== "";
 var isPrintable = (event) => !event.composing && event.key.length === 1 && !event.alt && !event.ctrl && !event.meta;
 var WaitReset = /* @__PURE__ */ make31("Typeahead.waitReset", {
   args: {
@@ -62119,7 +60635,7 @@ var autofillMatch = (items, text2) => {
   return items.find((item) => item.value.toLowerCase() === lower2) ?? items.find((item) => item.label.toLowerCase() === lower2);
 };
 var input = () => new VoidElement("input");
-var formInputs = (p, field2, messages2) => {
+var formInputs = (p, field2, messages) => {
   const real = field2.name !== void 0 || field2.required || field2.autoComplete !== void 0;
   const main = p.part("input", (b) => {
     const value3 = field2.multiple ? "" : field2.values[0] ?? "";
@@ -62135,9 +60651,9 @@ var formInputs = (p, field2, messages2) => {
       tabindex: real ? "-1" : void 0,
       "aria-hidden": real ? "true" : void 0,
       style: real ? visuallyHidden : void 0
-    }).on("focus", messages2.focused).on("change", ({
+    }).on("focus", messages.focused).on("change", ({
       value: value4
-    }) => messages2.autofilled(value4));
+    }) => messages.autofilled(value4));
   });
   const each = p.part("input", (b, value3) => b.attrs({
     type: "hidden",
@@ -62197,6 +60713,30 @@ var releasedOutside = (event, inside, anchor) => {
   return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
 };
 
+// vendor/effect-ui-kit/dist/Button.js
+var Button = (h3, options = {}) => {
+  const element = options.element ?? h3.button;
+  const {
+    onPress
+  } = options;
+  const props = options.props ?? {};
+  const disabled = props.disabled === true;
+  const focusable = disabled && props.focusableWhenDisabled === true;
+  return element.forward((node) => {
+    if ((onPress !== void 0 || props.focusableWhenDisabled === true) && node.handlers.click !== void 0) {
+      throw new Error("Button: the element already handles click, which Button would replace. Send the message from onPress");
+    }
+    const button = node.attrs({
+      type: props.type ?? "button",
+      "aria-disabled": focusable ? "true" : void 0,
+      "data-disabled": flag(disabled)
+    }).disabled(disabled && !focusable);
+    return focusable ? button.on("click", () => void 0, {
+      preventDefault: "always"
+    }) : !disabled && onPress !== void 0 ? button.on("click", onPress) : button;
+  });
+};
+
 // vendor/effect-ui-kit/dist/internal/number.js
 var cached3 = (store, key5, make46) => {
   const id2 = JSON.stringify(key5);
@@ -62207,12 +60747,12 @@ var cached3 = (store, key5, make46) => {
   }
   return value3;
 };
-var formatters2 = /* @__PURE__ */ new Map();
-var formatterOf = (locale, format10) => cached3(formatters2, {
+var formatters = /* @__PURE__ */ new Map();
+var formatterOf = (locale, format10) => cached3(formatters, {
   locale,
   format: format10
 }, () => new Intl.NumberFormat(locale, format10));
-var formatNumber2 = (value3, locale, format10) => value3 === null ? "" : formatterOf(locale, format10).format(value3);
+var formatNumber = (value3, locale, format10) => value3 === null ? "" : formatterOf(locale, format10).format(value3);
 var charClass = (characters, flags) => new RegExp("[" + characters + "]", flags);
 var hanNumerals = "\u96F6\u3007\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D";
 var minusSigns = "-\u2212\uFF0D\u2012\u2013\u2014\uFE63";
@@ -62449,12 +60989,171 @@ var validated = (value3, range2, options) => {
   if (step3 !== void 0 && step3 !== 0 && range2.snapOnStep) {
     next3 = snapped(next3, range2.min ?? 0, step3, options.small === true);
   }
-  if (options.clamp) next3 = clamp6(next3, min6, max6);
+  if (options.clamp) next3 = clamp5(next3, min6, max6);
   const rounds = hasRounding(range2.format);
   if (step3 === void 0 && !rounds) return next3;
   const clean2 = rounds ? roundedTo(next3, range2.format) : withoutFloatNoise(next3);
-  return options.clamp ? clamp6(clean2, min6, max6) : clean2;
+  return options.clamp ? clamp5(clean2, min6, max6) : clean2;
 };
+
+// vendor/effect-ui-kit/dist/internal/checkboxGroup.js
+var CheckboxGroupItem = /* @__PURE__ */ Struct({
+  value: String6,
+  disabled: Boolean3,
+  id: String6
+});
+var CheckboxGroupMessage = /* @__PURE__ */ TaggedEnum({
+  ToggledItem: {
+    value: String6
+  },
+  ToggledParent: {},
+  ChangedItems: {
+    items: /* @__PURE__ */ ArraySchema(CheckboxGroupItem)
+  }
+});
+
+// vendor/effect-ui-kit/dist/CheckboxGroup.js
+var CheckboxGroupProps = /* @__PURE__ */ Struct({
+  value: /* @__PURE__ */ ArraySchema(String6),
+  allValues: /* @__PURE__ */ optional2(/* @__PURE__ */ ArraySchema(String6)),
+  disabled: /* @__PURE__ */ optional2(Boolean3),
+  name: /* @__PURE__ */ optional2(String6)
+});
+var CheckboxGroupEvents = /* @__PURE__ */ TaggedEnum({
+  Updated: {
+    value: /* @__PURE__ */ ArraySchema(String6)
+  }
+});
+var CheckboxGroupModel = /* @__PURE__ */ Struct({
+  remembered: /* @__PURE__ */ ArraySchema(String6),
+  items: /* @__PURE__ */ ArraySchema(CheckboxGroupItem)
+});
+var CheckboxGroupShared = /* @__PURE__ */ Struct({
+  value: /* @__PURE__ */ ArraySchema(String6),
+  disabled: Boolean3,
+  name: /* @__PURE__ */ NullOr(String6),
+  parent: /* @__PURE__ */ NullOr(/* @__PURE__ */ Struct({
+    checked: Boolean3,
+    indeterminate: Boolean3,
+    controls: String6
+  }))
+});
+var compare3 = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+var parentOf3 = (model, props) => {
+  const all3 = props.allValues;
+  if (all3 === void 0) return null;
+  const value3 = new Set(props.value);
+  const ticked = all3.filter((item) => value3.has(item)).length;
+  return {
+    checked: all3.length > 0 && ticked === all3.length,
+    indeterminate: ticked > 0 && ticked < all3.length,
+    controls: all3.flatMap((item) => model.items.filter((other) => other.value === item).map(({
+      id: id2
+    }) => id2)).join(" ")
+  };
+};
+var cycle = (model, props) => {
+  const all3 = props.allValues ?? [];
+  const locked = new Set(model.items.filter((item) => item.disabled).map((item) => item.value));
+  const free = all3.filter((item) => !locked.has(item));
+  if (free.length === 0) return void 0;
+  const ticked = new Set(props.value);
+  const status = (values3) => {
+    const set6 = new Set(values3);
+    const count3 = free.filter((item) => set6.has(item)).length;
+    return count3 === 0 ? "none" : count3 === free.length ? "all" : "some";
+  };
+  const keep3 = (values3) => {
+    const set6 = new Set(values3);
+    return all3.filter((item) => (locked.has(item) ? ticked : set6).has(item));
+  };
+  switch (status(props.value)) {
+    case "all":
+      return {
+        value: keep3([]),
+        remembered: model.remembered
+      };
+    case "some":
+      return {
+        value: keep3(all3),
+        remembered: props.value
+      };
+    case "none":
+      return {
+        value: keep3(status(model.remembered) === "some" ? model.remembered : all3),
+        remembered: model.remembered
+      };
+  }
+};
+var CheckboxGroup = /* @__PURE__ */ component({
+  name: "CheckboxGroup",
+  props: CheckboxGroupProps,
+  model: CheckboxGroupModel,
+  message: CheckboxGroupMessage,
+  events: CheckboxGroupEvents,
+  shares: {
+    value: ({
+      model,
+      props
+    }) => ({
+      value: props.value,
+      disabled: props.disabled === true,
+      name: props.name ?? null,
+      parent: parentOf3(model, props)
+    }),
+    schema: CheckboxGroupShared,
+    receives: ["ToggledItem", "ToggledParent"],
+    collects: {
+      schema: NullOr(CheckboxGroupItem),
+      onChange: (reports) => CheckboxGroupMessage.ChangedItems({
+        items: reports.filter((item) => item !== null).sort((a, b) => compare3(a.value, b.value) || compare3(a.id, b.id))
+      })
+    }
+  }
+}).make({
+  init: ($) => ({
+    remembered: $.props.value,
+    items: []
+  }),
+  update: {
+    ToggledItem: ($, {
+      value: value3
+    }) => {
+      if ($.props.disabled === true) return $.model;
+      const next3 = toggled($.props.value, value3);
+      return $.evolve({
+        remembered: next3
+      }).emit(CheckboxGroupEvents.Updated({
+        value: next3
+      }));
+    },
+    ToggledParent: ($) => {
+      if ($.props.disabled === true) return $.model;
+      const next3 = cycle($.model, $.props);
+      return next3 === void 0 ? $.model : $.evolve({
+        remembered: next3.remembered
+      }).emit(CheckboxGroupEvents.Updated({
+        value: next3.value
+      }));
+    },
+    ChangedItems: ($, {
+      items
+    }) => $.evolve({
+      items
+    })
+  },
+  parts: (p) => {
+    const disabled = p.props.disabled === true;
+    return {
+      value: p.props.value,
+      disabled,
+      root: p.part((b) => b.attrs({
+        role: "group",
+        "data-disabled": flag(disabled)
+      }))
+    };
+  }
+});
 
 // vendor/effect-ui-kit/dist/internal/field.js
 var submitted = (props) => props.name === void 0 || props.disabled === true ? void 0 : props.checked ? props.value ?? "on" : props.uncheckedValue;
@@ -62474,6 +61173,174 @@ var field = (props) => {
 var withoutField = (control2) => ({
   ...control2,
   children: control2.children.filter((node) => !proxies.has(node))
+});
+
+// vendor/effect-ui-kit/dist/Checkbox.js
+var CheckboxProps = /* @__PURE__ */ Struct({
+  checked: /* @__PURE__ */ optional2(Boolean3),
+  indeterminate: /* @__PURE__ */ optional2(Boolean3),
+  disabled: /* @__PURE__ */ optional2(Boolean3),
+  readOnly: /* @__PURE__ */ optional2(Boolean3),
+  required: /* @__PURE__ */ optional2(Boolean3),
+  name: /* @__PURE__ */ optional2(String6),
+  value: /* @__PURE__ */ optional2(String6),
+  uncheckedValue: /* @__PURE__ */ optional2(String6),
+  parent: /* @__PURE__ */ optional2(Boolean3),
+  id: /* @__PURE__ */ optional2(String6)
+});
+var CheckboxEvents = /* @__PURE__ */ TaggedEnum({
+  Toggled: {
+    checked: Boolean3
+  }
+});
+var CheckboxMessage = /* @__PURE__ */ TaggedEnum({
+  ClickedRoot: {},
+  PressedEnter: {}
+});
+var isMember = (props) => props.parent !== true && props.value !== void 0;
+var memberId = (props, id2) => props.id ?? id2("root");
+var resolve5 = (props, group) => {
+  const disabled = props.disabled === true || group?.disabled === true;
+  const own = {
+    indeterminate: props.indeterminate === true,
+    disabled,
+    readOnly: props.readOnly === true,
+    required: props.required === true
+  };
+  if (props.parent === true && group?.parent != null) {
+    const {
+      checked: checked3,
+      controls: controls2,
+      indeterminate
+    } = group.parent;
+    return {
+      ...own,
+      role: "parent",
+      checked: checked3,
+      indeterminate: own.indeterminate || indeterminate,
+      controls: controls2 === "" ? void 0 : controls2,
+      field: {
+        checked: checked3,
+        disabled
+      }
+    };
+  }
+  if (group !== void 0 && isMember(props)) {
+    const checked3 = group.value.includes(props.value);
+    return {
+      ...own,
+      role: "member",
+      value: props.value,
+      checked: checked3,
+      controls: void 0,
+      field: {
+        checked: checked3,
+        disabled,
+        name: props.name ?? group.name ?? void 0,
+        value: props.value
+      }
+    };
+  }
+  const checked2 = props.checked === true;
+  return {
+    ...own,
+    role: void 0,
+    checked: checked2,
+    controls: void 0,
+    field: {
+      checked: checked2,
+      disabled,
+      name: props.parent === true ? void 0 : props.name,
+      value: props.value,
+      uncheckedValue: group === void 0 ? props.uncheckedValue : void 0
+    }
+  };
+};
+var interactive = (resolved) => !resolved.disabled && !resolved.readOnly;
+var state = (builder, resolved) => builder.attrs({
+  "data-checked": flag(!resolved.indeterminate && resolved.checked),
+  "data-unchecked": flag(!resolved.indeterminate && !resolved.checked),
+  "data-indeterminate": flag(resolved.indeterminate),
+  "data-disabled": flag(resolved.disabled),
+  "data-readonly": flag(resolved.readOnly),
+  "data-required": flag(resolved.required)
+});
+var Checkbox = /* @__PURE__ */ component({
+  name: "Checkbox",
+  props: CheckboxProps,
+  model: Struct({}),
+  message: CheckboxMessage,
+  events: CheckboxEvents,
+  reads: {
+    group: {
+      owner: CheckboxGroup,
+      optional: true,
+      report: (_model, props, id2) => isMember(props) ? {
+        value: props.value,
+        disabled: props.disabled === true,
+        id: memberId(props, id2)
+      } : null
+    }
+  }
+}).make({
+  init: () => ({}),
+  update: {
+    ClickedRoot: ($) => {
+      const resolved = resolve5($.props, $.reads.group);
+      if (!interactive(resolved)) return $.model;
+      const toggled2 = $.emit(CheckboxEvents.Toggled({
+        checked: !resolved.checked
+      }));
+      switch (resolved.role) {
+        case "member":
+          return toggled2.send(CheckboxGroup, CheckboxGroupMessage.ToggledItem({
+            value: resolved.value
+          }));
+        case "parent":
+          return toggled2.send(CheckboxGroup, CheckboxGroupMessage.ToggledParent());
+        default:
+          return toggled2;
+      }
+    },
+    // Enter means nothing to a checkbox: the message only cancels it.
+    PressedEnter: ($) => $.model
+  },
+  parts: (p) => {
+    const resolved = resolve5(p.props, p.reads.group);
+    const hidden3 = field(resolved.field);
+    return {
+      checked: resolved.checked,
+      indeterminate: resolved.indeterminate,
+      disabled: resolved.disabled,
+      readOnly: resolved.readOnly,
+      required: resolved.required,
+      root: p.part("button", (b) => state(p.props.id !== void 0 ? b.attr("id", p.props.id) : resolved.role === "member" ? b.forward((node) => defaults2(node, {
+        id: memberId(p.props, p.id)
+      })) : b, resolved).attrs({
+        // Inside a form a button submits by default.
+        type: "button",
+        role: "checkbox",
+        "aria-checked": resolved.indeterminate ? "mixed" : String(resolved.checked),
+        "aria-readonly": resolved.readOnly ? "true" : void 0,
+        "aria-required": resolved.required ? "true" : void 0,
+        // Never set: the native `disabled` reports it. Removed, so the
+        // consumer's can't report a state the props don't have.
+        "aria-disabled": void 0,
+        "data-parent": flag(p.props.parent),
+        "aria-controls": resolved.controls
+      }).disabled(resolved.disabled).on("click", CheckboxMessage.ClickedRoot()).on(
+        "keydown",
+        ({
+          key: key5
+        }) => key5 === "Enter" ? CheckboxMessage.PressedEnter() : void 0,
+        // Cancels Enter's click on the button, and leaves every other key alone.
+        {
+          preventDefault: true
+        }
+      ).children(hidden3)),
+      indicator: p.part("span", (b) => state(b, resolved).attr("aria-hidden", "true"))
+    };
+  }
 });
 
 // vendor/effect-ui-kit/dist/Toolbar.js
@@ -62517,7 +61384,7 @@ var ToolbarModel = /* @__PURE__ */ Struct({
   rtl: Boolean3
 });
 var Item = /* @__PURE__ */ ref3("ToolbarItem", "button");
-var textField = (element2) => element2.localName === "textarea" || element2.localName === "input" && element2.selectionStart != null;
+var textField = (element) => element.localName === "textarea" || element.localName === "input" && element.selectionStart != null;
 var FocusItem = /* @__PURE__ */ make31("FocusItem", {
   args: {
     ref: Ref,
@@ -62536,10 +61403,10 @@ var FocusItem = /* @__PURE__ */ make31("FocusItem", {
   }
   const to = yield* refs.lookup(ref4);
   if (isNone2(to)) return;
-  const element2 = to.value;
+  const element = to.value;
   yield* Host2.useSync((host) => {
-    host.focus(element2, {});
-    if (textField(element2)) host.select(element2);
+    host.focus(element, {});
+    if (textField(element)) host.select(element);
   });
 })).pipe(as2(noop2)));
 var cancelClick = (node) => node.on("click", () => void 0, {
@@ -62645,9 +61512,9 @@ var Toolbar = /* @__PURE__ */ component({
   parts: (p, model) => {
     const props = p.props;
     const disabled = props.disabled === true;
-    const orientation2 = props.orientation ?? "horizontal";
+    const orientation = props.orientation ?? "horizontal";
     const tabStop = tabStopOf(model, props);
-    const axis = arrowKeys(orientation2, false);
+    const axis = arrowKeys(orientation, false);
     const entries3 = /* @__PURE__ */ new Map();
     for (const item of props.items) {
       if (entries3.has(item.value)) {
@@ -62665,9 +61532,9 @@ var Toolbar = /* @__PURE__ */ component({
       }
       return entry;
     };
-    const isDisabled3 = (value3) => disabledOf(props, entryOf2(value3));
+    const isDisabled2 = (value3) => disabledOf(props, entryOf2(value3));
     const roving = (node, value3) => node.attrs({
-      "data-orientation": orientation2,
+      "data-orientation": orientation,
       tabindex: value3 === tabStop ? "0" : "-1"
     }).ref(Item.at(value3)).on("focus", ToolbarMessage.FocusedItem({
       value: value3
@@ -62676,7 +61543,7 @@ var Toolbar = /* @__PURE__ */ component({
       "aria-disabled": off2 && focusable ? "true" : void 0,
       "data-disabled": flag(off2)
     }).disabled(off2 && !focusable);
-    const movesFocus = (node, value3) => roving(node, value3).on("keydown", (key5) => isKey6(key5, orientation2) ? ToolbarMessage.PressedItemKey({
+    const movesFocus = (node, value3) => roving(node, value3).on("keydown", (key5) => isKey6(key5, orientation) ? ToolbarMessage.PressedItemKey({
       value: value3,
       key: key5.key
     }) : void 0, {
@@ -62690,13 +61557,13 @@ var Toolbar = /* @__PURE__ */ component({
       return off2 && focusable ? cancelClick(own) : own;
     });
     const button = wrapPart(buttonPart, ({
-      element: element2,
+      element,
       value: value3
     }) => {
       const entry = entryOf2(value3);
       const off2 = disabledOf(props, entry);
       const focusable = entry.focusableWhenDisabled !== false;
-      const decorated = buttonPart(element2.key(value3), value3, off2, focusable);
+      const decorated = buttonPart(element.key(value3), value3, off2, focusable);
       return decorated.forward((node) => disabledAttrs(off2 && focusable && node.handlers.click !== void 0 ? cancelClick(node) : node, off2, focusable));
     });
     const linkPart = p.part("a", (b, value3) => {
@@ -62731,30 +61598,30 @@ var Toolbar = /* @__PURE__ */ component({
       }
       return b.attrs({
         role: "group",
-        "data-orientation": orientation2,
+        "data-orientation": orientation,
         "data-disabled": flag(disabled || group.disabled === true)
       });
     });
     return {
       disabled,
-      orientation: orientation2,
-      isDisabled: isDisabled3,
+      orientation,
+      isDisabled: isDisabled2,
       root: p.part("div", (b) => b.attrs({
         role: "toolbar",
-        "aria-orientation": orientation2,
-        "data-orientation": orientation2,
+        "aria-orientation": orientation,
+        "data-orientation": orientation,
         "data-disabled": flag(disabled)
       }).onMount(TrackDirection().pipe(map14((rtl) => ToolbarMessage.FoundDirection({
         rtl
       }))))),
       group: wrapPart(groupPart, ({
-        element: element2,
+        element,
         value: value3
-      }) => groupPart(element2, value3)),
+      }) => groupPart(element, value3)),
       button,
       link: valued(linkPart),
       input: valued(inputPart),
-      separator: p.part("div", (b) => separatorAttrs(b, orientation2 === "vertical" ? "horizontal" : "vertical"))
+      separator: p.part("div", (b) => separatorAttrs(b, orientation === "vertical" ? "horizontal" : "vertical"))
     };
   }
 });
@@ -62907,13 +61774,13 @@ var Field = /* @__PURE__ */ component({
       "data-filled": flag(filled),
       "data-focused": flag(focused)
     });
-    const state2 = (builder) => flags(builder).attr("data-disabled", flag(disabled));
+    const state3 = (builder) => flags(builder).attr("data-disabled", flag(disabled));
     const describedBy = [described && descriptionId, showsError && errorId].filter((id2) => id2 !== false).join(" ");
-    const error = p.part((b) => state2(b).attrs({
+    const error = p.part((b) => state3(b).attrs({
       id: errorId,
       role: "alert"
     }));
-    const trackFocus = (b) => state2(b).on("focusin", FieldMessage.FocusedControl()).on("focusout", (payload) => {
+    const trackFocus = (b) => state3(b).on("focusin", FieldMessage.FocusedControl()).on("focusout", (payload) => {
       const left = payload;
       return left.within ? void 0 : blurred(left);
     });
@@ -62933,10 +61800,10 @@ var Field = /* @__PURE__ */ component({
       dirty,
       filled,
       focused,
-      root: p.part(state2),
-      label: p.part("label", (b) => state2(b).attr("for", controlId)),
+      root: p.part(state3),
+      label: p.part("label", (b) => state3(b).attr("for", controlId)),
       control: formControl(true),
-      legend: p.part((b) => state2(b).attr("id", legendId)),
+      legend: p.part((b) => state3(b).attr("id", legendId)),
       focusWithin: p.part(trackFocus),
       group: p.part((b) => trackFocus(b).attr("aria-labelledby", legendId).forward((node) => node.elementAttrs.role === void 0 && node.tag !== "fieldset" ? node.attr("role", "group") : node)),
       member: formControl(false),
@@ -62944,11 +61811,11 @@ var Field = /* @__PURE__ */ component({
         if (!described) {
           throw new Error("Field: the description was drawn without the described prop, so the control doesn't point at it. Pass described: true");
         }
-        return state2(b).attr("id", descriptionId);
+        return state3(b).attr("id", descriptionId);
       }),
       // Applied before it's dropped, so a wrong builder throws in every state.
-      error: (element2) => {
-        const shown3 = error(element2);
+      error: (element) => {
+        const shown3 = error(element);
         return showsError ? shown3 : void 0;
       }
     };
@@ -62957,13 +61824,13 @@ var Field = /* @__PURE__ */ component({
 
 // vendor/effect-ui-kit/dist/Input.js
 var Input = (h3, options) => {
-  const element2 = options.element ?? h3.input;
+  const element = options.element ?? h3.input;
   const {
     onUpdate,
     props
   } = options;
   const disabled = props.disabled === true;
-  return element2.forward((node) => {
+  return element.forward((node) => {
     if (onUpdate !== void 0 && node.handlers.input !== void 0) {
       throw new Error("Input: the element already handles input, which onUpdate would replace. Send the message from onUpdate");
     }
@@ -63002,25 +61869,25 @@ var Meter = /* @__PURE__ */ component({
       percentage,
       value: value3
     } = placeInRange(p.props.value, min6, max6);
-    const valueText3 = p.props.valueText ?? percentText(percentage);
-    const labelId2 = p.id("label");
+    const valueText = p.props.valueText ?? percentText(percentage);
+    const labelId = p.id("label");
     return {
       percentage,
-      valueText: valueText3,
+      valueText,
       root: p.part("div", (b) => b.attrs({
         role: "meter",
         "aria-valuemin": String(min6),
         "aria-valuemax": String(max6),
         "aria-valuenow": String(value3),
-        "aria-valuetext": valueText3,
+        "aria-valuetext": valueText,
         // A token list: added to the consumer's own.
-        "aria-labelledby": labelId2
+        "aria-labelledby": labelId
       }).forward((node) => node.children(nvdaLabel))),
       label: p.part("span", (b) => b.attrs({
-        id: labelId2,
+        id: labelId,
         role: "presentation"
       })),
-      value: p.part("span", (b) => b.attr("aria-hidden", "true").forward((node) => fillValue(node, valueText3))),
+      value: p.part("span", (b) => b.attr("aria-hidden", "true").forward((node) => fillValue(node, valueText))),
       track: p.part("div", (b) => b),
       // After the consumer's inline style, set before the part or chained
       // after it, so the width wins and the consumer's other declarations stay.
@@ -63542,8 +62409,8 @@ var TrackScrub = /* @__PURE__ */ makeStream("TrackScrub", {
     cursor: Boolean3,
     cursorId: String6
   }
-}, (element2, args2, changes2) => callback3(fnUntraced2(function* (queue) {
-  const node = element2;
+}, (element, args2, changes2) => callback3(fnUntraced2(function* (queue) {
+  const node = element;
   const document2 = node.ownerDocument;
   const view2 = document2.defaultView;
   if (view2 === null) return;
@@ -63875,7 +62742,7 @@ var NumberField = /* @__PURE__ */ component({
       const s = settingsOf($.props);
       if (disabled || s.locked) return $.model;
       const typed = $.model.text !== null;
-      const text2 = $.model.text ?? formatNumber2(s.value, s.locale, s.format);
+      const text2 = $.model.text ?? formatNumber(s.value, s.locale, s.format);
       const synced2 = typed ? evolve($.model, {
         text: null
       }) : $.model;
@@ -64023,11 +62890,11 @@ var NumberField = /* @__PURE__ */ component({
     const disabled = props.disabled === true;
     const readOnly2 = props.readOnly === true;
     const required2 = props.required === true;
-    const text2 = model.text ?? formatNumber2(s.value, s.locale, s.format);
+    const text2 = model.text ?? formatNumber(s.value, s.locale, s.format);
     const typing = typingFor(s);
     const cursorId = p.id("cursor");
     let inputId;
-    const state2 = (builder, off2 = disabled) => builder.attrs({
+    const state3 = (builder, off2 = disabled) => builder.attrs({
       "data-disabled": flag(off2),
       "data-readonly": flag(readOnly2),
       "data-required": flag(required2),
@@ -64055,7 +62922,7 @@ var NumberField = /* @__PURE__ */ component({
       }));
     });
     const form = toNode(formInput(new VoidElement("input")));
-    const inputPart = p.part("input", (b, id2) => state2(b).attrs({
+    const inputPart = p.part("input", (b, id2) => state3(b).attrs({
       id: id2,
       type: "text",
       // The numeric keypad of iOS has no minus key, and no decimal key
@@ -64100,7 +62967,7 @@ var NumberField = /* @__PURE__ */ component({
     })).forward((node) => defaults2(node, textInputDefaults)));
     const stepperPart = p.part("button", (b, direction, own) => {
       const off2 = own || disabled || atBound(s, direction);
-      return state2(b, off2).attrs({
+      return state3(b, off2).attrs({
         type: "button",
         tabindex: "-1",
         "aria-disabled": off2 || readOnly2 ? "true" : void 0
@@ -64114,9 +62981,9 @@ var NumberField = /* @__PURE__ */ component({
     });
     const stepper = (direction) => wrapPart(stepperPart, ({
       disabled: own,
-      element: element2
-    }) => stepperPart(element2, direction, own === true));
-    const scrubPart = p.part((b, vertical, pixelSensitivity, teleportDistance) => state2(b).attr("role", "presentation").onMount(TrackScrub({
+      element
+    }) => stepperPart(element, direction, own === true));
+    const scrubPart = p.part((b, vertical, pixelSensitivity, teleportDistance) => state3(b).attr("role", "presentation").onMount(TrackScrub({
       vertical,
       pixelSensitivity,
       teleportDistance,
@@ -64125,7 +62992,7 @@ var NumberField = /* @__PURE__ */ component({
       cursor: model.cursor,
       cursorId
     })).forward((node) => node.attr("style", withStyle(node.elementAttrs.style, "touch-action:none;" + noSelect))));
-    const cursorPart = p.part((b) => state2(b).attrs({
+    const cursorPart = p.part((b) => state3(b).attrs({
       id: cursorId,
       "aria-hidden": "true",
       popover: "manual"
@@ -64138,28 +63005,108 @@ var NumberField = /* @__PURE__ */ component({
       required: required2,
       scrubbing: model.scrubbing,
       root: p.part((b) => {
-        const wired = state2(b).forward((node) => node.children(form));
+        const wired = state3(b).forward((node) => node.children(form));
         return model.scrubbing ? wired.onMount(WatchScrub({
           cursorId
         })) : wired;
       }),
-      group: p.part((b) => state2(b).attr("role", "group")),
-      input: wrapPart(inputPart, (element2) => {
-        inputId = idOf3(element2) ?? p.id("input");
-        return inputPart(element2, inputId);
+      group: p.part((b) => state3(b).attr("role", "group")),
+      input: wrapPart(inputPart, (element) => {
+        inputId = idOf3(element) ?? p.id("input");
+        return inputPart(element, inputId);
       }),
       decrement: stepper(-1),
       increment: stepper(1),
       scrubArea: wrapPart(scrubPart, ({
         direction,
-        element: element2,
+        element,
         pixelSensitivity,
         teleportDistance
-      }) => scrubPart(element2, direction === "vertical", pixelSensitivity ?? 2, teleportDistance)),
-      scrubAreaCursor: wrapPart(cursorPart, (element2) => {
-        const cursor = cursorPart(element2);
+      }) => scrubPart(element, direction === "vertical", pixelSensitivity ?? 2, teleportDistance)),
+      scrubAreaCursor: wrapPart(cursorPart, (element) => {
+        const cursor = cursorPart(element);
         return model.cursor ? cursor : void 0;
       })
+    };
+  }
+});
+
+// vendor/effect-ui-kit/dist/Progress.js
+var ProgressProps = /* @__PURE__ */ Struct({
+  value: /* @__PURE__ */ NullOr(Number6),
+  min: /* @__PURE__ */ optional2(Number6),
+  max: /* @__PURE__ */ optional2(Number6),
+  valueText: /* @__PURE__ */ optional2(String6)
+});
+var resolve6 = (props) => {
+  const min6 = props.min ?? 0;
+  const max6 = props.max ?? 100;
+  if (props.value === null || !Number.isFinite(props.value)) {
+    return {
+      min: min6,
+      max: max6,
+      value: null,
+      percentage: null,
+      status: "indeterminate"
+    };
+  }
+  const {
+    percentage,
+    value: value3
+  } = placeInRange(props.value, min6, max6);
+  const status = value3 === max6 ? "complete" : "progressing";
+  return {
+    min: min6,
+    max: max6,
+    value: value3,
+    percentage,
+    status
+  };
+};
+var Progress = /* @__PURE__ */ component({
+  name: "Progress",
+  props: ProgressProps,
+  model: Struct({}),
+  message: Never2
+}).make({
+  init: () => ({}),
+  update: ($) => $.model,
+  parts: (p) => {
+    const {
+      max: max6,
+      min: min6,
+      percentage,
+      status,
+      value: value3
+    } = resolve6(p.props);
+    const valueText = p.props.valueText ?? (percentage === null ? void 0 : percentText(percentage));
+    const size6 = percentage === null ? void 0 : indicatorSize(percentage);
+    const labelId = p.id("label");
+    const state3 = (builder) => builder.attrs({
+      "data-progressing": flag(status === "progressing"),
+      "data-complete": flag(status === "complete"),
+      "data-indeterminate": flag(status === "indeterminate")
+    });
+    return {
+      status,
+      percentage,
+      valueText,
+      root: p.part("div", (b) => state3(b).attrs({
+        role: "progressbar",
+        "aria-valuemin": String(min6),
+        "aria-valuemax": String(max6),
+        "aria-valuenow": value3 === null ? void 0 : String(value3),
+        "aria-valuetext": valueText,
+        // A token list: added to the consumer's own.
+        "aria-labelledby": labelId
+      }).forward((node) => node.children(nvdaLabel))),
+      label: p.part("span", (b) => state3(b).attrs({
+        id: labelId,
+        role: "presentation"
+      })),
+      value: p.part("span", (b) => state3(b).attr("aria-hidden", "true").forward((node) => fillValue(node, valueText))),
+      track: p.part("div", state3),
+      indicator: p.part("div", (b) => state3(b).forward((node) => size6 === void 0 ? node : node.attr("style", withStyle(node.elementAttrs.style, size6))))
     };
   }
 });
@@ -64378,7 +63325,7 @@ var typeKey = ($, events, key5) => {
   const props = $.props;
   const {
     index: index2,
-    state: state2
+    state: state3
   } = step2($.model.typeahead, key5, props.items, startOf2($.model, props));
   const item = props.items[index2];
   const moved = props.open && item !== void 0 ? {
@@ -64386,7 +63333,7 @@ var typeKey = ($, events, key5) => {
     activeByKey: true
   } : void 0;
   const typed = $.evolve({
-    typeahead: state2,
+    typeahead: state3,
     ...moved
   }).run(waitReset(SelectMessage.CompletedWaitBeforeResetTyping));
   return item === void 0 || props.open || valuesOf(props).includes(item.value) ? typed : typed.emit(events.Picked({
@@ -64401,7 +63348,7 @@ var tolerance = 1;
 var maxScrollOf = (scroller) => Math.max(0, scroller.scrollHeight - scroller.clientHeight);
 var normalized = (value3, max6) => {
   if (max6 <= 0) return 0;
-  const clamped = clamp6(value3, 0, max6);
+  const clamped = clamp5(value3, 0, max6);
   return clamped <= tolerance ? 0 : max6 - clamped <= tolerance ? max6 : clamped;
 };
 var maxHeightOf = (style) => style.maxHeight.endsWith("px") ? parseFloat(style.maxHeight) || Infinity : Infinity;
@@ -64432,7 +63379,7 @@ var arrowScrollTop = (items, up, scrollTop, clientHeight, arrowHeight, maxScroll
   const item = items[target2];
   return target2 > last && item !== void 0 ? normalized(item.offsetTop + item.offsetHeight - clientHeight + arrowHeight, maxScrollTop) : maxScrollTop;
 };
-var withoutTransforms = (element2) => override(element2, {
+var withoutTransforms = (element) => override(element, {
   transform: "none",
   scale: "1",
   translate: "0 0"
@@ -64459,7 +63406,7 @@ var TrackSelectArgs = {
   listId: String6,
   alignId: /* @__PURE__ */ NullOr(String6)
 };
-var blocking2 = /* @__PURE__ */ blockers("data-select-blocker");
+var blocking = /* @__PURE__ */ blockers("data-select-blocker");
 var watch = (node, args2, changes2) => callback3((queue) => {
   const document2 = node.ownerDocument;
   const view2 = document2.defaultView;
@@ -64470,13 +63417,13 @@ var watch = (node, args2, changes2) => callback3((queue) => {
   const trigger = () => document2.getElementById(current3.triggerId);
   const popup = () => document2.getElementById(current3.popupId) ?? node;
   const scroller = () => document2.getElementById(current3.listId) ?? popup();
-  const inside = (target2) => node.contains(target2) && !blocking2.is(target2) || trigger()?.contains(target2) === true;
+  const inside = (target2) => node.contains(target2) && !blocking.is(target2) || trigger()?.contains(target2) === true;
   const saved2 = /* @__PURE__ */ new Map();
-  const write2 = (element2, name3, value3) => {
-    let own = saved2.get(element2);
-    if (own === void 0) saved2.set(element2, own = /* @__PURE__ */ new Map());
-    if (own.has(name3)) element2.style.setProperty(name3, value3);
-    else own.set(name3, override(element2, {
+  const write2 = (element, name3, value3) => {
+    let own = saved2.get(element);
+    if (own === void 0) saved2.set(element, own = /* @__PURE__ */ new Map());
+    if (own.has(name3)) element.style.setProperty(name3, value3);
+    else own.set(name3, override(element, {
       [name3]: value3
     }));
   };
@@ -64491,9 +63438,9 @@ var watch = (node, args2, changes2) => callback3((queue) => {
   let shownUp = false;
   let shownDown = false;
   const arrows = () => {
-    const element2 = scroller();
-    const max6 = maxScrollOf(element2);
-    const top = normalized(element2.scrollTop, max6);
+    const element = scroller();
+    const max6 = maxScrollOf(element);
+    const top = normalized(element.scrollTop, max6);
     const up = top > 0;
     const down = top < max6;
     if (up === shownUp && down === shownDown) return;
@@ -64505,7 +63452,7 @@ var watch = (node, args2, changes2) => callback3((queue) => {
     }));
   };
   const cut = () => {
-    const layer4 = Array.from(node.children).find(blocking2.is);
+    const layer4 = Array.from(node.children).find(blocking.is);
     const anchor = trigger();
     if (layer4 === void 0 || anchor === null) return;
     write2(layer4, "clip-path", cutPath([anchor.getBoundingClientRect()]));
@@ -64538,8 +63485,8 @@ var watch = (node, args2, changes2) => callback3((queue) => {
       const rtl = positionerStyle2.direction === "rtl";
       const triggerRect = anchor.getBoundingClientRect();
       const positionerRect = node.getBoundingClientRect();
-      const element2 = scroller();
-      const scrollHeight = element2.scrollHeight;
+      const element = scroller();
+      const scrollHeight = element.scrollHeight;
       const borderBottom = parseFloat(popupStyle.borderBottomWidth) || 0;
       const [marginTop, marginBottom] = gaps(positionerStyle2);
       const minHeight = parseFloat(positionerStyle2.minHeight) || 100;
@@ -64562,13 +63509,13 @@ var watch = (node, args2, changes2) => callback3((queue) => {
       let height = Math.min(viewportHeight, ideal);
       const maxHeight = viewportHeight - marginTop - marginBottom;
       const scrollTop = ideal - height;
-      write2(node, "left", clamp6(left, 5, viewportWidth - 5 - positionerRect.width) + "px");
+      write2(node, "left", clamp5(left, 5, viewportWidth - 5 - positionerRect.width) + "px");
       write2(node, "height", height + "px");
       write2(node, "max-height", "none");
       write2(node, "margin-top", marginTop + "px");
       write2(node, "margin-bottom", marginBottom + "px");
       write2(list, "height", "100%");
-      const maxScrollTop = maxScrollOf(element2);
+      const maxScrollTop = maxScrollOf(element);
       const fromTop = scrollTop >= maxScrollTop - tolerance;
       if (fromTop) {
         height = Math.min(viewportHeight, positionerRect.height) - (scrollTop - maxScrollTop);
@@ -64583,15 +63530,15 @@ var watch = (node, args2, changes2) => callback3((queue) => {
       if (fromTop) {
         write2(node, "top", positionerRect.height >= maxHeight ? "0px" : Math.max(0, viewportHeight - ideal) + "px");
         write2(node, "height", height + "px");
-        element2.scrollTop = maxScrollOf(element2);
+        element.scrollTop = maxScrollOf(element);
       } else {
         write2(node, "top", "auto");
         write2(node, "bottom", "0px");
-        element2.scrollTop = scrollTop;
+        element.scrollTop = scrollTop;
       }
       if (textRect !== void 0) {
         const y = positionerRect.height > 0 ? (textRect.top + textRect.height / 2 - positionerRect.top) / positionerRect.height * 100 : 50;
-        write2(list, "--transform-origin", "50% " + clamp6(y, 0, 100) + "%");
+        write2(list, "--transform-origin", "50% " + clamp5(y, 0, 100) + "%");
       }
       if (Math.max(minHeight, height) === viewportHeight || height >= maxPopupHeight) reachedMax = true;
     } finally {
@@ -64603,18 +63550,18 @@ var watch = (node, args2, changes2) => callback3((queue) => {
     const fromTop = node.style.top === "0px";
     const fromBottom = node.style.bottom === "0px";
     if (!fromTop && !fromBottom) return;
-    const element2 = scroller();
+    const element = scroller();
     const height = node.getBoundingClientRect().height;
     const positionerStyle2 = view2.getComputedStyle(node);
     const available3 = Math.min(html.clientHeight - parseFloat(positionerStyle2.marginTop) - parseFloat(positionerStyle2.marginBottom), maxHeightOf(view2.getComputedStyle(popup())));
-    const scrollTop = element2.scrollTop;
-    const maxScrollTop = maxScrollOf(element2);
+    const scrollTop = element.scrollTop;
+    const maxScrollTop = maxScrollOf(element);
     const diff3 = fromTop ? maxScrollTop - scrollTop : scrollTop;
     const next3 = Math.min(height + diff3, available3);
     if (diff3 <= tolerance) {
-      const delta = clamp6(diff3, 0, available3 - height);
+      const delta = clamp5(diff3, 0, available3 - height);
       if (delta > 0) write2(node, "height", height + delta + "px");
-      element2.scrollTop = fromTop ? maxScrollTop : 0;
+      element.scrollTop = fromTop ? maxScrollTop : 0;
       if (available3 - (height + delta) <= tolerance) reachedMax = true;
       return;
     }
@@ -64626,9 +63573,9 @@ var watch = (node, args2, changes2) => callback3((queue) => {
     const rounded2 = Math.ceil(next3);
     if (rounded2 !== 0) write2(node, "height", rounded2 + "px");
     if (target2 !== null) {
-      const clamped = clamp6(target2, 0, maxScrollOf(element2));
-      if (Math.abs(element2.scrollTop - clamped) > tolerance) {
-        element2.scrollTop = clamped;
+      const clamped = clamp5(target2, 0, maxScrollOf(element));
+      if (Math.abs(element.scrollTop - clamped) > tolerance) {
+        element.scrollTop = clamped;
       }
     }
     if (rounded2 >= available3 - tolerance) reachedMax = true;
@@ -64706,15 +63653,15 @@ var watch = (node, args2, changes2) => callback3((queue) => {
   };
   const scrollBy = (arrow, up) => {
     const step3 = () => {
-      const element2 = scroller();
+      const element = scroller();
       unhighlight();
-      const max6 = maxScrollOf(element2);
-      const top = normalized(element2.scrollTop, max6);
-      if (top !== element2.scrollTop) element2.scrollTop = top;
+      const max6 = maxScrollOf(element);
+      const top = normalized(element.scrollTop, max6);
+      if (top !== element.scrollTop) element.scrollTop = top;
       if (top === (up ? 0 : max6)) return stopArrow();
-      const items = Array.from(element2.querySelectorAll('[role="option"]'));
+      const items = Array.from(element.querySelectorAll('[role="option"]'));
       if (items.length > 0) {
-        element2.scrollTop = arrowScrollTop(items, up, top, element2.clientHeight, arrow.offsetHeight || 0, max6);
+        element.scrollTop = arrowScrollTop(items, up, top, element.clientHeight, arrow.offsetHeight || 0, max6);
       }
       arrowTimer = setTimeout(step3, 40);
     };
@@ -64750,7 +63697,7 @@ var watch = (node, args2, changes2) => callback3((queue) => {
     scrollBy(arrow, arrow.getAttribute("data-select-scroll-arrow") === "up");
   };
   const onMouseDown = (event) => {
-    if (blocking2.is(event.target)) {
+    if (blocking.is(event.target)) {
       event.preventDefault();
     }
   };
@@ -65063,7 +64010,7 @@ var makeSelect = (options) => {
       const props = p.props;
       const open4 = props.open;
       const shown3 = open4 || model.mounted;
-      const transitionStatus = statusOf3(model, props);
+      const transitionStatus = statusOf2(model, props);
       const disabled = props.disabled === true;
       const readOnly2 = props.readOnly === true;
       const required2 = props.required === true;
@@ -65077,7 +64024,7 @@ var makeSelect = (options) => {
       const modal = topLayer && props.modal !== false;
       const touch2 = model.openMethod === "touch";
       const triggerId = props.id ?? p.id("trigger");
-      const labelId2 = p.id("label");
+      const labelId = p.id("label");
       const popupId = p.id("popup");
       const listId = p.id("list");
       const arrowId = p.id("arrow");
@@ -65098,7 +64045,7 @@ var makeSelect = (options) => {
       const align = model.placement?.align ?? tracked.options.align;
       const shownSide = aligned2 ? "none" : side;
       const items = new Map(props.items.map((item2) => [item2.value, item2]));
-      const itemOf2 = (value4) => {
+      const itemOf = (value4) => {
         const item2 = items.get(value4);
         if (item2 === void 0) {
           throw new Error('Select: no item in the items prop has the value "' + value4 + '"');
@@ -65134,7 +64081,7 @@ var makeSelect = (options) => {
       const inputsBox = new Element2("span").attr("style", "display:contents");
       const label = p.part("div", (b) => {
         labelled = true;
-        return b.attr("id", labelId2).on("click", SelectMessage.ClickedLabel());
+        return b.attr("id", labelId).on("click", SelectMessage.ClickedLabel());
       });
       const trigger = p.part("button", (b) => b.ref(Trigger).attrs({
         id: triggerId,
@@ -65168,7 +64115,7 @@ var makeSelect = (options) => {
       }).forward((node) => {
         const named3 = node.attrs({
           "aria-controls": open4 ? listed ? listId : popupId : void 0,
-          "aria-labelledby": node.elementAttrs["aria-labelledby"] ?? (labelled ? labelId2 : void 0)
+          "aria-labelledby": node.elementAttrs["aria-labelledby"] ?? (labelled ? labelId : void 0)
         });
         return inputs.length === 0 ? named3 : inputsBox.children(named3, ...inputs);
       }));
@@ -65191,7 +64138,7 @@ var makeSelect = (options) => {
           const styled = node.attr("style", withStyle(node.elementAttrs.style, positionerStyle2));
           return modal ? styled.children(dismissPart(dismissSpan())) : styled;
         });
-        const blocked = modal ? decorated.children(open4 ? blocking2.open : blocking2.closed) : decorated;
+        const blocked = modal ? decorated.children(open4 ? blocking.open : blocking.closed) : decorated;
         if (!shown3) return blocked;
         const alignItem = props.items.find((item2) => chosen.has(item2.value)) ?? props.items[0];
         return blocked.onMount(TrackSelect({
@@ -65221,7 +64168,7 @@ var makeSelect = (options) => {
         "aria-multiselectable": multiple ? "true" : void 0,
         "aria-readonly": readOnly2 ? "true" : void 0
       });
-      const named2 = (node) => fallbackLabelledBy(node, labelled ? labelId2 : void 0);
+      const named2 = (node) => fallbackLabelledBy(node, labelled ? labelId : void 0);
       const popup = p.part("div", (b) => placed(b).attrs({
         id: popupId,
         tabindex: "-1"
@@ -65246,12 +64193,12 @@ var makeSelect = (options) => {
         "aria-hidden": "true",
         "data-uncentered": flag(model.placement?.arrowUncentered)
       }).forward((node) => node.attr("style", withStyle(node.elementAttrs.style, arrowStyle2))));
-      const arrow = wrapPart(arrowPart, (element2) => {
-        const applied3 = arrowPart(element2);
+      const arrow = wrapPart(arrowPart, (element) => {
+        const applied3 = arrowPart(element);
         return aligned2 ? void 0 : applied3;
       });
       const itemPart = p.part("div", (b, value4) => {
-        const option3 = itemOf2(value4);
+        const option3 = itemOf(value4);
         const selected = chosen.has(value4);
         const active2 = highlighted === value4;
         const off2 = option3.disabled === true;
@@ -65282,12 +64229,12 @@ var makeSelect = (options) => {
       const itemText = p.part("div", (b) => b.attr("data-select-item-text", ""));
       const indicatorPart = p.part("span", (b) => b.attr("aria-hidden", "true"));
       const itemIndicator = wrapPart(indicatorPart, ({
-        element: element2,
+        element,
         keepMounted,
         value: value4
       }) => {
-        const applied3 = indicatorPart(element2);
-        return chosen.has(itemOf2(value4).value) || keepMounted === true ? applied3 : void 0;
+        const applied3 = indicatorPart(element);
+        return chosen.has(itemOf(value4).value) || keepMounted === true ? applied3 : void 0;
       });
       const group = grouped(p.part("div", (b, key5) => b.attrs({
         role: "group",
@@ -65308,10 +64255,10 @@ var makeSelect = (options) => {
           "data-visible": flag(visible)
         }).forward((node) => node.attr("style", withStyle(node.elementAttrs.style, "position:absolute"))));
         return wrapPart(part, ({
-          element: element2,
+          element,
           keepMounted
         }) => {
-          const applied3 = part(element2);
+          const applied3 = part(element);
           return visible || keepMounted === true ? applied3 : void 0;
         });
       };
@@ -65356,6 +64303,20 @@ var makeSelect = (options) => {
 var Select = /* @__PURE__ */ makeSelect({
   value: String6
 });
+
+// vendor/effect-ui-kit/dist/Separator.js
+var Separator = (h3, options = {}) => {
+  const element = options.element ?? h3.div;
+  const orientation = options.props?.orientation ?? "horizontal";
+  return element.forward((node) => {
+    const role = node.elementAttrs.role;
+    const own = separatorAttrs(node, orientation);
+    return role === "none" || role === "presentation" ? own.attrs({
+      role,
+      "aria-orientation": void 0
+    }) : own;
+  });
+};
 
 // vendor/effect-ui-kit/dist/Slider.js
 var Value = /* @__PURE__ */ Union2([Number6, /* @__PURE__ */ ArraySchema(Number6)]);
@@ -65423,7 +64384,7 @@ var decimals = (value3) => {
   return value3.toString().split(".")[1]?.length ?? 0;
 };
 var roundToStep = (value3, step3, min6) => Number((Math.round((value3 - min6) / step3) * step3 + min6).toFixed(Math.max(decimals(step3), decimals(min6))));
-var snap = (value3, step3, min6, top) => clamp6(roundToStep(value3, step3, min6), min6, top);
+var snap = (value3, step3, min6, top) => clamp5(roundToStep(value3, step3, min6), min6, top);
 var exact = (value3) => Number(value3.toFixed(12));
 var sameValues = (a, b) => a.length === b.length && a.every((value3, i) => value3 === b[i]);
 var settingsOf2 = (props, rtl) => {
@@ -65452,25 +64413,25 @@ var settingsOf2 = (props, rtl) => {
   };
 };
 var keepsGap = (s, values3) => values3.every((value3, i) => i === 0 || exact(value3 - values3[i - 1]) >= s.gap);
-var percentOf3 = (s, value3) => s.max === s.min ? 0 : (value3 - s.min) / (s.max - s.min) * 100;
-var positionOf = (s, value3) => s.reversed ? 100 - percentOf3(s, value3) : percentOf3(s, value3);
+var percentOf = (s, value3) => s.max === s.min ? 0 : (value3 - s.min) / (s.max - s.min) * 100;
+var positionOf = (s, value3) => s.reversed ? 100 - percentOf(s, value3) : percentOf(s, value3);
 var pushed = (s, values3, index2, next3, initial3 = values3) => {
   const out = values3.slice();
   const last = out.length - 1;
-  out[index2] = clamp6(next3, s.min + index2 * s.gap, s.top - (last - index2) * s.gap);
+  out[index2] = clamp5(next3, s.min + index2 * s.gap, s.top - (last - index2) * s.gap);
   for (let i = index2 + 1; i <= last; i++) {
     const low = out[i - 1] + s.gap;
     const high = s.top - (last - i) * s.gap;
     let candidate = Math.max(out[i], low);
     if (initial3[i] < candidate) candidate = Math.max(initial3[i], low);
-    out[i] = clamp6(candidate, low, high);
+    out[i] = clamp5(candidate, low, high);
   }
   for (let i = index2 - 1; i >= 0; i--) {
     const high = out[i + 1] - s.gap;
     const low = s.min + i * s.gap;
     let candidate = Math.min(out[i], high);
     if (initial3[i] > candidate) candidate = Math.min(initial3[i], high);
-    out[i] = clamp6(candidate, low, high);
+    out[i] = clamp5(candidate, low, high);
   }
   return out.map((value3) => exact(value3));
 };
@@ -65485,7 +64446,7 @@ var collide = (s, initial3, index2, next3) => {
   const candidate = values3.slice();
   const previous = values3[index2 - 1];
   const following3 = values3[index2 + 1];
-  const kept2 = exact(clamp6(next3, previous === void 0 ? s.min : previous + s.gap, following3 === void 0 ? s.top : following3 - s.gap));
+  const kept2 = exact(clamp5(next3, previous === void 0 ? s.min : previous + s.gap, following3 === void 0 ? s.top : following3 - s.gap));
   candidate[index2] = kept2;
   if (s.collision === "none") return {
     values: candidate,
@@ -65506,7 +64467,7 @@ var collide = (s, initial3, index2, next3) => {
   const after = adjusted[neighbour + 1];
   const low = Math.max(before === void 0 ? s.min : before + s.gap, s.min + neighbour * s.gap);
   const high = Math.min(after === void 0 ? s.top : after - s.gap, s.top - (adjusted.length - 1 - neighbour) * s.gap);
-  adjusted[neighbour] = exact(clamp6(kept2, low, high));
+  adjusted[neighbour] = exact(clamp5(kept2, low, high));
   return {
     values: adjusted,
     index: target2
@@ -65520,11 +64481,11 @@ var withThumb = (s, index2, next3) => {
   const high = following3 === void 0 ? s.top : exact(following3 - s.gap);
   if (low > high) return s.values;
   const values3 = s.values.slice();
-  values3[index2] = clamp6(next3, low, high);
+  values3[index2] = clamp5(next3, low, high);
   return values3;
 };
-var valueOf2 = (s, values3) => s.array ? values3 : values3[0];
-var changed = (s, values3) => keepsGap(s, values3) && !sameValues(values3, s.values) ? valueOf2(s, values3) : void 0;
+var valueOf = (s, values3) => s.array ? values3 : values3[0];
+var changed = (s, values3) => keepsGap(s, values3) && !sameValues(values3, s.values) ? valueOf(s, values3) : void 0;
 var setThumb = ($, s, index2, next3) => {
   if (s.disabled || index2 < 0 || index2 >= s.values.length || Number.isNaN(next3)) return $.model;
   const value3 = changed(s, withThumb(s, index2, next3));
@@ -65571,17 +64532,17 @@ var released2 = {
   rtl: false
 };
 var settingsIn = ($) => settingsOf2($.props, rightToLeft($.reads.provider, $.model.rtl));
-var thumbsIn = (node) => Array.from(node.querySelectorAll("[data-index]")).flatMap((element2) => {
-  const input2 = element2.querySelector("input[type=range]");
+var thumbsIn = (node) => Array.from(node.querySelectorAll("[data-index]")).flatMap((element) => {
+  const input2 = element.querySelector("input[type=range]");
   return input2 === null ? [] : [{
-    element: element2,
+    element,
     input: input2,
-    index: Number(element2.dataset.index)
+    index: Number(element.dataset.index)
   }];
 }).sort((a, b) => a.index - b.index);
 var focusEvents = ["blur", "focusout", "focus", "focusin"];
-var midpointOf = (element2, vertical) => {
-  const rect = element2.getBoundingClientRect();
+var midpointOf = (element, vertical) => {
+  const rect = element.getBoundingClientRect();
   return vertical ? rect.top + rect.height / 2 : rect.left + rect.width / 2;
 };
 var TrackPointer = /* @__PURE__ */ makeStream("TrackPointer", {
@@ -65814,14 +64775,14 @@ var Slider = /* @__PURE__ */ component({
       reads: p.reads
     });
     const dragging = model.pressed >= 0 && !s.disabled;
-    const orientation2 = p.props.orientation ?? "horizontal";
-    const state2 = (builder) => builder.attrs({
+    const orientation = p.props.orientation ?? "horizontal";
+    const state3 = (builder) => builder.attrs({
       "data-dragging": flag(dragging),
-      "data-orientation": orientation2,
+      "data-orientation": orientation,
       "data-disabled": flag(s.disabled)
     });
-    const low = s.values.length > 1 ? percentOf3(s, s.values[0]) : 0;
-    const high = s.values.length === 0 ? 0 : percentOf3(s, s.values[s.values.length - 1]);
+    const low = s.values.length > 1 ? percentOf(s, s.values[0]) : 0;
+    const high = s.values.length === 0 ? 0 : percentOf(s, s.values[s.values.length - 1]);
     const start4 = s.reversed ? 100 - high : low;
     const end4 = s.reversed ? 100 - low : high;
     const inputPart = p.part("input", (b, index2) => {
@@ -65831,7 +64792,7 @@ var Slider = /* @__PURE__ */ component({
         min: String(s.min),
         max: String(s.max),
         step: String(s.step),
-        "aria-orientation": orientation2,
+        "aria-orientation": orientation,
         "aria-valuenow": String(value3),
         // Never set: the native `disabled` reports it.
         "aria-disabled": void 0
@@ -65864,24 +64825,24 @@ var Slider = /* @__PURE__ */ component({
         index: index2
       })).forward(ownStyle(hidden2 + (s.vertical ? ";writing-mode:vertical-lr" : "")));
     });
-    const thumbPart = p.part((b, index2, input2) => state2(b).attr("data-index", String(index2)).forward((node) => node.attr("style", withStyle(node.elementAttrs.style, "--slider-thumb-position:" + cssPercent(positionOf(s, s.values[index2]))))).children(input2));
+    const thumbPart = p.part((b, index2, input2) => state3(b).attr("data-index", String(index2)).forward((node) => node.attr("style", withStyle(node.elementAttrs.style, "--slider-thumb-position:" + cssPercent(positionOf(s, s.values[index2]))))).children(input2));
     return {
       values: s.values,
       dragging,
       disabled: s.disabled,
-      orientation: orientation2,
+      orientation,
       activeThumbIndex: model.active,
-      root: p.part((b) => state2(b).attr("role", "group")),
-      value: p.part("output", (b) => state2(b).attr("aria-live", "off")),
-      control: p.part("div", (b) => state2(b).onMount(TrackPointer({
+      root: p.part((b) => state3(b).attr("role", "group")),
+      value: p.part("output", (b) => state3(b).attr("aria-live", "off")),
+      control: p.part("div", (b) => state3(b).onMount(TrackPointer({
         pressed: dragging ? model.pressed : -1,
         disabled: s.disabled,
         vertical: s.vertical
       }))),
-      track: p.part(state2),
-      indicator: p.part((b) => state2(b).forward((node) => node.attr("style", withStyle(node.elementAttrs.style, "--slider-indicator-start:" + cssPercent(start4) + ";--slider-indicator-size:" + cssPercent(end4 - start4))))),
+      track: p.part(state3),
+      indicator: p.part((b) => state3(b).forward((node) => node.attr("style", withStyle(node.elementAttrs.style, "--slider-indicator-start:" + cssPercent(start4) + ";--slider-indicator-size:" + cssPercent(end4 - start4))))),
       thumb: wrapPart(thumbPart, ({
-        element: element2,
+        element,
         index: index2,
         input: input2
       }) => {
@@ -65892,14 +64853,14 @@ var Slider = /* @__PURE__ */ component({
         if (!Number.isInteger(at) || at < 0 || at >= s.values.length) {
           throw new Error("Slider: no value for the thumb at index " + at);
         }
-        return thumbPart(element2, at, inputPart(input2, at));
+        return thumbPart(element, at, inputPart(input2, at));
       })
     };
   }
 });
 
 // vendor/effect-ui-kit/dist/Switch.js
-var state = (builder, props) => builder.attrs({
+var state2 = (builder, props) => builder.attrs({
   "data-checked": flag(props.checked),
   "data-unchecked": flag(!props.checked),
   "data-disabled": flag(props.disabled),
@@ -65911,18 +64872,18 @@ var Switch = (_h, options) => {
     onToggle,
     props
   } = options;
-  const interactive = props.disabled !== true && props.readOnly !== true;
+  const interactive2 = props.disabled !== true && props.readOnly !== true;
   const hidden3 = field(props);
   return options.view({
     checked: props.checked,
     disabled: props.disabled === true,
     readOnly: props.readOnly === true,
     required: props.required === true,
-    root: (element2) => element2.children(hidden3).forward((node) => {
+    root: (element) => element.children(hidden3).forward((node) => {
       if (onToggle !== void 0 && node.handlers.click !== void 0) {
         throw new Error("Switch: the root already handles click, which onToggle would replace. Send the message from onToggle");
       }
-      const root = state(node, props).attrs({
+      const root = state2(node, props).attrs({
         // Inside a form a button submits by default.
         type: "button",
         role: "switch",
@@ -65932,11 +64893,11 @@ var Switch = (_h, options) => {
         // Never set: the native `disabled` reports it.
         "aria-disabled": void 0
       }).disabled(props.disabled === true);
-      return interactive && onToggle !== void 0 ? root.on("click", () => onToggle({
+      return interactive2 && onToggle !== void 0 ? root.on("click", () => onToggle({
         checked: !props.checked
       })) : root;
     }),
-    thumb: (element2) => element2.forward((node) => state(node, props).attr("aria-hidden", "true"))
+    thumb: (element) => element.forward((node) => state2(node, props).attr("aria-hidden", "true"))
   });
 };
 
@@ -65995,26 +64956,26 @@ var chainOf2 = (role, chain) => role === "advisor" ? chain.advisor : chain[role]
 var validateRoles = (chain, catalogue) => {
   const issues = [];
   for (const role of roleIds) {
-    const settings4 = chainOf2(role, chain);
-    const seen2 = /* @__PURE__ */ new Set([settings4.model]);
-    settings4.fallbacks.forEach((model, index2) => {
+    const settings = chainOf2(role, chain);
+    const seen2 = /* @__PURE__ */ new Set([settings.model]);
+    settings.fallbacks.forEach((model, index2) => {
       if (seen2.has(model)) {
         issues.push({ field: role + ".fallbacks." + index2, message: "already in this chain" });
         return;
       }
       seen2.add(model);
     });
-    if (!validFloor(settings4.floorTps)) {
+    if (!validFloor(settings.floorTps)) {
       issues.push({ field: role + ".floorTps", message: "floor must be 0-100 tps" });
     }
-    if (alwaysOn(role) && settings4.enabled !== true) {
+    if (alwaysOn(role) && settings.enabled !== true) {
       issues.push({ field: role + ".enabled", message: role === "advisor" ? "the Advisor is always on" : "L1 and L2 are always on" });
     }
     if (catalogue !== void 0) {
-      if (!catalogue.includes(settings4.model)) {
+      if (!catalogue.includes(settings.model)) {
         issues.push({ field: role + ".model", message: "not in the catalogue" });
       } else {
-        const badIndex = settings4.fallbacks.findIndex((model) => !catalogue.includes(model));
+        const badIndex = settings.fallbacks.findIndex((model) => !catalogue.includes(model));
         if (badIndex >= 0) {
           issues.push({ field: role + ".fallbacks." + String(badIndex), message: "not in the catalogue" });
         }
@@ -66080,9 +65041,9 @@ var defaultContextSettings = {
   },
   lazySummary: { enabled: true, model: "agent", reserve: 4096, perResult: 1, identifiers: "index" }
 };
-var validateContext = (settings4, windowTokens) => {
+var validateContext = (settings, windowTokens) => {
   const issues = [];
-  const { prune, toolSubset, lazySummary } = settings4;
+  const { prune, toolSubset, lazySummary } = settings;
   if (prune.keepHead + prune.keepTail > prune.trimAbove) {
     issues.push({ field: "prune.keepTail", message: "head + tail exceed trim above" });
   }
@@ -66097,7 +65058,7 @@ var validateContext = (settings4, windowTokens) => {
   }
   return issues;
 };
-var normaliseContext = (settings4) => settings4.prune.mode === "off" && settings4.prune.trigger !== "off" ? { ...settings4, prune: { ...settings4.prune, trigger: "off" } } : settings4;
+var normaliseContext = (settings) => settings.prune.mode === "off" && settings.prune.trigger !== "off" ? { ...settings, prune: { ...settings.prune, trigger: "off" } } : settings;
 
 // packages/ui/src/settings-save.ts
 var SettingsDocSchema = Schema_exports.Struct({
@@ -66117,16 +65078,16 @@ var pathValue = (doc, path) => {
   return cursor;
 };
 var setPath = (doc, path, value3) => {
-  const segments2 = path.split(".");
-  const copy4 = JSON.parse(JSON.stringify(doc));
-  let cursor = copy4;
-  for (let i = 0; i < segments2.length - 1; i++) {
-    const segment2 = segments2[i];
+  const segments = path.split(".");
+  const copy3 = JSON.parse(JSON.stringify(doc));
+  let cursor = copy3;
+  for (let i = 0; i < segments.length - 1; i++) {
+    const segment2 = segments[i];
     if (cursor[segment2] === void 0 || cursor[segment2] === null) cursor[segment2] = {};
     cursor = cursor[segment2];
   }
-  cursor[segments2[segments2.length - 1]] = value3;
-  return copy4;
+  cursor[segments[segments.length - 1]] = value3;
+  return copy3;
 };
 var roleSettingValue = (path, value3) => path === "roles.l3.enabled" ? value3 === "enabled" : value3;
 var withRoleSetting = (doc, path, value3) => setPath(doc, path, roleSettingValue(path, value3));
@@ -66195,18 +65156,17 @@ var PageFrameCss = `
 .page-frame {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--spacing-7);
   /* The frame fills the shell's content column (flex-grow) but never shrinks
      below its content (flex-shrink: 0): a page taller than the fold scrolls its
      column instead of painting past a clipped ancestor (F-34-21). */
   flex: 1 0 auto;
   min-height: 0;
-  padding: 32px;
+  padding: var(--container-gutter);
   box-sizing: border-box;
-  background: var(--color-bg);
   color: var(--color-ink);
   width: 100%;
-  max-width: 1180px;
+  max-width: var(--container-page);
   margin: 0 auto;
   min-width: 0;
   font-family: var(--font-prose);
@@ -66219,7 +65179,7 @@ var PageFrameCss = `
   flex-direction: column;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid var(--color-line-field);
+  border-top: 1px solid var(--color-line-rule);
 }
 .page-frame-footer-actions {
   display: flex;
@@ -66245,11 +65205,15 @@ var PageFrameCss = `
    glyph per line. The variant now actually changes the layout. */
 .page-frame[data-variant="railless"] .page-body {
   grid-template-columns: minmax(0, 1fr);
-  gap: 0;
+  /* P6 (D2 rebuild): a railless body can carry several units (Models:
+     note banner, stats card, Catalogue, Selected model), so it stacks them with
+     the frame's one gap. A single-child body (Activity) is unaffected. */
+  gap: var(--spacing-7);
 }
 @media (max-width: 760px) {
-  .page-frame { padding: 20px; gap: 20px; }
+  .page-frame { padding: var(--container-gutter-sm); gap: var(--spacing-5); }
   .page-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .page-frame[data-variant="railless"] .page-body { gap: var(--spacing-5); }
   .page-frame-footer-actions { justify-content: end; }
 }
 `;
@@ -66267,7 +65231,7 @@ var PageFrame = Html_exports.component({
 }).make({
   init: () => ({}),
   update: ($) => $.model,
-  view: (h3) => h3.section.class("page-frame").attr("data-page-frame", "").attr("data-variant", h3.props.variant).children(
+  view: (h3) => h3.section.class("page-frame router-panel").attr("data-surface", "raised").attr("data-page-frame", "").attr("data-variant", h3.props.variant).children(
     h3.slots.content,
     h3.props.footer === "actions" ? h3.div.class("page-frame-footer").attr("data-frame-footer", "").children(
       h3.div.class("page-frame-footer-actions").children(h3.slots.footer)
@@ -66386,7 +65350,7 @@ var engineHost = (endpoint) => {
 };
 var textPart = (value3, mono = false) => ({ kind: "text", text: value3, ...mono ? { mono: true } : {} });
 var chipPart = (chip) => ({ kind: "chip", chip });
-var modelItems = (settings4) => {
+var modelItems = (settings) => {
   const seen2 = /* @__PURE__ */ new Set();
   const out = [];
   const add4 = (value3) => {
@@ -66394,8 +65358,8 @@ var modelItems = (settings4) => {
     seen2.add(value3);
     out.push({ value: value3, label: value3 });
   };
-  for (const id2 of settings4.catalogue ?? []) add4(id2);
-  for (const role of roleIds) add4(settings4.roles[role].model);
+  for (const id2 of settings.catalogue ?? []) add4(id2);
+  for (const role of roleIds) add4(settings.roles[role].model);
   return out;
 };
 var adapterItems = (engine) => {
@@ -66407,13 +65371,13 @@ var enabledItems = [
   { value: "enabled", label: "enabled" },
   { value: "disabled", label: "disabled" }
 ];
-var roleSentence = ({ settings: settings4, engine }) => {
-  const models = modelItems(settings4);
+var roleSentence = ({ settings, engine }) => {
+  const models = modelItems(settings);
   const modelChip = (role, name3) => chipPart({
     kind: "model",
     path: "roles." + role + ".model",
     name: name3,
-    value: settings4.roles[role].model,
+    value: settings.roles[role].model,
     items: models
   });
   const lines = [];
@@ -66446,7 +65410,7 @@ var roleSentence = ({ settings: settings4, engine }) => {
         kind: "enabled",
         path: "roles.l3.enabled",
         name: "Assistants",
-        value: settings4.roles.l3.enabled ? "enabled" : "disabled",
+        value: settings.roles.l3.enabled ? "enabled" : "disabled",
         items: enabledItems
       }),
       textPart(" and use "),
@@ -66457,7 +65421,7 @@ var roleSentence = ({ settings: settings4, engine }) => {
   lines.push({ key: "advisor", parts: [textPart("An advisory agent is available running on "), modelChip("advisor", "Advisor model"), textPart(".")] });
   return lines;
 };
-var roleAttemptedValue = (settings4, roles, path) => path === "roles.l3.enabled" ? roles.l3.enabled ? "enabled" : "disabled" : String(pathValue({ ...settings4, roles }, path) ?? "");
+var roleAttemptedValue = (settings, roles, path) => path === "roles.l3.enabled" ? roles.l3.enabled ? "enabled" : "disabled" : String(pathValue({ ...settings, roles }, path) ?? "");
 var round1 = (value3) => Math.round(value3 * 10) / 10;
 var tpsText = (value3) => value3 === null || !Number.isFinite(value3) ? "\u2014" : String(round1(value3));
 var engineStatus = ({ policy, overview }) => {
@@ -66530,11 +65494,11 @@ var SelectChip = (h3, options) => Select(h3, {
 var SaveSettings = Command_exports.make(
   "SaveSettings",
   { args: { settings: SettingsDocSchema, roles: RoleChainSchema, path: Schema_exports.String } },
-  ({ settings: settings4, roles, path }) => putSettings(settings4.rev, settings4.context, roles).pipe(
+  ({ settings, roles, path }) => putSettings(settings.rev, settings.context, roles).pipe(
     Effect_exports.map(
       (outcome) => outcome.kind === "saved" ? OverviewMessage.SavedRoleSettings({ settings: outcome.doc, issue: outcome.issue }) : OverviewMessage.RoleSettingsSaveFailed({
         path,
-        value: roleAttemptedValue({ ...settings4, roles }, roles, path),
+        value: roleAttemptedValue({ ...settings, roles }, roles, path),
         status: outcome.status,
         current: outcome.current,
         field: outcome.field,
@@ -66595,21 +65559,21 @@ var Overview = OverviewDef.make({
     RequestedCloseSelect: ($, { path }) => $.model.selectOpen === path ? $.evolve({ selectOpen: null }) : $.model,
     PickedRoleSetting: ($, { path, value: value3 }) => {
       if ($.model.pending) return $.model;
-      const settings4 = $.model.settings;
-      if (settings4 === null) return $.model;
+      const settings = $.model.settings;
+      if (settings === null) return $.model;
       if (path === "engine.kind") return $.evolve({ selectOpen: null });
       if (path === "roles.l3.enabled") {
         if (value3 !== "enabled" && value3 !== "disabled") return $.evolve({ selectOpen: null });
-      } else if (!modelItems(settings4).some((item) => item.value === value3)) {
+      } else if (!modelItems(settings).some((item) => item.value === value3)) {
         return $.evolve({ selectOpen: null, saveError: "Unknown model" });
       }
-      const next3 = withRoleSetting(settings4, path, value3);
+      const next3 = withRoleSetting(settings, path, value3);
       return $.evolve({ selectOpen: null, saveError: null, conflict: null, pending: true }).run(
-        SaveSettings.make({ settings: settings4, roles: next3.roles, path })
+        SaveSettings.make({ settings, roles: next3.roles, path })
       );
     },
-    SavedRoleSettings: ($, { settings: settings4, issue: issue2 }) => $.evolve({
-      settings: settings4,
+    SavedRoleSettings: ($, { settings, issue: issue2 }) => $.evolve({
+      settings,
       pending: false,
       conflict: null,
       saveError: issue2 === null ? null : issue2.message
@@ -66624,19 +65588,19 @@ var Overview = OverviewDef.make({
       });
     },
     RetryRoleSave: ($) => {
-      const settings4 = $.model.settings;
+      const settings = $.model.settings;
       const conflict = $.model.conflict;
-      if (settings4 === null || conflict === null || $.model.pending) return $.model;
-      const next3 = withRoleSetting(settings4, conflict.path, conflict.value);
+      if (settings === null || conflict === null || $.model.pending) return $.model;
+      const next3 = withRoleSetting(settings, conflict.path, conflict.value);
       return $.evolve({ conflict: null, saveError: null, pending: true }).run(
-        SaveSettings.make({ settings: settings4, roles: next3.roles, path: conflict.path })
+        SaveSettings.make({ settings, roles: next3.roles, path: conflict.path })
       );
     }
   },
   view: (h3, model) => {
     const status = engineStatus({ policy: model.policy, overview: model.overview });
-    const settings4 = model.settings;
-    const lines = settings4 === null ? [] : roleSentence({ settings: settings4, engine: model.engine });
+    const settings = model.settings;
+    const lines = settings === null ? [] : roleSentence({ settings, engine: model.engine });
     const selectOpen = (path) => model.selectOpen === path;
     const renderPart = (part) => {
       if (part.kind === "text") {
@@ -66655,7 +65619,7 @@ var Overview = OverviewDef.make({
         onPick: (value3) => OverviewMessage.PickedRoleSetting({ path: chip.path, value: value3 })
       });
     };
-    const meter2 = Meter(h3, {
+    const meter = Meter(h3, {
       props: { value: status.valuePercent, min: 0, max: 100, valueText: status.readout },
       view: (engineMeter) => engineMeter.root(h3.div.class("router-meter")).attr("data-engine-tps", status.tps === null ? "none" : String(status.tps)).attr("data-floor-tps", String(status.floorTps)).attr("data-below-floor", status.belowFloor ? "" : void 0).children(
         h3.div.class("router-meter-head").children(
@@ -66683,7 +65647,7 @@ var Overview = OverviewDef.make({
           // statements come first, and a state notice follows them rather than
           // opening the page.
           h3.div.class("router-statements").children(
-            ...settings4 === null ? [
+            ...settings === null ? [
               h3.div.class("router-field-error").attr("data-error-layout", "page").attr("role", "alert").children("The settings document is unavailable \u2014 refresh to reload it")
             ] : lines.map(
               (line) => h3.div.class("router-statement").attr("data-sentence", line.key).children(
@@ -66695,12 +65659,12 @@ var Overview = OverviewDef.make({
           ...model.conflict === null ? [] : [
             h3.div.class("router-conflict-notice").attr("role", "status").children(
               h3.span("Settings changed elsewhere \u2014 the latest document has been loaded"),
-              h3.button.class("router-conflict-action").attr("type", "button").attr("data-control", "").on("click", OverviewMessage.RetryRoleSave()).children("Use " + model.conflict.value)
+              Button(h3, { onPress: OverviewMessage.RetryRoleSave() }).class("router-conflict-action").attr("data-control", "").children("Use " + model.conflict.value)
             )
           ],
-          h3.div.class("router-rule"),
-          meter2,
-          h3.div.class("router-rule"),
+          Separator(h3).class("router-rule"),
+          meter,
+          Separator(h3).class("router-rule"),
           ...recent.length === 0 ? [
             h3.div.class("router-recent-empty").children("No calls yet")
           ] : recent.map(
@@ -66776,10 +65740,10 @@ var mountRouter = (container, overview = null, extras = {}) => mountEffectPage(
 
 // packages/plugin/client/keys.ts
 var isTypingTarget = (target2) => {
-  const element2 = target2;
-  if (element2 === null || element2 === void 0 || typeof element2.tagName !== "string") return false;
-  const tag2 = element2.tagName.toUpperCase();
-  return tag2 === "INPUT" || tag2 === "TEXTAREA" || tag2 === "SELECT" || element2.isContentEditable === true;
+  const element = target2;
+  if (element === null || element === void 0 || typeof element.tagName !== "string") return false;
+  const tag2 = element.tagName.toUpperCase();
+  return tag2 === "INPUT" || tag2 === "TEXTAREA" || tag2 === "SELECT" || element.isContentEditable === true;
 };
 
 // packages/plugin/client/tab-mounts.ts
@@ -67310,13 +66274,13 @@ var DECODE_COPY = "The host answered but its evidence body did not match the sha
 var schemaIssuePath = (error) => {
   if (error === null || typeof error !== "object") return null;
   const root = error.issue;
-  const segments2 = [];
+  const segments = [];
   let node = root;
   while (node !== null && typeof node === "object") {
     const record3 = node;
     if (record3._tag === "Pointer" && Array.isArray(record3.path)) {
       for (const segment2 of record3.path) {
-        if (typeof segment2 === "string" || typeof segment2 === "number") segments2.push(segment2);
+        if (typeof segment2 === "string" || typeof segment2 === "number") segments.push(segment2);
       }
       node = record3.issue;
       continue;
@@ -67331,7 +66295,7 @@ var schemaIssuePath = (error) => {
     }
     break;
   }
-  return segments2.length === 0 ? null : segments2.map(String).join(".");
+  return segments.length === 0 ? null : segments.map(String).join(".");
 };
 var fetchHealth = async (options = {}) => {
   const request3 = options.fetchImpl ?? globalThis.fetch;
@@ -67437,7 +66401,6 @@ var ShellCss = `
 [data-router-shell] .router-shell-action:focus-visible,
 [data-router-shell] .router-shell-tab:focus-visible,
 [data-router-shell] .router-shell-settings-action:focus-visible,
-[data-router-shell] ui-select-trigger > button:focus-visible,
 [data-router-shell] ui-tabs-tab > button:focus-visible,
 [data-router-shell] .router-chip:focus-visible,
 [data-router-shell] .router-filter-chip:focus-visible,
@@ -67597,7 +66560,11 @@ var ROW_LINE = "var(--color-line-rule)";
 var PANEL = "var(--color-surface)";
 var CARD = "var(--color-line-panel)";
 var EvidenceContentCss = `
-.router-kpis { display: flex; flex-wrap: wrap; gap: 24px; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 20px; }
+.router-kpis { display: flex; flex-wrap: wrap; gap: 24px; border-top: 1px solid ${ROW_LINE}; border-bottom: 1px solid ${ROW_LINE}; padding-block: 20px; }
+/* D2 (board 17RD-0): inside the stats card the card owns the frame, so the
+   band drops its own rules and the card's padding. */
+.router-card .router-kpis { border-top: 0; border-bottom: 0; padding-block: 0; }
+.router-provider-cell { width: 82px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 6px; padding-inline: 0; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
 .router-kpi-label { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-meta); white-space: nowrap; }
@@ -67607,9 +66574,9 @@ var EvidenceContentCss = `
 .router-main { min-width: 0; }
 .router-rail { min-width: 0; }
 .router-table { min-width: 0; display: flex; flex-direction: column; overflow-x: auto; }
-.router-thead { display: flex; align-items: center; height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
+.router-thead { display: flex; align-items: center; height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
 .router-th { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: ${FAINT}; }
-.router-row { display: flex; align-items: center; min-height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
+.router-row { display: flex; align-items: center; min-height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
 .router-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
 .router-cell { min-width: 0; }
 /* The Models head cell grows with the model column (was an inline flex). */
@@ -67624,7 +66591,7 @@ var EvidenceContentCss = `
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
 .router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
 .router-mobile-only { display: none; }
-.router-detail { min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: ${PANEL}; border: 1px solid ${CARD}; }
+.router-detail { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px; }
 .router-detail-label { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-meta); }
 .router-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-detail-title { font-family: ${INTER}; font-size: var(--text-detail); line-height: var(--leading-detail); font-weight: 500; color: ${INK}; }
@@ -67642,6 +66609,9 @@ var EvidenceContentCss = `
 .router-decision-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .router-decision-title { font-family: var(--font-prose); font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; color: ${INK}; }
 .router-decision-sub { font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+/* D4 (P6, board 19QD-0): the policy-rev line is a third sentence row under the
+   decision subtitle, not a right-hand card-head meta. */
+.router-decision-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-decision-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 .router-applied { background: ${INK}; color: var(--color-bg); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); padding: 4px 8px; text-transform: uppercase; }
 .router-deferred { border: 1px solid ${HAIRLINE}; color: var(--color-danger); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); padding: 4px 8px; text-transform: uppercase; }
@@ -67657,14 +66627,18 @@ var EvidenceContentCss = `
 .router-gate-index { width: 24px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
 .router-gate-name { width: 110px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 500; color: ${INK}; }
 .router-gate-meaning { flex: 1 1 0%; font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: ${MUTED}; }
-.router-gate-source { width: 70px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-body); }
+.router-gate-source { width: 70px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
 .router-panel-label { font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; }
 .router-panel-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; padding: 4px 0; }
 .router-panel-value { font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: ${MUTED}; }
 .router-ceiling { display: flex; align-items: baseline; gap: 6px; }
 .router-ceiling-value { font-size: var(--text-kpi); line-height: var(--leading-kpi); color: ${INK}; }
 .router-ceiling-unit { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
-.router-bar { position: relative; height: 4px; background: ${HAIRLINE}; margin: 8px 0 4px; }
+/* Kit Meter parts (F-34-17 repair): the ceiling gauge. The root carries the
+   margin, the track the 4px ground, the indicator the ink fill at the kit's
+   own width. */
+.router-ceiling-gauge { margin: 8px 0 4px; }
+.router-bar { position: relative; height: 4px; background: ${HAIRLINE}; }
 .router-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: ${INK}; }
 .router-escapes { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid ${HAIRLINE}; }
 .router-escape { display: flex; align-items: center; gap: 10px; height: 26px; }
@@ -67675,13 +66649,13 @@ var EvidenceContentCss = `
 
 /* Activity */
 .router-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.router-filter-chip { display: inline-flex; align-items: center; min-height: 24px; transition: background 120ms ease, color 120ms ease; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); color: var(--color-body); background: var(--color-bg); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 10px; cursor: pointer; }
+.router-filter-chip { display: inline-flex; align-items: center; min-height: var(--container-control-sm); transition: background 120ms ease, color 120ms ease; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); color: var(--color-body); background: var(--color-bg); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 10px; cursor: pointer; }
 .router-filter-chip[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: var(--color-bg); }
 .router-filter-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
 .router-filter-count { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
-.router-export { box-sizing: border-box; min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); background: var(--color-bg); border: 1px solid ${CARD}; border-radius: var(--radius-chip); padding: 4px 10px; transition: background 120ms ease, color 120ms ease; }
-.router-activity-head { display: flex; align-items: center; height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
-.router-activity-row { display: flex; align-items: center; min-height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
+.router-export { box-sizing: border-box; min-height: var(--container-control-sm); display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); background: var(--color-bg); border: 1px solid ${CARD}; border-radius: var(--radius-chip); padding: 4px 10px; transition: background 120ms ease, color 120ms ease; }
+.router-activity-head { display: flex; align-items: center; height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
+.router-activity-row { display: flex; align-items: center; min-height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
 .router-activity-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
 .router-time { width: 52px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${MUTED}; }
 .router-request { flex: 1 1 160px; min-width: 96px; display: flex; flex-direction: column; gap: 2px; }
@@ -67693,19 +66667,21 @@ var EvidenceContentCss = `
 .router-activity-outcome { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${INK}; }
 .router-activity-outcome[data-deferred="true"] { color: var(--color-danger); }
 .router-activity-decision { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${MUTED}; text-align: right; }
-.router-record { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; background: ${PANEL}; border: 1px solid ${CARD}; }
+.router-record { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; }
 .router-record-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${FAINT}; }
-.router-record-body { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-body); overflow-wrap: anywhere; }
+.router-record-body { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-body); overflow-wrap: anywhere; }
 .router-record-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid ${HAIRLINE}; }
-.router-record-label { color: ${FAINT}; text-transform: uppercase; letter-spacing: var(--tracking-caps); }
+/* D5 (P6, board 16WM-0\u202616WY-0): the joined-record labels are sentence-case
+   meta text; only the record head keeps the caps grammar. */
+.router-record-label { color: var(--color-meta); text-transform: none; letter-spacing: var(--tracking-none); }
 .router-pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .router-pager-text { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
 .router-pager-buttons { display: inline-flex; align-items: center; gap: 12px; }
-.router-pager-button { min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-body); background: transparent; border: 0; cursor: pointer; padding: 0; transition: color 120ms ease; }
+.router-pager-button { min-height: var(--container-control-sm); display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-body); background: transparent; border: 0; cursor: pointer; padding: 0; transition: color 120ms ease; }
 .router-pager-button:disabled { color: var(--color-placeholder); cursor: default; }
 
 /* Engine */
-.router-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--color-bg); border: 1px solid ${CARD}; border-radius: var(--radius-card); box-sizing: border-box; }
+.router-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-card-label { font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; }
 .router-card-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: ${MUTED}; }
@@ -67715,15 +66691,12 @@ var EvidenceContentCss = `
 .router-segment-chip[data-future="true"] { border-style: dashed; color: var(--color-placeholder); }
 .router-field { display: flex; flex-direction: column; gap: 6px; }
 .router-field-label { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: ${MUTED}; }
-.router-input { height: 38px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid ${CARD}; border-radius: var(--radius-input); background: var(--color-bg); font-family: ${MONO}; font-size: var(--text-meta); color: ${INK}; }
-.router-test-row { display: flex; align-items: center; gap: 12px; }
-.router-engine-columns { display: flex; gap: 16px; }
+.router-input { height: var(--container-control-lg); box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-input); background: var(--color-bg); font-family: ${MONO}; font-size: var(--text-meta); color: ${INK}; }
+.router-engine-columns { display: flex; gap: var(--spacing-4); }
 .router-engine-columns > .router-field { flex: 1 1 0%; min-width: 0; }
 .router-button { font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); padding: 8px 12px; border-radius: var(--radius-input); border: 1px solid ${HAIRLINE}; background: var(--color-bg); color: ${INK}; cursor: pointer; transition: background 120ms ease, color 120ms ease; }
 .router-button[data-variant="primary"] { background: ${INK}; border-color: ${INK}; color: var(--color-bg); }
 .router-button:disabled, .router-button[aria-disabled="true"] { color: var(--color-placeholder); cursor: not-allowed; background: var(--color-subtle); border-color: ${HAIRLINE}; }
-.router-test-result { font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: ${MUTED}; }
-.router-engine-actions { display: flex; align-items: center; gap: 10px; }
 .router-engine-note { margin-left: auto; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
 .router-engine-status { display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-engine-model { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid ${ROW_LINE}; font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
@@ -67732,11 +66705,11 @@ var EvidenceContentCss = `
 .router-health { display: flex; gap: 0; flex-wrap: wrap; }
 .router-health-item { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-inline: 16px; border-left: 1px solid ${ROW_LINE}; }
 .router-health-item:first-child { padding-left: 0; border-left: 0; }
-.router-engine-grid { display: flex; flex-direction: column; gap: 28px; align-items: stretch; width: 100%; }
+.router-engine-grid { display: flex; flex-direction: column; gap: var(--spacing-7); align-items: stretch; width: 100%; }
 .router-engine-grid > .router-card { width: 100%; }
 
 /* Shared notices (the state grammar lives in ./StateComponent.ts) */
-.router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); background: var(--color-surface); }
+.router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; }
 .router-notice-tag { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-meta); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 4px; flex-shrink: 0; }
 .router-notice-title { font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); font-weight: 500; color: ${INK}; }
 .router-notice-message { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
@@ -67751,35 +66724,23 @@ var EvidenceContentCss = `
   .router-activity-policy { width: 70px; }
   .router-activity-outcome { width: 80px; }
   .router-activity-decision { width: 72px; }
-  .router-state-cell { display: none; }             /* 402px row fits 446 at 1101 */
 }
-/* Models: five fixed cells (530px) plus a 120px model floor need 650px inside a
-   column that is ~538px at 1180. Drop state and role first, then context, then
-   the extra numeric cells, so the table never needs a horizontal scrollbar. */
-/* Models column budget, measured at the breakpoint boundaries themselves: the
-   split content column is ~606px at 1280, ~487px at 1180 and ~446px at 1101, so
-   each step must fit the NEXT width down, not the current one. */
-@media (max-width: 1360px) {
-  .router-role-cell { display: none; }              /* 480px row fits 487 at 1180 */
-  .router-model-cell { min-width: 120px; }
-}
+/* D2 (P6): the Models catalogue is full-width now (board 17RD-0), so the
+   provider+model+role+state+context row (574px fixed + 120px model floor) fits
+   every \u2265760 budget; the split-column hiding budgets retire with it. */
 @media (max-width: 1100px) {
-  .router-context-cell { display: none; }
-  .router-th.router-num-cell ~ .router-th.router-num-cell,
-  .router-row .router-num-cell ~ .router-num-cell { display: none; }
   .router-activity-gate { display: none; }
   .router-activity-model { width: 110px; }
 }
 @media (max-width: 900px) {
   .router-activity-policy { display: none; }
   .router-request { min-width: 80px; }
-  .router-num-cell { display: none; }
 }
 @media (max-width: 760px) {
   .router-kpis { flex-wrap: wrap; padding-block: 12px; }
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
   .router-kpi:nth-child(odd) { padding-right: 12px; }
-  .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
+  .router-provider-cell, .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
   .router-row { flex-wrap: wrap; padding: 8px 10px 8px 10px; gap: 2px; }
   .router-mobile-only { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; flex-shrink: 0; }
   .router-mobile-state { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
@@ -67788,7 +66749,7 @@ var EvidenceContentCss = `
   .router-kv-value { max-width: 100%; }
   .router-detail { overflow: visible; }
   .router-decision-title { font-size: var(--text-kpi); line-height: var(--leading-kpi); }
-  .router-gate { height: auto; min-height: 44px; padding: 8px 10px; }
+  .router-gate { height: auto; min-height: var(--container-row); padding: 8px 10px; }
   .router-gate-index { width: 18px; }
   .router-gate-name { width: 78px; font-size: var(--text-meta); }
   .router-gate-meaning { font-size: var(--text-caps); line-height: var(--leading-caps); }
@@ -67804,7 +66765,6 @@ var EvidenceContentCss = `
   .router-record { padding: 10px 12px; }
   .router-engine-grid { flex-direction: column; gap: 12px; }
   .router-engine-columns { flex-direction: column; }
-  .router-engine-actions { flex-wrap: wrap; }
   .router-engine-note { margin-left: 0; width: 100%; }
   .router-health { flex-direction: column; }
   .router-health-item { border-left: 0; padding: 8px 0; border-top: 1px solid ${ROW_LINE}; }
@@ -67852,11 +66812,11 @@ var median = (values3) => {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 };
 var GATE_COPY = {
-  scope: { name: "Scope", meaning: "which role allows local, remote, or both", source: "policy" },
-  residency: { name: "Residency", meaning: "is a model loaded, pinned, or on a TTL", source: "adapter" },
-  headroom: { name: "Headroom", meaning: "memory and concurrency left", source: "adapter" },
-  floor: { name: "Floor", meaning: "predicted tps at or above the floor", source: "derived" },
-  fallback: { name: "Fallback", meaning: "remote, pin, or queue", source: "router" }
+  scope: { name: "Scope", meaning: "The role allows local, remote, or both.", source: "policy" },
+  residency: { name: "Residency", meaning: "The model is loaded, pinned, or inside its TTL.", source: "adapter" },
+  headroom: { name: "Headroom", meaning: "Memory and concurrency are left.", source: "adapter" },
+  floor: { name: "Floor", meaning: "Predicted throughput is at or above the floor.", source: "derived" },
+  fallback: { name: "Fallback", meaning: "The request goes remote, pins, or queues.", source: "router" }
 };
 var GATE_ORDER = ["scope", "residency", "headroom", "floor", "fallback"];
 var EvidenceTabSchema = Schema_exports.Literals(["models", "routing", "activity", "engine", "overview", "context", "roles"]);
@@ -67890,20 +66850,20 @@ var EvidenceStatus = Html_exports.component({
   init: () => ({}),
   update: ($) => $.model,
   view: (h3) => {
-    const { tab, state: state2, message, field: field2, retryable, hint, variant } = h3.props;
-    const title = isSettingsTab(tab) ? state2 === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} settings` : state2 === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} settings yet` : `${TAB_LABEL[tab]} settings are unavailable` : state2 === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence` : state2 === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} evidence yet` : `${TAB_LABEL[tab]} evidence is unavailable`;
-    const detail = message.length > 0 ? message : state2 === "loading" ? "The page keeps its filters and controls while the host answers." : state2 === "empty" ? "Nothing is invented; the empty state says what to do next." : "The last read failed. The recovery action is on this card.";
-    const tone = state2 === "error" ? "danger" : state2 === "loading" ? "progress" : "neutral";
+    const { tab, state: state3, message, field: field2, retryable, hint, variant } = h3.props;
+    const title = isSettingsTab(tab) ? state3 === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} settings` : state3 === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} settings yet` : `${TAB_LABEL[tab]} settings are unavailable` : state3 === "loading" ? `Reading ${TAB_LABEL[tab].toLowerCase()} evidence` : state3 === "empty" ? `No ${TAB_LABEL[tab].toLowerCase()} evidence yet` : `${TAB_LABEL[tab]} evidence is unavailable`;
+    const detail = message.length > 0 ? message : state3 === "loading" ? "The page keeps its filters and controls while the host answers." : state3 === "empty" ? "Nothing is invented; the empty state says what to do next." : "The last read failed. The recovery action is on this card.";
+    const tone = state3 === "error" ? "danger" : state3 === "loading" ? "progress" : "neutral";
     const codes3 = [field2, hint].filter((line) => line !== void 0 && line !== "");
-    const actions = state2 === "error" ? [
-      h3.button.class("router-button").attr("type", "button").attr("data-control", "").attr(
+    const actions = state3 === "error" ? [
+      Button(h3).class("router-button").attr("data-control", "").attr(
         retryable === false ? "data-router-reload" : "data-router-retry",
         ""
       ).children(retryable === false ? "Reload page" : "Retry"),
-      tab === "engine" ? null : h3.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine")
-    ].filter((button) => button !== null) : state2 === "empty" && tab === "models" ? [
-      h3.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine"),
-      h3.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-retry", "").children("Refresh")
+      tab === "engine" ? null : Button(h3).class("router-button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine")
+    ].filter((button) => button !== null) : state3 === "empty" && tab === "models" ? [
+      Button(h3).class("router-button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine"),
+      Button(h3).class("router-button").attr("data-control", "").attr("data-router-retry", "").children("Refresh")
     ] : [];
     return PageFrame(h3, {
       props: { variant: variant ?? "railless" },
@@ -67918,7 +66878,7 @@ var EvidenceStatus = Html_exports.component({
               message: detail,
               ...retryable === false ? { note: RELOAD_HINT } : {},
               ...codes3.length === 0 ? {} : { code: codes3 },
-              loading: state2 === "loading"
+              loading: state3 === "loading"
             },
             slots: { actions }
           })
@@ -67941,16 +66901,16 @@ var EvidenceNotice = Html_exports.component({
   init: () => ({}),
   update: ($) => $.model,
   view: (h3) => {
-    const { state: state2, title, message } = h3.props;
-    return h3.div.class("router-notice").attr("data-evidence-notice", state2).children(
-      h3.span.class("router-notice-tag").children(state2 === "stale" ? "cached" : state2),
+    const { state: state3, title, message } = h3.props;
+    return h3.div.class("router-notice router-panel").attr("data-surface", "flush").attr("data-evidence-notice", state3).children(
+      h3.span.class("router-notice-tag").children(state3 === "stale" ? "cached" : state3),
       h3.div.children(
         h3.div.class("router-notice-title").children(title),
         h3.div.class("router-notice-message").children(message)
       ),
       h3.div.class("router-notice-actions").children(
-        h3.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
-        state2 === "offline" ? h3.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine") : null
+        Button(h3).class("router-button").attr("data-router-retry", "").children("Retry"),
+        state3 === "offline" ? Button(h3).class("router-button").attr("data-router-open-engine", "").children("Open Engine") : null
       )
     );
   }
@@ -68052,94 +67012,103 @@ var ModelsPage = Html_exports.component({
     const waiting = snapshot2?.activity.waitingRequests ?? 0;
     return PageFrame(h3, {
       // No footer: the frame's footer slot is actions-only (DEC-34-03).
-      props: { variant: "split" },
+      // D2 (P6, approved boards 17RD-0/17VD-0): the Models order is the board's
+      // — note banner, bordered stats card, Catalogue panel, full-width Selected
+      // model — so the frame takes the single-column variant and the rail is gone.
+      props: { variant: "railless" },
       slots: {
         content: [
-          Kpis(h3, [
-            {
-              label: "Pool",
-              value: `${localCount} of ${catalog.length}`,
-              sub: `${remoteCount} remote`
-            },
-            {
-              label: "Memory",
-              value: snapshot2 === null ? "\u2014" : `${gb(used)} / ${gb(max6)}`,
-              sub: "GB \xB7 guard \u2014"
-            },
-            {
-              label: "Concurrent",
-              value: snapshot2 === null ? "\u2014" : `${active2 + waiting} of \u2014`,
-              sub: `at ${payload.evidence.policy.floorTps} tps`
-            },
-            { label: "Evicted", value: "\u2014", sub: "not captured" }
-          ]),
-          h3.div.class("router-pressure").children(
-            h3.span.children("PRESSURE " + (snapshot2 === null ? "\u2014" : String(snapshot2.pressureLevel).toUpperCase())),
-            h3.span.children("HEADROOM " + (snapshot2 === null ? "\u2014" : Math.round(snapshot2.headroomRatio * 100) + "%")),
-            h3.span.children("ACTIVE " + active2 + " \xB7 WAITING " + waiting),
-            h3.span.children("ENGINE MAX " + (snapshot2?.engineMax === null || snapshot2?.engineMax === void 0 ? "\u2014" : snapshot2.engineMax))
-          ),
           h3.div.class("page-body").children(
-            h3.div.class("router-table").children(
-              h3.div.class("router-thead").children(
-                h3.div.class("router-th router-th-model").children("Model"),
-                h3.div.class("router-th router-state-cell").children("State"),
-                h3.div.class("router-th router-role-cell").children("Role"),
-                h3.div.class("router-th router-num-cell").children("Tps"),
-                h3.div.class("router-th router-num-cell").children("Kv"),
-                h3.div.class("router-th router-num-cell").children("Ttft"),
-                h3.div.class("router-th router-context-cell").children("Context")
-              ),
-              ...catalog.length === 0 ? [RouterState(h3, {
-                key: "models-empty",
-                props: {
-                  tone: "neutral",
-                  density: "inline",
-                  title: "No models reported",
-                  message: "Start a model in the backend, then Refresh."
-                }
-              })] : catalog.map((row, index2) => {
-                const at = catalog.findIndex((entry) => entry.id === selected?.id);
-                const move = (event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    return ModelsPageMessage.PickedModelRow({ id: selected?.id ?? row.id });
-                  }
-                  if (!ListNavigation_exports.isKey(event)) return void 0;
-                  const target2 = ListNavigation_exports.target(event.key, {
-                    at: at === -1 ? index2 : at,
-                    last: catalog.length - 1,
-                    orientation: "vertical",
-                    loop: "none"
-                  });
-                  const next3 = target2 === void 0 || target2 < 0 ? void 0 : catalog[target2];
-                  return next3 === void 0 ? void 0 : ModelsPageMessage.PickedModelRow({ id: next3.id });
-                };
-                return h3.div.class("router-row").attr("data-selected", String(selected?.id === row.id)).children(
-                  h3.div.class("router-cell router-model-cell").children(
-                    h3.button.class("router-model-button").attr("type", "button").attr("data-control", "").on("keydown", move, { preventDefault: true }).on("click", ModelsPageMessage.PickedModelRow({ id: row.id })).children(
-                      h3.div.class("router-model-name").children(row.id),
-                      h3.div.class("router-model-sub").children(
-                        row.local && row.modalities !== "\u2014" ? `${row.role} \xB7 ${row.modalities}` : row.role
-                      ),
-                      h3.div.class("router-mobile-sub").children(
-                        row.local ? `${row.role} \xB7 ${row.modalities} \xB7 ${row.tps === "\u2014" ? "tps \u2014" : `${row.tps} tps`} \xB7 KV ${row.kv} \xB7 ${row.context}` : `${row.role} \xB7 no local metrics`
-                      )
-                    )
-                  ),
-                  h3.div.class("router-cell router-state-cell").children(row.state),
-                  h3.div.class("router-cell router-role-cell").children(row.role),
-                  h3.div.class("router-cell router-num-cell").children(row.tps),
-                  h3.div.class("router-cell router-num-cell").children(row.kv),
-                  h3.div.class("router-cell router-num-cell").children("\u2014"),
-                  h3.div.class("router-cell router-context-cell").children(row.context),
-                  h3.div.class("router-mobile-only").children(
-                    h3.span.class("router-mobile-state").children(row.state),
-                    h3.span.class("router-model-sub").children(row.memory)
-                  )
-                );
-              })
+            h3.div.class("router-notice router-panel").attr("data-surface", "flush").children(
+              h3.p.class("router-note").children(
+                "Context and resident size come from the oMLX model list; decode rate is live when the model is generating. KV cache and quantization are not exposed by the admin API."
+              )
             ),
-            h3.div.class("router-detail").children(
+            h3.div.class("router-card router-panel").attr("data-surface", "raised").children(
+              Kpis(h3, [
+                {
+                  label: "Pool",
+                  value: `${localCount} of ${catalog.length}`,
+                  sub: `${remoteCount} remote`
+                },
+                {
+                  label: "Memory",
+                  value: snapshot2 === null ? "\u2014" : `${gb(used)} / ${gb(max6)}`,
+                  sub: "GB \xB7 guard \u2014"
+                },
+                {
+                  label: "Concurrent",
+                  value: snapshot2 === null ? "\u2014" : `${active2 + waiting} of \u2014`,
+                  sub: `at ${payload.evidence.policy.floorTps} tps`
+                },
+                { label: "Evicted", value: "\u2014", sub: "not captured" }
+              ]),
+              h3.div.class("router-pressure").children(
+                h3.span.children("PRESSURE " + (snapshot2 === null ? "\u2014" : String(snapshot2.pressureLevel).toUpperCase())),
+                h3.span.children("HEADROOM " + (snapshot2 === null ? "\u2014" : Math.round(snapshot2.headroomRatio * 100) + "%")),
+                h3.span.children("ACTIVE " + active2 + " \xB7 WAITING " + waiting),
+                h3.span.children("ENGINE MAX " + (snapshot2?.engineMax === null || snapshot2?.engineMax === void 0 ? "\u2014" : snapshot2.engineMax))
+              )
+            ),
+            h3.div.class("router-card router-panel").attr("data-surface", "raised").children(
+              h3.div.class("router-detail-label").children("Catalogue"),
+              h3.div.class("router-table").children(
+                h3.div.class("router-thead").children(
+                  h3.div.class("router-th router-provider-cell").children("Provider"),
+                  h3.div.class("router-th router-th-model").children("Model"),
+                  h3.div.class("router-th router-role-cell").children("Role"),
+                  h3.div.class("router-th router-state-cell").children("State"),
+                  h3.div.class("router-th router-context-cell").children("Context")
+                ),
+                ...catalog.length === 0 ? [RouterState(h3, {
+                  key: "models-empty",
+                  props: {
+                    tone: "neutral",
+                    density: "inline",
+                    title: "No models reported",
+                    message: "Start a model in the backend, then Refresh."
+                  }
+                })] : catalog.map((row, index2) => {
+                  const at = catalog.findIndex((entry) => entry.id === selected?.id);
+                  const move = (event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      return ModelsPageMessage.PickedModelRow({ id: selected?.id ?? row.id });
+                    }
+                    if (!ListNavigation_exports.isKey(event)) return void 0;
+                    const target2 = ListNavigation_exports.target(event.key, {
+                      at: at === -1 ? index2 : at,
+                      last: catalog.length - 1,
+                      orientation: "vertical",
+                      loop: "none"
+                    });
+                    const next3 = target2 === void 0 || target2 < 0 ? void 0 : catalog[target2];
+                    return next3 === void 0 ? void 0 : ModelsPageMessage.PickedModelRow({ id: next3.id });
+                  };
+                  return h3.div.class("router-row").attr("data-selected", String(selected?.id === row.id)).children(
+                    h3.div.class("router-cell router-provider-cell").children(row.local ? "engine" : "remote"),
+                    h3.div.class("router-cell router-model-cell").children(
+                      h3.button.class("router-model-button").attr("type", "button").attr("data-control", "").on("keydown", move, { preventDefault: true }).on("click", ModelsPageMessage.PickedModelRow({ id: row.id })).children(
+                        h3.div.class("router-model-name").children(row.id),
+                        h3.div.class("router-model-sub").children(
+                          row.local && row.modalities !== "\u2014" ? `${row.role} \xB7 ${row.modalities}` : row.role
+                        ),
+                        h3.div.class("router-mobile-sub").children(
+                          row.local ? `${row.role} \xB7 ${row.modalities} \xB7 ${row.tps === "\u2014" ? "tps \u2014" : `${row.tps} tps`} \xB7 KV ${row.kv} \xB7 ${row.context}` : `${row.role} \xB7 no local metrics`
+                        )
+                      )
+                    ),
+                    h3.div.class("router-cell router-role-cell").children(row.role),
+                    h3.div.class("router-cell router-state-cell").children(row.state),
+                    h3.div.class("router-cell router-context-cell").children(row.context),
+                    h3.div.class("router-mobile-only").children(
+                      h3.span.class("router-mobile-state").children(row.state),
+                      h3.span.class("router-model-sub").children(row.memory)
+                    )
+                  );
+                })
+              )
+            ),
+            h3.div.class("router-detail router-panel").attr("data-surface", "flush").children(
               h3.div.class("router-detail-label").children("Selected model"),
               h3.div.class("router-detail-head").children(
                 h3.div.class("router-detail-title").children(selected?.id ?? "No model selected"),
@@ -68165,9 +67134,6 @@ var ModelsPage = Html_exports.component({
                     h3.span.class("router-kv-value").children(value3)
                   )
                 )
-              ),
-              h3.p.class("router-note").children(
-                "Context and resident size come from the oMLX model list; decode rate is live when the model is generating. KV cache and quantization are not exposed by the admin API."
               )
             )
           )
@@ -68225,18 +67191,18 @@ var RoutingPage = Html_exports.component({
       props: { variant: "split" },
       slots: {
         content: [
-          h3.div.class("router-card").children(
+          h3.div.class("router-card router-panel").attr("data-surface", "raised").children(
             h3.div.class("router-card-head").children(
-              h3.span.class("router-card-label").children("Current decision"),
-              h3.span.class("router-card-meta").children(
-                current3 === null ? "\u2014" : `policy r${policy.rev} \xB7 ${shortDecision(current3.id)}`
-              )
+              h3.span.class("router-card-label").children("Current decision")
             ),
             h3.div.class("router-decision-head").children(
               h3.div.class("router-decision-left").children(
                 h3.div.class("router-decision-title").children(current3?.requestId ?? "No current decision"),
                 h3.div.class("router-decision-sub").children(
                   current3 === null ? "Send a subagent request to create a decision." : `${current3.decision === "local" ? "Local" : "Remote"} \xB7 ${current3.model} \xB7 ${observed}`
+                ),
+                h3.span.class("router-decision-meta").children(
+                  current3 === null ? "\u2014" : `policy r${policy.rev} \xB7 ${shortDecision(current3.id)}`
                 )
               ),
               h3.div.class("router-decision-right").children(
@@ -68261,30 +67227,50 @@ var RoutingPage = Html_exports.component({
               h3.div.class("router-gates").children(
                 h3.div.class("router-gates-head").children("Decision order"),
                 ...GATE_ORDER.map((gate, index2) => {
-                  const copy4 = GATE_COPY[gate] ?? { name: gate, meaning: "", source: "router" };
+                  const copy3 = GATE_COPY[gate] ?? { name: gate, meaning: "", source: "router" };
                   return h3.div.class("router-gate").attr("data-current", String(index2 === currentIndex)).children(
                     h3.div.class("router-gate-index").children(String(index2 + 1)),
-                    h3.div.class("router-gate-name").children(copy4.name),
+                    h3.div.class("router-gate-name").children(copy3.name),
                     h3.div.class("router-gate-meaning").children(
-                      gate === "floor" ? `predicted tps at or above ${policy.floorTps}` : copy4.meaning
+                      // The board's sentence with the live floor value (1649-0: "…at or
+                      // above 30 tps" — the number is data, the sentence is copy).
+                      gate === "floor" ? `Predicted throughput is at or above ${policy.floorTps} tps.` : copy3.meaning
                     ),
-                    h3.div.class("router-gate-source").children(copy4.source)
+                    h3.div.class("router-gate-source").children(copy3.source)
                   );
                 })
               ),
               h3.div.class("router-escapes").children(
                 h3.div.class("router-gates-head").children(`Escapes \xB7 ${remote} of ${rows.length} \xB7 ${percent2(remote, rows.length)}`),
                 ...escapes.map(
-                  ([name3, count4]) => h3.div.class("router-escape").children(
+                  ([name3, count3]) => h3.div.class("router-escape").children(
                     h3.span.class("router-escape-name").children(name3),
-                    h3.span.class("router-escape-count").children(count4 === 0 ? "\u2014" : String(count4)),
-                    h3.el("progress").attr("style", "flex:1 1 0%;height:2px;").attr("max", String(maxCount)).attr("value", String(count4)).attr("aria-label", name3 + " escapes").children()
+                    h3.span.class("router-escape-count").children(count3 === 0 ? "\u2014" : String(count3)),
+                    Progress(h3, {
+                      key: "escape-" + name3,
+                      props: { value: count3, max: maxCount, valueText: count3 + " of " + maxCount + " escapes" },
+                      view: (bar) => bar.root(h3.div.class("router-escape-track")).attr("aria-label", name3 + " escapes").children(
+                        bar.indicator(h3.div.class("router-escape-fill"))
+                      )
+                    })
+                  )
+                )
+              ),
+              h3.div.class("router-card router-panel").attr("data-surface", "raised").children(
+                h3.div.class("router-card-head").children(
+                  h3.span.class("router-card-label").children("Pinned"),
+                  h3.span.class("router-card-meta").children(pinned.length === 0 ? "none" : String(pinned.length))
+                ),
+                ...pinned.length === 0 ? [h3.div.class("router-note").children("No pinned models")] : pinned.map(
+                  (model) => h3.div.class("router-panel-row").children(
+                    h3.span.children(model.id),
+                    h3.span.class("router-panel-value").children("pinned")
                   )
                 )
               )
             ),
             h3.div.class("router-rail").children(
-              h3.div.class("router-card").children(
+              h3.div.class("router-card router-panel").attr("data-surface", "raised").children(
                 h3.div.class("router-card-head").children(
                   h3.span.class("router-card-label").children("Ceiling"),
                   h3.span.class("router-card-meta").children(
@@ -68312,12 +67298,18 @@ var RoutingPage = Html_exports.component({
                   h3.span.class("router-ceiling-value").children(snapshot2 === null ? "\u2014" : String(active2)),
                   h3.span.class("router-ceiling-unit").children(snapshot2 === null ? "active" : "active \xB7 limit \u2014")
                 ),
-                h3.el("meter").attr("style", "width:100%;height:4px;").attr("max", String(Math.max(1, active2 + waiting))).attr("value", String(active2)).attr("aria-label", "Concurrency ceiling").children(),
+                Meter(h3, {
+                  key: "ceiling",
+                  props: { value: active2, max: Math.max(1, active2 + waiting), valueText: active2 + " of " + Math.max(1, active2 + waiting) + " active" },
+                  view: (ceiling) => ceiling.root(h3.div.class("router-ceiling-gauge")).attr("aria-label", "Concurrency ceiling").children(
+                    ceiling.track(h3.div.class("router-bar")).children(ceiling.indicator(h3.div.class("router-bar-fill")))
+                  )
+                }),
                 h3.div.class("router-note").children(
                   `${policy.floorTps} tps floor \xB7 memory guard ${gb(max6)} GB \xB7 ${gb(used)} / ${gb(max6)} GB used`
                 )
               ),
-              h3.div.class("router-card").children(
+              h3.div.class("router-card router-panel").attr("data-surface", "raised").children(
                 h3.div.class("router-card-head").children(
                   h3.span.class("router-card-label").children("Contract limits"),
                   h3.span.class("router-card-meta").children("adapter snapshot")
@@ -68335,18 +67327,6 @@ var RoutingPage = Html_exports.component({
                 h3.div.class("router-panel-row").children(
                   h3.span.children("Floor"),
                   h3.span.class("router-panel-value").children(policy.floorTps + " tps")
-                )
-              ),
-              h3.div.class("router-card").children(
-                h3.div.class("router-card-head").children(
-                  h3.span.class("router-card-label").children("Pinned"),
-                  h3.span.class("router-card-meta").children(pinned.length === 0 ? "none" : String(pinned.length))
-                ),
-                ...pinned.length === 0 ? [h3.div.class("router-note").children("No pinned models")] : pinned.map(
-                  (model) => h3.div.class("router-panel-row").children(
-                    h3.span.children(model.id),
-                    h3.span.class("router-panel-value").children("pinned")
-                  )
                 )
               )
             )
@@ -68421,7 +67401,7 @@ var nextGate = (current3) => {
   const index2 = current3 === null ? 0 : GATE_ORDER.indexOf(current3) + 1;
   return index2 >= GATE_ORDER.length ? null : GATE_ORDER[index2] ?? null;
 };
-var FilterChip = (h3, label, pressed, message) => h3.button.class("router-filter-chip").attr("type", "button").attr("data-control", "").attr("aria-pressed", String(pressed)).on("click", message).children(label);
+var FilterChip = (h3, label, pressed, message) => Button(h3, { onPress: message }).class("router-filter-chip").attr("data-control", "").attr("aria-pressed", String(pressed)).children(label);
 var ActivityPage = Html_exports.component({
   name: "ActivityPage",
   props: Schema_exports.Struct({ payload: ActivityPayloadSchema }),
@@ -68514,10 +67494,7 @@ var ActivityPage = Html_exports.component({
                   ...payload.evidence.ledger.rows.length === 0 ? {} : {
                     slots: {
                       actions: [
-                        h3.button.class("router-button").attr("type", "button").attr("data-control", "").on(
-                          "click",
-                          ActivityPageMessage.ClearedActivityFilters()
-                        ).children("Clear filter")
+                        Button(h3, { onPress: ActivityPageMessage.ClearedActivityFilters() }).class("router-button").attr("data-control", "").children("Clear filter")
                       ]
                     }
                   }
@@ -68560,14 +67537,20 @@ var ActivityPage = Html_exports.component({
               h3.nav.class("router-pager").attr("aria-label", "Activity pagination").children(
                 h3.span.class("router-pager-text").children(`${rows.length} rows \xB7 page ${page} of ${pageCount}`),
                 h3.div.class("router-pager-buttons").children(
-                  h3.button.class("router-pager-button").attr("type", "button").attr("data-control", "").attr("disabled", page <= 1 ? "" : void 0).on("click", ActivityPageMessage.RequestedActivityPage({ page: page - 1 })).children("\u2190 Previous"),
-                  h3.button.class("router-pager-button").attr("type", "button").attr("data-control", "").attr("disabled", page >= pageCount ? "" : void 0).on("click", ActivityPageMessage.RequestedActivityPage({ page: page + 1 })).children("Next \u2192"),
+                  Button(h3, {
+                    props: { disabled: page <= 1 },
+                    onPress: ActivityPageMessage.RequestedActivityPage({ page: page - 1 })
+                  }).class("router-pager-button").attr("data-control", "").children("\u2190 Previous"),
+                  Button(h3, {
+                    props: { disabled: page >= pageCount },
+                    onPress: ActivityPageMessage.RequestedActivityPage({ page: page + 1 })
+                  }).class("router-pager-button").attr("data-control", "").children("Next \u2192"),
                   h3.span.class("router-pager-button").attr("aria-current", "page").attr("aria-label", `Page ${page} of ${pageCount}`).children(`page ${page} of ${pageCount}`)
                 )
               )
             ),
             h3.div.class("router-rail").children(
-              h3.div.class("router-record").children(
+              h3.div.class("router-record router-panel").attr("data-surface", "flush").children(
                 h3.div.class("router-record-head").children(
                   h3.span.children(
                     selected === null ? "Joined record \xB7 no row selected" : `Joined record \xB7 ${clock(selected.at)} \xB7 ${selected.requestId}`
@@ -68729,15 +67712,21 @@ var EnginePage = Html_exports.component({
     const capabilityGap = capabilitySources.models === false || capabilitySources.admin === false;
     const capabilityDrift = capabilityReport !== null && capabilityReport !== void 0 && capabilityReport.drift !== null && capabilityReport.drift !== void 0;
     return PageFrame(h3, {
-      // No footer: the frame's footer slot is actions-only (DEC-34-03).
-      props: { variant: "railless" },
+      // D6 (P6, boards 17RD-0/17VD-0): the board puts Test/Save at the page
+      // bottom, so they go in the frame's footer action cluster (DEC-34-03 keeps
+      // that cluster actions-only — the probe stamp is not a footer item and the
+      // adapter health row already carries the last-test data).
+      props: { variant: "railless", footer: "actions" },
       slots: {
+        footer: [
+          Button(h3, { onPress: EnginePageMessage.RequestedProbe() }).class("router-footer-button").children("Test connection"),
+          Button(h3, { onPress: EnginePageMessage.RequestedSave() }).class("router-footer-button").attr("data-primary", "true").children(model.pending ? "Saving\u2026" : "Save")
+        ],
         content: [
           h3.div.class("router-engine-grid").children(
-            h3.div.class("router-card").children(
+            h3.div.class("router-card router-panel").attr("data-surface", "raised").children(
               h3.div.class("router-card-head").children(
-                h3.span.class("router-card-label").children("Adapter"),
-                h3.span.class("router-card-meta").children(`CURRENT \xB7 ${payload.adapter.label} ${payload.adapter.version}`)
+                h3.span.class("router-card-label").children("Adapter")
               ),
               // Run 17, R-17-03: the adapter row is a labelled group of non-interactive
               // chips. Each chip says "current" or "later" in its own text, so the
@@ -68754,7 +67743,7 @@ var EnginePage = Html_exports.component({
                 `admin API ${payload.health.httpStatus === null ? "\u2014" : payload.health.httpStatus} \xB7 ${payload.discovery.discovered} of ${payload.discovery.resident} models \xB7 last test ${tested} \xB7 ${payload.connection.source}`
               )
             ),
-            h3.div.class("router-card").children(
+            h3.div.class("router-card router-panel").attr("data-surface", "raised").children(
               h3.div.class("router-card-head").children(
                 h3.span.class("router-card-label").children("Connection"),
                 h3.span.class("router-card-meta").children(
@@ -68787,18 +67776,11 @@ var EnginePage = Html_exports.component({
                   )
                 })
               ),
-              h3.div.class("router-test-row").children(
-                h3.button.class("router-button").attr("type", "button").on("click", EnginePageMessage.RequestedProbe()).children("Test connection"),
-                h3.button.class("router-button").attr("type", "button").attr("data-variant", "primary").on("click", EnginePageMessage.RequestedSave()).children(model.pending ? "Saving\u2026" : "Save"),
-                h3.span.class("router-test-result").children(
-                  healthy ? `200 \xB7 ${tested}` : payload.health.status === "unreachable" ? `failed \xB7 ${payload.health.message ?? "unreachable"}` : "not tested"
-                )
-              ),
               ...model.saveError === null ? [] : [
                 h3.div.class("router-field-error").attr("role", "alert").children(model.saveError)
               ]
             ),
-            h3.div.class("router-card").children(
+            h3.div.class("router-card router-panel").attr("data-surface", "raised").children(
               h3.div.class("router-card-head").children(
                 h3.span.class("router-card-label").children("Models"),
                 h3.span.class("router-card-meta").children(`${payload.discovery.resident} resident`)
@@ -68834,8 +67816,8 @@ var SettingsCss = `
 .router-settings-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); color: var(--color-meta); }
 /* One panel per block: the board's raised surface \u2014 bg, 1px panel hairline,
    radius-card \u2014 with one internal rule between rows, never inside an edge. */
-.router-settings-panel { display: flex; flex-direction: column; min-width: 0; padding-inline: var(--spacing-4); background: var(--color-bg); border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); }
-.router-settings-panel > * + * { border-top: 1px solid var(--color-line-field); }
+.router-settings-panel { display: flex; flex-direction: column; min-width: 0; padding-inline: var(--spacing-4); }
+.router-settings-panel > * + * { border-top: 1px solid var(--color-line-rule); }
 /* A row: the label block on the left, the control on the right. Flex wrap lets
    a row fold its control onto its own line instead of painting past the gutter. */
 .router-settings-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; padding-block: 8px; }
@@ -68896,9 +67878,20 @@ var SettingsCss = `
 /* The one row action ("Edit subset", "+ add fallback"): a full-width row button. */
 .router-settings-action { display: block; width: 100%; text-align: left; border: none; background: transparent; padding: 10px 0; font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); font-weight: 500; color: var(--color-ink); cursor: pointer; }
 .router-settings-action[data-inert="true"] { color: var(--color-placeholder); cursor: default; }
+/* D7 (P6, board 19M1-0): the fallback action sits right-aligned in its
+   row; the subset editor action stays a full-width row button. */
+.router-settings-action-end { width: fit-content; margin-left: auto; text-align: right; }
 /* The inline tool-subset editor. */
 .router-subset-editor { display: flex; flex-direction: column; gap: 4px; padding-block: 8px; }
 .router-subset-tool { display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-ink); }
+/* F-34-17 repair: the kit Checkbox root is a button, so the page draws the
+   board box: field-role hairline, chip corner, ink ground when checked. The
+   indicator marks with the page ground so it reads on ink. [data-control] on
+   the root carries the shared hover and focus recipes (F-34-06/07). */
+.router-subset-check { box-sizing: border-box; width: 14px; height: 14px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--color-line-field); border-radius: var(--radius-chip); background: var(--color-bg); cursor: pointer; transition: background 120ms ease, border-color 120ms ease; }
+.router-subset-check[aria-checked="true"] { background: var(--color-ink); border-color: var(--color-ink); }
+.router-subset-check-box { display: none; width: 6px; height: 6px; border-radius: var(--radius-chip); background: var(--color-bg); }
+.router-subset-check[aria-checked="true"] .router-subset-check-box { display: block; }
 .router-subset-actions { display: flex; gap: 8px; padding-top: 4px; }
 .router-subset-button { box-sizing: border-box; height: var(--container-control-sm); padding-inline: var(--spacing-3); border-radius: var(--radius-input); border: 1px solid var(--color-line-field); background: transparent; color: var(--color-body); font-family: var(--font-ui); font-size: var(--text-caption); cursor: pointer; }
 .router-subset-button[data-primary="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-bg); }
@@ -68915,7 +67908,7 @@ var contextRows = (context4) => [
   { kind: "switch", label: "restrict child tools", path: "context.toolSubset.enabled", value: context4.toolSubset.enabled },
   { kind: "action", label: "Edit subset \xB7 " + String(context4.toolSubset.tools.length) + " of 26", path: "context.toolSubset.tools" },
   { kind: "chips", path: "context.toolSubset.tools", values: context4.toolSubset.tools },
-  { kind: "note", text: "Measured 6,814 \u2192 2,970 tokens (\u221256%) on the 9-tool set; code_run + list_tools deltas are unmeasured." },
+  { kind: "note", text: "Can reduce context size at spawn time by >50%." },
   { kind: "eyebrow", text: "PRUNE TOOL RESULTS AT APPEND" },
   { kind: "switch", label: "prune at append", path: "context.prune.enabled", value: context4.prune.enabled },
   { kind: "select", label: "mode", path: "context.prune.mode", value: context4.prune.mode, options: ["reference", "summary", "off"] },
@@ -68924,14 +67917,14 @@ var contextRows = (context4) => [
   { kind: "number", label: "keep head", path: "context.prune.keepHead", value: context4.prune.keepHead },
   { kind: "number", label: "keep tail", path: "context.prune.keepTail", value: context4.prune.keepTail },
   { kind: "switch", label: "spill to disk", path: "context.prune.spill", value: context4.prune.spill },
-  { kind: "note", text: "Runs at tools/post-execute: 54,321-char read \u2192 246-char pointer \xB7 \u221244% prompt, \u221240% uncached, peak \u221249% (n=3)." },
+  { kind: "note", text: "Reduces the context size of tool results by >40%." },
   { kind: "eyebrow", text: "LAZY LOCAL SUMMARY" },
   { kind: "switch", label: "summarise locally", path: "context.lazySummary.enabled", value: context4.lazySummary.enabled },
   { kind: "select", label: "model", path: "context.lazySummary.model", value: context4.lazySummary.model, options: ["agent", "local", "remote"] },
   { kind: "number", label: "reserve", path: "context.lazySummary.reserve", value: context4.lazySummary.reserve },
   { kind: "number", label: "per result", path: "context.lazySummary.perResult", value: context4.lazySummary.perResult },
   { kind: "select", label: "identifiers", path: "context.lazySummary.identifiers", value: context4.lazySummary.identifiers, options: ["index", "drop"] },
-  { kind: "note", text: "Only when the window is tight and the body is already in context, so the summary is warm; the identifier index is built by the plugin, not the model. 0.6s compaction." }
+  { kind: "note", text: "Let subagents summarize their own context. Takes only around 0.6 seconds as the model is already warm." }
 ];
 var uniqueValues = (values3) => {
   const seen2 = /* @__PURE__ */ new Set();
@@ -68948,14 +67941,14 @@ var rolesRows = (roles, catalogue) => {
   const known = catalogue == null ? [] : [...catalogue];
   if (catalogue == null) rows.push({ kind: "note", text: "catalogue unreachable \u2014 showing current values" });
   const block = (role, eyebrow, note, fallbackModels) => {
-    const settings4 = role === "advisor" ? roles.advisor : roles[role];
+    const settings = role === "advisor" ? roles.advisor : roles[role];
     rows.push({ kind: "eyebrow", text: eyebrow });
-    if (role === "l3") rows.push({ kind: "switch", label: "active", path: "roles.l3.enabled", value: settings4.enabled });
+    if (role === "l3") rows.push({ kind: "switch", label: "active", path: "roles.l3.enabled", value: settings.enabled });
     const modelSub = role === "l1" ? { sub: "the main model \u2014 the same slot as Overview" } : role === "advisor" ? { sub: "strong \u2014 the best you have" } : {};
-    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings4.model, options: uniqueValues([...known, settings4.model]), ...modelSub });
+    rows.push({ kind: "select", label: "model", path: "roles." + role + ".model", value: settings.model, options: uniqueValues([...known, settings.model]), ...modelSub });
     if (role === "advisor") rows.push({ kind: "value", label: "called by", value: "Controller", sub: "spawned on demand" });
     if (role === "advisor") rows.push({ kind: "note", text: "planned \u2014 the router has no advisor spawn path yet" });
-    settings4.fallbacks.forEach((fallback2, index2) => {
+    settings.fallbacks.forEach((fallback2, index2) => {
       const base2 = fallback2 === "" ? ["", "none", ...known] : ["none", ...known];
       const options = fallback2 === "" || fallback2 === "none" ? base2 : uniqueValues([...base2, fallback2]);
       rows.push({
@@ -68968,7 +67961,7 @@ var rolesRows = (roles, catalogue) => {
       });
     });
     rows.push({ kind: "action", label: "+ add fallback", path: "roles." + role + ".fallbacks" });
-    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings4.floorTps });
+    rows.push({ kind: "slider", label: "floor", path: "roles." + role + ".floorTps", value: settings.floorTps });
     rows.push({ kind: "note", text: note });
   };
   const models = ["deepseek-flash", "deepseek-v4-pro", "flash-next"];
@@ -68982,8 +67975,8 @@ var isDirty2 = (doc, draft) => JSON.stringify([doc.context, doc.roles]) !== JSON
 var emptyFallbackIssues = (roles) => {
   const issues = [];
   for (const role of roleIds) {
-    const settings4 = role === "advisor" ? roles.advisor : roles[role];
-    settings4.fallbacks.forEach((model, index2) => {
+    const settings = role === "advisor" ? roles.advisor : roles[role];
+    settings.fallbacks.forEach((model, index2) => {
       if (model === "") issues.push({ field: "roles." + role + ".fallbacks." + String(index2), message: "choose a model" });
     });
   }
@@ -69111,9 +68104,9 @@ var SettingsPage = Html_exports.component({
     PickedOption: ($, { path, value: value3 }) => {
       if (readOnlyPath(path)) return $.model;
       if (value3 === "none" && /fallbacks\.\d+$/.test(path)) {
-        const segments2 = path.split(".");
-        const index2 = Number(segments2[segments2.length - 1]);
-        const role = segments2[1];
+        const segments = path.split(".");
+        const index2 = Number(segments[segments.length - 1]);
+        const role = segments[1];
         const chain = $.model.draft.roles;
         const current3 = chain[role];
         if (current3 === void 0) return $.model;
@@ -69354,7 +68347,10 @@ var SettingsPage = Html_exports.component({
       const ariaLabel = row.path.startsWith("roles.") ? row.label + " " + role : row.label;
       const opensEditor = row.path === "context.toolSubset.tools";
       const inert = disabled || row.editable === false;
-      return h3.button.class("router-settings-action").attr("type", "button").attr("aria-label", ariaLabel).attr("data-control", row.path).attr("data-inert", String(inert)).attr("aria-invalid", rowInvalid ? "true" : void 0).attr("aria-describedby", rowInvalid ? errorId : void 0).disabled(inert).on("click", opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path })).children(row.label);
+      return Button(h3, {
+        props: { disabled: inert },
+        onPress: opensEditor ? SettingsMessage.OpenSubsetEditor() : SettingsMessage.ActionPressed({ path: row.path })
+      }).class(row.path.endsWith(".fallbacks") ? "router-settings-action router-settings-action-end" : "router-settings-action").attr("aria-label", ariaLabel).attr("data-control", row.path).attr("data-inert", String(inert)).attr("aria-invalid", rowInvalid ? "true" : void 0).attr("aria-describedby", rowInvalid ? errorId : void 0).children(row.label);
     };
     const blocks = [];
     const currentBlock = () => {
@@ -69375,14 +68371,21 @@ var SettingsPage = Html_exports.component({
       if (row.kind === "action" && row.path === "context.toolSubset.tools" && model.editor !== null) {
         block.children.push(h3.div.class("router-subset-editor").attr("data-subset-editor", "").children(
           ...KnownTools.map(
-            (tool) => h3.label.class("router-subset-tool").children(
-              h3.input.attr("type", "checkbox").attr("aria-label", tool).checked(model.editor !== null && model.editor.draft.includes(tool)).on("change", ({ checked: checked2 }) => SettingsMessage.ToggledTool({ tool, checked: Boolean(checked2) })),
-              h3.span.children(tool)
-            )
+            (tool) => Checkbox(h3, {
+              key: "subset-" + tool,
+              props: { checked: model.editor !== null && model.editor.draft.includes(tool) },
+              onEmit: { Toggled: ({ checked: checked2 }) => SettingsMessage.ToggledTool({ tool, checked: checked2 }) },
+              view: (box) => h3.label.class("router-subset-tool").children(
+                box.root(h3.button.class("router-subset-check").attr("data-control", "").attr("aria-label", tool)).children(
+                  box.indicator(h3.span.class("router-subset-check-box"))
+                ),
+                h3.span.children(tool)
+              )
+            })
           ),
           h3.div.class("router-subset-actions").children(
-            h3.button.class("router-subset-button").attr("type", "button").attr("data-control", "subset-apply").attr("data-primary", "true").on("click", SettingsMessage.ApplySubset()).children("Apply"),
-            h3.button.class("router-subset-button").attr("type", "button").attr("data-control", "subset-cancel").on("click", SettingsMessage.CancelSubset()).children("Cancel")
+            Button(h3, { onPress: SettingsMessage.ApplySubset() }).class("router-subset-button").attr("data-control", "subset-apply").attr("data-primary", "true").children("Apply"),
+            Button(h3, { onPress: SettingsMessage.CancelSubset() }).class("router-subset-button").attr("data-control", "subset-cancel").children("Cancel")
           )
         ));
       }
@@ -69394,8 +68397,15 @@ var SettingsPage = Html_exports.component({
     });
     const canSave = model.dirty && model.status !== "saving";
     const footerActions = [
-      h3.button.attr("type", "button").class("router-footer-button").attr("data-control", "settings-reset").on("click", SettingsMessage.ResetDraft()).children("Reset"),
-      h3.button.attr("type", "button").class("router-footer-button").attr("data-control", "settings-save").attr("data-primary", "true").attr("aria-label", "Save changes").attr("aria-disabled", canSave ? "false" : "true").disabled(model.status === "saving").on("click", SettingsMessage.RequestedSave()).children(model.status === "saving" ? "Saving\u2026" : "Save changes")
+      Button(h3, { onPress: SettingsMessage.ResetDraft() }).class("router-footer-button").attr("data-control", "settings-reset").children("Reset"),
+      // F-34-17 repair: kit Button. The native disabled attribute the page set
+      // while saving is now the kit disabled prop; the aria-disabled the footer
+      // carries for the unclickable-but-not-saving case (a clean draft) is not
+      // kit-owned while the button is enabled, so it still chains through.
+      Button(h3, {
+        props: { disabled: model.status === "saving" },
+        onPress: SettingsMessage.RequestedSave()
+      }).class("router-footer-button").attr("data-control", "settings-save").attr("data-primary", "true").attr("aria-label", "Save changes").attr("aria-disabled", canSave ? "false" : "true").children(model.status === "saving" ? "Saving\u2026" : "Save changes")
     ];
     return PageFrame(h3, {
       // Both settings tabs mount inside the one frame (F-34-09): the same 1180
@@ -69406,7 +68416,7 @@ var SettingsPage = Html_exports.component({
           h3.div.class("router-settings").attr("data-settings-page", model.page).attr("data-dirty", String(model.dirty)).attr("data-status", model.status).attr("data-rev", String(model.docRev)).children(
             ...blocks.map((entry) => h3.div.class("router-settings-block").attr("data-settings-block", "").children(
               ...entry.label === null ? [] : [h3.div.class("router-settings-label").children(entry.label)],
-              h3.div.class("router-settings-panel").children(...entry.children)
+              h3.div.class("router-settings-panel router-panel").attr("data-surface", "raised").children(...entry.children)
             )),
             ...model.message === null ? [] : [
               h3.div.class("router-field-error").attr("data-error-layout", "alert").attr("role", "alert").children(model.field === null ? model.message : model.field + " \u2014 " + model.message)
@@ -69693,16 +68703,16 @@ var RouterPage = () => {
     };
   }, [tab, revision]);
   (0, import_react2.useEffect)(() => {
-    const element2 = host.current;
-    if (element2 === null) return;
-    const doc = element2.ownerDocument;
+    const element = host.current;
+    if (element === null) return;
+    const doc = element.ownerDocument;
     const mounts = tabMounts.current;
     const ensureWrapper = (id2) => {
       const existing = mounts[id2];
       if (existing !== void 0 && existing.wrapper.isConnected) return existing;
       const wrapper = doc.createElement("div");
       wrapper.setAttribute("data-router-tab", id2);
-      element2.append(wrapper);
+      element.append(wrapper);
       const content = { wrapper, mounted: [] };
       mounts[id2] = content;
       return content;
@@ -69722,13 +68732,13 @@ var RouterPage = () => {
     };
     const fill = (content, id2) => {
       if (id2 === "context" || id2 === "roles") {
-        const state2 = settingsDocs[id2] ?? { status: "loading" };
-        if (state2.status === "ready") {
-          const servedDoc = state2.doc;
+        const state3 = settingsDocs[id2] ?? { status: "loading" };
+        if (state3.status === "ready") {
+          const servedDoc = state3.doc;
           const windowTokens = typeof servedDoc.windowTokens === "number" ? servedDoc.windowTokens : null;
-          mount3(content, SettingsPage, { doc: state2.doc, page: id2, windowTokens });
-        } else if (state2.status === "error") {
-          mount3(content, EvidenceStatus, { tab: id2, state: "error", message: state2.message, retryable: true, variant: variantFor(id2) });
+          mount3(content, SettingsPage, { doc: state3.doc, page: id2, windowTokens });
+        } else if (state3.status === "error") {
+          mount3(content, EvidenceStatus, { tab: id2, state: "error", message: state3.message, retryable: true, variant: variantFor(id2) });
         } else {
           mount3(content, EvidenceStatus, { tab: id2, state: "loading", message: "", variant: variantFor(id2) });
         }

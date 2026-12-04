@@ -3,7 +3,7 @@ import { Window } from "happy-dom"
 import { Effect } from "effect"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
 import { Locator } from "@effect/ui/testing"
-import { NumberField, Select, Slider } from "@effect/ui-kit"
+import { Checkbox, NumberField, Select, Slider } from "@effect/ui-kit"
 import { SettingsPage, SettingsMessage, SaveSettings, type SettingsDoc } from "./SettingsPages.ts"
 import { defaultContextSettings } from "../../domain/src/context-settings.ts"
 import { defaultRoleChain } from "../../domain/src/roles.ts"
@@ -87,14 +87,17 @@ test("scene: the tool-subset chips render and the inline editor applies or cance
     s.expect(Locator.attr("data-tool", "list_tools")).toHaveCount(1)
     s.expect(Locator.text("Edit subset · 11 of 26")).toExist()
     s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
-    s.expect(Locator.attr("type", "checkbox")).toHaveCount(11)
-    s.click(HtmlLocator.role("checkbox", { name: "bash" }))
+    s.expect(Locator.inside(Locator.attr("data-subset-editor", ""), Locator.attr("role", "checkbox"))).toHaveCount(11)
+    // The kit Checkbox owns its click (it toggles and emits Toggled); a scene
+    // of the parent enters the event at the kit event boundary, as the Select,
+    // NumberField and Slider kit controls already do on this page.
+    s.childEmit(Checkbox, "subset-bash", { _tag: "Toggled", checked: false })
     s.click(HtmlLocator.role("button", { name: "Apply" }))
     s.expect(Locator.attr("data-tool", "bash")).toHaveCount(0)
     s.expect(Locator.attr("data-tool", "read")).toHaveCount(1)
     s.expect(Locator.attr("data-dirty", "true")).toExist()
     s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
-    s.click(HtmlLocator.role("checkbox", { name: "read" }))
+    s.childEmit(Checkbox, "subset-read", { _tag: "Toggled", checked: false })
     s.click(HtmlLocator.role("button", { name: "Cancel" }))
     // Cancel restores the draft the editor opened with: the applied 10 tools
     // and the dirty state survive.
@@ -189,11 +192,11 @@ test("scene: reopening the editor and cancelling keeps the applied subset dirty"
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
     s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
-    s.click(HtmlLocator.role("checkbox", { name: "bash" }))
+    s.childEmit(Checkbox, "subset-bash", { _tag: "Toggled", checked: false })
     s.click(HtmlLocator.role("button", { name: "Apply" }))
     s.expect(Locator.attr("data-tool", "bash")).toHaveCount(0)
     s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
-    s.click(HtmlLocator.role("checkbox", { name: "read" }))
+    s.childEmit(Checkbox, "subset-read", { _tag: "Toggled", checked: false })
     s.click(HtmlLocator.role("button", { name: "Cancel" }))
     s.expect(Locator.attr("data-tool", "bash")).toHaveCount(0)
     s.expect(Locator.attr("data-tool", "read")).toHaveCount(1)

@@ -1,0 +1,606 @@
+{
+  "Overview@1440": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [],
+      "tab": "Overview"
+    }
+  },
+  "Models@1440": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-notice",
+          "panel": true,
+          "surface": "flush",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-detail",
+          "panel": true,
+          "surface": "flush",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Models",
+      "D2": {
+        "units": [
+          "page-body"
+        ],
+        "head": [],
+        "detailFullWidth": {
+          "detail": 1089,
+          "frame": 1091
+        },
+        "notice": "Context and resident size come from the oMLX model list; dec"
+      }
+    }
+  },
+  "Routing@1440": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Routing",
+      "D4": {
+        "gateCaptions": [
+          "The role allows local, remote, or both.",
+          "The model is loaded, pinned, or inside its TTL.",
+          "Memory and concurrency are left.",
+          "Predicted throughput is at or above 30 tps.",
+          "The request goes remote, pins, or queues."
+        ],
+        "gateSource": {
+          "text": "policy",
+          "transform": "uppercase",
+          "rendered": true
+        },
+        "metaUnderSubtitle": true,
+        "pinnedInMain": true
+      }
+    }
+  },
+  "Activity@1440": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-record",
+          "panel": true,
+          "surface": "flush",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Activity",
+      "D5": {
+        "text": "Queue",
+        "transform": "none",
+        "color": "rgb(95, 95, 95)"
+      }
+    }
+  },
+  "Engine@1440": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Engine",
+      "D6": {
+        "footer": {
+          "buttons": 2,
+          "texts": [
+            "Test connection",
+            "Save"
+          ]
+        },
+        "eyebrow": false,
+        "testRow": false
+      }
+    }
+  },
+  "Context@1440": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Context",
+      "D3": {
+        "toolSubset": true,
+        "prune": true,
+        "lazy": true
+      },
+      "kitCheckbox": {
+        "role": "checkbox",
+        "ariaChecked": "true",
+        "dataChecked": ""
+      }
+    }
+  },
+  "Roles@1440": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Roles",
+      "D7": {
+        "rightGap": 17,
+        "width": 73,
+        "hostWidth": 1089
+      }
+    }
+  },
+  "Overview@390": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [],
+      "tab": "Overview"
+    }
+  },
+  "Models@390": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-notice",
+          "panel": true,
+          "surface": "flush",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-detail",
+          "panel": true,
+          "surface": "flush",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Models",
+      "D2": {
+        "units": [
+          "page-body"
+        ],
+        "head": [],
+        "detailFullWidth": {
+          "detail": 343,
+          "frame": 345
+        },
+        "notice": "Context and resident size come from the oMLX model list; dec"
+      }
+    }
+  },
+  "Routing@390": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Routing",
+      "D4": {
+        "gateCaptions": [
+          "The role allows local, remote, or both.",
+          "The model is loaded, pinned, or inside its TTL.",
+          "Memory and concurrency are left.",
+          "Predicted throughput is at or above 30 tps.",
+          "The request goes remote, pins, or queues."
+        ],
+        "gateSource": {
+          "text": "policy",
+          "transform": "uppercase",
+          "rendered": true
+        },
+        "metaUnderSubtitle": true,
+        "pinnedInMain": true
+      }
+    }
+  },
+  "Activity@390": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-record",
+          "panel": true,
+          "surface": "flush",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Activity",
+      "D5": {
+        "text": "Queue",
+        "transform": "none",
+        "color": "rgb(95, 95, 95)"
+      }
+    }
+  },
+  "Engine@390": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-card",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Engine",
+      "D6": {
+        "footer": {
+          "buttons": 2,
+          "texts": [
+            "Test connection",
+            "Save"
+          ]
+        },
+        "eyebrow": false,
+        "testRow": false
+      }
+    }
+  },
+  "Context@390": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Context",
+      "D3": {
+        "toolSubset": true,
+        "prune": true,
+        "lazy": true
+      },
+      "kitCheckbox": {
+        "role": "checkbox",
+        "ariaChecked": "true",
+        "dataChecked": ""
+      }
+    }
+  },
+  "Roles@390": {
+    "clicked": 1,
+    "ready": true,
+    "probes": {
+      "D1": {
+        "frameBorder": "1px solid rgb(223, 223, 221)",
+        "frameRadius": "8px",
+        "frameBg": "rgb(255, 255, 255)",
+        "expectedLine": "#DFDFDD",
+        "expectedRadius": "8px"
+      },
+      "panels": [
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        },
+        {
+          "base": "router-settings-panel",
+          "panel": true,
+          "surface": "raised",
+          "radius": "8px",
+          "border": "1px solid"
+        }
+      ],
+      "tab": "Roles",
+      "D7": {
+        "rightGap": 17,
+        "width": 73,
+        "hostWidth": 343
+      }
+    }
+  }
+}

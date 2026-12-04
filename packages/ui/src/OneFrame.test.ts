@@ -80,8 +80,8 @@ const doc = { context: defaultContextSettings, roles: defaultRoleChain, rev: 1 }
 
 const PAGES: ReadonlyArray<readonly [string, unknown, unknown, string]> = [
   ["overview", Overview, { initialPolicy: fixturePolicy, overview: null, models: [], policyError: null }, "router-overview"],
-  ["models", ModelsPage, { payload: fixtureModelsPayload() }, "router-kpis"],
-  ["routing", RoutingPage, { payload: fixtureRoutingPayload() }, "router-card"],
+  ["models", ModelsPage, { payload: fixtureModelsPayload() }, "page-body"],
+  ["routing", RoutingPage, { payload: fixtureRoutingPayload() }, "router-card router-panel"],
   ["activity", ActivityPage, { payload: fixtureActivityPayload() }, "router-filters"],
   ["engine", EnginePage, { payload: fixtureEnginePayload() }, "router-engine-grid"],
   ["context", SettingsPage, { doc, page: "context", windowTokens: 200000 }, "router-settings"],
@@ -92,8 +92,8 @@ const PAGES: ReadonlyArray<readonly [string, unknown, unknown, string]> = [
 
 test("P3 · the frame owns one inter-child gap (28, 20 below 760) for every tab", () => {
   const collapsed = PageFrameCss.replace(/\s+/g, " ")
-  assert.match(collapsed, /\.page-frame \{[^}]*gap: 28px/, "the frame declares the one gap: 28px")
-  assert.match(collapsed, /@media \(max-width: 760px\)[\s\S]*\.page-frame \{[^}]*gap: 20px/, "the gap collapses to 20px below 760")
+  assert.match(collapsed, /\.page-frame \{[^}]*gap: var\(--spacing-7\)/, "the frame declares the one gap: the 28px scale step")
+  assert.match(collapsed, /@media \(max-width: 760px\)[\s\S]*\.page-frame \{[^}]*gap: var\(--spacing-5\)/, "the gap collapses to the 20px scale step below 760")
   // The settings pages must not bring their own gap or their own host: both
   // were the measured F-34-20 break. They are frame children now.
   assert.ok(!PAGE_SOURCES["SettingsPages.ts"].includes("router-settings-host"), "the settings host is deleted")
@@ -206,6 +206,10 @@ test("P3 · every page's frame body starts with its first content unit", async (
         const frame = root.get(Locator.attr("data-page-frame", "")) as unknown as AnyNode
         const first = firstElement(frame)
         assert.equal(first?.attrs?.class, unit, page + ": the frame's first element child is the page's first content unit")
+        if (page === "models") {
+          // The board's first unit (17Q9-0): the note banner heads the body.
+          assert.equal(firstElement(first)?.attrs?.class, "router-notice router-panel", "models: the body opens on the note banner")
+        }
         if (page === "overview") {
           const overview = firstElement(first)
           assert.equal(overview?.attrs?.class, "router-statements", "Overview starts on the sentence, not a status line")

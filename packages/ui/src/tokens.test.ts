@@ -116,16 +116,15 @@ const CONTROL_HEIGHTS: Readonly<Record<string, string>> = {
 }
 
 // §03/§05 page geometry.
+// P6 repair (F-34-14): --container-measure (720px) is deleted from the table —
+// no source needs a 720px measure. The three Paper-declared breakpoints are
+// deleted too: an @media condition cannot read a var(), no JS matchMedia
+// consumes them, so they could have no consumer; tokens.test pins every media
+// budget by name instead (F-34-14 · the media budgets guard).
 const CONTAINERS: Readonly<Record<string, string>> = {
   "--container-page": "1180px",
   "--container-gutter": "32px",
-  "--container-gutter-sm": "20px",
-  "--container-measure": "720px"
-}
-const BREAKPOINTS: Readonly<Record<string, string>> = {
-  "--breakpoint-sm": "760px",
-  "--breakpoint-md": "1100px",
-  "--breakpoint-lg": "1440px"
+  "--container-gutter-sm": "20px"
 }
 
 // §04 elevation has no Paper token namespace: declared once as CSS variables.
@@ -157,7 +156,6 @@ const CANONICAL: Readonly<Record<string, string>> = {
   ...CONTAINERS,
   ...CONTROL_HEIGHTS,
   ...RADII,
-  ...BREAKPOINTS,
   ...ELEVATION,
   ...SHELL
 }
@@ -400,10 +398,57 @@ test("P1 · control heights are sm 24 / md 30 / lg 38 with a 44px row", () => {
   assert.ok(sourceText.includes("var(--container-control-lg)"), "a control consumes the lg height")
 })
 
-test("P1 · the page geometry is the measured container and breakpoint set", () => {
-  for (const [name, value] of Object.entries({ ...CONTAINERS, ...BREAKPOINTS })) {
+test("P1 · the page geometry is the measured container set", () => {
+  for (const [name, value] of Object.entries(CONTAINERS)) {
     assert.equal(TOKENS.get(name), value, "tokens.ts must declare " + name + ": " + value)
   }
+  // P6 repair (F-34-14): nothing declares a breakpoint token any more — an
+  // @media condition cannot read a var(), so the three Paper breakpoints could
+  // have no consumer and are deleted with the board note below.
+  assert.deepEqual([...TOKENS.keys()].filter((name) => name.startsWith("--breakpoint-")), [], "no --breakpoint-* token is declared")
+})
+
+// F-34-14 repair (P6): every geometry token the table still declares has a real
+// consumer; a literal the table names never reappears on a page.
+test("F-34-14 · every container and control token has a var() consumer", () => {
+  for (const name of TOKENS.keys()) {
+    if (!name.startsWith("--container-")) continue
+    assert.ok(sourceText.includes("var(" + name + ")"), name + " is declared but nothing consumes it")
+  }
+})
+
+test("F-34-14 · the frame and evidence sheets bind their literal sizes", () => {
+  const frame = SOURCES["PageFrame.ts"]!
+  const evidence = SOURCES["EvidencePages.ts"]!
+  assert.match(frame, /gap: var\(--spacing-7\)/, "the frame gap is the 28px scale step")
+  assert.match(frame, /padding: var\(--container-gutter\)/, "the frame gutter is the container token")
+  assert.match(frame, /max-width: var\(--container-page\)/, "the content width is the container token")
+  assert.match(frame, /padding: var\(--container-gutter-sm\)/, "the 390 gutter is the small container token")
+  assert.match(frame, /gap: var\(--spacing-5\)/, "the 390 gap is the 20px scale step")
+  // Row heights and control heights are container roles; the evidence sheet may
+  // not restate them as px (26/52 column widths stay literals — no token names
+  // them, and P1's closed-set rule forbids inventing one without the board).
+  for (const banned of ["height: 44px", "min-height: 24px", "height: 38px", "gap: 28px", "1180px;"]) {
+    assert.ok(!evidence.includes(banned), "the evidence sheet restates " + banned + " instead of the token")
+  }
+  assert.match(evidence, /min-height: var\(--container-row\)/, "rows take the row height token")
+  assert.match(evidence, /height: var\(--container-row\)/, "the table head takes the row height token")
+  assert.match(evidence, /min-height: var\(--container-control-sm\)/, "chips take the sm control height")
+  assert.match(evidence, /height: var\(--container-control-lg\)/, "the Engine input takes the lg control height")
+})
+
+// F-34-14 repair (P6): with the breakpoint tokens deleted, the media budgets
+// themselves are pinned. Each is a page budget, not a free number: 760 is the
+// small-viewport budget, 900/1100 are the evidence grids' documented
+// collapse points, 1180 is --container-page (a condition cannot read a var()).
+// D2 (P6) retired 1360: it only existed for the split-column Models table, and
+// the board's full-width Catalogue fits its row at every remaining budget.
+test("F-34-14 · the media budgets are exactly the documented page budgets", () => {
+  const budgets = new Set<string>()
+  for (const text of Object.values(SOURCES)) {
+    for (const match of text.matchAll(/@media \(max-width: (\d+)px\)/g)) budgets.add(match[1]!)
+  }
+  assert.deepEqual([...budgets].sort((x, y) => Number(x) - Number(y)), ["760", "900", "1100", "1180"])
 })
 
 test("P1 · elevation is one flat rule and one float, declared as CSS variables", () => {
@@ -427,15 +472,18 @@ test("P5 · the legacy alias list is empty: no retired name is declared or refer
   }
 })
 
-// R-34-04 (P1): the declared table is exactly the approved table. The board's
-// 65 Paper tokens + the two elevation variables it names + one tracking token
-// for D3 (the board's §02 table states 0.01em, which the Paper token list does
-// not declare — see the P1 report, "could not resolve").
-test("P1 · the declared table is exactly the approved table (69 canonical declarations)", () => {
+// R-34-04 (P1): the declared table is exactly the approved table — less the
+// four Paper geometry tokens the P6 repair deleted with the reviewer's blessing
+// (F-34-14: --container-measure and the three breakpoints, nothing can consume
+// them; see the CONTAINERS note). The board's remaining 61 Paper tokens + the
+// two elevation variables + one tracking token for D3 (the board's §02 table
+// states 0.01em, which the Paper token list does not declare — see the P1
+// report, "could not resolve") + the measured shell header (DEC-34-05).
+test("P1 · the declared table is exactly the approved table (65 canonical declarations)", () => {
   assert.deepEqual([...TOKENS.keys()].sort(), Object.keys(CANONICAL).sort(), "no canonical token is missing and none is extra — and no alias survives")
-  assert.equal(Object.keys(CANONICAL).length, 69, "65 Paper tokens + 2 elevation variables + 1 caption tracking token + 1 measured shell header (DEC-34-05)")
+  assert.equal(Object.keys(CANONICAL).length, 65, "61 Paper tokens + 2 elevation variables + 1 caption tracking token + 1 measured shell header (DEC-34-05); F-34-14 deleted four unconsumable Paper tokens")
   const paperTokens = Object.keys(CANONICAL).filter((name) => !name.startsWith("--elevation-") && name !== "--tracking-caption" && name !== "--shell-header")
-  assert.equal(paperTokens.length, 65, "the board declares 65 Paper tokens")
+  assert.equal(paperTokens.length, 61, "the board's Paper tokens minus the four deleted by F-34-14")
   const counts = {
     colour: paperTokens.filter((name) => name.startsWith("--color-")).length,
     font: paperTokens.filter((name) => name.startsWith("--font-")).length,
@@ -447,7 +495,7 @@ test("P1 · the declared table is exactly the approved table (69 canonical decla
     radius: paperTokens.filter((name) => name.startsWith("--radius-")).length,
     breakpoint: paperTokens.filter((name) => name.startsWith("--breakpoint-")).length
   }
-  assert.deepEqual(counts, { colour: 12, font: 3, size: 10, line: 10, tracking: 5, spacing: 8, container: 8, radius: 6, breakpoint: 3 })
+  assert.deepEqual(counts, { colour: 12, font: 3, size: 10, line: 10, tracking: 5, spacing: 8, container: 7, radius: 6, breakpoint: 0 })
   assert.equal(TOKENS.size, Object.keys(CANONICAL).length, "the block declares the canonical table and nothing else")
 })
 
@@ -470,7 +518,6 @@ test("P1 · declared-but-unconsumed tokens are only the P1 primitives", () => {
     "--tracking-",
     "--spacing-",
     "--container-",
-    "--breakpoint-",
     "--elevation-"
   ]
   const unexpected = unconsumed.filter((name) => !allowedPrefixes.some((prefix) => name.startsWith(prefix)))

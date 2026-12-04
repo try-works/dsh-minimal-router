@@ -1,9 +1,9 @@
 {
-  "session": "mx85xieg-k7",
+  "session": "mx8aotin-k7",
   "instance": "/SettingsPage",
   "before": {
     "l3": {
-      "model": "deepseek-flash",
+      "model": "Inkling-2-Mini-Uncensored-oQ8-mtp",
       "fallbacks": [],
       "enabled": true,
       "floorTps": 40
@@ -16,7 +16,7 @@
       "outcomes": [
         {
           "_tag": "Updated",
-          "seq": 22
+          "seq": 23
         }
       ],
       "applied": 1,
@@ -28,7 +28,7 @@
       "instance": 0,
       "path": "/SettingsPage",
       "from": 2,
-      "to": 22,
+      "to": 23,
       "changes": [
         {
           "kind": "added",
@@ -82,7 +82,7 @@
         "outcomes": [
           {
             "_tag": "Updated",
-            "seq": 24
+            "seq": 25
           }
         ],
         "applied": 1,
@@ -100,11 +100,11 @@
         "outcomes": [
           {
             "_tag": "Updated",
-            "seq": 25
+            "seq": 26
           },
           {
             "_tag": "Updated",
-            "seq": 26
+            "seq": 27
           }
         ],
         "applied": 2,
@@ -115,8 +115,8 @@
       "result": {
         "instance": 0,
         "path": "/SettingsPage",
-        "from": 24,
-        "to": 25,
+        "from": 25,
+        "to": 26,
         "changes": [
           {
             "kind": "changed",
@@ -132,7 +132,7 @@
         ]
       }
     },
-    "l1Model": "deepseek-flash",
+    "l1Model": "Inkling-2-Mini-Uncensored-oQ8-mtp",
     "advisorFloor": 25
   },
   "readOnly": {
@@ -141,11 +141,11 @@
         "outcomes": [
           {
             "_tag": "Updated",
-            "seq": 29
+            "seq": 30
           },
           {
             "_tag": "Updated",
-            "seq": 30
+            "seq": 31
           }
         ],
         "applied": 2,
@@ -156,8 +156,8 @@
       "result": {
         "instance": 0,
         "path": "/SettingsPage",
-        "from": 26,
-        "to": 29,
+        "from": 27,
+        "to": 30,
         "changes": []
       }
     },

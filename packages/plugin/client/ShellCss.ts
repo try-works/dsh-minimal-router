@@ -46,7 +46,6 @@ export const ShellCss = `
 [data-router-shell] .router-shell-action:focus-visible,
 [data-router-shell] .router-shell-tab:focus-visible,
 [data-router-shell] .router-shell-settings-action:focus-visible,
-[data-router-shell] ui-select-trigger > button:focus-visible,
 [data-router-shell] ui-tabs-tab > button:focus-visible,
 [data-router-shell] .router-chip:focus-visible,
 [data-router-shell] .router-filter-chip:focus-visible,

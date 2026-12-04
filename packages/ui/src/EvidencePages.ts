@@ -1,5 +1,5 @@
 import { Html } from "@effect/ui/html"
-import { Field, Input, ListNavigation } from "@effect/ui-kit"
+import { Button, Field, Input, ListNavigation, Meter, Progress } from "@effect/ui-kit"
 import { Command } from "@effect/ui"
 import { UiSchema } from "@effect/ui"
 import { Effect, Redacted, Schema } from "effect"
@@ -42,7 +42,11 @@ const PANEL = "var(--color-surface)"
 const CARD = "var(--color-line-panel)"
 
 export const EvidenceContentCss = `
-.router-kpis { display: flex; flex-wrap: wrap; gap: 24px; border-top: 1px solid ${HAIRLINE}; border-bottom: 1px solid ${HAIRLINE}; padding-block: 20px; }
+.router-kpis { display: flex; flex-wrap: wrap; gap: 24px; border-top: 1px solid ${ROW_LINE}; border-bottom: 1px solid ${ROW_LINE}; padding-block: 20px; }
+/* D2 (board 17RD-0): inside the stats card the card owns the frame, so the
+   band drops its own rules and the card's padding. */
+.router-card .router-kpis { border-top: 0; border-bottom: 0; padding-block: 0; }
+.router-provider-cell { width: 82px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 6px; padding-inline: 0; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
 .router-kpi-label { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-meta); white-space: nowrap; }
@@ -52,9 +56,9 @@ export const EvidenceContentCss = `
 .router-main { min-width: 0; }
 .router-rail { min-width: 0; }
 .router-table { min-width: 0; display: flex; flex-direction: column; overflow-x: auto; }
-.router-thead { display: flex; align-items: center; height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
+.router-thead { display: flex; align-items: center; height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
 .router-th { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: ${FAINT}; }
-.router-row { display: flex; align-items: center; min-height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
+.router-row { display: flex; align-items: center; min-height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
 .router-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
 .router-cell { min-width: 0; }
 /* The Models head cell grows with the model column (was an inline flex). */
@@ -69,7 +73,7 @@ export const EvidenceContentCss = `
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
 .router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
 .router-mobile-only { display: none; }
-.router-detail { min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px; background: ${PANEL}; border: 1px solid ${CARD}; }
+.router-detail { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px; }
 .router-detail-label { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-meta); }
 .router-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-detail-title { font-family: ${INTER}; font-size: var(--text-detail); line-height: var(--leading-detail); font-weight: 500; color: ${INK}; }
@@ -87,6 +91,9 @@ export const EvidenceContentCss = `
 .router-decision-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .router-decision-title { font-family: var(--font-prose); font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; color: ${INK}; }
 .router-decision-sub { font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+/* D4 (P6, board 19QD-0): the policy-rev line is a third sentence row under the
+   decision subtitle, not a right-hand card-head meta. */
+.router-decision-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-decision-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 .router-applied { background: ${INK}; color: var(--color-bg); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); padding: 4px 8px; text-transform: uppercase; }
 .router-deferred { border: 1px solid ${HAIRLINE}; color: var(--color-danger); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); padding: 4px 8px; text-transform: uppercase; }
@@ -102,14 +109,18 @@ export const EvidenceContentCss = `
 .router-gate-index { width: 24px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
 .router-gate-name { width: 110px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 500; color: ${INK}; }
 .router-gate-meaning { flex: 1 1 0%; font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: ${MUTED}; }
-.router-gate-source { width: 70px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-body); }
+.router-gate-source { width: 70px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
 .router-panel-label { font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; }
 .router-panel-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; padding: 4px 0; }
 .router-panel-value { font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: ${MUTED}; }
 .router-ceiling { display: flex; align-items: baseline; gap: 6px; }
 .router-ceiling-value { font-size: var(--text-kpi); line-height: var(--leading-kpi); color: ${INK}; }
 .router-ceiling-unit { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
-.router-bar { position: relative; height: 4px; background: ${HAIRLINE}; margin: 8px 0 4px; }
+/* Kit Meter parts (F-34-17 repair): the ceiling gauge. The root carries the
+   margin, the track the 4px ground, the indicator the ink fill at the kit's
+   own width. */
+.router-ceiling-gauge { margin: 8px 0 4px; }
+.router-bar { position: relative; height: 4px; background: ${HAIRLINE}; }
 .router-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: ${INK}; }
 .router-escapes { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid ${HAIRLINE}; }
 .router-escape { display: flex; align-items: center; gap: 10px; height: 26px; }
@@ -120,13 +131,13 @@ export const EvidenceContentCss = `
 
 /* Activity */
 .router-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.router-filter-chip { display: inline-flex; align-items: center; min-height: 24px; transition: background 120ms ease, color 120ms ease; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); color: var(--color-body); background: var(--color-bg); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 10px; cursor: pointer; }
+.router-filter-chip { display: inline-flex; align-items: center; min-height: var(--container-control-sm); transition: background 120ms ease, color 120ms ease; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); color: var(--color-body); background: var(--color-bg); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 10px; cursor: pointer; }
 .router-filter-chip[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: var(--color-bg); }
 .router-filter-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
 .router-filter-count { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
-.router-export { box-sizing: border-box; min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); background: var(--color-bg); border: 1px solid ${CARD}; border-radius: var(--radius-chip); padding: 4px 10px; transition: background 120ms ease, color 120ms ease; }
-.router-activity-head { display: flex; align-items: center; height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
-.router-activity-row { display: flex; align-items: center; min-height: 44px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
+.router-export { box-sizing: border-box; min-height: var(--container-control-sm); display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); background: var(--color-bg); border: 1px solid ${CARD}; border-radius: var(--radius-chip); padding: 4px 10px; transition: background 120ms ease, color 120ms ease; }
+.router-activity-head { display: flex; align-items: center; height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
+.router-activity-row { display: flex; align-items: center; min-height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
 .router-activity-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
 .router-time { width: 52px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${MUTED}; }
 .router-request { flex: 1 1 160px; min-width: 96px; display: flex; flex-direction: column; gap: 2px; }
@@ -138,19 +149,21 @@ export const EvidenceContentCss = `
 .router-activity-outcome { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${INK}; }
 .router-activity-outcome[data-deferred="true"] { color: var(--color-danger); }
 .router-activity-decision { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${MUTED}; text-align: right; }
-.router-record { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; background: ${PANEL}; border: 1px solid ${CARD}; }
+.router-record { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; }
 .router-record-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${FAINT}; }
-.router-record-body { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-body); overflow-wrap: anywhere; }
+.router-record-body { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-body); overflow-wrap: anywhere; }
 .router-record-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid ${HAIRLINE}; }
-.router-record-label { color: ${FAINT}; text-transform: uppercase; letter-spacing: var(--tracking-caps); }
+/* D5 (P6, board 16WM-0…16WY-0): the joined-record labels are sentence-case
+   meta text; only the record head keeps the caps grammar. */
+.router-record-label { color: var(--color-meta); text-transform: none; letter-spacing: var(--tracking-none); }
 .router-pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .router-pager-text { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
 .router-pager-buttons { display: inline-flex; align-items: center; gap: 12px; }
-.router-pager-button { min-height: 24px; display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-body); background: transparent; border: 0; cursor: pointer; padding: 0; transition: color 120ms ease; }
+.router-pager-button { min-height: var(--container-control-sm); display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-body); background: transparent; border: 0; cursor: pointer; padding: 0; transition: color 120ms ease; }
 .router-pager-button:disabled { color: var(--color-placeholder); cursor: default; }
 
 /* Engine */
-.router-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--color-bg); border: 1px solid ${CARD}; border-radius: var(--radius-card); box-sizing: border-box; }
+.router-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-card-label { font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; }
 .router-card-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: ${MUTED}; }
@@ -160,15 +173,12 @@ export const EvidenceContentCss = `
 .router-segment-chip[data-future="true"] { border-style: dashed; color: var(--color-placeholder); }
 .router-field { display: flex; flex-direction: column; gap: 6px; }
 .router-field-label { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: ${MUTED}; }
-.router-input { height: 38px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid ${CARD}; border-radius: var(--radius-input); background: var(--color-bg); font-family: ${MONO}; font-size: var(--text-meta); color: ${INK}; }
-.router-test-row { display: flex; align-items: center; gap: 12px; }
-.router-engine-columns { display: flex; gap: 16px; }
+.router-input { height: var(--container-control-lg); box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-input); background: var(--color-bg); font-family: ${MONO}; font-size: var(--text-meta); color: ${INK}; }
+.router-engine-columns { display: flex; gap: var(--spacing-4); }
 .router-engine-columns > .router-field { flex: 1 1 0%; min-width: 0; }
 .router-button { font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); padding: 8px 12px; border-radius: var(--radius-input); border: 1px solid ${HAIRLINE}; background: var(--color-bg); color: ${INK}; cursor: pointer; transition: background 120ms ease, color 120ms ease; }
 .router-button[data-variant="primary"] { background: ${INK}; border-color: ${INK}; color: var(--color-bg); }
 .router-button:disabled, .router-button[aria-disabled="true"] { color: var(--color-placeholder); cursor: not-allowed; background: var(--color-subtle); border-color: ${HAIRLINE}; }
-.router-test-result { font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: ${MUTED}; }
-.router-engine-actions { display: flex; align-items: center; gap: 10px; }
 .router-engine-note { margin-left: auto; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
 .router-engine-status { display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-engine-model { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid ${ROW_LINE}; font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
@@ -177,11 +187,11 @@ export const EvidenceContentCss = `
 .router-health { display: flex; gap: 0; flex-wrap: wrap; }
 .router-health-item { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-inline: 16px; border-left: 1px solid ${ROW_LINE}; }
 .router-health-item:first-child { padding-left: 0; border-left: 0; }
-.router-engine-grid { display: flex; flex-direction: column; gap: 28px; align-items: stretch; width: 100%; }
+.router-engine-grid { display: flex; flex-direction: column; gap: var(--spacing-7); align-items: stretch; width: 100%; }
 .router-engine-grid > .router-card { width: 100%; }
 
 /* Shared notices (the state grammar lives in ./StateComponent.ts) */
-.router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); background: var(--color-surface); }
+.router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; }
 .router-notice-tag { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-meta); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 4px; flex-shrink: 0; }
 .router-notice-title { font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); font-weight: 500; color: ${INK}; }
 .router-notice-message { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
@@ -196,35 +206,23 @@ export const EvidenceContentCss = `
   .router-activity-policy { width: 70px; }
   .router-activity-outcome { width: 80px; }
   .router-activity-decision { width: 72px; }
-  .router-state-cell { display: none; }             /* 402px row fits 446 at 1101 */
 }
-/* Models: five fixed cells (530px) plus a 120px model floor need 650px inside a
-   column that is ~538px at 1180. Drop state and role first, then context, then
-   the extra numeric cells, so the table never needs a horizontal scrollbar. */
-/* Models column budget, measured at the breakpoint boundaries themselves: the
-   split content column is ~606px at 1280, ~487px at 1180 and ~446px at 1101, so
-   each step must fit the NEXT width down, not the current one. */
-@media (max-width: 1360px) {
-  .router-role-cell { display: none; }              /* 480px row fits 487 at 1180 */
-  .router-model-cell { min-width: 120px; }
-}
+/* D2 (P6): the Models catalogue is full-width now (board 17RD-0), so the
+   provider+model+role+state+context row (574px fixed + 120px model floor) fits
+   every ≥760 budget; the split-column hiding budgets retire with it. */
 @media (max-width: 1100px) {
-  .router-context-cell { display: none; }
-  .router-th.router-num-cell ~ .router-th.router-num-cell,
-  .router-row .router-num-cell ~ .router-num-cell { display: none; }
   .router-activity-gate { display: none; }
   .router-activity-model { width: 110px; }
 }
 @media (max-width: 900px) {
   .router-activity-policy { display: none; }
   .router-request { min-width: 80px; }
-  .router-num-cell { display: none; }
 }
 @media (max-width: 760px) {
   .router-kpis { flex-wrap: wrap; padding-block: 12px; }
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
   .router-kpi:nth-child(odd) { padding-right: 12px; }
-  .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
+  .router-provider-cell, .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
   .router-row { flex-wrap: wrap; padding: 8px 10px 8px 10px; gap: 2px; }
   .router-mobile-only { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; flex-shrink: 0; }
   .router-mobile-state { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
@@ -233,7 +231,7 @@ export const EvidenceContentCss = `
   .router-kv-value { max-width: 100%; }
   .router-detail { overflow: visible; }
   .router-decision-title { font-size: var(--text-kpi); line-height: var(--leading-kpi); }
-  .router-gate { height: auto; min-height: 44px; padding: 8px 10px; }
+  .router-gate { height: auto; min-height: var(--container-row); padding: 8px 10px; }
   .router-gate-index { width: 18px; }
   .router-gate-name { width: 78px; font-size: var(--text-meta); }
   .router-gate-meaning { font-size: var(--text-caps); line-height: var(--leading-caps); }
@@ -249,7 +247,6 @@ export const EvidenceContentCss = `
   .router-record { padding: 10px 12px; }
   .router-engine-grid { flex-direction: column; gap: 12px; }
   .router-engine-columns { flex-direction: column; }
-  .router-engine-actions { flex-wrap: wrap; }
   .router-engine-note { margin-left: 0; width: 100%; }
   .router-health { flex-direction: column; }
   .router-health-item { border-left: 0; padding: 8px 0; border-top: 1px solid ${ROW_LINE}; }
@@ -314,11 +311,11 @@ const median = (values: ReadonlyArray<number>): number => {
 }
 
 const GATE_COPY: Record<string, { readonly name: string; readonly meaning: string; readonly source: string }> = {
-  scope: { name: "Scope", meaning: "which role allows local, remote, or both", source: "policy" },
-  residency: { name: "Residency", meaning: "is a model loaded, pinned, or on a TTL", source: "adapter" },
-  headroom: { name: "Headroom", meaning: "memory and concurrency left", source: "adapter" },
-  floor: { name: "Floor", meaning: "predicted tps at or above the floor", source: "derived" },
-  fallback: { name: "Fallback", meaning: "remote, pin, or queue", source: "router" }
+  scope: { name: "Scope", meaning: "The role allows local, remote, or both.", source: "policy" },
+  residency: { name: "Residency", meaning: "The model is loaded, pinned, or inside its TTL.", source: "adapter" },
+  headroom: { name: "Headroom", meaning: "Memory and concurrency are left.", source: "adapter" },
+  floor: { name: "Floor", meaning: "Predicted throughput is at or above the floor.", source: "derived" },
+  fallback: { name: "Fallback", meaning: "The request goes remote, pins, or queues.", source: "router" }
 }
 
 const GATE_ORDER = ["scope", "residency", "headroom", "floor", "fallback"] as const
@@ -402,18 +399,18 @@ export const EvidenceStatus = Html.component({
     const actions: Array<any> =
       state === "error"
         ? [
-            h.button.class("router-button").attr("type", "button").attr("data-control", "").attr(
+            Button(h).class("router-button").attr("data-control", "").attr(
               retryable === false ? "data-router-reload" : "data-router-retry",
               ""
             ).children(retryable === false ? "Reload page" : "Retry"),
             tab === "engine"
               ? null
-              : h.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine")
+              : Button(h).class("router-button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine")
           ].filter((button): button is any => button !== null)
         : state === "empty" && tab === "models"
           ? [
-              h.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine"),
-              h.button.class("router-button").attr("type", "button").attr("data-control", "").attr("data-router-retry", "").children("Refresh")
+              Button(h).class("router-button").attr("data-control", "").attr("data-router-open-engine", "").children("Open Engine"),
+              Button(h).class("router-button").attr("data-control", "").attr("data-router-retry", "").children("Refresh")
             ]
           : []
     // Run 34 P3 (DEC-34-03): a state page has no footer — the frame's footer
@@ -456,16 +453,16 @@ export const EvidenceNotice = Html.component({
   update: ($) => $.model,
   view: (h) => {
     const { state, title, message } = h.props
-    return h.div.class("router-notice").attr("data-evidence-notice", state).children(
+    return h.div.class("router-notice router-panel").attr("data-surface", "flush").attr("data-evidence-notice", state).children(
       h.span.class("router-notice-tag").children(state === "stale" ? "cached" : state),
       h.div.children(
         h.div.class("router-notice-title").children(title),
         h.div.class("router-notice-message").children(message)
       ),
       h.div.class("router-notice-actions").children(
-        h.button.class("router-button").attr("type", "button").attr("data-router-retry", "").children("Retry"),
+        Button(h).class("router-button").attr("data-router-retry", "").children("Retry"),
         state === "offline"
-          ? h.button.class("router-button").attr("type", "button").attr("data-router-open-engine", "").children("Open Engine")
+          ? Button(h).class("router-button").attr("data-router-open-engine", "").children("Open Engine")
           : null
       )
     )
@@ -599,8 +596,18 @@ export const ModelsPage = Html.component({
     const waiting = snapshot?.activity.waitingRequests ?? 0
     return PageFrame(h, {
       // No footer: the frame's footer slot is actions-only (DEC-34-03).
-      props: { variant: "split" },
+      // D2 (P6, approved boards 17RD-0/17VD-0): the Models order is the board's
+      // — note banner, bordered stats card, Catalogue panel, full-width Selected
+      // model — so the frame takes the single-column variant and the rail is gone.
+      props: { variant: "railless" },
       slots: { content: [
+      h.div.class("page-body").children(
+      h.div.class("router-notice router-panel").attr("data-surface", "flush").children(
+        h.p.class("router-note").children(
+          "Context and resident size come from the oMLX model list; decode rate is live when the model is generating. KV cache and quantization are not exposed by the admin API."
+        )
+      ),
+      h.div.class("router-card router-panel").attr("data-surface", "raised").children(
       Kpis(h, [
         {
           label: "Pool",
@@ -624,16 +631,16 @@ export const ModelsPage = Html.component({
           h.span.children("HEADROOM " + (snapshot === null ? "—" : Math.round(snapshot.headroomRatio * 100) + "%")),
           h.span.children("ACTIVE " + active + " · WAITING " + waiting),
           h.span.children("ENGINE MAX " + (snapshot?.engineMax === null || snapshot?.engineMax === undefined ? "—" : snapshot.engineMax))
-        ),
-      h.div.class("page-body").children(
+        )
+      ),
+      h.div.class("router-card router-panel").attr("data-surface", "raised").children(
+        h.div.class("router-detail-label").children("Catalogue"),
         h.div.class("router-table").children(
           h.div.class("router-thead").children(
+            h.div.class("router-th router-provider-cell").children("Provider"),
             h.div.class("router-th router-th-model").children("Model"),
-            h.div.class("router-th router-state-cell").children("State"),
             h.div.class("router-th router-role-cell").children("Role"),
-            h.div.class("router-th router-num-cell").children("Tps"),
-            h.div.class("router-th router-num-cell").children("Kv"),
-            h.div.class("router-th router-num-cell").children("Ttft"),
+            h.div.class("router-th router-state-cell").children("State"),
             h.div.class("router-th router-context-cell").children("Context")
           ),
           ...(catalog.length === 0
@@ -666,6 +673,7 @@ export const ModelsPage = Html.component({
                   return next === undefined ? undefined : ModelsPageMessage.PickedModelRow({ id: next.id })
                 }
                 return h.div.class("router-row").attr("data-selected", String(selected?.id === row.id)).children(
+                  h.div.class("router-cell router-provider-cell").children(row.local ? "engine" : "remote"),
                   h.div.class("router-cell router-model-cell").children(
                     h.button
                       .class("router-model-button")
@@ -685,11 +693,8 @@ export const ModelsPage = Html.component({
                         )
                       )
                   ),
-                  h.div.class("router-cell router-state-cell").children(row.state),
                   h.div.class("router-cell router-role-cell").children(row.role),
-                  h.div.class("router-cell router-num-cell").children(row.tps),
-                  h.div.class("router-cell router-num-cell").children(row.kv),
-                  h.div.class("router-cell router-num-cell").children("—"),
+                  h.div.class("router-cell router-state-cell").children(row.state),
                   h.div.class("router-cell router-context-cell").children(row.context),
                   h.div.class("router-mobile-only").children(
                     h.span.class("router-mobile-state").children(row.state),
@@ -697,8 +702,9 @@ export const ModelsPage = Html.component({
                   )
                 )
               }))
-        ),
-        h.div.class("router-detail").children(
+        )
+      ),
+      h.div.class("router-detail router-panel").attr("data-surface", "flush").children(
           h.div.class("router-detail-label").children("Selected model"),
           h.div.class("router-detail-head").children(
             h.div.class("router-detail-title").children(selected?.id ?? "No model selected"),
@@ -726,12 +732,9 @@ export const ModelsPage = Html.component({
                 h.span.class("router-kv-value").children(value)
               )
             )
-          ),
-          h.p.class("router-note").children(
-            "Context and resident size come from the oMLX model list; decode rate is live when the model is generating. KV cache and quantization are not exposed by the admin API."
           )
         )
-      ),
+      )
       ]
       }
     })
@@ -800,12 +803,9 @@ export const RoutingPage = Html.component({
       // No footer: the frame's footer slot is actions-only (DEC-34-03).
       props: { variant: "split" },
       slots: { content: [
-      h.div.class("router-card").children(
+      h.div.class("router-card router-panel").attr("data-surface", "raised").children(
         h.div.class("router-card-head").children(
-          h.span.class("router-card-label").children("Current decision"),
-          h.span.class("router-card-meta").children(
-            current === null ? "—" : `policy r${policy.rev} · ${shortDecision(current.id)}`
-          )
+          h.span.class("router-card-label").children("Current decision")
         ),
         h.div.class("router-decision-head").children(
           h.div.class("router-decision-left").children(
@@ -814,6 +814,9 @@ export const RoutingPage = Html.component({
               current === null
                 ? "Send a subagent request to create a decision."
                 : `${current.decision === "local" ? "Local" : "Remote"} · ${current.model} · ${observed}`
+            ),
+            h.span.class("router-decision-meta").children(
+              current === null ? "—" : `policy r${policy.rev} · ${shortDecision(current.id)}`
             )
           ),
           h.div.class("router-decision-right").children(
@@ -843,7 +846,9 @@ export const RoutingPage = Html.component({
                 h.div.class("router-gate-index").children(String(index + 1)),
                 h.div.class("router-gate-name").children(copy.name),
                 h.div.class("router-gate-meaning").children(
-                  gate === "floor" ? `predicted tps at or above ${policy.floorTps}` : copy.meaning
+                  // The board's sentence with the live floor value (1649-0: "…at or
+                  // above 30 tps" — the number is data, the sentence is copy).
+                  gate === "floor" ? `Predicted throughput is at or above ${policy.floorTps} tps.` : copy.meaning
                 ),
                 h.div.class("router-gate-source").children(copy.source)
               )
@@ -855,13 +860,34 @@ export const RoutingPage = Html.component({
               h.div.class("router-escape").children(
                 h.span.class("router-escape-name").children(name),
                 h.span.class("router-escape-count").children(count === 0 ? "—" : String(count)),
-                h.el("progress").attr("style", "flex:1 1 0%;height:2px;").attr("max", String(maxCount)).attr("value", String(count)).attr("aria-label", name + " escapes").children()
+                Progress(h, {
+                  key: "escape-" + name,
+                  props: { value: count, max: maxCount, valueText: count + " of " + maxCount + " escapes" },
+                  view: (bar) =>
+                    bar.root(h.div.class("router-escape-track")).attr("aria-label", name + " escapes").children(
+                      bar.indicator(h.div.class("router-escape-fill"))
+                    )
+                })
               )
             )
+          ),
+          h.div.class("router-card router-panel").attr("data-surface", "raised").children(
+            h.div.class("router-card-head").children(
+              h.span.class("router-card-label").children("Pinned"),
+              h.span.class("router-card-meta").children(pinned.length === 0 ? "none" : String(pinned.length))
+            ),
+            ...(pinned.length === 0
+              ? [h.div.class("router-note").children("No pinned models")]
+              : pinned.map((model) =>
+                  h.div.class("router-panel-row").children(
+                    h.span.children(model.id),
+                    h.span.class("router-panel-value").children("pinned")
+                  )
+                ))
           )
         ),
         h.div.class("router-rail").children(
-          h.div.class("router-card").children(
+          h.div.class("router-card router-panel").attr("data-surface", "raised").children(
             h.div.class("router-card-head").children(
               h.span.class("router-card-label").children("Ceiling"),
               h.span.class("router-card-meta").children(
@@ -895,12 +921,19 @@ export const RoutingPage = Html.component({
               h.span.class("router-ceiling-value").children(snapshot === null ? "—" : String(active)),
               h.span.class("router-ceiling-unit").children(snapshot === null ? "active" : "active · limit —")
             ),
-            h.el("meter").attr("style", "width:100%;height:4px;").attr("max", String(Math.max(1, active + waiting))).attr("value", String(active)).attr("aria-label", "Concurrency ceiling").children(),
+            Meter(h, {
+              key: "ceiling",
+              props: { value: active, max: Math.max(1, active + waiting), valueText: active + " of " + Math.max(1, active + waiting) + " active" },
+              view: (ceiling) =>
+                ceiling.root(h.div.class("router-ceiling-gauge")).attr("aria-label", "Concurrency ceiling").children(
+                  ceiling.track(h.div.class("router-bar")).children(ceiling.indicator(h.div.class("router-bar-fill")))
+                )
+            }),
             h.div.class("router-note").children(
               `${policy.floorTps} tps floor · memory guard ${gb(max)} GB · ${gb(used)} / ${gb(max)} GB used`
             )
           ),
-          h.div.class("router-card").children(
+          h.div.class("router-card router-panel").attr("data-surface", "raised").children(
             h.div.class("router-card-head").children(
               h.span.class("router-card-label").children("Contract limits"),
               h.span.class("router-card-meta").children("adapter snapshot")
@@ -919,20 +952,6 @@ export const RoutingPage = Html.component({
               h.span.children("Floor"),
               h.span.class("router-panel-value").children(policy.floorTps + " tps")
             )
-          ),
-          h.div.class("router-card").children(
-            h.div.class("router-card-head").children(
-              h.span.class("router-card-label").children("Pinned"),
-              h.span.class("router-card-meta").children(pinned.length === 0 ? "none" : String(pinned.length))
-            ),
-            ...(pinned.length === 0
-              ? [h.div.class("router-note").children("No pinned models")]
-              : pinned.map((model) =>
-                  h.div.class("router-panel-row").children(
-                    h.span.children(model.id),
-                    h.span.class("router-panel-value").children("pinned")
-                  )
-                ))
           )
         )
       ),
@@ -1032,7 +1051,7 @@ const nextGate = (current: string | null): string | null => {
 }
 
 const FilterChip = <Msg>(h: Html.H<Msg>, label: string, pressed: boolean, message: Msg) =>
-  h.button.class("router-filter-chip").attr("type", "button").attr("data-control", "").attr("aria-pressed", String(pressed)).on("click", message).children(label)
+  Button(h, { onPress: message }).class("router-filter-chip").attr("data-control", "").attr("aria-pressed", String(pressed)).children(label)
 
 export const ActivityPage = Html.component({
   name: "ActivityPage",
@@ -1146,10 +1165,10 @@ export const ActivityPage = Html.component({
                     : {
                         slots: {
                           actions: [
-                            h.button.class("router-button").attr("type", "button").attr("data-control", "").on(
-                              "click",
-                              ActivityPageMessage.ClearedActivityFilters()
-                            ).children("Clear filter")
+                            Button(h, { onPress: ActivityPageMessage.ClearedActivityFilters() })
+                            .class("router-button")
+                            .attr("data-control", "")
+                            .children("Clear filter")
                           ]
                         }
                       })
@@ -1200,19 +1219,19 @@ export const ActivityPage = Html.component({
           h.nav.class("router-pager").attr("aria-label", "Activity pagination").children(
             h.span.class("router-pager-text").children(`${rows.length} rows · page ${page} of ${pageCount}`),
             h.div.class("router-pager-buttons").children(
-              h.button
+              Button(h, {
+                props: { disabled: page <= 1 },
+                onPress: ActivityPageMessage.RequestedActivityPage({ page: page - 1 })
+              })
                 .class("router-pager-button")
-                .attr("type", "button")
                 .attr("data-control", "")
-                .attr("disabled", page <= 1 ? "" : undefined)
-                .on("click", ActivityPageMessage.RequestedActivityPage({ page: page - 1 }))
                 .children("← Previous"),
-              h.button
+              Button(h, {
+                props: { disabled: page >= pageCount },
+                onPress: ActivityPageMessage.RequestedActivityPage({ page: page + 1 })
+              })
                 .class("router-pager-button")
-                .attr("type", "button")
                 .attr("data-control", "")
-                .attr("disabled", page >= pageCount ? "" : undefined)
-                .on("click", ActivityPageMessage.RequestedActivityPage({ page: page + 1 }))
                 .children("Next →"),
               h.span
                 .class("router-pager-button")
@@ -1223,7 +1242,7 @@ export const ActivityPage = Html.component({
           )
         ),
         h.div.class("router-rail").children(
-          h.div.class("router-record").children(
+          h.div.class("router-record router-panel").attr("data-surface", "flush").children(
             h.div.class("router-record-head").children(
               h.span.children(
                 selected === null
@@ -1413,14 +1432,24 @@ export const EnginePage = Html.component({
     const capabilityDrift =
       capabilityReport !== null && capabilityReport !== undefined && capabilityReport.drift !== null && capabilityReport.drift !== undefined
     return PageFrame(h, {
-      // No footer: the frame's footer slot is actions-only (DEC-34-03).
-      props: { variant: "railless" },
-      slots: { content: [
+      // D6 (P6, boards 17RD-0/17VD-0): the board puts Test/Save at the page
+      // bottom, so they go in the frame's footer action cluster (DEC-34-03 keeps
+      // that cluster actions-only — the probe stamp is not a footer item and the
+      // adapter health row already carries the last-test data).
+      props: { variant: "railless", footer: "actions" },
+      slots: {
+        footer: [
+          Button(h, { onPress: EnginePageMessage.RequestedProbe() })
+            .class("router-footer-button").children("Test connection"),
+          Button(h, { onPress: EnginePageMessage.RequestedSave() })
+            .class("router-footer-button").attr("data-primary", "true")
+            .children(model.pending ? "Saving…" : "Save")
+        ],
+        content: [
       h.div.class("router-engine-grid").children(
-        h.div.class("router-card").children(
+        h.div.class("router-card router-panel").attr("data-surface", "raised").children(
           h.div.class("router-card-head").children(
-            h.span.class("router-card-label").children("Adapter"),
-            h.span.class("router-card-meta").children(`CURRENT · ${payload.adapter.label} ${payload.adapter.version}`)
+            h.span.class("router-card-label").children("Adapter")
           ),
           // Run 17, R-17-03: the adapter row is a labelled group of non-interactive
           // chips. Each chip says "current" or "later" in its own text, so the
@@ -1441,7 +1470,7 @@ export const EnginePage = Html.component({
             `admin API ${payload.health.httpStatus === null ? "—" : payload.health.httpStatus} · ${payload.discovery.discovered} of ${payload.discovery.resident} models · last test ${tested} · ${payload.connection.source}`
           )
         ),
-        h.div.class("router-card").children(
+        h.div.class("router-card router-panel").attr("data-surface", "raised").children(
           h.div.class("router-card-head").children(
             h.span.class("router-card-label").children("Connection"),
             h.span.class("router-card-meta").children(
@@ -1478,33 +1507,13 @@ export const EnginePage = Html.component({
                 )
             })
           ),
-          h.div.class("router-test-row").children(
-            h.button
-              .class("router-button")
-              .attr("type", "button")
-              .on("click", EnginePageMessage.RequestedProbe())
-              .children("Test connection"),
-            h.button
-              .class("router-button")
-              .attr("type", "button")
-              .attr("data-variant", "primary")
-              .on("click", EnginePageMessage.RequestedSave())
-              .children(model.pending ? "Saving…" : "Save"),
-            h.span.class("router-test-result").children(
-              healthy
-                ? `200 · ${tested}`
-                : payload.health.status === "unreachable"
-                  ? `failed · ${payload.health.message ?? "unreachable"}`
-                  : "not tested"
-            )
-          ),
           ...(model.saveError === null
             ? []
             : [
                 h.div.class("router-field-error").attr("role", "alert").children(model.saveError)
               ]),
         ),
-        h.div.class("router-card").children(
+        h.div.class("router-card router-panel").attr("data-surface", "raised").children(
           h.div.class("router-card-head").children(
             h.span.class("router-card-label").children("Models"),
             h.span.class("router-card-meta").children(`${payload.discovery.resident} resident`)

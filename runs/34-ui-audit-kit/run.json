@@ -169,7 +169,7 @@
       "label": "S2 Plan"
     },
     "S3": {
-      "status": "in_progress",
+      "status": "done",
       "label": "S3 Implementation",
       "todos": [
         {
@@ -194,13 +194,13 @@
         },
         {
           "id": "P5",
-          "status": "in_progress",
+          "status": "done",
           "text": "CSS hygiene: inject once, hover/focus everywhere, no duplicate blocks"
         }
       ]
     },
     "S4": {
-      "status": "pending",
+      "status": "in_progress",
       "label": "S4 Evidence and sync"
     },
     "S5": {
@@ -462,12 +462,44 @@
       "kind": "code",
       "what": "P4 states landed: one RouterState component (3 tones, 2 densities, skeleton) used by every page, one error role with aria-invalid/aria-describedby, retired .router-empty/.router-empty-row/.router-save-error/.router-settings-alert and the only font-weight: 600. Forced through DevTools (7 loading, 7 error, 4 empty, 2 inline) with 40 captures.",
       "where": "phases/P4-states.md"
+    },
+    {
+      "id": "E13",
+      "kind": "code",
+      "what": "P5 CSS hygiene landed: one style tag per sheet injected once per document (9 tags, one :root, was 6 token blocks / 177 tags), SettingsPages 47 inline styles -> 0 (one strategy), per-class hover/focus scoped in :where(), duplicate-selector parser test, tracking contained, 48 legacy aliases retired (TOKENS.size 69, alias list empty), and F-34-11's Routing decision title fixed.",
+      "where": "phases/P5-css.md"
+    },
+    {
+      "id": "E14",
+      "kind": "code",
+      "what": "All five phases are committed: 95c9115 (P1), 9078184 (P2), 443947f (P3 + DEC-34-13), 7214729 (P4), 9c1f9a1 (P5). Final build 7b76274b; verify-ui PASS (failures []), layout 100 probes at 20 widths; suite 717/724 with the only 5 failures being scripts/model-config.test.mjs against a desktop profile rewritten externally (tensorfold provider removed) - unrelated to this work, tracked for run 33.",
+      "where": "git log, docs/assets/runs/25-context-page/verify-ui/report.json"
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "R6b-34",
+      "reviewer": "rev34 (independent of the author)",
+      "verdict": "changes_requested",
+      "what": "Nine numbered findings over the five phase commits: F-34-19 open, F-34-17 overclaimed kit adoption, dead SDK imports, a guard hole in the inline-style test, an unfinished hairline role mapping, unconsumed tokens and literals, a stale phase note, a dead selector, and stale closeout fields.",
+      "evidence": "runs/34-ui-audit-kit/review/reviewer.md"
+    },
+    {
+      "id": "R6b-35",
+      "reviewer": "ver34 (independent of the author)",
+      "verdict": "changes_requested",
+      "what": "Gates and behaviours PASS (doc writes, 409 adopt, frame+footer, keyboard, states, 9 sheets, no aliases, DEC-34-05). Three material board-parity failures: D1 the live page frame has no border/radius though every approved board draws a bordered card; D2 Models keeps the pre-34 layout instead of the approved note -> stats -> catalogue -> selected-model structure; D3 Context still carries the Run 25 arithmetic notes where DEC-34-07 mandates the register strings. D4-D7 minor drift (Routing captions/source tags, Activity joined-record casing, Engine eyebrow/status/actions, Roles add-fallback alignment).",
+      "evidence": "runs/34-ui-audit-kit/review/verifier.md + verifier-captures/"
+    }
+  ],
   "reviewRegister": [],
   "stageAudits": [],
-  "followUps": [],
+  "followUps": [
+    {
+      "id": "F-34-01",
+      "text": "Cross-tab visibility of a settings change lands only on Refresh/remount; there is no live invalidation while both Overview and Roles are mounted (verifier caveat, not a decision break)."
+    }
+  ],
   "notes": [
     "Started 2026-12-03 on Erik's request: a second UI audit that also covers Effect UI kit usage, then recreate every page in Paper with one design system and a canonical design-system page.",
     "Canonical pages p-2-0/p-4-0/p-G-0 are Erik-owned: this run builds its pages from the run template and proposes a new canonical set for his approval."

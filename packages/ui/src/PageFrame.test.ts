@@ -38,7 +38,7 @@ test("content CSS defines no page frame, gutter, width or rail layout", () => {
     assert.ok(!EvidenceContentCss.includes(literal), `EvidenceContentCss must not hard-code the non-canonical split ${JSON.stringify(literal)}`)
   }
   // The frame is the only owner of the gutter and content width.
-  for (const literal of ["padding: 32px", "max-width: 1180px"]) {
+  for (const literal of ["padding: var(--container-gutter)", "max-width: var(--container-page)"]) {
     assert.ok(PageFrameCss.includes(literal), `PageFrameCss must own ${JSON.stringify(literal)}`)
   }
 })
@@ -69,8 +69,8 @@ test("the frame CSS lays out the rail by grid with no hard-coded rail width", ()
 
 test("the frame declares the one inter-child gap and collapses it at 760", () => {
   const collapsed = PageFrameCss.replace(/\s+/g, " ")
-  assert.match(collapsed, /\.page-frame \{[^}]*gap: 28px/, "the frame's one gap is 28px")
-  assert.match(collapsed, /@media \(max-width: 760px\)[\s\S]*\.page-frame \{[^}]*gap: 20px/, "the same gap is 20px below 760")
+  assert.match(collapsed, /\.page-frame \{[^}]*gap: var\(--spacing-7\)/, "the frame's one gap is the 28px scale step")
+  assert.match(collapsed, /@media \(max-width: 760px\)[\s\S]*\.page-frame \{[^}]*gap: var\(--spacing-5\)/, "the same gap is the 20px scale step below 760")
   // One gap per frame rule: a second gap in the same rule would be a second
   // contract, and the footer must not introduce a third block rhythm.
   const frameRule = /\.page-frame \{([^}]*)\}/.exec(collapsed)
