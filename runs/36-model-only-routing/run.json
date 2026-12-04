@@ -52,13 +52,15 @@
     },
     {
       "id": "R-36-02",
-      "text": "A candidate that cannot serve is skipped to the next model in the role's configured chain, ending at the last configured fallback.",
+      "text": "A candidate that cannot serve is skipped to the next model in THAT ROLE's configured chain, for every role (L1, L2, L3, Advisor), ending at the role's last fallback.",
       "rationale": "Erik, 2026-12-04: fall back or choose another model. The floor is the trigger; the role chain is the mechanism.",
       "acceptance": [
-        "the order is the role's configured chain: primary, then each fallback as listed - never a target-based reordering",
-        "a candidate below floor / not resident / no headroom is skipped to the next in that chain",
-        "the row records every skipped candidate with its reason",
-        "exhausting the chain is one explicit 'no usable model' decision with the reason and the skip list"
+        "each role walks its own chain: L1 (policy main model then roles.l1.fallbacks), L2, L3 (only when enabled), Advisor",
+        "the order is the configured order - never a target-based reordering and never another role's model",
+        "a candidate below floor / not resident / no headroom is skipped to the next in that role's chain",
+        "the row records the role, every skipped candidate and its reason",
+        "exhausting one role's chain is one explicit 'no usable model' decision for that role",
+        "an empty chain falls back to the policy default only when the role has no model at all, and says so"
       ],
       "status": "uncovered",
       "implementation": [
@@ -395,6 +397,14 @@
       "id": "DEC-36-13",
       "decision": "The Assistants switch on the Roles page and DSH's subagent.maxDepth are ONE setting. maxDepth is the source of truth: the page reads it on load (2 or more = enabled, 1 = disabled) and writes it when toggled (enabled -> 2, disabled -> 1). roles.l3.enabled in the routing document is a mirror kept in step on read and on write, so routing and DSH can never disagree. An external change to maxDepth shows on the next load; if the settings service cannot be read or written the page reports it instead of showing a switch it cannot honour.",
       "rationale": "Erik, 2026-12-04: 'the assistant enabled/disabled status syncs with the dsh subagents maxdepth its the same setting exposed differently'. Run 25 DEC-25-13 wired the one-way write; this makes it a two-way mirror with maxDepth authoritative.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-36-14",
+      "decision": "Fallback is per role, not global. Each role walks its own configured chain in order: L1 = the policy main model then roles.l1.fallbacks; L2 = roles.l2.model then its fallbacks; L3 = roles.l3.model then its fallbacks (only when assistants are enabled); Advisor = roles.advisor.model then its fallbacks. The Advisor is a spawn role, so its chain is used when the Controller spawns an advisory subagent. A role with an empty chain and no remote fallback is one explicit 'no usable model' decision for THAT role, never another role's model silently standing in.",
+      "rationale": "Erik, 2026-12-04: 'make sure the fallback logic is implemented for each role as well'. The Roles page already stores a model plus fallbacks per role; today routing only reads the model, so the fallbacks are configuration the runtime ignores.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false
