@@ -302,6 +302,25 @@ test("routing evidence: an old payload without a tps source still decodes", () =
   assert.equal(decoded.view.current?.tpsSource, undefined)
 })
 
+test("routing evidence: the current decision can record its concurrency ceiling", () => {
+  const withCeiling = (concurrencyCeiling: unknown) =>
+    decodeRoutingPayload({
+      ...routingPayload(),
+      view: {
+        ...routingPayload().view,
+        current: { ...routingPayload().view.current, concurrencyCeiling }
+      }
+    })
+  assert.equal(withCeiling(4).view.current?.concurrencyCeiling, 4)
+  assert.equal(withCeiling(null).view.current?.concurrencyCeiling, null)
+  assert.throws(() => withCeiling("four"))
+})
+
+test("routing evidence: an old payload without a concurrency ceiling still decodes", () => {
+  const decoded = decodeRoutingPayload(routingPayload())
+  assert.equal(decoded.view.current?.concurrencyCeiling, undefined)
+})
+
 test("evidence payloads: invalid view states are rejected", () => {
   assert.throws(() => decodeModelsPayload({ ...modelsPayload(), view: { ...modelsPayload().view, status: "fine" } }))
   assert.throws(() =>

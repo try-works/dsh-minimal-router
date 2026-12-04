@@ -264,6 +264,15 @@ test("evidence adapter: models, routing and activity payloads decode as one cont
   })
 })
 
+// Run 36 F-36-V2: the current decision the Routing page renders carries the
+// binding ceiling the row was judged against; a legacy row reads null.
+test("evidence adapter: the current decision view carries the concurrency ceiling, null when absent", () => {
+  const atCeiling = adapter({ rows: [row("ceiling", { gate: "headroom", activeLocalSessions: 5, concurrencyCeiling: 5 })] })
+  assert.equal(atCeiling.routing().view.current.concurrencyCeiling, 5)
+  const unbounded = adapter({ rows: [row("unbounded")] })
+  assert.equal(unbounded.routing().view.current.concurrencyCeiling, null, "a row without a ceiling reads null")
+})
+
 // Run 26: the evidence contract is the {provider, model, label} struct; only the
 // routing view keeps the display string. A host that regresses to the pre-Run-23
 // string still looks fine to the view but fails the client's schema decode, so

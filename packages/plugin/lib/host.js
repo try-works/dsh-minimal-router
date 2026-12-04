@@ -6,7 +6,7 @@
 // this file dependency-free means the DSH host can load it without a TypeScript
 // build and without `effect` in the profile node_modules.
 
-import { GATES, LOAD_GATES, ROUTER_ROUTE_LIMITATION } from "./routing.js"
+import { GATES, LOAD_GATES, ROUTER_ROUTE_LIMITATION, TPS_SOURCES, roleOf } from "./routing.js"
 
 export { LOAD_GATES }
 
@@ -161,6 +161,19 @@ export function createRouterRuntime(initial = initialPolicy()) {
     // Run 25 T2 / Run 36 R-36-08: the role that governed the floor/model; an
     // unreadable depth is recorded as "unknown", never silently rewritten to l1.
     if (row.role !== undefined && !ROW_ROLES.includes(row.role)) return { field: "role", value: row.role }
+    // F-36-V4: tpsSource is the advertised enum, enforced on record. A legacy
+    // row written before the field existed (undefined) still loads.
+    if (row.tpsSource !== undefined && !TPS_SOURCES.includes(row.tpsSource)) {
+      return { field: "tpsSource", value: row.tpsSource }
+    }
+    // F-36-V2: the binding ceiling is a positive number or null (no ceiling).
+    if (
+      row.concurrencyCeiling !== undefined &&
+      row.concurrencyCeiling !== null &&
+      (typeof row.concurrencyCeiling !== "number" || !Number.isFinite(row.concurrencyCeiling))
+    ) {
+      return { field: "concurrencyCeiling", value: row.concurrencyCeiling }
+    }
     for (const key of ["turn", "step", "policyRev"]) {
       if (row[key] !== undefined && (!Number.isInteger(row[key]) || row[key] < 0)) {
         return { field: key, value: row[key] }
@@ -336,8 +349,9 @@ export function createToolDefinitions(runtime, options = {}) {
             surface: { type: "string", enum: SURFACES },
             limitation: { type: "string" },
             notAppliedReason: { type: "string" },
-            tpsSource: { type: "string", enum: ["measured", "probe", "unknown"] },
+            tpsSource: { type: "string", enum: TPS_SOURCES },
             observedTps: { type: "number" },
+            concurrencyCeiling: { type: ["number", "null"] },
             skips: { type: "array", items: { type: "object" } },
             appliedBy: { type: "string" },
             provider: { type: "string" },
@@ -447,6 +461,9 @@ export function createToolDefinitions(runtime, options = {}) {
         const result = await routing.route({
           requestId,
           agentId,
+          // F-36-V1 (DEC-36-12): the role is the caller's delegation depth. An
+          // unreadable depth is "unknown" on the decision and the row.
+          role: roleOf(agent),
           scope: agent?.session?.header?.origin === "subagent" ? "subagent" : "main",
           turn: args.turn,
           step: args.step,

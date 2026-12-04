@@ -225,7 +225,12 @@ export const CurrentDecisionSchema = Schema.Struct({
   role: Schema.optional(LedgerRoleSchema),
   skips: Schema.optional(Schema.Array(LedgerSkipSchema)),
   notAppliedReason: Schema.optional(Schema.String),
-  tpsSource: Schema.optional(DecisionTpsSourceSchema)
+  tpsSource: Schema.optional(DecisionTpsSourceSchema),
+  /**
+   * The session ceiling the decision was admitted under (R-36-10). Optional and
+   * nullable so a payload recorded before the ceiling existed still decodes.
+   */
+  concurrencyCeiling: Schema.optional(Schema.NullOr(Schema.Number))
 })
 
 export const RoutingViewSchema = Schema.Struct({

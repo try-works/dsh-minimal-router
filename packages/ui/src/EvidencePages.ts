@@ -128,6 +128,9 @@ export const EvidenceContentCss = `
 .router-decision-title { font-family: var(--font-prose); font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; color: ${INK}; }
 /* P8 (major 10): 1628-0/16I8-0 the decision sub is Inter 13/18 meta. */
 .router-decision-sub { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: ${MUTED}; }
+/* Run 36 (R-36-10/F-36-V2): the ceiling a headroom decision recorded is a data
+   fragment, so it keeps the mono role inside the Inter decision sentence. */
+.router-decision-ceiling { font-family: ${MONO}; font-size: var(--text-meta); font-variant-numeric: tabular-nums; color: var(--color-meta); }
 /* D4 (P6, board 19QD-0): the policy-rev line is a third sentence row under the
    decision subtitle, not a right-hand card-head meta. */
 .router-decision-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
@@ -437,23 +440,66 @@ const GATE_ORDER = ["residency", "headroom", "floor", "fallback"] as const
 /** A decision as the Routing page reads it (the payload's own current row). */
 type CurrentDecisionView = NonNullable<RoutingPayload["view"]["current"]>
 
+/**
+ * The fields the decision line reads. `concurrencyCeiling` is optional on
+ * purpose: the ledger row carries it (R-36-10, F-36-V2) while an older host's
+ * payload does not, and the line simply omits a fact it was not given.
+ */
+export type DecisionDetailView = {
+  readonly model: string
+  readonly decision: string
+  readonly role?: string | undefined
+  readonly tpsSource?: string | undefined
+  readonly concurrencyCeiling?: number | null | undefined
+}
+
+/**
+ * F-36-V3: the router's accepted no-model decision (a chain with no usable
+ * candidate) is honest state, not a missing value, so the line names it.
+ */
+export const NO_MODEL_LABEL = "no usable model"
+
 const gateName = (gate: string | null | undefined): string =>
   gate === null || gate === undefined ? "—" : GATE_COPY[gate]?.name ?? gate
+
+/** A part joins only when it carries text; a blank one never becomes a separator. */
+const decisionPart = (value: string | undefined): string | null => {
+  if (value === undefined) return null
+  const trimmed = value.trim()
+  return trimmed.length === 0 ? null : trimmed
+}
 
 /**
  * The current decision always names its model first (R-36-06): the old line led
  * with the target, so a row without a model read "Remote · —". Role, the target
  * and the sample's provenance follow only when the row carries them; the number
  * comes from the telemetry snapshot, not from the row.
+ *
+ * F-36-V3: a decision with no model (model "") used to join its empty slot into
+ * " · l1 · remote · 65 tps" - a dangling separator with no subject. The model
+ * slot now renders the honest label and every blank part is dropped, so the
+ * line never leads, trails or doubles a separator.
  */
-export const decisionDetail = (current: CurrentDecisionView, observedTps: number | null): string => {
-  const parts: string[] = [current.model]
-  if (current.role !== undefined) parts.push(current.role)
-  parts.push(current.decision)
-  if (observedTps !== null && Number.isFinite(observedTps)) parts.push(`${Math.round(observedTps)} tps`)
-  if (current.tpsSource !== undefined) parts.push(current.tpsSource)
-  return parts.join(" · ")
+export const decisionDetail = (current: DecisionDetailView, observedTps: number | null): string => {
+  const parts: ReadonlyArray<string | null> = [
+    decisionPart(current.model) ?? NO_MODEL_LABEL,
+    decisionPart(current.role),
+    decisionPart(current.decision),
+    observedTps !== null && Number.isFinite(observedTps) ? `${Math.round(observedTps)} tps` : null,
+    decisionPart(current.tpsSource)
+  ]
+  return parts.filter((part): part is string => part !== null).join(" · ")
 }
+
+/**
+ * R-36-10 / F-36-V2: the concurrency ceiling the headroom gate measured, when
+ * the row recorded one. It renders beside the decision it explains, in mono;
+ * a missing or non-finite value is not a ceiling and is not shown.
+ */
+export const decisionCeiling = (current: DecisionDetailView): string | null =>
+  typeof current.concurrencyCeiling === "number" && Number.isFinite(current.concurrencyCeiling)
+    ? `ceiling ${current.concurrencyCeiling}`
+    : null
 
 /**
  * Every candidate the role chain passed over, with the reason it recorded
@@ -963,6 +1009,9 @@ export const RoutingPage = Html.component({
         ? snapshot.observedTps
         : null
     const skipLines = decisionSkips(current)
+    // R-36-10/F-36-V2: the ceiling is a data fact of the decision, not a
+    // second routing outcome; it joins the decision line in mono.
+    const ceiling = current === null ? null : decisionCeiling(current)
     const bands = bandRates(rows)
     // The router already computed the contract buckets/escapes; prefer them.
     const contractBuckets = payload.view.contextBuckets ?? []
@@ -994,7 +1043,10 @@ export const RoutingPage = Html.component({
             h.div.class("router-decision-sub").children(
               current === null
                 ? "Send a subagent request to create a decision."
-                : decisionDetail(current, observedTps)
+                : decisionDetail(current, observedTps),
+              // A recorded ceiling is a data fragment: mono, after the sentence,
+              // with its own separator so the base line never dangles (F-36-V3).
+              ceiling === null ? null : h.span.class("router-decision-ceiling").children(" · " + ceiling)
             ),
             h.span.class("router-decision-meta").children(
               // The gate renders by name, so a row written before Run 36 still

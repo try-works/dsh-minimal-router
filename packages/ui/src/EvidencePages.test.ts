@@ -17,14 +17,18 @@ import {
   ModelsPage,
   ModelsPageMessage,
   RoutingPage,
+  EvidenceContentCss,
+  NO_MODEL_LABEL,
   activityCsv,
   activityKpis,
   bandRates,
+  decisionCeiling,
   decisionDetail,
   decisionSkips,
   filterActivityRows,
   modelCatalog,
-  outcomeText
+  outcomeText,
+  type DecisionDetailView
 } from "./EvidencePages.ts"
 import {
   fixtureActivityPayload,
@@ -142,6 +146,54 @@ test("routing: the current decision always names its model, then its role, targe
     "Llama 3.3 70B · local"
   )
   assert.equal(decisionDetail(current, null), "Llama 3.3 70B · l1 · local · measured")
+})
+
+test("routing: a no-model decision names the state, keeps its role and never dangles a separator", () => {
+  const current = fixtureRoutingPayload().view.current
+  assert.ok(current !== null)
+  // F-36-V3: the accepted no-model decision (a chain with no usable candidate)
+  // carries model "" and still knows the role, the target and the speed.
+  const noModel: DecisionDetailView = { ...current, model: "", decision: "remote", tpsSource: undefined }
+  const detail = decisionDetail(noModel, 65)
+  assert.equal(detail, "no usable model · l1 · remote · 65 tps")
+  assert.equal(detail, NO_MODEL_LABEL + " · l1 · remote · 65 tps")
+  // The sample's provenance still follows when the row recorded one.
+  assert.equal(
+    decisionDetail({ ...noModel, tpsSource: "measured" }, 65),
+    "no usable model · l1 · remote · 65 tps · measured"
+  )
+  // The proof there is no dangling or doubled separator: every split part has
+  // text, and the role is still one of them.
+  assert.deepEqual(detail.split(" · "), ["no usable model", "l1", "remote", "65 tps"])
+  // A whitespace-only model is the same state, not a second empty part.
+  assert.equal(decisionDetail({ ...noModel, model: "   " }, 65), detail)
+  // Without a role the line simply shortens - it never ends or doubles on "·".
+  assert.equal(
+    decisionDetail({ ...noModel, role: undefined }, null),
+    "no usable model · remote"
+  )
+  assert.doesNotMatch(detail, /^ ·|· $| ·  · /)
+  // R-36-06: the outcome is independent of the missing model - a host failure
+  // still reads "not applied · <reason>".
+  assert.equal(outcomeText(false, "model.select unavailable"), "not applied · model.select unavailable")
+})
+
+test("routing: a decision row that recorded the concurrency ceiling renders it in the detail, in mono", () => {
+  const current = fixtureRoutingPayload().view.current
+  assert.ok(current !== null)
+  // A row written before the ceiling was recorded shows no ceiling fact.
+  assert.equal(decisionCeiling(current), null)
+  // R-36-10/F-36-V2: the headroom gate's ceiling is explainable from the row.
+  const withCeiling: DecisionDetailView = { ...current, concurrencyCeiling: 16 }
+  assert.equal(decisionCeiling(withCeiling), "ceiling 16")
+  // A null or non-finite value is not a ceiling and is not shown.
+  assert.equal(decisionCeiling({ ...current, concurrencyCeiling: null }), null)
+  assert.equal(decisionCeiling({ ...current, concurrencyCeiling: Number.NaN }), null)
+  // The fragment is the mono data role inside the Inter decision sentence.
+  assert.match(
+    EvidenceContentCss,
+    /\.router-decision-ceiling \{[^}]*font-family: var\(--font-mono\)/
+  )
 })
 
 test("routing: skips render as the model and the reason it was passed over", () => {

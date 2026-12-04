@@ -462,7 +462,13 @@ export function createEvidenceAdapter(options = {}) {
               ...(typeof newest.role === "string" ? { role: newest.role } : {}),
               ...(Array.isArray(newest.skips) ? { skips: newest.skips } : {}),
               ...(typeof newest.notAppliedReason === "string" ? { notAppliedReason: newest.notAppliedReason } : {}),
-              ...(typeof newest.tpsSource === "string" ? { tpsSource: newest.tpsSource } : {})
+              ...(typeof newest.tpsSource === "string" ? { tpsSource: newest.tpsSource } : {}),
+              // Run 36 F-36-V2: the binding ceiling that judged the row, null
+              // when the pool was uncapped or the row predates the field.
+              concurrencyCeiling:
+                typeof newest.concurrencyCeiling === "number" && Number.isFinite(newest.concurrencyCeiling)
+                  ? newest.concurrencyCeiling
+                  : null
             },
       counts: {
         local: rows.filter((row) => row.decision === "local").length,

@@ -149,6 +149,51 @@ test("scene: routing renders a not-applied reason, the skipped candidates and a 
   })))
 })
 
+test("scene: routing renders a no-model decision honestly, keeps the outcome, and shows a recorded ceiling in mono", async () => {
+  // F-36-V3: a decision with no usable model used to render " · l1 · remote ·
+  // 65 tps" - a dangling separator and no subject. The line names the state,
+  // keeps the role and the speed, and the outcome still carries its reason.
+  const noModel = structuredClone(fixtureRoutingPayload()) as any
+  noModel.view.current = {
+    ...noModel.view.current,
+    model: "",
+    decision: "remote",
+    role: "l1",
+    tpsSource: undefined,
+    applied: false,
+    notAppliedReason: "model.select unavailable"
+  }
+  noModel.evidence.telemetry.snapshot.observedTps = 65
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(RoutingPage, { payload: noModel })
+    assert.deepEqual(
+      s.all(Locator.attr("class", "router-decision-sub")).map((node) => Locator.textOf(node)),
+      ["no usable model · l1 · remote · 65 tps"]
+    )
+    s.expect(Locator.text("no usable model · l1 · remote · 65 tps", { exact: true })).toExist()
+    // The role still renders, and there is no ceiling to show on this row.
+    s.expect(Locator.text("l1")).toExist()
+    s.expect(Locator.attr("class", "router-decision-ceiling")).toBeAbsent()
+    s.expect(Locator.text("not applied · model.select unavailable", { exact: true })).toExist()
+  })))
+
+  // R-36-10/F-36-V2: a row that recorded the concurrency ceiling renders it
+  // after the decision sentence, in the mono data role.
+  const withCeiling = structuredClone(fixtureRoutingPayload()) as any
+  withCeiling.view.current.concurrencyCeiling = 16
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(RoutingPage, { payload: withCeiling })
+    assert.deepEqual(
+      s.all(Locator.attr("class", "router-decision-sub")).map((node) => Locator.textOf(node)),
+      ["Llama 3.3 70B · l1 · local · 54 tps · measured · ceiling 16"]
+    )
+    assert.deepEqual(
+      s.all(Locator.attr("class", "router-decision-ceiling")).map((node) => Locator.textOf(node)),
+      [" · ceiling 16"]
+    )
+  })))
+})
+
 test("scene: activity filters the ledger, pages and joins the selected record", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(ActivityPage, { payload: fixtureActivityPayload() })

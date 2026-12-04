@@ -375,3 +375,55 @@ test("host migration: an unknown label and a null mainModel report unknown", () 
   assert.deepEqual(resolveMainModel(null, [{ provider: "a", model: "m", label: "M" }]), { ok: false, reason: "unknown", ref: null })
 })
 
+// Run 36 F-36-V1 (DEC-36-12): the registered router_route tool must attribute
+// the caller's delegation depth; a missing depth is "unknown", never a silent l1.
+test("host tools: router_route passes the caller's role and never a silent l1", async () => {
+  const rt = createRouterRuntime()
+  const roles = []
+  const routing = {
+    route: async (input) => {
+      roles.push(input.role)
+      return { ok: true, decision: { role: input.role }, row: { id: "row-role" }, ledgerError: null }
+    }
+  }
+  const defs = createToolDefinitions(rt, { routing })
+  const agentAt = (header) => ({ id: "agent-role", session: { id: "session-role", header } })
+
+  const depth2 = await defs.router_route.execute({}, { agent: agentAt({ delegationDepth: 2 }) })
+  assert.equal(depth2.decision.role, "l3")
+
+  const noDepth = await defs.router_route.execute({}, { agent: agentAt({}) })
+  assert.equal(noDepth.decision.role, "unknown")
+
+  await defs.router_route.execute({}, undefined)
+  assert.deepEqual(
+    roles,
+    ["l3", "unknown", "unknown"],
+    "roleOf(exec.agent) is the role source; an unreadable depth is unknown"
+  )
+})
+
+// Run 36 F-36-V4: the advertised tpsSource enum is enforced on record, while a
+// legacy row written before the field existed still loads.
+test("host ledger: tpsSource is the measured|probe|unknown enum on record, legacy rows still load", async () => {
+  const rt = createRouterRuntime()
+  const defs = createToolDefinitions(rt)
+
+  for (const tpsSource of ["live", "bogus", ""]) {
+    const rejected = await defs.router_ledger.execute({ action: "record", row: { ...row("tps-" + tpsSource), tpsSource } })
+    assert.equal(rejected.ok, false, "tpsSource " + JSON.stringify(tpsSource) + " is not a routing source")
+    assert.equal(rejected.invalid, true)
+    assert.equal(rejected.field, "tpsSource")
+  }
+
+  for (const tpsSource of ["measured", "probe", "unknown"]) {
+    const accepted = await defs.router_ledger.execute({ action: "record", row: { ...row("tps-ok-" + tpsSource), tpsSource } })
+    assert.equal(accepted.ok, true, tpsSource + " is a routing source")
+  }
+
+  const noSource = row("tps-absent")
+  assert.equal(rt.load(noSource).row.id, "tps-absent", "a legacy row without tpsSource still loads")
+  const recorded = await defs.router_ledger.execute({ action: "record", row: row("tps-absent-record") })
+  assert.equal(recorded.ok, true, "a row without tpsSource is still recordable")
+})
+

@@ -672,7 +672,14 @@ export function apply(ctx, config = {}) {
     const loadRow =
       typeof runtime.load === "function" ? runtime.load : (row) => baseRecord(row, { load: true })
     for (const row of loaded) {
-      if (row !== null && typeof row === "object" && existing.has(row.id)) continue
+      if (row !== null && typeof row === "object" && existing.has(row.id)) {
+        // Run 36 F-36-V5: a duplicate id is the remaining silent drop. Log it by
+        // id like every other rejected row instead of dropping it silently.
+        if (typeof ctx.logger?.warn === "function") {
+          ctx.logger.warn('router: dropped ledger row "' + row.id + '" (duplicate id)')
+        }
+        continue
+      }
       const result = loadRow(row)
       if (result !== null && typeof result === "object" && result.row !== undefined) {
         existing.add(result.row.id)

@@ -278,6 +278,37 @@ test("host plugin: router_route returns the decision and row for the calling age
   assert.match(result.row.limitation, /router_route reports the decision/)
 })
 
+// Run 36 F-36-V1 (DEC-36-12): the registered tool is a surface like any other,
+// so the ledger row and the decision both carry the caller's depth role.
+test("host plugin: router_route records the caller's depth role, never a silent l1", async () => {
+  const { ctx, tools } = catalogueContext(["local-a"])
+  applyPlugin(ctx, { fetchImpl: engineFetch([{ id: "local-a" }]) })
+  await settle()
+  await seedMainModel(tools)
+
+  const route = tools.find((tool) => tool.name === "router_route")
+  const ledger = tools.find((tool) => tool.name === "router_ledger")
+  const agentAt = (header) => {
+    const agent = makeAgent()
+    return { ...agent, session: { id: agent.id, header: { origin: "subagent", ...header } } }
+  }
+
+  const depth2 = await route.execute({ requestId: "depth-2" }, { agent: agentAt({ delegationDepth: 2 }), callId: "call-d2" })
+  assert.equal(depth2.ok, true)
+  assert.equal(depth2.decision.role, "l3", "a depth-2 agent is l3 on the decision")
+  assert.equal(depth2.row.role, "l3", "a depth-2 agent is l3 on the written row")
+
+  const noDepth = await route.execute({ requestId: "no-depth" }, { agent: agentAt({}), callId: "call-nd" })
+  assert.equal(noDepth.ok, true)
+  assert.equal(noDepth.decision.role, "unknown", "a missing depth is unknown on the decision")
+  assert.equal(noDepth.row.role, "unknown", "a missing depth is unknown on the written row")
+
+  const listed = await ledger.execute({ action: "list" })
+  const byRequest = Object.fromEntries(listed.rows.map((row) => [row.requestId, row]))
+  assert.equal(byRequest["depth-2"].role, "l3", "the recorded ledger row carries l3")
+  assert.equal(byRequest["no-depth"].role, "unknown")
+})
+
 test("host plugin: stale config model identity is ignored with one warning", () => {
   const { ctx, warnings } = createContext()
   applyPlugin(ctx, {
@@ -509,6 +540,41 @@ test("host plugin: a legacy gate:'scope' row loads and dropped rows are logged, 
   assert.equal(logged.length, 1, "a dropped row is logged exactly once")
   assert.match(logged[0], /dropped-gate/)
   assert.match(logged[0], /gate/)
+})
+
+// Run 36 F-36-V5: a duplicate ledger id is the one remaining silent drop. It is
+// now logged by id like every other rejected row.
+test("host plugin: a duplicate ledger id is logged with its id, not dropped silently", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-index-duplicate-"))
+  fs.mkdirSync(path.join(dataDir, "ledger"), { recursive: true })
+  const row = {
+    id: "duplicate-id",
+    requestId: "req-duplicate",
+    omlxRequestId: null,
+    agentId: null,
+    decision: "local",
+    model: "local-a",
+    reason: "same id twice",
+    contextTokens: 10,
+    floorTps: 50,
+    latencyMs: 5,
+    at: "2026-11-27T08:59:00.000Z",
+    gate: "floor"
+  }
+  fs.writeFileSync(
+    path.join(dataDir, "ledger", "ledger.jsonl"),
+    JSON.stringify(row) + "\n" + JSON.stringify({ ...row, requestId: "req-duplicate-2" }) + "\n"
+  )
+
+  const { ctx, tools, warnings } = createContext()
+  applyPlugin(ctx, { dataDir })
+  const ledger = tools.find((tool) => tool.name === "router_ledger")
+  const listed = await ledger.execute({ action: "list" })
+  assert.deepEqual(listed.rows.map((entry) => entry.id), ["duplicate-id"], "a duplicate id is loaded once")
+  const logged = warnings.filter((warning) => /duplicate-id/.test(warning))
+  assert.equal(logged.length, 1, "the duplicate is logged once")
+  assert.match(logged[0], /dropped ledger row/)
+  assert.match(logged[0], /duplicate/i)
 })
 
 test("host plugin: roles.l3.enabled mirrors subagent.maxDepth on read, including an external change", async () => {

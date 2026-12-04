@@ -363,6 +363,16 @@ test("routing host: roleOf returns unknown when delegationDepth is missing", () 
   assert.equal(roleOf(agentAt({ delegationDepth: 1, agentPreset: "advisor" })), "l2", "the advisor is not a depth")
 })
 
+// Run 36 F-36-V1 (DEC-36-12): with no role supplied the controller must not
+// invent L1. The decision and the row both record "unknown".
+test("routing host: an absent role is unknown on the decision and the row, never a silent l1", async () => {
+  const { runtime, controller } = create({ policy: policy({ mainModel: localMain }) })
+  const result = await controller.route({ requestId: "no-role" })
+  assert.equal(result.decision.role, "unknown", "an absent role is unknown, not l1")
+  assert.match(result.decision.reason, /role unknown/)
+  assert.equal(runtime.list().rows[0].role, "unknown", "the recorded row keeps unknown")
+})
+
 test("routing host: buildDecisionRow writes notAppliedReason and no scope or deferred field", () => {
   const decision = decide(policy(), telemetry(), { role: "l2", chain: roleChain(), resolve })
   const row = buildDecisionRow({
@@ -622,6 +632,30 @@ test("routing host: the controller passes readLoad into the decision and the row
   assert.equal(row.observedTps, 8)
   assert.equal(row.poolTps, 40)
   assert.equal(row.activeLocalSessions, 5)
+})
+
+// Run 36 F-36-V2 (R-36-10): the row records the binding ceiling that judged
+// the local candidate, and "no ceiling" is null, never the host's 16 default.
+test("routing host: the decision and the row record the binding concurrency ceiling", async () => {
+  const { runtime, controller } = create({
+    policy: policy({ mainModel: localMain, floorTps: 10 }),
+    telemetry: telemetry({ observedTps: 60 }),
+    readLoad: () => ({ activeLocalSessions: 5, concurrencyCeiling: 5, poolTps: 40 })
+  })
+  const atCeiling = await controller.route({ requestId: "ceiling-5", role: "l1", chain: roleChain() })
+  assert.equal(atCeiling.decision.gate, "headroom")
+  assert.equal(atCeiling.decision.concurrencyCeiling, 5, "the decision names the binding ceiling")
+  assert.equal(atCeiling.row.concurrencyCeiling, 5, "the row records the ceiling it was judged against")
+
+  const unbounded = create({
+    policy: policy({ mainModel: localMain, floorTps: 10 }),
+    telemetry: telemetry({ observedTps: 60 }),
+    readLoad: () => ({ activeLocalSessions: 0, concurrencyCeiling: undefined, poolTps: null })
+  })
+  const local = await unbounded.controller.route({ requestId: "ceiling-none", role: "l1", chain: roleChain() })
+  assert.equal(local.decision.target, "local")
+  assert.equal(local.decision.concurrencyCeiling, null, "no ceiling is null on the decision")
+  assert.equal(local.row.concurrencyCeiling, null, "no ceiling is null on the row")
 })
 
 test("routing host: the host ceiling is the engine's setting when present, else default 16", () => {

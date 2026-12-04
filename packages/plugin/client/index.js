@@ -66030,7 +66030,12 @@ var CurrentDecisionSchema = Schema_exports.Struct({
   role: Schema_exports.optional(LedgerRoleSchema),
   skips: Schema_exports.optional(Schema_exports.Array(LedgerSkipSchema)),
   notAppliedReason: Schema_exports.optional(Schema_exports.String),
-  tpsSource: Schema_exports.optional(DecisionTpsSourceSchema)
+  tpsSource: Schema_exports.optional(DecisionTpsSourceSchema),
+  /**
+   * The session ceiling the decision was admitted under (R-36-10). Optional and
+   * nullable so a payload recorded before the ceiling existed still decodes.
+   */
+  concurrencyCeiling: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number))
 });
 var RoutingViewSchema = Schema_exports.Struct({
   gates: Schema_exports.Array(GateSchema),
@@ -66498,7 +66503,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "3361427f6240f3a27f5deddded03c19127a0ebd41ecacc6958e72577af89b684" : "";
+var clientBuildId = true ? "846770e950b534eb44e74a735fa719609971067c54cfbb21089e928eac824072" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -66701,6 +66706,9 @@ var EvidenceContentCss = `
 .router-decision-title { font-family: var(--font-prose); font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; color: ${INK}; }
 /* P8 (major 10): 1628-0/16I8-0 the decision sub is Inter 13/18 meta. */
 .router-decision-sub { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: ${MUTED}; }
+/* Run 36 (R-36-10/F-36-V2): the ceiling a headroom decision recorded is a data
+   fragment, so it keeps the mono role inside the Inter decision sentence. */
+.router-decision-ceiling { font-family: ${MONO}; font-size: var(--text-meta); font-variant-numeric: tabular-nums; color: var(--color-meta); }
 /* D4 (P6, board 19QD-0): the policy-rev line is a third sentence row under the
    decision subtitle, not a right-hand card-head meta. */
 .router-decision-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
@@ -66979,15 +66987,24 @@ var GATE_COPY = {
   fallback: { name: "Fallback", meaning: "The request goes to the next model in this role's chain.", source: "router" }
 };
 var GATE_ORDER = ["residency", "headroom", "floor", "fallback"];
+var NO_MODEL_LABEL = "no usable model";
 var gateName = (gate) => gate === null || gate === void 0 ? "\u2014" : GATE_COPY[gate]?.name ?? gate;
-var decisionDetail = (current3, observedTps) => {
-  const parts2 = [current3.model];
-  if (current3.role !== void 0) parts2.push(current3.role);
-  parts2.push(current3.decision);
-  if (observedTps !== null && Number.isFinite(observedTps)) parts2.push(`${Math.round(observedTps)} tps`);
-  if (current3.tpsSource !== void 0) parts2.push(current3.tpsSource);
-  return parts2.join(" \xB7 ");
+var decisionPart = (value3) => {
+  if (value3 === void 0) return null;
+  const trimmed = value3.trim();
+  return trimmed.length === 0 ? null : trimmed;
 };
+var decisionDetail = (current3, observedTps) => {
+  const parts2 = [
+    decisionPart(current3.model) ?? NO_MODEL_LABEL,
+    decisionPart(current3.role),
+    decisionPart(current3.decision),
+    observedTps !== null && Number.isFinite(observedTps) ? `${Math.round(observedTps)} tps` : null,
+    decisionPart(current3.tpsSource)
+  ];
+  return parts2.filter((part) => part !== null).join(" \xB7 ");
+};
+var decisionCeiling = (current3) => typeof current3.concurrencyCeiling === "number" && Number.isFinite(current3.concurrencyCeiling) ? `ceiling ${current3.concurrencyCeiling}` : null;
 var decisionSkips = (current3) => current3 === null || current3.skips === void 0 ? [] : current3.skips.map((skip) => `skipped: ${skip.model} ${skip.reason}`);
 var outcomeText = (applied3, notAppliedReason) => applied3 === true ? "applied" : `not applied \xB7 ${typeof notAppliedReason === "string" && notAppliedReason.length > 0 ? notAppliedReason : "no reason recorded"}`;
 var EvidenceTabSchema = Schema_exports.Literals(["models", "routing", "activity", "engine", "overview", "context", "roles"]);
@@ -67361,6 +67378,7 @@ var RoutingPage = Html_exports.component({
     const currentIndex = current3?.gate === null || current3?.gate === void 0 ? -1 : GATE_ORDER.indexOf(current3.gate);
     const observedTps = snapshot2 !== null && typeof snapshot2.observedTps === "number" && Number.isFinite(snapshot2.observedTps) ? snapshot2.observedTps : null;
     const skipLines = decisionSkips(current3);
+    const ceiling = current3 === null ? null : decisionCeiling(current3);
     const bands = bandRates(rows);
     const contractBuckets = payload.view.contextBuckets ?? [];
     const contractEscapes = payload.view.escapes ?? [];
@@ -67387,7 +67405,10 @@ var RoutingPage = Html_exports.component({
                 // always names the model first. Role, target and the sample source
                 // follow when the row carries them.
                 h3.div.class("router-decision-sub").children(
-                  current3 === null ? "Send a subagent request to create a decision." : decisionDetail(current3, observedTps)
+                  current3 === null ? "Send a subagent request to create a decision." : decisionDetail(current3, observedTps),
+                  // A recorded ceiling is a data fragment: mono, after the sentence,
+                  // with its own separator so the base line never dangles (F-36-V3).
+                  ceiling === null ? null : h3.span.class("router-decision-ceiling").children(" \xB7 " + ceiling)
                 ),
                 h3.span.class("router-decision-meta").children(
                   // The gate renders by name, so a row written before Run 36 still
@@ -67494,8 +67515,8 @@ var RoutingPage = Html_exports.component({
                 Meter(h3, {
                   key: "ceiling",
                   props: { value: active2, max: Math.max(1, active2 + waiting), valueText: active2 + " of " + Math.max(1, active2 + waiting) + " active" },
-                  view: (ceiling) => ceiling.root(h3.div.class("router-ceiling-gauge")).attr("aria-label", "Concurrency ceiling").children(
-                    ceiling.track(h3.div.class("router-bar")).children(ceiling.indicator(h3.div.class("router-bar-fill")))
+                  view: (ceiling2) => ceiling2.root(h3.div.class("router-ceiling-gauge")).attr("aria-label", "Concurrency ceiling").children(
+                    ceiling2.track(h3.div.class("router-bar")).children(ceiling2.indicator(h3.div.class("router-bar-fill")))
                   )
                 }),
                 h3.div.class("router-note").children(

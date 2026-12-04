@@ -85,7 +85,8 @@ export const ROUTER_ROUTE_LIMITATION =
 
 export const ROLE_IDS = ["l1", "l2", "l3"]
 const CHAIN_ROLES = ["l1", "l2", "l3", "advisor"]
-const TPS_SOURCES = ["measured", "probe", "unknown"]
+// The only tpsSource values a decision or a ledger row may carry (F-36-V4).
+export const TPS_SOURCES = ["measured", "probe", "unknown"]
 
 const round1 = (value) => Math.round(value * 10) / 10
 const formatTps = (value) => `${round1(value).toFixed(1)} tps`
@@ -351,6 +352,9 @@ const decisionOf = (fields) => ({
   tpsSource: fields.tpsSource,
   poolTps: fields.poolTps ?? null,
   activeLocalSessions: fields.activeLocalSessions ?? null,
+  // F-36-V2: the binding ceiling the headroom/floor gates judged against; null
+  // means the pool is uncapped (never the host's default substituted here).
+  concurrencyCeiling: fields.concurrencyCeiling === undefined ? null : fields.concurrencyCeiling,
   policyRev: fields.policyRev,
   role: fields.role
 })
@@ -387,6 +391,7 @@ export const decide = (policy, telemetry, context = {}) => {
     tpsSource: telemetryEvidence?.source ?? "unknown",
     poolTps: loadFacts.supplied ? loadFacts.poolTps : null,
     activeLocalSessions: loadFacts.supplied ? loadFacts.activeLocalSessions : null,
+    concurrencyCeiling: loadFacts.supplied ? loadFacts.concurrencyCeiling : null,
     contended: false
   }
   const { candidates, note } = chainForRole(policy, chain, role)
@@ -431,6 +436,7 @@ export const decide = (policy, telemetry, context = {}) => {
         tpsSource: evidence.tpsSource,
         poolTps: evidence.poolTps,
         activeLocalSessions: evidence.activeLocalSessions,
+        concurrencyCeiling: evidence.concurrencyCeiling,
         policyRev: policy.rev,
         role
       })
@@ -455,6 +461,7 @@ export const decide = (policy, telemetry, context = {}) => {
       tpsSource: evidence.tpsSource,
       poolTps: evidence.poolTps,
       activeLocalSessions: evidence.activeLocalSessions,
+      concurrencyCeiling: evidence.concurrencyCeiling,
       policyRev: policy.rev,
       role
     })
@@ -482,6 +489,7 @@ export const decide = (policy, telemetry, context = {}) => {
     tpsSource: evidence.tpsSource,
     poolTps: evidence.poolTps,
     activeLocalSessions: evidence.activeLocalSessions,
+    concurrencyCeiling: evidence.concurrencyCeiling,
     policyRev: policy.rev,
     role
   })
@@ -619,6 +627,13 @@ export const buildDecisionRow = (fields) => {
   if (typeof decision.activeLocalSessions === "number" && Number.isFinite(decision.activeLocalSessions)) {
     row.activeLocalSessions = decision.activeLocalSessions
   }
+  // F-36-V2: the binding ceiling behind a headroom decision; null = no ceiling.
+  if (
+    decision.concurrencyCeiling === null ||
+    (typeof decision.concurrencyCeiling === "number" && Number.isFinite(decision.concurrencyCeiling))
+  ) {
+    row.concurrencyCeiling = decision.concurrencyCeiling
+  }
   if (fields.limitation !== undefined && fields.limitation !== null) row.limitation = fields.limitation
   if (fields.notAppliedReason !== undefined && fields.notAppliedReason !== null) {
     row.notAppliedReason = fields.notAppliedReason
@@ -692,7 +707,8 @@ export const createRoutingController = (options = {}) => {
         chain = undefined
       }
     }
-    const role = nonEmptyString(input.role) ? input.role : "l1"
+    // F-36-V1: an absent role is "unknown", never a silent l1 (DEC-36-12).
+    const role = nonEmptyString(input.role) ? input.role : "unknown"
     let load
     if (readLoad !== undefined) {
       try {
