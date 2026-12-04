@@ -408,6 +408,14 @@
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-36-15",
+      "decision": "The per-role chain lives inside the routing decision, not beside it. decide() takes the role's chain as an input and returns the whole decision: the chosen model, its target, the gate that selected it, every skipped candidate with its reason, and the residual floor/headroom facts. route-application only applies what decide() returned; it never chooses a model. The Routing page renders that decision - the model line, the gate order (residency, headroom, floor, fallback) and the Fallback row's meaning become 'the next model in this role's chain'.",
+      "rationale": "Erik, 2026-12-04: 'and that needs to be part of routing'. A chain resolved outside decide() would be a second decision path and could disagree with the ledger.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
     }
   ],
   "analysis": [

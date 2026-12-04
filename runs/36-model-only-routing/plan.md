@@ -42,6 +42,11 @@ Also verify against the live ledger: after the change, new rows for a subagent s
 Red: the Roles page derives l3.enabled from maxDepth (2+/1); toggling writes maxDepth; an external change is reflected on load; roles.l3.enabled mirrors it; an unavailable settings service reports not-applied.
 Green: index.js (read maxDepth when projecting the settings document, write it on save, keep roles.l3.enabled as the mirror), settings-store.js (normalise l3.enabled from maxDepth on load), EvidencePages/SettingsPages (the switch reads and writes the synced value and reports failure), plus the existing subagent.maxDepth mapping kept as the single writer.
 
-## Slice 2e — per-role fallback chains (DEC-36-14, extends R-36-02)
+## Slice 2e — per-role fallback chains INSIDE decide() (DEC-36-14/15, extends R-36-02)
 Red: routing.test.js - each role walks its own chain in order (L1 = mainModel then l1.fallbacks; L2; L3 only when enabled; Advisor), a skip records the role and the reason, an exhausted chain is a 'no usable model' for that role, and no role ever borrows another role's model.
 Green: routing.js (per-role chain resolution beside policyForRole; decide() walks the chain), route-application.js (pass the role chain through), settings-store.js (expose the configured fallbacks per role), evidence.js (the row carries role + skips).
+
+DECIDE RETURNS THE WHOLE DECISION (DEC-36-15):
+- signature: decide(policy, telemetry, { role, chain }) -> { model, target, gate, skips[], reason, floorTps, observedTps, tpsSource }
+- the chain walk happens here, so the ledger row IS the decision; route-application only applies it and records notAppliedReason when the host refuses.
+- the Fallback gate's meaning becomes 'the request goes to the next model in this role's chain'; the Routing page renders model + gate + skips from the row.
