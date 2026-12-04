@@ -701,9 +701,18 @@ export function apply(ctx, config = {}) {
         captureSessionMainModel(sessionId, agent)
         return true
       }
-      // A subagent inherits its parent session's routing choice.
+      // A subagent inherits its parent session's routing choice (F-36-11). To
+      // make inheritance transitive - a depth-2 assistant must inherit from its
+      // depth-1 worker, which itself only inherited and has no direct entry -
+      // materialize the child's own entry so ITS descendants inherit too.
       const parent = agent?.session?.header?.parentSession
-      return typeof parent === "string" && sessionRouting.get(parent)?.enabled === true
+      if (typeof parent === "string" && sessionRouting.get(parent)?.enabled === true) {
+        sessionRouting.set(sessionId, { enabled: true, mainModel: null })
+        persistSessionRouting()
+        captureSessionMainModel(sessionId, agent)
+        return true
+      }
+      return false
     },
     // Run 25 (DEC-25-10): the Roles document is read live at every decision and
     // a role model id is resolved against the catalogues the host already keeps.

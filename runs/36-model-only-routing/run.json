@@ -821,6 +821,16 @@
         "New L1 order: session picker (if differs from default) -> roles.l1.model -> roles.l1.fallbacks. Subagent roles unaffected.",
         "Concurrent sibling: r35-allowlist was editing settings-store.js/SettingsPages.ts; index.js carries both agents' edits, so the code is NOT yet committed - integration after r35-allowlist reports."
       ]
+    },
+    {
+      "id": "A-36-24",
+      "kind": "fix",
+      "at": "2026-12-05",
+      "key": [
+        "F-36-11 fixed: isRouted now materializes the child session's own entry when it inherits via parentSession, so a depth-2 assistant inherits transitively from a depth-1 worker that itself only inherited. Previously the worker had no direct entry, so the assistant's parent lookup returned nothing and it was never routed (no row, hence no l3).",
+        "Red test added and green: 'a depth-2 session inherits routing transitively and records l3' - drives the full agent/status + turn/start + pre-step sequence for both depths and asserts l2 and l3 rows.",
+        "Gates: tsc 0+0, suite green except the 5 external model-config, bundle rebuilt."
+      ]
     }
   ],
   "evidence": [],
@@ -876,11 +886,15 @@
     },
     {
       "id": "F-36-11",
-      "text": "Depth-2 (L3) sessions produce no routed rows (0 role l3 post-restart), though L2 does. Likely auto-routing is per-session and the assistant's sub-session does not inherit it; investigate before treating 'assistants routed' as closed."
+      "text": "Depth-2 (L3) sessions produce no routed rows (0 role l3 post-restart), though L2 does. Likely auto-routing is per-session and the assistant's sub-session does not inherit it; investigate before treating 'assistants routed' as closed.",
+      "status": "fixed",
+      "fixedBy": "lead",
+      "fixedAt": "2026-12-05",
+      "note": "Root cause: routing inheritance was one level deep. A depth-2 assistant's parent (the depth-1 worker) only inherited routing itself and had no direct session entry, so the parent check found nothing. Fix: isRouted materializes the child's own entry on the inheritance branch, so inheritance is transitive. Test: 'a depth-2 session inherits routing transitively and records l3' (54/54 index tests)."
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
-  "nextAction": "Implement DEC-36-24 (main model = default + session override, no mirror clobber); then F-36-10/11 and the compaction reconciliation.",
+  "nextAction": "F-36-11 fixed. Remaining Run 36 open item: F-36-10 (contextTokens dead field). Awaiting Erik's approval of both runs.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },

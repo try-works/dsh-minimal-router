@@ -324,6 +324,49 @@ test("host plugin: router_route records the caller's depth role, never a silent 
   assert.equal(byRequest["no-depth"].role, "unknown")
 })
 
+// F-36-11: routing inheritance is transitive - a depth-2 assistant inherits from
+// its depth-1 worker, which itself only inherited (no direct session entry), and
+// still produces a routed row carrying role l3.
+test("host plugin: a depth-2 session inherits routing transitively and records l3", async () => {
+  const { ctx, hooks, agents, tools } = catalogueContext(["local-a"])
+  const top = makeAgent()
+  agents.set("session-top", top)
+  applyPlugin(ctx, { routedSessions: ["session-top"], fetchImpl: engineFetch([{ id: "local-a" }]) })
+  await settle()
+  await seedMainModel(tools)
+
+  const worker = makeAgent()
+  worker.id = "session-worker"
+  worker.session = { id: "session-worker", header: { origin: "subagent", delegationDepth: 1, parentSession: "session-top" } }
+  agents.set("session-worker", worker)
+
+  const assistant = makeAgent()
+  assistant.id = "session-assistant"
+  assistant.session = { id: "session-assistant", header: { origin: "subagent", delegationDepth: 2, parentSession: "session-worker" } }
+  agents.set("session-assistant", assistant)
+
+  const status = hooks.find((hook) => hook.event === "agent/status")
+  const sessionEvent = hooks.find((hook) => hook.event === "session/event")
+  const preStep = hooks.find((hook) => hook.event === "agent/pre-step")
+
+  // The row is persisted on turn/start; agent/status only selects. Drive the
+  // full sequence for each depth so both produce a row.
+  for (const agent of [worker, assistant]) {
+    status.handler({ agent, status: "running" })
+    sessionEvent.handler({ id: agent.id }, { type: "turn/start", data: { turn: 1 } })
+    await preStep.handler(
+      { agent, messages: [], turn: 1, step: 1, signal: new AbortController().signal, modelSelection: agent.model.current() },
+      async () => ({ kind: "enter", messages: [] })
+    )
+  }
+
+  const ledger = tools.find((tool) => tool.name === "router_ledger")
+  const listed = await ledger.execute({ action: "list" })
+  const roles = listed.rows.map((row) => row.role)
+  assert.ok(roles.includes("l2"), "the depth-1 worker routes as l2")
+  assert.ok(roles.includes("l3"), "the depth-2 assistant routes as l3 through inherited routing")
+})
+
 test("host plugin: stale config model identity is ignored with one warning", () => {
   const { ctx, warnings } = createContext()
   applyPlugin(ctx, {
