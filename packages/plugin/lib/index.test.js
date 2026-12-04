@@ -829,10 +829,55 @@ test("host plugin: a saved trigger always prunes a result below the size thresho
   applyPlugin(ctx, { dataDir: documentDir(document), toolResultsWriter: (row) => collected.push(row) })
 
   const hook = hooks.find((h) => h.event === "tools/post-execute")
-  const decision = await hook.handler(childExec(), bigResult("z".repeat(200)), acceptingNext)
+  const decision = await hook.handler(childExec(), bigResult("z".repeat(4000)), acceptingNext)
   assert.ok(decision.content, "always ignores the per-result size gate")
   assert.equal(collected.length, 1)
   assert.equal(collected[0].mode, "reference")
+  assert.ok(collected[0].charsAfter < collected[0].charsBefore, "the replacement is a real reduction")
+  assert.equal(collected[0].kind, undefined, "a real reduction is not flagged as kept")
+})
+
+test("host plugin: a replacement larger than the body is kept and recorded, never grown", async () => {
+  // Verifier finding E: trigger "always" hands a 10-character result to
+  // reference mode, whose pointer is ~330 characters, so the "pruned" payload
+  // grew. A replacement must never be larger than the body it replaces: keep the
+  // original and record why.
+  const { ctx, hooks } = createContext()
+  const collected = []
+  const document = contextDocument((context) => {
+    context.prune = { ...context.prune, enabled: true, mode: "reference", trigger: "always" }
+  })
+  applyPlugin(ctx, { dataDir: documentDir(document), toolResultsWriter: (row) => collected.push(row) })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const decision = await hook.handler(childExec(), bigResult("0123456789"), acceptingNext)
+  assert.equal(decision.content, undefined, "a 10-character body is not replaced by a longer pointer")
+  assert.equal(collected.length, 1)
+  assert.equal(collected[0].mode, "reference", "the row still records the attempted mode")
+  assert.equal(collected[0].charsBefore, 10)
+  assert.equal(collected[0].charsAfter, 10, "the row reports what the model actually saw")
+  assert.equal(collected[0].kind, "kept-smaller", "the row records why nothing was replaced")
+  assert.ok(collected[0].attemptedCharsAfter > collected[0].charsBefore, "and how large the pointer would have been")
+})
+
+test("host plugin: a summary larger than the body is kept, not grown", async () => {
+  const { ctx, hooks } = createContext()
+  installSummaryLlm(ctx, [{ type: "text-delta", text: "y".repeat(400) }])
+  const collected = []
+  const document = summaryDocument({ reserve: 1 }, { trigger: "always" })
+  applyPlugin(ctx, { dataDir: documentDir(document), toolResultsWriter: (row) => collected.push(row) })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const exec = childExec()
+  exec.agent.model = { current: () => ({ provider: "deepseek-official", model: "child-9" }) }
+  const body = "ID-1234 " + "x".repeat(30)
+  const decision = await hook.handler(exec, bigResult(body), acceptingNext)
+  assert.equal(decision.content, undefined, "a longer summary never replaces a shorter body")
+  assert.equal(collected.length, 1)
+  assert.equal(collected[0].mode, "summarise")
+  assert.equal(collected[0].kind, "kept-smaller")
+  assert.equal(collected[0].charsAfter, Array.from(body).length)
+  assert.equal(collected[0].summarised, true, "the attempt and its route are still recorded")
 })
 
 // Slice B: the saved tool subset is enforced on agent/created.
@@ -853,10 +898,10 @@ const restrictedChild = (knownNames = ["read", "bash", "edit"]) => {
   return { agent, calls }
 }
 
-test("host plugin: agent/created restricts a subagent to the saved subset, existing ids only", async () => {
+test("host plugin: a valid saved subset is still enforced on a created subagent", async () => {
   const { ctx, hooks, warnings } = createContext()
   const document = contextDocument((context) => {
-    context.toolSubset = { enabled: true, tools: ["read", "bash", "code_run", "not_a_tool"] }
+    context.toolSubset = { enabled: true, tools: ["read", "bash"] }
   })
   applyPlugin(ctx, { dataDir: documentDir(document) })
 
@@ -866,9 +911,76 @@ test("host plugin: agent/created restricts a subagent to the saved subset, exist
   await hook.handler({ agent, source: "create" })
 
   assert.equal(calls.length, 1, "one restriction per created subagent")
-  assert.deepEqual(calls[0], { allow: ["read", "bash"] }, "only ids that exist, in the saved order")
-  assert.ok(warnings.some((warning) => /code_run/.test(warning)), "the unknown save entry is named")
-  assert.ok(warnings.some((warning) => /not_a_tool/.test(warning)), "every ignored id is named")
+  assert.deepEqual(calls[0], { allow: ["read", "bash"] }, "the saved ids, in the saved order")
+  assert.equal(warnings.filter((warning) => /unknown tool id/.test(warning)).length, 0, "a valid subset is not migrated")
+})
+
+test("host plugin: spawn ignores an id the child cannot be restricted to", async () => {
+  const { ctx, hooks, warnings } = createContext()
+  // "skill" is a real page-known DSH id, so the boot migration keeps the subset;
+  // a child view that does not inherit it cannot be restricted to it, and that
+  // is one warning, never a rejected creation.
+  const document = contextDocument((context) => {
+    context.toolSubset = { enabled: true, tools: ["read", "skill"] }
+  })
+  applyPlugin(ctx, { dataDir: documentDir(document) })
+  const { agent, calls } = restrictedChild(["read"])
+  await hooks.find((h) => h.event === "agent/created").handler({ agent, source: "create" })
+  assert.equal(calls.length, 1)
+  assert.deepEqual(calls[0], { allow: ["read"] })
+  assert.ok(warnings.some((warning) => /ignores "skill"/.test(warning)), "the ignored id is named once")
+})
+
+test("host plugin: a subset that predates the tool vocabulary is disabled, so a child keeps skill, MCP and team tools", async () => {
+  // THE regression test for the verifier's critical risk: Erik's stored file is
+  // nine real ids plus code_run/list_tools. Narrowing by dropping only the
+  // retired ids would leave the nine as an allow-list and mask skill,
+  // ask_user_question, every mcp_* tool (Paper MCP included) and the agent-team
+  // tools on every child. The subset must be switched off instead.
+  const { ctx, hooks, warnings } = createContext()
+  const document = contextDocument((context) => {
+    context.toolSubset = {
+      enabled: true,
+      tools: ["read", "write", "edit", "bash", "grep", "glob", "todo_write", "working_directory", "subagent", "code_run", "list_tools"]
+    }
+  })
+  const dataDir = documentDir(document)
+  applyPlugin(ctx, { dataDir })
+
+  const migrationWarnings = warnings.filter((warning) => /unknown tool id/.test(warning))
+  assert.equal(migrationWarnings.length, 1, "exactly one warning naming the retired ids")
+  assert.match(migrationWarnings[0], /code_run/)
+  assert.match(migrationWarnings[0], /list_tools/)
+  assert.match(migrationWarnings[0], /OFF/)
+  assert.match(migrationWarnings[0], /Context tab/)
+
+  const onDisk = JSON.parse(fs.readFileSync(path.join(dataDir, "settings-pages.json"), "utf8"))
+  assert.deepEqual(onDisk.context.toolSubset, { enabled: false, tools: [] }, "the subset is off, not narrowed to nine ids")
+
+  const modernChildTools = [
+    "read", "write", "edit", "bash", "grep", "glob", "todo_write", "working_directory", "subagent",
+    "skill", "ask_user_question", "mcp_paper__get_basic_info", "mcp_paper__write_html",
+    "team_task_create", "team_task_list", "agent_teams"
+  ]
+  const visible = new Set(modernChildTools)
+  const calls = []
+  const agent = {
+    session: { id: "session-child-mcp", header: { origin: "subagent" } },
+    ctx: {
+      tools: {
+        view: () => ({ restrictableNames: new Set(modernChildTools) }),
+        restrict: (filter) => {
+          calls.push(filter)
+          for (const name of [...visible]) if (!filter.allow.includes(name)) visible.delete(name)
+        }
+      }
+    }
+  }
+  await hooks.find((h) => h.event === "agent/created").handler({ agent, source: "create" })
+  assert.equal(calls.length, 0, "a disabled subset makes no restrict call")
+  for (const name of ["skill", "ask_user_question", "mcp_paper__get_basic_info", "mcp_paper__write_html", "team_task_create", "agent_teams"]) {
+    assert.ok(visible.has(name), name + " survives the disabled subset")
+  }
 })
 
 test("host plugin: no saved subset means no restrict call", async () => {
@@ -1076,7 +1188,7 @@ test("host plugin: an unsupported summary mode is reported off with its reason i
   assert.equal(payload.effective.summary.supported, false)
 })
 
-test("host plugin: migration keeps the page's known ids while the boot tool view is still loading", async () => {
+test("host plugin: migration does not retire a page-known id when the boot tool view is still loading", async () => {
   const { ctx, warnings } = createContext()
   // A plugin that registers a tool after the router would look absent at boot;
   // the page's own known ids must not be treated as retired because of load order.
@@ -1089,11 +1201,16 @@ test("host plugin: migration keeps the page's known ids while the boot tool view
   applyPlugin(ctx, { dataDir })
 
   const onDisk = JSON.parse(fs.readFileSync(path.join(dataDir, "settings-pages.json"), "utf8"))
-  assert.deepEqual(onDisk.context.toolSubset.tools, ["read", "skill"], "only ids that are never DSH tools are retired")
-  assert.equal(warnings.filter((warning) => /unknown tool id/.test(warning)).length, 1)
+  assert.deepEqual(onDisk.context.toolSubset, { enabled: false, tools: [] }, "a subset with retired ids is switched off")
+  const migration = warnings.filter((warning) => /unknown tool id/.test(warning))
+  assert.equal(migration.length, 1)
+  assert.match(migration[0], /code_run/)
+  assert.match(migration[0], /list_tools/)
+  assert.doesNotMatch(migration[0], /"skill"/, "a page-known DSH tool is not called retired")
+  assert.doesNotMatch(migration[0], /"read"/, "a live id is not called retired")
 })
 
-test("host plugin: load drops retired tool ids, warns once and persists a rev-safe cleaned document", async () => {
+test("host plugin: load disables a subset with retired ids, warns once and persists a rev-safe document", async () => {
   const { ctx, warnings } = createContext()
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-migrate-"))
   const stored = defaultSettings()
@@ -1106,12 +1223,65 @@ test("host plugin: load drops retired tool ids, warns once and persists a rev-sa
   assert.equal(migrationWarnings.length, 1, "exactly one warning naming the retired ids")
   assert.match(migrationWarnings[0], /code_run/)
   assert.match(migrationWarnings[0], /list_tools/)
+  assert.match(migrationWarnings[0], /OFF/, "the warning says the subset is now off")
+  assert.match(migrationWarnings[0], /Context tab/, "and where to re-choose it")
 
   const onDisk = JSON.parse(fs.readFileSync(path.join(dataDir, "settings-pages.json"), "utf8"))
-  assert.deepEqual(onDisk.context.toolSubset, { enabled: true, tools: ["read", "bash"] })
+  assert.deepEqual(onDisk.context.toolSubset, { enabled: false, tools: [] }, "the subset is disabled, not narrowed")
   assert.equal(onDisk.rev, stored.rev, "the migration keeps the rev")
   assert.deepEqual(onDisk.context.prune, stored.context.prune, "the rest of the document survives")
   assert.deepEqual(onDisk.roles, stored.roles)
+})
+
+test("host plugin: an already-valid saved subset boots without a migration warning or a write", async () => {
+  const { ctx, warnings } = createContext()
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-migrate-clean-"))
+  const stored = defaultSettings()
+  stored.context.toolSubset = { enabled: true, tools: ["read", "skill"] }
+  const file = path.join(dataDir, "settings-pages.json")
+  fs.writeFileSync(file, JSON.stringify(stored))
+  const before = fs.readFileSync(file, "utf8")
+
+  applyPlugin(ctx, { dataDir })
+
+  assert.equal(warnings.filter((warning) => /unknown tool id/.test(warning)).length, 0, "a valid list is not migrated")
+  assert.equal(fs.readFileSync(file, "utf8"), before, "a clean document is not rewritten")
+})
+
+test("host plugin: an unknown saved prune mode keeps the document, warns once and does not prune", async () => {
+  // Verifier finding A (1c/1d): the loader refused the file and served defaults
+  // (rev 1, reference/auto), so a typo in one field silently replaced the whole
+  // document and pruned behind the user's back. The document is kept, pruning is
+  // off with reason "unknown mode <x>", and one warning names it.
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-unknown-mode-"))
+  const stored = defaultSettings()
+  stored.rev = 6
+  stored.context.prune = { ...stored.context.prune, mode: "bogus-mode" }
+  stored.context.toolSubset = { enabled: true, tools: ["read"] }
+  fs.writeFileSync(path.join(dataDir, "settings-pages.json"), JSON.stringify(stored))
+  const collected = []
+  const { hooks, routes, warnings } = bootHost(dataDir, { toolResultsWriter: (row) => collected.push(row) })
+
+  const modeWarnings = warnings.filter((warning) => /unknown prune mode/.test(warning))
+  assert.equal(modeWarnings.length, 1, "exactly one warning at boot")
+  assert.match(modeWarnings[0], /bogus-mode/)
+  assert.match(modeWarnings[0], /OFF/)
+
+  const { status, payload } = await invokeRoute(settingsRoute(routes))
+  assert.equal(status, 200)
+  assert.equal(payload.rev, 6, "the document is kept, not replaced by the defaults")
+  assert.equal(payload.context.prune.mode, "bogus-mode", "the typo is served, never silently repaired")
+  assert.deepEqual(payload.context.toolSubset, { enabled: true, tools: ["read"] }, "the rest of the document survives")
+  assert.equal(payload.effective.prune.enabled, false)
+  assert.equal(payload.effective.prune.reason, "unknown mode bogus-mode")
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const first = await hook.handler(childExec(), bigResult(), acceptingNext)
+  const second = await hook.handler(childExec(), bigResult(), acceptingNext)
+  assert.equal(first.content, undefined, "a disabled pruner leaves the body alone")
+  assert.equal(second.content, undefined)
+  assert.equal(collected.length, 0, "no audit row: the pruner never ran")
+  assert.equal(warnings.filter((warning) => /unknown prune mode/.test(warning)).length, 1, "the warning is not repeated per result")
 })
 
 

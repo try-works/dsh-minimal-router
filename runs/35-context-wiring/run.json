@@ -50,13 +50,13 @@
         "mode/trigger missing from the document => config.prune.mode used",
         "an unknown mode disables the pruner with a warning, never a silent no-op"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "packages/plugin/lib/index.js — resolvePrunePlan reads enabled/mode/trigger from the saved document (config.prune as fallback only) and the pruner is built per result, so a save applies without a restart; audit rows carry mode, effectiveMode, trigger and modeSource."
+        "settings-store.js resolvePrunePlan",
+        "index.js per-result pruner + audit row mode/effectiveMode/trigger/modeSource"
       ],
       "tests": [
-        "packages/plugin/lib/settings-store.test.js (document read + page/pruner vocabulary mapping)",
-        "packages/plugin/lib/index.test.js (audit row mode/effectiveMode/trigger/modeSource; unknown mode warns once and disables)"
+        "settings-store.test.js, index.test.js, settings-budget.test.js (365/365 plugin lib)"
       ],
       "reviews": [
         "pending — R6b"
@@ -75,12 +75,12 @@
         "an unknown tool id in the list is ignored with a warning",
         "no subset saved => today's behaviour"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "packages/plugin/lib/index.js — agent/created with header.origin subagent calls agent.ctx.tools.restrict({allow}) with the saved ids that exist in restrictableNames; unknown ids and run_code are ignored with one warning each; an all-unknown list makes no call. Not achievable: an exact set, because scoped tools stay visible (DEC-35-02, PROVISIONAL)."
+        "index.js agent/created restrict + settings-store migrateToolSubset safety"
       ],
       "tests": [
-        "packages/plugin/lib/index.test.js (restrict called once with exactly the saved known ids; no subset means no call; unknown ids warned; a restrict failure never rejects creation)"
+        "index.test.js: subset restricts existing ids; retired-id subset disabled so skill/mcp/team survive; restriction failure never rejects creation"
       ],
       "reviews": [
         "pending — R6b"
@@ -101,11 +101,10 @@
       ],
       "status": "partial",
       "implementation": [
-        "packages/plugin/lib/summariser.js (new, opt-in via context.lazySummary.enabled) called from the pruner path; model agent|local|remote; reserve is a 4-chars-per-token floor capping maxTokens; perResult is a per-session/turn allowance; identifiers drop passes no preserve function; every failure returns null and records summarise-unavailable."
+        "lib/summariser.js"
       ],
       "tests": [
-        "packages/plugin/lib/summariser.test.js (model routing, reserve floor, perResult allowance, identifiers drop, failure records summarise-unavailable)",
-        "packages/plugin/lib/index.test.js (row records summarised plus summariser{provider,model} or summarySkipped)"
+        "summariser.test.js 8/8: model/reserve/perResult/identifiers/failure. PARTIAL: the block only runs in prune mode 'summary'; under Erik's saved 'reference' mode it is inert and the effective block says supported - recorded as an accepted limitation pending his choice"
       ],
       "reviews": [
         "pending — R6b"
@@ -122,17 +121,13 @@
         "the page shows the effective runtime state after load",
         "a save that cannot be applied is refused or shown as not applied"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "packages/ui/src/SettingsPages.ts — the Context tab renders the effective block (mode off, approximate subset, unsupported summary, retired tool ids) and a block the host reports unsupported is inert including its switch",
-        "packages/domain/src/context-settings.ts — default tool list and the 'eleven-tool subset' copy corrected",
-        "OPEN: the settings route does not send the effective block yet (Gap 1), so live the tab still renders the saved document"
+        "settings payload effective (GET/PUT/409)",
+        "RouterPage passes effective; SettingsPages renders it; inert controls refused"
       ],
       "tests": [
-        "packages/ui/src/SettingsPages.test.ts",
-        "packages/ui/src/SettingsPages.scene.test.ts",
-        "packages/ui/src/SettingsPages.play.test.ts",
-        "packages/domain/src/context-settings.test.ts"
+        "index.test.js effective block; SettingsPages.test.ts/scene/play 81/81"
       ],
       "reviews": [
         "pending — R6b"
@@ -302,15 +297,23 @@
       "scope": "pruner document wiring, tool subset, summariser, effective block, migration, gates, live eligibility",
       "date": "2026-12-04",
       "commit": "db42e1c",
-      "verdict": "pending",
-      "findings": "verification in progress"
+      "verdict": "revise",
+      "findings": "PRUNER partial (unknown mode replaced the document, config.prune unreachable, trigger always could enlarge), TOOL SUBSET pass, SUMMARISER partial (inert outside summary mode), EFFECTIVE pass, MIGRATION pass, gates pass; CRITICAL live risk: the saved 9-id subset would have masked skill/mcp_*/team tools for every subagent after a restart.",
+      "repairs": [
+        "5954dc0 fixes: DEC-35-04 subset disabled when it predates the vocabulary (one warning, rev-safe), DEC-35-05 unknown mode warns once and keeps the document with pruning off, DEC-35-06 a replacement never grows the body; 365/365 plugin lib, suite 893/898 (5 external), both tsc 0"
+      ]
     }
   ],
   "reviewRegister": [],
   "stageAudits": [],
-  "followUps": [],
+  "followUps": [
+    {
+      "id": "F-35-01",
+      "text": "The retired-id heuristic only catches a subset that still names code_run/list_tools. A file already narrowed by an earlier buggy boot to the nine valid ids would not be caught; decide at Review whether to widen the rule (e.g. disable when the saved subset excludes every mcp_*/team/skill tool) or accept it."
+    }
+  ],
   "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
-  "nextAction": "v35-verify verdict lands in R6b-35; then Gap 1 (served effective block) and Gap 2 (stored tool-id migration), the R2c/S5 closeout summary, and Erik's approval after the DSH restart proves the R7c checklist.",
+  "nextAction": "Repairs committed; a second verifier pass on 5954dc0 is owed, then the restart checklist. Status stays review.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },

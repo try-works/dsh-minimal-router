@@ -298,9 +298,12 @@ export const validateRoles = (roles, catalogue) => {
 
 /**
  * The document on disk, or the defaults. A stored document that the schema
- * refuses is treated exactly like corrupt bytes: this release never boots on a
- * document the page could not load. The reader is injected so the fallbacks are
- * unit-testable without touching the filesystem.
+ * refuses is treated exactly like corrupt bytes, with ONE exception (Run 35
+ * repair, FIX 2): an unknown prune mode keeps the document as loaded, because
+ * replacing it with defaults both discards the user's settings and silently
+ * re-enables pruning. The reader is injected so the fallbacks are unit-testable
+ * without touching the filesystem. `unknownPruneMode` names the value the host
+ * must warn about; the pruner resolves off with reason "unknown mode <x>".
  */
 export const loadSettingsWithSource = (file, readFile = (target) => readFileSync(target, "utf8")) => {
   try {
@@ -309,7 +312,22 @@ export const loadSettingsWithSource = (file, readFile = (target) => readFileSync
     // (from an older host or a hand-edited file) loads as null so the current
     // telemetry / engine wins and a stale list can never be judged against.
     const normalized = { ...parsed, windowTokens: null, catalogue: null, roles: normaliseAlwaysOnRoles(parsed.roles) }
-    if (validateDocument(normalized).length === 0) return { document: normalized, source: "file" }
+    const issues = validateDocument(normalized)
+    if (issues.length === 0) return { document: normalized, source: "file" }
+    // Run 35 repair (FIX 2, verifier finding A): one unknown prune mode is a
+    // typo, not a corrupt document. Refusing the whole document used to replace
+    // rev, roles, subset and prune with the defaults - and the default reference
+    // pruner then ran with no warning, pruning behind the user's back. Keep the
+    // document as loaded instead: resolvePrunePlan disables pruning with reason
+    // "unknown mode <x>" and the host warns once. Any other invalid field still
+    // falls back to the defaults.
+    const storedMode = normalized?.context?.prune?.mode
+    const unknownModeOnly =
+      issues.length === 1 &&
+      issues[0].field === "context.prune.mode" &&
+      typeof storedMode === "string" &&
+      !PRUNE_MODES.includes(storedMode)
+    if (unknownModeOnly) return { document: normalized, source: "file", unknownPruneMode: storedMode }
   } catch {}
   // No usable document: the store may still derive its role chain from the live
   // catalogue once it is known (run 25 verifier root cause).
@@ -538,11 +556,17 @@ export const effectiveFromDocument = (context, options = {}) => {
 }
 
 /**
- * Drop stored tool ids this host cannot restrict (retired page ids such as
- * code_run/list_tools). The page no longer offers them, so leaving them in the
- * document would make the host warn on every spawn with no way to remove them.
+ * A stored tool subset that names ids this host no longer has (the retired page
+ * ids code_run/list_tools) was authored for a different tool inventory, so it is
+ * not a choice about today's tools. Dropping only the retired ids would leave
+ * the rest acting as an allow-list and mask every tool the user never removed
+ * (skill, ask_user_question, mcp_*, the agent-team tools) from every child.
+ * Instead the whole subset is DISABLED (enabled:false, tools:[]) and the caller
+ * warns once; the child keeps the harness default until the user re-chooses in
+ * the Context tab. A subset that is already valid is returned unchanged, and no
+ * live tool view means no knowledge means no edit.
  * Pure: the caller persists the returned document (rev unchanged - a migration
- * is not a document edit). An enabled subset that loses every id is disabled.
+ * is not a document edit).
  * @returns { document, removed } - the same document reference when nothing changes
  */
 export const migrateToolSubset = (document, knownNames) => {
@@ -560,8 +584,9 @@ export const migrateToolSubset = (document, knownNames) => {
   const tools = subset.tools.filter(isNonEmptyString)
   const removed = tools.filter((name) => !known.has(name))
   if (removed.length === 0) return unchanged
-  const kept = tools.filter((name) => known.has(name))
-  const nextSubset = kept.length === 0 ? { ...subset, enabled: false, tools: [] } : { ...subset, tools: kept }
+  // FIX 1: disable, never narrow. Keeping the still-known ids would silently
+  // strip tools the user never chose to remove (see the contract above).
+  const nextSubset = { ...subset, enabled: false, tools: [] }
   return {
     document: { ...document, context: { ...document.context, toolSubset: nextSubset } },
     removed

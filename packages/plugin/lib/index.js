@@ -37,7 +37,7 @@ import {
 // the client stamp.
 import { buildId as committedBuildId } from "./build-id.js"
 // Run 24 (DEC-24-07): bundled tool-result pruner (pure module, wired below).
-import { createToolResultPruner, resolveBudget } from "./tool-result-pruner.js"
+import { codePointLength, createToolResultPruner, resolveBudget } from "./tool-result-pruner.js"
 import {
   budgetFromContext,
   createSettingsStore,
@@ -183,11 +183,15 @@ export function apply(ctx, config = {}) {
       fs.mkdirSync(dataDir, { recursive: true })
       fs.writeFileSync(settingsPagesFile, JSON.stringify(document, null, 2))
     })
-  // Run 35: a stored tool subset may still name ids this host does not have
-  // (the page used to offer code_run/list_tools). They are unremovable from the
-  // editor, so drop them on load, say so once, and persist the cleaned document.
-  // Rev-safe: the write keeps the loaded rev and only happens while the file on
-  // disk still carries that rev - a migration is not a document edit.
+  // Run 35 repair (FIX 1, verifier finding D): a stored tool subset may still
+  // name ids this host does not have (the page used to offer code_run/list_tools),
+  // which means the list was authored for a different tool inventory. Dropping
+  // just those ids would leave the rest acting as an allow-list and silently mask
+  // skill, ask_user_question, every mcp_* tool (Paper MCP included) and the
+  // agent-team tools from every child. The migration therefore DISABLES the whole
+  // subset, says so once, and persists it. Rev-safe: the write keeps the loaded
+  // rev and only happens while the file on disk still carries that rev - a
+  // migration is not a document edit.
   const settingsMigration = migrateToolSubset(settingsLoad.document, migrationKnownTools(ctx))
   if (settingsMigration.removed.length > 0) {
     const removedLabel = settingsMigration.removed.map((id) => JSON.stringify(id)).join(", ")
@@ -199,7 +203,7 @@ export function apply(ctx, config = {}) {
           (settingsMigration.removed.length === 1 ? "" : "s") +
           " from the saved tool subset: " +
           removedLabel +
-          " - they are not DSH tools"
+          " - the saved list predates the current DSH tool inventory, so the subset is now OFF (enabled:false) until it is re-chosen in the Context tab"
       )
     }
     if (settingsLoad.source === "file") {
@@ -1552,6 +1556,17 @@ export function apply(ctx, config = {}) {
     readLocalModel,
     readTurn: readTurnFor
   })
+  // Run 35 repair (FIX 2, verifier finding A): the loader now keeps a document
+  // whose prune mode is unknown instead of replacing it with the defaults, so the
+  // typo has to be visible here. The same warn-once key the per-result hook uses
+  // means the boot warning is the only one; pruning is already off because
+  // resolvePrunePlan refuses an unknown mode (reason "unknown mode <x>").
+  if (typeof settingsLoad.unknownPruneMode === "string") {
+    const bootPlan = resolvePrunePlan(readContextNow(), pruneConfig, { summariseAvailable: summariser.available() })
+    if (bootPlan.invalidMode === true && bootPlan.warning !== null) {
+      warnOnce("prune-mode:" + bootPlan.requestedMode, bootPlan.warning)
+    }
+  }
   // R-35-04: the served settings payload carries the effective block, derived at
   // read time with the same helpers the runtime uses (prune plan, tool subset,
   // summariser availability). The page renders it instead of its client mirror.
@@ -1772,9 +1787,23 @@ export function apply(ctx, config = {}) {
           })
           const normalized = normalizeToolResult(exec, result)
           const applied = await pruner.apply(normalized)
+          // Run 35 repair (FIX 3, verifier finding E): a replacement must never be
+          // larger than the body it replaces. trigger:"always" sends even a
+          // 10-character result to the mode, whose reference pointer is ~330
+          // characters, so "pruning" would grow the payload. Keep the original and
+          // record why; charsAfter reports the length the model actually saw.
+          const bodyChars = codePointLength(normalized.body)
+          const replacementChars = codePointLength(applied.result.body)
+          const keptSmaller = replacementChars > bodyChars
           // R-35-01: the row records the effective mode (never a hardcoded off)
           // and, when it summarised, which route produced the summary.
-          const row = { ...applied.audit, effectiveMode: plan.mode, trigger: plan.trigger, modeSource: plan.modeSource }
+          const row = {
+            ...applied.audit,
+            ...(keptSmaller ? { charsAfter: bodyChars, kind: "kept-smaller", attemptedCharsAfter: replacementChars } : {}),
+            effectiveMode: plan.mode,
+            trigger: plan.trigger,
+            modeSource: plan.modeSource
+          }
           if (plan.mode === "summarise") {
             const summary = summariser.lastResult()
             if (summary !== null && typeof summary === "object") {
@@ -1784,7 +1813,7 @@ export function apply(ctx, config = {}) {
             }
           }
           writeAuditRow(row)
-          if (applied.result.body !== normalized.body) {
+          if (!keptSmaller && applied.result.body !== normalized.body) {
             return {
               kind: "accept",
               content: rebuildContent(applied.result.body, result.content),

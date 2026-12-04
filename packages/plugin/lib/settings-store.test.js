@@ -730,30 +730,86 @@ test("settings store: effectiveFromDocument reports a subset it cannot apply", (
   assert.equal(disabled.subset.applied, false)
 })
 
-// --- Run 35: migrate retired tool ids out of the stored document --------------
+// --- Run 35 repair (FIX 1): a retired-id subset is disabled, not narrowed ----
 
-test("settings store: migrateToolSubset drops ids that are not in the real tool view", () => {
+test("settings store: migrateToolSubset disables a subset whose saved ids predate the current tool vocabulary", () => {
+  // Verifier finding D (s7-real-subset): a stored list authored when the page
+  // offered code_run/list_tools is not a choice about today's tools. Dropping
+  // only the retired ids leaves the rest acting as an allow-list, which masks
+  // skill/ask_user_question/mcp_*/team tools the user never removed. So the
+  // whole subset is switched off, not narrowed.
   const document = defaultSettings()
   document.context.toolSubset = { enabled: true, tools: ["read", "bash", "code_run", "list_tools"] }
   const result = migrateToolSubset(document, new Set(["read", "bash", "edit"]))
   assert.deepEqual(result.removed, ["code_run", "list_tools"])
-  assert.deepEqual(result.document.context.toolSubset, { enabled: true, tools: ["read", "bash"] })
+  assert.deepEqual(result.document.context.toolSubset, { enabled: false, tools: [] }, "the subset is off, not narrowed to read+bash")
   assert.equal(result.document.rev, document.rev, "a migration is not a document edit")
   assert.deepEqual(result.document.roles, document.roles, "the rest of the document is preserved")
   assert.equal(document.context.toolSubset.tools.length, 4, "the input document is not mutated")
 })
 
-test("settings store: migrateToolSubset disables an empty subset and leaves a clean document alone", () => {
+test("settings store: migrateToolSubset disables an all-retired subset too", () => {
   const empty = defaultSettings()
   empty.context.toolSubset = { enabled: true, tools: ["code_run", "list_tools"] }
   const cleaned = migrateToolSubset(empty, new Set(["read"]))
   assert.deepEqual(cleaned.document.context.toolSubset, { enabled: false, tools: [] })
+  assert.deepEqual(cleaned.removed, ["code_run", "list_tools"])
+})
+
+test("settings store: migrateToolSubset leaves an already-valid subset alone", () => {
   const clean = defaultSettings()
   const untouched = migrateToolSubset(clean, new Set(DEFAULT_TOOLS))
   assert.equal(untouched.document, clean)
   assert.deepEqual(untouched.removed, [])
   assert.equal(migrateToolSubset(clean, null).document, clean, "no tool view means no migration")
   assert.equal(migrateToolSubset(clean, new Set()).document, clean, "an empty tool view means no migration")
+})
+
+// --- Run 35 repair (FIX 2): an unknown prune mode is kept, warned about and off -
+
+test("settings loader: an unknown prune mode keeps the document instead of replacing it with defaults", () => {
+  // Verifier finding A (1c): validateDocument refused the whole file, so a typo
+  // in one mode silently served the defaults - rev, roles, subset and prune all
+  // reset - and the default reference pruner kept pruning with no warning. The
+  // document is now kept as loaded; resolvePrunePlan disables pruning with
+  // reason "unknown mode <x>" and the host warns once.
+  const stored = defaultSettings()
+  stored.rev = 7
+  stored.context.prune = { ...stored.context.prune, mode: "bogus-mode" }
+  stored.context.toolSubset = { enabled: true, tools: ["read"] }
+  const loaded = loadSettingsWithSource("/d.json", () => JSON.stringify(stored))
+  assert.equal(loaded.source, "file", "the document is kept, not replaced by the defaults")
+  assert.equal(loaded.unknownPruneMode, "bogus-mode", "the loader names the mode the host must warn about")
+  assert.equal(loaded.document.rev, 7, "a typo does not reset the rev")
+  assert.equal(loaded.document.context.prune.mode, "bogus-mode", "the saved value is served as loaded")
+  assert.deepEqual(loaded.document.context.toolSubset, { enabled: true, tools: ["read"] }, "the subset survives")
+  assert.equal(loadSettingsOr("/d.json", () => JSON.stringify(stored)).rev, 7, "loadSettingsOr serves the kept document")
+
+  const plan = resolvePrunePlan(loaded.document.context, {})
+  assert.equal(plan.invalidMode, true)
+  assert.equal(plan.enabled, false, "an unknown stored mode never prunes")
+  const effective = effectiveFromDocument(loaded.document.context, {
+    summariseAvailable: true,
+    knownNames: new Set(DEFAULT_TOOLS)
+  })
+  assert.equal(effective.prune.enabled, false)
+  assert.equal(effective.prune.reason, "unknown mode bogus-mode", "the page shows why pruning is off")
+  // A save of this document is still refused at the field, so the typo cannot be
+  // committed back and the page can point at the control to fix.
+  assert.deepEqual(validateDocument(stored).map((issue) => issue.field), ["context.prune.mode"])
+})
+
+test("settings loader: an unknown prune mode does not excuse other invalid fields", () => {
+  const stored = defaultSettings()
+  stored.context.prune = { ...stored.context.prune, mode: "bogus-mode" }
+  stored.roles.advisor.parent = "l2"
+  assert.equal(loadSettingsWithSource("/d.json", () => JSON.stringify(stored)).source, "default", "a structurally invalid document still falls back")
+})
+
+test("settings loader: a valid document reports no unknown prune mode", () => {
+  const loaded = loadSettingsWithSource("/d.json", () => JSON.stringify({ ...defaultSettings(), rev: 3 }))
+  assert.equal(loaded.source, "file")
+  assert.equal(loaded.unknownPruneMode, undefined)
 })
 
 
