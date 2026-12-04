@@ -68,7 +68,7 @@ export const EvidenceContentCss = `
 /* P8 (ui-review major 5 / minor 19): 17V5-0 header 44px, padding-inline 12, the
    1px ROW rule (not ink). The selection accent is an inset bar so the padding is
    the board's number instead of border + 10. */
-.router-thead { display: flex; align-items: center; height: var(--container-row); box-sizing: border-box; flex-shrink: 0; padding-inline: var(--spacing-3); border-bottom: 1px solid ${ROW_LINE}; }
+.router-thead { display: flex; align-items: center; gap: var(--spacing-4); height: var(--container-row); box-sizing: border-box; flex-shrink: 0; padding-inline: var(--spacing-3); border-bottom: 1px solid ${ROW_LINE}; }
 .router-th { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: ${FAINT}; }
 /* P8 (major 5): all five header cells are ONE role — Geist Mono 9.5/12 caps,
    0.06em, meta (17V7-0…17VB-0; 16UP-0 for Activity). The scoped selector beats
@@ -82,7 +82,7 @@ export const EvidenceContentCss = `
 .router-cell { min-width: 0; }
 /* The Models head cell grows with the model column (was an inline flex). */
 .router-th-model { flex: 1 1 0%; min-width: 0; }
-.router-model-cell { flex: 1 1 388px; min-width: 200px; }
+.router-model-cell { flex: 0 0 388px; min-width: 200px; max-width: 388px; }
 .router-model-button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; max-width: 100%; transition: color 120ms ease; }
 .router-model-name { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 400; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Board 17Q9-0 at 1440: the model cell is one line - role, state and context
@@ -303,6 +303,9 @@ export const EvidenceContentCss = `
      18px second line - provider 12/16 plus the role/state line. */
   .router-row { flex-wrap: wrap; padding: var(--spacing-3); gap: var(--spacing-2); min-height: 61px; }
   .router-mobile-only { display: flex; flex-direction: row; align-items: baseline; gap: var(--spacing-2); margin-left: auto; flex-shrink: 0; }
+  /* ui-reviewb #2: leave room for the state so it sits BESIDE the name, not on a
+     third line; the row is two lines (61px) on board 182X. */
+  .router-model-cell { flex: 1 1 auto; min-width: 0; max-width: calc(100% - 104px); }
   .router-mobile-state { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
   .router-model-sub { display: none; }
   .router-mobile-sub { display: block; font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
