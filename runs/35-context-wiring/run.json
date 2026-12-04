@@ -282,6 +282,15 @@
       "decidedAt": "2026-12-05",
       "needsApproval": false,
       "supersedes": "DEC-35-02 (subtractive) and DEC-35-09 (widening), both now reverted"
+    },
+    {
+      "id": "DEC-35-12",
+      "decision": "DEC-35-03 is reworked: the lazy-summary block wires to DSH's native compaction summarization (dsh-compaction-basic summarizationProvider/summarizationModel) and the tool-result pruner's native 'summarise' mode, rather than the plugin's own inline summariser.js. run_code (RUN_CODE_NAME) is a real native tool and belongs in the subagent default subset; the list/discovery tool name is confirmed against dsh-tools before wiring.",
+      "rationale": "Erik: 'look into dsh-base ... it was all native tools'. The analyst's 'no summarisation hook / run_code is not a DSH tool' was wrong.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-05",
+      "needsApproval": false,
+      "supersedes": "DEC-35-03 (inline summariser)"
     }
   ],
   "analysis": [
@@ -421,6 +430,20 @@
         "Erik corrected the tool-subset model: lean allowlist (9 core tools) + list_tools discovery + run_code execution; skill/ask_user_question/mcp/team NOT named by default.",
         "This contradicts the r35-analyst claim that list_tools/code_run are not DSH tools; that claim must be re-verified against the live inventory before re-implementation.",
         "DEC-35-02 and DEC-35-09 are reversed (DEC-35-11). The work is open again for R-35-02."
+      ]
+    },
+    {
+      "id": "A-35-13",
+      "kind": "reconciliation",
+      "at": "2026-12-05",
+      "where": ".dsh35-src/node_modules/@deepseek-ai",
+      "key": [
+        "Erik pointed to dsh-base: the native DSH compaction/summarisation tools. The full DSH source checkout is at /Users/erik/DEV/dsh-local-router/.dsh35-src/node_modules/@deepseek-ai.",
+        "dsh-compaction (seam): 'compact and replace a history range with one summary node' - history-span compaction WITH summarization, contradicting the r35-analyst's 'no summarisation hook' claim.",
+        "dsh-compaction-basic config: headroomTokens/maxTokens, verbatimTail fraction, summarizationProvider + summarizationModel, modelPolicies - DSH HAS a built-in summarizer for compaction.",
+        "dsh-compaction-tool-result-pruner: the model-free tool-result pruner (off/reference/summarise/headTail) - resolvePrunePlan already maps summary -> summarise, but the actual summarisation should come from DSH's summarizer, not the plugin's inline summariser.js.",
+        "run_code is a REAL native tool: RUN_CODE_NAME from @deepseek-ai/dsh-tools, driven by dsh-tool-executor-ptc. The analyst's 'run_code is not a DSH tool' was wrong.",
+        "Conclusion: DEC-35-03 must be reworked to use DSH's native summarization (compaction-basic summarizationProvider/summarizationModel + the tool-result pruner's summarise mode) instead of the inline lib/summariser.js; the 9-core + list_tools/run_code subset uses real native ids."
       ]
     }
   ],
