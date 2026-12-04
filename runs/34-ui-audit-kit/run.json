@@ -743,5 +743,13 @@
     "FOLLOW-UPS · F-34-01 cross-tab visibility needs a refresh · F-34-02 design-system doc wording"
   ],
   "peerReviewNote": "Independent visual review happened twice (ui34) plus a focused third pass (ui34b). Two defects remained after that pass; both were repaired and re-measured by the lead because two further independent attempts failed. Recorded as F-34-03 rather than presented as an independent approval.",
-  "stateMachines": []
+  "stateMachines": [],
+  "verification": {
+    "uiEvidence": {
+      "report": "docs/assets/runs/25-context-page/verify-ui/report.json",
+      "instancePort": 52511,
+      "captures": "docs/assets/runs/34-ui-audit-kit/ui/",
+      "note": "14 labelled Paper-vs-live composites (compare-<page>-<vw>-p10.png) from a running dsh host with the live oMLX engine (127.0.0.1:11238), 14 pinned board captures, the measured delta table on the run page's R7c block; verify-ui PASS (failures []) and layout-check PASS at 100 probes / 20 widths on port 52511."
+    }
+  }
 }

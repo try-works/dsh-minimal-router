@@ -277,8 +277,13 @@ test("P8-14 · the 390 recent row stacks to two lines and the id is 13/18", () =
 
 test("P8-15 · the 1440 tab row aligns with the frame and the controls are plain", () => {
   const base = collapse(ShellCss.slice(0, ShellCss.indexOf("@media")))
-  // Paper 15V0-0: no 32px inset (the frame is flush at the content column), rule hairline.
-  assert.match(base, /ui-tabs-list \{[^}]*padding: var\(--spacing-6\) 0 0/, "the tab row takes the 32px frame gutter instead of a second inset")
+  // Erik (2026-12-04): the tab row was flush at the shell edge, so "Overview"
+  // touched the sidebar while the card was inset. The row now takes the frame's
+  // own box - same max width, same 32px gutter - so the first tab starts exactly
+  // where the card starts. Measured: barLeft 280 = frameLeft 280, first tab 312.
+  assert.match(base, /ui-tabs-list \{[^}]*padding: var\(--spacing-6\) var\(--container-gutter\) 0/, "the tab row takes the frame's 32px gutter, never a second inset")
+  assert.match(base, /ui-tabs-list \{[^}]*max-width: var\(--container-page\)/, "the tab row shares the frame's max width")
+  assert.match(base, /ui-tabs-list \{[^}]*margin-inline: auto/, "the tab row centres with the frame on wide windows")
   assert.match(base, /ui-tabs-list \{[^}]*gap: 26px/, "the 1440 tab gap is 26px")
   assert.match(base, /ui-tabs-list \{[^}]*border-bottom: 1px solid var\(--color-line-rule\)/, "the tab rule is the row-rule hairline")
   // Paper 15V3-0/15V5-0: 13/16 is the tab label's leading.
