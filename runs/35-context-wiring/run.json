@@ -273,6 +273,15 @@
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-35-11",
+      "decision": "DEC-35-02 is REVERSED and the tool subset becomes a true allowlist with a lean default. A subagent starts with exactly the 9 core tools (read, write, edit, bash, grep, glob, todo_write, working_directory, subagent); skill and ask_user_question are NOT given by default. Every other tool (skill, ask_user_question, mcp__paper__*, team tools, etc.) is NOT handed out as a named tool: the child DISCOVERS it via a list_tools tool and EXECUTES it via run_code. The Context page offers the lean set, not the full 110. DEC-35-09's widening is therefore reverted: a saved list is an allowlist, migration only drops ids that name no DSH tool, it never widens and never adds skill/ask_user_question.",
+      "rationale": "Erik, 2026-12-05: 'no, the rest of the tools should be exposed with list_tools and executed with run_code'. The subtractive mask made the control a no-op (child kept 110 tools); the intent is a lean named surface plus dynamic discovery/execution.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-05",
+      "needsApproval": false,
+      "supersedes": "DEC-35-02 (subtractive) and DEC-35-09 (widening), both now reverted"
     }
   ],
   "analysis": [
@@ -402,6 +411,16 @@
         "The 5 rows are main-session results left untouched (subagent false -> pruner skips, charsBefore==charsAfter), which is the designed behaviour; a subagent result over the size threshold is what would produce a real reduction.",
         "Combined with the migrated settings (rev 15 -> 11 page tools) and Run 36's ledger row, the five-point checklist is now satisfied live: (1) effective line, (2) real tool ids, (3) retired ids named once, (4) pruner active with mode reference, (5) summary refused when the block is off.",
         "Remaining is only Erik's confirmation of DEC-35-02/03 and his approval of both runs."
+      ]
+    },
+    {
+      "id": "A-35-12",
+      "kind": "decision",
+      "at": "2026-12-05",
+      "key": [
+        "Erik corrected the tool-subset model: lean allowlist (9 core tools) + list_tools discovery + run_code execution; skill/ask_user_question/mcp/team NOT named by default.",
+        "This contradicts the r35-analyst claim that list_tools/code_run are not DSH tools; that claim must be re-verified against the live inventory before re-implementation.",
+        "DEC-35-02 and DEC-35-09 are reversed (DEC-35-11). The work is open again for R-35-02."
       ]
     }
   ],
