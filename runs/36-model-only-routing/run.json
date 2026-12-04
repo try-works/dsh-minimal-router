@@ -52,7 +52,8 @@
       "acceptance": [
         "below floor => remote fallback with gate 'floor'",
         "above floor => local model applied",
-        "the ledger row names the measured tps and the floor"
+        "the ledger row names the measured tps and the floor",
+        "a step whose model the host cannot apply still records a decision with a not-applied reason — never 'deferred'"
       ],
       "status": "uncovered",
       "implementation": [
@@ -137,6 +138,30 @@
       "tdd": [
         "pending — R1b"
       ]
+    },
+    {
+      "id": "R-36-06",
+      "text": "No deferred state anywhere: the router always decides, and non-application is a recorded reason.",
+      "rationale": "Erik, 2026-12-04: the router must make a decision.",
+      "acceptance": [
+        "no ledger row, page, CSV column or tool description uses 'deferred'",
+        "a decision the host cannot apply carries applied:false plus a not-applied reason (agent not ready, selection fixed, model.select unavailable)",
+        "the Routing card and the Activity outcome cell render 'not applied · <reason>' and keep the decision visible",
+        "the apply path never returns null when a model was chosen"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b"
+      ]
     }
   ],
   "stages": {
@@ -176,7 +201,7 @@
   "stateMachines": [],
   "stateMachineImpact": {
     "status": "changes",
-    "reason": "SM1 routing loses the scope gate: the machine becomes residency -> headroom -> floor -> fallback, with the floor's below-floor branch pointing at the remote fallback. SM4 policy write loses the scope fields."
+    "reason": "SM1 routing loses the scope gate (residency -> headroom -> floor -> fallback) and loses the deferred terminal state: every route ends in a decision, with not-applied as a recorded attribute rather than a status. SM2's deferred status becomes not-applied-with-reason. SM4 policy write loses the scope fields."
   },
   "decisions": [
     {
@@ -199,11 +224,12 @@
     },
     {
       "id": "DEC-36-03",
-      "decision": "'deferred' keeps its current meaning (applied !== true plus deferredTo/limitation: no route, agent missing, model.select failed or threw, step mismatch). It is an application-lifecycle fact, not a scope concept; only the reason strings stop saying remoteOnly.",
-      "rationale": "Advisor A-36-01 §2 Q1: redefining it would make the APPLIED/DEFERRED badge, the CSV applied column, the applied KPI and the SM2 board statuses lie about every existing row.",
-      "decidedBy": "advisor (accepted by lead)",
+      "decision": "There is no deferred state. Every routed step produces a decision with a model, a target and a gate. If the host cannot apply that decision (no agent yet, model.select unavailable, the step's selection is fixed), the ledger row still records the decision and adds an explicit not-applied reason; the UI reads 'applied' or 'not applied · <reason>'. The word 'deferred' leaves the ledger, the pages and the tool descriptions.",
+      "rationale": "Erik, 2026-12-04: 'deferred doesnt make sense, the router must make a decision' — overruling the advisor's Q1 answer, which argued to keep the existing meaning on the grounds that the badges/KPIs/CSV and the SM2 board describe it.",
+      "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
-      "needsApproval": true
+      "needsApproval": false,
+      "supersedes": "advisor recommendation in A-36-01 §2 Q1 (keep deferred unchanged); Erik overrules it"
     },
     {
       "id": "DEC-36-04",
@@ -240,7 +266,8 @@
         "Advisor ran a live probe against the vendored effect 4.1.6: Schema.Struct strips excess properties by default, so 'old documents load' is free on schema-decoded paths — the danger is exclusively the hand-validated plain-JS host.",
         "Scope appears in scripts too: verify-ui.mjs:51-60, layout-check.mjs:43-54, devtools-session.mjs:31-33 and -390.mjs:26-28 seed gate 'scope' rows; verify-ui-sdk-select.mjs:41-55 is dead code and should be deleted.",
         "build-id.mjs covers 19 files and every scope-bearing one is touched: host and client must be rebuilt in the same commit (Run 30 handshake).",
-        "Housekeeping: two runs numbered 36 existed; runs/36-shell-parity renumbered to runs/37-shell-tabbar."
+        "Housekeeping: two runs numbered 36 existed; runs/36-shell-parity renumbered to runs/37-shell-tabbar.",
+        "Erik rejected the advisor's Q1 answer: deferred is not a decision. The router must always decide; non-application becomes a recorded reason (DEC-36-03)."
       ]
     }
   ],
@@ -263,7 +290,7 @@
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first.",
-  "nextAction": "S2B: write the TDD plan from the advisor's ordered slices (S1+S2 one backend commit, S3 UI+bundle, S4 scripts/docs). Three items need Erik: DEC-36-03/04 confirmation, F-36-01 (cold-start tps), F-36-03 (sentence).",
+  "nextAction": "S2B with DEC-36-03 in place (no deferred): the plan must cover route-application's four null paths (agent not ready, model.select unavailable/threw, step mismatch) so each records a decision plus a not-applied reason instead of a deferred row.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
