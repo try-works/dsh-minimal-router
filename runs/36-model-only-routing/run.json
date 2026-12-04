@@ -725,6 +725,17 @@
         "Also F-36-V2 ceiling missing from the row; F-36-V3 degenerate no-model decision line; tpsSource enum unenforced; duplicate id skipped silently.",
         "Live surface: profile symlinks the plugin, build ids match, but PID 15280 started 17:08 and its newest rows still carry scope - the app needs a restart."
       ]
+    },
+    {
+      "id": "A-36-16",
+      "kind": "live",
+      "at": "2026-12-04",
+      "key": [
+        "LIVE VERIFICATION ACHIEVED on a separate DSH instance (scripts/verify-ui.mjs --run runs/36-model-only-routing/run.json): instance on port 52287, served client contains the committed bundle, host build id d41c4782... === served client build id. A fresh instance also renders Routing with 'policy r1 - 4 gates - ledger 0 rows', proving the four-gate build runs.",
+        "It FAILED the layout gate on the known Activity defects (F-36-09): 1181px table needs 3px of horizontal scroll; request column 96px at 1181 and 125px at 1101. This is a real defect that now blocks Review, exactly what live verification is for.",
+        "The uiWaiver's premise (live verification impossible) is now false: a separate instance can verify without touching Erik's app. The waiver must be replaced by these captures once the layout fix lands.",
+        "r36-layout dispatched to fix the responsive bands, bar: the three failures gone and verify-ui PASS failures []."
+      ]
     }
   ],
   "evidence": [],
