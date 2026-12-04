@@ -3,7 +3,7 @@ import { Button, Checkbox, Field, NumberField, Select, Slider, Switch } from "@e
 import { PageFrame } from "./PageFrame.ts"
 import { Command, UiSchema } from "@effect/ui"
 import { Effect, Schema } from "effect"
-import { ContextSettingsSchema, DEFAULT_TOOLS, normaliseContext, validateContext, type ContextSettings } from "../../domain/src/context-settings.ts"
+import { ContextSettingsSchema, normaliseContext, validateContext, type ContextSettings } from "../../domain/src/context-settings.ts"
 import { RoleChainSchema, hasSwitch, roleIds, validateRoles, withAlwaysOn, type RoleChain, type RoleId } from "../../domain/src/roles.ts"
 // Run 34 (DEC-34-13): the settings document schema, the dotted-path edit and the
 // ONE write (PUT + If-Match + 409-adopt) are shared with the Overview, so the
@@ -68,6 +68,11 @@ export const SettingsCss = `
 /* P8 (major 12/13): 198U-0/19D8-0/19HR-0/19MC-0 the note is Inter 13/18 meta with
    the board's 800px measure. */
 .router-settings-note { font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-meta); max-width: 800px; padding-block: 8px; }
+/* Run 35 (R-35-04): the runtime line each block opens with. It is state, not a
+   control, so it takes the meta role; the warn tone (a block that is NOT
+   applied) takes ink so it cannot be mistaken for an aside. */
+.router-settings-effective { font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); max-width: 800px; }
+.router-settings-effective[data-tone="warn"] { color: var(--color-ink); }
 .router-settings-chips { display: flex; flex-wrap: wrap; gap: 4px; padding-block: 6px; }
 /* P8 (major 12): 1987-0/19CL-0 the tool chips are 24px on the page ground with
    the chip corner and 8px inline padding (1988-0 text mono 10.5/14 ink). */
@@ -175,33 +180,189 @@ export type SettingsRow =
   | { readonly kind: "action"; readonly label: string; readonly path: string; readonly editable?: boolean }
   | { readonly kind: "chips"; readonly path: string; readonly values: ReadonlyArray<string> }
   | { readonly kind: "note"; readonly text: string }
+  // Run 35 (R-35-04): the runtime-state line a block opens with. It is not a
+  // control - it says what the host will actually do, in the block's own words.
+  | { readonly kind: "effective"; readonly path: string; readonly text: string; readonly tone: "state" | "warn" }
 
-/** The tools the inline subset editor offers: the domain's default lean set. */
-export const KnownTools = DEFAULT_TOOLS
-
-export const contextRows = (context: ContextSettings): ReadonlyArray<SettingsRow> => [
-  { kind: "eyebrow", text: "TOOL SUBSET FOR SUBAGENTS" },
-  { kind: "switch", label: "restrict child tools", path: "context.toolSubset.enabled", value: context.toolSubset.enabled },
-  { kind: "action", label: "Edit subset · " + String(context.toolSubset.tools.length) + " of 26", path: "context.toolSubset.tools" },
-  { kind: "chips", path: "context.toolSubset.tools", values: context.toolSubset.tools },
-  { kind: "note", text: "Can reduce context size at spawn time by >50%." },
-  { kind: "eyebrow", text: "PRUNE TOOL RESULTS AT APPEND" },
-  { kind: "switch", label: "prune at append", path: "context.prune.enabled", value: context.prune.enabled },
-  { kind: "select", label: "mode", path: "context.prune.mode", value: context.prune.mode, options: ["reference", "summary", "off"] },
-  { kind: "select", label: "trigger", path: "context.prune.trigger", value: context.prune.trigger, options: ["auto", "always", "off"] },
-  { kind: "number", label: "trim above", path: "context.prune.trimAbove", value: context.prune.trimAbove },
-  { kind: "number", label: "keep head", path: "context.prune.keepHead", value: context.prune.keepHead },
-  { kind: "number", label: "keep tail", path: "context.prune.keepTail", value: context.prune.keepTail },
-  { kind: "switch", label: "spill to disk", path: "context.prune.spill", value: context.prune.spill },
-  { kind: "note", text: "Reduces the context size of tool results by >40%." },
-  { kind: "eyebrow", text: "LAZY LOCAL SUMMARY" },
-  { kind: "switch", label: "summarise locally", path: "context.lazySummary.enabled", value: context.lazySummary.enabled },
-  { kind: "select", label: "model", path: "context.lazySummary.model", value: context.lazySummary.model, options: ["agent", "local", "remote"] },
-  { kind: "number", label: "reserve", path: "context.lazySummary.reserve", value: context.lazySummary.reserve },
-  { kind: "number", label: "per result", path: "context.lazySummary.perResult", value: context.lazySummary.perResult },
-  { kind: "select", label: "identifiers", path: "context.lazySummary.identifiers", value: context.lazySummary.identifiers, options: ["index", "drop"] },
-  { kind: "note", text: "Let subagents summarize their own context. Takes only around 0.6 seconds as the model is already warm." }
+/**
+ * Run 35 (R-35-04, DEC-35-02): the subset editor offers the real DSH global tool
+ * ids - the same list the host's settings store defaults to. `code_run` and
+ * `list_tools` are not DSH tools at all, and `run_code` is the PTC transport,
+ * which tools.restrict() refuses to mask, so the page never offers any of them.
+ * A served document that still carries one is named under the chips instead of
+ * being silently dropped, because the runtime ignores ids it cannot restrict.
+ */
+export const KNOWN_TOOLS: ReadonlyArray<string> = [
+  "read",
+  "write",
+  "edit",
+  "bash",
+  "grep",
+  "glob",
+  "todo_write",
+  "working_directory",
+  "subagent",
+  "skill",
+  "ask_user_question"
 ]
+
+/** The subset is applied as a restriction, never as an exact tool list. */
+export const SUBSET_LIMITATION = "inherited global tools only; scoped tools stay visible; run_code cannot be named"
+
+export const EFFECTIVE_MISSING = "runtime state not reported — the host sent no effective block"
+
+/**
+ * Run 35 slice D (R-35-04): the `effective` block the settings payload will
+ * carry, one fragment per block of the page. The page renders it verbatim when
+ * the host sends it; a host that sends `null` is saying it cannot tell, and the
+ * page says that instead of guessing. Until the route field lands the page
+ * derives the same rules from the saved document (deriveEffective), so the live
+ * page cannot render an inert switch.
+ */
+export const EffectivePruneSchema = Schema.Struct({
+  enabled: Schema.Boolean,
+  mode: Schema.String,
+  trigger: Schema.String,
+  reason: Schema.String
+})
+// `applied` is the host's extra key: the saved subset resolved to at least one
+// restrictable global tool. Optional, because the page must render a host that
+// sends only supported/limitation - and it must not claim "applied" for it.
+export const EffectiveSubsetSchema = Schema.Struct({
+  supported: Schema.Boolean,
+  limitation: Schema.String,
+  applied: Schema.optional(Schema.Boolean)
+})
+export const EffectiveSummarySchema = Schema.Struct({ supported: Schema.Boolean, model: Schema.String })
+export const EffectiveSchema = Schema.Struct({
+  prune: EffectivePruneSchema,
+  subset: EffectiveSubsetSchema,
+  summary: EffectiveSummarySchema
+})
+export type Effective = typeof EffectiveSchema.Type
+export type EffectivePrune = typeof EffectivePruneSchema.Type
+export type EffectiveSubset = typeof EffectiveSubsetSchema.Type
+export type EffectiveSummary = typeof EffectiveSummarySchema.Type
+
+/**
+ * The one line the prune block opens with. The page's vocabulary is the
+ * document's (reference/summary/off); the runtime's is the pruner's
+ * (off/reference/summarise/headTail), and the effective mode is the runtime's.
+ */
+export const pruneEffectiveLine = (prune: EffectivePrune): string => {
+  if (prune.enabled) return "mode " + prune.mode + " · trigger " + prune.trigger + " — tool results are pruned"
+  const why = prune.reason === "" ? "" : " · " + prune.reason
+  return (prune.mode === "off" ? "mode off — nothing is pruned" : "off — nothing is pruned") + why
+}
+
+/**
+ * The subset is an approximation: one line states the limitation it carries. A
+ * subset the host resolved to nothing (disabled, or only ids it cannot restrict)
+ * is NOT applied, so the line does not claim the approximation either.
+ */
+export const subsetEffectiveLine = (subset: EffectiveSubset): string => {
+  if (!subset.supported) return "not applied — " + (subset.limitation === "" ? "this host cannot restrict a child's tools" : subset.limitation)
+  if (subset.applied === false) return "not applied — no restrictable tool in this subset; inherited global tools only"
+  return "approximate — " + (subset.limitation === "" ? SUBSET_LIMITATION : subset.limitation)
+}
+
+/** Whether the subset's line is a live state or an "it did not apply" warning. */
+export const subsetApplied = (subset: EffectiveSubset): boolean => subset.supported && subset.applied !== false
+
+/** Summarisation is either a real per-result model call or it is not offered. */
+export const summaryEffectiveLine = (summary: EffectiveSummary): string =>
+  summary.supported
+    ? "per-result summary · model " + summary.model
+    : "unsupported on this platform — results are not summarised"
+
+/**
+ * The page-side mirror of the host's resolvePrunePlan, used only while the route
+ * sends no effective block. Load-bearing rules, the same ones the host implements:
+ * an unsupported mode (including summary without the inline summariser) disables
+ * pruning and carries its reason; enabled is false when the switch is off, the
+ * mode is off or unsupported, or the trigger is off.
+ */
+export const deriveEffective = (context: ContextSettings): Effective => {
+  const requested = context.prune.mode
+  const summariseAvailable = context.lazySummary.enabled
+  const known = requested === "reference" || requested === "summary" || requested === "off"
+  const invalidSummary = requested === "summary" && !summariseAvailable
+  const invalid = !known || invalidSummary
+  const mode = invalidSummary || !known ? "off" : requested === "summary" ? "summarise" : requested
+  const enabled = context.prune.enabled && !invalid && mode !== "off" && context.prune.trigger !== "off"
+  const reason = invalidSummary
+    ? "summary needs the inline summariser — enable the lazy-summary block or choose reference"
+    : !known
+      ? "unknown mode " + String(requested)
+      : context.prune.enabled === false
+        ? "the switch is off"
+        : context.prune.trigger === "off" && mode !== "off"
+          ? "trigger is off"
+          : ""
+  return {
+    prune: { enabled, mode, trigger: context.prune.trigger, reason },
+    subset: { supported: true, limitation: SUBSET_LIMITATION },
+    summary: { supported: summariseAvailable, model: context.lazySummary.model }
+  }
+}
+
+/** The ids in a saved subset this host cannot restrict (retired or unknown). */
+export const unknownTools = (tools: ReadonlyArray<string>): ReadonlyArray<string> =>
+  tools.filter((tool) => !KNOWN_TOOLS.includes(tool))
+
+export const contextRows = (
+  context: ContextSettings,
+  effective: Effective | null = deriveEffective(context)
+): ReadonlyArray<SettingsRow> => {
+  const rows: SettingsRow[] = []
+  // The line a block opens with: only when the runtime state is known, and the
+  // warn tone whenever the block is not applied.
+  const state = (path: string, text: string, ok: boolean): void => {
+    rows.push({ kind: "effective", path, text, tone: ok ? "state" : "warn" })
+  }
+  if (effective === null) rows.push({ kind: "note", text: EFFECTIVE_MISSING })
+  const unknown = unknownTools(context.toolSubset.tools)
+  rows.push({ kind: "eyebrow", text: "TOOL SUBSET FOR SUBAGENTS" })
+  if (effective !== null) state("subset", subsetEffectiveLine(effective.subset), subsetApplied(effective.subset))
+  rows.push(
+    { kind: "switch", label: "restrict child tools", path: "context.toolSubset.enabled", value: context.toolSubset.enabled },
+    { kind: "action", label: "Edit subset · " + String(context.toolSubset.tools.length) + " selected", path: "context.toolSubset.tools" },
+    { kind: "chips", path: "context.toolSubset.tools", values: context.toolSubset.tools }
+  )
+  // A served document may still carry an id the runtime cannot restrict; it is
+  // named instead of being dropped behind the user's back.
+  if (unknown.length > 0) state("tools", "not a DSH tool: " + unknown.join(", ") + " — ignored at spawn", false)
+  rows.push({ kind: "note", text: "Can reduce context size at spawn time by >50%." })
+  rows.push({ kind: "eyebrow", text: "PRUNE TOOL RESULTS AT APPEND" })
+  if (effective !== null) state("prune", pruneEffectiveLine(effective.prune), effective.prune.enabled)
+  rows.push(
+    { kind: "switch", label: "prune at append", path: "context.prune.enabled", value: context.prune.enabled },
+    // The page's mode vocabulary is the domain's. "summary" is a working mode
+    // only while the inline summariser exists - i.e. while the lazy-summary
+    // block is on (host: resolvePrunePlan maps summary -> the pruner's
+    // "summarise" only then, and refuses it otherwise). It is kept because the
+    // summariser shipped in run 35 slice C; when it cannot run the effective
+    // line above says the mode is refused, so the option is never a silent lie.
+    { kind: "select", label: "mode", path: "context.prune.mode", value: context.prune.mode, options: ["reference", "summary", "off"] },
+    { kind: "select", label: "trigger", path: "context.prune.trigger", value: context.prune.trigger, options: ["auto", "always", "off"] },
+    { kind: "number", label: "trim above", path: "context.prune.trimAbove", value: context.prune.trimAbove },
+    { kind: "number", label: "keep head", path: "context.prune.keepHead", value: context.prune.keepHead },
+    { kind: "number", label: "keep tail", path: "context.prune.keepTail", value: context.prune.keepTail },
+    { kind: "switch", label: "spill to disk", path: "context.prune.spill", value: context.prune.spill },
+    { kind: "note", text: "Reduces the context size of tool results by >40%." }
+  )
+  rows.push({ kind: "eyebrow", text: "LAZY LOCAL SUMMARY" })
+  if (effective !== null) state("summary", summaryEffectiveLine(effective.summary), effective.summary.supported)
+  rows.push(
+    { kind: "switch", label: "summarise locally", path: "context.lazySummary.enabled", value: context.lazySummary.enabled },
+    { kind: "select", label: "model", path: "context.lazySummary.model", value: context.lazySummary.model, options: ["agent", "local", "remote"] },
+    { kind: "number", label: "reserve", path: "context.lazySummary.reserve", value: context.lazySummary.reserve },
+    { kind: "number", label: "per result", path: "context.lazySummary.perResult", value: context.lazySummary.perResult },
+    { kind: "select", label: "identifiers", path: "context.lazySummary.identifiers", value: context.lazySummary.identifiers, options: ["index", "drop"] },
+    { kind: "note", text: "Let subagents summarize their own context. Takes only around 0.6 seconds as the model is already warm." }
+  )
+  return rows
+}
 
 const uniqueValues = (values: ReadonlyArray<string>): string[] => {
   const seen = new Set<string>()
@@ -306,7 +467,12 @@ export const SettingsModel = Schema.Struct({
   // The model window when the host reported one; null is the no-telemetry state.
   windowTokens: Schema.NullOr(Schema.Number),
   // The served model catalogue; null is the catalogue-stale state.
-  catalogue: Schema.NullOr(Schema.Array(Schema.String))
+  catalogue: Schema.NullOr(Schema.Array(Schema.String)),
+  // Run 35 (R-35-04): what the runtime will actually do. `effectiveSource` says
+  // where it came from: the host's block ("host"), the saved document mirrored by
+  // the page ("document"), or "none" when the host reported it cannot tell.
+  effective: Schema.NullOr(EffectiveSchema),
+  effectiveSource: Schema.Literals(["host", "document", "none"])
 })
 
 export const SettingsMessage = UiSchema.TaggedEnum({
@@ -327,7 +493,10 @@ export const SettingsMessage = UiSchema.TaggedEnum({
   SaveSucceeded: {
     doc: SettingsDocSchema,
     // A post-save application issue (e.g. subagent.maxDepth); the document is saved.
-    issue: Schema.optional(Schema.NullOr(Schema.Struct({ field: Schema.String, message: Schema.String })))
+    issue: Schema.optional(Schema.NullOr(Schema.Struct({ field: Schema.String, message: Schema.String }))),
+    // Run 35: the runtime truth the host applied with the save. Absent keeps the
+    // block the page already renders.
+    effective: Schema.optional(Schema.NullOr(EffectiveSchema))
   }
 })
 
@@ -394,13 +563,30 @@ const isSectionSwitch = (path: string): boolean =>
   path === "roles.advisor.enabled"
 
 /**
+ * Run 35 (R-35-04): a block the runtime reports as not applied is inert - its
+ * switch included - instead of offering a control that changes nothing. The line
+ * the block opens with carries the reason.
+ */
+const sectionUnsupported = (effective: Effective | null, path: string): boolean => {
+  if (effective === null) return false
+  if (path.startsWith("context.toolSubset.")) return !effective.subset.supported
+  if (path.startsWith("context.lazySummary.")) return !effective.summary.supported
+  return false
+}
+
+/**
  * A switch is inert when the section it governs is off or the prune block has
  * no reported window. The view renders aria-disabled and update refuses the
  * toggle, so a click cannot change the draft even without a native disabled
  * attribute.
  */
-const switchDisabled = (model: { readonly draft: SettingsDoc; readonly windowTokens: number | null }, path: string): boolean =>
-  !isSectionSwitch(path) && (sectionOff(model.draft, path) || (path.startsWith("context.prune.") && model.windowTokens === null))
+const switchDisabled = (model: { readonly draft: SettingsDoc; readonly windowTokens: number | null; readonly effective: Effective | null }, path: string): boolean =>
+  sectionUnsupported(model.effective, path) ||
+  (!isSectionSwitch(path) && (sectionOff(model.draft, path) || (path.startsWith("context.prune.") && model.windowTokens === null)))
+
+/** The block's runtime line: the host's block when it sends one, else the mirror. */
+const effectiveFor = (model: { readonly doc: SettingsDoc; readonly effective: Effective | null; readonly effectiveSource: "host" | "document" | "none" }): Effective | null =>
+  model.effectiveSource === "document" ? deriveEffective(model.doc.context) : model.effective
 
 /** Paths Roles only shows: the L1 policy-owned rows and the planned Advisor block. */
 /**
@@ -420,7 +606,15 @@ const applyEdit = ($: any, path: string, value: unknown) => {
 
 export const SettingsPage = Html.component({
   name: "SettingsPage",
-  props: Schema.Struct({ doc: SettingsDocSchema, page: SettingsPageSchema, windowTokens: Schema.optional(Schema.NullOr(Schema.Number)) }),
+  // `effective` is the host's runtime-truth block (Run 35 R-35-04). Omitted means
+  // the host does not send it yet, so the page mirrors the document's rules;
+  // explicit null means the host answered that it cannot tell.
+  props: Schema.Struct({
+    doc: SettingsDocSchema,
+    page: SettingsPageSchema,
+    windowTokens: Schema.optional(Schema.NullOr(Schema.Number)),
+    effective: Schema.optional(Schema.NullOr(EffectiveSchema))
+  }),
   model: SettingsModel,
   message: SettingsMessage
 }).make({
@@ -442,7 +636,11 @@ export const SettingsPage = Html.component({
     editor: null,
     openSelect: null,
     windowTokens: props.windowTokens ?? null,
-    catalogue: props.doc.catalogue ?? null
+    catalogue: props.doc.catalogue ?? null,
+    // Run 35 (R-35-04): the host's block wins; an absent block is mirrored from
+    // the served document below; an explicit null is "the host cannot tell".
+    effective: props.effective ?? null,
+    effectiveSource: props.effective === undefined ? ("document" as const) : props.effective === null ? ("none" as const) : ("host" as const)
     }
   },
   update: {
@@ -471,6 +669,8 @@ export const SettingsPage = Html.component({
     ChangedNumber: ($, { path, value }) => readOnlyPath(path) ? $.model : applyEdit($, path, value),
     ActionPressed: ($, { path }) => {
       if (readOnlyPath(path)) return $.model
+      // Run 35: a block the runtime reports as not applied opens no editor.
+      if (sectionUnsupported($.model.effective, path)) return $.model
       if (path === "context.toolSubset.tools") return openSubsetEditor($)
       if (/^roles\.[a-z0-9]+\.fallbacks$/.test(path)) {
         const role = path.split(".")[1] as RoleId
@@ -480,7 +680,7 @@ export const SettingsPage = Html.component({
       }
       return $.model
     },
-    OpenSubsetEditor: ($) => openSubsetEditor($),
+    OpenSubsetEditor: ($) => sectionUnsupported($.model.effective, "context.toolSubset.tools") ? $.model : openSubsetEditor($),
     ToggledTool: ($, { tool, checked }) => {
       const editor = $.model.editor
       if (editor === null) return $.model
@@ -511,10 +711,14 @@ export const SettingsPage = Html.component({
         SaveSettings.make({ expectedRev: $.model.docRev, context: $.model.draft.context, roles: $.model.draft.roles })
       )
     },
-    SaveSucceeded: ($, { doc, issue }) => $.evolve({
+    SaveSucceeded: ($, { doc, issue, effective }) => $.evolve({
       doc,
       draft: doc,
       docRev: doc.rev,
+      // Run 35: the save answers with the runtime truth it applied. A host that
+      // sends no block leaves the page's source as it was (the mirror follows the
+      // saved document by itself).
+      ...(effective === undefined || effective === null ? {} : { effective, effectiveSource: "host" as const }),
       dirty: false,
       status: "saved",
       // A success issue keeps status saved and dirty clean, but the named row
@@ -535,14 +739,18 @@ export const SettingsPage = Html.component({
         : $.evolve({ doc: $.model.doc, docRev: current.rev, status: "error", field, message })
   },
   view: (h, model) => {
-    const rows = model.page === "context" ? contextRows(model.draft.context) : rolesRows(model.draft.roles, model.catalogue)
+    // Run 35 (R-35-04): the controls read the draft, the runtime line reads the
+    // truth - the host's block, or the mirror of the *saved* document while the
+    // route sends none. An unsaved edit never rewrites what the runtime does.
+    const effective = model.page === "context" ? effectiveFor(model) : null
+    const rows = model.page === "context" ? contextRows(model.draft.context, effective) : rolesRows(model.draft.roles, model.catalogue)
     const noWindow = model.windowTokens === null
     // The section switch itself stays live; everything it governs turns disabled.
     const disabledFor = (row: SettingsRow): boolean => {
       if (row.kind === "switch") return switchDisabled(model, row.path)
-      if (row.kind === "eyebrow" || row.kind === "note" || row.kind === "value") return false
+      if (row.kind === "eyebrow" || row.kind === "note" || row.kind === "value" || row.kind === "effective") return false
       const path = row.path
-      return sectionOff(model.draft, path) || (path.startsWith("context.prune.") && noWindow)
+      return sectionUnsupported(effective, path) || sectionOff(model.draft, path) || (path.startsWith("context.prune.") && noWindow)
     }
     const issueIndex = model.field === null ? -1 : rows.findIndex((row) => "path" in row && row.path === model.field)
     // Run 34 P5 (F-34-15): every row is a class. The element carries only its
@@ -566,6 +774,14 @@ export const SettingsPage = Html.component({
       }
       if (row.kind === "note") {
         return h.div.class("router-settings-note").children(row.text)
+      }
+      // Run 35: the block's runtime line. It is not a control, so it carries no
+      // data-control; data-effective names which block it belongs to.
+      if (row.kind === "effective") {
+        return h.div.class("router-settings-effective")
+          .attr("data-effective", row.path)
+          .attr("data-tone", row.tone)
+          .children(row.text)
       }
       if (row.kind === "value") {
         return h.div.class("router-settings-row").children(
@@ -801,7 +1017,7 @@ export const SettingsPage = Html.component({
       block.children.push(render(row, disabled))
       if (row.kind === "action" && row.path === "context.toolSubset.tools" && model.editor !== null) {
         block.children.push(h.div.class("router-subset-editor").attr("data-subset-editor", "").children(
-          ...KnownTools.map((tool) =>
+          ...KNOWN_TOOLS.map((tool) =>
             Checkbox(h, {
               key: "subset-" + tool,
               props: { checked: model.editor !== null && model.editor.draft.includes(tool) },

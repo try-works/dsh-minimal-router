@@ -11,17 +11,28 @@
 // { ok:false, invalid:true, field, message } shape the page marks. A document
 // that reaches the store is therefore always loadable by the typed side.
 //
-// It also owns the two pure helpers the host needs:
+// It also owns the pure helpers the host needs:
 //   loadSettingsOr(file, readFile) - boot persistence, defaults on absent,
 //     corrupt or invalid bytes (review B2: nothing loaded the saved document).
 //   budgetFromContext(context)     - the context.prune -> tool-result pruner
 //     budget adapter, so the saved document is consumed rather than dead.
+//   resolvePrunePlan(context, configPrune, options) - Run 35: the saved document
+//     decides prune enabled/mode/trigger; config.prune is only the fallback.
+//   resolveToolSubset(context, knownNames) - Run 35: the saved tool subset
+//     against the names this agent can actually be restricted to.
 
 import { readFileSync } from "node:fs"
+// The pruner vocabulary is the runtime truth; the page's "summary" maps into it.
+import { MODES as PRUNER_MODES } from "./tool-result-pruner.js"
 
+// Run 35 (DEC-35-02): real DSH global tool names. The page used to offer
+// code_run and list_tools, which DSH does not have, so a saved subset restricted
+// nothing. run_code is deliberately absent: it is the PTC transport and
+// tools.restrict() refuses to name it. A name this profile does not register is
+// ignored with one warning at spawn time, never thrown.
 export const DEFAULT_TOOLS = [
   "read", "write", "edit", "bash", "grep", "glob",
-  "todo_write", "working_directory", "subagent", "code_run", "list_tools"
+  "todo_write", "working_directory", "subagent", "skill", "ask_user_question"
 ]
 
 export const PRUNE_MODES = ["reference", "summary", "off"]
@@ -379,6 +390,182 @@ export const budgetFromContext = (context) => {
   if (!Number.isInteger(keepTail) || keepTail < 0) return null
   if (typeof spill !== "boolean") return null
   return { maxChars: trimAbove, headChars: keepHead, tailChars: keepTail, spill }
+}
+
+// --- Run 35 (R-35-01/R-35-02): the saved Context document is the runtime truth -
+//
+// The document wins, config.prune is only a fallback for a value the document
+// does not carry. Two rules are load-bearing:
+//   * an unsupported mode DISABLES the pruner with one visible warning; it is
+//     never coerced silently to off (the page would show an inert switch);
+//   * the returned mode is the pruner vocabulary, so the audit row records the
+//     effect (reference/summarise/headTail) instead of a hardcoded "off".
+// The page's "summary" is only real when the inline summariser exists: the mode
+// list may offer it, but the runtime refuses it without the lazy-summary block.
+
+const PAGE_SUMMARY = "summary"
+
+const prunerModeFor = (requested, summariseAvailable) => {
+  if (requested === PAGE_SUMMARY) return summariseAvailable ? "summarise" : null
+  return PRUNER_MODES.includes(requested) ? requested : null
+}
+
+/**
+ * Resolve the effective pruning plan for one result.
+ * @param context      the saved context fragment (settingsStore.get().context)
+ * @param configPrune  the bundled config.prune fallback
+ * @param options.summariseAvailable whether the inline summariser can run
+ * @returns { enabled, mode, requestedMode, modeSource, trigger, invalidMode, warning }
+ */
+export const resolvePrunePlan = (context, configPrune = {}, options = {}) => {
+  const config = isRecord(configPrune) ? configPrune : {}
+  const prune = isRecord(context) && isRecord(context.prune) ? context.prune : null
+  const summariseAvailable = options.summariseAvailable === true
+  const documentMode = prune !== null && typeof prune.mode === "string" ? prune.mode : null
+  const configMode = typeof config.mode === "string" ? config.mode : null
+  const requestedMode = documentMode ?? configMode ?? "off"
+  const modeSource = documentMode !== null ? "document" : configMode !== null ? "config" : "default"
+  const mode = prunerModeFor(requestedMode, summariseAvailable)
+  const invalidMode = mode === null
+  let warning = null
+  if (invalidMode) {
+    warning =
+      requestedMode === PAGE_SUMMARY
+        ? 'router: prune mode "summary" needs the inline summariser; enable the lazy-summary block or choose reference - the tool-result pruner is OFF'
+        : "router: unknown prune mode " + JSON.stringify(requestedMode) + " - the tool-result pruner is OFF"
+  }
+  // enabled/trigger are read from the document first, then config; enabled only
+  // participates when it is explicitly a boolean.
+  const enabledValue =
+    prune !== null && typeof prune.enabled === "boolean"
+      ? prune.enabled
+      : typeof config.enabled === "boolean"
+        ? config.enabled
+        : true
+  const trigger =
+    prune !== null && PRUNE_TRIGGERS.includes(prune.trigger)
+      ? prune.trigger
+      : PRUNE_TRIGGERS.includes(config.trigger)
+        ? config.trigger
+        : "auto"
+  const enabled = enabledValue && !invalidMode && mode !== "off" && trigger !== "off"
+  // enabledValue is the authored switch (document/config), distinct from the
+  // effective enabled: the effective block reports WHY it resolved off.
+  return { enabled, enabledValue, mode: mode ?? "off", requestedMode, modeSource, trigger, invalidMode, warning }
+}
+
+/**
+ * Resolve the saved tool subset against the tools this agent can actually be
+ * restricted to (the global inheritables, not the child's scoped tools).
+ * Returns null when there is no enabled subset, so the host makes no call.
+ * @param context    the saved context fragment
+ * @param knownNames Set/array of names from tools.view(agent).restrictableNames
+ * @returns { allow, ignored } or null
+ */
+export const resolveToolSubset = (context, knownNames) => {
+  const subset = isRecord(context) && isRecord(context.toolSubset) ? context.toolSubset : null
+  if (subset === null || subset.enabled !== true || !Array.isArray(subset.tools)) return null
+  const known = knownNames instanceof Set ? knownNames : new Set(Array.isArray(knownNames) ? knownNames : [])
+  const wanted = [...new Set(subset.tools.filter(isNonEmptyString))]
+  if (wanted.length === 0) return null
+  const allow = []
+  const ignored = []
+  for (const name of wanted) {
+    // run_code is the PTC transport: restrict() rejects naming it, and it is not
+    // an inherited global tool, so it is reported like any other unknown id.
+    if (name === "run_code" || !known.has(name)) ignored.push(name)
+    else allow.push(name)
+  }
+  return { allow, ignored }
+}
+
+
+// --- Run 35 R-35-04: the served effective block ------------------------------
+//
+// The page renders what the runtime resolved, not a client mirror. The block is
+// derived with the same helpers the runtime uses (resolvePrunePlan and
+// resolveToolSubset) plus the summariser's availability, so the page and the
+// pruner/subset/summariser can never disagree. mode is the RUNTIME vocabulary
+// (off/reference/summarise/headTail), matching the page's effective line.
+
+export const SUBSET_LIMITATION = "inherited global tools only; scoped tools stay visible; run_code cannot be named"
+export const SUBSET_UNSUPPORTED = "this host cannot restrict a child's tools"
+const SUMMARY_UNAVAILABLE_REASON = "summary needs the inline summariser — enable the lazy-summary block or choose reference"
+
+/**
+ * Project the effective runtime state the Context page reports.
+ * @param context saved context fragment (settingsStore.get().context)
+ * @param options.configPrune         fallback config (passed to resolvePrunePlan)
+ * @param options.summariseAvailable  whether the inline summariser can run
+ * @param options.knownNames          restrictable global tool names, or null
+ * @returns { prune: {enabled,mode,trigger,reason}, subset: {supported,limitation,applied}, summary: {supported,model} }
+ */
+export const effectiveFromDocument = (context, options = {}) => {
+  const summariseAvailable = options.summariseAvailable === true
+  const plan = resolvePrunePlan(context, options.configPrune ?? {}, { summariseAvailable })
+  const invalidSummary = plan.requestedMode === "summary" && !summariseAvailable
+  const reason = invalidSummary
+    ? SUMMARY_UNAVAILABLE_REASON
+    : plan.invalidMode
+      ? "unknown mode " + plan.requestedMode
+      : plan.enabledValue === false
+        ? "the switch is off"
+        : plan.trigger === "off" && plan.mode !== "off"
+          ? "trigger is off"
+          : ""
+  const knownNames = options.knownNames
+  const known =
+    knownNames instanceof Set
+      ? knownNames
+      : Array.isArray(knownNames)
+        ? new Set(knownNames)
+        : null
+  const subsetSupported = known !== null && known.size > 0
+  const subset = subsetSupported ? resolveToolSubset(context, known) : null
+  const block = isRecord(context) && isRecord(context.lazySummary) ? context.lazySummary : null
+  return {
+    prune: { enabled: plan.enabled, mode: plan.mode, trigger: plan.trigger, reason },
+    subset: {
+      supported: subsetSupported,
+      limitation: subsetSupported ? SUBSET_LIMITATION : SUBSET_UNSUPPORTED,
+      applied: subset !== null && subset.allow.length > 0
+    },
+    summary: {
+      supported: summariseAvailable,
+      model: block !== null && typeof block.model === "string" ? block.model : ""
+    }
+  }
+}
+
+/**
+ * Drop stored tool ids this host cannot restrict (retired page ids such as
+ * code_run/list_tools). The page no longer offers them, so leaving them in the
+ * document would make the host warn on every spawn with no way to remove them.
+ * Pure: the caller persists the returned document (rev unchanged - a migration
+ * is not a document edit). An enabled subset that loses every id is disabled.
+ * @returns { document, removed } - the same document reference when nothing changes
+ */
+export const migrateToolSubset = (document, knownNames) => {
+  const unchanged = { document, removed: [] }
+  const known =
+    knownNames instanceof Set
+      ? knownNames
+      : Array.isArray(knownNames)
+        ? new Set(knownNames)
+        : null
+  if (known === null || known.size === 0) return unchanged
+  if (!isRecord(document) || !isRecord(document.context) || !isRecord(document.context.toolSubset)) return unchanged
+  const subset = document.context.toolSubset
+  if (!Array.isArray(subset.tools)) return unchanged
+  const tools = subset.tools.filter(isNonEmptyString)
+  const removed = tools.filter((name) => !known.has(name))
+  if (removed.length === 0) return unchanged
+  const kept = tools.filter((name) => known.has(name))
+  const nextSubset = kept.length === 0 ? { ...subset, enabled: false, tools: [] } : { ...subset, tools: kept }
+  return {
+    document: { ...document, context: { ...document.context, toolSubset: nextSubset } },
+    removed
+  }
 }
 
 // --- store -------------------------------------------------------------------

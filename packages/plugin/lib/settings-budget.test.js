@@ -5,7 +5,7 @@ import path from "node:path"
 import { test } from "node:test"
 import { apply } from "./index.js"
 import { budgetFromContext, defaultSettings } from "./settings-store.js"
-import { resolveBudget, TRIM_MARKER } from "./tool-result-pruner.js"
+import { resolveBudget } from "./tool-result-pruner.js"
 
 // Run 25 repair, defects 3 and 4 (review B2): the saved document was a dead end
 // - nothing loaded it at boot and nothing consumed it. These tests pin the two
@@ -125,24 +125,36 @@ const callRoute = async (route, request = {}) => {
   return { status, payload }
 }
 
+// Run 35: the saved document now decides enabled/mode/trigger as well as the
+// budget. This test used to ask config.prune for mode headTail (not a page mode)
+// and read the retained head. It now proves the same thing through the trigger:
+// the document's trimAbove (14000) is what decides, and config.prune's 1000-char
+// budget is dead. A result between the two is kept; one above is pruned.
 test("settings budget: a booted host prunes with the saved context budget, not config.prune", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-settings-budget-"))
   const stored = defaultSettings()
   stored.context.prune = { ...stored.context.prune, trimAbove: 14000, keepHead: 6000, keepTail: 2000 }
   fs.writeFileSync(path.join(dataDir, "settings-pages.json"), JSON.stringify(stored))
 
-  const booted = bootPlugin(dataDir, { prune: { mode: "headTail" } })
+  const rows = []
+  const booted = bootPlugin(dataDir, {
+    prune: { mode: "reference", maxChars: 1000, headChars: 500, tailChars: 200 },
+    toolResultsWriter: (row) => rows.push(row)
+  })
   assert.deepEqual(booted.warnings, [], "the saved document boots without a warning")
   const hook = booted.hooks.find((entry) => entry.event === "tools/post-execute")
   assert.ok(hook, "registers the tools/post-execute hook")
-  const decision = await hook.handler(
-    { name: "read", callId: "call-1", agent: { session: { id: "session-child-1", header: { origin: "subagent" } } } },
-    { content: [{ type: "text", text: "x".repeat(30000) }] },
-    async () => ({ kind: "accept" })
-  )
-  const text = decision.content.find((block) => block.type === "text").text
-  const head = text.split(TRIM_MARKER)[0]
-  assert.equal(head.length, 6000, "keeps the head the saved document asks for")
+  const exec = { name: "read", callId: "call-1", agent: { session: { id: "session-child-1", header: { origin: "subagent" } } } }
+
+  const underSavedBudget = await hook.handler(exec, { content: [{ type: "text", text: "x".repeat(12000) }] }, async () => ({ kind: "accept" }))
+  assert.equal(underSavedBudget.content, undefined, "the saved 14,000-char trigger keeps a 12,000-char result")
+  assert.equal(rows[0].mode, "below-threshold")
+  assert.equal(rows[0].effectiveMode, "reference")
+
+  const overSavedBudget = await hook.handler(exec, { content: [{ type: "text", text: "x".repeat(15000) }] }, async () => ({ kind: "accept" }))
+  const text = overSavedBudget.content.find((block) => block.type === "text").text
+  assert.match(text, /\[tool result pruned: reference\]/, "above the saved trigger the document's mode prunes")
+  assert.equal(rows[1].mode, "reference")
 })
 
 test("settings boot: a saved document survives a host restart", async () => {
@@ -180,7 +192,11 @@ test("settings boot: absent or corrupt persistence falls back to the defaults", 
   const booted = bootPlugin(dataDir)
   const result = await callRoute(booted.routes.find((entry) => entry.path === "/api/router/settings/pages"))
   assert.equal(result.status, 200)
-  assert.deepEqual(result.payload, defaultSettings())
+  // Run 35: the served payload also carries the effective runtime block; the
+  // document itself still falls back to the defaults.
+  const { effective, ...document } = result.payload
+  assert.deepEqual(document, defaultSettings())
+  assert.ok(effective !== null && typeof effective === "object", "the runtime truth is reported even on defaults")
 })
 // Run 25 wave 2 (R-25-03): the GET reports the model window the host knows, so
 // the page can leave the no-telemetry state and the reserve cap can fire.

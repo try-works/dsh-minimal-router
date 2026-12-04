@@ -466,11 +466,16 @@ export const RouterPage = () => {
       if (id === "context" || id === "roles") {
         const state = settingsDocs[id] ?? { status: "loading" as const }
         if (state.status === "ready") {
-          const servedDoc = state.doc as SettingsDoc & { windowTokens?: unknown }
+          const servedDoc = state.doc as SettingsDoc & { windowTokens?: unknown; effective?: unknown }
           const windowTokens = typeof servedDoc.windowTokens === "number" ? servedDoc.windowTokens : null
+          // Run 35 R-35-04: the host resolves what the pruner, the tool subset and
+          // the summariser actually do; the page must render that, not a client
+          // mirror of the same rules. The mirror stays only as the fallback for an
+          // older host that sends no block.
+          const effective = typeof servedDoc.effective === "object" && servedDoc.effective !== null ? servedDoc.effective : undefined
           // Run 34 P3 (F-34-09): the page renders its own PageFrame, so it
           // mounts straight into the tab wrapper like the other five tabs.
-          mount(content, SettingsPage, { doc: state.doc, page: id, windowTokens })
+          mount(content, SettingsPage, { doc: state.doc, page: id, windowTokens, effective })
         } else if (state.status === "error") {
           mount(content, EvidenceStatus, { tab: id, state: "error", message: state.message, retryable: true, variant: variantFor(id) })
         } else {

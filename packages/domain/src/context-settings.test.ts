@@ -4,6 +4,7 @@ import {
   ContextSettingsSchema,
   ContextDefaults,
   DEFAULT_TOOLS,
+  defaultContextSettings,
   normaliseContext,
   validateContext,
   type ContextSettings
@@ -29,6 +30,31 @@ test("context: defaults match the approved page (20000 / 10000 / 4000, 11 tools)
   assert.deepEqual(ContextDefaults, { trimAbove: 20000, keepHead: 10000, keepTail: 4000 })
   assert.equal(DEFAULT_TOOLS.length, 11)
   assert.deepEqual(normaliseContext(settings()), settings())
+})
+
+test("context: the default tool subset is the eleven real DSH tools", () => {
+  assert.deepEqual(DEFAULT_TOOLS, [
+    "read",
+    "write",
+    "edit",
+    "bash",
+    "grep",
+    "glob",
+    "todo_write",
+    "working_directory",
+    "subagent",
+    "skill",
+    "ask_user_question"
+  ])
+  assert.equal(DEFAULT_TOOLS.length, 11)
+  const retired = ["code_run", "list_tools", "run_code"]
+  for (const name of retired) {
+    assert.equal((DEFAULT_TOOLS as ReadonlyArray<string>).includes(name), false, name + " is not a DSH tool")
+  }
+  const defaults = JSON.stringify(defaultContextSettings)
+  for (const name of retired) {
+    assert.equal(defaults.includes(name), false, "the default document must not carry " + name)
+  }
 })
 
 test("context: head + tail may not exceed trim above", () => {

@@ -41,18 +41,49 @@ import { createToolResultPruner, resolveBudget } from "./tool-result-pruner.js"
 import {
   budgetFromContext,
   createSettingsStore,
+  DEFAULT_TOOLS,
   defaultSettingsFor,
+  effectiveFromDocument,
   l3EnabledFromMaxDepth,
   loadSettingsWithSource,
   maxDepthFromL3Enabled,
+  migrateToolSubset,
+  resolvePrunePlan,
+  resolveToolSubset,
   windowTokensFromSnapshot
 } from "./settings-store.js"
+import { createInlineSummariser } from "./summariser.js"
 import { createSettingsHandlers } from "./settings-route.js"
 
 export { AUTH_HEADER, createEvidenceAdapter, createRouterRoutes, EVIDENCE_ROUTES, ROUTE_AUTH_LIMITATION } from "./evidence.js"
 
 export const name = "router"
 export const inject = ["tools", "agents", "llm"]
+
+// Run 35: the restrictable global tool names, read from the live tools service
+// (no scope = the global view). Null when the service cannot answer, so the
+// runtime reports "unsupported" instead of guessing a list.
+const globalToolNames = (ctx) => {
+  try {
+    if (ctx === null || typeof ctx !== "object" || typeof ctx.tools?.view !== "function") return null
+    const view = ctx.tools.view()
+    const names = view !== null && typeof view === "object" ? view.restrictableNames : undefined
+    if (names instanceof Set && names.size > 0) return new Set(names)
+    if (Array.isArray(names) && names.length > 0) return new Set(names)
+  } catch {}
+  return null
+}
+
+// Run 35 migration safety: a plugin may register its tool after the router
+// applies, so the boot view can be incomplete. The page's own known ids are real
+// DSH tool names, and the page can remove them itself - only ids that are
+// neither live nor page-known are retired. Without a live view we cannot tell,
+// so the document is left alone.
+const migrationKnownTools = (ctx) => {
+  const live = globalToolNames(ctx)
+  if (live === null) return null
+  return new Set([...live, ...DEFAULT_TOOLS])
+}
 
 export function apply(ctx, config = {}) {
   // R-23-01 (DEC-23-01): the policy owns the main model and the plugin cannot
@@ -144,7 +175,58 @@ export function apply(ctx, config = {}) {
     return union.length > 0 ? union : null
   }
   const settingsLoad = loadSettingsWithSource(settingsPagesFile)
-  const settingsStore = createSettingsStore(settingsLoad.document, {
+  // Run 25 T5: a failed persist must reach the page as an error, never a
+  // "Saved" that only lived in memory.
+  const persistSettingsDocument =
+    config.persistSettings ??
+    ((document) => {
+      fs.mkdirSync(dataDir, { recursive: true })
+      fs.writeFileSync(settingsPagesFile, JSON.stringify(document, null, 2))
+    })
+  // Run 35: a stored tool subset may still name ids this host does not have
+  // (the page used to offer code_run/list_tools). They are unremovable from the
+  // editor, so drop them on load, say so once, and persist the cleaned document.
+  // Rev-safe: the write keeps the loaded rev and only happens while the file on
+  // disk still carries that rev - a migration is not a document edit.
+  const settingsMigration = migrateToolSubset(settingsLoad.document, migrationKnownTools(ctx))
+  if (settingsMigration.removed.length > 0) {
+    const removedLabel = settingsMigration.removed.map((id) => JSON.stringify(id)).join(", ")
+    if (typeof ctx.logger?.warn === "function") {
+      ctx.logger.warn(
+        "router: removed " +
+          String(settingsMigration.removed.length) +
+          " unknown tool id" +
+          (settingsMigration.removed.length === 1 ? "" : "s") +
+          " from the saved tool subset: " +
+          removedLabel +
+          " - they are not DSH tools"
+      )
+    }
+    if (settingsLoad.source === "file") {
+      let revSafe = true
+      if (config.persistSettings === undefined) {
+        try {
+          const onDisk = JSON.parse(fs.readFileSync(settingsPagesFile, "utf8"))
+          revSafe =
+            onDisk !== null &&
+            typeof onDisk === "object" &&
+            onDisk.rev === settingsLoad.document.rev
+        } catch {
+          revSafe = false
+        }
+      }
+      if (revSafe) {
+        try {
+          persistSettingsDocument({
+            context: settingsMigration.document.context,
+            roles: settingsMigration.document.roles,
+            rev: settingsMigration.document.rev
+          })
+        } catch {}
+      }
+    }
+  }
+  const settingsStore = createSettingsStore(settingsMigration.document, {
     windowTokens: () => windowTokensFromSnapshot(readTelemetrySnapshot()),
     catalogue: settingsCatalogueNow,
     // Run 25 verifier root cause: a fresh profile has no stored document, so its
@@ -164,14 +246,7 @@ export function apply(ctx, config = {}) {
         ]
       })
     },
-    // Run 25 T5: a failed persist must reach the page as an error, never a
-    // "Saved" that only lived in memory.
-    persist:
-      config.persistSettings ??
-      ((document) => {
-        fs.mkdirSync(dataDir, { recursive: true })
-        fs.writeFileSync(settingsPagesFile, JSON.stringify(document, null, 2))
-      })
+    persist: persistSettingsDocument
   })
   // Run 36 (R-36-09, DEC-36-13): subagent.maxDepth is the source of truth for
   // roles.l3.enabled. Read it through the same settings service the write side
@@ -1278,7 +1353,7 @@ export function apply(ctx, config = {}) {
         // the same mirrored value.
         mirrorL3FromDepth(await readMaxDepth())
         const result = settingsHandlers.get()
-        respondJson(res, result.status, withPolicyMainModel(result.payload))
+        respondJson(res, result.status, withEffective(withPolicyMainModel(result.payload)))
         return
       }
       if (req.method !== "PUT") {
@@ -1300,7 +1375,7 @@ export function apply(ctx, config = {}) {
         // policy mirror as a 200, or the L1 row would show a stale model.
         const body409 =
           result.status === 409 && result.payload?.current !== undefined
-            ? { ...result.payload, current: withPolicyMainModel(result.payload.current) }
+            ? { ...result.payload, current: withEffective(withPolicyMainModel(result.payload.current)) }
             : result.payload
         respondJson(res, result.status, body409)
         return
@@ -1334,7 +1409,8 @@ export function apply(ctx, config = {}) {
       }
       const depthIssue = depth !== null && depth.ok !== true ? { field: depth.field, message: depth.message } : null
       const issue = l1Issue ?? depthIssue
-      respondJson(res, 200, issue === null ? payload : { ...payload, issue })
+      const effectivePayload = withEffective(payload)
+      respondJson(res, 200, issue === null ? effectivePayload : { ...effectivePayload, issue })
     }
     const settingsPagesRoute = { kind: "exact", path: "/api/router/settings/pages", handler: settingsPagesHandler }
     if (typeof webCtx.effect === "function") {
@@ -1413,39 +1489,159 @@ export function apply(ctx, config = {}) {
   ctx.on("agent/inbox/claimed", application.handleClaimed)
   ctx.on("agent/pre-step", application.handlePreStep)
 
-  // Run 24 (DEC-24-07..09): bundled tool-result pruner. Subagent-only, fail-open,
-  // and default OFF until Erik approves the cap (DEC-24-04). The summariser pins
-  // the policy's remote main model and never a local one (R-24-05, DEC-24-03).
+  // Run 35 (R-35-01..03): the saved Context document drives pruning, the tool
+  // subset and the inline summariser, and every value is read live at use - a
+  // Context save applies without the restart the boot-built pruner used to need.
+  // config.prune is only the fallback for a value the document does not carry
+  // (resolvePrunePlan owns that contract, including the "unsupported mode
+  // disables pruning with one visible warning" rule).
   const pruneConfig =
     config.prune !== null && typeof config.prune === "object" && !Array.isArray(config.prune)
       ? config.prune
       : {}
-  const summariseForPruner = async (body) => {
-    const main = runtime.get().mainModel
-    if (main === null || typeof main !== "object" || typeof main.provider !== "string" || typeof main.model !== "string") {
-      return null
-    }
-    const llm = ctx.llm
-    if (llm === undefined || typeof llm.stream !== "function") return null
+  const warnOnceKeys = new Set()
+  const warnOnce = (key, message) => {
+    if (warnOnceKeys.has(key)) return
+    warnOnceKeys.add(key)
+    if (typeof ctx.logger?.warn === "function") ctx.logger.warn(message)
+  }
+  const errorText = (error) => (error instanceof Error ? error.message : String(error))
+  // The store is the only source; get() also applies the host-derived fields and
+  // repairs an older document, and a read never throws at the caller.
+  const readContextNow = () => {
     try {
-      const instruction = [
-        "Condense the following tool result into a terse summary.",
-        "Preserve verbatim every identifier, file path, command, error string, numeric value, and function signature.",
-        "Keep every fact a later model would need to answer follow-up questions.",
-        "Do not invent facts. Output only the summary text."
-      ].join(" ")
-      const messages = [
-        { role: "user", content: [{ type: "text", text: instruction }] },
-        { role: "user", content: [{ type: "text", text: body }] }
-      ]
-      let text = ""
-      for await (const chunk of llm.stream({ provider: main.provider, model: main.model, messages, maxTokens: 1024 })) {
-        if (chunk !== null && typeof chunk === "object" && chunk.type === "text-delta") text += chunk.text
-      }
-      const summary = text.trim()
-      return summary.length > 0 ? summary : null
+      const document = settingsStore.get()
+      return document !== null && typeof document === "object" && document.context !== null && typeof document.context === "object"
+        ? document.context
+        : null
     } catch {
       return null
+    }
+  }
+  const readMainModel = () => {
+    const main = runtime.get().mainModel
+    return main !== null && typeof main === "object" && typeof main.provider === "string" && typeof main.model === "string"
+      ? { provider: main.provider, model: main.model }
+      : null
+  }
+  // "local" means the router's local transport and a model that transport really
+  // advertises; never a hard-coded id and never the remote main model.
+  const readLocalModel = () => {
+    const local = [
+      ...(Array.isArray(engineCatalogue) ? engineCatalogue : []),
+      ...(Array.isArray(configuredLocalCatalogue) ? configuredLocalCatalogue : [])
+    ].find((id) => typeof id === "string" && id.length > 0)
+    return typeof local === "string" && local.length > 0
+      ? { provider: localSelectionProvider, model: local }
+      : null
+  }
+  // perResult is an allowance per turn; the Session's committed turn boundary is
+  // the only honest turn identity available to a tool-result handler.
+  const readTurnFor = (agent) => {
+    try {
+      const boundary = typeof ctx.agents?.turnBoundaryOf === "function" ? ctx.agents.turnBoundaryOf(agent?.session) : null
+      return Number.isInteger(boundary?.lastTurn) ? boundary.lastTurn : null
+    } catch {
+      return null
+    }
+  }
+  const summariser = createInlineSummariser({
+    llm: ctx.llm,
+    readContext: readContextNow,
+    readMainModel,
+    readLocalModel,
+    readTurn: readTurnFor
+  })
+  // R-35-04: the served settings payload carries the effective block, derived at
+  // read time with the same helpers the runtime uses (prune plan, tool subset,
+  // summariser availability). The page renders it instead of its client mirror.
+  const withEffective = (payload) => {
+    if (payload === null || typeof payload !== "object" || payload.context === undefined) return payload
+    try {
+      return {
+        ...payload,
+        effective: effectiveFromDocument(payload.context, {
+          configPrune: pruneConfig,
+          summariseAvailable: summariser.available(),
+          knownNames: globalToolNames(ctx)
+        })
+      }
+    } catch {
+      return payload
+    }
+  }
+  const isSubagentAgent = (agent) => {
+    const header = agent !== null && typeof agent === "object" && agent.session !== null && typeof agent.session === "object"
+      ? agent.session.header
+      : undefined
+    return header !== null && typeof header === "object" && header.origin === "subagent"
+  }
+  // R-35-02 (DEC-35-02): the saved subset is enforced through the agent-scoped
+  // tools service on creation. Only inherited global ids that exist can be
+  // restricted - the child's own scoped tools stay visible and run_code cannot be
+  // named - so this never claims an exact set. A failure never rejects creation.
+  const restrictSubagentTools = (agent) => {
+    const context = readContextNow()
+    const configured =
+      context !== null && context.toolSubset !== null && typeof context.toolSubset === "object"
+        ? context.toolSubset
+        : null
+    if (configured === null || configured.enabled !== true || !Array.isArray(configured.tools) || configured.tools.length === 0) return
+    const scopedTools = agent?.ctx?.tools
+    if (scopedTools === null || typeof scopedTools !== "object" || typeof scopedTools.restrict !== "function") {
+      warnOnce("tool-subset-service", "router: the saved tool subset was not applied: this agent has no scoped tools service")
+      return
+    }
+    let view = null
+    try {
+      view = typeof scopedTools.view === "function" ? scopedTools.view(agent) : null
+      if (view === null && typeof ctx.tools?.view === "function") view = ctx.tools.view(agent)
+    } catch (error) {
+      warnOnce("tool-subset-view", "router: the saved tool subset was not applied: the tool view could not be read (" + errorText(error) + ")")
+      return
+    }
+    const restrictedNames = view !== null && view !== undefined ? view.restrictableNames : undefined
+    const known =
+      restrictedNames instanceof Set
+        ? restrictedNames
+        : Array.isArray(restrictedNames)
+          ? new Set(restrictedNames)
+          : null
+    if (known === null) {
+      warnOnce("tool-subset-view", "router: the saved tool subset was not applied: the tool view names no restrictable tools")
+      return
+    }
+    const subset = resolveToolSubset(context, known)
+    if (subset === null) return
+    for (const name of subset.ignored) {
+      warnOnce(
+        "tool-subset-ignored:" + name,
+        name === "run_code"
+          ? 'router: the tool subset cannot name the PTC transport "run_code"; it is ignored'
+          : 'router: the tool subset ignores "' + name + '" - no such inherited global tool'
+      )
+    }
+    if (subset.allow.length === 0) {
+      warnOnce("tool-subset-empty", "router: the saved tool subset names no inherited global tool, so the child keeps the harness default")
+      return
+    }
+    try {
+      scopedTools.restrict({ allow: subset.allow })
+    } catch (error) {
+      warnOnce("tool-subset-restrict:" + errorText(error), "router: the saved tool subset was not applied: " + errorText(error))
+    }
+  }
+  if (typeof ctx.on === "function") {
+    try {
+      ctx.on("agent/created", ({ agent } = {}) => {
+        try {
+          if (isSubagentAgent(agent)) restrictSubagentTools(agent)
+        } catch (error) {
+          warnOnce("tool-subset-handler:" + errorText(error), "router: the saved tool subset was not applied: " + errorText(error))
+        }
+      })
+    } catch (error) {
+      warnOnce("tool-subset-hook", "router: tool subset enforcement unavailable: " + errorText(error))
     }
   }
   // F-24-01: the post-execute waterfall replaces content BEFORE tool/result
@@ -1475,44 +1671,35 @@ export function apply(ctx, config = {}) {
     for (const match of String(body).match(/(?:^|\s)(\/[\w.-]+(?:\/[\w.-]+)+)/g) ?? []) found.add(match.trim())
     return [...found].slice(0, 200)
   }
-  // The trigger follows the model's window when the operator declares it: a fixed
-  // 20,000-char trigger is most of an 8k-token window and never fires usefully.
-  // Run 25 repair (review B2): the Context page's prune budget is the runtime
-  // budget. The saved document wins; config.prune stays the fallback when the
-  // store has no usable context fragment, so an install without the page is
-  // unchanged. The mode stays config-owned because the pruner is default OFF
-  // until Erik approves the cap (DEC-24-04).
-  const contextBudget = budgetFromContext(settingsStore.get().context)
-  const budget = resolveBudget(
-    contextBudget === null
-      ? {
-          contextWindow: pruneConfig.contextWindow,
-          maxChars: pruneConfig.maxChars,
-          headChars: pruneConfig.headChars,
-          tailChars: pruneConfig.tailChars,
-          charRatio: pruneConfig.charRatio
-        }
-      : {
-          maxChars: contextBudget.maxChars,
-          headChars: contextBudget.headChars,
-          tailChars: contextBudget.tailChars
-        }
-  )
-  const pruner = createToolResultPruner({
-    mode: pruneConfig.mode,
-    maxChars: budget.maxChars,
-    headChars: budget.headChars,
-    tailChars: budget.tailChars,
-    summarise: summariseForPruner,
-    preserve: preserveForPruner,
-    // context.prune.spill is the page's switch: off means reference mode can no
-    // longer claim the body was retained, so the host wires no spiller.
-    spill: contextBudget === null || contextBudget.spill === true ? spillForPruner : null,
-    now: config.now
-  })
-  if (pruner.invalidMode === true && typeof ctx.logger?.warn === "function") {
-    ctx.logger.warn("router: unknown prune.mode " + JSON.stringify(pruner.requestedMode) + " - the tool-result pruner is OFF")
+  // The pruner is built per result, not once at boot: the document's enabled,
+  // mode, trigger and budget are the runtime truth and a save must not wait for
+  // a restart. The trigger follows the model's window when the operator declares
+  // one; a fixed 20,000-char trigger is most of an 8k-token window.
+  const pruneBudgetFor = (context) => {
+    const contextBudget = budgetFromContext(context)
+    const budget = resolveBudget(
+      contextBudget === null
+        ? {
+            contextWindow: pruneConfig.contextWindow,
+            maxChars: pruneConfig.maxChars,
+            headChars: pruneConfig.headChars,
+            tailChars: pruneConfig.tailChars,
+            charRatio: pruneConfig.charRatio
+          }
+        : {
+            maxChars: contextBudget.maxChars,
+            headChars: contextBudget.headChars,
+            tailChars: contextBudget.tailChars
+          }
+    )
+    return { contextBudget, budget }
   }
+  // A block document the page saved decides identifiers; the fallback keeps the
+  // measured behaviour (deterministic index) when the fragment is absent.
+  const summaryIdentifiersFor = (context) =>
+    context !== null && context.lazySummary !== null && typeof context.lazySummary === "object" && context.lazySummary.identifiers === "drop"
+      ? "drop"
+      : "index"
   const toolResultsFile = path.join(dataDir, "tool-results.jsonl")
   const writeAuditRow = (row) => {
     if (typeof config.toolResultsWriter === "function") {
@@ -1555,9 +1742,48 @@ export function apply(ctx, config = {}) {
         const decision = await next()
         if (decision.kind !== "accept") return decision
         try {
+          const context = readContextNow()
+          const plan = resolvePrunePlan(context, pruneConfig, { summariseAvailable: summariser.available() })
+          if (plan.invalidMode === true && plan.warning !== null) {
+            warnOnce("prune-mode:" + plan.requestedMode, plan.warning)
+          }
+          // The enable switch (and mode/trigger off) gates the hook: no pruning
+          // and no audit row, exactly the state the page shows.
+          if (plan.enabled !== true) return decision
+          const { contextBudget, budget } = pruneBudgetFor(context)
+          const identifiers = summaryIdentifiersFor(context)
+          summariser.resetLast()
+          const pruner = createToolResultPruner({
+            mode: plan.mode,
+            // trigger=always ignores the per-result size gate; the pruner's only
+            // threshold is maxChars, so one character is the honest expression.
+            maxChars: plan.trigger === "always" ? 1 : budget.maxChars,
+            headChars: budget.headChars,
+            tailChars: budget.tailChars,
+            // summary mode is only reachable with the inline summariser (the plan
+            // refused it otherwise), so it is the summariser the pruner calls. The
+            // pruner only passes the body; the child agent rides the closure.
+            summarise: plan.mode === "summarise" ? (body) => summariser.summarise(body, { agent: exec?.agent }) : null,
+            preserve: identifiers === "drop" ? null : preserveForPruner,
+            // context.prune.spill is the page's switch: off means reference mode
+            // can no longer claim the body was retained, so no spiller is wired.
+            spill: contextBudget === null || contextBudget.spill === true ? spillForPruner : null,
+            now: config.now
+          })
           const normalized = normalizeToolResult(exec, result)
           const applied = await pruner.apply(normalized)
-          writeAuditRow(applied.audit)
+          // R-35-01: the row records the effective mode (never a hardcoded off)
+          // and, when it summarised, which route produced the summary.
+          const row = { ...applied.audit, effectiveMode: plan.mode, trigger: plan.trigger, modeSource: plan.modeSource }
+          if (plan.mode === "summarise") {
+            const summary = summariser.lastResult()
+            if (summary !== null && typeof summary === "object") {
+              row.summarised = summary.status === "summarised"
+              if (summary.status === "summarised") row.summariser = { provider: summary.provider, model: summary.model }
+              else if (typeof summary.reason === "string") row.summarySkipped = summary.reason
+            }
+          }
+          writeAuditRow(row)
           if (applied.result.body !== normalized.body) {
             return {
               kind: "accept",

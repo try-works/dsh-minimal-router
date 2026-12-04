@@ -10,6 +10,12 @@ import {
   l3EnabledFromMaxDepth,
   loadSettingsOr,
   loadSettingsWithSource,
+  resolvePrunePlan,
+  resolveToolSubset,
+  effectiveFromDocument,
+  migrateToolSubset,
+  DEFAULT_TOOLS,
+  SUBSET_LIMITATION,
   maxDepthFromL3Enabled,
   validateContext,
   validateDocument,
@@ -581,4 +587,174 @@ test("settings store: mirrorL3Enabled keeps the routing document in step without
   assert.equal(store.mirrorL3Enabled(false), false, "a repeated mirror is a no-op")
   assert.equal(store.get().context, loaded.context, "only the switch is touched")
 })
+
+// --- Run 35 S3: the saved Context document is the runtime truth --------------
+
+test("settings store: the default subset names real DSH tools, not the page's old ids", () => {
+  // DEC-35-02: run_code is the PTC transport and tools.restrict() forbids
+  // naming it; code_run/list_tools are not DSH tools at all.
+  assert.equal(DEFAULT_TOOLS.length, 11)
+  assert.equal(DEFAULT_TOOLS.includes("code_run"), false)
+  assert.equal(DEFAULT_TOOLS.includes("list_tools"), false)
+  assert.equal(DEFAULT_TOOLS.includes("run_code"), false)
+  for (const name of ["read", "write", "edit", "bash", "grep", "glob", "todo_write", "working_directory", "subagent"]) {
+    assert.ok(DEFAULT_TOOLS.includes(name), "keeps " + name)
+  }
+})
+
+test("settings store: resolvePrunePlan reads enabled/mode/trigger from the document before config", () => {
+  const context = defaultSettings().context
+  const plan = resolvePrunePlan(context, { enabled: false, mode: "headTail", trigger: "off" })
+  assert.equal(plan.enabled, true, "the document's enabled wins")
+  assert.equal(plan.mode, "reference", "the document's page mode maps to the pruner mode")
+  assert.equal(plan.trigger, "auto", "the document's trigger wins")
+  assert.equal(plan.modeSource, "document")
+  assert.equal(plan.invalidMode, false)
+})
+
+test("settings store: resolvePrunePlan falls back to config.prune when the document has no usable value", () => {
+  const plan = resolvePrunePlan({ prune: { enabled: true, trigger: "always" } }, { mode: "headTail" })
+  assert.equal(plan.mode, "headTail", "a missing document mode falls back to config")
+  assert.equal(plan.modeSource, "config")
+  assert.equal(plan.trigger, "always", "a present document trigger is kept")
+  const bare = resolvePrunePlan(null, { enabled: true, mode: "summarise" }, { summariseAvailable: true })
+  assert.equal(bare.mode, "summarise")
+  assert.equal(bare.enabled, true)
+})
+
+test("settings store: an unsupported mode disables pruning and carries one visible warning", () => {
+  const bogus = resolvePrunePlan({ prune: { enabled: true, mode: "bogus" } }, {})
+  assert.equal(bogus.requestedMode, "bogus")
+  assert.equal(bogus.invalidMode, true)
+  assert.equal(bogus.enabled, false, "an unsupported mode disables pruning instead of a silent no-op")
+  assert.match(bogus.warning, /bogus/)
+  assert.match(bogus.warning, /OFF/)
+})
+
+test("settings store: the page's summary mode is only real when the inline summariser exists", () => {
+  const context = defaultSettings().context
+  const without = resolvePrunePlan({ prune: { ...context.prune, mode: "summary" } }, {}, { summariseAvailable: false })
+  assert.equal(without.invalidMode, true)
+  assert.equal(without.enabled, false)
+  assert.match(without.warning, /summariser/)
+  const withSummariser = resolvePrunePlan({ prune: { ...context.prune, mode: "summary" } }, {}, { summariseAvailable: true })
+  assert.equal(withSummariser.invalidMode, false)
+  assert.equal(withSummariser.mode, "summarise", "summary is the pruner's summarise mode")
+  assert.equal(withSummariser.enabled, true)
+})
+
+test("settings store: enabled false and trigger off both stop the pruner", () => {
+  const context = defaultSettings().context
+  const disabled = resolvePrunePlan({ prune: { ...context.prune, enabled: false } }, { mode: "headTail" })
+  assert.equal(disabled.enabled, false)
+  const triggerOff = resolvePrunePlan({ prune: { ...context.prune, trigger: "off" } }, {})
+  assert.equal(triggerOff.enabled, false)
+  assert.equal(triggerOff.mode, "reference", "the mode is still reported for the audit/evidence")
+  const modeOff = resolvePrunePlan({ prune: { ...context.prune, mode: "off" } }, {})
+  assert.equal(modeOff.enabled, false)
+})
+
+test("settings store: resolveToolSubset keeps only ids that exist and names the ignored ones", () => {
+  const context = defaultSettings().context
+  const subset = resolveToolSubset(context, new Set(["read", "bash", "edit"]))
+  assert.deepEqual(subset.allow, ["read", "edit", "bash"])
+  assert.deepEqual(
+    subset.ignored.sort(),
+    ["grep", "glob", "subagent", "todo_write", "working_directory", "write", "skill", "ask_user_question"].sort()
+  )
+  const guarded = resolveToolSubset({ toolSubset: { enabled: true, tools: ["read", "code_run", "nope"] } }, new Set(["read", "bash"]))
+  assert.deepEqual(guarded.allow, ["read"])
+  assert.deepEqual(guarded.ignored, ["code_run", "nope"])
+})
+
+test("settings store: resolveToolSubset is null when there is no enabled subset", () => {
+  assert.equal(resolveToolSubset({ toolSubset: { enabled: false, tools: ["read"] } }, new Set(["read"])), null)
+  assert.equal(resolveToolSubset({ toolSubset: { enabled: true, tools: [] } }, new Set(["read"])), null)
+  assert.equal(resolveToolSubset(null, new Set(["read"])), null)
+})
+
+// --- Run 35 R-35-04: the served effective block -------------------------------
+
+test("settings store: effectiveFromDocument projects the runtime truth the page renders", () => {
+  const context = defaultSettings().context
+  const known = new Set(DEFAULT_TOOLS)
+  const effective = effectiveFromDocument(context, { configPrune: {}, summariseAvailable: true, knownNames: known })
+  assert.deepEqual(effective, {
+    prune: { enabled: true, mode: "reference", trigger: "auto", reason: "" },
+    subset: { supported: true, limitation: SUBSET_LIMITATION, applied: true },
+    summary: { supported: true, model: "agent" }
+  })
+})
+
+test("settings store: effectiveFromDocument carries why pruning is off", () => {
+  const context = defaultSettings().context
+  const known = new Set(DEFAULT_TOOLS)
+  const switchedOff = effectiveFromDocument({ prune: { ...context.prune, enabled: false } }, { summariseAvailable: true, knownNames: known })
+  assert.equal(switchedOff.prune.enabled, false)
+  assert.equal(switchedOff.prune.reason, "the switch is off")
+  const triggerOff = effectiveFromDocument({ prune: { ...context.prune, trigger: "off" } }, { summariseAvailable: true, knownNames: known })
+  assert.equal(triggerOff.prune.enabled, false)
+  assert.equal(triggerOff.prune.reason, "trigger is off")
+  const unsupported = effectiveFromDocument(
+    { prune: { ...context.prune, mode: "summary" }, lazySummary: { ...context.lazySummary, enabled: false } },
+    { summariseAvailable: false, knownNames: known }
+  )
+  assert.equal(unsupported.prune.enabled, false)
+  assert.equal(unsupported.prune.mode, "off")
+  assert.match(unsupported.prune.reason, /summary needs the inline summariser/)
+  assert.equal(unsupported.summary.supported, false)
+  assert.equal(unsupported.summary.model, "agent", "the saved model is still projected")
+  const bogus = effectiveFromDocument(
+    { prune: { ...context.prune, mode: "bogus" } },
+    { summariseAvailable: true, knownNames: known }
+  )
+  assert.equal(bogus.prune.enabled, false)
+  assert.match(bogus.prune.reason, /unknown mode bogus/)
+})
+
+test("settings store: effectiveFromDocument reports a subset it cannot apply", () => {
+  const context = defaultSettings().context
+  const noView = effectiveFromDocument(context, { summariseAvailable: true, knownNames: null })
+  assert.deepEqual(noView.subset, { supported: false, limitation: "this host cannot restrict a child's tools", applied: false })
+  const allUnknown = effectiveFromDocument(
+    { toolSubset: { enabled: true, tools: ["code_run"] } },
+    { summariseAvailable: true, knownNames: new Set(["read"]) }
+  )
+  assert.equal(allUnknown.subset.supported, true)
+  assert.equal(allUnknown.subset.limitation, SUBSET_LIMITATION)
+  assert.equal(allUnknown.subset.applied, false)
+  const disabled = effectiveFromDocument(
+    { toolSubset: { enabled: false, tools: ["read"] } },
+    { summariseAvailable: true, knownNames: new Set(["read"]) }
+  )
+  assert.equal(disabled.subset.applied, false)
+})
+
+// --- Run 35: migrate retired tool ids out of the stored document --------------
+
+test("settings store: migrateToolSubset drops ids that are not in the real tool view", () => {
+  const document = defaultSettings()
+  document.context.toolSubset = { enabled: true, tools: ["read", "bash", "code_run", "list_tools"] }
+  const result = migrateToolSubset(document, new Set(["read", "bash", "edit"]))
+  assert.deepEqual(result.removed, ["code_run", "list_tools"])
+  assert.deepEqual(result.document.context.toolSubset, { enabled: true, tools: ["read", "bash"] })
+  assert.equal(result.document.rev, document.rev, "a migration is not a document edit")
+  assert.deepEqual(result.document.roles, document.roles, "the rest of the document is preserved")
+  assert.equal(document.context.toolSubset.tools.length, 4, "the input document is not mutated")
+})
+
+test("settings store: migrateToolSubset disables an empty subset and leaves a clean document alone", () => {
+  const empty = defaultSettings()
+  empty.context.toolSubset = { enabled: true, tools: ["code_run", "list_tools"] }
+  const cleaned = migrateToolSubset(empty, new Set(["read"]))
+  assert.deepEqual(cleaned.document.context.toolSubset, { enabled: false, tools: [] })
+  const clean = defaultSettings()
+  const untouched = migrateToolSubset(clean, new Set(DEFAULT_TOOLS))
+  assert.equal(untouched.document, clean)
+  assert.deepEqual(untouched.removed, [])
+  assert.equal(migrateToolSubset(clean, null).document, clean, "no tool view means no migration")
+  assert.equal(migrateToolSubset(clean, new Set()).document, clean, "an empty tool view means no migration")
+})
+
+
 

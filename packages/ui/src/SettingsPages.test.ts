@@ -13,12 +13,28 @@ import {
   pathValue,
   setPath,
   draftErrors,
+  deriveEffective,
+  pruneEffectiveLine,
+  subsetEffectiveLine,
+  summaryEffectiveLine,
+  subsetApplied,
+  EFFECTIVE_MISSING,
+  SUBSET_LIMITATION,
+  KNOWN_TOOLS,
+  type Effective,
   type SettingsDoc
 } from "./SettingsPages.ts"
 import { DEFAULT_TOOLS, defaultContextSettings } from "../../domain/src/context-settings.ts"
 import { defaultRoleChain } from "../../domain/src/roles.ts"
 
-const doc: SettingsDoc = { context: defaultContextSettings, roles: defaultRoleChain, rev: 1 }
+// Run 35 (R-35-04): the served subset is the real DSH set now, so the test
+// document holds it too. The domain default still carries the retired ids; the
+// page names those as not-a-DSH-tool instead of offering them in the editor.
+const doc: SettingsDoc = {
+  context: { ...defaultContextSettings, toolSubset: { enabled: true, tools: [...KNOWN_TOOLS] } },
+  roles: defaultRoleChain,
+  rev: 1
+}
 
 test("context rows follow the approved page: switch rows, spec paths, one eyebrow per section", () => {
   const rows = contextRows(doc.context)
@@ -113,14 +129,14 @@ test("tool subset: the selected tools render as one chip each and the editor app
   const rows = contextRows(doc.context)
   const chips = rows.find((row) => row.kind === "chips")
   if (chips === undefined || chips.kind !== "chips") throw new Error("the tool-subset block renders a chips row")
-  assert.deepEqual(chips.values, [...DEFAULT_TOOLS])
+  assert.deepEqual(chips.values, [...KNOWN_TOOLS])
   assert.equal(chips.values.length, 11)
-  assert.equal(rows.some((row) => row.kind === "action" && row.label === "Edit subset · 11 of 26"), true)
+  assert.equal(rows.some((row) => row.kind === "action" && row.label === "Edit subset · 11 selected"), true)
 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(SettingsPage, { doc, page: "context" })
     s.send(SettingsMessage.OpenSubsetEditor())
-    assert.deepEqual(s.model.editor?.draft, [...DEFAULT_TOOLS])
+    assert.deepEqual(s.model.editor?.draft, [...KNOWN_TOOLS])
     s.send(SettingsMessage.ToggledTool({ tool: "bash", checked: false }))
     assert.equal(s.model.draft.context.toolSubset.tools.includes("bash"), false)
     assert.equal(s.model.dirty, true)
@@ -139,7 +155,7 @@ test("tool subset: the selected tools render as one chip each and the editor app
     assert.equal(s.model.draft.context.toolSubset.tools.includes("read"), true)
     assert.equal(s.model.dirty, true)
     s.send(SettingsMessage.ResetDraft())
-    assert.deepEqual(s.model.draft.context.toolSubset.tools, [...DEFAULT_TOOLS])
+    assert.deepEqual(s.model.draft.context.toolSubset.tools, [...KNOWN_TOOLS])
     assert.equal(s.model.dirty, false)
   })))
 })
@@ -531,4 +547,202 @@ test("settings source: no native select, number input or range input remains", (
   assert.ok(source.includes("Select("), "the page renders the kit Select")
   assert.ok(source.includes("NumberField("), "the page renders the kit NumberField")
   assert.ok(source.includes("Slider("), "the page renders the kit Slider")
+})
+// ── Run 35 (R-35-04): the Context page tells the runtime truth ──────────────
+
+test("R-35-04 · the subset editor offers real DSH tool ids, never the retired code_run/list_tools", () => {
+  assert.deepEqual([...KNOWN_TOOLS], [
+    "read", "write", "edit", "bash", "grep", "glob",
+    "todo_write", "working_directory", "subagent", "skill", "ask_user_question"
+  ])
+  for (const retired of ["code_run", "list_tools", "run_code"]) {
+    assert.equal(KNOWN_TOOLS.includes(retired as never), false, retired + " is not a DSH tool the subset may name")
+  }
+  // Anti-drift: the page's editor list and the document's default list are the
+  // same vocabulary (DEC-35-02), so neither side can invent an id alone.
+  assert.deepEqual([...KNOWN_TOOLS], [...DEFAULT_TOOLS])
+})
+
+test("R-35-04 · the prune copy says off and why, or names the live mode and trigger", () => {
+  assert.equal(pruneEffectiveLine({ enabled: false, mode: "off", trigger: "off", reason: "" }), "mode off — nothing is pruned")
+  assert.equal(
+    pruneEffectiveLine({ enabled: false, mode: "off", trigger: "off", reason: "the bundled config pins it off" }),
+    "mode off — nothing is pruned · the bundled config pins it off"
+  )
+  assert.equal(
+    pruneEffectiveLine({ enabled: true, mode: "reference", trigger: "auto", reason: "" }),
+    "mode reference · trigger auto — tool results are pruned"
+  )
+  assert.equal(
+    pruneEffectiveLine({ enabled: true, mode: "summarise", trigger: "always", reason: "" }),
+    "mode summarise · trigger always — tool results are pruned"
+  )
+  assert.equal(
+    pruneEffectiveLine({ enabled: false, mode: "reference", trigger: "off", reason: "trigger is off" }),
+    "off — nothing is pruned · trigger is off"
+  )
+})
+
+test("R-35-04 · the subset copy is one line that admits the approximation", () => {
+  assert.equal(SUBSET_LIMITATION, "inherited global tools only; scoped tools stay visible; run_code cannot be named")
+  assert.equal(subsetEffectiveLine({ supported: true, limitation: "" }), "approximate — " + SUBSET_LIMITATION)
+  assert.equal(subsetEffectiveLine({ supported: true, limitation: "host text" }), "approximate — host text")
+  assert.equal(subsetEffectiveLine({ supported: false, limitation: "no agent/created hook" }), "not applied — no agent/created hook")
+})
+
+test("R-35-04 · a subset that restricts nothing says not applied, not approximate", () => {
+  // The served payload carries subset.applied: false when the saved subset
+  // resolves to no restrictable global tool (disabled, or only unknown ids).
+  assert.equal(
+    subsetEffectiveLine({ supported: true, limitation: SUBSET_LIMITATION, applied: false }),
+    "not applied — no restrictable tool in this subset; inherited global tools only"
+  )
+  assert.equal(subsetApplied({ supported: true, limitation: SUBSET_LIMITATION, applied: false }), false)
+  assert.equal(subsetApplied({ supported: true, limitation: SUBSET_LIMITATION, applied: true }), true)
+  // A host that sends no applied flag gets the supported tone, never a guess.
+  assert.equal(subsetApplied({ supported: true, limitation: SUBSET_LIMITATION }), true)
+  assert.equal(subsetApplied({ supported: false, limitation: "no hook" }), false)
+
+  // The rows take the warn tone for a subset that is not applied.
+  const notApplied = contextRows(doc.context, {
+    prune: { enabled: true, mode: "reference", trigger: "auto", reason: "" },
+    subset: { supported: true, limitation: SUBSET_LIMITATION, applied: false },
+    summary: { supported: true, model: "agent" }
+  })
+  const line = notApplied.find((row) => row.kind === "effective" && row.path === "subset")
+  if (line === undefined || line.kind !== "effective") throw new Error("the subset block carries its line")
+  assert.equal(line.tone, "warn")
+  assert.equal(line.text, "not applied — no restrictable tool in this subset; inherited global tools only")
+})
+
+test("R-35-04 · summarisation says unsupported instead of pretending", () => {
+  assert.equal(summaryEffectiveLine({ supported: true, model: "agent" }), "per-result summary · model agent")
+  assert.equal(summaryEffectiveLine({ supported: false, model: "agent" }), "unsupported on this platform — results are not summarised")
+})
+
+test("R-35-04 · the document mirrors the runtime: off, an unsupported summary and the live case", () => {
+  const base = doc.context
+  const off = deriveEffective({ ...base, prune: { ...base.prune, mode: "off", trigger: "off" } })
+  assert.equal(off.prune.enabled, false)
+  assert.equal(off.prune.mode, "off")
+  const noSummary = deriveEffective({ ...base, prune: { ...base.prune, mode: "summary" }, lazySummary: { ...base.lazySummary, enabled: false } })
+  assert.equal(noSummary.prune.enabled, false, "summary without the summariser disables the pruner")
+  assert.equal(noSummary.prune.mode, "off")
+  assert.match(noSummary.prune.reason, /inline summariser/)
+  assert.equal(noSummary.summary.supported, false)
+  const live = deriveEffective(base)
+  assert.equal(live.prune.enabled, true)
+  assert.equal(live.prune.mode, "reference")
+  assert.equal(live.prune.trigger, "auto")
+  assert.equal(live.prune.reason, "")
+  assert.equal(live.subset.supported, true)
+  assert.equal(live.subset.limitation, SUBSET_LIMITATION)
+  assert.equal(live.summary.supported, true)
+  assert.equal(live.summary.model, "agent")
+  assert.equal(deriveEffective({ ...base, prune: { ...base.prune, enabled: false } }).prune.reason, "the switch is off")
+  assert.equal(deriveEffective({ ...base, prune: { ...base.prune, trigger: "off" } }).prune.reason, "trigger is off")
+  assert.equal(deriveEffective({ ...base, prune: { ...base.prune, mode: "headTail" as never } }).prune.reason.includes("unknown mode"), true)
+})
+
+test("R-35-04 · every block carries its effective line, and a host that reports nothing says so once", () => {
+  const rows = contextRows(doc.context)
+  const lines = rows.filter((row) => row.kind === "effective")
+  assert.deepEqual(lines.map((row) => row.path), ["subset", "prune", "summary"])
+  assert.equal(lines.every((row) => row.tone === "state"), true)
+  // The line sits directly under its block label, before the block's controls.
+  const label = rows.findIndex((row) => row.kind === "eyebrow" && row.text === "TOOL SUBSET FOR SUBAGENTS")
+  assert.equal(rows[label + 1]?.kind, "effective")
+
+  const missing = contextRows(doc.context, null)
+  assert.equal(missing[0]?.kind, "note")
+  if (missing[0]?.kind === "note") assert.equal(missing[0].text, EFFECTIVE_MISSING)
+  assert.equal(missing.some((row) => row.kind === "effective"), false)
+  assert.equal(EFFECTIVE_MISSING, "runtime state not reported — the host sent no effective block")
+})
+
+test("R-35-04 · a served subset with a retired id names it as not a DSH tool", () => {
+  const stale = { ...doc.context, toolSubset: { enabled: true, tools: ["read", "code_run"] } }
+  const rows = contextRows(stale)
+  const warning = rows.find((row) => row.kind === "effective" && row.path === "tools")
+  if (warning === undefined || warning.kind !== "effective") throw new Error("the page names the retired id")
+  assert.equal(warning.text, "not a DSH tool: code_run — ignored at spawn")
+  assert.equal(warning.tone, "warn")
+})
+
+test("R-35-04 · a host that reports the pruner off shows off, and an unsupported section is inert", async () => {
+  const offReport: Effective = {
+    prune: { enabled: false, mode: "off", trigger: "off", reason: "config.prune.mode is off" },
+    subset: { supported: true, limitation: SUBSET_LIMITATION },
+    summary: { supported: false, model: "agent" }
+  }
+  const rows = contextRows(doc.context, offReport)
+  const prune = rows.find((row) => row.kind === "effective" && row.path === "prune")
+  if (prune === undefined || prune.kind !== "effective") throw new Error("the prune block carries the host line")
+  assert.equal(prune.text, "mode off — nothing is pruned · config.prune.mode is off")
+  // An unsupported summary is the warn tone: it is not applied, not merely off.
+  const summary = rows.find((row) => row.kind === "effective" && row.path === "summary")
+  if (summary === undefined || summary.kind !== "effective") throw new Error("the summary block carries the host line")
+  assert.equal(summary.tone, "warn")
+
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "context", effective: offReport })
+    s.send(SettingsMessage.Toggled({ path: "context.lazySummary.enabled", value: true }))
+    assert.equal(s.model.draft.context.lazySummary.enabled, doc.context.lazySummary.enabled, "an unsupported section cannot be switched")
+    assert.equal(s.model.dirty, false)
+    s.send(SettingsMessage.Toggled({ path: "context.prune.enabled", value: true }))
+    assert.equal(s.model.draft.context.prune.enabled, true, "a supported section still edits")
+  })))
+
+  const unsupported: Effective = {
+    prune: { enabled: true, mode: "reference", trigger: "auto", reason: "" },
+    subset: { supported: false, limitation: "this host has no agent/created hook" },
+    summary: { supported: true, model: "agent" }
+  }
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "context", effective: unsupported })
+    s.send(SettingsMessage.Toggled({ path: "context.toolSubset.enabled", value: false }))
+    assert.equal(s.model.draft.context.toolSubset.enabled, true, "an unsupported subset cannot be switched")
+    s.send(SettingsMessage.OpenSubsetEditor())
+    assert.equal(s.model.editor, null, "nor edited")
+  })))
+})
+
+test("R-35-04 · the reported block is what renders, and a save's block replaces it", async () => {
+  const hostReport: Effective = {
+    prune: { enabled: true, mode: "summarise", trigger: "always", reason: "" },
+    subset: { supported: true, limitation: SUBSET_LIMITATION },
+    summary: { supported: true, model: "local" }
+  }
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "context", effective: hostReport })
+    assert.equal(s.model.effectiveSource, "host")
+    assert.deepEqual(s.model.effective, hostReport)
+    s.send(SettingsMessage.Toggled({ path: "context.prune.enabled", value: false }))
+    const draft = s.model.draft
+    s.send(SettingsMessage.RequestedSave())
+    s.keepPending(SaveSettings)
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({
+      doc: { context: draft.context, roles: draft.roles, rev: 2 },
+      effective: { ...hostReport, prune: { enabled: false, mode: "summarise", trigger: "always", reason: "the switch is off" } }
+    }))
+    assert.equal(s.model.effective?.prune.reason, "the switch is off", "the save's block is the new runtime truth")
+    s.send(SettingsMessage.ResetDraft())
+    assert.equal(s.model.effective?.prune.reason, "the switch is off", "Reset does not unlearn what the runtime does")
+  })))
+
+  // With no block from the host the page derives the same rules from the saved
+  // document, so a fresh install cannot show an inert switch.
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "context" })
+    assert.equal(s.model.effectiveSource, "document")
+    assert.equal(s.model.effective, null)
+    s.send(SettingsMessage.Toggled({ path: "context.prune.enabled", value: false }))
+    s.send(SettingsMessage.RequestedSave())
+    const draft = s.model.draft
+    s.keepPending(SaveSettings)
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: { context: draft.context, roles: draft.roles, rev: 2 } }))
+    // The derived view follows the saved document: the pruner is off now.
+    const rows = contextRows(s.model.doc.context, null)
+    assert.equal(rows[0]?.kind, "note")
+  })))
 })

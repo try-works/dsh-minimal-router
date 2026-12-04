@@ -26,6 +26,13 @@ const snapshot = {
   device: { chipName: "Apple M3 Ultra", memoryGb: 512, gpuCores: 80 }
 }
 
+// Run 35: the real DSH tool names the test tool view advertises (the same set
+// the page now offers), so the subset/effective paths resolve against real ids.
+const REAL_TOOL_NAMES = [
+  "read", "write", "edit", "bash", "grep", "glob",
+  "todo_write", "working_directory", "subagent", "skill", "ask_user_question"
+]
+
 const makeAgent = () => {
   let current = { provider: "deepseek-official", model: "deepseek-v4-pro" }
   const calls = []
@@ -51,7 +58,10 @@ const createContext = () => {
   const effects = []
   const adapters = []
   const ctx = {
-    tools: { register: (definition) => tools.push(definition) },
+    tools: {
+      register: (definition) => tools.push(definition),
+      view: () => ({ restrictableNames: new Set(REAL_TOOL_NAMES) })
+    },
     agents: { get: (sessionId) => agents.get(sessionId) },
     on: (event, handler) => hooks.push({ event, handler }),
     effect: (callback, label) => effects.push({ callback, label }),
@@ -76,7 +86,7 @@ const applyPlugin = (ctx, options = {}) =>
     ...options
   })
 
-test("host plugin: registers three tools and the six host hooks", () => {
+test("host plugin: registers three tools and the seven host hooks", () => {
   const { ctx, tools, hooks } = createContext()
   applyPlugin(ctx)
 
@@ -94,6 +104,7 @@ test("host plugin: registers three tools and the six host hooks", () => {
       "session/disposed",
       "agent/inbox/claimed",
       "agent/pre-step",
+      "agent/created",
       "tools/post-execute"
     ]
   )
@@ -331,6 +342,11 @@ test("host plugin: config.policy.mainModel is dropped, not seeded", async () => 
   assert.equal(stale.length, 1)
 })
 
+// Run 35: this test used to seed config.prune.mode="headTail" and expect the
+// boot-built pruner to obey it. The saved Context document is now the runtime
+// truth, so a fresh profile runs its default document (reference/auto) and the
+// config mode is only the fallback. The hook plumbing is the same; the mode the
+// row records is the effective one.
 test("host plugin: tools/post-execute prunes a subagent result and writes an audit row", async () => {
   const { ctx, hooks } = createContext()
   const collected = []
@@ -354,14 +370,15 @@ test("host plugin: tools/post-execute prunes a subagent result and writes an aud
   const pruned = decision.content.find((block) => block.type === "text")
   assert.ok(pruned, "returns a text block")
   assert.ok(pruned.text.length < 30000, "shrinks the text")
-  assert.ok(pruned.text.startsWith("x".repeat(10000)), "keeps the head")
+  assert.match(pruned.text, /\[tool result pruned: reference\]/, "the default document's reference mode wins")
 
   assert.equal(collected.length, 1, "writes exactly one audit row")
   const row = collected[0]
   assert.equal(row.tool, "read")
   assert.equal(row.sessionId, "session-child-1")
   assert.equal(row.subagent, true)
-  assert.equal(row.mode, "headTail")
+  assert.equal(row.mode, "reference", "records the effective mode, not config headTail/off")
+  assert.equal(row.effectiveMode, "reference")
   assert.ok(row.charsAfter < row.charsBefore)
 })
 
@@ -413,7 +430,10 @@ const bootHost = (dataDir, options = {}) => {
     get: () => undefined
   }
   const ctx = {
-    tools: { register: (definition) => tools.push(definition) },
+    tools: {
+      register: (definition) => tools.push(definition),
+      view: () => ({ restrictableNames: new Set(options.knownTools ?? REAL_TOOL_NAMES) })
+    },
     agents: { get: () => undefined },
     on: (event, handler) => hooks.push({ event, handler }),
     effect: (callback) => {
@@ -695,3 +715,403 @@ test("host plugin: the engine's concurrency ceiling turns a second local session
   assert.equal(atCeiling.row.poolTps, 64.5, "the row preserves the pool throughput")
   assert.equal(atCeiling.row.activeLocalSessions, 1, "the row preserves the active session count")
 })
+
+// --- Run 35 S3: the saved Context document wires the runtime -----------------
+
+const contextDocument = (mutate) => {
+  const document = defaultSettings()
+  mutate(document.context)
+  return document
+}
+
+const documentDir = (document) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-"))
+  fs.writeFileSync(path.join(dir, "settings-pages.json"), JSON.stringify(document))
+  return dir
+}
+
+const childExec = (overrides = {}) => ({
+  name: "read",
+  callId: "call-r35",
+  agent: { session: { id: "session-child-1", header: { origin: "subagent" } }, ...overrides }
+})
+
+const bigResult = (text = "x".repeat(30000)) => ({ content: [{ type: "text", text }] })
+
+const acceptingNext = async () => ({ kind: "accept" })
+
+// Slice A: the pruner reads the saved document, not the bundled config.
+
+test("host plugin: the saved Context document drives prune enabled/mode/trigger over config.prune", async () => {
+  const { ctx, hooks } = createContext()
+  const collected = []
+  const document = contextDocument((context) => {
+    context.prune = { ...context.prune, enabled: true, mode: "reference", trigger: "auto" }
+  })
+  applyPlugin(ctx, {
+    dataDir: documentDir(document),
+    prune: { enabled: false, mode: "off", trigger: "off" },
+    toolResultsWriter: (row) => collected.push(row)
+  })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  assert.ok(hook, "registers the tools/post-execute hook")
+  const decision = await hook.handler(childExec(), bigResult(), acceptingNext)
+
+  assert.equal(decision.kind, "accept")
+  const text = decision.content?.find((block) => block.type === "text")?.text ?? ""
+  assert.match(text, /\[tool result pruned: reference\]/, "the document's mode replaced the body with the pointer")
+  assert.equal(collected.length, 1, "writes exactly one audit row")
+  assert.equal(collected[0].mode, "reference", "the audit row records the effective mode, not config's off")
+  assert.equal(collected[0].effectiveMode, "reference")
+})
+
+test("host plugin: a saved prune.enabled=false makes the hook a no-op with no audit row", async () => {
+  const { ctx, hooks } = createContext()
+  const collected = []
+  const document = contextDocument((context) => {
+    context.prune = { ...context.prune, enabled: false, mode: "reference", trigger: "auto" }
+  })
+  applyPlugin(ctx, {
+    dataDir: documentDir(document),
+    prune: { mode: "headTail" },
+    toolResultsWriter: (row) => collected.push(row)
+  })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const original = bigResult()
+  const decision = await hook.handler(childExec(), original, acceptingNext)
+  assert.equal(decision.kind, "accept")
+  assert.equal(decision.content, undefined, "the body is untouched")
+  assert.equal(collected.length, 0, "the switch really stops the pruner: no audit row")
+})
+
+test("host plugin: a saved mode off never prunes", async () => {
+  const { ctx, hooks } = createContext()
+  const collected = []
+  const document = contextDocument((context) => {
+    context.prune = { ...context.prune, enabled: true, mode: "off", trigger: "off" }
+  })
+  applyPlugin(ctx, { dataDir: documentDir(document), toolResultsWriter: (row) => collected.push(row) })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const decision = await hook.handler(childExec(), bigResult(), acceptingNext)
+  assert.equal(decision.content, undefined)
+  assert.equal(collected.length, 0)
+})
+
+test("host plugin: a saved summary mode without the inline summariser warns once and disables pruning", async () => {
+  const { ctx, hooks, warnings } = createContext()
+  const collected = []
+  const document = contextDocument((context) => {
+    context.prune = { ...context.prune, enabled: true, mode: "summary", trigger: "auto", trimAbove: 100, keepHead: 20, keepTail: 10 }
+    context.lazySummary = { ...context.lazySummary, enabled: false }
+  })
+  applyPlugin(ctx, { dataDir: documentDir(document), toolResultsWriter: (row) => collected.push(row) })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const first = await hook.handler(childExec(), bigResult("z".repeat(400)), acceptingNext)
+  const second = await hook.handler(childExec({ session: { id: "session-child-2", header: { origin: "subagent" } } }), bigResult("z".repeat(400)), acceptingNext)
+
+  assert.equal(first.content, undefined)
+  assert.equal(second.content, undefined)
+  assert.equal(collected.length, 0, "an unsupported mode disables pruning: no rows")
+  const pruneWarnings = warnings.filter((warning) => /prune mode "summary"/.test(warning))
+  assert.equal(pruneWarnings.length, 1, "exactly one visible warning, not one per result")
+})
+
+test("host plugin: a saved trigger always prunes a result below the size threshold", async () => {
+  const { ctx, hooks } = createContext()
+  const collected = []
+  const document = contextDocument((context) => {
+    context.prune = { ...context.prune, enabled: true, mode: "reference", trigger: "always" }
+  })
+  applyPlugin(ctx, { dataDir: documentDir(document), toolResultsWriter: (row) => collected.push(row) })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const decision = await hook.handler(childExec(), bigResult("z".repeat(200)), acceptingNext)
+  assert.ok(decision.content, "always ignores the per-result size gate")
+  assert.equal(collected.length, 1)
+  assert.equal(collected[0].mode, "reference")
+})
+
+// Slice B: the saved tool subset is enforced on agent/created.
+
+const restrictedChild = (knownNames = ["read", "bash", "edit"]) => {
+  const calls = []
+  const agent = {
+    session: { id: "session-child-1", header: { origin: "subagent" } },
+    ctx: {
+      tools: {
+        view: () => ({ restrictableNames: new Set(knownNames) }),
+        restrict: (filter) => {
+          calls.push(filter)
+        }
+      }
+    }
+  }
+  return { agent, calls }
+}
+
+test("host plugin: agent/created restricts a subagent to the saved subset, existing ids only", async () => {
+  const { ctx, hooks, warnings } = createContext()
+  const document = contextDocument((context) => {
+    context.toolSubset = { enabled: true, tools: ["read", "bash", "code_run", "not_a_tool"] }
+  })
+  applyPlugin(ctx, { dataDir: documentDir(document) })
+
+  const hook = hooks.find((h) => h.event === "agent/created")
+  assert.ok(hook, "registers the agent/created hook")
+  const { agent, calls } = restrictedChild(["read", "bash", "edit"])
+  await hook.handler({ agent, source: "create" })
+
+  assert.equal(calls.length, 1, "one restriction per created subagent")
+  assert.deepEqual(calls[0], { allow: ["read", "bash"] }, "only ids that exist, in the saved order")
+  assert.ok(warnings.some((warning) => /code_run/.test(warning)), "the unknown save entry is named")
+  assert.ok(warnings.some((warning) => /not_a_tool/.test(warning)), "every ignored id is named")
+})
+
+test("host plugin: no saved subset means no restrict call", async () => {
+  const { ctx, hooks } = createContext()
+  const document = contextDocument((context) => {
+    context.toolSubset = { enabled: false, tools: ["read"] }
+  })
+  applyPlugin(ctx, { dataDir: documentDir(document) })
+
+  const { agent, calls } = restrictedChild()
+  await hooks.find((h) => h.event === "agent/created").handler({ agent, source: "create" })
+  assert.equal(calls.length, 0)
+})
+
+test("host plugin: a subset of only unknown ids is not applied", async () => {
+  const { ctx, hooks, warnings } = createContext()
+  const document = contextDocument((context) => {
+    context.toolSubset = { enabled: true, tools: ["code_run", "list_tools"] }
+  })
+  applyPlugin(ctx, { dataDir: documentDir(document) })
+
+  const { agent, calls } = restrictedChild(["read"])
+  await hooks.find((h) => h.event === "agent/created").handler({ agent, source: "create" })
+  assert.equal(calls.length, 0, "an empty allow list must not mask every tool")
+  assert.ok(warnings.some((warning) => /code_run/.test(warning)))
+})
+
+test("host plugin: a main agent is never restricted and a restrict failure never rejects creation", async () => {
+  const { ctx, hooks, warnings } = createContext()
+  const document = contextDocument((context) => {
+    context.toolSubset = { enabled: true, tools: ["read"] }
+  })
+  applyPlugin(ctx, { dataDir: documentDir(document) })
+  const hook = hooks.find((h) => h.event === "agent/created")
+
+  const main = {
+    session: { id: "session-main-1", header: {} },
+    ctx: { tools: { view: () => ({ restrictableNames: new Set(["read"]) }), restrict: () => { throw new Error("scope exploded") } } }
+  }
+  await hook.handler({ agent: main, source: "create" })
+
+  const failing = {
+    session: { id: "session-child-9", header: { origin: "subagent" } },
+    ctx: { tools: { view: () => ({ restrictableNames: new Set(["read"]) }), restrict: () => { throw new Error("scope exploded") } } }
+  }
+  const outcome = await hook.handler({ agent: failing, source: "create" })
+  assert.equal(outcome, undefined, "the serial agent/created listener must not reject")
+  assert.ok(warnings.some((warning) => /scope exploded/.test(warning)), "the failure is visible")
+})
+
+// Slice C: the lazy-summary block drives the summariser.
+
+const summaryDocument = (block, prune = {}) =>
+  contextDocument((context) => {
+    context.prune = { ...context.prune, enabled: true, mode: "summary", trigger: "auto", trimAbove: 100, keepHead: 20, keepTail: 10, ...prune }
+    context.lazySummary = { ...context.lazySummary, enabled: true, model: "agent", reserve: 4, perResult: 1, identifiers: "index", ...block }
+  })
+
+const installSummaryLlm = (ctx, chunks = [{ type: "text-delta", text: "CONDENSED" }]) => {
+  const calls = []
+  ctx.llm.stream = (request) => {
+    calls.push(request)
+    return (async function* () {
+      for (const chunk of chunks) yield chunk
+    })()
+  }
+  return calls
+}
+
+test("host plugin: the lazy-summary block summarises a pruned result and records the model", async () => {
+  const { ctx, hooks } = createContext()
+  const calls = installSummaryLlm(ctx)
+  const collected = []
+  const document = summaryDocument({})
+  applyPlugin(ctx, { dataDir: documentDir(document), toolResultsWriter: (row) => collected.push(row) })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const exec = childExec()
+  exec.agent.model = { current: () => ({ provider: "deepseek-official", model: "child-9" }) }
+  const decision = await hook.handler(exec, bigResult("ID-1234 " + "x".repeat(200)), acceptingNext)
+
+  const text = decision.content?.find((block) => block.type === "text")?.text ?? ""
+  assert.match(text, /CONDENSED/)
+  assert.match(text, /Identifiers preserved: ID-1234/, "identifiers=index keeps the deterministic index")
+  assert.equal(calls.length, 1)
+  assert.deepEqual({ provider: calls[0].provider, model: calls[0].model }, { provider: "deepseek-official", model: "child-9" }, "model=agent uses the child's own model")
+  assert.equal(calls[0].maxTokens, 4, "reserve bounds the summary budget")
+  assert.equal(collected.length, 1)
+  assert.equal(collected[0].mode, "summarise")
+  assert.equal(collected[0].effectiveMode, "summarise")
+  assert.equal(collected[0].summarised, true, "the audit row says it summarised")
+  assert.deepEqual(collected[0].summariser, { provider: "deepseek-official", model: "child-9" })
+})
+
+test("host plugin: identifiers=drop omits the deterministic identifier index", async () => {
+  const { ctx, hooks } = createContext()
+  installSummaryLlm(ctx)
+  const collected = []
+  const document = summaryDocument({ identifiers: "drop" })
+  applyPlugin(ctx, { dataDir: documentDir(document), toolResultsWriter: (row) => collected.push(row) })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const exec = childExec()
+  exec.agent.model = { current: () => ({ provider: "deepseek-official", model: "child-9" }) }
+  const decision = await hook.handler(exec, bigResult("ID-1234 " + "x".repeat(200)), acceptingNext)
+  const text = decision.content?.find((block) => block.type === "text")?.text ?? ""
+  assert.equal(text, "CONDENSED")
+  assert.equal(collected[0].mode, "summarise")
+})
+
+test("host plugin: a summariser failure never blocks the tool result", async () => {
+  const { ctx, hooks } = createContext()
+  ctx.llm.stream = async function* () {
+    throw new Error("model unreachable")
+  }
+  const collected = []
+  const document = summaryDocument({})
+  applyPlugin(ctx, { dataDir: documentDir(document), toolResultsWriter: (row) => collected.push(row) })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const exec = childExec()
+  exec.agent.model = { current: () => ({ provider: "deepseek-official", model: "child-9" }) }
+  const decision = await hook.handler(exec, bigResult("x".repeat(400)), acceptingNext)
+
+  assert.equal(decision.kind, "accept")
+  assert.equal(decision.content, undefined, "the original body is kept when the summary fails")
+  assert.equal(collected.length, 1)
+  assert.equal(collected[0].mode, "summarise-unavailable")
+  assert.equal(typeof collected[0].summarySkipped, "string", "the row records why it did not summarise")
+})
+
+test("host plugin: a reference-mode save never calls the summariser even when the block is on", async () => {
+  const { ctx, hooks } = createContext()
+  const calls = installSummaryLlm(ctx)
+  const document = summaryDocument({}, { mode: "reference" })
+  applyPlugin(ctx, { dataDir: documentDir(document), toolResultsWriter: () => {} })
+
+  const hook = hooks.find((h) => h.event === "tools/post-execute")
+  const exec = childExec()
+  exec.agent.model = { current: () => ({ provider: "deepseek-official", model: "child-9" }) }
+  await hook.handler(exec, bigResult("ID-1234 " + "x".repeat(200)), acceptingNext)
+  assert.equal(calls.length, 0, "the block is opt-in per result through the summary mode")
+})
+
+// --- Run 35 R-35-04: the served effective block + stored tool-id migration ---
+
+const settingsRoute = (routes) => routes.find((route) => route.path === "/api/router/settings/pages")
+
+test("host plugin: the served settings payload carries the effective runtime block", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-effective-"))
+  fs.writeFileSync(path.join(dataDir, "settings-pages.json"), JSON.stringify(defaultSettings()))
+  const { routes } = bootHost(dataDir, {
+    llm: { stream: async function* () { yield { type: "text-delta", text: "condensed" } } }
+  })
+  const route = settingsRoute(routes)
+  assert.ok(route, "registers the settings pages route")
+  const { status, payload } = await invokeRoute(route)
+  assert.equal(status, 200)
+  assert.deepEqual(payload.effective, {
+    prune: { enabled: true, mode: "reference", trigger: "auto", reason: "" },
+    subset: {
+      supported: true,
+      limitation: "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+      applied: true
+    },
+    summary: { supported: true, model: "agent" }
+  })
+})
+
+test("host plugin: the effective block follows a save and reports what is off", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-effective-save-"))
+  fs.writeFileSync(path.join(dataDir, "settings-pages.json"), JSON.stringify(defaultSettings()))
+  const { routes } = bootHost(dataDir, {
+    llm: { stream: async function* () { yield { type: "text-delta", text: "condensed" } } }
+  })
+  const route = settingsRoute(routes)
+  const loaded = await invokeRoute(route)
+  const next = defaultSettings()
+  next.context.prune = { ...next.context.prune, enabled: false }
+  const saved = await invokeRoute(route, {
+    method: "PUT",
+    headers: { "if-match": String(loaded.payload.rev) },
+    body: { expectedRev: loaded.payload.rev, context: next.context, roles: next.roles }
+  })
+  assert.equal(saved.status, 200)
+  assert.equal(saved.payload.effective.prune.enabled, false)
+  assert.equal(saved.payload.effective.prune.reason, "the switch is off")
+  assert.equal(saved.payload.effective.summary.supported, true)
+  const reloaded = await invokeRoute(route)
+  assert.deepEqual(reloaded.payload.effective, saved.payload.effective, "the read and the save agree")
+})
+
+test("host plugin: an unsupported summary mode is reported off with its reason in the effective block", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-effective-summary-"))
+  const document = defaultSettings()
+  document.context.prune = { ...document.context.prune, mode: "summary" }
+  document.context.lazySummary = { ...document.context.lazySummary, enabled: false }
+  fs.writeFileSync(path.join(dataDir, "settings-pages.json"), JSON.stringify(document))
+  const { routes } = bootHost(dataDir)
+  const { payload } = await invokeRoute(settingsRoute(routes))
+  assert.equal(payload.effective.prune.enabled, false)
+  assert.equal(payload.effective.prune.mode, "off")
+  assert.match(payload.effective.prune.reason, /summary needs the inline summariser/)
+  assert.equal(payload.effective.subset.supported, true)
+  assert.equal(payload.effective.summary.supported, false)
+})
+
+test("host plugin: migration keeps the page's known ids while the boot tool view is still loading", async () => {
+  const { ctx, warnings } = createContext()
+  // A plugin that registers a tool after the router would look absent at boot;
+  // the page's own known ids must not be treated as retired because of load order.
+  ctx.tools.view = () => ({ restrictableNames: new Set(["read"]) })
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-migrate-partial-"))
+  const stored = defaultSettings()
+  stored.context.toolSubset = { enabled: true, tools: ["read", "skill", "code_run", "list_tools"] }
+  fs.writeFileSync(path.join(dataDir, "settings-pages.json"), JSON.stringify(stored))
+
+  applyPlugin(ctx, { dataDir })
+
+  const onDisk = JSON.parse(fs.readFileSync(path.join(dataDir, "settings-pages.json"), "utf8"))
+  assert.deepEqual(onDisk.context.toolSubset.tools, ["read", "skill"], "only ids that are never DSH tools are retired")
+  assert.equal(warnings.filter((warning) => /unknown tool id/.test(warning)).length, 1)
+})
+
+test("host plugin: load drops retired tool ids, warns once and persists a rev-safe cleaned document", async () => {
+  const { ctx, warnings } = createContext()
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-migrate-"))
+  const stored = defaultSettings()
+  stored.context.toolSubset = { enabled: true, tools: ["read", "bash", "code_run", "list_tools"] }
+  fs.writeFileSync(path.join(dataDir, "settings-pages.json"), JSON.stringify(stored))
+
+  applyPlugin(ctx, { dataDir })
+
+  const migrationWarnings = warnings.filter((warning) => /unknown tool id/.test(warning))
+  assert.equal(migrationWarnings.length, 1, "exactly one warning naming the retired ids")
+  assert.match(migrationWarnings[0], /code_run/)
+  assert.match(migrationWarnings[0], /list_tools/)
+
+  const onDisk = JSON.parse(fs.readFileSync(path.join(dataDir, "settings-pages.json"), "utf8"))
+  assert.deepEqual(onDisk.context.toolSubset, { enabled: true, tools: ["read", "bash"] })
+  assert.equal(onDisk.rev, stored.rev, "the migration keeps the rev")
+  assert.deepEqual(onDisk.context.prune, stored.context.prune, "the rest of the document survives")
+  assert.deepEqual(onDisk.roles, stored.roles)
+})
+
+
