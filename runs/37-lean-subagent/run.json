@@ -238,5 +238,14 @@
       ]
     }
   ],
-  "nextAction": "R-37-03 covered. R-37-01 partial (presets drafted/reviewed; applying to the profile + per-role selection remain). Next: independent verifier on a separate instance, then S5/S6 and Review."
+  "nextAction": "Re-spawn the independent verifier with a tighter, more robust brief (repo test commands only, quote output, report even if a surface is unreachable). Then S5/S6/S7.",
+  "verification": [
+    {
+      "id": "V-37-01",
+      "at": "2026-12-05",
+      "agent": "r37-verify",
+      "verdict": "FAILED",
+      "note": "The verifier failed before finishing with no closing message; a parked/failed child is NOT approval. Verification must be re-run; the run stays at Review until an independent PASS."
+    }
+  ]
 }
