@@ -302,10 +302,10 @@ export const EvidenceContentCss = `
   /* ui-review second pass R2 (board 182X): the catalogue row is 61px with an
      18px second line - provider 12/16 plus the role/state line. */
   .router-row { flex-wrap: wrap; padding: var(--spacing-3); gap: var(--spacing-2); min-height: 61px; }
-  .router-mobile-only { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; flex-shrink: 0; }
+  .router-mobile-only { display: flex; flex-direction: row; align-items: baseline; gap: var(--spacing-2); margin-left: auto; flex-shrink: 0; }
   .router-mobile-state { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
   .router-model-sub { display: none; }
-  .router-mobile-sub { display: block; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-meta); }
+  .router-mobile-sub { display: block; font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
   .router-kv-value { max-width: 100%; }
   .router-kv-grid { grid-template-columns: 1fr; }
   .router-detail { overflow: visible; padding: var(--spacing-4); }
@@ -781,10 +781,10 @@ export const ModelsPage = Html.component({
                         h.div.class("router-model-sub").children(
                           row.local && row.modalities !== "—" ? `${row.role} · ${row.modalities}` : row.role
                         ),
+                        // Board 182X at 390: the second line is the provider plus
+                        // the role only - metrics and state stay on their own slots.
                         h.div.class("router-mobile-sub").children(
-                          row.local
-                            ? `${row.role} · ${row.modalities} · ${row.tps === "—" ? "tps —" : `${row.tps} tps`} · KV ${row.kv} · ${row.context}`
-                            : `${row.role} · no local metrics`
+                          `${row.local ? "engine" : "remote"} · ${row.role}`
                         )
                       )
                   ),

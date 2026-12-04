@@ -528,6 +528,12 @@
       "kind": "proof",
       "what": "oMLX connected (127.0.0.1:11238, key sk-erik, 1 resident model) and verified from the live host: Engine reads ENDPOINT http://127.0.0.1:11238, HEALTH healthy · 200, MODELS 1 resident Qwen4-35B-A3B-oQ4e-mtp; Models reads real pool memory 33.5/230. devtools-session.mjs gained --data-dir so a capture session can reuse the live router store read-only.",
       "where": "phases/P9/"
+    },
+    {
+      "id": "E17",
+      "kind": "code",
+      "what": "P10 (commit 5d4e52f): the reviewer's second-pass 5 majors + 2 minors and three structural Models deltas (NOTE label, two-column KV grid, single-line 1440 model cell) fixed; captures re-taken against the live oMLX engine and recomposed as compare-*-p10.png.",
+      "where": "phases/P10/, docs/assets/runs/34-ui-audit-kit/ui/"
     }
   ],
   "reviews": [
