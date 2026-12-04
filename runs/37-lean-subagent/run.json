@@ -96,7 +96,8 @@
       ],
       "tdd": [
         "pending"
-      ]
+      ],
+      "note": "OPEN (R1a): contextWindow is model-determined; no plugin-settable override found. Decide model-by-window vs a window cap."
     }
   ],
   "decisions": [
@@ -137,7 +138,18 @@
         "Levers: lean preset (dominant), 9-core restrict (shipped in Run 35, but also removes callability), lean instructions, fresh subagent over fork, per-role window (caps budget, not seed).",
         "list_tools does not exist; a built tool returning registry knownNames is the discovery path."
       ]
+    },
+    {
+      "id": "R1a",
+      "kind": "analysis",
+      "at": "2026-12-05",
+      "where": ".dsh35-src/node_modules/@deepseek-ai",
+      "key": [
+        "R-37-01 lean preset: presets are {id, plugins} plugin compositions on the AgentPresetRegistry service. defaultId = selectedDefault ?? default (index.js:93). The built-in standard and ptc preset bodies are DSH-app config, not in the plugin node_modules; a user preset is a registry record whose plugins mount in an isolated realm (mountPreset). A lean preset = PTC executor + 9 core tool plugins + lean instructions. Selection at spawn is the subagent tool agentPreset / allowedAgentPresets config, or the session agentPreset projection.",
+        "R-37-02 list_tools: tools view(scope) returns knownNames (ALL known tools incl. masked) plus visible (post-restrict) and restrictableNames (dsh-tools/lib/types/index.js:124-153). A router list_tools tool returns view(scope).knownNames, the FULL inventory, while the 9-core restrict keeps visible (injected schemas) small. Names only, no schemas.",
+        "R-37-03 context window: contextWindow is model-determined. The official provider pins OFFICIAL_CONTEXT_WINDOW per model (dsh-llm-deepseek:72); the loop reads preparedCall.context.contextWindow (dsh-agent-loop:1079-1084). No plugin-settable per-agent override found. OPEN: per-role 131k applied to any model is either model-by-window routing or a window cap if DSH honors a contextWindow on the prepared call."
+      ]
     }
   ],
-  "nextAction": "S2A (R1a): investigate the live codebase for the three surfaces - preset definition/selection, the full tool inventory the router can enumerate for list_tools, and whether a per-agent context window is settable - then record R1a with evidence."
+  "nextAction": "R1a recorded. Resolve the R-37-03 window question with Erik, then S2B plan (R1b) with per-requirement TDD, then S3."
 }
