@@ -1,0 +1,184 @@
+{
+  "run": "35-context-wiring",
+  "page": "p-1E-0",
+  "board": "1AZZ-0",
+  "note": "Each stage card carries at least one token that also appears in run.json: a requirement id, a decision id, the commit db42e1c or a named test file.",
+  "stages": [
+    {
+      "stage": "S1",
+      "card": "1AZZ-0",
+      "nodes": [
+        {
+          "node": "1B05-0",
+          "text": "S1"
+        },
+        {
+          "node": "1B06-0",
+          "text": "DONE"
+        },
+        {
+          "node": "1B08-0",
+          "text": "Requirements and acceptance"
+        },
+        {
+          "node": "1B09-0",
+          "text": "R-35-01, R-35-02, R-35-03, R-35-04 and acceptance 1–6 in run.json; DEC-35-01 recorded, while DEC-35-02 and DEC-35-03 are PROVISIONAL — Erik has not confirmed them."
+        }
+      ]
+    },
+    {
+      "stage": "S2A",
+      "card": "1AZZ-0",
+      "nodes": [
+        {
+          "node": "1B0B-0",
+          "text": "S2A"
+        },
+        {
+          "node": "1B0C-0",
+          "text": "DONE"
+        },
+        {
+          "node": "1B0E-0",
+          "text": "Analysis"
+        },
+        {
+          "node": "1B0F-0",
+          "text": "analysis.md: the pruner reads settingsStore.context once at boot (index.js:1448-1475) and honours only trimAbove/keepHead/keepTail/spill (settings-store.js:374-382) for R-35-01, R-35-02, R-35-03 and R-35-04; 29,324 of 29,324 tool-result rows are mode 'off'; no per-result summariser hook exists; restrict() limits are inherited global tools only, scoped tools stay visible, run_code cannot be named."
+        }
+      ]
+    },
+    {
+      "stage": "S2B",
+      "card": "1AZZ-0",
+      "nodes": [
+        {
+          "node": "1B0H-0",
+          "text": "S2B"
+        },
+        {
+          "node": "1B0I-0",
+          "text": "DONE"
+        },
+        {
+          "node": "1B0K-0",
+          "text": "Plan"
+        },
+        {
+          "node": "1B0L-0",
+          "text": "plan.md: R-35-01, R-35-02, R-35-03 and R-35-04 in four slices — A pruner wiring, B subagent tool subset, C lazy summary as option a, D the page tells the truth — each red-then-green, then both typechecks, the full suite with the 5 known external failures, build-client, layout-check and verify-ui."
+        }
+      ]
+    },
+    {
+      "stage": "S3",
+      "card": "1AZZ-0",
+      "nodes": [
+        {
+          "node": "1B0N-0",
+          "text": "S3"
+        },
+        {
+          "node": "1B0O-0",
+          "text": "IN PROGRESS"
+        },
+        {
+          "node": "1B0Q-0",
+          "text": "Implementation"
+        },
+        {
+          "node": "1B0R-0",
+          "text": "commit db42e1c; settings-store.test.js, summariser.test.js, index.test.js, SettingsPages.test.ts/scene/play and context-settings.test.ts; plugin lib 345/345, UI 79/79 plus 110/110 neighbours, both typechecks exit 0. Open: Gap 1 served effective block, Gap 2 stored tool-id migration."
+        }
+      ]
+    },
+    {
+      "stage": "S4",
+      "card": "1AZZ-0",
+      "nodes": [
+        {
+          "node": "1B0T-0",
+          "text": "S4"
+        },
+        {
+          "node": "1B0U-0",
+          "text": "DONE"
+        },
+        {
+          "node": "1B0W-0",
+          "text": "Evidence and sync"
+        },
+        {
+          "node": "1B0X-0",
+          "text": "analysis.md and plan.md are the sources for this page; paper-coverage.json and paper-content.json were read back from the boards above for R-35-01, R-35-02, R-35-03 and R-35-04; R5 records one linked row still open, p-2-0 Context."
+        }
+      ]
+    },
+    {
+      "stage": "S5",
+      "card": "1AZZ-0",
+      "nodes": [
+        {
+          "node": "1B0Z-0",
+          "text": "S5"
+        },
+        {
+          "node": "1B10-0",
+          "text": "PENDING"
+        },
+        {
+          "node": "1B12-0",
+          "text": "Summary and decisions"
+        },
+        {
+          "node": "1B13-0",
+          "text": "the R2c summary is written and DEC-35-01 is decided, but DEC-35-02 and DEC-35-03 are PROVISIONAL and the closeout summary is not written, so run.json stages.S5 stays pending."
+        }
+      ]
+    },
+    {
+      "stage": "S6",
+      "card": "1AZZ-0",
+      "nodes": [
+        {
+          "node": "1B15-0",
+          "text": "S6"
+        },
+        {
+          "node": "1B16-0",
+          "text": "PENDING"
+        },
+        {
+          "node": "1B18-0",
+          "text": "Verification"
+        },
+        {
+          "node": "1B19-0",
+          "text": "v35-verify is independent and still running against commit db42e1c: settings-store.test.js, summariser.test.js and index.test.js are the evidence it re-runs; the live UI check is waived on R7c until Erik restarts DSH, so S6 cannot close on this page."
+        }
+      ]
+    },
+    {
+      "stage": "S7",
+      "card": "1AZZ-0",
+      "nodes": [
+        {
+          "node": "1B1B-0",
+          "text": "S7"
+        },
+        {
+          "node": "1B1C-0",
+          "text": "PENDING"
+        },
+        {
+          "node": "1B1E-0",
+          "text": "Review and closeout"
+        },
+        {
+          "node": "1B1F-0",
+          "text": "R6b-35 verdict pending, run.json reviewer null, Erik approval not given, and DEC-35-02 plus DEC-35-03 are PROVISIONAL; the run stays at Review and T1 card 1AED-0 stays out of Done."
+        }
+      ]
+    }
+  ]
+}

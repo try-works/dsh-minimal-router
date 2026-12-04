@@ -1,0 +1,925 @@
+{
+  "run": "35-context-wiring",
+  "page": "p-1E-0",
+  "boards": {
+    "1ADV-0": "RT1 compact summary — identity, why, requirements, stages",
+    "1AS8-0": "R1–R8 board container",
+    "1AZZ-0": "S1–S7 stage cards",
+    "1AS9-0": "R1 identity",
+    "1ATC-0": "R2c implementation summary",
+    "1AUU-0": "R3 TDD evidence",
+    "1AVM-0": "R4 migrations and compatibility",
+    "1AWQ-0": "R5 sync",
+    "1AXI-0": "R6b review register",
+    "1AYA-0": "R7c UI verification",
+    "1AZ5-0": "R8 agent roster"
+  },
+  "nodeCount": 226,
+  "note": "Every text node on page p-1E-0, read back from Paper (get_jsx of 1ADV-0 and 1AS8-0, then every id/text pair parsed in document order). Nothing here is transcribed from memory: the strings are the board's own.",
+  "nodes": [
+    {
+      "node": "1ADY-0",
+      "text": "Run 35 — 35-context-wiring"
+    },
+    {
+      "node": "1ADZ-0",
+      "text": "Context management: wire the Context page to the runtime. Lead: lead · Task T-040 · Started 2026-12-04 · Status: REVIEW — S3 in progress, S6 verification pending · S1–S4 recorded, S5–S7 pending"
+    },
+    {
+      "node": "1AE1-0",
+      "text": "WHY THIS RUN EXISTS"
+    },
+    {
+      "node": "1AE2-0",
+      "text": "Run 34 measured the Context page and found it half-wired: the pruner reads four numbers (trimAbove, keepHead, keepTail, spill) and ignores the page's own on/off switch, mode and trigger; the tool-subset block and the lazy-summary block are persisted but never consumed by the host. In Erik's install the page shows ON and reference while the pruner actually runs mode 'off', because config.prune.mode pins it off. This run closes that gap: a control that does nothing is worse than no control."
+    },
+    {
+      "node": "1AE4-0",
+      "text": "REQUIREMENTS"
+    },
+    {
+      "node": "1AE5-0",
+      "text": "R-35-01 Prune enable, mode and trigger come from the saved Context document (config.prune as fallback); the switch gates the tools/post-execute hook; an unknown mode disables it with a warning, never a silent no-op."
+    },
+    {
+      "node": "1AE6-0",
+      "text": "R-35-02 The tool subset is enforced on subagent spawn where DSH allows it: inherited global tools are restricted to the saved list, an unknown id is ignored with a warning, and no subset keeps today's behaviour (DEC-35-02, PROVISIONAL)."
+    },
+    {
+      "node": "1AE7-0",
+      "text": "R-35-03 The lazy-summary block drives per-result summarisation: enabled, model, reserve, perResult and identifiers are honoured."
+    },
+    {
+      "node": "1AE8-0",
+      "text": "R-35-04 The Context page reflects the effective runtime state; a control that cannot be applied is refused or reported, not silently inert."
+    },
+    {
+      "node": "1AEA-0",
+      "text": "STAGES"
+    },
+    {
+      "node": "1AEB-0",
+      "text": "S1 requirements and acceptance: done (R-35-01..04). S2A analysis and S2B plan: done — analysis.md and plan.md. S3 implementation: in progress on commit db42e1c. S4 evidence and sync: done. S5–S7 pending: two provisional decisions, the v35-verify verdict, and the DSH restart that live UI verification needs. Sequenced after Run 36 because both touch packages/plugin/lib/index.js and telemetry.js in one working tree."
+    },
+    {
+      "node": "1B01-0",
+      "text": "S1–S7 · Stage cards"
+    },
+    {
+      "node": "1B02-0",
+      "text": "Seven stages, each traceable to run.json"
+    },
+    {
+      "node": "1B05-0",
+      "text": "S1"
+    },
+    {
+      "node": "1B06-0",
+      "text": "DONE"
+    },
+    {
+      "node": "1B08-0",
+      "text": "Requirements and acceptance"
+    },
+    {
+      "node": "1B09-0",
+      "text": "R-35-01, R-35-02, R-35-03, R-35-04 and acceptance 1–6 in run.json; DEC-35-01 recorded, while DEC-35-02 and DEC-35-03 are PROVISIONAL — Erik has not confirmed them."
+    },
+    {
+      "node": "1B0B-0",
+      "text": "S2A"
+    },
+    {
+      "node": "1B0C-0",
+      "text": "DONE"
+    },
+    {
+      "node": "1B0E-0",
+      "text": "Analysis"
+    },
+    {
+      "node": "1B0F-0",
+      "text": "analysis.md: the pruner reads settingsStore.context once at boot (index.js:1448-1475) and honours only trimAbove/keepHead/keepTail/spill (settings-store.js:374-382) for R-35-01, R-35-02, R-35-03 and R-35-04; 29,324 of 29,324 tool-result rows are mode 'off'; no per-result summariser hook exists; restrict() limits are inherited global tools only, scoped tools stay visible, run_code cannot be named."
+    },
+    {
+      "node": "1B0H-0",
+      "text": "S2B"
+    },
+    {
+      "node": "1B0I-0",
+      "text": "DONE"
+    },
+    {
+      "node": "1B0K-0",
+      "text": "Plan"
+    },
+    {
+      "node": "1B0L-0",
+      "text": "plan.md: R-35-01, R-35-02, R-35-03 and R-35-04 in four slices — A pruner wiring, B subagent tool subset, C lazy summary as option a, D the page tells the truth — each red-then-green, then both typechecks, the full suite with the 5 known external failures, build-client, layout-check and verify-ui."
+    },
+    {
+      "node": "1B0N-0",
+      "text": "S3"
+    },
+    {
+      "node": "1B0O-0",
+      "text": "IN PROGRESS"
+    },
+    {
+      "node": "1B0Q-0",
+      "text": "Implementation"
+    },
+    {
+      "node": "1B0R-0",
+      "text": "commit db42e1c; settings-store.test.js, summariser.test.js, index.test.js, SettingsPages.test.ts/scene/play and context-settings.test.ts; plugin lib 345/345, UI 79/79 plus 110/110 neighbours, both typechecks exit 0. Open: Gap 1 served effective block, Gap 2 stored tool-id migration."
+    },
+    {
+      "node": "1B0T-0",
+      "text": "S4"
+    },
+    {
+      "node": "1B0U-0",
+      "text": "DONE"
+    },
+    {
+      "node": "1B0W-0",
+      "text": "Evidence and sync"
+    },
+    {
+      "node": "1B0X-0",
+      "text": "analysis.md and plan.md are the sources for this page; paper-coverage.json and paper-content.json were read back from the boards above for R-35-01, R-35-02, R-35-03 and R-35-04; R5 records one linked row still open, p-2-0 Context."
+    },
+    {
+      "node": "1B0Z-0",
+      "text": "S5"
+    },
+    {
+      "node": "1B10-0",
+      "text": "PENDING"
+    },
+    {
+      "node": "1B12-0",
+      "text": "Summary and decisions"
+    },
+    {
+      "node": "1B13-0",
+      "text": "the R2c summary is written and DEC-35-01 is decided, but DEC-35-02 and DEC-35-03 are PROVISIONAL and the closeout summary is not written, so run.json stages.S5 stays pending."
+    },
+    {
+      "node": "1B15-0",
+      "text": "S6"
+    },
+    {
+      "node": "1B16-0",
+      "text": "PENDING"
+    },
+    {
+      "node": "1B18-0",
+      "text": "Verification"
+    },
+    {
+      "node": "1B19-0",
+      "text": "v35-verify is independent and still running against commit db42e1c: settings-store.test.js, summariser.test.js and index.test.js are the evidence it re-runs; the live UI check is waived on R7c until Erik restarts DSH, so S6 cannot close on this page."
+    },
+    {
+      "node": "1B1B-0",
+      "text": "S7"
+    },
+    {
+      "node": "1B1C-0",
+      "text": "PENDING"
+    },
+    {
+      "node": "1B1E-0",
+      "text": "Review and closeout"
+    },
+    {
+      "node": "1B1F-0",
+      "text": "R6b-35 verdict pending, run.json reviewer null, Erik approval not given, and DEC-35-02 plus DEC-35-03 are PROVISIONAL; the run stays at Review and T1 card 1AED-0 stays out of Done."
+    },
+    {
+      "node": "1ASB-0",
+      "text": "R1 · Identity — run page header"
+    },
+    {
+      "node": "1ASC-0",
+      "text": "Run 35 — 35-context-wiring"
+    },
+    {
+      "node": "1B1H-0",
+      "text": "Run 35 — 35-context-wiring · T-040 · owner lead · status REVIEW · S3 in progress, S6 verification pending · 4 requirements, DEC-35-02 and DEC-35-03 PROVISIONAL"
+    },
+    {
+      "node": "1ASE-0",
+      "text": "Identity"
+    },
+    {
+      "node": "1ASF-0",
+      "text": "Context management: wire the Context page to the runtime."
+    },
+    {
+      "node": "1ASG-0",
+      "text": "T-040 · owner lead · started 2026-12-04 · status REVIEW — S3 in progress, S6 verification pending."
+    },
+    {
+      "node": "1ASH-0",
+      "text": "Paper page p-1E-0 · T1 card 1AED-0 in the Review column · template p-A-0."
+    },
+    {
+      "node": "1ASI-0",
+      "text": "Opened because Run 34's audit found the Context page half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are persisted but not consumed by the host."
+    },
+    {
+      "node": "1ASJ-0",
+      "text": "Sequenced after Run 36 — both touch packages/plugin/lib/index.js and telemetry.js in one working tree."
+    },
+    {
+      "node": "1ASL-0",
+      "text": "Goal"
+    },
+    {
+      "node": "1ASM-0",
+      "text": "S1-S7: make the Context page's three blocks control the runtime — prune on/off plus mode and trigger from the saved document, the tool subset enforced on subagent spawn, and the lazy-summary block driving per-result summarisation."
+    },
+    {
+      "node": "1ASN-0",
+      "text": "Each with a red test first, DevTools plus live verification, both typechecks and the full suite green, records synced (run.json, this page, T1 card), left at Review for Erik's approval."
+    },
+    {
+      "node": "1ASP-0",
+      "text": "S1 · Acceptance 1–6 (run.json)"
+    },
+    {
+      "node": "1ASQ-0",
+      "text": "1 · Turning prune OFF stops the tools/post-execute pruner; ON with a saved mode runs it — proved by an audit row appearing or not appearing."
+    },
+    {
+      "node": "1ASR-0",
+      "text": "2 · The page's mode and trigger select are the values the host uses; config.prune remains the fallback when the document has no usable value."
+    },
+    {
+      "node": "1ASS-0",
+      "text": "3 · Saving a tool subset restricts a subagent's tools — an excluded tool absent, an included one present — and an empty or absent subset keeps today's behaviour."
+    },
+    {
+      "node": "1AST-0",
+      "text": "4 · The lazy-summary block drives per-result summary: enabled, model agent/local/remote, reserve, perResult, identifiers index or drop."
+    },
+    {
+      "node": "1ASU-0",
+      "text": "5 · Every requirement has a red test that fails on the pre-run code, then green; both typechecks and the full suite pass, the 5 external model-config failures named."
+    },
+    {
+      "node": "1ASV-0",
+      "text": "6 · Verification uses a live dsh instance with the real oMLX engine plus DevTools dispatch/diff_state, and the captures are recorded."
+    },
+    {
+      "node": "1ASX-0",
+      "text": "R1c · Requirements"
+    },
+    {
+      "node": "1ASY-0",
+      "text": "R-35-01 Prune enable, mode and trigger come from the saved Context document (config.prune as fallback), and the enable switch gates the tools/post-execute hook."
+    },
+    {
+      "node": "1ASZ-0",
+      "text": "R-35-02 The tool subset is enforced on subagent spawn: the child's tool list is the saved list when enabled, unchanged when disabled."
+    },
+    {
+      "node": "1AT0-0",
+      "text": "R-35-03 The lazy-summary block drives per-result summarisation: enabled, model agent/local/remote, reserve, perResult and identifiers are honoured."
+    },
+    {
+      "node": "1AT1-0",
+      "text": "R-35-04 The Context page reflects the runtime truth: when the pruner is off or the subset is unsupported the page says so, instead of showing an inert switch."
+    },
+    {
+      "node": "1AT3-0",
+      "text": "R1c · Decision register"
+    },
+    {
+      "node": "1AT4-0",
+      "text": "DEC-35-01 · decided by lead 2026-12-04 · R-35-01 in full: enabled/mode/trigger read from the document, the switch gates the post-execute hook, an unsupported mode disables pruning with one visible warning, and summary is implemented as a real mode or removed — the page never offers a mode the runtime rejects."
+    },
+    {
+      "node": "1AT5-0",
+      "text": "DEC-35-02 · PROVISIONAL — Erik has not confirmed · R-35-02 scoped to what DSH can enforce: agent.ctx.tools.restrict(&#123;allow&#125;) on agent/created, the page states the limitation (inherited global tools only, scoped tools stay visible, run_code cannot be named), and the stored list is corrected to real DSH ids."
+    },
+    {
+      "node": "1AT6-0",
+      "text": "DEC-35-03 · PROVISIONAL — Erik has not confirmed · R-35-03 built as an inline plugin summariser over plugin-pruned results, option a, with the page relabelled to say exactly that; option b was deleting the block as unsupported by DSH."
+    },
+    {
+      "node": "1AT8-0",
+      "text": "State machines · stack"
+    },
+    {
+      "node": "1AT9-0",
+      "text": "State machines: NONE — Run 35 wires the context/pruner path and the settings payload; SM1 routing, SM2 host route application, SM3 evidence and SM4 policy write keep their states and transitions. stateMachineImpact none carries this reason in run.json."
+    },
+    {
+      "node": "1ATA-0",
+      "text": "Stack: Effect UI SettingsPages Context tab (Story/Scene/Play tests) over the plugin's context settings document; the DSH hooks are tools/post-execute for content replacement before commit and agent/created then agent.ctx.tools.restrict for the child tool list."
+    },
+    {
+      "node": "1ATE-0",
+      "text": "R2c · Implementation summary"
+    },
+    {
+      "node": "1ATF-0",
+      "text": "What landed, in which files, proven by which test"
+    },
+    {
+      "node": "1ATH-0",
+      "text": "Commits"
+    },
+    {
+      "node": "1ATJ-0",
+      "text": "db42e1c"
+    },
+    {
+      "node": "1ATK-0",
+      "text": "run 35 S3: the Context page drives the runtime — plugin lib, UI and domain defaults in one commit."
+    },
+    {
+      "node": "1ATM-0",
+      "text": "0d2d4c4"
+    },
+    {
+      "node": "1ATN-0",
+      "text": "S4 evidence recorded, status review pending v35-verify."
+    },
+    {
+      "node": "1ATP-0",
+      "text": "aa6aacd"
+    },
+    {
+      "node": "1ATQ-0",
+      "text": "R6b-35 registered as pending; stateMachineImpact none with a reason."
+    },
+    {
+      "node": "1ATS-0",
+      "text": "Files"
+    },
+    {
+      "node": "1ATU-0",
+      "text": "index.js"
+    },
+    {
+      "node": "1ATV-0",
+      "text": "packages/plugin/lib/index.js — resolvePrunePlan, per-result pruner, agent/created restrict, summariser wiring."
+    },
+    {
+      "node": "1ATX-0",
+      "text": "store"
+    },
+    {
+      "node": "1ATY-0",
+      "text": "packages/plugin/lib/settings-store.js — page vocabulary mapped on read; stored tool-id validation."
+    },
+    {
+      "node": "1AU0-0",
+      "text": "summariser"
+    },
+    {
+      "node": "1AU1-0",
+      "text": "packages/plugin/lib/summariser.js — new module, opt-in inline summariser, model agent or local or remote."
+    },
+    {
+      "node": "1AU3-0",
+      "text": "page"
+    },
+    {
+      "node": "1AU4-0",
+      "text": "packages/ui/src/SettingsPages.ts — Context tab effective block and real DSH tool ids."
+    },
+    {
+      "node": "1AU6-0",
+      "text": "domain"
+    },
+    {
+      "node": "1AU7-0",
+      "text": "packages/domain/src/context-settings.ts — default tool list and the 'eleven-tool subset' copy corrected."
+    },
+    {
+      "node": "1AU9-0",
+      "text": "Results"
+    },
+    {
+      "node": "1AUB-0",
+      "text": "tests"
+    },
+    {
+      "node": "1AUC-0",
+      "text": "plugin lib 345/345 (A-35-03) · UI 79/79 own plus 110/110 neighbours (A-35-02) · both typechecks exit 0."
+    },
+    {
+      "node": "1AUE-0",
+      "text": "named"
+    },
+    {
+      "node": "1AUF-0",
+      "text": "settings-store.test.js, summariser.test.js, index.test.js, SettingsPages.test.ts, SettingsPages.scene.test.ts, SettingsPages.play.test.ts, context-settings.test.ts."
+    },
+    {
+      "node": "1AUH-0",
+      "text": "gates"
+    },
+    {
+      "node": "1AUI-0",
+      "text": "suite with the 5 known external model-config failures named; layout-check and verify-ui recorded in S4, not re-run for this page."
+    },
+    {
+      "node": "1AUK-0",
+      "text": "Commands"
+    },
+    {
+      "node": "1AUM-0",
+      "text": "run"
+    },
+    {
+      "node": "1AUN-0",
+      "text": "node --test packages/plugin/lib/*.test.js · npx tsc -p tsconfig.json · npx tsc -p tsconfig.test.json · node scripts/build-client.mjs"
+    },
+    {
+      "node": "1AUP-0",
+      "text": "Open at Review — not claimed as done"
+    },
+    {
+      "node": "1AUQ-0",
+      "text": "Gap 1 · the settings route does not send the effective block, so live the Context tab still renders a mirror of the saved document; the UI renders the host block when it arrives and falls back only when it is absent."
+    },
+    {
+      "node": "1AUR-0",
+      "text": "Gap 2 · stored tool ids are sticky: settings-pages.json still holds code_run and list_tools and the editor cannot remove them; the host must drop non-DSH ids on load with one warning."
+    },
+    {
+      "node": "1AUS-0",
+      "text": "Both were re-assigned to r35-core in A-35-03. This summary records them as open, because a summary that closes them would be fiction."
+    },
+    {
+      "node": "1AUW-0",
+      "text": "R3 · TDD evidence"
+    },
+    {
+      "node": "1AUX-0",
+      "text": "Red first, then green, per slice"
+    },
+    {
+      "node": "1AUZ-0",
+      "text": "Slice A · pruner wiring — R-35-01"
+    },
+    {
+      "node": "1AV0-0",
+      "text": "Red · index.js registers tools/post-execute; a document with prune.enabled=false must register no hook, mode off must not prune, an unknown mode must warn and disable, trigger decides exec or result, and the audit row must record the effective mode instead of always 'off'."
+    },
+    {
+      "node": "1AV1-0",
+      "text": "Green · resolvePrunePlan reads enabled, mode and trigger from the saved document with config.prune as fallback only; the page vocabulary reference, summary, off maps to the pruner's off, reference, summarise, headTail; summary is valid only when the inline summariser exists, otherwise one warnOnce and pruning disabled; the pruner is built per result so a save applies without a restart."
+    },
+    {
+      "node": "1AV2-0",
+      "text": "Tests · settings-store.test.js for the document read and the mapping, index.test.js for the audit row's mode, effectiveMode, trigger and modeSource."
+    },
+    {
+      "node": "1AV4-0",
+      "text": "Slice B · subagent tool subset — R-35-02"
+    },
+    {
+      "node": "1AV5-0",
+      "text": "Red · agent/created with a saved subset calls restrict(&#123;allow&#125;) once with exactly the saved ids present in restrictableNames; no subset means no call; unknown ids are ignored with one warning; an all-unknown list makes no call."
+    },
+    {
+      "node": "1AV6-0",
+      "text": "Green · index.js hooks agent/created when header.origin is 'subagent', resolves the view through the tools service, calls restrict, and a restrict failure never rejects creation."
+    },
+    {
+      "node": "1AV7-0",
+      "text": "Tests · index.test.js. DEC-35-02 is PROVISIONAL, so 'exactly N' is met only for inherited global tools and the page says so."
+    },
+    {
+      "node": "1AV9-0",
+      "text": "Slice C · lazy summary — R-35-03, option a"
+    },
+    {
+      "node": "1AVA-0",
+      "text": "Red · with the block enabled the pruner summarises a touched result through the block's model, honours reserve as a 4-chars-per-token floor capping maxTokens and perResult as a per-session and per-turn allowance; disabled means no summariser call; identifiers drop passes no preserve function."
+    },
+    {
+      "node": "1AVB-0",
+      "text": "Green · new lib/summariser.js, opt-in via context.lazySummary.enabled; every failure returns null and records summarise-unavailable; the row records summarised plus summariser&#123;provider,model&#125; or summarySkipped."
+    },
+    {
+      "node": "1AVC-0",
+      "text": "Tests · summariser.test.js."
+    },
+    {
+      "node": "1AVE-0",
+      "text": "Slice D · the page tells the truth — R-35-04"
+    },
+    {
+      "node": "1AVF-0",
+      "text": "Red · the Context payload carries an effective block (prune enabled, mode, trigger, reason; subset supported, limitation; summary supported, model) and the page renders it; a control that cannot be applied shows why."
+    },
+    {
+      "node": "1AVG-0",
+      "text": "Green · SettingsPages.ts renders 'mode off — nothing is pruned', 'approximate — inherited global tools only; scoped tools stay visible; run_code cannot be named', 'unsupported on this platform — results are not summarised', 'not a DSH tool: code_run, list_tools — ignored at spawn'."
+    },
+    {
+      "node": "1AVH-0",
+      "text": "Tests · SettingsPages.test.ts, SettingsPages.scene.test.ts, SettingsPages.play.test.ts, context-settings.test.ts."
+    },
+    {
+      "node": "1AVJ-0",
+      "text": "Honest gap"
+    },
+    {
+      "node": "1AVK-0",
+      "text": "The payload half of Slice D is not in db42e1c: the route still returns the store document only, so the live tab shows the saved document and the effective block renders only when a host sends it."
+    },
+    {
+      "node": "1AVO-0",
+      "text": "R4 · Migrations and compatibility"
+    },
+    {
+      "node": "1AVP-0",
+      "text": "What changes for existing data, and what must not break"
+    },
+    {
+      "node": "1AVR-0",
+      "text": "Settings document"
+    },
+    {
+      "node": "1AVT-0",
+      "text": "prune"
+    },
+    {
+      "node": "1AVU-0",
+      "text": "context.prune.enabled, mode and trigger were validated and persisted but read by nothing; after db42e1c they drive the hook, with config.prune as fallback only when the document value is unusable."
+    },
+    {
+      "node": "1AVW-0",
+      "text": "vocab"
+    },
+    {
+      "node": "1AVX-0",
+      "text": "the page and domain say reference, summary, off; the pruner says off, reference, summarise, headTail. summary is served as summarise only when the inline summariser exists, otherwise warnOnce and pruning off."
+    },
+    {
+      "node": "1AVZ-0",
+      "text": "this box"
+    },
+    {
+      "node": "1AW0-0",
+      "text": "the saved document on this machine is enabled:true, mode:'reference', trigger:'auto' — so after a DSH restart subagent results start being pruned and rows say mode reference instead of off."
+    },
+    {
+      "node": "1AW2-0",
+      "text": "Tool ids"
+    },
+    {
+      "node": "1AW4-0",
+      "text": "sticky"
+    },
+    {
+      "node": "1AW5-0",
+      "text": "settings-pages.json holds 11 tools including code_run and list_tools, neither a DSH tool id; they are ignored at spawn with one warning and are unremovable in the editor (Gap 2, open)."
+    },
+    {
+      "node": "1AW7-0",
+      "text": "real ids"
+    },
+    {
+      "node": "1AW8-0",
+      "text": "read, write, edit, bash, grep, glob, todo_write, working_directory, subagent, skill, ask_user_question — pinned by both slices."
+    },
+    {
+      "node": "1AWA-0",
+      "text": "History — read only"
+    },
+    {
+      "node": "1AWC-0",
+      "text": "rows"
+    },
+    {
+      "node": "1AWD-0",
+      "text": "tool-results.jsonl: 29,324 rows, every one mode 'off' with an unchanged body, latest 2026-12-04T13:56:02Z. No rewrite: history is evidence, and new rows carry mode, effectiveMode, trigger and modeSource."
+    },
+    {
+      "node": "1AWF-0",
+      "text": "ledger"
+    },
+    {
+      "node": "1AWG-0",
+      "text": "no ledger or policy migration — Run 35 does not change the routing decision row, so SM1 and SM2 are untouched."
+    },
+    {
+      "node": "1AWI-0",
+      "text": "Restart behaviour"
+    },
+    {
+      "node": "1AWK-0",
+      "text": "before"
+    },
+    {
+      "node": "1AWL-0",
+      "text": "the pruner was built once at plugin apply (index.js:1448-1475) and never rebuilt, so a saved edit of the four numbers needed a restart."
+    },
+    {
+      "node": "1AWN-0",
+      "text": "after"
+    },
+    {
+      "node": "1AWO-0",
+      "text": "the pruner is built per result, so the switch and mode take effect on the next result; the first document read still happens at boot, so nothing is retroactive."
+    },
+    {
+      "node": "1AWS-0",
+      "text": "R5 · Sync — p-2-0 / p-3-0 / p-4-0 / docs"
+    },
+    {
+      "node": "1AWT-0",
+      "text": "Every change names its linked row, or says it has none"
+    },
+    {
+      "node": "1AWV-0",
+      "text": "Linked rows"
+    },
+    {
+      "node": "1AWX-0",
+      "text": "p-2-0"
+    },
+    {
+      "node": "1AWY-0",
+      "text": "Context — 1440 (15UY-0) and Context — 390 (1678-0) still show the pre-run mirror copy. LINKED and OPEN: promoting the effective block to the canonical page is a later approved step, because canonical pages are read-only during a run."
+    },
+    {
+      "node": "1AX0-0",
+      "text": "p-3-0"
+    },
+    {
+      "node": "1AX1-0",
+      "text": "A5 stack rows unchanged — Effect UI SettingsPages stays the Context surface; this run requires no architecture blueprint edit."
+    },
+    {
+      "node": "1AX3-0",
+      "text": "p-4-0"
+    },
+    {
+      "node": "1AX4-0",
+      "text": "D rows unchanged — the Context tab keeps its two blocks, control sizes and states; no new component or token pattern."
+    },
+    {
+      "node": "1AX6-0",
+      "text": "p-G-0"
+    },
+    {
+      "node": "1AX7-0",
+      "text": "state machines: NONE, recorded with a reason in run.json; no state board edit."
+    },
+    {
+      "node": "1AX9-0",
+      "text": "docs"
+    },
+    {
+      "node": "1AXA-0",
+      "text": "docs/DSH-UI.md and README describe the Context tab's blocks but not the effective state; the doc update is NOT DONE in this run — NOT RECORDED on this page."
+    },
+    {
+      "node": "1AXC-0",
+      "text": "AGENTS"
+    },
+    {
+      "node": "1AXD-0",
+      "text": "no change: the run touches packages/plugin/lib and packages/ui only, and the path rules are unchanged."
+    },
+    {
+      "node": "1AXF-0",
+      "text": "Verdict"
+    },
+    {
+      "node": "1AXG-0",
+      "text": "One linked row is open: p-2-0 Context. Done therefore cannot be claimed — the sync gate is not green until the canonical Context artboards carry the effective state."
+    },
+    {
+      "node": "1AXK-0",
+      "text": "R6b · Review register"
+    },
+    {
+      "node": "1AXL-0",
+      "text": "Who verified what, against which commit"
+    },
+    {
+      "node": "1AXN-0",
+      "text": "Register"
+    },
+    {
+      "node": "1AXP-0",
+      "text": "R6b-35"
+    },
+    {
+      "node": "1AXQ-0",
+      "text": "reviewer v35-verify, independent of every author · date 2026-12-04 · commit db42e1c · scope: pruner document wiring, tool subset, summariser, effective block, migration, gates, live eligibility."
+    },
+    {
+      "node": "1AXS-0",
+      "text": "verdict"
+    },
+    {
+      "node": "1AXT-0",
+      "text": "PENDING — v35-verify was still running when this page was written. A parked child is not approval, and this page invents no verdict."
+    },
+    {
+      "node": "1AXV-0",
+      "text": "reviewer"
+    },
+    {
+      "node": "1AXW-0",
+      "text": "run.json reviewer is null; the reviewer must differ from the author and be set before Review can be complete."
+    },
+    {
+      "node": "1AXY-0",
+      "text": "Erik"
+    },
+    {
+      "node": "1AXZ-0",
+      "text": "approval NOT GIVEN. A reviewer APPROVE is not Erik approval: the run stays at Review until he says so."
+    },
+    {
+      "node": "1AY1-0",
+      "text": "findings"
+    },
+    {
+      "node": "1AY2-0",
+      "text": "the two provisional decisions DEC-35-02 and DEC-35-03 are the lead's recommendation, not Erik's confirmation; Gap 1 (served effective block) and Gap 2 (stored tool-id migration) are open; the live UI check is waived on R7c."
+    },
+    {
+      "node": "1AY4-0",
+      "text": "repairs"
+    },
+    {
+      "node": "1AY5-0",
+      "text": "NONE recorded yet — a repair round reuses the same verifier, and every finding gets an id, an owner and a repair commit."
+    },
+    {
+      "node": "1AY7-0",
+      "text": "Why this register is short"
+    },
+    {
+      "node": "1AY8-0",
+      "text": "R6b is a register, not an intention list: nothing here is marked PASS because no reviewer has written a verdict yet. The row above is the whole truth about this run's review state."
+    },
+    {
+      "node": "1AYC-0",
+      "text": "R7c · UI verification"
+    },
+    {
+      "node": "1AYD-0",
+      "text": "Waived until DSH restarts — with the checklist it must pass"
+    },
+    {
+      "node": "1AYF-0",
+      "text": "Status"
+    },
+    {
+      "node": "1AYH-0",
+      "text": "state"
+    },
+    {
+      "node": "1AYI-0",
+      "text": "WAIVED — verification.uiWaiver on run.json carries this text. No instancePort and no report path: a fabricated capture is worse than none."
+    },
+    {
+      "node": "1AYK-0",
+      "text": "why"
+    },
+    {
+      "node": "1AYL-0",
+      "text": "the running DSH process predates db42e1c. Node loaded lib/*.js at boot, so the Context tab still renders the mirror of the saved document and the tool list still offers code_run and list_tools. Live verification is an external action, not a code gap."
+    },
+    {
+      "node": "1AYN-0",
+      "text": "After the restart, check exactly these five"
+    },
+    {
+      "node": "1AYO-0",
+      "text": "1 · Context tab shows the effective line instead of a mirror of the saved document."
+    },
+    {
+      "node": "1AYP-0",
+      "text": "2 · The tool list offers only real DSH ids: read, write, edit, bash, grep, glob, todo_write, working_directory, subagent, skill, ask_user_question."
+    },
+    {
+      "node": "1AYQ-0",
+      "text": "3 · The retired ids code_run and list_tools are named once, as ignored at spawn."
+    },
+    {
+      "node": "1AYR-0",
+      "text": "4 · The pruner is active for subagents and rows say mode reference instead of off."
+    },
+    {
+      "node": "1AYS-0",
+      "text": "5 · The summary mode is refused with a warning when the block is off."
+    },
+    {
+      "node": "1AYU-0",
+      "text": "Captures"
+    },
+    {
+      "node": "1AYW-0",
+      "text": "1440"
+    },
+    {
+      "node": "1AYX-0",
+      "text": "NOT RECORDED — no live instance running this build."
+    },
+    {
+      "node": "1AYZ-0",
+      "text": "390"
+    },
+    {
+      "node": "1AZ0-0",
+      "text": "NOT RECORDED — same reason."
+    },
+    {
+      "node": "1AZ2-0",
+      "text": "unit"
+    },
+    {
+      "node": "1AZ3-0",
+      "text": "SettingsPages.scene.test.ts and SettingsPages.play.test.ts cover the render paths; they are not a substitute for the running host, and are not called verification here."
+    },
+    {
+      "node": "1AZ7-0",
+      "text": "R8 · Agent roster"
+    },
+    {
+      "node": "1AZ8-0",
+      "text": "Four agents, one tree, no self-approval"
+    },
+    {
+      "node": "1AZA-0",
+      "text": "Roster"
+    },
+    {
+      "node": "1AZC-0",
+      "text": "r35-analyst"
+    },
+    {
+      "node": "1AZD-0",
+      "text": "analyst · deepseek-official / deepseek-flash · read-only S2A · output runs/35-context-wiring/analysis.md · done."
+    },
+    {
+      "node": "1AZF-0",
+      "text": "r35-core"
+    },
+    {
+      "node": "1AZG-0",
+      "text": "implementer · deepseek-official / deepseek-flash · packages/plugin/lib/index.js, settings-store.js and summariser.js with their tests · slices A-C · running."
+    },
+    {
+      "node": "1AZI-0",
+      "text": "r35-ui"
+    },
+    {
+      "node": "1AZJ-0",
+      "text": "implementer · deepseek-official / deepseek-flash · packages/ui/src/SettingsPages.ts with its tests · slice D: effective state on the Context tab, real tool ids · running."
+    },
+    {
+      "node": "1AZL-0",
+      "text": "v35-verify"
+    },
+    {
+      "node": "1AZM-0",
+      "text": "verifier · deepseek-official / deepseek-flash · independent verification of code, real data, gates and live eligibility · running."
+    },
+    {
+      "node": "1AZO-0",
+      "text": "lead"
+    },
+    {
+      "node": "1AZP-0",
+      "text": "owner and task owner · reviewed every slice, wrote this page, and remains accountable for the run."
+    },
+    {
+      "node": "1AZR-0",
+      "text": "Rules honoured"
+    },
+    {
+      "node": "1AZT-0",
+      "text": "independence"
+    },
+    {
+      "node": "1AZU-0",
+      "text": "the verifier authored no slice; the reviewer of the lead's own work is v35-verify, and Erik approves the outcome."
+    },
+    {
+      "node": "1AZW-0",
+      "text": "shared tasks"
+    },
+    {
+      "node": "1AZX-0",
+      "text": "in-run work packets appear here as rows, never as T1 cards; token and time are NOT RECORDED, because no source here exposes them."
+    }
+  ]
+}

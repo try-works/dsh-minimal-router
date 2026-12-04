@@ -15,11 +15,21 @@
     "pageId": "p-1E-0",
     "pageName": "Run 35 — 35-context-wiring",
     "boards": {
-      "RT1": "1ADV-0"
+      "RT1": "1ADV-0",
+      "R1R8": "1AS8-0",
+      "S1S7": "1AZZ-0",
+      "R1": "1AS9-0",
+      "R2c": "1ATC-0",
+      "R3": "1AUU-0",
+      "R4": "1AVM-0",
+      "R5": "1AWQ-0",
+      "R6b": "1AXI-0",
+      "R7c": "1AYA-0",
+      "R8": "1AZ5-0"
     },
     "t1Column": "Review",
     "t1Card": "1AED-0",
-    "note": "One compact RT1 board (identity, why, R-35-01..04, stages) instead of the full R1-R8 scaffold; recorded as the S1 gap if the reviewer requires it."
+    "note": "Run page p-1E-0 carries RT1 (compact summary, 1ADV-0) and the full R1-R8 record on the board container 1AS8-0: S1-S7 stage cards (1AZZ-0), R1 identity (1AS9-0), R2c implementation summary (1ATC-0), R3 TDD evidence (1AUU-0), R4 migrations and compatibility (1AVM-0), R5 sync (1AWQ-0), R6b review register (1AXI-0), R7c UI verification (1AYA-0), R8 agent roster (1AZ5-0). 226 text nodes read back into paper-coverage.json; stage cards declared in paper-content.json."
   },
   "acceptance": [
     "Turning prune OFF in the Context page stops the tools/post-execute pruner; turning it ON with a saved mode runs it (proved by an audit row appearing/not appearing).",
@@ -40,12 +50,13 @@
         "mode/trigger missing from the document => config.prune.mode used",
         "an unknown mode disables the pruner with a warning, never a silent no-op"
       ],
-      "status": "uncovered",
+      "status": "partial",
       "implementation": [
-        "pending — S3"
+        "packages/plugin/lib/index.js — resolvePrunePlan reads enabled/mode/trigger from the saved document (config.prune as fallback only) and the pruner is built per result, so a save applies without a restart; audit rows carry mode, effectiveMode, trigger and modeSource."
       ],
       "tests": [
-        "pending — S3"
+        "packages/plugin/lib/settings-store.test.js (document read + page/pruner vocabulary mapping)",
+        "packages/plugin/lib/index.test.js (audit row mode/effectiveMode/trigger/modeSource; unknown mode warns once and disables)"
       ],
       "reviews": [
         "pending — R6b"
@@ -64,12 +75,12 @@
         "an unknown tool id in the list is ignored with a warning",
         "no subset saved => today's behaviour"
       ],
-      "status": "uncovered",
+      "status": "partial",
       "implementation": [
-        "pending — S3"
+        "packages/plugin/lib/index.js — agent/created with header.origin subagent calls agent.ctx.tools.restrict({allow}) with the saved ids that exist in restrictableNames; unknown ids and run_code are ignored with one warning each; an all-unknown list makes no call. Not achievable: an exact set, because scoped tools stay visible (DEC-35-02, PROVISIONAL)."
       ],
       "tests": [
-        "pending — S3"
+        "packages/plugin/lib/index.test.js (restrict called once with exactly the saved known ids; no subset means no call; unknown ids warned; a restrict failure never rejects creation)"
       ],
       "reviews": [
         "pending — R6b"
@@ -88,12 +99,13 @@
         "identifiers=index keeps the deterministic index, drop omits it",
         "reserve bounds the summary length/budget"
       ],
-      "status": "uncovered",
+      "status": "partial",
       "implementation": [
-        "pending — S3"
+        "packages/plugin/lib/summariser.js (new, opt-in via context.lazySummary.enabled) called from the pruner path; model agent|local|remote; reserve is a 4-chars-per-token floor capping maxTokens; perResult is a per-session/turn allowance; identifiers drop passes no preserve function; every failure returns null and records summarise-unavailable."
       ],
       "tests": [
-        "pending — S3"
+        "packages/plugin/lib/summariser.test.js (model routing, reserve floor, perResult allowance, identifiers drop, failure records summarise-unavailable)",
+        "packages/plugin/lib/index.test.js (row records summarised plus summariser{provider,model} or summarySkipped)"
       ],
       "reviews": [
         "pending — R6b"
@@ -110,12 +122,17 @@
         "the page shows the effective runtime state after load",
         "a save that cannot be applied is refused or shown as not applied"
       ],
-      "status": "uncovered",
+      "status": "partial",
       "implementation": [
-        "pending — S3"
+        "packages/ui/src/SettingsPages.ts — the Context tab renders the effective block (mode off, approximate subset, unsupported summary, retired tool ids) and a block the host reports unsupported is inert including its switch",
+        "packages/domain/src/context-settings.ts — default tool list and the 'eleven-tool subset' copy corrected",
+        "OPEN: the settings route does not send the effective block yet (Gap 1), so live the tab still renders the saved document"
       ],
       "tests": [
-        "pending — S3"
+        "packages/ui/src/SettingsPages.test.ts",
+        "packages/ui/src/SettingsPages.scene.test.ts",
+        "packages/ui/src/SettingsPages.play.test.ts",
+        "packages/domain/src/context-settings.test.ts"
       ],
       "reviews": [
         "pending — R6b"
@@ -254,7 +271,7 @@
   "stageAudits": [],
   "followUps": [],
   "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
-  "nextAction": "v35-verify running; then fixes (if any), UI evidence or waiver, paper-coverage/content for this page, and Review.",
+  "nextAction": "v35-verify verdict lands in R6b-35; then Gap 1 (served effective block) and Gap 2 (stored tool-id migration), the R2c/S5 closeout summary, and Erik's approval after the DSH restart proves the R7c checklist.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
@@ -267,7 +284,7 @@
       "model": "deepseek-flash",
       "scope": "read-only S2A",
       "output": "runs/35-context-wiring/analysis.md",
-      "note": "done"
+      "note": "done — runs/35-context-wiring/analysis.md"
     },
     {
       "name": "r35-core",
@@ -276,7 +293,7 @@
       "model": "deepseek-flash",
       "scope": "index.js + settings-store.js + summariser.js (+ tests)",
       "slice": "slices A-C: pruner wiring, tool subset, inline summariser",
-      "note": "running"
+      "note": "running — slices A-C landed in db42e1c; Gap 1 (served effective block) and Gap 2 (stored tool-id migration) still open"
     },
     {
       "name": "r35-ui",
@@ -285,7 +302,7 @@
       "model": "deepseek-flash",
       "scope": "SettingsPages.ts + EvidencePages.ts (+ tests)",
       "slice": "slice D: effective state on the Context tab, real tool ids",
-      "note": "running"
+      "note": "running — slice D landed in db42e1c: effective block on the Context tab, real tool ids"
     },
     {
       "name": "v35-verify",
@@ -305,5 +322,16 @@
     "queuedBy": "Erik",
     "reason": "Both runs touch packages/plugin/lib/index.js and telemetry.js in one working tree; 36 (routing) lands first, then 35 (context) starts with S2A."
   },
-  "goalId": "goal-5341843d-4cd9-4a8f-b060-3113b8d8ddb4"
+  "goalId": "goal-5341843d-4cd9-4a8f-b060-3113b8d8ddb4",
+  "statusLine": "Run 35 — 35-context-wiring · T-040 · owner lead · status REVIEW · S3 in progress, S6 verification pending · 4 requirements, DEC-35-02 and DEC-35-03 PROVISIONAL",
+  "verification": {
+    "gates": {
+      "runState": "node scripts/run-state.mjs runs/35-context-wiring/run.json — valid",
+      "paperSync": "node scripts/paper-sync.mjs check runs/35-context-wiring/run.json — 1 mapped node, matches",
+      "paperContent": "node scripts/paper-content.test.mjs — 226 board text nodes, every stage card traceable",
+      "uiEvidence": "node scripts/ui-evidence.test.mjs — waiver recorded instead of a fabricated report"
+    },
+    "uiEvidence": null,
+    "uiWaiver": "Live UI verification is impossible until Erik restarts DSH: the running process predates db42e1c and loaded lib/*.js at boot, so the Context tab still renders a mirror of the saved document and the tool list still offers code_run and list_tools. No instancePort and no report path are claimed. After the restart, check exactly five things: (1) the Context tab shows the effective line instead of a mirror of the saved document. (2) The tool list offers only real DSH ids — read, write, edit, bash, grep, glob, todo_write, working_directory, subagent, skill, ask_user_question. (3) The retired ids code_run and list_tools are named once, as ignored at spawn. (4) The pruner is active for subagents and rows say mode reference instead of off. (5) The summary mode is refused with a warning when the block is off."
+  }
 }

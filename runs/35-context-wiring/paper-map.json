@@ -1,0 +1,37 @@
+{
+  "run": "35-context-wiring",
+  "page": "p-1E-0",
+  "boards": {
+    "rt1": "1ADV-0",
+    "boards": "1AS8-0",
+    "s1s7": "1AZZ-0",
+    "r1": "1AS9-0",
+    "r2c": "1ATC-0",
+    "r3": "1AUU-0",
+    "r4": "1AVM-0",
+    "r5": "1AWQ-0",
+    "r6b": "1AXI-0",
+    "r7c": "1AYA-0",
+    "r8": "1AZ5-0"
+  },
+  "nodes": [
+    {
+      "node": "1B1H-0",
+      "kind": "composed",
+      "from": [
+        "statusLine"
+      ],
+      "sep": " "
+    }
+  ],
+  "waivedStages": {
+    "S1": "stage is a card row on the S1–S7 board 1AZZ-0 carrying its status word and evidence, not a one-line ✓/☐ checklist row",
+    "S2A": "stage is a card row on the S1–S7 board 1AZZ-0 carrying its status word and evidence, not a one-line ✓/☐ checklist row",
+    "S2B": "stage is a card row on the S1–S7 board 1AZZ-0 carrying its status word and evidence, not a one-line ✓/☐ checklist row",
+    "S3": "stage is a card row on the S1–S7 board 1AZZ-0 carrying its status word and evidence, not a one-line ✓/☐ checklist row",
+    "S4": "stage is a card row on the S1–S7 board 1AZZ-0 carrying its status word and evidence, not a one-line ✓/☐ checklist row",
+    "S5": "stage is a card row on the S1–S7 board 1AZZ-0 carrying its status word and evidence, not a one-line ✓/☐ checklist row",
+    "S6": "stage is a card row on the S1–S7 board 1AZZ-0 carrying its status word and evidence, not a one-line ✓/☐ checklist row",
+    "S7": "stage is a card row on the S1–S7 board 1AZZ-0 carrying its status word and evidence, not a one-line ✓/☐ checklist row"
+  }
+}
