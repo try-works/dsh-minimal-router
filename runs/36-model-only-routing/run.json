@@ -166,15 +166,16 @@
     },
     {
       "id": "R-36-07",
-      "text": "Probe every model without speed data, expire the samples, and re-probe below-floor models every 10 minutes so a temporary slowdown cannot permanently demote a model.",
+      "text": "Probe the catalogue once at boot, expire the samples, and re-probe only below-floor models every 10 minutes.",
       "rationale": "DEC-36-06 + DEC-36-07. Unknown speed made the router guess; a stale below-floor reading punished a model that had already recovered.",
       "acceptance": [
-        "a model with no sample is probed in the background on boot and when the catalogue changes",
-        "every sample carries a timestamp and a TTL; an expired sample is re-probed before it is used",
+        "at boot the catalogue is probed once: every model without a sample gets one measured tps",
+        "no probe runs on catalogue change and none runs inside the request path",
+        "every sample carries a timestamp and a TTL; an expired sample is treated as unknown rather than used to skip a model",
         "a model below its floor is re-probed every 10 minutes while it stays below floor",
         "a model that recovers is preferred again on the next decision - no sticky penalty, no cooldown",
-        "the decision records tps and its source: measured | probe | unknown (with the probe error)",
-        "a failed probe never blocks a decision: the candidate is unknown with a named reason and the chain continues",
+        "the decision records tps and its source: measured | probe | unknown",
+        "a failed probe never blocks a decision: the model is unknown with the error and the chain continues",
         "probes are cheap and bounded, and are never sent to a remote model"
       ],
       "status": "uncovered",
@@ -277,16 +278,16 @@
     },
     {
       "id": "DEC-36-06",
-      "decision": "Every model has a measured speed. A model with no tps sample is probed (one tiny timed generation), the sample is stored with a timestamp and used by the floor gate, and each decision records the tps and its source: measured | probe | unknown. Probing runs in the background on boot and whenever the catalogue changes, with an on-demand probe with a hard timeout when a candidate is still unknown at decision time. Remote models are never probed - the floor is a local-engine fact.",
-      "rationale": "Erik, 2026-12-04: 'lets add a probe for any model that doesnt have data so we always know their speed'.",
+      "decision": "Every model has a measured speed. The catalogue is probed ONCE at boot - one tiny timed generation per model that has no sample - and each decision records the tps and its source: measured | probe | unknown. There is no probing on catalogue change and no probe inside the request path: boot is the only sweep, traffic keeps the numbers fresh afterwards. Remote models are never probed - the floor is a local-engine fact.",
+      "rationale": "Erik, 2026-12-04: 'lets add a probe for any model that doesnt have data so we always know their speed' and 'the catalogue only needs to probe once at boot'.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-07",
-      "decision": "Samples expire, and a below-floor model is re-probed every 10 minutes so it can come back. Under load a model can be slow for minutes and then recover, so a below-floor reading is a temporary fact, never a permanent demotion: the floor gate reads the newest sample only inside its TTL, an expired sample is re-probed before it may skip a model, and a model that recovers above its floor is preferred again on the next decision - no sticky penalty, no cooldown.",
-      "rationale": "Erik, 2026-12-04: 'models can get slower temporarily when under load but recover' - a 10-minute re-probe and/or expiring measurements.",
+      "decision": "Samples expire, and a model that is below its floor is re-probed every 10 minutes so it can come back. Under load a model can be slow for minutes and then recover, so a below-floor reading is temporary: the floor gate reads the newest sample only inside its TTL, an expired sample no longer skips a model (it is treated as unknown until traffic or the next 10-minute re-probe refreshes it), and a model that recovers is preferred again on the next decision - no sticky penalty, no cooldown. The 10-minute re-probe applies only to models currently below floor; nothing else is probed again after boot.",
+      "rationale": "Erik, 2026-12-04: 'models can get slower temporarily when under load but recover'.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false
@@ -347,7 +348,7 @@
     },
     {
       "id": "F-36-05",
-      "text": "Confirm the numbers: below-floor re-probe every 10 minutes (Erik's number); healthy-sample TTL (suggest 15 minutes, refreshed by traffic); whether an expired healthy sample forces a synchronous probe in the request path or only a background refresh that leaves the last value marked stale; and where the probing state shows on the Models page."
+      "text": "Confirm: healthy-sample TTL length (suggest 15 min, refreshed by traffic), and whether a model that has been below floor longer than the TTL should keep its 10-minute re-probe or fall back to boot-only after a while. Everything else is settled: one sweep at boot, no catalogue-change probe, no probe in the request path."
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first.",

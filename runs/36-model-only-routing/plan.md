@@ -27,13 +27,14 @@ Red: telemetry.test.js — a model without a sample is probed; a probe failure r
 Green: telemetry.js (probe runner: tiny prompt, max tokens, timeout, per-model sample store with TTL), index.js (background probe on boot + on catalogue change; on-demand probe in the floor branch), routing.js (floor reads the newest sample and reports its source), evidence.js (Models rows carry tps + source), EvidencePages.ts (throughput column shows the measured value and a 'probing' state while unknown).
 Boundaries: local engines only — remote models have no local tps; a probe is never sent to a remote model.
 
-### Probe policy (DEC-36-06 + DEC-36-07)
+### Probe policy (DEC-36-06 + DEC-36-07, revised: one sweep at boot)
 | Sample state | Action |
 |---|---|
-| no sample | background probe on boot / catalogue change; on-demand probe at decision time with a hard timeout |
+| boot | one probe per catalogue model (tiny timed generation). The only sweep. |
+| no sample | unknown; the floor cannot skip on it, the chain continues |
 | inside TTL, above floor | use it |
-| inside TTL, below floor | skip the candidate, schedule a recovery probe every 10 minutes |
-| expired | re-probe before the sample may skip a model; until it returns use the last value marked stale |
-| probe failed | candidate unknown with the error; the chain continues |
+| inside TTL, below floor | skip the candidate, re-probe every 10 minutes |
+| expired | treated as unknown (no skip, no probe in the request path); traffic or the next 10-minute re-probe refreshes it |
+| probe failed | unknown with the error; the chain continues |
 | recovered above floor | preferred again on the next decision, no cooldown |
-Remote models are never probed: the floor is a local-engine fact.
+No probe on catalogue change. No probe inside a request. Remote models are never probed.
