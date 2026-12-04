@@ -681,6 +681,17 @@
         "Lead fixed the stale instruction files the slice flagged but could not own: .agents/skills/architecture-blueprint/SKILL.md (taught the five-gate order), docs/DEVTOOLS.md (dispatched the removed CommittedScope), README.md (said fragments ARE the policy), AGENTS.md (said 'packages are still empty').",
         "Real UI defects found by layout-check at content-independent widths: Activity needs 3px of horizontal scroll at 1181 and its request column is 96px (<140) at 1181 and 125px at 1101. Cause: fixed column widths + the new Role column exceed the 1181 pane, and the 1180/1100 media bands do not shrink in time."
       ]
+    },
+    {
+      "id": "A-36-14",
+      "kind": "live",
+      "at": "2026-12-04T22:20+08:00",
+      "key": [
+        "Live ledger check: the desktop profile SYMLINKS ~/.dsh/profiles/desktop/node_modules/@dsh-local-router/plugin -> packages/plugin, and the installed build id (3361427f...) equals the repo's, so a restart loads this code.",
+        "BUT the running DSH process still executes the pre-change build: the newest row (2026-12-04T14:14:30Z) still carries scope:'localAndRemote' and lacks observedTps, tpsSource, skips, notAppliedReason, poolTps and activeLocalSessions - all fields the new row builder writes. Node loaded lib/*.js at boot, so the commit is not live until DSH restarts.",
+        "Consequence: live-ledger verification of R-36-01..10 CANNOT pass until Erik restarts DSH. It is an external action, not a code gap. The verifier is told to verify everything else and to mark the live row as blocked-on-restart.",
+        "This also explains why the app still shows 'Remote · 52 tps pool' and the DEFERRED badge: the running build predates the change."
+      ]
     }
   ],
   "evidence": [],
@@ -702,7 +713,7 @@
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
-  "nextAction": "Verification chain: live-ledger check on a fresh session, independent verifier, RT1 promotion with paper-map/snapshot, then Run 35 S2B plan.",
+  "nextAction": "Awaiting a DSH restart to verify live (row shape must gain observedTps/tpsSource/skips and lose scope). Meanwhile v36-verify runs the independent verification on the committed code; then RT1 + paper-map/snapshot, then Run 35 S2B.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
