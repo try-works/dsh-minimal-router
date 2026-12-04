@@ -1653,7 +1653,15 @@ export function apply(ctx, config = {}) {
     // otherwise restrict the child to exactly the selected core tools.
     if (subset.allow === null) return
     try {
-      scopedTools.restrict({ allow: subset.allow })
+      // R-37-02: list_tools is the discovery primitive for a restricted child, so
+      // it must stay callable even though it is not one of the 9 core tools. A
+      // child whose allow list omitted it could not discover anything (found by
+      // the live spawn probe: 10 tools, has_list_tools false).
+      const allow =
+        known.has("list_tools") && !subset.allow.includes("list_tools")
+          ? [...subset.allow, "list_tools"]
+          : subset.allow
+      scopedTools.restrict({ allow })
     } catch (error) {
       warnOnce("tool-subset-restrict:" + errorText(error), "router: the saved tool subset was not applied: " + errorText(error))
     }

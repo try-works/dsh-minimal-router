@@ -322,5 +322,14 @@
       "findings": [],
       "repairs": []
     }
+  ],
+  "findings": [
+    {
+      "id": "F-37-01",
+      "at": "2026-12-05",
+      "severity": "high",
+      "text": "Live spawn probe: a restricted child reports 10 tools (9 core + cua) and has_list_tools=false - the Run 35 9-core restrict masked the router's own list_tools, so R-37-02's discovery tool existed on the host but was unreachable by the child it was built for.",
+      "fix": "index.js restrictSubagentTools now appends list_tools to the allow list whenever the host knows it. Test: 'a restricted child keeps list_tools callable for discovery'. Needs a restart to be live; the probe must be re-run after it."
+    }
   ]
 }

@@ -1271,6 +1271,24 @@ test("host plugin: the subset allows exactly the selected core tools the child i
   assert.equal(warnings.filter((warning) => /unknown tool id/.test(warning)).length, 0, "a valid subset is not migrated")
 })
 
+// R-37-02 live-spawn gap: list_tools is registered on the host but the 9-core
+// allow list masked it, so a restricted child could not discover anything. It must
+// stay callable whenever the host knows it.
+test("host plugin: a restricted child keeps list_tools callable for discovery", async () => {
+  const { ctx, hooks, warnings } = createContext()
+  const document = contextDocument((context) => {
+    context.toolSubset = { enabled: true, tools: ["read", "bash"] }
+  })
+  applyPlugin(ctx, { dataDir: documentDir(document) })
+
+  const { agent, visible, calls } = maskedChild(["read", "bash", "list_tools"])
+  await childHook(hooks).handler({ agent, source: "create" })
+  assert.equal(calls.length, 1, "one restriction per created subagent")
+  assert.deepEqual(calls[0], { allow: ["read", "bash", "list_tools"] }, "list_tools is kept for discovery even though it is not a core tool")
+  assert.equal(visible.has("list_tools"), true, "the child can still call list_tools")
+  assert.equal(subsetWarnings(warnings).length, 0)
+})
+
 test("host plugin: a selected core tool the child does not inherit drops out of the allow set", async () => {
   const { ctx, hooks, warnings } = createContext()
   const document = contextDocument((context) => {
