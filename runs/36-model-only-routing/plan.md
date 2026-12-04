@@ -24,7 +24,7 @@ Gates: both typechecks, full suite, layout-check (20 widths), verify-ui against 
 
 ## Slice 2b — model speed probe (DEC-36-06, R-36-07)
 Red: telemetry.test.js — a model without a sample is probed; a probe failure records unknown with the error and never blocks; the sample carries a timestamp and expires; the decision records tpsSource.
-Green: telemetry.js (probe runner: tiny prompt, max tokens, timeout, per-model sample store with TTL), index.js (background probe on boot + on catalogue change; on-demand probe in the floor branch), routing.js (floor reads the newest sample and reports its source), evidence.js (Models rows carry tps + source), EvidencePages.ts (throughput column shows the measured value and a 'probing' state while unknown).
+| no sample at decision time | treated as unknown; nothing probes inside a request (R-36-07 authoritative) |
 Boundaries: local engines only — remote models have no local tps; a probe is never sent to a remote model.
 
 ### Probe policy (final)

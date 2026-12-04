@@ -536,6 +536,16 @@
         "Also exposed: the local-vs-remote decision must account for how many sessions already share the engine. A single measured tps is a lie when the pool is contended.",
         "Immediate action: fan-out stopped (children messaged directly), backend continues alone."
       ]
+    },
+    {
+      "id": "A-36-05",
+      "kind": "gap",
+      "at": "2026-12-04",
+      "key": [
+        "Removing the policy's scope fields breaks two consumers no slice owned: packages/plugin/host/policy-api.ts and packages/plugin/client/mount.ts (8 typecheck errors after the domain slice landed).",
+        "This is the advisor's warning in A-36-01 made concrete: the scope removal's blast radius includes files outside domain/host/routing.",
+        "r2-consumers now owns exactly those two files, plus a grep for any remaining scope references outside packages/domain."
+      ]
     }
   ],
   "evidence": [],
@@ -543,7 +553,7 @@
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [],
-  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes.",
+  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05).",
   "nextAction": "S3: the backend implementer covers slices 1+2; slice 2c (role attribution, R-36-08) joins it. UI slice 3 follows.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
