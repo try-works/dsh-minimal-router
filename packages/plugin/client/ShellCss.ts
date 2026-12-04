@@ -36,7 +36,11 @@ export const ShellCss = `
    second inset: it starts at the shell edge and the frame's own 32px padding is
    the page gutter. The tab box is the board's 28px (15V2-0) with the 13/16
    label (15V3-0/15V5-0), and its 2px underline sits on the list rule. */
-[data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { display: flex !important; align-items: end !important; gap: 26px !important; min-height: var(--shell-header); padding: var(--spacing-6) 0 0; box-sizing: border-box; border-bottom: 1px solid var(--color-line-rule); }
+/* Erik (2026-12-04): the tab row sat on the shell edge, so "Overview" touched the
+   sidebar while the page card was centred. The row now takes the frame's own box -
+   the same max width, the same gutter - so the first tab starts exactly where the
+   card starts at every window width. */
+[data-router-shell] .router-shell-tabbar, [data-router-shell] ui-tabs-list { display: flex !important; align-items: end !important; gap: 26px !important; min-height: var(--shell-header); width: 100%; max-width: var(--container-page); margin-inline: auto; padding: var(--spacing-6) var(--container-gutter) 0; box-sizing: border-box; border-bottom: 1px solid var(--color-line-rule); }
 [data-router-shell] .router-shell-tab { display: inline-flex; align-items: center; height: 28px; box-sizing: border-box; font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-meta); font-weight: 400; color: var(--color-meta); background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 0; cursor: pointer; white-space: nowrap; transition: color 120ms ease; }
 [data-router-shell] .router-shell-tab:hover:not([data-active="true"]) { color: var(--color-ink); }
 [data-router-shell] .router-shell-tab[data-active="true"] { color: var(--color-ink); font-weight: 500; border-bottom-color: var(--color-ink); }
