@@ -12,7 +12,8 @@
     "boards": {
       "RT1": "1AF8-0"
     },
-    "t1Column": "In progress"
+    "t1Column": "In progress",
+    "t1Card": "1AFN-0"
   },
   "stages": {
     "S1": {
