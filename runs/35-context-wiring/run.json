@@ -67,20 +67,23 @@
     },
     {
       "id": "R-35-02",
-      "text": "The tool subset is enforced on subagent spawn: the child's tool list is the saved list when enabled, unchanged when disabled.",
+      "text": "The tool subset is enforced on subagent spawn as a SUBTRACTIVE mask over the page's own vocabulary: a child loses only the page tools the saved selection leaves out, never a tool the page does not list.",
       "rationale": "context.toolSubset has no host consumer today; the page's 11-of-26 chips change nothing.",
       "acceptance": [
-        "subset enabled with N tools => the child agent's tools are exactly those N",
-        "subset disabled => the child gets the harness default list",
-        "an unknown tool id in the list is ignored with a warning",
-        "no subset saved => today's behaviour"
+        "with the subset enabled, allow = inheritedGlobals minus (pageTools minus selection); every tool the page does not list (mcp_*, devtools MCP, team tools) survives",
+        "a selection listing every page tool makes no restrict call; enabled:false makes no restrict call",
+        "ids outside the page vocabulary are ignored with ONE aggregate warning and remove nothing",
+        "a stale list is migrated by dropping ids, never by disabling the subset or narrowing below the page vocabulary",
+        "the effective payload reports the subset as applied only when the mask is in force"
       ],
       "status": "covered",
       "implementation": [
-        "index.js agent/created restrict + settings-store migrateToolSubset safety"
+        "settings-store.js resolveToolSubset (subtractive) + migrateToolSubset (drop ids, keep enabled)",
+        "index.js agent/created restrict only when the mask removes something"
       ],
       "tests": [
-        "index.test.js: subset restricts existing ids; retired-id subset disabled so skill/mcp/team survive; restriction failure never rejects creation"
+        "index.test.js: deselecting bash keeps skill/MCP/team; listing all 11 removes nothing; stale ids ignored; enabled:false no call; fresh default no mask (116/116 owned)",
+        "plugin lib 373/373"
       ],
       "reviews": [
         "pending — R6b"
@@ -302,6 +305,18 @@
         "Effective block verified against an independent document-derived truth (PASS) and tracks PUTs.",
         "Migration verified against the real file (rev 15 kept, 2 ids dropped, one warning, idempotent).",
         "Live surface: GUI 58103 PID 15280 started 17:08, before the 22:57 commit; its own rows still write mode 'off' with no effectiveMode - restart required. Verifier did not restart."
+      ]
+    },
+    {
+      "id": "A-35-05",
+      "kind": "repair",
+      "at": "2026-12-04",
+      "key": [
+        "DEC-35-07 implemented: resolveToolSubset returns {allow, removed, ignored}; allow = inheritedGlobals minus (pageTools minus selection). Proven allow set for S = page tools without bash: 19 names, bash absent, every mcp__paper__*, mcp__effect-ui-devtools__*, team_task_* and agent_teams present.",
+        "A selection listing all 11 page tools makes NO restrict call (0 calls) - the shipped default on a fresh profile no longer masks anything.",
+        "Migration now restores a stale selection instead of disabling it: on Erik's file it yields {enabled:true, tools:[9 page ids]} at rev 15 with one warning naming code_run/list_tools.",
+        "Consequence Erik should know: with his saved selection the children keep all MCP/team tools but lose skill and ask_user_question, because those two page tools are not in his list. That is the rule, not a bug.",
+        "Gates after rebuild: tsc 0+0, suite 901/906 (5 external)."
       ]
     }
   ],

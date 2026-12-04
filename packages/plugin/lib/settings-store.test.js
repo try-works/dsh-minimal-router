@@ -654,17 +654,82 @@ test("settings store: enabled false and trigger off both stop the pruner", () =>
   assert.equal(modeOff.enabled, false)
 })
 
-test("settings store: resolveToolSubset keeps only ids that exist and names the ignored ones", () => {
+// --- DEC-35-07: the subset is a SUBTRACTIVE mask over the page vocabulary -----
+//
+// P is the page vocabulary (DEFAULT_TOOLS, the 11 ids the Context tab shows) and
+// S is the saved selection over P. The child's allow set is
+//
+//   allow = inheritedGlobals.filter((t) => !(P.has(t) && !S.has(t)))
+//
+// so the saved list removes ONLY the page tools the user deselected. A tool the
+// page never lists (every mcp_*, the agent-team tools) is never removed, and an
+// id in S that is not in P cannot select anything, so it is ignored (the host
+// warns once) and removes nothing.
+
+const INHERITED_GLOBALS = [
+  ...DEFAULT_TOOLS,
+  "mcp__paper__get_basic_info",
+  "mcp__paper__write_html",
+  "mcp__effect-ui-devtools__list_sessions",
+  "team_task_create",
+  "team_task_list",
+  "agent_teams"
+]
+
+test("DEC-35-07: a selection that lists every page tool removes nothing", () => {
   const context = defaultSettings().context
-  const subset = resolveToolSubset(context, new Set(["read", "bash", "edit"]))
-  assert.deepEqual(subset.allow, ["read", "edit", "bash"])
-  assert.deepEqual(
-    subset.ignored.sort(),
-    ["grep", "glob", "subagent", "todo_write", "working_directory", "write", "skill", "ask_user_question"].sort()
+  const subset = resolveToolSubset(context, INHERITED_GLOBALS)
+  assert.deepEqual(subset.removed, [], "nothing is deselected, so nothing is removed")
+  assert.deepEqual(subset.ignored, [])
+  assert.deepEqual(subset.allow, INHERITED_GLOBALS, "allow is the inherited view itself, in its order")
+})
+
+test("DEC-35-07: a deselected page tool is the only thing removed", () => {
+  const context = { toolSubset: { enabled: true, tools: DEFAULT_TOOLS.filter((name) => name !== "bash") } }
+  const subset = resolveToolSubset(context, INHERITED_GLOBALS)
+  assert.deepEqual(subset.removed, ["bash"])
+  assert.deepEqual(subset.ignored, [])
+  assert.equal(subset.allow.includes("bash"), false, "the one deselected page tool is masked")
+  assert.deepEqual(subset.allow, INHERITED_GLOBALS.filter((name) => name !== "bash"))
+  for (const name of [
+    "skill",
+    "ask_user_question",
+    "mcp__paper__get_basic_info",
+    "mcp__paper__write_html",
+    "mcp__effect-ui-devtools__list_sessions",
+    "team_task_create",
+    "team_task_list",
+    "agent_teams"
+  ]) {
+    assert.ok(subset.allow.includes(name), name + " is never removed: the page did not deselect it")
+  }
+})
+
+test("DEC-35-07: only inherited page tools are removed and only non-page ids are ignored", () => {
+  // S = [read, skill] and the child inherits only read: skill is still selected,
+  // so nothing is removed and no warning is owed for it.
+  const onlyRead = resolveToolSubset({ toolSubset: { enabled: true, tools: ["read", "skill"] } }, ["read"])
+  assert.deepEqual(onlyRead.removed, [])
+  assert.deepEqual(onlyRead.ignored, [])
+  assert.deepEqual(onlyRead.allow, ["read"])
+
+  const guarded = resolveToolSubset(
+    { toolSubset: { enabled: true, tools: ["read", "code_run", "nope"] } },
+    ["read", "bash"]
   )
-  const guarded = resolveToolSubset({ toolSubset: { enabled: true, tools: ["read", "code_run", "nope"] } }, new Set(["read", "bash"]))
-  assert.deepEqual(guarded.allow, ["read"])
-  assert.deepEqual(guarded.ignored, ["code_run", "nope"])
+  assert.deepEqual(guarded.allow, ["read"], "the deselected page tool the child inherits is removed")
+  assert.deepEqual(guarded.removed, ["bash"])
+  assert.deepEqual(guarded.ignored, ["code_run", "nope"], "ids outside the page vocabulary cannot select anything")
+})
+
+test("DEC-35-07: a selection with no page id selects nothing, so nothing is removed", () => {
+  const subset = resolveToolSubset(
+    { toolSubset: { enabled: true, tools: ["code_run", "list_tools"] } },
+    INHERITED_GLOBALS
+  )
+  assert.equal(subset.allow, null, "no page id means no mask, never an empty allow list")
+  assert.deepEqual(subset.removed, [])
+  assert.deepEqual(subset.ignored, ["code_run", "list_tools"], "reported once by the host, named not silently dropped")
 })
 
 test("settings store: resolveToolSubset is null when there is no enabled subset", () => {
@@ -730,30 +795,48 @@ test("settings store: effectiveFromDocument reports a subset it cannot apply", (
   assert.equal(disabled.subset.applied, false)
 })
 
-// --- Run 35 repair (FIX 1): a retired-id subset is disabled, not narrowed ----
+test("DEC-35-07: the effective block reports a subset in force even when it removes nothing", () => {
+  // Subtraction means "applied" is about the switch and a usable selection, not
+  // about a non-empty allow list: the default (all 11 page tools selected) is in
+  // force and simply removes nothing, so the page must not call it not-applied.
+  const context = defaultSettings().context
+  const effective = effectiveFromDocument(context, { summariseAvailable: true, knownNames: new Set(INHERITED_GLOBALS) })
+  assert.equal(effective.subset.applied, true)
+  const noPageIds = effectiveFromDocument(
+    { toolSubset: { enabled: true, tools: ["code_run"] } },
+    { summariseAvailable: true, knownNames: new Set(["read"]) }
+  )
+  assert.equal(noPageIds.subset.applied, false, "a list of non-page ids is not in force")
+})
 
-test("settings store: migrateToolSubset disables a subset whose saved ids predate the current tool vocabulary", () => {
-  // Verifier finding D (s7-real-subset): a stored list authored when the page
-  // offered code_run/list_tools is not a choice about today's tools. Dropping
-  // only the retired ids leaves the rest acting as an allow-list, which masks
-  // skill/ask_user_question/mcp_*/team tools the user never removed. So the
-  // whole subset is switched off, not narrowed.
+// --- DEC-35-07: a stale-id subset is RESTORED, never disabled ----------------
+//
+// The old DEC-35-04 heuristic switched the whole subset off, because an allow
+// list that dropped the retired ids would have masked skill, ask_user_question,
+// every mcp_* tool and the agent-team tools. With subtraction (DEC-35-07) a
+// stale id selects nothing to remove, so the migration only has to drop ids that
+// name no DSH tool at all: the remaining selection keeps its effect and the
+// switch stays as saved.
+
+test("DEC-35-07: migration drops non-DSH ids and keeps the rest of a valid enabled subset", () => {
   const document = defaultSettings()
   document.context.toolSubset = { enabled: true, tools: ["read", "bash", "code_run", "list_tools"] }
   const result = migrateToolSubset(document, new Set(["read", "bash", "edit"]))
   assert.deepEqual(result.removed, ["code_run", "list_tools"])
-  assert.deepEqual(result.document.context.toolSubset, { enabled: false, tools: [] }, "the subset is off, not narrowed to read+bash")
+  assert.deepEqual(result.document.context.toolSubset, { enabled: true, tools: ["read", "bash"] }, "kept and still enabled")
+  assert.equal(result.disabled, false, "a restored subset is not disabled")
   assert.equal(result.document.rev, document.rev, "a migration is not a document edit")
   assert.deepEqual(result.document.roles, document.roles, "the rest of the document is preserved")
   assert.equal(document.context.toolSubset.tools.length, 4, "the input document is not mutated")
 })
 
-test("settings store: migrateToolSubset disables an all-retired subset too", () => {
+test("DEC-35-07: migration switches a subset off only when no selectable id is left", () => {
   const empty = defaultSettings()
   empty.context.toolSubset = { enabled: true, tools: ["code_run", "list_tools"] }
   const cleaned = migrateToolSubset(empty, new Set(["read"]))
   assert.deepEqual(cleaned.document.context.toolSubset, { enabled: false, tools: [] })
   assert.deepEqual(cleaned.removed, ["code_run", "list_tools"])
+  assert.equal(cleaned.disabled, true, "an enabled list with nothing in it cannot be saved")
 })
 
 test("settings store: migrateToolSubset leaves an already-valid subset alone", () => {
@@ -761,6 +844,7 @@ test("settings store: migrateToolSubset leaves an already-valid subset alone", (
   const untouched = migrateToolSubset(clean, new Set(DEFAULT_TOOLS))
   assert.equal(untouched.document, clean)
   assert.deepEqual(untouched.removed, [])
+  assert.equal(untouched.disabled, false)
   assert.equal(migrateToolSubset(clean, null).document, clean, "no tool view means no migration")
   assert.equal(migrateToolSubset(clean, new Set()).document, clean, "an empty tool view means no migration")
 })

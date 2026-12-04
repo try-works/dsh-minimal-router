@@ -183,15 +183,16 @@ export function apply(ctx, config = {}) {
       fs.mkdirSync(dataDir, { recursive: true })
       fs.writeFileSync(settingsPagesFile, JSON.stringify(document, null, 2))
     })
-  // Run 35 repair (FIX 1, verifier finding D): a stored tool subset may still
-  // name ids this host does not have (the page used to offer code_run/list_tools),
-  // which means the list was authored for a different tool inventory. Dropping
-  // just those ids would leave the rest acting as an allow-list and silently mask
-  // skill, ask_user_question, every mcp_* tool (Paper MCP included) and the
-  // agent-team tools from every child. The migration therefore DISABLES the whole
-  // subset, says so once, and persists it. Rev-safe: the write keeps the loaded
-  // rev and only happens while the file on disk still carries that rev - a
-  // migration is not a document edit.
+  // Run 35 repair (FIX 1, verifier finding D) as amended by DEC-35-07: a stored
+  // tool subset may still name ids this host does not have (the page used to
+  // offer code_run/list_tools). With subtraction those stale ids select nothing
+  // to remove, so the migration only drops them and KEEPS the rest of the saved
+  // selection - it no longer disables the whole subset (the old disable rule was
+  // the allow-list workaround; subtraction makes it unnecessary). Only a list
+  // with nothing selectable left is switched off, because an enabled empty list
+  // is not a document the schema accepts. One warning names the removed ids.
+  // Rev-safe: the write keeps the loaded rev and only happens while the file on
+  // disk still carries that rev - a migration is not a document edit.
   const settingsMigration = migrateToolSubset(settingsLoad.document, migrationKnownTools(ctx))
   if (settingsMigration.removed.length > 0) {
     const removedLabel = settingsMigration.removed.map((id) => JSON.stringify(id)).join(", ")
@@ -203,7 +204,9 @@ export function apply(ctx, config = {}) {
           (settingsMigration.removed.length === 1 ? "" : "s") +
           " from the saved tool subset: " +
           removedLabel +
-          " - the saved list predates the current DSH tool inventory, so the subset is now OFF (enabled:false) until it is re-chosen in the Context tab"
+          (settingsMigration.disabled
+            ? " - they name no DSH tool and nothing else is left to select, so the subset is now OFF (enabled:false); re-choose it in the Context tab"
+            : " - they name no DSH tool, so they are dropped and the rest of the saved selection is kept")
       )
     }
     if (settingsLoad.source === "file") {
@@ -1591,10 +1594,16 @@ export function apply(ctx, config = {}) {
       : undefined
     return header !== null && typeof header === "object" && header.origin === "subagent"
   }
-  // R-35-02 (DEC-35-02): the saved subset is enforced through the agent-scoped
-  // tools service on creation. Only inherited global ids that exist can be
-  // restricted - the child's own scoped tools stay visible and run_code cannot be
-  // named - so this never claims an exact set. A failure never rejects creation.
+  // R-35-02 (DEC-35-02) as amended by DEC-35-07: the saved subset is a
+  // SUBTRACTIVE mask over the page vocabulary, enforced through the agent-scoped
+  // tools service on creation. resolveToolSubset returns the child's inherited
+  // globals minus the PAGE tools the user deselected, so a mask can only ever
+  // remove an id the Context tab can show. Every tool the page never lists -
+  // every mcp_* server (Paper included), the devtools MCP, the agent-team tools -
+  // is never removed; a selection that deselects nothing makes no restrict call
+  // at all; enabled:false never reaches this function. Ids outside the page
+  // vocabulary cannot select anything, so they remove nothing and are named once
+  // in a single warning. A failure never rejects creation.
   const restrictSubagentTools = (agent) => {
     const context = readContextNow()
     const configured =
@@ -1628,18 +1637,24 @@ export function apply(ctx, config = {}) {
     }
     const subset = resolveToolSubset(context, known)
     if (subset === null) return
-    for (const name of subset.ignored) {
+    if (subset.ignored.length > 0) {
+      // One warning for the whole ignored set: these ids are outside the page
+      // vocabulary (code_run/list_tools are retired, run_code is the PTC
+      // transport), so they cannot select or remove anything.
       warnOnce(
-        "tool-subset-ignored:" + name,
-        name === "run_code"
-          ? 'router: the tool subset cannot name the PTC transport "run_code"; it is ignored'
-          : 'router: the tool subset ignores "' + name + '" - no such inherited global tool'
+        "tool-subset-ignored",
+        "router: the tool subset ignores " +
+          String(subset.ignored.length) +
+          (subset.ignored.length === 1 ? " id that is not a page tool: " : " ids that are not page tools: ") +
+          subset.ignored.map((id) => JSON.stringify(id)).join(", ") +
+          " - " +
+          (subset.ignored.length === 1 ? "it cannot" : "they cannot") +
+          " select or remove anything"
       )
     }
-    if (subset.allow.length === 0) {
-      warnOnce("tool-subset-empty", "router: the saved tool subset names no inherited global tool, so the child keeps the harness default")
-      return
-    }
+    // Nothing deselected that this child inherits: no mask is needed, and a
+    // restrict call with the full list would only add failure surface.
+    if (subset.allow === null || subset.removed.length === 0) return
     try {
       scopedTools.restrict({ allow: subset.allow })
     } catch (error) {

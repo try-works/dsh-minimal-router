@@ -18,18 +18,21 @@
 //     budget adapter, so the saved document is consumed rather than dead.
 //   resolvePrunePlan(context, configPrune, options) - Run 35: the saved document
 //     decides prune enabled/mode/trigger; config.prune is only the fallback.
-//   resolveToolSubset(context, knownNames) - Run 35: the saved tool subset
-//     against the names this agent can actually be restricted to.
+//   resolveToolSubset(context, inheritedNames) - Run 35 (DEC-35-07): the saved
+//     tool subset as a subtraction over the page vocabulary, against the names
+//     this agent can actually be restricted to.
 
 import { readFileSync } from "node:fs"
 // The pruner vocabulary is the runtime truth; the page's "summary" maps into it.
 import { MODES as PRUNER_MODES } from "./tool-result-pruner.js"
 
-// Run 35 (DEC-35-02): real DSH global tool names. The page used to offer
-// code_run and list_tools, which DSH does not have, so a saved subset restricted
-// nothing. run_code is deliberately absent: it is the PTC transport and
-// tools.restrict() refuses to name it. A name this profile does not register is
-// ignored with one warning at spawn time, never thrown.
+// Run 35 (DEC-35-02): real DSH global tool names, and since DEC-35-07 the page
+// VOCABULARY P the tool subset is a subtraction over: the page can only show and
+// toggle these 11 ids, so only these can ever be removed from a child. Every
+// other inherited tool (mcp_*, the agent-team tools, any tool a future plugin
+// adds) is outside P and can never be masked. run_code is deliberately absent: it
+// is the PTC transport and tools.restrict() refuses to name it, so a saved id
+// outside P is ignored with one warning at spawn time, never thrown.
 export const DEFAULT_TOOLS = [
   "read", "write", "edit", "bash", "grep", "glob",
   "todo_write", "working_directory", "subagent", "skill", "ask_user_question"
@@ -473,28 +476,53 @@ export const resolvePrunePlan = (context, configPrune = {}, options = {}) => {
 }
 
 /**
- * Resolve the saved tool subset against the tools this agent can actually be
- * restricted to (the global inheritables, not the child's scoped tools).
- * Returns null when there is no enabled subset, so the host makes no call.
- * @param context    the saved context fragment
- * @param knownNames Set/array of names from tools.view(agent).restrictableNames
- * @returns { allow, ignored } or null
+ * DEC-35-07: resolve the saved tool subset as a SUBTRACTION over the page's own
+ * vocabulary, never as an allow-list over every inherited tool.
+ *
+ * P is the page vocabulary (DEFAULT_TOOLS: the ids the Context tab can show) and
+ * S is the saved selection over P. The mask the host applies is
+ *
+ *     allow = inheritedGlobals.filter((t) => !(P.has(t) && !S.has(t)))
+ *
+ * so the saved list removes only the PAGE tools the user deselected. A tool the
+ * page never lists - every mcp_* server (Paper included), the devtools MCP, the
+ * agent-team tools, any other inherited global - can never be removed, which is
+ * what makes the feature safe with the shipped default. Ids in S that are not in
+ * P cannot select anything: they are returned in ignored so the host warns once,
+ * and they remove nothing. A selection with no page id at all therefore resolves
+ * to no mask (allow null), never to an empty allow list.
+ *
+ * @param context       the saved context fragment
+ * @param inheritedNames Set/array of the child's inherited global names
+ *                      (tools.view(agent).restrictableNames)
+ * @param pageTools     the page vocabulary P; DEFAULT_TOOLS unless a caller knows
+ *                      a different page vocabulary
+ * @returns { allow: string[] | null, removed: string[], ignored: string[] } or
+ *          null when there is no enabled subset (or no selection) to apply
  */
-export const resolveToolSubset = (context, knownNames) => {
+export const resolveToolSubset = (context, inheritedNames, pageTools = DEFAULT_TOOLS) => {
   const subset = isRecord(context) && isRecord(context.toolSubset) ? context.toolSubset : null
   if (subset === null || subset.enabled !== true || !Array.isArray(subset.tools)) return null
-  const known = knownNames instanceof Set ? knownNames : new Set(Array.isArray(knownNames) ? knownNames : [])
-  const wanted = [...new Set(subset.tools.filter(isNonEmptyString))]
-  if (wanted.length === 0) return null
+  const inherited =
+    inheritedNames instanceof Set
+      ? inheritedNames
+      : new Set(Array.isArray(inheritedNames) ? inheritedNames : [])
+  const page = new Set(Array.isArray(pageTools) ? pageTools : DEFAULT_TOOLS)
+  const selected = new Set(subset.tools.filter(isNonEmptyString))
+  if (selected.size === 0) return null
+  const ignored = [...selected].filter((name) => !page.has(name))
+  const selectedPage = new Set([...selected].filter((name) => page.has(name)))
+  if (selectedPage.size === 0) return { allow: null, removed: [], ignored }
+  // Walk the inherited view in its own order: allow is that view minus the page
+  // tools the user deselected. A page tool the child does not inherit cannot be
+  // removed, so it is never named in removed.
   const allow = []
-  const ignored = []
-  for (const name of wanted) {
-    // run_code is the PTC transport: restrict() rejects naming it, and it is not
-    // an inherited global tool, so it is reported like any other unknown id.
-    if (name === "run_code" || !known.has(name)) ignored.push(name)
+  const removed = []
+  for (const name of inherited) {
+    if (page.has(name) && !selectedPage.has(name)) removed.push(name)
     else allow.push(name)
   }
-  return { allow, ignored }
+  return { allow, removed, ignored }
 }
 
 
@@ -540,13 +568,17 @@ export const effectiveFromDocument = (context, options = {}) => {
         : null
   const subsetSupported = known !== null && known.size > 0
   const subset = subsetSupported ? resolveToolSubset(context, known) : null
+  // DEC-35-07: applied means the enabled selection is IN FORCE (it names at least
+  // one page id the host can act on). It no longer promises a non-empty allow
+  // list: a selection that deselects nothing removes nothing, which is the safe
+  // shipped default, and the page must not call that "not applied".
   const block = isRecord(context) && isRecord(context.lazySummary) ? context.lazySummary : null
   return {
     prune: { enabled: plan.enabled, mode: plan.mode, trigger: plan.trigger, reason },
     subset: {
       supported: subsetSupported,
       limitation: subsetSupported ? SUBSET_LIMITATION : SUBSET_UNSUPPORTED,
-      applied: subset !== null && subset.allow.length > 0
+      applied: subset !== null && subset.allow !== null
     },
     summary: {
       supported: summariseAvailable,
@@ -556,21 +588,24 @@ export const effectiveFromDocument = (context, options = {}) => {
 }
 
 /**
- * A stored tool subset that names ids this host no longer has (the retired page
- * ids code_run/list_tools) was authored for a different tool inventory, so it is
- * not a choice about today's tools. Dropping only the retired ids would leave
- * the rest acting as an allow-list and mask every tool the user never removed
- * (skill, ask_user_question, mcp_*, the agent-team tools) from every child.
- * Instead the whole subset is DISABLED (enabled:false, tools:[]) and the caller
- * warns once; the child keeps the harness default until the user re-chooses in
- * the Context tab. A subset that is already valid is returned unchanged, and no
- * live tool view means no knowledge means no edit.
+ * DEC-35-07: a stored subset that names ids this host does not have (the retired
+ * page ids code_run/list_tools, or any other non-DSH id) is migrated by dropping
+ * exactly those ids and KEEPING the rest, still enabled. The old DEC-35-04 rule
+ * disabled the whole subset because, with allow-list semantics, the surviving ids
+ * would have masked every tool the page never lists; with subtraction a stale id
+ * selects nothing, so the remaining selection keeps exactly the effect the user
+ * chose (drop a retired id does not switch the feature off). Only when no
+ * selectable id remains is the subset switched off (enabled:false, tools:[]),
+ * because an enabled empty list is not a document the schema accepts. A subset
+ * that is already valid is returned unchanged, and no live tool view means no
+ * knowledge means no edit.
  * Pure: the caller persists the returned document (rev unchanged - a migration
- * is not a document edit).
- * @returns { document, removed } - the same document reference when nothing changes
+ * is not a document edit) and warns once about removed.
+ * @returns { document, removed, disabled } - the same document reference when
+ *          nothing changes
  */
 export const migrateToolSubset = (document, knownNames) => {
-  const unchanged = { document, removed: [] }
+  const unchanged = { document, removed: [], disabled: false }
   const known =
     knownNames instanceof Set
       ? knownNames
@@ -584,13 +619,14 @@ export const migrateToolSubset = (document, knownNames) => {
   const tools = subset.tools.filter(isNonEmptyString)
   const removed = tools.filter((name) => !known.has(name))
   if (removed.length === 0) return unchanged
-  // FIX 1: disable, never narrow. Keeping the still-known ids would silently
-  // strip tools the user never chose to remove (see the contract above).
-  const nextSubset = { ...subset, enabled: false, tools: [] }
-  return {
-    document: { ...document, context: { ...document.context, toolSubset: nextSubset } },
-    removed
+  const kept = [...new Set(tools.filter((name) => known.has(name)))]
+  const nextContext = (nextSubset) => ({ ...document, context: { ...document.context, toolSubset: nextSubset } })
+  if (kept.length === 0) {
+    // Nothing selectable is left: an enabled empty list would be refused by the
+    // schema and by the page, so the subset is switched off and the host says so.
+    return { document: nextContext({ ...subset, enabled: false, tools: [] }), removed, disabled: true }
   }
+  return { document: nextContext({ ...subset, tools: kept }), removed, disabled: false }
 }
 
 // --- store -------------------------------------------------------------------
