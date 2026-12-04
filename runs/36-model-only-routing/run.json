@@ -47,13 +47,14 @@
     },
     {
       "id": "R-36-02",
-      "text": "Floor fallback: a local model slower than the role floor falls back to a remote model.",
-      "rationale": "This is the only local-specific rule that survives.",
+      "text": "Floor fallback and chain walking: a model that cannot serve is skipped to the next candidate, ending at the role's remote fallback.",
+      "rationale": "Erik, 2026-12-04: fall back or choose another model. The floor is the trigger; the role chain is the mechanism.",
       "acceptance": [
-        "below floor => remote fallback with gate 'floor'",
-        "above floor => local model applied",
-        "the ledger row names the measured tps and the floor",
-        "a step whose model the host cannot apply still records a decision with a not-applied reason — never 'deferred'"
+        "a local model below its floor is skipped and the next candidate is tried, ending at the remote fallback",
+        "a model that is not resident or has no headroom is skipped for the same reason",
+        "the row records every skipped candidate with its reason (gate + model + measured tps where relevant)",
+        "exhausting the chain is one explicit decision with a 'no usable model' reason, not a deferral",
+        "when the local speed is unknown the router still decides (F-36-01 decides which way)"
       ],
       "status": "uncovered",
       "implementation": [
@@ -141,13 +142,13 @@
     },
     {
       "id": "R-36-06",
-      "text": "No deferred state anywhere: the router always decides, and non-application is a recorded reason.",
+      "text": "No deferred state and no inert decision: every route resolves to a model, falling back through the role chain, and non-application by the host is an integration fact that never replaces the decision.",
       "rationale": "Erik, 2026-12-04: the router must make a decision.",
       "acceptance": [
         "no ledger row, page, CSV column or tool description uses 'deferred'",
-        "a decision the host cannot apply carries applied:false plus a not-applied reason (agent not ready, selection fixed, model.select unavailable)",
-        "the Routing card and the Activity outcome cell render 'not applied · <reason>' and keep the decision visible",
-        "the apply path never returns null when a model was chosen"
+        "an unservable candidate is skipped to the next one, recorded with its skip reason",
+        "exhausting the chain surfaces one 'no usable model' decision with the reason",
+        "host application failures are logged and shown but keep the decision intact"
       ],
       "status": "uncovered",
       "implementation": [
@@ -224,12 +225,12 @@
     },
     {
       "id": "DEC-36-03",
-      "decision": "There is no deferred state. Every routed step produces a decision with a model, a target and a gate. If the host cannot apply that decision (no agent yet, model.select unavailable, the step's selection is fixed), the ledger row still records the decision and adds an explicit not-applied reason; the UI reads 'applied' or 'not applied · <reason>'. The word 'deferred' leaves the ledger, the pages and the tool descriptions.",
-      "rationale": "Erik, 2026-12-04: 'deferred doesnt make sense, the router must make a decision' — overruling the advisor's Q1 answer, which argued to keep the existing meaning on the grounds that the badges/KPIs/CSV and the SM2 board describe it.",
+      "decision": "There is no deferred state and no inert decision. When the chosen model cannot serve a step (not resident, below its floor, no headroom, unavailable), the router falls back to the next model in the role chain and then to the remote fallback, recording which candidates it skipped and why. Exhausting the chain is an explicit 'no usable model' decision with the reason, surfaced to the user — never a deferral, never a decision that simply did not apply.",
+      "rationale": "Erik, 2026-12-04: 'deferred doesnt make sense, the router must make a decision' and 'if deferred then it should be falling back or choosing another model'. Host-side application failures (agent not ready, model.select unavailable, step fixed) are integration facts: they are logged and shown, but they are not a routing outcome and never replace the decision.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false,
-      "supersedes": "advisor recommendation in A-36-01 §2 Q1 (keep deferred unchanged); Erik overrules it"
+      "supersedes": "advisor recommendation in A-36-01 §2 Q1 (keep deferred unchanged) and the earlier revision that allowed 'not applied' rows to stand without a fallback attempt"
     },
     {
       "id": "DEC-36-04",
@@ -267,7 +268,8 @@
         "Scope appears in scripts too: verify-ui.mjs:51-60, layout-check.mjs:43-54, devtools-session.mjs:31-33 and -390.mjs:26-28 seed gate 'scope' rows; verify-ui-sdk-select.mjs:41-55 is dead code and should be deleted.",
         "build-id.mjs covers 19 files and every scope-bearing one is touched: host and client must be rebuilt in the same commit (Run 30 handshake).",
         "Housekeeping: two runs numbered 36 existed; runs/36-shell-parity renumbered to runs/37-shell-tabbar.",
-        "Erik rejected the advisor's Q1 answer: deferred is not a decision. The router must always decide; non-application becomes a recorded reason (DEC-36-03)."
+        "Erik rejected the advisor's Q1 answer: deferred is not a decision. The router must always decide; non-application becomes a recorded reason (DEC-36-03).",
+        "Erik's second correction: a candidate that cannot serve must be skipped to the next model (role chain, then remote fallback); the ledger explains each skip. 'not applied' alone is not acceptable."
       ]
     },
     {
@@ -293,16 +295,16 @@
       "text": "Unknown local tps (cold start) currently routes remote with gate 'floor' and reason 'no local speed sample yet'. Under model-only routing that fires on the first request after every boot; Erik must decide whether to keep it or trust the role's model until measured. DEC candidate, do not decide silently."
     },
     {
-      "id": "F-36-02",
-      "text": "No remote fallback configured + local below floor: defer with a floor row naming tps/floor/'no remote fallback configured' (do not serve the slow local model). Confirm this is the intended behaviour."
-    },
-    {
       "id": "F-36-03",
       "text": "The five-statement sentence (project()/sentence()) and docs/STORY-UX.md must be rewritten to a model-only statement set or deleted with a recorded DEC — it is a tested domain contract, unused by the UI since DEC-34-13."
+    },
+    {
+      "id": "F-36-02",
+      "text": "Confirm the full skip order for a role whose chain has both local and remote models: primary -> fallbacks in order (local skipped when below floor/not resident/no headroom) -> remote fallback -> explicit 'no usable model'. The ledger will list each skip."
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first.",
-  "nextAction": "Slice 1 red tests: packages/domain/src/routing.test.ts, ledger.test.ts, Policy.aggregate.test.ts, policy.node.test.ts, evidence.test.ts.",
+  "nextAction": "Slice 1 red tests must express chain walking: a below-floor local primary is skipped, the next candidate is chosen, and the row lists the skip.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
