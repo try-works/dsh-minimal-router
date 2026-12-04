@@ -551,6 +551,12 @@
       "id": "E18",
       "kind": "proof",
       "what": "P10c/P10d closed ui34b's two failures and the layout regression the fixed columns caused: Models 390 row measured 61px (board 61) with 12/16 sub and 13/18 state; Models 1440 columns are proportional (369/114 vs the board's 388/120, recorded as the one justified delta because fixed pixels forced horizontal scroll below 1181px). Final gates: tsc 0+0, suite 745/752, layout-check PASS 100 probes at 20 widths, verify-ui PASS failures []."
+    },
+    {
+      "id": "E19",
+      "kind": "code",
+      "what": "P11 shell/parity repairs after Erik's review of the running app: the tab row now takes the page frame's box (max width, 32px gutter) so the first tab lines up with the card instead of touching the sidebar (d55f, guard 450f1e); Activity's MODEL cell shows an em dash for a deferred row instead of a blank (fef24e9); Routing's Decision order and Escapes regained their card surface and the escape counts stopped wrapping (acff524); the routing card columns stack with the board's 12px gap (5cbbe2b); the current-decision line shows an em dash rather than a missing model segment (2d7b413).",
+      "where": "runs/34-ui-audit-kit/phases/P11-shell-parity/ + commits d55f, 450f1e, fef24e9, acff524, 5cbbe2b, 2d7b413"
     }
   ],
   "reviews": [
@@ -669,10 +675,7 @@
       "text": "The last two visual fixes (P10c/P10d) are measured by the lead, not by an independent reviewer: ui34b failed twice when asked to recheck. A future run should re-confirm them independently."
     }
   ],
-  "notes": [
-    "Started 2026-12-03 on Erik's request: a second UI audit that also covers Effect UI kit usage, then recreate every page in Paper with one design system and a canonical design-system page.",
-    "Canonical pages p-2-0/p-4-0/p-G-0 are Erik-owned: this run builds its pages from the run template and proposes a new canonical set for his approval."
-  ],
+  "notes": "Started 2026-12-03 on Erik's request: a second UI audit that also covers Effect UI kit usage, then recreate every page in Paper with one design system and a canonical design-system page.,Canonical pages p-2-0/p-4-0/p-G-0 are Erik-owned: this run builds its pages from the run template and proposes a new canonical set for his approval. The directory runs/37-shell-tabbar was a capture-only scratch folder, never a run (no run.json, no card); its captures are folded here as phases/P11-shell-parity and the folder is deleted.",
   "nextAction": "Awaiting Erik: the visual artifact set (compare-*-p10.png), the measured deltas and the two lead-verified leftovers are ready for review. Run stays at Review; no Done without Erik.",
   "links": [],
   "checkpoints": {
