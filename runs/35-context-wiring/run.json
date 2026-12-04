@@ -303,12 +303,20 @@
     },
     {
       "id": "DEC-35-14",
-      "decision": "The tool subset is 9-core DEFAULT + everything reachable, not a hard mask. The plugin no longer calls tools.restrict({allow}) at the registry level. The saved 9 core tools become a RECOMMENDED default (a seed/instruction hint), while every DSH tool stays in the child's `tools` object and is reachable via run_code. `Object.keys(tools)` therefore lists the full inventory again; there is no list_tools tool (it does not exist) and run_code is the single named envelope. The Context page labels the list 'recommended default tools', not 'allowed tools'.",
+      "decision": "REVERSED: the tool subset is a strict 9-core mask again. The point (Erik) is to inject FEWER tools into the subagent context; tools.restrict({allow: [9 core]}) is the lever that does this and it stays.",
       "rationale": "Erik, 2026-12-05: '9-core default + everything reachable'. A registry-level restrict({allow}) removes the rest entirely, so it cannot express 'default + reachable' - the two are incompatible under DSH's restrict semantics.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-05",
       "needsApproval": false,
       "supersedes": "DEC-35-11 (the strict 9-core allowlist)"
+    },
+    {
+      "id": "DEC-35-15",
+      "decision": "The goal is to inject fewer tools into the subagent context, not to keep everything reachable. DSH's tools.restrict({allow}) is the single lever and it does both: fewer tool schemas in the seed AND fewer tools callable via run_code (they are the same registry view; there is no separate 'inject fewer but keep callable' split, and no list_tools tool exists). So the strict 9-core restrict (DEC-35-11) is the correct implementation and stays; 'everything reachable' is not achievable without defeating the context reduction.",
+      "rationale": "Erik, 2026-12-05: 'the point is that we want to inject fewer tools into context when we spawn a subagent'.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-05",
+      "needsApproval": false
     }
   ],
   "analysis": [
