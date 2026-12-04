@@ -781,6 +781,16 @@
         "Run 35's migration is also confirmed live: settings-pages.json is still rev 15 and its subset is now exactly the 11 real page tools (skill and ask_user_question added, code_run/list_tools dropped) - DEC-35-09/10 behaving as specified.",
         "The blocker is resolved. Both runs are at Review with live evidence; what remains is Erik's approval and the DEC-35-02/03 confirmation."
       ]
+    },
+    {
+      "id": "A-36-21",
+      "kind": "live",
+      "at": "2026-12-05",
+      "key": [
+        "Live worker/assistant probe after restart: L2 worker (depth 1) and L3 assistant (depth 2 of max 2) both have 110 tools including skill, ask_user_question and all 41 mcp__paper__* tools - the subtractive subset is verified live.",
+        "Gap 1 (contextTokens dead): all 823 ledger rows record contextTokens 0; the field was never wired, and neither agent can read its own context window. Context size is therefore not captured anywhere the router touches.",
+        "Gap 2 (L3 not routed): post-restart the ledger has 8 rows (7x l1, 1x l2) and zero role l3, although the assistant ran at depth 2 and answered. L2 attribution works; depth-2 sessions are not producing routed rows (auto-routing is per-session and the assistant's fresh sub-session likely does not inherit it)."
+      ]
     }
   ],
   "evidence": [],
@@ -829,6 +839,14 @@
     {
       "id": "F-36-V4",
       "text": "199 historical rows still carry deferredTo. The host keeps the field for compatibility; only the domain schema drops it. Decide at closeout whether to prune history or leave it as migration evidence."
+    },
+    {
+      "id": "F-36-10",
+      "text": "The ledger's contextTokens field is always 0 (never wired). Wire the actual context size into the row at decision time if context-size reporting is wanted."
+    },
+    {
+      "id": "F-36-11",
+      "text": "Depth-2 (L3) sessions produce no routed rows (0 role l3 post-restart), though L2 does. Likely auto-routing is per-session and the assistant's sub-session does not inherit it; investigate before treating 'assistants routed' as closed."
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
