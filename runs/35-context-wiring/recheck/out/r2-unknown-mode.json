@@ -1,0 +1,171 @@
+{
+  "A": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-bogus-mode-HI1Yyw",
+    "storedMode": "bogus-mode",
+    "rev": 15,
+    "warnings": [
+      "router: unknown prune mode \"bogus-mode\" - the tool-result pruner is OFF"
+    ],
+    "servedEffective": {
+      "prune": {
+        "enabled": false,
+        "mode": "off",
+        "trigger": "auto",
+        "reason": "unknown mode bogus-mode"
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": false,
+        "model": "agent"
+      }
+    },
+    "auditRows": [],
+    "replaced": [
+      false,
+      false,
+      false
+    ]
+  },
+  "B": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-bogus-plus-invalid-rnsAtD",
+    "warnings": [],
+    "servedRev": 1,
+    "servedMode": "reference",
+    "servedEffective": {
+      "prune": {
+        "enabled": true,
+        "mode": "reference",
+        "trigger": "auto",
+        "reason": ""
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      },
+      "summary": {
+        "supported": false,
+        "model": "agent"
+      }
+    },
+    "auditRows": [
+      {
+        "at": "2026-12-04T16:00:00.000Z",
+        "tool": "read",
+        "sessionId": "child-session-recheck",
+        "subagent": true,
+        "charsBefore": 30011,
+        "charsAfter": 346,
+        "mode": "reference",
+        "spillPath": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-bogus-plus-invalid-rnsAtD/tool-results/read-9b5d932e2cd1aa15.txt",
+        "effectiveMode": "reference",
+        "trigger": "auto",
+        "modeSource": "document"
+      }
+    ]
+  },
+  "verdict": {
+    "section": "DEC-35-05",
+    "allPass": true,
+    "rows": [
+      {
+        "id": "1.document-kept",
+        "expectation": "the stored document is kept: rev 15, mode still bogus-mode, file byte-identical",
+        "observed": {
+          "rev": 15,
+          "mode": "bogus-mode",
+          "fileUnchanged": true
+        },
+        "pass": true
+      },
+      {
+        "id": "2.one-warning",
+        "expectation": "exactly one warning, the unknown-mode sentence",
+        "observed": [
+          "router: unknown prune mode \"bogus-mode\" - the tool-result pruner is OFF"
+        ],
+        "pass": true
+      },
+      {
+        "id": "3.pruning-off",
+        "expectation": "effective.prune.enabled false, mode off",
+        "observed": {
+          "enabled": false,
+          "mode": "off",
+          "trigger": "auto",
+          "reason": "unknown mode bogus-mode"
+        },
+        "pass": true
+      },
+      {
+        "id": "4.reason",
+        "expectation": "effective.prune.reason is exactly 'unknown mode bogus-mode'",
+        "observed": "unknown mode bogus-mode",
+        "pass": true
+      },
+      {
+        "id": "5.zero-rows",
+        "expectation": "three 30k-char subagent results: 0 audit rows, 0 replacements",
+        "observed": {
+          "rows": 0,
+          "replaced": [
+            false,
+            false,
+            false
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "6.still-one-warning",
+        "expectation": "still exactly one warning after the three results",
+        "observed": [
+          "router: unknown prune mode \"bogus-mode\" - the tool-result pruner is OFF"
+        ],
+        "pass": true
+      },
+      {
+        "id": "7.roles-intact",
+        "expectation": "roles and the rest of the context are the stored ones",
+        "observed": {
+          "roles": true,
+          "lazySummary": true,
+          "trimAbove": 20000
+        },
+        "pass": true
+      },
+      {
+        "id": "8.fallback-defaults",
+        "expectation": "a second invalid field falls back to the defaults (rev 1, mode reference) with no unknown-mode warning",
+        "observed": {
+          "warnings": [],
+          "rev": 1,
+          "mode": "reference",
+          "effective": {
+            "enabled": true,
+            "mode": "reference",
+            "trigger": "auto",
+            "reason": ""
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "9.defaults-prune",
+        "expectation": "the default reference pruner then runs on a 30k result",
+        "observed": {
+          "replaced": true,
+          "rows": 1,
+          "modes": [
+            "reference"
+          ]
+        },
+        "pass": true
+      }
+    ]
+  }
+}

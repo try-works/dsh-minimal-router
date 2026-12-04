@@ -1,0 +1,410 @@
+{
+  "source": {
+    "file": "/Users/erik/.dsh/storages/dsh-local-router/settings-pages.json",
+    "rev": 15,
+    "subset": {
+      "enabled": true,
+      "tools": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent",
+        "code_run",
+        "list_tools"
+      ]
+    },
+    "sha256Before": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199",
+    "mtimeBefore": "2026-12-04T10:31:13.215Z"
+  },
+  "A": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-real-KNb8tX",
+    "warnings": [
+      "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - the saved list predates the current DSH tool inventory, so the subset is now OFF (enabled:false) until it is re-chosen in the Context tab"
+    ],
+    "persisted": {
+      "enabled": false,
+      "tools": []
+    },
+    "rev": 15,
+    "servedEffective": {
+      "prune": {
+        "enabled": true,
+        "mode": "reference",
+        "trigger": "auto",
+        "reason": ""
+      },
+      "subset": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": false
+      },
+      "summary": {
+        "supported": false,
+        "model": "agent"
+      }
+    },
+    "restrictCalls": []
+  },
+  "B": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-valid-7ch89k",
+    "bootWarnings": [],
+    "warnings": [
+      "router: the tool subset ignores \"bash\" - no such inherited global tool"
+    ],
+    "restrictCalls": [
+      {
+        "sessionId": "child-B-1",
+        "allow": [
+          "read",
+          "bash"
+        ]
+      },
+      {
+        "sessionId": "child-B-2",
+        "allow": [
+          "read"
+        ]
+      }
+    ]
+  },
+  "C": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-nine-E0vycZ",
+    "bootWarnings": [],
+    "warnings": [],
+    "restrictCalls": [
+      {
+        "sessionId": "child-C-1",
+        "allow": [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "grep",
+          "glob",
+          "todo_write",
+          "working_directory",
+          "subagent"
+        ]
+      }
+    ],
+    "masked": [
+      "agent_teams",
+      "ask_user_question",
+      "mcp__effect-ui-devtools__get_state",
+      "mcp__effect-ui-devtools__list_sessions",
+      "mcp__paper__create_artboard",
+      "mcp__paper__get_basic_info",
+      "mcp__paper__write_html",
+      "skill",
+      "team_task_create",
+      "team_task_list",
+      "team_task_update"
+    ]
+  },
+  "D": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-defaults-mYboQx",
+    "warnings": [],
+    "restrictCalls": [
+      {
+        "sessionId": "child-D-1",
+        "allow": [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "grep",
+          "glob",
+          "todo_write",
+          "working_directory",
+          "subagent",
+          "skill",
+          "ask_user_question"
+        ]
+      }
+    ],
+    "masked": [
+      "agent_teams",
+      "mcp__effect-ui-devtools__get_state",
+      "mcp__effect-ui-devtools__list_sessions",
+      "mcp__paper__create_artboard",
+      "mcp__paper__get_basic_info",
+      "mcp__paper__write_html",
+      "team_task_create",
+      "team_task_list",
+      "team_task_update"
+    ]
+  },
+  "verdict": {
+    "section": "DEC-35-04",
+    "allPass": true,
+    "rows": [
+      {
+        "id": "A1.warning-count",
+        "expectation": "exactly one boot warning",
+        "observed": [
+          "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - the saved list predates the current DSH tool inventory, so the subset is now OFF (enabled:false) until it is re-chosen in the Context tab"
+        ],
+        "pass": true
+      },
+      {
+        "id": "A1.warning-text",
+        "expectation": "names code_run and list_tools",
+        "observed": "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - the saved list predates the current DSH tool inventory, so the subset is now OFF (enabled:false) until it is re-chosen in the Context tab",
+        "pass": true
+      },
+      {
+        "id": "A2.persisted-subset",
+        "expectation": "{enabled:false, tools:[]}",
+        "observed": {
+          "enabled": false,
+          "tools": []
+        },
+        "pass": true
+      },
+      {
+        "id": "A3.rev",
+        "expectation": "rev unchanged = 15",
+        "observed": 15,
+        "pass": true
+      },
+      {
+        "id": "A4.prune-intact",
+        "expectation": "prune deep-equal to the source document",
+        "observed": {
+          "enabled": true,
+          "mode": "reference",
+          "trigger": "auto",
+          "trimAbove": 20000,
+          "keepHead": 10000,
+          "keepTail": 4000,
+          "spill": true
+        },
+        "pass": true
+      },
+      {
+        "id": "A5.roles-intact",
+        "expectation": "roles deep-equal to the source document",
+        "observed": {
+          "l1": {
+            "model": "deepseek-flash",
+            "fallbacks": [
+              "deepseek-v4-pro",
+              "Inkling-2-Mini-Uncensored-oQ8-mtp",
+              "Qwen4-35B-A3B-oQ4e-mtp"
+            ],
+            "enabled": true,
+            "floorTps": 35
+          },
+          "l2": {
+            "model": "Qwen4-35B-A3B-oQ4e-mtp",
+            "fallbacks": [
+              "deepseek-v4-pro"
+            ],
+            "enabled": true,
+            "floorTps": 30
+          },
+          "l3": {
+            "model": "Qwen4-35B-A3B-oQ4e-mtp",
+            "fallbacks": [
+              "deepseek-v4-pro"
+            ],
+            "enabled": true,
+            "floorTps": 30
+          },
+          "advisor": {
+            "model": "deepseek-v4-pro",
+            "fallbacks": [],
+            "enabled": true,
+            "floorTps": 30,
+            "parent": "l1"
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "A6.effective",
+        "expectation": "served effective.subset.applied is false",
+        "observed": {
+          "supported": true,
+          "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+          "applied": false
+        },
+        "pass": true
+      },
+      {
+        "id": "A7.restrict-zero",
+        "expectation": "0 restrict() calls across two subagent creations",
+        "observed": {
+          "calls": [],
+          "warningsAfterSpawns": [
+            "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - the saved list predates the current DSH tool inventory, so the subset is now OFF (enabled:false) until it is re-chosen in the Context tab"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "A8.child-keeps",
+        "expectation": "the child view still holds skill/ask_user_question/mcp_*/team tools",
+        "observed": [
+          "skill",
+          "ask_user_question",
+          "mcp__paper__get_basic_info",
+          "mcp__paper__create_artboard",
+          "mcp__paper__write_html",
+          "mcp__effect-ui-devtools__list_sessions",
+          "mcp__effect-ui-devtools__get_state",
+          "team_task_create",
+          "team_task_update",
+          "team_task_list",
+          "agent_teams"
+        ],
+        "pass": true
+      },
+      {
+        "id": "A9.source-untouched",
+        "expectation": "Erik's real file sha256 and mtime unchanged",
+        "observed": {
+          "hash": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199",
+          "mtime": "2026-12-04T10:31:13.215Z"
+        },
+        "pass": true
+      },
+      {
+        "id": "A10.idempotent",
+        "expectation": "second boot: 0 warnings, byte-identical file",
+        "observed": {
+          "warnings": [],
+          "identical": true
+        },
+        "pass": true
+      },
+      {
+        "id": "B1.no-migration-warning",
+        "expectation": "0 boot warnings for a valid subset",
+        "observed": [],
+        "pass": true
+      },
+      {
+        "id": "B2.enforced",
+        "expectation": "restrict called once with only the existing ids",
+        "observed": [
+          {
+            "sessionId": "child-B-1",
+            "allow": [
+              "read",
+              "bash"
+            ]
+          }
+        ],
+        "pass": true
+      },
+      {
+        "id": "B3.filtered",
+        "expectation": "restrict allow drops the id this child cannot restrict, one warning",
+        "observed": {
+          "calls": [
+            {
+              "sessionId": "child-B-2",
+              "allow": [
+                "read"
+              ]
+            }
+          ],
+          "warnings": [
+            "router: the tool subset ignores \"bash\" - no such inherited global tool"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "C1.no-migration",
+        "expectation": "a nine-valid-id subset triggers no migration warning",
+        "observed": [],
+        "pass": true
+      },
+      {
+        "id": "C2.enforced",
+        "expectation": "restrict({allow: nine ids}) is called",
+        "observed": [
+          {
+            "sessionId": "child-C-1",
+            "allow": [
+              "read",
+              "write",
+              "edit",
+              "bash",
+              "grep",
+              "glob",
+              "todo_write",
+              "working_directory",
+              "subagent"
+            ]
+          }
+        ],
+        "pass": true
+      },
+      {
+        "id": "C3.masked",
+        "expectation": "the allow-list hides every non-page tool from the child",
+        "observed": [
+          "agent_teams",
+          "ask_user_question",
+          "mcp__effect-ui-devtools__get_state",
+          "mcp__effect-ui-devtools__list_sessions",
+          "mcp__paper__create_artboard",
+          "mcp__paper__get_basic_info",
+          "mcp__paper__write_html",
+          "skill",
+          "team_task_create",
+          "team_task_list",
+          "team_task_update"
+        ],
+        "pass": true
+      },
+      {
+        "id": "D1.defaults-enforced",
+        "expectation": "a fresh dataDir enforces its default 11-id subset",
+        "observed": [
+          {
+            "sessionId": "child-D-1",
+            "allow": [
+              "read",
+              "write",
+              "edit",
+              "bash",
+              "grep",
+              "glob",
+              "todo_write",
+              "working_directory",
+              "subagent",
+              "skill",
+              "ask_user_question"
+            ]
+          }
+        ],
+        "pass": true
+      },
+      {
+        "id": "D2.defaults-masked",
+        "expectation": "the default subset hides mcp_*/team tools from every child",
+        "observed": [
+          "agent_teams",
+          "mcp__effect-ui-devtools__get_state",
+          "mcp__effect-ui-devtools__list_sessions",
+          "mcp__paper__create_artboard",
+          "mcp__paper__get_basic_info",
+          "mcp__paper__write_html",
+          "team_task_create",
+          "team_task_list",
+          "team_task_update"
+        ],
+        "pass": true
+      }
+    ]
+  }
+}

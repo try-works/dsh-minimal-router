@@ -231,6 +231,22 @@
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-35-07",
+      "decision": "The tool subset is SUBTRACTIVE over the page's own vocabulary: with selection S over the page tools P the child's allow set is inheritedGlobals minus (P minus S). A tool the page does not list (mcp_*, the devtools MCP, agent-team tools) is never removed. enabled:false makes no restrict call. Ids outside P are ignored with one warning. This replaces the DEC-35-04 disable-heuristic: with subtraction a stale list removes nothing, so migration only drops ids.",
+      "rationale": "Recheck: restrict({allow}) masks every inherited global, so any allow-list subset silently stripped MCP/team/skill from every child, including a fresh profile's default. The page cannot express 'keep MCP' under allow-list semantics.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-04",
+      "needsApproval": true
+    },
+    {
+      "id": "DEC-35-08",
+      "decision": "The recheck's verdicts are accepted: DEC-35-04/05/06 repaired PASS; pruner/summariser remain partial for the two known edges; live verification still requires the restart. The recheck's residual is promoted to the blocking design issue it is (DEC-35-07), not left as a follow-up.",
+      "rationale": "runs/35-context-wiring/recheck.md - D/F-35-01 is 'the feature itself', not a stale-file edge.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -298,9 +314,10 @@
       "date": "2026-12-04",
       "commit": "db42e1c",
       "verdict": "revise",
-      "findings": "PRUNER partial (unknown mode replaced the document, config.prune unreachable, trigger always could enlarge), TOOL SUBSET pass, SUMMARISER partial (inert outside summary mode), EFFECTIVE pass, MIGRATION pass, gates pass; CRITICAL live risk: the saved 9-id subset would have masked skill/mcp_*/team tools for every subagent after a restart.",
+      "findings": "PRUNER partial (unknown mode replaced the document, config.prune unreachable, trigger always could enlarge), TOOL SUBSET pass, SUMMARISER partial (inert outside summary mode), EFFECTIVE pass, MIGRATION pass, gates pass; CRITICAL live risk: the saved 9-id subset would have masked skill/mcp_*/team tools for every subagent after a restart. Recheck of 0c8aa3c: DEC-35-04/05/06 PASS on real-document copies; residual raised: restrict() is an allow-list over ALL inherited globals, so any enabled subset masks mcp_*/team/skill - the feature itself is unsafe, not just the stale file.",
       "repairs": [
-        "5954dc0 fixes: DEC-35-04 subset disabled when it predates the vocabulary (one warning, rev-safe), DEC-35-05 unknown mode warns once and keeps the document with pruning off, DEC-35-06 a replacement never grows the body; 365/365 plugin lib, suite 893/898 (5 external), both tsc 0"
+        "5954dc0 fixes: DEC-35-04 subset disabled when it predates the vocabulary (one warning, rev-safe), DEC-35-05 unknown mode warns once and keeps the document with pruning off, DEC-35-06 a replacement never grows the body; 365/365 plugin lib, suite 893/898 (5 external), both tsc 0",
+        "DEC-35-07 subtractive subset (r35-fix2 running)"
       ]
     }
   ],
@@ -361,6 +378,23 @@
       "model": "deepseek-flash",
       "scope": "index.js + settings-store.js + tests",
       "slice": "verifier repairs: subset migration safety, unknown-mode warning, no-enlarging replacement",
+      "note": "running"
+    },
+    {
+      "name": "v35-recheck",
+      "role": "verifier",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "second pass on the repairs (real-document boots, gates, residual judgement)",
+      "note": "done"
+    },
+    {
+      "name": "r35-fix2",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "index.js + settings-store.js",
+      "slice": "DEC-35-07 subtractive tool subset",
       "note": "running"
     }
   ],

@@ -1,0 +1,112 @@
+{
+  "A": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-always-small-99xI95",
+    "decision": {
+      "kind": "accept"
+    },
+    "row": {
+      "at": "2026-12-04T16:00:00.000Z",
+      "tool": "read",
+      "sessionId": "child-session-recheck",
+      "subagent": true,
+      "charsBefore": 10,
+      "charsAfter": 10,
+      "mode": "reference",
+      "spillPath": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-always-small-99xI95/tool-results/read-84d89877f0d4041e.txt",
+      "kind": "kept-smaller",
+      "attemptedCharsAfter": 337,
+      "effectiveMode": "reference",
+      "trigger": "always",
+      "modeSource": "document"
+    }
+  },
+  "B": {
+    "dir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-reference-4000-YISkbF",
+    "row": {
+      "at": "2026-12-04T16:00:00.000Z",
+      "tool": "read",
+      "sessionId": "child-session-recheck",
+      "subagent": true,
+      "charsBefore": 4000,
+      "charsAfter": 339,
+      "mode": "reference",
+      "spillPath": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-reference-4000-YISkbF/tool-results/read-ae46dd4fcc2e4fe8.txt",
+      "effectiveMode": "reference",
+      "trigger": "auto",
+      "modeSource": "document"
+    },
+    "seenChars": 339,
+    "spill": 4000
+  },
+  "verdict": {
+    "section": "DEC-35-06",
+    "allPass": true,
+    "rows": [
+      {
+        "id": "A1.no-replacement",
+        "expectation": "a 10-char result is not replaced (no content on the decision)",
+        "observed": {
+          "replaced": false
+        },
+        "pass": true
+      },
+      {
+        "id": "A2.kind",
+        "expectation": "the row records kind kept-smaller",
+        "observed": "kept-smaller",
+        "pass": true
+      },
+      {
+        "id": "A3.charsAfter",
+        "expectation": "charsAfter equals the body length (10)",
+        "observed": 10,
+        "pass": true
+      },
+      {
+        "id": "A4.attempted",
+        "expectation": "attemptedCharsAfter records the rejected/larger pointer size",
+        "observed": 337,
+        "pass": true
+      },
+      {
+        "id": "A5.charsBefore-mode",
+        "expectation": "charsBefore 10, mode reference, the document decided",
+        "observed": {
+          "charsBefore": 10,
+          "mode": "reference",
+          "effectiveMode": "reference",
+          "trigger": "always",
+          "modeSource": "document"
+        },
+        "pass": true
+      },
+      {
+        "id": "B1.replaced",
+        "expectation": "the 4,000-char body is replaced by the reference pointer",
+        "observed": {
+          "replaced": true,
+          "seenChars": 339,
+          "prefix": "[tool result pruned: reference]\nread pro"
+        },
+        "pass": true
+      },
+      {
+        "id": "B2.kind-absent",
+        "expectation": "the row carries no kind",
+        "observed": null,
+        "pass": true
+      },
+      {
+        "id": "B3.row",
+        "expectation": "row mode reference, charsAfter == the pointer length, spill retained",
+        "observed": {
+          "mode": "reference",
+          "charsBefore": 4000,
+          "charsAfter": 339,
+          "spillPath": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/v35-recheck-reference-4000-YISkbF/tool-results/read-ae46dd4fcc2e4fe8.txt"
+        },
+        "pass": true
+      }
+    ]
+  }
+}

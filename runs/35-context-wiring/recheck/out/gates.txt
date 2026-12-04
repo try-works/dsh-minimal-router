@@ -1,0 +1,36 @@
+Run 35 recheck gates - 2026-12-04 23:17-23:19 +0800
+node v24.21.0 (/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node)
+HEAD = 0c8aa3c (run 35 repairs), packages/scripts diff clean; only runs/35-context-wiring/recheck/ is new.
+
+$ node node_modules/typescript/bin/tsc -p tsconfig.json
+tsc_main_exit=0
+
+$ node node_modules/typescript/bin/tsc -p tsconfig.test.json
+tsc_test_exit=0
+
+$ node --experimental-strip-types --test $(find packages scripts -type f -name '*.test.*' | sort)
+suite_exit=1
+  tests 900
+  suites 0
+  pass 893
+  fail 5
+  cancelled 0
+  skipped 2
+  todo 0
+  duration_ms 1235.78875
+(raw output: recheck/out/suite.log)
+
+The 5 failures are all in scripts/model-config.test.mjs, all "tensorfold provider missing" /
+"the llm-pi-ai providers map must contain a tensorfold entry":
+  1. the profile declares the tensorfold provider                       (model-config.test.mjs:32)
+  2. every tensorfold model declares the fields DSH needs               (model-config.test.mjs:40)
+  3. the provider uses schema keys for reasoning, not thinking/reasoningEffort (model-config.test.mjs:98)
+  4. every small-context model has a compaction policy that fits its window (model-config.test.mjs:163)
+  5. flash-next maps schema LEVELs to values the endpoint supports      (model-config.test.mjs:190)
+Why they are unrelated to Run 35:
+  - 0c8aa3c touches no scripts/ file (only packages/plugin/**), so the failure is not a regression of this commit.
+  - The test file was last changed by 6fc4c2a (2026-11-30, Run 24).
+  - The cause is the machine profile: ~/.dsh/profiles/desktop/cordis.patch.yml mentions
+    "tensorfold" only as a model entry under an allowedModels list (line 164), not as an
+    llm-pi-ai providers-map entry, so the guard cannot find the provider.
+  - The 2 skips are the same file's endpoint-dependent tests (TensorFold not reachable).
