@@ -76,7 +76,8 @@
         "packages/plugin/lib/routing.js decide() chain walk (role + chain + resolve)"
       ],
       "tests": [
-        "routing.test.js: chain order, skips, exhaustion"
+        "routing.test.js 27/27",
+        "route-application.test.js 25/25 incl. the depth-1 role-model case"
       ],
       "reviews": [
         "pending — R6b"
@@ -197,12 +198,13 @@
         "a failed probe never blocks a decision: the model is unknown with the error and the chain continues",
         "probes are cheap and bounded, and are never sent to a remote model"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
         "telemetry.js probe + index.js sweeps/measured/sampleFor-as-speedFor"
       ],
       "tests": [
-        "telemetry.test.js 18/18; the decision-side gating test is red until r2-routing consumes context.speedFor"
+        "telemetry.test.js 18/18",
+        "routing.test.js: fresh probe sample gates the floor, source probe; route-application.test.js: probe 12 -> remote, probe 61 -> local"
       ],
       "reviews": [
         "pending — R6b"
@@ -486,6 +488,14 @@
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-36-18",
+      "decision": "The residency gate is pool-level, not candidate-level: it asks whether any local model is resident (the engine is up with a model loaded), not whether the specific candidate is in residentModels. A role model that is not itself resident is admissible as long as the pool is up, because the engine loads models on demand; candidate-level residency wrongly demoted roles.l2.model in favour of whatever happened to be loaded.",
+      "rationale": "r2-routing found this as the actual cause of the depth-1 child getting local-a; the canonical SM1 gate is pool-level.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -600,6 +610,17 @@
         "Verified now: policy-api.ts has 0 ScopeSchema/MainScopeSchema references, tsc -p tsconfig.json exit 0, tsc -p tsconfig.test.json exit 0, host/index/settings-store/evidence 130/130.",
         "The superseded route-application draft in stash@{0} was dropped: r2-routing's in-tree version is the one under test (43/43).",
         "R8 roster is therefore two generations: the stopped local fan-out (a36/b36/c36/d36, only analysis + seam) and the deepseek-flash set (r2-routing, r2-host, r2-domain, r2-probe, r2-consumers)."
+      ]
+    },
+    {
+      "id": "A-36-10",
+      "kind": "integration",
+      "at": "2026-12-04",
+      "key": [
+        "Backend complete: routing 27/27, route-application 25/25, settings-budget 25/25, host+index+settings-store+evidence 130/130, domain 55/55, telemetry 18/18; both tsc exit 0.",
+        "speedFor now reaches decide(): a fresh probe sample (measured|probe, not expired) is preferred over telemetry; unknown/expired never skips a model.",
+        "Residency gate corrected to pool-level (DEC-36-18).",
+        "Remaining red = UI slice only: evidence client x6, Routing mount/scene/story, OneFrame, routing bands, build-id freshness (bundle not rebuilt) + 5 external model-config."
       ]
     }
   ],
