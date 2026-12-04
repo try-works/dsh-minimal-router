@@ -224,6 +224,18 @@
         "Gap 3 (assigned to r2-domain): packages/domain/src/context-settings.ts still defaults to code_run/list_tools and says 'the eleven-tool subset'.",
         "Real DSH tool ids pinned by both slices: read, write, edit, bash, grep, glob, todo_write, working_directory, subagent, skill, ask_user_question."
       ]
+    },
+    {
+      "id": "A-35-03",
+      "kind": "implementation",
+      "at": "2026-12-04",
+      "key": [
+        "r35-core landed slices A-C (plugin lib 345/345, both tsc 0): resolvePrunePlan reads enabled/mode/trigger from the saved document with config.prune as fallback only; the page vocabulary (reference|summary|off) maps to the pruner's (off|reference|summarise|headTail); summary is valid only when the inline summariser exists, otherwise one warnOnce and pruning disabled; the pruner is built per result so a save applies without a restart; audit rows carry mode + effectiveMode + trigger + modeSource instead of a hardcoded 'off'.",
+        "Slice B: agent/created with header.origin==='subagent' calls restrict({allow}) with saved ids that exist in restrictableNames, in saved order; unknown ids and run_code ignored with one warning each; an all-unknown list makes no call; a restrict failure never rejects creation.",
+        "Slice C: new lib/summariser.js, opt-in via context.lazySummary.enabled; model agent|local|remote; reserve is a 4-chars-per-token floor capping maxTokens; perResult is a per-(session,turn) allowance; identifiers drop passes no preserve function; every failure returns null and records summarise-unavailable; the row records summarised + summariser{provider,model} or summarySkipped.",
+        "Still open: the served effective block and the stored-tool-id migration (asked of r35-core again).",
+        "Live behaviour change to capture in S4: the saved document on this machine is enabled/reference/auto, so after a restart subagent results start being pruned and rows will say mode reference instead of 29k 'off' rows."
+      ]
     }
   ],
   "evidence": [],
