@@ -41,7 +41,7 @@
     },
     "devtools": {
       "context": {
-        "session": "mx8aofp8-kx",
+        "session": "mx8bywy0-k11",
         "toggleChanged": true,
         "dirtyAfterToggle": true,
         "diffPaths": [
@@ -62,7 +62,7 @@
         ]
       },
       "roles": {
-        "session": "mx8aotin-k7",
+        "session": "mx8bzb32-k7",
         "addedSlot": true,
         "blockedWhileInvalid": true,
         "commandsStartedWhileInvalid": 0,
@@ -136,27 +136,27 @@
     }
   },
   "instance": {
-    "port": 52282,
-    "cdpPort": 9350,
-    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796346879747"
+    "port": 52280,
+    "cdpPort": 9355,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796349053598"
   },
   "devtools": {
     "flag": "1",
     "sessions": {
       "result": [
         {
-          "session": "mx8aam57-kb",
-          "app": "RoutingPage",
+          "session": "mx8aur6h-k3",
+          "app": "Overview",
           "host": "browser",
           "connected": false,
           "controllable": false,
-          "instances": 8,
-          "entries": 9,
+          "instances": 9,
+          "entries": 10,
           "first": 1,
-          "last": 9
+          "last": 10
         },
         {
-          "session": "mx8ad68e-k3",
+          "session": "mx8buuee-k3",
           "app": "Overview",
           "host": "browser",
           "connected": true,
@@ -167,18 +167,7 @@
           "last": 10
         },
         {
-          "session": "mx8adu1n-k7",
-          "app": "ModelsPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx8advby-kb",
+          "session": "mx8buxgs-k7",
           "app": "RoutingPage",
           "host": "browser",
           "connected": true,
@@ -189,7 +178,7 @@
           "last": 9
         },
         {
-          "session": "mx8adwmc-kf",
+          "session": "mx8buzig-kb",
           "app": "ActivityPage",
           "host": "browser",
           "connected": true,
@@ -200,7 +189,7 @@
           "last": 3
         },
         {
-          "session": "mx8adxwd-kj",
+          "session": "mx8bv1iq-kf",
           "app": "EnginePage",
           "host": "browser",
           "connected": true,
@@ -211,73 +200,7 @@
           "last": 5
         },
         {
-          "session": "mx8adz6j-kn",
-          "app": "SettingsPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 27,
-          "entries": 39,
-          "first": 1,
-          "last": 39
-        },
-        {
-          "session": "mx8ae0gd-kr",
-          "app": "SettingsPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 13,
-          "entries": 22,
-          "first": 1,
-          "last": 22
-        },
-        {
-          "session": "mx8akde5-k3",
-          "app": "Overview",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 9,
-          "entries": 10,
-          "first": 1,
-          "last": 10
-        },
-        {
-          "session": "mx8akggn-k7",
-          "app": "RoutingPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 8,
-          "entries": 9,
-          "first": 1,
-          "last": 9
-        },
-        {
-          "session": "mx8akijp-kb",
-          "app": "ActivityPage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 2,
-          "entries": 3,
-          "first": 1,
-          "last": 3
-        },
-        {
-          "session": "mx8akkly-kd",
-          "app": "EnginePage",
-          "host": "browser",
-          "connected": true,
-          "controllable": true,
-          "instances": 4,
-          "entries": 5,
-          "first": 1,
-          "last": 5
-        },
-        {
-          "session": "mx8akmpx-kh",
+          "session": "mx8bv3kn-kj",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -288,7 +211,7 @@
           "last": 3
         },
         {
-          "session": "mx8akonp-kj",
+          "session": "mx8bv5ii-kl",
           "app": "EvidenceNotice",
           "host": "browser",
           "connected": false,
@@ -299,7 +222,7 @@
           "last": 2
         },
         {
-          "session": "mx8akonw-kl",
+          "session": "mx8bv5io-kn",
           "app": "ModelsPage",
           "host": "browser",
           "connected": false,
@@ -310,7 +233,7 @@
           "last": 3
         },
         {
-          "session": "mx8akqlt-kn",
+          "session": "mx8bv7hq-kp",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": false,
@@ -321,7 +244,7 @@
           "last": 4
         },
         {
-          "session": "mx8aksjc-kp",
+          "session": "mx8bv9e4-kr",
           "app": "EvidenceStatus",
           "host": "browser",
           "connected": true,
@@ -333,8 +256,8 @@
         }
       ]
     },
-    "sessionCount": 17,
-    "sessionId": "mx8aam57-kb"
+    "sessionCount": 10,
+    "sessionId": "mx8aur6h-k3"
   },
   "ledgerRows": 5,
   "results": {
@@ -348,7 +271,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 2d Optimize Inkling Model Speed 4d Inkling Tinker training 4d LLMD concurrency benchmark with Inkling 2 mini 5d "
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 2d Optimize Inkling Model Speed 4d Inkling Tinker training 5d LLMD concurrency benchmark with Inkling 2 mini 5d "
     },
     "Activity": {
       "clicked": true,
@@ -360,7 +283,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 2d Optimize Inkling Model Speed 4d Inkling Tinker training 4d LLMD concurrency benchmark with Inkling 2 mini 5d "
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 2d Optimize Inkling Model Speed 4d Inkling Tinker training 5d LLMD concurrency benchmark with Inkling 2 mini 5d "
     },
     "Engine": {
       "clicked": true,
@@ -372,7 +295,7 @@
       "empty": false,
       "schemaError": false,
       "unavailable": false,
-      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 2d Optimize Inkling Model Speed 4d Inkling Tinker training 4d LLMD concurrency benchmark with Inkling 2 mini 5d "
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces local-inference dsh-local-router tool-mode DEV Default workspace New Session 3 automation tasks Weekly Job Search Context 2d Optimize Inkling Model Speed 4d Inkling Tinker training 5d LLMD concurrency benchmark with Inkling 2 mini 5d "
     }
   },
   "forced": {
@@ -405,5 +328,5 @@
   },
   "consoleErrors": [],
   "failures": [],
-  "at": "2026-12-04T01:18:42.845Z"
+  "at": "2026-12-04T01:54:52.165Z"
 }

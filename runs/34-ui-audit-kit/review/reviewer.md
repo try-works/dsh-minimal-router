@@ -92,3 +92,82 @@ provider missing"); that file was untouched by all five run-34 commits. Report c
 - The three mutation probes all fail their target test and only it — the guards are load-bearing, not decorative.
 - The token layer is now provably alias-free, with census tests for undeclared refs, raw hex, raw font sizes/line-heights/radii and literal tracking across nine sources.
 - P3's one-frame convergence, P4's single state grammar and DEC-34-13's byte-identical settings write are implemented with real guards, and the DevTools/verify-ui evidence trails exist per phase.
+
+
+---
+
+# Second pass · repair round (commit 4beadf5)
+
+Reviewer: rev34 (same reviewer as the first pass; independent of the author).
+Date: 2026-12-04. Verifies each of the nine first-pass findings against the current code and
+re-runs the mutation probes (the hygiene guard was widened, so the inline-style probe needed
+a fresh assertion). No code, run.json, Paper or codebase was modified by this pass; every
+mutation probe was reverted and `git status --porcelain packages/ui packages/plugin scripts`
+is empty at the end of the run.
+
+## Verdict
+
+**APPROVE — one minor residual, no blockers.** The repair round is real, code-verified,
+test-guarded and live-probed, and the verifier's D1–D7 board-parity failures are fixed in the
+same commit. The single remaining item is documentation/bookkeeping, not the design system.
+
+## Each of the nine first-pass findings, re-verified
+
+| # | First-pass finding | Second-pass verdict | Evidence (code) |
+|---|---|---|---|
+| 1 | F-34-19 open — four surface grammars | **Closed.** One panel rule in recipes with exactly raised/flush; page sheets may not paint background/border/border-radius on panel classes (enforced); every panel view carries .router-panel + data-surface (census test pins detail×1, record×1, card×9, notice×2, settings-panel×1, page-frame×1). | tokens.ts:160-162 (.router-panel + raised/flush); hygiene.test.ts F-34-19 tests (3); PageFrame.ts:119 .page-frame router-panel data-surface raised; EvidencePages router-card×9 / router-notice×2 / router-detail / router-record; SettingsPages.ts:840 router-settings-panel router-panel raised |
+| 2 | F-34-17 — hand-built progress/meter/checkbox/buttons | **Closed, with one recorded cut.** kit Progress (EvidencePages escape row) and kit Meter (ceiling gauge) replaced the native elements; kit Checkbox replaced the subset editor (scene tests use childEmit on the kit root — the parent enters the kit event boundary, matching the same pattern the Select/NumberField/Slider already use); kit Button replaces primary/secondary/footer/pager/filter/clear-filter/notice-action buttons; kit Separator separates the sentence/rule; kit Button + Separator pinned by hygiene test. Cuts recorded (board would change): filter chips stay `aria-pressed` buttons (kit Toggle not a kit default; the pressed state is the board's shape); the model-button and activity-row buttons stay `h.button` (they are row-navigation targets, not action buttons — no kit part fits, Keyboard/keydown wiring is bespoke); `h.el("a")` stays for the CSV export anchor (not a button). Remaining native `<input>`s are kit Field/Input parts (EvidencePages.ts:1488,1501; SettingsPages.ts:684,724). | EvidencePages.ts:2 (Button,Field,Input,ListNavigation,Meter,Progress), :856-877 (Progress), :921-936 (Meter), :1054-1057 (Button filterChip); SettingsPages.ts:2 (Button,Checkbox,Field,NumberField,Select,Slider,Switch), :783 (Checkbox); Overview.ts:4 (Button,Meter,Select,Separator), :611-613 (Separator) |
+| 3 | Dead SDK imports | **Closed.** index.ts imports only @ui-sdk/web/tabs and /popover; both are rendered (ui-tabs, ui-popover in RouterPage.ts); the other four never rendered anywhere. Hygiene test cross-checks every imported tag against a render. | index.ts:1-4 (post-diff import list); RouterPage.ts ui-popover :762 / ui-tabs :716 |
+| 4 | Inline-style guard hole + false "zero" claim | **Closed.** `inlineStyleKeys` now also counts `.attr("style", ...)` as `<attr-style>` (one pseudo-key per occurrence) so an attr-styled element cannot slip past the allow-list. EvidencePages.ts now carries zero `.style(` and zero `attr("style")` usages (grep-verified); the allowance stays [] and the test would fail on any one of them. P5's "EvidencePages keeps zero" is now true. | hygiene.test.ts:347-352 (the new scan) + :365-376 (allowance test); EvidencePages.ts grep: no `style(` or `style",` shell calls |
+| 5 | F-34-01 hairline roles | **Closed.** settings inner row rule → `--color-line-rule` (SettingsPages.ts:54); frame footer → `--color-line-rule` (PageFrame.ts:52); Engine input border → `--color-line-field` (EvidencePages.ts .router-input). Pinned by the hygiene F-34-01 test. (EvidencePages kpis/fields/rows already used the rule role; the panel role is now exclusively the panel hairline.) | hygiene.test.ts F-34-01 test; SettingsPages.ts:53; PageFrame.ts:52 |
+| 6 | F-34-14/18 literals | **Mostly closed — minor residual.** `--container-measure` and `--breakpoint-{sm,md,lg}` are deleted (no consumer could exist — a media condition cannot read a var); every remaining `--container-*` token has a `var()` consumer enforced by tokens.test.ts (:415-421); the frame binds gap/padding/max-width/gutter to --spacing-7/--container-gutter/--container-page (PageFrame.ts:28-39); the evidence sheet binds the row/control heights (height: var(--container-row) at :59, min-height at :61, .router-filter-chip var(--container-control-sm) at :118-ish, .router-input var(--container-control-lg), chips var(--container-control-sm) :28). **Residual (L):** a handful of literals where a token exists — `gap: 24px` in .page-body (PageFrame.ts:65), .router-kpis (EvidencePages.ts:45) and .router-stepper (:101) — spacing-6 = 24px is declared but unbound; `gap: 16px` in the 390 frame rule (PageFrame.ts:84) — spacing-4 = 16px; `height: 52px` (.router-gate, EvidencePages.ts:107) and `height: 26px` (.router-escape, :126) — no token names these (the test comment calls them "column widths", a loose description); the kit checklist keeps `padding-block: 12px` / `gap: 12px` on the kpis band (spacing-3=12px). Not blocking; the board does not name these sizes. | tokens.test.ts:397-447; PageFrame.ts:65,84 |
+| 7 | Stale phase note (decision-title) | **Closed in code, stale in the record.** EvidencePages.ts:92 is `var(--font-prose)` (fixed in 9c1f9a1). `phases/P5-css.md:373` still says the title is `--font-ui` and was "left for the lead to decide" — a phase-report artifact, not the code. Correct the phase doc (or append a one-line P6 note) before closeout; not a code defect. | phases/P5-css.md:373 vs EvidencePages.ts:92 |
+| 8 | Dead selector ui-select-trigger | **Closed.** ShellCss.ts has no trace; hygiene test pins absence. | ShellCss.ts; hygiene test F-34-17 · no dead SDK import and dead selector |
+| 9 | Closeout fields + uncommitted evidence | **Not fully closed (L).** run.json updated: S3 done, S4 in_progress, E13/E14 evidence, both review verdicts recorded in `reviews` (R6b-34/35). **Residual:** `reviewRegister` is still [] and `reviewer`/`reviewLines` are null (the second review is recorded but the register is empty — the verifier's review should also be mirrored there, and per workflow the register is the R6b record), and requirements R-34-01..04 still read `status: uncovered` with `implementation: pending — S3` / `tests: pending — S3` / `reviews: pending — S6` — the code side is covered (tests exist and pass, both reviews recorded) but the requirements table does not reflect that. The 25-context-page verify-ui/layout evidence files are still dirty in the working tree (git status: ~25 files) — commit or restore before closeout so the review base equals HEAD. | run.json (reviews: [R6b-34, R6b-35]; reviewRegister: []; requirements[4] each status/implementation/tests/reviewState "uncovered"/pending); git status |
+
+## Mutation probes (re-run against the repaired code)
+
+| Probe | Mutation | Result |
+|---|---|---|
+| 1 · convergence | settings-save.ts: roleSettingsSaveRequest encodes rev differently from settingsSaveRequest | ✖ exactly the two convergence tests fail ("payload bytes are identical", the Assistants-chip twin); reverted |
+| 2 · scene | SettingsPages.ts: kit switch gains aria-pressed | ✖ exactly the "no aria-pressed" scene test fails; reverted |
+| 3 · injection count | tokens.ts: existing-sheet guard disabled | ✖ exactly the F-34-10 one-tag test fails; reverted |
+| 4 · inline-style guard | Overview.ts: attr("style", "color: rgb(1,2,3)") added | ✖ exactly the F-34-15 class-driven test fails (the `<attr-style>` pseudo-key is no longer allowed); reverted |
+
+Gates re-verified this pass: tsc ×2 clean; full suite 733 tests — 726 pass / 5 fail / 2 skipped, the 5 failures the identical pre-existing external `scripts/model-config.test.mjs` tensorfold reads; F-34-17/01/15/34-19 tests included in the hygiene set (15 tests) and all pass.
+
+## Verifier D1–D7 (R6b-35) — spot-checked in this round
+
+All seven are fixed in the repair commit, each with live probes captured in P6 (not re-run
+here): D1 frame is `.page-frame.router-panel` + data-surface raised (PageFrame.ts:119-120);
+D2 Models rebuilt to note → stats → Catalogue → Selected model (EvidencePages.ts:633-710);
+D3 Context register strings verbatim (EvidencePages.ts context notes); D4 gate sentences +
+source tags (EvidencePages.ts GATE_COPY at :313-319, uppercase via CSS); D5 joined-record
+labels sentence-case (.router-record-label, .transform:none, :156-158); D6 Engine actions in
+the frame footer (EvidencePages.ts:1441-1447); D7 add-fallback right-aligned (SettingsPages.ts
+.router-settings-action-end, line ~115-117). The two recorded deviations are legitimate and
+documented in P6-repair.md (Provider/remote naming in Models; probe-stamp removed with the
+row). No new board-parity failure observed in the code.
+
+## Residual findings
+
+R1 (L): `gap: 24px`/`16px` literals in .page-body/.router-kpis/.router-stepper where
+--spacing-6/--spacing-4 could bind them (F-34-14, tokens.test.ts:431 bans only the specific
+literals it names); `height: 52px`/`26px` unbound (no token names them — a comment that calls
+them "column widths" is imprecise). Not a blocker; the board does not name these sizes.
+R2 (L): phases/P5-css.md:373 still claims the decision-title is `--font-ui` and was left open;
+the code is fixed (EvidencePages.ts:92). Stale phase record, not a defect.
+R3 (L): run.json closeout fields — `reviewRegister` empty, `reviewer`/`reviewLines` null,
+requirements still `uncovered` — and ~25 dirty verify-ui/layout evidence files — need the
+lead to update/commit/restore for closeout (not my scope; reported, not edited).
+
+## What is genuinely good (second pass)
+
+- The repair is not papered over: every fix is pinned by a hygiene/tokens test with a name and
+  a comment, and the tests fail for exactly the right reason on the mutation probes.
+- The two directions of kit adoption are both done: page content uses kit parts (Checkbox,
+  Button, Progress, Meter, Separator) and the kit boundary is kept (the model-button row target
+  and the CSV anchor are deliberately not kit buttons, and the scene test drives them through
+  the kit event boundary).
+- The verifier's D1–D7 are not just code-changed but live-probed (P6/probes.json) and the
+  phase report records each with its evidence.

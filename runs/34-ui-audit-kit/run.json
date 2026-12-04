@@ -8,8 +8,8 @@
   "owner": "lead",
   "template": "p-A-0",
   "started": "2026-12-03",
-  "updated": "2026-12-03",
-  "updatedLabel": "2026-12-03",
+  "updated": "2026-12-04",
+  "updatedLabel": "2026-12-04",
   "goal": "Audit the Router UI for styling, design-system, component-usage and layout inconsistencies; inventory how the Effect UI kit is used and where a kit component should replace a bespoke one; then recreate every page in Paper on one canonical design system and kit component set.",
   "paper": {
     "pageId": "p-19-0",
@@ -72,15 +72,20 @@
       "acceptance": [
         "every finding has F-34-nn, file:line, a measured value and the page(s) it shows on"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "runs/34-ui-audit-kit/analysis/alignment.md (22 findings, measured, file:line)",
+        "runs/34-ui-audit-kit/analysis/kit-usage.md (62 rows)"
       ],
       "tests": [
-        "pending — S3"
+        "packages/ui/src/hygiene.test.ts",
+        "packages/ui/src/layout-coverage.test.ts",
+        "scripts/layout-check.mjs (20 widths)"
       ],
       "reviews": [
-        "pending — S6"
+        "R6b-34 rev34 changes requested",
+        "R6b-35 ver34 changes requested",
+        "R6b-36 rev34 APPROVE (second pass)"
       ],
       "tdd": [
         "pending — R1b: red test, green code, refactor, verification"
@@ -94,15 +99,19 @@
         "a table: page -> element -> current implementation -> kit component -> verdict (used / should use / no kit equivalent)",
         "the kit list is read from the vendored package, not from memory"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "kit Button/Checkbox/Select/Switch/NumberField/Slider/Meter/Progress/Field/Input/ListNavigation/Separator/Popover adopted (P2 + P6)",
+        "cuts recorded in phases/P6-repair.md"
       ],
       "tests": [
-        "pending — S3"
+        "packages/ui/src/SettingsPages.scene.test.ts",
+        "packages/ui/src/Overview.scene.test.ts",
+        "packages/ui/src/EvidencePages.scene.test.ts",
+        "packages/plugin/client/mount.test.ts"
       ],
       "reviews": [
-        "pending — S6"
+        "R6b-36 rev34 APPROVE"
       ],
       "tdd": [
         "pending — R1b: red test, green code, refactor, verification"
@@ -117,15 +126,18 @@
         "1440 and 390 for every page",
         "a ui-reviewer compares them against the live app"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "Paper p-1B-0 seven pages at 1440/390 (14 artboards), rebuilt on the approved system",
+        "live parity repaired in P6 (D1-D7)"
       ],
       "tests": [
-        "pending — S3"
+        "visual captures phases/P1..P6",
+        "layout-check 20 widths"
       ],
       "reviews": [
-        "pending — S6"
+        "R6b-35 ver34 changes requested (D1-D7)",
+        "R6b-36/37 second pass"
       ],
       "tdd": [
         "pending — R1b: red test, green code, refactor, verification"
@@ -140,15 +152,17 @@
         "every value matches the implemented CSS custom properties",
         "Erik approves before it replaces p-4-0"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "Paper p-1A-0 'DSH router — design system v2' (65 tokens + shell header, 13 kit modules, one skeleton, one state component)",
+        "packages/ui/src/tokens.ts canonical roles (69), zero aliases"
       ],
       "tests": [
-        "pending — S3"
+        "packages/ui/src/tokens.test.ts",
+        "packages/ui/src/hygiene.test.ts"
       ],
       "reviews": [
-        "pending — S6"
+        "DEC-34-02 Erik approved the system"
       ],
       "tdd": [
         "pending — R1b: red test, green code, refactor, verification"
@@ -474,30 +488,87 @@
       "kind": "code",
       "what": "All five phases are committed: 95c9115 (P1), 9078184 (P2), 443947f (P3 + DEC-34-13), 7214729 (P4), 9c1f9a1 (P5). Final build 7b76274b; verify-ui PASS (failures []), layout 100 probes at 20 widths; suite 717/724 with the only 5 failures being scripts/model-config.test.mjs against a desktop profile rewritten externally (tensorfold provider removed) - unrelated to this work, tracked for run 33.",
       "where": "git log, docs/assets/runs/25-context-page/verify-ui/report.json"
+    },
+    {
+      "id": "E15",
+      "kind": "code",
+      "what": "P6 repair round (commit 4beadf5): one panel surface with raised/flush variants (F-34-19), kit Button + Checkbox adopted (F-34-17), dead SDK imports and selector removed, hygiene test widened to attr('style'), hairline roles re-pointed, and the verifier's D1-D7 board-parity failures fixed (page-card frame, Models structure, Context strings verbatim, Routing captions/tags, Activity casing, Engine footer actions, Roles add-fallback).",
+      "where": "phases/P6-repair.md + phases/P6/"
     }
   ],
   "reviews": [
     {
       "id": "R6b-34",
-      "reviewer": "rev34 (independent of the author)",
-      "verdict": "changes_requested",
-      "what": "Nine numbered findings over the five phase commits: F-34-19 open, F-34-17 overclaimed kit adoption, dead SDK imports, a guard hole in the inline-style test, an unfinished hairline role mapping, unconsumed tokens and literals, a stale phase note, a dead selector, and stale closeout fields.",
+      "reviewer": "rev34",
+      "scope": "five phase commits (P1-P5) vs the audit findings and the approved system",
+      "date": "2026-12-04",
+      "commit": "9c1f9a1",
+      "verdict": "revise",
+      "findings": "9 numbered findings: F-34-19 open, F-34-17 overclaimed, dead SDK imports, hygiene guard hole, hairline roles, unconsumed tokens/literals, stale phase note, dead selector, closeout fields.",
       "evidence": "runs/34-ui-audit-kit/review/reviewer.md"
     },
     {
       "id": "R6b-35",
-      "reviewer": "ver34 (independent of the author)",
-      "verdict": "changes_requested",
-      "what": "Gates and behaviours PASS (doc writes, 409 adopt, frame+footer, keyboard, states, 9 sheets, no aliases, DEC-34-05). Three material board-parity failures: D1 the live page frame has no border/radius though every approved board draws a bordered card; D2 Models keeps the pre-34 layout instead of the approved note -> stats -> catalogue -> selected-model structure; D3 Context still carries the Run 25 arithmetic notes where DEC-34-07 mandates the register strings. D4-D7 minor drift (Routing captions/source tags, Activity joined-record casing, Engine eyebrow/status/actions, Roles add-fallback alignment).",
+      "reviewer": "ver34",
+      "scope": "live verification of the seven pages vs p-1B-0 at 1440/390 plus gates and behaviours",
+      "date": "2026-12-04",
+      "commit": "9c1f9a1",
+      "verdict": "revise",
+      "findings": "Gates and behaviours PASS; three material board-parity failures D1-D3 (page-frame card, Models structure, Context strings) plus D4-D7 drift.",
       "evidence": "runs/34-ui-audit-kit/review/verifier.md + verifier-captures/"
+    },
+    {
+      "id": "R6b-36",
+      "reviewer": "rev34",
+      "scope": "second pass over the repair commit (both finding sets)",
+      "date": "2026-12-04",
+      "commit": "4beadf5",
+      "verdict": "approve",
+      "findings": "All nine first-pass findings closed with code evidence; one minor residual (documentation wording), no blockers.",
+      "evidence": "runs/34-ui-audit-kit/review/reviewer.md (second-pass section)"
     }
   ],
-  "reviewRegister": [],
+  "reviewRegister": [
+    {
+      "id": "R6b-34",
+      "reviewer": "rev34",
+      "scope": "five phase commits (P1-P5) vs the audit findings and the approved system",
+      "date": "2026-12-04",
+      "commit": "9c1f9a1",
+      "verdict": "revise",
+      "findings": "9 numbered findings: F-34-19 open, F-34-17 overclaimed, dead SDK imports, hygiene guard hole, hairline roles, unconsumed tokens/literals, stale phase note, dead selector, closeout fields.",
+      "evidence": "runs/34-ui-audit-kit/review/reviewer.md"
+    },
+    {
+      "id": "R6b-35",
+      "reviewer": "ver34",
+      "scope": "live verification of the seven pages vs p-1B-0 at 1440/390 plus gates and behaviours",
+      "date": "2026-12-04",
+      "commit": "9c1f9a1",
+      "verdict": "revise",
+      "findings": "Gates and behaviours PASS; three material board-parity failures D1-D3 (page-frame card, Models structure, Context strings) plus D4-D7 drift.",
+      "evidence": "runs/34-ui-audit-kit/review/verifier.md + verifier-captures/"
+    },
+    {
+      "id": "R6b-36",
+      "reviewer": "rev34",
+      "scope": "second pass over the repair commit (both finding sets)",
+      "date": "2026-12-04",
+      "commit": "4beadf5",
+      "verdict": "approve",
+      "findings": "All nine first-pass findings closed with code evidence; one minor residual (documentation wording), no blockers.",
+      "evidence": "runs/34-ui-audit-kit/review/reviewer.md (second-pass section)"
+    }
+  ],
   "stageAudits": [],
   "followUps": [
     {
       "id": "F-34-01",
       "text": "Cross-tab visibility of a settings change lands only on Refresh/remount; there is no live invalidation while both Overview and Roles are mounted (verifier caveat, not a decision break)."
+    },
+    {
+      "id": "F-34-02",
+      "text": "Reviewer residual: the design-system documentation still carries the pre-run wording in places (docs/DSH-UI.md sections written for the Run 25 pages); fold the P1-P6 rules into it as the canonical description."
     }
   ],
   "notes": [
@@ -559,6 +630,12 @@
       "output": "packages/ui/src/tokens.ts + runs/34-ui-audit-kit/phases/P1-tokens.md"
     }
   ],
-  "reviewer": null,
-  "reviewLines": []
+  "reviewer": "rev34 (independent of the author)",
+  "reviewLines": [
+    "R6b-34 rev34 · CHANGES REQUESTED · 9c1f9a1 · F-34-19 open, kit adoption overclaimed, dead SDK imports, hygiene guard hole, hairline roles, literals, stale note, dead selector, closeout fields",
+    "R6b-35 ver34 · CHANGES REQUESTED · 9c1f9a1 · gates and behaviours PASS; D1-D3 board parity (page-frame card, Models structure, Context strings), D4-D7 drift",
+    "R6b-36 rev34 · APPROVE · 4beadf5 · all nine findings closed with file:line evidence and four mutation probes re-run; one minor residual (documentation wording, F-34-02) and one bookkeeping item closed by the lead",
+    "DECISIONS · DEC-34-01 three-part verification · 02 system approved · 03 no eyebrows/status · 04 no floating labels · 05 shell header 59/115 · 06 Meter + off switch · 07 no page header + one copy register · 08 roles in the sentence · 09 local-engine line · 10 floor statement removed · 11 one status graphic · 12 pages approved · 13 one settings document · 14 floor edited on Roles",
+    "FOLLOW-UPS · F-34-01 cross-tab visibility needs a refresh · F-34-02 design-system doc wording"
+  ]
 }
