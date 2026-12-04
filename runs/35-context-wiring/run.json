@@ -290,7 +290,8 @@
       "decidedBy": "Erik",
       "decidedAt": "2026-12-05",
       "needsApproval": false,
-      "supersedes": "DEC-35-03 (inline summariser)"
+      "supersedes": "DEC-35-03 (inline summariser)",
+      "note": " CORRECTED: DSH's native summarizer is history-compaction only; the tool-result pruner is model-free with no summarise mode. Per-result summary has no DSH-native equivalent, so lib/summariser.js stays as the per-result summarizer; the native summarizer (compaction-basic) is a separate history-span concern."
     }
   ],
   "analysis": [
@@ -444,6 +445,17 @@
         "dsh-compaction-tool-result-pruner: the model-free tool-result pruner (off/reference/summarise/headTail) - resolvePrunePlan already maps summary -> summarise, but the actual summarisation should come from DSH's summarizer, not the plugin's inline summariser.js.",
         "run_code is a REAL native tool: RUN_CODE_NAME from @deepseek-ai/dsh-tools, driven by dsh-tool-executor-ptc. The analyst's 'run_code is not a DSH tool' was wrong.",
         "Conclusion: DEC-35-03 must be reworked to use DSH's native summarization (compaction-basic summarizationProvider/summarizationModel + the tool-result pruner's summarise mode) instead of the inline lib/summariser.js; the 9-core + list_tools/run_code subset uses real native ids."
+      ]
+    },
+    {
+      "id": "A-35-14",
+      "kind": "verification",
+      "at": "2026-12-05",
+      "key": [
+        "r35-allowlist verified the REAL tool names against the DSH asar: run_code is real (RUN_CODE_NAME / PTC_TOOL_NAME) but tools.restrict() THROWS if you name it, so it is always available and unmaskable; list_tools does NOT exist as a DSH tool (0 occurrences; only mcp_list_tools) - discovery is inside run_code (Object.keys(tools)). code_run is 0 occurrences.",
+        "The default child now gets restrict({allow:[9 core]}) with run_code always available; Erik's rev-15 file migrates to exactly the 9 core, no widening.",
+        "DEC-35-12 premise corrected: dsh-compaction-basic HAS summarizationProvider/summarizationModel but for HISTORY compaction, not per-result; dsh-compaction-tool-result-pruner is MODEL-FREE (thresholdChars/headChars/tailChars, no 'summarise' mode). The 'summarise' mode is the plugin's own lib/tool-result-pruner.js vocabulary. So lib/summariser.js is the only per-result summarizer, and the original DEC-35-03 'no per-result hook' conclusion was actually CORRECT.",
+        "Remaining: domain context-settings.ts DEFAULT_TOOLS is still 11 (needs 9); client bundle stale; re-derive the lazy-summary decision with the corrected facts."
       ]
     }
   ],
