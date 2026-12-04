@@ -3,7 +3,7 @@
   "title": "UI audit: one design system and the Effect UI kit on every page",
   "version": 1,
   "specVersion": "2026-12-03",
-  "status": "done",
+  "status": "review",
   "task": "T-039",
   "owner": "lead",
   "template": "p-A-0",
@@ -767,7 +767,7 @@
   "approvedBy": "Erik",
   "approvedAt": "2026-12-04",
   "closeout": {
-    "status": "done",
+    "status": "in_progress",
     "at": "2026-12-04",
     "approvedBy": "Erik",
     "receipt": "Erik approved Run 34 on 2026-12-04 after the P11 parity repairs (tab row aligned to the frame, Activity model cell, Routing cards/gaps/decision line). Final gates at approval: tsc 0+0, suite 747/754 with the five external model-config failures, layout-check PASS 100 probes at 20 widths, verify-ui PASS failures []. Evidence: 14 pinned boards + 14 labelled Paper-vs-live composites in docs/assets/runs/34-ui-audit-kit/ui/, phases P1-P11, design system p-1A-0 and pages p-1B-0. T1 card moved to Done.",
@@ -780,7 +780,8 @@
       "F-34-01 cross-tab settings visibility needs a refresh",
       "F-34-02 design-system doc wording",
       "F-34-03 the last two visual fixes were verified by the lead, not an independent reviewer"
-    ]
+    ],
+    "pending": "paper-map.json + paper-sync check: the run page has no node map yet, so the Done gate's 'sync verified' is unmet. Approval is recorded; Done waits on the map."
   },
   "review": {
     "userApproval": "approved",
