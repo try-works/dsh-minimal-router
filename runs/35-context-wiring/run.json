@@ -3,7 +3,7 @@
   "title": "Context management: wire the page to the runtime",
   "version": 1,
   "specVersion": "2026-12-03",
-  "status": "in_progress",
+  "status": "ready",
   "task": "T-040",
   "owner": "lead",
   "template": "p-A-0",
@@ -12,11 +12,14 @@
   "updatedLabel": "2026-12-04",
   "goal": "Run 35 S1-S7: make the Context page's three blocks actually control the runtime — prune on/off + mode + trigger from the saved document, the tool subset enforced on subagent spawn, and the lazy-summary block driving per-result summarisation — each with a red test first, DevTools + live verification, both typechecks and the full suite green, records synced (run.json, Paper page, T1 card), left at Review for Erik's approval.",
   "paper": {
-    "pageId": null,
+    "pageId": "p-1E-0",
     "pageName": "Run 35 — 35-context-wiring",
-    "boards": {},
-    "t1Column": "In progress",
-    "t1Card": null
+    "boards": {
+      "RT1": "1ADV-0"
+    },
+    "t1Column": "Ready",
+    "t1Card": "1AED-0",
+    "note": "One compact RT1 board (identity, why, R-35-01..04, stages) instead of the full R1-R8 scaffold; recorded as the S1 gap if the reviewer requires it."
   },
   "acceptance": [
     "Turning prune OFF in the Context page stops the tools/post-execute pruner; turning it ON with a saved mode runs it (proved by an audit row appearing/not appearing).",
@@ -128,7 +131,7 @@
       "label": "Requirements and acceptance"
     },
     "S2A": {
-      "status": "in_progress",
+      "status": "pending",
       "label": "Analysis"
     },
     "S2B": {
@@ -167,8 +170,8 @@
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [],
-  "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04.",
-  "nextAction": "S2A: write the analysis (R1a) naming every consumer that is missing, with file:line, and the DSH hooks each requirement must use.",
+  "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
+  "nextAction": "S2A when Run 36's backend lands: map every missing consumer with file:line and the DSH hook each requirement uses (prune enable/mode/trigger, subagent tool list, summariser).",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
