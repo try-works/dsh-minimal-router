@@ -159,10 +159,10 @@
       "label": "Review and closeout"
     }
   },
-  "stateMachineImpact": [
-    "SM4 policy write: unchanged",
-    "SM3 evidence/UI: the Context page now reports the effective prune/subset/summary state"
-  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Run 35 wires the context/pruner path and the settings payload. SM1 (routing), SM2 (host route application), SM3 (routing evidence/UI) and SM4 (policy write) keep their states and transitions; the Context tab renders an effective block from the settings payload, which is not a state machine transition."
+  },
   "decisions": [
     {
       "id": "DEC-35-01",
@@ -239,7 +239,17 @@
     }
   ],
   "evidence": [],
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "R6b-35",
+      "reviewer": "v35-verify (independent of every author)",
+      "scope": "pruner document wiring, tool subset, summariser, effective block, migration, gates, live eligibility",
+      "date": "2026-12-04",
+      "commit": "db42e1c",
+      "verdict": "pending",
+      "findings": "verification in progress"
+    }
+  ],
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [],
