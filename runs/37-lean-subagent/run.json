@@ -30,14 +30,14 @@
   "requirements": [
     {
       "id": "R-37-01",
-      "text": "Three lean PTC role presets for subagents: lean-worker (L2 worker), lean-assistant (L3 assistant) and an advisor preset - each PTC-based and leaner at spawn, selected per role.",
+      "text": "Two lean PTC presets for the local subagents - lean-worker (L2) and lean-assistant (L3): PTC + 9 core tools + lean instructions. The advisor is NOT lean: a full-capability preset with no 9-core restriction and no context cap, for a larger remote model that tolerates long context.",
       "rationale": "docs/lean-subagent-preset.md §3: the tools:sdk section is the dominant spawn-context cost and scales with tool count.",
       "acceptance": [
-        "a lean-worker preset exists (PTC executor + 9 core tools + lean instructions)",
-        "a lean-assistant preset exists for L3 assistants (leaner than the built-in ptc)",
-        "an advisor preset exists for the advisor role (leaner than the built-in ptc)",
-        "Workers get lean-worker, Assistants get lean-assistant, the Advisor gets the advisor preset at spawn",
-        "a spawned child's Object.keys(tools) is the 9 core, and the tools:sdk section is measurably smaller"
+        "lean-worker exists (PTC + 9 core + lean instructions) and Workers get it",
+        "lean-assistant exists (same shape) and Assistants get it",
+        "the advisor role uses a FULL-capability preset (all tools, no 9-core restrict) - not a lean one",
+        "the advisor's context window is not capped to 131k (it is a larger remote model)",
+        "lean-worker/assistant spawns show Object.keys(tools)=9 core; the advisor spawn is not restricted"
       ],
       "status": "uncovered",
       "implementation": [
@@ -52,7 +52,7 @@
       "tdd": [
         "pending"
       ],
-      "note": "R1a-4/5: DSH creates presets via the @deepseek-ai/dsh-agent-preset cordis plugin (config {id,name,description,order,plugins} -> agentPresets.register). THREE presets required (Erik 2026-12-05): lean-worker, lean-assistant, advisor. Custom presets are first-class in the UI."
+      "note": "DEC-37-05 (Erik): the advisor is a larger remote model and does NOT need the lean tool/context restrictions. Only lean-worker and lean-assistant are lean; the advisor keeps full tools + a full window."
     },
     {
       "id": "R-37-02",
@@ -108,7 +108,7 @@
         "red: defaultSettings lacked contextWindow; pre-step returned the decision unchanged",
         "green: schema + migration + pre-step injection (131k default)"
       ],
-      "note": "Domain + settings + host injection done (option b, Erik-confirmed). Remaining: Roles-page per-role window selector UI, then independent verifier. Live test of whether DSH honors the injected window is part of S6 verification."
+      "note": "Per-role window, 131k default for L2/L3. The ADVISOR is not capped to 131k (DEC-37-05): its contextWindow should be null/its model window, since it is a larger remote model. The pre-step injection must treat an absent/null advisor window as 'no cap'."
     }
   ],
   "decisions": [
@@ -140,6 +140,14 @@
       "id": "DEC-37-04",
       "decision": "Run 37 creates THREE lean presets, one per role: lean-worker (L2), lean-assistant (L3), and an advisor preset. Each is a PTC-based, leaner-at-spawn dsh-agent-preset entry, selected for its role at spawn.",
       "rationale": "Erik, 2026-12-05: 'you created lean-worker you also need lean-assistant and an advisor preset as well'.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-05",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-37-05",
+      "decision": "The advisor preset is NOT lean: it keeps full tools (no 9-core restrict) and no 131k context cap, because the advisor is usually a larger remote model that tolerates long context. Only lean-worker and lean-assistant are lean.",
+      "rationale": "Erik, 2026-12-05: 'advisor doesnt need the same tool and context restrictions, it is usually a larger remote model that doesnt suffer by long context'.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-05",
       "needsApproval": false
@@ -204,5 +212,5 @@
       ]
     }
   ],
-  "nextAction": "r37-preset extends to three presets (lean-worker, lean-assistant, advisor); r37-window-ui on the Roles selector. Lead reviews both, then the independent verifier."
+  "nextAction": "r37-preset: lean-worker + lean-assistant only; advisor = full-capability preset (no restrict, no cap). r37-window-ui: advisor window is not 131k (no cap). Lead reviews both."
 }
