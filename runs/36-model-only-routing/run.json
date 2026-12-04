@@ -45,12 +45,12 @@
         "GATES loses 'scope'",
         "no reason string mentions remoteOnly/localOnly"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "packages/domain/src (r2-domain, 53/53 green)"
+        "packages/plugin/lib/routing.js (GATES four, policyForScope deleted)"
       ],
       "tests": [
-        "pending — S3"
+        "packages/plugin/lib/routing.test.js (43/43 with route-application)"
       ],
       "reviews": [
         "pending — R6b"
@@ -71,12 +71,12 @@
         "exhausting one role's chain is one explicit 'no usable model' decision for that role",
         "an empty chain falls back to the policy default only when the role has no model at all, and says so"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "packages/plugin/lib/routing.js decide() chain walk (role + chain + resolve)"
       ],
       "tests": [
-        "pending — S3"
+        "routing.test.js: chain order, skips, exhaustion"
       ],
       "reviews": [
         "pending — R6b"
@@ -166,12 +166,12 @@
         "host application failures are logged and shown but keep the decision intact",
         "the Routing current-decision line always names the chosen model - never 'Remote · <observed>' with the model missing"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "packages/plugin/lib/route-application.js (notAppliedReason, no deferred)"
       ],
       "tests": [
-        "pending — S3"
+        "route-application.test.js: agent not ready / model.select unavailable / threw / step fixed"
       ],
       "reviews": [
         "pending — R6b"
@@ -220,12 +220,12 @@
         "Activity and the CSV show the role for every row",
         "a red test seeds each depth and asserts the row, model and floor"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "packages/plugin/lib/routing.js roleOf -> unknown + role on the row"
       ],
       "tests": [
-        "pending — S3"
+        "routing.test.js: depth 1/2/unknown rows"
       ],
       "reviews": [
         "pending — R6b"
@@ -553,6 +553,16 @@
         "Removing the policy's scope fields breaks two consumers no slice owned: packages/plugin/host/policy-api.ts and packages/plugin/client/mount.ts (8 typecheck errors after the domain slice landed).",
         "This is the advisor's warning in A-36-01 made concrete: the scope removal's blast radius includes files outside domain/host/routing.",
         "r2-consumers now owns exactly those two files, plus a grep for any remaining scope references outside packages/domain."
+      ]
+    },
+    {
+      "id": "A-36-06",
+      "kind": "integration",
+      "at": "2026-12-04",
+      "key": [
+        "Domain 55/55, routing+route-application 43/43, telemetry 18/18, consumers done; 131/131 across the four finished slices.",
+        "Both typechecks exit 0 in the merged tree.",
+        "Open: host.js validateRow must use LOAD_GATES and accept role advisor|unknown (r2-host), index.js chain/prober wiring, evidence.js role/skips/tpsSource, UI slice, build-client, docs."
       ]
     }
   ],
