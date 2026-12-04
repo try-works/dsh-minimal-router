@@ -304,11 +304,12 @@
       "id": "R6b-37",
       "reviewer": "r37-verify2",
       "scope": "R-37-02 + R-37-03 independent verification",
+      "date": "2026-12-05",
+      "commit": "b50ae71",
       "verdict": "approve",
       "evidence": "V-37-02 4/4 PASS (list_tools inventory; advisor null/levels 131k; UI select; defaultSettings 131000/131000/131000/null)",
       "findings": [],
-      "repairs": [],
-      "at": "2026-12-05"
+      "repairs": []
     }
   ]
 }
