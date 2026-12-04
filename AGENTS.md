@@ -7,8 +7,8 @@ knowledge plugins and conventions. This file only adds project-local facts.
 
 dsh-local-router is a DSH plugin that routes agent/subagent requests between the
 local oMLX pool and remote models and explains every decision. The Overview is a
-Story UX sentence; every other page is evidence for it. Status: pre-implementation
-design; packages are still empty; the plugin name is a working name.
+Story UX sentence; every other page is evidence for it. Status: M0–M2 implemented
+(domain, policy API, ledger, host routing, evidence pages); the plugin name is a working name.
 
 Read, in order:
 
@@ -79,7 +79,7 @@ is a nav tab, **not a sidebar entry** and not a separate main page.
 
 ## Current milestone and next steps
 
-M0: mount spike + Story UX slice — policy model, the five-statement sentence,
+M0: mount spike + Story UX slice — policy model, the model-and-role sentence,
 one chip editing a command, Story/Scene tests. Then M1 domain + policy API +
 ledger + tools; M2 host routing with real oMLX data; M3 evidence pages; M4
 optional deploy and packaging.

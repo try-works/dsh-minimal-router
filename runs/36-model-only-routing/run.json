@@ -670,6 +670,17 @@
         "Residual risk named in DEC-36-21: a missed turn/end leaks one slot per session and biases towards remote routing (never towards overloading the local engine).",
         "Remaining for Run 36: slice 4 (r4-scripts running), live-ledger verification, independent verifier, RT1 promotion + run page sync."
       ]
+    },
+    {
+      "id": "A-36-13",
+      "kind": "docs-seeds",
+      "at": "2026-12-04",
+      "key": [
+        "Slice 4 landed: verify-ui/layout-check/devtools-session(-390) now seed NEW four-gate rows with role/skips/tpsSource/outcome and exactly ONE labelled legacy gate:'scope' row; docs (STORY-UX, DSH-UI, DSH-UI-CANONICAL, ARCHITECTURE, AGENTS) rewritten to the four gates and the model+role sentence.",
+        "Host-loader matrix verified: modern row loads, legacy gate:'scope' loads, NEW gate:'scope' write rejected, role l9 rejected, advisor/unknown + tpsSource probe accepted.",
+        "Lead fixed the stale instruction files the slice flagged but could not own: .agents/skills/architecture-blueprint/SKILL.md (taught the five-gate order), docs/DEVTOOLS.md (dispatched the removed CommittedScope), README.md (said fragments ARE the policy), AGENTS.md (said 'packages are still empty').",
+        "Real UI defects found by layout-check at content-independent widths: Activity needs 3px of horizontal scroll at 1181 and its request column is 96px (<140) at 1181 and 125px at 1101. Cause: fixed column widths + the new Role column exceed the 1181 pane, and the 1180/1100 media bands do not shrink in time."
+      ]
     }
   ],
   "evidence": [],
@@ -680,10 +691,18 @@
     {
       "id": "F-36-06",
       "text": "Models 'resident · probe' provenance is a proxy: the payload has no per-model tpsSource, so the UI derives it from snapshot.observedTpsSource (live -> measured, else probe, tps null -> probing). A true per-model source needs a domain field - not invented."
+    },
+    {
+      "id": "F-36-08",
+      "text": "Two sentences exist: the domain project()/sentence() puts the engine line last and uses mainModel, while the shipped UI (Overview.ts:221-274) builds its own sentence with the engine line first plus the endpoint and writes roles.l1.model for the Controller chip. Unify when the host serves the domain sentence to the page - until then STORY-UX documents the domain form."
+    },
+    {
+      "id": "F-36-09",
+      "text": "Activity layout at content-independent widths: 3px horizontal scroll at 1181px and request column 96px/125px at 1181/1101 (MIN_REQUEST_PX 140). Re-budget the 1180/1100 media bands or raise the minimum - the new ROLE column is fixed-width and pushed the table past the pane."
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
-  "nextAction": "Finish Run 36: r4-ceiling (R-36-10), r4-scripts (slice 4), then rebuild + typechecks + suite + live-ledger verification + independent verifier + RT1 promotion. Then Run 35 S2A (r35-analyst running) through S7.",
+  "nextAction": "Verification chain: live-ledger check on a fresh session, independent verifier, RT1 promotion with paper-map/snapshot, then Run 35 S2B plan.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },

@@ -41,7 +41,7 @@ tests. To turn it off: `localStorage.removeItem("routerDevtools")` and reload.
 node scripts/devtools-mcp-call.mjs list_sessions
 node scripts/devtools-mcp-call.mjs list_instances '{"session":"<id>"}'
 node scripts/devtools-mcp-call.mjs get_state      '{"session":"<id>","instance":0}'
-node scripts/devtools-mcp-call.mjs dispatch       '{"session":"<id>","instance":0,"messages":[{"_tag":"CommittedScope","scope":"localOnly"}]}'
+node scripts/devtools-mcp-call.mjs dispatch       '{"session":"<id>","instance":0,"messages":[{"_tag":"SetFloorTps","floorTps":35}]}'
 node scripts/devtools-mcp-call.mjs diff_state     '{"session":"<id>","instance":0,"seq":3}'
 ```
 

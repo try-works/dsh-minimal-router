@@ -50,7 +50,7 @@ versions.
 | Board | Size | Must show |
 |---|---|---|
 | A1 · System context | 2400×1500 | DSH host/client, router plugin host/client, policy domain, oMLX, remote providers, ledger, profiles |
-| A2 · Request lifecycle | 2400×1400 | agent step → pre-step → five gates → model backend → ledger; decision record and fallback |
+| A2 · Request lifecycle | 2400×1400 | agent step → pre-step → four gates → model backend → ledger; decision record and fallback |
 | A3 · Policy & data flow | 2400×1500 | inputs, Policy aggregate commands/events/projections, derived outputs, write/read/evidence paths |
 | A4 · Packages & dependencies | 2200×1300 | DSH runtime → plugin/ui/domain → vendored stack → external facts; optional deploy |
 | A5 · Effect primitives in use | 2400×1500 | exact Effect runtime, concurrency, schema, observability and test primitives, with package and milestone |
@@ -125,7 +125,7 @@ Useful tools: `get_basic_info`, `get_children`, `get_screenshot`,
 
 - Architecture boundaries and real dependencies, not a generic C4 template.
 - DSH host vs plugin host vs browser client vs domain responsibilities.
-- The five-gate decision order: scope → residency → headroom → floor → fallback.
+- The four-gate decision order: residency → headroom → floor → fallback (the scope gate was removed in run 36; local|remote is only the target of a decision, never a gate).
 - The write path (commands → events → projections), read path (projection → API →
   UI/agent) and evidence path (decision → ledger → Activity).
 - Exact external facts: oMLX admin API, remote providers, ledger path, profiles.

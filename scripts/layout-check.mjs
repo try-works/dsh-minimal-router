@@ -133,8 +133,23 @@ await send("Runtime.enable")
 await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false })
 await send("Page.navigate", { url: "http://127.0.0.1:" + port + "/?token=" + token })
 await sleep(7000)
-await ev("(()=>{const n=[...document.querySelectorAll('button,a,li')].find(x=>(x.textContent||'').trim()==='Router');if(n){n.click();return 1}return 0})()")
-await sleep(3500)
+// The Router sidebar entry can register after the first paint on a cold client.
+// A single click at a fixed sleep missed it once and reported 0/100 tab wrappers
+// (2026-12-04); wait for the entry, then for the wrapper, so a slow start is a
+// clear timeout instead of 100 empty probes.
+let routerOpened = false
+for (let i = 0; i < 60 && !routerOpened; i++) {
+  routerOpened = (await ev("(()=>{const n=[...document.querySelectorAll('button,a,li')].find(x=>(x.textContent||'').trim()==='Router');if(n){n.click();return 1}return 0})()")) === 1
+  if (!routerOpened) await sleep(500)
+}
+if (!routerOpened) {
+  console.error("the Router sidebar entry never appeared (the client did not register its slot)")
+  process.exit(2)
+}
+for (let i = 0; i < 30; i++) {
+  if ((await ev("(()=>document.querySelectorAll('[data-router-tab]').length)()")) > 0) break
+  await sleep(500)
+}
 
 const PROBE =
   "(tabName) => {" +

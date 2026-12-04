@@ -3,9 +3,10 @@
 A DSH plugin that routes agent and subagent requests between the local oMLX pool and
 remote models — and explains every decision.
 
-The router is configured through **Story UX**: the policy is rendered as a sentence whose
+The router is configured through **Story UX**: settings are rendered as a sentence whose
 fragments are the configuration, and each fragment is a clickable chip that opens its own
-editor. Every other page is evidence for that sentence.
+editor. The model and role fragments write the role/context settings document; the floor and
+the policy revision live in the policy itself. Every other page is evidence for that sentence.
 
 - [Architecture](docs/ARCHITECTURE.md) — prose context; the architecture blueprint and diagrams live in Paper ([page p-3-0](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-3-0)) and are maintained with `.agents/skills/architecture-blueprint`
 - [Design system](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-4-0) — pages, surfaces, foundations/theme, components/variants, states and page compositions

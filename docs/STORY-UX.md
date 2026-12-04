@@ -117,7 +117,8 @@ dispatched message and a user click produce the same `update` transition.
 - **Domain** (`@alchemy.run/domain` Story tests): given policy events, when a command,
   then events — and the story projection output.
 - **Component** (Effect UI `Story` tests): send chip messages to `update`, assert the
-  sentence model; no DOM needed. The five statements and the chip keys are pinned by
+  sentence model; no DOM needed. The statement text (five, four without engine) and
+  the chip keys are pinned by
   `packages/domain/src/policy.node.test.ts`, including "no scope word".
 - **Scene** (Effect UI `HtmlScene`): role/name locators open the select, choose and
   assert the rendered sentence; this is the acceptance test for Story UX.

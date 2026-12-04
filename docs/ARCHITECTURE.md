@@ -76,7 +76,7 @@ sidebar. The client half registers these surfaces through DSH's client slot syst
 | Main page — Router | `main` | key `router` | Tabs: Overview, Models, Routing, Activity, Engine |
 | Settings section — Router | `settings.section` | `router`, order 70 | Router operational defaults; no backend config |
 
-The Router page keeps the five-statement sentence and tabs (Overview / Models /
+The Router page keeps the model-and-role sentence and tabs (Overview / Models /
 Routing / Activity / **Engine**). Models shows local and remote models; Engine
 shows only local engine models and engine information/configuration. Engine is a
 nav tab, not a sidebar entry or a separate main page. Settings are reached from the
