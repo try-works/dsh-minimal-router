@@ -289,12 +289,26 @@
   "stateMachines": [
     {
       "id": "SM2",
-      "board": "p-G-0 (canonical SM2 routing)",
-      "note": "route-application's agent/pre-step now injects preparedCall.context.contextWindow from the role's settings (levels default 131000; advisor null = no injection). No new states/transitions; one added effect on the prepared call."
+      "boardId": "p-G-0",
+      "status": "updated",
+      "evidence": "route-application agent/pre-step injects preparedCall.context.contextWindow from the role (levels 131000; advisor null = no injection). No new states; one added effect. p-G-0 SM2 board needs this note mirrored at closeout.",
+      "note": "SM2 pre-step contextWindow injection effect."
     }
   ],
   "stateMachineImpact": {
     "none": false,
     "reason": "SM2 pre-step gains a contextWindow injection effect (see stateMachines[0])."
-  }
+  },
+  "reviews": [
+    {
+      "id": "R6b-37",
+      "reviewer": "r37-verify2",
+      "scope": "R-37-02 + R-37-03 independent verification",
+      "verdict": "approve",
+      "evidence": "V-37-02 4/4 PASS (list_tools inventory; advisor null/levels 131k; UI select; defaultSettings 131000/131000/131000/null)",
+      "findings": [],
+      "repairs": [],
+      "at": "2026-12-05"
+    }
+  ]
 }
