@@ -367,6 +367,34 @@ test("host plugin: a depth-2 session inherits routing transitively and records l
   assert.ok(roles.includes("l3"), "the depth-2 assistant routes as l3 through inherited routing")
 })
 
+// F-36-10: the routing row records the context size DSH last reported, instead
+// of a hardcoded 0.
+test("host plugin: a routing row records the last reported context input tokens", async () => {
+  const { ctx, hooks, agents, tools } = catalogueContext(["local-a"])
+  const agent = makeAgent()
+  agents.set("session-1", agent)
+  applyPlugin(ctx, { routedSessions: ["session-1"], fetchImpl: engineFetch([{ id: "local-a" }]) })
+  await settle()
+  await seedMainModel(tools)
+
+  const sessionEvent = hooks.find((hook) => hook.event === "session/event")
+  // A prior step finished and DSH reported its input tokens.
+  sessionEvent.handler({ id: "session-1" }, { type: "assistant/message", usage: { inputTokens: 12345, outputTokens: 67 } })
+
+  const status = hooks.find((hook) => hook.event === "agent/status")
+  const preStep = hooks.find((hook) => hook.event === "agent/pre-step")
+  status.handler({ agent, status: "running" })
+  sessionEvent.handler({ id: "session-1" }, { type: "turn/start", data: { turn: 1 } })
+  await preStep.handler(
+    { agent, messages: [], turn: 1, step: 1, signal: new AbortController().signal, modelSelection: agent.model.current() },
+    async () => ({ kind: "enter", messages: [] })
+  )
+
+  const ledger = tools.find((tool) => tool.name === "router_ledger")
+  const listed = await ledger.execute({ action: "list" })
+  assert.equal(listed.rows[0].contextTokens, 12345, "the row records the last reported context input tokens")
+})
+
 test("host plugin: stale config model identity is ignored with one warning", () => {
   const { ctx, warnings } = createContext()
   applyPlugin(ctx, {

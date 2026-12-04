@@ -82,6 +82,11 @@ const sessionIdOfAgent = (agent) => {
 
 const sessionIdOfSession = (session) => (typeof session?.id === "string" ? session.id : null)
 
+// F-36-10: context size. DSH reports input tokens on each assistant/message;
+// there is no synchronous per-session token field a plugin can read, so we keep
+// the latest per session and write it onto the NEXT routing row.
+const lastContextTokens = new Map()
+
 // Applied means provider/model reached the step; reasoning effort may be
 // adapter-defaulted and is not part of the routed route identity.
 const sameSelection = (left, right) =>
@@ -486,6 +491,13 @@ export const createRouteApplication = (options = {}) => {
   }
 
   const handleTurnStart = (session, event) => {
+    // Capture the reported context size (F-36-10) so the next row records it.
+    if (event?.type === "assistant/message") {
+      const inputTokens = event?.usage?.inputTokens ?? event?.message?.usage?.inputTokens
+      if (typeof inputTokens === "number" && Number.isFinite(inputTokens) && inputTokens >= 0) {
+        lastContextTokens.set(sessionIdOfSession(session), Math.trunc(inputTokens))
+      }
+    }
     if (event?.type !== "turn/start") {
       if (event?.type === "turn/end") {
         const sessionId = sessionIdOfSession(session)
@@ -679,7 +691,7 @@ export const createRouteApplication = (options = {}) => {
         requestId: pending.requestId ?? `${sessionId}:${turn}`,
         agentId: sessionId,
         decision: pending.decision,
-        contextTokens: 0,
+        contextTokens: lastContextTokens.get(sessionId) ?? 0,
         latencyMs: Math.max(0, now().getTime() - pending.createdAt),
         at: now().toISOString(),
         turn,

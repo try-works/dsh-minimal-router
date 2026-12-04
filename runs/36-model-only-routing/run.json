@@ -831,6 +831,16 @@
         "Red test added and green: 'a depth-2 session inherits routing transitively and records l3' - drives the full agent/status + turn/start + pre-step sequence for both depths and asserts l2 and l3 rows.",
         "Gates: tsc 0+0, suite green except the 5 external model-config, bundle rebuilt."
       ]
+    },
+    {
+      "id": "A-36-25",
+      "kind": "fix",
+      "at": "2026-12-05",
+      "key": [
+        "F-36-10 fixed: contextTokens is no longer hardcoded 0. route-application.js captures usage.inputTokens from each assistant/message session event into a per-session map and writes it onto the next routing row.",
+        "Source verified from DSH: TokenUsage = { inputTokens, outputTokens, totalTokens?, cacheReadTokens?, cacheWriteTokens?, reasoningTokens? }; the assistant/message event carries usage. There is no synchronous per-session token field, so the row reflects the last measured context size (one-step lag for the first row).",
+        "Gates: tsc 0+0, suite green except 5 external model-config, bundle rebuilt."
+      ]
     }
   ],
   "evidence": [],
@@ -882,7 +892,11 @@
     },
     {
       "id": "F-36-10",
-      "text": "The ledger's contextTokens field is always 0 (never wired). Wire the actual context size into the row at decision time if context-size reporting is wanted."
+      "text": "The ledger's contextTokens field is always 0 (never wired). Wire the actual context size into the row at decision time if context-size reporting is wanted.",
+      "status": "fixed",
+      "fixedBy": "lead",
+      "fixedAt": "2026-12-05",
+      "note": "contextTokens now records the session's last reported input tokens (assistant/message usage.inputTokens), captured per session and written on the next routing row. DSH exposes no synchronous per-session token field; the event carries it after each step, so the row reflects the last measured context size. Red test: 'a routing row records the last reported context input tokens'."
     },
     {
       "id": "F-36-11",
@@ -894,7 +908,7 @@
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
-  "nextAction": "F-36-11 fixed. Remaining Run 36 open item: F-36-10 (contextTokens dead field). Awaiting Erik's approval of both runs.",
+  "nextAction": "Both open Run 36 items (F-36-10, F-36-11) are fixed. Awaiting Erik's approval of Run 36 and Run 35.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
