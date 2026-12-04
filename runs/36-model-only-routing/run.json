@@ -197,6 +197,31 @@
       "tdd": [
         "pending — R1b"
       ]
+    },
+    {
+      "id": "R-36-08",
+      "text": "Role attribution is reliable: every routed step records its role, unknown depth is recorded as unknown rather than guessed as L1, and an L3 session routes with the L3 chain.",
+      "rationale": "DEC-36-12 + A-36-03. Without role identity the user's per-role models and floors are not applied - 'configures roles freely' would be a lie.",
+      "acceptance": [
+        "a depth-2 session produces a row with role l3 and the L3 model",
+        "a depth-1 session produces role l2 and the L2 chain",
+        "a session whose depth cannot be read records role 'unknown' and the policy default, never a silent l1",
+        "Activity and the CSV show the role for every row",
+        "a red test seeds each depth and asserts the row, model and floor"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b"
+      ]
     }
   ],
   "stages": {
@@ -331,6 +356,14 @@
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-36-12",
+      "decision": "Role attribution is part of this run. A session's role is its delegation depth read from the session header; when the depth cannot be read the router does NOT silently treat the session as L1 - it records role 'unknown' and routes by the policy default, with that fact visible on the row. Role, model and floor must agree: an L3 session routes with the L3 chain and records role l3.",
+      "rationale": "Erik, 2026-12-04: 'assistants are enabled but not being used'. Evidence A-36-03: 671 of 725 rows carry no role, so assistants are routed as the Controller.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -367,6 +400,18 @@
         "Legacy gate:'scope' rows load through LOAD_GATES and render by name.",
         "Delete verify-ui-sdk-select.mjs."
       ]
+    },
+    {
+      "id": "A-36-03",
+      "kind": "evidence",
+      "at": "2026-12-04",
+      "where": "~/.dsh/storages/dsh-local-router/ledger/ledger.jsonl + ~/.dsh/profiles/desktop/cordis.patch.yml",
+      "key": [
+        "725 ledger rows: role is null on 671, 'l2' on 55, 'l3' on none.",
+        "maxDepth is 2 in the profile, so assistants CAN be spawned; the switch is honoured.",
+        "roleOf() reads agent.session.header.delegationDepth (routing.js:133-138) and returns l1 for anything else, so a session without that field is routed as the Controller: main scope (remoteOnly), L1 model, L3 config never consulted.",
+        "Consequence: 'assistants are enabled but not being used' - they are routed as L1, so the L3 model, fallbacks and floor are dead weight and Activity never shows role l3."
+      ]
     }
   ],
   "evidence": [],
@@ -375,7 +420,7 @@
   "stageAudits": [],
   "followUps": [],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit).",
-  "nextAction": "S3 slice 1+2: red tests then the domain + host change in one commit.",
+  "nextAction": "S3: the backend implementer covers slices 1+2; slice 2c (role attribution, R-36-08) joins it. UI slice 3 follows.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },

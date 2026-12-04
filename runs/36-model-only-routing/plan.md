@@ -32,3 +32,8 @@ Healthy sample TTL 15 minutes, refreshed by traffic. Below-floor models are re-p
 
 ### Fallback order (DEC-36-08)
 The role's configured chain, in order: primary -> fallback 1 -> fallback 2 ... A candidate that cannot serve is skipped to the next; exhaustion is one "no usable model" decision listing the skips.
+
+## Slice 2c — role attribution (R-36-08, DEC-36-12)
+Red: routing.test.js - a depth-2 session records role l3 and selects the L3 chain; depth-1 records l2; a session with no depth records 'unknown' and the policy default (never l1); Activity/CSV carry the role.
+Green: routing.js roleOf() returns 'unknown' instead of defaulting to l1 and the callers pass that through; route-application.js/policyForRole treat 'unknown' as "policy default, no role chain"; evidence.js and the ledger carry role: unknown; EvidencePages shows it.
+Also verify against the live ledger: after the change, new rows for a subagent session must show l2/l3 rather than null.
