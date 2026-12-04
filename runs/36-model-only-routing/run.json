@@ -166,11 +166,12 @@
     },
     {
       "id": "R-36-07",
-      "text": "Probe the catalogue once at boot, expire the samples, and re-probe only below-floor models every 10 minutes.",
+      "text": "Probe the catalogue at boot and on catalogue change, expire the samples, and re-probe below-floor models every 10 minutes.",
       "rationale": "DEC-36-06 + DEC-36-07. Unknown speed made the router guess; a stale below-floor reading punished a model that had already recovered.",
       "acceptance": [
-        "at boot the catalogue is probed once: every model without a sample gets one measured tps",
-        "no probe runs on catalogue change and none runs inside the request path",
+        "at boot the catalogue is probed once: every model without a sample gets a measured tps",
+        "when the catalogue changes, the new or changed models are probed before they are routed to",
+        "no probe runs inside the request path",
         "every sample carries a timestamp and a TTL; an expired sample is treated as unknown rather than used to skip a model",
         "a model below its floor is re-probed every 10 minutes while it stays below floor",
         "a model that recovers is preferred again on the next decision - no sticky penalty, no cooldown",
@@ -278,8 +279,8 @@
     },
     {
       "id": "DEC-36-06",
-      "decision": "Every model has a measured speed. The catalogue is probed ONCE at boot - one tiny timed generation per model that has no sample - and each decision records the tps and its source: measured | probe | unknown. There is no probing on catalogue change and no probe inside the request path: boot is the only sweep, traffic keeps the numbers fresh afterwards. Remote models are never probed - the floor is a local-engine fact.",
-      "rationale": "Erik, 2026-12-04: 'lets add a probe for any model that doesnt have data so we always know their speed' and 'the catalogue only needs to probe once at boot'.",
+      "decision": "Every model has a measured speed. The catalogue is probed at boot (one tiny timed generation per model without a sample) and again whenever the catalogue changes, so a model that appears or is swapped in has a number before it is routed to. There is no probe inside the request path: a route never waits on a measurement. Each decision records the tps and its source: measured | probe | unknown. Remote models are never probed - the floor is a local-engine fact.",
+      "rationale": "Erik, 2026-12-04: 'lets add a probe for any model that doesnt have data so we always know their speed', 'the catalogue only needs to probe once at boot' and 'yes probe on catalogue change' - the sweep runs at boot and on catalogue change, not per request.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false
