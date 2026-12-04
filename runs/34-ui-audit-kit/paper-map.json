@@ -1,0 +1,27 @@
+{
+  "run": "34-ui-audit-kit",
+  "page": "p-19-0",
+  "boards": {
+    "rt1": "13DS-0"
+  },
+  "nodes": [
+    {
+      "node": "13J0-0",
+      "kind": "status"
+    },
+    {
+      "node": "13J6-0",
+      "kind": "reviewer"
+    }
+  ],
+  "waivedStages": {
+    "S1": "the page records stages as cards, not as checkbox rows",
+    "S2A": "the page records stages as cards, not as checkbox rows",
+    "S2B": "the page records stages as cards, not as checkbox rows",
+    "S3": "the page records stages as cards, not as checkbox rows",
+    "S4": "the page records stages as cards, not as checkbox rows",
+    "S5": "the page records stages as cards, not as checkbox rows",
+    "S6": "the page records stages as cards, not as checkbox rows",
+    "S7": "the page records stages as cards, not as checkbox rows"
+  }
+}
