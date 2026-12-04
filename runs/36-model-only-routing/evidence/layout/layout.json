@@ -1,17 +1,17 @@
 {
   "run": "36-model-only-routing",
   "instance": {
-    "port": 52455,
-    "cdpPort": 9470,
-    "dataDir": "/tmp/layout-check-1796398973210"
+    "port": 52443,
+    "cdpPort": 9478,
+    "dataDir": "/tmp/layout-check-1796399780208"
   },
   "servedBuildId": {
     "banner": null,
     "scripts": [
-      "http://127.0.0.1:52455/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=3b01baf1eaad",
-      "http://127.0.0.1:52455/assets/index-Ciz7DZxv.js"
+      "http://127.0.0.1:52443/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=86f2af867e1e",
+      "http://127.0.0.1:52443/assets/index-Ciz7DZxv.js"
     ],
-    "client": "http://127.0.0.1:52455/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=3b01baf1eaad"
+    "client": "http://127.0.0.1:52443/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=86f2af867e1e"
   },
   "probes": [
     {
@@ -710,18 +710,11 @@
       "hasRoot": true,
       "expectedRoot": ".page-body",
       "stateText": null,
-      "overflowing": [
-        "DIV.router-table",
-        "DIV.router-activity-head",
-        "DIV.router-activity-row",
-        "DIV.router-activity-row",
-        "DIV.router-activity-row",
-        "DIV.router-activity-row"
-      ],
-      "overflowCount": 7,
-      "tableScroll": 3,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
       "maxRow": 44,
-      "requestWidth": 96,
+      "requestWidth": 140,
       "cells": [
         {
           "c": "router-time",
@@ -729,7 +722,7 @@
         },
         {
           "c": "router-request",
-          "w": 96
+          "w": 140
         },
         {
           "c": "router-activity-model",
@@ -737,23 +730,23 @@
         },
         {
           "c": "router-activity-role",
-          "w": 80
+          "w": 70
         },
         {
           "c": "router-activity-gate",
-          "w": 150
+          "w": 132
         },
         {
           "c": "router-activity-policy",
-          "w": 90
+          "w": 79
         },
         {
           "c": "router-activity-outcome",
-          "w": 120
+          "w": 105
         },
         {
           "c": "router-activity-decision",
-          "w": 80
+          "w": 70
         }
       ],
       "skippedCustom": [],
@@ -1025,7 +1018,7 @@
       "overflowCount": 0,
       "tableScroll": 0,
       "maxRow": 44,
-      "requestWidth": 125,
+      "requestWidth": 148,
       "cells": [
         {
           "c": "router-time",
@@ -1033,7 +1026,7 @@
         },
         {
           "c": "router-request",
-          "w": 125
+          "w": 148
         },
         {
           "c": "router-activity-model",
@@ -1041,15 +1034,15 @@
         },
         {
           "c": "router-activity-role",
-          "w": 70
+          "w": 65
         },
         {
           "c": "router-activity-gate",
-          "w": 110
+          "w": 102
         },
         {
           "c": "router-activity-policy",
-          "w": 70
+          "w": 65
         },
         {
           "c": "router-activity-outcome",
@@ -1057,7 +1050,7 @@
         },
         {
           "c": "router-activity-decision",
-          "w": 72
+          "w": 67
         }
       ],
       "skippedCustom": [],
@@ -3062,11 +3055,6 @@
       "skippedCount": 2
     }
   ],
-  "failures": [
-    "1181px Activity: 7 element(s) overflow (DIV.router-table, DIV.router-activity-head, DIV.router-activity-row, DIV.router-activity-row, DIV.router-activity-row, DIV.router-activity-row)",
-    "1181px Activity: table needs 3px of horizontal scroll (>2px)",
-    "1181px Activity: request column only 96px",
-    "1101px Activity: request column only 125px"
-  ],
-  "at": "2026-12-04T15:45:27.208Z"
+  "failures": [],
+  "at": "2026-12-04T15:58:54.255Z"
 }

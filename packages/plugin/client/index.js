@@ -66780,18 +66780,29 @@ var EvidenceContentCss = `
 .router-activity-row[data-selected="true"] { background: var(--color-subtle); box-shadow: inset 2px 0 0 ${INK}; }
 /* P8 (major 8): 16UX-0/176R-0 time Geist Mono 12/16 (390 width 36). */
 .router-time { width: 56px; flex-shrink: 0; white-space: nowrap; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
-.router-request { flex: 1 1 160px; min-width: 96px; display: flex; flex-direction: column; gap: 2px; }
+/* F-36-09 (Run 36 repair): the Activity row is a fluid budget, not a fixed
+   one. The request column is the page's primary data, so it never drops below
+   the harness minimum of 140px, and the five secondary columns may shrink to
+   the floors named below when the pane is narrower than their preferred
+   widths. The floors put the row's minimum at 728px in the base band and 698px
+   in the <=1180 band - both under the harness panes measured at 1181 (834)
+   and 1101 (755) - so the table never needs horizontal scroll just above a
+   band and the request column always keeps its 140px. At 1440 nothing
+   shrinks: the preferred widths are still the board's numbers. */
+.router-request { flex: 1 1 160px; min-width: 140px; display: flex; flex-direction: column; gap: 2px; }
 /* P8 (major 8): 16UZ-0/176S-0 the request title is Inter 13/18 400. */
 .router-request-title { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 400; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-request-sub { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-activity-model { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
-.router-activity-gate { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+/* F-36-09: the secondary columns compress to these floors instead of forcing
+   the row wider than the pane; the model column stays the row's fixed identity. */
+.router-activity-gate { width: 150px; min-width: 100px; flex-shrink: 1; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
 /* R-36-08: the role column (l1|l2|l3|advisor|unknown, em dash when absent). */
-.router-activity-role { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
-.router-activity-policy { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
-.router-activity-outcome { width: 120px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+.router-activity-role { width: 80px; min-width: 50px; flex-shrink: 1; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+.router-activity-policy { width: 90px; min-width: 50px; flex-shrink: 1; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+.router-activity-outcome { width: 120px; min-width: 100px; flex-shrink: 1; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
 .router-activity-outcome[data-outcome="not-applied"] { color: var(--color-danger); }
-.router-activity-decision { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; text-align: right; }
+.router-activity-decision { width: 80px; min-width: 50px; flex-shrink: 1; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; text-align: right; }
 /* P8 (major 9): 174E-0/174F-0 the record card has no inner padding; its head is
    the surface strip with padding 12 and its rows own their 12px inset. */
 .router-record { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: clip; }
@@ -66883,8 +66894,10 @@ var EvidenceContentCss = `
   .router-activity-model { width: 110px; }
 }
 @media (max-width: 900px) {
+  /* F-36-09: the 80px request floor only existed while this table lived in the
+     split 8/12 column; with the base 140px floor (above) the request column
+     keeps its budget at 761-900 too, and policy is the column that retires. */
   .router-activity-policy { display: none; }
-  .router-request { min-width: 80px; }
 }
 @media (max-width: 760px) {
   /* P8 (ui-review \xA78/\xA79/\xA711/\xA725): the narrow-board values the 390 artboards name. */
