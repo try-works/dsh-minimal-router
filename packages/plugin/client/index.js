@@ -67361,7 +67361,7 @@ var RoutingPage = Html_exports.component({
               h3.div.class("router-decision-left").children(
                 h3.div.class("router-decision-title").children(current3?.requestId ?? "No current decision"),
                 h3.div.class("router-decision-sub").children(
-                  current3 === null ? "Send a subagent request to create a decision." : `${current3.decision === "local" ? "Local" : "Remote"} \xB7 ${current3.model} \xB7 ${observed}`
+                  current3 === null ? "Send a subagent request to create a decision." : `${current3.decision === "local" ? "Local" : "Remote"} \xB7 ${current3.model ?? "\u2014"} \xB7 ${observed}`
                 ),
                 h3.span.class("router-decision-meta").children(
                   current3 === null ? "\u2014" : `policy r${policy.rev} \xB7 ${shortDecision(current3.id)}`

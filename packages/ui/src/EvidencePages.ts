@@ -920,7 +920,10 @@ export const RoutingPage = Html.component({
             h.div.class("router-decision-sub").children(
               current === null
                 ? "Send a subagent request to create a decision."
-                : `${current.decision === "local" ? "Local" : "Remote"} · ${current.model} · ${observed}`
+                // A deferred row has no model, which read as a lost field ("Remote ·
+                // 52 tps pool"). Run 36 removes the deferred state so the router always
+                // names a model; until then the missing one is an explicit em dash.
+                : `${current.decision === "local" ? "Local" : "Remote"} · ${current.model ?? "—"} · ${observed}`
             ),
             h.span.class("router-decision-meta").children(
               current === null ? "—" : `policy r${policy.rev} · ${shortDecision(current.id)}`

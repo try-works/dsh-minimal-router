@@ -147,7 +147,8 @@
         "no ledger row, page, CSV column or tool description uses 'deferred'",
         "an unservable candidate is skipped to the next one, recorded with its skip reason",
         "exhausting the chain surfaces one 'no usable model' decision with the reason",
-        "host application failures are logged and shown but keep the decision intact"
+        "host application failures are logged and shown but keep the decision intact",
+        "the Routing current-decision line always names the chosen model - never 'Remote · <observed>' with the model missing"
       ],
       "status": "uncovered",
       "implementation": [
