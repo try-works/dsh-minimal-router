@@ -51,7 +51,7 @@
       "tdd": [
         "pending"
       ],
-      "note": "Scope clarified (R1a round 2): dsh-base/lib/index.js is empty (a stub in the extraction) and cordis.patch.yml lists no individual tool plugins - the core-tool composition lives in the DSH app's own preset definitions (standard/ptc), not in the plugin checkout or profile. The router cannot author the preset. Router-side 'lean tools at spawn' is ALREADY delivered by Run 35's 9-core restrict; the remaining 'lean instructions/persona' is DSH-side authoring by Erik. Deliverable = a documented draft preset + the router's list_tools (done)."
+      "note": "R1a-4: DSH creates presets via the @deepseek-ai/dsh-agent-preset cordis plugin (config {id,name,description,order,plugins} -> agentPresets.register). Custom presets are first-class in the UI. The lean preset = add this entry to the profile's cordis.patch.yml. Verified; the built-in ptc plugin list lives in the dsh-base bundle (not extractable here) so mirror it before trimming."
     },
     {
       "id": "R-37-02",
@@ -181,7 +181,19 @@
         "preparedCall.context.contextWindow is what the request/context event records; preparedCall is the pre-step hook's result, so the router's agent/pre-step hook can inject { context: { contextWindow } } into the decision it returns.",
         "This makes a per-role window cap feasible in the router: pre-step injects the role's window (default 131k) independent of the model. Needs a live test to confirm DSH uses the injected value (compaction headroom) rather than the model's own window."
       ]
+    },
+    {
+      "id": "R1a-4",
+      "kind": "analysis",
+      "at": "2026-12-05",
+      "where": "dsh-agent-preset/lib/index.js + dsh-agent-preset-registry/lib/index.js:62,486",
+      "key": [
+        "A preset is a cordis plugin entry: @deepseek-ai/dsh-agent-preset with Config {id,name,description,order,plugins}; [Service.init] calls ctx.agentPresets.register(config).",
+        "register() mounts the plugins list in an isolated realm (mountPreset). The registry comments 'only the profile configuration editor persists definitions' - presets live in the profile cordis config.",
+        "Built-ins standard/ptc/minimal/cordis are the same entries shipped by the dsh-base bundle; the preset UI has builtInGroup/customGroup, set-as-default, and an agent-assisted create flow.",
+        "So the lean preset is creatable by adding a dsh-agent-preset entry to the profile's cordis.patch.yml; the exact built-in plugin list must be mirrored from dsh-base (not in this extraction)."
+      ]
     }
   ],
-  "nextAction": "R-37-03 core done (schema + pre-step injection, 131k default). Next: Roles-page per-role context-window selector (UI + Story/Scene tests), then R-37-01 DSH preset authoring + independent verifier."
+  "nextAction": "R-37-01: mechanism verified (cordis dsh-agent-preset entry). Add the lean-worker preset entry (mirror the built-in ptc plugin list) and select it for Workers/Assistants. R-37-03 UI selector remains."
 }

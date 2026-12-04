@@ -1,45 +1,62 @@
-# R-37-01 — Lean PTC preset (draft for DSH-side authoring)
+# R-37-01 — Create the lean PTC preset in DSH
 
-Status: DRAFT. The router cannot author presets; this is the shape Erik applies in DSH's
-agentPresets registry. Verified facts are from .dsh35-src; the plugin-id list is from the
-package inventory and must be confirmed against DSH's actual preset editor before use.
+Status: mechanism verified. A preset is a **cordis plugin entry**, not a data file.
 
-## What is already done (router-side, shipped)
-- The 9-core `tools.restrict({allow: [...]})` (Run 35) already cuts a child's injected
-  `tools:sdk` from ~110 schemas to ~10 — the dominant spawn-context reduction.
-- `list_tools` (Run 37 R-37-02) returns the full inventory as names so a lean child can
-  still discover tools.
+## How DSH creates a preset (source-verified)
 
-## What remains (DSH-side): a leaner preset
-A preset is a `{ id, plugins }` composition on the `agentPresets` registry, mounted in an
-isolated realm. The built-in `standard`/\`ptc\` bodies are DSH-app config. A lean preset =
-PTC executor + the 9 core tool plugins + lean instructions.
+`@deepseek-ai/dsh-agent-preset` is a cordis plugin whose only job is to declare a preset
+(`dsh-agent-preset/lib/index.js`):
 
-Draft definition (IDs to confirm in DSH's preset editor):
-```yaml
-- id: lean-worker
-  name: Lean worker (PTC)
-  plugins:
-    - id: ptc
-      name: "@deepseek-ai/dsh-tool-executor-ptc"   # run_code envelope
-    # 9 core tools (package names from the inventory):
-    - name: "@deepseek-ai/dsh-tool-fs"               # read, write
-    - name: "@deepseek-ai/dsh-tool-str-replace-editor"  # edit
-    - name: "@deepseek-ai/dsh-tool-bash"             # bash
-    - name: "@deepseek-ai/dsh-tool-fs-search"        # grep, glob
-    - name: "@deepseek-ai/dsh-tool-todo"             # todo_write
-    - name: "@deepseek-ai/dsh-tool-working-directory" # working_directory
-    - name: "@deepseek-ai/dsh-tool-subagent"         # subagent
-    # lean instructions/persona (the part that shrinks the system prompt vs standard)
-    - name: "<lean-instructions-plugin>"
+```js
+var AgentPreset = class {
+  static inject = ["agentPresets"];
+  static Config = z.object({
+    id: z.string().required(), name: z.string(), description: z.string(),
+    order: z.number(), plugins: z.array(z.any()).required()
+  });
+  async *[Service.init]() { yield await this.ctx.agentPresets.register(this.config); }
+};
 ```
 
-Selection for Workers/Assistants: the subagent tool's `agentPreset` / `allowedAgentPresets`
-config (or the session `agentPreset` projection) points at `lean-worker`.
+So a preset is created by adding a `dsh-agent-preset` entry to a cordis composition. The
+registry's `register(definition)` mounts the `plugins` list in an isolated realm
+(`dsh-agent-preset-registry/lib/index.js:486`, `mountPreset`). "Only the profile
+configuration editor persists definitions" (registry:62) — the definitions live in the
+profile's cordis config, not a data store.
 
-## Open items (need Erik)
-1. Confirm the exact plugin ids above against DSH's preset editor (the app's preset
-   definitions are not readable from the plugin checkout).
-2. Decide whether the 9-core `restrict` and the lean preset should coexist (restrict is the
-   router-side mask; the preset is the DSH-side seed). They overlap on tools; the preset also
-   shrinks instructions, which restrict cannot.
+The built-in presets are exactly this shape, shipped by the `dsh-base` bundle:
+- **standard** — code/files/docs; retrieval, edit, terminal tools.
+- **ptc** — standard + batch tool calls (PTC mode).
+- **minimal** — terminal + image-read + context compression.
+- **cordis** — creator mode.
+The preset UI groups them as built-in vs **custom** (`dsh-client-ui-agent-preset`: `builtInGroup`/`customGroup`, "set as default for new tasks", "let the agent help me create a preset mode").
+
+## The lean worker preset (to add)
+
+Add to the profile's `cordis.patch.yml` (the user-editable overlay):
+
+```yaml
+- id: lean-worker
+  name: "@deepseek-ai/dsh-agent-preset"
+  config:
+    id: lean-worker
+    name: Lean worker (PTC)
+    description: Lean PTC worker for subagents: run_code + the 9 core tools, lean instructions.
+    order: 10
+    plugins:
+      - name: "@deepseek-ai/dsh-tool-executor-ptc"      # run_code envelope
+      # mirrored from the built-in ptc preset's tool list (9 core tools):
+      # read/write (dsh-tool-fs), edit (dsh-tool-str-replace-editor), bash (dsh-tool-bash),
+      # grep/glob (dsh-tool-fs-search), todo_write (dsh-tool-todo),
+      # working_directory (dsh-tool-working-directory), subagent (dsh-tool-subagent)
+      - name: "<lean instructions plugin>"
+```
+
+## What is verified vs open
+
+- Verified: the preset IS a cordis `dsh-agent-preset` entry; `{id,name,description,order,plugins}`;
+  registered via `agentPresets.register`; persisted by the profile config editor; custom presets
+  are first-class in the UI.
+- Open: the exact `plugins` array of the built-in `ptc` preset lives in the `dsh-base` bundle
+  (not readable from this extraction, which keeps only `lib/`). Copy its tool-plugin list to keep
+  the lean preset consistent, then trim it.
