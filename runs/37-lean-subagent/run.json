@@ -88,20 +88,23 @@
         "the default is 131k",
         "the tier is applied to the role's model at spawn regardless of model"
       ],
-      "status": "uncovered",
+      "status": "in_progress",
       "implementation": [
-        "pending"
+        "packages/domain/src/roles.ts (contextWindow + DEFAULT_ROLE_WINDOW=131000, schema + default)",
+        "packages/plugin/lib/settings-store.js (role schema, validation, migration fill, DEFAULT_ROLE_WINDOW)"
       ],
       "tests": [
-        "pending"
+        "settings-store.test.js: 'roles default to a 131k context window and older docs are filled'",
+        "roles.test.ts (schema decodes contextWindow)"
       ],
       "reviews": [
         "pending — R6b"
       ],
       "tdd": [
-        "pending"
+        "red: defaultSettings lacked contextWindow; fill on load",
+        "green: roleModels + schema + migration fill"
       ],
-      "note": "R1a-3: the loop reads preparedCall.context.contextWindow (dsh-agent-loop:1079), where preparedCall is the pre-step hook's return value. So the router's agent/pre-step hook is a plausible injection point to cap the window per role, regardless of model - pending a live test that DSH honors an injected (smaller) contextWindow for compaction budgeting. Recommendation: option (b) window cap via pre-step; fall back to (a) model-by-window if the live test shows it is ignored."
+      "note": "DOMAIN + SETTINGS done. Remaining: host pre-step injection of the role's contextWindow into preparedCall.context.contextWindow, and the Roles-page selector. Direction from Erik: 'set the context per role, applied to any model, default 131k'."
     }
   ],
   "decisions": [
@@ -177,5 +180,5 @@
       ]
     }
   ],
-  "nextAction": "R-37-02 done; R-37-01 router-side shipped + DSH draft preset doc; R-37-03 has a recommended approach (pre-step window cap). Await Erik: (1) confirm R-37-03 option (b) cap vs (a) model-by-window, (2) confirm R-37-01 preset is DSH-side to author."
+  "nextAction": "R-37-03 schema done (domain + settings + migration). Next: wire the pre-step injection (preparedCall.context.contextWindow) and the Roles-page per-role window selector, then rebuild + full gate. R-37-01 still DSH-side (draft provided)."
 }

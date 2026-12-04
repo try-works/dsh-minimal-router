@@ -14,6 +14,7 @@ import {
   resolveToolSubset,
   effectiveFromDocument,
   migrateToolSubset,
+  normaliseAlwaysOnRoles,
   DEFAULT_TOOLS,
   SUBSET_LIMITATION,
   maxDepthFromL3Enabled,
@@ -31,6 +32,21 @@ test("settings store: defaults match the approved pages", () => {
   assert.equal(s.roles.advisor.enabled, true)
   assert.equal(s.roles.advisor.parent, "l1")
   assert.equal(s.rev, 1)
+})
+
+// R-37-03: every role carries a context window, default 131k; a stored document
+// that predates the field is filled on load, not refused.
+test("settings store: roles default to a 131k context window and older docs are filled", () => {
+  const s = defaultSettings()
+  for (const role of ["l1", "l2", "l3", "advisor"]) {
+    assert.equal(s.roles[role].contextWindow, 131000, role + " defaults to 131000")
+  }
+  const stored = JSON.parse(JSON.stringify(defaultSettings()))
+  for (const role of ["l1", "l2", "l3", "advisor"]) delete stored.roles[role].contextWindow
+  const filled = normaliseAlwaysOnRoles(stored.roles)
+  for (const role of ["l1", "l2", "l3", "advisor"]) {
+    assert.equal(filled[role].contextWindow, 131000, role + " is filled to 131000 on load")
+  }
 })
 
 test("settings store: L1, L2 and the Advisor are always on, so validation refuses turning them off", () => {

@@ -44,7 +44,10 @@ export const PRUNE_MODES = ["reference", "summary", "off"]
 export const PRUNE_TRIGGERS = ["auto", "always", "off"]
 export const IDENTIFIER_MODES = ["index", "drop"]
 
-const roleModels = (model, fallbacks, enabled, floorTps) => ({ model, fallbacks: [...fallbacks], enabled, floorTps })
+// R-37-03: per-role context window (tokens), default 131k. The window is a role
+// property applied to whatever model the role uses, not a per-model pin.
+export const DEFAULT_ROLE_WINDOW = 131000
+const roleModels = (model, fallbacks, enabled, floorTps, contextWindow = DEFAULT_ROLE_WINDOW) => ({ model, fallbacks: [...fallbacks], enabled, floorTps, contextWindow })
 
 export const defaultSettings = () => ({
   context: {
@@ -84,6 +87,14 @@ export const normaliseAlwaysOnRoles = (roles) => {
       next[role] = { ...entry, enabled: true }
     }
   }
+  // R-37-03: fill a missing per-role context window so older documents (rev 15)
+  // load as 131k instead of failing validation and falling back to defaults.
+  for (const role of ROLE_IDS) {
+    const entry = next[role]
+    if (entry !== null && typeof entry === "object" && !Array.isArray(entry) && typeof entry.contextWindow !== "number") {
+      next[role] = { ...entry, contextWindow: DEFAULT_ROLE_WINDOW }
+    }
+  }
   return next
 }
 const validFloor = (value) => Number.isFinite(value) && Number.isInteger(value) && value >= 0 && value <= 100
@@ -108,8 +119,8 @@ const KEYS = {
   prune: ["enabled", "mode", "trigger", "trimAbove", "keepHead", "keepTail", "spill"],
   lazySummary: ["enabled", "model", "reserve", "perResult", "identifiers"],
   roles: ["l1", "l2", "l3", "advisor"],
-  role: ["model", "fallbacks", "enabled", "floorTps"],
-  advisor: ["model", "fallbacks", "enabled", "floorTps", "parent"]
+  role: ["model", "fallbacks", "enabled", "floorTps", "contextWindow"],
+  advisor: ["model", "fallbacks", "enabled", "floorTps", "contextWindow", "parent"]
 }
 
 const push = (issues, field, message) => {
@@ -198,6 +209,7 @@ export const validateRolesShape = (roles, issues = []) => {
     stringListField(settings.fallbacks, "roles." + role + ".fallbacks", "must be a model id", issues)
     booleanField(settings.enabled, "roles." + role + ".enabled", issues)
     numberField(settings.floorTps, "roles." + role + ".floorTps", issues)
+    numberField(settings.contextWindow, "roles." + role + ".contextWindow", issues)
     if (role === "advisor" && settings.parent !== "l1") {
       push(issues, "roles.advisor.parent", "advisor parent must be l1")
     }

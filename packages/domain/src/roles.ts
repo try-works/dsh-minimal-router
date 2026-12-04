@@ -14,11 +14,16 @@ export const roleIds = ["l1", "l2", "l3", "advisor"] as const
 export type Level = (typeof levels)[number]
 export type RoleId = (typeof roleIds)[number]
 
+// R-37-03: per-role context window (tokens). It is a role property applied to
+// whatever model the role uses, not a per-model pin.
+export const DEFAULT_ROLE_WINDOW = 131000
+
 export const RoleSettingsSchema = Schema.Struct({
   model: Schema.String,
   fallbacks: Schema.Array(Schema.String),
   enabled: Schema.Boolean,
-  floorTps: Schema.Number
+  floorTps: Schema.Number,
+  contextWindow: Schema.Number
 })
 
 export const AdvisorSchema = Schema.Struct({
@@ -26,6 +31,7 @@ export const AdvisorSchema = Schema.Struct({
   fallbacks: Schema.Array(Schema.String),
   enabled: Schema.Boolean,
   floorTps: Schema.Number,
+  contextWindow: Schema.Number,
   parent: Schema.Literal("l1")
 })
 
@@ -41,10 +47,10 @@ export type Advisor = typeof AdvisorSchema.Type
 export type RoleChain = typeof RoleChainSchema.Type
 
 export const defaultRoleChain: RoleChain = {
-  l1: { model: "deepseek-flash", fallbacks: ["deepseek-v4-pro", "flash-next"], enabled: true, floorTps: 35 },
-  l2: { model: "flash-next", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 45 },
-  l3: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 40 },
-  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: true, floorTps: 30, parent: "l1" }
+  l1: { model: "deepseek-flash", fallbacks: ["deepseek-v4-pro", "flash-next"], enabled: true, floorTps: 35, contextWindow: DEFAULT_ROLE_WINDOW },
+  l2: { model: "flash-next", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 45, contextWindow: DEFAULT_ROLE_WINDOW },
+  l3: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 40, contextWindow: DEFAULT_ROLE_WINDOW },
+  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: true, floorTps: 30, contextWindow: DEFAULT_ROLE_WINDOW, parent: "l1" }
 }
 
 /**
