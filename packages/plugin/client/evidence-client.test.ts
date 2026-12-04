@@ -148,6 +148,38 @@ test("evidence client: non-JSON and schema mismatches are decode failures", asyn
   if (!mismatch.ok) assert.match(mismatch.message, /shared schema/)
 })
 
+test("evidence client: the routing payload is scopeless and carries the decision's role, skips and source", () => {
+  const payload = fixtureRoutingPayload()
+  // Run 36 (R-36-03/05): a scopeless payload decodes; the removed scope fields
+  // are not smuggled back in by the fixture either.
+  assert.equal(Object.hasOwn(payload.evidence.policy, "subagentScope"), false)
+  assert.equal(Object.hasOwn(payload.evidence.policy, "mainScope"), false)
+  assert.deepEqual([...payload.view.gates], ["residency", "headroom", "floor", "fallback"])
+  const current = payload.view.current
+  assert.ok(current !== null)
+  assert.equal(current.role, "l1")
+  assert.equal(current.tpsSource, "measured")
+  assert.deepEqual(current.skips, [{ model: "local-a", reason: "below floor (12 of 30 tps)" }])
+})
+
+test("evidence client: a legacy gate 'scope' row still decodes into the activity history", () => {
+  const rows = fixtureActivityPayload().evidence.ledger.rows
+  const legacy = rows.filter((row) => row.gate === "scope")
+  assert.equal(legacy.length, 1, "the pre-Run-36 row is kept, not dropped")
+  assert.equal(legacy[0]?.role, "l2")
+  // And it is not a gate the current engine can write.
+  const gates: ReadonlyArray<string> = fixtureRoutingPayload().view.gates
+  assert.equal(gates.includes("scope"), false)
+})
+
+test("evidence client: a not-applied decision carries the reason the host recorded", () => {
+  const rows = fixtureActivityPayload().evidence.ledger.rows
+  const refused = rows.find((row) => row.applied === false)
+  assert.ok(refused !== undefined)
+  assert.equal(refused.notAppliedReason, "agent not ready")
+  assert.equal(refused.role, "unknown")
+})
+
 // Run 26: a real payload captured from a host process started before Run 23.
 // The host emits `evidence.policy.mainModel` as the label string, the current
 // schema expects {provider, model, label} | null, and every evidence tab used to
@@ -161,11 +193,10 @@ const legacyMainModelPayload = (mainModel: unknown) => {
       policy: { ...body.evidence.policy, mainModel }
     },
     // The real pre-Run-23 routing view carried the same label as a string.
+    // Run 36: the view policy is scopeless, like every current payload.
     view: {
       ...body.view,
       policy: {
-        subagentScope: "localAndRemote",
-        mainScope: "remoteOnly",
         floorTps: 50,
         mainModel: typeof mainModel === "string" ? mainModel : "deepseek-v4-pro",
         rev: 7
@@ -315,7 +346,7 @@ test("evidence client: the empty hint carries the numeric payload summary", () =
   const routing = structuredClone(fixtureRoutingPayload()) as any
   routing.evidence.ledger.rows = []
   routing.view.current = null
-  assert.equal(emptyHint("routing", routing), "policy r7 · 5 gates · ledger 0 rows")
+  assert.equal(emptyHint("routing", routing), "policy r7 · 4 gates · ledger 0 rows")
   const activity = structuredClone(fixtureActivityPayload()) as any
   activity.evidence.ledger.rows = []
   assert.equal(emptyHint("activity", activity), "last 24 h · 0 rows · policy r7")

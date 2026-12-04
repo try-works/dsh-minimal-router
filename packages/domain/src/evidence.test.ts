@@ -10,8 +10,6 @@ import {
 } from "./evidence.ts"
 
 const policy = {
-  subagentScope: "localAndRemote",
-  mainScope: "remoteOnly",
   floorTps: 50,
   mainModel: { provider: "deepseek-official", model: "local-a", label: "local-a" },
   advisoryModel: null,
@@ -30,8 +28,9 @@ const ledgerRow = {
   floorTps: 50,
   latencyMs: 4,
   at: "2026-11-27T09:00:01.000Z",
-  gate: "residency",
-  scope: "localAndRemote",
+  gate: "scope",
+  scope: "localOnly",
+  role: "l1",
   policyRev: 3,
   turn: 1,
   step: 1,
@@ -106,18 +105,22 @@ const routingPayload = () => ({
   backend: { kind: "omlx" },
   evidence: evidence(),
   view: {
-    gates: ["scope", "residency", "headroom", "floor", "fallback"],
+    gates: ["residency", "headroom", "floor", "fallback"],
     policyRev: 3,
     current: {
       id: "row-1",
       requestId: "session-1:1",
       decision: "remote",
-      gate: "residency",
+      gate: "scope",
+      role: "l1",
       model: "deepseek-4.1-flash",
       reason: "no local model is resident",
       at: "2026-11-27T09:00:01.000Z",
-      applied: true
+      applied: false,
+      notAppliedReason: "agent was not ready",
+      skips: [{ model: "local-a", reason: "no local speed sample yet for local-a" }]
     },
+    policy: { floorTps: 50, mainModel: "local-a", rev: 3 },
     counts: { local: 0, remote: 1, total: 1 }
   }
 })
@@ -145,7 +148,7 @@ test("evidence schema: a complete model decodes", () => {
   const decoded = decodeEvidence(evidence())
   assert.deepEqual(decoded.policy, policy)
   assert.equal(decoded.ledger.rows.length, 1)
-  assert.equal(decoded.ledger.rows[0].gate, "residency")
+  assert.equal(decoded.ledger.rows[0].gate, "scope")
   assert.equal(decoded.telemetry.snapshot?.pressureLevel, "ok")
   assert.equal(decoded.staleAt, "2026-11-27T09:00:10.000Z")
   assert.equal(decoded.telemetry.readAt, "2026-11-27T09:00:00.000Z")
@@ -235,7 +238,7 @@ test("evidence payloads: models, routing and activity decode, and the union disc
 
   const routing = decodeRoutingPayload(routingPayload())
   assert.equal(routing.kind, "routing")
-  assert.equal(routing.view.current?.gate, "residency")
+  assert.equal(routing.view.current?.gate, "scope")
   assert.deepEqual(routing.view.counts, { local: 0, remote: 1, total: 1 })
 
   const activity = decodeActivityPayload(activityPayload())
@@ -245,6 +248,58 @@ test("evidence payloads: models, routing and activity decode, and the union disc
   const union = decodeEvidencePayload(routingPayload())
   assert.equal(union.kind, "routing")
   assert.throws(() => decodeEvidencePayload({ ...routingPayload(), kind: "models" }))
+})
+
+test("routing evidence: the order has four gates and the policy needs no scope strings", () => {
+  const decoded = decodeRoutingPayload(routingPayload())
+  assert.deepEqual(decoded.view.gates, ["residency", "headroom", "floor", "fallback"])
+  assert.ok(decoded.view.policy)
+  const viewPolicy = decoded.view.policy as Record<string, unknown>
+  assert.equal("subagentScope" in viewPolicy, false)
+  assert.equal("mainScope" in viewPolicy, false)
+  assert.equal(viewPolicy.floorTps, 50)
+  assert.equal(viewPolicy.mainModel, "local-a")
+  assert.throws(() =>
+    decodeRoutingPayload({
+      ...routingPayload(),
+      view: { ...routingPayload().view, gates: ["scope", "residency", "headroom", "floor", "fallback"] }
+    })
+  )
+  assert.throws(() =>
+    decodeRoutingPayload({
+      ...routingPayload(),
+      view: { ...routingPayload().view, policy: { mainModel: "local-a", rev: 3 } }
+    })
+  )
+})
+
+test("routing evidence: the current decision loads a legacy scope gate and keeps its skips", () => {
+  const decoded = decodeRoutingPayload(routingPayload())
+  assert.equal(decoded.view.current?.gate, "scope")
+  assert.equal(decoded.view.current?.notAppliedReason, "agent was not ready")
+  assert.deepEqual(decoded.view.current?.skips, [
+    { model: "local-a", reason: "no local speed sample yet for local-a" }
+  ])
+})
+
+test("routing evidence: the current decision carries where its tps came from", () => {
+  const withSource = (tpsSource: unknown) =>
+    decodeRoutingPayload({
+      ...routingPayload(),
+      view: {
+        ...routingPayload().view,
+        current: { ...routingPayload().view.current, tpsSource }
+      }
+    })
+  for (const tpsSource of ["measured", "probe", "unknown"] as const) {
+    assert.equal(withSource(tpsSource).view.current?.tpsSource, tpsSource)
+  }
+  assert.throws(() => withSource("guess"))
+})
+
+test("routing evidence: an old payload without a tps source still decodes", () => {
+  const decoded = decodeRoutingPayload(routingPayload())
+  assert.equal(decoded.view.current?.tpsSource, undefined)
 })
 
 test("evidence payloads: invalid view states are rejected", () => {

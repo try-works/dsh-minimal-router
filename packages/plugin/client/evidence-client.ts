@@ -74,6 +74,16 @@ export const upgradeLegacyEvidencePayload = (value: unknown): unknown => {
   }
 }
 
+/**
+ * Decode one evidence body through the shared domain contract.
+ *
+ * Run 36 (DEC-36-01/05/17) removed the policy's scope fields from that contract:
+ * a current host sends no subagentScope/mainScope, and the schema strips them
+ * from a body that still carries them, so an older payload decodes rather than
+ * failing the tab. A row that recorded the removed 'scope' gate keeps loading
+ * (LedgerGateLoadSchema) and the pages render it by name. No migration is
+ * needed here: the Routing view is scopeless by construction.
+ */
 export const decodeEvidencePayload = (tab: EvidenceTab, value: unknown): EvidencePagePayload => {
   const body = upgradeLegacyEvidencePayload(value)
   switch (tab) {

@@ -24,7 +24,7 @@ import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } fr
 import { createEngineAdapter } from "./engine-adapter.js"
 import { createCapabilitySync } from "./capability-sync.js"
 import { createLocalBackend } from "./backend.js"
-import { DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
+import { BELOW_FLOOR_REPROBE_MS, createSpeedProber, DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
 import {
   AUTH_HEADER,
   createEvidenceAdapter,
@@ -42,7 +42,9 @@ import {
   budgetFromContext,
   createSettingsStore,
   defaultSettingsFor,
+  l3EnabledFromMaxDepth,
   loadSettingsWithSource,
+  maxDepthFromL3Enabled,
   windowTokensFromSnapshot
 } from "./settings-store.js"
 import { createSettingsHandlers } from "./settings-route.js"
@@ -57,11 +59,16 @@ export function apply(ctx, config = {}) {
   // know which model a user has access to. A config that still seeds
   // policy.mainModel is therefore DROPPED (the seed is stripped, not validated
   // against discovery) and logged exactly once below, alongside the other stale
-  // transport keys. Transport facts only (scopes, floorTps, rev) still seed.
-  const policySeed =
+  // transport keys. Run 36 (R-36-03): the removed scope keys are stripped the
+  // same way - a config file cannot re-introduce the local/remote distinction.
+  const policySeedSource =
     config.policy !== null && typeof config.policy === "object" && !Array.isArray(config.policy)
-      ? { ...config.policy, mainModel: undefined }
-      : config.policy
+      ? config.policy
+      : null
+  const policySeed =
+    policySeedSource === null
+      ? config.policy
+      : { ...policySeedSource, mainModel: undefined, subagentScope: undefined, mainScope: undefined }
   const runtime = createRouterRuntime(policySeed ?? initialPolicy())
 
   // R-23-01: the config may only carry transport facts. A stale install that
@@ -73,6 +80,19 @@ export function apply(ctx, config = {}) {
   }
   if (staleModelKeys.length > 0 && typeof ctx.logger?.warn === "function") {
     ctx.logger.warn("router: config names model identity (" + staleModelKeys.join(", ") + "); these keys are ignored because the policy owns the main model")
+  }
+  // Run 36 DEC-36-05: a profile that still seeds a scope is ignored with the
+  // same warn-and-drop precedent; routing is model-only.
+  const staleScopeKeys =
+    policySeedSource === null
+      ? []
+      : ["subagentScope", "mainScope"]
+          .filter((key) => policySeedSource[key] !== undefined)
+          .map((key) => "policy." + key)
+  if (staleScopeKeys.length > 0 && typeof ctx.logger?.warn === "function") {
+    ctx.logger.warn(
+      "router: config names scope (" + staleScopeKeys.join(", ") + "); these keys are ignored because routing is model-only"
+    )
   }
   // Durable state lives outside the profile so restarts keep credentials and history.
   const dataDir =
@@ -153,6 +173,51 @@ export function apply(ctx, config = {}) {
         fs.writeFileSync(settingsPagesFile, JSON.stringify(document, null, 2))
       })
   })
+  // Run 36 (R-36-09, DEC-36-13): subagent.maxDepth is the source of truth for
+  // roles.l3.enabled. Read it through the same settings service the write side
+  // uses; unknown (no service, no row, no value) leaves the stored mirror alone.
+  const settingsServiceNow = () => {
+    let service = null
+    try {
+      service = typeof ctx.get === "function" ? ctx.get("settings") : null
+    } catch {
+      service = null
+    }
+    if (service === null || service === undefined) {
+      try {
+        service = ctx.settings ?? null
+      } catch {
+        service = null
+      }
+    }
+    return service
+  }
+  const readMaxDepth = async () => {
+    const service = settingsServiceNow()
+    if (service === null || service === undefined || typeof service.describe !== "function") return undefined
+    try {
+      const described = await Promise.resolve(service.describe())
+      const rows = Array.isArray(described)
+        ? described
+        : Array.isArray(described?.namespaces)
+          ? described.namespaces
+          : []
+      const row = rows.find((entry) => entry !== null && typeof entry === "object" && entry.ns === "subagent")
+      if (row === undefined) return undefined
+      // The host settings service returns { ns, revision, value, base, user }:
+      // value is the effective config, base/user the inherited layers.
+      const depth = row.value?.maxDepth ?? row.user?.maxDepth ?? row.base?.maxDepth
+      return Number.isInteger(depth) && depth >= 0 ? depth : undefined
+    } catch {
+      return undefined
+    }
+  }
+  const mirrorL3FromDepth = (maxDepth) => {
+    if (maxDepth === undefined) return false
+    return settingsStore.mirrorL3Enabled(l3EnabledFromMaxDepth(maxDepth))
+  }
+  // Keep routing in step with DSH from boot, not only after the Roles page loads.
+  void readMaxDepth().then((maxDepth) => mirrorL3FromDepth(maxDepth))
   const connectionFile = path.join(dataDir, "connection.json")
   const readPersistedConnection = () => {
     try {
@@ -267,6 +332,74 @@ export function apply(ctx, config = {}) {
   // A masked hint (••••) is never a real secret; treat it as absent.
   const effectiveApiKey = () =>
     connection.apiKey.length > 0 && !/^•+$/u.test(connection.apiKey) ? connection.apiKey : ""
+  // Run 36 (R-36-07, DEC-36-06/07): one per-process speed sample store behind the
+  // floor gate. Probes run in background sweeps only - at boot/after the first
+  // catalogue read, on catalogue change, and every 10 minutes for models that
+  // stay below floor - never inside a request path. Live traffic refreshes a
+  // sample through samples.measured(); a route only ever reads sampleFor().
+  // A test may inject config.speedProber to observe the wiring without an engine.
+  const localCatalogueIds = () => {
+    const ids = []
+    if (Array.isArray(engineCatalogue)) ids.push(...engineCatalogue)
+    else if (Array.isArray(configuredLocalCatalogue)) ids.push(...configuredLocalCatalogue)
+    return [...new Set(ids.filter((id) => typeof id === "string" && id.length > 0))]
+  }
+  let speedProberInstance =
+    config.speedProber !== undefined && config.speedProber !== null ? config.speedProber : null
+  const speedProber = () => {
+    if (speedProberInstance !== null) return speedProberInstance
+    speedProberInstance = createSpeedProber({
+      baseUrl: connection.endpoint,
+      apiKey: effectiveApiKey(),
+      now: config.now
+    })
+    return speedProberInstance
+  }
+  let lastCatalogueSweep = null
+  const sweepLocalCatalogue = () => {
+    const ids = localCatalogueIds()
+    const signature = ids.join("\n")
+    if (signature === lastCatalogueSweep) return
+    lastCatalogueSweep = signature
+    if (ids.length === 0) return
+    try {
+      void speedProber().sweep(ids)
+    } catch {}
+    // The boot read already carries live throughput for the preferred model;
+    // record it once so a model is not "unknown" until the first poll tick.
+    try {
+      const snapshot = application.cache?.snapshot?.()
+      if (
+        snapshot !== null &&
+        typeof snapshot === "object" &&
+        typeof snapshot.preferredModel === "string" &&
+        ids.includes(snapshot.preferredModel) &&
+        typeof snapshot.observedTps === "number" &&
+        Number.isFinite(snapshot.observedTps)
+      ) {
+        speedProber().samples.measured(snapshot.preferredModel, snapshot.observedTps)
+      }
+    } catch {}
+  }
+  // The per-model floor for the re-probe sweep: a model is below its floor when
+  // any configured role chain that uses it has a higher floor than its reading.
+  const floorForSpeedModel = (modelId) => {
+    const floors = []
+    try {
+      const policyFloor = runtime.get().floorTps
+      if (Number.isFinite(policyFloor)) floors.push(policyFloor)
+    } catch {}
+    try {
+      const roles = settingsStore.get().roles
+      for (const role of ["l2", "l3", "advisor"]) {
+        const entry = roles?.[role]
+        if (entry === null || typeof entry !== "object") continue
+        const chain = [entry.model, ...(Array.isArray(entry.fallbacks) ? entry.fallbacks : [])]
+        if (chain.includes(modelId) && Number.isFinite(entry.floorTps)) floors.push(entry.floorTps)
+      }
+    } catch {}
+    return floors.length === 0 ? 0 : Math.max(...floors)
+  }
   const buildLocalRead = () =>
     createLocalBackend({
       kind: backendKind,
@@ -361,6 +494,9 @@ export function apply(ctx, config = {}) {
       } catch {
         engineCatalogue = null
       }
+      // R-36-07: the first catalogue read and every catalogue change sweep the
+      // local models that still have no sample, before they are routed to.
+      sweepLocalCatalogue()
     } catch {
       // A transient provider error keeps the previous catalog state.
     }
@@ -371,6 +507,20 @@ export function apply(ctx, config = {}) {
     const residents = Array.isArray(snapshot.residents)
       ? snapshot.residents.filter((id) => catalogModels.has(id))
       : snapshot.residents
+    // R-36-07: real traffic refreshes the preferred local model's sample. This
+    // is the only writer that is not a background sweep; it never probes.
+    const localIds = localCatalogueIds()
+    if (
+      localIds.length > 0 &&
+      typeof snapshot.preferredModel === "string" &&
+      localIds.includes(snapshot.preferredModel) &&
+      typeof snapshot.observedTps === "number" &&
+      Number.isFinite(snapshot.observedTps)
+    ) {
+      try {
+        speedProber().samples.measured(snapshot.preferredModel, snapshot.observedTps)
+      } catch {}
+    }
     return { ...snapshot, residents }
   }
   const engineAdapter = createEngineAdapter({
@@ -434,7 +584,10 @@ export function apply(ctx, config = {}) {
     // Run 25 (DEC-25-10): the Roles document is read live at every decision and
     // a role model id is resolved against the catalogues the host already keeps.
     readRoles: () => settingsStore.get().roles,
-    resolveRoleModel: (modelId) => resolveRoleModel(modelId)
+    resolveRoleModel: (modelId) => resolveRoleModel(modelId),
+    // R-36-07: the floor gate's per-model speed source. decide() reads it
+    // synchronously; the host never probes inside a request path.
+    speedFor: (modelId) => speedProber().sampleFor(modelId)
   })
   if (config.telemetrySnapshot !== undefined) {
     application.primeTelemetry(config.telemetrySnapshot)
@@ -478,15 +631,31 @@ export function apply(ctx, config = {}) {
       try {
         const row = JSON.parse(line)
         if (row !== null && typeof row === "object") loaded.push(row)
-      } catch {}
+        else if (typeof ctx.logger?.warn === "function") ctx.logger.warn("router: dropped ledger line (not a row object)")
+      } catch {
+        if (typeof ctx.logger?.warn === "function") ctx.logger.warn("router: dropped ledger line (invalid JSON)")
+      }
     }
     const existing = new Set(
       (runtime.list().rows ?? []).map((row) => (row !== null && typeof row === "object" ? row.id : undefined))
     )
+    // Run 36 (DEC-36-05): a row on disk may carry the removed scope gate, so it
+    // is loaded through the LOAD_GATES set. A row the loader refuses is logged
+    // by id and field instead of vanishing silently.
+    const loadRow =
+      typeof runtime.load === "function" ? runtime.load : (row) => baseRecord(row, { load: true })
     for (const row of loaded) {
       if (row !== null && typeof row === "object" && existing.has(row.id)) continue
-      const result = baseRecord(row)
-      if (result !== null && typeof result === "object" && result.row !== undefined) existing.add(result.row.id)
+      const result = loadRow(row)
+      if (result !== null && typeof result === "object" && result.row !== undefined) {
+        existing.add(result.row.id)
+        continue
+      }
+      const id = row !== null && typeof row === "object" && typeof row.id === "string" ? row.id : "unknown"
+      const field = result !== null && typeof result === "object" && typeof result.field === "string" ? result.field : "row"
+      if (typeof ctx.logger?.warn === "function") {
+        ctx.logger.warn('router: dropped ledger row "' + id + '" (invalid ' + field + ")")
+      }
     }
   }
   loadLedgerRows()
@@ -517,13 +686,35 @@ export function apply(ctx, config = {}) {
     ctx.effect(() => () => clearInterval(catalogInterval), "router.catalogPoll()")
   }
 
+  // R-36-07/DEC-36-07: a model that stays below its floor is re-probed every ten
+  // minutes, so a temporary slowdown (load) is not a permanent penalty. Nothing
+  // else is re-probed after the boot/catalogue sweep.
+  const speedReprobeTimer = setInterval(() => {
+    const ids = localCatalogueIds()
+    if (ids.length === 0) return
+    try {
+      void speedProber().reprobeBelowFloor(ids, floorForSpeedModel, config.now ? config.now() : new Date())
+    } catch {}
+  }, config.reprobeIntervalMs ?? BELOW_FLOOR_REPROBE_MS)
+  speedReprobeTimer.unref?.()
+  if (typeof ctx.effect === "function") {
+    ctx.effect(() => () => clearInterval(speedReprobeTimer), "router.speedReprobe()")
+  }
+
+  // R-36-02/08/15 (DEC-36-14/15): the role's configured chain is an input to the
+  // decision. The controller walks the same Roles document route-application
+  // uses; the speed sample store is the floor gate's speedFor(id) source.
+  const speedFor = (modelId) => speedProber().sampleFor(modelId)
   const routing = createRoutingController({
     runtime,
     readTelemetry,
     fallbackPolicy: initialPolicy(),
     now: config.now,
     newId: config.newId,
-    logger: ctx.logger
+    logger: ctx.logger,
+    readChain: () => settingsStore.get().roles,
+    resolveModel: (modelId) => resolveRoleModel(modelId),
+    speedFor
   })
   const definitions = createToolDefinitions(runtime, { routing })
 
@@ -975,25 +1166,13 @@ export function apply(ctx, config = {}) {
     // authoritative.
     const applyL3Depth = async (document) => {
       const enabled = document?.roles?.l3?.enabled === true
-      const maxDepth = enabled ? 2 : 1
+      const maxDepth = maxDepthFromL3Enabled(enabled)
       const unavailable = {
         ok: false,
         field: "roles.l3.enabled",
         message: "subagent.maxDepth was not applied: the DSH settings service is unavailable"
       }
-      let service = null
-      try {
-        service = typeof ctx.get === "function" ? ctx.get("settings") : null
-      } catch {
-        service = null
-      }
-      if (service === null || service === undefined) {
-        try {
-          service = ctx.settings ?? null
-        } catch {
-          service = null
-        }
-      }
+      const service = settingsServiceNow()
       if (service === null || service === undefined || typeof service.update !== "function") return unavailable
       let revision
       if (typeof service.describe === "function") {
@@ -1057,6 +1236,10 @@ export function apply(ctx, config = {}) {
         return
       }
       if (req.method === "GET" || req.method === "HEAD") {
+        // R-36-09 (DEC-36-13): subagent.maxDepth is authoritative on read, so an
+        // external change is reflected on the next page load and routing reads
+        // the same mirrored value.
+        mirrorL3FromDepth(await readMaxDepth())
         const result = settingsHandlers.get()
         respondJson(res, result.status, withPolicyMainModel(result.payload))
         return
@@ -1085,15 +1268,33 @@ export function apply(ctx, config = {}) {
         respondJson(res, result.status, body409)
         return
       }
-      const l3Before = before?.roles?.l3?.enabled === true
-      const l3After = result.payload?.roles?.l3?.enabled === true
       // The L1 model row writes the policy; a refused id is reported on the row
       // and the document keeps mirroring whatever the policy holds.
       // Only a save that CHANGES the L1 model writes the policy; a document that
       // merely disagrees with an older policy did not touch that row.
       const l1Issue = before?.roles?.l1?.model === result.payload?.roles?.l1?.model ? null : applyL1Model(result.payload)
       const payload = withPolicyMainModel(result.payload)
-      const depth = l3Before === l3After ? null : await applyL3Depth(result.payload)
+      const documentChanged =
+        (before?.roles?.l3?.enabled === true) !== (result.payload?.roles?.l3?.enabled === true)
+      let depth = null
+      if (documentChanged) {
+        // R-36-09: toggling the switch writes the one DSH setting.
+        depth = await applyL3Depth(result.payload)
+        if (depth !== null && depth.ok === true) {
+          settingsStore.mirrorL3Enabled(result.payload?.roles?.l3?.enabled === true)
+        }
+      } else {
+        // maxDepth stays authoritative even when the save touched another field:
+        // a stale document mirror is corrected, never written back to DSH.
+        const depthNow = await readMaxDepth()
+        if (depthNow !== undefined) {
+          const enabled = l3EnabledFromMaxDepth(depthNow)
+          settingsStore.mirrorL3Enabled(enabled)
+          if (payload !== null && typeof payload === "object" && payload.roles?.l3 !== undefined) {
+            payload.roles = { ...payload.roles, l3: { ...payload.roles.l3, enabled } }
+          }
+        }
+      }
       const depthIssue = depth !== null && depth.ok !== true ? { field: depth.field, message: depth.message } : null
       const issue = l1Issue ?? depthIssue
       respondJson(res, 200, issue === null ? payload : { ...payload, issue })

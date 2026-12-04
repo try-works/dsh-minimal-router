@@ -57,8 +57,6 @@ export const mountEffectPage = (component: unknown, props: unknown, container: H
 // provider or model (DEC-23-01). The Overview renders "no model selected" for a
 // null mainModel until the real policy arrives from the host.
 const noModelPolicy: Policy = {
-  subagentScope: "localAndRemote",
-  mainScope: "remoteOnly",
   floorTps: 50,
   mainModel: null,
   advisoryModel: null,

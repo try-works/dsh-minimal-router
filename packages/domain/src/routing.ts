@@ -1,22 +1,23 @@
 import { Schema } from "effect"
-import { scopes, type Policy } from "./policy.ts"
+import type { Policy } from "./policy.ts"
 
 /**
  * Routing decision engine.
  *
- * `decide` is pure: it takes the policy and one telemetry snapshot (or null)
- * and returns a fully explained decision. Gates are evaluated in a fixed order
- * so every branch has one named reason:
+ * decide is pure: it takes the policy and one telemetry snapshot (or null) and
+ * returns a fully explained decision. Gates are evaluated in a fixed order so
+ * every branch has one named reason:
  *
- *   scope -> residency -> headroom -> floor -> fallback
+ *   residency -> headroom -> floor -> fallback
  *
- * The two-argument contract evaluates the subagent scope
- * (`policy.subagentScope`), the only policy scope that can allow local work
- * (`localOnly`). The host pre-step applies its main-agent scope around this
- * result; this module never widens a route beyond the scope it is given.
+ * Run 36 (DEC-36-01/02/03) removed the local/remote scope gate from both the
+ * routing decision and the policy: a role picks a model, and these four gates
+ * decide which model serves the step. Every route ends in a decision - there is
+ * no deferred or inert outcome. A local model that fails residency, headroom or
+ * the speed floor falls back to the policy's remote model.
  */
 
-export const gates = ["scope", "residency", "headroom", "floor", "fallback"] as const
+export const gates = ["residency", "headroom", "floor", "fallback"] as const
 export type Gate = (typeof gates)[number]
 export const GateSchema = Schema.Literals(gates)
 
@@ -29,7 +30,7 @@ export type PressureLevel = typeof PressureLevelSchema.Type
 
 /**
  * The part of an oMLX telemetry snapshot that routing needs.
- * `TelemetrySnapshot` in `packages/plugin/host/telemetry.ts` structurally
+ * TelemetrySnapshot in packages/plugin/host/telemetry.ts structurally
  * satisfies this interface, so the pure engine never imports the I/O client.
  */
 export interface RoutingTelemetry {
@@ -40,13 +41,20 @@ export interface RoutingTelemetry {
   readonly preferredModel: string | null
 }
 
+/**
+ * The two-argument, scopeless decision contract. decide() takes the policy and
+ * one telemetry snapshot and returns one model for one target; it deliberately
+ * carries no role chain and no skip list. DEC-36-15 puts the per-role chain walk
+ * (role, chain, skips[]) in the host port (packages/plugin/lib/routing.js), so
+ * this TS engine stays the pure four-gate contract the host ports. Do not add a
+ * chain or role field here without moving the walk into this module first.
+ */
 export const DecisionSchema = Schema.Struct({
   target: RouteTargetSchema,
   provider: Schema.NullOr(Schema.String),
   model: Schema.NullOr(Schema.String),
   gate: GateSchema,
   reason: Schema.String,
-  scope: Schema.Literals(scopes),
   policyRev: Schema.Number,
   floorTps: Schema.Number,
   observedTps: Schema.NullOr(Schema.Number)
@@ -74,8 +82,6 @@ const pickLocalModel = (
   return residents[0] ?? null
 }
 
-const LOCAL_ONLY_SUFFIX = "; localOnly scope has no local option, so remote is the fallback"
-
 const remoteDecision = (
   policy: Policy,
   gate: Gate,
@@ -86,11 +92,7 @@ const remoteDecision = (
   provider: policy.mainModel?.provider ?? null,
   model: policy.mainModel?.model ?? null,
   gate,
-  reason:
-    policy.subagentScope === "localOnly" && gate !== "scope"
-      ? reason + LOCAL_ONLY_SUFFIX
-      : reason,
-  scope: policy.subagentScope,
+  reason,
   policyRev: policy.rev,
   floorTps: policy.floorTps,
   observedTps
@@ -108,7 +110,6 @@ const localDecision = (
   model,
   gate,
   reason,
-  scope: policy.subagentScope,
   policyRev: policy.rev,
   floorTps: policy.floorTps,
   observedTps
@@ -117,38 +118,26 @@ const localDecision = (
 /**
  * Evaluate one routing decision.
  *
- * 1. scope: `remoteOnly` never evaluates local telemetry.
- * 2. residency: a local route needs a loaded local model.
- * 3. headroom: memory above the floor, and oMLX pressure level `ok`.
- * 4. floor: observed local tps must meet or exceed the policy floor.
- * 5. fallback: no telemetry at all routes to the configured remote model.
- *
- * A `localOnly` policy that cannot satisfy a local gate still routes remote,
- * but the reason says so explicitly rather than silently violating the policy.
+ * 1. residency: a local route needs a loaded local model.
+ * 2. headroom: memory above the floor, and oMLX pressure level ok.
+ * 3. floor: the newest observed local tps must meet or exceed the policy floor.
+ *    A missing or non-finite sample is not evidence of speed, so the request
+ *    falls back to the remote model and the reason names the local model.
+ * 4. fallback: no telemetry at all routes to the configured remote model.
  */
 export const decide = (policy: Policy, telemetry: RoutingTelemetry | null): Decision => {
-  // 1. Scope. A remote-only policy answers before any local evidence is read.
-  if (policy.subagentScope === "remoteOnly") {
-    return remoteDecision(
-      policy,
-      "scope",
-      "remoteOnly scope only permits remote models",
-      null
-    )
-  }
-
   if (telemetry !== null) {
     const observedTps = telemetry.observedTps
 
-    // 2. Residency. The local pool must have a loaded, non-hidden model.
+    // 1. Residency. The local pool must have a loaded, non-hidden model.
     const residents = normalizeResidentModels(telemetry.residentModels)
     const localModel = pickLocalModel(residents, telemetry.preferredModel)
     if (localModel === null) {
       return remoteDecision(policy, "residency", "no local model is resident", observedTps)
     }
 
-    // 3. Headroom. Unknown ratio is unsafe; soft/hard pressure pauses admission
-    // in oMLX, so only `ok` remains local.
+    // 2. Headroom. Unknown ratio is unsafe; soft/hard pressure pauses admission
+    // in oMLX, so only ok remains local.
     if (!Number.isFinite(telemetry.headroomRatio)) {
       return remoteDecision(policy, "headroom", "local memory headroom is unknown", observedTps)
     }
@@ -169,9 +158,15 @@ export const decide = (policy: Policy, telemetry: RoutingTelemetry | null): Deci
       )
     }
 
-    // 4. Floor. No sample is treated as no evidence of local speed.
+    // 3. Floor. No sample is treated as no evidence of local speed, and the
+    // reason names the model that still needs a measurement.
     if (observedTps === null || !Number.isFinite(observedTps)) {
-      return remoteDecision(policy, "floor", "no local speed sample yet", null)
+      return remoteDecision(
+        policy,
+        "floor",
+        `no local speed sample yet for ${localModel}`,
+        null
+      )
     }
     if (observedTps < policy.floorTps) {
       return remoteDecision(
@@ -191,11 +186,6 @@ export const decide = (policy: Policy, telemetry: RoutingTelemetry | null): Deci
     )
   }
 
-  // 5. Fallback. Without telemetry there is no local evidence to trust.
-  return remoteDecision(
-    policy,
-    "fallback",
-    "telemetry unavailable; using the remote model",
-    null
-  )
+  // 4. Fallback. Without telemetry there is no local evidence to trust.
+  return remoteDecision(policy, "fallback", "telemetry unavailable; using the remote model", null)
 }

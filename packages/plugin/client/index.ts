@@ -239,7 +239,7 @@ const SettingsStub = () => {
         { style: { fontSize: "var(--text-meta)", opacity: 0.8 } },
         policy === null
           ? "Overview unavailable"
-          : "scope " + String(policy.subagentScope) + " · floor " + String(policy.floorTps) + " tps · main " + String(policy.mainModel)
+          : "floor " + String(policy.floorTps) + " tps · main " + String(policy.mainModel)
       ),
       createElement(
         "span",

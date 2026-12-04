@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createRouterRuntime, createToolDefinitions, initialPolicy, resolveMainModel } from "./host.js"
+import { createRouterRuntime, createToolDefinitions, initialPolicy, LOAD_GATES, resolveMainModel } from "./host.js"
+import { GATES } from "./routing.js"
 
 const row = (id) => ({
   id,
@@ -22,11 +23,23 @@ test("host policy: get returns initial policy", () => {
 })
 
 test("host policy: config policy missing rev seeds rev 1", () => {
-  const rt = createRouterRuntime({ mainScope: "localAndRemote", floorTps: 10 })
+  const rt = createRouterRuntime({ floorTps: 10 })
   assert.equal(rt.get().rev, 1)
-  assert.equal(rt.get().mainScope, "localAndRemote")
   assert.equal(rt.get().floorTps, 10)
-  assert.equal(rt.get().subagentScope, "localAndRemote")
+})
+
+test("host policy: the scopeless initial policy has no scope field", () => {
+  const seed = initialPolicy()
+  assert.deepEqual(Object.keys(seed).sort(), ["advisoryModel", "floorTps", "mainModel", "rev"])
+  assert.equal("subagentScope" in seed, false)
+  assert.equal("mainScope" in seed, false)
+})
+
+test("host policy: a config seed that still names a scope is stripped", () => {
+  const rt = createRouterRuntime({ subagentScope: "localOnly", mainScope: "localAndRemote", floorTps: 10 })
+  assert.equal("subagentScope" in rt.get(), false, "the removed scope field never reaches the policy")
+  assert.equal("mainScope" in rt.get(), false)
+  assert.equal(rt.get().floorTps, 10)
 })
 
 test("host policy: write with expected rev increments rev", () => {
@@ -63,11 +76,9 @@ test("host policy: invalid floor rejected without changing rev", () => {
   assert.equal(rt.get().rev, 1)
 })
 
-test("host policy: invalid scope/model fields rejected without changing rev", () => {
+test("host policy: invalid model fields rejected without changing rev", () => {
   const rt = createRouterRuntime()
   for (const patch of [
-    { subagentScope: "bogus" },
-    { mainScope: "nope" },
     { advisoryModel: 42 },
     { mainModel: "deepseek-flash" },
     { mainModel: { provider: "deepseek-official", model: "deepseek-flash" } },
@@ -78,8 +89,20 @@ test("host policy: invalid scope/model fields rejected without changing rev", ()
     assert.equal(res.invalid, true, "expected invalid field: " + JSON.stringify(patch))
   }
   assert.equal(rt.get().rev, 1)
-  assert.equal(rt.get().subagentScope, "localAndRemote")
   assert.equal(rt.get().advisoryModel, null)
+})
+
+test("host policy: a scope write is rejected with a named field", () => {
+  const rt = createRouterRuntime()
+  for (const [patch, field] of [
+    [{ subagentScope: "localOnly" }, "subagentScope"],
+    [{ mainScope: "remoteOnly" }, "mainScope"]
+  ]) {
+    const res = rt.write(patch, 1)
+    assert.equal(res.invalid, true, "scope is not a policy field any more: " + JSON.stringify(patch))
+    assert.equal(res.field, field)
+  }
+  assert.equal(rt.get().rev, 1)
 })
 
 test("host policy: unknown fields rejected, not silently dropped", () => {
@@ -101,6 +124,25 @@ test("host ledger: invalid row rejected", () => {
   const rt = createRouterRuntime()
   const res = rt.record({ id: "x" })
   assert.equal(res.invalid, true)
+})
+
+test("host ledger: a legacy gate:'scope' row loads while a new write must use the four gates", () => {
+  const rt = createRouterRuntime()
+  const legacy = { ...row("legacy"), gate: "scope", scope: "localAndRemote" }
+  const loaded = rt.record(legacy, { load: true })
+  assert.equal(loaded.invalid, undefined, "a row on disk still loads with the removed gate")
+  assert.equal(loaded.row.gate, "scope")
+  assert.deepEqual(LOAD_GATES, [...GATES, "scope"])
+  assert.equal(GATES.includes("scope"), false, "the new enum has no scope gate")
+
+  const rejected = rt.record({ ...row("new"), gate: "scope" })
+  assert.equal(rejected.invalid, true, "a new row cannot be written with the removed gate")
+  assert.equal(rejected.field, "gate")
+  assert.deepEqual(rt.list().rows.map((r) => r.id), ["legacy"])
+
+  const unknownGate = rt.record({ ...row("odd"), gate: "speed" }, { load: true })
+  assert.equal(unknownGate.invalid, true, "the load set only adds scope, not any unknown gate")
+  assert.equal(unknownGate.field, "gate")
 })
 
 test("host tools: definitions register names, execute, and render", async () => {
@@ -133,23 +175,43 @@ test("host tools: definitions register names, execute, and render", async () => 
   assert.ok(blocks[0].text.includes("floorTps"))
 })
 
+test("host tools: descriptions and schemas name four gates and no scope or deferred", () => {
+  const rt = createRouterRuntime()
+  const defs = createToolDefinitions(rt)
+  const patch = defs.router_policy.parameters.properties.patch.properties
+  assert.equal("subagentScope" in patch, false)
+  assert.equal("mainScope" in patch, false)
+  assert.equal(/subagentScope|mainScope|localOnly|remoteOnly/.test(defs.router_policy.description), false)
+
+  const rowSchema = defs.router_ledger.parameters.properties.row.properties
+  assert.deepEqual(rowSchema.gate.enum, GATES)
+  assert.equal("scope" in rowSchema, false)
+  assert.equal("deferredTo" in rowSchema, false)
+  assert.deepEqual(rowSchema.role.enum, ["l1", "l2", "l3", "advisor", "unknown"])
+  assert.equal(/scope|deferred/i.test(defs.router_ledger.description), false)
+  assert.equal(/deferred/i.test(defs.router_route.description), false)
+  assert.match(defs.router_route.description, /residency -> headroom -> floor -> fallback/)
+})
+
 test("host ledger: decision fields persist and are validated", async () => {
   const rt = createRouterRuntime()
   const defs = createToolDefinitions(rt)
   const decisionRow = {
     ...row("decision"),
     gate: "floor",
-    scope: "localAndRemote",
     policyRev: 3,
     turn: 2,
     step: 4,
     applied: false,
     surface: "pre-step",
     limitation: "selection is fixed before pre-step",
-    deferredTo: "next-step",
+    notAppliedReason: "step fixed",
     appliedBy: "agent/pre-step",
     provider: "omlx",
-    selectedModel: "local-a"
+    selectedModel: "local-a",
+    role: "unknown",
+    tpsSource: "probe",
+    observedTps: 61.2
   }
 
   const rec = await defs.router_ledger.execute({ action: "record", row: decisionRow })
@@ -158,36 +220,42 @@ test("host ledger: decision fields persist and are validated", async () => {
   assert.deepEqual(
     {
       gate: listed.rows[0].gate,
-      scope: listed.rows[0].scope,
       policyRev: listed.rows[0].policyRev,
       turn: listed.rows[0].turn,
       step: listed.rows[0].step,
       applied: listed.rows[0].applied,
       surface: listed.rows[0].surface,
       limitation: listed.rows[0].limitation,
-      deferredTo: listed.rows[0].deferredTo,
+      notAppliedReason: listed.rows[0].notAppliedReason,
       appliedBy: listed.rows[0].appliedBy,
       provider: listed.rows[0].provider,
-      selectedModel: listed.rows[0].selectedModel
+      selectedModel: listed.rows[0].selectedModel,
+      role: listed.rows[0].role,
+      tpsSource: listed.rows[0].tpsSource,
+      observedTps: listed.rows[0].observedTps
     },
     {
       gate: "floor",
-      scope: "localAndRemote",
       policyRev: 3,
       turn: 2,
       step: 4,
       applied: false,
       surface: "pre-step",
       limitation: "selection is fixed before pre-step",
-      deferredTo: "next-step",
+      notAppliedReason: "step fixed",
       appliedBy: "agent/pre-step",
       provider: "omlx",
-      selectedModel: "local-a"
+      selectedModel: "local-a",
+      role: "unknown",
+      tpsSource: "probe",
+      observedTps: 61.2
     }
   )
 
   for (const invalid of [
     { ...decisionRow, gate: "speed" },
+    { ...decisionRow, gate: "scope" },
+    { ...decisionRow, role: "wizard" },
     { ...decisionRow, policyRev: 1.5 },
     { ...decisionRow, applied: "no" },
     { ...decisionRow, surface: "unknown" },
@@ -222,7 +290,6 @@ test("host tools: router_route reports decision, row and ledgerError", async () 
           model: "DeepSeek 4.1 Flash",
           gate: "fallback",
           reason: "telemetry unavailable; using the remote model",
-          scope: "localAndRemote",
           policyRev: 1,
           floorTps: 50,
           observedTps: null

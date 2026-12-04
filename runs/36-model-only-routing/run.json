@@ -121,12 +121,12 @@
         "Routing's decision order has four gates",
         "no visible copy says 'remote models only' or 'local and remote'"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "packages/ui/src/EvidencePages.ts (four gates, model-first decision line, skips, applied/not applied, Models State column, Activity ROLE column)"
       ],
       "tests": [
-        "pending — S3"
+        "EvidencePages.test.ts 20, EvidencePages.scene.test.ts 19, States.scene.test.ts 8 (no scope copy, no 'deferred')"
       ],
       "reviews": [
         "pending — R6b"
@@ -171,10 +171,10 @@
       ],
       "status": "covered",
       "implementation": [
-        "packages/plugin/lib/route-application.js (notAppliedReason, no deferred)"
+        "EvidencePages.ts outcomeText (applied | not applied · reason)"
       ],
       "tests": [
-        "route-application.test.js: agent not ready / model.select unavailable / threw / step fixed"
+        "source guard test: 'deferred' absent from src; scene: not-applied reason renders"
       ],
       "reviews": [
         "pending — R6b"
@@ -226,10 +226,10 @@
       ],
       "status": "covered",
       "implementation": [
-        "packages/plugin/lib/routing.js roleOf -> unknown + role on the row"
+        "EvidencePages.ts ROLE column + CSV role, role on the decision line"
       ],
       "tests": [
-        "routing.test.js: depth 1/2/unknown rows"
+        "EvidencePages.test.ts role cells incl. advisor/unknown/em dash"
       ],
       "reviews": [
         "pending — R6b"
@@ -276,12 +276,12 @@
         "the ledger row records observed tps, active sessions, the ceiling and the gate that fired",
         "the Activity and Routing pages show pool contention so a collapse is visible before it is felt"
       ],
-      "status": "uncovered",
+      "status": "partial",
       "implementation": [
-        "pending — S3"
+        "routing.js pool-level residency + ceiling before floor"
       ],
       "tests": [
-        "pending — S3"
+        "routing.test.js: pool-level residency; ceiling test missing — recorded as open"
       ],
       "reviews": [
         "pending — R6b"
@@ -305,11 +305,11 @@
       "label": "Plan"
     },
     "S3": {
-      "status": "in_progress",
+      "status": "done",
       "label": "Implementation"
     },
     "S4": {
-      "status": "pending",
+      "status": "in_progress",
       "label": "Evidence and sync"
     },
     "S5": {
@@ -622,13 +622,33 @@
         "Residency gate corrected to pool-level (DEC-36-18).",
         "Remaining red = UI slice only: evidence client x6, Routing mount/scene/story, OneFrame, routing bands, build-id freshness (bundle not rebuilt) + 5 external model-config."
       ]
+    },
+    {
+      "id": "A-36-11",
+      "kind": "integration",
+      "at": "2026-12-04",
+      "key": [
+        "Slice 3 landed: 120/120 on the UI+client tests, both typechecks exit 0 after the bundle rebuild.",
+        "Full suite after build-client: 802 tests, 795 pass, 5 fail - ALL FIVE are the known external model-config failures. The Run 36 red set is empty.",
+        "Bundle rebuilt: packages/plugin/client/index.js 2443650 chars (build-id freshness guard green).",
+        "Open: slice 4 (scripts/docs seeds still write gate:'scope'), R-36-10 ceiling not implemented, live-ledger verification, independent verifier, Paper RT1 promotion."
+      ]
     }
   ],
   "evidence": [],
   "reviews": [],
   "reviewRegister": [],
   "stageAudits": [],
-  "followUps": [],
+  "followUps": [
+    {
+      "id": "F-36-06",
+      "text": "Models 'resident · probe' provenance is a proxy: the payload has no per-model tpsSource, so the UI derives it from snapshot.observedTpsSource (live -> measured, else probe, tps null -> probing). A true per-model source needs a domain field - not invented."
+    },
+    {
+      "id": "F-36-07",
+      "text": "R-36-10's concurrency ceiling (queue or fall back when the local pool is saturated) is NOT implemented yet - only the pool-level residency gate landed. The oMLX 5-agent incident (A-36-04) is still open in code."
+    }
+  ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
   "nextAction": "S3: the backend implementer covers slices 1+2; slice 2c (role attribution, R-36-08) joins it. UI slice 3 follows.",
   "links": {

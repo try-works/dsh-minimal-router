@@ -31,7 +31,7 @@ const makeAgent = () => {
   const calls = []
   return {
     id: "session-1",
-    session: { id: "session-1", header: { origin: "subagent" } },
+    session: { id: "session-1", header: { origin: "subagent", delegationDepth: 0 } },
     model: {
       current: () => ({ ...current }),
       select: (selection) => {
@@ -100,27 +100,73 @@ test("host plugin: registers three tools and the six host hooks", () => {
 })
 
 
-test("host plugin: localProvider config maps the local decision to that provider", () => {
-  const { ctx, hooks, agents } = createContext()
+const engineFetch = (models) => async (url) => {
+  const target = String(url)
+  if (target.includes("/admin/api/models")) {
+    return {
+      ok: true,
+      json: async () => ({ models: models.map((model) => ({ id: model.id, model_context_len: model.contextWindow ?? 262144 })) })
+    }
+  }
+  return {
+    ok: true,
+    json: async () => ({ data: models.map((model) => ({ id: model.id, name: model.id, model_type: "text", max_model_len: model.contextWindow ?? 262144 })) })
+  }
+}
+
+// Run 36: a local route now comes from the role chain, so the catalogue and the
+// derived default Roles document must be known before a decision chooses one.
+const catalogueContext = (ids = ["local-a"]) => {
+  const built = createContext()
+  built.ctx.llm.listProviders = async () => [{ id: "engine", name: "Engine" }]
+  built.ctx.llm.listModels = async () => ids.map((id) => ({ id, name: id }))
+  return built
+}
+const settle = () => new Promise((resolve) => setTimeout(resolve, 60))
+// The policy main model is the L1 chain's first candidate (DEC-36-14); the
+// settings document's l1 row writes it through the policy tool.
+const seedMainModel = async (tools, model = "local-a") => {
+  const policyTool = tools.find((tool) => tool.name === "router_policy")
+  const written = await policyTool.execute({
+    action: "write",
+    expectedRev: 1,
+    patch: { mainModel: { provider: "engine", model, label: model } }
+  })
+  assert.equal(written.ok, true)
+}
+
+test("host plugin: localProvider config maps the local decision to that provider", async () => {
+  const { ctx, hooks, agents, tools } = catalogueContext(["local-a"])
+  ctx.llm.listProviders = async () => [{ id: "custom-local", name: "custom-local" }]
   const agent = makeAgent()
   agents.set("session-1", agent)
-  applyPlugin(ctx, { localProvider: "custom-local", routedSessions: ["session-1"] })
+  applyPlugin(ctx, {
+    localProvider: "custom-local",
+    routedSessions: ["session-1"],
+    fetchImpl: engineFetch([{ id: "local-a" }])
+  })
+  await settle()
+  await seedMainModel(tools)
 
   hooks.find((hook) => hook.event === "agent/status").handler({ agent, status: "running" })
   assert.deepEqual(agent.calls, [{ provider: "custom-local", model: "local-a" }])
 })
 
 test("host plugin: a pinned DSH-owned local provider keeps local routing", async () => {
-  const { ctx, hooks, agents } = createContext()
+  const { ctx, hooks, agents, tools } = catalogueContext(["local-a"])
   ctx.llm.listProviders = async () => [{ id: "omlx", name: "oMLX" }]
-  ctx.llm.listModels = async () => [{ id: "local-a", name: "local-a", provider: "omlx" }]
   ctx.llm.registerAdapter = () => {
     throw new Error("an adapter for provider already registered")
   }
   const agent = makeAgent()
   agents.set("session-1", agent)
-  applyPlugin(ctx, { localProvider: "omlx", routedSessions: ["session-1"] })
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  applyPlugin(ctx, {
+    localProvider: "omlx",
+    routedSessions: ["session-1"],
+    fetchImpl: engineFetch([{ id: "local-a" }])
+  })
+  await settle()
+  await seedMainModel(tools)
 
   hooks.find((hook) => hook.event === "agent/status").handler({ agent, status: "running" })
   assert.deepEqual(agent.calls, [{ provider: "omlx", model: "local-a" }])
@@ -134,8 +180,8 @@ test("host plugin: an absent local provider falls back instead of selecting", as
   }
   const agent = makeAgent()
   agents.set("session-1", agent)
-  applyPlugin(ctx, { localProvider: "ghost", routedSessions: ["session-1"] })
-  await new Promise((resolve) => setTimeout(resolve, 0))
+  applyPlugin(ctx, { localProvider: "ghost", routedSessions: ["session-1"], fetchImpl: engineFetch([]) })
+  await settle()
 
   hooks.find((hook) => hook.event === "agent/status").handler({ agent, status: "running" })
   assert.deepEqual(agent.calls, [])
@@ -157,10 +203,12 @@ test("host plugin: registers the engine provider adapter", () => {
 })
 
 test("host plugin: status selects before turn/start and pre-step writes one applied row", async () => {
-  const { ctx, tools, hooks, agents } = createContext()
+  const { ctx, tools, hooks, agents } = catalogueContext(["local-a"])
   const agent = makeAgent()
   agents.set("session-1", agent)
-  applyPlugin(ctx, { routedSessions: ["session-1"] })
+  applyPlugin(ctx, { routedSessions: ["session-1"], fetchImpl: engineFetch([{ id: "local-a" }]) })
+  await settle()
+  await seedMainModel(tools)
 
   const status = hooks.find((hook) => hook.event === "agent/status")
   const sessionEvent = hooks.find((hook) => hook.event === "session/event")
@@ -203,8 +251,10 @@ test("host plugin: status selects before turn/start and pre-step writes one appl
 })
 
 test("host plugin: router_route returns the decision and row for the calling agent", async () => {
-  const { ctx, tools } = createContext()
-  applyPlugin(ctx)
+  const { ctx, tools } = catalogueContext(["local-a"])
+  applyPlugin(ctx, { fetchImpl: engineFetch([{ id: "local-a" }]) })
+  await settle()
+  await seedMainModel(tools)
 
   const route = tools.find((tool) => tool.name === "router_route")
   const result = await route.execute(
@@ -306,3 +356,241 @@ test("host plugin: tools/post-execute leaves a main-session result untouched", a
   assert.equal(collected.length, 1, "still records an audit row")
   assert.equal(collected[0].mode, "skipped")
 })
+
+// --- Run 36 host wiring: model-only policy, legacy rows, maxDepth mirror, probe ---
+
+const { defaultSettings } = await import("./settings-store.js")
+
+const engineSnapshot = {
+  ...snapshot,
+  preferredModel: "local-a",
+  residentModels: ["local-a", "local-b"]
+}
+
+const bootHost = (dataDir, options = {}) => {
+  const hooks = []
+  const routes = []
+  const warnings = []
+  const tools = []
+  const webCtx = {
+    effect: (callback) => {
+      try {
+        callback()
+      } catch {}
+    },
+    webServer: { register: (route) => routes.push(route) },
+    get: () => undefined
+  }
+  const ctx = {
+    tools: { register: (definition) => tools.push(definition) },
+    agents: { get: () => undefined },
+    on: (event, handler) => hooks.push({ event, handler }),
+    effect: (callback) => {
+      try {
+        callback()
+      } catch {}
+    },
+    logger: { warn: (message) => warnings.push(message) },
+    llm: {
+      registerAdapter: () => {},
+      listProviders: async () => [],
+      listModels: async () => [],
+      ...(options.llm ?? {})
+    },
+    ...(options.settingsService === undefined ? {} : { settings: options.settingsService }),
+    inject: (_names, callback) => callback(webCtx)
+  }
+  apply(ctx, {
+    telemetry: async () => engineSnapshot,
+    telemetrySnapshot: engineSnapshot,
+    poll: false,
+    now: () => new Date("2026-11-27T09:00:00.000Z"),
+    dataDir,
+    newId: () => "row-" + Math.random().toString(36).slice(2, 8),
+    ...options
+  })
+  return { hooks, routes, warnings, tools }
+}
+
+const invokeRoute = async (route, request = {}) => {
+  const req = {
+    method: request.method ?? "GET",
+    url: route.path,
+    headers: request.headers ?? {},
+    ...(request.body !== undefined ? { body: request.body } : {})
+  }
+  let status = 0
+  let payload
+  const res = {
+    writeHead: (code) => {
+      status = code
+    },
+    end: (text) => {
+      try {
+        payload = text === undefined ? undefined : JSON.parse(text)
+      } catch {
+        payload = text
+      }
+    }
+  }
+  await route.handler(req, res)
+  return { status, payload }
+}
+
+const until = async (read, predicate, timeoutMs = 3000) => {
+  const started = Date.now()
+  let value = await read()
+  while (!predicate(value) && Date.now() - started < timeoutMs) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    value = await read()
+  }
+  return value
+}
+
+const fakeDepthService = (depth, options = {}) => {
+  const updates = []
+  return {
+    updates,
+    describe: async () => {
+      if (options.fail === true) throw new Error("settings offline")
+      return [{ ns: "subagent", revision: 1, value: { maxDepth: depth() } }]
+    },
+    update: async (ns, patch, revision) => {
+      updates.push({ ns, patch: { ...patch }, revision })
+    }
+  }
+}
+
+test("host plugin: config.policy scope keys are dropped with one warning", async () => {
+  const { ctx, tools, warnings } = createContext()
+  applyPlugin(ctx, { policy: { subagentScope: "localOnly", mainScope: "remoteOnly", floorTps: 12 } })
+  const policyTool = tools.find((tool) => tool.name === "router_policy")
+  const body = await policyTool.execute({ action: "get" })
+  assert.equal("subagentScope" in body.policy, false, "a stale scope seed never reaches the policy")
+  assert.equal("mainScope" in body.policy, false)
+  assert.equal(body.policy.floorTps, 12)
+  const scopeWarnings = warnings.filter((warning) => /policy\.(subagentScope|mainScope)/.test(warning))
+  assert.equal(scopeWarnings.length, 1, "the dropped scope keys are named once")
+  assert.match(scopeWarnings[0], /model-only/)
+})
+
+test("host plugin: a legacy gate:'scope' row loads and dropped rows are logged, not silent", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-index-ledger-"))
+  fs.mkdirSync(path.join(dataDir, "ledger"), { recursive: true })
+  const legacy = {
+    id: "legacy-scope",
+    requestId: "req-legacy",
+    omlxRequestId: null,
+    agentId: null,
+    decision: "local",
+    model: "local-a",
+    reason: "old scope decision",
+    contextTokens: 10,
+    floorTps: 50,
+    latencyMs: 5,
+    at: "2026-11-27T08:59:00.000Z",
+    gate: "scope"
+  }
+  const dropped = {
+    ...legacy,
+    id: "dropped-gate",
+    requestId: "req-dropped",
+    gate: "speed"
+  }
+  fs.writeFileSync(path.join(dataDir, "ledger", "ledger.jsonl"), JSON.stringify(legacy) + "\n" + JSON.stringify(dropped) + "\n")
+
+  const { ctx, tools, warnings } = createContext()
+  applyPlugin(ctx, { dataDir })
+  const ledger = tools.find((tool) => tool.name === "router_ledger")
+  const listed = await ledger.execute({ action: "list" })
+  assert.deepEqual(listed.rows.map((row) => row.id), ["legacy-scope"], "the legacy row survives the enum change")
+  assert.equal(listed.rows[0].gate, "scope")
+  const logged = warnings.filter((warning) => /dropped ledger row/.test(warning))
+  assert.equal(logged.length, 1, "a dropped row is logged exactly once")
+  assert.match(logged[0], /dropped-gate/)
+  assert.match(logged[0], /gate/)
+})
+
+test("host plugin: roles.l3.enabled mirrors subagent.maxDepth on read, including an external change", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-index-depth-"))
+  const stored = defaultSettings()
+  stored.roles.l3.enabled = true
+  fs.writeFileSync(path.join(dataDir, "settings-pages.json"), JSON.stringify(stored))
+  let depth = 1
+  const settingsService = fakeDepthService(() => depth)
+  const booted = bootHost(dataDir, { settingsService })
+  const pages = booted.routes.find((route) => route.path === "/api/router/settings/pages")
+  const overview = booted.routes.find((route) => route.path === "/api/router/overview")
+
+  const read = await invokeRoute(pages)
+  assert.equal(read.status, 200)
+  assert.equal(read.payload.roles.l3.enabled, false, "maxDepth 1 means the Assistants switch reads disabled")
+
+  const viaOverview = await invokeRoute(overview)
+  assert.equal(viaOverview.payload.settings.roles.l3.enabled, false, "routing reads the same mirror")
+
+  depth = 2
+  const reread = await invokeRoute(pages)
+  assert.equal(reread.payload.roles.l3.enabled, true, "an external maxDepth change shows on the next load")
+})
+
+test("host plugin: a save that changes the Assistants switch writes maxDepth", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-index-depth-save-"))
+  let depth = 1
+  const settingsService = fakeDepthService(() => depth)
+  const booted = bootHost(dataDir, { settingsService })
+  const pages = booted.routes.find((route) => route.path === "/api/router/settings/pages")
+  const loaded = await invokeRoute(pages)
+  assert.equal(loaded.payload.roles.l3.enabled, false)
+
+  const next = JSON.parse(JSON.stringify(loaded.payload))
+  next.roles.l3.enabled = true
+  const saved = await invokeRoute(pages, {
+    method: "PUT",
+    headers: { "if-match": String(loaded.payload.rev) },
+    body: { expectedRev: loaded.payload.rev, context: next.context, roles: next.roles }
+  })
+  assert.equal(saved.status, 200)
+  assert.equal(saved.payload.issue, undefined)
+  assert.equal(settingsService.updates.length, 1)
+  assert.equal(settingsService.updates[0].ns, "subagent")
+  assert.equal(settingsService.updates[0].patch.maxDepth, 2, "enabled writes maxDepth 2")
+})
+
+test("host plugin: the speed prober sweeps the local catalogue and records live traffic", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-index-probe-"))
+  const sweeps = []
+  const measured = []
+  const prober = {
+    sweeps,
+    measured,
+    samples: { measured: (id, tps) => measured.push([id, tps]) },
+    sampleFor: () => null,
+    sweep: async (ids) => {
+      sweeps.push([...ids])
+      return { probed: [...ids], skipped: [], results: [] }
+    },
+    reprobeBelowFloor: async () => ({ probed: [], skipped: [], results: [] })
+  }
+  bootHost(dataDir, {
+    speedProber: prober,
+    fetchImpl: engineFetch([
+      { id: "local-a", contextWindow: 262144 },
+      { id: "local-b", contextWindow: 262144 }
+    ]),
+    llm: {
+      listProviders: async () => [{ id: "deepseek-official", name: "DeepSeek" }],
+      listModels: async (provider) =>
+        provider === "deepseek-official"
+          ? [{ id: "deepseek-v4-pro", name: "DeepSeek V4 Pro" }]
+          : [{ id: "local-a", name: "local-a" }, { id: "local-b", name: "local-b" }]
+    }
+  })
+  const swept = await until(() => sweeps, (value) => value.length > 0)
+  assert.deepEqual(swept[0], ["local-a", "local-b"], "the boot sweep covers the local engine catalogue only")
+  assert.equal(swept[0].includes("deepseek-v4-pro"), false, "a remote model is never probed")
+
+  const live = await until(() => measured, (value) => value.length > 0)
+  assert.deepEqual(live[0], ["local-a", 64.5], "real traffic refreshes the sample store")
+})
+

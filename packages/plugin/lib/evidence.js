@@ -15,14 +15,15 @@
 import { initialPolicy } from "./host.js"
 import { GATES, isPolicy } from "./routing.js"
 
-const GATE_DESCRIPTIONS = {
-  scope: "role scope allows local, remote, or both",
+// Run 36 (R-36-01/15, DEC-36-02/15): the scope gate is gone; the order is the
+// four gates and Fallback means the next model in THIS role's configured chain.
+export const GATE_DESCRIPTIONS = {
   residency: "a resident local model is loaded",
   headroom: "memory and concurrency headroom is available",
   floor: "predicted local tps clears the floor",
-  fallback: "remote route, pin, or queue"
+  fallback: "the next model in this role's chain"
 }
-const GATE_SOURCES = { scope: "policy", residency: "adapter", headroom: "adapter", floor: "derived", fallback: "router" }
+export const GATE_SOURCES = { residency: "adapter", headroom: "adapter", floor: "derived", fallback: "router" }
 const isoFromValue = (value) => {
   if (value === null || value === undefined) return null
   if (typeof value === "string") return value
@@ -455,7 +456,13 @@ export function createEvidenceAdapter(options = {}) {
               model: newest.model,
               reason: newest.reason,
               at: newest.at,
-              applied: newest.applied === undefined ? null : newest.applied
+              applied: newest.applied === undefined ? null : newest.applied,
+              // R-36-08/DEC-36-15: the row IS the decision - role, skips and
+              // speed provenance render from it, never from a second guess.
+              ...(typeof newest.role === "string" ? { role: newest.role } : {}),
+              ...(Array.isArray(newest.skips) ? { skips: newest.skips } : {}),
+              ...(typeof newest.notAppliedReason === "string" ? { notAppliedReason: newest.notAppliedReason } : {}),
+              ...(typeof newest.tpsSource === "string" ? { tpsSource: newest.tpsSource } : {})
             },
       counts: {
         local: rows.filter((row) => row.decision === "local").length,
@@ -463,9 +470,8 @@ export function createEvidenceAdapter(options = {}) {
         total: rows.length
       },
       // S3 contract fields (kept alongside the legacy view fields).
+      // R-36-03: the policy is scopeless; a stale document field is never emitted.
       policy: {
-        subagentScope: model.policy.subagentScope,
-        mainScope: model.policy.mainScope,
         floorTps: model.policy.floorTps,
         mainModel: model.policy.mainModel?.model ?? "",
         rev: model.policy.rev

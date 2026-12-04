@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { Effect } from "effect"
 import { Story } from "@effect/ui/testing"
@@ -11,14 +12,19 @@ import {
   serializeKey,
   EvidenceNotice,
   EvidenceStatus,
+  GATE_COPY,
+  GATE_ORDER,
   ModelsPage,
   ModelsPageMessage,
   RoutingPage,
   activityCsv,
   activityKpis,
   bandRates,
+  decisionDetail,
+  decisionSkips,
   filterActivityRows,
-  modelCatalog
+  modelCatalog,
+  outcomeText
 } from "./EvidencePages.ts"
 import {
   fixtureActivityPayload,
@@ -34,9 +40,10 @@ test("activity csv exports exactly the filtered rows and a header", () => {
   const rows = fixtureActivityPayload().evidence.ledger.rows
   const lines = activityCsv(rows).split("\n")
   assert.equal(lines.length, rows.length + 1)
+  // R-36-08 (DEC-36-12): the CSV shows the role for every row.
   assert.equal(
     lines[0],
-    "at,requestId,decision,gate,model,provider,selectedModel,contextTokens,latencyMs,applied,reason"
+    "at,requestId,decision,role,gate,model,provider,selectedModel,contextTokens,latencyMs,applied,reason"
   )
 })
 
@@ -51,12 +58,14 @@ test("story: models starts on the selected model and picks a catalog row", async
 
 test("models catalog: local residents plus the policy remote main and advisory models", () => {
   const catalog = modelCatalog(fixtureModelsPayload())
+  // Run 36 (R-36-04, DEC-36-04): the engine/remote provider column is gone. The
+  // state column carries the residency and the sample's provenance instead.
   assert.deepEqual(
     catalog.map((row) => [row.id, row.state, row.role, row.local]),
     [
-      ["Llama 3.3 70B", "loaded", "default · subagent", true],
-      ["Qwen3.6 Plus", "resident", "subagent", true],
-      ["Qwen3.7 Max", "pinned", "subagent · pinned", true],
+      ["Llama 3.3 70B", "resident · measured", "default · subagent", true],
+      ["Qwen3.6 Plus", "resident · measured", "subagent", true],
+      ["Qwen3.7 Max", "resident · measured", "subagent · pinned", true],
       ["deepseek-v4-pro", "remote", "main · remote", false],
       ["deepseek-flash", "remote", "advisory · remote", false]
     ]
@@ -78,11 +87,85 @@ test("models catalog: remote policy rows render when telemetry is empty", () => 
   )
 })
 
+test("models catalog: the state column names the residency and the sample's provenance", () => {
+  const measured = modelCatalog(fixtureModelsPayload()).find((row) => row.id === "Llama 3.3 70B")
+  assert.equal(measured?.state, "resident · measured")
+  // A stored (non-live) sample is the probed speed, not traffic (DEC-36-06).
+  const probed = structuredClone(fixtureModelsPayload()) as any
+  probed.evidence.telemetry.snapshot.observedTpsSource = "historical"
+  assert.equal(
+    modelCatalog(probed).find((row) => row.id === "Llama 3.3 70B")?.state,
+    "resident · probe"
+  )
+  // No sample yet: the model is being probed, never guessed at.
+  const probing = structuredClone(fixtureModelsPayload()) as any
+  probing.evidence.telemetry.snapshot.models[0].tps = null
+  assert.equal(
+    modelCatalog(probing).find((row) => row.id === "Llama 3.3 70B")?.state,
+    "probing"
+  )
+  // A remote row never carries a tps: no local floor can be measured there.
+  const remote = modelCatalog(fixtureModelsPayload()).find((row) => row.id === "deepseek-v4-pro")
+  assert.equal(remote?.state, "remote")
+  assert.equal(remote?.tps, "—")
+  assert.equal(remote?.tpsValue, null)
+})
+
 test("story: routing is a single read-only page and the model stays empty", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(RoutingPage, { payload: fixtureRoutingPayload() })
     assert.deepEqual(s.model, {})
   })))
+})
+
+test("routing: the decision order is the four gates and there is no scope gate", () => {
+  // Run 36 (DEC-36-02): residency -> headroom -> floor -> fallback. The scope
+  // gate is gone from the engine, so it is gone from the order, the copy and
+  // the escapes.
+  assert.deepEqual([...GATE_ORDER], ["residency", "headroom", "floor", "fallback"])
+  assert.equal(Object.hasOwn(GATE_COPY, "scope"), false)
+  for (const gate of GATE_ORDER) assert.ok(GATE_COPY[gate], gate + " has copy")
+  assert.equal(
+    GATE_COPY.fallback?.meaning,
+    "The request goes to the next model in this role's chain."
+  )
+})
+
+test("routing: the current decision always names its model, then its role, target and sample source", () => {
+  const current = fixtureRoutingPayload().view.current
+  assert.ok(current !== null)
+  assert.equal(decisionDetail(current, 54), "Llama 3.3 70B · l1 · local · 54 tps · measured")
+  // The old line rendered "Remote · —" when the host had no model. The model is
+  // always named now; role and source are only shown when the row carries them.
+  assert.equal(
+    decisionDetail({ ...current, role: undefined, tpsSource: undefined }, null),
+    "Llama 3.3 70B · local"
+  )
+  assert.equal(decisionDetail(current, null), "Llama 3.3 70B · l1 · local · measured")
+})
+
+test("routing: skips render as the model and the reason it was passed over", () => {
+  const current = fixtureRoutingPayload().view.current
+  assert.ok(current !== null)
+  assert.deepEqual(decisionSkips(current), ["skipped: local-a below floor (12 of 30 tps)"])
+  assert.deepEqual(decisionSkips({ ...current, skips: undefined }), [])
+  assert.deepEqual(decisionSkips(null), [])
+})
+
+test("outcome copy: applied, or not applied with the reason the host recorded", () => {
+  assert.equal(outcomeText(true, undefined), "applied")
+  assert.equal(outcomeText(false, "agent not ready"), "not applied · agent not ready")
+  assert.equal(outcomeText(false, undefined), "not applied · no reason recorded")
+  assert.equal(outcomeText(null, undefined), "not applied · no reason recorded")
+  // R-36-06: the removed deferred state is not a routing outcome.
+  assert.doesNotMatch(outcomeText(false, undefined), /deferred/i)
+})
+
+test("evidence pages: no page or fixture names the removed deferred state", () => {
+  for (const file of ["EvidencePages.ts", "evidence.fixtures.ts"] as const) {
+    const text = readFileSync(new URL("./" + file, import.meta.url), "utf8")
+    assert.doesNotMatch(text, /deferred/i, file + " still names the deferred state")
+  }
 })
 
 test("routing bands: context bands count admitted decisions from the ledger", () => {
@@ -102,8 +185,8 @@ test("story: activity filters, pages and selects a row", async () => {
     assert.equal(s.model.gate, null)
     s.send(ActivityPageMessage.PickedActivityDecision({ decision: "remote" }))
     assert.equal(s.model.decision, "remote")
-    s.send(ActivityPageMessage.PickedActivityGate({ gate: "scope" }))
-    assert.equal(s.model.gate, "scope")
+    s.send(ActivityPageMessage.PickedActivityGate({ gate: "residency" }))
+    assert.equal(s.model.gate, "residency")
     s.send(ActivityPageMessage.RequestedActivityPage({ page: 2 }))
     assert.equal(s.model.page, 2)
     s.send(ActivityPageMessage.PickedActivityRow({ id: "4f85:30" }))

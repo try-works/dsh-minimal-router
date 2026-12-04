@@ -1,5 +1,11 @@
 import { Schema } from "effect"
-import { LedgerDecisionSchema, LedgerRowSchema } from "./ledger.ts"
+import {
+  LedgerDecisionSchema,
+  LedgerGateLoadSchema,
+  LedgerRoleSchema,
+  LedgerRowSchema,
+  LedgerSkipSchema
+} from "./ledger.ts"
 import { PolicySchema } from "./policy.ts"
 import { GateSchema, PressureLevelSchema } from "./routing.ts"
 
@@ -193,15 +199,33 @@ export const ModelsViewSchema = Schema.Struct({
 export type ModelsView = typeof ModelsViewSchema.Type
 export type RemoteModel = typeof RemoteModelSchema.Type
 
+/**
+ * Where the observed tps on the current decision came from (R-36-07,
+ * DEC-36-06): real traffic ("measured"), the boot/catalogue probe ("probe"), or
+ * "unknown" when no sample is fresh. The floor gate reads the number; the
+ * Routing page shows its provenance. Optional so a payload from a host that
+ * predates Run 36 still decodes.
+ */
+export const DecisionTpsSourceSchema = Schema.Literals(["measured", "probe", "unknown"])
+
+/**
+ * The row the Routing page renders. A legacy row can still carry the removed
+ * scope gate, so the gate accepts the load set (GateLoad) while the order the
+ * page draws stays the four gates of the current engine.
+ */
 export const CurrentDecisionSchema = Schema.Struct({
   id: Schema.String,
   requestId: Schema.String,
   decision: LedgerDecisionSchema,
-  gate: Schema.NullOr(GateSchema),
+  gate: Schema.NullOr(LedgerGateLoadSchema),
   model: Schema.String,
   reason: Schema.String,
   at: Schema.String,
-  applied: Schema.NullOr(Schema.Boolean)
+  applied: Schema.NullOr(Schema.Boolean),
+  role: Schema.optional(LedgerRoleSchema),
+  skips: Schema.optional(Schema.Array(LedgerSkipSchema)),
+  notAppliedReason: Schema.optional(Schema.String),
+  tpsSource: Schema.optional(DecisionTpsSourceSchema)
 })
 
 export const RoutingViewSchema = Schema.Struct({
@@ -215,8 +239,6 @@ export const RoutingViewSchema = Schema.Struct({
   }),
   policy: Schema.optional(
     Schema.Struct({
-      subagentScope: Schema.String,
-      mainScope: Schema.String,
       floorTps: Schema.Number,
       mainModel: Schema.String,
       rev: Schema.Number

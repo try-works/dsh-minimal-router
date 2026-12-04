@@ -46,14 +46,21 @@ const tree = (component: any, props: any, assertTree: (root: any) => void): Prom
     }).pipe(Effect.provide(TestHost.layer()))) as unknown as Effect.Effect<void, never, never>
   )
 
-test("scene: models shows the local+remote catalog and the selected-model card", async () => {
+test("scene: models shows the model catalog and the selected-model card", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(ModelsPage, { payload: fixtureModelsPayload() })
     s.expect(Locator.text("3 of 5")).toExist()
     s.expect(Locator.text("PRESSURE OK")).toExist()
     s.expect(Locator.text("ENGINE MAX —")).toExist()
     s.expect(Locator.text("Catalogue")).toExist()
-    s.expect(Locator.text("Provider")).toExist()
+    // Run 36 (R-36-04, DEC-36-04): no engine/remote provider column. The state
+    // column names the residency and the sample's provenance in mono.
+    s.expect(Locator.text("Provider")).toBeAbsent()
+    s.expect(Locator.text("State")).toExist()
+    assert.deepEqual(
+      s.all(Locator.attr("class", "router-state-cell")).map((node) => Locator.textOf(node)),
+      ["resident · measured", "resident · measured", "resident · measured", "remote", "remote"]
+    )
     s.expect(Locator.text("92 / 128")).toExist()
     s.expect(Locator.text("Llama 3.3 70B")).toExist()
     s.expect(Locator.text("deepseek-v4-pro")).toExist()
@@ -76,27 +83,69 @@ test("scene: models renders remote policy rows when telemetry is empty", async (
   })))
 })
 
-test("scene: routing shows the current decision, gate order, bands and escapes", async () => {
+test("scene: routing shows the model-first decision, the four gates, the skips and four escapes", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(RoutingPage, { payload: fixtureRoutingPayload() })
     s.expect(Locator.text("Refactor auth tests")).toExist()
-    s.expect(Locator.text("Local · Llama 3.3 70B · 54 tps")).toExist()
-    s.expect(Locator.text("APPLIED")).toExist()
-    // S3 acceptance: the five gates render in fixed order with source labels.
+    // Run 36 (DEC-36-03, R-36-06): the model is always named first - never the
+    // "Remote · <tps>" line whose model field was empty. Role and sample source
+    // follow when the row carries them.
+    s.expect(Locator.text("Llama 3.3 70B · l1 · local · 54 tps · measured")).toExist()
+    s.expect(Locator.text("applied")).toExist()
+    // DEC-36-08: every candidate the role chain skipped is named with its reason.
+    s.expect(Locator.text("skipped: local-a below floor (12 of 30 tps)")).toExist()
+    // S3 acceptance, re-pointed at Run 36: FOUR gates render in fixed order.
     s.expect(Locator.text("Decision order")).toExist()
-    for (const gate of ["Scope", "Residency", "Headroom", "Floor", "Fallback"]) {
+    s.expect(Locator.attr("class", "router-gate")).toHaveCount(4)
+    s.expect(Locator.attr("class", "router-step")).toHaveCount(4)
+    for (const gate of ["Residency", "Headroom", "Floor", "Fallback"]) {
       s.expect(Locator.text(gate)).toExist()
     }
-    for (const source of ["policy", "adapter", "derived", "router"]) {
+    s.expect(Locator.text("Scope")).toBeAbsent()
+    // DEC-36-15: the Fallback gate's meaning is the role chain, not "remote".
+    s.expect(Locator.text("The request goes to the next model in this role's chain.")).toExist()
+    for (const source of ["adapter", "derived", "router"]) {
       s.expect(Locator.text(source)).toExist()
     }
+    // Escapes are one row per gate, four now.
+    s.expect(Locator.attr("class", "router-escape")).toHaveCount(4)
     s.expect(Locator.text("Contract limits")).toExist()
     s.expect(Locator.text("Pinned")).toExist()
-    s.expect(Locator.text("Decision order")).toExist()
-    s.expect(Locator.text("Residency")).toExist()
     s.expect(Locator.text("Context bands")).toExist()
     s.expect(Locator.text("4 concurrent")).toExist()
     s.expect(Locator.text("Escapes · 2 of 5 · 40%")).toExist()
+  })))
+})
+
+test("scene: routing renders a not-applied reason, the skipped candidates and a legacy scope gate by name", async () => {
+  const payload = structuredClone(fixtureRoutingPayload()) as any
+  payload.view.current = {
+    ...payload.view.current,
+    applied: false,
+    notAppliedReason: "model.select unavailable",
+    skips: [
+      { model: "local-a", reason: "below floor (12 of 30 tps)" },
+      { model: "local-b", reason: "no headroom (0.04 of 0.15)" }
+    ]
+  }
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(RoutingPage, { payload })
+    // R-36-06: non-application is an integration fact with a reason; it never
+    // replaces the decision and it is never called deferred.
+    s.expect(Locator.text("not applied · model.select unavailable")).toExist()
+    s.expect(Locator.text("deferred")).toBeAbsent()
+    s.expect(Locator.text("skipped: local-b no headroom (0.04 of 0.15)")).toExist()
+    s.expect(Locator.text("Decision order")).toExist()
+  })))
+  // DEC-36-05: a row written before Run 36 keeps the removed gate and renders
+  // by name; the stepper stays four steps and claims none of them.
+  const legacy = structuredClone(fixtureRoutingPayload()) as any
+  legacy.view.current.gate = "scope"
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(RoutingPage, { payload: legacy })
+    s.expect(Locator.text("scope")).toExist()
+    s.expect(Locator.attr("class", "router-step")).toHaveCount(4)
+    s.expect(Locator.text("Llama 3.3 70B · l1 · local · 54 tps · measured")).toExist()
   })))
 })
 
@@ -111,19 +160,44 @@ test("scene: activity filters the ledger, pages and joins the selected record", 
     s.expect(Locator.text("oMLX join")).toExist()
     s.expect(Locator.text("join missing")).toExist()
     s.expect(Locator.text("5 rows · page 1 of 1")).toExist()
+    // R-36-08 (DEC-36-12): every row carries its role; the Outcome cell names
+    // the integration reason when the host could not apply the decision.
+    s.expect(Locator.text("Role")).toExist()
+    assert.deepEqual(
+      s.all(Locator.attr("class", "router-activity-role")).map((node) => Locator.textOf(node)),
+      ["l1", "l2", "l3", "l1", "unknown"]
+    )
+    s.expect(Locator.text("not applied · agent not ready")).toExist()
+    // DEC-36-05: the pre-Run-36 row's gate renders by name, not as a blank.
+    s.expect(Locator.text("scope")).toExist()
     s.click(HtmlLocator.role("button", { name: /Search index backfill/ }))
     s.expect(Locator.text("Joined record · 14:26 · Search index backfill")).toExist()
     s.expect(Locator.text("open decision →")).toExist()
     s.click(HtmlLocator.role("button", { name: "All decisions" }))
     s.expect(Locator.text("Local decisions")).toExist()
+    // The gate filter cycles the four current gates (no scope chip remains).
     s.click(HtmlLocator.role("button", { name: "All gates" }))
-    s.expect(Locator.text("Scope")).toExist()
+    s.expect(Locator.text("Residency")).toExist()
+    s.expect(Locator.text("0 rows")).toExist()
     // P4 (13RU-0): the inline empty is the one state component; its T2 title
     // carries the existing sentence without the title's terminal period.
     // The inline empty state is a slotted child of PageFrame; the P4 States
     // tests assert its anatomy on TestHost. Here the filter's contract is that
     // no row survives it.
     s.expect(Locator.text("Refactor auth tests")).toBeAbsent()
+  })))
+})
+
+test("scene: the activity role column names an advisor and an em dash when the role is absent", async () => {
+  const payload = structuredClone(fixtureActivityPayload()) as any
+  payload.evidence.ledger.rows[0].role = "advisor"
+  delete payload.evidence.ledger.rows[1].role
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(ActivityPage, { payload })
+    assert.deepEqual(
+      s.all(Locator.attr("class", "router-activity-role")).map((node) => Locator.textOf(node)),
+      ["advisor", "—", "l3", "l1", "unknown"]
+    )
   })))
 })
 

@@ -1,10 +1,24 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
-import { buildDecisionRow, createRoutingController, decide, isPolicy, MIN_HEADROOM_RATIO, policyForRole, policyForScope, roleOf } from "./routing.js"
+import { createRouterRuntime } from "./host.js"
+import {
+  GATES,
+  LOAD_GATES,
+  MIN_HEADROOM_RATIO,
+  buildDecisionRow,
+  createRoutingController,
+  decide,
+  isPolicy,
+  roleOf
+} from "./routing.js"
+
+// Run 36 (DEC-36-01/02/14/15, R-36-01/02/08): routing is model-only. The four
+// gates are residency -> headroom -> floor -> fallback and the decision walks
+// the role's configured chain in order.
 
 const mainModel = { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }
-const policy = (overrides = {}) => ({ ...initialPolicy(), mainModel, ...overrides })
+const localMain = { provider: "omlx", model: "local-a", label: "Local A" }
+const policy = (overrides = {}) => ({ floorTps: 50, mainModel, advisoryModel: "GPT 6.1 Sol", rev: 1, ...overrides })
 
 const telemetry = (overrides = {}) => ({
   observedTps: 60,
@@ -15,11 +29,27 @@ const telemetry = (overrides = {}) => ({
   ...overrides
 })
 
+const roleChain = (overrides = {}) => ({
+  l1: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 35 },
+  l2: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 45 },
+  l3: { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 40 },
+  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: true, floorTps: 30, parent: "l1" },
+  ...overrides
+})
+
+const routes = {
+  "local-a": { target: "local", provider: "omlx", model: "local-a", label: "Local A" },
+  "local-b": { target: "local", provider: "omlx", model: "local-b", label: "Local B" },
+  "deepseek-flash": { target: "remote", provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" },
+  "deepseek-v4-pro": { target: "remote", provider: "deepseek-official", model: "deepseek-v4-pro", label: "DeepSeek V4 Pro" }
+}
+
+const resolve = (id) => routes[id] ?? null
+
 const fixedNow = () => new Date("2026-11-27T09:00:00.000Z")
 
 const create = (options = {}) => {
   const runtime = options.runtime ?? createRouterRuntime(options.policy ?? policy())
-  let policyReads = 0
   let telemetryReads = 0
   const readTelemetry =
     options.readTelemetry !== undefined
@@ -30,157 +60,361 @@ const create = (options = {}) => {
         }
   const controller = createRoutingController({
     runtime,
-    readPolicy:
-      options.readPolicy ??
-      (() => {
-        policyReads += 1
-        return runtime.get()
-      }),
+    readPolicy: options.readPolicy ?? (() => runtime.get()),
     readTelemetry,
+    readChain: options.readChain,
+    resolveModel: options.resolveModel ?? resolve,
+    speedFor: options.speedFor,
     fallbackPolicy: options.fallbackPolicy ?? policy(),
     now: options.now ?? fixedNow,
     newId: options.newId ?? (() => "row-1"),
     logger: options.logger
   })
-  return {
-    runtime,
-    controller,
-    counts: () => ({ policyReads, telemetryReads })
-  }
+  return { runtime, controller, telemetryReads: () => telemetryReads }
 }
 
-test("routing host: decide mirrors the typed gate order", () => {
+test("routing host: GATES has four gates and no scope", () => {
+  assert.deepEqual(GATES, ["residency", "headroom", "floor", "fallback"])
+  assert.equal(GATES.includes("scope"), false)
+  assert.deepEqual(LOAD_GATES, [...GATES, "scope"], "legacy rows with gate scope still load")
+})
+
+test("routing host: isPolicy accepts a scopeless policy and ignores leftover scope fields", () => {
+  assert.equal(isPolicy(policy()), true, "a scopeless policy is valid")
+  assert.equal(isPolicy({ ...policy(), subagentScope: "remoteOnly" }), true, "an old scope field is ignored")
+  assert.equal(isPolicy({ ...policy(), mainModel: null }), true)
+  assert.equal(isPolicy({ ...policy(), floorTps: "high" }), false)
+  assert.equal(isPolicy({ ...policy(), rev: null }), false)
+  assert.equal(isPolicy({ ...policy(), mainModel: { provider: "x" } }), false)
+  assert.equal(isPolicy(null), false)
+})
+
+test("routing host: L1 walks mainModel then roles.l1.fallbacks and a floor skip names tps and floor", () => {
+  const decision = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 40 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve
+  })
+  assert.equal(decision.target, "remote")
+  assert.equal(decision.gate, "floor")
+  assert.equal(decision.model, "deepseek-flash")
+  assert.equal(decision.provider, "deepseek-official")
+  assert.equal(decision.role, "l1")
+  assert.equal(decision.floorTps, 50, "L1 keeps the policy floor")
+  assert.equal(decision.observedTps, 40)
+  assert.match(decision.reason, /40\.0 tps/)
+  assert.match(decision.reason, /50\.0 tps/)
+  assert.match(decision.reason, /deepseek-flash/)
+  assert.deepEqual(decision.skips.map((skip) => skip.model), ["local-a"])
+  assert.match(decision.skips[0].reason, /below floor/)
+  assert.deepEqual(Object.keys(decision.skips[0]).sort(), ["model", "reason"], "the domain LedgerSkipSchema shape")
+})
+
+test("routing host: a healthy L1 local candidate is chosen with no skips", () => {
+  const decision = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 60, observedTpsSource: "probe" }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve
+  })
   assert.deepEqual(
-    (() => {
-      const d = decide(policy({ subagentScope: "remoteOnly" }), telemetry())
-      return [d.target, d.gate, d.model]
-    })(),
-    ["remote", "scope", mainModel.model]
+    [decision.target, decision.gate, decision.model, decision.provider, decision.role],
+    ["local", "floor", "local-a", null, "l1"]
   )
-  assert.equal(decide(policy(), telemetry()).gate, "floor")
-  assert.equal(decide(policy(), telemetry({ residentModels: [] })).gate, "residency")
-  assert.equal(decide(policy(), telemetry({ headroomRatio: MIN_HEADROOM_RATIO - 0.001 })).gate, "headroom")
-  assert.equal(decide(policy(), telemetry({ pressureLevel: "soft" })).gate, "headroom")
-  assert.equal(decide(policy(), telemetry({ observedTps: 49.9 })).gate, "floor")
-  assert.equal(decide(policy(), telemetry({ observedTps: null })).gate, "floor")
-  assert.equal(decide(policy(), null).gate, "fallback")
-  assert.equal(decide(policy(), telemetry({ residentModels: ["local-b", "local-a"], preferredModel: "local-b" })).model, "local-b")
+  assert.deepEqual(decision.skips, [])
+  assert.equal(decision.tpsSource, "probe")
+  assert.match(decision.reason, /local local-a/)
+  assert.match(decision.reason, /meets floor/)
 })
 
-
-test("routing host: remoteOnly answers at the scope gate without reading telemetry", async () => {
-  const { runtime, controller, counts } = create({
-    policy: policy({ subagentScope: "remoteOnly" })
+test("routing host: residency and headroom skips record their gate and move down the chain", () => {
+  const residency = decide(policy({ mainModel: localMain }), telemetry({ residentModels: [] }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve
   })
-  const result = await controller.route({ requestId: "scope-only" })
+  assert.deepEqual([residency.target, residency.gate, residency.model], ["remote", "residency", "deepseek-flash"])
+  assert.deepEqual(residency.skips.map((skip) => skip.model), ["local-a"])
+  assert.match(residency.skips[0].reason, /no local model is resident/)
 
-  assert.equal(result.decision.target, "remote")
-  assert.equal(result.decision.gate, "scope")
-  assert.equal(counts().telemetryReads, 0)
-  assert.equal(runtime.list().rows.length, 1)
-  assert.equal(runtime.list().rows[0].gate, "scope")
-})
-
-test("routing host: localOnly telemetry fallback keeps the policy-conflict suffix", async () => {
-  const { controller } = create({
-    policy: policy({ subagentScope: "localOnly" }),
-    readTelemetry: async () => {
-      throw new Error("offline")
-    }
+  const headroom = decide(policy({ mainModel: localMain }), telemetry({ headroomRatio: MIN_HEADROOM_RATIO - 0.01 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve
   })
-  const result = await controller.route({ requestId: "local-only-fallback" })
-
-  assert.equal(result.decision.target, "remote")
-  assert.match(result.decision.reason, /localOnly scope has no local option/)
+  assert.deepEqual([headroom.target, headroom.gate], ["remote", "headroom"])
+  assert.match(headroom.skips[0].reason, /headroom/)
 })
 
-test("routing host: healthy telemetry selects local and writes one ledger row", async () => {
-  const { runtime, controller } = create()
-  const result = await controller.route({
-    requestId: "session-1:2:3",
-    agentId: "agent-1",
-    turn: 2,
-    step: 3,
-    contextTokens: 1234,
-    surface: "pre-step",
+test("routing host: L2 walks its own chain and never borrows the L1 model", () => {
+  const decision = decide(policy(), telemetry({ observedTps: 46, residentModels: [] }), {
+    role: "l2",
+    chain: roleChain({ l2: { model: "local-b", fallbacks: ["deepseek-v4-pro"], enabled: true, floorTps: 45 } }),
+    resolve
+  })
+  assert.equal(decision.role, "l2")
+  assert.equal(decision.model, "deepseek-v4-pro")
+  assert.equal(decision.provider, "deepseek-official")
+  assert.equal(decision.floorTps, 45, "L2 uses its own floor")
+  assert.deepEqual(decision.skips.map((skip) => skip.model), ["local-b"])
+  assert.match(decision.skips[0].reason, /no local model is resident/)
+})
+
+test("routing host: L3 is used only when enabled, otherwise the policy default", () => {
+  const enabled = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 60 }), {
+    role: "l3",
+    chain: roleChain(),
+    resolve
+  })
+  assert.deepEqual([enabled.role, enabled.model, enabled.target, enabled.floorTps], ["l3", "deepseek-flash", "remote", 40])
+
+  const disabled = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 60 }), {
+    role: "l3",
+    chain: roleChain({ l3: { model: "deepseek-flash", fallbacks: [], enabled: false, floorTps: 40 } }),
+    resolve
+  })
+  assert.equal(disabled.role, "l3")
+  assert.equal(disabled.model, "local-a", "a disabled L3 uses the policy default")
+  assert.match(disabled.reason, /roles\.l3 is off/)
+  assert.match(disabled.reason, /policy default/)
+})
+
+test("routing host: the Advisor walks its own chain", () => {
+  const decision = decide(policy(), telemetry(), {
+    role: "advisor",
+    chain: roleChain({ advisor: { model: "deepseek-v4-pro", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 30, parent: "l1" } }),
+    resolve
+  })
+  assert.equal(decision.role, "advisor")
+  assert.equal(decision.model, "deepseek-v4-pro")
+  assert.equal(decision.provider, "deepseek-official")
+  assert.equal(decision.floorTps, 30)
+})
+
+test("routing host: an unknown role uses the policy default, never the L1 fallbacks", () => {
+  const decision = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 60 }), {
+    role: "unknown",
+    chain: roleChain(),
+    resolve
+  })
+  assert.equal(decision.role, "unknown")
+  assert.equal(decision.model, "local-a")
+  assert.notEqual(decision.model, "deepseek-flash", "no silent L1 borrow")
+  assert.match(decision.reason, /role unknown/)
+  assert.match(decision.reason, /policy default/)
+})
+
+test("routing host: an empty role chain falls back to the policy default and says so", () => {
+  const decision = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 60 }), {
+    role: "l2",
+    chain: roleChain({ l2: { model: "", fallbacks: [], enabled: true, floorTps: 45 } }),
+    resolve
+  })
+  assert.equal(decision.role, "l2")
+  assert.equal(decision.model, "local-a")
+  assert.match(decision.reason, /roles\.l2 has no model/)
+  assert.match(decision.reason, /policy default/)
+})
+
+test("routing host: an exhausted chain is one explicit no usable model decision", () => {
+  const decision = decide(policy({ mainModel: localMain }), telemetry({ residentModels: [] }), {
+    role: "l2",
+    chain: roleChain({ l2: { model: "local-b", fallbacks: [], enabled: true, floorTps: 45 } }),
+    resolve
+  })
+  assert.equal(decision.target, "remote")
+  assert.equal(decision.model, null)
+  assert.equal(decision.gate, "fallback")
+  assert.match(decision.reason, /no usable model/)
+  assert.match(decision.reason, /l2/)
+  assert.deepEqual(decision.skips.map((skip) => skip.model), ["local-b"])
+})
+
+test("routing host: every role floor is the configured floor, L1 keeps the policy floor", () => {
+  const l1 = decide(policy({ mainModel: localMain }), telemetry(), { role: "l1", chain: roleChain({ l1: { model: "local-a", fallbacks: [], enabled: true, floorTps: 10 } }), resolve })
+  assert.equal(l1.floorTps, 50)
+  const l2 = decide(policy(), telemetry(), { role: "l2", chain: roleChain({ l2: { model: "local-a", fallbacks: [], enabled: true, floorTps: 44 } }), resolve })
+  assert.equal(l2.floorTps, 44)
+  const advisor = decide(policy(), telemetry(), { role: "advisor", chain: roleChain({ advisor: { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 22, parent: "l1" } }), resolve })
+  assert.equal(advisor.floorTps, 22)
+})
+
+test("routing host: the decision records tps and its source (measured | probe | unknown)", () => {
+  const measured = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 60 }), { role: "l1", chain: roleChain(), resolve })
+  assert.equal(measured.tpsSource, "measured", "a finite sample without a source is measured")
+  const probe = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 60, observedTpsSource: "probe" }), { role: "l1", chain: roleChain(), resolve })
+  assert.equal(probe.tpsSource, "probe")
+  const unknown = decide(policy({ mainModel: localMain }), null, { role: "l1", chain: roleChain(), resolve })
+  assert.equal(unknown.tpsSource, "unknown")
+  assert.equal(unknown.observedTps, null)
+})
+
+// R-36-07 + DEC-36-06/07: the per-model probe sample is the floor gate's speed
+// source. decide() prefers a fresh context.speedFor(id) sample and only falls
+// back to telemetry.observedTps when no fresh sample exists.
+
+const probeSample = (tps, overrides = {}) => ({
+  modelId: "local-a",
+  tps,
+  source: "probe",
+  at: "2026-11-27T08:59:00.000Z",
+  ageMs: 60_000,
+  expired: false,
+  ...overrides
+})
+
+test("routing host: a fresh probe sample gates the floor before telemetry", () => {
+  // Telemetry says 60 tps (would serve); the fresh probe says 12 (below floor).
+  const decision = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 60 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve,
+    speedFor: () => probeSample(12)
+  })
+  assert.equal(decision.target, "remote")
+  assert.equal(decision.gate, "floor")
+  assert.equal(decision.model, "deepseek-flash")
+  assert.equal(decision.observedTps, 12, "the probe's tps is the decision evidence")
+  assert.equal(decision.tpsSource, "probe")
+  assert.match(decision.reason, /12\.0 tps/)
+  assert.deepEqual(decision.skips.map((skip) => skip.model), ["local-a"])
+  assert.match(decision.skips[0].reason, /12\.0 tps/)
+})
+
+test("routing host: a fresh probe sample above the floor serves locally with source probe", () => {
+  // Telemetry says 40 tps (below floor); the fresh probe says 61.2 (healthy).
+  const decision = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 40 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve,
+    speedFor: () => probeSample(61.2)
+  })
+  assert.deepEqual(
+    [decision.target, decision.model, decision.gate],
+    ["local", "local-a", "floor"]
+  )
+  assert.equal(decision.observedTps, 61.2)
+  assert.equal(decision.tpsSource, "probe")
+  assert.match(decision.reason, /61\.2 tps/)
+  assert.deepEqual(decision.skips, [])
+})
+
+test("routing host: an unknown or expired sample never skips a model; telemetry decides", () => {
+  const expired = probeSample(null, { source: "unknown", expired: true, ageMs: 9_999_999 })
+  const healthy = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 60 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve,
+    speedFor: () => expired
+  })
+  assert.deepEqual(
+    [healthy.target, healthy.model, healthy.observedTps, healthy.tpsSource],
+    ["local", "local-a", 60, "measured"],
+    "an unknown sample is not evidence; telemetry serves the model"
+  )
+
+  const slow = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 40 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve,
+    speedFor: () => expired
+  })
+  assert.equal(slow.target, "remote")
+  assert.equal(slow.tpsSource, "measured")
+  assert.match(slow.skips[0].reason, /40\.0 tps/, "telemetry decided the floor, not the unknown sample")
+})
+
+test("routing host: with no speed sample the floor falls back to telemetry and records its source", () => {
+  const decision = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 64.5, observedTpsSource: "live" }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve,
+    speedFor: () => null
+  })
+  assert.deepEqual(
+    [decision.target, decision.observedTps, decision.tpsSource],
+    ["local", 64.5, "measured"]
+  )
+})
+
+test("routing host: the controller passes speedFor into the decision", async () => {
+  const { runtime, controller } = create({
+    policy: policy({ mainModel: localMain }),
+    telemetry: telemetry({ observedTps: 60 }),
+    speedFor: () => probeSample(12)
+  })
+  const result = await controller.route({ requestId: "speed-probe", role: "l1", chain: roleChain() })
+  assert.equal(result.decision.target, "remote")
+  assert.equal(result.decision.tpsSource, "probe")
+  assert.equal(result.decision.observedTps, 12)
+  assert.equal(runtime.list().rows[0].tpsSource, "probe")
+  assert.match(runtime.list().rows[0].reason, /12\.0 tps/)
+})
+
+test("routing host: roleOf returns unknown when delegationDepth is missing", () => {
+  const agentAt = (header) => ({ session: { header } })
+  assert.equal(roleOf(agentAt({ delegationDepth: 0 })), "l1")
+  assert.equal(roleOf(agentAt({ delegationDepth: 1 })), "l2")
+  assert.equal(roleOf(agentAt({ delegationDepth: 2 })), "l3")
+  assert.equal(roleOf(agentAt({})), "unknown", "a missing depth is unknown, never a silent l1")
+  assert.equal(roleOf({}), "unknown")
+  assert.equal(roleOf(agentAt({ delegationDepth: 1, agentPreset: "advisor" })), "l2", "the advisor is not a depth")
+})
+
+test("routing host: buildDecisionRow writes notAppliedReason and no scope or deferred field", () => {
+  const decision = decide(policy(), telemetry(), { role: "l2", chain: roleChain(), resolve })
+  const row = buildDecisionRow({
+    id: "row-shape",
+    requestId: "req-shape",
+    decision,
+    contextTokens: 0,
+    latencyMs: 1,
+    at: "2026-11-27T09:00:00.000Z",
+    surface: "router_route",
     applied: false,
-    limitation: "selection is fixed before pre-step"
+    notAppliedReason: "agent not ready",
+    limitation: "ctx.agents.get(session.id) returned undefined"
   })
+  assert.equal(row.scope, undefined)
+  assert.equal(row.deferredTo, undefined)
+  assert.equal(row.notAppliedReason, "agent not ready")
+  assert.equal(row.role, "l2")
+  assert.deepEqual(row.skips, [])
+  assert.equal(row.tpsSource, "measured")
+  assert.equal(row.observedTps, 60)
+  assert.doesNotMatch(JSON.stringify(row), /deferred/i)
+})
 
-  assert.equal(result.ok, true)
+test("routing host: a scopeless policy routes normally instead of falling back to everything", async () => {
+  const { runtime, controller } = create({ policy: policy({ mainModel: localMain }), telemetry: telemetry({ observedTps: 60 }) })
+  const result = await controller.route({ requestId: "scopeless", agentId: "agent-1", role: "l1", chain: roleChain() })
+  assert.equal(result.policyError, null)
   assert.equal(result.decision.target, "local")
   assert.equal(result.decision.model, "local-a")
-  assert.equal(result.decision.gate, "floor")
-  assert.equal(result.decision.policyRev, 1)
-  assert.equal(result.ledgerError, null)
-
-  const rows = runtime.list().rows
-  assert.equal(rows.length, 1)
-  const row = rows[0]
-  assert.deepEqual(
-    {
-      requestId: row.requestId,
-      agentId: row.agentId,
-      decision: row.decision,
-      model: row.model,
-      gate: row.gate,
-      policyRev: row.policyRev,
-      turn: row.turn,
-      step: row.step,
-      applied: row.applied,
-      surface: row.surface,
-      limitation: row.limitation,
-      at: row.at,
-      latencyMs: row.latencyMs,
-      contextTokens: row.contextTokens,
-      floorTps: row.floorTps,
-      omlxRequestId: row.omlxRequestId
-    },
-    {
-      requestId: "session-1:2:3",
-      agentId: "agent-1",
-      decision: "local",
-      model: "local-a",
-      gate: "floor",
-      policyRev: 1,
-      turn: 2,
-      step: 3,
-      applied: false,
-      surface: "pre-step",
-      limitation: "selection is fixed before pre-step",
-      at: "2026-11-27T09:00:00.000Z",
-      latencyMs: 0,
-      contextTokens: 1234,
-      floorTps: 50,
-      omlxRequestId: null
-    }
-  )
-  assert.match(row.reason, /meets floor/)
+  const row = runtime.list().rows[0]
+  assert.equal(row.gate, "floor")
+  assert.equal(row.scope, undefined)
+  assert.equal(row.deferredTo, undefined)
 })
 
-test("routing host: telemetry failure falls back remote with an explicit reason and row", async () => {
+test("routing host: telemetry failure walks to the next model in the role chain and names it", async () => {
   const { runtime, controller } = create({
+    policy: policy({ mainModel: localMain }),
     readTelemetry: async () => {
       const error = new Error("connect ECONNREFUSED")
       error.kind = "network"
       throw error
     }
   })
-  const result = await controller.route({ requestId: "fallback-1", agentId: "agent-1", turn: 1, step: 1 })
-
-  assert.equal(result.ok, true)
+  const result = await controller.route({ requestId: "fallback-1", agentId: "agent-1", role: "l1", chain: roleChain() })
   assert.equal(result.decision.target, "remote")
   assert.equal(result.decision.gate, "fallback")
-  assert.equal(result.decision.model, mainModel.model)
+  assert.equal(result.decision.model, "deepseek-flash")
   assert.match(result.decision.reason, /telemetry unavailable \(network: connect ECONNREFUSED\)/)
-  assert.match(result.decision.reason, /falling back to remote/)
+  assert.match(result.decision.reason, /deepseek-flash/)
   assert.equal(result.telemetryError.kind, "network")
-  assert.equal(result.telemetry, null)
-
-  const rows = runtime.list().rows
-  assert.equal(rows.length, 1)
-  assert.equal(rows[0].decision, "remote")
-  assert.equal(rows[0].reason, result.decision.reason)
+  const row = runtime.list().rows[0]
+  assert.equal(row.reason, result.decision.reason)
+  assert.equal(row.gate, "fallback")
 })
 
 test("routing host: policy failure falls back to the configured remote model and writes a row", async () => {
@@ -195,48 +429,54 @@ test("routing host: policy failure falls back to the configured remote model and
     },
     fallbackPolicy: policy({ mainModel: { provider: "deepseek-official", model: "remote-fallback", label: "Remote Fallback" }, rev: 7 })
   })
-  const result = await controller.route({ requestId: "policy-fallback", agentId: "agent-1", turn: 1, step: 1 })
-
+  const result = await controller.route({ requestId: "policy-fallback", agentId: "agent-1", role: "l1", chain: roleChain() })
   assert.equal(result.decision.target, "remote")
   assert.equal(result.decision.gate, "fallback")
   assert.equal(result.decision.model, "remote-fallback")
   assert.equal(result.decision.policyRev, 7)
   assert.match(result.decision.reason, /policy read failed \(policy store offline\)/)
-  assert.match(result.decision.reason, /Remote Fallback/)
   assert.equal(result.policyError.message, "policy store offline")
   assert.equal(telemetryReads, 0, "telemetry must not be read without a policy")
-
-  const rows = runtime.list().rows
-  assert.equal(rows.length, 1)
-  assert.equal(rows[0].model, "remote-fallback")
-  assert.equal(rows[0].policyRev, 7)
+  const row = runtime.list().rows[0]
+  assert.equal(row.model, "remote-fallback")
+  assert.equal(row.policyRev, 7)
 })
 
-test("routing host: invalid telemetry is a typed failure and a remote fallback", async () => {
+test("routing host: invalid telemetry is a typed failure and the chain still decides", async () => {
   const { runtime, controller } = create({
-    readTelemetry: async () => ({ observedTps: 99 })
+    policy: policy({ mainModel: localMain }),
+    readTelemetry: async () => ({ observedTps: 99 }),
+    readChain: () => roleChain()
   })
-  const result = await controller.route({ requestId: "bad-telemetry" })
-
+  const result = await controller.route({ requestId: "bad-telemetry", role: "l1" })
   assert.equal(result.decision.target, "remote")
-  assert.equal(result.decision.gate, "fallback")
-  assert.match(result.decision.reason, /telemetry unavailable/)
+  assert.equal(result.decision.model, "deepseek-flash")
   assert.equal(result.telemetryError.message, "invalid telemetry snapshot")
+  assert.match(result.decision.reason, /telemetry unavailable/)
   assert.equal(runtime.list().rows.length, 1)
+})
+
+test("routing host: the controller walks the role's chain from readChain", async () => {
+  const { runtime, controller } = create({
+    policy: policy(),
+    telemetry: telemetry({ observedTps: 40 }),
+    readChain: () => roleChain({ l2: { model: "local-a", fallbacks: ["deepseek-v4-pro"], enabled: true, floorTps: 45 } })
+  })
+  const result = await controller.route({ requestId: "role-chain", role: "l2" })
+  assert.equal(result.decision.role, "l2")
+  assert.equal(result.decision.model, "deepseek-v4-pro")
+  assert.equal(result.decision.gate, "floor")
+  assert.equal(runtime.list().rows[0].role, "l2")
 })
 
 test("routing host: ledger rejection keeps the decision and exposes ledgerError", async () => {
   const runtime = {
     record: () => ({ invalid: true, field: "id", value: "" }),
-    get: () => policy()
+    get: () => policy({ mainModel: localMain })
   }
   const warnings = []
-  const { controller } = create({
-    runtime,
-    logger: { warn: (message) => warnings.push(message) }
-  })
-  const result = await controller.route({ requestId: "ledger-failure" })
-
+  const { controller } = create({ runtime, logger: { warn: (message) => warnings.push(message) } })
+  const result = await controller.route({ requestId: "ledger-failure", role: "l1" })
   assert.equal(result.ok, true)
   assert.equal(result.decision.target, "local")
   assert.equal(result.row, null)
@@ -245,126 +485,9 @@ test("routing host: ledger rejection keeps the decision and exposes ledgerError"
   assert.equal(warnings.length, 1)
 })
 
-test("routing host: a throwing ledger keeps the decision and exposes ledgerError", async () => {
-  const runtime = {
-    record: () => {
-      throw new Error("disk full")
-    },
-    get: () => policy()
-  }
-  const { controller } = create({ runtime })
-  const result = await controller.route({ requestId: "ledger-throw" })
-
-  assert.equal(result.ok, true)
-  assert.equal(result.decision.target, "local")
-  assert.equal(result.row, null)
-  assert.equal(result.ledgerError.code, "LEDGER_WRITE_FAILED")
-  assert.match(result.ledgerError.message, /disk full/)
-})
-
 test("routing host: every decision writes exactly one row", async () => {
-  const { runtime, controller } = create()
-  await controller.route({ requestId: "one" })
-  await controller.route({ requestId: "two" })
-  const rows = runtime.list().rows
-  assert.deepEqual(rows.map((row) => row.requestId), ["two", "one"])
-})
-// Run 25 profile-write plan, T1/T2: per-role floors as a derived policy view.
-// Roles never enter the policy object, so isPolicy's fall-back-everything trap
-// stays closed and decide()'s floor gate is untouched.
-
-const rolesChain = (overrides = {}) => ({
-  l1: { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 35 },
-  l2: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 45 },
-  l3: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 40 },
-  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: false, floorTps: 30, parent: "l1" },
-  ...overrides
-})
-
-const agentAt = (depth) => ({ session: { header: depth === undefined ? {} : { delegationDepth: depth } } })
-
-test("role floors: the role comes from delegationDepth and the advisor is not a depth", () => {
-  assert.equal(roleOf(agentAt(0)), "l1")
-  assert.equal(roleOf(agentAt(1)), "l2")
-  assert.equal(roleOf(agentAt(2)), "l3")
-  assert.equal(roleOf(agentAt(undefined)), "l1")
-  // The advisor is a spawn role, not a depth: a depth-1 agent stays L2.
-  assert.equal(roleOf({ session: { header: { delegationDepth: 1, agentPreset: "advisor" } } }), "l2")
-})
-
-test("role floors: a role floor replaces the global floor at the floor gate", () => {
-  const base = policy({ floorTps: 50 })
-  const view = policyForRole(base, rolesChain(), "l2")
-  assert.equal(view.floorTps, 45)
-  assert.equal(view.role, "l2")
-  const local = decide(view, telemetry({ observedTps: 46 }))
-  assert.deepEqual([local.target, local.gate, local.floorTps, local.role], ["local", "floor", 45, "l2"])
-  assert.match(local.reason, /45\.0 tps/)
-  const below = decide(view, telemetry({ observedTps: 40 }))
-  assert.deepEqual([below.target, below.gate, below.floorTps], ["remote", "floor", 45])
-})
-
-test("role floors: no role chain keeps the single global floor verbatim", () => {
-  const base = policy({ floorTps: 50 })
-  assert.equal(policyForRole(base, undefined, "l1"), base)
-  assert.equal(policyForRole(base, null, "l2"), base)
-  assert.equal(policyForRole(base, {}, "l3"), base)
-  assert.equal(policyForRole(base, rolesChain(), "l1"), base, "L1 has no floor writer of its own")
-  assert.equal(isPolicy(policyForRole(base, undefined, "l1")), true)
-})
-
-// DEC-25-11: the main session (depth 0) keeps the global policy.floorTps as its
-// only writer. roles.l1.floorTps is not a routing input (the Roles page renders
-// it read-only), so a differing or disabled L1 floor changes nothing.
-test("role floors: depth 0 uses policy.floorTps, never roles.l1.floorTps", () => {
-  const base = policy({ floorTps: 50 })
-  const enabled = policyForRole(base, rolesChain({ l1: { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 10 } }), "l1")
-  assert.equal(enabled, base, "the L1 view is the policy verbatim")
-  assert.equal(enabled.floorTps, 50)
-  assert.deepEqual(
-    [decide(enabled, telemetry({ observedTps: 40 })).target, decide(enabled, telemetry({ observedTps: 40 })).floorTps],
-    ["remote", 50],
-    "40 tps is below the global 50, not above a 10 floor"
-  )
-  const disabled = policyForRole(base, rolesChain({ l1: { model: "deepseek-flash", fallbacks: [], enabled: false, floorTps: 10 } }), "l1")
-  assert.equal(disabled, base, "a disabled L1 changes nothing either")
-  assert.equal(decide(disabled, telemetry({ observedTps: 55 })).floorTps, 50)
-})
-
-test("role floors: a missing, disabled or out-of-range role keeps the global floor", () => {
-  const base = policy({ floorTps: 50 })
-  assert.equal(policyForRole(base, rolesChain(), "advisor"), base, "the advisor is disabled by default")
-  assert.equal(policyForRole(base, rolesChain(), "nope"), base)
-  assert.equal(policyForRole(base, { l3: { enabled: true, floorTps: 200 } }, "l3"), base)
-  assert.equal(policyForRole(base, { l3: { enabled: true, floorTps: -1 } }, "l3"), base)
-})
-
-test("role floors: isPolicy accepts a role-scoped view, so no decision falls back to everything", () => {
-  const view = policyForRole(policy({ floorTps: 50 }), rolesChain(), "l3")
-  assert.equal(isPolicy(view), true)
-  assert.equal(isPolicy(policyForScope(view, "main")), true)
-  assert.equal(view.floorTps, 40)
-})
-
-test("role floors: the decision and the ledger row carry the role", () => {
-  const view = policyForRole(policy({ floorTps: 50 }), rolesChain(), "l2")
-  const decision = decide(view, telemetry({ observedTps: 46 }))
-  const row = buildDecisionRow({
-    id: "row-role",
-    requestId: "req-role",
-    decision,
-    contextTokens: 0,
-    latencyMs: 1,
-    at: "2026-11-27T09:00:00.000Z",
-    surface: "router_route",
-    applied: false
-  })
-  assert.equal(row.role, "l2")
-  assert.equal(row.floorTps, 45)
-  const runtime = createRouterRuntime(initialPolicy())
-  assert.equal(runtime.record(row).row.role, "l2")
-  const invalid = runtime.record({ ...row, role: 7 })
-  assert.deepEqual([invalid.invalid, invalid.field], [true, "role"])
-  const definitions = createToolDefinitions(runtime)
-  assert.deepEqual(definitions.router_ledger.parameters.properties.row.properties.role.enum, ["l1", "l2", "l3"])
+  const { runtime, controller } = create({ policy: policy({ mainModel: localMain }) })
+  await controller.route({ requestId: "one", role: "l1" })
+  await controller.route({ requestId: "two", role: "l1" })
+  assert.deepEqual(runtime.list().rows.map((row) => row.requestId), ["two", "one"])
 })

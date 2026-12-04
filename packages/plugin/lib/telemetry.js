@@ -395,3 +395,425 @@ export const createOmlxTelemetry = (options = {}) => {
     return buildSnapshot(source, now().toISOString(), stats, activity, models, device, settings)
   }
 }
+
+// ---------------------------------------------------------------------------
+// Run 36 (DEC-36-06/07, R-36-07): model speed samples and the probe runner.
+//
+// A speed sample is one local model's measured generation throughput, with the
+// source that produced it and when it was taken. Samples expire; an expired
+// sample is unknown and must never be used to skip a model.
+//
+// A probe is a tiny timed generation against the local engine, bounded by a
+// timeout. Probes run only in background sweeps — boot, catalogue change and a
+// ten-minute re-probe of a model that is below its floor — never inside a
+// request path and never against a remote model. Routing reads sampleFor(),
+// which is synchronous and never waits on the network.
+
+export const SPEED_SAMPLE_TTL_MS = 15 * 60 * 1000
+export const BELOW_FLOOR_REPROBE_MS = 10 * 60 * 1000
+export const SPEED_SOURCES = ["measured", "probe", "unknown"]
+export const PROBE_MAX_TOKENS = 8
+export const PROBE_PROMPT = "Reply with the single word pong."
+export const DEFAULT_PROBE_TIMEOUT_MS = 20_000
+
+const roundTps = (value) => Math.round(value * 10) / 10
+
+const asDate = (value, fallback) => {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) return value
+  if (typeof value === "string" || typeof value === "number") {
+    const parsed = new Date(value)
+    if (!Number.isNaN(parsed.getTime())) return parsed
+  }
+  const resolved = typeof fallback === "function" ? fallback() : fallback
+  if (resolved instanceof Date && !Number.isNaN(resolved.getTime())) return resolved
+  return new Date()
+}
+
+const normalizeSpeedError = (error) => {
+  if (error === null || error === undefined) return null
+  if (typeof error !== "object") return { kind: "error", message: String(error) }
+  const out = {
+    kind: typeof error.kind === "string" ? error.kind : "error",
+    message: typeof error.message === "string" ? error.message : String(error.message ?? error)
+  }
+  if (error.status !== undefined) out.status = error.status
+  if (error.retryable !== undefined) out.retryable = error.retryable
+  return out
+}
+
+/**
+ * Per-model speed sample store with a TTL. Reads are synchronous and never
+ * touch the network, so a routing decision can always consult it.
+ */
+export const createSpeedSamples = (options = {}) => {
+  const now = options.now ?? (() => new Date())
+  const ttlMs = normalizeInteger(options.ttlMs, SPEED_SAMPLE_TTL_MS, 1, 24 * 60 * 60 * 1000)
+  const belowFloorReprobeMs = normalizeInteger(
+    options.belowFloorReprobeMs,
+    BELOW_FLOOR_REPROBE_MS,
+    1,
+    24 * 60 * 60 * 1000
+  )
+  const samples = new Map()
+
+  const ageOf = (sample, reference = asDate(undefined, now)) =>
+    Math.max(0, reference.getTime() - asDate(sample.at, now).getTime())
+
+  const record = (input = {}) => {
+    const modelId = input.modelId
+    if (typeof modelId !== "string" || modelId.length === 0) {
+      throw new TypeError("a speed sample needs a model id")
+    }
+    if (!SPEED_SOURCES.includes(input.source)) {
+      throw new TypeError("a speed sample needs a known source")
+    }
+    const unknown = input.source === "unknown"
+    const tps = unknown ? null : input.tps
+    if (!unknown && !(typeof tps === "number" && Number.isFinite(tps) && tps >= 0)) {
+      throw new TypeError("a measured speed sample needs a finite tps")
+    }
+    const sample = {
+      modelId,
+      tps: unknown ? null : roundTps(tps),
+      source: input.source,
+      at: asDate(input.at, now).toISOString(),
+      error: normalizeSpeedError(input.error)
+    }
+    if (!unknown && Number.isFinite(input.tokens)) sample.tokens = Math.max(0, Math.trunc(input.tokens))
+    if (Number.isFinite(input.elapsedMs)) sample.elapsedMs = Math.max(0, Math.trunc(input.elapsedMs))
+    samples.set(modelId, sample)
+    return { ...sample }
+  }
+
+  const measured = (modelId, tps, at) => record({ modelId, tps, source: "measured", at })
+  const unknown = (modelId, error, at) =>
+    record({ modelId, tps: null, source: "unknown", error, at })
+
+  /** The stored reading, expired or not. Evidence only; never a gate input. */
+  const latest = (modelId) => {
+    const sample = samples.get(modelId)
+    return sample === undefined ? null : { ...sample }
+  }
+
+  /**
+   * The gate view of a model's speed. An expired sample is unknown: tps is
+   * null, source is "unknown" and expired is true, so it can never skip a
+   * model. Null means no sample was ever taken.
+   */
+  const sampleFor = (modelId, at) => {
+    const sample = samples.get(modelId)
+    if (sample === undefined) return null
+    const ageMs = ageOf(sample, asDate(at, now))
+    const expired = ageMs >= ttlMs
+    if (expired) return { ...sample, tps: null, source: "unknown", ageMs, expired: true }
+    return { ...sample, ageMs, expired: false }
+  }
+
+  const floorOf = (floorFor, modelId) => (typeof floorFor === "function" ? floorFor(modelId) : floorFor)
+
+  /**
+   * Models whose newest reading is below the floor and at least ten minutes
+   * old. Only models that already have a reading are due: a model with no
+   * sample belongs to the boot or catalogue-change sweep instead.
+   */
+  const dueForBelowFloorReprobe = (models, floorFor, at) => {
+    const reference = asDate(at, now)
+    const due = []
+    const seen = new Set()
+    for (const entry of Array.isArray(models) ? models : []) {
+      const modelId = typeof entry === "string" ? entry : entry?.id
+      if (typeof modelId !== "string" || modelId.length === 0 || seen.has(modelId)) continue
+      seen.add(modelId)
+      const sample = samples.get(modelId)
+      if (sample === undefined || sample.tps === null) continue
+      const floor = floorOf(floorFor, modelId)
+      if (typeof floor !== "number" || !Number.isFinite(floor) || floor < 0) continue
+      if (sample.tps >= floor) continue
+      if (ageOf(sample, reference) < belowFloorReprobeMs) continue
+      due.push(modelId)
+    }
+    return due
+  }
+
+  const snapshot = (at) => {
+    const out = {}
+    for (const modelId of [...samples.keys()].sort()) {
+      const view = sampleFor(modelId, at)
+      if (view !== null) out[modelId] = view
+    }
+    return out
+  }
+
+  return {
+    record,
+    measured,
+    unknown,
+    latest,
+    sampleFor,
+    dueForBelowFloorReprobe,
+    snapshot,
+    ttlMs,
+    belowFloorReprobeMs
+  }
+}
+
+/** OpenAI chat base for an engine endpoint (tolerates a trailing /v1 or /admin). */
+const probeBaseUrl = (baseUrl) => {
+  const raw = typeof baseUrl === "string" && baseUrl.length > 0 ? baseUrl : DEFAULT_OMLX_BASE_URL
+  const trimmed = raw.replace(/\/+$/u, "").replace(/\/admin(\/api)?$/u, "")
+  return /\/v1$/u.test(trimmed) ? trimmed : trimmed + "/v1"
+}
+
+const probeFetch = async (url, init) => {
+  const response = await fetch(url, {
+    method: init.method,
+    headers: { ...init.headers },
+    body: init.body,
+    signal: init.signal
+  })
+  return { status: response.status, text: await response.text() }
+}
+
+const estimateTokens = (text) => {
+  const trimmed = typeof text === "string" ? text.trim() : ""
+  return trimmed.length === 0 ? 1 : Math.max(1, Math.round(trimmed.length / 4))
+}
+
+const completionOf = (body) => {
+  const choice = Array.isArray(body?.choices) ? body.choices[0] : undefined
+  if (typeof choice?.message?.content === "string") return choice.message.content
+  if (typeof choice?.text === "string") return choice.text
+  return null
+}
+
+/**
+ * Tiny timed generation against one local model. The probe is bounded by a
+ * timeout and returns the sample or a typed error; it never throws.
+ */
+export const createModelProbe = (options = {}) => {
+  const base = probeBaseUrl(options.baseUrl)
+  const request = options.request ?? probeFetch
+  const now = options.now ?? (() => new Date())
+  const timeoutMs = normalizeInteger(options.timeoutMs, DEFAULT_PROBE_TIMEOUT_MS, 1, 120_000)
+  const maxTokens = normalizeInteger(options.maxTokens, PROBE_MAX_TOKENS, 1, 16)
+  const prompt =
+    typeof options.prompt === "string" && options.prompt.length > 0 ? options.prompt : PROBE_PROMPT
+  const headers = { Accept: "application/json", "Content-Type": "application/json" }
+  if (typeof options.apiKey === "string" && options.apiKey.trim().length > 0) {
+    headers.Authorization = `Bearer ${options.apiKey}`
+  }
+
+  const probeModel = async (modelId, callOptions = {}) => {
+    if (typeof modelId !== "string" || modelId.length === 0) {
+      return { ok: false, error: { kind: "invalid", message: "a probe needs a model id" } }
+    }
+    const url = base + "/chat/completions"
+    const body = JSON.stringify({
+      model: modelId,
+      messages: [{ role: "user", content: prompt }],
+      max_tokens: maxTokens,
+      stream: false,
+      temperature: 0
+    })
+    const controller = new AbortController()
+    const abort = () => controller.abort()
+    const outer = callOptions.signal
+    if (outer !== undefined) {
+      if (outer.aborted) abort()
+      else outer.addEventListener("abort", abort, { once: true })
+    }
+    let timer = null
+    const startedAt = now().getTime()
+    try {
+      const deadline = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          controller.abort()
+          reject(new AttemptFailure("timeout", `probe timed out after ${timeoutMs}ms`))
+        }, timeoutMs)
+      })
+      const pending = Promise.resolve().then(() =>
+        request(url, { method: "POST", headers, body, signal: controller.signal })
+      )
+      // After a timeout the aborted request may still reject; never leave it unhandled.
+      pending.catch(() => {})
+      const response = await Promise.race([pending, deadline])
+      const text =
+        response !== null && typeof response === "object" && typeof response.text === "string"
+          ? response.text
+          : await Promise.resolve(response?.text)
+      if (response === null || typeof response.status !== "number" || response.status < 200 || response.status >= 300) {
+        throw new AttemptFailure("http", `probe returned HTTP ${response?.status}`, response?.status ?? null)
+      }
+      let payload
+      try {
+        payload = JSON.parse(text)
+      } catch (cause) {
+        throw new AttemptFailure("parse", "probe response was not valid JSON", null, cause)
+      }
+      const content = completionOf(payload)
+      if (content === null) throw new AttemptFailure("invalid", "probe response had no completion", null)
+      const usageTokens = payload?.usage?.completion_tokens
+      const tokens =
+        typeof usageTokens === "number" && Number.isFinite(usageTokens) && usageTokens > 0
+          ? Math.trunc(usageTokens)
+          : estimateTokens(content)
+      const elapsedMs = Math.max(1, now().getTime() - startedAt)
+      const tps = roundTps(tokens / (elapsedMs / 1000))
+      return {
+        ok: true,
+        sample: {
+          modelId,
+          tps,
+          source: "probe",
+          at: now().toISOString(),
+          error: null,
+          tokens,
+          elapsedMs
+        }
+      }
+    } catch (error) {
+      const kind = error instanceof AttemptFailure ? error.kind : "network"
+      const out = { kind, message: error instanceof Error ? error.message : String(error) }
+      if (error instanceof AttemptFailure && error.status !== null) out.status = error.status
+      return { ok: false, error: out }
+    } finally {
+      if (timer !== null) clearTimeout(timer)
+      if (outer !== undefined) outer.removeEventListener("abort", abort)
+    }
+  }
+
+  return { probeModel, baseUrl: base, timeoutMs, maxTokens }
+}
+
+/**
+ * The sweep host surface: a sample store plus the probe. A sweep probes every
+ * local model without a sample (boot and catalogue change); a rebuild sweeps
+ * only the models that are below floor and ten minutes old. Routing only ever
+ * calls sampleFor().
+ */
+export const createSpeedProber = (options = {}) => {
+  const samples =
+    options.samples !== undefined && typeof options.samples?.sampleFor === "function"
+      ? options.samples
+      : createSpeedSamples({
+          now: options.now,
+          ttlMs: options.ttlMs,
+          belowFloorReprobeMs: options.belowFloorReprobeMs
+        })
+  const providedProbe =
+    options.probe !== undefined && typeof options.probe === "object" && options.probe !== null
+      ? options.probe
+      : {}
+  const probeFn =
+    typeof options.probe === "function"
+      ? options.probe
+      : typeof providedProbe.probeModel === "function"
+        ? (modelId) => providedProbe.probeModel(modelId)
+        : createModelProbe(
+            typeof options.probe === "object" && options.probe !== null ? options.probe : {}
+          ).probeModel
+  const isLocalModel = typeof options.isLocalModel === "function" ? options.isLocalModel : null
+  const inFlight = new Set()
+
+  const listOf = (models) => {
+    if (Array.isArray(models)) return models
+    if (models !== null && typeof models === "object" && typeof models[Symbol.iterator] === "function") {
+      return [...models]
+    }
+    return []
+  }
+
+  const normalizeTargets = (models) => {
+    const targets = []
+    for (const entry of listOf(models)) {
+      if (typeof entry === "string") {
+        if (entry.length > 0) targets.push({ id: entry, local: undefined })
+        continue
+      }
+      if (entry === null || typeof entry !== "object") continue
+      if (typeof entry.id !== "string" || entry.id.length === 0) continue
+      targets.push({ id: entry.id, local: entry.local })
+    }
+    return targets
+  }
+
+  const isLocal = (target) => {
+    if (target.local === false) return false
+    if (isLocalModel === null) return true
+    return isLocalModel(target.id) === true
+  }
+
+  const probeOne = async (modelId) => {
+    inFlight.add(modelId)
+    try {
+      let result
+      try {
+        result = await probeFn(modelId)
+      } catch (error) {
+        result = {
+          ok: false,
+          error: { kind: "network", message: error instanceof Error ? error.message : String(error) }
+        }
+      }
+      if (result !== null && typeof result === "object" && result.ok === true && result.sample !== undefined) {
+        samples.record({
+          modelId,
+          tps: result.sample.tps,
+          source: "probe",
+          at: result.sample.at,
+          error: null,
+          tokens: result.sample.tokens,
+          elapsedMs: result.sample.elapsedMs
+        })
+        return { modelId, ok: true, tps: result.sample.tps, error: null }
+      }
+      const error = result?.error ?? { kind: "unknown", message: "a probe returned no sample" }
+      samples.unknown(modelId, error)
+      return { modelId, ok: false, tps: null, error }
+    } finally {
+      inFlight.delete(modelId)
+    }
+  }
+
+  const runSweep = async (targets, { requireMissing = false } = {}) => {
+    const probed = []
+    const skipped = []
+    const results = []
+    for (const target of targets) {
+      if (!isLocal(target)) {
+        skipped.push({ modelId: target.id, reason: "remote" })
+        continue
+      }
+      if (inFlight.has(target.id)) {
+        skipped.push({ modelId: target.id, reason: "in flight" })
+        continue
+      }
+      // A boot/catalogue sweep only fills gaps. The below-floor re-probe is
+      // refreshing an existing (below-floor) reading, so it must not skip it.
+      if (requireMissing && samples.latest(target.id) !== null) {
+        skipped.push({ modelId: target.id, reason: "has a sample" })
+        continue
+      }
+      probed.push(target.id)
+      results.push(await probeOne(target.id))
+    }
+    return { probed, skipped, results }
+  }
+
+  const sweep = (models) => runSweep(normalizeTargets(models), { requireMissing: true })
+
+  const reprobeBelowFloor = (models, floorFor, at) => {
+    const targets = normalizeTargets(models)
+    const due = new Set(samples.dueForBelowFloorReprobe(targets.map((target) => target.id), floorFor, at))
+    return runSweep(targets.filter((target) => due.has(target.id)))
+  }
+
+  return {
+    samples,
+    sampleFor: (modelId, at) => samples.sampleFor(modelId, at),
+    latest: (modelId) => samples.latest(modelId),
+    dueForBelowFloorReprobe: (models, floorFor, at) => samples.dueForBelowFloorReprobe(models, floorFor, at),
+    sweep,
+    reprobeBelowFloor
+  }
+}

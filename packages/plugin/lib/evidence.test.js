@@ -9,6 +9,7 @@ import { apply } from "./index.js"
 import {
   AUTH_HEADER,
   EVIDENCE_ROUTES,
+  GATE_DESCRIPTIONS,
   ROUTE_AUTH_LIMITATION,
   createEvidenceAdapter,
   createRouterRoutes
@@ -27,8 +28,6 @@ const NOW = () => new Date("2026-11-27T09:00:05.000Z")
 const READ_AT = Date.parse("2026-11-27T09:00:00.000Z")
 
 const policy = () => ({
-  subagentScope: "localAndRemote",
-  mainScope: "remoteOnly",
   floorTps: 50,
   mainModel: { provider: "deepseek-official", model: "local-a", label: "local-a" },
   advisoryModel: "gpt-6.1-sol",
@@ -69,7 +68,6 @@ const row = (id, overrides = {}) => ({
   latencyMs: 12,
   at: "2026-11-27T09:00:01.000Z",
   gate: "floor",
-  scope: "localAndRemote",
   policyRev: 1,
   turn: 1,
   step: 1,
@@ -225,7 +223,7 @@ test("evidence adapter: models, routing and activity payloads decode as one cont
 
   const routing = decodeRoutingPayload(host.routing())
   assert.equal(routing.kind, "routing")
-  assert.deepEqual(routing.view.gates, ["scope", "residency", "headroom", "floor", "fallback"])
+  assert.deepEqual(routing.view.gates, ["residency", "headroom", "floor", "fallback"])
   assert.equal(routing.view.current.id, "b")
   assert.equal(routing.view.current.decision, "remote")
   assert.equal(routing.view.policyRev, 1)
@@ -234,19 +232,21 @@ test("evidence adapter: models, routing and activity payloads decode as one cont
   assert.deepEqual(
     routing.view.order.map((entry) => [entry.n, entry.name, entry.source]),
     [
-      [1, "scope", "policy"],
-      [2, "residency", "adapter"],
-      [3, "headroom", "adapter"],
-      [4, "floor", "derived"],
-      [5, "fallback", "router"]
+      [1, "residency", "adapter"],
+      [2, "headroom", "adapter"],
+      [3, "floor", "derived"],
+      [4, "fallback", "router"]
     ]
   )
   assert.deepEqual(
     routing.view.escapes.map((entry) => entry.gate),
-    ["scope", "residency", "headroom", "floor", "fallback"]
+    ["residency", "headroom", "floor", "fallback"]
   )
+  assert.equal(routing.view.order[3].description, "the next model in this role's chain")
   assert.equal(routing.view.limits.floorTps, 50)
   assert.equal(routing.view.policy.mainModel, "local-a")
+  assert.equal("subagentScope" in routing.view.policy, false)
+  assert.equal("mainScope" in routing.view.policy, false)
   assert.deepEqual(routing.view.pinned, [])
 
   const activity = decodeActivityPayload(host.activity())
@@ -436,10 +436,27 @@ test("evidence routes: the engine route probes only with ?probe=1", async () => 
 })
 
 test("evidence adapter: an invalid policy falls back to the initial policy", () => {
-  const host = adapter({ runtime: runtime([], { mainScope: "bogus" }) })
+  const host = adapter({ runtime: runtime([], { subagentScope: "localOnly" }) })
   const decoded = decodeEvidence(host.evidence())
-  assert.equal(decoded.policy.mainScope, "remoteOnly")
+  assert.equal(decoded.policy.floorTps, 50)
   assert.equal(decoded.policy.rev, 1)
+  assert.equal("subagentScope" in decoded.policy, false)
+  assert.equal("mainScope" in decoded.policy, false)
+})
+
+test("evidence adapter: the gate descriptions are the four gates and Fallback names the role chain", () => {
+  assert.deepEqual(Object.keys(GATE_DESCRIPTIONS).sort(), ["fallback", "floor", "headroom", "residency"])
+  assert.equal(GATE_DESCRIPTIONS.fallback, "the next model in this role's chain")
+  for (const description of Object.values(GATE_DESCRIPTIONS)) {
+    assert.equal(/scope/i.test(description), false)
+  }
+})
+
+test("evidence adapter: a legacy gate:'scope' row still renders and decodes", () => {
+  const host = adapter({ rows: [row("legacy", { gate: "scope" })] })
+  const routing = decodeRoutingPayload(host.routing())
+  assert.equal(routing.view.current.gate, "scope", "the old row keeps its recorded gate")
+  assert.deepEqual(routing.view.gates, ["residency", "headroom", "floor", "fallback"], "the order stays the current four")
 })
 
 test("evidence routes: GET answers JSON with no-store and unauthenticated label", async () => {

@@ -143,9 +143,9 @@ assertNoPageStateStyles("EvidencePages.ts")
     assert.match(root.text(), /No routing evidence yet/)
     // The hint is a mono code line of the same component, not the retired
     // .router-empty-hint family.
-    assert.match(root.text(), /policy r7 · 5 gates · ledger 0 rows/)
+    assert.match(root.text(), /policy r7 · 4 gates · ledger 0 rows/)
     assert.equal(root.all(Locator.attr("class", "router-state-code")).length, 1)
-  }, { hint: "policy r7 · 5 gates · ledger 0 rows" })
+  }, { hint: "policy r7 · 4 gates · ledger 0 rows" })
   await statusTree("routing", "error", "Cannot reach the router host.", (root) => {
     expectSharedState(root, "danger")
     assert.match(root.text(), /Routing evidence is unavailable/)
@@ -168,7 +168,7 @@ assertNoPageStateStyles("EvidencePages.ts")
     const root = yield* TestHost.mount(ActivityPage, { payload: fixtureActivityPayload() })
     yield* TestHost.settle
     root.send(ActivityPageMessage.PickedActivityDecision({ decision: "local" }))
-    root.send(ActivityPageMessage.PickedActivityGate({ gate: "scope" }))
+    root.send(ActivityPageMessage.PickedActivityGate({ gate: "residency" }))
     yield* TestHost.settle
     assert.match(root.text(), /No rows match these filters/)
     assert.equal(root.all(Locator.attr("data-state-component", "")).length, 1)

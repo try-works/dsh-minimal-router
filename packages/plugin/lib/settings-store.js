@@ -72,6 +72,12 @@ export const normaliseAlwaysOnRoles = (roles) => {
 }
 const validFloor = (value) => Number.isFinite(value) && Number.isInteger(value) && value >= 0 && value <= 100
 
+// Run 36 (R-36-09, DEC-36-13): DSH's subagent.maxDepth is the source of truth
+// for the Assistants switch. depth >= 2 allows the depth-2 child (L3); 1 does
+// not. roles.l3.enabled is a mirror kept in step on read and on write.
+export const l3EnabledFromMaxDepth = (maxDepth) => Number.isInteger(maxDepth) && maxDepth >= 2
+export const maxDepthFromL3Enabled = (enabled) => (enabled === true ? 2 : 1)
+
 // --- shape helpers ---
 // Every helper pushes { field, message } with the field path the page marks, so
 // callers never have to translate a nested path.
@@ -436,6 +442,19 @@ export const createSettingsStore = (initial, options = {}) => {
     get: () => {
       ensureDefaults()
       return document()
+    },
+    /**
+     * Run 36 (R-36-09): write a DSH-derived switch value into the routing
+     * document. It is a mirror, not an authored edit, so the rev does not move;
+     * routing reads it immediately and the next save persists it as part of the
+     * document. Returns whether the value changed.
+     */
+    mirrorL3Enabled: (enabled) => {
+      ensureDefaults()
+      if (typeof enabled !== "boolean") return false
+      if (state.roles?.l3?.enabled === enabled) return false
+      state = { ...state, roles: { ...state.roles, l3: { ...state.roles.l3, enabled } } }
+      return true
     },
     write: (patch, expectedRev) => {
       ensureDefaults()

@@ -6,18 +6,23 @@
 // this file dependency-free means the DSH host can load it without a TypeScript
 // build and without `effect` in the profile node_modules.
 
-import { GATES, ROUTER_ROUTE_LIMITATION } from "./routing.js"
+import { GATES, LOAD_GATES, ROUTER_ROUTE_LIMITATION } from "./routing.js"
 
-export const SCOPES = ["localAndRemote", "localOnly", "remoteOnly"]
+export { LOAD_GATES }
+
 export const SURFACES = ["pre-step", "router_route", "agent/status", "agent/inbox/claimed", "turn/start"]
-export const MAIN_SCOPES = ["localAndRemote", "remoteOnly"]
 export const DECISIONS = ["local", "remote"]
-export const PATCH_KEYS = ["subagentScope", "mainScope", "floorTps", "mainModel", "advisoryModel"]
+// Run 36 (R-36-03, DEC-36-05): the policy is scopeless. A new write may only
+// name these fields; a legacy document that still carries a scope is stripped.
+export const PATCH_KEYS = ["floorTps", "mainModel", "advisoryModel"]
+// Rows already on disk may carry the removed scope gate. New rows may not.
+// LOAD_GATES comes from routing.js so host and decision engine share one set.
+// Role attribution (R-36-08): an unreadable delegation depth records "unknown"
+// rather than a silent l1; the Advisor is a spawn role, not a depth.
+export const ROW_ROLES = ["l1", "l2", "l3", "advisor", "unknown"]
 
 /** The single writable policy, seeded with the M0 fixture values (rev 1). */
 export const initialPolicy = () => ({
-  subagentScope: "localAndRemote",
-  mainScope: "remoteOnly",
   floorTps: 50,
   mainModel: null,
   advisoryModel: null,
@@ -80,13 +85,17 @@ export const resolveMainModel = (mainModel, discovered = []) => {
  */
 export function createRouterRuntime(initial = initialPolicy()) {
   const seed = initialPolicy()
-  const source = initial != null && typeof initial === "object" && !Array.isArray(initial) ? initial : {}
+  const raw = initial != null && typeof initial === "object" && !Array.isArray(initial) ? { ...initial } : {}
+  // Run 36 (R-36-03): a seed that still names the removed scope is stripped. It
+  // is a dead transport fact, never a policy field.
+  delete raw.subagentScope
+  delete raw.mainScope
   // A profile-provided policy may omit rev; seed defaults rather than treating
   // the whole policy as invalid and silently routing every decision remote.
   let policy = {
     ...seed,
-    ...source,
-    rev: Number.isInteger(source.rev) ? source.rev : seed.rev
+    ...raw,
+    rev: Number.isInteger(raw.rev) ? raw.rev : seed.rev
   }
   // A non-applicable mainModel (a legacy bare string, a partial reference, or any
   // malformed value) is normalised to null at the boundary so no serialisation
@@ -110,12 +119,6 @@ export function createRouterRuntime(initial = initialPolicy()) {
     const source = patch != null && typeof patch === "object" && !Array.isArray(patch) ? patch : {}
     const unknown = Object.keys(source).find((key) => !PATCH_KEYS.includes(key))
     if (unknown !== undefined) return { invalid: true, field: unknown, value: source[unknown] }
-    if (source.subagentScope !== undefined && !SCOPES.includes(source.subagentScope)) {
-      return { invalid: true, field: "subagentScope", value: source.subagentScope }
-    }
-    if (source.mainScope !== undefined && !MAIN_SCOPES.includes(source.mainScope)) {
-      return { invalid: true, field: "mainScope", value: source.mainScope }
-    }
     if (source.floorTps !== undefined && !validFloor(source.floorTps)) {
       return { invalid: true, field: "floorTps", value: source.floorTps }
     }
@@ -132,8 +135,6 @@ export function createRouterRuntime(initial = initialPolicy()) {
     })
     if (!changed) return { policy }
     policy = {
-      subagentScope: source.subagentScope ?? policy.subagentScope,
-      mainScope: source.mainScope ?? policy.mainScope,
       floorTps: source.floorTps ?? policy.floorTps,
       mainModel: source.mainModel === undefined ? policy.mainModel : source.mainModel,
       advisoryModel: source.advisoryModel === undefined ? policy.advisoryModel : source.advisoryModel,
@@ -142,7 +143,7 @@ export function createRouterRuntime(initial = initialPolicy()) {
     return { policy }
   }
 
-  const validateRow = (row) => {
+  const validateRow = (row, options = {}) => {
     if (row == null || typeof row !== "object" || Array.isArray(row)) return { field: "row", value: row }
     for (const key of ["id", "requestId", "model", "reason", "at"]) {
       if (typeof row[key] !== "string") return { field: key, value: row[key] }
@@ -154,11 +155,12 @@ export function createRouterRuntime(initial = initialPolicy()) {
     for (const key of ["contextTokens", "floorTps", "latencyMs"]) {
       if (typeof row[key] !== "number" || !Number.isFinite(row[key])) return { field: key, value: row[key] }
     }
-    for (const key of ["gate", "scope", "surface", "limitation", "deferredTo", "appliedBy", "provider", "selectedModel", "role", "roleReason"]) {
+    for (const key of ["gate", "scope", "surface", "limitation", "notAppliedReason", "appliedBy", "provider", "selectedModel", "role", "roleReason", "tpsSource"]) {
       if (row[key] !== undefined && typeof row[key] !== "string") return { field: key, value: row[key] }
     }
-    // Run 25 T2: the role that governed the floor/model, when the router reports one.
-    if (row.role !== undefined && !["l1", "l2", "l3"].includes(row.role)) return { field: "role", value: row.role }
+    // Run 25 T2 / Run 36 R-36-08: the role that governed the floor/model; an
+    // unreadable depth is recorded as "unknown", never silently rewritten to l1.
+    if (row.role !== undefined && !ROW_ROLES.includes(row.role)) return { field: "role", value: row.role }
     for (const key of ["turn", "step", "policyRev"]) {
       if (row[key] !== undefined && (!Number.isInteger(row[key]) || row[key] < 0)) {
         return { field: key, value: row[key] }
@@ -167,7 +169,11 @@ export function createRouterRuntime(initial = initialPolicy()) {
     if (row.applied !== undefined && typeof row.applied !== "boolean") {
       return { field: "applied", value: row.applied }
     }
-    if (row.gate !== undefined && !GATES.includes(row.gate)) return { field: "gate", value: row.gate }
+    // Run 36 DEC-36-05: a row read from disk may carry the removed scope gate.
+    const gateLoad = options.load === true
+    if (row.gate !== undefined && !(gateLoad ? LOAD_GATES : GATES).includes(row.gate)) {
+      return { field: "gate", value: row.gate }
+    }
     if (row.scope !== undefined && !["localAndRemote", "localOnly", "remoteOnly"].includes(row.scope)) {
       return { field: "scope", value: row.scope }
     }
@@ -177,8 +183,8 @@ export function createRouterRuntime(initial = initialPolicy()) {
     return undefined
   }
 
-  const record = (row) => {
-    const invalid = validateRow(row)
+  const record = (row, options = {}) => {
+    const invalid = validateRow(row, options)
     if (invalid !== undefined) return { invalid: true, ...invalid }
     rows = [row, ...rows]
     return { row }
@@ -186,7 +192,10 @@ export function createRouterRuntime(initial = initialPolicy()) {
 
   const list = () => ({ rows: rows.slice() })
 
-  return { get, write, record, list, isEnabled, setEnabled }
+  // Rows read from disk may carry the removed scope gate; new records may not.
+  const load = (row) => record(row, { load: true })
+
+  return { get, write, record, load, list, isEnabled, setEnabled }
 }
 
 const renderJson = (_args, value) => [{ type: "text", text: JSON.stringify(value, null, 2) }]
@@ -209,7 +218,6 @@ export function createToolDefinitions(runtime, options = {}) {
       'action "get" returns the current policy. action "write" applies patch atomically guarded ' +
       "by expectedRev (If-Match): if the policy rev no longer equals expectedRev the write is " +
       "rejected and the current policy is returned so the caller can retry. patch may set " +
-      "subagentScope (localAndRemote|localOnly|remoteOnly), mainScope (localAndRemote|remoteOnly), " +
       "floorTps (integer 0..100), mainModel ({provider, model, label} | null), advisoryModel (string|null). Unknown fields are rejected.",
     parameters: {
       type: "object",
@@ -227,8 +235,6 @@ export function createToolDefinitions(runtime, options = {}) {
           type: "object",
           description: "For write: the policy fields to change (unknown fields are rejected).",
           properties: {
-            subagentScope: { type: "string", enum: ["localAndRemote", "localOnly", "remoteOnly"] },
-            mainScope: { type: "string", enum: ["localAndRemote", "remoteOnly"] },
             floorTps: { type: "integer", minimum: 0, maximum: 100 },
             mainModel: {
               type: ["object", "null"],
@@ -296,8 +302,9 @@ export function createToolDefinitions(runtime, options = {}) {
       "one routing decision row (newest first); action \"list\" returns every recorded row newest first. " +
       "A row requires id, requestId, omlxRequestId (string|null), agentId (string|null), " +
       "decision (local|remote), model, reason, contextTokens, floorTps, latencyMs (numbers) and " +
-      "at (ISO timestamp string). Decision rows also carry gate (scope|residency|headroom|floor|fallback), " +
-      "scope, policyRev, turn, step, applied, surface, role (l1|l2|l3) and optional deferredTo/appliedBy/provider/selectedModel/limitation/roleReason strings.",
+      "at (ISO timestamp string). Decision rows also carry gate (residency|headroom|floor|fallback), " +
+      "policyRev, turn, step, applied, surface, role (l1|l2|l3|advisor|unknown) and optional notAppliedReason/appliedBy/provider/selectedModel/limitation/roleReason strings. " +
+      "A legacy row read from disk may still carry a removed gate value; it loads and keeps its recorded gate.",
     parameters: {
       type: "object",
       properties: {
@@ -322,18 +329,20 @@ export function createToolDefinitions(runtime, options = {}) {
             latencyMs: { type: "number" },
             at: { type: "string" },
             gate: { type: "string", enum: GATES },
-            scope: { type: "string", enum: ["localAndRemote", "localOnly", "remoteOnly"] },
             policyRev: { type: "integer", minimum: 0 },
             turn: { type: "integer", minimum: 0 },
             step: { type: "integer", minimum: 0 },
             applied: { type: "boolean" },
             surface: { type: "string", enum: SURFACES },
             limitation: { type: "string" },
-            deferredTo: { type: "string" },
+            notAppliedReason: { type: "string" },
+            tpsSource: { type: "string", enum: ["measured", "probe", "unknown"] },
+            observedTps: { type: "number" },
+            skips: { type: "array", items: { type: "object" } },
             appliedBy: { type: "string" },
             provider: { type: "string" },
             selectedModel: { type: "string" },
-            role: { type: "string", enum: ["l1", "l2", "l3"] },
+            role: { type: "string", enum: ROW_ROLES },
             roleReason: { type: "string" }
           },
           required: ["id", "requestId", "omlxRequestId", "agentId", "decision", "model", "reason", "contextTokens", "floorTps", "latencyMs", "at"]
@@ -372,7 +381,7 @@ export function createToolDefinitions(runtime, options = {}) {
     name: "router_route",
     description:
       "Compute the dsh-local-router decision for the current agent step and record exactly one ledger row. " +
-      "Reads the policy and oMLX telemetry, applies scope -> residency -> headroom -> floor -> fallback, and " +
+      "Reads the policy, the role's configured chain and oMLX telemetry, applies residency -> headroom -> floor -> fallback, and " +
       "returns the decision, the written row, and any telemetry/policy/ledger error. " +
       "This tool reports the decision only: DSH fixes the step's provider/model before agent/pre-step, so it " +
       "cannot change the current step's model. It does not reroute.",

@@ -1,14 +1,18 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createRouterRuntime, initialPolicy } from "./host.js"
+import { createRouterRuntime } from "./host.js"
 import {
   createRouteApplication,
   createRouteMapper,
   createTelemetryCache,
   NO_AGENT_LIMITATION,
-  PRE_STEP_DEFERRED_LIMITATION,
+  PRE_STEP_LIMITATION,
   TURN_START_LIMITATION
 } from "./route-application.js"
+
+// Run 36 (DEC-36-03/14/15, R-36-02/06/08): route-application applies the
+// decision decide() returned and records notAppliedReason when the host cannot
+// apply it. It never chooses a model and there is no deferred state.
 
 const fixedNow = () => new Date("2026-11-27T09:00:00.000Z")
 
@@ -40,9 +44,33 @@ const remoteSnapshot = {
   preferredModel: null
 }
 
+const LOCAL_MAIN = { provider: "omlx", model: "local-a", label: "Local A" }
+const REMOTE_MAIN = { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }
+
+const localPolicy = () => ({ floorTps: 50, mainModel: LOCAL_MAIN, advisoryModel: "GPT 6.1 Sol", rev: 1 })
+const remotePolicy = () => ({ floorTps: 50, mainModel: REMOTE_MAIN, advisoryModel: "GPT 6.1 Sol", rev: 1 })
+
+const roleChain = (overrides = {}) => ({
+  l1: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 35 },
+  l2: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 45 },
+  l3: { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 40 },
+  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: true, floorTps: 30, parent: "l1" },
+  ...overrides
+})
+
+const roleRoutes = {
+  "local-a": { target: "local", provider: "omlx", model: "local-a", label: "Local A" },
+  "local-b": { target: "local", provider: "omlx", model: "local-b", label: "Local B" },
+  "flash-next": { target: "local", provider: "omlx", model: "flash-next", label: "Flash Next" },
+  "deepseek-flash": { target: "remote", provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" },
+  "deepseek-v4-pro": { target: "remote", provider: "deepseek-official", model: "deepseek-v4-pro", label: "DeepSeek V4 Pro" }
+}
+
+const resolveModel = (id) => roleRoutes[id] ?? null
+
 const makeAgent = (initial = { provider: "deepseek-official", model: "deepseek-v4-pro" }, options = {}) => {
   const sessionId = options.sessionId ?? "session-1"
-  const header = options.header ?? { origin: "subagent" }
+  const header = options.header ?? { origin: "subagent", delegationDepth: 0 }
   let current = { ...initial }
   const calls = []
   const agent = {
@@ -57,15 +85,13 @@ const makeAgent = (initial = { provider: "deepseek-official", model: "deepseek-v
       }
     }
   }
+  if (options.selectUnavailable === true) delete agent.model
   return { agent, calls, current: () => ({ ...current }) }
 }
 
-const MAIN_MODEL = { provider: "deepseek-official", model: "deepseek-flash", label: "DeepSeek 4.1 Flash" }
-const flashPolicy = () => ({ ...initialPolicy(), mainModel: MAIN_MODEL })
-
 let rowSequence = 0
 const makeApp = (options = {}) => {
-  const runtime = options.runtime ?? createRouterRuntime(options.policy ?? flashPolicy())
+  const runtime = options.runtime ?? createRouterRuntime(options.policy ?? localPolicy())
   const reads = []
   const warnings = []
   const app = createRouteApplication({
@@ -77,7 +103,7 @@ const makeApp = (options = {}) => {
         reads.push(1)
         return options.snapshot ?? snapshot
       }),
-    fallbackPolicy: options.fallbackPolicy ?? flashPolicy(),
+    fallbackPolicy: options.fallbackPolicy ?? localPolicy(),
     mapper:
       options.mapper ??
       createRouteMapper({
@@ -89,8 +115,9 @@ const makeApp = (options = {}) => {
     newId: options.newId ?? (() => "row-" + ++rowSequence),
     logger: { warn: (message) => warnings.push(message) },
     isRouted: options.isRouted ?? (() => true),
-    ...options.readRoles === undefined ? {} : { readRoles: options.readRoles },
-    ...options.resolveRoleModel === undefined ? {} : { resolveRoleModel: options.resolveRoleModel }
+    readRoles: options.readRoles ?? (() => roleChain()),
+    resolveRoleModel: options.resolveRoleModel ?? resolveModel,
+    speedFor: options.speedFor
   })
   const prime = options.prime === undefined ? options.snapshot ?? snapshot : options.prime
   if (prime !== null) app.primeTelemetry(prime)
@@ -122,24 +149,21 @@ test("route mapping: local uses configured provider, remote applies the policy p
     mapper.map({ target: "remote", provider: "deepseek-official", model: "deepseek-flash" }),
     { provider: "deepseek-official", model: "deepseek-flash" }
   )
-  // A remote decision without an applicable reference maps to null (never a guess).
   assert.equal(mapper.map({ target: "remote", provider: null, model: null }), null)
 })
 
-test("route mapping: a remote decision ignores the session selection and applies the policy ref", () => {
+test("route mapping: a remote decision ignores the session selection and applies the decision ref", () => {
   const localSelection = { provider: "mtplx-inkling", model: "mtplx-inkling-2-mini-optimized-quality" }
   const mapper = createRouteMapper({ localProvider: "omlx" })
 
-  // Even with the session sitting on a local model, the policy provider/model wins.
   assert.deepEqual(
     mapper.map({ target: "remote", provider: "deepseek-official", model: "deepseek-flash" }, { currentSelection: localSelection }),
     { provider: "deepseek-official", model: "deepseek-flash" }
   )
 })
 
-test("route mapping: a flash policy never yields the session's other remote model", () => {
+test("route mapping: the decision's model wins over the session's other remote model", () => {
   const mapper = createRouteMapper({ localProvider: "omlx" })
-  // The policy says flash; the session happens to be on another remote model. The policy wins.
   assert.deepEqual(
     mapper.map({ target: "remote", provider: "deepseek-official", model: "deepseek-flash" }, { currentSelection: { provider: "deepseek-official", model: "deepseek-v4-pro" } }),
     { provider: "deepseek-official", model: "deepseek-flash" }
@@ -149,7 +173,7 @@ test("route mapping: a flash policy never yields the session's other remote mode
 test("route application: a session with routing disabled is passed through", async () => {
   const { agent, calls } = makeAgent(
     { provider: "mtplx-inkling", model: "mtplx-inkling-2-mini-optimized-quality" },
-    { sessionId: "main-local", header: {} }
+    { sessionId: "main-local", header: { delegationDepth: 0 } }
   )
   const { app, runtime } = makeApp({ resolveAgent: () => agent, isRouted: () => false })
 
@@ -161,68 +185,15 @@ test("route application: a session with routing disabled is passed through", asy
   assert.equal(runtime.list().rows.length, 0)
 })
 
-test("route application: a remote decision records the policy's model, not the session's", async () => {
-  // The session sits on v4-pro; the policy's main model is flash. The policy wins.
-  const { agent } = makeAgent({ provider: "deepseek-official", model: "deepseek-v4-pro" })
-  const { app, runtime } = makeApp({ snapshot: remoteSnapshot, resolveAgent: () => agent })
-
-  app.handleStatus({ agent, status: "running" })
-  app.handleTurnStart(...turnStart(1))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  const row = runtime.list().rows[0]
-  assert.equal(row.model, "deepseek-flash")
-  assert.equal(row.provider, "deepseek-official")
-  assert.equal(row.selectedModel, "deepseek-flash")
-})
-
-test("route application: isRouted receives the agent so subagents can inherit the parent session", async () => {
-  const { agent } = makeAgent(
-    { provider: "deepseek-official", model: "deepseek-flash" },
-    { sessionId: "child-1", header: { origin: "subagent", parentSession: "parent-1" } }
-  )
-  let seenAgent = null
-  const { app } = makeApp({
-    resolveAgent: () => agent,
-    isRouted: (_sessionId, routedAgent) => {
-      seenAgent = routedAgent
-      return routedAgent?.session?.header?.parentSession === "parent-1"
-    }
-  })
-  app.handleStatus({ agent, status: "running" })
-  assert.equal(seenAgent, agent)
-})
-
-test("route application: default isRouted is false, so routing is off per session", async () => {
-  const runtime = createRouterRuntime(initialPolicy())
-  const { agent, calls } = makeAgent()
-  const app = createRouteApplication({
-    runtime,
-    readTelemetry: async () => snapshot,
-    resolveAgent: () => agent,
-    now: fixedNow,
-    newId: () => "row-default-off"
-  })
-  app.primeTelemetry(snapshot)
-
-  app.handleStatus({ agent, status: "running" })
-  app.handleTurnStart(...turnStart(1))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  assert.deepEqual(calls, [], "routing is off until a session is enabled")
-  assert.equal(runtime.list().rows.length, 0)
-})
-
-test("route application: agent/status selects local before turn/start and one row records applied", async () => {
+test("route application: agent/status selects the policy model and one applied row records the decision", async () => {
   const { agent, calls } = makeAgent()
   const { app, runtime } = makeApp({ resolveAgent: () => agent })
 
   const pending = app.handleStatus({ agent, status: "running" })
   assert.equal(pending.applied, true)
   assert.equal(pending.appliedBy, "agent/status")
+  assert.equal(pending.notAppliedReason, null)
   assert.deepEqual(calls, [{ provider: "omlx", model: "local-a" }])
-  assert.deepEqual(agent.model.current(), { provider: "omlx", model: "local-a" })
-  assert.equal(runtime.list().rows.length, 0)
 
   app.handleTurnStart(...turnStart(1))
   const later = app.pendingFor("session-1")
@@ -235,22 +206,23 @@ test("route application: agent/status selects local before turn/start and one ro
 
   const rows = runtime.list().rows
   assert.equal(rows.length, 1, "one decision row per turn")
+  const row = rows[0]
   assert.deepEqual(
     {
-      requestId: rows[0].requestId,
-      turn: rows[0].turn,
-      step: rows[0].step,
-      decision: rows[0].decision,
-      model: rows[0].model,
-      selectedModel: rows[0].selectedModel,
-      provider: rows[0].provider,
-      gate: rows[0].gate,
-      scope: rows[0].scope,
-      applied: rows[0].applied,
-      appliedBy: rows[0].appliedBy,
-      surface: rows[0].surface,
-      deferredTo: rows[0].deferredTo,
-      limitation: rows[0].limitation
+      requestId: row.requestId,
+      turn: row.turn,
+      step: row.step,
+      decision: row.decision,
+      model: row.model,
+      selectedModel: row.selectedModel,
+      provider: row.provider,
+      gate: row.gate,
+      role: row.role,
+      applied: row.applied,
+      appliedBy: row.appliedBy,
+      surface: row.surface,
+      notAppliedReason: row.notAppliedReason,
+      limitation: row.limitation
     },
     {
       requestId: "session-1:1",
@@ -261,31 +233,186 @@ test("route application: agent/status selects local before turn/start and one ro
       selectedModel: "local-a",
       provider: "omlx",
       gate: "floor",
-      scope: "localAndRemote",
+      role: "l1",
       applied: true,
       appliedBy: "agent/status",
       surface: "agent/status",
-      deferredTo: undefined,
+      notAppliedReason: undefined,
       limitation: undefined
     }
   )
+  assert.equal(row.scope, undefined, "no scope on the row")
+  assert.equal(row.deferredTo, undefined, "no deferred state on the row")
+  assert.doesNotMatch(JSON.stringify(row), /deferred/i)
 })
 
-test("route application: turn/start resolves ctx.agents.get(session.id)", () => {
-  const { agent } = makeAgent()
-  const resolved = []
-  const { app } = makeApp({
-    resolveAgent: (sessionId) => {
-      resolved.push(sessionId)
-      return agent
-    }
+test("route application: a remote policy model is the decision even when local telemetry is healthy", async () => {
+  const { agent, calls } = makeAgent()
+  const { app, runtime } = makeApp({ policy: remotePolicy(), resolveAgent: () => agent })
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.decision, "remote")
+  assert.equal(row.gate, "fallback")
+  assert.equal(row.model, "deepseek-flash")
+  assert.equal(row.provider, "deepseek-official")
+  assert.equal(row.applied, true)
+})
+
+test("route application: L2 below-floor local falls back to the role's remote fallback", async () => {
+  const child = makeAgent(undefined, { sessionId: "child-l2", header: { origin: "subagent", delegationDepth: 1 } })
+  const { app, runtime } = makeApp({ snapshot: { ...snapshot, observedTps: 40 }, resolveAgent: () => child.agent })
+
+  app.handleStatus({ agent: child.agent, status: "running" })
+  assert.deepEqual(child.calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
+  app.handleTurnStart(...turnStart(1, "child-l2"))
+  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.role, "l2")
+  assert.equal(row.floorTps, 45, "the L2 floor governs the decision")
+  assert.equal(row.decision, "remote")
+  assert.equal(row.gate, "floor")
+  assert.equal(row.model, "deepseek-flash")
+  assert.match(row.reason, /40\.0 tps/)
+  assert.match(row.reason, /45\.0 tps/)
+  assert.deepEqual(row.skips.map((skip) => skip.model), ["local-a"])
+  assert.match(row.skips[0].reason, /below floor/)
+  assert.deepEqual(Object.keys(row.skips[0]).sort(), ["model", "reason"], "the domain LedgerSkipSchema shape")
+})
+
+test("route application: a depth-1 child selects roles.l2.model even when only another local model is resident", async () => {
+  // The host shape: the engine catalogue knows flash-next, telemetry reports
+  // local-a resident. Residency is a pool-level gate, so the role's configured
+  // primary (flash-next) serves; the chain must not silently fall through.
+  const child = makeAgent(undefined, { sessionId: "child-l2-model", header: { origin: "subagent", delegationDepth: 1 } })
+  const { app, runtime } = makeApp({
+    snapshot: { ...snapshot, observedTps: 64.5, residentModels: ["local-a"] },
+    resolveAgent: () => child.agent,
+    readRoles: () => roleChain({ l2: { model: "flash-next", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 45 } })
   })
 
-  app.handleTurnStart(...turnStart(1))
-  assert.deepEqual(resolved, ["session-1"])
+  app.handleStatus({ agent: child.agent, status: "running" })
+  assert.deepEqual(child.calls, [{ provider: "omlx", model: "flash-next" }], "roles.l2.model wins for the child")
+  app.handleTurnStart(...turnStart(1, "child-l2-model"))
+  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.deepEqual([row.role, row.model, row.gate, row.decision], ["l2", "flash-next", "floor", "local"])
+  assert.match(row.reason, /meets floor/)
 })
 
-test("route application: turn/start resolves the agent, claimed selects before pre-step when status was missed", async () => {
+test("route application: a fresh probe sample below the floor skips local and records source probe", async () => {
+  const { agent, calls } = makeAgent()
+  const { app, runtime } = makeApp({
+    resolveAgent: () => agent,
+    speedFor: () => ({ modelId: "local-a", tps: 12, source: "probe", at: "2026-11-27T08:59:00.000Z", ageMs: 60_000, expired: false })
+  })
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.decision, "remote")
+  assert.equal(row.gate, "floor")
+  assert.equal(row.model, "deepseek-flash")
+  assert.equal(row.observedTps, 12)
+  assert.equal(row.tpsSource, "probe")
+  assert.match(row.reason, /12\.0 tps/)
+  assert.deepEqual(row.skips.map((skip) => skip.model), ["local-a"])
+})
+
+test("route application: a fresh probe sample above the floor serves locally with source probe", async () => {
+  const { agent, calls } = makeAgent()
+  const { app, runtime } = makeApp({
+    resolveAgent: () => agent,
+    snapshot: { ...snapshot, observedTps: 40 },
+    speedFor: () => ({ modelId: "local-a", tps: 61, source: "probe", at: "2026-11-27T08:59:00.000Z", ageMs: 60_000, expired: false })
+  })
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(calls, [{ provider: "omlx", model: "local-a" }])
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.deepEqual([row.decision, row.model, row.observedTps, row.tpsSource], ["local", "local-a", 61, "probe"])
+  assert.match(row.reason, /61\.0 tps/)
+})
+
+test("route application: with no speed sample the floor falls back to telemetry and its source", async () => {
+  const { agent, calls } = makeAgent()
+  const { app, runtime } = makeApp({
+    resolveAgent: () => agent,
+    speedFor: () => null
+  })
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(calls, [{ provider: "omlx", model: "local-a" }])
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.deepEqual([row.decision, row.observedTps, row.tpsSource], ["local", 64.5, "measured"])
+})
+
+test("route application: L3 routes with the L3 chain only when enabled", async () => {
+  const child = makeAgent(undefined, { sessionId: "child-l3", header: { origin: "subagent", delegationDepth: 2 } })
+  const enabled = makeApp({ snapshot: { ...snapshot, observedTps: 60 }, resolveAgent: () => child.agent })
+  enabled.app.handleStatus({ agent: child.agent, status: "running" })
+  enabled.app.handleTurnStart(...turnStart(1, "child-l3"))
+  await enabled.app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
+  const row = enabled.runtime.list().rows[0]
+  assert.deepEqual([row.role, row.floorTps, row.model], ["l3", 40, "deepseek-flash"])
+
+  const offChild = makeAgent(undefined, { sessionId: "child-l3-off", header: { origin: "subagent", delegationDepth: 2 } })
+  const disabled = makeApp({
+    snapshot: { ...snapshot, observedTps: 60 },
+    resolveAgent: () => offChild.agent,
+    readRoles: () => roleChain({ l3: { model: "deepseek-flash", fallbacks: [], enabled: false, floorTps: 40 } })
+  })
+  disabled.app.handleStatus({ agent: offChild.agent, status: "running" })
+  disabled.app.handleTurnStart(...turnStart(1, "child-l3-off"))
+  await disabled.app.handlePreStep(preStepPayload(offChild.agent, 1, 1), nextEnter)
+  const offRow = disabled.runtime.list().rows[0]
+  assert.equal(offRow.role, "l3")
+  assert.equal(offRow.model, "local-a", "a disabled L3 uses the policy default")
+  assert.match(offRow.reason, /roles\.l3 is off/)
+})
+
+test("route application: an unknown depth records role unknown and the policy default", async () => {
+  const rows = []
+  const runtime = {
+    get: () => localPolicy(),
+    record: (row) => {
+      rows.push(row)
+      return { row }
+    }
+  }
+  const made = makeAgent(undefined, { sessionId: "unknown-role", header: { origin: "subagent" } })
+  const { app } = makeApp({ runtime, resolveAgent: () => made.agent })
+
+  const pending = app.handleStatus({ agent: made.agent, status: "running" })
+  assert.equal(pending.decision.role, "unknown", "a missing depth is recorded as unknown")
+  assert.equal(pending.decision.model, "local-a", "unknown routes by the policy default")
+  assert.match(pending.decision.reason, /policy default/)
+
+  app.handleTurnStart(...turnStart(1, "unknown-role"))
+  await app.handlePreStep(preStepPayload(made.agent, 1, 1), nextEnter)
+
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].role, "unknown")
+  assert.equal(rows[0].model, "local-a")
+  assert.equal(rows[0].decision, "local")
+})
+
+test("route application: turn/start cannot apply and claimed selects before pre-step without a deferred state", async () => {
   const { agent, calls } = makeAgent()
   const { app, runtime } = makeApp({ resolveAgent: () => agent })
 
@@ -293,11 +420,14 @@ test("route application: turn/start resolves the agent, claimed selects before p
   assert.equal(pending.turn, 2)
   assert.equal(pending.applied, false)
   assert.equal(pending.limitation, TURN_START_LIMITATION)
+  assert.doesNotMatch(pending.limitation, /deferred/i)
+  assert.equal(pending.deferredTo, undefined)
   assert.deepEqual(calls, [], "turn/start must not append a selection")
 
   const claimed = app.handleClaimed({ agent, turn: 2, message: { id: "m-1" } })
   assert.equal(claimed.applied, true)
   assert.equal(claimed.appliedBy, "agent/inbox/claimed")
+  assert.equal(claimed.notAppliedReason, null)
   assert.deepEqual(calls, [{ provider: "omlx", model: "local-a" }])
 
   await app.handlePreStep(preStepPayload(agent, 2, 1), nextEnter)
@@ -307,14 +437,17 @@ test("route application: turn/start resolves the agent, claimed selects before p
   assert.equal(rows[0].appliedBy, "agent/inbox/claimed")
   assert.equal(rows[0].surface, "agent/inbox/claimed")
   assert.equal(rows[0].requestId, "session-1:2")
+  assert.equal(rows[0].notAppliedReason, undefined)
 })
 
-test("route application: an enabled session selects at pre-step when the agent was unresolved at turn/start", async () => {
+test("route application: a missing agent records agent not ready, then the step is fixed at pre-step", async () => {
   const { agent, calls } = makeAgent()
   const { app, runtime } = makeApp({ resolveAgent: () => undefined })
 
   const pending = app.handleTurnStart(...turnStart(1))
   assert.notEqual(pending, null, "an enabled session routes before the agent resolves")
+  assert.equal(pending.notAppliedReason, "agent not ready")
+  assert.equal(pending.limitation, NO_AGENT_LIMITATION)
   assert.deepEqual(calls, [])
 
   await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
@@ -323,208 +456,13 @@ test("route application: an enabled session selects at pre-step when the agent w
   const rows = runtime.list().rows
   assert.equal(rows.length, 1)
   assert.equal(rows[0].applied, false)
-  assert.equal(rows[0].deferredTo, "next-step")
+  assert.equal(rows[0].notAppliedReason, "step fixed")
   assert.equal(rows[0].appliedBy, "agent/pre-step")
-  assert.equal(rows[0].limitation, PRE_STEP_DEFERRED_LIMITATION)
+  assert.equal(rows[0].limitation, PRE_STEP_LIMITATION)
   assert.equal(rows[0].selectedModel, "local-a")
 })
 
-
-test("route application: main agents obey mainScope remoteOnly even when subagents may use local", async () => {
-  const { agent, calls } = makeAgent(undefined, { sessionId: "main-1", header: {} })
-  const { app, runtime } = makeApp({ resolveAgent: () => agent })
-
-  app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
-  assert.equal(app.pendingFor("main-1").decision.scope, "remoteOnly")
-
-  app.handleTurnStart(...turnStart(1, "main-1"))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  const row = runtime.list().rows[0]
-  assert.equal(row.decision, "remote")
-  assert.equal(row.gate, "scope")
-  assert.equal(row.scope, "remoteOnly")
-  assert.equal(row.applied, true)
-})
-
-
-test("route application: mainScope localAndRemote permits local main-agent steps (F1 both directions)", async () => {
-  const { agent, calls } = makeAgent(undefined, { sessionId: "main-2", header: {} })
-  const { app, runtime } = makeApp({
-    resolveAgent: () => agent,
-    policy: { ...flashPolicy(), mainScope: "localAndRemote" }
-  })
-
-  app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "omlx", model: "local-a" }])
-  app.handleTurnStart(...turnStart(1, "main-2"))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  const row = runtime.list().rows[0]
-  assert.equal(row.decision, "local")
-  assert.equal(row.scope, "localAndRemote")
-  assert.equal(row.applied, true)
-})
-
-test("route application: local decisions select the configured engine provider", async () => {
-  const { agent, calls } = makeAgent({ provider: "omlx", model: "local-a" })
-  const { app, runtime } = makeApp({
-    resolveAgent: () => agent,
-    localSelectionProvider: "engine"
-  })
-
-  app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "engine", model: "local-a" }])
-  app.handleTurnStart(...turnStart(1, "main-engine"))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  const row = runtime.list().rows[0]
-  assert.equal(row.decision, "local")
-  assert.equal(row.provider, "engine")
-  assert.equal(row.model, "local-a")
-})
-
-test("route application: a remote decision applies the policy model and records it", async () => {
-  const { agent, calls } = makeAgent()
-  const { app, runtime } = makeApp({ snapshot: remoteSnapshot, resolveAgent: () => agent })
-
-  app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
-  app.handleTurnStart(...turnStart(1))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  const row = runtime.list().rows[0]
-  assert.equal(row.decision, "remote")
-  assert.equal(row.gate, "residency")
-  assert.equal(row.model, "deepseek-flash")
-  assert.equal(row.provider, "deepseek-official")
-  assert.equal(row.selectedModel, "deepseek-flash")
-  assert.equal(row.applied, true)
-})
-
-
-test("route application: after a local turn, remote applies the policy model (not the session's)", async () => {
-  const { agent, calls } = makeAgent()
-  const { app, runtime } = makeApp({ resolveAgent: () => agent })
-
-  app.handleStatus({ agent, status: "running" })
-  app.handleTurnStart(...turnStart(1))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-  assert.deepEqual(agent.model.current(), { provider: "omlx", model: "local-a" })
-
-  app.primeTelemetry(remoteSnapshot)
-  app.handleStatus({ agent, status: "running" })
-  app.handleTurnStart(...turnStart(2))
-  await app.handlePreStep(preStepPayload(agent, 2, 1), nextEnter)
-
-  assert.deepEqual(calls[1], { provider: "deepseek-official", model: "deepseek-flash" })
-  const rows = runtime.list().rows
-  assert.equal(rows.length, 2)
-  assert.equal(rows[0].decision, "remote")
-  assert.equal(rows[0].provider, "deepseek-official")
-  assert.equal(rows[0].selectedModel, "deepseek-flash")
-})
-
-test("route application: a routed remote session applies the policy over its own selection", async () => {
-  const { agent, calls } = makeAgent({ provider: "deepseek-official", model: "deepseek-v4-pro" })
-  const { app, runtime } = makeApp({ snapshot: remoteSnapshot, resolveAgent: () => agent })
-
-  app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
-  app.handleTurnStart(...turnStart(1))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  const row = runtime.list().rows[0]
-  assert.equal(row.provider, "deepseek-official")
-  assert.equal(row.selectedModel, "deepseek-flash")
-})
-
-test("route application: routing disabled preserves a concrete remote selection", async () => {
-  const { agent, calls } = makeAgent({ provider: "deepseek-official", model: "deepseek-flash" })
-  const { app, runtime } = makeApp({
-    snapshot: remoteSnapshot,
-    resolveAgent: () => agent,
-    isRouted: () => false
-  })
-
-  app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [], "routing off never selects")
-  app.handleTurnStart(...turnStart(1))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  assert.equal(runtime.list().rows.length, 0)
-})
-
-test("route application: no telemetry cache falls back remote and applies the policy model", async () => {
-  const { agent, calls } = makeAgent()
-  const { app, runtime } = makeApp({ prime: null, resolveAgent: () => agent })
-
-  app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
-  app.handleTurnStart(...turnStart(1))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  const row = runtime.list().rows[0]
-  assert.equal(row.decision, "remote")
-  assert.equal(row.gate, "fallback")
-  assert.equal(row.applied, true)
-  assert.match(row.reason, /telemetry unavailable/)
-})
-
-
-test("route application: cached telemetry failure falls back remote with the failure in the reason", async () => {
-  const { agent, calls } = makeAgent()
-  const { app, runtime } = makeApp({
-    prime: null,
-    resolveAgent: () => agent,
-    readTelemetry: async () => {
-      const error = new Error("connection refused")
-      error.kind = "network"
-      throw error
-    }
-  })
-  await app.refreshTelemetry()
-
-  app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
-  app.handleTurnStart(...turnStart(1))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  const row = runtime.list().rows[0]
-  assert.equal(row.decision, "remote")
-  assert.equal(row.gate, "fallback")
-  assert.match(row.reason, /telemetry unavailable \(network: connection refused\)/)
-  assert.equal(row.applied, true)
-})
-
-test("route application: remoteOnly scope reason wins over cached telemetry failure (F2)", async () => {
-  const { agent, calls } = makeAgent(undefined, { header: {} })
-  const { app, runtime } = makeApp({
-    prime: null,
-    resolveAgent: () => agent,
-    policy: { ...flashPolicy(), mainScope: "remoteOnly" },
-    readTelemetry: async () => {
-      const error = new Error("connection refused")
-      error.kind = "network"
-      throw error
-    }
-  })
-  await app.refreshTelemetry()
-
-  app.handleStatus({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
-  app.handleTurnStart(...turnStart(1))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  const row = runtime.list().rows[0]
-  assert.equal(row.decision, "remote")
-  assert.equal(row.gate, "scope")
-  assert.equal(row.scope, "remoteOnly")
-  assert.match(row.reason, /remoteOnly scope only permits remote/)
-})
-
-test("route application: a throwing model.select is recorded as not applied, not faked", async () => {
+test("route application: a throwing model.select is recorded as model.select threw, decision intact", async () => {
   const { agent } = makeAgent(undefined, { throwOnSelect: true })
   const { app, runtime, warnings } = makeApp({ resolveAgent: () => agent })
 
@@ -534,12 +472,28 @@ test("route application: a throwing model.select is recorded as not applied, not
 
   const row = runtime.list().rows[0]
   assert.equal(row.applied, false)
-  assert.equal(row.deferredTo, "next-step")
+  assert.equal(row.notAppliedReason, "model.select threw")
+  assert.equal(row.decision, "local", "the decision is never replaced by an application failure")
+  assert.equal(row.model, "local-a")
   assert.match(row.limitation, /agent\.model\.select failed: provider unavailable/)
   assert.equal(warnings.length, 0)
 })
 
-test("route application: a selection changed after application is not claimed as applied", async () => {
+test("route application: an unavailable model.select is recorded as model.select unavailable", async () => {
+  const { agent } = makeAgent(undefined, { selectUnavailable: true })
+  const { app, runtime } = makeApp({ resolveAgent: () => agent })
+
+  app.handleStatus({ agent, status: "running" })
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1, { provider: "omlx", model: "local-a" }), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.applied, false)
+  assert.equal(row.notAppliedReason, "model.select unavailable")
+  assert.equal(row.decision, "local")
+})
+
+test("route application: a step whose fixed selection differs is recorded as step fixed", async () => {
   const { agent } = makeAgent()
   const { app, runtime } = makeApp({ resolveAgent: () => agent })
 
@@ -552,8 +506,107 @@ test("route application: a selection changed after application is not claimed as
 
   const row = runtime.list().rows[0]
   assert.equal(row.applied, false)
-  assert.equal(row.deferredTo, "next-step")
+  assert.equal(row.notAppliedReason, "step fixed")
   assert.match(row.limitation, /does not match the applied router selection/)
+})
+
+test("route application: cached telemetry failure walks the chain and keeps the failure in the reason", async () => {
+  const { agent, calls } = makeAgent()
+  const { app, runtime } = makeApp({
+    prime: null,
+    resolveAgent: () => agent,
+    readTelemetry: async () => {
+      const error = new Error("connection refused")
+      error.kind = "network"
+      throw error
+    }
+  })
+  await app.refreshTelemetry()
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.decision, "remote")
+  assert.equal(row.gate, "fallback")
+  assert.equal(row.model, "deepseek-flash")
+  assert.match(row.reason, /telemetry unavailable \(network: connection refused\)/)
+  assert.equal(row.applied, true)
+})
+
+test("route application: policy failure falls back to the fallback policy's remote model", async () => {
+  const { agent } = makeAgent({ provider: "omlx", model: "local-a" })
+  const { app, runtime } = makeApp({
+    resolveAgent: () => agent,
+    readPolicy: () => {
+      throw new Error("policy store offline")
+    },
+    fallbackPolicy: { ...localPolicy(), mainModel: { provider: "deepseek-official", model: "remote-fallback", label: "Remote Fallback" }, rev: 7 }
+  })
+
+  app.handleStatus({ agent, status: "running" })
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.decision, "remote")
+  assert.equal(row.gate, "fallback")
+  assert.equal(row.model, "remote-fallback")
+  assert.equal(row.policyRev, 7)
+  assert.match(row.reason, /policy read failed \(policy store offline\)/)
+  assert.equal(row.applied, true)
+})
+
+test("route application: an exhausted chain is recorded as no applicable model, never a deferral", async () => {
+  const { agent, calls } = makeAgent()
+  const { app, runtime } = makeApp({
+    snapshot: remoteSnapshot,
+    resolveAgent: () => agent,
+    readRoles: () => roleChain({ l1: { model: "local-a", fallbacks: [], enabled: true, floorTps: 35 } })
+  })
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(calls, [], "no usable model means no selection")
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.decision, "remote")
+  assert.equal(row.gate, "fallback")
+  assert.match(row.reason, /no usable model/)
+  assert.equal(row.applied, false)
+  assert.equal(row.notAppliedReason, "no applicable model")
+  assert.deepEqual(row.skips.map((skip) => skip.model), ["local-a"])
+  assert.match(row.skips[0].reason, /no local model is resident/)
+  assert.doesNotMatch(JSON.stringify(row), /deferred/i)
+})
+
+test("route application: the roles document is read live, so a later turn uses the new floor", async () => {
+  let chain = roleChain()
+  const child = makeAgent(undefined, { sessionId: "child-live", header: { origin: "subagent", delegationDepth: 1 } })
+  const { app, runtime } = makeApp({
+    snapshot: { ...snapshot, observedTps: 46 },
+    resolveAgent: () => child.agent,
+    readRoles: () => chain
+  })
+  app.handleStatus({ agent: child.agent, status: "running" })
+  app.handleTurnStart(...turnStart(1, "child-live"))
+  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
+  const first = runtime.list().rows[0]
+  assert.equal(first.floorTps, 45)
+  assert.equal(first.decision, "local")
+
+  chain = roleChain({ l2: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 49 } })
+  app.handleStatus({ agent: child.agent, status: "running" })
+  app.handleTurnStart({ id: "child-live" }, { type: "turn/start", data: { turn: 2 } })
+  await app.handlePreStep(preStepPayload(child.agent, 2, 1), nextEnter)
+
+  const second = runtime.list().rows.find((row) => row.turn === 2)
+  assert.ok(second, "a second turn row was written")
+  assert.equal(second.floorTps, 49, "the second turn reads the edited roles document")
+  assert.equal(second.decision, "remote")
 })
 
 test("route application: two turns produce exactly two rows", async () => {
@@ -569,29 +622,7 @@ test("route application: two turns produce exactly two rows", async () => {
   const rows = runtime.list().rows
   assert.equal(rows.length, 2)
   assert.deepEqual(rows.map((row) => row.requestId), ["session-1:2", "session-1:1"])
-})
-
-test("route application: policy failure falls back to remote with an explicit reason and row", async () => {
-  const { agent } = makeAgent({ provider: "omlx", model: "local-a" })
-  const { app, runtime } = makeApp({
-    resolveAgent: () => agent,
-    readPolicy: () => {
-      throw new Error("policy store offline")
-    },
-    fallbackPolicy: { ...flashPolicy(), mainModel: { provider: "deepseek-official", model: "remote-fallback", label: "Remote Fallback" }, rev: 7 }
-  })
-
-  app.handleStatus({ agent, status: "running" })
-  app.handleTurnStart(...turnStart(1))
-  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
-
-  const row = runtime.list().rows[0]
-  assert.equal(row.decision, "remote")
-  assert.equal(row.gate, "fallback")
-  assert.equal(row.model, "remote-fallback")
-  assert.equal(row.policyRev, 7)
-  assert.match(row.reason, /policy read failed \(policy store offline\)/)
-  assert.equal(row.applied, true)
+  assert.doesNotMatch(JSON.stringify(rows), /deferred/i)
 })
 
 test("route application: refresh feeds the next synchronous decision", async () => {
@@ -617,217 +648,4 @@ test("telemetry cache: snapshots expire after the age bound", () => {
   assert.equal(cache.peek(), snapshot)
   current = 101
   assert.equal(cache.peek(), null)
-})
-// Run 25 profile-write plan, T1/T2: the role is derived from the session header
-// and the floors are read live from the settings store, at every decision site.
-
-const roleChain = (overrides = {}) => ({
-  l1: { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 35 },
-  l2: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 45 },
-  l3: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 40 },
-  advisor: { model: "deepseek-v4-pro", fallbacks: [], enabled: false, floorTps: 30, parent: "l1" },
-  ...overrides
-})
-
-const atDepth = (depth, sessionId) =>
-  makeAgent(
-    { provider: "deepseek-official", model: "deepseek-v4-pro" },
-    { sessionId, header: { origin: "subagent", delegationDepth: depth } }
-  )
-
-const roleApp = (options = {}) =>
-  makeApp({
-    snapshot: remoteSnapshot,
-    readRoles: () => roleChain(),
-    ...options
-  })
-
-test("role application: a depth-1 child decides on L2, a depth-2 child on L3, depth 0 keeps the global floor", async () => {
-  // observedTps 40: below the L2 floor 45 (remote), at the L3 floor 40 (local).
-  const slow = { ...snapshot, observedTps: 40 }
-  for (const [depth, role, floorTps, decision] of [
-    [1, "l2", 45, "remote"],
-    [2, "l3", 40, "local"]
-  ]) {
-    const child = atDepth(depth, "child-" + role)
-    const { app, runtime } = roleApp({ snapshot: slow, resolveAgent: () => child.agent })
-    app.handleStatus({ agent: child.agent, status: "running" })
-    app.handleTurnStart(...turnStart(1, "child-" + role))
-    await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
-    const row = runtime.list().rows[0]
-    assert.equal(row.role, role, "depth " + depth + " decides as " + role)
-    assert.equal(row.floorTps, floorTps)
-    assert.equal(row.decision, decision)
-  }
-
-  const main = makeAgent({ provider: "deepseek-official", model: "deepseek-v4-pro" }, { sessionId: "main-role", header: {} })
-  const { app, runtime } = roleApp({ snapshot: slow, resolveAgent: () => main.agent })
-  app.handleStatus({ agent: main.agent, status: "running" })
-  app.handleTurnStart(...turnStart(1, "main-role"))
-  await app.handlePreStep(preStepPayload(main.agent, 1, 1), nextEnter)
-  const row = runtime.list().rows[0]
-  // DEC-25-11: depth 0 has no role floor; the policy floor 50 is the only writer,
-  // so 40 tps is below it and the decision is remote.
-  assert.equal(row.role, undefined)
-  assert.equal(row.floorTps, 50)
-  assert.equal(row.decision, "remote")
-})
-
-test("role application: depth 0 ignores roles.l1.floorTps, enabled or disabled", async () => {
-  const slow = { ...snapshot, observedTps: 40 }
-  for (const l1 of [
-    { model: "deepseek-flash", fallbacks: [], enabled: true, floorTps: 10 },
-    { model: "deepseek-flash", fallbacks: [], enabled: false, floorTps: 10 }
-  ]) {
-    const main = makeAgent(
-      { provider: "deepseek-official", model: "deepseek-v4-pro" },
-      { sessionId: "main-global-floor", header: {} }
-    )
-    const { app, runtime } = makeApp({
-      snapshot: slow,
-      readRoles: () => roleChain({ l1 }),
-      resolveRoleModel: roleResolver(),
-      resolveAgent: () => main.agent
-    })
-    app.handleStatus({ agent: main.agent, status: "running" })
-    app.handleTurnStart(...turnStart(1, "main-global-floor"))
-    await app.handlePreStep(preStepPayload(main.agent, 1, 1), nextEnter)
-    const row = runtime.list().rows[0]
-    assert.equal(row.floorTps, 50, "the global policy floor is the only writer")
-    assert.equal(row.role, undefined)
-    assert.equal(row.decision, "remote")
-  }
-})
-
-test("role application: a missing or disabled role keeps the global floor", async () => {
-  const child = atDepth(1, "child-no-chain")
-  const { app, runtime } = makeApp({ snapshot: { ...snapshot, observedTps: 40 }, resolveAgent: () => child.agent })
-  app.handleStatus({ agent: child.agent, status: "running" })
-  app.handleTurnStart(...turnStart(1, "child-no-chain"))
-  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
-  const row = runtime.list().rows[0]
-  assert.equal(row.role, "l2", "the role is still reported")
-  assert.equal(row.floorTps, 50, "no roles chain keeps the global floor")
-})
-
-test("role application: the roles document is read live, so a later turn uses the new floor", async () => {
-  let chain = roleChain()
-  const child = atDepth(1, "child-live")
-  const { app, runtime } = roleApp({
-    snapshot: { ...snapshot, observedTps: 46 },
-    resolveAgent: () => child.agent,
-    readRoles: () => chain
-  })
-  app.handleStatus({ agent: child.agent, status: "running" })
-  app.handleTurnStart(...turnStart(1, "child-live"))
-  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
-  const first = runtime.list().rows[0]
-  assert.equal(first.floorTps, 45)
-  assert.equal(first.decision, "local")
-
-  // The user edits the Roles page between turns: L2 floor 49 now beats 46 tps.
-  chain = roleChain({ l2: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 49 } })
-  app.handleStatus({ agent: child.agent, status: "running" })
-  app.handleTurnStart({ id: "child-live" }, { type: "turn/start", data: { turn: 2 } })
-  await app.handlePreStep(preStepPayload(child.agent, 2, 1), nextEnter)
-
-  const rows = runtime.list().rows
-  const second = rows.find((row) => row.turn === 2)
-  assert.ok(second, "a second turn row was written")
-  assert.equal(second.floorTps, 49, "the second turn reads the edited roles document")
-  assert.equal(second.decision, "remote")
-})
-// Run 25 profile-write plan, T3 (DEC-25-10): the Roles page's model and ordered
-// fallbacks take effect for child agents through the router's own route
-// application. Depth 0 keeps the policy mainModel path untouched.
-
-const roleRoutes = {
-  "flash-next": { target: "local", provider: "omlx", model: "flash-next" },
-  "deepseek-flash": { target: "remote", provider: "deepseek-official", model: "deepseek-flash" }
-}
-
-const roleResolver = (seen = []) => (modelId) => {
-  seen.push(modelId)
-  return roleRoutes[modelId] ?? null
-}
-
-test("role model: a depth-1 child selects roles.l2.model", async () => {
-  const child = atDepth(1, "child-model")
-  const { app, runtime } = makeApp({
-    snapshot,
-    readRoles: () => roleChain({ l2: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 45 } }),
-    resolveRoleModel: roleResolver(),
-    resolveAgent: () => child.agent
-  })
-  app.handleStatus({ agent: child.agent, status: "running" })
-  app.handleTurnStart(...turnStart(1, "child-model"))
-  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
-
-  assert.deepEqual(child.calls, [{ provider: "omlx", model: "flash-next" }], "selects the role model")
-  const row = runtime.list().rows[0]
-  assert.equal(row.role, "l2")
-  assert.equal(row.model, "flash-next")
-  assert.equal(row.selectedModel, "flash-next")
-})
-
-test("role model: a disabled L2 uses the global main model and the ledger records why", async () => {
-  const child = atDepth(1, "child-off")
-  const { app, runtime } = makeApp({
-    snapshot: remoteSnapshot,
-    readRoles: () => roleChain({ l2: { model: "flash-next", fallbacks: [], enabled: false, floorTps: 45 } }),
-    resolveRoleModel: roleResolver(),
-    resolveAgent: () => child.agent
-  })
-  app.handleStatus({ agent: child.agent, status: "running" })
-  app.handleTurnStart(...turnStart(1, "child-off"))
-  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
-
-  assert.deepEqual(child.calls, [{ provider: "deepseek-official", model: "deepseek-flash" }], "uses the global main model")
-  const row = runtime.list().rows[0]
-  assert.equal(row.role, "l2")
-  assert.equal(row.model, "deepseek-flash")
-  assert.match(row.roleReason, /roles\.l2 is off/)
-})
-
-test("role model: fallbacks are tried in order when the primary is unavailable", async () => {
-  const child = atDepth(1, "child-fallback")
-  const seen = []
-  const { app, runtime } = makeApp({
-    snapshot,
-    readRoles: () =>
-      roleChain({ l2: { model: "ghost-primary", fallbacks: ["ghost-two", "flash-next"], enabled: true, floorTps: 45 } }),
-    resolveRoleModel: roleResolver(seen),
-    resolveAgent: () => child.agent
-  })
-  app.handleStatus({ agent: child.agent, status: "running" })
-  app.handleTurnStart(...turnStart(1, "child-fallback"))
-  await app.handlePreStep(preStepPayload(child.agent, 1, 1), nextEnter)
-
-  assert.deepEqual(seen, ["ghost-primary", "ghost-two", "flash-next"], "the chain is tried in order")
-  assert.deepEqual(child.calls, [{ provider: "omlx", model: "flash-next" }])
-  const row = runtime.list().rows[0]
-  assert.equal(row.model, "flash-next")
-  assert.match(row.roleReason, /roles\.l2 primary unavailable; using fallback flash-next/)
-})
-
-test("role model: depth 0 keeps the policy mainModel path untouched", async () => {
-  const main = makeAgent(
-    { provider: "deepseek-official", model: "deepseek-v4-pro" },
-    { sessionId: "main-model", header: {} }
-  )
-  const { app, runtime } = makeApp({
-    snapshot: remoteSnapshot,
-    readRoles: () => roleChain({ l1: { model: "flash-next", fallbacks: [], enabled: true, floorTps: 35 } }),
-    resolveRoleModel: roleResolver(),
-    resolveAgent: () => main.agent
-  })
-  app.handleStatus({ agent: main.agent, status: "running" })
-  app.handleTurnStart(...turnStart(1, "main-model"))
-  await app.handlePreStep(preStepPayload(main.agent, 1, 1), nextEnter)
-
-  assert.deepEqual(main.calls, [{ provider: "deepseek-official", model: "deepseek-flash" }], "the policy main model wins")
-  const row = runtime.list().rows[0]
-  assert.equal(row.role, undefined, "depth 0 is not a role-governed route")
-  assert.equal(row.model, "deepseek-flash")
-  assert.equal(row.roleReason, undefined)
 })

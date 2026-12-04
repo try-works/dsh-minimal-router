@@ -1,26 +1,35 @@
+import assert from "node:assert/strict"
 import { test } from "node:test"
 import { Effect } from "effect"
 import { Story } from "@alchemy.run/domain/Story"
+import * as aggregate from "./Policy.aggregate.ts"
 import {
   FloorChanged,
   FloorOutOfRange,
-  MainScopeChanged,
   ModelsChanged,
   Policy,
   PolicyView,
   RouterModel,
   SetFloorTps,
-  SetMainScope,
-  SetModels,
-  SetSubagentScope,
-  SubagentScopeChanged
+  SetModels
 } from "./Policy.aggregate.ts"
 
 const story = Story.make(RouterModel, {})
 const policyId = Policy.ref("main-policy")
 
-const run = (steps: Parameters<typeof story>) =>
-  Effect.runPromise(story(...steps))
+const run = (steps: Parameters<typeof story>) => Effect.runPromise(story(...steps))
+
+test("scope commands and events are gone from the aggregate", () => {
+  const removed = [
+    "SetSubagentScope",
+    "SetMainScope",
+    "SubagentScopeChanged",
+    "MainScopeChanged",
+    "ScopeSchema",
+    "MainScopeSchema"
+  ]
+  for (const name of removed) assert.equal(name in aggregate, false, name + " is removed")
+})
 
 test("floor change commits, view folds, rev advances", async () => {
   await run([
@@ -59,29 +68,6 @@ test("floor no-op commits nothing and keeps rev", async () => {
     Story.then(policyId),
     Story.state(policyId, { floorTps: 50, rev: 1 }),
     Story.view(PolicyView, policyId, Story.none)
-  ])
-})
-
-test("main scope change and no-op", async () => {
-  await run([
-    Story.when(policyId, new SetMainScope({ mainScope: "localAndRemote" })),
-    Story.then(policyId, new MainScopeChanged({ mainScope: "localAndRemote" })),
-    Story.state(policyId, { mainScope: "localAndRemote", rev: 2 }),
-    Story.view(PolicyView, policyId, { mainScope: "localAndRemote", rev: 2 }),
-    Story.when(policyId, new SetMainScope({ mainScope: "localAndRemote" })),
-    Story.then(policyId),
-    Story.state(policyId, { mainScope: "localAndRemote", rev: 2 })
-  ])
-})
-
-test("subagent scope change and no-op", async () => {
-  await run([
-    Story.when(policyId, new SetSubagentScope({ scope: "remoteOnly" })),
-    Story.then(policyId, new SubagentScopeChanged({ scope: "remoteOnly" })),
-    Story.view(PolicyView, policyId, { subagentScope: "remoteOnly", rev: 2 }),
-    Story.when(policyId, new SetSubagentScope({ scope: "remoteOnly" })),
-    Story.then(policyId),
-    Story.state(policyId, { subagentScope: "remoteOnly", rev: 2 })
   ])
 })
 

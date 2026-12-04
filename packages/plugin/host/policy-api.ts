@@ -1,6 +1,6 @@
 import { Effect, Ref, Schema } from "effect"
 import { MainModelSchema, type MainModel, type Policy } from "../../domain/src/policy.ts"
-import { MainScopeSchema, ScopeSchema, validFloor } from "../../domain/src/Policy.aggregate.ts"
+import { validFloor } from "../../domain/src/Policy.aggregate.ts"
 
 export class PolicyConflict extends Error {
   readonly _tag = "PolicyConflict"
@@ -29,14 +29,12 @@ export class PolicyInvalid extends Error {
 }
 
 export const PolicyPatchSchema = Schema.Struct({
-  subagentScope: Schema.optional(ScopeSchema),
-  mainScope: Schema.optional(MainScopeSchema),
   floorTps: Schema.optional(Schema.Number),
   mainModel: Schema.optional(Schema.NullOr(MainModelSchema)),
   advisoryModel: Schema.optional(Schema.NullOr(Schema.String))
 })
 
-const PATCH_KEYS = new Set(["subagentScope", "mainScope", "floorTps", "mainModel", "advisoryModel"])
+const PATCH_KEYS = new Set(["floorTps", "mainModel", "advisoryModel"])
 
 export type PolicyPatch = typeof PolicyPatchSchema.Type
 
@@ -73,8 +71,6 @@ export const createPolicyApi = (initial: Policy): Effect.Effect<PolicyApi> =>
           )
           if (!changed) return current
           const next: Policy = {
-            subagentScope: decoded.subagentScope ?? current.subagentScope,
-            mainScope: decoded.mainScope ?? current.mainScope,
             floorTps: decoded.floorTps ?? current.floorTps,
             mainModel: decoded.mainModel === undefined ? current.mainModel : decoded.mainModel,
             advisoryModel: decoded.advisoryModel === undefined ? current.advisoryModel : decoded.advisoryModel,

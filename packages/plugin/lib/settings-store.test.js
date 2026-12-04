@@ -7,8 +7,10 @@ import {
   createSettingsStore,
   defaultSettings,
   defaultSettingsFor,
+  l3EnabledFromMaxDepth,
   loadSettingsOr,
   loadSettingsWithSource,
+  maxDepthFromL3Enabled,
   validateContext,
   validateDocument,
   validateRoles,
@@ -556,3 +558,27 @@ test("settings store: an older document with the Advisor off is repaired, not re
   assert.equal(saved.ok, true, "a write is repaired instead of refused: " + JSON.stringify(saved))
   assert.equal(saved.settings.roles.advisor.enabled, true)
 })
+
+// --- Run 36 R-36-09: the Assistants switch and subagent.maxDepth are one setting ---
+
+test("settings store: maxDepth is the source of truth for the Assistants switch", () => {
+  assert.equal(l3EnabledFromMaxDepth(2), true)
+  assert.equal(l3EnabledFromMaxDepth(3), true)
+  assert.equal(l3EnabledFromMaxDepth(1), false)
+  assert.equal(l3EnabledFromMaxDepth(0), false)
+  assert.equal(maxDepthFromL3Enabled(true), 2)
+  assert.equal(maxDepthFromL3Enabled(false), 1)
+})
+
+test("settings store: mirrorL3Enabled keeps the routing document in step without bumping rev", () => {
+  const store = createSettingsStore(defaultSettings())
+  const loaded = store.get()
+  assert.equal(loaded.roles.l3.enabled, true)
+  assert.equal(store.mirrorL3Enabled(false), true, "the first mirror is a change")
+  const mirrored = store.get()
+  assert.equal(mirrored.roles.l3.enabled, false, "routing reads the DSH value, not a stale document")
+  assert.equal(mirrored.rev, loaded.rev, "a derived mirror is not a document edit")
+  assert.equal(store.mirrorL3Enabled(false), false, "a repeated mirror is a no-op")
+  assert.equal(store.get().context, loaded.context, "only the switch is touched")
+})
+

@@ -7,7 +7,7 @@
 //   dsh-agent-loop/src/inbox.ts:103-111  agent/inbox/claimed before selection
 //   dsh-session/src/index.ts:404-420     session/event observers are observe-only
 //   dsh-session/src/index.ts:952-963     append reentrancy throws
-
+//
 // The verified DSH 0.2.2-rc.5 ordering is:
 //
 //   agent/status("running")
@@ -23,48 +23,54 @@
 // pre-selection surfaces are therefore agent/status (turn-level, before
 // turn/start) and agent/inbox/claimed (step-level, immediately before
 // modelSelection is read). session/event turn/start resolves and persists the
-// turn decision; pre-step records it and is the documented deferred fallback.
+// turn decision; pre-step records it.
+//
+// Run 36 (DEC-36-03/15): route-application NEVER chooses a model. decide()
+// returns the whole decision (model, target, gate, skips, reason); this module
+// maps it to a DSH ModelSelection and applies it. When the host cannot apply
+// the selection the decision is kept intact and notAppliedReason records why:
+// agent not ready, model.select unavailable, model.select threw, step fixed.
 
 import {
   buildDecisionRow,
   decide,
   isPolicy,
   isTelemetry,
-  mainModelLabel,
-  policyForRole,
-  policyForScope,
   recordDecision,
   roleOf
 } from "./routing.js"
 
 export const TURN_START_LIMITATION =
-  "session/event turn/start cannot append a model selection (the session append is still publishing); selection is applied from agent/inbox/claimed immediately before pre-step reads modelSelection"
+  "turn/start cannot append a model selection: the session append is still publishing; selection is applied from agent/inbox/claimed immediately before pre-step reads modelSelection"
 
 export const NO_AGENT_LIMITATION =
-  "ctx.agents.get(session.id) returned undefined at turn/start; selection is deferred to agent/pre-step for the next step"
+  "agent not ready: ctx.agents.get(session.id) returned undefined"
 
 export const NO_ROUTE_LIMITATION =
-  "no remote baseline selection or local provider route is available; model.select was not called"
+  "no applicable provider/model selection is available for this decision"
 
 export const SELECT_UNAVAILABLE_LIMITATION =
-  "agent.model.select is unavailable; the step keeps its fixed selection"
+  "model.select is unavailable on this agent"
 
-export const PRE_STEP_DEFERRED_LIMITATION =
-  "agent/pre-step runs after the step's model selection is fixed; model.select was called for the next step"
+export const PRE_STEP_LIMITATION =
+  "step fixed: agent/pre-step runs after the step's model selection is fixed; model.select applies to the next step"
 
-const LOCAL_ONLY_SUFFIX = "; localOnly scope has no local option, so remote is the fallback"
+// The short, stable reasons a decision was not applied. These are integration
+// facts, never a routing outcome: the decision keeps its model and gate.
+export const NOT_APPLIED_REASONS = {
+  agentNotReady: "agent not ready",
+  selectUnavailable: "model.select unavailable",
+  selectThrew: "model.select threw",
+  stepFixed: "step fixed",
+  noRoute: "no applicable model"
+}
 
 const DEFAULT_FALLBACK_POLICY = {
-  subagentScope: "localAndRemote",
-  mainScope: "remoteOnly",
   floorTps: 50,
   mainModel: null,
   advisoryModel: "GPT 6.1 Sol",
   rev: 1
 }
-
-const withLocalOnlySuffix = (policy, reason) =>
-  policy.subagentScope === "localOnly" ? reason + LOCAL_ONLY_SUFFIX : reason
 
 const errorMessage = (error) =>
   error instanceof Error ? error.message : error === undefined || error === null ? "unknown error" : String(error)
@@ -104,8 +110,8 @@ export const createTelemetryCache = (options = {}) => {
         error = null
         return snapshot
       } catch (cause) {
-        // A failed refresh invalidates the snapshot: routing uses the explicit
-        // remote fallback instead of stale speed/headroom evidence.
+        // A failed refresh invalidates the snapshot: the chain is walked with no
+        // local evidence instead of stale speed/headroom evidence.
         snapshot = null
         readAt = 0
         error = cause
@@ -165,9 +171,9 @@ export const createRouteMapper = (options = {}) => {
       if (typeof decision.model !== "string" || decision.model.length === 0) return null
       return { provider: localSelectionProvider, model: decision.model }
     }
-    // A remote decision applies exactly the policy's provider/model, carried on
-    // the decision. There is no config pin, session preserve, or remote baseline:
-    // the policy is the single source of truth (Run 23).
+    // A remote decision applies exactly the model's provider/model, carried on
+    // the decision by decide(). There is no config pin, session preserve, or
+    // remote baseline: the decision is the single source of truth.
     if (
       typeof decision.provider === "string" && decision.provider.length > 0 &&
       typeof decision.model === "string" && decision.model.length > 0
@@ -183,7 +189,7 @@ export const createRouteMapper = (options = {}) => {
 /**
  * Apply router decisions to DSH agents using only existing DSH APIs.
  * The pre-step handler records one row per decision (one per turn) and is the
- * deferred fallback when selection could not be applied before the step.
+ * last surface that can apply the decision before the step's model is fixed.
  */
 export const createRouteApplication = (options = {}) => {
   const runtime = options.runtime
@@ -205,9 +211,13 @@ export const createRouteApplication = (options = {}) => {
   const isRouted = options.isRouted ?? (() => false)
   // Run 25 (DEC-25-10): the Roles document is read live, never snapshotted at
   // boot; resolveRoleModel maps a bare role model id to a real route (null when
-  // the model is unavailable).
+  // the model is unavailable). decide() walks the chain; this module only
+  // supplies it.
   const readRoles = typeof options.readRoles === "function" ? options.readRoles : () => undefined
   const resolveRoleModel = typeof options.resolveRoleModel === "function" ? options.resolveRoleModel : () => null
+  // R-36-07: the floor gate's per-model speed source (the probe store). Read
+  // synchronously at decision time; no probe runs inside a request path.
+  const speedFor = typeof options.speedFor === "function" ? options.speedFor : undefined
   const cache =
     options.cache ??
     createTelemetryCache({
@@ -226,78 +236,22 @@ export const createRouteApplication = (options = {}) => {
     return state
   }
 
-  const isSubagent = (agent) => agent?.session?.header?.origin === "subagent"
-
-  // Main agents are governed by mainScope; subagents by subagentScope. The
-  // pure decide() signature takes one scope, so narrow the policy view first.
-  // Run 25 T1: the role view applies the per-role floor on top, never into the
-  // policy object.
-  const policyForAgent = (policy, agent) => {
-    const scoped = policyForScope(policy, isSubagent(agent) ? "subagent" : "main")
-    let chain
+  const chainForDecision = () => {
     try {
-      chain = readRoles()
+      return readRoles()
     } catch {
-      chain = undefined
+      return undefined
     }
-    return policyForRole(scoped, chain, roleOf(agent))
   }
 
-  /**
-   * Run 25 T3 (DEC-25-10): the role's model chain replaces the policy model for
-   * CHILD agents only (depth 0 keeps the mainModel/advisoryModel path). The gates
-   * have already decided local versus remote, so the chain only supplies a model
-   * of the same target; a role that is off falls back to the global path and
-   * records why. The policy object is never mutated.
-   */
-  const rolePlanFor = (agent) => {
-    const role = roleOf(agent)
-    if (role === "l1") return null
-    let chain
-    try {
-      chain = readRoles()
-    } catch {
-      chain = undefined
-    }
-    const entry = chain !== null && typeof chain === "object" && !Array.isArray(chain) ? chain[role] : undefined
-    if (entry === null || typeof entry !== "object") {
-      return { role, candidates: [], reason: "roles." + role + " is not configured; using the global model" }
-    }
-    if (entry.enabled !== true) {
-      return { role, candidates: [], reason: "roles." + role + " is off; using the global main model" }
-    }
-    const candidates = [entry.model, ...(Array.isArray(entry.fallbacks) ? entry.fallbacks : [])]
-      .filter((id) => typeof id === "string" && id.length > 0)
-    return { role, candidates, reason: null }
-  }
-
-  const withRoleModel = (decision, agent) => {
-    const plan = rolePlanFor(agent)
-    if (plan === null) return decision
-    const roleDecision = { ...decision, role: plan.role }
-    if (plan.reason !== null) return { ...roleDecision, roleReason: plan.reason }
-    for (let index = 0; index < plan.candidates.length; index += 1) {
-      const id = plan.candidates[index]
-      const route = resolveRoleModel(id)
-      if (route === null || typeof route !== "object") continue
-      // A role model never overrides the local/remote decision the gates made.
-      if (route.target !== decision.target) continue
-      const roleReason =
-        index === 0
-          ? undefined
-          : "roles." + plan.role + " primary unavailable; using fallback " + id
-      return {
-        ...roleDecision,
-        model: route.model,
-        provider: decision.target === "local" ? null : route.provider,
-        ...roleReason === undefined ? {} : { roleReason }
-      }
-    }
-    return {
-      ...roleDecision,
-      roleReason: "no roles." + plan.role + " model is available for a " + decision.target + " route; using the global model"
-    }
-  }
+  // The decision context: role identity and the role's configured chain. The
+  // resolver turns a bare model id into a route; decide() does the choosing.
+  const contextFor = (agent) => ({
+    role: roleOf(agent),
+    chain: chainForDecision(),
+    resolve: resolveRoleModel,
+    speedFor
+  })
 
   const policyInput = () => {
     try {
@@ -309,59 +263,52 @@ export const createRouteApplication = (options = {}) => {
     }
   }
 
-  const policyFailureDecision = (policy, error) => ({
-    ...decide(policy, null),
-    gate: "fallback",
-    reason: withLocalOnlySuffix(
-      policy,
-      `policy read failed (${errorMessage(error)}); falling back to remote ${mainModelLabel(policy)}`
-    )
-  })
+  const policyFailureDecision = (policy, error, context) => {
+    const base = decide(policy, null, context)
+    return {
+      ...base,
+      reason: `policy read failed (${errorMessage(error)}); ${base.reason}`
+    }
+  }
 
-  const telemetryFailureDecision = (policy, error) => ({
-    ...decide(policy, null),
-    reason: withLocalOnlySuffix(
-      policy,
-      `telemetry unavailable (${error?.kind ?? error?.name ?? "error"}: ${errorMessage(error)}); falling back to remote ${mainModelLabel(policy)}`
-    )
-  })
+  const telemetryFailureDecision = (policy, error, context) => {
+    const base = decide(policy, null, context)
+    return {
+      ...base,
+      reason: `telemetry unavailable (${error?.kind ?? error?.name ?? "error"}: ${errorMessage(error)}); ${base.reason}`
+    }
+  }
 
   const decisionSync = (telemetry, agent) => {
     const { policy, error } = policyInput()
-    const scoped = policyForAgent(policy, agent)
+    const context = contextFor(agent)
     if (error !== null) {
-      return { decision: policyFailureDecision(scoped, error), policy, policyError: error, telemetry: null, telemetryError: null }
+      return { decision: policyFailureDecision(policy, error, context), policy, policyError: error, telemetry: null, telemetryError: null }
     }
-    if (scoped.subagentScope === "remoteOnly") {
-      return { decision: withRoleModel(decide(scoped, null), agent), policy, policyError: null, telemetry: null, telemetryError: null }
-    }
-    return { decision: withRoleModel(decide(scoped, telemetry), agent), policy, policyError: null, telemetry, telemetryError: null }
+    return { decision: decide(policy, telemetry, context), policy, policyError: null, telemetry, telemetryError: null }
   }
 
   const decisionFresh = async (signal, agent) => {
     const { policy, error } = policyInput()
-    const scoped = policyForAgent(policy, agent)
+    const context = contextFor(agent)
     if (error !== null) {
-      return { decision: policyFailureDecision(scoped, error), policy, policyError: error, telemetry: null, telemetryError: null }
-    }
-    if (scoped.subagentScope === "remoteOnly") {
-      return { decision: withRoleModel(decide(scoped, null), agent), policy, policyError: null, telemetry: null, telemetryError: null }
+      return { decision: policyFailureDecision(policy, error, context), policy, policyError: error, telemetry: null, telemetryError: null }
     }
     if (readTelemetry === undefined) {
-      return { decision: withRoleModel(decide(scoped, null), agent), policy, policyError: null, telemetry: null, telemetryError: null }
+      return { decision: decide(policy, null, context), policy, policyError: null, telemetry: null, telemetryError: null }
     }
     try {
       const snapshot = await readTelemetry({ signal })
       if (snapshot === null || snapshot === undefined) {
-        return { decision: withRoleModel(decide(scoped, null), agent), policy, policyError: null, telemetry: null, telemetryError: null }
+        return { decision: decide(policy, null, context), policy, policyError: null, telemetry: null, telemetryError: null }
       }
       if (!isTelemetry(snapshot)) {
         throw new Error("invalid telemetry snapshot")
       }
-      return { decision: withRoleModel(decide(scoped, snapshot), agent), policy, policyError: null, telemetry: snapshot, telemetryError: null }
+      return { decision: decide(policy, snapshot, context), policy, policyError: null, telemetry: snapshot, telemetryError: null }
     } catch (telemetryError) {
       return {
-        decision: telemetryFailureDecision(scoped, telemetryError),
+        decision: telemetryFailureDecision(policy, telemetryError, context),
         policy,
         policyError: null,
         telemetry: null,
@@ -372,47 +319,57 @@ export const createRouteApplication = (options = {}) => {
 
   const decisionForCache = (agent) => {
     const { policy, error } = policyInput()
-    const scoped = policyForAgent(policy, agent)
+    const context = contextFor(agent)
     if (error !== null) {
-      return { decision: policyFailureDecision(scoped, error), policy, policyError: error, telemetry: null, telemetryError: null }
-    }
-    // Scope is the first gate, even when telemetry failed. Otherwise a
-    // remoteOnly main agent records a telemetry reason and a scope gate.
-    if (scoped.subagentScope === "remoteOnly") {
-      return { decision: withRoleModel(decide(scoped, null), agent), policy, policyError: null, telemetry: null, telemetryError: null }
+      return { decision: policyFailureDecision(policy, error, context), policy, policyError: error, telemetry: null, telemetryError: null }
     }
     const telemetry = cache.peek()
     if (telemetry === null && cache.error() !== null) {
       return {
-        decision: telemetryFailureDecision(scoped, cache.error()),
+        decision: telemetryFailureDecision(policy, cache.error(), context),
         policy,
         policyError: null,
         telemetry: null,
         telemetryError: cache.error()
       }
     }
-    return decisionSync(telemetry, agent)
+    return { decision: decide(policy, telemetry, context), policy, policyError: null, telemetry, telemetryError: null }
   }
 
-  // A remote decision maps directly to the policy's provider/model (Run 23).
-  // There is no session-preserve override, no config pin and no remote baseline:
-  // the policy is the single source of truth for the applied remote route.
   const routeFor = (decision) => mapper.map(decision)
 
   const attemptSelect = (agent, route) => {
-    if (route === null) return { applied: false, limitation: NO_ROUTE_LIMITATION, error: null }
+    if (route === null) {
+      return {
+        applied: false,
+        notAppliedReason: NOT_APPLIED_REASONS.noRoute,
+        limitation: NO_ROUTE_LIMITATION,
+        error: null
+      }
+    }
     if (agent === undefined || agent === null) {
-      return { applied: false, limitation: NO_AGENT_LIMITATION, error: null }
+      return {
+        applied: false,
+        notAppliedReason: NOT_APPLIED_REASONS.agentNotReady,
+        limitation: NO_AGENT_LIMITATION,
+        error: null
+      }
     }
     if (agent.model === undefined || typeof agent.model.select !== "function") {
-      return { applied: false, limitation: SELECT_UNAVAILABLE_LIMITATION, error: null }
+      return {
+        applied: false,
+        notAppliedReason: NOT_APPLIED_REASONS.selectUnavailable,
+        limitation: SELECT_UNAVAILABLE_LIMITATION,
+        error: null
+      }
     }
     try {
       agent.model.select(route)
-      return { applied: true, limitation: null, error: null }
+      return { applied: true, notAppliedReason: null, limitation: null, error: null }
     } catch (error) {
       return {
         applied: false,
+        notAppliedReason: NOT_APPLIED_REASONS.selectThrew,
         limitation: `agent.model.select failed: ${errorMessage(error)}`,
         error
       }
@@ -423,13 +380,13 @@ export const createRouteApplication = (options = {}) => {
     if (selection.applied) {
       pending.applied = true
       pending.appliedBy = appliedBy
-      pending.deferredTo = null
+      pending.notAppliedReason = null
       pending.limitation = null
       pending.error = null
     } else {
       pending.applied = false
       pending.appliedBy = null
-      pending.deferredTo = "next-step"
+      pending.notAppliedReason = selection.notAppliedReason ?? NOT_APPLIED_REASONS.stepFixed
       pending.limitation = selection.limitation
       pending.error = selection.error
     }
@@ -442,7 +399,7 @@ export const createRouteApplication = (options = {}) => {
     requestId: input.turn === null || input.turn === undefined ? null : `${input.sessionId}:${input.turn}`,
     applied: false,
     appliedBy: null,
-    deferredTo: "next-step",
+    notAppliedReason: null,
     limitation: null,
     error: null,
     policyError: input.policyError ?? null,
@@ -463,7 +420,7 @@ export const createRouteApplication = (options = {}) => {
     if (!isRouted(sessionId, agent)) return null
     const state = stateFor(sessionId)
     const result = decisionForCache(agent)
-    const route = routeFor(result.decision, agent, state)
+    const route = routeFor(result.decision)
     const pending = makePending({
       decision: result.decision,
       route,
@@ -504,7 +461,7 @@ export const createRouteApplication = (options = {}) => {
     let pending = state.pending
     if (pending === null || pending.rowWritten === true) {
       const result = decisionForCache(agent)
-      const route = routeFor(result.decision, agent, state)
+      const route = routeFor(result.decision)
       pending = makePending({
         decision: result.decision,
         route,
@@ -521,15 +478,15 @@ export const createRouteApplication = (options = {}) => {
       pending.turn = turn
       pending.requestId = `${sessionId}:${turn}`
       if (pending.surface === "agent/status" && pending.applied) {
-        pending.deferredTo = null
+        pending.notAppliedReason = null
         pending.limitation = null
       }
-      if (pending.route === null) pending.route = routeFor(pending.decision, agent, state)
+      if (pending.route === null) pending.route = routeFor(pending.decision)
     }
 
     if ((agent === undefined || agent === null) && !pending.applied) {
       pending.agentMissing = true
-      pending.deferredTo = "next-step"
+      pending.notAppliedReason = NOT_APPLIED_REASONS.agentNotReady
       pending.limitation = NO_AGENT_LIMITATION
     }
     state.lastTurn = turn
@@ -546,7 +503,7 @@ export const createRouteApplication = (options = {}) => {
     let pending = state.pending
     if (pending === null || (pending.turn !== null && pending.turn !== turn)) {
       const result = decisionForCache(agent)
-      const route = routeFor(result.decision, agent, state)
+      const route = routeFor(result.decision)
       pending = makePending({
         decision: result.decision,
         route,
@@ -565,11 +522,12 @@ export const createRouteApplication = (options = {}) => {
     if (pending.agentMissing) {
       const result = decisionForCache(agent)
       pending.decision = result.decision
-      pending.route = routeFor(result.decision, agent, state)
+      pending.route = routeFor(result.decision)
       pending.telemetry = result.telemetry
       pending.telemetryError = result.telemetryError
       pending.policyError = result.policyError
       pending.agentMissing = false
+      pending.notAppliedReason = null
       pending.limitation = null
     }
     if (pending.applied) return pending
@@ -599,7 +557,7 @@ export const createRouteApplication = (options = {}) => {
     if (pending === null || pending.turn !== turn) {
       usedFreshTelemetry = true
       const result = await decisionFresh(payload.signal, agent)
-      const route = routeFor(result.decision, agent, state)
+      const route = routeFor(result.decision)
       pending = makePending({
         decision: result.decision,
         route,
@@ -610,8 +568,8 @@ export const createRouteApplication = (options = {}) => {
         telemetryError: result.telemetryError,
         surface: "pre-step"
       })
-      pending.deferredTo = "next-step"
-      pending.limitation = PRE_STEP_DEFERRED_LIMITATION
+      pending.notAppliedReason = NOT_APPLIED_REASONS.stepFixed
+      pending.limitation = PRE_STEP_LIMITATION
       state.pending = pending
     }
 
@@ -619,11 +577,12 @@ export const createRouteApplication = (options = {}) => {
       usedFreshTelemetry = true
       const result = await decisionFresh(payload.signal, agent)
       pending.decision = result.decision
-      pending.route = routeFor(result.decision, agent, state)
+      pending.route = routeFor(result.decision)
       pending.telemetry = result.telemetry
       pending.telemetryError = result.telemetryError
       pending.policyError = result.policyError
       pending.agentMissing = false
+      pending.notAppliedReason = null
       pending.limitation = null
     }
 
@@ -632,7 +591,7 @@ export const createRouteApplication = (options = {}) => {
       mismatchLimitation = "the step's fixed modelSelection does not match the applied router selection"
       pending.applied = false
       pending.appliedBy = null
-      pending.deferredTo = "next-step"
+      pending.notAppliedReason = NOT_APPLIED_REASONS.stepFixed
       pending.limitation = mismatchLimitation
     }
 
@@ -641,18 +600,24 @@ export const createRouteApplication = (options = {}) => {
       if (pending.route !== null && agent?.model !== undefined && typeof agent.model.select === "function") {
         const selection = attemptSelect(agent, pending.route)
         if (selection.applied) {
+          // The current step already read its selection, so the model is
+          // selected for the NEXT step. The current step is still not applied.
+          pending.applied = false
           pending.appliedBy = "agent/pre-step"
-          pending.deferredTo = "next-step"
+          pending.notAppliedReason = NOT_APPLIED_REASONS.stepFixed
           pending.limitation =
             mismatchLimitation === null
-              ? PRE_STEP_DEFERRED_LIMITATION
-              : mismatchLimitation + "; " + PRE_STEP_DEFERRED_LIMITATION
+              ? PRE_STEP_LIMITATION
+              : mismatchLimitation + "; " + PRE_STEP_LIMITATION
           pending.error = null
         } else {
+          pending.notAppliedReason = selection.notAppliedReason
           pending.limitation = selection.limitation
           pending.error = selection.error
         }
       } else if (pending.limitation === null) {
+        pending.notAppliedReason =
+          pending.route === null ? NOT_APPLIED_REASONS.noRoute : NOT_APPLIED_REASONS.selectUnavailable
         pending.limitation = pending.route === null ? NO_ROUTE_LIMITATION : SELECT_UNAVAILABLE_LIMITATION
       }
     }
@@ -670,7 +635,9 @@ export const createRouteApplication = (options = {}) => {
         step,
         applied: pending.applied,
         appliedBy: pending.appliedBy,
-        deferredTo: pending.deferredTo,
+        notAppliedReason: pending.applied
+          ? null
+          : pending.notAppliedReason ?? NOT_APPLIED_REASONS.stepFixed,
         limitation: pending.limitation,
         provider: pending.route?.provider ?? null,
         selectedModel: pending.route?.model ?? null,

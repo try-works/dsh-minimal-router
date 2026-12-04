@@ -10369,7 +10369,7 @@ function normalize(keys3) {
 }
 function createShortcuts() {
   const entries3 = [];
-  const scopes2 = /* @__PURE__ */ new Set();
+  const scopes = /* @__PURE__ */ new Set();
   let next3 = 0;
   let off2;
   function topBlocking() {
@@ -10377,7 +10377,7 @@ function createShortcuts() {
   }
   function runnable(entry, blocking2) {
     const { scope: scope3, when: when3, layer: layer4 } = entry.options;
-    if (scope3 !== void 0 && !scopes2.has(scope3)) {
+    if (scope3 !== void 0 && !scopes.has(scope3)) {
       return null;
     }
     if (when3 && !when3()) {
@@ -10477,17 +10477,17 @@ function createShortcuts() {
     /** Turns a named scope on or off. Shortcuts registered with that `scope` run only while it's on. */
     setScope(name3, active2) {
       if (active2) {
-        scopes2.add(name3);
+        scopes.add(name3);
       } else {
-        scopes2.delete(name3);
+        scopes.delete(name3);
       }
     },
     /** Whether a named scope is on. */
-    isScopeActive: (name3) => scopes2.has(name3),
+    isScopeActive: (name3) => scopes.has(name3),
     /** Unregisters every shortcut and stops listening. */
     destroy() {
       entries3.length = 0;
-      scopes2.clear();
+      scopes.clear();
       off2?.();
       off2 = void 0;
     }
@@ -64902,8 +64902,6 @@ var Switch = (_h, options) => {
 };
 
 // packages/domain/src/policy.ts
-var scopes = ["localAndRemote", "localOnly", "remoteOnly"];
-var mainScopes = ["localAndRemote", "remoteOnly"];
 var validFloor = (floorTps) => Number.isFinite(floorTps) && Number.isInteger(floorTps) && floorTps >= 0 && floorTps <= 100;
 var MainModelSchema = Schema_exports.Struct({
   provider: Schema_exports.String,
@@ -64911,8 +64909,6 @@ var MainModelSchema = Schema_exports.Struct({
   label: Schema_exports.String
 });
 var PolicySchema = Schema_exports.Struct({
-  subagentScope: Schema_exports.Literals(scopes),
-  mainScope: Schema_exports.Literals(mainScopes),
   floorTps: Schema_exports.Number,
   mainModel: Schema_exports.NullOr(MainModelSchema),
   advisoryModel: Schema_exports.NullOr(Schema_exports.String),
@@ -65750,8 +65746,6 @@ var mountEffectPage = (component2, props, container) => {
   };
 };
 var noModelPolicy = {
-  subagentScope: "localAndRemote",
-  mainScope: "remoteOnly",
   floorTps: 50,
   mainModel: null,
   advisoryModel: null,
@@ -65813,15 +65807,27 @@ var planDispose = (registry2) => ({
   registry: {}
 });
 
+// packages/domain/src/routing.ts
+var gates = ["residency", "headroom", "floor", "fallback"];
+var GateSchema = Schema_exports.Literals(gates);
+var routeTargets = ["local", "remote"];
+var RouteTargetSchema = Schema_exports.Literals(routeTargets);
+var PressureLevelSchema = Schema_exports.Literals(["ok", "soft", "hard"]);
+var DecisionSchema = Schema_exports.Struct({
+  target: RouteTargetSchema,
+  provider: Schema_exports.NullOr(Schema_exports.String),
+  model: Schema_exports.NullOr(Schema_exports.String),
+  gate: GateSchema,
+  reason: Schema_exports.String,
+  policyRev: Schema_exports.Number,
+  floorTps: Schema_exports.Number,
+  observedTps: Schema_exports.NullOr(Schema_exports.Number)
+});
+var decodeDecision = Schema_exports.decodeUnknownSync(DecisionSchema);
+
 // packages/domain/src/ledger.ts
 var LedgerDecisionSchema = Schema_exports.Literals(["local", "remote"]);
-var LedgerGateSchema = Schema_exports.Literals([
-  "scope",
-  "residency",
-  "headroom",
-  "floor",
-  "fallback"
-]);
+var LedgerGateLoadSchema = Schema_exports.Union([GateSchema, Schema_exports.Literal("scope")]);
 var LedgerScopeSchema = Schema_exports.Literals([
   "localAndRemote",
   "localOnly",
@@ -65834,6 +65840,11 @@ var LedgerSurfaceSchema = Schema_exports.Literals([
   "agent/inbox/claimed",
   "turn/start"
 ]);
+var LedgerRoleSchema = Schema_exports.Literals(["l1", "l2", "l3", "advisor", "unknown"]);
+var LedgerSkipSchema = Schema_exports.Struct({
+  model: Schema_exports.String,
+  reason: Schema_exports.String
+});
 var LedgerRowSchema = Schema_exports.Struct({
   id: Schema_exports.String,
   requestId: Schema_exports.String,
@@ -65846,39 +65857,23 @@ var LedgerRowSchema = Schema_exports.Struct({
   floorTps: Schema_exports.Number,
   latencyMs: Schema_exports.Number,
   at: Schema_exports.String,
-  gate: Schema_exports.optional(LedgerGateSchema),
+  gate: Schema_exports.optional(LedgerGateLoadSchema),
   scope: Schema_exports.optional(LedgerScopeSchema),
   policyRev: Schema_exports.optional(Schema_exports.Number),
+  role: Schema_exports.optional(LedgerRoleSchema),
+  roleReason: Schema_exports.optional(Schema_exports.String),
+  skips: Schema_exports.optional(Schema_exports.Array(LedgerSkipSchema)),
   turn: Schema_exports.optional(Schema_exports.Number),
   step: Schema_exports.optional(Schema_exports.Number),
   applied: Schema_exports.optional(Schema_exports.Boolean),
   surface: Schema_exports.optional(LedgerSurfaceSchema),
   limitation: Schema_exports.optional(Schema_exports.String),
-  deferredTo: Schema_exports.optional(Schema_exports.String),
+  notAppliedReason: Schema_exports.optional(Schema_exports.String),
   appliedBy: Schema_exports.optional(Schema_exports.String),
   provider: Schema_exports.optional(Schema_exports.String),
   selectedModel: Schema_exports.optional(Schema_exports.String)
 });
 var decodeLedgerRow = Schema_exports.decodeUnknownSync(LedgerRowSchema);
-
-// packages/domain/src/routing.ts
-var gates = ["scope", "residency", "headroom", "floor", "fallback"];
-var GateSchema = Schema_exports.Literals(gates);
-var routeTargets = ["local", "remote"];
-var RouteTargetSchema = Schema_exports.Literals(routeTargets);
-var PressureLevelSchema = Schema_exports.Literals(["ok", "soft", "hard"]);
-var DecisionSchema = Schema_exports.Struct({
-  target: RouteTargetSchema,
-  provider: Schema_exports.NullOr(Schema_exports.String),
-  model: Schema_exports.NullOr(Schema_exports.String),
-  gate: GateSchema,
-  reason: Schema_exports.String,
-  scope: Schema_exports.Literals(scopes),
-  policyRev: Schema_exports.Number,
-  floorTps: Schema_exports.Number,
-  observedTps: Schema_exports.NullOr(Schema_exports.Number)
-});
-var decodeDecision = Schema_exports.decodeUnknownSync(DecisionSchema);
 
 // packages/domain/src/evidence.ts
 var tpsSources = ["live", "historical"];
@@ -66022,15 +66017,20 @@ var ModelsViewSchema = Schema_exports.Struct({
   capabilities: Schema_exports.optional(Schema_exports.Unknown),
   kpis: Schema_exports.NullOr(ModelsKpisSchema)
 });
+var DecisionTpsSourceSchema = Schema_exports.Literals(["measured", "probe", "unknown"]);
 var CurrentDecisionSchema = Schema_exports.Struct({
   id: Schema_exports.String,
   requestId: Schema_exports.String,
   decision: LedgerDecisionSchema,
-  gate: Schema_exports.NullOr(GateSchema),
+  gate: Schema_exports.NullOr(LedgerGateLoadSchema),
   model: Schema_exports.String,
   reason: Schema_exports.String,
   at: Schema_exports.String,
-  applied: Schema_exports.NullOr(Schema_exports.Boolean)
+  applied: Schema_exports.NullOr(Schema_exports.Boolean),
+  role: Schema_exports.optional(LedgerRoleSchema),
+  skips: Schema_exports.optional(Schema_exports.Array(LedgerSkipSchema)),
+  notAppliedReason: Schema_exports.optional(Schema_exports.String),
+  tpsSource: Schema_exports.optional(DecisionTpsSourceSchema)
 });
 var RoutingViewSchema = Schema_exports.Struct({
   gates: Schema_exports.Array(GateSchema),
@@ -66043,8 +66043,6 @@ var RoutingViewSchema = Schema_exports.Struct({
   }),
   policy: Schema_exports.optional(
     Schema_exports.Struct({
-      subagentScope: Schema_exports.String,
-      mainScope: Schema_exports.String,
       floorTps: Schema_exports.Number,
       mainModel: Schema_exports.String,
       rev: Schema_exports.Number
@@ -66500,7 +66498,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "7b76274b783781e7066ce7e1514a7665d344230072c9da5e6bdfae115909a19d" : "";
+var clientBuildId = true ? "8e4d7fec8693156103e9ecc025189de838e5e38f6905a0a77019bff22d0bbd7f" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -66622,8 +66620,6 @@ var EvidenceContentCss = `
 /* D2 (board 17RD-0): inside the stats card the card owns the frame, so the
    band drops its own rules and the card's padding. */
 .router-card .router-kpis { border-top: 0; border-bottom: 0; padding-block: 0; }
-/* P8: 17YX-0 provider cell is the 12/16 mono meta role; the header overrides it. */
-.router-provider-cell { flex: 200 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 6px; padding-inline: 0; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
 /* P8 (ui-review blocker 4 / finding 25): the KPI VALUE is the mono data role on
@@ -66669,7 +66665,10 @@ var EvidenceContentCss = `
 .router-mobile-sub { display: none; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); white-space: normal; overflow-wrap: anywhere; }
 /* P8 (\xA76): 17Z0-0 state Inter 13/18 body ink; 17YZ-0 role caps 9.5; 17Z1-0 context
    mono 12/16 ink. */
-.router-state-cell { flex: 120 1 0; min-width: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
+/* Run 36 (R-36-04, DEC-36-04): the provider column is replaced by the state
+   column, which names the residency and the sample's provenance (R-36-07) in
+   the mono meta role. */
+.router-state-cell { flex: 160 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-role-cell { flex: 200 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; }
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
 .router-context-cell { flex: 100 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
@@ -66705,10 +66704,14 @@ var EvidenceContentCss = `
 /* D4 (P6, board 19QD-0): the policy-rev line is a third sentence row under the
    decision subtitle, not a right-hand card-head meta. */
 .router-decision-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
+/* Run 36 (DEC-36-08): the candidates the role chain passed over, one per line. */
+.router-decision-skips { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }
 .router-decision-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 /* P8 (major 10): 1629-0 applied is an 18px chip with the chip corner. */
 .router-applied { display: inline-flex; align-items: center; height: 18px; box-sizing: border-box; background: ${INK}; color: var(--color-bg); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); padding-inline: 6px; border-radius: var(--radius-chip); text-transform: uppercase; }
-.router-deferred { border: 1px solid ${HAIRLINE}; color: var(--color-danger); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); padding: 4px 8px; text-transform: uppercase; }
+/* Run 36 (R-36-06): the outcome chip reads "not applied \xB7 <reason>" - the
+   reason is prose, so this chip is the meta step and never upper-cased. */
+.router-not-applied { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; min-height: 18px; box-sizing: border-box; max-width: 100%; border: 1px solid var(--color-danger); border-radius: var(--radius-chip); color: var(--color-danger); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-none); padding: 2px 6px; text-align: right; }
 .router-decision-id { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
 .router-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 8px 0 2px; }
 .router-step { display: inline-flex; align-items: center; gap: 6px; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); }
@@ -66775,9 +66778,11 @@ var EvidenceContentCss = `
 .router-request-sub { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-activity-model { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
 .router-activity-gate { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+/* R-36-08: the role column (l1|l2|l3|advisor|unknown, em dash when absent). */
+.router-activity-role { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
 .router-activity-policy { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
-.router-activity-outcome { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
-.router-activity-outcome[data-deferred="true"] { color: var(--color-danger); }
+.router-activity-outcome { width: 120px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+.router-activity-outcome[data-outcome="not-applied"] { color: var(--color-danger); }
 .router-activity-decision { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; text-align: right; }
 /* P8 (major 9): 174E-0/174F-0 the record card has no inner padding; its head is
    the surface strip with padding 12 and its rows own their 12px inset. */
@@ -66856,9 +66861,10 @@ var EvidenceContentCss = `
      1180 the fixed Activity columns (612px) used to exceed it, and the flex
      request column collapsed until its text stacked one glyph per line. */
   .router-activity-model { width: 120px; }
+  .router-activity-role { width: 70px; }
   .router-activity-gate { width: 110px; }
   .router-activity-policy { width: 70px; }
-  .router-activity-outcome { width: 80px; }
+  .router-activity-outcome { width: 100px; }
   .router-activity-decision { width: 72px; }
 }
 /* D2 (P6): the Models catalogue is full-width now (board 17RD-0), so the
@@ -66878,15 +66884,17 @@ var EvidenceContentCss = `
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
   .router-kpi:nth-child(odd) { padding-right: 12px; }
   .router-card[data-card-density="models"] { padding: var(--spacing-4); }
-  .router-provider-cell, .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
+  .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
   /* ui-review second pass R2 (board 182X): the catalogue row is 61px with an
-     18px second line - provider 12/16 plus the role/state line. */
+     18px second line. Run 36: the line carries the role; the state sits in its
+     own slot beside the name. */
   .router-row { flex-wrap: wrap; padding: var(--spacing-3); gap: var(--spacing-2); min-height: 61px; }
   .router-mobile-only { display: flex; flex-direction: row; align-items: baseline; gap: var(--spacing-2); margin-left: auto; flex-shrink: 0; }
   /* ui-reviewb #2: leave room for the state so it sits BESIDE the name, not on a
      third line; the row is two lines (61px) on board 182X. */
   .router-model-cell { flex: 1 1 auto; min-width: 0; max-width: calc(100% - 104px); }
-  .router-mobile-state { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
+  /* Run 36: the state beside the name is the same mono value as its column. */
+  .router-mobile-state { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
   .router-model-sub { display: none; }
   .router-mobile-sub { display: block; font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
   .router-kv-value { max-width: 100%; }
@@ -66903,7 +66911,7 @@ var EvidenceContentCss = `
   .router-filter-meta { margin-left: 0; width: 100%; justify-content: flex-end; }
   .router-activity-head { display: none; }
   .router-activity-row { flex-wrap: wrap; padding: var(--spacing-3); gap: 2px; }
-  .router-activity-model, .router-activity-gate, .router-activity-policy, .router-activity-decision { display: none; }
+  .router-activity-model, .router-activity-role, .router-activity-gate, .router-activity-policy, .router-activity-decision { display: none; }
   .router-request-sub { font-size: var(--text-caption); line-height: var(--leading-caption); white-space: normal; overflow: visible; }
   .router-activity-outcome { margin-left: auto; width: auto; }
   .router-time { width: 40px; flex-shrink: 0; align-self: flex-start; padding-top: 2px; white-space: nowrap; }
@@ -66965,13 +66973,23 @@ var median = (values3) => {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 };
 var GATE_COPY = {
-  scope: { name: "Scope", meaning: "The role allows local, remote, or both.", source: "policy" },
   residency: { name: "Residency", meaning: "The model is loaded, pinned, or inside its TTL.", source: "adapter" },
   headroom: { name: "Headroom", meaning: "Memory and concurrency are left.", source: "adapter" },
   floor: { name: "Floor", meaning: "Predicted throughput is at or above the floor.", source: "derived" },
-  fallback: { name: "Fallback", meaning: "The request goes remote, pins, or queues.", source: "router" }
+  fallback: { name: "Fallback", meaning: "The request goes to the next model in this role's chain.", source: "router" }
 };
-var GATE_ORDER = ["scope", "residency", "headroom", "floor", "fallback"];
+var GATE_ORDER = ["residency", "headroom", "floor", "fallback"];
+var gateName = (gate) => gate === null || gate === void 0 ? "\u2014" : GATE_COPY[gate]?.name ?? gate;
+var decisionDetail = (current3, observedTps) => {
+  const parts2 = [current3.model];
+  if (current3.role !== void 0) parts2.push(current3.role);
+  parts2.push(current3.decision);
+  if (observedTps !== null && Number.isFinite(observedTps)) parts2.push(`${Math.round(observedTps)} tps`);
+  if (current3.tpsSource !== void 0) parts2.push(current3.tpsSource);
+  return parts2.join(" \xB7 ");
+};
+var decisionSkips = (current3) => current3 === null || current3.skips === void 0 ? [] : current3.skips.map((skip) => `skipped: ${skip.model} ${skip.reason}`);
+var outcomeText = (applied3, notAppliedReason) => applied3 === true ? "applied" : `not applied \xB7 ${typeof notAppliedReason === "string" && notAppliedReason.length > 0 ? notAppliedReason : "no reason recorded"}`;
 var EvidenceTabSchema = Schema_exports.Literals(["models", "routing", "activity", "engine", "overview", "context", "roles"]);
 var TAB_LABEL = {
   models: "Models",
@@ -67076,10 +67094,16 @@ var modalitiesLabel = (inputModalities) => {
   if (hasImage) return "image";
   return hasText ? "text" : inputModalities.join(" + ");
 };
+var modelStateLabel = (local, tpsValue, sampleSource) => {
+  if (!local) return "remote";
+  if (tpsValue === null || !Number.isFinite(tpsValue)) return "probing";
+  return sampleSource === "live" ? "resident \xB7 measured" : "resident \xB7 probe";
+};
 var modelCatalog = (payload) => {
   const { view: view2, evidence } = payload;
   const policy = evidence.policy;
   const snapshot2 = evidence.telemetry.snapshot;
+  const sampleSource = snapshot2?.observedTpsSource ?? null;
   const details = new Map((snapshot2?.models ?? []).map((model) => [model.id, model]));
   const local = view2.residents.map((resident) => {
     const detail = details.get(resident.id) ?? null;
@@ -67089,7 +67113,7 @@ var modelCatalog = (payload) => {
     const sizeBytes = detail?.sizeBytes ?? null;
     return {
       id: resident.id,
-      state: pinned ? "pinned" : resident.preferred ? "loaded" : "resident",
+      state: modelStateLabel(true, tpsValue, sampleSource),
       role: resident.preferred ? "default \xB7 subagent" : pinned ? "subagent \xB7 pinned" : "subagent",
       tps: tpsValue === null ? "\u2014" : String(Math.round(tpsValue)),
       kv: "\u2014",
@@ -67112,7 +67136,7 @@ var modelCatalog = (payload) => {
     if (seen2.has(entry.model)) continue;
     remote.push({
       id: entry.model,
-      state: "remote",
+      state: modelStateLabel(false, null, sampleSource),
       role: `${entry.role} \xB7 remote`,
       tps: "\u2014",
       kv: "\u2014",
@@ -67210,10 +67234,11 @@ var ModelsPage = Html_exports.component({
               h3.div.class("router-card-label").children("Catalogue"),
               h3.div.class("router-table").children(
                 h3.div.class("router-thead").children(
-                  h3.div.class("router-th router-provider-cell").children("Provider"),
+                  // Run 36 (R-36-04): the engine/remote provider column is replaced by
+                  // the state column, which names the residency and the sample source.
+                  h3.div.class("router-th router-state-cell").children("State"),
                   h3.div.class("router-th router-th-model").children("Model"),
                   h3.div.class("router-th router-role-cell").children("Role"),
-                  h3.div.class("router-th router-state-cell").children("State"),
                   h3.div.class("router-th router-context-cell").children("Context")
                 ),
                 ...catalog.length === 0 ? [RouterState(h3, {
@@ -67241,22 +67266,19 @@ var ModelsPage = Html_exports.component({
                     return next3 === void 0 ? void 0 : ModelsPageMessage.PickedModelRow({ id: next3.id });
                   };
                   return h3.div.class("router-row").attr("data-selected", String(selected?.id === row.id)).children(
-                    h3.div.class("router-cell router-provider-cell").children(row.local ? "engine" : "remote"),
+                    h3.div.class("router-state-cell").children(row.state),
                     h3.div.class("router-cell router-model-cell").children(
                       h3.button.class("router-model-button").attr("type", "button").attr("data-control", "").on("keydown", move, { preventDefault: true }).on("click", ModelsPageMessage.PickedModelRow({ id: row.id })).children(
                         h3.div.class("router-model-name").children(row.id),
                         h3.div.class("router-model-sub").children(
                           row.local && row.modalities !== "\u2014" ? `${row.role} \xB7 ${row.modalities}` : row.role
                         ),
-                        // Board 182X at 390: the second line is the provider plus
-                        // the role only - metrics and state stay on their own slots.
-                        h3.div.class("router-mobile-sub").children(
-                          `${row.local ? "engine" : "remote"} \xB7 ${row.role}`
-                        )
+                        // Run 36: the second line carries the role; the state sits
+                        // beside the name in its own slot (board 182X's two lines).
+                        h3.div.class("router-mobile-sub").children(row.role)
                       )
                     ),
                     h3.div.class("router-cell router-role-cell").children(row.role),
-                    h3.div.class("router-cell router-state-cell").children(row.state),
                     h3.div.class("router-cell router-context-cell").children(row.context),
                     h3.div.class("router-mobile-only").children(
                       h3.span.class("router-mobile-state").children(row.state),
@@ -67337,7 +67359,8 @@ var RoutingPage = Html_exports.component({
     const maxCount = Math.max(1, ...counts.map((entry) => entry.count));
     const remote = rows.filter((row) => row.decision === "remote").length;
     const currentIndex = current3?.gate === null || current3?.gate === void 0 ? -1 : GATE_ORDER.indexOf(current3.gate);
-    const observed = current3 !== null && snapshot2 !== null && current3.decision === "local" && snapshot2.observedTps !== null ? `${Math.round(snapshot2.observedTps)} tps` : snapshot2?.observedTps !== null && snapshot2 !== null ? `${Math.round(snapshot2.observedTps ?? 0)} tps pool` : "\u2014";
+    const observedTps = snapshot2 !== null && typeof snapshot2.observedTps === "number" && Number.isFinite(snapshot2.observedTps) ? snapshot2.observedTps : null;
+    const skipLines = decisionSkips(current3);
     const bands = bandRates(rows);
     const contractBuckets = payload.view.contextBuckets ?? [];
     const contractEscapes = payload.view.escapes ?? [];
@@ -67360,16 +67383,24 @@ var RoutingPage = Html_exports.component({
             h3.div.class("router-decision-head").children(
               h3.div.class("router-decision-left").children(
                 h3.div.class("router-decision-title").children(current3?.requestId ?? "No current decision"),
+                // Run 36 (R-36-06, DEC-36-03): the router always decides, so the line
+                // always names the model first. Role, target and the sample source
+                // follow when the row carries them.
                 h3.div.class("router-decision-sub").children(
-                  current3 === null ? "Send a subagent request to create a decision." : `${current3.decision === "local" ? "Local" : "Remote"} \xB7 ${current3.model ?? "\u2014"} \xB7 ${observed}`
+                  current3 === null ? "Send a subagent request to create a decision." : decisionDetail(current3, observedTps)
                 ),
                 h3.span.class("router-decision-meta").children(
-                  current3 === null ? "\u2014" : `policy r${policy.rev} \xB7 ${shortDecision(current3.id)}`
-                )
+                  // The gate renders by name, so a row written before Run 36 still
+                  // reads its removed gate instead of a blank (DEC-36-05).
+                  current3 === null ? "\u2014" : `policy r${policy.rev} \xB7 ${gateName(current3.gate)} \xB7 ${shortDecision(current3.id)}`
+                ),
+                ...skipLines.length === 0 ? [] : [h3.div.class("router-decision-skips").children(...skipLines.map((line) => h3.div.children(line)))]
               ),
               h3.div.class("router-decision-right").children(
-                h3.span.class(current3?.applied === true ? "router-applied" : "router-deferred").children(
-                  current3 === null ? "no decision" : current3.applied === true ? "APPLIED" : "DEFERRED"
+                h3.span.class(current3 === null || current3.applied === true ? "router-applied" : "router-not-applied").children(
+                  // R-36-06: non-application is an integration fact with a reason;
+                  // the decision itself stands.
+                  current3 === null ? "no decision" : outcomeText(current3.applied, current3.notAppliedReason)
                 )
               )
             ),
@@ -67531,6 +67562,8 @@ var ACTIVITY_CSV_COLUMNS = [
   "at",
   "requestId",
   "decision",
+  // R-36-08 (DEC-36-12): the export names the role every row governed.
+  "role",
   "gate",
   "model",
   "provider",
@@ -67598,10 +67631,8 @@ var ActivityPage = Html_exports.component({
       ["Queue", `${selected.gate ?? "\u2014"} \xB7 ${selected.decision}`],
       ["Prefill", selected.contextTokens > 0 ? compact2(selected.contextTokens) + " tok" : "not captured"],
       ["Decode", `${Math.round(selected.latencyMs)} ms \xB7 ${selected.selectedModel ?? selected.model}`],
-      [
-        "Outcome",
-        selected.applied === true ? "applied" : "deferred \xB7 " + (selected.reason ?? "no reason recorded")
-      ],
+      // R-36-06: applied, or not applied with the host's recorded reason.
+      ["Outcome", outcomeText(selected.applied, selected.notAppliedReason)],
       [
         "oMLX join",
         selected.omlxRequestId === null || selected.omlxRequestId === void 0 ? "join missing" : selected.omlxRequestId
@@ -67640,6 +67671,8 @@ var ActivityPage = Html_exports.component({
                   h3.div.class("router-th router-time").children("Time"),
                   h3.div.class("router-th router-request").children("Request"),
                   h3.div.class("router-th router-activity-model").children("Model"),
+                  // R-36-08 (DEC-36-12): every row names the role it governed.
+                  h3.div.class("router-th router-activity-role").children("Role"),
                   h3.div.class("router-th router-activity-gate").children("Gate"),
                   h3.div.class("router-th router-activity-policy").children("Policy"),
                   h3.div.class("router-th router-activity-outcome").children("Outcome"),
@@ -67681,17 +67714,21 @@ var ActivityPage = Html_exports.component({
                       h3.button.class("router-model-button").attr("type", "button").attr("data-control", "").on("keydown", move, { preventDefault: true }).on("click", ActivityPageMessage.PickedActivityRow({ id: row.id })).children(
                         h3.div.class("router-request-title").children(row.requestId),
                         h3.div.class("router-request-sub").children(
-                          `${row.model} \xB7 gate ${row.gate ?? "\u2014"} \xB7 r${row.policyRev ?? "\u2014"} \xB7 ${shortDecision(row.id)}`
+                          `${row.model} \xB7 ${row.role ?? "\u2014"} \xB7 gate ${row.gate ?? "\u2014"} \xB7 r${row.policyRev ?? "\u2014"} \xB7 ${shortDecision(row.id)}`
                         )
                       )
                     ),
-                    // A deferred decision has no model yet: show the em dash, never a
-                    // blank cell (the board's rows always carry a value).
-                    h3.div.class("router-activity-model").children(row.model ?? "\u2014"),
+                    h3.div.class("router-activity-model").children(row.model),
+                    // R-36-08 (DEC-36-12): the role is its own column, and the em
+                    // dash says the row did not record one (never a guessed L1).
+                    h3.div.class("router-activity-role").children(row.role ?? "\u2014"),
+                    // DEC-36-05: a pre-Run-36 row keeps its gate and reads by name.
                     h3.div.class("router-activity-gate").children(row.gate ?? "\u2014"),
                     h3.div.class("router-activity-policy").children(`r${row.policyRev ?? "\u2014"}`),
-                    h3.div.class("router-activity-outcome").attr("data-deferred", String(row.applied !== true)).children(
-                      row.applied === true ? "applied" : "deferred"
+                    // R-36-06: "applied" or "not applied · <reason>", never a
+                    // second outcome state.
+                    h3.div.class("router-activity-outcome").attr("data-outcome", row.applied === true ? "applied" : "not-applied").children(
+                      outcomeText(row.applied, row.notAppliedReason)
                     ),
                     h3.div.class("router-activity-decision").children(shortDecision(row.id))
                   );
@@ -69476,7 +69513,7 @@ var SettingsStub = () => {
       (0, import_react3.createElement)(
         "span",
         { style: { fontSize: "var(--text-meta)", opacity: 0.8 } },
-        policy === null ? "Overview unavailable" : "scope " + String(policy.subagentScope) + " \xB7 floor " + String(policy.floorTps) + " tps \xB7 main " + String(policy.mainModel)
+        policy === null ? "Overview unavailable" : "floor " + String(policy.floorTps) + " tps \xB7 main " + String(policy.mainModel)
       ),
       (0, import_react3.createElement)(
         "span",

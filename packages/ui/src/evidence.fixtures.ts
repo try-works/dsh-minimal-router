@@ -17,9 +17,9 @@ import type { LedgerRow } from "../../domain/src/ledger.ts"
  * the host route can actually produce.
  */
 
+// Run 36 (DEC-36-01/09): the policy is scopeless — a role picks a model, and
+// the four gates decide which one serves the step.
 const policy = {
-  subagentScope: "localAndRemote" as const,
-  mainScope: "remoteOnly" as const,
   floorTps: 50,
   mainModel: { provider: "deepseek-official", model: "deepseek-v4-pro", label: "deepseek-v4-pro" },
   advisoryModel: null,
@@ -56,6 +56,10 @@ const telemetry = () => ({
   device: { chipName: "Apple M3 Ultra", memoryGb: 512, gpuCores: 80 }
 })
 
+// Run 36: rows carry the role they governed and the integration reason the
+// host could not apply a decision (DEC-36-03/08/12). The scope column is gone
+// from new rows; one row below keeps the removed gate 'scope' so the legacy
+// load path (DEC-36-05) stays decoded and rendered by name.
 const row = (overrides: Partial<LedgerRow> = {}): LedgerRow => ({
   id: "4f89:07",
   requestId: "Refactor auth tests",
@@ -69,8 +73,8 @@ const row = (overrides: Partial<LedgerRow> = {}): LedgerRow => ({
   latencyMs: 1200,
   at: "2026-11-27T14:32:00.000Z",
   gate: "floor",
-  scope: "localAndRemote",
   policyRev: 7,
+  role: "l1",
   turn: 1,
   step: 1,
   applied: true,
@@ -79,11 +83,11 @@ const row = (overrides: Partial<LedgerRow> = {}): LedgerRow => ({
 })
 
 const rows = (): ReadonlyArray<LedgerRow> => [
-  row(),
-  row({ id: "4f88:c1", requestId: "Summarise incident 2481", decision: "remote", model: "DeepSeek 4.1 Flash", gate: "scope", at: "2026-11-27T14:31:00.000Z" }),
-  row({ id: "4f88:9a", requestId: "Generate release notes", decision: "remote", model: "DeepSeek 4.1 Flash", gate: "headroom", at: "2026-11-27T14:30:00.000Z" }),
+  row({ skips: [{ model: "local-a", reason: "below floor (12 of 30 tps)" }] }),
+  row({ id: "4f88:c1", requestId: "Summarise incident 2481", decision: "remote", model: "DeepSeek 4.1 Flash", gate: "scope", role: "l2", at: "2026-11-27T14:31:00.000Z" }),
+  row({ id: "4f88:9a", requestId: "Generate release notes", decision: "remote", model: "DeepSeek 4.1 Flash", gate: "headroom", role: "l3", at: "2026-11-27T14:30:00.000Z" }),
   row({ id: "4f87:5e", requestId: "Pricing comparison draft", decision: "local", model: "Qwen3.6 Plus", gate: "floor", policyRev: 6, at: "2026-11-27T14:29:00.000Z" }),
-  row({ id: "4f85:30", requestId: "Search index backfill", decision: "local", model: "Llama 3.3 70B", gate: "headroom", policyRev: 6, at: "2026-11-27T14:26:00.000Z", applied: false })
+  row({ id: "4f85:30", requestId: "Search index backfill", decision: "local", model: "Llama 3.3 70B", gate: "headroom", policyRev: 6, role: "unknown", at: "2026-11-27T14:26:00.000Z", applied: false, notAppliedReason: "agent not ready" })
 ]
 
 const evidence = (ledgerRows: ReadonlyArray<LedgerRow>): Evidence => ({
@@ -134,7 +138,7 @@ export const fixtureRoutingPayload = (): RoutingPayload =>
     backend: { kind: "omlx" },
     evidence: evidence(rows()),
     view: {
-      gates: ["scope", "residency", "headroom", "floor", "fallback"],
+      gates: ["residency", "headroom", "floor", "fallback"],
       policyRev: 7,
       current: {
         id: "4f89:07",
@@ -144,7 +148,10 @@ export const fixtureRoutingPayload = (): RoutingPayload =>
         model: "Llama 3.3 70B",
         reason: "local model is fast enough",
         at: "2026-11-27T14:32:00.000Z",
-        applied: true
+        applied: true,
+        role: "l1",
+        skips: [{ model: "local-a", reason: "below floor (12 of 30 tps)" }],
+        tpsSource: "measured"
       },
       counts: { local: 3, remote: 2, total: 5 }
     }

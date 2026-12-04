@@ -61,7 +61,6 @@ test("policy api: invalid scope/model fields are rejected without changing rev",
   }
   const current = await Effect.runPromise(api.get)
   assert.equal(current.rev, 1)
-  assert.equal(current.subagentScope, "localAndRemote")
   assert.equal(current.advisoryModel, "GPT 6.1 Sol")
 })
 

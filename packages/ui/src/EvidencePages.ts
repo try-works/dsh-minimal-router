@@ -47,8 +47,6 @@ export const EvidenceContentCss = `
 /* D2 (board 17RD-0): inside the stats card the card owns the frame, so the
    band drops its own rules and the card's padding. */
 .router-card .router-kpis { border-top: 0; border-bottom: 0; padding-block: 0; }
-/* P8: 17YX-0 provider cell is the 12/16 mono meta role; the header overrides it. */
-.router-provider-cell { flex: 200 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 6px; padding-inline: 0; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
 /* P8 (ui-review blocker 4 / finding 25): the KPI VALUE is the mono data role on
@@ -94,7 +92,10 @@ export const EvidenceContentCss = `
 .router-mobile-sub { display: none; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); white-space: normal; overflow-wrap: anywhere; }
 /* P8 (§6): 17Z0-0 state Inter 13/18 body ink; 17YZ-0 role caps 9.5; 17Z1-0 context
    mono 12/16 ink. */
-.router-state-cell { flex: 120 1 0; min-width: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
+/* Run 36 (R-36-04, DEC-36-04): the provider column is replaced by the state
+   column, which names the residency and the sample's provenance (R-36-07) in
+   the mono meta role. */
+.router-state-cell { flex: 160 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-role-cell { flex: 200 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; }
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
 .router-context-cell { flex: 100 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
@@ -130,10 +131,14 @@ export const EvidenceContentCss = `
 /* D4 (P6, board 19QD-0): the policy-rev line is a third sentence row under the
    decision subtitle, not a right-hand card-head meta. */
 .router-decision-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
+/* Run 36 (DEC-36-08): the candidates the role chain passed over, one per line. */
+.router-decision-skips { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }
 .router-decision-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 /* P8 (major 10): 1629-0 applied is an 18px chip with the chip corner. */
 .router-applied { display: inline-flex; align-items: center; height: 18px; box-sizing: border-box; background: ${INK}; color: var(--color-bg); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); padding-inline: 6px; border-radius: var(--radius-chip); text-transform: uppercase; }
-.router-deferred { border: 1px solid ${HAIRLINE}; color: var(--color-danger); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); padding: 4px 8px; text-transform: uppercase; }
+/* Run 36 (R-36-06): the outcome chip reads "not applied · <reason>" - the
+   reason is prose, so this chip is the meta step and never upper-cased. */
+.router-not-applied { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; min-height: 18px; box-sizing: border-box; max-width: 100%; border: 1px solid var(--color-danger); border-radius: var(--radius-chip); color: var(--color-danger); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-none); padding: 2px 6px; text-align: right; }
 .router-decision-id { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
 .router-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 8px 0 2px; }
 .router-step { display: inline-flex; align-items: center; gap: 6px; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); }
@@ -200,9 +205,11 @@ export const EvidenceContentCss = `
 .router-request-sub { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-activity-model { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
 .router-activity-gate { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+/* R-36-08: the role column (l1|l2|l3|advisor|unknown, em dash when absent). */
+.router-activity-role { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
 .router-activity-policy { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
-.router-activity-outcome { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
-.router-activity-outcome[data-deferred="true"] { color: var(--color-danger); }
+.router-activity-outcome { width: 120px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+.router-activity-outcome[data-outcome="not-applied"] { color: var(--color-danger); }
 .router-activity-decision { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; text-align: right; }
 /* P8 (major 9): 174E-0/174F-0 the record card has no inner padding; its head is
    the surface strip with padding 12 and its rows own their 12px inset. */
@@ -281,9 +288,10 @@ export const EvidenceContentCss = `
      1180 the fixed Activity columns (612px) used to exceed it, and the flex
      request column collapsed until its text stacked one glyph per line. */
   .router-activity-model { width: 120px; }
+  .router-activity-role { width: 70px; }
   .router-activity-gate { width: 110px; }
   .router-activity-policy { width: 70px; }
-  .router-activity-outcome { width: 80px; }
+  .router-activity-outcome { width: 100px; }
   .router-activity-decision { width: 72px; }
 }
 /* D2 (P6): the Models catalogue is full-width now (board 17RD-0), so the
@@ -303,15 +311,17 @@ export const EvidenceContentCss = `
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
   .router-kpi:nth-child(odd) { padding-right: 12px; }
   .router-card[data-card-density="models"] { padding: var(--spacing-4); }
-  .router-provider-cell, .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
+  .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
   /* ui-review second pass R2 (board 182X): the catalogue row is 61px with an
-     18px second line - provider 12/16 plus the role/state line. */
+     18px second line. Run 36: the line carries the role; the state sits in its
+     own slot beside the name. */
   .router-row { flex-wrap: wrap; padding: var(--spacing-3); gap: var(--spacing-2); min-height: 61px; }
   .router-mobile-only { display: flex; flex-direction: row; align-items: baseline; gap: var(--spacing-2); margin-left: auto; flex-shrink: 0; }
   /* ui-reviewb #2: leave room for the state so it sits BESIDE the name, not on a
      third line; the row is two lines (61px) on board 182X. */
   .router-model-cell { flex: 1 1 auto; min-width: 0; max-width: calc(100% - 104px); }
-  .router-mobile-state { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
+  /* Run 36: the state beside the name is the same mono value as its column. */
+  .router-mobile-state { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
   .router-model-sub { display: none; }
   .router-mobile-sub { display: block; font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
   .router-kv-value { max-width: 100%; }
@@ -328,7 +338,7 @@ export const EvidenceContentCss = `
   .router-filter-meta { margin-left: 0; width: 100%; justify-content: flex-end; }
   .router-activity-head { display: none; }
   .router-activity-row { flex-wrap: wrap; padding: var(--spacing-3); gap: 2px; }
-  .router-activity-model, .router-activity-gate, .router-activity-policy, .router-activity-decision { display: none; }
+  .router-activity-model, .router-activity-role, .router-activity-gate, .router-activity-policy, .router-activity-decision { display: none; }
   .router-request-sub { font-size: var(--text-caption); line-height: var(--leading-caption); white-space: normal; overflow: visible; }
   .router-activity-outcome { margin-left: auto; width: auto; }
   .router-time { width: 40px; flex-shrink: 0; align-self: flex-start; padding-top: 2px; white-space: nowrap; }
@@ -410,15 +420,59 @@ const median = (values: ReadonlyArray<number>): number => {
   return sorted[Math.floor(sorted.length / 2)] ?? 0
 }
 
+/**
+ * Run 36 (R-36-01/04, DEC-36-02/15): the scope gate is gone, so the page draws
+ * four gates. A legacy row can still carry the removed gate, and GATE_COPY's
+ * fallback renders any gate it does not know by name (DEC-36-05).
+ */
 const GATE_COPY: Record<string, { readonly name: string; readonly meaning: string; readonly source: string }> = {
-  scope: { name: "Scope", meaning: "The role allows local, remote, or both.", source: "policy" },
   residency: { name: "Residency", meaning: "The model is loaded, pinned, or inside its TTL.", source: "adapter" },
   headroom: { name: "Headroom", meaning: "Memory and concurrency are left.", source: "adapter" },
   floor: { name: "Floor", meaning: "Predicted throughput is at or above the floor.", source: "derived" },
-  fallback: { name: "Fallback", meaning: "The request goes remote, pins, or queues.", source: "router" }
+  fallback: { name: "Fallback", meaning: "The request goes to the next model in this role's chain.", source: "router" }
 }
 
-const GATE_ORDER = ["scope", "residency", "headroom", "floor", "fallback"] as const
+const GATE_ORDER = ["residency", "headroom", "floor", "fallback"] as const
+
+/** A decision as the Routing page reads it (the payload's own current row). */
+type CurrentDecisionView = NonNullable<RoutingPayload["view"]["current"]>
+
+const gateName = (gate: string | null | undefined): string =>
+  gate === null || gate === undefined ? "—" : GATE_COPY[gate]?.name ?? gate
+
+/**
+ * The current decision always names its model first (R-36-06): the old line led
+ * with the target, so a row without a model read "Remote · —". Role, the target
+ * and the sample's provenance follow only when the row carries them; the number
+ * comes from the telemetry snapshot, not from the row.
+ */
+export const decisionDetail = (current: CurrentDecisionView, observedTps: number | null): string => {
+  const parts: string[] = [current.model]
+  if (current.role !== undefined) parts.push(current.role)
+  parts.push(current.decision)
+  if (observedTps !== null && Number.isFinite(observedTps)) parts.push(`${Math.round(observedTps)} tps`)
+  if (current.tpsSource !== undefined) parts.push(current.tpsSource)
+  return parts.join(" · ")
+}
+
+/**
+ * Every candidate the role chain passed over, with the reason it recorded
+ * (DEC-36-08/15). Empty when the router had nothing to skip.
+ */
+export const decisionSkips = (current: CurrentDecisionView | null): ReadonlyArray<string> =>
+  current === null || current.skips === undefined
+    ? []
+    : current.skips.map((skip) => `skipped: ${skip.model} ${skip.reason}`)
+
+/**
+ * The outcome of a decision (R-36-06, DEC-36-03): applied, or not applied with
+ * the integration reason the host recorded. A host failure never becomes a
+ * routing outcome of its own.
+ */
+export const outcomeText = (applied: boolean | null | undefined, notAppliedReason: string | undefined): string =>
+  applied === true
+    ? "applied"
+    : `not applied · ${typeof notAppliedReason === "string" && notAppliedReason.length > 0 ? notAppliedReason : "no reason recorded"}`
 
 /* ------------------------------------------------------------------ */
 /* Shared states                                                       */
@@ -601,10 +655,28 @@ interface CatalogRow {
   readonly tpsValue: number | null
 }
 
+/**
+ * Run 36 (R-36-04, DEC-36-04/06): the provider column is gone, so the state
+ * column carries the residency plus the provenance of the model's speed sample.
+ * A model with no sample is being probed; a remote model has no local sample at
+ * all and never shows a tps. "measured" is live traffic, "probe" is a stored
+ * boot/catalogue measurement.
+ */
+const modelStateLabel = (
+  local: boolean,
+  tpsValue: number | null,
+  sampleSource: "live" | "historical" | null | undefined
+): string => {
+  if (!local) return "remote"
+  if (tpsValue === null || !Number.isFinite(tpsValue)) return "probing"
+  return sampleSource === "live" ? "resident · measured" : "resident · probe"
+}
+
 export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> => {
   const { view, evidence } = payload
   const policy = evidence.policy
   const snapshot = evidence.telemetry.snapshot
+  const sampleSource = snapshot?.observedTpsSource ?? null
   const details = new Map((snapshot?.models ?? []).map((model) => [model.id, model]))
   const local: CatalogRow[] = view.residents.map((resident) => {
     const detail = details.get(resident.id) ?? null
@@ -614,7 +686,7 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
     const sizeBytes = detail?.sizeBytes ?? null
     return {
       id: resident.id,
-      state: pinned ? "pinned" : resident.preferred ? "loaded" : "resident",
+      state: modelStateLabel(true, tpsValue, sampleSource),
       role: resident.preferred ? "default · subagent" : pinned ? "subagent · pinned" : "subagent",
       tps: tpsValue === null ? "—" : String(Math.round(tpsValue)),
       kv: "—",
@@ -640,7 +712,7 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
     if (seen.has(entry.model)) continue
     remote.push({
       id: entry.model,
-      state: "remote",
+      state: modelStateLabel(false, null, sampleSource),
       role: `${entry.role} · remote`,
       tps: "—",
       kv: "—",
@@ -740,10 +812,11 @@ export const ModelsPage = Html.component({
         h.div.class("router-card-label").children("Catalogue"),
         h.div.class("router-table").children(
           h.div.class("router-thead").children(
-            h.div.class("router-th router-provider-cell").children("Provider"),
+            // Run 36 (R-36-04): the engine/remote provider column is replaced by
+            // the state column, which names the residency and the sample source.
+            h.div.class("router-th router-state-cell").children("State"),
             h.div.class("router-th router-th-model").children("Model"),
             h.div.class("router-th router-role-cell").children("Role"),
-            h.div.class("router-th router-state-cell").children("State"),
             h.div.class("router-th router-context-cell").children("Context")
           ),
           ...(catalog.length === 0
@@ -776,7 +849,7 @@ export const ModelsPage = Html.component({
                   return next === undefined ? undefined : ModelsPageMessage.PickedModelRow({ id: next.id })
                 }
                 return h.div.class("router-row").attr("data-selected", String(selected?.id === row.id)).children(
-                  h.div.class("router-cell router-provider-cell").children(row.local ? "engine" : "remote"),
+                  h.div.class("router-state-cell").children(row.state),
                   h.div.class("router-cell router-model-cell").children(
                     h.button
                       .class("router-model-button")
@@ -789,15 +862,12 @@ export const ModelsPage = Html.component({
                         h.div.class("router-model-sub").children(
                           row.local && row.modalities !== "—" ? `${row.role} · ${row.modalities}` : row.role
                         ),
-                        // Board 182X at 390: the second line is the provider plus
-                        // the role only - metrics and state stay on their own slots.
-                        h.div.class("router-mobile-sub").children(
-                          `${row.local ? "engine" : "remote"} · ${row.role}`
-                        )
+                        // Run 36: the second line carries the role; the state sits
+                        // beside the name in its own slot (board 182X's two lines).
+                        h.div.class("router-mobile-sub").children(row.role)
                       )
                   ),
                   h.div.class("router-cell router-role-cell").children(row.role),
-                  h.div.class("router-cell router-state-cell").children(row.state),
                   h.div.class("router-cell router-context-cell").children(row.context),
                   h.div.class("router-mobile-only").children(
                     h.span.class("router-mobile-state").children(row.state),
@@ -886,12 +956,13 @@ export const RoutingPage = Html.component({
     const maxCount = Math.max(1, ...counts.map((entry) => entry.count))
     const remote = rows.filter((row) => row.decision === "remote").length
     const currentIndex = current?.gate === null || current?.gate === undefined ? -1 : GATE_ORDER.indexOf(current.gate as (typeof GATE_ORDER)[number])
-    const observed =
-      current !== null && snapshot !== null && current.decision === "local" && snapshot.observedTps !== null
-        ? `${Math.round(snapshot.observedTps)} tps`
-        : snapshot?.observedTps !== null && snapshot !== null
-          ? `${Math.round(snapshot.observedTps ?? 0)} tps pool`
-          : "—"
+    // The speed the decision was taken against comes from the pool snapshot; a
+    // missing or non-finite sample is simply not shown (R-36-06).
+    const observedTps =
+      snapshot !== null && typeof snapshot.observedTps === "number" && Number.isFinite(snapshot.observedTps)
+        ? snapshot.observedTps
+        : null
+    const skipLines = decisionSkips(current)
     const bands = bandRates(rows)
     // The router already computed the contract buckets/escapes; prefer them.
     const contractBuckets = payload.view.contextBuckets ?? []
@@ -917,21 +988,30 @@ export const RoutingPage = Html.component({
         h.div.class("router-decision-head").children(
           h.div.class("router-decision-left").children(
             h.div.class("router-decision-title").children(current?.requestId ?? "No current decision"),
+            // Run 36 (R-36-06, DEC-36-03): the router always decides, so the line
+            // always names the model first. Role, target and the sample source
+            // follow when the row carries them.
             h.div.class("router-decision-sub").children(
               current === null
                 ? "Send a subagent request to create a decision."
-                // A deferred row has no model, which read as a lost field ("Remote ·
-                // 52 tps pool"). Run 36 removes the deferred state so the router always
-                // names a model; until then the missing one is an explicit em dash.
-                : `${current.decision === "local" ? "Local" : "Remote"} · ${current.model ?? "—"} · ${observed}`
+                : decisionDetail(current, observedTps)
             ),
             h.span.class("router-decision-meta").children(
-              current === null ? "—" : `policy r${policy.rev} · ${shortDecision(current.id)}`
-            )
+              // The gate renders by name, so a row written before Run 36 still
+              // reads its removed gate instead of a blank (DEC-36-05).
+              current === null ? "—" : `policy r${policy.rev} · ${gateName(current.gate)} · ${shortDecision(current.id)}`
+            ),
+            // DEC-36-08: every candidate the role chain passed over is named
+            // with the reason it recorded.
+            ...(skipLines.length === 0
+              ? []
+              : [h.div.class("router-decision-skips").children(...skipLines.map((line) => h.div.children(line)))])
           ),
           h.div.class("router-decision-right").children(
-            h.span.class(current?.applied === true ? "router-applied" : "router-deferred").children(
-              current === null ? "no decision" : current.applied === true ? "APPLIED" : "DEFERRED"
+            h.span.class(current === null || current.applied === true ? "router-applied" : "router-not-applied").children(
+              // R-36-06: non-application is an integration fact with a reason;
+              // the decision itself stands.
+              current === null ? "no decision" : outcomeText(current.applied, current.notAppliedReason)
             )
           )
         ),
@@ -1119,6 +1199,8 @@ const ACTIVITY_CSV_COLUMNS = [
   "at",
   "requestId",
   "decision",
+  // R-36-08 (DEC-36-12): the export names the role every row governed.
+  "role",
   "gate",
   "model",
   "provider",
@@ -1200,10 +1282,8 @@ export const ActivityPage = Html.component({
             ["Queue", `${selected.gate ?? "—"} · ${selected.decision}`],
             ["Prefill", selected.contextTokens > 0 ? compact(selected.contextTokens) + " tok" : "not captured"],
             ["Decode", `${Math.round(selected.latencyMs)} ms · ${selected.selectedModel ?? selected.model}`],
-            [
-              "Outcome",
-              selected.applied === true ? "applied" : "deferred · " + (selected.reason ?? "no reason recorded")
-            ],
+            // R-36-06: applied, or not applied with the host's recorded reason.
+            ["Outcome", outcomeText(selected.applied, selected.notAppliedReason)],
             [
               "oMLX join",
               selected.omlxRequestId === null || selected.omlxRequestId === undefined
@@ -1254,6 +1334,8 @@ export const ActivityPage = Html.component({
               h.div.class("router-th router-time").children("Time"),
               h.div.class("router-th router-request").children("Request"),
               h.div.class("router-th router-activity-model").children("Model"),
+              // R-36-08 (DEC-36-12): every row names the role it governed.
+              h.div.class("router-th router-activity-role").children("Role"),
               h.div.class("router-th router-activity-gate").children("Gate"),
               h.div.class("router-th router-activity-policy").children("Policy"),
               h.div.class("router-th router-activity-outcome").children("Outcome"),
@@ -1311,17 +1393,21 @@ export const ActivityPage = Html.component({
                         .children(
                           h.div.class("router-request-title").children(row.requestId),
                           h.div.class("router-request-sub").children(
-                            `${row.model} · gate ${row.gate ?? "—"} · r${row.policyRev ?? "—"} · ${shortDecision(row.id)}`
+                            `${row.model} · ${row.role ?? "—"} · gate ${row.gate ?? "—"} · r${row.policyRev ?? "—"} · ${shortDecision(row.id)}`
                           )
                         )
                     ),
-                    // A deferred decision has no model yet: show the em dash, never a
-                    // blank cell (the board's rows always carry a value).
-                    h.div.class("router-activity-model").children(row.model ?? "—"),
+                    h.div.class("router-activity-model").children(row.model),
+                    // R-36-08 (DEC-36-12): the role is its own column, and the em
+                    // dash says the row did not record one (never a guessed L1).
+                    h.div.class("router-activity-role").children(row.role ?? "—"),
+                    // DEC-36-05: a pre-Run-36 row keeps its gate and reads by name.
                     h.div.class("router-activity-gate").children(row.gate ?? "—"),
                     h.div.class("router-activity-policy").children(`r${row.policyRev ?? "—"}`),
-                    h.div.class("router-activity-outcome").attr("data-deferred", String(row.applied !== true)).children(
-                      row.applied === true ? "applied" : "deferred"
+                    // R-36-06: "applied" or "not applied · <reason>", never a
+                    // second outcome state.
+                    h.div.class("router-activity-outcome").attr("data-outcome", row.applied === true ? "applied" : "not-applied").children(
+                      outcomeText(row.applied, row.notAppliedReason)
                     ),
                     h.div.class("router-activity-decision").children(shortDecision(row.id))
                   )

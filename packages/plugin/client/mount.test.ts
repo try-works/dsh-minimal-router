@@ -38,8 +38,10 @@ const settingsDoc = () => ({
   rev: 3,
   catalogue: ["deepseek-flash", "deepseek-v4-pro", "flash-next"]
 })
+// Run 36 (DEC-36-01/09): the policy the client mounts with is scopeless - a
+// role picks a model, not a local/remote target.
 const overviewPayload = () => ({
-  policy: { subagentScope: "localAndRemote", mainScope: "remoteOnly", floorTps: 35, mainModel: null, advisoryModel: null, rev: 1 },
+  policy: { floorTps: 35, mainModel: null, advisoryModel: null, rev: 1 },
   headroom: { used: 0, atFloor: 3, engineMax: 8 },
   recent: [],
   staleAt: null,
