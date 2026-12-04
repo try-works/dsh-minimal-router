@@ -3,7 +3,7 @@
   "title": "UI audit: one design system and the Effect UI kit on every page",
   "version": 1,
   "specVersion": "2026-12-03",
-  "status": "review",
+  "status": "done",
   "task": "T-039",
   "owner": "lead",
   "template": "p-A-0",
@@ -263,7 +263,7 @@
       "label": "S6 Verification"
     },
     "S7": {
-      "status": "in_progress",
+      "status": "done",
       "label": "S7 Review and closeout"
     }
   },
@@ -619,6 +619,15 @@
       "verdict": "revise",
       "findings": "5 of 7 PASS (Roles 390 row, Activity 390 time, Routing 390 gates, Models header roles, Models facts grid); 2 FAIL with precise causes - Models 390 row 85px (state wrapped to a third line) and Models 1440 model column 339/403px with the header missing the body's 16px gap.",
       "evidence": "runs/34-ui-audit-kit/review/ui-review.md (Third pass - focused)"
+    },
+    {
+      "id": "R7-34",
+      "reviewer": "Erik",
+      "scope": "final approval of the seven-page rebuild, the design system and the visual verification set",
+      "date": "2026-12-04",
+      "commit": "f898212",
+      "verdict": "approve",
+      "findings": "Approved 2026-12-04 after the tab-row, Activity and Routing parity repairs (P11)."
     }
   ],
   "reviewRegister": [
@@ -754,5 +763,28 @@
       "captures": "docs/assets/runs/34-ui-audit-kit/ui/",
       "note": "14 labelled Paper-vs-live composites (compare-<page>-<vw>-p10.png) from a running dsh host with the live oMLX engine (127.0.0.1:11238), 14 pinned board captures, the measured delta table on the run page's R7c block; verify-ui PASS (failures []) and layout-check PASS at 100 probes / 20 widths on port 52511."
     }
+  },
+  "approvedBy": "Erik",
+  "approvedAt": "2026-12-04",
+  "closeout": {
+    "status": "done",
+    "at": "2026-12-04",
+    "approvedBy": "Erik",
+    "receipt": "Erik approved Run 34 on 2026-12-04 after the P11 parity repairs (tab row aligned to the frame, Activity model cell, Routing cards/gaps/decision line). Final gates at approval: tsc 0+0, suite 747/754 with the five external model-config failures, layout-check PASS 100 probes at 20 widths, verify-ui PASS failures []. Evidence: 14 pinned boards + 14 labelled Paper-vs-live composites in docs/assets/runs/34-ui-audit-kit/ui/, phases P1-P11, design system p-1A-0 and pages p-1B-0. T1 card moved to Done.",
+    "artifacts": [
+      "docs/assets/runs/34-ui-audit-kit/ui/",
+      "runs/34-ui-audit-kit/phases/P1..P11",
+      "Paper p-1A-0 (design system), p-1B-0 (pages)"
+    ],
+    "followUps": [
+      "F-34-01 cross-tab settings visibility needs a refresh",
+      "F-34-02 design-system doc wording",
+      "F-34-03 the last two visual fixes were verified by the lead, not an independent reviewer"
+    ]
+  },
+  "review": {
+    "userApproval": "approved",
+    "approvedBy": "Erik",
+    "approvedAt": "2026-12-04"
   }
 }
