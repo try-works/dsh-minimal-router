@@ -171,12 +171,19 @@
   "stageAudits": [],
   "followUps": [],
   "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
-  "nextAction": "S2A when Run 36's backend lands: map every missing consumer with file:line and the DSH hook each requirement uses (prune enable/mode/trigger, subagent tool list, summariser).",
+  "nextAction": "QUEUED after Run 36. When 36 reaches Review: S2A maps every missing consumer with file:line (prune enable/mode/trigger, subagent tool list, summariser), then S2B plan, then S3 red tests.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
   "checkpoints": [],
   "agents": [],
   "reviewer": null,
-  "reviewLines": []
+  "reviewLines": [],
+  "queue": {
+    "position": 1,
+    "after": "36-model-only-routing",
+    "queuedAt": "2026-12-04",
+    "queuedBy": "Erik",
+    "reason": "Both runs touch packages/plugin/lib/index.js and telemetry.js in one working tree; 36 (routing) lands first, then 35 (context) starts with S2A."
+  }
 }
