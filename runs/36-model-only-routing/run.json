@@ -496,6 +496,14 @@
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-36-19",
+      "decision": "Concurrency is handled by falling back, never by queueing or pre-empting: when the local pool is at its ceiling the local candidate is skipped (gate headroom) and the role's chain continues; when the pool is shared the floor compares the effective per-session throughput (poolTps / activeLocalSessions) rather than the idle measurement. A missing or invalid ceiling means no ceiling.",
+      "rationale": "Erik, 2026-12-04: five subagents at 5 tps. The decision point must see contention, and a synchronous selector cannot wait, so the honest action is to route elsewhere.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
     }
   ],
   "analysis": [
