@@ -3,7 +3,7 @@
   "run": "37-lean-subagent",
   "title": "Lean subagent spawn: smaller context, on-demand tool discovery",
   "task": "T-043",
-  "status": "ready",
+  "status": "in_progress",
   "started": "2026-12-05",
   "owner": "lead",
   "reviewer": "pending — must differ from the author",
@@ -139,5 +139,5 @@
       ]
     }
   ],
-  "nextAction": "S2A: map each requirement to the exact DSH/Router surfaces (preset registry shape, subagent agentPreset selection, the registry knownNames API, the Roles-page role schema), then S2B plan, then S3 with red tests."
+  "nextAction": "S2A (R1a): investigate the live codebase for the three surfaces - preset definition/selection, the full tool inventory the router can enumerate for list_tools, and whether a per-agent context window is settable - then record R1a with evidence."
 }
