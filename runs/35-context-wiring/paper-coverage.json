@@ -920,6 +920,18 @@
     {
       "node": "1AZX-0",
       "text": "in-run work packets appear here as rows, never as T1 cards; token and time are NOT RECORDED, because no source here exposes them."
+    },
+    {
+      "node": "1B1K-0",
+      "text": "REPAIR PASS — 0c8aa3c"
+    },
+    {
+      "node": "1B1L-0",
+      "text": "DEC-35-04: a stale subset is disabled, not narrowed — one warning names code_run/list_tools, subset OFF at the same rev, 0 restrict() calls, so a child keeps skill, ask_user_question, mcp_paper__* and team tools (regression test added). DEC-35-05: an unknown prune mode warns once, keeps the document, pruning off, reason \"unknown mode <x>\". DEC-35-06: a replacement never grows the body — a 10-char result stays 10 chars, row records kept-smaller plus attemptedCharsAfter."
+    },
+    {
+      "node": "1B1M-0",
+      "text": "Re-verification (v35-recheck) running on 0c8aa3c. Still open: R-35-03 partial (the summariser only runs in summary mode; the saved mode is reference), F-35-01 (the retired-id heuristic would not catch a file already narrowed to nine valid ids), and the restart checklist."
     }
   ]
 }
