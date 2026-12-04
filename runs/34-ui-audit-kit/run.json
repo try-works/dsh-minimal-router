@@ -167,6 +167,34 @@
       "tdd": [
         "pending — R1b: red test, green code, refactor, verification"
       ]
+    },
+    {
+      "id": "R-34-05",
+      "text": "The shipped UI matches the approved Paper design under the repo's style check: design target pinned by node IDs and computed styles, a code-to-design property table, four matching captures (1440 and 390, reading and editing), and a labelled Paper-vs-live side-by-side artifact on R7c, reviewed by an independent ui-reviewer.",
+      "rationale": "Erik, 2026-12-04: 'remember that the ui verification also needs to be visual.' docs/STYLE-CHECK.md and WORKFLOW §UI review make this the required evidence for any UI change.",
+      "acceptance": [
+        "docs/assets/runs/34-ui-audit-kit/ui/compare-<page>-<viewport>.png exists per page and carries labels naming the Paper node IDs",
+        "the code-to-design table lists every property that carries the look, with measured values on both sides",
+        "an independent ui-reviewer verdict (APPROVE/REVISE) lists matches, deltas and waived deviations",
+        "the artifact is on R7c and cited from R6/S7"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending the P7 parity pass"
+      ],
+      "tests": [
+        "scripts/verify-ui.mjs captures",
+        "scripts/layout-check.mjs"
+      ],
+      "reviews": [
+        {
+          "id": "R7c-34",
+          "reviewer": "ui34 (pending)",
+          "scope": "live UI vs the approved boards",
+          "verdict": "pending",
+          "commit": null
+        }
+      ]
     }
   ],
   "stages": {
@@ -560,7 +588,14 @@
       "evidence": "runs/34-ui-audit-kit/review/reviewer.md (second-pass section)"
     }
   ],
-  "stageAudits": [],
+  "stageAudits": [
+    {
+      "stage": "S6",
+      "kind": "ui",
+      "status": "pending",
+      "note": "visual review per docs/STYLE-CHECK.md: pinned node IDs, computed styles, code-to-design table, four captures, labelled side-by-side on R7c"
+    }
+  ],
   "followUps": [
     {
       "id": "F-34-01",
