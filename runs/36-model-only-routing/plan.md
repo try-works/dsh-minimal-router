@@ -26,3 +26,14 @@ Gates: both typechecks, full suite, layout-check (20 widths), verify-ui against 
 Red: telemetry.test.js — a model without a sample is probed; a probe failure records unknown with the error and never blocks; the sample carries a timestamp and expires; the decision records tpsSource.
 Green: telemetry.js (probe runner: tiny prompt, max tokens, timeout, per-model sample store with TTL), index.js (background probe on boot + on catalogue change; on-demand probe in the floor branch), routing.js (floor reads the newest sample and reports its source), evidence.js (Models rows carry tps + source), EvidencePages.ts (throughput column shows the measured value and a 'probing' state while unknown).
 Boundaries: local engines only — remote models have no local tps; a probe is never sent to a remote model.
+
+### Probe policy (DEC-36-06 + DEC-36-07)
+| Sample state | Action |
+|---|---|
+| no sample | background probe on boot / catalogue change; on-demand probe at decision time with a hard timeout |
+| inside TTL, above floor | use it |
+| inside TTL, below floor | skip the candidate, schedule a recovery probe every 10 minutes |
+| expired | re-probe before the sample may skip a model; until it returns use the last value marked stale |
+| probe failed | candidate unknown with the error; the chain continues |
+| recovered above floor | preferred again on the next decision, no cooldown |
+Remote models are never probed: the floor is a local-engine fact.
