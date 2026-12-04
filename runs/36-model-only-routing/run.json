@@ -208,7 +208,7 @@
       "label": "Plan"
     },
     "S3": {
-      "status": "pending",
+      "status": "in_progress",
       "label": "Implementation"
     },
     "S4": {
@@ -369,13 +369,15 @@
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [],
-  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first.",
-  "nextAction": "Slice 1 red tests: four gates in domain/routing.test.ts; the configured-chain skip order; the sentence rewritten model-only in policy.node.test.ts; ledger without deferred and with a skip list; RoutingViewSchema.policy scopeless.",
+  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit).",
+  "nextAction": "S3 slice 1+2: red tests then the domain + host change in one commit.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
   "checkpoints": [],
   "agents": [],
   "reviewer": null,
-  "reviewLines": []
+  "reviewLines": [],
+  "approvedBy": "Erik",
+  "approvedAt": "2026-12-04"
 }
