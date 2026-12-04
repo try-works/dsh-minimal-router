@@ -30,13 +30,14 @@
   "requirements": [
     {
       "id": "R-37-01",
-      "text": "A lean PTC preset for Workers and Assistants: run_code + the 9 core tools + lean instructions, so the spawn seed's tools:sdk is ~10 schemas instead of ~110.",
+      "text": "Three lean PTC role presets for subagents: lean-worker (L2 worker), lean-assistant (L3 assistant) and an advisor preset - each PTC-based and leaner at spawn, selected per role.",
       "rationale": "docs/lean-subagent-preset.md §3: the tools:sdk section is the dominant spawn-context cost and scales with tool count.",
       "acceptance": [
-        "a preset exists (dsh-side) composed of the PTC executor + 9 core tools + lean instructions",
-        "Workers and Assistants spawn with that preset selected",
-        "a spawned child's Object.keys(tools) is the 9 core (not 110)",
-        "the tools:sdk prompt section is measurably smaller"
+        "a lean-worker preset exists (PTC executor + 9 core tools + lean instructions)",
+        "a lean-assistant preset exists for L3 assistants (leaner than the built-in ptc)",
+        "an advisor preset exists for the advisor role (leaner than the built-in ptc)",
+        "Workers get lean-worker, Assistants get lean-assistant, the Advisor gets the advisor preset at spawn",
+        "a spawned child's Object.keys(tools) is the 9 core, and the tools:sdk section is measurably smaller"
       ],
       "status": "uncovered",
       "implementation": [
@@ -51,7 +52,7 @@
       "tdd": [
         "pending"
       ],
-      "note": "R1a-4: DSH creates presets via the @deepseek-ai/dsh-agent-preset cordis plugin (config {id,name,description,order,plugins} -> agentPresets.register). Custom presets are first-class in the UI. The lean preset = add this entry to the profile's cordis.patch.yml. Verified; the built-in ptc plugin list lives in the dsh-base bundle (not extractable here) so mirror it before trimming."
+      "note": "R1a-4/5: DSH creates presets via the @deepseek-ai/dsh-agent-preset cordis plugin (config {id,name,description,order,plugins} -> agentPresets.register). THREE presets required (Erik 2026-12-05): lean-worker, lean-assistant, advisor. Custom presets are first-class in the UI."
     },
     {
       "id": "R-37-02",
@@ -134,6 +135,14 @@
       "decidedBy": "Erik",
       "decidedAt": "2026-12-05",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-37-04",
+      "decision": "Run 37 creates THREE lean presets, one per role: lean-worker (L2), lean-assistant (L3), and an advisor preset. Each is a PTC-based, leaner-at-spawn dsh-agent-preset entry, selected for its role at spawn.",
+      "rationale": "Erik, 2026-12-05: 'you created lean-worker you also need lean-assistant and an advisor preset as well'.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-05",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -195,5 +204,5 @@
       ]
     }
   ],
-  "nextAction": "R-37-01: mechanism verified (cordis dsh-agent-preset entry). Add the lean-worker preset entry (mirror the built-in ptc plugin list) and select it for Workers/Assistants. R-37-03 UI selector remains."
+  "nextAction": "r37-preset extends to three presets (lean-worker, lean-assistant, advisor); r37-window-ui on the Roles selector. Lead reviews both, then the independent verifier."
 }
