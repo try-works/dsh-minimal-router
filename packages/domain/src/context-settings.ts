@@ -11,10 +11,11 @@ import { Schema } from "effect"
 export const ContextDefaults = { trimAbove: 20000, keepHead: 10000, keepTail: 4000 } as const
 
 /**
- * The eleven real DSH tool ids the page shows (DEC-35-02). The host writes this
- * list into the agent profile, so a name DSH does not expose would be ignored
- * with one warning at spawn and restrict nothing. The page, the Save command and
- * the host settings store share this vocabulary.
+ * The nine core DSH tool ids the page shows (DEC-35-02). skill and
+ * ask_user_question are reached via run_code, not named here. The host writes
+ * this list into the agent profile, so a name DSH does not expose would be
+ * ignored with one warning at spawn and restrict nothing. The page, the Save
+ * command and the host settings store share this vocabulary.
  */
 export const DEFAULT_TOOLS = [
   "read",
@@ -25,9 +26,7 @@ export const DEFAULT_TOOLS = [
   "glob",
   "todo_write",
   "working_directory",
-  "subagent",
-  "skill",
-  "ask_user_question"
+  "subagent"
 ] as const
 
 export const PruneModes = ["reference", "summary", "off"] as const

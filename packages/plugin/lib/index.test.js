@@ -26,15 +26,19 @@ const snapshot = {
   device: { chipName: "Apple M3 Ultra", memoryGb: 512, gpuCores: 80 }
 }
 
-// Run 35: the real DSH tool names the test tool view advertises (the same set
-// the page now offers), so the subset/effective paths resolve against real ids.
+// Run 35: the real DSH global tool names the test boot view advertises as
+// restrictable - the 9 core page tools plus skill/ask_user_question, which are
+// real DSH tools the page no longer offers by default. The subset/effective
+// paths resolve against these ids.
 const REAL_TOOL_NAMES = [
   "read", "write", "edit", "bash", "grep", "glob",
   "todo_write", "working_directory", "subagent", "skill", "ask_user_question"
 ]
 
+// DEC-36-24: a new session starts on the router default (roles.l1.model), so the
+// default mock agent carries no native-picker override for the local catalogue.
 const makeAgent = () => {
-  let current = { provider: "deepseek-official", model: "deepseek-v4-pro" }
+  let current = { provider: "omlx", model: "local-a" }
   const calls = []
   return {
     id: "session-1",
@@ -880,17 +884,16 @@ test("host plugin: a summary larger than the body is kept, not grown", async () 
   assert.equal(collected[0].summarised, true, "the attempt and its route are still recorded")
 })
 
-// Slice B: the saved tool subset is a SUBTRACTIVE mask over the page vocabulary.
+// Slice B: the saved tool subset is an ALLOWLIST over the page vocabulary.
 //
-// DEC-35-07: with P = the 11 page ids (DEFAULT_TOOLS, the ids the Context tab can
-// show) and S the saved selection, the child's allow set is
+// DEC-35-11: with P = the 9 core ids (DEFAULT_TOOLS) and S the saved selection,
+// the child's allow set is
 //
-//   allow = inheritedGlobals.filter((t) => !(P.has(t) && !S.has(t)))
+//   allow = [ t in S | P.has(t) && inherited.has(t) ]
 //
-// so only PAGE tools the user deselected are removed from a child. Every tool the
-// page never lists (all mcp_* servers including Paper, the devtools MCP, the
-// agent-team tools) is never touched, and a selection that deselects nothing makes
-// no restrict() call at all. enabled:false makes no call and says nothing.
+// so a child gets exactly the selected core tools it inherits. Every other
+// inherited tool (skill, ask_user_question, all mcp_* servers, the agent-team
+// tools) is masked and reached through run_code. enabled:false makes no call.
 
 const MODERN_CHILD_TOOLS = [
   ...REAL_TOOL_NAMES,
@@ -905,8 +908,9 @@ const MODERN_CHILD_TOOLS = [
   "agent_teams"
 ]
 
-// Every tool a child must still see whenever its selection keeps it.
-const PROTECTED_TOOLS = [
+// Every inherited tool outside the 9 core: masked by the allowlist, reached
+// through run_code rather than handed out as a named tool.
+const NON_CORE_TOOLS = [
   "skill",
   "ask_user_question",
   "mcp__paper__get_basic_info",
@@ -945,7 +949,7 @@ const childHook = (hooks) => hooks.find((h) => h.event === "agent/created")
 
 const subsetWarnings = (warnings) => warnings.filter((warning) => /tool subset/.test(warning))
 
-test("DEC-35-07: deselecting 'bash' removes bash and keeps skill, ask_user_question, MCP and team tools", async () => {
+test("DEC-35-11: deselecting 'bash' masks bash and every non-core tool", async () => {
   const { ctx, hooks, warnings } = createContext()
   const selection = DEFAULT_TOOLS.filter((name) => name !== "bash")
   const document = contextDocument((context) => {
@@ -957,17 +961,13 @@ test("DEC-35-07: deselecting 'bash' removes bash and keeps skill, ask_user_quest
   await childHook(hooks).handler({ agent, source: "create" })
 
   assert.equal(calls.length, 1, "one restriction per created subagent")
-  assert.deepEqual(
-    calls[0],
-    { allow: MODERN_CHILD_TOOLS.filter((name) => name !== "bash") },
-    "the inherited globals minus the one deselected page tool"
-  )
-  assert.equal(visible.has("bash"), false, "the deselected page tool is gone")
-  for (const name of PROTECTED_TOOLS) assert.ok(visible.has(name), name + " survives the mask")
+  assert.deepEqual(calls[0], { allow: selection }, "the allow set is exactly the selected core tools")
+  assert.equal(visible.has("bash"), false, "the deselected core tool is masked")
+  for (const name of NON_CORE_TOOLS) assert.equal(visible.has(name), false, name + " is masked, reached via run_code")
   assert.equal(subsetWarnings(warnings).length, 0, "nothing was ignored, so nothing is warned about")
 })
 
-test("DEC-35-07: a selection that lists all 11 page tools removes nothing", async () => {
+test("DEC-35-11: the default 9-core selection restricts a child to the 9 core tools", async () => {
   const { ctx, hooks, warnings } = createContext()
   const document = contextDocument((context) => {
     context.toolSubset = { enabled: true, tools: [...DEFAULT_TOOLS] }
@@ -976,12 +976,13 @@ test("DEC-35-07: a selection that lists all 11 page tools removes nothing", asyn
 
   const { agent, visible, calls } = maskedChild()
   await childHook(hooks).handler({ agent, source: "create" })
-  assert.equal(calls.length, 0, "deselecting nothing must not make a mask")
-  assert.deepEqual([...visible], MODERN_CHILD_TOOLS, "every inherited tool is still visible")
+  assert.equal(calls.length, 1, "an allowlist is always applied")
+  assert.deepEqual(calls[0], { allow: [...DEFAULT_TOOLS] }, "the allow set is exactly the 9 core tools")
+  assert.deepEqual([...visible], [...DEFAULT_TOOLS], "only the 9 core tools are visible")
   assert.equal(subsetWarnings(warnings).length, 0)
 })
 
-test("DEC-35-07: ids outside the page vocabulary are ignored with one warning and remove nothing", async () => {
+test("DEC-35-11: ids outside the page vocabulary are ignored with one warning and select nothing", async () => {
   const { ctx, hooks, warnings } = createContext()
   // No boot tool view means no migration, so the saved list reaches the spawn path.
   ctx.tools.view = () => null
@@ -992,13 +993,13 @@ test("DEC-35-07: ids outside the page vocabulary are ignored with one warning an
 
   const { agent, visible, calls } = maskedChild()
   await childHook(hooks).handler({ agent, source: "create" })
-  assert.equal(calls.length, 0, "they cannot select anything, so nothing is removed")
+  assert.equal(calls.length, 0, "they cannot select anything, so nothing is allowed")
   assert.deepEqual([...visible], MODERN_CHILD_TOOLS)
   const ignored = warnings.filter((warning) => /code_run/.test(warning))
   assert.equal(ignored.length, 1, "exactly one warning names the ignored ids")
   assert.match(ignored[0], /list_tools/)
 
-  // The same ids inside an otherwise complete selection remove nothing extra.
+  // The same ids inside an otherwise complete selection select nothing extra.
   const complete = contextDocument((context) => {
     context.toolSubset = { enabled: true, tools: [...DEFAULT_TOOLS, "code_run", "list_tools"] }
   })
@@ -1007,39 +1008,31 @@ test("DEC-35-07: ids outside the page vocabulary are ignored with one warning an
   applyPlugin(second.ctx, { dataDir: documentDir(complete) })
   const child = maskedChild()
   await childHook(second.hooks).handler({ agent: child.agent, source: "create" })
-  assert.equal(child.calls.length, 0, "the ignored ids select nothing, so the full selection still masks nothing")
-  assert.deepEqual([...child.visible], MODERN_CHILD_TOOLS)
+  assert.equal(child.calls.length, 1, "the ignored ids select nothing, so the core selection still applies")
+  assert.deepEqual(child.calls[0], { allow: [...DEFAULT_TOOLS] })
   assert.equal(second.warnings.filter((warning) => /code_run/.test(warning)).length, 1)
 })
 
-test("DEC-35-09: a subset that predates the page vocabulary is widened to every page tool on boot", async () => {
-  // Erik's real file: the nine page ids that existed when it was authored plus the
-  // retired code_run/list_tools. Dropping the retired ids alone would read 'absent'
-  // as 'deselected' and silently remove skill and ask_user_question - ids he never
-  // saw. DEC-35-09 widens the migrated selection to every page tool instead, so the
-  // selection masks nothing and the child keeps every inherited global.
+test("DEC-35-11: Erik's rev-15 file migrates to the 9 core and a child gets only those", async () => {
   const { ctx, hooks, warnings } = createContext()
-  const pageIds = DEFAULT_TOOLS.filter((name) => name !== "skill" && name !== "ask_user_question")
   const stored = contextDocument((context) => {
-    context.toolSubset = { enabled: true, tools: [...pageIds, "code_run", "list_tools"] }
+    context.toolSubset = { enabled: true, tools: [...DEFAULT_TOOLS, "code_run", "list_tools"] }
   })
   const dataDir = documentDir(stored)
   applyPlugin(ctx, { dataDir })
 
   const migrationWarnings = warnings.filter((warning) => /unknown tool id/.test(warning))
-  assert.equal(migrationWarnings.length, 1, "one warning names the retired ids and the widening")
+  assert.equal(migrationWarnings.length, 1, "one warning names the dropped ids")
   assert.match(migrationWarnings[0], /code_run/)
   assert.match(migrationWarnings[0], /list_tools/)
-  assert.match(migrationWarnings[0], /widen/, "the warning says the selection was widened")
-  assert.match(migrationWarnings[0], /every page tool/, "and what it was widened to")
-  assert.match(migrationWarnings[0], /predate/, "and why: the saved list predates the current page tools")
+  assert.doesNotMatch(migrationWarnings[0], /widen/, "migration never widens")
   assert.doesNotMatch(migrationWarnings[0], /OFF/)
 
   const onDisk = JSON.parse(fs.readFileSync(path.join(dataDir, "settings-pages.json"), "utf8"))
   assert.deepEqual(
     onDisk.context.toolSubset,
     { enabled: true, tools: [...DEFAULT_TOOLS] },
-    "every page tool is selected, still enabled"
+    "exactly the 9 core tools; skill and ask_user_question are never added"
   )
   assert.equal(onDisk.rev, stored.rev, "the migration keeps the rev")
   assert.deepEqual(onDisk.context.prune, stored.context.prune, "the rest of the document survives")
@@ -1047,43 +1040,33 @@ test("DEC-35-09: a subset that predates the page vocabulary is widened to every 
 
   const { agent, visible, calls } = maskedChild()
   await childHook(hooks).handler({ agent, source: "create" })
-  assert.equal(calls.length, 0, "the selection selects every page tool, so no mask is applied")
-  assert.deepEqual([...visible], MODERN_CHILD_TOOLS, "a child keeps every inherited global, skill and ask_user_question included")
+  assert.equal(calls.length, 1, "the migrated 9-core selection is enforced")
+  assert.deepEqual(calls[0], { allow: [...DEFAULT_TOOLS] })
+  assert.deepEqual([...visible], [...DEFAULT_TOOLS], "a child gets only the 9 core tools")
 })
 
-test("DEC-35-09: a valid nine-id subset with no retired ids is NOT widened", async () => {
-  // A valid list is a real deselection: it must migrate exactly as today, with no
-  // widening, no warning, no rewrite, and the same mask at spawn.
+test("DEC-35-11: a valid 9-core subset with no unknown ids is NOT migrated", async () => {
   const { ctx, hooks, warnings } = createContext()
-  const pageIds = DEFAULT_TOOLS.filter((name) => name !== "skill" && name !== "ask_user_question")
   const stored = contextDocument((context) => {
-    context.toolSubset = { enabled: true, tools: [...pageIds] }
+    context.toolSubset = { enabled: true, tools: [...DEFAULT_TOOLS] }
   })
   const dataDir = documentDir(stored)
   const file = path.join(dataDir, "settings-pages.json")
   const before = fs.readFileSync(file, "utf8")
   applyPlugin(ctx, { dataDir })
 
-  assert.equal(warnings.filter((warning) => /unknown tool id/.test(warning)).length, 0, "nothing retired, so nothing is migrated")
+  assert.equal(warnings.filter((warning) => /unknown tool id/.test(warning)).length, 0, "nothing unknown, so nothing is migrated")
   assert.equal(fs.readFileSync(file, "utf8"), before, "a valid document is not rewritten")
 
-  const { agent, visible, calls } = maskedChild()
+  const { agent, calls } = maskedChild()
   await childHook(hooks).handler({ agent, source: "create" })
-  assert.equal(calls.length, 1, "a real deselection is still enforced")
-  assert.deepEqual(
-    calls[0],
-    { allow: MODERN_CHILD_TOOLS.filter((name) => name !== "skill" && name !== "ask_user_question") },
-    "only the two page tools the user left out are removed"
-  )
-  assert.equal(visible.has("skill"), false, "a page tool the user really deselected is removed")
-  assert.equal(visible.has("ask_user_question"), false)
+  assert.equal(calls.length, 1, "the full selection is still enforced")
+  assert.deepEqual(calls[0], { allow: [...DEFAULT_TOOLS] })
 })
 
-test("DEC-35-10: a hand-edited read+bash subset with a ghost id keeps its narrowing", async () => {
-  // recheck residual 1: [read, bash, ghost_id] used to be widened to all 11 page
-  // tools because ghost_id was unknown to the boot view, losing the deliberate
-  // read+bash selection. DEC-35-10: ghost_id is not a RETIRED PAGE TOOL, so it is
-  // dropped, the list is NOT widened, and the kept narrowing is enforced.
+test("DEC-35-11: a hand-edited read+bash subset with a ghost id keeps its narrowing", async () => {
+  // [read, bash, ghost_id]: ghost_id names no DSH tool, so it is dropped; the
+  // read+bash narrowing is kept exactly (never widened to the 9 core).
   const { ctx, hooks, warnings } = createContext()
   const stored = contextDocument((context) => {
     context.toolSubset = { enabled: true, tools: ["read", "bash", "ghost_id"] }
@@ -1094,7 +1077,7 @@ test("DEC-35-10: a hand-edited read+bash subset with a ghost id keeps its narrow
   const migrationWarnings = warnings.filter((warning) => /unknown tool id/.test(warning))
   assert.equal(migrationWarnings.length, 1, "one warning names the dropped id")
   assert.match(migrationWarnings[0], /ghost_id/, "the dropped id is named")
-  assert.doesNotMatch(migrationWarnings[0], /widen/, "a non-retired unknown id is not called a predating list")
+  assert.doesNotMatch(migrationWarnings[0], /widen/, "a non-DSH unknown id is not called a predating list")
 
   const file = path.join(dataDir, "settings-pages.json")
   const onDisk = JSON.parse(fs.readFileSync(file, "utf8"))
@@ -1109,56 +1092,43 @@ test("DEC-35-10: a hand-edited read+bash subset with a ghost id keeps its narrow
   const { agent, visible, calls } = maskedChild()
   await childHook(hooks).handler({ agent, source: "create" })
   assert.equal(calls.length, 1, "the kept narrowing is enforced with exactly one mask")
-  const deselectedPageTools = DEFAULT_TOOLS.filter((name) => name !== "read" && name !== "bash")
-  assert.deepEqual(
-    calls[0],
-    { allow: MODERN_CHILD_TOOLS.filter((name) => !deselectedPageTools.includes(name)) },
-    "the allow set drops only the page tools the kept selection does not name"
-  )
-  assert.equal(visible.has("edit"), false, "a page tool the kept selection leaves out is masked")
-  assert.equal(visible.has("skill"), false, "skill is not in the kept read+bash selection")
-  assert.equal(visible.has("ask_user_question"), false, "ask_user_question is not in the kept read+bash selection")
-  const neverPageTools = PROTECTED_TOOLS.filter((name) => name !== "skill" && name !== "ask_user_question")
-  for (const name of ["read", "bash", ...neverPageTools]) assert.ok(visible.has(name), name + " survives the mask")
+  assert.deepEqual(calls[0], { allow: ["read", "bash"] }, "the allow set is exactly the kept selection")
+  for (const name of ["read", "bash"]) assert.ok(visible.has(name), name + " survives")
+  for (const name of ["edit", ...NON_CORE_TOOLS]) assert.equal(visible.has(name), false, name + " is masked")
 })
 
-test("DEC-35-10: a retired-id subset still widens to all 11 page tools and applies no mask", async () => {
-  // The DEC-35-09 case is unchanged: code_run/list_tools prove the list predates
-  // the vocabulary, so every page tool is selected and a child loses nothing.
-  // The document is a temp copy; Erik's real settings file is never named.
+test("DEC-35-11: retired ids are dropped without widening and the kept core is enforced", async () => {
   const { ctx, hooks, warnings } = createContext()
-  const pageIds = DEFAULT_TOOLS.filter((name) => name !== "skill" && name !== "ask_user_question")
   const stored = contextDocument((context) => {
-    context.toolSubset = { enabled: true, tools: [...pageIds, "code_run", "list_tools"] }
+    context.toolSubset = { enabled: true, tools: ["read", "write", "edit", "code_run", "list_tools"] }
   })
   const dataDir = documentDir(stored)
   applyPlugin(ctx, { dataDir })
 
   const migrationWarnings = warnings.filter((warning) => /unknown tool id/.test(warning))
-  assert.equal(migrationWarnings.length, 1, "one warning names the retired ids and the widening")
+  assert.equal(migrationWarnings.length, 1, "one warning names the dropped ids")
   assert.match(migrationWarnings[0], /code_run/)
   assert.match(migrationWarnings[0], /list_tools/)
-  assert.match(migrationWarnings[0], /widen/, "the retired ids still widen the kept selection")
+  assert.doesNotMatch(migrationWarnings[0], /widen/, "retired ids never widen")
 
   const onDisk = JSON.parse(fs.readFileSync(path.join(dataDir, "settings-pages.json"), "utf8"))
   assert.deepEqual(
     onDisk.context.toolSubset,
-    { enabled: true, tools: [...DEFAULT_TOOLS] },
-    "all 11 page tools are selected, in the page's own order"
+    { enabled: true, tools: ["read", "write", "edit"] },
+    "only the retired ids are dropped; the kept core is not widened"
   )
   assert.equal(onDisk.rev, stored.rev, "the migration keeps the rev")
 
-  const { agent, visible, calls } = maskedChild()
+  const { agent, calls } = maskedChild()
   await childHook(hooks).handler({ agent, source: "create" })
-  assert.equal(calls.length, 0, "selecting every page tool applies no mask")
-  assert.deepEqual([...visible], MODERN_CHILD_TOOLS, "a child keeps every inherited global")
+  assert.equal(calls.length, 1, "the kept core is enforced")
+  assert.deepEqual(calls[0], { allow: ["read", "write", "edit"] })
 })
 
-test("DEC-35-10: a clean nine-id saved list boots untouched", async () => {
+test("DEC-35-11: a clean 9-core saved list boots untouched", async () => {
   const { ctx, warnings } = createContext()
-  const nine = DEFAULT_TOOLS.filter((name) => name !== "skill" && name !== "ask_user_question")
   const stored = contextDocument((context) => {
-    context.toolSubset = { enabled: true, tools: [...nine] }
+    context.toolSubset = { enabled: true, tools: [...DEFAULT_TOOLS] }
   })
   const dataDir = documentDir(stored)
   const file = path.join(dataDir, "settings-pages.json")
@@ -1168,10 +1138,10 @@ test("DEC-35-10: a clean nine-id saved list boots untouched", async () => {
   assert.equal(warnings.filter((warning) => /unknown tool id/.test(warning)).length, 0, "a clean list is not migrated")
   assert.equal(fs.readFileSync(file, "utf8"), before, "a clean list is not rewritten")
   const onDisk = JSON.parse(fs.readFileSync(file, "utf8"))
-  assert.deepEqual(onDisk.context.toolSubset.tools, nine, "the nine-id list is untouched")
+  assert.deepEqual(onDisk.context.toolSubset.tools, [...DEFAULT_TOOLS], "the 9-core list is untouched")
 })
 
-test("DEC-35-07: enabled:false makes no restrict call at all", async () => {
+test("DEC-35-11: enabled:false makes no restrict call at all", async () => {
   const { ctx, hooks, warnings } = createContext()
   const document = contextDocument((context) => {
     context.toolSubset = { enabled: false, tools: [...DEFAULT_TOOLS] }
@@ -1185,7 +1155,7 @@ test("DEC-35-07: enabled:false makes no restrict call at all", async () => {
   assert.equal(subsetWarnings(warnings).length, 0, "and it says nothing")
 })
 
-test("DEC-35-07: the shipped default subset on a fresh dataDir does not strip MCP or team tools", async () => {
+test("DEC-35-11: the shipped default on a fresh dataDir restricts a child to the 9 core tools", async () => {
   const { ctx, hooks, warnings } = createContext()
   const fresh = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-fresh-subset-"))
   applyPlugin(ctx, { dataDir: fresh })
@@ -1193,12 +1163,14 @@ test("DEC-35-07: the shipped default subset on a fresh dataDir does not strip MC
 
   const { agent, visible, calls } = maskedChild()
   await childHook(hooks).handler({ agent, source: "create" })
-  assert.equal(calls.length, 0, "the default selects every page tool, so it removes nothing")
-  for (const name of PROTECTED_TOOLS) assert.ok(visible.has(name), name + " is kept by the shipped default")
+  assert.equal(calls.length, 1, "the default 9-core subset is always applied")
+  assert.deepEqual(calls[0], { allow: [...DEFAULT_TOOLS] })
+  for (const name of DEFAULT_TOOLS) assert.ok(visible.has(name), name + " is kept by the shipped default")
+  for (const name of NON_CORE_TOOLS) assert.equal(visible.has(name), false, name + " is masked by the shipped default")
   assert.equal(subsetWarnings(warnings).length, 0)
 })
 
-test("host plugin: the subset removes only the inherited page tools it deselects", async () => {
+test("host plugin: the subset allows exactly the selected core tools the child inherits", async () => {
   const { ctx, hooks, warnings } = createContext()
   const document = contextDocument((context) => {
     context.toolSubset = { enabled: true, tools: ["read", "bash"] }
@@ -1208,20 +1180,21 @@ test("host plugin: the subset removes only the inherited page tools it deselects
   const { agent, calls } = maskedChild(["read", "bash", "edit"])
   await childHook(hooks).handler({ agent, source: "create" })
   assert.equal(calls.length, 1, "one restriction per created subagent")
-  assert.deepEqual(calls[0], { allow: ["read", "bash"] }, "edit is the deselected page tool this child inherits")
+  assert.deepEqual(calls[0], { allow: ["read", "bash"] }, "edit is the deselected core tool this child inherits")
   assert.equal(warnings.filter((warning) => /unknown tool id/.test(warning)).length, 0, "a valid subset is not migrated")
 })
 
-test("host plugin: a selected page tool the child does not inherit is not removed and needs no warning", async () => {
+test("host plugin: a selected core tool the child does not inherit drops out of the allow set", async () => {
   const { ctx, hooks, warnings } = createContext()
   const document = contextDocument((context) => {
-    context.toolSubset = { enabled: true, tools: ["read", "skill"] }
+    context.toolSubset = { enabled: true, tools: ["read", "bash"] }
   })
   applyPlugin(ctx, { dataDir: documentDir(document) })
 
   const { agent, calls } = maskedChild(["read"])
   await childHook(hooks).handler({ agent, source: "create" })
-  assert.equal(calls.length, 0, "skill is selected and read is selected: nothing this child has is deselected")
+  assert.equal(calls.length, 1, "read is selected and inherited, so the subset still applies")
+  assert.deepEqual(calls[0], { allow: ["read"] }, "bash is not inherited, so it drops out")
   assert.equal(subsetWarnings(warnings).length, 0)
 })
 
@@ -1359,7 +1332,7 @@ test("host plugin: the served settings payload carries the effective runtime blo
     prune: { enabled: true, mode: "reference", trigger: "auto", reason: "" },
     subset: {
       supported: true,
-      limitation: "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+      limitation: "the child gets only the selected tools; every other tool is reached via run_code",
       applied: true
     },
     summary: { supported: true, model: "agent" }
@@ -1404,14 +1377,15 @@ test("host plugin: an unsupported summary mode is reported off with its reason i
   assert.equal(payload.effective.summary.supported, false)
 })
 
-test("host plugin: migration does not retire a page-known id when the boot tool view is still loading", async () => {
+test("host plugin: migration keeps a page-known core id even when the boot view is still loading", async () => {
   const { ctx, warnings } = createContext()
   // A plugin that registers a tool after the router would look absent at boot;
-  // the page's own known ids must not be treated as retired because of load order.
+  // the page's own known core ids must not be treated as retired because of load
+  // order.
   ctx.tools.view = () => ({ restrictableNames: new Set(["read"]) })
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-migrate-partial-"))
   const stored = defaultSettings()
-  stored.context.toolSubset = { enabled: true, tools: ["read", "skill", "code_run", "list_tools"] }
+  stored.context.toolSubset = { enabled: true, tools: ["read", "bash", "code_run", "list_tools"] }
   fs.writeFileSync(path.join(dataDir, "settings-pages.json"), JSON.stringify(stored))
 
   applyPlugin(ctx, { dataDir })
@@ -1420,19 +1394,19 @@ test("host plugin: migration does not retire a page-known id when the boot tool 
   assert.equal(onDisk.context.toolSubset.enabled, true, "the switch stays on")
   assert.deepEqual(
     [...onDisk.context.toolSubset.tools].sort(),
-    [...DEFAULT_TOOLS].sort(),
-    "only the ids that name no DSH tool are dropped; the page-known ones are kept and the predating list is widened"
+    ["read", "bash"].sort(),
+    "only the ids that name no DSH tool are dropped; a page-known core id is kept"
   )
   const migration = warnings.filter((warning) => /unknown tool id/.test(warning))
   assert.equal(migration.length, 1)
   assert.match(migration[0], /code_run/)
   assert.match(migration[0], /list_tools/)
-  assert.match(migration[0], /widen/, "the warning names the widening too")
-  assert.doesNotMatch(migration[0], /"skill"/, "a page-known DSH tool is not called retired")
+  assert.doesNotMatch(migration[0], /widen/, "migration never widens")
+  assert.doesNotMatch(migration[0], /"bash"/, "a page-known core id is not called retired")
   assert.doesNotMatch(migration[0], /"read"/, "a live id is not called retired")
 })
 
-test("host plugin: load widens a subset with retired ids to every page tool, rev-safe", async () => {
+test("host plugin: load drops retired ids and keeps the core selection, rev-safe", async () => {
   const { ctx, warnings } = createContext()
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-r35-migrate-"))
   const stored = defaultSettings()
@@ -1445,15 +1419,15 @@ test("host plugin: load widens a subset with retired ids to every page tool, rev
   assert.equal(migrationWarnings.length, 1, "exactly one warning naming the retired ids")
   assert.match(migrationWarnings[0], /code_run/)
   assert.match(migrationWarnings[0], /list_tools/)
-  assert.match(migrationWarnings[0], /widen/, "the predating list is widened, not narrowed")
+  assert.doesNotMatch(migrationWarnings[0], /widen/, "migration never widens")
   assert.doesNotMatch(migrationWarnings[0], /OFF/, "the subset is restored, not switched off")
 
   const onDisk = JSON.parse(fs.readFileSync(path.join(dataDir, "settings-pages.json"), "utf8"))
   assert.equal(onDisk.context.toolSubset.enabled, true, "still enabled")
   assert.deepEqual(
     [...onDisk.context.toolSubset.tools].sort(),
-    [...DEFAULT_TOOLS].sort(),
-    "the kept ids are unioned with every page tool"
+    ["read", "bash"].sort(),
+    "only the retired ids are dropped; the core selection is kept exactly"
   )
   assert.equal(onDisk.rev, stored.rev, "the migration keeps the rev")
   assert.deepEqual(onDisk.context.prune, stored.context.prune, "the rest of the document survives")
@@ -1533,3 +1507,47 @@ test("host plugin: an unknown saved prune mode keeps the document, warns once an
 })
 
 
+
+// --- DEC-36-24: the native picker is a session-local L1 override; new sessions start on the default ---
+
+test("host plugin: the native picker is a session-local L1 override and never mutates the router default", async () => {
+  const { ctx, tools, hooks, agents } = catalogueContext(["local-a", "local-b"])
+  const agent = makeAgent()
+  agent.model.select({ provider: "engine", model: "local-b" })
+  agent.calls.length = 0
+  agents.set("session-1", agent)
+  applyPlugin(ctx, { routedSessions: ["session-1"], fetchImpl: engineFetch([{ id: "local-a" }, { id: "local-b" }]) })
+  await settle()
+  await seedMainModel(tools, "local-a")
+
+  const status = hooks.find((hook) => hook.event === "agent/status")
+  const sessionEvent = hooks.find((hook) => hook.event === "session/event")
+  const preStep = hooks.find((hook) => hook.event === "agent/pre-step")
+
+  status.handler({ agent, status: "running" })
+  assert.deepEqual(agent.calls, [{ provider: "engine", model: "local-b" }], "the picked model leads L1")
+
+  sessionEvent.handler({ id: "session-1" }, { type: "turn/start", data: { turn: 1 } })
+  await preStep.handler(
+    { agent, messages: [], turn: 1, step: 1, signal: new AbortController().signal, modelSelection: agent.model.current() },
+    async () => ({ kind: "enter", messages: [] })
+  )
+
+  const ledger = tools.find((tool) => tool.name === "router_ledger")
+  const listed = await ledger.execute({ action: "list" })
+  assert.equal(listed.rows[0].decision, "local")
+  assert.equal(listed.rows[0].model, "local-b", "the picked model routes this session")
+})
+
+test("host plugin: a new session on the default has no override and routes the router default", async () => {
+  const { ctx, tools, hooks, agents } = catalogueContext(["local-a"])
+  const agent = makeAgent()
+  agents.set("session-1", agent)
+  applyPlugin(ctx, { routedSessions: ["session-1"], fetchImpl: engineFetch([{ id: "local-a" }]) })
+  await settle()
+  await seedMainModel(tools, "local-a")
+
+  const status = hooks.find((hook) => hook.event === "agent/status")
+  status.handler({ agent, status: "running" })
+  assert.deepEqual(agent.calls, [{ provider: "engine", model: "local-a" }], "a new session starts on the default")
+})

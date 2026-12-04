@@ -27,9 +27,9 @@ import {
 import { DEFAULT_TOOLS, defaultContextSettings } from "../../domain/src/context-settings.ts"
 import { defaultRoleChain } from "../../domain/src/roles.ts"
 
-// Run 35 (R-35-04): the served subset is the real DSH set now, so the test
-// document holds it too. The domain default still carries the retired ids; the
-// page names those as not-a-DSH-tool instead of offering them in the editor.
+// Run 35 (DEC-35-11): the served subset is the 9-core allowlist, so the test
+// document holds exactly those ids. The page names ids outside that vocabulary
+// (code_run/list_tools, a ghost) as not-a-DSH-tool instead of offering them.
 const doc: SettingsDoc = {
   context: { ...defaultContextSettings, toolSubset: { enabled: true, tools: [...KNOWN_TOOLS] } },
   roles: defaultRoleChain,
@@ -130,8 +130,8 @@ test("tool subset: the selected tools render as one chip each and the editor app
   const chips = rows.find((row) => row.kind === "chips")
   if (chips === undefined || chips.kind !== "chips") throw new Error("the tool-subset block renders a chips row")
   assert.deepEqual(chips.values, [...KNOWN_TOOLS])
-  assert.equal(chips.values.length, 11)
-  assert.equal(rows.some((row) => row.kind === "action" && row.label === "Edit subset · 11 selected"), true)
+  assert.equal(chips.values.length, 9)
+  assert.equal(rows.some((row) => row.kind === "action" && row.label === "Edit subset · 9 selected"), true)
 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* Story.make(SettingsPage, { doc, page: "context" })
@@ -143,15 +143,15 @@ test("tool subset: the selected tools render as one chip each and the editor app
     s.send(SettingsMessage.ApplySubset())
     assert.equal(s.model.editor, null)
     assert.equal(s.model.draft.context.toolSubset.tools.includes("bash"), false)
-    assert.equal(s.model.draft.context.toolSubset.tools.length, 10)
+    assert.equal(s.model.draft.context.toolSubset.tools.length, 8)
 
     s.send(SettingsMessage.OpenSubsetEditor())
     s.send(SettingsMessage.ToggledTool({ tool: "read", checked: false }))
     s.send(SettingsMessage.CancelSubset())
     // Cancel restores the draft as it was when the editor opened, so the
-    // earlier Apply (10 tools) survives; Reset is what returns to the document.
+    // earlier Apply (8 tools) survives; Reset is what returns to the document.
     assert.equal(s.model.editor, null)
-    assert.equal(s.model.draft.context.toolSubset.tools.length, 10)
+    assert.equal(s.model.draft.context.toolSubset.tools.length, 8)
     assert.equal(s.model.draft.context.toolSubset.tools.includes("read"), true)
     assert.equal(s.model.dirty, true)
     s.send(SettingsMessage.ResetDraft())
@@ -168,12 +168,12 @@ test("tool subset: Cancel restores the draft the editor opened with, not the sav
     s.send(SettingsMessage.OpenSubsetEditor())
     s.send(SettingsMessage.ToggledTool({ tool: "bash", checked: false }))
     s.send(SettingsMessage.ApplySubset())
-    assert.equal(s.model.draft.context.toolSubset.tools.length, 10)
+    assert.equal(s.model.draft.context.toolSubset.tools.length, 8)
     assert.equal(s.model.dirty, true)
     s.send(SettingsMessage.OpenSubsetEditor())
     s.send(SettingsMessage.ToggledTool({ tool: "read", checked: false }))
     s.send(SettingsMessage.CancelSubset())
-    assert.equal(s.model.draft.context.toolSubset.tools.length, 10)
+    assert.equal(s.model.draft.context.toolSubset.tools.length, 8)
     assert.equal(s.model.draft.context.toolSubset.tools.includes("bash"), false)
     assert.equal(s.model.draft.context.toolSubset.tools.includes("read"), true)
     assert.equal(s.model.dirty, true)
@@ -550,17 +550,17 @@ test("settings source: no native select, number input or range input remains", (
 })
 // ── Run 35 (R-35-04): the Context page tells the runtime truth ──────────────
 
-test("R-35-04 · the subset editor offers real DSH tool ids, never the retired code_run/list_tools", () => {
+test("R-35-04 · the subset editor offers the 9 core ids, never skill/ask or the retired ids", () => {
+  // DEC-35-11: the lean allowlist. skill and ask_user_question are NOT offered by
+  // default; code_run/list_tools are not DSH tools and run_code is the always-on
+  // PTC transport.
   assert.deepEqual([...KNOWN_TOOLS], [
     "read", "write", "edit", "bash", "grep", "glob",
-    "todo_write", "working_directory", "subagent", "skill", "ask_user_question"
+    "todo_write", "working_directory", "subagent"
   ])
-  for (const retired of ["code_run", "list_tools", "run_code"]) {
-    assert.equal(KNOWN_TOOLS.includes(retired as never), false, retired + " is not a DSH tool the subset may name")
+  for (const notOffered of ["code_run", "list_tools", "run_code", "skill", "ask_user_question"]) {
+    assert.equal(KNOWN_TOOLS.includes(notOffered as never), false, notOffered + " is not a tool the subset editor offers")
   }
-  // Anti-drift: the page's editor list and the document's default list are the
-  // same vocabulary (DEC-35-02), so neither side can invent an id alone.
-  assert.deepEqual([...KNOWN_TOOLS], [...DEFAULT_TOOLS])
 })
 
 test("R-35-04 · the prune copy says off and why, or names the live mode and trigger", () => {
@@ -583,19 +583,19 @@ test("R-35-04 · the prune copy says off and why, or names the live mode and tri
   )
 })
 
-test("R-35-04 · the subset copy is one line that admits the approximation", () => {
-  assert.equal(SUBSET_LIMITATION, "inherited global tools only; scoped tools stay visible; run_code cannot be named")
-  assert.equal(subsetEffectiveLine({ supported: true, limitation: "" }), "approximate — " + SUBSET_LIMITATION)
-  assert.equal(subsetEffectiveLine({ supported: true, limitation: "host text" }), "approximate — host text")
+test("R-35-04 · the subset copy is one line that states the allowlist", () => {
+  assert.equal(SUBSET_LIMITATION, "the child gets only the selected tools; every other tool is reached via run_code")
+  assert.equal(subsetEffectiveLine({ supported: true, limitation: "" }), "applied — " + SUBSET_LIMITATION)
+  assert.equal(subsetEffectiveLine({ supported: true, limitation: "host text" }), "applied — host text")
   assert.equal(subsetEffectiveLine({ supported: false, limitation: "no agent/created hook" }), "not applied — no agent/created hook")
 })
 
-test("R-35-04 · a subset that restricts nothing says not applied, not approximate", () => {
+test("R-35-04 · a subset that selects nothing says not applied, not applied-as-allowlist", () => {
   // The served payload carries subset.applied: false when the saved subset
-  // resolves to no restrictable global tool (disabled, or only unknown ids).
+  // resolves to no selectable core tool (disabled, or only unknown ids).
   assert.equal(
     subsetEffectiveLine({ supported: true, limitation: SUBSET_LIMITATION, applied: false }),
-    "not applied — no restrictable tool in this subset; inherited global tools only"
+    "not applied — no selected tool can be restricted"
   )
   assert.equal(subsetApplied({ supported: true, limitation: SUBSET_LIMITATION, applied: false }), false)
   assert.equal(subsetApplied({ supported: true, limitation: SUBSET_LIMITATION, applied: true }), true)
@@ -612,7 +612,7 @@ test("R-35-04 · a subset that restricts nothing says not applied, not approxima
   const line = notApplied.find((row) => row.kind === "effective" && row.path === "subset")
   if (line === undefined || line.kind !== "effective") throw new Error("the subset block carries its line")
   assert.equal(line.tone, "warn")
-  assert.equal(line.text, "not applied — no restrictable tool in this subset; inherited global tools only")
+  assert.equal(line.text, "not applied — no selected tool can be restricted")
 })
 
 test("R-35-04 · summarisation says unsupported instead of pretending", () => {

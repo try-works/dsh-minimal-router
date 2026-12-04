@@ -185,12 +185,13 @@ export type SettingsRow =
   | { readonly kind: "effective"; readonly path: string; readonly text: string; readonly tone: "state" | "warn" }
 
 /**
- * Run 35 (R-35-04, DEC-35-02): the subset editor offers the real DSH global tool
- * ids - the same list the host's settings store defaults to. `code_run` and
- * `list_tools` are not DSH tools at all, and `run_code` is the PTC transport,
- * which tools.restrict() refuses to mask, so the page never offers any of them.
- * A served document that still carries one is named under the chips instead of
- * being silently dropped, because the runtime ignores ids it cannot restrict.
+ * Run 35 (DEC-35-11): the subset editor offers the 9 core DSH tool ids - the
+ * lean allowlist the host's settings store defaults to. skill and ask_user_question
+ * are NOT offered by default, and `code_run`/`list_tools` are not DSH tools at
+ * all; `run_code` is the always-on PTC transport (tools.restrict() refuses to
+ * mask it), so the page never offers any of them. A served document that still
+ * carries an unknown id is named under the chips instead of being silently
+ * dropped, because the runtime ignores ids it cannot select.
  */
 export const KNOWN_TOOLS: ReadonlyArray<string> = [
   "read",
@@ -201,13 +202,11 @@ export const KNOWN_TOOLS: ReadonlyArray<string> = [
   "glob",
   "todo_write",
   "working_directory",
-  "subagent",
-  "skill",
-  "ask_user_question"
+  "subagent"
 ]
 
-/** The subset is applied as a restriction, never as an exact tool list. */
-export const SUBSET_LIMITATION = "inherited global tools only; scoped tools stay visible; run_code cannot be named"
+/** The subset is an allowlist: the child gets only the selected named tools. */
+export const SUBSET_LIMITATION = "the child gets only the selected tools; every other tool is reached via run_code"
 
 export const EFFECTIVE_MISSING = "runtime state not reported — the host sent no effective block"
 
@@ -256,14 +255,14 @@ export const pruneEffectiveLine = (prune: EffectivePrune): string => {
 }
 
 /**
- * The subset is an approximation: one line states the limitation it carries. A
- * subset the host resolved to nothing (disabled, or only ids it cannot restrict)
- * is NOT applied, so the line does not claim the approximation either.
+ * The subset is an allowlist: one line states how it applies. A subset the host
+ * resolved to nothing (disabled, or only ids it cannot select) is NOT applied,
+ * so the line does not claim the restriction either.
  */
 export const subsetEffectiveLine = (subset: EffectiveSubset): string => {
   if (!subset.supported) return "not applied — " + (subset.limitation === "" ? "this host cannot restrict a child's tools" : subset.limitation)
-  if (subset.applied === false) return "not applied — no restrictable tool in this subset; inherited global tools only"
-  return "approximate — " + (subset.limitation === "" ? SUBSET_LIMITATION : subset.limitation)
+  if (subset.applied === false) return "not applied — no selected tool can be restricted"
+  return "applied — " + (subset.limitation === "" ? SUBSET_LIMITATION : subset.limitation)
 }
 
 /** Whether the subset's line is a live state or an "it did not apply" warning. */
@@ -306,7 +305,7 @@ export const deriveEffective = (context: ContextSettings): Effective => {
   }
 }
 
-/** The ids in a saved subset this host cannot restrict (retired or unknown). */
+/** The ids in a saved subset outside the page's 9-core vocabulary. */
 export const unknownTools = (tools: ReadonlyArray<string>): ReadonlyArray<string> =>
   tools.filter((tool) => !KNOWN_TOOLS.includes(tool))
 

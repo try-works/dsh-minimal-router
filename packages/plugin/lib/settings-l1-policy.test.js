@@ -76,7 +76,7 @@ const until = async (read, done) => {
   return last
 }
 
-test("l1 model: the settings document mirrors policy.mainModel on read", async () => {
+test("l1 model: the Roles document serves roles.l1.model verbatim, not the policy main model", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-l1-policy-"))
   const booted = bootPlugin(dataDir, { fetchImpl: engineFetch(engineIds.map((id) => ({ id, contextWindow: 262144 }))) })
   const settings = routeOf(booted, "/api/router/settings/pages")
@@ -86,15 +86,15 @@ test("l1 model: the settings document mirrors policy.mainModel on read", async (
 
   const written = await callRoute(policy, {
     method: "POST",
-    body: { expectedRev: loaded.payload.catalogue === null ? 1 : (await callRoute(policy)).payload.policy.rev, patch: { mainModel: { provider: "deepseek-official", model: "deepseek-v4-pro", label: "DeepSeek 4.1 Pro" } } }
+    body: { expectedRev: (await callRoute(policy)).payload.policy.rev, patch: { mainModel: { provider: "deepseek-official", model: "deepseek-v4-pro", label: "DeepSeek 4.1 Pro" } } }
   })
   assert.equal(written.status, 200, JSON.stringify(written.payload))
 
   const after = await callRoute(settings)
-  assert.equal(after.payload.roles.l1.model, "deepseek-v4-pro", "the Roles L1 row shows the policy main model")
+  assert.equal(after.payload.roles.l1.model, engineIds[0], "DEC-36-24: the Roles L1 row stays the router default, not the policy main model")
 })
 
-test("l1 model: saving the Roles page writes policy.mainModel", async () => {
+test("l1 model: saving the Roles page writes roles.l1.model and leaves policy.mainModel untouched", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-l1-policy-put-"))
   const booted = bootPlugin(dataDir, { fetchImpl: engineFetch(engineIds.map((id) => ({ id, contextWindow: 262144 }))) })
   const settings = routeOf(booted, "/api/router/settings/pages")
@@ -109,15 +109,13 @@ test("l1 model: saving the Roles page writes policy.mainModel", async () => {
     body: { context: doc.context, roles: { ...doc.roles, l1: changed } }
   })
   assert.equal(saved.status, 200, JSON.stringify(saved.payload))
-  assert.equal(saved.payload.roles.l1.model, engineIds[3], "the response carries the policy's model")
+  assert.equal(saved.payload.roles.l1.model, engineIds[3], "the response carries the saved L1 model")
 
   const policyNow = (await callRoute(policy)).payload.policy
-  assert.equal(policyNow.mainModel?.model, engineIds[3], "the policy main model is the L1 model")
-  assert.ok(typeof policyNow.mainModel?.provider === "string" && policyNow.mainModel.provider.length > 0, "an engine id resolves to the local provider")
-  assert.ok(typeof policyNow.mainModel?.label === "string" && policyNow.mainModel.label.length > 0, "the policy needs a label")
+  assert.equal(policyNow.mainModel, null, "DEC-36-24: the Roles save never writes the stored policy mainModel")
 
   const reread = await callRoute(settings)
-  assert.equal(reread.payload.roles.l1.model, engineIds[3], "the document keeps mirroring the policy")
+  assert.equal(reread.payload.roles.l1.model, engineIds[3], "the document keeps the saved default")
 })
 
 // DEC-34-13: the Overview's role sentence and the Roles page's L1 block read
@@ -148,7 +146,7 @@ test("l1 model: the Overview's projection carries the same document the Roles pa
   assert.equal(saved.payload.roles.l1.model, engineIds[3])
 
   const policyNow = (await callRoute(policy)).payload.policy
-  assert.equal(policyNow.mainModel?.model, engineIds[3], "the host mirrors roles.l1.model to policy.mainModel")
+  assert.equal(policyNow.mainModel, null, "DEC-36-24: the Roles save never writes the stored policy mainModel")
 
   const shown = (await callRoute(overview)).payload
   assert.ok(shown.settings !== null, "the Overview projection carries the settings document")
@@ -180,7 +178,7 @@ test("l1 model: an id no catalogue knows is refused and the policy is untouched"
   assert.equal(reread.payload.roles.l1.model, engineIds[0], "the document is untouched")
 })
 
-test("l1 model: a 409 hands the page a current document that already mirrors the policy", async () => {
+test("l1 model: a 409 hands the page the current document with the router default, not the policy model", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-l1-policy-409-"))
   const booted = bootPlugin(dataDir, { fetchImpl: engineFetch(engineIds.map((id) => ({ id, contextWindow: 262144 }))) })
   const settings = routeOf(booted, "/api/router/settings/pages")
@@ -206,5 +204,5 @@ test("l1 model: a 409 hands the page a current document that already mirrors the
     body: { context: doc.context, roles: doc.roles }
   })
   assert.equal(stale.status, 409, JSON.stringify(stale.payload))
-  assert.equal(stale.payload.current.roles.l1.model, "deepseek-v4-pro", "the adopted document must already show the policy model")
+  assert.equal(stale.payload.current.roles.l1.model, engineIds[0], "DEC-36-24: the adopted document shows the router default, not the policy model")
 })

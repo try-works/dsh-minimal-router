@@ -26,13 +26,13 @@ const settings = (patch: Partial<ContextSettings> = {}): ContextSettings =>
     ...patch
   }) as ContextSettings
 
-test("context: defaults match the approved page (20000 / 10000 / 4000, 11 tools)", () => {
+test("context: defaults match the approved page (20000 / 10000 / 4000, 9 tools)", () => {
   assert.deepEqual(ContextDefaults, { trimAbove: 20000, keepHead: 10000, keepTail: 4000 })
-  assert.equal(DEFAULT_TOOLS.length, 11)
+  assert.equal(DEFAULT_TOOLS.length, 9)
   assert.deepEqual(normaliseContext(settings()), settings())
 })
 
-test("context: the default tool subset is the eleven real DSH tools", () => {
+test("context: the default tool subset is the nine core DSH tools", () => {
   assert.deepEqual(DEFAULT_TOOLS, [
     "read",
     "write",
@@ -42,17 +42,17 @@ test("context: the default tool subset is the eleven real DSH tools", () => {
     "glob",
     "todo_write",
     "working_directory",
-    "subagent",
-    "skill",
-    "ask_user_question"
+    "subagent"
   ])
-  assert.equal(DEFAULT_TOOLS.length, 11)
+  assert.equal(DEFAULT_TOOLS.length, 9)
   const retired = ["code_run", "list_tools", "run_code"]
-  for (const name of retired) {
-    assert.equal((DEFAULT_TOOLS as ReadonlyArray<string>).includes(name), false, name + " is not a DSH tool")
+  // skill and ask_user_question are reached via run_code, not named in the subset.
+  const excluded = [...retired, "skill", "ask_user_question"]
+  for (const name of excluded) {
+    assert.equal((DEFAULT_TOOLS as ReadonlyArray<string>).includes(name), false, name + " is not in the default subset")
   }
   const defaults = JSON.stringify(defaultContextSettings)
-  for (const name of retired) {
+  for (const name of excluded) {
     assert.equal(defaults.includes(name), false, "the default document must not carry " + name)
   }
 })

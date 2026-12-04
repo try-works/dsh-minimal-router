@@ -76,11 +76,9 @@ const globalToolNames = (ctx) => {
 
 // Run 35 migration safety: a plugin may register its tool after the router
 // applies, so the boot view can be incomplete. The page's own known ids are real
-// DSH tool names, and the page can remove them itself - only ids that are
-// neither live nor page-known can be migrated. DEC-35-10: of those, only a
-// RETIRED PAGE TOOL widens the selection; any other unknown id is dropped
-// without widening. Without a live view we cannot tell, so the document is left
-// alone.
+// DSH tool names - only ids that are neither live nor page-known can be
+// migrated. DEC-35-11: migration only drops such ids and never widens. Without a
+// live view we cannot tell, so the document is left alone.
 const migrationKnownTools = (ctx) => {
   const live = globalToolNames(ctx)
   if (live === null) return null
@@ -185,26 +183,16 @@ export function apply(ctx, config = {}) {
       fs.mkdirSync(dataDir, { recursive: true })
       fs.writeFileSync(settingsPagesFile, JSON.stringify(document, null, 2))
     })
-  // Run 35 repair (FIX 1, verifier finding D) as amended by DEC-35-07,
-  // DEC-35-09 and DEC-35-10: a stored tool subset may still name ids this host
-  // does not have (the page used to offer code_run/list_tools, or a hand-edit
-  // typo). With subtraction those stale ids select nothing to remove, so the
-  // migration drops them and KEEPS the rest of the saved selection - it no longer
-  // disables the whole subset (the old disable rule was the allow-list
-  // workaround; subtraction makes it unnecessary).
-  // DEC-35-09: dropping a RETIRED PAGE TOOL is also proof the list predates the
-  // current page vocabulary, so the kept selection is widened to every page tool
-  // instead of reading the missing ids as deselections - 'absent' from an old
-  // list must not silently remove skill/ask_user_question from every child. The
-  // widened selection picks every page tool, so no mask is applied at spawn.
-  // DEC-35-10: any OTHER unknown id is not evidence of an old page, so it is
-  // dropped WITHOUT widening and the rest of the selection is kept exactly - a
-  // hand-edited read+bash narrowing survives. Only a list with nothing
+  // DEC-35-11 (reverts DEC-35-07/09/10): a stored tool subset may still name ids
+  // this host does not have (the page used to offer code_run/list_tools, or a
+  // hand-edit typo). With the allowlist those stale ids are dropped and the rest
+  // of the saved selection is KEPT exactly - migration never widens and never
+  // adds skill/ask_user_question. Erik's rev-15 file (9 core + code_run +
+  // list_tools) migrates to exactly the 9 core. Only a list with nothing
   // selectable left is switched off, because an enabled empty list is not a
-  // document the schema accepts. One warning names the removed ids and, when a
-  // retired id widened it, the widening. Rev-safe: the write keeps the loaded rev
-  // and only happens while the file on disk still carries that rev - a migration
-  // is not a document edit.
+  // document the schema accepts. One warning names the removed ids. Rev-safe:
+  // the write keeps the loaded rev and only happens while the file on disk still
+  // carries that rev - a migration is not a document edit.
   const settingsMigration = migrateToolSubset(settingsLoad.document, migrationKnownTools(ctx))
   if (settingsMigration.removed.length > 0) {
     const removedLabel = settingsMigration.removed.map((id) => JSON.stringify(id)).join(", ")
@@ -218,9 +206,7 @@ export function apply(ctx, config = {}) {
           removedLabel +
           (settingsMigration.disabled
             ? " - they name no DSH tool and nothing else is left to select, so the subset is now OFF (enabled:false); re-choose it in the Context tab"
-            : settingsMigration.widened
-              ? " - they name no DSH tool, so they are dropped, and because the saved list predates the current page tools the selection was widened to every page tool instead of reading the missing ids as deselected"
-              : " - they name no DSH tool and are not retired page tools, so they are dropped and the rest of the saved selection is kept exactly")
+            : " - they name no DSH tool, so they are dropped and the rest of the saved selection is kept exactly")
       )
     }
     if (settingsLoad.source === "file") {
@@ -404,6 +390,21 @@ export function apply(ctx, config = {}) {
       const entries = {}
       for (const [id, value] of sessionRouting.entries()) entries[id] = value
       fs.writeFileSync(sessionRoutingFile, JSON.stringify(entries))
+    } catch {}
+  }
+  // DEC-36-24 (STEP 3): the DSH native picker is a session-local override for L1.
+  // Capture the session's current picked model into the durable session entry so
+  // it survives a restart; the decision itself reads the model live at each step.
+  const captureSessionMainModel = (sessionId, agent) => {
+    try {
+      const current = typeof agent?.model?.current === "function" ? agent.model.current() : null
+      const model = current !== null && typeof current === "object" && !Array.isArray(current) ? current.model : null
+      if (typeof model !== "string" || model.length === 0) return
+      const entry = sessionRouting.get(sessionId)
+      if (entry !== undefined && entry.enabled === true && entry.mainModel !== model) {
+        sessionRouting.set(sessionId, { enabled: true, mainModel: model })
+        persistSessionRouting()
+      }
     } catch {}
   }
   try {
@@ -695,7 +696,11 @@ export function apply(ctx, config = {}) {
     logger: ctx.logger,
     cacheMaxAgeMs: config.cacheMaxAgeMs,
     isRouted: (sessionId, agent) => {
-      if (sessionRouting.get(sessionId)?.enabled === true) return true
+      const entry = sessionRouting.get(sessionId)
+      if (entry?.enabled === true) {
+        captureSessionMainModel(sessionId, agent)
+        return true
+      }
       // A subagent inherits its parent session's routing choice.
       const parent = agent?.session?.header?.parentSession
       return typeof parent === "string" && sessionRouting.get(parent)?.enabled === true
@@ -851,19 +856,10 @@ export function apply(ctx, config = {}) {
   })
   const definitions = createToolDefinitions(runtime, { routing })
 
-  // DEC-25-18 (Erik, 2026-12-03): the Overview's main-model selector and the
-  // Roles page's L1 model row are one slot. policy.mainModel is the single
-  // source; the settings document mirrors it on every read and a save on Roles
-  // writes it through, so the two surfaces can never disagree.
-  //
-  // Run 34 (DEC-34-13): the Overview reads the SAME document from the overview
-  // projection, so the mirror is defined once and used by both read paths.
-  const withPolicyMainModel = (payload) => {
-    const main = runtime.get().mainModel
-    if (main === null || typeof main !== "object" || typeof main.model !== "string") return payload
-    if (payload === null || typeof payload !== "object" || payload.roles?.l1 === undefined) return payload
-    return { ...payload, roles: { ...payload.roles, l1: { ...payload.roles.l1, model: main.model } } }
-  }
+  // DEC-36-24 (STEP 1): the one-way mirror is removed. roles.l1.model is the
+  // router default and is served verbatim; the DSH native picker is a
+  // session-local override at decision time and never overwrites the Roles
+  // document on read.
 
   // Host evidence data path: one backend-agnostic model, four exact read-only
   // routes on ctx.webServer. ctx.inject keeps the plugin loadable on hosts that
@@ -995,7 +991,7 @@ export function apply(ctx, config = {}) {
     // Run 34 (DEC-34-13): the Overview reads the settings document from the
     // projection it already loads. The mirror is the same one the Roles route
     // applies, so both pages see roles.l1.model === policy.mainModel.
-    getSettings: () => withPolicyMainModel(settingsStore.get()),
+    getSettings: () => settingsStore.get(),
     probe: () => application.refreshTelemetry().then(syncCapabilities)
   })
   const updateEngineConnection = (body) => {
@@ -1341,26 +1337,6 @@ export function apply(ctx, config = {}) {
         }
       }
     }
-    const applyL1Model = (document) => {
-      const wanted = document?.roles?.l1?.model
-      const current = runtime.get().mainModel?.model ?? null
-      if (typeof wanted !== "string" || wanted === current) return null
-      const resolved = resolveRoleModel(wanted)
-      if (resolved === null) {
-        return { field: "roles.l1.model", message: "not in the catalogue, so the policy main model is unchanged" }
-      }
-      const written = runtime.write(
-        { mainModel: { provider: resolved.provider, model: resolved.model, label: resolved.label ?? resolved.model } },
-        runtime.get().rev
-      )
-      if (written.conflict === true) {
-        return { field: "roles.l1.model", message: "the policy changed since it was read; retry the save" }
-      }
-      if (written.invalid === true) {
-        return { field: "roles.l1.model", message: "the policy refused this model" }
-      }
-      return null
-    }
     const settingsPagesHandler = async (req, res) => {
       const rejection = authorize(req)
       if (rejection === 401 || rejection === 403) {
@@ -1374,7 +1350,7 @@ export function apply(ctx, config = {}) {
         // the same mirrored value.
         mirrorL3FromDepth(await readMaxDepth())
         const result = settingsHandlers.get()
-        respondJson(res, result.status, withEffective(withPolicyMainModel(result.payload)))
+        respondJson(res, result.status, withEffective(result.payload))
         return
       }
       if (req.method !== "PUT") {
@@ -1396,17 +1372,16 @@ export function apply(ctx, config = {}) {
         // policy mirror as a 200, or the L1 row would show a stale model.
         const body409 =
           result.status === 409 && result.payload?.current !== undefined
-            ? { ...result.payload, current: withEffective(withPolicyMainModel(result.payload.current)) }
+            ? { ...result.payload, current: withEffective(result.payload.current) }
             : result.payload
         respondJson(res, result.status, body409)
         return
       }
-      // The L1 model row writes the policy; a refused id is reported on the row
-      // and the document keeps mirroring whatever the policy holds.
-      // Only a save that CHANGES the L1 model writes the policy; a document that
-      // merely disagrees with an older policy did not touch that row.
-      const l1Issue = before?.roles?.l1?.model === result.payload?.roles?.l1?.model ? null : applyL1Model(result.payload)
-      const payload = withPolicyMainModel(result.payload)
+      // DEC-36-24 (STEP 2): roles.l1.model is the router default. A Roles save
+      // writes only the document; it never writes the stored policy.mainModel and
+      // never the native picker. The store's own catalogue validation refuses an
+      // unknown id.
+      const payload = result.payload
       const documentChanged =
         (before?.roles?.l3?.enabled === true) !== (result.payload?.roles?.l3?.enabled === true)
       let depth = null
@@ -1429,9 +1404,8 @@ export function apply(ctx, config = {}) {
         }
       }
       const depthIssue = depth !== null && depth.ok !== true ? { field: depth.field, message: depth.message } : null
-      const issue = l1Issue ?? depthIssue
       const effectivePayload = withEffective(payload)
-      respondJson(res, 200, issue === null ? effectivePayload : { ...effectivePayload, issue })
+      respondJson(res, 200, depthIssue === null ? effectivePayload : { ...effectivePayload, issue: depthIssue })
     }
     const settingsPagesRoute = { kind: "exact", path: "/api/router/settings/pages", handler: settingsPagesHandler }
     if (typeof webCtx.effect === "function") {
@@ -1608,15 +1582,14 @@ export function apply(ctx, config = {}) {
       : undefined
     return header !== null && typeof header === "object" && header.origin === "subagent"
   }
-  // R-35-02 (DEC-35-02) as amended by DEC-35-07: the saved subset is a
-  // SUBTRACTIVE mask over the page vocabulary, enforced through the agent-scoped
-  // tools service on creation. resolveToolSubset returns the child's inherited
-  // globals minus the PAGE tools the user deselected, so a mask can only ever
-  // remove an id the Context tab can show. Every tool the page never lists -
-  // every mcp_* server (Paper included), the devtools MCP, the agent-team tools -
-  // is never removed; a selection that deselects nothing makes no restrict call
-  // at all; enabled:false never reaches this function. Ids outside the page
-  // vocabulary cannot select anything, so they remove nothing and are named once
+  // DEC-35-11 (reverts DEC-35-02/07/09/10): the saved subset is an ALLOWLIST over
+  // the page vocabulary (the 9 core tools), enforced through the agent-scoped
+  // tools service on creation. resolveToolSubset returns exactly the selected
+  // core tools this child inherits, so every tool the page does not select -
+  // skill, ask_user_question, every mcp_* server (Paper included), the devtools
+  // MCP, the agent-team tools - is masked and reached through run_code, which is
+  // always available and never named (tools.restrict() refuses to name it). Ids
+  // outside the page vocabulary cannot select anything, so they are named once
   // in a single warning. A failure never rejects creation.
   const restrictSubagentTools = (agent) => {
     const context = readContextNow()
@@ -1653,8 +1626,8 @@ export function apply(ctx, config = {}) {
     if (subset === null) return
     if (subset.ignored.length > 0) {
       // One warning for the whole ignored set: these ids are outside the page
-      // vocabulary (code_run/list_tools are retired, run_code is the PTC
-      // transport), so they cannot select or remove anything.
+      // vocabulary (code_run/list_tools are retired; run_code is the always-on
+      // PTC transport), so they cannot select anything.
       warnOnce(
         "tool-subset-ignored",
         "router: the tool subset ignores " +
@@ -1663,12 +1636,12 @@ export function apply(ctx, config = {}) {
           subset.ignored.map((id) => JSON.stringify(id)).join(", ") +
           " - " +
           (subset.ignored.length === 1 ? "it cannot" : "they cannot") +
-          " select or remove anything"
+          " select anything"
       )
     }
-    // Nothing deselected that this child inherits: no mask is needed, and a
-    // restrict call with the full list would only add failure surface.
-    if (subset.allow === null || subset.removed.length === 0) return
+    // allow is null only when there is no enabled subset or no selected page id;
+    // otherwise restrict the child to exactly the selected core tools.
+    if (subset.allow === null) return
     try {
       scopedTools.restrict({ allow: subset.allow })
     } catch (error) {

@@ -98,9 +98,9 @@ test("scene: the tool-subset chips render and the inline editor applies or cance
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
     s.expect(Locator.attr("data-tool", "read")).toHaveCount(1)
-    s.expect(Locator.text("Edit subset · 11 selected")).toExist()
+    s.expect(Locator.text("Edit subset · 9 selected")).toExist()
     s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
-    s.expect(Locator.inside(Locator.attr("data-subset-editor", ""), Locator.attr("role", "checkbox"))).toHaveCount(11)
+    s.expect(Locator.inside(Locator.attr("data-subset-editor", ""), Locator.attr("role", "checkbox"))).toHaveCount(9)
     // The kit Checkbox owns its click (it toggles and emits Toggled); a scene
     // of the parent enters the event at the kit event boundary, as the Select,
     // NumberField and Slider kit controls already do on this page.
@@ -112,7 +112,7 @@ test("scene: the tool-subset chips render and the inline editor applies or cance
     s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
     s.childEmit(Checkbox, "subset-read", { _tag: "Toggled", checked: false })
     s.click(HtmlLocator.role("button", { name: "Cancel" }))
-    // Cancel restores the draft the editor opened with: the applied 10 tools
+    // Cancel restores the draft the editor opened with: the applied 8 tools
     // and the dirty state survive.
     s.expect(Locator.attr("data-tool", "read")).toHaveCount(1)
     s.expect(Locator.attr("data-tool", "bash")).toHaveCount(0)
@@ -471,16 +471,16 @@ test("scene: the prune block opens with the host's effective line, not an inert 
   })))
 })
 
-test("scene: the subset line admits the approximation in one line", async () => {
+test("scene: the subset line states the allowlist in one line", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", effective: hostReport() })
     s.expect(Locator.attr("data-effective", "subset"))
-      .toHaveText("approximate — " + SUBSET_LIMITATION)
-    s.expect(Locator.text("inherited global tools only; scoped tools stay visible; run_code cannot be named")).toExist()
+      .toHaveText("applied — " + SUBSET_LIMITATION)
+    s.expect(Locator.text("the child gets only the selected tools; every other tool is reached via run_code")).toExist()
   })))
 })
 
-test("scene: a subset the host could not apply reads not applied, not approximate", async () => {
+test("scene: a subset the host could not apply reads not applied, not applied-as-allowlist", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, {
       doc,
@@ -489,7 +489,7 @@ test("scene: a subset the host could not apply reads not applied, not approximat
     })
     // The served payload's extra key survives the props decode and drives the line.
     s.expect(Locator.attr("data-effective", "subset"))
-      .toHaveText("not applied — no restrictable tool in this subset; inherited global tools only")
+      .toHaveText("not applied — no selected tool can be restricted")
     s.expect(Locator.attr("data-effective", "subset")).toHaveAttribute("data-tone", "warn")
   })))
 })
@@ -516,7 +516,7 @@ test("scene: with no host block the page derives the live mode and trigger from 
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context" })
     s.expect(Locator.attr("data-effective", "prune")).toHaveText("mode reference · trigger auto — tool results are pruned")
-    s.expect(Locator.attr("data-effective", "subset")).toHaveText("approximate — " + SUBSET_LIMITATION)
+    s.expect(Locator.attr("data-effective", "subset")).toHaveText("applied — " + SUBSET_LIMITATION)
     s.expect(Locator.attr("data-effective", "summary")).toHaveText("per-result summary · model agent")
   })))
 })
@@ -535,10 +535,11 @@ test("scene: the subset editor offers only real DSH tool ids", async () => {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", effective: hostReport() })
     s.click(HtmlLocator.role("button", { name: /Edit subset/ }))
     s.expect(Locator.inside(Locator.attr("data-subset-editor", ""), Locator.attr("role", "checkbox"))).toHaveCount(KNOWN_TOOLS.length)
-    for (const retired of ["code_run", "list_tools"]) {
-      s.expect(Locator.text(retired)).toBeAbsent()
+    // skill/ask are not offered either; run_code is absent as a checkbox but is
+    // named in the effective line, so it is checked by the editor count below.
+    for (const notOffered of ["code_run", "list_tools", "skill", "ask_user_question"]) {
+      s.expect(Locator.text(notOffered)).toBeAbsent()
     }
-    s.expect(Locator.text("ask_user_question")).toExist()
   })))
 })
 

@@ -178,7 +178,7 @@ test("routing host: L3 is used only when enabled, otherwise the policy default",
   assert.equal(disabled.role, "l3")
   assert.equal(disabled.model, "local-a", "a disabled L3 uses the policy default")
   assert.match(disabled.reason, /roles\.l3 is off/)
-  assert.match(disabled.reason, /policy default/)
+  assert.match(disabled.reason, /router default/)
 })
 
 test("routing host: the Advisor walks its own chain", () => {
@@ -203,7 +203,7 @@ test("routing host: an unknown role uses the policy default, never the L1 fallba
   assert.equal(decision.model, "local-a")
   assert.notEqual(decision.model, "deepseek-flash", "no silent L1 borrow")
   assert.match(decision.reason, /role unknown/)
-  assert.match(decision.reason, /policy default/)
+  assert.match(decision.reason, /router default/)
 })
 
 test("routing host: an empty role chain falls back to the policy default and says so", () => {
@@ -215,7 +215,7 @@ test("routing host: an empty role chain falls back to the policy default and say
   assert.equal(decision.role, "l2")
   assert.equal(decision.model, "local-a")
   assert.match(decision.reason, /roles\.l2 has no model/)
-  assert.match(decision.reason, /policy default/)
+  assert.match(decision.reason, /router default/)
 })
 
 test("routing host: an exhausted chain is one explicit no usable model decision", () => {
@@ -445,13 +445,13 @@ test("routing host: policy failure falls back to the configured remote model and
   const result = await controller.route({ requestId: "policy-fallback", agentId: "agent-1", role: "l1", chain: roleChain() })
   assert.equal(result.decision.target, "remote")
   assert.equal(result.decision.gate, "fallback")
-  assert.equal(result.decision.model, "remote-fallback")
+  assert.equal(result.decision.model, "deepseek-flash")
   assert.equal(result.decision.policyRev, 7)
   assert.match(result.decision.reason, /policy read failed \(policy store offline\)/)
   assert.equal(result.policyError.message, "policy store offline")
   assert.equal(telemetryReads, 0, "telemetry must not be read without a policy")
   const row = runtime.list().rows[0]
-  assert.equal(row.model, "remote-fallback")
+  assert.equal(row.model, "deepseek-flash")
   assert.equal(row.policyRev, 7)
 })
 
@@ -664,4 +664,59 @@ test("routing host: the host ceiling is the engine's setting when present, else 
   assert.equal(concurrencyCeilingFor(undefined), 16)
   assert.equal(concurrencyCeilingFor(8), 8, "the engine's scheduler setting wins")
   assert.equal(concurrencyCeilingFor(2.9), 2)
+})
+
+// --- DEC-36-24: roles.l1.model is the L1 default; the native picker is a session override ---
+
+test("routing host: L1 uses roles.l1.model as the default, not policy.mainModel", () => {
+  const decision = decide(
+    policy({ mainModel: { provider: "deepseek-official", model: "deepseek-v4-pro", label: "DeepSeek V4 Pro" } }),
+    telemetry({ observedTps: 60 }),
+    { role: "l1", chain: roleChain({ l1: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 35 } }), resolve }
+  )
+  assert.equal(decision.model, "local-a", "roles.l1.model, not policy.mainModel, is the default")
+  assert.equal(decision.target, "local")
+})
+
+test("routing host: a session override differing from the default leads the L1 chain", () => {
+  const decision = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 60 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve,
+    sessionMainModel: "deepseek-v4-pro"
+  })
+  assert.equal(decision.model, "deepseek-v4-pro", "the picked model leads L1")
+  assert.equal(decision.target, "remote")
+  assert.equal(decision.provider, "deepseek-official")
+})
+
+test("routing host: the session override only applies to L1, never subagent roles", () => {
+  const l2 = decide(policy(), telemetry({ observedTps: 46, residentModels: [] }), {
+    role: "l2",
+    chain: roleChain({ l2: { model: "local-b", fallbacks: ["deepseek-v4-pro"], enabled: true, floorTps: 45 } }),
+    resolve,
+    sessionMainModel: "deepseek-flash"
+  })
+  assert.equal(l2.role, "l2")
+  assert.equal(l2.model, "deepseek-v4-pro", "L2 keeps its own chain, ignoring the picker")
+
+  const advisor = decide(policy(), telemetry(), {
+    role: "advisor",
+    chain: roleChain({ advisor: { model: "deepseek-v4-pro", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 30, parent: "l1" } }),
+    resolve,
+    sessionMainModel: "local-a"
+  })
+  assert.equal(advisor.role, "advisor")
+  assert.equal(advisor.model, "deepseek-v4-pro", "Advisor keeps its own chain, ignoring the picker")
+})
+
+test("routing host: a session override equal to the default is not a separate candidate", () => {
+  const decision = decide(policy({ mainModel: localMain }), telemetry({ observedTps: 40 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve,
+    sessionMainModel: "local-a"
+  })
+  assert.equal(decision.model, "deepseek-flash", "the override is the default, so the chain walks to the fallback")
+  assert.deepEqual(decision.skips.map((skip) => skip.model), ["local-a"], "no duplicate candidate")
 })

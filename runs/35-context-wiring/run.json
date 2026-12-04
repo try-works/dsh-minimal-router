@@ -103,7 +103,7 @@
         "identifiers=index keeps the deterministic index, drop omits it",
         "reserve bounds the summary length/budget"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
         "lib/summariser.js"
       ],
@@ -203,7 +203,7 @@
     },
     {
       "id": "DEC-35-03",
-      "decision": "R-35-03: DSH has no per-result summary hook, so the lazy-summary block is either built as an inline plugin feature over plugin-pruned results (relabelled to say exactly that) or removed from the page as unsupported by DSH.",
+      "decision": "R-35-03: DSH has no per-result summary hook, so the lazy-summary block is either built as an inline plugin feature over plugin-pruned results (relabelled to say exactly that) or removed from the page as unsupported by DSH. Confirmed: per-result pruning/summarising of tool calls stays (lib/summariser.js).",
       "rationale": "A-35-01 finding 6.",
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
@@ -291,7 +291,15 @@
       "decidedAt": "2026-12-05",
       "needsApproval": false,
       "supersedes": "DEC-35-03 (inline summariser)",
-      "note": " CORRECTED: DSH's native summarizer is history-compaction only; the tool-result pruner is model-free with no summarise mode. Per-result summary has no DSH-native equivalent, so lib/summariser.js stays as the per-result summarizer; the native summarizer (compaction-basic) is a separate history-span concern."
+      "note": " CORRECTED: DSH's native summarizer is history-compaction only; the tool-result pruner is model-free with no summarise mode. Per-result summary has no DSH-native equivalent, so lib/summariser.js stays as the per-result summarizer; the native summarizer (compaction-basic) is a separate history-span concern. RESOLVED: per-result summariser stays (Erik); DSH's history compaction is a SEPARATE use case, out of scope for Run 35."
+    },
+    {
+      "id": "DEC-35-13",
+      "decision": "History compaction (DSH's dsh-compaction-basic summarizer) is a separate use case, out of scope for Run 35. Run 35 keeps the per-result tool-result pruning/summarising (the lazy-summary block drives lib/summariser.js). History compaction may become its own run later.",
+      "rationale": "Erik, 2026-12-05: 'per result pruning for tool calls is good, keep it. history compaction is good as well but thats another use case'.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-05",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -485,7 +493,7 @@
     }
   ],
   "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
-  "nextAction": "DEC-35-02/03 confirmed. Awaiting approval of both runs; live worker/assistant spawn verification in progress.",
+  "nextAction": "Code complete and gated. Awaiting Erik's approval of both runs (F-36-10/F-36-11 remain open for Run 36).",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },

@@ -68,7 +68,9 @@ const roleRoutes = {
 
 const resolveModel = (id) => roleRoutes[id] ?? null
 
-const makeAgent = (initial = { provider: "deepseek-official", model: "deepseek-v4-pro" }, options = {}) => {
+// DEC-36-24: a new session starts on the router default (roles.l1.model =
+  // "local-a"), so the default mock agent carries no native-picker override.
+  const makeAgent = (initial = { provider: "omlx", model: "local-a" }, options = {}) => {
   const sessionId = options.sessionId ?? "session-1"
   const header = options.header ?? { origin: "subagent", delegationDepth: 0 }
   let current = { ...initial }
@@ -247,9 +249,17 @@ test("route application: agent/status selects the policy model and one applied r
   assert.doesNotMatch(JSON.stringify(row), /deferred/i)
 })
 
-test("route application: a remote policy model is the decision even when local telemetry is healthy", async () => {
-  const { agent, calls } = makeAgent()
-  const { app, runtime } = makeApp({ policy: remotePolicy(), resolveAgent: () => agent })
+test("route application: a remote roles.l1.model is the decision even when local telemetry is healthy", async () => {
+  // DEC-36-24: the router default is roles.l1.model, not policy.mainModel. A
+  // remote default routes remote even when a local candidate is resident and
+  // healthy; the agent starts on the default, so there is no native-picker
+  // override.
+  const { agent, calls } = makeAgent({ provider: "deepseek-official", model: "deepseek-flash" })
+  const { app, runtime } = makeApp({
+    policy: remotePolicy(),
+    readRoles: () => roleChain({ l1: { model: "deepseek-flash", fallbacks: ["deepseek-v4-pro"], enabled: true, floorTps: 35 } }),
+    resolveAgent: () => agent
+  })
 
   app.handleStatus({ agent, status: "running" })
   assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
@@ -402,7 +412,7 @@ test("route application: an unknown depth records role unknown and the policy de
   const pending = app.handleStatus({ agent: made.agent, status: "running" })
   assert.equal(pending.decision.role, "unknown", "a missing depth is recorded as unknown")
   assert.equal(pending.decision.model, "local-a", "unknown routes by the policy default")
-  assert.match(pending.decision.reason, /policy default/)
+  assert.match(pending.decision.reason, /router default/)
 
   app.handleTurnStart(...turnStart(1, "unknown-role"))
   await app.handlePreStep(preStepPayload(made.agent, 1, 1), nextEnter)
@@ -554,7 +564,7 @@ test("route application: policy failure falls back to the fallback policy's remo
   const row = runtime.list().rows[0]
   assert.equal(row.decision, "remote")
   assert.equal(row.gate, "fallback")
-  assert.equal(row.model, "remote-fallback")
+  assert.equal(row.model, "deepseek-flash")
   assert.equal(row.policyRev, 7)
   assert.match(row.reason, /policy read failed \(policy store offline\)/)
   assert.equal(row.applied, true)
@@ -710,4 +720,36 @@ test("route application: a session at the ceiling falls back instead of joining 
   const served = app.handleStatus({ agent: third.agent, status: "running" })
   assert.equal(served.decision.target, "local", "a released slot serves the next session locally")
   assert.deepEqual(third.calls, [{ provider: "omlx", model: "local-a" }])
+})
+
+// --- DEC-36-24: the native picker is a session-local L1 override; new sessions start on the default ---
+
+test("route application: the native picker is a session-local L1 override that never mutates the default", async () => {
+  const { agent, calls } = makeAgent({ provider: "deepseek-official", model: "deepseek-v4-pro" })
+  const chain = roleChain()
+  const { app, runtime } = makeApp({ resolveAgent: () => agent, readRoles: () => chain })
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(calls, [{ provider: "deepseek-official", model: "deepseek-v4-pro" }])
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.decision, "remote")
+  assert.equal(row.model, "deepseek-v4-pro", "the picked model leads L1")
+  assert.equal(chain.l1.model, "local-a", "roles.l1.model is unchanged")
+})
+
+test("route application: a new session on the default routes the default with no override", async () => {
+  const { agent, calls } = makeAgent()
+  const { app, runtime } = makeApp({ resolveAgent: () => agent })
+
+  app.handleStatus({ agent, status: "running" })
+  assert.deepEqual(calls, [{ provider: "omlx", model: "local-a" }])
+  app.handleTurnStart(...turnStart(1))
+  await app.handlePreStep(preStepPayload(agent, 1, 1), nextEnter)
+
+  const row = runtime.list().rows[0]
+  assert.equal(row.decision, "local")
+  assert.equal(row.model, "local-a")
 })

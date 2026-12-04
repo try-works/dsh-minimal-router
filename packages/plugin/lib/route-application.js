@@ -278,6 +278,19 @@ export const createRouteApplication = (options = {}) => {
     }
   }
 
+  // DEC-36-24 (STEP 3): the DSH native picker is the session's current model.
+  // It is a session-local override for L1 only: read live at decision time, never
+  // stored back into roles.l1.model.
+  const sessionMainModelOf = (agent) => {
+    try {
+      const current = typeof agent?.model?.current === "function" ? agent.model.current() : null
+      const model = current !== null && typeof current === "object" && !Array.isArray(current) ? current.model : null
+      return typeof model === "string" && model.length > 0 ? model : null
+    } catch {
+      return null
+    }
+  }
+
   // The decision context: role identity and the role's configured chain. The
   // resolver turns a bare model id into a route; decide() does the choosing.
   const contextFor = (agent) => ({
@@ -285,7 +298,8 @@ export const createRouteApplication = (options = {}) => {
     chain: chainForDecision(),
     resolve: resolveRoleModel,
     speedFor,
-    load: loadFactsNow()
+    load: loadFactsNow(),
+    sessionMainModel: sessionMainModelOf(agent)
   })
 
   const policyInput = () => {

@@ -64992,9 +64992,7 @@ var DEFAULT_TOOLS = [
   "glob",
   "todo_write",
   "working_directory",
-  "subagent",
-  "skill",
-  "ask_user_question"
+  "subagent"
 ];
 var PruneModes = ["reference", "summary", "off"];
 var PruneTriggers = ["auto", "always", "off"];
@@ -66503,7 +66501,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "d41c478287cf8b69a1e8f349a93109063826274769e8c81db30e7b08184c1b1e" : "";
+var clientBuildId = true ? "8a074b5420ef2e5c6ea8fc0f7e8436e8310e60bed18904c49d4c0dda6e1f556a" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -68186,11 +68184,9 @@ var KNOWN_TOOLS = [
   "glob",
   "todo_write",
   "working_directory",
-  "subagent",
-  "skill",
-  "ask_user_question"
+  "subagent"
 ];
-var SUBSET_LIMITATION = "inherited global tools only; scoped tools stay visible; run_code cannot be named";
+var SUBSET_LIMITATION = "the child gets only the selected tools; every other tool is reached via run_code";
 var EFFECTIVE_MISSING = "runtime state not reported \u2014 the host sent no effective block";
 var EffectivePruneSchema = Schema_exports.Struct({
   enabled: Schema_exports.Boolean,
@@ -68216,8 +68212,8 @@ var pruneEffectiveLine = (prune) => {
 };
 var subsetEffectiveLine = (subset) => {
   if (!subset.supported) return "not applied \u2014 " + (subset.limitation === "" ? "this host cannot restrict a child's tools" : subset.limitation);
-  if (subset.applied === false) return "not applied \u2014 no restrictable tool in this subset; inherited global tools only";
-  return "approximate \u2014 " + (subset.limitation === "" ? SUBSET_LIMITATION : subset.limitation);
+  if (subset.applied === false) return "not applied \u2014 no selected tool can be restricted";
+  return "applied \u2014 " + (subset.limitation === "" ? SUBSET_LIMITATION : subset.limitation);
 };
 var subsetApplied = (subset) => subset.supported && subset.applied !== false;
 var summaryEffectiveLine = (summary) => summary.supported ? "per-result summary \xB7 model " + summary.model : "unsupported on this platform \u2014 results are not summarised";

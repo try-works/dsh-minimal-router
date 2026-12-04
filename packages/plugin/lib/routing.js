@@ -127,25 +127,40 @@ export const floorForRole = (policy, chain, role) => {
   return validFloor(entry.floorTps) ? entry.floorTps : policy.floorTps
 }
 
-const defaultCandidates = (policy) =>
-  policy.mainModel !== null && policy.mainModel !== undefined ? [policy.mainModel] : []
+// DEC-36-24: roles.l1.model is the router DEFAULT. The stored policy.mainModel
+// is a legacy field: the L1 default is read live from the Roles document, so a
+// native-picker session override never mutates it.
+const l1DefaultId = (chain) => {
+  const entry = roleEntry(chain, "l1")
+  return entry !== null && typeof entry === "object" && nonEmptyString(entry.model) ? entry.model : null
+}
 
-const defaultNote = (policy, why) =>
-  `${why}; using the policy default ${mainModelLabel(policy)}`
+const defaultCandidates = (policy, chain) => {
+  const id = l1DefaultId(chain)
+  if (id !== null) return [id]
+  return policy.mainModel !== null && policy.mainModel !== undefined ? [policy.mainModel] : []
+}
+
+const defaultLabel = (policy, chain) => l1DefaultId(chain) ?? mainModelLabel(policy)
+
+const defaultNote = (policy, chain, why) =>
+  `${why}; using the router default ${defaultLabel(policy, chain)}`
 
 /**
- * The ordered candidate chain for a role (DEC-36-14):
- *   l1      -> policy mainModel, then roles.l1.fallbacks
+ * The ordered candidate chain for a role (DEC-36-14, DEC-36-24):
+ *   l1      -> the session's native-picker override (when it differs), then
+ *              roles.l1.model (the router default), then roles.l1.fallbacks
  *   l2/l3   -> roles.<role>.model, then roles.<role>.fallbacks (l3 only when on)
  *   advisor -> roles.advisor.model, then roles.advisor.fallbacks
- * An empty or off role falls back to the policy default ONLY because the role
- * has no usable model of its own, and the decision says so.
+ * An empty or off role falls back to the router default ONLY because the role
+ * has no usable model of its own, and the decision says so. Subagent roles
+ * never use the session override.
  */
-export const chainForRole = (policy, chain, role) => {
+export const chainForRole = (policy, chain, role, sessionMainModel) => {
   if (role === "unknown") {
     return {
-      candidates: defaultCandidates(policy),
-      note: `role unknown: delegation depth unavailable; using the policy default ${mainModelLabel(policy)}`
+      candidates: defaultCandidates(policy, chain),
+      note: `role unknown: delegation depth unavailable; using the router default ${defaultLabel(policy, chain)}`
     }
   }
   if (role === "l1") {
@@ -153,24 +168,31 @@ export const chainForRole = (policy, chain, role) => {
     const fallbacks = entry !== null && typeof entry === "object" && Array.isArray(entry.fallbacks)
       ? entry.fallbacks.filter(nonEmptyString)
       : []
-    return {
-      candidates: [...defaultCandidates(policy), ...fallbacks],
-      note: null
+    const defaultId = l1DefaultId(chain)
+    // DEC-36-24 (STEP 3): the DSH native picker is a session-local override for
+    // L1 only. A picked model that differs from the router default leads the
+    // chain; it never mutates roles.l1.model.
+    const override = nonEmptyString(sessionMainModel) && sessionMainModel !== defaultId ? [sessionMainModel] : []
+    const base = defaultCandidates(policy, chain)
+    const candidates = [...override, ...base, ...fallbacks]
+    if (candidates.length === 0) {
+      return { candidates: defaultCandidates(policy, chain), note: defaultNote(policy, chain, "roles.l1 has no model") }
     }
+    return { candidates, note: null }
   }
   if (!CHAIN_ROLES.includes(role)) {
-    return { candidates: defaultCandidates(policy), note: null }
+    return { candidates: defaultCandidates(policy, chain), note: null }
   }
   const entry = roleEntry(chain, role)
   if (entry === null || typeof entry !== "object") {
-    return { candidates: defaultCandidates(policy), note: defaultNote(policy, `roles.${role} is not configured`) }
+    return { candidates: defaultCandidates(policy, chain), note: defaultNote(policy, chain, `roles.${role} is not configured`) }
   }
   if (!isRoleOn(role, entry)) {
-    return { candidates: defaultCandidates(policy), note: defaultNote(policy, `roles.${role} is off`) }
+    return { candidates: defaultCandidates(policy, chain), note: defaultNote(policy, chain, `roles.${role} is off`) }
   }
   const candidates = [entry.model, ...(Array.isArray(entry.fallbacks) ? entry.fallbacks : [])].filter(nonEmptyString)
   if (candidates.length === 0) {
-    return { candidates: defaultCandidates(policy), note: defaultNote(policy, `roles.${role} has no model`) }
+    return { candidates: defaultCandidates(policy, chain), note: defaultNote(policy, chain, `roles.${role} has no model`) }
   }
   return { candidates, note: null }
 }
@@ -394,7 +416,7 @@ export const decide = (policy, telemetry, context = {}) => {
     concurrencyCeiling: loadFacts.supplied ? loadFacts.concurrencyCeiling : null,
     contended: false
   }
-  const { candidates, note } = chainForRole(policy, chain, role)
+  const { candidates, note } = chainForRole(policy, chain, role, context.sessionMainModel)
   // A skip carries only the model and its reason (domain LedgerSkipSchema); the
   // decision's gate is the gate that triggered the last skip.
   const skips = []
@@ -717,7 +739,7 @@ export const createRoutingController = (options = {}) => {
         load = undefined
       }
     }
-    return { role, chain, resolve: resolveModel, speedFor, load }
+    return { role, chain, resolve: resolveModel, speedFor, load, sessionMainModel: input.sessionMainModel }
   }
 
   const policyFailureDecision = (policy, error, context) => {
