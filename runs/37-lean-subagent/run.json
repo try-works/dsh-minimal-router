@@ -285,5 +285,16 @@
       ]
     }
   ],
-  "summary": "R-37-02 (list_tools) and R-37-03 (per-role context window, levels 131k / advisor no cap) are implemented, tested and independently verified (V-37-02 4/4 PASS). R-37-01 (three lean presets) is drafted from the source-verified built-in ptc, reviewed, and shipped as an apply-ready profile patch (runs/37-lean-subagent/profile-patch.yml); applying it to the live profile + per-role selection is Erik's config step, and the live 'lean child at spawn' assertion is the remaining acceptance."
+  "summary": "R-37-02 (list_tools) and R-37-03 (per-role context window, levels 131k / advisor no cap) are implemented, tested and independently verified (V-37-02 4/4 PASS). R-37-01 (three lean presets) is drafted from the source-verified built-in ptc, reviewed, and shipped as an apply-ready profile patch (runs/37-lean-subagent/profile-patch.yml); applying it to the live profile + per-role selection is Erik's config step, and the live 'lean child at spawn' assertion is the remaining acceptance.",
+  "stateMachines": [
+    {
+      "id": "SM2",
+      "board": "p-G-0 (canonical SM2 routing)",
+      "note": "route-application's agent/pre-step now injects preparedCall.context.contextWindow from the role's settings (levels default 131000; advisor null = no injection). No new states/transitions; one added effect on the prepared call."
+    }
+  ],
+  "stateMachineImpact": {
+    "none": false,
+    "reason": "SM2 pre-step gains a contextWindow injection effect (see stateMachines[0])."
+  }
 }
