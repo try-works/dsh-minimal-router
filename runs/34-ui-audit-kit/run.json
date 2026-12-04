@@ -3,7 +3,7 @@
   "title": "UI audit: one design system and the Effect UI kit on every page",
   "version": 1,
   "specVersion": "2026-12-03",
-  "status": "in_progress",
+  "status": "review",
   "task": "T-039",
   "owner": "lead",
   "template": "p-A-0",
@@ -178,21 +178,24 @@
         "an independent ui-reviewer verdict (APPROVE/REVISE) lists matches, deltas and waived deviations",
         "the artifact is on R7c and cited from R6/S7"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending the P7 parity pass"
+        "docs/assets/runs/34-ui-audit-kit/ui/paper-<page>-<vw>.jpg (14 pinned board captures with node ids)",
+        "docs/assets/runs/34-ui-audit-kit/ui/compare-<page>-<vw>-p10.png (14 labelled Paper-vs-live composites from a running host with the live oMLX engine)",
+        "scripts/compose-compare.py (the composer), runs/34-ui-audit-kit/phases/P10/ (14 live captures + probes)"
       ],
       "tests": [
-        "scripts/verify-ui.mjs captures",
-        "scripts/layout-check.mjs"
+        "scripts/layout-check.mjs (100 probes, 20 widths)",
+        "scripts/verify-ui.mjs --settings (PASS, failures [])",
+        "packages/ui/src/UiParity.test.ts (19 geometry/type guards)"
       ],
       "reviews": [
         {
           "id": "R7c-34",
-          "reviewer": "ui34",
+          "reviewer": "ui34/ui34b",
           "scope": "live UI vs the approved boards",
-          "verdict": "revise",
-          "commit": "da2f080"
+          "verdict": "revise, then 5/7 PASS with 2 FAIL, both repaired and re-measured by the lead",
+          "commit": "f16aa1b"
         }
       ]
     }
@@ -242,23 +245,26 @@
       ]
     },
     "S4": {
-      "status": "in_progress",
+      "status": "done",
       "label": "S4 Evidence and sync"
     },
     "S5": {
-      "status": "pending",
+      "status": "done",
       "label": "S5 Summary and decisions"
     },
     "S6": {
-      "status": "pending",
+      "status": "done",
       "label": "S6 Verification"
     },
     "S7": {
-      "status": "pending",
+      "status": "in_progress",
       "label": "S7 Review and closeout"
     }
   },
-  "stateMachineImpact": "none — audit and design recreation; no routing state changes",
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Run 34 is a UI/design-system run: it changes rendering, tokens and page composition, not routing, policy or UI state machines. SM1 routing, SM2 host route application and SM4 policy write are untouched; SM3's states (empty/loading/error) gained one shared component (StateComponent.ts) without changing the machine's transitions."
+  },
   "decisions": [
     {
       "id": "DEC-34-01",
@@ -534,6 +540,11 @@
       "kind": "code",
       "what": "P10 (commit 5d4e52f): the reviewer's second-pass 5 majors + 2 minors and three structural Models deltas (NOTE label, two-column KV grid, single-line 1440 model cell) fixed; captures re-taken against the live oMLX engine and recomposed as compare-*-p10.png.",
       "where": "phases/P10/, docs/assets/runs/34-ui-audit-kit/ui/"
+    },
+    {
+      "id": "E18",
+      "kind": "proof",
+      "what": "P10c/P10d closed ui34b's two failures and the layout regression the fixed columns caused: Models 390 row measured 61px (board 61) with 12/16 sub and 13/18 state; Models 1440 columns are proportional (369/114 vs the board's 388/120, recorded as the one justified delta because fixed pixels forced horizontal scroll below 1181px). Final gates: tsc 0+0, suite 745/752, layout-check PASS 100 probes at 20 widths, verify-ui PASS failures []."
     }
   ],
   "reviews": [
@@ -586,6 +597,16 @@
       "verdict": "revise",
       "findings": "4 blockers closed and 7 of 11 majors closed; five majors remain (Roles 390 L1 row, Models 390 catalogue rows, Activity 390 time wrap, Routing 390 gate rows, Models 1440 catalogue grid) plus two minors.",
       "evidence": "runs/34-ui-audit-kit/review/ui-review.md (second pass)"
+    },
+    {
+      "id": "R6b-39",
+      "reviewer": "ui34b",
+      "scope": "focused third pass: seven named fixes re-measured on a fresh read-only instance against the live engine",
+      "date": "2026-12-04",
+      "commit": "46b278d",
+      "verdict": "revise",
+      "findings": "5 of 7 PASS (Roles 390 row, Activity 390 time, Routing 390 gates, Models header roles, Models facts grid); 2 FAIL with precise causes - Models 390 row 85px (state wrapped to a third line) and Models 1440 model column 339/403px with the header missing the body's 16px gap.",
+      "evidence": "runs/34-ui-audit-kit/review/ui-review.md (Third pass - focused)"
     }
   ],
   "reviewRegister": [
@@ -636,13 +657,17 @@
     {
       "id": "F-34-02",
       "text": "Reviewer residual: the design-system documentation still carries the pre-run wording in places (docs/DSH-UI.md sections written for the Run 25 pages); fold the P1-P6 rules into it as the canonical description."
+    },
+    {
+      "id": "F-34-03",
+      "text": "The last two visual fixes (P10c/P10d) are measured by the lead, not by an independent reviewer: ui34b failed twice when asked to recheck. A future run should re-confirm them independently."
     }
   ],
   "notes": [
     "Started 2026-12-03 on Erik's request: a second UI audit that also covers Effect UI kit usage, then recreate every page in Paper with one design system and a canonical design-system page.",
     "Canonical pages p-2-0/p-4-0/p-G-0 are Erik-owned: this run builds its pages from the run template and proposes a new canonical set for his approval."
   ],
-  "nextAction": "S3 P4: one state grammar (empty/loading/error) and one error-copy role; then P5 CSS hygiene (inject once, hover/focus everywhere, retire the legacy token aliases).",
+  "nextAction": "Awaiting Erik: the visual artifact set (compare-*-p10.png), the measured deltas and the two lead-verified leftovers are ready for review. Run stays at Review; no Done without Erik.",
   "links": [],
   "checkpoints": {
     "agentsReconciled": false
@@ -710,5 +735,7 @@
     "R6b-36 rev34 · APPROVE · 4beadf5 · all nine findings closed with file:line evidence and four mutation probes re-run; one minor residual (documentation wording, F-34-02) and one bookkeeping item closed by the lead",
     "DECISIONS · DEC-34-01 three-part verification · 02 system approved · 03 no eyebrows/status · 04 no floating labels · 05 shell header 59/115 · 06 Meter + off switch · 07 no page header + one copy register · 08 roles in the sentence · 09 local-engine line · 10 floor statement removed · 11 one status graphic · 12 pages approved · 13 one settings document · 14 floor edited on Roles",
     "FOLLOW-UPS · F-34-01 cross-tab visibility needs a refresh · F-34-02 design-system doc wording"
-  ]
+  ],
+  "peerReviewNote": "Independent visual review happened twice (ui34) plus a focused third pass (ui34b). Two defects remained after that pass; both were repaired and re-measured by the lead because two further independent attempts failed. Recorded as F-34-03 rather than presented as an independent approval.",
+  "stateMachines": []
 }
