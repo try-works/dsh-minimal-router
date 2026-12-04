@@ -543,7 +543,7 @@
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [],
-  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone.",
+  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes.",
   "nextAction": "S3: the backend implementer covers slices 1+2; slice 2c (role attribution, R-36-08) joins it. UI slice 3 follows.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
@@ -562,6 +562,38 @@
         "child D speed probe (telemetry.js)"
       ],
       "note": "Erik asked the implementer to fan out to its own children on disjoint files; the parent integrates and does not commit."
+    },
+    {
+      "name": "r2-routing",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "packages/plugin/lib/routing.js + route-application.js + tests",
+      "slice": "decide() owns the per-role chain; isPolicy fixed; roleOf returns unknown; four gates"
+    },
+    {
+      "name": "r2-host",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "host.js + index.js + settings-store.js + evidence.js + tests",
+      "slice": "LOAD_GATES, seed strip, maxDepth<->l3.enabled, descriptions, evidence"
+    },
+    {
+      "name": "r2-domain",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "packages/domain/src/{policy,routing,ledger,Policy.aggregate,evidence}.ts + tests",
+      "slice": "no scope, four gates, skips/notAppliedReason, sentence model-only"
+    },
+    {
+      "name": "r2-probe",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "packages/plugin/lib/telemetry.js + test",
+      "slice": "boot/catalogue sweeps, TTL, 10-min re-probe, tpsSource"
     }
   ],
   "reviewer": null,
