@@ -722,7 +722,19 @@ export const createRouteApplication = (options = {}) => {
       }
     }
 
-    return stepDecision
+    // R-37-03: cap the prepared call's context window to the role's window
+    // (default 131k), applied to whatever model the role uses. The loop reads
+    // preparedCall.context.contextWindow (dsh-agent-loop:1079) for the
+    // request/context record and compaction budgeting.
+    const roles = typeof options.readRoles === "function" ? options.readRoles() : null
+    const role = roleOf(agent)
+    const roleWindow =
+      roles !== null && typeof roles === "object" && !Array.isArray(roles) &&
+        roles[role] !== null && typeof roles[role] === "object" && Number.isFinite(roles[role].contextWindow)
+        ? Math.trunc(roles[role].contextWindow)
+        : 131000
+    const prepared = stepDecision !== null && typeof stepDecision === "object" && !Array.isArray(stepDecision) ? stepDecision : {}
+    return { ...prepared, context: { ...(prepared.context ?? {}), contextWindow: roleWindow } }
   }
 
   const handleSessionDisposed = (session) => {

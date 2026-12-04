@@ -250,7 +250,10 @@ test("host plugin: status selects before turn/start and pre-step writes one appl
     },
     async () => nextDecision
   )
-  assert.equal(returned, nextDecision)
+  // R-37-03: the prepared call is passed through with the role's context
+  // window injected (default 131k), not returned unchanged.
+  assert.equal(returned.kind, "enter")
+  assert.equal(returned.context.contextWindow, 131000)
 
   const ledger = tools.find((tool) => tool.name === "router_ledger")
   const listed = await ledger.execute({ action: "list" })

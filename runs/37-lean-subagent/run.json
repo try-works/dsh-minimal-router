@@ -90,21 +90,24 @@
       ],
       "status": "in_progress",
       "implementation": [
-        "packages/domain/src/roles.ts (contextWindow + DEFAULT_ROLE_WINDOW=131000, schema + default)",
-        "packages/plugin/lib/settings-store.js (role schema, validation, migration fill, DEFAULT_ROLE_WINDOW)"
+        "packages/domain/src/roles.ts (contextWindow + DEFAULT_ROLE_WINDOW=131000)",
+        "packages/plugin/lib/settings-store.js (role schema, validation, migration fill, DEFAULT_ROLE_WINDOW)",
+        "packages/plugin/lib/route-application.js (handlePreStep injects preparedCall.context.contextWindow from the role)"
       ],
       "tests": [
         "settings-store.test.js: 'roles default to a 131k context window and older docs are filled'",
-        "roles.test.ts (schema decodes contextWindow)"
+        "roles.test.ts (schema decodes contextWindow)",
+        "index.test.js: pre-step return carries context.contextWindow=131000",
+        "route-application.test.js: handlePreStep injects the role window"
       ],
       "reviews": [
         "pending — R6b"
       ],
       "tdd": [
-        "red: defaultSettings lacked contextWindow; fill on load",
-        "green: roleModels + schema + migration fill"
+        "red: defaultSettings lacked contextWindow; pre-step returned the decision unchanged",
+        "green: schema + migration + pre-step injection (131k default)"
       ],
-      "note": "DOMAIN + SETTINGS done. Remaining: host pre-step injection of the role's contextWindow into preparedCall.context.contextWindow, and the Roles-page selector. Direction from Erik: 'set the context per role, applied to any model, default 131k'."
+      "note": "Domain + settings + host injection done (option b, Erik-confirmed). Remaining: Roles-page per-role window selector UI, then independent verifier. Live test of whether DSH honors the injected window is part of S6 verification."
     }
   ],
   "decisions": [
@@ -180,5 +183,5 @@
       ]
     }
   ],
-  "nextAction": "R-37-03 schema done (domain + settings + migration). Next: wire the pre-step injection (preparedCall.context.contextWindow) and the Roles-page per-role window selector, then rebuild + full gate. R-37-01 still DSH-side (draft provided)."
+  "nextAction": "R-37-03 core done (schema + pre-step injection, 131k default). Next: Roles-page per-role context-window selector (UI + Story/Scene tests), then R-37-01 DSH preset authoring + independent verifier."
 }

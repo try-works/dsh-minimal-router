@@ -64921,13 +64921,15 @@ var RoleSettingsSchema = Schema_exports.Struct({
   model: Schema_exports.String,
   fallbacks: Schema_exports.Array(Schema_exports.String),
   enabled: Schema_exports.Boolean,
-  floorTps: Schema_exports.Number
+  floorTps: Schema_exports.Number,
+  contextWindow: Schema_exports.Number
 });
 var AdvisorSchema = Schema_exports.Struct({
   model: Schema_exports.String,
   fallbacks: Schema_exports.Array(Schema_exports.String),
   enabled: Schema_exports.Boolean,
   floorTps: Schema_exports.Number,
+  contextWindow: Schema_exports.Number,
   parent: Schema_exports.Literal("l1")
 });
 var RoleChainSchema = Schema_exports.Struct({
@@ -66501,7 +66503,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "f3a7bfe2191c2986b18ccccb6d60449543b8dcba5437c3880fbfb572d3fbe8f2" : "";
+var clientBuildId = true ? "e683b8a6ded2b42aac5d3fbe90b96243a391beb06282877358425e1397ca7c8b" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;

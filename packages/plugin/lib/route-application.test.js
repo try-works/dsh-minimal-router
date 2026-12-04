@@ -204,8 +204,13 @@ test("route application: agent/status selects the policy model and one applied r
   assert.equal(later.requestId, "session-1:1")
 
   const localSelection = agent.model.current()
-  assert.equal(await app.handlePreStep(preStepPayload(agent, 1, 1, localSelection), nextEnter), enter)
-  assert.equal(await app.handlePreStep(preStepPayload(agent, 1, 2, localSelection), nextEnter), enter)
+  // R-37-03: the prepared call is passed through with the role's context
+  // window injected (default 131k), not reference-equal to the next decision.
+  const s1 = await app.handlePreStep(preStepPayload(agent, 1, 1, localSelection), nextEnter)
+  assert.equal(s1.kind, "enter")
+  assert.equal(s1.context.contextWindow, 131000)
+  const s2 = await app.handlePreStep(preStepPayload(agent, 1, 2, localSelection), nextEnter)
+  assert.equal(s2.context.contextWindow, 131000)
 
   const rows = runtime.list().rows
   assert.equal(rows.length, 1, "one decision row per turn")
