@@ -265,6 +265,43 @@ test("roles rows: the L1 and Advisor floors are editable", async () => {
     assert.equal(s.model.draft.roles.advisor.floorTps, 25)
   })))
 })
+// R-37-03: every role carries a context-window tier (131k default) with the
+// three tiers offered and their human labels.
+test("roles rows: every role carries a context-window select defaulting to 131k", () => {
+  const rows = rolesRows(doc.roles)
+  const windows = rows.filter((row) => row.kind === "select").filter((row) => row.path.endsWith(".contextWindow"))
+  assert.deepEqual(windows.map((row) => row.path), [
+    "roles.l1.contextWindow",
+    "roles.l2.contextWindow",
+    "roles.l3.contextWindow",
+    "roles.advisor.contextWindow"
+  ])
+  for (const row of windows) {
+    if (row.kind !== "select") throw new Error("context window is a select")
+    assert.equal(row.value, "131000")
+    assert.deepEqual(row.options, ["131000", "262000", "512000"])
+    assert.deepEqual(row.labels, { "131000": "131k", "262000": "262k", "512000": "512k" })
+    assert.notEqual(row.editable, false)
+  }
+})
+// R-37-03: picking a tier stores the token count as a number and the one Save
+// carries roles.<role>.contextWindow through the shared write path.
+test("story: changing a role's context window stores the token count and saves it", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* Story.make(SettingsPage, { doc, page: "roles" })
+    s.send(SettingsMessage.PickedOption({ path: "roles.l1.contextWindow", value: "262000" }))
+    assert.equal(typeof s.model.draft.roles.l1.contextWindow, "number")
+    assert.equal(s.model.draft.roles.l1.contextWindow, 262000)
+    assert.equal(s.model.dirty, true)
+    const draft = s.model.draft
+    s.send(SettingsMessage.RequestedSave())
+    s.keepPending(SaveSettings)
+    s.expectExact(SaveSettings.make({ expectedRev: doc.rev, context: draft.context, roles: draft.roles }))
+    s.resolve(SaveSettings, SettingsMessage.SaveSucceeded({ doc: { context: draft.context, roles: draft.roles, rev: 2 } }))
+    assert.equal(s.model.dirty, false)
+    assert.equal(s.model.draft.roles.l1.contextWindow, 262000)
+  })))
+})
 // DEC-25-11 / catalogue: the role selects offer what the host serves, while an
 // existing document's current value stays selectable even when stale.
 test("catalogue: model and fallback options come from the served catalogue and keep current values", () => {

@@ -445,6 +445,28 @@ test("scene: every role floor is the kit Slider — slider role with aria-valuen
     }
   })))
 })
+// R-37-03: each role's context window is a kit Select showing the 131k/262k/
+// 512k tiers, defaulting to 131k.
+test("scene: each role's context window shows 131k by default and renders the three tiers", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
+    s.expect(Locator.attr("data-control", "roles.l1.contextWindow")).toHaveText("131k")
+    s.expect(Locator.attr("data-control", "roles.l2.contextWindow")).toHaveText("131k")
+    s.expect(Locator.attr("data-control", "roles.l3.contextWindow")).toHaveText("131k")
+    s.expect(Locator.attr("data-control", "roles.advisor.contextWindow")).toHaveText("131k")
+    s.childEmit(Select, "roles.l1.contextWindow", { _tag: "RequestedOpen", reason: "trigger-press" })
+    const popup = Locator.attr("data-select-popup", "roles.l1.contextWindow")
+    s.expect(Locator.inside(popup, Locator.attr("data-option", "131000"))).toHaveCount(1)
+    s.expect(Locator.inside(popup, Locator.attr("data-option", "262000"))).toHaveCount(1)
+    s.expect(Locator.inside(popup, Locator.attr("data-option", "512000"))).toHaveCount(1)
+    s.expect(Locator.inside(popup, Locator.text("131k"))).toHaveCount(1)
+    s.expect(Locator.inside(popup, Locator.text("262k"))).toHaveCount(1)
+    s.expect(Locator.inside(popup, Locator.text("512k"))).toHaveCount(1)
+    s.childEmit(Select, "roles.l1.contextWindow", picked("262000"))
+    s.expect(Locator.attr("data-control", "roles.l1.contextWindow")).toHaveText("262k")
+    s.expect(Locator.attr("data-dirty", "true")).toExist()
+  })))
+})
 
 test("scene: an inert kit switch takes the board's disabled recipe", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
