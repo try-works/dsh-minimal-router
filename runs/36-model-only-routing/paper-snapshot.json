@@ -1,0 +1,3 @@
+{
+  "1AFZ-0": "Status: REVIEW. Two commits: 52121fd (backend + UI + bundle) and b452024 (fixes from independent verification). Four gates residency -> headroom -> floor -> fallback; decide() walks each role chain and returns the whole decision; no deferred state; role attribution records l2/l3 and unknown; the probe gates the floor with measured|probe|unknown; the ceiling falls back instead of queueing (5 sessions on a 40-tps pool = 8 tps effective)."
+}

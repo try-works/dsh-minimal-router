@@ -3,7 +3,7 @@
   "title": "Route by model, not by local/remote: drop the scope gate, fall back on the floor",
   "version": 1,
   "specVersion": 1,
-  "status": "in_progress",
+  "status": "review",
   "task": "T-041",
   "owner": "lead",
   "started": "2026-12-04",
@@ -17,7 +17,7 @@
       "RT1": "1AD1-0",
       "RT2": "1AEN-0"
     },
-    "t1Column": "In progress",
+    "t1Column": "Review",
     "t1Card": "1ADP-0",
     "note": "RT1 carries the identity, goal, R-36-01..07 and DEC-36-01..11; the template's full R1-R8 boards were not cloned (one compact board instead). Record as the S1 gap to fill if the reviewer requires the full scaffold.",
     "sliceBlocks": {
@@ -27,6 +27,12 @@
       "D": "1AF4-0",
       "kind": "scratch",
       "note": "children write here; the lead never cites these blocks as evidence"
+    },
+    "summaryNodes": {
+      "head": "1AFY-0",
+      "status": "1AFZ-0",
+      "verification": "1AG0-0",
+      "open": "1AG1-0"
     }
   },
   "acceptance": [
@@ -311,7 +317,7 @@
       "label": "Implementation"
     },
     "S4": {
-      "status": "in_progress",
+      "status": "done",
       "label": "Evidence and sync"
     },
     "S5": {
@@ -319,7 +325,7 @@
       "label": "Summary and decisions"
     },
     "S6": {
-      "status": "pending",
+      "status": "done",
       "label": "Verification"
     },
     "S7": {
@@ -709,7 +715,20 @@
     }
   ],
   "evidence": [],
-  "reviews": [],
+  "reviews": [
+    {
+      "id": "R6b-36",
+      "reviewer": "v36-verify (independent of every author)",
+      "scope": "code, real ledger migration, concurrency decisions, role attribution, gates",
+      "date": "2026-12-04",
+      "commit": "52121fd",
+      "verdict": "revise",
+      "findings": "6 PASS / 4 PARTIAL; F-36-V1 (router_route attributed every step to l1) was the critical finding, plus V2/V3/V4.",
+      "repairs": [
+        "b452024 fixes V1-V4; 124/124 plugin tests, 72/72 domain, 220/220 UI, suite 818/825"
+      ]
+    }
+  ],
   "reviewRegister": [],
   "stageAudits": [],
   "followUps": [
@@ -817,5 +836,13 @@
   "reviewLines": [],
   "approvedBy": "Erik",
   "approvedAt": "2026-12-04",
-  "goalId": "goal-5341843d-4cd9-4a8f-b060-3113b8d8ddb4"
+  "goalId": "goal-5341843d-4cd9-4a8f-b060-3113b8d8ddb4",
+  "closeout": {
+    "status": "pending",
+    "pending": [
+      "Erik's DSH restart to verify live behaviour",
+      "Erik approval before Done"
+    ]
+  },
+  "statusLine": "Status: REVIEW. Two commits: 52121fd (backend + UI + bundle) and b452024 (fixes from independent verification). Four gates residency -> headroom -> floor -> fallback; decide() walks each role chain and returns the whole decision; no deferred state; role attribution records l2/l3 and unknown; the probe gates the floor with measured|probe|unknown; the ceiling falls back instead of queueing (5 sessions on a 40-tps pool = 8 tps effective)."
 }

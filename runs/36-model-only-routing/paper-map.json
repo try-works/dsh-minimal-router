@@ -1,0 +1,28 @@
+{
+  "run": "36-model-only-routing",
+  "page": "p-1D-0",
+  "boards": {
+    "rt1": "1AD1-0",
+    "scratch": "1AEN-0"
+  },
+  "nodes": [
+    {
+      "node": "1AFZ-0",
+      "kind": "composed",
+      "from": [
+        "statusLine"
+      ],
+      "sep": " "
+    }
+  ],
+  "waivedStages": {
+    "S1": "the page records stages as prose, not checkbox rows",
+    "S2A": "the page records stages as prose, not checkbox rows",
+    "S2B": "the page records stages as prose, not checkbox rows",
+    "S3": "the page records stages as prose, not checkbox rows",
+    "S4": "the page records stages as prose, not checkbox rows",
+    "S5": "the page records stages as prose, not checkbox rows",
+    "S6": "the page records stages as prose, not checkbox rows",
+    "S7": "the page records stages as prose, not checkbox rows"
+  }
+}
