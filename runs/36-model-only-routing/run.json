@@ -97,10 +97,12 @@
       ],
       "status": "covered",
       "implementation": [
-        "packages/domain/src/{policy,Policy.aggregate,ledger,evidence}.ts (r2-domain)"
+        "host.js LOAD_GATES via record({load:true})",
+        "index.js seed strip + ledger boot logging",
+        "host.js rejects a scope write with the named field"
       ],
       "tests": [
-        "policy.node.test.ts, Policy.aggregate.test.ts, ledger.test.ts (55/55 green incl. a legacy doc that decodes and loses scope)"
+        "host.test.js, index.test.js (legacy gate:'scope' row loads and renders; dropped rows logged)"
       ],
       "reviews": [
         "pending — R6b"
@@ -195,12 +197,12 @@
         "a failed probe never blocks a decision: the model is unknown with the error and the chain continues",
         "probes are cheap and bounded, and are never sent to a remote model"
       ],
-      "status": "covered",
+      "status": "partial",
       "implementation": [
-        "packages/plugin/lib/telemetry.js (createSpeedSamples / createModelProbe / createSpeedProber)"
+        "telemetry.js probe + index.js sweeps/measured/sampleFor-as-speedFor"
       ],
       "tests": [
-        "packages/plugin/lib/telemetry.test.js (18 tests green)"
+        "telemetry.test.js 18/18; the decision-side gating test is red until r2-routing consumes context.speedFor"
       ],
       "reviews": [
         "pending — R6b"
@@ -246,12 +248,13 @@
         "if the settings service is unavailable the page says the switch cannot be applied and why",
         "red tests cover read sync, write sync, external change and an unavailable service"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "settings-store.js l3EnabledFromMaxDepth / maxDepthFromL3Enabled / mirrorL3Enabled",
+        "index.js reads maxDepth at boot, GET and PUT; writes 2/1 through applyL3Depth"
       ],
       "tests": [
-        "pending — S3"
+        "settings-store.test.js, settings-budget.test.js (boot, GET, PUT, save-no-change, service failure)"
       ],
       "reviews": [
         "pending — R6b"
@@ -575,6 +578,17 @@
         "Real integration bug: a depth-1 child is served 'local-a' instead of roles.l2.model (settings-budget.test.js) - sent to r2-routing.",
         "Expected-until-slice-3: the UI scene/story/mount failures, OneFrame, and the build-id freshness guard (client bundle not rebuilt).",
         "Known gap sent back to r2-routing: decide() never calls context.speedFor, so probe samples do not gate the floor yet."
+      ]
+    },
+    {
+      "id": "A-36-08",
+      "kind": "integration",
+      "at": "2026-12-04",
+      "key": [
+        "Host slice landed: 130/130 on host/index/settings-store/evidence, both typechecks exit 0.",
+        "New red tests now pin the remaining gap: 'routing host: a fresh probe sample gates the floor before telemetry' and 'the controller passes speedFor into the decision' - r2-routing is implementing them.",
+        "Client evidence decode tests fail now that the domain view is scopeless - that is slice 3 (client + bundle), not a backend bug.",
+        "Still red for slice 3: evidence client x6, Routing page mount/scene/story, OneFrame, routing bands, build-id freshness."
       ]
     }
   ],
