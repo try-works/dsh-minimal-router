@@ -541,6 +541,15 @@
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-36-24",
+      "decision": "Main model = a router DEFAULT applied at session start, plus a session-local override from the DSH native picker. The Roles/Overview main model is the default for a new session's L1; a native-picker change applies only to that session (routing that session's main agent on the picked model) and never mutates the router default. Subagent roles (L2/L3/Advisor) always keep their own models. The one-way mirror (withPolicyMainModel overwriting roles.l1.model from the native picker on every read) is removed.",
+      "rationale": "Erik, 2026-12-05: 'can main model be a default that is used at start of session, but if user changes main model with model picker, it changes in that session and still routes correctly to subagent models, but doesnt change the router main model default setting?' - yes; this replaces F-36-12.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-05",
+      "needsApproval": false,
+      "resolves": "F-36-12"
     }
   ],
   "analysis": [
@@ -858,14 +867,10 @@
     {
       "id": "F-36-11",
       "text": "Depth-2 (L3) sessions produce no routed rows (0 role l3 post-restart), though L2 does. Likely auto-routing is per-session and the assistant's sub-session does not inherit it; investigate before treating 'assistants routed' as closed."
-    },
-    {
-      "id": "F-36-12",
-      "text": "The main-model control is one-way: the DSH native picker overwrites roles.l1.model on every read (withPolicyMainModel), but editing the Roles/Overview main model never sets the native picker, so a flash choice reverts to pro. Decide: make the Roles/Overview setter drive runtime.get().mainModel, or stop mirroring the native picker over the document."
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
-  "nextAction": "Live verification complete. Awaiting Erik's confirmation of DEC-35-02/03 and his approval of both runs at Review.",
+  "nextAction": "Implement DEC-36-24 (main model = default + session override, no mirror clobber); then F-36-10/11 and the compaction reconciliation.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
