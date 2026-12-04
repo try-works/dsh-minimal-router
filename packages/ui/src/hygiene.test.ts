@@ -407,6 +407,12 @@ test("F-34-19 · no page sheet paints a competing panel surface", () => {
       const head = rule.head.trim()
       const isPanel = PANEL_CLASSES.some((cls) => new RegExp("\\" + cls + "(?![a-z0-9-])").test(head))
       if (!isPanel) continue
+      // P8 (ui-review blocker 1): the approved boards switch the page frame from
+      // the raised 1440 card (15VR-0) to a flat, borderless page below 760
+      // (16XY-0, 181R-0, 16HU-0, 16Z0-0, 17W9-0, 19C4-0, 19LC-0). That one width
+      // decision is the frame's, and it is the only panel edge a page sheet may
+      // state; every other panel still takes the recipe.
+      if (head.includes("page-frame") && rule.at.some((at) => at.includes("max-width: 760px"))) continue
       for (const prop of ["background", "border", "border-radius"]) {
         assert.ok(
           !new RegExp("(^|[;\\s])" + prop + "\\s*:").test(rule.body),

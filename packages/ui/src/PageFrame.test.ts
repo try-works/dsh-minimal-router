@@ -70,7 +70,9 @@ test("the frame CSS lays out the rail by grid with no hard-coded rail width", ()
 test("the frame declares the one inter-child gap and collapses it at 760", () => {
   const collapsed = PageFrameCss.replace(/\s+/g, " ")
   assert.match(collapsed, /\.page-frame \{[^}]*gap: var\(--spacing-7\)/, "the frame's one gap is the 28px scale step")
-  assert.match(collapsed, /@media \(max-width: 760px\)[\s\S]*\.page-frame \{[^}]*gap: var\(--spacing-5\)/, "the same gap is the 20px scale step below 760")
+  // P8 (ui-review blocker 1): the narrow rule needs the frame's own attribute to
+  // outrank the panel recipe's edge, so the selector is .page-frame[data-page-frame].
+  assert.match(collapsed, /@media \(max-width: 760px\)[\s\S]*\.page-frame(?:\[data-page-frame\])? \{[^}]*gap: var\(--spacing-5\)/, "the same gap is the 20px scale step below 760")
   // One gap per frame rule: a second gap in the same rule would be a second
   // contract, and the footer must not introduce a third block rhythm.
   const frameRule = /\.page-frame \{([^}]*)\}/.exec(collapsed)

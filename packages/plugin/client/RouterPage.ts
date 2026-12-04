@@ -740,75 +740,82 @@ export const RouterPage = () => {
                 )
               )
             ),
+            // P8 (ui-review blocker 2): the status and the actions are one group.
+            // At 1440 it sits on the tab line; below 760 the CSS gives it its own
+            // 44px row (16XM-0), so the composition changes without a second DOM.
             h(
               "span",
-              { className: "router-shell-status", "data-health": health.health },
-              h("span", { className: "router-shell-dot", "aria-hidden": true }),
-              health.label
-            ),
-            h(
-              "span",
-              { className: "router-shell-actions" },
+              { className: "router-shell-meta" },
               h(
-                "button",
-                {
-                  type: "button",
-                  className: "router-shell-action",
-                  "aria-label": "Refresh evidence",
-                  onClick: retry
-                },
-                "Refresh"
+                "span",
+                { className: "router-shell-status", "data-health": health.health },
+                h("span", { className: "router-shell-dot", "aria-hidden": true }),
+                health.label
               ),
-              uiPopoverRegistered
-                ? h(
-                    "ui-popover",
-                    { ref: popoverRef },
-                    h(
-                      "ui-popover-trigger",
-                      null,
+              h(
+                "span",
+                { className: "router-shell-actions" },
+                h(
+                  "button",
+                  {
+                    type: "button",
+                    className: "router-shell-action",
+                    "aria-label": "Refresh evidence",
+                    onClick: retry
+                  },
+                  "Refresh"
+                ),
+                uiPopoverRegistered
+                  ? h(
+                      "ui-popover",
+                      { ref: popoverRef },
                       h(
-                        "button",
-                        {
-                          type: "button",
-                          className: "router-shell-action router-shell-gear",
-                          "aria-label": "Router settings",
-                          "data-router-settings-toggle": ""
-                        },
-                        "⚙"
-                      )
-                    ),
-                    h(
-                      "ui-popover-content",
-                      { class: "router-shell-settings", role: "dialog", "aria-label": "Router settings", "data-router-settings-panel": "" },
-                      h("div", { className: "router-shell-settings-title" }, "Router settings"),
-                      h(
-                        "div",
-                        { className: "router-shell-settings-text" },
-                        "Policy stays on Overview. Adapter configuration lives on Engine. DSH Settings → Router holds the remaining defaults."
+                        "ui-popover-trigger",
+                        null,
+                        h(
+                          "button",
+                          {
+                            type: "button",
+                            className: "router-shell-action router-shell-gear",
+                            "aria-label": "Router settings",
+                            "data-router-settings-toggle": ""
+                          },
+                          "⚙"
+                        )
                       ),
                       h(
-                        "button",
-                        {
-                          type: "button",
-                          className: "router-shell-settings-action",
-                          "data-router-open-engine": ""
-                        },
-                        "Open Engine"
+                        "ui-popover-content",
+                        { class: "router-shell-settings", role: "dialog", "aria-label": "Router settings", "data-router-settings-panel": "" },
+                        h("div", { className: "router-shell-settings-title" }, "Router settings"),
+                        h(
+                          "div",
+                          { className: "router-shell-settings-text" },
+                          "Policy stays on Overview. Adapter configuration lives on Engine. DSH Settings → Router holds the remaining defaults."
+                        ),
+                        h(
+                          "button",
+                          {
+                            type: "button",
+                            className: "router-shell-settings-action",
+                            "data-router-open-engine": ""
+                          },
+                          "Open Engine"
+                        )
                       )
                     )
-                  )
-                : h(
-                    "button",
-                    {
-                      type: "button",
-                      className: "router-shell-action router-shell-gear",
-                      "aria-label": "Router settings",
-                      "aria-expanded": settingsOpen,
-                      "data-router-settings-toggle": "",
-                      onClick: () => setSettingsOpen((open) => !open)
-                    },
-                    "⚙"
-                  )
+                  : h(
+                      "button",
+                      {
+                        type: "button",
+                        className: "router-shell-action router-shell-gear",
+                        "aria-label": "Router settings",
+                        "aria-expanded": settingsOpen,
+                        "data-router-settings-toggle": "",
+                        onClick: () => setSettingsOpen((open) => !open)
+                      },
+                      "⚙"
+                    )
+              )
             )
           ),
         h("ui-tabs-panel", { ref: host, value: tab, "data-router-content": "" })
@@ -831,36 +838,42 @@ export const RouterPage = () => {
               entry.label
             )
           ),
+          // P8 (ui-review blocker 2): one status/actions group, same as the
+          // ui-tabs branch above; the 760 block owns the 44px row.
           h(
             "span",
-            { className: "router-shell-status", "data-health": health.health },
-            h("span", { className: "router-shell-dot", "aria-hidden": true }),
-            health.label
-          ),
-          h(
-            "span",
-            { className: "router-shell-actions" },
+            { className: "router-shell-meta" },
             h(
-              "button",
-              {
-                type: "button",
-                className: "router-shell-action",
-                "aria-label": "Refresh evidence",
-                onClick: retry
-              },
-              "Refresh"
+              "span",
+              { className: "router-shell-status", "data-health": health.health },
+              h("span", { className: "router-shell-dot", "aria-hidden": true }),
+              health.label
             ),
             h(
-              "button",
-              {
-                type: "button",
-                className: "router-shell-action router-shell-gear",
-                "aria-label": "Router settings",
-                "aria-expanded": settingsOpen,
-                "data-router-settings-toggle": "",
-                onClick: () => setSettingsOpen((open) => !open)
-              },
-              "⚙"
+              "span",
+              { className: "router-shell-actions" },
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "router-shell-action",
+                  "aria-label": "Refresh evidence",
+                  onClick: retry
+                },
+                "Refresh"
+              ),
+              h(
+                "button",
+                {
+                  type: "button",
+                  className: "router-shell-action router-shell-gear",
+                  "aria-label": "Router settings",
+                  "aria-expanded": settingsOpen,
+                  "data-router-settings-toggle": "",
+                  onClick: () => setSettingsOpen((open) => !open)
+                },
+                "⚙"
+              )
             )
           )
         ),

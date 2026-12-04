@@ -189,10 +189,10 @@
       "reviews": [
         {
           "id": "R7c-34",
-          "reviewer": "ui34 (pending)",
+          "reviewer": "ui34",
           "scope": "live UI vs the approved boards",
-          "verdict": "pending",
-          "commit": null
+          "verdict": "revise",
+          "commit": "da2f080"
         }
       ]
     }
@@ -554,6 +554,16 @@
       "verdict": "approve",
       "findings": "All nine first-pass findings closed with code evidence; one minor residual (documentation wording), no blockers.",
       "evidence": "runs/34-ui-audit-kit/review/reviewer.md (second-pass section)"
+    },
+    {
+      "id": "R6b-37",
+      "reviewer": "ui34",
+      "scope": "visual comparison of all seven pages at 1440/390 against p-1B-0, measured with get_computed_styles and CDP getComputedStyle",
+      "date": "2026-12-04",
+      "commit": "da2f080",
+      "verdict": "revise",
+      "findings": "4 blockers (390 frame must be flat; 390 shell bar composition; Overview 1440 recent-row max-width; Models note/KPI/catalogue type roles), 11 majors (Models/Activity/Routing/Engine/Context/Roles measured deltas, Overview 390 row stacking, 1440 shell tabs and controls), 10 minors.",
+      "evidence": "runs/34-ui-audit-kit/review/ui-review.md + docs/assets/runs/34-ui-audit-kit/ui/compare-*.png"
     }
   ],
   "reviewRegister": [
@@ -663,6 +673,12 @@
       "role": "implementer",
       "scope": "P1 token layer (red test, aliases, focus/hover recipes)",
       "output": "packages/ui/src/tokens.ts + runs/34-ui-audit-kit/phases/P1-tokens.md"
+    },
+    {
+      "name": "ui34",
+      "role": "ui-reviewer",
+      "scope": "visual comparison of all seven pages at 1440/390 against p-1B-0 with measured properties",
+      "output": "runs/34-ui-audit-kit/review/ui-review.md + docs/assets/runs/34-ui-audit-kit/ui/compare-*.png"
     }
   ],
   "reviewer": "rev34 (independent of the author)",

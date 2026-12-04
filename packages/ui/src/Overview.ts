@@ -28,13 +28,17 @@ export const OverviewCss = [
   ".router-statements { margin: 0 0 var(--spacing-6); }",
   /* One sentence line: text and chips flow, and at 390 the chips fold onto the
      next line instead of painting past the gutter. */
-  ".router-statement { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 6px; max-width: 752px; font-family: var(--font-prose); font-size: var(--text-sentence); line-height: var(--leading-sentence); letter-spacing: var(--tracking-sentence); color: var(--color-ink); }",
+  /* P8 (ui-review minor 16): the board's line pitch is the sentence line plus
+     its own box padding — 24 + 5 + 5 = 34 at 1440 (16MZ-0), 24 + 6 + 6 = 36 at
+     390 (1734-0/17OV-0). The live page used a flat 6px margin at both widths. */
+  ".router-statement { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 5px; padding-top: 5px; max-width: 752px; font-family: var(--font-prose); font-size: var(--text-sentence); line-height: var(--leading-sentence); letter-spacing: var(--tracking-sentence); color: var(--color-ink); }",
   ".router-sentence-text { white-space: pre-wrap; }",
   ".router-sentence-value { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); }",
   ".router-rule { height: 1px; width: 100%; flex-shrink: 0; background: var(--color-line-rule); }",
   ".router-chip-anchor { display: inline-flex; align-items: center; vertical-align: baseline; min-width: 0; max-width: 100%; }",
   ".router-chip { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: var(--container-control-sm); padding: 0 var(--spacing-2); box-sizing: border-box; background: var(--color-bg); color: var(--color-ink); border: 1px solid var(--color-line-field); border-radius: var(--radius-chip); font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); white-space: nowrap; cursor: pointer; vertical-align: baseline; }",
-  ".router-chip-value { color: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; }",
+  /* P8 (minor 18): 16N2-0 keeps the sentence tracking on the chip value. */
+  ".router-chip-value { color: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; letter-spacing: var(--tracking-sentence); }",
   ".router-chip-icon { display: inline-flex; align-items: center; flex: 0 0 auto; }",
   ".router-chip-label { position: absolute; width: 1px; height: 1px; min-width: 0; max-width: 100%; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; text-overflow: ellipsis; border: 0; }",
   /* The popup is a DOM child of the sentence (the kit renders it in place and
@@ -52,7 +56,9 @@ export const OverviewCss = [
   ".router-meter > span[role=\"presentation\"] { text-overflow: ellipsis; }",
   ".router-meter-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-4); width: 100%; }",
   ".router-meter-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }",
-  ".router-meter-value { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); }",
+  /* P8 (minor 17): the board's value box is 27px (19QU-0); the 16px box shortened
+     the meter head by 11px. */
+  ".router-meter-value { display: inline-flex; align-items: center; height: 27px; font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); }",
   ".router-meter-track { position: relative; width: 100%; height: 6px; flex-shrink: 0; border-radius: var(--radius-pill); background: var(--color-line-panel); }",
   ".router-meter-indicator { border-radius: var(--radius-pill); }",
   ".router-meter-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-bg); }",
@@ -60,11 +66,26 @@ export const OverviewCss = [
   /* The page's own error line (the one error role) and the recent-calls list:
      classes, not inline styles (F-34-15). The two remaining inline values are
      the meter's computed danger fill and the floor tick's computed position. */
-  ".router-recent-empty { max-width: 840px; border-top: 1px solid var(--color-line-rule); padding: 8px 0; font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
-  ".router-recent-row { display: flex; align-items: center; gap: 12px; max-width: 840px; border-top: 1px solid var(--color-line-rule); padding: 8px 0; font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); }",
+  /* P8 (ui-review blocker 3): the board's rows span the card (166N-0 measured
+     1114 inside the 1180 frame); the 720px measure cap was deleted in P6, so the
+     stale 840px max-width left the rule and the meter's right third empty. */
+  ".router-recent-empty { border-top: 1px solid var(--color-line-rule); padding: 8px 0; font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
+  ".router-recent-row { display: flex; align-items: center; gap: var(--spacing-4); border-top: 1px solid var(--color-line-rule); padding: 8px 0; font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); }",
   ".router-recent-time { width: 44px; flex-shrink: 0; font-family: var(--font-mono); color: var(--color-meta); }",
-  ".router-recent-id { flex: 1 1 auto; min-width: 0; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; }",
-  ".router-recent-meta { font-family: var(--font-mono); color: var(--color-meta); }"
+  /* P8 (ui-review finding 14 + §5): 166P-0/175S-0 the id is Inter 13/18. */
+  ".router-recent-id { flex: 1 1 auto; min-width: 0; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; }",
+  ".router-recent-meta { font-family: var(--font-mono); color: var(--color-meta); }",
+  /* P8 (ui-review finding 14): 175Q-0 stacks the 390 recent row — time + id on
+     the first line, the meta on its own full-width second line — so a request id
+     can no longer wrap mid-token. 1756-0's meter block tightens to gap 8 / pad 20. */
+  "@media (max-width: 760px) {",
+  "  .router-recent-row { flex-wrap: wrap; gap: 2px; }",
+  "  .router-recent-time { order: 2; }",
+  "  .router-recent-id { order: 1; }",
+  "  .router-recent-meta { order: 3; flex: 0 0 100%; width: 100%; }",
+  "  .router-statement { padding-top: 0; padding-bottom: 6px; margin-bottom: 6px; }",
+  "  .router-meter { gap: var(--spacing-2); padding-bottom: var(--spacing-5); }",
+  "}"
 ].join("\n")
 
 /** The local engine the sentence names: the adapter the host runs and its endpoint. */

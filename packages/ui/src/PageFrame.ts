@@ -84,7 +84,13 @@ export const PageFrameCss = `
   gap: var(--spacing-7);
 }
 @media (max-width: 760px) {
-  .page-frame { padding: var(--container-gutter-sm); gap: var(--spacing-5); }
+  /* P8 (ui-review blocker 1): every 390 board is a flat, borderless page
+     (16XY-0, 181R-0, 16HU-0, 16Z0-0, 17W9-0, 19C4-0, 19LC-0: white ground,
+     padding 20, gap 20, no border, no radius), while the 1440 frame stays the
+     panel card (15VR-0). The frame takes the panel recipe at 1440 and drops its
+     edge below 760; this is the board's own card -> flat width decision, not a
+     second panel surface. */
+  .page-frame[data-page-frame] { padding: var(--container-gutter-sm); gap: var(--spacing-5); border: 0; border-radius: 0; }
   .page-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .page-frame[data-variant="railless"] .page-body { gap: var(--spacing-5); }
   .page-frame-footer-actions { justify-content: end; }

@@ -434,7 +434,9 @@ test("F-34-14 · the frame and evidence sheets bind their literal sizes", () => 
   assert.match(evidence, /min-height: var\(--container-row\)/, "rows take the row height token")
   assert.match(evidence, /height: var\(--container-row\)/, "the table head takes the row height token")
   assert.match(evidence, /min-height: var\(--container-control-sm\)/, "chips take the sm control height")
-  assert.match(evidence, /height: var\(--container-control-lg\)/, "the Engine input takes the lg control height")
+  // P8 (ui-review major 11, board 17T9-0/17X9-0): the Engine input is the md
+  // control height (30px); the lg step belongs to the page primary buttons.
+  assert.match(evidence, /height: var\(--container-control-md\)/, "the Engine input takes the md control height")
 })
 
 // F-34-14 repair (P6): with the breakpoint tokens deleted, the media budgets

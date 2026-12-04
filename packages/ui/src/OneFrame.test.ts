@@ -93,7 +93,9 @@ const PAGES: ReadonlyArray<readonly [string, unknown, unknown, string]> = [
 test("P3 · the frame owns one inter-child gap (28, 20 below 760) for every tab", () => {
   const collapsed = PageFrameCss.replace(/\s+/g, " ")
   assert.match(collapsed, /\.page-frame \{[^}]*gap: var\(--spacing-7\)/, "the frame declares the one gap: the 28px scale step")
-  assert.match(collapsed, /@media \(max-width: 760px\)[\s\S]*\.page-frame \{[^}]*gap: var\(--spacing-5\)/, "the gap collapses to the 20px scale step below 760")
+  // P8 (ui-review blocker 1): the narrow frame rule carries the frame's own
+  // attribute so it outranks the panel recipe's edge (see PageFrame.test.ts).
+  assert.match(collapsed, /@media \(max-width: 760px\)[\s\S]*\.page-frame(?:\[data-page-frame\])? \{[^}]*gap: var\(--spacing-5\)/, "the gap collapses to the 20px scale step below 760")
   // The settings pages must not bring their own gap or their own host: both
   // were the measured F-34-20 break. They are frame children now.
   assert.ok(!PAGE_SOURCES["SettingsPages.ts"].includes("router-settings-host"), "the settings host is deleted")

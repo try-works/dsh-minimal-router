@@ -53,16 +53,25 @@ export const SettingsCss = `
 .router-settings-panel > * + * { border-top: 1px solid var(--color-line-rule); }
 /* A row: the label block on the left, the control on the right. Flex wrap lets
    a row fold its control onto its own line instead of painting past the gutter. */
-.router-settings-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; padding-block: 8px; }
-.router-settings-row-label-block { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.router-settings-row-label { font-family: var(--font-ui); font-size: var(--text-caption); font-weight: 500; line-height: var(--leading-caption); color: var(--color-ink); }
-.router-settings-row-sub { font-family: var(--font-ui); font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
+/* P8 (ui-review major 12/13): 197Z-0/19CD-0 the row is min-height 44 with a 16px
+   gap (12 at 390); the label block takes the free column so the control sits
+   right instead of the block collapsing to a 205px strip. */
+.router-settings-row { display: flex; align-items: center; gap: var(--spacing-4); flex-wrap: wrap; min-width: 0; min-height: var(--container-row); padding-block: 0; }
+.router-settings-row-label-block { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+/* P8 (major 12/13): 1981-0/19DE-0 the row label is Inter 13/18 400 body ink. */
+.router-settings-row-label { font-family: var(--font-ui); font-size: var(--text-label); font-weight: 400; line-height: var(--leading-label); color: var(--color-body); }
+/* P8 (major 13): 19H3-0/19LO-0 the sub-line is Inter 12/16 meta. */
+.router-settings-row-sub { font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-settings-row[data-inert="true"] .router-settings-row-label,
 .router-settings-row[data-inert="true"] .router-settings-row-sub { color: var(--color-placeholder); }
 .router-settings-value { margin-left: auto; font-family: var(--font-mono); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-ink); }
-.router-settings-note { font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); padding-block: 8px; }
+/* P8 (major 12/13): 198U-0/19D8-0/19HR-0/19MC-0 the note is Inter 13/18 meta with
+   the board's 800px measure. */
+.router-settings-note { font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-meta); max-width: 800px; padding-block: 8px; }
 .router-settings-chips { display: flex; flex-wrap: wrap; gap: 4px; padding-block: 6px; }
-.router-settings-chip { display: inline-flex; align-items: center; background: var(--color-subtle); color: var(--color-ink); border: 1px solid var(--color-line-field); border-radius: var(--radius-chip); padding: 2px 6px; font-family: var(--font-mono); font-size: var(--text-caption); line-height: var(--leading-caption); }
+/* P8 (major 12): 1987-0/19CL-0 the tool chips are 24px on the page ground with
+   the chip corner and 8px inline padding (1988-0 text mono 10.5/14 ink). */
+.router-settings-chip { display: inline-flex; align-items: center; height: var(--container-control-sm); box-sizing: border-box; background: var(--color-bg); color: var(--color-ink); border: 1px solid var(--color-line-field); border-radius: var(--radius-chip); padding: 0 var(--spacing-2); font-family: var(--font-mono); font-size: var(--text-caption); line-height: var(--leading-caption); }
 .router-settings-chips[data-inert="true"] .router-settings-chip { color: var(--color-placeholder); }
 /* The kit Switch's drawn track and knob (13RS-0): line-field edge, line-panel
    track, surface knob, ink track when on, surface track and disabled knob inert. */
@@ -75,7 +84,7 @@ export const SettingsCss = `
    <button> trigger has no white UA ground, so the closed ground is declared
    here; the hover is the recipes sheet's, and the disabled and open grounds are
    row state attributes. */
-.router-select-trigger { box-sizing: border-box; height: var(--container-control-md); display: inline-flex; align-items: center; justify-content: space-between; min-width: 146px; max-width: 100%; gap: 8px; padding-inline: 10px; border-style: solid; border-width: 1px; border-color: var(--color-line-field); border-radius: var(--radius-input); background: var(--color-bg); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-ink); cursor: pointer; }
+.router-select-trigger { box-sizing: border-box; height: var(--container-control-md); display: inline-flex; align-items: center; justify-content: space-between; min-width: 146px; max-width: 100%; gap: 8px; padding-inline: var(--spacing-2); border-style: solid; border-width: 1px; border-color: var(--color-line-field); border-radius: var(--radius-input); background: var(--color-bg); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-ink); cursor: pointer; }
 .router-select-trigger[data-inert="true"] { background: var(--color-surface); border-color: var(--color-line-rule); color: var(--color-placeholder); cursor: not-allowed; }
 .router-select-trigger[data-open="true"] { background: var(--color-subtle); border-color: var(--color-line-field); }
 .router-select-trigger[data-empty="true"] { color: var(--color-placeholder); }
@@ -98,18 +107,26 @@ export const SettingsCss = `
 /* The kit Slider: the 4px rule track, the ink fill and the 14px ring thumb. The
    kit writes the two position variables as inline styles on the parts; the sheet
    reads them, so the page writes no inline style at all. */
-.router-slider { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; width: 200px; max-width: 100%; }
+/* P8 (major 13): 19HM-0 track 180x4 at 1440, 150x4 at 390 — the 240/210 wrapper
+   is the track plus the 52px value column and its 8px gap. */
+.router-slider { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; width: 240px; max-width: 100%; }
 .router-slider-control { position: relative; flex: 1 1 auto; height: 14px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
 .router-slider-control[data-inert="true"] { cursor: not-allowed; }
-.router-slider-track { position: relative; width: 100%; height: 4px; border-radius: var(--radius-pill); background: var(--color-line-rule); }
-.router-slider-indicator { position: absolute; left: 0; top: 0; height: 4px; border-radius: var(--radius-pill); background: var(--color-ink); }
+/* Board 19HM-0 draws a 2px corner on the 4px track; no token names 2px, so the
+   corner is derived from the chip radius (calc(4px / 2) computes to the board's
+   2px) instead of adding a raw literal to the closed token table. */
+.router-slider-track { position: relative; width: 100%; height: 4px; border-radius: calc(var(--radius-chip) / 2); background: var(--color-line-rule); }
+.router-slider-indicator { position: absolute; left: 0; top: 0; height: 4px; border-radius: calc(var(--radius-chip) / 2); background: var(--color-ink); }
 .router-slider-indicator[data-inert="true"] { background: var(--color-disabled); }
 .router-slider-thumb { position: absolute; top: -5px; left: calc(var(--slider-thumb-position, 0%) - 7px); width: 14px; height: 14px; box-sizing: border-box; border-radius: var(--radius-round); border: 2px solid var(--color-ink); background: var(--color-bg); cursor: grab; }
 .router-slider-thumb[data-inert="true"] { border-color: var(--color-disabled); cursor: not-allowed; }
-.router-slider-value { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); min-width: 52px; text-align: right; }
+/* P8 (minor 22): 19HP-0/19MA-0 the value is the body role, not ink. */
+.router-slider-value { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-body); min-width: 52px; text-align: right; }
 .router-slider-value[data-inert="true"] { color: var(--color-placeholder); }
 /* The one row action ("Edit subset", "+ add fallback"): a full-width row button. */
-.router-settings-action { display: block; width: 100%; text-align: left; border: none; background: transparent; padding: 10px 0; font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); font-weight: 500; color: var(--color-ink); cursor: pointer; }
+/* P8 (major 12/13): 1985-0/19CJ-0/19HG-0/19M1-0 the row action is Inter 13/18
+   500 and owns the 44px row. */
+.router-settings-action { display: flex; align-items: center; width: 100%; min-height: var(--container-row); text-align: left; border: none; background: transparent; padding: 0; font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); font-weight: 500; color: var(--color-ink); cursor: pointer; }
 .router-settings-action[data-inert="true"] { color: var(--color-placeholder); cursor: default; }
 /* D7 (P6, board 19M1-0): the fallback action sits right-aligned in its
    row; the subset editor action stays a full-width row button. */
@@ -130,9 +147,17 @@ export const SettingsCss = `
 .router-subset-button[data-primary="true"] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-bg); }
 /* The frame's footer action cluster (DEC-34-03): Reset is the quiet action,
    Save changes the primary one; both are the board's control-lg height. */
-.router-footer-button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--container-control-lg); padding-inline: var(--spacing-3); border: 1px solid var(--color-line-field); border-radius: var(--radius-input); background: var(--color-bg); color: var(--color-ink); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); cursor: pointer; }
+.router-footer-button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--container-control-lg); padding-inline: var(--spacing-3); border: 1px solid var(--color-line-field); border-radius: var(--radius-input); background: var(--color-bg); color: var(--color-ink); font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-meta); cursor: pointer; }
 .router-footer-button[data-primary="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-bg); }
 .router-footer-button[aria-disabled="true"] { background: var(--color-subtle); border-color: var(--color-line-field); color: var(--color-disabled); cursor: not-allowed; }
+/* P8 (ui-review major 12/13, minor 24): 19CC-0/19LK-0 the 390 panel pads 12 and
+   the rows gap 12; the Roles slider track is 150 (19M6-0), i.e. 210 minus the
+   52px value column and its 8px gap. */
+@media (max-width: 760px) {
+  .router-settings-panel { padding-inline: var(--spacing-3); }
+  .router-settings-row { gap: var(--spacing-3); }
+  .router-slider { width: 210px; }
+}
 `
 export const SettingsPageSchema = Schema.Literals(["context", "roles"])
 export type SettingsPageKind = typeof SettingsPageSchema.Type

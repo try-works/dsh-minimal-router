@@ -42,60 +42,87 @@ const PANEL = "var(--color-surface)"
 const CARD = "var(--color-line-panel)"
 
 export const EvidenceContentCss = `
-.router-kpis { display: flex; flex-wrap: wrap; gap: 24px; border-top: 1px solid ${ROW_LINE}; border-bottom: 1px solid ${ROW_LINE}; padding-block: 20px; }
+/* P8 (ui-review §8/§25): 16TR-0/16ZQ-0 the KPI strip pads 16 and, at 390, gaps 20. */
+.router-kpis { display: flex; flex-wrap: wrap; gap: var(--spacing-6); border-top: 1px solid ${ROW_LINE}; border-bottom: 1px solid ${ROW_LINE}; padding-block: var(--spacing-4); }
 /* D2 (board 17RD-0): inside the stats card the card owns the frame, so the
    band drops its own rules and the card's padding. */
 .router-card .router-kpis { border-top: 0; border-bottom: 0; padding-block: 0; }
-.router-provider-cell { width: 82px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
+/* P8: 17YX-0 provider cell is the 12/16 mono meta role; the header overrides it. */
+.router-provider-cell { width: 82px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 6px; padding-inline: 0; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
+/* P8 (ui-review blocker 4 / finding 25): the KPI VALUE is the mono data role on
+   both boards (17UE-0, 1826-0, 16TU-0). The label and sub roles differ per page:
+   Models runs the caps mono label + Inter caption (17UD-0/17UF-0), Activity the
+   Inter label + mono sub (16TT-0/16TV-0), so Models scopes its variant below. */
 .router-kpi-label { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-meta); white-space: nowrap; }
-.router-kpi-value { font-family: ${SANS}; font-size: var(--text-kpi); line-height: var(--leading-kpi); font-weight: 400; font-variant-numeric: tabular-nums; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-kpi-sub { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.router-kpi-value { font-family: ${MONO}; font-size: var(--text-kpi); line-height: var(--leading-kpi); font-weight: 400; font-variant-numeric: tabular-nums; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.router-kpi-sub { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Models only: Paper 17UD-0/1822-0 label Geist Mono 9.5/12 caps 0.06em. */
+.router-kpis-stats .router-kpi-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+.router-kpis-stats .router-kpi-sub { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); }
 
 .router-main { min-width: 0; }
 .router-rail { min-width: 0; }
 .router-table { min-width: 0; display: flex; flex-direction: column; overflow-x: auto; }
-.router-thead { display: flex; align-items: center; height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
+/* P8 (ui-review major 5 / minor 19): 17V5-0 header 44px, padding-inline 12, the
+   1px ROW rule (not ink). The selection accent is an inset bar so the padding is
+   the board's number instead of border + 10. */
+.router-thead { display: flex; align-items: center; height: var(--container-row); box-sizing: border-box; flex-shrink: 0; padding-inline: var(--spacing-3); border-bottom: 1px solid ${ROW_LINE}; }
 .router-th { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: ${FAINT}; }
-.router-row { display: flex; align-items: center; min-height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
-.router-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
+/* P8 (major 5): all five header cells are ONE role — Geist Mono 9.5/12 caps,
+   0.06em, meta (17V7-0…17VB-0; 16UP-0 for Activity). The scoped selector beats
+   the per-cell column classes that used to win the cascade. */
+.router-thead .router-th { font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
+.router-row { display: flex; align-items: center; min-height: var(--container-row); box-sizing: border-box; flex-shrink: 0; padding-inline: var(--spacing-3); border-bottom: 1px solid ${ROW_LINE}; }
+.router-row[data-selected="true"] { background: ${PANEL}; box-shadow: inset 2px 0 0 ${INK}; }
 .router-cell { min-width: 0; }
 /* The Models head cell grows with the model column (was an inline flex). */
 .router-th-model { flex: 1 1 0%; min-width: 0; }
 .router-model-cell { flex: 1 1 160px; min-width: 120px; }
 .router-model-button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; max-width: 100%; transition: color 120ms ease; }
-.router-model-name { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 500; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.router-model-name { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 400; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-model-sub { display: block; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-mobile-sub { display: none; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); white-space: normal; overflow-wrap: anywhere; }
-.router-state-cell { width: 88px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
-.router-role-cell { width: 170px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; }
+/* P8 (§6): 17Z0-0 state Inter 13/18 body ink; 17YZ-0 role caps 9.5; 17Z1-0 context
+   mono 12/16 ink. */
+.router-state-cell { width: 88px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
+.router-role-cell { width: 170px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; }
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
-.router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
+.router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
 .router-mobile-only { display: none; }
-.router-detail { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px; }
-.router-detail-label { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-meta); }
+/* P8 (ui-review major 6): 17ZO-0/1842-0 the selected card pads 20 and gaps 16. */
+.router-detail { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-4); padding: var(--spacing-5); }
+/* P8 (blocker 4 / finding 6): 1842-0/1844-0 the detail label is the caps mono role. */
+.router-detail-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
 .router-detail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.router-detail-title { font-family: ${INTER}; font-size: var(--text-detail); line-height: var(--leading-detail); font-weight: 500; color: ${INK}; }
+/* P8 (finding 6): 17ZS-0 title Inter 14/20 500 (the D2 17px step was not the board). */
+.router-detail-title { font-family: ${INTER}; font-size: var(--text-body); line-height: var(--leading-body); font-weight: 500; color: ${INK}; }
 .router-detail-sub { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${MUTED}; }
-.router-kv { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; border-top: 1px solid ${ROW_LINE}; padding: 6px 0; min-width: 0; }
-.router-kv-key { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: ${FAINT}; }
-.router-kv-value { font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; text-align: right; max-width: 100%; overflow-wrap: anywhere; }
-.router-note { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); margin: 0; }
-/* Models pressure band: the mono data row above the table (was an inline style). */
-.router-pressure { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid ${HAIRLINE}; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
+/* P8 (finding 6): 17ZW-0/1848-0 KV row 30px, gap 12 over the row rule. */
+.router-kv { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); flex-wrap: wrap; border-top: 1px solid ${ROW_LINE}; min-height: var(--container-control-md); box-sizing: border-box; padding: 0; min-width: 0; }
+/* P8 (finding 6): 17ZX-0 key Inter 13/18 400 body ink; 17ZY-0 value Geist Mono 12/16 ink. */
+.router-kv-key { width: 120px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 400; letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-body); }
+.router-kv-value { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; text-align: right; max-width: 100%; overflow-wrap: anywhere; }
+/* P8 (blocker 4): 17RB-0/1820-0 the note body is the 13/18 Inter prose role. */
+.router-note { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); margin: 0; }
+/* Models pressure band: the mono data row above the table (was an inline style).
+   P8 (finding 19): 17UU-0 is mono 12/16 meta, gap 20, padding-top 14, no rule. */
+.router-pressure { display: flex; align-items: center; gap: var(--spacing-5); flex-wrap: wrap; padding: 14px 0 0; border-bottom: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 
 /* Routing */
 .router-decision { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
 .router-decision-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .router-decision-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .router-decision-title { font-family: var(--font-prose); font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; color: ${INK}; }
-.router-decision-sub { font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+/* P8 (major 10): 1628-0/16I8-0 the decision sub is Inter 13/18 meta. */
+.router-decision-sub { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: ${MUTED}; }
 /* D4 (P6, board 19QD-0): the policy-rev line is a third sentence row under the
    decision subtitle, not a right-hand card-head meta. */
 .router-decision-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-decision-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-.router-applied { background: ${INK}; color: var(--color-bg); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); padding: 4px 8px; text-transform: uppercase; }
+/* P8 (major 10): 1629-0 applied is an 18px chip with the chip corner. */
+.router-applied { display: inline-flex; align-items: center; height: 18px; box-sizing: border-box; background: ${INK}; color: var(--color-bg); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); padding-inline: 6px; border-radius: var(--radius-chip); text-transform: uppercase; }
 .router-deferred { border: 1px solid ${HAIRLINE}; color: var(--color-danger); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); padding: 4px 8px; text-transform: uppercase; }
 .router-decision-id { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
 .router-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 8px 0 2px; }
@@ -103,13 +130,18 @@ export const EvidenceContentCss = `
 .router-step[data-current="true"] { color: ${INK}; font-weight: 500; }
 .router-step-check { font-size: var(--text-caps); color: ${INK}; }
 .router-gates { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.router-gates-head { font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; padding: 0 0 6px 10px; }
-.router-gate { display: flex; align-items: center; height: 52px; flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
-.router-gate[data-current="true"] { background: ${PANEL}; border-left-color: ${INK}; }
-.router-gate-index { width: 24px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
-.router-gate-name { width: 110px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 500; color: ${INK}; }
-.router-gate-meaning { flex: 1 1 0%; font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: ${MUTED}; }
-.router-gate-source { width: 70px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
+/* P8 (major 10): 163P-0/16M7-0 the decision-order head is a 44px row, pad 16. */
+.router-gates-head { display: flex; align-items: center; height: var(--container-row); box-sizing: border-box; font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; padding-inline: var(--spacing-4); }
+/* P8 (major 10): 163R-0/16M9-0 the gate row is 44px, pad-inline 16, gap 16, and
+   its rule is the row's top edge. The current row keeps the accent as an inset.
+   (Was 52px + a 2px-border offset; measured 53 and 61.) */
+.router-gate { display: flex; align-items: center; height: var(--container-row); box-sizing: border-box; flex-shrink: 0; padding-inline: var(--spacing-4); gap: var(--spacing-4); border-top: 1px solid ${ROW_LINE}; }
+.router-gate[data-current="true"] { background: var(--color-subtle); box-shadow: inset 2px 0 0 ${INK}; }
+.router-gate-index { width: 16px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); color: var(--color-meta); }
+.router-gate-name { width: 92px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 500; color: ${INK}; }
+/* P8 (major 10): 163U-0/16MC-0 the meaning is Inter 13/18 meta, not 10.5. */
+.router-gate-meaning { flex: 1 1 0%; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: ${MUTED}; }
+.router-gate-source { width: 64px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
 .router-panel-label { font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; }
 .router-panel-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; padding: 4px 0; }
 .router-panel-value { font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: ${MUTED}; }
@@ -124,38 +156,55 @@ export const EvidenceContentCss = `
 .router-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: ${INK}; }
 .router-escapes { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid ${HAIRLINE}; }
 .router-escape { display: flex; align-items: center; gap: 10px; height: 26px; }
-.router-escape-name { width: 150px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
-.router-escape-count { width: 30px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: ${INK}; }
+/* P8 (major 10): 164K-0 label Inter 13/18 body ink width 92; 164L-0 count mono 12/16. */
+.router-escape-name { width: 92px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
+.router-escape-count { width: 20px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
 .router-escape-track { flex: 1 1 0%; height: 2px; background: ${ROW_LINE}; position: relative; }
 .router-escape-fill { position: absolute; left: 0; top: 0; bottom: 0; background: ${INK}; }
 
 /* Activity */
 .router-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.router-filter-chip { display: inline-flex; align-items: center; min-height: var(--container-control-sm); transition: background 120ms ease, color 120ms ease; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); color: var(--color-body); background: var(--color-bg); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 10px; cursor: pointer; }
+/* P8 (ui-review major 7): 16TH-0/16TJ-0 the filter chips are 24px Inter 12/16
+   controls with 8px inline padding and the 13/18-family ink; they read as
+   micro-labels at 9.5px mono. */
+.router-filter-chip { display: inline-flex; align-items: center; min-height: var(--container-control-sm); transition: background 120ms ease, color 120ms ease; font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); color: var(--color-ink); background: var(--color-bg); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 0 var(--spacing-2); cursor: pointer; }
 .router-filter-chip[aria-pressed="true"] { background: ${INK}; border-color: ${INK}; color: var(--color-bg); }
 .router-filter-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
 .router-filter-count { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
-.router-export { box-sizing: border-box; min-height: var(--container-control-sm); display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); background: var(--color-bg); border: 1px solid ${CARD}; border-radius: var(--radius-chip); padding: 4px 10px; transition: background 120ms ease, color 120ms ease; }
-.router-activity-head { display: flex; align-items: center; height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${INK}; }
-.router-activity-row { display: flex; align-items: center; min-height: var(--container-row); flex-shrink: 0; padding-left: 10px; border-left: 2px solid transparent; border-bottom: 1px solid ${ROW_LINE}; }
-.router-activity-row[data-selected="true"] { background: ${PANEL}; border-left-color: ${INK}; }
-.router-time { width: 52px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${MUTED}; }
+/* P8 (major 7): 16ZO-0 the csv action is a 24px Geist Mono 12/16 control. */
+.router-export { box-sizing: border-box; min-height: var(--container-control-sm); display: inline-flex; align-items: center; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); color: var(--color-meta); background: var(--color-bg); border: 1px solid ${CARD}; border-radius: var(--radius-chip); padding: 0 var(--spacing-2); transition: background 120ms ease, color 120ms ease; }
+/* P8 (major 8): 16UO-0 the header is a 44px surface band, pad-inline 16, over
+   the rows' own top rules (not an ink underline). */
+.router-activity-head { display: flex; align-items: center; height: var(--container-row); box-sizing: border-box; flex-shrink: 0; padding-inline: var(--spacing-4); background: var(--color-surface); }
+/* P8 (major 8): 16UP-0 one caps mono header role on Activity too. */
+.router-activity-head .router-th { font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
+.router-activity-row { display: flex; align-items: center; min-height: var(--container-row); box-sizing: border-box; flex-shrink: 0; padding-inline: var(--spacing-4); border-top: 1px solid ${ROW_LINE}; }
+.router-activity-row[data-selected="true"] { background: var(--color-subtle); box-shadow: inset 2px 0 0 ${INK}; }
+/* P8 (major 8): 16UX-0/176R-0 time Geist Mono 12/16 (390 width 36). */
+.router-time { width: 56px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
 .router-request { flex: 1 1 160px; min-width: 96px; display: flex; flex-direction: column; gap: 2px; }
-.router-request-title { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 500; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-request-sub { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-activity-model { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${INK}; }
-.router-activity-gate { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${MUTED}; }
-.router-activity-policy { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${MUTED}; }
-.router-activity-outcome { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${INK}; }
+/* P8 (major 8): 16UZ-0/176S-0 the request title is Inter 13/18 400. */
+.router-request-title { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 400; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.router-request-sub { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.router-activity-model { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+.router-activity-gate { width: 150px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+.router-activity-policy { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+.router-activity-outcome { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
 .router-activity-outcome[data-deferred="true"] { color: var(--color-danger); }
 .router-activity-decision { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${MUTED}; text-align: right; }
-.router-record { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; }
-.router-record-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${FAINT}; }
+/* P8 (major 9): 174E-0/174F-0 the record card has no inner padding; its head is
+   the surface strip with padding 12 and its rows own their 12px inset. */
+.router-record { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: clip; }
+.router-record-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--spacing-3); background: var(--color-surface); font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${FAINT}; }
 .router-record-body { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-body); overflow-wrap: anywhere; }
-.router-record-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid ${HAIRLINE}; }
+/* P8 (major 9): 174I-0 the joined-record row is 44px high, pad-inline 12, rule
+   on its top edge (measured 25px). */
+.router-record-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); min-height: var(--container-row); box-sizing: border-box; padding-block: 0; padding-inline: var(--spacing-3); border-top: 1px solid ${ROW_LINE}; }
+.router-record-row > span:last-child { flex: 1 1 0%; min-width: 0; text-align: right; }
 /* D5 (P6, board 16WM-0…16WY-0): the joined-record labels are sentence-case
-   meta text; only the record head keeps the caps grammar. */
-.router-record-label { color: var(--color-meta); text-transform: none; letter-spacing: var(--tracking-none); }
+   meta text; only the record head keeps the caps grammar.
+   P8 (major 9): 174J-0 label width 92, mono 12/16 meta. */
+.router-record-label { width: 92px; flex-shrink: 0; color: var(--color-meta); text-transform: none; letter-spacing: var(--tracking-none); }
 .router-pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .router-pager-text { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); }
 .router-pager-buttons { display: inline-flex; align-items: center; gap: 12px; }
@@ -163,7 +212,10 @@ export const EvidenceContentCss = `
 .router-pager-button:disabled { color: var(--color-placeholder); cursor: default; }
 
 /* Engine */
+/* P8 (ui-review major 6): 17UA-0/17V0-0 the Models cards pad 20 at 1440 (16 at
+   390, see the narrow block); the other pages' cards keep the 16px panel pad. */
 .router-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.router-card[data-card-density="models"] { padding: var(--spacing-5); }
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-card-label { font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; }
 .router-card-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: ${MUTED}; }
@@ -171,12 +223,16 @@ export const EvidenceContentCss = `
 .router-caps-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
 /* Board 17SH-0: the adapters are compact pills, not a full-width segmented control. */
 .router-segment { display: flex; flex-wrap: wrap; gap: var(--spacing-2); min-width: 0; }
-.router-segment-chip { flex: 0 0 auto; display: inline-flex; align-items: center; min-width: 0; white-space: nowrap; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); height: var(--container-control-sm); padding-inline: 10px; border-radius: var(--radius-chip); border: 1px solid var(--color-line-rule); background: var(--color-surface); color: var(--color-placeholder); }
+.router-segment-chip { flex: 0 0 auto; display: inline-flex; align-items: center; box-sizing: border-box; min-width: 0; white-space: nowrap; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); height: var(--container-control-sm); padding-inline: 10px; border-radius: var(--radius-chip); border: 1px solid var(--color-line-rule); background: var(--color-surface); color: var(--color-placeholder); }
 .router-segment-chip[data-current="true"] { background: ${INK}; border-color: ${INK}; color: var(--color-bg); }
 .router-segment-chip[data-future="true"] { color: var(--color-placeholder); }
-.router-field { display: flex; flex-direction: column; gap: 6px; }
-.router-field-label { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: ${MUTED}; }
-.router-input { height: var(--container-control-lg); box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-input); background: var(--color-bg); font-family: ${MONO}; font-size: var(--text-meta); color: ${INK}; }
+/* P8 (ui-review major 11): 17T7-0/17X7-0 the field is ONE 44px row — label
+   left (120 at 1440, 104 at 390), 30px input right — not a stacked 62px column. */
+.router-field { display: flex; flex-direction: row; align-items: center; gap: var(--spacing-4); min-height: var(--container-row); min-width: 0; }
+/* P8 (major 11): 17T8-0 label 120px Inter 13/18 body ink. */
+.router-field-label { width: 120px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
+/* P8 (major 11): 17T9-0/17X9-0 the input is 30px and takes the rest of the row. */
+.router-input { height: var(--container-control-md); box-sizing: border-box; flex: 1 1 0%; min-width: 0; padding: 0 10px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-input); background: var(--color-bg); font-family: ${MONO}; font-size: var(--text-meta); color: ${INK}; }
 .router-engine-columns { display: flex; gap: var(--spacing-4); }
 .router-engine-columns > .router-field { flex: 1 1 0%; min-width: 0; }
 .router-button { font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); padding: 8px 12px; border-radius: var(--radius-input); border: 1px solid ${HAIRLINE}; background: var(--color-bg); color: ${INK}; cursor: pointer; transition: background 120ms ease, color 120ms ease; }
@@ -190,15 +246,19 @@ export const EvidenceContentCss = `
 .router-health { display: flex; gap: 0; flex-wrap: wrap; }
 .router-health-item { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-inline: 16px; border-left: 1px solid ${ROW_LINE}; }
 .router-health-item:first-child { padding-left: 0; border-left: 0; }
-.router-engine-facts { display: flex; flex-wrap: wrap; gap: var(--spacing-4) var(--spacing-8); border-top: 1px solid var(--color-line-rule); padding-top: var(--spacing-4); margin-top: var(--spacing-3); }
+/* P8 (major 11): 17SO-0 the facts row pads 12 and gaps 24 over the row rule; at
+   390 (17WQ-0) each fact is a label+value row (see the narrow block). */
+.router-engine-facts { display: flex; flex-wrap: wrap; gap: var(--spacing-6); border-top: 1px solid var(--color-line-rule); padding: var(--spacing-3); margin-top: 0; }
 .router-engine-fact { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.router-engine-fact-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-placeholder); }
-.router-engine-fact-value { font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
+/* P8 (major 11): 17SQ-0 label Geist Mono 9.5 caps meta; 17SR-0 value Geist Mono
+   12/16 ink (was Inter 13/18 body). */
+.router-engine-fact-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
+.router-engine-fact-value { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); }
 .router-engine-grid { display: flex; flex-direction: column; gap: var(--spacing-7); align-items: stretch; width: 100%; }
 .router-engine-grid > .router-card { width: 100%; }
 
 /* Shared notices (the state grammar lives in ./StateComponent.ts) */
-.router-notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; }
+.router-notice { display: flex; align-items: flex-start; gap: var(--spacing-3); padding: 10px var(--spacing-4); }
 .router-notice-tag { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-meta); border: 1px solid ${HAIRLINE}; border-radius: var(--radius-chip); padding: 4px 4px; flex-shrink: 0; }
 .router-notice-title { font-family: ${INTER}; font-size: var(--text-meta); line-height: var(--leading-meta); font-weight: 500; color: ${INK}; }
 .router-notice-message { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
@@ -226,34 +286,44 @@ export const EvidenceContentCss = `
   .router-request { min-width: 80px; }
 }
 @media (max-width: 760px) {
-  .router-kpis { flex-wrap: wrap; padding-block: 12px; }
+  /* P8 (ui-review §8/§9/§11/§25): the narrow-board values the 390 artboards name. */
+  .router-kpis { flex-wrap: wrap; padding-block: var(--spacing-4); gap: var(--spacing-5); }
   .router-kpi { flex: 1 1 44%; padding-inline: 0; min-width: 44%; margin-bottom: 12px; }
   .router-kpi:nth-child(odd) { padding-right: 12px; }
+  .router-card[data-card-density="models"] { padding: var(--spacing-4); }
   .router-provider-cell, .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
-  .router-row { flex-wrap: wrap; padding: 8px 10px 8px 10px; gap: 2px; }
+  .router-row { flex-wrap: wrap; padding: 10px var(--spacing-3); gap: var(--spacing-2); }
   .router-mobile-only { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; flex-shrink: 0; }
   .router-mobile-state { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
   .router-model-sub { display: none; }
   .router-mobile-sub { display: block; }
   .router-kv-value { max-width: 100%; }
-  .router-detail { overflow: visible; }
+  .router-detail { overflow: visible; padding: var(--spacing-4); }
   .router-decision-title { font-size: var(--text-kpi); line-height: var(--leading-kpi); }
-  .router-gate { height: auto; min-height: var(--container-row); padding: 8px 10px; }
+  .router-gate { height: auto; min-height: var(--container-row); padding: 8px var(--spacing-3); gap: var(--spacing-3); }
   .router-gate-index { width: 18px; }
   .router-gate-name { width: 78px; font-size: var(--text-meta); }
-  .router-gate-meaning { font-size: var(--text-caps); line-height: var(--leading-caps); }
+  .router-gate-meaning { font-size: var(--text-label); line-height: var(--leading-label); }
   .router-gate-source { width: 52px; font-size: var(--text-caps); }
   .router-filters { gap: 6px; }
   .router-filter-meta { margin-left: 0; width: 100%; justify-content: flex-end; }
   .router-activity-head { display: none; }
-  .router-activity-row { flex-wrap: wrap; padding: 8px 10px; gap: 2px; }
+  .router-activity-row { flex-wrap: wrap; padding: var(--spacing-3); gap: 2px; }
   .router-activity-model, .router-activity-gate, .router-activity-policy, .router-activity-decision { display: none; }
-  .router-request-sub { white-space: normal; overflow: visible; }
+  .router-request-sub { font-size: var(--text-caption); line-height: var(--leading-caption); white-space: normal; overflow: visible; }
   .router-activity-outcome { margin-left: auto; width: auto; }
-  .router-time { width: 44px; align-self: flex-start; padding-top: 2px; }
-  .router-record { padding: 10px 12px; }
+  .router-time { width: 36px; align-self: flex-start; padding-top: 2px; }
+  .router-record { padding: 0; }
   .router-engine-grid { flex-direction: column; gap: 12px; }
   .router-engine-columns { flex-direction: column; }
+  /* P8 (major 11): 17WQ-0 at 390 each fact is a label(78)+value row; 17X7-0 the
+     field is still one 44px row, its label 104 wide. */
+  .router-field { gap: var(--spacing-3); }
+  .router-field-label { width: 104px; }
+  .router-engine-facts { flex-direction: column; gap: 0; padding: 0; }
+  .router-engine-fact { flex-direction: row; align-items: center; gap: var(--spacing-3); min-height: 32px; box-sizing: border-box; padding: var(--spacing-2); width: 100%; }
+  .router-engine-fact-label { width: 78px; flex-shrink: 0; }
+  .router-notice { padding: 10px var(--spacing-3); gap: 6px; }
   .router-engine-note { margin-left: 0; width: 100%; }
   .router-health { flex-direction: column; }
   .router-health-item { border-left: 0; padding: 8px 0; border-top: 1px solid ${ROW_LINE}; }
@@ -267,9 +337,13 @@ export const EvidenceContentCss = `
 
 const Kpis = <Msg>(
   h: Html.H<Msg>,
-  items: ReadonlyArray<{ readonly label: string; readonly value: string; readonly sub: string }>
+  items: ReadonlyArray<{ readonly label: string; readonly value: string; readonly sub: string }>,
+  // P8 (ui-review blocker 4): the Models board's KPI labels are the caps mono
+  // role (17UD-0/1822-0) while Activity's are Inter 13/18 (16TT-0), so the stats
+  // strip carries its own variant rather than bending the shared role.
+  variant?: "stats"
 ) =>
-  h.div.class("router-kpis").children(
+  h.div.class(variant === "stats" ? "router-kpis router-kpis-stats" : "router-kpis").children(
     ...items.map((item) =>
       h.div.class("router-kpi").children(
         h.div.class("router-kpi-label").children(item.label),
@@ -614,7 +688,7 @@ export const ModelsPage = Html.component({
           "Context and resident size come from the oMLX model list; decode rate is live when the model is generating. KV cache and quantization are not exposed by the admin API."
         )
       ),
-      h.div.class("router-card router-panel").attr("data-surface", "raised").children(
+      h.div.class("router-card router-panel").attr("data-card-density", "models").attr("data-surface", "raised").children(
       Kpis(h, [
         {
           label: "Pool",
@@ -632,7 +706,7 @@ export const ModelsPage = Html.component({
           sub: `at ${payload.evidence.policy.floorTps} tps`
         },
         { label: "Evicted", value: "—", sub: "not captured" }
-      ]),
+      ], "stats"),
       h.div.class("router-pressure").children(
           h.span.children("PRESSURE " + (snapshot === null ? "—" : String(snapshot.pressureLevel).toUpperCase())),
           h.span.children("HEADROOM " + (snapshot === null ? "—" : Math.round(snapshot.headroomRatio * 100) + "%")),
@@ -640,8 +714,10 @@ export const ModelsPage = Html.component({
           h.span.children("ENGINE MAX " + (snapshot?.engineMax === null || snapshot?.engineMax === undefined ? "—" : snapshot.engineMax))
         )
       ),
-      h.div.class("router-card router-panel").attr("data-surface", "raised").children(
-        h.div.class("router-detail-label").children("Catalogue"),
+      h.div.class("router-card router-panel").attr("data-card-density", "models").attr("data-surface", "raised").children(
+        // P8 (blocker 4): 17V2-0/182U-0 the Catalogue heading is the T2 card title
+        // (Geist 20/24 500), not the detail caps label.
+        h.div.class("router-card-label").children("Catalogue"),
         h.div.class("router-table").children(
           h.div.class("router-thead").children(
             h.div.class("router-th router-provider-cell").children("Provider"),
