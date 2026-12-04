@@ -463,3 +463,210 @@ and cause; 554f37f touches no `scripts/` file (test file last changed by 6fc4c2a
    the page tools it does not select (here `skill`, `ask_user_question`) — MCP/team are safe. So
    the "feature itself" critical risk is resolved in direction; only the intent question in (1)
    remains.
+
+---
+
+# Final confirmation — DEC-35-09 migration widening (v35-final)
+
+- Verified code: `42eefb3` ("run 35: DEC-35-09 - a pre-vocabulary saved selection is widened to
+  every page tool on migration …", committed 2026-12-04 23:31:25 +0800). HEAD is `8bdc2bc`
+  (2026-12-04 23:31:35, T1 card move only). `git diff HEAD -- packages scripts` is empty; the
+  worktree is clean apart from this pass's untracked `recheck/final-*.mjs` and `recheck/out-final/`.
+  `packages/plugin/lib/index.js` mtime 23:30:20, `build-id.js` 23:31.
+- Verified at: 2026-12-04 23:31–23:35 +0800. Node v24.21.0
+  (`/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node`).
+- Independence: I did not write Run 35, its repairs or DEC-35-09, and I did not edit
+  `packages/**`, `scripts/**`, `docs/**` or `run.json`. I read both passes of this file and
+  DEC-35-07/DEC-35-09 in `run.json`, then wrote my own harness
+  (`recheck/final-harness.mjs`, `recheck/final-confirm.mjs`); I did not use the author's tests or
+  the earlier verifiers' scripts as evidence. 27/27 harness checks pass
+  (`recheck/out-final/final-confirm.json`).
+- Method: the SHIPPED entry `packages/plugin/lib/index.js` (import of `apply`) is booted in-process
+  against a stub cordis context (`tools`, `agents`, `llm`, `on`, `effect`, `inject` + stub
+  `webServer`; no network). Every document under test is a COPY of Erik's real
+  `~/.dsh/storages/dsh-local-router/settings-pages.json` in a fresh temp dataDir and the real
+  GET route is driven. The real file was only read: sha256
+  `9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199`, 1374 bytes, mtime
+  `2026-12-04 18:31:13 +0800` — identical before and after every run (harness checks S1/S2).
+  No DSH process was started, stopped or restarted.
+
+## Verdicts
+
+| # | Item | Verdict |
+|---|---|---|
+| 1 | Erik's real shape (9 valid + `code_run` + `list_tools`, rev 15) → exactly the 11 `DEFAULT_TOOLS` on disk, rev 15, one warning naming both retired ids **and** the widening, 0 `restrict()`, child keeps every inherited global | **PASS** |
+| 2 | Nine-id subset with no retired ids → not widened, file byte-identical, exactly one `restrict()` whose allow set drops only the unselected page tools and keeps every `mcp_*`/team name | **PASS** |
+| 3 | Subset of only retired ids → `enabled:false`, `tools:[]`, 0 `restrict()` | **PASS** |
+| 4 | Both tsc configs + full suite | **PASS** — tsc 0+0; suite 911 tests / 904 pass / 5 fail / 2 skipped |
+| 5 | Can the running DSH serve this commit? | **NO — restart required** (PID 15280 started 17:08:19, 6 h 23 m before the 23:31:25 code commit) |
+
+## 1. Erik's real shape — PASS
+
+Command (PATH prefix on the node binary for every command):
+
+    node runs/35-context-wiring/recheck/final-confirm.mjs
+    # final-confirm.json: checks A1–A12, B1–B8, C1–C4, D1, S1–S2 = 27/27 pass
+
+Copy at rev 15 with `context.toolSubset = {enabled:true, tools:[read, write, edit, bash, grep,
+glob, todo_write, working_directory, subagent, code_run, list_tools]}` booted through the shipped
+`apply()`:
+
+- **On disk after boot** (read back, harness A1/A2/A3/A12):
+
+      "toolSubset": { "enabled": true,
+                      "tools": ["read","write","edit","bash","grep","glob","todo_write",
+                                "working_directory","subagent","skill","ask_user_question"] }
+      "rev": 15
+
+  That is exactly `DEFAULT_TOOLS`, in the page's own order, with `enabled:true`; both retired ids
+  are gone; `rev` is unchanged. A12 compares the whole persisted document with the original: the
+  only difference is the toolSubset (prune, lazySummary, roles and rev are identical), so the
+  widening did not disturb context/roles.
+- **Warnings: exactly one** (A4–A6), and it names both retired ids and the widening:
+
+      router: removed 2 unknown tool ids from the saved tool subset: "code_run", "list_tools" -
+      they name no DSH tool, so they are dropped, and because the saved list predates the current
+      page tools the selection was widened to every page tool instead of reading the missing ids
+      as deselected
+
+- **`agent/created`: 0 `restrict()` calls** (A7). A synthetic child whose inherited view is the
+  20-name realistic global set was fired through the real handler; `restrictCalls` stayed empty,
+  so nothing is masked. The child's inherited view contains every required name (A8):
+  `skill`, `ask_user_question`, `mcp__paper__{get_basic_info,create_artboard,write_html}`,
+  `mcp__effect-ui-devtools__{list_sessions,get_state}`, `team_task_{create,update,list}`,
+  `agent_teams`, plus the nine real page tools. **No allow set was applied** (there is no
+  `restrict` call to have one); the child keeps its full inherited set.
+- **Served `effective.subset`** (A10): `{supported:true, limitation:"inherited global tools only;
+  scoped tools stay visible; run_code cannot be named", applied:true}` — the selection is in force
+  and removes nothing.
+- **Idempotent** (A11): a second boot on the migrated copy emits **0 warnings** and leaves the file
+  byte-identical (it is already valid, so no migration repeats). The widened document is stable.
+
+## 2. Nine ids, no retired ids — PASS
+
+Copy at rev 15 with `context.toolSubset = {enabled:true, tools:[read, write, edit, bash, grep,
+glob, todo_write, working_directory, subagent]}`. Boot:
+
+- **0 warnings** (B1), the stored selection is still exactly the nine ids (B3), and the file is
+  **byte-identical** (B2: sha256 before = after, no rewrite, so no widening happened).
+- **Exactly one `restrict()` call** (B4). The allow set passed to it is the inherited 20-name view
+  minus exactly the two page tools the selection does not name — `skill` and
+  `ask_user_question` — and nothing else (B5/B6):
+
+      ["read","write","edit","bash","grep","glob","todo_write","working_directory","subagent",
+       "mcp__paper__get_basic_info","mcp__paper__create_artboard","mcp__paper__write_html",
+       "mcp__effect-ui-devtools__list_sessions","mcp__effect-ui-devtools__get_state",
+       "team_task_create","team_task_update","team_task_list","agent_teams"]
+
+  It still contains every `mcp__*` / `team_task_*` / `agent_teams` name (B7) and all nine selected
+  page tools (B8). A deliberate narrowing over the current page vocabulary is therefore preserved
+  exactly: only unselected page tools are dropped, MCP/team tools are never touched.
+
+## 3. Only retired ids — PASS
+
+Copy at rev 15 with `context.toolSubset = {enabled:true, tools:["code_run","list_tools"]}`:
+
+- on disk: `{"enabled": false, "tools": []}` with `rev` still 15 (C1/C2);
+- exactly one warning, ending "… nothing else is left to select, so the subset is now OFF
+  (enabled:false); re-choose it in the Context tab" (C4);
+- **0 `restrict()` calls** (C3). The disabled subset never reaches the mask.
+
+## 4. Gates — PASS
+
+Raw output: `recheck/out-final/gates.txt`.
+
+    node node_modules/typescript/bin/tsc -p tsconfig.json        # exit 0
+    node node_modules/typescript/bin/tsc -p tsconfig.test.json   # exit 0
+
+    node --experimental-strip-types --test $(find packages scripts -type f -name '*.test.*' | sort)
+    # exit 1
+      tests 911
+      suites 0
+      pass 904
+      fail 5
+      cancelled 0
+      skipped 2
+      todo 0
+      duration_ms 1256.831875   (this run)
+
+904 pass of 909 executed (911 tests − 2 skipped); 906 of 911 are not failing (904 pass + 2 skipped)
+— the commit message's "906/911 (5 external)". The 5 failures are the same known external
+`scripts/model-config.test.mjs` tensorfold-provider failures, all unrelated to this commit:
+
+1. `the profile declares the tensorfold provider` (:32)
+2. `every tensorfold model declares the fields DSH needs` (:40)
+3. `the provider uses schema keys for reasoning, not thinking/reasoningEffort` (:98)
+4. `every small-context model has a compaction policy that fits its window` (:163)
+5. `flash-next maps schema LEVELs to values the endpoint supports` (:190)
+
+Cause (unchanged): the desktop profile names `tensorfold` only as one model under an
+`allowedModels` list (`~/.dsh/profiles/desktop/cordis.patch.yml:164`), not as an `llm-pi-ai`
+providers-map entry, so the guard cannot resolve the provider ("tensorfold provider missing" /
+"the llm-pi-ai providers map must contain a tensorfold entry"). `42eefb3` changes **0** files under
+`scripts/` (`git show --name-only 42eefb3`); `model-config.test.mjs` was last changed by
+`6fc4c2a` on 2026-11-30 (Run 24). The 2 skips are the same file's endpoint-dependent tests
+("TensorFold is not reachable on 127.0.0.1:8090"). The commit does change
+`packages/plugin/{lib/index.js,lib/settings-store.js,lib/index.test.js,lib/settings-store.test.js,
+lib/build-id.js,client/index.js}` — all inside `packages/`, none in `scripts/`.
+
+## 5. Live surface — NO, the running DSH cannot serve this commit
+
+Evidence: `recheck/out-final/live-surface.txt`.
+
+- http://127.0.0.1:58103 is served by **PID 15280, started Fri Dec 4 17:08:19 2026**
+  (`lsof -nP -iTCP:58103 -sTCP:LISTEN`). Code commit `42eefb3` is 23:31:25 — the process is
+  **6 h 23 m older** than the code. The desktop profile loads the plugin through a symlink
+  (`~/.dsh/profiles/desktop/node_modules/@dsh-local-router/plugin -> …/packages/plugin`), so the
+  process holds the pre-35 ESM modules loaded at start; nothing re-reads `lib/index.js` per request.
+- Direct proof from the host's own writing: rows appended **after** the commit still carry the
+  pre-35 shape — `{"at":"2026-12-04T15:34:05.331Z","tool":"run_code","sessionId":"3a317893-…",
+  "subagent":true,"charsBefore":1319,"charsAfter":1319,"mode":"off"}` (23:34:05 +0800). The whole
+  `tool-results.jsonl` has **0** rows with `effectiveMode` and **0** with `modeSource`. Post-35 code
+  writes every row with `effectiveMode`+`trigger`+`modeSource`, and writes **no row at all** when
+  the plan is disabled; so an existing row without those keys can only be the pre-35 hook.
+- I did not restart or stop any process and did not start a dsh instance.
+
+Consequence (derived, not observed): the first restart after this review will boot `42eefb3`, run
+the migration on Erik's real file (one warning, subset becomes all 11, rev 15 kept), and from then
+on enforce no mask for children. Until that restart none of this is live.
+
+## Residuals
+
+1. **The widening trigger is "any id the boot view does not know", not only the two retired page
+   ids.** `migrationKnownTools` = live globals ∪ DEFAULT_TOOLS, and `migrateToolSubset` widens for
+   *any* id it drops. I probed it (harness D1): a hand-edited copy with
+   `["read","bash","tool_that_is_not_live_or_page"]` is migrated to
+   `["read","bash",…all 11 page tools]` with one warning, i.e. the deliberate
+   `read`+`bash` narrowing in that list is lost (fail-open: more tools, never fewer). This is
+   consistent with DEC-35-09's "retired id ⇒ pre-vocabulary list" reading and with the code's own
+   comment that a tool registered after the router applies is not in the boot view; it is bounded
+   because the Context page can only save the 11 page ids, so it needs a hand-edited/other-client
+   document. It is the one place where the new rule can discard an intentional selection rather
+   than only adding tools.
+2. **Live behavior is still unobserved.** The harness supplies the inherited view; the real
+   `agent/created` dispatch, the real `restrict()` masking and the exact per-child
+   `restrictableNames` were not read from a live child (same caveat as both earlier passes). Nor was
+   it observed that a real boot's `ctx.tools.view()` returns a non-empty restrictable set at the
+   moment `apply()` runs (the plugin declares `inject = ["tools", "agents", "llm"]`, so it should;
+   if the view were empty, `migrationKnownTools` returns null and the old file would be left
+   untouched with no warning). The restart in item 5 is what would make all of this observable.
+3. **The migration rewrites the real file at next boot with no backup taken by the plugin** (the
+   existing `settings-pages.json.bak-2026-12-03` predates it). It is deterministic and rev-safe,
+   but the pre-migration list is not retained in the document.
+4. **`effective.subset.applied:true` still means "the saved selection is in force"** (including
+   "removes nothing"), not "a mask was applied" — carried over from the second pass; one label
+   check at UI review.
+
+**Single most important residual:** the widening is keyed on "unknown to the boot view" rather
+than "retired page id", so a hand-edited narrow selection that happens to name a tool the boot
+view has not registered yet is silently widened to all 11 page tools (harness D1) — the new rule
+can still discard an intentional narrowing, though it fails toward more tools and cannot be
+produced by the Context page itself. Everything the task asked for (items 1–4) passes; item 5 is
+a restart condition, not a code defect.
+
+## Evidence
+
+- Harness: `runs/35-context-wiring/recheck/final-harness.mjs`, `final-confirm.mjs`.
+- Raw: `runs/35-context-wiring/recheck/out-final/final-confirm.json` (27 checks + observed
+  allow sets), `gates.txt`, `tsc-main.txt`, `tsc-test.txt`, `suite.log`, `live-surface.txt`.
+

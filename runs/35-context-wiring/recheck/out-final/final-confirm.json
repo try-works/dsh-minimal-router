@@ -1,0 +1,617 @@
+{
+  "pass": "v35-final",
+  "verifiedAt": "2026-12-04T15:33:46.375Z",
+  "head": {
+    "commit": "8bdc2bc",
+    "codeCommit": "42eefb3"
+  },
+  "inheritedView": [
+    "read",
+    "write",
+    "edit",
+    "bash",
+    "grep",
+    "glob",
+    "todo_write",
+    "working_directory",
+    "subagent",
+    "skill",
+    "ask_user_question",
+    "mcp__paper__get_basic_info",
+    "mcp__paper__create_artboard",
+    "mcp__paper__write_html",
+    "mcp__effect-ui-devtools__list_sessions",
+    "mcp__effect-ui-devtools__get_state",
+    "team_task_create",
+    "team_task_update",
+    "team_task_list",
+    "agent_teams"
+  ],
+  "realSource": {
+    "sha256Before": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199",
+    "sha256After": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199"
+  },
+  "A": {
+    "warnings": [
+      "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they name no DSH tool, so they are dropped, and because the saved list predates the current page tools the selection was widened to every page tool instead of reading the missing ids as deselected"
+    ],
+    "warningsAfterSpawn": [
+      "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they name no DSH tool, so they are dropped, and because the saved list predates the current page tools the selection was widened to every page tool instead of reading the missing ids as deselected"
+    ],
+    "subset": {
+      "enabled": true,
+      "tools": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent",
+        "skill",
+        "ask_user_question"
+      ]
+    },
+    "rev": 15,
+    "restrictCalls": [],
+    "childInherited": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "grep",
+      "glob",
+      "todo_write",
+      "working_directory",
+      "subagent",
+      "skill",
+      "ask_user_question",
+      "mcp__paper__get_basic_info",
+      "mcp__paper__create_artboard",
+      "mcp__paper__write_html",
+      "mcp__effect-ui-devtools__list_sessions",
+      "mcp__effect-ui-devtools__get_state",
+      "team_task_create",
+      "team_task_update",
+      "team_task_list",
+      "agent_teams"
+    ],
+    "effective": {
+      "supported": true,
+      "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+      "applied": true
+    }
+  },
+  "B": {
+    "warnings": [],
+    "subset": {
+      "enabled": true,
+      "tools": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent"
+      ]
+    },
+    "restrictCalls": [
+      [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent",
+        "mcp__paper__get_basic_info",
+        "mcp__paper__create_artboard",
+        "mcp__paper__write_html",
+        "mcp__effect-ui-devtools__list_sessions",
+        "mcp__effect-ui-devtools__get_state",
+        "team_task_create",
+        "team_task_update",
+        "team_task_list",
+        "agent_teams"
+      ]
+    ],
+    "allow": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "grep",
+      "glob",
+      "todo_write",
+      "working_directory",
+      "subagent",
+      "mcp__paper__get_basic_info",
+      "mcp__paper__create_artboard",
+      "mcp__paper__write_html",
+      "mcp__effect-ui-devtools__list_sessions",
+      "mcp__effect-ui-devtools__get_state",
+      "team_task_create",
+      "team_task_update",
+      "team_task_list",
+      "agent_teams"
+    ],
+    "expectedAllow": [
+      "read",
+      "write",
+      "edit",
+      "bash",
+      "grep",
+      "glob",
+      "todo_write",
+      "working_directory",
+      "subagent",
+      "mcp__paper__get_basic_info",
+      "mcp__paper__create_artboard",
+      "mcp__paper__write_html",
+      "mcp__effect-ui-devtools__list_sessions",
+      "mcp__effect-ui-devtools__get_state",
+      "team_task_create",
+      "team_task_update",
+      "team_task_list",
+      "agent_teams"
+    ],
+    "sha256Before": "4207a3abf014cfb0b4aabaeac80d4d57c4472cbdb63cb4e0f685c7685a37fda3",
+    "sha256After": "4207a3abf014cfb0b4aabaeac80d4d57c4472cbdb63cb4e0f685c7685a37fda3"
+  },
+  "C": {
+    "warnings": [
+      "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they name no DSH tool and nothing else is left to select, so the subset is now OFF (enabled:false); re-choose it in the Context tab"
+    ],
+    "subset": {
+      "enabled": false,
+      "tools": []
+    },
+    "restrictCalls": []
+  },
+  "D": {
+    "warnings": [
+      "router: removed 1 unknown tool id from the saved tool subset: \"tool_that_is_not_live_or_page\" - they name no DSH tool, so they are dropped, and because the saved list predates the current page tools the selection was widened to every page tool instead of reading the missing ids as deselected"
+    ],
+    "subset": {
+      "enabled": true,
+      "tools": [
+        "read",
+        "bash",
+        "write",
+        "edit",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent",
+        "skill",
+        "ask_user_question"
+      ]
+    },
+    "restrictCalls": [],
+    "widened": true
+  },
+  "checks": [
+    {
+      "id": "A1",
+      "item": "exactly 11 DEFAULT_TOOLS on disk, enabled true, same order",
+      "pass": true,
+      "detail": {
+        "enabled": true,
+        "tools": [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "grep",
+          "glob",
+          "todo_write",
+          "working_directory",
+          "subagent",
+          "skill",
+          "ask_user_question"
+        ]
+      }
+    },
+    {
+      "id": "A2",
+      "item": "rev still 15 after migration",
+      "pass": true,
+      "detail": {
+        "rev": 15
+      }
+    },
+    {
+      "id": "A3",
+      "item": "the 2 retired ids are gone from disk",
+      "pass": true,
+      "detail": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent",
+        "skill",
+        "ask_user_question"
+      ]
+    },
+    {
+      "id": "A4",
+      "item": "exactly one boot warning",
+      "pass": true,
+      "detail": [
+        "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they name no DSH tool, so they are dropped, and because the saved list predates the current page tools the selection was widened to every page tool instead of reading the missing ids as deselected"
+      ]
+    },
+    {
+      "id": "A5",
+      "item": "the warning names both retired ids",
+      "pass": true,
+      "detail": "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they name no DSH tool, so they are dropped, and because the saved list predates the current page tools the selection was widened to every page tool instead of reading the missing ids as deselected"
+    },
+    {
+      "id": "A6",
+      "item": "the warning says the selection was widened",
+      "pass": true,
+      "detail": "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they name no DSH tool, so they are dropped, and because the saved list predates the current page tools the selection was widened to every page tool instead of reading the missing ids as deselected"
+    },
+    {
+      "id": "A7",
+      "item": "zero restrict calls on agent/created",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "A8",
+      "item": "child retains every required inherited global",
+      "pass": true,
+      "detail": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent",
+        "skill",
+        "ask_user_question",
+        "mcp__paper__get_basic_info",
+        "mcp__paper__create_artboard",
+        "mcp__paper__write_html",
+        "mcp__effect-ui-devtools__list_sessions",
+        "mcp__effect-ui-devtools__get_state",
+        "team_task_create",
+        "team_task_update",
+        "team_task_list",
+        "agent_teams"
+      ]
+    },
+    {
+      "id": "A9",
+      "item": "prune + roles survive the migration verbatim",
+      "pass": true,
+      "detail": {
+        "prune": {
+          "enabled": true,
+          "mode": "reference",
+          "trigger": "auto",
+          "trimAbove": 20000,
+          "keepHead": 10000,
+          "keepTail": 4000,
+          "spill": true
+        },
+        "rolesKept": true
+      }
+    },
+    {
+      "id": "A10",
+      "item": "served effective.subset.applied is true (selection in force)",
+      "pass": true,
+      "detail": {
+        "supported": true,
+        "limitation": "inherited global tools only; scoped tools stay visible; run_code cannot be named",
+        "applied": true
+      }
+    },
+    {
+      "id": "A12",
+      "item": "the persisted document differs from Erik's only in the widened toolSubset",
+      "pass": true,
+      "detail": {
+        "onlySubsetChanged": true
+      }
+    },
+    {
+      "id": "A11",
+      "item": "second boot: 0 warnings, byte-identical file (idempotent)",
+      "pass": true,
+      "detail": {
+        "warnings": [],
+        "identical": true
+      }
+    },
+    {
+      "id": "B1",
+      "item": "no boot warning",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "B2",
+      "item": "file byte-identical (sha256 unchanged, no widen, no rewrite)",
+      "pass": true,
+      "detail": {
+        "before": "4207a3abf014cfb0b4aabaeac80d4d57c4472cbdb63cb4e0f685c7685a37fda3",
+        "after": "4207a3abf014cfb0b4aabaeac80d4d57c4472cbdb63cb4e0f685c7685a37fda3"
+      }
+    },
+    {
+      "id": "B3",
+      "item": "stored selection still exactly the nine ids",
+      "pass": true,
+      "detail": {
+        "enabled": true,
+        "tools": [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "grep",
+          "glob",
+          "todo_write",
+          "working_directory",
+          "subagent"
+        ]
+      }
+    },
+    {
+      "id": "B4",
+      "item": "exactly one restrict call",
+      "pass": true,
+      "detail": [
+        [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "grep",
+          "glob",
+          "todo_write",
+          "working_directory",
+          "subagent",
+          "mcp__paper__get_basic_info",
+          "mcp__paper__create_artboard",
+          "mcp__paper__write_html",
+          "mcp__effect-ui-devtools__list_sessions",
+          "mcp__effect-ui-devtools__get_state",
+          "team_task_create",
+          "team_task_update",
+          "team_task_list",
+          "agent_teams"
+        ]
+      ]
+    },
+    {
+      "id": "B5",
+      "item": "allow set is inherited minus exactly skill/ask_user_question",
+      "pass": true,
+      "detail": {
+        "allow": [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "grep",
+          "glob",
+          "todo_write",
+          "working_directory",
+          "subagent",
+          "mcp__paper__get_basic_info",
+          "mcp__paper__create_artboard",
+          "mcp__paper__write_html",
+          "mcp__effect-ui-devtools__list_sessions",
+          "mcp__effect-ui-devtools__get_state",
+          "team_task_create",
+          "team_task_update",
+          "team_task_list",
+          "agent_teams"
+        ],
+        "expected": [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "grep",
+          "glob",
+          "todo_write",
+          "working_directory",
+          "subagent",
+          "mcp__paper__get_basic_info",
+          "mcp__paper__create_artboard",
+          "mcp__paper__write_html",
+          "mcp__effect-ui-devtools__list_sessions",
+          "mcp__effect-ui-devtools__get_state",
+          "team_task_create",
+          "team_task_update",
+          "team_task_list",
+          "agent_teams"
+        ]
+      }
+    },
+    {
+      "id": "B6",
+      "item": "allow set drops only the two unselected page tools",
+      "pass": true,
+      "detail": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent",
+        "mcp__paper__get_basic_info",
+        "mcp__paper__create_artboard",
+        "mcp__paper__write_html",
+        "mcp__effect-ui-devtools__list_sessions",
+        "mcp__effect-ui-devtools__get_state",
+        "team_task_create",
+        "team_task_update",
+        "team_task_list",
+        "agent_teams"
+      ]
+    },
+    {
+      "id": "B7",
+      "item": "allow set still contains every mcp__*/team_task_*/agent_teams name",
+      "pass": true,
+      "detail": {
+        "allow": [
+          "read",
+          "write",
+          "edit",
+          "bash",
+          "grep",
+          "glob",
+          "todo_write",
+          "working_directory",
+          "subagent",
+          "mcp__paper__get_basic_info",
+          "mcp__paper__create_artboard",
+          "mcp__paper__write_html",
+          "mcp__effect-ui-devtools__list_sessions",
+          "mcp__effect-ui-devtools__get_state",
+          "team_task_create",
+          "team_task_update",
+          "team_task_list",
+          "agent_teams"
+        ],
+        "required": [
+          "mcp__paper__get_basic_info",
+          "mcp__paper__create_artboard",
+          "mcp__paper__write_html",
+          "mcp__effect-ui-devtools__list_sessions",
+          "mcp__effect-ui-devtools__get_state",
+          "team_task_create",
+          "team_task_update",
+          "team_task_list",
+          "agent_teams"
+        ]
+      }
+    },
+    {
+      "id": "B8",
+      "item": "allow set contains all nine selected page tools",
+      "pass": true,
+      "detail": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent",
+        "mcp__paper__get_basic_info",
+        "mcp__paper__create_artboard",
+        "mcp__paper__write_html",
+        "mcp__effect-ui-devtools__list_sessions",
+        "mcp__effect-ui-devtools__get_state",
+        "team_task_create",
+        "team_task_update",
+        "team_task_list",
+        "agent_teams"
+      ]
+    },
+    {
+      "id": "C1",
+      "item": "subset is enabled:false and tools:[] on disk",
+      "pass": true,
+      "detail": {
+        "enabled": false,
+        "tools": []
+      }
+    },
+    {
+      "id": "C2",
+      "item": "rev still 15",
+      "pass": true,
+      "detail": {
+        "rev": 15
+      }
+    },
+    {
+      "id": "C3",
+      "item": "zero restrict calls",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "C4",
+      "item": "one warning names the retired ids and says OFF",
+      "pass": true,
+      "detail": [
+        "router: removed 2 unknown tool ids from the saved tool subset: \"code_run\", \"list_tools\" - they name no DSH tool and nothing else is left to select, so the subset is now OFF (enabled:false); re-choose it in the Context tab"
+      ]
+    },
+    {
+      "id": "D1",
+      "item": "RESIDUAL: any unknown non-page id also triggers the widening (intentional [read,bash] selection is lost)",
+      "pass": true,
+      "detail": {
+        "warnings": [
+          "router: removed 1 unknown tool id from the saved tool subset: \"tool_that_is_not_live_or_page\" - they name no DSH tool, so they are dropped, and because the saved list predates the current page tools the selection was widened to every page tool instead of reading the missing ids as deselected"
+        ],
+        "subset": {
+          "enabled": true,
+          "tools": [
+            "read",
+            "bash",
+            "write",
+            "edit",
+            "grep",
+            "glob",
+            "todo_write",
+            "working_directory",
+            "subagent",
+            "skill",
+            "ask_user_question"
+          ]
+        },
+        "restrictCalls": []
+      }
+    },
+    {
+      "id": "S1",
+      "item": "Erik's real settings-pages.json sha256 unchanged",
+      "pass": true,
+      "detail": {
+        "before": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199",
+        "after": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199"
+      }
+    },
+    {
+      "id": "S2",
+      "item": "source file bytes unchanged too",
+      "pass": true,
+      "detail": "bytes"
+    }
+  ],
+  "allPass": true
+}

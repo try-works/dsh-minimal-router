@@ -258,6 +258,14 @@
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-35-10",
+      "decision": "Migration widens a saved subset only when the removed ids are RETIRED PAGE TOOLS (code_run, list_tools - the ids the Context page used to offer). Any other unknown id is dropped without widening, so a hand-edited narrow selection keeps its intent. RETIRED_PAGE_TOOLS is a named constant to extend when a page tool is retired.",
+      "rationale": "Final confirmation residual: widening on any unknown id turned a deliberate read+bash selection into all eleven page tools.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -345,6 +353,17 @@
         "DEC-35-09 implemented (r35-fix3, 376/376 plugin lib, both tsc 0): when migration drops retired ids the migrated selection is unioned with every current page tool. For Erik's real rev-15 file the persisted subset becomes exactly the 11 DEFAULT_TOOLS, boot makes 0 restrict calls, and a child loses none of its 21 inherited globals.",
         "A nine-id list with NO retired ids is not widened: it still applies its real deselection (skill/ask_user_question removed), so the rule does not defeat intentional narrowing.",
         "Independence note: this DEC-35-09 evidence is the author's own boot (r35-fix3). The two prior passes were independent (v35-verify, v35-recheck x2). A third independent confirmation of DEC-35-09 is owed and is listed on R6b rather than implied."
+      ]
+    },
+    {
+      "id": "A-35-08",
+      "kind": "verification",
+      "at": "2026-12-04",
+      "key": [
+        "Final independent confirmation (v35-final, 27 checks on 42eefb3): Erik's real shape migrates to exactly the 11 DEFAULT_TOOLS at rev 15 with one warning and 0 restrict calls; a clean nine-id list is not widened and applies its real deselection (one restrict call, allow = inherited 20 minus skill and ask_user_question, every mcp_*/team name kept); an all-retired list disables with 0 calls; second boot idempotent; the real settings file unchanged (sha256 9573451e...).",
+        "Gates: tsc 0+0, suite 904/911 (5 external model-config only).",
+        "Residual promoted to DEC-35-10: widening triggered on ANY unknown id, not only retired page ids, so a hand-edited narrow list lost its intent. Fix dispatched.",
+        "Live still refused: PID 15280 started 17:08:19 vs commit 23:31:25; zero effectiveMode/modeSource occurrences in tool-results.jsonl, which post-35 code always writes."
       ]
     }
   ],

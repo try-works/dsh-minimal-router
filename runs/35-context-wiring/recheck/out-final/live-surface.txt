@@ -1,0 +1,37 @@
+Live surface - Run 35 FINAL confirmation - 2026-12-04 23:34:08 +0800
+
+Code commit  42eefb3: 2026-12-04 23:31:25 +0800  (plugin code)
+HEAD         8bdc2bc: 2026-12-04 23:31:35 +0800  (card move only)
+packages/plugin/lib/index.js mtime: 2026-12-04 23:30:20 +0800
+
+--- listener on 127.0.0.1:58103 ---
+COMMAND     PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+DeepSeek  15280 erik   27u  IPv4 0xccc94c9a7e942cab      0t0  TCP 127.0.0.1:58103 (LISTEN)
+
+--- process ---
+  PID STARTED                       ELAPSED COMM
+15280 Fri Dec  4 17:08:19 2026     06:25:49 /Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness
+
+--- desktop profile plugin symlink (process holds these ESM modules from start) ---
+total 0
+drwxr-xr-x@  3 erik  staff   96 Nov 27 13:42 .
+drwxr-xr-x@ 26 erik  staff  832 Nov 27 13:42 ..
+lrwxr-xr-x@  1 erik  staff   48 Nov 27 13:42 plugin -> /Users/erik/DEV/dsh-local-router/packages/plugin
+
+--- newest audit rows, written by this running host AFTER 42eefb3 ---
+{"at":"2026-12-04T15:34:03.845Z","tool":"run_code","sessionId":"3a317893-12ae-49a5-a754-c0841f2d619e","subagent":true,"charsBefore":390,"charsAfter":390,"mode":"off"}
+{"at":"2026-12-04T15:34:05.330Z","tool":"bash","sessionId":"3a317893-12ae-49a5-a754-c0841f2d619e","subagent":true,"charsBefore":1319,"charsAfter":1319,"mode":"off"}
+{"at":"2026-12-04T15:34:05.331Z","tool":"run_code","sessionId":"3a317893-12ae-49a5-a754-c0841f2d619e","subagent":true,"charsBefore":1319,"charsAfter":1319,"mode":"off"}
+
+audit rows containing "effectiveMode" (whole file):
+0
+audit rows containing "modeSource" (whole file):
+0
+
+Post-35 code (42eefb3) writes every audit row with effectiveMode+trigger+modeSource,
+and writes NO row at all when the plan is disabled. A row that exists and lacks those keys
+can only come from the pre-35 hook still loaded in PID 15280.
+
+Verdict: NO. PID 15280 started 2026-12-04 17:08:19 +0800, 6 h 23 m before the 23:31:25
+code commit; the host cannot serve 42eefb3 without a restart. No process was stopped or started
+by this verification.
