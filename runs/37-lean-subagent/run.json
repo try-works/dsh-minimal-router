@@ -14,7 +14,8 @@
     "boards": {
       "RT1": "1B1O-0"
     },
-    "t1Column": "Ready"
+    "t1Column": "Ready",
+    "t1Card": "1B27-0"
   },
   "stages": {
     "S1": {
