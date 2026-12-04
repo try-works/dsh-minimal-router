@@ -21,3 +21,8 @@ Seeds: verify-ui.mjs:51-60, layout-check.mjs:43-54, devtools-session.mjs:31-33 a
 Docs: STORY-UX.md (sentence), DSH-UI-CANONICAL.md:119, DSH-UI.md:178, ARCHITECTURE.md, AGENTS.md (decision order).
 Paper: p-G-0 SM1/SM2/SM4 (Erik-owned - blocked until he acts), p-3-0 blueprint, run page R1 mirrors.
 Gates: both typechecks, full suite, layout-check (20 widths), verify-ui against the rebuilt bundle.
+
+## Slice 2b — model speed probe (DEC-36-06, R-36-07)
+Red: telemetry.test.js — a model without a sample is probed; a probe failure records unknown with the error and never blocks; the sample carries a timestamp and expires; the decision records tpsSource.
+Green: telemetry.js (probe runner: tiny prompt, max tokens, timeout, per-model sample store with TTL), index.js (background probe on boot + on catalogue change; on-demand probe in the floor branch), routing.js (floor reads the newest sample and reports its source), evidence.js (Models rows carry tps + source), EvidencePages.ts (throughput column shows the measured value and a 'probing' state while unknown).
+Boundaries: local engines only — remote models have no local tps; a probe is never sent to a remote model.
