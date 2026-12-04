@@ -89,7 +89,7 @@
         "the default is 131k",
         "the tier is applied to the role's model at spawn regardless of model"
       ],
-      "status": "in_progress",
+      "status": "partial",
       "implementation": [
         "packages/domain/src/roles.ts (contextWindow + DEFAULT_ROLE_WINDOW=131000)",
         "packages/plugin/lib/settings-store.js (role schema, validation, migration fill, DEFAULT_ROLE_WINDOW)",
