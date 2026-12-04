@@ -260,9 +260,20 @@
         "lean-worker/lean-assistant composed as 13 rows (lean persona, agent-instructions 16384, tools, compaction isolate-group, PTC). advisor = full ptc (no restrict, no cap).",
         "CRITICAL: the preset composes the preset-scoped tool set but dsh-base still registers tools globally, so Run 35's register(tools).restrict remains the hiding mechanism; the preset trims instructions. token-meter is global - re-listing it fails the mount (Preset services require isolate realms)."
       ]
+    },
+    {
+      "id": "R1a-7",
+      "kind": "analysis",
+      "at": "2026-12-05",
+      "where": "dsh-tool-subagent/lib/index.js preset-selection",
+      "key": [
+        "Preset selection at spawn: the subagent tool exposes a model-facing agent_preset parameter (resolve reads request.agent_preset). allowedAgentPresets lists the choices; agentPreset is the deployment default when the model omits it; when neither is configured the child INHERITS the parent's preset.",
+        "So per-role preset wiring is: profile subagent config { allowedAgentPresets: [lean-worker, lean-assistant, ptc], agentPreset: lean-worker } and the controller passes agent_preset per spawn (lean-worker for L2, lean-assistant for L3, ptc for the advisor). The router cannot set it per role - it is a profile config + controller behaviour, not router code.",
+        "This is the remaining R-37-01 step: apply the presets + allowedAgentPresets to the profile, then pass agent_preset per spawn."
+      ]
     }
   ],
-  "nextAction": "At Review. Erik decides: apply profile-patch.yml to the desktop profile (then one restart + live spawn confirms R-37-01), or hand it over. Nothing to Done without Erik's approval.",
+  "nextAction": "R-37-01 wiring understood: profile subagent {allowedAgentPresets + agentPreset} + controller passes agent_preset per spawn. Apply the preset patch + the subagent allowedAgentPresets (Erik's profile), then a live spawn asserts the lean child.",
   "verification": [
     {
       "id": "V-37-01",
