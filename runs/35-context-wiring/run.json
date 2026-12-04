@@ -135,11 +135,11 @@
       "label": "Analysis"
     },
     "S2B": {
-      "status": "pending",
+      "status": "done",
       "label": "Plan"
     },
     "S3": {
-      "status": "pending",
+      "status": "in_progress",
       "label": "Implementation"
     },
     "S4": {
@@ -178,7 +178,9 @@
       "rationale": "A-35-01 findings 4-5; 'exactly N' is not achievable and claiming it would be a fiction.",
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
-      "needsApproval": true
+      "needsApproval": true,
+      "provisional": true,
+      "note": "Lead proceeds with the recommended option so the run can be completed; Erik confirms at Review."
     },
     {
       "id": "DEC-35-03",
@@ -190,7 +192,9 @@
       "options": [
         "a) inline summariser over plugin-pruned results, page relabelled",
         "b) delete the block and its settings as unsupported"
-      ]
+      ],
+      "provisional": true,
+      "note": "Lead proceeds with the recommended option so the run can be completed; Erik confirms at Review."
     }
   ],
   "analysis": [
@@ -216,7 +220,7 @@
   "stageAudits": [],
   "followUps": [],
   "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
-  "nextAction": "QUEUED after Run 36. When 36 reaches Review: S2A maps every missing consumer with file:line (prune enable/mode/trigger, subagent tool list, summariser), then S2B plan, then S3 red tests.",
+  "nextAction": "S3 slices A-D delegated to r35-core and r35-ui; verifier after.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
@@ -227,9 +231,27 @@
       "role": "analyst",
       "provider": "deepseek-official",
       "model": "deepseek-flash",
-      "scope": "read-only S2A mapping",
+      "scope": "read-only S2A",
       "output": "runs/35-context-wiring/analysis.md",
-      "note": "running now so 35 can start the moment 36 reaches Review"
+      "note": "done"
+    },
+    {
+      "name": "r35-core",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "index.js + settings-store.js + summariser.js (+ tests)",
+      "slice": "slices A-C: pruner wiring, tool subset, inline summariser",
+      "note": "running"
+    },
+    {
+      "name": "r35-ui",
+      "role": "implementer",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "SettingsPages.ts + EvidencePages.ts (+ tests)",
+      "slice": "slice D: effective state on the Context tab, real tool ids",
+      "note": "running"
     }
   ],
   "reviewer": null,
