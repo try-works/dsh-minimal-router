@@ -44,7 +44,7 @@ spec per page. The standalone page keeps its own artboards unchanged.
 | D1 · Router inside DSH — Overview | screen | Sentence, floor, headroom, recent decisions |
 | D2 · Editing the speed floor | screen state | Anchored floor editor over Overview |
 | D3 · Picking the main model | screen state | Model picker with speed and floor note |
-| D4 · Subagent scope | screen state | Local/remote scope menu |
+| D4 · Subagent scope (legacy) | screen state | Superseded by the model-and-role sentence: the Controller/Workers/Assistants/Advisor chips and the Assistants switch (Run 36) |
 | D5 · Router inside DSH — Models | screen | All models, local and remote: pool KPIs, state/role table, selected-model detail |
 | D6a · Routing — bands | screen | Decision order, escapes, ceiling by context |
 | D6b · Routing — continuous | screen | Continuous ceiling for the current call |
@@ -64,9 +64,10 @@ continuous (06b) are alternatives, not two states of one page.
   engine information.
 - Tabs replace the standalone workspace sidebar. Shortcuts 1–7 inside the page;
   ⌘R opens Router from anywhere; /router is the deep link.
-- Overview: the five-statement Story UX sentence, then Routing (floor slider),
-  Headroom, and Recent decisions. Same content as the standalone Overview,
-  without the router's own sidebar.
+- Overview: the model-and-role sentence (Controller, Workers, Assistants, Advisor,
+  then the local engine line when an engine is known), then the engine status meter —
+  observed engine tps against the floor — and the recent decision tail. There is no
+  scope chip and no floor slider on this page; per-role floors live on Roles.
 - Engine (fifth tab in the Router nav bar, not a sidebar entry): local engine only —
   backend kind, endpoint, auth, model discovery, health, default model and connection
   test. Models is a separate tab showing local and remote models.
@@ -89,12 +90,14 @@ for the design; the implementation inherits DSH tokens/themes.
 
 ## Behaviour kept from the current design
 
-- The sentence is derived; chips open anchored editors; Save is the only write;
-  a 409 surfaces the server value; Esc/outside discards the draft.
+- The sentence is derived; chips open anchored selects; a selection commits
+  immediately through the one settings write; a 409 adopts the served document
+  and offers a retry; Esc/outside closes without writing.
 - Policy edits are commands; the domain emits events; the story projection
   re-derives; the UI re-renders.
 - Story + Scene tests remain P1: Story tests drive update and slot registration,
-  Scene tests click chips and Save with role/name locators.
+  Scene tests click chips (and Save on the pages that keep a draft) with role/name
+  locators.
 - The standalone app can later reuse the same page components with its own
   sidebar; the DSH page is the first build target.
 
@@ -173,10 +176,10 @@ controls take effect through the router instead:
 
 | Control | What it changes |
 |---|---|
-| model (L1) | **is** `policy.mainModel` — the same slot the Overview's main-model selector writes. The settings document mirrors the policy on every read and a save on Roles writes it through (DEC-25-18), so the two selectors can never disagree |
-| model, fallbacks (L2, L3, Advisor) | the model the router applies to a child at `agent/inbox/claimed`; the gates still decide local vs remote, the chain only picks a model of that target |
-| floor (L1, L2, L3, Advisor) | `policyForRole`, a derived view beside `policyForScope`; `decide()`'s floor gate is unchanged. L1 is the depth-0 main session, so its floor is the one `decide()` reads |
-| active (L3) | writes `subagent.maxDepth` through `ctx.settings.update`: **2 when on, 1 when off**. DSH refuses a child when `delegationDepth + 1 > maxDepth`, so 2 is the smallest value that still admits the depth-2 L3 child and 1 forbids it; a failure is reported as a row error on `roles.l3.enabled` while the document still saves |
+| model (L1) | **is** `policy.mainModel` — the same slot the Overview's Controller chip writes. The settings document mirrors the policy on every read and a save on Roles writes it through (DEC-25-18), so the two surfaces can never disagree |
+| model, fallbacks (L2, L3, Advisor) | the model the router applies to a child at `agent/inbox/claimed`; the role chain picks the model and the four gates decide whether a local candidate can serve — a candidate that cannot serve is skipped to the next model in that role's chain, whatever its target |
+| floor (L1, L2, L3, Advisor) | `policyForRole`, a derived view of the policy floor for the role; `decide()`'s floor gate is unchanged and reads the floor of the role being routed. The floor gates a local candidate's measured speed only — a remote candidate needs no local evidence. L1 is the depth-0 main session, so its floor is the policy floor `decide()` reads |
+| active (L3) | **is** `subagent.maxDepth`, written through `ctx.settings.update`: **2 when on, 1 when off**. DSH refuses a child when `delegationDepth + 1 > maxDepth`, so 2 is the smallest value that still admits the depth-2 L3 child and 1 forbids it; a failure is reported as a row error on `roles.l3.enabled` while the document still saves |
 | active (L1, L2, Advisor) | **no control and no writable flag**: the three always-on roles cannot be turned off. The page renders no switch for them and refuses a toggle dispatched at those paths |
 
 Every row on every block is user configurable — model, fallbacks and floor for L1,
@@ -184,7 +187,9 @@ L2, L3 and the Advisor (Erik, 2026-12-03, DEC-25-17, which supersedes the
 read-only half of DEC-25-13). What is fixed is the on/off state: only L3 carries a
 switch (`hasSwitch` is false for L1, L2 and the Advisor, and `validateRoles`
 refuses a document that turns one of them off).
-Role is derived from `session.header.delegationDepth`: 0 is L1, 1 is L2, 2 is L3.
+Role is derived from `session.header.delegationDepth`: 0 is L1, 1 is L2, 2 is L3; an
+unreadable depth is recorded as `unknown` and routed by the policy default, never
+silently as L1.
 The Advisor is not a depth: the Controller spawns it on demand, outside the
 levels, and it answers only to the Controller. The router has no advisor spawn
 path yet, so its block says so while remaining editable.

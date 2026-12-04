@@ -19,7 +19,7 @@ import os from "node:os"
 import { createHash } from "node:crypto"
 import path from "node:path"
 import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
-import { createRoutingController } from "./routing.js"
+import { concurrencyCeilingFor, createRoutingController } from "./routing.js"
 import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } from "./route-application.js"
 import { createEngineAdapter } from "./engine-adapter.js"
 import { createCapabilitySync } from "./capability-sync.js"
@@ -564,6 +564,29 @@ export function apply(ctx, config = {}) {
     localAvailable: () => dshLocalPresent || (localSelectionProvider === "engine" && engineRegistered),
     localProviders: config.localProviders
   })
+  // R-36-10 (DEC-36-19): the load facts every decision needs. The ceiling is the
+  // engine's scheduler setting carried by the telemetry snapshot (the Routing
+  // page's "Concurrent" value; the oMLX global settings document), else the
+  // documented default. poolTps is the measured pool throughput; the active
+  // session count comes from the DSH turn lifecycle in route-application.
+  const applicationRef = { current: null }
+  const loadFactsNow = () => {
+    const snapshot = readTelemetrySnapshot()
+    const record = snapshot !== null && typeof snapshot === "object" ? snapshot : null
+    const observedTps =
+      record !== null && typeof record.observedTps === "number" && Number.isFinite(record.observedTps)
+        ? record.observedTps
+        : null
+    const active =
+      applicationRef.current !== null && typeof applicationRef.current.activeLocalSessions === "function"
+        ? applicationRef.current.activeLocalSessions()
+        : 0
+    return {
+      concurrencyCeiling: concurrencyCeilingFor(record === null ? null : record.engineMax),
+      poolTps: observedTps,
+      activeLocalSessions: active
+    }
+  }
   const application = createRouteApplication({
     runtime,
     readPolicy: runtime.get,
@@ -587,8 +610,12 @@ export function apply(ctx, config = {}) {
     resolveRoleModel: (modelId) => resolveRoleModel(modelId),
     // R-36-07: the floor gate's per-model speed source. decide() reads it
     // synchronously; the host never probes inside a request path.
-    speedFor: (modelId) => speedProber().sampleFor(modelId)
+    speedFor: (modelId) => speedProber().sampleFor(modelId),
+    // R-36-10: concurrency ceiling, pool throughput and the active local
+    // session count, read at decision time (never snapshotted at boot).
+    readLoad: loadFactsNow
   })
+  applicationRef.current = application
   if (config.telemetrySnapshot !== undefined) {
     application.primeTelemetry(config.telemetrySnapshot)
   }
@@ -714,7 +741,10 @@ export function apply(ctx, config = {}) {
     logger: ctx.logger,
     readChain: () => settingsStore.get().roles,
     resolveModel: (modelId) => resolveRoleModel(modelId),
-    speedFor
+    speedFor,
+    // R-36-10: router_route reports the same ceiling/contention facts as the
+    // applied decisions.
+    readLoad: loadFactsNow
   })
   const definitions = createToolDefinitions(runtime, { routing })
 

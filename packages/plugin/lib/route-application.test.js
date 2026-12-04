@@ -117,7 +117,8 @@ const makeApp = (options = {}) => {
     isRouted: options.isRouted ?? (() => true),
     readRoles: options.readRoles ?? (() => roleChain()),
     resolveRoleModel: options.resolveRoleModel ?? resolveModel,
-    speedFor: options.speedFor
+    speedFor: options.speedFor,
+    readLoad: options.readLoad
   })
   const prime = options.prime === undefined ? options.snapshot ?? snapshot : options.prime
   if (prime !== null) app.primeTelemetry(prime)
@@ -648,4 +649,65 @@ test("telemetry cache: snapshots expire after the age bound", () => {
   assert.equal(cache.peek(), snapshot)
   current = 101
   assert.equal(cache.peek(), null)
+})
+
+// ---------------------------------------------------------------------------
+// R-36-10 (DEC-36-19): the host supplies activeLocalSessions from the DSH turn
+// lifecycle. session/event turn/start counts a routed session whose decision is
+// local; turn/end releases it; session/disposed is the safety net when the end
+// event is missed. The decision then applies the ceiling and pool contention.
+// ---------------------------------------------------------------------------
+
+test("route application: turn/start counts an active local session and turn/end releases it", () => {
+  const { agent } = makeAgent({}, { sessionId: "s1" })
+  const { app } = makeApp({ resolveAgent: () => agent })
+  assert.equal(app.activeLocalSessions(), 0)
+
+  app.handleTurnStart(...turnStart(1, "s1"))
+  assert.equal(app.activeLocalSessions(), 1, "a routed local turn is one active local session")
+
+  app.handleTurnStart({ id: "s1" }, { type: "turn/end", data: { turn: 1 } })
+  assert.equal(app.activeLocalSessions(), 0, "turn/end releases the slot")
+})
+
+test("route application: a missed turn/end leaves the session counted until it is disposed", () => {
+  const { agent } = makeAgent({}, { sessionId: "s1" })
+  const { app } = makeApp({ resolveAgent: () => agent })
+  app.handleTurnStart(...turnStart(1, "s1"))
+  assert.equal(app.activeLocalSessions(), 1)
+
+  // The turn/end event never arrives; the counter over-counts, which is the
+  // safe direction: the pool looks fuller, so the next step falls back.
+  assert.equal(app.activeLocalSessions(), 1)
+  app.handleSessionDisposed({ id: "s1" })
+  assert.equal(app.activeLocalSessions(), 0, "session/disposed releases a leaked slot")
+})
+
+test("route application: a session at the ceiling falls back instead of joining the local pool", () => {
+  const first = makeAgent({}, { sessionId: "s1" })
+  const second = makeAgent({}, { sessionId: "s2" })
+  const agents = new Map([["s1", first.agent], ["s2", second.agent]])
+  const { app } = makeApp({
+    resolveAgent: (sessionId) => agents.get(sessionId),
+    readLoad: () => ({ concurrencyCeiling: 1, poolTps: 40 })
+  })
+
+  app.handleStatus({ agent: first.agent, status: "running" })
+  app.handleTurnStart(...turnStart(1, "s1"))
+  assert.equal(app.activeLocalSessions(), 1)
+  assert.deepEqual(first.current(), { provider: "omlx", model: "local-a" }, "the running session is never pre-empted")
+
+  const pending = app.handleStatus({ agent: second.agent, status: "running" })
+  assert.equal(pending.decision.target, "remote")
+  assert.equal(pending.decision.model, "deepseek-flash")
+  assert.equal(pending.decision.gate, "headroom")
+  assert.match(pending.decision.reason, /local pool at ceiling \(1 of 1 sessions\)/)
+  assert.deepEqual(second.calls, [{ provider: "deepseek-official", model: "deepseek-flash" }])
+
+  app.handleTurnStart({ id: "s1" }, { type: "turn/end", data: { turn: 1 } })
+  const third = makeAgent({}, { sessionId: "s3" })
+  agents.set("s3", third.agent)
+  const served = app.handleStatus({ agent: third.agent, status: "running" })
+  assert.equal(served.decision.target, "local", "a released slot serves the next session locally")
+  assert.deepEqual(third.calls, [{ provider: "omlx", model: "local-a" }])
 })

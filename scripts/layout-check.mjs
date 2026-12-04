@@ -40,17 +40,28 @@ const port = 52420 + Math.floor(Math.random() * 40)
 const cdpPort = 9440 + Math.floor(Math.random() * 40)
 const dataDir = join("/tmp", "layout-check-" + Date.now())
 mkdirSync(join(dataDir, "ledger"), { recursive: true })
-const row = (i) =>
-  JSON.stringify({
+// Every seeded row is a NEW Run-36 write: four gates only, plus the role it
+// governed, the skipped candidates, the speed sample's provenance and the
+// applied/not-applied reason. No legacy scope row here: this harness checks page
+// geometry, and verify-ui owns the one deliberate migration fixture.
+const row = (i) => {
+  const local = i % 2 === 1
+  const model = local ? "mtplx-inkling-2-mini" : "deepseek-flash"
+  const gate = local ? "floor" : ["residency", "headroom", "fallback"][Math.floor(i / 2) % 3]
+  const skipReason = gate === "residency" ? "no local model is resident" : "local memory headroom 9.0% is below 15.0%"
+  return JSON.stringify({
     id: "l" + i, requestId: "layout-" + i + ".deepseek-flash", omlxRequestId: null, agentId: null,
     surface: "router_route", at: new Date(Date.now() - (8 - i) * 60000).toISOString(), turn: 1, step: 1,
-    decision: i % 2 === 0 ? "remote" : "local", gate: i % 2 === 0 ? "scope" : "floor", policyRev: 3,
-    model: i % 2 === 0 ? "deepseek-flash" : "mtplx-inkling-2-mini",
-    provider: i % 2 === 0 ? "deepseek-official" : "omlx",
-    selectedModel: i % 2 === 0 ? "deepseek-flash" : "mtplx-inkling-2-mini",
-    reason: i % 2 === 0 ? "scope" : "floor", contextTokens: 12000 + i * 900, floorTps: 40,
-    latencyMs: 180 + i * 20, applied: true, appliedBy: "mapper"
+    decision: local ? "local" : "remote", gate, policyRev: 3,
+    model, provider: local ? "omlx" : "deepseek-official", selectedModel: model,
+    role: ["l1", "l2", "l3", "advisor", "unknown"][i % 5],
+    skips: local || gate === "fallback" ? [] : [{ model: "mtplx-inkling-2-mini", reason: skipReason }],
+    tpsSource: local ? "measured" : "unknown",
+    reason: local ? "local " + model + " 42.0 tps meets floor 40.0 tps" : gate === "fallback" ? "remote deepseek-flash is the l1 primary" : skipReason,
+    contextTokens: 12000 + i * 900, floorTps: 40,
+    latencyMs: 180 + i * 20, applied: i !== 8, ...(i === 8 ? { notAppliedReason: "step fixed" } : { appliedBy: "mapper" })
   })
+}
 writeFileSync(join(dataDir, "ledger", "ledger.jsonl"), Array.from({ length: 9 }, (_, i) => row(i)).join("\n") + "\n")
 
 const env = { ...process.env, DSH_ROUTER_DATA_DIR: dataDir }

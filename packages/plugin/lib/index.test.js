@@ -594,3 +594,38 @@ test("host plugin: the speed prober sweeps the local catalogue and records live 
   assert.deepEqual(live[0], ["local-a", 64.5], "real traffic refreshes the sample store")
 })
 
+
+// R-36-10 (DEC-36-19): the engine's scheduler setting is the concurrency
+// ceiling. A running local session fills the only slot, so the next decision
+// falls back instead of adding a second session to the local engine.
+test("host plugin: the engine's concurrency ceiling turns a second local session into a fallback", async () => {
+  const ceilingSnapshot = { ...snapshot, engineMax: 1 }
+  const { ctx, hooks, agents, tools } = catalogueContext(["local-a"])
+  const agent = makeAgent()
+  agents.set("session-1", agent)
+  applyPlugin(ctx, {
+    routedSessions: ["session-1"],
+    telemetry: async () => ceilingSnapshot,
+    telemetrySnapshot: ceilingSnapshot,
+    fetchImpl: engineFetch([{ id: "local-a" }])
+  })
+  await settle()
+  await seedMainModel(tools)
+
+  const routeTool = tools.find((tool) => tool.name === "router_route")
+  const before = await routeTool.execute({ requestId: "load-before" })
+  assert.equal(before.decision.target, "local", "an idle pool still serves locally")
+
+  hooks.find((hook) => hook.event === "agent/status").handler({ agent, status: "running" })
+  assert.deepEqual(agent.calls, [{ provider: "engine", model: "local-a" }])
+  hooks.find((hook) => hook.event === "session/event").handler(
+    { id: "session-1" },
+    { type: "turn/start", data: { turn: 1 } }
+  )
+
+  const atCeiling = await routeTool.execute({ requestId: "load-at-ceiling" })
+  assert.equal(atCeiling.decision.target, "remote", "never queue, never pre-empt: fall back")
+  assert.match(atCeiling.decision.reason, /local pool at ceiling \(1 of 1 sessions\)/)
+  assert.equal(atCeiling.row.poolTps, 64.5, "the row preserves the pool throughput")
+  assert.equal(atCeiling.row.activeLocalSessions, 1, "the row preserves the active session count")
+})

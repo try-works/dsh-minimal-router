@@ -22,6 +22,64 @@ export const LOAD_GATES = [...GATES, "scope"]
 export const PRESSURE_LEVELS = ["ok", "soft", "hard"]
 export const MIN_HEADROOM_RATIO = 0.15
 
+// R-36-10 (DEC-36-19): the engine's scheduler setting is the concurrency
+// ceiling. The settings document is the oMLX global settings payload the
+// telemetry snapshot carries as engineMax (the Routing page's "Concurrent"
+// value); an absent setting falls back to this documented default at the host.
+export const DEFAULT_CONCURRENCY_CEILING = 16
+
+/**
+ * Resolve the host-facing ceiling from the engine's reported scheduler limit.
+ * Present and positive wins; absent falls back to the documented default.
+ * The decision itself treats a zero/invalid ceiling as "no ceiling" below.
+ */
+export const concurrencyCeilingFor = (engineMax) =>
+  typeof engineMax === "number" && Number.isFinite(engineMax) && engineMax > 0
+    ? Math.floor(engineMax)
+    : DEFAULT_CONCURRENCY_CEILING
+
+// The decision-level ceiling: only a positive finite number binds. A missing,
+// zero or invalid ceiling means the pool is not capped (never skip headroom).
+const bindingCeiling = (value) =>
+  typeof value === "number" && Number.isFinite(value) && value > 0 ? Math.floor(value) : null
+
+const activeSessionsOf = (value) =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.floor(value) : 0
+
+const poolTpsOf = (value) =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null
+
+/**
+ * R-36-10: the decision context's load facts. The host supplies
+ * { activeLocalSessions, concurrencyCeiling, poolTps } as context.load; callers
+ * may also pass the three fields directly on the context. Absent load facts mean
+ * no ceiling and no contention evidence, so the decision behaves as before.
+ */
+const loadFactsOf = (context) => {
+  if (context === null || typeof context !== "object") {
+    return { supplied: false, activeLocalSessions: 0, concurrencyCeiling: null, poolTps: null }
+  }
+  const direct =
+    context.concurrencyCeiling !== undefined ||
+    context.activeLocalSessions !== undefined ||
+    context.poolTps !== undefined
+  const source =
+    context.load !== null && typeof context.load === "object" && !Array.isArray(context.load)
+      ? context.load
+      : direct
+        ? context
+        : null
+  if (source === null) {
+    return { supplied: false, activeLocalSessions: 0, concurrencyCeiling: null, poolTps: null }
+  }
+  return {
+    supplied: true,
+    activeLocalSessions: activeSessionsOf(source.activeLocalSessions),
+    concurrencyCeiling: bindingCeiling(source.concurrencyCeiling),
+    poolTps: poolTpsOf(source.poolTps)
+  }
+}
+
 export const ROUTER_ROUTE_LIMITATION =
   "router_route reports the decision; DSH fixes the step's provider/model before pre-step, so the tool cannot change the current step's model"
 
@@ -31,6 +89,9 @@ const TPS_SOURCES = ["measured", "probe", "unknown"]
 
 const round1 = (value) => Math.round(value * 10) / 10
 const formatTps = (value) => `${round1(value).toFixed(1)} tps`
+// R-36-10: pool-contended reasons name the number without a forced decimal
+// ("8 tps effective (40 tps pool, 5 sessions)").
+const formatTpsValue = (value) => `${round1(value)} tps`
 const formatPercent = (ratio) => `${round1(ratio * 100).toFixed(1)}%`
 
 const normalizeResidentModels = (models) =>
@@ -216,13 +277,26 @@ const resolveFloorSpeed = (model, telemetry, speedFor) => {
  * engine: the role chain, not the telemetry snapshot, names which local model
  * serves. The floor gate writes the speed evidence it used into `evidence`.
  */
-const localGateFailure = (candidate, telemetry, floorTps, speedFor, evidence) => {
+const localGateFailure = (candidate, telemetry, floorTps, speedFor, evidence, loadFacts) => {
   if (telemetry === null || telemetry === undefined) {
     return { gate: "fallback", reason: `telemetry unavailable; local ${candidate.model} cannot be verified` }
   }
   const residents = normalizeResidentModels(telemetry.residentModels)
   if (residents.length === 0) {
     return { gate: "residency", reason: "no local model is resident" }
+  }
+  // R-36-10 (DEC-36-19): the concurrency ceiling is a headroom fact and runs
+  // before the floor. A full pool is skipped to the next model in the chain; it
+  // never queues and never pre-empts a running session.
+  if (
+    loadFacts.concurrencyCeiling !== null &&
+    loadFacts.activeLocalSessions >= loadFacts.concurrencyCeiling
+  ) {
+    return {
+      gate: "headroom",
+      reason: `local pool at ceiling (${loadFacts.activeLocalSessions} of ${loadFacts.concurrencyCeiling} sessions)`,
+      ceilingBlocked: true
+    }
   }
   if (typeof telemetry.headroomRatio !== "number" || !Number.isFinite(telemetry.headroomRatio)) {
     return { gate: "headroom", reason: "local memory headroom is unknown" }
@@ -240,13 +314,24 @@ const localGateFailure = (candidate, telemetry, floorTps, speedFor, evidence) =>
   if (speed === null) {
     return { gate: "floor", reason: `no local speed sample yet for ${candidate.model}` }
   }
-  // The floor gate's evidence is whichever sample it used: probe or telemetry.
-  evidence.observedTps = speed.tps
+  // R-36-10: the floor compares the throughput this session would actually get.
+  // When several sessions share one engine, the pool's rate is divided by them;
+  // a lone session keeps the measurement unchanged. The floor gate's evidence
+  // is whichever sample it used: probe or telemetry.
+  const active = loadFacts.activeLocalSessions
+  const contended = loadFacts.poolTps !== null && active > 1
+  const effectiveTps = contended ? round1(loadFacts.poolTps / active) : speed.tps
+  evidence.observedTps = effectiveTps
   evidence.tpsSource = speed.source
-  if (speed.tps < floorTps) {
+  evidence.poolTps = loadFacts.poolTps
+  evidence.activeLocalSessions = loadFacts.activeLocalSessions
+  evidence.contended = contended
+  if (effectiveTps < floorTps) {
     return {
       gate: "floor",
-      reason: `local ${candidate.model} ${formatTps(speed.tps)} is below floor ${formatTps(floorTps)}`
+      reason: contended
+        ? `local ${candidate.model} below floor: ${formatTpsValue(effectiveTps)} effective (${formatTpsValue(loadFacts.poolTps)} pool, ${active} sessions)`
+        : `local ${candidate.model} ${formatTps(speed.tps)} is below floor ${formatTps(floorTps)}`
     }
   }
   return null
@@ -264,6 +349,8 @@ const decisionOf = (fields) => ({
   floorTps: fields.floorTps,
   observedTps: fields.observedTps,
   tpsSource: fields.tpsSource,
+  poolTps: fields.poolTps ?? null,
+  activeLocalSessions: fields.activeLocalSessions ?? null,
   policyRev: fields.policyRev,
   role: fields.role
 })
@@ -290,32 +377,48 @@ export const decide = (policy, telemetry, context = {}) => {
   const snapshot = telemetry !== null && typeof telemetry === "object" ? telemetry : null
   const floorTps = floorForRole(policy, chain, role)
   const speedFor = context.speedFor
+  const loadFacts = loadFactsOf(context)
   const telemetryEvidence = telemetrySpeed(snapshot)
   // The speed evidence the decision reports: the fresh probe/telemetry sample
   // the floor gate actually used, or the telemetry default before the floor.
+  // R-36-10 load facts ride along so every decision (and row) preserves them.
   const evidence = {
     observedTps: telemetryEvidence?.tps ?? null,
-    tpsSource: telemetryEvidence?.source ?? "unknown"
+    tpsSource: telemetryEvidence?.source ?? "unknown",
+    poolTps: loadFacts.supplied ? loadFacts.poolTps : null,
+    activeLocalSessions: loadFacts.supplied ? loadFacts.activeLocalSessions : null,
+    contended: false
   }
   const { candidates, note } = chainForRole(policy, chain, role)
   // A skip carries only the model and its reason (domain LedgerSkipSchema); the
   // decision's gate is the gate that triggered the last skip.
   const skips = []
   let lastGate = null
+  // R-36-10: when the whole chain is skipped at the ceiling the exhaustion is
+  // still one explicit no-usable-model decision that names the ceiling.
+  let lastCeiling = null
 
   for (const raw of candidates) {
     const candidate = normalizeCandidate(policy, snapshot, raw, resolve)
     if (candidate === null) continue
 
     if (candidate.target === "local") {
-      const failure = localGateFailure(candidate, snapshot, floorTps, speedFor, evidence)
+      const failure = localGateFailure(candidate, snapshot, floorTps, speedFor, evidence, loadFacts)
       if (failure !== null) {
         skips.push({ model: candidate.model, reason: failure.reason })
         lastGate = failure.gate
+        if (failure.ceilingBlocked === true) {
+          lastCeiling = {
+            active: loadFacts.activeLocalSessions,
+            ceiling: loadFacts.concurrencyCeiling
+          }
+        }
         continue
       }
       const trigger = skips.length === 0 ? null : skips[skips.length - 1]
-      const met = `local ${candidate.model} ${formatTps(evidence.observedTps)} meets floor ${formatTps(floorTps)}`
+      const met = evidence.contended
+        ? `local ${candidate.model} ${formatTpsValue(evidence.observedTps)} effective (${formatTpsValue(evidence.poolTps)} pool, ${evidence.activeLocalSessions} sessions) meets floor ${formatTps(floorTps)}`
+        : `local ${candidate.model} ${formatTps(evidence.observedTps)} meets floor ${formatTps(floorTps)}`
       return decisionOf({
         target: "local",
         provider: null,
@@ -326,6 +429,8 @@ export const decide = (policy, telemetry, context = {}) => {
         floorTps,
         observedTps: evidence.observedTps,
         tpsSource: evidence.tpsSource,
+        poolTps: evidence.poolTps,
+        activeLocalSessions: evidence.activeLocalSessions,
         policyRev: policy.rev,
         role
       })
@@ -348,6 +453,8 @@ export const decide = (policy, telemetry, context = {}) => {
       floorTps,
       observedTps: evidence.observedTps,
       tpsSource: evidence.tpsSource,
+      poolTps: evidence.poolTps,
+      activeLocalSessions: evidence.activeLocalSessions,
       policyRev: policy.rev,
       role
     })
@@ -357,16 +464,24 @@ export const decide = (policy, telemetry, context = {}) => {
     skips.length === 0
       ? `the ${role} chain is empty`
       : skips.map((skip) => `${skip.model} (${skip.reason})`).join("; ")
+  // R-36-10: exhausting a chain that was only blocked by the ceiling says so in
+  // the decision itself, never via a silent local overload.
+  const ceilingDetail =
+    lastCeiling === null
+      ? ""
+      : `; every local candidate is at the concurrency ceiling (${lastCeiling.active} of ${lastCeiling.ceiling} sessions)`
   return decisionOf({
     target: "remote",
     provider: null,
     model: null,
     gate: "fallback",
-    reason: withNote(note, `no usable model for ${role}: ${detail}`),
+    reason: withNote(note, `no usable model for ${role}: ${detail}${ceilingDetail}`),
     skips,
     floorTps,
     observedTps: evidence.observedTps,
     tpsSource: evidence.tpsSource,
+    poolTps: evidence.poolTps,
+    activeLocalSessions: evidence.activeLocalSessions,
     policyRev: policy.rev,
     role
   })
@@ -497,6 +612,13 @@ export const buildDecisionRow = (fields) => {
   if (typeof decision.observedTps === "number" && Number.isFinite(decision.observedTps)) {
     row.observedTps = decision.observedTps
   }
+  // R-36-10: the row keeps the pool facts behind a contended floor decision.
+  if (typeof decision.poolTps === "number" && Number.isFinite(decision.poolTps)) {
+    row.poolTps = decision.poolTps
+  }
+  if (typeof decision.activeLocalSessions === "number" && Number.isFinite(decision.activeLocalSessions)) {
+    row.activeLocalSessions = decision.activeLocalSessions
+  }
   if (fields.limitation !== undefined && fields.limitation !== null) row.limitation = fields.limitation
   if (fields.notAppliedReason !== undefined && fields.notAppliedReason !== null) {
     row.notAppliedReason = fields.notAppliedReason
@@ -554,6 +676,8 @@ export const createRoutingController = (options = {}) => {
   const readChain = typeof options.readChain === "function" ? options.readChain : undefined
   const resolveModel = typeof options.resolveModel === "function" ? options.resolveModel : undefined
   const speedFor = typeof options.speedFor === "function" ? options.speedFor : undefined
+  // R-36-10: the host's load facts (active local sessions, ceiling, pool tps).
+  const readLoad = typeof options.readLoad === "function" ? options.readLoad : undefined
   const fallbackPolicy = options.fallbackPolicy ?? DEFAULT_FALLBACK_POLICY
   const now = options.now ?? defaultNow
   const newId = options.newId ?? defaultNewId
@@ -569,7 +693,15 @@ export const createRoutingController = (options = {}) => {
       }
     }
     const role = nonEmptyString(input.role) ? input.role : "l1"
-    return { role, chain, resolve: resolveModel, speedFor }
+    let load
+    if (readLoad !== undefined) {
+      try {
+        load = readLoad()
+      } catch {
+        load = undefined
+      }
+    }
+    return { role, chain, resolve: resolveModel, speedFor, load }
   }
 
   const policyFailureDecision = (policy, error, context) => {

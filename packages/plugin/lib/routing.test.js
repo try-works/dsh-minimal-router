@@ -2,10 +2,12 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 import { createRouterRuntime } from "./host.js"
 import {
+  DEFAULT_CONCURRENCY_CEILING,
   GATES,
   LOAD_GATES,
   MIN_HEADROOM_RATIO,
   buildDecisionRow,
+  concurrencyCeilingFor,
   createRoutingController,
   decide,
   isPolicy,
@@ -65,6 +67,7 @@ const create = (options = {}) => {
     readChain: options.readChain,
     resolveModel: options.resolveModel ?? resolve,
     speedFor: options.speedFor,
+    readLoad: options.readLoad,
     fallbackPolicy: options.fallbackPolicy ?? policy(),
     now: options.now ?? fixedNow,
     newId: options.newId ?? (() => "row-1"),
@@ -490,4 +493,141 @@ test("routing host: every decision writes exactly one row", async () => {
   await controller.route({ requestId: "one", role: "l1" })
   await controller.route({ requestId: "two", role: "l1" })
   assert.deepEqual(runtime.list().rows.map((row) => row.requestId), ["two", "one"])
+})
+
+// ---------------------------------------------------------------------------
+// R-36-10 (DEC-36-19): concurrency is part of the decision. The decision
+// context carries load facts { activeLocalSessions, concurrencyCeiling, poolTps }:
+// the headroom gate skips a local candidate at the ceiling, and the floor gate
+// compares the pool-contended effective tps (poolTps / sharing sessions), not
+// the idle measurement. A running session is never pre-empted; the decision
+// falls back to the next model in the role chain.
+// ---------------------------------------------------------------------------
+
+const load = (overrides = {}) => ({ activeLocalSessions: 0, concurrencyCeiling: 16, poolTps: null, ...overrides })
+
+test("routing host: five sessions sharing a 40 tps pool are below floor at 8 tps effective", () => {
+  const decision = decide(policy({ mainModel: localMain, floorTps: 30 }), telemetry({ observedTps: 40 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve,
+    load: load({ activeLocalSessions: 5, poolTps: 40, concurrencyCeiling: 16 })
+  })
+  assert.equal(decision.target, "remote")
+  assert.equal(decision.gate, "floor")
+  assert.equal(decision.model, "deepseek-flash")
+  assert.equal(decision.observedTps, 8, "the row records the effective, not the idle, throughput")
+  assert.equal(decision.poolTps, 40)
+  assert.equal(decision.activeLocalSessions, 5)
+  assert.match(decision.skips[0].reason, /below floor: 8 tps effective \(40 tps pool, 5 sessions\)/)
+  assert.match(decision.reason, /below floor: 8 tps effective \(40 tps pool, 5 sessions\)/)
+
+  const row = buildDecisionRow({
+    id: "row-load",
+    requestId: "req-load",
+    decision,
+    contextTokens: 0,
+    latencyMs: 1,
+    at: "2026-11-27T09:00:00.000Z",
+    surface: "router_route",
+    applied: false
+  })
+  assert.equal(row.observedTps, 8)
+  assert.equal(row.poolTps, 40)
+  assert.equal(row.activeLocalSessions, 5)
+})
+
+test("routing host: a local candidate at the concurrency ceiling is skipped to the remote fallback", () => {
+  const atCeiling = decide(policy({ mainModel: localMain, floorTps: 10 }), telemetry({ observedTps: 60 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve,
+    load: load({ activeLocalSessions: 4, concurrencyCeiling: 4, poolTps: 40 })
+  })
+  assert.equal(atCeiling.target, "remote")
+  assert.equal(atCeiling.gate, "headroom", "the ceiling fires the headroom gate before the floor")
+  assert.equal(atCeiling.model, "deepseek-flash")
+  assert.match(atCeiling.skips[0].reason, /local pool at ceiling \(4 of 4 sessions\)/)
+  assert.match(atCeiling.reason, /local pool at ceiling \(4 of 4 sessions\)/)
+
+  const belowCeiling = decide(policy({ mainModel: localMain, floorTps: 10 }), telemetry({ observedTps: 40 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve,
+    load: load({ activeLocalSessions: 3, concurrencyCeiling: 4, poolTps: 40 })
+  })
+  assert.equal(belowCeiling.target, "local", "below the ceiling the shared pool may still serve")
+  assert.equal(belowCeiling.gate, "floor")
+  assert.equal(belowCeiling.observedTps, 13.3, "40 pool tps / 3 sessions is the floor evidence")
+  assert.match(belowCeiling.reason, /13\.3 tps effective \(40 tps pool, 3 sessions\) meets floor/)
+})
+
+test("routing host: a single active session is served locally with the measured tps unchanged", () => {
+  const decision = decide(policy({ mainModel: localMain, floorTps: 50 }), telemetry({ observedTps: 60 }), {
+    role: "l1",
+    chain: roleChain(),
+    resolve,
+    load: load({ activeLocalSessions: 1, concurrencyCeiling: 16, poolTps: 40 })
+  })
+  assert.equal(decision.target, "local")
+  assert.equal(decision.observedTps, 60, "one session uses the measurement, not the pool average")
+  assert.equal(decision.poolTps, 40)
+  assert.equal(decision.activeLocalSessions, 1)
+  assert.doesNotMatch(decision.reason, /effective/)
+  assert.match(decision.reason, /meets floor/)
+})
+
+test("routing host: a missing, zero or invalid ceiling means no ceiling", () => {
+  for (const concurrencyCeiling of [0, -3, null, undefined, "16", Number.NaN]) {
+    const decision = decide(policy({ mainModel: localMain, floorTps: 50 }), telemetry({ observedTps: 60 }), {
+      role: "l1",
+      chain: roleChain(),
+      resolve,
+      load: { activeLocalSessions: 99, concurrencyCeiling, poolTps: 6000 }
+    })
+    assert.equal(decision.target, "local", "ceiling " + String(concurrencyCeiling) + " must not skip the local candidate")
+    assert.equal(decision.gate, "floor")
+    assert.doesNotMatch(decision.reason, /at ceiling/)
+  }
+})
+
+test("routing host: a chain where every candidate is at the ceiling is one no-usable-model decision naming it", () => {
+  const decision = decide(policy({ mainModel: localMain, floorTps: 30 }), telemetry({ observedTps: 60 }), {
+    role: "l1",
+    chain: roleChain({ l1: { model: "local-a", fallbacks: ["local-b"], enabled: true, floorTps: 30 } }),
+    resolve,
+    load: load({ activeLocalSessions: 2, concurrencyCeiling: 2, poolTps: 40 })
+  })
+  assert.equal(decision.target, "remote")
+  assert.equal(decision.model, null)
+  assert.equal(decision.gate, "fallback")
+  assert.match(decision.reason, /no usable model/)
+  assert.match(decision.reason, /local pool at ceiling \(2 of 2 sessions\)/, "the reason names the ceiling")
+  assert.deepEqual(decision.skips.map((skip) => skip.model), ["local-a", "local-b"])
+  assert.ok(decision.skips.every((skip) => /at ceiling/.test(skip.reason)))
+})
+
+test("routing host: the controller passes readLoad into the decision and the row preserves it", async () => {
+  const { runtime, controller } = create({
+    policy: policy({ mainModel: localMain, floorTps: 30 }),
+    telemetry: telemetry({ observedTps: 40 }),
+    readLoad: () => ({ activeLocalSessions: 5, concurrencyCeiling: 16, poolTps: 40 })
+  })
+  const result = await controller.route({ requestId: "load-facts", agentId: "agent-1", role: "l1", chain: roleChain() })
+  assert.equal(result.decision.target, "remote")
+  assert.equal(result.decision.observedTps, 8)
+  assert.equal(result.decision.poolTps, 40)
+  assert.equal(result.decision.activeLocalSessions, 5)
+  const row = runtime.list().rows[0]
+  assert.equal(row.observedTps, 8)
+  assert.equal(row.poolTps, 40)
+  assert.equal(row.activeLocalSessions, 5)
+})
+
+test("routing host: the host ceiling is the engine's setting when present, else default 16", () => {
+  assert.equal(DEFAULT_CONCURRENCY_CEILING, 16)
+  assert.equal(concurrencyCeilingFor(null), 16, "no engine setting means the documented default")
+  assert.equal(concurrencyCeilingFor(undefined), 16)
+  assert.equal(concurrencyCeilingFor(8), 8, "the engine's scheduler setting wins")
+  assert.equal(concurrencyCeilingFor(2.9), 2)
 })

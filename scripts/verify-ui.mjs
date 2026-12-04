@@ -3,7 +3,7 @@
 // the evidence. This is the mandatory verification step for any run that changes
 // packages/ui or packages/plugin/client.
 //
-//   node scripts/verify-ui.mjs --run runs/<slug>/run.json [--port 52280] [--legacy]
+//   node scripts/verify-ui.mjs --run runs/<slug>/run.json [--port 52280] [--force-build-id <value>]
 //
 // It always: creates a fresh data dir, boots its own dsh instance (never reuses a
 // running one), seeds ledger rows so the tabs have content, starts the DevTools
@@ -22,7 +22,7 @@ const arg = (name, fallback) => {
 }
 const runPath = arg("run")
 if (runPath === undefined) {
-  console.error("usage: verify-ui.mjs --run runs/<slug>/run.json [--port 52280] [--legacy] [--force-build-id <value>]")
+  console.error("usage: verify-ui.mjs --run runs/<slug>/run.json [--port 52280] [--force-build-id <value>]")
   process.exit(2)
 }
 const runSlug = runPath.split("/").filter(Boolean).slice(-2, -1)[0]
@@ -47,17 +47,56 @@ delete env.DSH_ROUTER_OMLX_URL
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const log = (line) => console.log("[verify-ui] " + line)
 
-// 1. seed ledger rows at the directory the plugin resolves
-const rows = Array.from({ length: 5 }, (_, i) => ({
-  id: "verify-" + (i + 1), requestId: "verify-ui:" + (i + 1), at: new Date(Date.now() - (5 - i) * 60000).toISOString(),
-  omlxRequestId: null, agentId: null,
-  turn: 1, step: 1, decision: i % 2 === 0 ? "remote" : "local", gate: i % 2 === 0 ? "scope" : "floor",
-  model: i % 2 === 0 ? "deepseek-flash" : "omlx-local", provider: i % 2 === 0 ? "deepseek-official" : "omlx",
-  selectedModel: i % 2 === 0 ? "deepseek-flash" : "omlx-local", reason: i % 2 === 0 ? "scope" : "floor",
-  surface: "router_route",
-  contextTokens: 12000 + i * 1000, floorTps: 9, latencyMs: 120 + i, applied: true, appliedBy: "mapper"
-}))
-writeFileSync(join(dataDir, "ledger", "ledger.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n")
+// 1. seed ledger rows at the directory the plugin resolves. Every row is a NEW
+// Run-36 write: one of the four gates (residency / headroom / floor / fallback)
+// plus the fields the row now carries - the role it governed, the candidates the
+// chain skipped (skips[]), the speed sample's provenance (tpsSource) and, when
+// the step was not changed, notAppliedReason. Exactly ONE row below is the
+// deliberate legacy fixture: a pre-Run-36 row with the removed "scope" gate,
+// kept so this harness exercises the disk loader's LOAD_GATES tolerance
+// (DEC-36-05) and the pages' by-name rendering of a historical gate.
+const legacyRow = {
+  id: "verify-legacy", requestId: "verify-ui:legacy",
+  at: new Date(Date.now() - 6 * 60000).toISOString(),
+  omlxRequestId: null, agentId: null, turn: 1, step: 1,
+  // LEGACY: pre-Run-36 row. Both "gate: scope" and "scope" survive the loader.
+  decision: "remote", gate: "scope", scope: "remoteOnly",
+  model: "deepseek-flash", provider: "deepseek-official", selectedModel: "deepseek-flash",
+  role: "l1", skips: [], tpsSource: "unknown",
+  reason: "legacy row (pre-Run-36): main agents ran remote because of the removed scope",
+  surface: "router_route", contextTokens: 12000, floorTps: 9, latencyMs: 120,
+  applied: false, notAppliedReason: "step fixed"
+}
+const rows = Array.from({ length: 5 }, (_, i) => {
+  const local = i % 2 === 1
+  const model = local ? "omlx-local" : "deepseek-flash"
+  // The gate that produced the decision: the failing gate for a remote row
+  // (residency -> headroom -> floor), the met floor for a local row.
+  const gate = local ? "floor" : i === 0 ? "residency" : i === 2 ? "headroom" : "floor"
+  const skipReason = gate === "residency"
+    ? "no local model is resident"
+    : gate === "headroom"
+      ? "local memory headroom 9.0% is below 15.0%"
+      : "omlx-local 8.0 tps is below floor 9.0 tps"
+  return {
+    id: "verify-" + (i + 1), requestId: "verify-ui:" + (i + 1), at: new Date(Date.now() - (5 - i) * 60000).toISOString(),
+    omlxRequestId: null, agentId: null,
+    turn: 1, step: 1, decision: local ? "local" : "remote", gate,
+    model, provider: local ? "omlx" : "deepseek-official", selectedModel: model,
+    // R-36-08: the role the decision governed, never a guessed L1.
+    role: ["l1", "l2", "l3", "advisor", "unknown"][i],
+    // DEC-36-08: a remote row names the local candidates the chain passed over.
+    skips: local ? [] : [{ model: "omlx-local", reason: skipReason }],
+    // DEC-36-06/07: where the floor gate's speed sample came from.
+    tpsSource: local ? (i === 3 ? "probe" : "measured") : i === 0 || i === 2 ? "unknown" : "measured",
+    reason: local ? "local " + model + " 42.0 tps meets floor 9.0 tps" : skipReason,
+    surface: "router_route",
+    contextTokens: 12000 + i * 1000, floorTps: 9, latencyMs: 120 + i,
+    // R-36-06: applied, or not applied with the reason the host recorded.
+    applied: i !== 4, ...(i === 4 ? { notAppliedReason: "step fixed" } : { appliedBy: "mapper" })
+  }
+})
+writeFileSync(join(dataDir, "ledger", "ledger.jsonl"), [legacyRow, ...rows].map((r) => JSON.stringify(r)).join("\n") + "\n")
 const unusedPatchPath = join(dataDir, "patch.json")
 
 

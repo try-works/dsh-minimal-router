@@ -49,9 +49,12 @@ Commands:
 | packages/plugin/ | cordis host (pre-step model selection, tools, policy API, ledger writer, oMLX polling) and DSH slot client |
 | packages/deploy/ | optional Alchemy stack |
 
-Decision order: scope -> residency -> headroom -> floor -> fallback. The policy
-is the only writable object; agents use typed tools/commands, never edit the
-sentence.
+Decision order: residency -> headroom -> floor -> fallback. Models are configured
+per role (L1/L2/L3/Advisor); the floor gates a local candidate's speed only, the
+Assistants switch **is** `subagent.maxDepth`, and every step ends applied or not
+applied with a reason — never deferred. The policy and the role/context settings
+document are the only writable routing state; agents use typed tools/commands, never
+edit the sentence.
 
 ## Knowledge plugins to use
 

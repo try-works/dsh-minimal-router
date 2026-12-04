@@ -116,14 +116,14 @@ Shared row: height 44 (dense); left 'selected' rail 2px #111111 (transparent whe
 - Footer: pressure strip (memory / KV / concurrency) + 'snapshot · policy r7'.
 
 ### Routing (S3) — split: main 660 / rail 340
-- Main: current-decision card (applied/deferred badge + gate chain), decision-order table (1 Scope → 2 Residency → 3 Headroom → 4 Floor → 5 Fallback, each with source), escapes bar chart (24 h, sums to stated total).
+- Main: current-decision card (model-first line with role and skipped candidates, applied / not-applied-with-reason badge + four-gate chain), decision-order table (1 Residency → 2 Headroom → 3 Floor → 4 Fallback, each with source), escapes bar chart (24 h, sums to stated total).
 - Rail: ceiling chart (bands D6a / continuous D6b), ceiling-by-context table, contract limits (concurrency ceiling, memory guard), pinned card.
-- Gate source labels: policy · adapter · derived · router (never oMLX field names).
+- Gate source labels: adapter · derived · router (never oMLX field names).
 
 ### Activity (S4) — single full-width table + bottom record strip
 - Filters row: last 24 h · all roles · all models · all outcomes · export csv.
 - KPI row: requests · ran locally · tokens · p50 decode · p50 TTFT · evictions.
-- Table columns: time · task · role · route · model · queue · prefill · decode · cached · outcome (+ policyRev · gate · decision · applied/deferred).
+- Table columns: time · request · model · role · gate · policy · outcome · decision; outcome is applied or not applied with a reason (+ policyRev · gate · decision in the joined record).
 - Joined record strip: queue → prefill → decode → outcome timeline + KV/memory/outcome.
 
 ### Engine (5th tab) — adapter full-width + two columns

@@ -11,10 +11,11 @@ Status: pre-implementation design. Working name **dsh-local-router**.
 
 ## What it is
 
-A DSH plugin that decides, per request, whether work runs on the local oMLX pool or on a
-remote model, using observed speed, memory headroom and the user's policy. It records one
-joined ledger row per decision so "slow" is always explainable, and it exposes the policy
-to the user as a sentence (Story UX) and to agents as typed commands.
+A DSH plugin that decides, per request, which model serves it — a role's configured model
+or the next model in that role's chain — using observed local speed, memory headroom and
+the user's policy. It records one joined ledger row per decision so "slow" is always
+explainable, and it exposes the policy and the role settings to the user as a sentence
+(Story UX) and to agents as typed commands.
 
 
 ## Diagrams
@@ -25,7 +26,7 @@ The architecture diagrams live on the Paper page
 - [System context](assets/architecture-system-context.jpg) — DSH host, router plugin
   (host + client), policy domain, and external systems.
 - [Request lifecycle](assets/architecture-request-lifecycle.jpg) — agent step →
-  router pre-step → five gates → model backend → ledger.
+  router pre-step → four gates → model backend → ledger.
 - [Policy and data flow](assets/architecture-policy-data-flow.jpg) — commands and
   events in, story/ledger projections out.
 - [Packages and dependencies](assets/architecture-packages.jpg) — the four
@@ -126,11 +127,20 @@ agent tools ────┘        │
                          └─ story projection ─> Story UX sentences
 ```
 
-- The policy is the single writable object; the UI never mutates routing state directly.
-- Writes are commands with explicit Save semantics and optimistic-concurrency (If-Match).
-- The story is derived, never authored: every fragment maps to one policy field, so an
-  agent can rewrite the story only by changing policy — and the rendering cannot drift.
-- Decisions are evaluated in a fixed order: scope → residency → headroom → floor → fallback.
+- The policy and the role/context settings document are the only writable routing state;
+  the UI never mutates routing state directly.
+- Writes are typed commands or one settings save, all guarded by optimistic concurrency
+  (If-Match).
+- Models are configured per role (L1/L2/L3/Advisor): the policy holds the Controller and
+  Advisor identities, and the role document holds each role's model, fallbacks, floor and
+  the Assistants switch. The Assistants switch **is** DSH's `subagent.maxDepth` (on = 2,
+  off = 1); the host mirrors DSH's value back as authoritative.
+- The story is derived, never authored: every fragment maps to one setting, so an agent
+  can rewrite the story only by changing a setting — and the rendering cannot drift.
+- Decisions are evaluated in a fixed order: residency → headroom → floor → fallback. The
+  floor judges a local candidate's measured speed only; a remote candidate needs no local
+  evidence. Every step ends applied or not applied with a recorded reason — there is no
+  deferred outcome.
 
 ## Agent surface
 

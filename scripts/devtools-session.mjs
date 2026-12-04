@@ -25,14 +25,28 @@ const tab = arg("tab", "Context")
 const sharedDataDir = arg("data-dir", "")
 const dataDir = sharedDataDir !== "" ? sharedDataDir : join(tmpdir(), "devtools-session-" + Date.now())
 mkdirSync(join(dataDir, "ledger"), { recursive: true })
-const rows = sharedDataDir === "" ? Array.from({ length: 3 }, (_, i) => ({
-  id: "dt-" + (i + 1), requestId: "devtools:" + (i + 1), at: new Date(Date.now() - (3 - i) * 60000).toISOString(),
-  omlxRequestId: null, agentId: null, turn: 1, step: 1, decision: i % 2 === 0 ? "remote" : "local",
-  gate: i % 2 === 0 ? "scope" : "floor", model: i % 2 === 0 ? "deepseek-flash" : "omlx-local",
-  provider: i % 2 === 0 ? "deepseek-official" : "omlx", selectedModel: i % 2 === 0 ? "deepseek-flash" : "omlx-local",
-  reason: i % 2 === 0 ? "scope" : "floor", surface: "router_route", contextTokens: 12000 + i * 1000,
-  floorTps: 9, latencyMs: 120 + i, applied: true, appliedBy: "mapper"
-})) : []
+// Three synthetic rows: NEW Run-36 writes only (four gates, role, skips,
+// tpsSource, applied/not-applied reason). No legacy scope row: verify-ui owns
+// the one deliberate migration fixture.
+const seedRow = (i) => {
+  const local = i % 2 === 1
+  const model = local ? "omlx-local" : "deepseek-flash"
+  const gate = local ? "floor" : i === 0 ? "residency" : "fallback"
+  const skipReason = gate === "residency" ? "no local model is resident" : "omlx-local 8.0 tps is below floor 9.0 tps"
+  return {
+    id: "dt-" + (i + 1), requestId: "devtools:" + (i + 1), at: new Date(Date.now() - (3 - i) * 60000).toISOString(),
+    omlxRequestId: null, agentId: null, turn: 1, step: 1, decision: local ? "local" : "remote",
+    gate, model, provider: local ? "omlx" : "deepseek-official", selectedModel: model,
+    role: ["l1", "l2", "l3"][i],
+    skips: local || gate === "fallback" ? [] : [{ model: "omlx-local", reason: skipReason }],
+    tpsSource: local ? "measured" : "unknown",
+    reason: local ? "local " + model + " 42.0 tps meets floor 9.0 tps" : skipReason,
+    surface: "router_route", contextTokens: 12000 + i * 1000,
+    floorTps: 9, latencyMs: 120 + i,
+    applied: i !== 2, ...(i === 2 ? { notAppliedReason: "step fixed" } : { appliedBy: "mapper" })
+  }
+}
+const rows = sharedDataDir === "" ? Array.from({ length: 3 }, (_, i) => seedRow(i)) : []
 if (rows.length > 0) writeFileSync(join(dataDir, "ledger", "ledger.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n")
 const env = { ...process.env, DSH_ROUTER_DATA_DIR: dataDir }
 

@@ -218,6 +218,10 @@ export const createRouteApplication = (options = {}) => {
   // R-36-07: the floor gate's per-model speed source (the probe store). Read
   // synchronously at decision time; no probe runs inside a request path.
   const speedFor = typeof options.speedFor === "function" ? options.speedFor : undefined
+  // R-36-10 (DEC-36-19): the host's load facts. The ceiling and pool throughput
+  // come from the engine snapshot; activeLocalSessions is counted from the DSH
+  // turn lifecycle below unless the caller already supplies it.
+  const readLoad = typeof options.readLoad === "function" ? options.readLoad : undefined
   const cache =
     options.cache ??
     createTelemetryCache({
@@ -236,6 +240,36 @@ export const createRouteApplication = (options = {}) => {
     return state
   }
 
+  // R-36-10 (DEC-36-19): active local sessions, the input the headroom ceiling
+  // and the pool-contended floor need. A routed session counts while its turn is
+  // open and its decision target is local. session/event turn/start increments,
+  // turn/end decrements, and session/disposed releases a leaked slot. A missed
+  // turn/end therefore over-counts - the safe direction: the pool looks full, so
+  // new steps fall back instead of overloading it - until the session is
+  // disposed or the host restarts.
+  const activeLocalSessionIds = new Set()
+  const noteLocalActivity = (sessionId, decision) => {
+    if (decision !== null && decision !== undefined && decision.target === "local") {
+      activeLocalSessionIds.add(sessionId)
+    } else {
+      activeLocalSessionIds.delete(sessionId)
+    }
+  }
+  const loadFactsNow = () => {
+    let supplied = null
+    if (readLoad !== undefined) {
+      try {
+        const value = readLoad()
+        if (value !== null && typeof value === "object" && !Array.isArray(value)) supplied = value
+      } catch {
+        supplied = null
+      }
+    }
+    const load = supplied ?? {}
+    const suppliedActive = typeof load.activeLocalSessions === "number" && Number.isFinite(load.activeLocalSessions)
+    return { ...load, activeLocalSessions: suppliedActive ? load.activeLocalSessions : activeLocalSessionIds.size }
+  }
+
   const chainForDecision = () => {
     try {
       return readRoles()
@@ -250,7 +284,8 @@ export const createRouteApplication = (options = {}) => {
     role: roleOf(agent),
     chain: chainForDecision(),
     resolve: resolveRoleModel,
-    speedFor
+    speedFor,
+    load: loadFactsNow()
   })
 
   const policyInput = () => {
@@ -443,6 +478,7 @@ export const createRouteApplication = (options = {}) => {
         if (sessionId !== null) {
           const state = states.get(sessionId)
           if (state !== undefined) state.pending = null
+          activeLocalSessionIds.delete(sessionId)
         }
       }
       return null
@@ -489,6 +525,7 @@ export const createRouteApplication = (options = {}) => {
       pending.notAppliedReason = NOT_APPLIED_REASONS.agentNotReady
       pending.limitation = NO_AGENT_LIMITATION
     }
+    noteLocalActivity(sessionId, pending.decision)
     state.lastTurn = turn
     return pending
   }
@@ -664,7 +701,10 @@ export const createRouteApplication = (options = {}) => {
 
   const handleSessionDisposed = (session) => {
     const sessionId = sessionIdOfSession(session)
-    if (sessionId !== null) states.delete(sessionId)
+    if (sessionId !== null) {
+      states.delete(sessionId)
+      activeLocalSessionIds.delete(sessionId)
+    }
   }
 
   return {
@@ -678,6 +718,8 @@ export const createRouteApplication = (options = {}) => {
     primeTelemetry: (snapshot, at) => cache.prime(snapshot, at),
     refreshTelemetry: () => cache.refresh(),
     stateFor,
-    pendingFor: (sessionId) => states.get(sessionId)?.pending ?? null
+    pendingFor: (sessionId) => states.get(sessionId)?.pending ?? null,
+    // R-36-10: sessions currently sharing the local engine (the ceiling input).
+    activeLocalSessions: () => activeLocalSessionIds.size
   }
 }
