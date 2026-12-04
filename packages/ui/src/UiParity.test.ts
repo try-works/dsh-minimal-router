@@ -192,9 +192,13 @@ test("P8-10 · the gate rows are 44px with 13/18 meaning and an 18px applied chi
   assert.match(ruleBody(EvidenceContentCss, ".router-applied"), /padding-inline: 6px/)
   // Paper 1628-0/16I8-0: decision sub Inter 13/18.
   assert.match(ruleBody(EvidenceContentCss, ".router-decision-sub"), /font-size: var\(--text-label\)/)
-  // Paper 163P-0/16M7-0: the decision-order head is a 44px row with pad 16.
+  // Paper 163P-0/16M7-0: the decision-order head is a 44px row. Erik, 2026-12-04:
+  // Decision order and Escapes are cards on the board, so the card owns the 16px
+  // padding now and the head carries none (no doubled inset).
   assert.match(ruleBody(EvidenceContentCss, ".router-gates-head"), /height: var\(--container-row\)/)
-  assert.match(ruleBody(EvidenceContentCss, ".router-gates-head"), /padding-inline: var\(--spacing-4\)/)
+  assert.match(ruleBody(EvidenceContentCss, ".router-gates-head"), /padding-inline: 0/)
+  assert.match(ruleBody(EvidenceContentCss, ".router-gates"), /border: 1px solid var\(--color-line-panel\)/)
+  assert.match(ruleBody(EvidenceContentCss, ".router-escapes"), /border: 1px solid var\(--color-line-panel\)/)
   // Paper 164K-0/164L-0: escape label Inter 13/18 #333, count mono 12/16.
   assert.match(ruleBody(EvidenceContentCss, ".router-escape-name"), /font-size: var\(--text-label\)/)
   assert.match(ruleBody(EvidenceContentCss, ".router-escape-name"), /color: var\(--color-body\)/)

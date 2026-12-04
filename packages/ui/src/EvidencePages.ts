@@ -136,9 +136,11 @@ export const EvidenceContentCss = `
 .router-step { display: inline-flex; align-items: center; gap: 6px; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); }
 .router-step[data-current="true"] { color: ${INK}; font-weight: 500; }
 .router-step-check { font-size: var(--text-caps); color: ${INK}; }
-.router-gates { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+/* Erik (2026-12-04): Decision order and Escapes are cards on the board (17V5-0
+   and 17YV-0 draw the panel border and radius); they rendered borderless here. */
+.router-gates { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); background: var(--color-bg); padding: var(--spacing-4); }
 /* P8 (major 10): 163P-0/16M7-0 the decision-order head is a 44px row, pad 16. */
-.router-gates-head { display: flex; align-items: center; height: var(--container-row); box-sizing: border-box; font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; padding-inline: var(--spacing-4); }
+.router-gates-head { display: flex; align-items: center; height: var(--container-row); box-sizing: border-box; font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; padding-inline: 0; }
 /* P8 (major 10): 163R-0/16M9-0 the gate row is 44px, pad-inline 16, gap 16, and
    its rule is the row's top edge. The current row keeps the accent as an inset.
    (Was 52px + a 2px-border offset; measured 53 and 61.) */
@@ -161,11 +163,11 @@ export const EvidenceContentCss = `
 .router-ceiling-gauge { margin: 8px 0 4px; }
 .router-bar { position: relative; height: 4px; background: ${HAIRLINE}; }
 .router-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; background: ${INK}; }
-.router-escapes { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid ${HAIRLINE}; }
+.router-escapes { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); background: var(--color-bg); padding: var(--spacing-4); }
 .router-escape { display: flex; align-items: center; gap: 10px; height: 26px; }
 /* P8 (major 10): 164K-0 label Inter 13/18 body ink width 92; 164L-0 count mono 12/16. */
 .router-escape-name { width: 92px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
-.router-escape-count { width: 20px; flex-shrink: 0; text-align: right; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
+.router-escape-count { min-width: 28px; flex-shrink: 0; text-align: right; white-space: nowrap; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
 .router-escape-track { flex: 1 1 0%; height: 2px; background: ${ROW_LINE}; position: relative; }
 .router-escape-fill { position: absolute; left: 0; top: 0; bottom: 0; background: ${INK}; }
 
