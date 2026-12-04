@@ -170,11 +170,11 @@
       "label": "Requirements and acceptance"
     },
     "S2A": {
-      "status": "in_progress",
+      "status": "done",
       "label": "Analysis"
     },
     "S2B": {
-      "status": "pending",
+      "status": "done",
       "label": "Plan"
     },
     "S3": {
@@ -269,6 +269,18 @@
         "Housekeeping: two runs numbered 36 existed; runs/36-shell-parity renumbered to runs/37-shell-tabbar.",
         "Erik rejected the advisor's Q1 answer: deferred is not a decision. The router must always decide; non-application becomes a recorded reason (DEC-36-03)."
       ]
+    },
+    {
+      "id": "A-36-02",
+      "kind": "plan",
+      "at": "2026-12-04",
+      "where": "runs/36-model-only-routing/plan.md",
+      "key": [
+        "Four slices; domain+host in one commit.",
+        "Slice 2 replaces the four null returns in route-application with decision + notAppliedReason (no deferred).",
+        "Legacy gate:'scope' rows load through LOAD_GATES and render by name.",
+        "Delete verify-ui-sdk-select.mjs."
+      ]
     }
   ],
   "evidence": [],
@@ -290,7 +302,7 @@
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first.",
-  "nextAction": "S2B with DEC-36-03 in place (no deferred): the plan must cover route-application's four null paths (agent not ready, model.select unavailable/threw, step mismatch) so each records a decision plus a not-applied reason instead of a deferred row.",
+  "nextAction": "Slice 1 red tests: packages/domain/src/routing.test.ts, ledger.test.ts, Policy.aggregate.test.ts, policy.node.test.ts, evidence.test.ts.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
