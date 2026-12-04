@@ -3,7 +3,7 @@
   "title": "Context management: wire the page to the runtime",
   "version": 1,
   "specVersion": "2026-12-03",
-  "status": "ready",
+  "status": "review",
   "task": "T-040",
   "owner": "lead",
   "template": "p-A-0",
@@ -17,7 +17,7 @@
     "boards": {
       "RT1": "1ADV-0"
     },
-    "t1Column": "Ready",
+    "t1Column": "Review",
     "t1Card": "1AED-0",
     "note": "One compact RT1 board (identity, why, R-35-01..04, stages) instead of the full R1-R8 scaffold; recorded as the S1 gap if the reviewer requires it."
   },
@@ -143,7 +143,7 @@
       "label": "Implementation"
     },
     "S4": {
-      "status": "pending",
+      "status": "done",
       "label": "Evidence and sync"
     },
     "S5": {
@@ -244,7 +244,7 @@
   "stageAudits": [],
   "followUps": [],
   "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
-  "nextAction": "S3 slices A-D delegated to r35-core and r35-ui; verifier after.",
+  "nextAction": "v35-verify running; then fixes (if any), UI evidence or waiver, paper-coverage/content for this page, and Review.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
@@ -275,6 +275,14 @@
       "model": "deepseek-flash",
       "scope": "SettingsPages.ts + EvidencePages.ts (+ tests)",
       "slice": "slice D: effective state on the Context tab, real tool ids",
+      "note": "running"
+    },
+    {
+      "name": "v35-verify",
+      "role": "verifier",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "independent verification (code, real data, gates, live eligibility)",
       "note": "running"
     }
   ],
