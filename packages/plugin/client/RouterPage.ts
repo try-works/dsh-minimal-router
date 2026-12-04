@@ -148,7 +148,9 @@ const noticeFor = (
 ): { state: "stale" | "partial"; title: string; message: string } | null => {
   if (surface === "partial") {
     if (tab === "models") return { state: "partial", title: "Pool metrics missing", message: "Model list and policy loaded; per-model metrics are not captured." }
-    if (tab === "routing") return { state: "partial", title: "Adapter metrics unavailable", message: "Gates and decisions render; adapter metrics are missing." }
+    // The Routing board has no notice band: missing adapter values already read as
+    // em dashes in the ceiling and contract cards. Only staleness is worth a band.
+    if (tab === "routing") return null
     if (tab === "activity") return { state: "partial", title: "Some rows lack adapter metrics", message: "Gaps are marked; values are never invented." }
     return { state: "partial", title: "Connection OK · models failed", message: "0 models discovered; the connection is saved." }
   }

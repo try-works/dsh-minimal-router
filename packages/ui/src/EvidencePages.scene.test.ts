@@ -156,7 +156,11 @@ test("scene: engine shows adapter, endpoint, masked key, models and health", asy
     s.expect(Locator.text("Reset")).toBeAbsent()
     s.expect(Locator.text("Test connection")).toExist()
     s.expect(Locator.text("llama-3.3-70b")).toExist()
-    s.expect(Locator.text("3 of 3 models")).toExist()
+    // Board 17RD-0: KIND / ENDPOINT / AUTH / HEALTH replace the prose status line.
+    s.expect(Locator.text("kind")).toExist()
+    s.expect(Locator.text("health")).toExist()
+    s.expect(Locator.text("last test")).toBeAbsent()
+    s.expect(Locator.text("of 3 models")).toBeAbsent()
     s.expect(Locator.text("3 resident")).toExist()
     s.click(HtmlLocator.role("button", { name: "Test connection" }))
     s.resolve(EngineProbe, EnginePageMessage.ProbeSucceeded({ status: 200, latencyMs: 8 }))

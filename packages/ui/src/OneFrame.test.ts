@@ -156,7 +156,10 @@ test("P3 · no page subtracts the tab-bar height; the fold is the shell's flex c
   }
   const frame = /\.page-frame \{([^}]*)\}/.exec(PageFrameCss.replace(/\s+/g, " "))
   assert.ok(frame !== null, "the frame rule exists")
-  assert.match(frame[0], /flex: 1 0 auto/, "the frame fills the shell's content column without shrinking below its content")
+  // The card hugs its content (Erik, 2026-12-04): the shell column owns the fold,
+  // the frame never grows into it.
+  assert.match(frame[0], /flex: 0 0 auto/, "the frame hugs its content instead of growing to the fold")
+  assert.ok(!/flex: 1 0 auto/.test(frame[0]), "the frame must not grow into the shell's content column")
   assert.match(frame[0], /min-height: 0/, "the frame's min-height is 0, not a viewport subtraction")
   // The shell declares the measured header token (DEC-34-05: 59 at 1440, 115 at
   // 390) and the content column that owns the fold.

@@ -167,10 +167,13 @@ export const EvidenceContentCss = `
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .router-card-label { font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; }
 .router-card-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: ${MUTED}; }
-.router-segment { display: flex; flex-wrap: nowrap; gap: 8px; min-width: 0; width: 100%; }
-.router-segment-chip { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); padding: 6px 4px; border-radius: var(--radius-input); border: 1px solid ${HAIRLINE}; background: var(--color-bg); color: var(--color-meta); }
+/* Board sub-labels are caps (CONTEXT BANDS, CURRENT DECISION); card titles are T2. */
+.router-caps-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
+/* Board 17SH-0: the adapters are compact pills, not a full-width segmented control. */
+.router-segment { display: flex; flex-wrap: wrap; gap: var(--spacing-2); min-width: 0; }
+.router-segment-chip { flex: 0 0 auto; display: inline-flex; align-items: center; min-width: 0; white-space: nowrap; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); height: var(--container-control-sm); padding-inline: 10px; border-radius: var(--radius-chip); border: 1px solid var(--color-line-rule); background: var(--color-surface); color: var(--color-placeholder); }
 .router-segment-chip[data-current="true"] { background: ${INK}; border-color: ${INK}; color: var(--color-bg); }
-.router-segment-chip[data-future="true"] { border-style: dashed; color: var(--color-placeholder); }
+.router-segment-chip[data-future="true"] { color: var(--color-placeholder); }
 .router-field { display: flex; flex-direction: column; gap: 6px; }
 .router-field-label { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: ${MUTED}; }
 .router-input { height: var(--container-control-lg); box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid ${HAIRLINE}; border-radius: var(--radius-input); background: var(--color-bg); font-family: ${MONO}; font-size: var(--text-meta); color: ${INK}; }
@@ -187,6 +190,10 @@ export const EvidenceContentCss = `
 .router-health { display: flex; gap: 0; flex-wrap: wrap; }
 .router-health-item { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-inline: 16px; border-left: 1px solid ${ROW_LINE}; }
 .router-health-item:first-child { padding-left: 0; border-left: 0; }
+.router-engine-facts { display: flex; flex-wrap: wrap; gap: var(--spacing-4) var(--spacing-8); border-top: 1px solid var(--color-line-rule); padding-top: var(--spacing-4); margin-top: var(--spacing-3); }
+.router-engine-fact { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.router-engine-fact-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-placeholder); }
+.router-engine-fact-value { font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
 .router-engine-grid { display: flex; flex-direction: column; gap: var(--spacing-7); align-items: stretch; width: 100%; }
 .router-engine-grid > .router-card { width: 100%; }
 
@@ -805,7 +812,7 @@ export const RoutingPage = Html.component({
       slots: { content: [
       h.div.class("router-card router-panel").attr("data-surface", "raised").children(
         h.div.class("router-card-head").children(
-          h.span.class("router-card-label").children("Current decision")
+          h.span.class("router-caps-label").children("Current decision")
         ),
         h.div.class("router-decision-head").children(
           h.div.class("router-decision-left").children(
@@ -898,7 +905,7 @@ export const RoutingPage = Html.component({
                     : `${snapshot.preferredModel ?? "pool"} · ${ceilingSlots} slots`
               )
             ),
-            h.div.class("router-panel-label").children("Context bands"),
+            h.div.class("router-caps-label").children("Context bands"),
             ...(contractBuckets.length > 0
               ? contractBuckets.map((bucket) =>
                   h.div.class("router-panel-row").children(
@@ -916,7 +923,7 @@ export const RoutingPage = Html.component({
                     )
                   )
                 )),
-            h.div.class("router-panel-label").children("Concurrency ceiling"),
+            h.div.class("router-caps-label").children("Concurrency ceiling"),
             h.div.class("router-ceiling").children(
               h.span.class("router-ceiling-value").children(snapshot === null ? "—" : String(active)),
               h.span.class("router-ceiling-unit").children(snapshot === null ? "active" : "active · limit —")
@@ -935,8 +942,7 @@ export const RoutingPage = Html.component({
           ),
           h.div.class("router-card router-panel").attr("data-surface", "raised").children(
             h.div.class("router-card-head").children(
-              h.span.class("router-card-label").children("Contract limits"),
-              h.span.class("router-card-meta").children("adapter snapshot")
+              h.span.class("router-card-label").children("Contract limits")
             ),
             h.div.class("router-panel-row").children(
               h.span.children("Concurrent"),
@@ -1463,11 +1469,19 @@ export const EnginePage = Html.component({
                 .children(`${entry.label} · ${entry.current ? "current" : "later"}`)
             )
           ),
-          h.p.class("router-note").children(
-            `${payload.adapter.label} ${payload.adapter.version} · admin API · local backend · future adapters are aria-disabled`
-          ),
-          h.div.class("router-engine-status").children(
-            `admin API ${payload.health.httpStatus === null ? "—" : payload.health.httpStatus} · ${payload.discovery.discovered} of ${payload.discovery.resident} models · last test ${tested} · ${payload.connection.source}`
+          // Board 17RD-0: KIND / ENDPOINT / AUTH / HEALTH under a hairline, not prose.
+          h.div.class("router-engine-facts").children(
+            ...[
+              ["kind", `${payload.adapter.label} · admin API`],
+              ["endpoint", payload.connection.endpoint],
+              ["auth", `${payload.connection.authKind === "bearer" ? "bearer" : "no auth"} · ${payload.connection.source}`],
+              ["health", payload.health.httpStatus === null ? "unreachable" : `healthy · ${payload.health.httpStatus} · ${tested}`]
+            ].map(([label, value]) =>
+              h.div.class("router-engine-fact").children(
+                h.div.class("router-engine-fact-label").children(label),
+                h.div.class("router-engine-fact-value").children(value)
+              )
+            )
           )
         ),
         h.div.class("router-card router-panel").attr("data-surface", "raised").children(
