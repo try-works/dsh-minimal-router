@@ -336,10 +336,6 @@
   "stageAudits": [],
   "followUps": [
     {
-      "id": "F-36-01",
-      "text": "Unknown local tps (cold start) currently routes remote with gate 'floor' and reason 'no local speed sample yet'. Under model-only routing that fires on the first request after every boot; Erik must decide whether to keep it or trust the role's model until measured. DEC candidate, do not decide silently."
-    },
-    {
       "id": "F-36-03",
       "text": "The five-statement sentence (project()/sentence()) and docs/STORY-UX.md must be rewritten to a model-only statement set or deleted with a recorded DEC — it is a tested domain contract, unused by the UI since DEC-34-13."
     },
@@ -349,7 +345,11 @@
     },
     {
       "id": "F-36-05",
-      "text": "Confirm: healthy-sample TTL length (suggest 15 min, refreshed by traffic), and whether a model that has been below floor longer than the TTL should keep its 10-minute re-probe or fall back to boot-only after a while. Everything else is settled: one sweep at boot, no catalogue-change probe, no probe in the request path."
+      "text": "Two numbers to confirm: the healthy-sample TTL (suggest 15 minutes, refreshed by traffic), and whether a model that has been below floor for a long time keeps its 10-minute re-probe indefinitely or reverts to boot/catalogue sweeps only after a while."
+    },
+    {
+      "id": "F-36-06",
+      "text": "Confirm DEC-36-04: the Engine tab stays as the adapter/connection/health surface and the local model list, with local/remote no longer being routing concepts."
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first.",
