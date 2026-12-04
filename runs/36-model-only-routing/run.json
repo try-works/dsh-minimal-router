@@ -222,6 +222,32 @@
       "tdd": [
         "pending — R1b"
       ]
+    },
+    {
+      "id": "R-36-09",
+      "text": "The Assistants switch and DSH subagent.maxDepth are one setting, synced in both directions with maxDepth authoritative.",
+      "rationale": "DEC-36-13. A switch that only writes on save drifts as soon as DSH settings change elsewhere.",
+      "acceptance": [
+        "reading the Roles page derives the switch from maxDepth (>= 2 enabled, 1 disabled)",
+        "toggling the switch writes maxDepth (enabled -> 2, disabled -> 1)",
+        "an external maxDepth change is reflected on the next page load",
+        "roles.l3.enabled mirrors maxDepth on read and on write, so routing and DSH never disagree",
+        "if the settings service is unavailable the page says the switch cannot be applied and why",
+        "red tests cover read sync, write sync, external change and an unavailable service"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — S3"
+      ],
+      "tests": [
+        "pending — S3"
+      ],
+      "reviews": [
+        "pending — R6b"
+      ],
+      "tdd": [
+        "pending — R1b"
+      ]
     }
   ],
   "stages": {
@@ -361,6 +387,14 @@
       "id": "DEC-36-12",
       "decision": "Role attribution is part of this run. A session's role is its delegation depth read from the session header; when the depth cannot be read the router does NOT silently treat the session as L1 - it records role 'unknown' and routes by the policy default, with that fact visible on the row. Role, model and floor must agree: an L3 session routes with the L3 chain and records role l3.",
       "rationale": "Erik, 2026-12-04: 'assistants are enabled but not being used'. Evidence A-36-03: 671 of 725 rows carry no role, so assistants are routed as the Controller.",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-04",
+      "needsApproval": false
+    },
+    {
+      "id": "DEC-36-13",
+      "decision": "The Assistants switch on the Roles page and DSH's subagent.maxDepth are ONE setting. maxDepth is the source of truth: the page reads it on load (2 or more = enabled, 1 = disabled) and writes it when toggled (enabled -> 2, disabled -> 1). roles.l3.enabled in the routing document is a mirror kept in step on read and on write, so routing and DSH can never disagree. An external change to maxDepth shows on the next load; if the settings service cannot be read or written the page reports it instead of showing a switch it cannot honour.",
+      "rationale": "Erik, 2026-12-04: 'the assistant enabled/disabled status syncs with the dsh subagents maxdepth its the same setting exposed differently'. Run 25 DEC-25-13 wired the one-way write; this makes it a two-way mirror with maxDepth authoritative.",
       "decidedBy": "Erik",
       "decidedAt": "2026-12-04",
       "needsApproval": false

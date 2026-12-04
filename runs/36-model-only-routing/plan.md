@@ -37,3 +37,7 @@ The role's configured chain, in order: primary -> fallback 1 -> fallback 2 ... A
 Red: routing.test.js - a depth-2 session records role l3 and selects the L3 chain; depth-1 records l2; a session with no depth records 'unknown' and the policy default (never l1); Activity/CSV carry the role.
 Green: routing.js roleOf() returns 'unknown' instead of defaulting to l1 and the callers pass that through; route-application.js/policyForRole treat 'unknown' as "policy default, no role chain"; evidence.js and the ledger carry role: unknown; EvidencePages shows it.
 Also verify against the live ledger: after the change, new rows for a subagent session must show l2/l3 rather than null.
+
+## Slice 2d — assistants = subagent.maxDepth (R-36-09, DEC-36-13)
+Red: the Roles page derives l3.enabled from maxDepth (2+/1); toggling writes maxDepth; an external change is reflected on load; roles.l3.enabled mirrors it; an unavailable settings service reports not-applied.
+Green: index.js (read maxDepth when projecting the settings document, write it on save, keep roles.l3.enabled as the mirror), settings-store.js (normalise l3.enabled from maxDepth on load), EvidencePages/SettingsPages (the switch reads and writes the synced value and reports failure), plus the existing subagent.maxDepth mapping kept as the single writer.
