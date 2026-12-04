@@ -526,5 +526,26 @@ export function createToolDefinitions(runtime, options = {}) {
     }
   }
 
-  return { router_policy, router_ledger, router_route, router_routing }
+  // R-37-02: discovery without schema injection. Returns the full tool-name
+  // inventory (the global registry view), so a restricted child can still list
+  // every tool the host knows without any of their schemas in its context.
+  const list_tools = {
+    name: "list_tools",
+    description:
+      "List every tool name this host knows (the full inventory, not just this agent's own restricted set). " +
+      "Returns names only - no tool schemas are injected - so a subagent can discover tools without paying for their schemas in context. " +
+      "Call tools with `await tools.<name>(args)` inside a run_code program.",
+    parameters: { type: "object", properties: {}, additionalProperties: false },
+    output: { schema: { type: "object" }, render: renderJson },
+    async execute() {
+      const names = typeof options.listTools === "function" ? options.listTools() : null
+      const list = names instanceof Set ? [...names] : Array.isArray(names) ? names : null
+      if (list === null || list.length === 0) {
+        return { ok: false, tools: [], message: "the tool inventory is not available to this host" }
+      }
+      return { ok: true, tools: [...list].sort() }
+    }
+  }
+
+  return { router_policy, router_ledger, router_route, router_routing, list_tools }
 }

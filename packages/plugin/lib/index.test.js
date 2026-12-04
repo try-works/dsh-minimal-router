@@ -90,7 +90,7 @@ const applyPlugin = (ctx, options = {}) =>
     ...options
   })
 
-test("host plugin: registers three tools and the seven host hooks", () => {
+test("host plugin: registers four tools and the seven host hooks", () => {
   const { ctx, tools, hooks } = createContext()
   applyPlugin(ctx)
 
@@ -98,7 +98,7 @@ test("host plugin: registers three tools and the seven host hooks", () => {
   assert.deepEqual(inject, ["tools", "agents", "llm"])
   assert.deepEqual(
     tools.map((tool) => tool.name),
-    ["router_policy", "router_ledger", "router_route"]
+    ["router_policy", "router_ledger", "router_route", "list_tools"]
   )
   assert.deepEqual(
     hooks.map((hook) => hook.event),
@@ -393,6 +393,19 @@ test("host plugin: a routing row records the last reported context input tokens"
   const ledger = tools.find((tool) => tool.name === "router_ledger")
   const listed = await ledger.execute({ action: "list" })
   assert.equal(listed.rows[0].contextTokens, 12345, "the row records the last reported context input tokens")
+})
+
+// R-37-02: list_tools returns the full inventory (names only, no schemas) so a
+// restricted child can still discover every tool the host knows.
+test("host plugin: list_tools returns the full tool inventory", async () => {
+  const { ctx, tools } = catalogueContext(["local-a"])
+  applyPlugin(ctx)
+  await settle()
+
+  const list = tools.find((tool) => tool.name === "list_tools")
+  const result = await list.execute({})
+  assert.equal(result.ok, true)
+  assert.deepEqual(result.tools, [...REAL_TOOL_NAMES].sort(), "list_tools returns the full known inventory")
 })
 
 test("host plugin: stale config model identity is ignored with one warning", () => {

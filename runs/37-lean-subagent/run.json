@@ -61,18 +61,21 @@
         "it injects no tool schemas into the seed",
         "a child that calls it sees the full tool list, not just its own"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending"
+        "packages/plugin/lib/host.js (list_tools definition)",
+        "packages/plugin/lib/index.js (register + listTools option)"
       ],
       "tests": [
-        "pending"
+        "index.test.js: 'host plugin: list_tools returns the full tool inventory'",
+        "index.test.js: 'registers four tools ...'"
       ],
       "reviews": [
         "pending — R6b"
       ],
       "tdd": [
-        "pending"
+        "red: list_tools returned ok:false (Set not treated as list)",
+        "green: handle Set and Array, returns full sorted inventory"
       ]
     },
     {
@@ -151,5 +154,5 @@
       ]
     }
   ],
-  "nextAction": "R1a recorded. Resolve the R-37-03 window question with Erik, then S2B plan (R1b) with per-requirement TDD, then S3."
+  "nextAction": "R-37-02 covered (list_tools implemented + tested). Remaining: R-37-01 lean preset (DSH-side), R-37-03 context window (await Erik's model-by-window vs cap decision). Then R1b plan + rebuild + full gate."
 }

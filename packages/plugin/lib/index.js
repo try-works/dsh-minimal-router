@@ -863,7 +863,7 @@ export function apply(ctx, config = {}) {
     // applied decisions.
     readLoad: loadFactsNow
   })
-  const definitions = createToolDefinitions(runtime, { routing })
+  const definitions = createToolDefinitions(runtime, { routing, listTools: () => globalToolNames(ctx) })
 
   // DEC-36-24 (STEP 1): the one-way mirror is removed. roles.l1.model is the
   // router default and is served verbatim; the DSH native picker is a
@@ -1487,6 +1487,7 @@ export function apply(ctx, config = {}) {
   ctx.tools.register(definitions.router_policy)
   ctx.tools.register(definitions.router_ledger)
   ctx.tools.register(definitions.router_route)
+  ctx.tools.register(definitions.list_tools)
   ctx.on("agent/status", application.handleStatus)
   ctx.on("session/event", application.handleTurnStart)
   ctx.on("session/disposed", application.handleSessionDisposed)
