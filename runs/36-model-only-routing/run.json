@@ -11,9 +11,14 @@
   "updatedLabel": "2026-12-04",
   "goal": "Run 36: remove the local/remote distinction from routing, policy, ledger and UI so a role picks a model; the only local-specific rule left is the floor fallback - when the local model's measured tps is below the role floor, the request falls back to a remote model. Red tests first, backend and UI in one change, gates green, run left at Review.",
   "paper": {
-    "pageId": "pending",
+    "pageId": "p-1D-0",
     "pageName": "Run 36 — 36-model-only-routing",
-    "pendingPageNote": "Paper page and T1 card not created; S1 gap recorded."
+    "boards": {
+      "RT1": "1AD1-0"
+    },
+    "t1Column": "In progress",
+    "t1Card": "1ADP-0",
+    "note": "RT1 carries the identity, goal, R-36-01..07 and DEC-36-01..11; the template's full R1-R8 boards were not cloned (one compact board instead). Record as the S1 gap to fill if the reviewer requires the full scaffold."
   },
   "acceptance": [
     "The scope gate no longer exists: GATES is residency/headroom/floor/fallback and no decision carries gate 'scope'.",
