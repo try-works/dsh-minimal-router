@@ -809,25 +809,60 @@ test("DEC-35-07: the effective block reports a subset in force even when it remo
   assert.equal(noPageIds.subset.applied, false, "a list of non-page ids is not in force")
 })
 
-// --- DEC-35-07: a stale-id subset is RESTORED, never disabled ----------------
+// --- DEC-35-07 / DEC-35-09: a stale-id subset is WIDENED, never disabled -----
 //
 // The old DEC-35-04 heuristic switched the whole subset off, because an allow
 // list that dropped the retired ids would have masked skill, ask_user_question,
 // every mcp_* tool and the agent-team tools. With subtraction (DEC-35-07) a
-// stale id selects nothing to remove, so the migration only has to drop ids that
-// name no DSH tool at all: the remaining selection keeps its effect and the
-// switch stays as saved.
+// stale id selects nothing to remove, so the migration only drops ids that name
+// no DSH tool at all. DEC-35-09: and because a retired id proves the saved list
+// predates the current page vocabulary, the kept selection is widened with the
+// page tools it does not name - an id absent from an old list is not a
+// deselection. A list with no retired ids is never widened.
 
-test("DEC-35-07: migration drops non-DSH ids and keeps the rest of a valid enabled subset", () => {
+test("DEC-35-09: migration widens a subset that predates the page vocabulary to every page tool", () => {
+  // DEC-35-09: a saved list that names a retired id predates the current page
+  // vocabulary, so 'absent' cannot be read as 'deselected'. Dropping only the
+  // retired ids would silently remove skill/ask_user_question from every child,
+  // so the migrated selection is unioned with the page tools it does not name.
   const document = defaultSettings()
-  document.context.toolSubset = { enabled: true, tools: ["read", "bash", "code_run", "list_tools"] }
-  const result = migrateToolSubset(document, new Set(["read", "bash", "edit"]))
+  const pageIds = DEFAULT_TOOLS.filter((name) => name !== "skill" && name !== "ask_user_question")
+  document.context.toolSubset = { enabled: true, tools: [...pageIds, "code_run", "list_tools"] }
+  const result = migrateToolSubset(document, new Set([...DEFAULT_TOOLS]))
   assert.deepEqual(result.removed, ["code_run", "list_tools"])
-  assert.deepEqual(result.document.context.toolSubset, { enabled: true, tools: ["read", "bash"] }, "kept and still enabled")
-  assert.equal(result.disabled, false, "a restored subset is not disabled")
+  assert.deepEqual(
+    result.document.context.toolSubset,
+    { enabled: true, tools: [...DEFAULT_TOOLS] },
+    "every page tool is selected, skill and ask_user_question included"
+  )
+  assert.equal(result.widened, true, "the migration reports the widening")
+  assert.equal(result.disabled, false, "a widened subset is not disabled")
   assert.equal(result.document.rev, document.rev, "a migration is not a document edit")
   assert.deepEqual(result.document.roles, document.roles, "the rest of the document is preserved")
-  assert.equal(document.context.toolSubset.tools.length, 4, "the input document is not mutated")
+  assert.equal(document.context.toolSubset.tools.length, 11, "the input document is not mutated")
+})
+
+test("DEC-35-09: a subset with no retired ids is never widened", () => {
+  const document = defaultSettings()
+  document.context.toolSubset = { enabled: true, tools: ["read", "bash"] }
+  const result = migrateToolSubset(document, new Set(DEFAULT_TOOLS))
+  assert.equal(result.document, document, "no retired id means no migration at all")
+  assert.deepEqual(result.removed, [])
+  assert.equal(result.widened, false)
+  assert.deepEqual(document.context.toolSubset.tools, ["read", "bash"], "a real deselection stays a deselection")
+})
+
+test("DEC-35-09: widening keeps a live id outside the page vocabulary and adds the page tools", () => {
+  const document = defaultSettings()
+  document.context.toolSubset = { enabled: true, tools: ["mcp__paper__get_basic_info", "code_run"] }
+  const result = migrateToolSubset(document, new Set([...DEFAULT_TOOLS, "mcp__paper__get_basic_info"]))
+  assert.deepEqual(result.removed, ["code_run"])
+  assert.deepEqual(
+    result.document.context.toolSubset.tools,
+    ["mcp__paper__get_basic_info", ...DEFAULT_TOOLS],
+    "kept ids are unioned with the page vocabulary, in that order"
+  )
+  assert.equal(result.widened, true)
 })
 
 test("DEC-35-07: migration switches a subset off only when no selectable id is left", () => {
@@ -837,6 +872,7 @@ test("DEC-35-07: migration switches a subset off only when no selectable id is l
   assert.deepEqual(cleaned.document.context.toolSubset, { enabled: false, tools: [] })
   assert.deepEqual(cleaned.removed, ["code_run", "list_tools"])
   assert.equal(cleaned.disabled, true, "an enabled list with nothing in it cannot be saved")
+  assert.equal(cleaned.widened, false, "a disabled subset has nothing to widen")
 })
 
 test("settings store: migrateToolSubset leaves an already-valid subset alone", () => {

@@ -183,16 +183,21 @@ export function apply(ctx, config = {}) {
       fs.mkdirSync(dataDir, { recursive: true })
       fs.writeFileSync(settingsPagesFile, JSON.stringify(document, null, 2))
     })
-  // Run 35 repair (FIX 1, verifier finding D) as amended by DEC-35-07: a stored
-  // tool subset may still name ids this host does not have (the page used to
-  // offer code_run/list_tools). With subtraction those stale ids select nothing
-  // to remove, so the migration only drops them and KEEPS the rest of the saved
-  // selection - it no longer disables the whole subset (the old disable rule was
-  // the allow-list workaround; subtraction makes it unnecessary). Only a list
-  // with nothing selectable left is switched off, because an enabled empty list
-  // is not a document the schema accepts. One warning names the removed ids.
-  // Rev-safe: the write keeps the loaded rev and only happens while the file on
-  // disk still carries that rev - a migration is not a document edit.
+  // Run 35 repair (FIX 1, verifier finding D) as amended by DEC-35-07 and
+  // DEC-35-09: a stored tool subset may still name ids this host does not have
+  // (the page used to offer code_run/list_tools). With subtraction those stale
+  // ids select nothing to remove, so the migration drops them and KEEPS the rest
+  // of the saved selection - it no longer disables the whole subset (the old
+  // disable rule was the allow-list workaround; subtraction makes it unnecessary).
+  // DEC-35-09: a drop is also proof the list predates the current page vocabulary,
+  // so the kept selection is widened to every page tool instead of reading the
+  // missing ids as deselections - 'absent' from an old list must not silently
+  // remove skill/ask_user_question from every child. The widened selection picks
+  // every page tool, so no mask is applied at spawn. Only a list with nothing
+  // selectable left is switched off, because an enabled empty list is not a
+  // document the schema accepts. One warning names the removed ids and the
+  // widening. Rev-safe: the write keeps the loaded rev and only happens while the
+  // file on disk still carries that rev - a migration is not a document edit.
   const settingsMigration = migrateToolSubset(settingsLoad.document, migrationKnownTools(ctx))
   if (settingsMigration.removed.length > 0) {
     const removedLabel = settingsMigration.removed.map((id) => JSON.stringify(id)).join(", ")
@@ -206,7 +211,9 @@ export function apply(ctx, config = {}) {
           removedLabel +
           (settingsMigration.disabled
             ? " - they name no DSH tool and nothing else is left to select, so the subset is now OFF (enabled:false); re-choose it in the Context tab"
-            : " - they name no DSH tool, so they are dropped and the rest of the saved selection is kept")
+            : settingsMigration.widened
+              ? " - they name no DSH tool, so they are dropped, and because the saved list predates the current page tools the selection was widened to every page tool instead of reading the missing ids as deselected"
+              : " - they name no DSH tool, so they are dropped and the rest of the saved selection is kept")
       )
     }
     if (settingsLoad.source === "file") {

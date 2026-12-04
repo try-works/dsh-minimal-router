@@ -33,6 +33,10 @@ import { MODES as PRUNER_MODES } from "./tool-result-pruner.js"
 // adds) is outside P and can never be masked. run_code is deliberately absent: it
 // is the PTC transport and tools.restrict() refuses to name it, so a saved id
 // outside P is ignored with one warning at spawn time, never thrown.
+// DEC-35-09: because the vocabulary GROWS (skill/ask_user_question were added
+// after the first saved lists), a saved subset that predates it is detected by
+// its retired ids and widened to all of P on migration - an id absent from an
+// old list is not evidence of a deselection.
 export const DEFAULT_TOOLS = [
   "read", "write", "edit", "bash", "grep", "glob",
   "todo_write", "working_directory", "subagent", "skill", "ask_user_question"
@@ -594,18 +598,28 @@ export const effectiveFromDocument = (context, options = {}) => {
  * disabled the whole subset because, with allow-list semantics, the surviving ids
  * would have masked every tool the page never lists; with subtraction a stale id
  * selects nothing, so the remaining selection keeps exactly the effect the user
- * chose (drop a retired id does not switch the feature off). Only when no
+ * chose (drop a retired id does not switch the feature off).
+ *
+ * DEC-35-09: dropping a retired id is also evidence that the saved list PREDATES
+ * the current page vocabulary - a list that names every tool of its day names no
+ * tool of today that did not exist then. Reading the missing ids as "deselected"
+ * would silently remove tools the author never saw (skill/ask_user_question when
+ * they appeared). So a migration that drops anything widens the kept selection
+ * with the page tools it does not name: tools = unique(kept + DEFAULT_TOOLS).
+ * The widen only happens on a real drop: a list with no retired ids is a genuine
+ * selection over the current vocabulary and is returned unchanged. Only when no
  * selectable id remains is the subset switched off (enabled:false, tools:[]),
  * because an enabled empty list is not a document the schema accepts. A subset
  * that is already valid is returned unchanged, and no live tool view means no
  * knowledge means no edit.
  * Pure: the caller persists the returned document (rev unchanged - a migration
  * is not a document edit) and warns once about removed.
- * @returns { document, removed, disabled } - the same document reference when
- *          nothing changes
+ * @returns { document, removed, disabled, widened } - the same document
+ *          reference when nothing changes; widened says whether the kept
+ *          selection actually gained a page tool
  */
 export const migrateToolSubset = (document, knownNames) => {
-  const unchanged = { document, removed: [], disabled: false }
+  const unchanged = { document, removed: [], disabled: false, widened: false }
   const known =
     knownNames instanceof Set
       ? knownNames
@@ -624,9 +638,21 @@ export const migrateToolSubset = (document, knownNames) => {
   if (kept.length === 0) {
     // Nothing selectable is left: an enabled empty list would be refused by the
     // schema and by the page, so the subset is switched off and the host says so.
-    return { document: nextContext({ ...subset, enabled: false, tools: [] }), removed, disabled: true }
+    // Nothing is widened: a disabled subset masks nothing either way.
+    return { document: nextContext({ ...subset, enabled: false, tools: [] }), removed, disabled: true, widened: false }
   }
-  return { document: nextContext({ ...subset, tools: kept }), removed, disabled: false }
+  // DEC-35-09: the list predates the current page vocabulary, so every page tool
+  // it does not name may be a tool the author never saw. Widen instead of
+  // reading "absent" as "deselected": the result selects every page tool, so the
+  // runtime applies no mask and a child loses nothing. Kept ids keep their saved
+  // order; the page tools that are missing are appended.
+  const widenedTools = [...new Set([...kept, ...DEFAULT_TOOLS])]
+  return {
+    document: nextContext({ ...subset, tools: widenedTools }),
+    removed,
+    disabled: false,
+    widened: widenedTools.length > kept.length
+  }
 }
 
 // --- store -------------------------------------------------------------------

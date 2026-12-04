@@ -336,6 +336,16 @@
         "Residual accepted as a real defect and fixed: migration read 'absent' as 'deselected', so Erik's children lost skill and ask_user_question silently. DEC-35-09 unions a pre-vocabulary list with every current page tool, which makes the selection complete and applies no mask.",
         "Live still blocked: PID 15280 predates 554f37f; its own calls 67s after the commit still record mode off without effectiveMode."
       ]
+    },
+    {
+      "id": "A-35-07",
+      "kind": "repair",
+      "at": "2026-12-04",
+      "key": [
+        "DEC-35-09 implemented (r35-fix3, 376/376 plugin lib, both tsc 0): when migration drops retired ids the migrated selection is unioned with every current page tool. For Erik's real rev-15 file the persisted subset becomes exactly the 11 DEFAULT_TOOLS, boot makes 0 restrict calls, and a child loses none of its 21 inherited globals.",
+        "A nine-id list with NO retired ids is not widened: it still applies its real deselection (skill/ask_user_question removed), so the rule does not defeat intentional narrowing.",
+        "Independence note: this DEC-35-09 evidence is the author's own boot (r35-fix3). The two prior passes were independent (v35-verify, v35-recheck x2). A third independent confirmation of DEC-35-09 is owed and is listed on R6b rather than implied."
+      ]
     }
   ],
   "evidence": [],
@@ -347,10 +357,11 @@
       "date": "2026-12-04",
       "commit": "db42e1c",
       "verdict": "revise",
-      "findings": "PRUNER partial (unknown mode replaced the document, config.prune unreachable, trigger always could enlarge), TOOL SUBSET pass, SUMMARISER partial (inert outside summary mode), EFFECTIVE pass, MIGRATION pass, gates pass; CRITICAL live risk: the saved 9-id subset would have masked skill/mcp_*/team tools for every subagent after a restart. Recheck of 0c8aa3c: DEC-35-04/05/06 PASS on real-document copies; residual raised: restrict() is an allow-list over ALL inherited globals, so any enabled subset masks mcp_*/team/skill - the feature itself is unsafe, not just the stale file.",
+      "findings": "PRUNER partial (unknown mode replaced the document, config.prune unreachable, trigger always could enlarge), TOOL SUBSET pass, SUMMARISER partial (inert outside summary mode), EFFECTIVE pass, MIGRATION pass, gates pass; CRITICAL live risk: the saved 9-id subset would have masked skill/mcp_*/team tools for every subagent after a restart. Recheck of 0c8aa3c: DEC-35-04/05/06 PASS on real-document copies; residual raised: restrict() is an allow-list over ALL inherited globals, so any enabled subset masks mcp_*/team/skill - the feature itself is unsafe, not just the stale file. Second pass (v35-recheck, 554f37f): 21/21 checks - subtractive allow set verified name by name, all-11 selection and enabled:false make 0 restrict calls, gates 901/906; residual 1 (migration read absent-as-deselected) accepted and fixed by DEC-35-09.",
       "repairs": [
         "5954dc0 fixes: DEC-35-04 subset disabled when it predates the vocabulary (one warning, rev-safe), DEC-35-05 unknown mode warns once and keeps the document with pruning off, DEC-35-06 a replacement never grows the body; 365/365 plugin lib, suite 893/898 (5 external), both tsc 0",
-        "DEC-35-07 subtractive subset (r35-fix2 running)"
+        "DEC-35-07 subtractive subset (r35-fix2 running)",
+        "DEC-35-09: migration widens a pre-vocabulary selection to every page tool (376/376 plugin lib, Erik's file -> all 11, 0 restrict calls) - author-run evidence, independent confirmation pending"
       ]
     }
   ],
@@ -363,7 +374,7 @@
     }
   ],
   "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
-  "nextAction": "Repairs committed; a second verifier pass on 5954dc0 is owed, then the restart checklist. Status stays review.",
+  "nextAction": "Code complete and gated. Owed: one independent confirmation of DEC-35-09, a DSH restart for live verification (Run 36 ledger/UI + Run 35 five-point checklist), and Erik's approval plus DEC-35-02/03 confirmation.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
