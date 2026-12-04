@@ -18,17 +18,22 @@ const port = Number(arg("port", "52290"))
 const cdpPort = Number(arg("cdp", "9411"))
 const devtoolsPort = 4774
 const tab = arg("tab", "Context")
-const dataDir = join(tmpdir(), "devtools-session-" + Date.now())
+// --data-dir <path> reuses an existing router data dir (the live engine
+// connection, the real ledger, the saved settings). Without it the session gets
+// a throwaway temp dir seeded with three synthetic ledger rows, so a capture can
+// never disturb real data.
+const sharedDataDir = arg("data-dir", "")
+const dataDir = sharedDataDir !== "" ? sharedDataDir : join(tmpdir(), "devtools-session-" + Date.now())
 mkdirSync(join(dataDir, "ledger"), { recursive: true })
-const rows = Array.from({ length: 3 }, (_, i) => ({
+const rows = sharedDataDir === "" ? Array.from({ length: 3 }, (_, i) => ({
   id: "dt-" + (i + 1), requestId: "devtools:" + (i + 1), at: new Date(Date.now() - (3 - i) * 60000).toISOString(),
   omlxRequestId: null, agentId: null, turn: 1, step: 1, decision: i % 2 === 0 ? "remote" : "local",
   gate: i % 2 === 0 ? "scope" : "floor", model: i % 2 === 0 ? "deepseek-flash" : "omlx-local",
   provider: i % 2 === 0 ? "deepseek-official" : "omlx", selectedModel: i % 2 === 0 ? "deepseek-flash" : "omlx-local",
   reason: i % 2 === 0 ? "scope" : "floor", surface: "router_route", contextTokens: 12000 + i * 1000,
   floorTps: 9, latencyMs: 120 + i, applied: true, appliedBy: "mapper"
-}))
-writeFileSync(join(dataDir, "ledger", "ledger.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n")
+})) : []
+if (rows.length > 0) writeFileSync(join(dataDir, "ledger", "ledger.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n")
 const env = { ...process.env, DSH_ROUTER_DATA_DIR: dataDir }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))

@@ -1,0 +1,384 @@
+{
+  "Overview@1440": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Overview",
+      "frameHeight": 525,
+      "frameTop": 71,
+      "frameBottom": 596,
+      "frameWidth": 1160,
+      "contentHeight": 523,
+      "viewH": 900,
+      "groundBelow": true,
+      "columnHeight": 841,
+      "columnScroll": 841,
+      "children": [
+        {
+          "cls": "router-overview",
+          "tag": "div",
+          "text": "Local model  run on Local engineoMLXoMLX✓mtplxmlx- erve at 127.0.0.1:11238.Controller agen"
+        }
+      ],
+      "text": "New Se ion\n⌥\n⌘\nN\nPlugin \nAutomation ta k \nRouter\nMore\nWork pace \nlocal-inference\nd h-local-router\ntool-mode\nDEV\nDefault work pace\nNew Se ion\n3 automation ta k \nWeekly Job Search Context\n2d\nOptimize In"
+    }
+  },
+  "Models@1440": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Models",
+      "frameHeight": 862,
+      "frameTop": 71,
+      "frameBottom": 933,
+      "frameWidth": 1155,
+      "contentHeight": 860,
+      "viewH": 900,
+      "groundBelow": false,
+      "columnHeight": 841,
+      "columnScroll": 874,
+      "children": [
+        {
+          "cls": "page-body",
+          "tag": "div",
+          "text": "NOTEContext and re ident  ize come from the oMLX model li t; decode rate i  live when the "
+        }
+      ],
+      "text": "New Se ion\n⌥\n⌘\nN\nPlugin \nAutomation ta k \nRouter\nMore\nWork pace \nlocal-inference\nd h-local-router\ntool-mode\nDEV\nDefault work pace\nNew Se ion\n3 automation ta k \nWeekly Job Search Context\n2d\nOptimize In"
+    }
+  },
+  "Routing@1440": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Routing",
+      "frameHeight": 816,
+      "frameTop": 71,
+      "frameBottom": 887,
+      "frameWidth": 1160,
+      "contentHeight": 814,
+      "viewH": 900,
+      "groundBelow": true,
+      "columnHeight": 841,
+      "columnScroll": 841,
+      "children": [
+        {
+          "cls": "router-card router-panel",
+          "tag": "div",
+          "text": "Current deci ion e ion-7bf53508-bffb-4983-866a-0d8dd7f541df:93Remote ·  · 91 tp  poolpoli"
+        },
+        {
+          "cls": "page-body",
+          "tag": "div",
+          "text": "Deci ion order1ScopeThe role allow  local, remote, or both.policy2Re idencyThe model i  lo"
+        }
+      ],
+      "text": "New Se ion\n⌥\n⌘\nN\nPlugin \nAutomation ta k \nRouter\nMore\nWork pace \nlocal-inference\nd h-local-router\ntool-mode\nDEV\nDefault work pace\nNew Se ion\n3 automation ta k \nWeekly Job Search Context\n2d\nOptimize In"
+    }
+  },
+  "Activity@1440": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Activity",
+      "frameHeight": 836,
+      "frameTop": 71,
+      "frameBottom": 907,
+      "frameWidth": 1155,
+      "contentHeight": 834,
+      "viewH": 900,
+      "groundBelow": false,
+      "columnHeight": 841,
+      "columnScroll": 848,
+      "children": [
+        {
+          "cls": "router-filters",
+          "tag": "div",
+          "text": "La t 24 hAll deci ion All gate 95 row c v"
+        },
+        {
+          "cls": "router-kpis",
+          "tag": "div",
+          "text": "Reque t 95la t 24 hRan locally1%1 of 95Remote99%94 of 95Token 0context reportedP50 decode—"
+        },
+        {
+          "cls": "page-body",
+          "tag": "div",
+          "text": "TimeReque tModelGatePolicyOutcomeDeci ion05:37 e ion-7bf53508-bffb-4983-866a-0d8dd7f541df"
+        }
+      ],
+      "text": "New Se ion\n⌥\n⌘\nN\nPlugin \nAutomation ta k \nRouter\nMore\nWork pace \nlocal-inference\nd h-local-router\ntool-mode\nDEV\nDefault work pace\nNew Se ion\n3 automation ta k \nWeekly Job Search Context\n2d\nOptimize In"
+    }
+  },
+  "Engine@1440": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Engine",
+      "frameHeight": 579,
+      "frameTop": 71,
+      "frameBottom": 650,
+      "frameWidth": 1160,
+      "contentHeight": 577,
+      "viewH": 900,
+      "groundBelow": true,
+      "columnHeight": 841,
+      "columnScroll": 841,
+      "children": [
+        {
+          "cls": "router-engine-grid",
+          "tag": "div",
+          "text": "AdapteroMLX · currentmtplx · latermlx- erve · laterkindoMLX · admin APIendpointhttp://127."
+        },
+        {
+          "cls": "page-frame-footer",
+          "tag": "div",
+          "text": "Te t connectionSave"
+        }
+      ],
+      "text": "New Se ion\n⌥\n⌘\nN\nPlugin \nAutomation ta k \nRouter\nMore\nWork pace \nlocal-inference\nd h-local-router\ntool-mode\nDEV\nDefault work pace\nNew Se ion\n3 automation ta k \nWeekly Job Search Context\n2d\nOptimize In"
+    }
+  },
+  "Context@1440": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Context",
+      "frameHeight": 1035,
+      "frameTop": 71,
+      "frameBottom": 1106,
+      "frameWidth": 1155,
+      "contentHeight": 1033,
+      "viewH": 900,
+      "groundBelow": false,
+      "columnHeight": 841,
+      "columnScroll": 1047,
+      "children": [
+        {
+          "cls": "router-settings",
+          "tag": "div",
+          "text": "TOOL SUBSET FOR SUBAGENTSre trict child tool Edit  ub et · 11 of 26readwriteeditba hgrepgl"
+        },
+        {
+          "cls": "page-frame-footer",
+          "tag": "div",
+          "text": "Re etSave change "
+        }
+      ],
+      "text": "New Se ion\n⌥\n⌘\nN\nPlugin \nAutomation ta k \nRouter\nMore\nWork pace \nlocal-inference\nd h-local-router\ntool-mode\nDEV\nDefault work pace\nNew Se ion\n3 automation ta k \nWeekly Job Search Context\n2d\nOptimize In"
+    }
+  },
+  "Roles@1440": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Roles",
+      "frameHeight": 1330,
+      "frameTop": 71,
+      "frameBottom": 1401,
+      "frameWidth": 1155,
+      "contentHeight": 1328,
+      "viewH": 900,
+      "groundBelow": false,
+      "columnHeight": 841,
+      "columnScroll": 1342,
+      "children": [
+        {
+          "cls": "router-settings",
+          "tag": "div",
+          "text": "L1 · CONTROLLER — ALWAYS ONmodelthe main model — the  ame  lot a  Overviewdeep eek-fla hIn"
+        },
+        {
+          "cls": "page-frame-footer",
+          "tag": "div",
+          "text": "Re etSave change "
+        }
+      ],
+      "text": "New Se ion\n⌥\n⌘\nN\nPlugin \nAutomation ta k \nRouter\nMore\nWork pace \nlocal-inference\nd h-local-router\ntool-mode\nDEV\nDefault work pace\nNew Se ion\n3 automation ta k \nWeekly Job Search Context\n2d\nOptimize In"
+    }
+  },
+  "Overview@390": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Overview",
+      "frameHeight": 826,
+      "frameTop": 175,
+      "frameBottom": 1001,
+      "frameWidth": 385,
+      "contentHeight": 826,
+      "viewH": 844,
+      "groundBelow": false,
+      "columnHeight": 681,
+      "columnScroll": 838,
+      "children": [
+        {
+          "cls": "router-overview",
+          "tag": "div",
+          "text": "Local model  run on Local engineoMLXoMLX✓mtplxmlx- erve at 127.0.0.1:11238.Controller agen"
+        }
+      ],
+      "text": "Work pace \nOverview\nModel \nRouting\nActivity\nEngine\nContext\nRole \nhealthy\nRefre h\n⚙\nLocal model  run on \nLocal engine\noMLX\n at \n127.0.0.1:11238\n.\nController agent run  on \nController model\ndeep eek-fla"
+    }
+  },
+  "Models@390": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Models",
+      "frameHeight": 1261,
+      "frameTop": 175,
+      "frameBottom": 1436,
+      "frameWidth": 385,
+      "contentHeight": 1261,
+      "viewH": 844,
+      "groundBelow": false,
+      "columnHeight": 681,
+      "columnScroll": 1273,
+      "children": [
+        {
+          "cls": "page-body",
+          "tag": "div",
+          "text": "NOTEContext and re ident  ize come from the oMLX model li t; decode rate i  live when the "
+        }
+      ],
+      "text": "Work pace \nOverview\nModel \nRouting\nActivity\nEngine\nContext\nRole \nhealthy\nRefre h\n⚙\nNOTE\n\nContext and re ident  ize come from the oMLX model li t; decode rate i  live when the model i  generating. KV c"
+    }
+  },
+  "Routing@390": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Routing",
+      "frameHeight": 1594,
+      "frameTop": 175,
+      "frameBottom": 1769,
+      "frameWidth": 385,
+      "contentHeight": 1594,
+      "viewH": 844,
+      "groundBelow": false,
+      "columnHeight": 681,
+      "columnScroll": 1606,
+      "children": [
+        {
+          "cls": "router-card router-panel",
+          "tag": "div",
+          "text": "Current deci ion e ion-7bf53508-bffb-4983-866a-0d8dd7f541df:93Remote ·  · 91 tp  poolpoli"
+        },
+        {
+          "cls": "page-body",
+          "tag": "div",
+          "text": "Deci ion order1ScopeThe role allow  local, remote, or both.policy2Re idencyThe model i  lo"
+        }
+      ],
+      "text": "Work pace \nOverview\nModel \nRouting\nActivity\nEngine\nContext\nRole \nhealthy\nRefre h\n⚙\nCURRENT DECISION\n e ion-7bf53508-bffb-4983-866a-0d8dd7f541df:93\nRemote · · 91 tp  pool\npolicy r1 · cmy r86\nDEFERRED\n1"
+    }
+  },
+  "Activity@390": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Activity",
+      "frameHeight": 1075,
+      "frameTop": 175,
+      "frameBottom": 1250,
+      "frameWidth": 385,
+      "contentHeight": 1075,
+      "viewH": 844,
+      "groundBelow": false,
+      "columnHeight": 681,
+      "columnScroll": 1087,
+      "children": [
+        {
+          "cls": "router-filters",
+          "tag": "div",
+          "text": "La t 24 hAll deci ion All gate 95 row c v"
+        },
+        {
+          "cls": "router-kpis",
+          "tag": "div",
+          "text": "Reque t 95la t 24 hRan locally1%1 of 95Remote99%94 of 95Token 0context reportedP50 decode—"
+        },
+        {
+          "cls": "page-body",
+          "tag": "div",
+          "text": "TimeReque tModelGatePolicyOutcomeDeci ion05:37 e ion-7bf53508-bffb-4983-866a-0d8dd7f541df"
+        }
+      ],
+      "text": "Work pace \nOverview\nModel \nRouting\nActivity\nEngine\nContext\nRole \nhealthy\nRefre h\n⚙\nLa t 24 h\nAll deci ion \nAll gate \n95 row \nc v\nReque t \n95\nla t 24 h\nRan locally\n1%\n1 of 95\nRemote\n99%\n94 of 95\nToken "
+    }
+  },
+  "Engine@390": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Engine",
+      "frameHeight": 679,
+      "frameTop": 175,
+      "frameBottom": 854,
+      "frameWidth": 385,
+      "contentHeight": 679,
+      "viewH": 844,
+      "groundBelow": false,
+      "columnHeight": 681,
+      "columnScroll": 691,
+      "children": [
+        {
+          "cls": "router-engine-grid",
+          "tag": "div",
+          "text": "AdapteroMLX · currentmtplx · latermlx- erve · laterkindoMLX · admin APIendpointhttp://127."
+        },
+        {
+          "cls": "page-frame-footer",
+          "tag": "div",
+          "text": "Te t connectionSave"
+        }
+      ],
+      "text": "Work pace \nOverview\nModel \nRouting\nActivity\nEngine\nContext\nRole \nhealthy\nRefre h\n⚙\nAdapter\noMLX · current\nmtplx · later\nmlx- erve · later\nKIND\noMLX · admin API\nENDPOINT\nhttp://127.0.0.1:11238\nAUTH\nbea"
+    }
+  },
+  "Context@390": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Context",
+      "frameHeight": 1207,
+      "frameTop": 175,
+      "frameBottom": 1382,
+      "frameWidth": 385,
+      "contentHeight": 1207,
+      "viewH": 844,
+      "groundBelow": false,
+      "columnHeight": 681,
+      "columnScroll": 1219,
+      "children": [
+        {
+          "cls": "router-settings",
+          "tag": "div",
+          "text": "TOOL SUBSET FOR SUBAGENTSre trict child tool Edit  ub et · 11 of 26readwriteeditba hgrepgl"
+        },
+        {
+          "cls": "page-frame-footer",
+          "tag": "div",
+          "text": "Re etSave change "
+        }
+      ],
+      "text": "Work pace \nOverview\nModel \nRouting\nActivity\nEngine\nContext\nRole \nhealthy\nRefre h\n⚙\nTOOL SUBSET FOR SUBAGENTS\nre trict child tool \nEdit  ub et · 11 of 26\nread\nwrite\nedit\nba h\ngrep\nglob\ntodo_write\nworki"
+    }
+  },
+  "Roles@390": {
+    "clicked": 1,
+    "probes": {
+      "tab": "Roles",
+      "frameHeight": 1538,
+      "frameTop": 175,
+      "frameBottom": 1713,
+      "frameWidth": 385,
+      "contentHeight": 1538,
+      "viewH": 844,
+      "groundBelow": false,
+      "columnHeight": 681,
+      "columnScroll": 1550,
+      "children": [
+        {
+          "cls": "router-settings",
+          "tag": "div",
+          "text": "L1 · CONTROLLER — ALWAYS ONmodelthe main model — the  ame  lot a  Overviewdeep eek-fla hIn"
+        },
+        {
+          "cls": "page-frame-footer",
+          "tag": "div",
+          "text": "Re etSave change "
+        }
+      ],
+      "text": "Work pace \nOverview\nModel \nRouting\nActivity\nEngine\nContext\nRole \nhealthy\nRefre h\n⚙\nL1 · CONTROLLER — ALWAYS ON\nmodel\nthe main model — the  ame  lot a  Overview\ndeep eek-fla h\nfallback 1\ndeep eek-v4-pr"
+    }
+  }
+}

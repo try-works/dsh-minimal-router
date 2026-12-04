@@ -155,7 +155,10 @@ export const SettingsCss = `
    52px value column and its 8px gap. */
 @media (max-width: 760px) {
   .router-settings-panel { padding-inline: var(--spacing-3); }
-  .router-settings-row { gap: var(--spacing-3); }
+  /* ui-review second pass R1 (board 19LL): the row is 324x54 with the label
+     block 166 wide and the control BESIDE it - never wrapped under the label. */
+  .router-settings-row { gap: var(--spacing-3); flex-wrap: nowrap; min-height: 54px; }
+  .router-settings-row-label-block { flex: 0 1 auto; max-width: 166px; }
   .router-slider { width: 210px; }
 }
 `

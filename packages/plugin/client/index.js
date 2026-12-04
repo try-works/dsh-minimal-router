@@ -66619,7 +66619,7 @@ var EvidenceContentCss = `
    band drops its own rules and the card's padding. */
 .router-card .router-kpis { border-top: 0; border-bottom: 0; padding-block: 0; }
 /* P8: 17YX-0 provider cell is the 12/16 mono meta role; the header overrides it. */
-.router-provider-cell { width: 82px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
+.router-provider-cell { width: 200px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
 .router-kpi { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; gap: 6px; padding-inline: 0; box-sizing: border-box; }
 .router-kpi:first-child { padding-left: 0; }
 /* P8 (ui-review blocker 4 / finding 25): the KPI VALUE is the mono data role on
@@ -66645,22 +66645,27 @@ var EvidenceContentCss = `
    0.06em, meta (17V7-0\u202617VB-0; 16UP-0 for Activity). The scoped selector beats
    the per-cell column classes that used to win the cascade. */
 .router-thead .router-th { font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
-.router-row { display: flex; align-items: center; min-height: var(--container-row); box-sizing: border-box; flex-shrink: 0; padding-inline: var(--spacing-3); border-bottom: 1px solid ${ROW_LINE}; }
+/* ui-review second pass R7: every header cell is the one mono caps role, including
+   the columns whose body cells are Inter (State). */
+.router-thead .router-state-cell, .router-thead .router-th-model { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); }
+.router-row { display: flex; align-items: center; gap: var(--spacing-4); min-height: var(--container-row); box-sizing: border-box; flex-shrink: 0; padding-inline: var(--spacing-3); border-bottom: 1px solid ${ROW_LINE}; }
 .router-row[data-selected="true"] { background: ${PANEL}; box-shadow: inset 2px 0 0 ${INK}; }
 .router-cell { min-width: 0; }
 /* The Models head cell grows with the model column (was an inline flex). */
 .router-th-model { flex: 1 1 0%; min-width: 0; }
-.router-model-cell { flex: 1 1 160px; min-width: 120px; }
+.router-model-cell { flex: 1 1 388px; min-width: 200px; }
 .router-model-button { font: inherit; color: inherit; background: transparent; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; max-width: 100%; transition: color 120ms ease; }
 .router-model-name { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 400; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.router-model-sub { display: block; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Board 17Q9-0 at 1440: the model cell is one line - role, state and context
+   are their own columns; the sub line only exists on the 390 board. */
+.router-model-sub { display: none; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-mobile-sub { display: none; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: var(--color-meta); white-space: normal; overflow-wrap: anywhere; }
 /* P8 (\xA76): 17Z0-0 state Inter 13/18 body ink; 17YZ-0 role caps 9.5; 17Z1-0 context
    mono 12/16 ink. */
-.router-state-cell { width: 88px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
-.router-role-cell { width: 170px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; }
+.router-state-cell { width: 120px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
+.router-role-cell { width: 200px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; }
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
-.router-context-cell { width: 74px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
+.router-context-cell { width: 100px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
 .router-mobile-only { display: none; }
 /* P8 (ui-review major 6): 17ZO-0/1842-0 the selected card pads 20 and gaps 16. */
 .router-detail { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-4); padding: var(--spacing-5); }
@@ -66671,6 +66676,8 @@ var EvidenceContentCss = `
 .router-detail-title { font-family: ${INTER}; font-size: var(--text-body); line-height: var(--leading-body); font-weight: 500; color: ${INK}; }
 .router-detail-sub { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${MUTED}; }
 /* P8 (finding 6): 17ZW-0/1848-0 KV row 30px, gap 12 over the row rule. */
+.router-kv-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--spacing-8); align-items: start; }
+.router-kv-col { display: flex; flex-direction: column; min-width: 0; }
 .router-kv { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); flex-wrap: wrap; border-top: 1px solid ${ROW_LINE}; min-height: var(--container-control-md); box-sizing: border-box; padding: 0; min-width: 0; }
 /* P8 (finding 6): 17ZX-0 key Inter 13/18 400 body ink; 17ZY-0 value Geist Mono 12/16 ink. */
 .router-kv-key { width: 120px; flex-shrink: 0; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 400; letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-body); }
@@ -66752,7 +66759,7 @@ var EvidenceContentCss = `
 .router-activity-row { display: flex; align-items: center; min-height: var(--container-row); box-sizing: border-box; flex-shrink: 0; padding-inline: var(--spacing-4); border-top: 1px solid ${ROW_LINE}; }
 .router-activity-row[data-selected="true"] { background: var(--color-subtle); box-shadow: inset 2px 0 0 ${INK}; }
 /* P8 (major 8): 16UX-0/176R-0 time Geist Mono 12/16 (390 width 36). */
-.router-time { width: 56px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
+.router-time { width: 56px; flex-shrink: 0; white-space: nowrap; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
 .router-request { flex: 1 1 160px; min-width: 96px; display: flex; flex-direction: column; gap: 2px; }
 /* P8 (major 8): 16UZ-0/176S-0 the request title is Inter 13/18 400. */
 .router-request-title { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); font-weight: 400; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -66762,7 +66769,7 @@ var EvidenceContentCss = `
 .router-activity-policy { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
 .router-activity-outcome { width: 90px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; }
 .router-activity-outcome[data-deferred="true"] { color: var(--color-danger); }
-.router-activity-decision { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); color: ${MUTED}; text-align: right; }
+.router-activity-decision { width: 80px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${MUTED}; text-align: right; }
 /* P8 (major 9): 174E-0/174F-0 the record card has no inner padding; its head is
    the surface strip with padding 12 and its rows own their 12px inset. */
 .router-record { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: clip; }
@@ -66791,7 +66798,7 @@ var EvidenceContentCss = `
 .router-card-label { font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; }
 .router-card-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: ${MUTED}; }
 /* Board sub-labels are caps (CONTEXT BANDS, CURRENT DECISION); card titles are T2. */
-.router-caps-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
+.router-caps-label { white-space: nowrap; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
 /* Board 17SH-0: the adapters are compact pills, not a full-width segmented control. */
 .router-segment { display: flex; flex-wrap: wrap; gap: var(--spacing-2); min-width: 0; }
 .router-segment-chip { flex: 0 0 auto; display: inline-flex; align-items: center; box-sizing: border-box; min-width: 0; white-space: nowrap; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); height: var(--container-control-sm); padding-inline: 10px; border-radius: var(--radius-chip); border: 1px solid var(--color-line-rule); background: var(--color-surface); color: var(--color-placeholder); }
@@ -66863,17 +66870,21 @@ var EvidenceContentCss = `
   .router-kpi:nth-child(odd) { padding-right: 12px; }
   .router-card[data-card-density="models"] { padding: var(--spacing-4); }
   .router-provider-cell, .router-role-cell, .router-num-cell, .router-context-cell, .router-state-cell { display: none; }
-  .router-row { flex-wrap: wrap; padding: 10px var(--spacing-3); gap: var(--spacing-2); }
+  /* ui-review second pass R2 (board 182X): the catalogue row is 61px with an
+     18px second line - provider 12/16 plus the role/state line. */
+  .router-row { flex-wrap: wrap; padding: var(--spacing-3); gap: var(--spacing-2); min-height: 61px; }
   .router-mobile-only { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; margin-left: auto; flex-shrink: 0; }
-  .router-mobile-state { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
+  .router-mobile-state { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-body); }
   .router-model-sub { display: none; }
-  .router-mobile-sub { display: block; }
+  .router-mobile-sub { display: block; font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-meta); }
   .router-kv-value { max-width: 100%; }
+  .router-kv-grid { grid-template-columns: 1fr; }
   .router-detail { overflow: visible; padding: var(--spacing-4); }
   .router-decision-title { font-size: var(--text-kpi); line-height: var(--leading-kpi); }
-  .router-gate { height: auto; min-height: var(--container-row); padding: 8px var(--spacing-3); gap: var(--spacing-3); }
+  /* ui-review second pass R4 (boards 16M9/16ME/16MJ/16MO): 348x69, pad 16, gap 10. */
+  .router-gate { height: auto; min-height: 69px; padding: var(--spacing-4); gap: 10px; }
   .router-gate-index { width: 18px; }
-  .router-gate-name { width: 78px; font-size: var(--text-meta); }
+  .router-gate-name { width: 78px; font-size: var(--text-label); line-height: var(--leading-label); }
   .router-gate-meaning { font-size: var(--text-label); line-height: var(--leading-label); }
   .router-gate-source { width: 52px; font-size: var(--text-caps); }
   .router-filters { gap: 6px; }
@@ -66883,7 +66894,7 @@ var EvidenceContentCss = `
   .router-activity-model, .router-activity-gate, .router-activity-policy, .router-activity-decision { display: none; }
   .router-request-sub { font-size: var(--text-caption); line-height: var(--leading-caption); white-space: normal; overflow: visible; }
   .router-activity-outcome { margin-left: auto; width: auto; }
-  .router-time { width: 36px; align-self: flex-start; padding-top: 2px; }
+  .router-time { width: 40px; flex-shrink: 0; align-self: flex-start; padding-top: 2px; white-space: nowrap; }
   .router-record { padding: 0; }
   .router-engine-grid { flex-direction: column; gap: 12px; }
   .router-engine-columns { flex-direction: column; }
@@ -67150,6 +67161,7 @@ var ModelsPage = Html_exports.component({
         content: [
           h3.div.class("page-body").children(
             h3.div.class("router-notice router-panel").attr("data-surface", "flush").children(
+              h3.span.class("router-caps-label").children("NOTE"),
               h3.p.class("router-note").children(
                 "Context and resident size come from the oMLX model list; decode rate is live when the model is generating. KV cache and quantization are not exposed by the admin API."
               )
@@ -67248,24 +67260,28 @@ var ModelsPage = Html_exports.component({
                   selected === null ? "\u2014" : `selected \xB7 ${selected.preferred ? "default" : selected.local ? "resident" : "remote"}`
                 )
               ),
-              h3.div.children(
-                ...[
-                  ["State", selected?.state ?? "\u2014"],
-                  ["Role", selected?.role ?? "\u2014"],
-                  ["Throughput", selected?.tpsValue === null || selected === null ? "\u2014" : `${Math.round(selected.tpsValue)} tps`],
-                  ["KV cache", "\u2014"],
-                  ["Ceiling", "\u2014"],
-                  ["Quantization", "\u2014"],
-                  ["Context", selected?.contextLength === null || selected === null ? "\u2014" : formatContext(selected.contextLength)],
-                  ["Context window", selected?.contextWindow === null || selected?.contextWindow === void 0 ? "\u2014" : formatContext(selected.contextWindow)],
-                  ["Modalities", selected?.modalities ?? "\u2014"],
-                  ["Resident", selected?.sizeBytes === null || selected === null ? "\u2014" : `${gb(selected.sizeBytes)} GB`]
-                ].map(
-                  ([key5, value3]) => h3.div.class("router-kv").children(
-                    h3.span.class("router-kv-key").children(key5),
-                    h3.span.class("router-kv-value").children(value3)
+              // Board 17Q9-0: the selected-model facts are a TWO-COLUMN grid, five
+              // rows each, not one stacked column.
+              h3.div.class("router-kv-grid").children(
+                ...[0, 1].map((column) => h3.div.class("router-kv-col").children(
+                  ...[
+                    ["State", selected?.state ?? "\u2014"],
+                    ["Role", selected?.role ?? "\u2014"],
+                    ["Throughput", selected?.tpsValue === null || selected === null ? "\u2014" : `${Math.round(selected.tpsValue)} tps`],
+                    ["KV cache", "\u2014"],
+                    ["Ceiling", "\u2014"],
+                    ["Quantization", "\u2014"],
+                    ["Context", selected?.contextLength === null || selected === null ? "\u2014" : formatContext(selected.contextLength)],
+                    ["Context window", selected?.contextWindow === null || selected?.contextWindow === void 0 ? "\u2014" : formatContext(selected.contextWindow)],
+                    ["Modalities", selected?.modalities ?? "\u2014"],
+                    ["Resident", selected?.sizeBytes === null || selected === null ? "\u2014" : `${gb(selected.sizeBytes)} GB`]
+                  ].slice(column * 5, column * 5 + 5).map(
+                    ([key5, value3]) => h3.div.class("router-kv").children(
+                      h3.span.class("router-kv-key").children(key5),
+                      h3.span.class("router-kv-value").children(value3)
+                    )
                   )
-                )
+                ))
               )
             )
           )
@@ -68061,7 +68077,10 @@ var SettingsCss = `
    52px value column and its 8px gap. */
 @media (max-width: 760px) {
   .router-settings-panel { padding-inline: var(--spacing-3); }
-  .router-settings-row { gap: var(--spacing-3); }
+  /* ui-review second pass R1 (board 19LL): the row is 324x54 with the label
+     block 166 wide and the control BESIDE it - never wrapped under the label. */
+  .router-settings-row { gap: var(--spacing-3); flex-wrap: nowrap; min-height: 54px; }
+  .router-settings-row-label-block { flex: 0 1 auto; max-width: 166px; }
   .router-slider { width: 210px; }
 }
 `;

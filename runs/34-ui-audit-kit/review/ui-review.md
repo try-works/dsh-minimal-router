@@ -508,6 +508,105 @@ The per-page node IDs are in the tables; the board ids are in the header and sec
 
     { "reviewer": "ui34", "scope": "visual parity: 7 pages x 1440/390 vs p-1B-0 artboards, computed styles + composites", "verdict": "revise", "build": "7b76274b", "blockers": 4, "majors": 11, "minors": 10, "commit": "none (review only)" }
 
+## Second pass — repair round (commit 46b278d)
+
+Reviewer: **ui34** — same independent reviewer, second pass. Date: 2026-12-04.
+Reviewed commit: **46b278d** ("P8: visual parity repair - all 4 blockers, 11 majors and 10 minors closed"), on top of da2f080.
+Client bundle: packages/plugin/client/index.js, **2,436,908 bytes, sha256 efe665db493e6e32749e31f389b3e79db77e8eebc2df6cdaa8807fd4ed8b5cc6**, built 13:15:31.
+Build id: **7b76274b…a19d**, unchanged by design: scripts/build-id.mjs hashes the 11 plugin lib + 8 domain contract files, not the UI sheets (the id alone therefore cannot identify this round; the client sha and the live DOM markers below do).
+Host GET /api/router/health: buildId 7b76274b…a19d. Served plugin bundle: 4,461,769 chars, contains .router-shell-meta, data-page-frame and the P8 rows — i.e. the page I measured is serving the P8 client.
+
+### How this pass was measured
+
+- I booted my own instance (scripts/devtools-session.mjs --port 52292 --cdp 9413, fresh data dir) rather than trusting the fixer's page; no other live instance was running (the P7 Chrome/host were gone). I killed it after the measurements (section "Cleanup").
+- A fresh CDP dump of getComputedStyle + getBoundingClientRect for all 7 tabs at 1440x900 and 390x844 (/tmp/live34p8/*.json), the same method and selectors as the first pass. The P8 captures (13:12–13:13) predate the final 13:15 build by minutes; the live P8 values match the P8 screenshots (tab bar, flat 390 frame, Activity time wrap, Roles row, Models row, Routing gates all reproduced), so the captures are representative, but every number below is from the live page, not from the captures or the fixer's report.
+- Paper values are unchanged from the first pass (same p-1B-0 nodes, same tokens); I re-read the specific nodes where the board's actual height matters (17V5, 17YV, 17V7/9/A/B, 16UW, 16M9, 16ME/16MJ/16MO, 176P/176W, 182X, 19LL/19LT/19M2).
+- P8 composites: docs/assets/runs/34-ui-audit-kit/ui/compare-<page>-<vw>-p8.png (14). I did not regenerate them; the P8 capture set is the lead's evidence and is visually consistent with the live values. The 390 halves are same-scale; the 1440 halves are width-normalised by the supplied compositor (as in the first pass).
+
+### Verdict: **REVISE** — the four blockers are closed; five measured major residuals remain
+
+This is a substantial, real repair. All four blockers are closed, seven of the eleven majors are fully closed, and the 1440 pages now read as the boards. I cannot APPROVE because five measured deltas remain, all bounded: four are 390 row/layout mismatches and one is the Models 1440 table grid. Two further minor residuals are listed. The repair introduced one regression (Models 390 rows got shorter than the board and than the P7 live: 61 → 51 px) and one fix that does not hold at 390 (the Roles model label block is full-width, so the select wraps below it instead of sitting beside it).
+
+### First-pass findings, re-measured
+
+Legend: closed = the board value is now met (both widths unless stated); partial = one width or one component is still out.
+
+| # | Finding | After (measured) | Board | Verdict |
+|---|---|---|---|---|
+| 1 | 390 page frame raised | .page-frame border 0px, radius 0px; padding 20, gap 20 | flat, 20/20 | closed |
+| 2 | 390 shell composition | ui-tabs-list pad 12px 12px 0, gap 2; tab 28px, pad 0 8px, Inter 12/16; status/actions own 44px row at y118, right-aligned; header 115; Refresh 24/pad 10/13-18/r4; gear 24x24/r4 | same; header 115 | closed |
+| 3 | Overview recents 840 cap | .router-recent-row 1094px, max-width none; id 13/18; row 35 | full width; row 34 | closed |
+| 4 | Models hierarchy | .router-note 13/18 Inter #333; .router-kpi-label 9.5/12 mono caps; .router-kpi-value Geist Mono 18/22; Catalogue 20/24 Geist 500; note strip 10/16 gap 12 | 13/18; 9.5 caps; mono 18/22; 20/24 | closed (note label residual below) |
+| 5 | Models table header | .router-thead 44, padding 12, rule #EAEAEA; .router-th all 9.5/12 caps, 0.57px, meta | 44, pad 12, #EAEAEA; 9.5 caps mono | closed (State th family minor below) |
+| 6 | Models detail/density | .router-detail-title 14/20; .router-kv 30; key 13/18 Inter; value 12/16 mono; cards 20 | 14/20; 30; 13/18; 12/16; 20 | closed at 1440; 390 rows partial (R2) |
+| 7 | Activity filter/export chips | 24px, pad 8, Inter 12/16; csv 12/16 | 24, 8, 12/16 | closed |
+| 8 | Activity header/mobile roles | .router-activity-head 44, #FAFAF9, pad 16; all th 9.5 caps; row 44/pad16/#F2F2F0 top rule; time 12/16; title 400; model/outcome 12/16 | same | closed at 1440; 390 time partial (R3) |
+| 9 | Activity record | .router-record-row 44/pad 12; head #FAFAF9 pad 12; KPI strip 16 | 44; 12; 16 | closed |
+| 10 | Routing gates | .router-gate 44, pad 16, gap 16, #F2F2F0, top rule; meaning 13/18; applied 18/r4/pad6; sub 13/18; head 44 | 44; 16; 13/18; 18/r4; 13/18; 44 | closed at 1440; 390 partial (R4) |
+| 11 | Engine fields/facts | .router-field 44px row, .router-input 30px; facts label #5F5F5F, value 12/16 mono; 390 facts label+value rows; fields label+input rows | 44/30; 12 mono; rows | closed |
+| 12 | Context settings rows | .router-settings-row 44/min-height 44; label 13/18 400 #333; action 13/18 500; chip 24 #FFF; note 13/18; 390 panel pad 12 | 44; 13/18; 24; 13/18; 12 | closed |
+| 13 | Roles rows/slider | 1440 rows 44/45, min-height 44; label 13/18; sub 12/16; action 13/18 500; track 180x4/r2; value #333 | 44; 13/18; 12/16; 180/r2; #333 | closed at 1440; 390 model row partial (R1) |
+| 14 | Overview 390 stack | recent row 350x53, column/wrap, id 13/18 304x18, time 12/16 44, meta 12/16 full width | two-line row | closed |
+| 15 | 1440 shell | tabs start x280 = frame x280; tab 28, 13/16, gap 26; rule #EAEAEA; Refresh plain 46.5x18 13/18; gear 24/r4; dot 5 | aligned; 13/16; plain; 24; 5 | closed at 1440 (wider-width caveat below) |
+| 16 | Sentence pitch | 1440 34 (29 + 5); 390 36 (6 + 6) | 34; 36 | closed |
+| 17 | Meter value box | .router-meter-value 27px | 27 | closed |
+| 18 | Chip tracking | -0.144px (-0.012em at 12) | -0.012em | closed |
+| 19 | Table chrome | Models header pad12/rule #EAEAEA; Activity surface/first row; pressure row 12/16 padTop14 gap20 no rule | same | closed except Models row border-bottom (documented) |
+| 20 | Segment chip | 123.2x24 (box-sizing border-box) | 24 | closed |
+| 21 | Footer line-height | 13/16 | 13/16 | closed |
+| 22 | Slider value | #333 | #333 | closed |
+| 23 | Status dot | 5x5 | 5x5 | closed |
+| 24 | 390 panel padding | 12px | 12 | closed |
+| 25 | Activity 390 KPI | value mono 18/22; sub 12/16 mono meta | mono; 12/16 | closed |
+
+### Residuals (measured board vs live)
+
+**R1 · MAJOR · Roles, 390 · the L1 model row wraps the select below the label.** Board 19LL-0: row 324x54, label block 166 wide, select 146x30 beside it at x211 (row top +12). Live: row 319x78, label block 319 wide (x33), select 146x30 at x206/y264 — a second line, 48px lower than the select's board y. The cause is the label block taking the full row; a 146px select and a 319px block cannot share the 319px row, so flex-wrap moves the select down. This is finding 13's 390 row, still open. Selectors: .router-settings-row, .router-settings-row-label-block (needs flex:1 1 auto / min-width:0, not full width), .router-select-anchor. A 24px row overshoot and a control in the wrong place on the page's first role.
+
+**R2 · MAJOR · Models, 390 · catalogue rows are 51px, not 61px, and the second line lost its provider role.** Board 182X-0: row 316x61, second line 1833 at 18px high with provider 12/16 + role 9.5 caps + state 13/18. Live: row 311x51; .router-mobile-sub 9.5/12 (one line, provider + role + "no local metrics" merged) and .router-mobile-state 10.5/14 Inter; sub 205.9x12. This is a regression from P7 (the P7 row was 61 and the sub was 12/16): the P8 repair reduced the sub to 9.5 to fit the merged string, shortening every catalogue row by 10px. The board's row is 61. Selectors: .router-row, .router-mobile-sub (restore 12/16; split role to the 9.5 caps role), .router-mobile-state (13/18). Content "no local metrics" is the extra string that forced the shrink; move it rather than shrinking the provider role.
+
+**R3 · MAJOR · Activity, 390 · the time wraps mid-value.** Board 176R-0: 36 wide, Geist Mono 12/16, 16px high ("00:11" one line); row 176P-0 58px. Live .router-time: 36 wide, 12/16 but 36x34 — "05:15" breaks as "05:1" / "5" (the P8 capture shows "04:3" / "4"), making the first row 71px instead of 58/59. The shell's overflow-wrap:anywhere is inherited; add white-space: nowrap to .router-time (or 1-2px more width). This is finding 8's 390 time role; the type is right, the wrap is not.
+
+**R4 · MAJOR · Routing, 390 · gate rows are 53/71px, not 69px.** Board 16M9/16ME/16MJ/16MO: every row 348x69, padding 16, gap 10, name 13/18. Live: rows 53 / 71 / 53 / 53 / 71; .router-gate padding 8px 12px, gap 12, min-height 44; .router-gate-name 12/18 (width 78) and meaning 137 wide. The 390 gate block uses a different (1440-flavoured) density; with padding 16/gap 10/name 13 the rows would be 69. Selectors: .router-gate, .router-gate-name, .router-gate-meaning. This is finding 10's 390 row.
+
+**R5 · MAJOR · Models, 1440 · the table grid is not the board's.** Board 17V5/17YV: table row 1072; columns Provider 200, Model flexible (388), Role 200, State 120, Context 100, gaps 16. Live: row 1047; Provider 82, Model 609, Role 170, State 88, Context 74, no gaps between cells (provider ends 428, model starts 428; role starts 1037 immediately after model; state/context likewise). The live table is a compressed-left / huge-model layout; the board's five columns are evenly proportioned. This is the fixer's documented residual #5, but it is visible in the P8 composite and I am measuring it as a major layout residual, not a minor. Selectors: .router-row, .router-provider-cell, .router-role-cell, .router-state-cell, .router-context-cell; the 390 table hides these columns, so the 1440 widths can be set without a 390 fit risk.
+
+**R6 · minor · Activity, 1440 · Decision data cell is caption size.** Board 16V5-0 12/16; live .router-activity-decision 9.5/12 (80x12). The header is correctly 9.5; the data below it is not. Selector: .router-activity-decision.
+
+**R7 · minor · Models, both · State table-header cell is Inter, not mono.** Board 17VA-0 Geist Mono 9.5/12 caps; live .router-th.router-state-cell is Inter 9.5/12 (same size, uppercase, tracking; only the family differs). Selector: .router-th.router-state-cell (or split the body state cell from the th).
+
+### The fixer's seven documented residuals, re-checked
+
+| # | Fixer residual | Reviewer check |
+|---|---|---|
+| 1 | Models note label absent | Confirmed: note strip body 13/18 now, but no dot/"NOTE" label (17RA-0/181Z-0). Copy/design decision, not a type repair. |
+| 2 | Routing gate step roles one 10.5 mono span | Confirmed at 1440: .router-step 10.5/14 mono; board 162B is 9.5 caps index + 13/18 name + 12/16 check. Markup restructure, documented. |
+| 3 | Models rows border-bottom vs board border-top | Confirmed: .router-row border-bottom #EAEAEA; board 17YV border-top. One rule at the boundary; cosmetically neutral. |
+| 4 | Roles 390 model row 78, not 44 | Confirmed 78, but the board's actual 19LL row is **54**, not 44, and the select is beside the label block in the board. The residual is bigger than "taller than one line": it is a wrap (R1). |
+| 5 | Models catalogue column widths | Confirmed; I measure it as R5 (major), including the missing gaps. |
+| 6 | Activity 390 rows 59–71 | Confirmed 59/71; the board 176P is **58**, and the first row is 71 because the time wraps (R3), not just "content". |
+| 7 | Partial-banner retry differs | Confirmed; state-board pass, documented in the first pass §15. |
+
+### Wider-width caveat (not at the reviewed widths)
+
+The 1440 fix aligns tabs with the frame at 1160 content (both start at x280) by dropping the tab bar's side padding. At a wider viewport the frame maxes at 1180 and centres, while the tab bar stays at the content edge, so the two will diverge again (at 1728 the frame would start at x414, the tabs at x280). The review widths are 1440/390 and the board is a 1440 canvas, so this does not block; it is noted for the design-system follow-up.
+
+### What is genuinely fixed
+
+The four blockers are fixed with real measurements: the 390 frame is flat; the 390 shell is the board's 12/16, 28px, 2px-gap, 12px-padding, 44px-status-row composition with a 115px header; Overview's recents span the card and stack correctly; the Models hierarchy is the board's. The 1440 shell now aligns with the frame, uses 13/16 tabs, a plain Refresh and a 24px gear. The settings pages, Engine, Activity chips/header/record, Routing 1440, the Overview sentence/meter/chips and every minor except the two listed are at the board's values. This is not a small improvement; it is most of the surface.
+
+### Cleanup and constraints
+
+- The instance I booted (port 52292, CDP 9413) was killed after the measurements; no other instance was started. The P8 captures/composites were not modified. No code, Paper, run.json or committed evidence was edited. No commits.
+- The P8 captures (13:12) predate the final 13:15 build; the live P8 DOM at 13:20+ matches them for every value cited, and all measurements are from that live page.
+- The 1440 composites remain width-normalised (board 1440 vs live crop 1163), as in the first pass; the table is the measurement, the composite is the visual artefact.
+
+### Review-register line (R6b, second pass)
+
+    { "reviewer": "ui34", "pass": 2, "scope": "re-measure all 25 first-pass findings on commit 46b278d, 7 pages x 1440/390, fresh instance", "verdict": "revise", "buildId": "7b76274b", "clientSha256": "efe665db493e6e32749e31f389b3e79db77e8eebc2df6cdaa8807fd4ed8b5cc6", "blockersClosed": 4, "majorsClosed": 7, "majorsResidual": 5, "minorsResidual": 2, "residuals": ["Roles 390 model row select wraps (78 vs 54)", "Models 390 row 51 vs 61, provider/role lost", "Activity 390 time wraps (36x34 vs 36x16)", "Routing 390 gate rows 53/71 vs 69", "Models 1440 table grid 82/609/170/88/74 vs 200/flex/200/120/100"], "commit": "none (review only)" }
+
+
+
 
 
 
