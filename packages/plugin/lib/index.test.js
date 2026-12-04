@@ -1403,7 +1403,7 @@ test("host plugin: the served settings payload carries the effective runtime blo
     prune: { enabled: true, mode: "reference", trigger: "auto", reason: "" },
     subset: {
       supported: true,
-      limitation: "the child gets only the selected tools; every other tool is reached via run_code",
+      limitation: "the child's context gets only the 9 core tools",
       applied: true
     },
     summary: { supported: true, model: "agent" }

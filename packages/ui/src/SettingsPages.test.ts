@@ -584,7 +584,7 @@ test("R-35-04 · the prune copy says off and why, or names the live mode and tri
 })
 
 test("R-35-04 · the subset copy is one line that states the allowlist", () => {
-  assert.equal(SUBSET_LIMITATION, "the child gets only the selected tools; every other tool is reached via run_code")
+  assert.equal(SUBSET_LIMITATION, "the child's context gets only the 9 core tools")
   assert.equal(subsetEffectiveLine({ supported: true, limitation: "" }), "applied — " + SUBSET_LIMITATION)
   assert.equal(subsetEffectiveLine({ supported: true, limitation: "host text" }), "applied — host text")
   assert.equal(subsetEffectiveLine({ supported: false, limitation: "no agent/created hook" }), "not applied — no agent/created hook")

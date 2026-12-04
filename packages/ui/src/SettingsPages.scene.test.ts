@@ -476,7 +476,7 @@ test("scene: the subset line states the allowlist in one line", async () => {
     const s = yield* HtmlScene.make(SettingsPage, { doc, page: "context", effective: hostReport() })
     s.expect(Locator.attr("data-effective", "subset"))
       .toHaveText("applied — " + SUBSET_LIMITATION)
-    s.expect(Locator.text("the child gets only the selected tools; every other tool is reached via run_code")).toExist()
+    s.expect(Locator.text("the child's context gets only the 9 core tools")).toExist()
   })))
 })
 

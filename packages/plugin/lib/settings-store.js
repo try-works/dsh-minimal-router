@@ -530,7 +530,7 @@ export const resolveToolSubset = (context, inheritedNames, pageTools = DEFAULT_T
 // pruner/subset/summariser can never disagree. mode is the RUNTIME vocabulary
 // (off/reference/summarise/headTail), matching the page's effective line.
 
-export const SUBSET_LIMITATION = "the child gets only the selected tools; every other tool is reached via run_code"
+export const SUBSET_LIMITATION = "the child's context gets only the 9 core tools"
 export const SUBSET_UNSUPPORTED = "this host cannot restrict a child's tools"
 const SUMMARY_UNAVAILABLE_REASON = "summary needs the inline summariser — enable the lazy-summary block or choose reference"
 

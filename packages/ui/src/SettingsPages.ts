@@ -206,7 +206,7 @@ export const KNOWN_TOOLS: ReadonlyArray<string> = [
 ]
 
 /** The subset is an allowlist: the child gets only the selected named tools. */
-export const SUBSET_LIMITATION = "the child gets only the selected tools; every other tool is reached via run_code"
+export const SUBSET_LIMITATION = "the child's context gets only the 9 core tools"
 
 export const EFFECTIVE_MISSING = "runtime state not reported — the host sent no effective block"
 

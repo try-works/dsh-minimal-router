@@ -66501,7 +66501,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "6be3a048f32acd63b4fbe29a2c53aeaf3577583c81af2cbe8a434c16444b96eb" : "";
+var clientBuildId = true ? "f3a7bfe2191c2986b18ccccb6d60449543b8dcba5437c3880fbfb572d3fbe8f2" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -68186,7 +68186,7 @@ var KNOWN_TOOLS = [
   "working_directory",
   "subagent"
 ];
-var SUBSET_LIMITATION = "the child gets only the selected tools; every other tool is reached via run_code";
+var SUBSET_LIMITATION = "the child's context gets only the 9 core tools";
 var EFFECTIVE_MISSING = "runtime state not reported \u2014 the host sent no effective block";
 var EffectivePruneSchema = Schema_exports.Struct({
   enabled: Schema_exports.Boolean,
