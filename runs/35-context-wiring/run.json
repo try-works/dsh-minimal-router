@@ -440,6 +440,14 @@
       "scope": "index.js + settings-store.js",
       "slice": "DEC-35-07 subtractive tool subset",
       "note": "running"
+    },
+    {
+      "name": "v35-final",
+      "role": "verifier",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "scope": "independent confirmation of DEC-35-09 + narrowing regression + gates",
+      "note": "running"
     }
   ],
   "reviewer": null,
