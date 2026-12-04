@@ -770,6 +770,17 @@
         "Conclusion: the live-ledger check needs an app where routing is already on for a session - Erik's desktop app (488 agent/status rows already in the real ledger). Both the API route and the UI toggle are closed to a headless harness.",
         "Everything else in the objective is done; this single evidence item is the blocker."
       ]
+    },
+    {
+      "id": "A-36-20",
+      "kind": "live",
+      "at": "2026-12-05T04:55+08:00",
+      "key": [
+        "LIVE-LEDGER VERIFIED after Erik restarted DSH. The real ledger (816 rows) gained exactly one new-format row at 2026-12-04T20:55:08Z (= 04:55 +08, immediately post-restart): gate 'fallback', role 'l1', model 'deepseek-v4-pro', applied true, observedTps 13.8, tpsSource 'measured', concurrencyCeiling 16, no skips, and NO scope field - while all 815 prior rows still carry scope (history preserved by design).",
+        "This confirms the whole change live: the four-gate vocabulary (fallback), role attribution naming the model (no more empty model), no deferred state (applied true), tps provenance (measured), the ceiling (16), and the scope field gone.",
+        "Run 35's migration is also confirmed live: settings-pages.json is still rev 15 and its subset is now exactly the 11 real page tools (skill and ask_user_question added, code_run/list_tools dropped) - DEC-35-09/10 behaving as specified.",
+        "The blocker is resolved. Both runs are at Review with live evidence; what remains is Erik's approval and the DEC-35-02/03 confirmation."
+      ]
     }
   ],
   "evidence": [],
@@ -821,7 +832,7 @@
     }
   ],
   "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
-  "nextAction": "Awaiting a DSH restart to verify live (row shape must gain observedTps/tpsSource/skips and lose scope). Meanwhile v36-verify runs the independent verification on the committed code; then RT1 + paper-map/snapshot, then Run 35 S2B.",
+  "nextAction": "Live verification complete. Awaiting Erik's confirmation of DEC-35-02/03 and his approval of both runs at Review.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
