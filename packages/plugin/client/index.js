@@ -66637,8 +66637,11 @@ var EvidenceContentCss = `
 .router-kpis-stats .router-kpi-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
 .router-kpis-stats .router-kpi-sub { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); }
 
-.router-main { min-width: 0; }
-.router-rail { min-width: 0; }
+/* Erik (2026-12-04): the stacked cards in a routing column touched each other.
+   The column is a flex stack with the board's 12px card gap, so every card in it
+   - Decision order, Escapes, Pinned - is separated. */
+.router-main { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-3); }
+.router-rail { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-3); }
 .router-table { min-width: 0; display: flex; flex-direction: column; overflow-x: auto; }
 /* P8 (ui-review major 5 / minor 19): 17V5-0 header 44px, padding-inline 12, the
    1px ROW rule (not ink). The selection accent is an inset bar so the padding is
