@@ -74,7 +74,8 @@
         "a selection listing every page tool makes no restrict call; enabled:false makes no restrict call",
         "ids outside the page vocabulary are ignored with ONE aggregate warning and remove nothing",
         "a stale list is migrated by dropping ids, never by disabling the subset or narrowing below the page vocabulary",
-        "the effective payload reports the subset as applied only when the mask is in force"
+        "the effective payload reports the subset as applied only when the mask is in force",
+        "migration widens a saved selection ONLY when it dropped a retired page tool; any other unknown id is dropped without widening, so an intentional narrow selection survives"
       ],
       "status": "covered",
       "implementation": [
@@ -365,6 +366,15 @@
         "Residual promoted to DEC-35-10: widening triggered on ANY unknown id, not only retired page ids, so a hand-edited narrow list lost its intent. Fix dispatched.",
         "Live still refused: PID 15280 started 17:08:19 vs commit 23:31:25; zero effectiveMode/modeSource occurrences in tool-results.jsonl, which post-35 code always writes."
       ]
+    },
+    {
+      "id": "A-35-09",
+      "kind": "repair",
+      "at": "2026-12-04",
+      "key": [
+        "DEC-35-10 implemented (r35-fix4, 382/382 plugin lib, both tsc 0): RETIRED_PAGE_TOOLS = {code_run, list_tools}; widening only for those. Measured allow sets: a hand-edited [read,bash] + ghost_id keeps exactly read+bash plus every mcp_*/team name (one restrict call); Erik's retired-id shape still widens to all 11 with 0 restrict calls.",
+        "Erik's settings file untouched throughout (sha256 9573451e...)."
+      ]
     }
   ],
   "evidence": [],
@@ -393,7 +403,7 @@
     }
   ],
   "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
-  "nextAction": "Code complete and gated. Owed: one independent confirmation of DEC-35-09, a DSH restart for live verification (Run 36 ledger/UI + Run 35 five-point checklist), and Erik's approval plus DEC-35-02/03 confirmation.",
+  "nextAction": "Code complete and gated on both runs. Remaining: Erik's DSH restart for live verification (Run 36 ledger/UI, Run 35 five-point checklist), DEC-35-02/03 confirmation, and approval.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },

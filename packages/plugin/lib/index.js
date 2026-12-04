@@ -77,8 +77,10 @@ const globalToolNames = (ctx) => {
 // Run 35 migration safety: a plugin may register its tool after the router
 // applies, so the boot view can be incomplete. The page's own known ids are real
 // DSH tool names, and the page can remove them itself - only ids that are
-// neither live nor page-known are retired. Without a live view we cannot tell,
-// so the document is left alone.
+// neither live nor page-known can be migrated. DEC-35-10: of those, only a
+// RETIRED PAGE TOOL widens the selection; any other unknown id is dropped
+// without widening. Without a live view we cannot tell, so the document is left
+// alone.
 const migrationKnownTools = (ctx) => {
   const live = globalToolNames(ctx)
   if (live === null) return null
@@ -183,21 +185,26 @@ export function apply(ctx, config = {}) {
       fs.mkdirSync(dataDir, { recursive: true })
       fs.writeFileSync(settingsPagesFile, JSON.stringify(document, null, 2))
     })
-  // Run 35 repair (FIX 1, verifier finding D) as amended by DEC-35-07 and
-  // DEC-35-09: a stored tool subset may still name ids this host does not have
-  // (the page used to offer code_run/list_tools). With subtraction those stale
-  // ids select nothing to remove, so the migration drops them and KEEPS the rest
-  // of the saved selection - it no longer disables the whole subset (the old
-  // disable rule was the allow-list workaround; subtraction makes it unnecessary).
-  // DEC-35-09: a drop is also proof the list predates the current page vocabulary,
-  // so the kept selection is widened to every page tool instead of reading the
-  // missing ids as deselections - 'absent' from an old list must not silently
-  // remove skill/ask_user_question from every child. The widened selection picks
-  // every page tool, so no mask is applied at spawn. Only a list with nothing
+  // Run 35 repair (FIX 1, verifier finding D) as amended by DEC-35-07,
+  // DEC-35-09 and DEC-35-10: a stored tool subset may still name ids this host
+  // does not have (the page used to offer code_run/list_tools, or a hand-edit
+  // typo). With subtraction those stale ids select nothing to remove, so the
+  // migration drops them and KEEPS the rest of the saved selection - it no longer
+  // disables the whole subset (the old disable rule was the allow-list
+  // workaround; subtraction makes it unnecessary).
+  // DEC-35-09: dropping a RETIRED PAGE TOOL is also proof the list predates the
+  // current page vocabulary, so the kept selection is widened to every page tool
+  // instead of reading the missing ids as deselections - 'absent' from an old
+  // list must not silently remove skill/ask_user_question from every child. The
+  // widened selection picks every page tool, so no mask is applied at spawn.
+  // DEC-35-10: any OTHER unknown id is not evidence of an old page, so it is
+  // dropped WITHOUT widening and the rest of the selection is kept exactly - a
+  // hand-edited read+bash narrowing survives. Only a list with nothing
   // selectable left is switched off, because an enabled empty list is not a
-  // document the schema accepts. One warning names the removed ids and the
-  // widening. Rev-safe: the write keeps the loaded rev and only happens while the
-  // file on disk still carries that rev - a migration is not a document edit.
+  // document the schema accepts. One warning names the removed ids and, when a
+  // retired id widened it, the widening. Rev-safe: the write keeps the loaded rev
+  // and only happens while the file on disk still carries that rev - a migration
+  // is not a document edit.
   const settingsMigration = migrateToolSubset(settingsLoad.document, migrationKnownTools(ctx))
   if (settingsMigration.removed.length > 0) {
     const removedLabel = settingsMigration.removed.map((id) => JSON.stringify(id)).join(", ")
@@ -213,7 +220,7 @@ export function apply(ctx, config = {}) {
             ? " - they name no DSH tool and nothing else is left to select, so the subset is now OFF (enabled:false); re-choose it in the Context tab"
             : settingsMigration.widened
               ? " - they name no DSH tool, so they are dropped, and because the saved list predates the current page tools the selection was widened to every page tool instead of reading the missing ids as deselected"
-              : " - they name no DSH tool, so they are dropped and the rest of the saved selection is kept")
+              : " - they name no DSH tool and are not retired page tools, so they are dropped and the rest of the saved selection is kept exactly")
       )
     }
     if (settingsLoad.source === "file") {

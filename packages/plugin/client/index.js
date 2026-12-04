@@ -66503,7 +66503,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "53235ef1e64f61da6b2be4d8c05568aa58e103e6f68575b033ce348f099c82e6" : "";
+var clientBuildId = true ? "d41c478287cf8b69a1e8f349a93109063826274769e8c81db30e7b08184c1b1e" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;

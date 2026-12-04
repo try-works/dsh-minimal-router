@@ -1079,6 +1079,98 @@ test("DEC-35-09: a valid nine-id subset with no retired ids is NOT widened", asy
   assert.equal(visible.has("ask_user_question"), false)
 })
 
+test("DEC-35-10: a hand-edited read+bash subset with a ghost id keeps its narrowing", async () => {
+  // recheck residual 1: [read, bash, ghost_id] used to be widened to all 11 page
+  // tools because ghost_id was unknown to the boot view, losing the deliberate
+  // read+bash selection. DEC-35-10: ghost_id is not a RETIRED PAGE TOOL, so it is
+  // dropped, the list is NOT widened, and the kept narrowing is enforced.
+  const { ctx, hooks, warnings } = createContext()
+  const stored = contextDocument((context) => {
+    context.toolSubset = { enabled: true, tools: ["read", "bash", "ghost_id"] }
+  })
+  const dataDir = documentDir(stored)
+  applyPlugin(ctx, { dataDir })
+
+  const migrationWarnings = warnings.filter((warning) => /unknown tool id/.test(warning))
+  assert.equal(migrationWarnings.length, 1, "one warning names the dropped id")
+  assert.match(migrationWarnings[0], /ghost_id/, "the dropped id is named")
+  assert.doesNotMatch(migrationWarnings[0], /widen/, "a non-retired unknown id is not called a predating list")
+
+  const file = path.join(dataDir, "settings-pages.json")
+  const onDisk = JSON.parse(fs.readFileSync(file, "utf8"))
+  assert.deepEqual(
+    onDisk.context.toolSubset,
+    { enabled: true, tools: ["read", "bash"] },
+    "only the ghost id is dropped; the read+bash narrowing is kept exactly"
+  )
+  assert.equal(onDisk.rev, stored.rev, "the migration keeps the rev")
+  assert.deepEqual(onDisk.context.prune, stored.context.prune, "the rest of the document survives")
+
+  const { agent, visible, calls } = maskedChild()
+  await childHook(hooks).handler({ agent, source: "create" })
+  assert.equal(calls.length, 1, "the kept narrowing is enforced with exactly one mask")
+  const deselectedPageTools = DEFAULT_TOOLS.filter((name) => name !== "read" && name !== "bash")
+  assert.deepEqual(
+    calls[0],
+    { allow: MODERN_CHILD_TOOLS.filter((name) => !deselectedPageTools.includes(name)) },
+    "the allow set drops only the page tools the kept selection does not name"
+  )
+  assert.equal(visible.has("edit"), false, "a page tool the kept selection leaves out is masked")
+  assert.equal(visible.has("skill"), false, "skill is not in the kept read+bash selection")
+  assert.equal(visible.has("ask_user_question"), false, "ask_user_question is not in the kept read+bash selection")
+  const neverPageTools = PROTECTED_TOOLS.filter((name) => name !== "skill" && name !== "ask_user_question")
+  for (const name of ["read", "bash", ...neverPageTools]) assert.ok(visible.has(name), name + " survives the mask")
+})
+
+test("DEC-35-10: a retired-id subset still widens to all 11 page tools and applies no mask", async () => {
+  // The DEC-35-09 case is unchanged: code_run/list_tools prove the list predates
+  // the vocabulary, so every page tool is selected and a child loses nothing.
+  // The document is a temp copy; Erik's real settings file is never named.
+  const { ctx, hooks, warnings } = createContext()
+  const pageIds = DEFAULT_TOOLS.filter((name) => name !== "skill" && name !== "ask_user_question")
+  const stored = contextDocument((context) => {
+    context.toolSubset = { enabled: true, tools: [...pageIds, "code_run", "list_tools"] }
+  })
+  const dataDir = documentDir(stored)
+  applyPlugin(ctx, { dataDir })
+
+  const migrationWarnings = warnings.filter((warning) => /unknown tool id/.test(warning))
+  assert.equal(migrationWarnings.length, 1, "one warning names the retired ids and the widening")
+  assert.match(migrationWarnings[0], /code_run/)
+  assert.match(migrationWarnings[0], /list_tools/)
+  assert.match(migrationWarnings[0], /widen/, "the retired ids still widen the kept selection")
+
+  const onDisk = JSON.parse(fs.readFileSync(path.join(dataDir, "settings-pages.json"), "utf8"))
+  assert.deepEqual(
+    onDisk.context.toolSubset,
+    { enabled: true, tools: [...DEFAULT_TOOLS] },
+    "all 11 page tools are selected, in the page's own order"
+  )
+  assert.equal(onDisk.rev, stored.rev, "the migration keeps the rev")
+
+  const { agent, visible, calls } = maskedChild()
+  await childHook(hooks).handler({ agent, source: "create" })
+  assert.equal(calls.length, 0, "selecting every page tool applies no mask")
+  assert.deepEqual([...visible], MODERN_CHILD_TOOLS, "a child keeps every inherited global")
+})
+
+test("DEC-35-10: a clean nine-id saved list boots untouched", async () => {
+  const { ctx, warnings } = createContext()
+  const nine = DEFAULT_TOOLS.filter((name) => name !== "skill" && name !== "ask_user_question")
+  const stored = contextDocument((context) => {
+    context.toolSubset = { enabled: true, tools: [...nine] }
+  })
+  const dataDir = documentDir(stored)
+  const file = path.join(dataDir, "settings-pages.json")
+  const before = fs.readFileSync(file, "utf8")
+  applyPlugin(ctx, { dataDir })
+
+  assert.equal(warnings.filter((warning) => /unknown tool id/.test(warning)).length, 0, "a clean list is not migrated")
+  assert.equal(fs.readFileSync(file, "utf8"), before, "a clean list is not rewritten")
+  const onDisk = JSON.parse(fs.readFileSync(file, "utf8"))
+  assert.deepEqual(onDisk.context.toolSubset.tools, nine, "the nine-id list is untouched")
+})
+
 test("DEC-35-07: enabled:false makes no restrict call at all", async () => {
   const { ctx, hooks, warnings } = createContext()
   const document = contextDocument((context) => {

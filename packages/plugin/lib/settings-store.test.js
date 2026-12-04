@@ -865,6 +865,55 @@ test("DEC-35-09: widening keeps a live id outside the page vocabulary and adds t
   assert.equal(result.widened, true)
 })
 
+test("DEC-35-10: a non-retired unknown id is dropped without widening the selection", () => {
+  // recheck residual 1: only a RETIRED PAGE TOOL proves the saved list predates
+  // the current vocabulary. A hand-edited ghost id is a mistake, so it is dropped
+  // and the rest of the selection is kept exactly - an intentional read+bash
+  // narrowing is not silently widened to all 11 page tools.
+  const document = defaultSettings()
+  document.context.toolSubset = { enabled: true, tools: ["read", "bash", "ghost_id"] }
+  const result = migrateToolSubset(document, new Set([...DEFAULT_TOOLS]))
+  assert.deepEqual(result.removed, ["ghost_id"], "the one warning names the dropped id")
+  assert.deepEqual(
+    result.document.context.toolSubset,
+    { enabled: true, tools: ["read", "bash"] },
+    "only the ghost id is dropped: the rest of the selection is kept exactly"
+  )
+  assert.equal(result.widened, false, "a non-retired unknown id does not widen")
+  assert.equal(result.disabled, false, "dropping a ghost id does not switch the subset off")
+  assert.equal(result.document.rev, document.rev, "a migration is not a document edit")
+  assert.deepEqual(result.document.roles, document.roles, "the rest of the document is preserved")
+  assert.deepEqual(document.context.toolSubset.tools, ["read", "bash", "ghost_id"], "the input document is not mutated")
+})
+
+test("DEC-35-10: a mix of retired and other unknown ids still follows the retired rule", () => {
+  // One retired id is enough evidence that the list predates the vocabulary, so
+  // the kept selection is widened and the other unknown ids are dropped with it.
+  const document = defaultSettings()
+  document.context.toolSubset = { enabled: true, tools: ["read", "write", "edit", "code_run", "ghost_id"] }
+  const result = migrateToolSubset(document, new Set([...DEFAULT_TOOLS]))
+  assert.deepEqual(result.removed, ["code_run", "ghost_id"])
+  assert.deepEqual(
+    result.document.context.toolSubset,
+    { enabled: true, tools: [...DEFAULT_TOOLS] },
+    "the retired id widens the kept selection to every page tool"
+  )
+  assert.equal(result.widened, true)
+  assert.equal(result.disabled, false)
+})
+
+test("DEC-35-10: a clean nine-id selection is untouched, so no migration happens", () => {
+  const document = defaultSettings()
+  const nine = DEFAULT_TOOLS.filter((name) => name !== "skill" && name !== "ask_user_question")
+  document.context.toolSubset = { enabled: true, tools: nine }
+  const result = migrateToolSubset(document, new Set([...DEFAULT_TOOLS]))
+  assert.equal(result.document, document, "a valid list is returned as the same reference, not rewritten")
+  assert.deepEqual(result.removed, [])
+  assert.equal(result.widened, false)
+  assert.equal(result.disabled, false)
+  assert.deepEqual(document.context.toolSubset.tools, nine, "the intentional deselection survives exactly")
+})
+
 test("DEC-35-07: migration switches a subset off only when no selectable id is left", () => {
   const empty = defaultSettings()
   empty.context.toolSubset = { enabled: true, tools: ["code_run", "list_tools"] }

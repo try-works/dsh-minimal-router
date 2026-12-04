@@ -34,13 +34,23 @@ import { MODES as PRUNER_MODES } from "./tool-result-pruner.js"
 // is the PTC transport and tools.restrict() refuses to name it, so a saved id
 // outside P is ignored with one warning at spawn time, never thrown.
 // DEC-35-09: because the vocabulary GROWS (skill/ask_user_question were added
-// after the first saved lists), a saved subset that predates it is detected by
-// its retired ids and widened to all of P on migration - an id absent from an
+// after the first saved lists), a saved subset that predates it is detected by a
+// RETIRED PAGE TOOL and widened to all of P on migration - an id absent from an
 // old list is not evidence of a deselection.
+// DEC-35-10: only a RETIRED PAGE TOOL widens. Any other unknown id (a hand-edit
+// typo, or a tool a plugin registered after the boot view) is dropped without
+// widening, so an intentional narrowing survives exactly.
 export const DEFAULT_TOOLS = [
   "read", "write", "edit", "bash", "grep", "glob",
   "todo_write", "working_directory", "subagent", "skill", "ask_user_question"
 ]
+
+// DEC-35-10: the ids the Context page USED to offer and no longer does. Only one
+// of these proves a saved list predates the current page vocabulary (the list was
+// written by an older page, so its absent ids are not deselections). Extend this
+// set only when a page tool is retired - never for a typo, a not-yet-registered
+// tool, or any other id the boot view happens not to know.
+export const RETIRED_PAGE_TOOLS = new Set(["code_run", "list_tools"])
 
 export const PRUNE_MODES = ["reference", "summary", "off"]
 export const PRUNE_TRIGGERS = ["auto", "always", "off"]
@@ -592,26 +602,31 @@ export const effectiveFromDocument = (context, options = {}) => {
 }
 
 /**
- * DEC-35-07: a stored subset that names ids this host does not have (the retired
- * page ids code_run/list_tools, or any other non-DSH id) is migrated by dropping
+ * DEC-35-07: a stored subset that names ids this host does not have (a retired
+ * page id, a hand-edit typo, any other non-DSH id) is migrated by dropping
  * exactly those ids and KEEPING the rest, still enabled. The old DEC-35-04 rule
  * disabled the whole subset because, with allow-list semantics, the surviving ids
  * would have masked every tool the page never lists; with subtraction a stale id
  * selects nothing, so the remaining selection keeps exactly the effect the user
- * chose (drop a retired id does not switch the feature off).
+ * chose (dropping an unknown id does not switch the feature off).
  *
- * DEC-35-09: dropping a retired id is also evidence that the saved list PREDATES
- * the current page vocabulary - a list that names every tool of its day names no
- * tool of today that did not exist then. Reading the missing ids as "deselected"
- * would silently remove tools the author never saw (skill/ask_user_question when
- * they appeared). So a migration that drops anything widens the kept selection
- * with the page tools it does not name: tools = unique(kept + DEFAULT_TOOLS).
- * The widen only happens on a real drop: a list with no retired ids is a genuine
- * selection over the current vocabulary and is returned unchanged. Only when no
- * selectable id remains is the subset switched off (enabled:false, tools:[]),
- * because an enabled empty list is not a document the schema accepts. A subset
- * that is already valid is returned unchanged, and no live tool view means no
- * knowledge means no edit.
+ * DEC-35-09: dropping a RETIRED PAGE TOOL is also evidence that the saved list
+ * PREDATES the current page vocabulary - a list that names every tool of its day
+ * names no tool of today that did not exist then. Reading the missing ids as
+ * "deselected" would silently remove tools the author never saw
+ * (skill/ask_user_question when they appeared). So a migration that drops a
+ * RETIRED PAGE TOOL widens the kept selection with the page tools it does not
+ * name: tools = unique(kept + DEFAULT_TOOLS).
+ *
+ * DEC-35-10: the widen is keyed on RETIRED_PAGE_TOOLS alone, never on "any id the
+ * boot view does not know". A ghost id (a typo, or a tool registered after the
+ * router applied) is not evidence of an old page: it is dropped and the rest of
+ * the selection is kept EXACTLY, so an intentional read+bash narrowing survives
+ * with one warning naming the dropped id. A mix follows the retired rule - one
+ * retired id is enough to widen. Only when no selectable id remains is the subset
+ * switched off (enabled:false, tools:[]), because an enabled empty list is not a
+ * document the schema accepts. A subset that is already valid is returned
+ * unchanged, and no live tool view means no knowledge means no edit.
  * Pure: the caller persists the returned document (rev unchanged - a migration
  * is not a document edit) and warns once about removed.
  * @returns { document, removed, disabled, widened } - the same document
@@ -640,6 +655,13 @@ export const migrateToolSubset = (document, knownNames) => {
     // schema and by the page, so the subset is switched off and the host says so.
     // Nothing is widened: a disabled subset masks nothing either way.
     return { document: nextContext({ ...subset, enabled: false, tools: [] }), removed, disabled: true, widened: false }
+  }
+  // DEC-35-10: only a RETIRED PAGE TOOL proves the list predates the vocabulary.
+  // Any other unknown id (a typo, or a tool registered after the boot view) is
+  // dropped and the rest of the selection is kept exactly, so an intentional
+  // narrowing is not silently widened to every page tool.
+  if (!removed.some((name) => RETIRED_PAGE_TOOLS.has(name))) {
+    return { document: nextContext({ ...subset, tools: kept }), removed, disabled: false, widened: false }
   }
   // DEC-35-09: the list predates the current page vocabulary, so every page tool
   // it does not name may be a tool the author never saw. Widen instead of
