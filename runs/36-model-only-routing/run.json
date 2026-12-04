@@ -748,6 +748,17 @@
         "uiWaiver replaced by verification.uiEvidence (report path, instancePort 52282, captures, layout probe list).",
         "Gates: tsc 0+0, suite with only the five external model-config failures; 88/88 on EvidencePages+UiParity+tokens."
       ]
+    },
+    {
+      "id": "A-36-18",
+      "kind": "live",
+      "at": "2026-12-05",
+      "key": [
+        "Attempted the live-ledger half on a separate instance (port 52590, data dir /tmp/dsh-live36b): opened a New Session, typed a real prompt via CDP and sent it. The request COMPLETED (1s, 15.5K tokens, reply 'pong') against the remote provider, proving the instance and model wiring work.",
+        "But the instance's ledger directory stayed EMPTY: the Routing page's own empty state says 'Enable Auto routing for this session, then send a message', and auto-routing is off by default for a new session. Attempting to open the Router page through sidebar automation did not navigate, so the toggle could not be flipped from the harness.",
+        "Conclusion: live-ledger verification requires a session with routing already enabled - i.e. Erik's app (his sessions have 488 agent/status rows and routing on) after a restart. A fresh instance cannot produce a routing row without a UI interaction the harness does not have.",
+        "This is the last open item in the objective; everything else (code, gates, verifier, pages, live UI evidence) is done."
+      ]
     }
   ],
   "evidence": [],
