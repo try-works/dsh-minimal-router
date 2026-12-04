@@ -23,7 +23,7 @@
       "RT6": "13OV-0",
       "RT8": "13QS-0"
     },
-    "t1Column": "In progress",
+    "t1Column": "Review",
     "t1Card": "13RJ-0",
     "designSystem": {
       "pageId": "p-1A-0",
@@ -56,6 +56,12 @@
         "roles1440": "16BI-0",
         "roles390": "16NZ-0"
       }
+    },
+    "t1Moved": "2026-12-04",
+    "visualArtifact": {
+      "block": "1A4D-0",
+      "on": "S7 card 13DY-0",
+      "note": "Measured Paper-vs-live table on R7c; the 14 side-by-side PNGs live in docs/assets/runs/34-ui-audit-kit/ui/ because Paper's paper-asset image embedding rendered empty frames for these files."
     }
   },
   "acceptance": [
