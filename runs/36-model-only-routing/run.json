@@ -564,6 +564,18 @@
         "Both typechecks exit 0 in the merged tree.",
         "Open: host.js validateRow must use LOAD_GATES and accept role advisor|unknown (r2-host), index.js chain/prober wiring, evidence.js role/skips/tpsSource, UI slice, build-client, docs."
       ]
+    },
+    {
+      "id": "A-36-07",
+      "kind": "integration",
+      "at": "2026-12-04",
+      "key": [
+        "Full suite after the four slices: 758 tests, 736 pass, 20 fail.",
+        "Fixed by the lead: telemetry.test.js imported two names telemetry.js never exported (createSpeedProbe, PROBE_TIMEOUT_MS) -> 18/18 green.",
+        "Real integration bug: a depth-1 child is served 'local-a' instead of roles.l2.model (settings-budget.test.js) - sent to r2-routing.",
+        "Expected-until-slice-3: the UI scene/story/mount failures, OneFrame, and the build-id freshness guard (client bundle not rebuilt).",
+        "Known gap sent back to r2-routing: decide() never calls context.speedFor, so probe samples do not gate the floor yet."
+      ]
     }
   ],
   "evidence": [],

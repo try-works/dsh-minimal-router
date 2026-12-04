@@ -1,6 +1,15 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createOmlxTelemetry, DEFAULT_OMLX_BASE_URL, TelemetryReadError } from "./telemetry.js"
+import {
+  BELOW_FLOOR_REPROBE_MS,
+  createOmlxTelemetry,
+  DEFAULT_OMLX_BASE_URL,
+  PROBE_MAX_TOKENS,
+  PROBE_PROMPT,
+  SPEED_SAMPLE_TTL_MS,
+  TelemetryReadError
+} from "./telemetry.js"
+import * as telemetryProbe from "./telemetry.js"
 
 const BASE = "http://127.0.0.1:8000"
 const GB = 1024 ** 3
@@ -262,4 +271,346 @@ test("telemetry host: default base URL and historical speed fallback", async () 
   assert.equal(snapshot.source, DEFAULT_OMLX_BASE_URL)
   assert.equal(snapshot.observedTps, 42.5)
   assert.equal(snapshot.observedTpsSource, "historical")
+})
+
+// --- Run 36 (DEC-36-06/07, R-36-07): speed samples and the probe runner. ---
+// These tests were written before the implementation (red first). The probe
+// module is reached through the namespace so a missing export fails the new
+// tests rather than the whole file at import time.
+
+const TTL_MS = 15 * 60 * 1000
+const REPROBE_MS = 10 * 60 * 1000
+const SPEED_START = "2026-12-04T10:00:00.000Z"
+
+const speedClock = (startIso = SPEED_START) => {
+  let ms = new Date(startIso).getTime()
+  return {
+    now: () => new Date(ms),
+    advance: (deltaMs) => {
+      ms += deltaMs
+    },
+    iso: () => new Date(ms).toISOString()
+  }
+}
+
+const probeFixture = (options = {}) => {
+  const calls = []
+  const request = async (url, init) => {
+    calls.push({ url, init })
+    if (options.fail === "network") throw new Error("connect ECONNREFUSED")
+    if (options.fail === "hang") return new Promise(() => {})
+    if (options.clock !== undefined && options.completedMs !== undefined) {
+      options.clock.advance(options.completedMs)
+    }
+    return {
+      status: options.status ?? 200,
+      text:
+        options.raw !== undefined
+          ? options.raw
+          : JSON.stringify({
+              choices: [{ message: { content: options.text ?? "pong" } }],
+              usage: { completion_tokens: options.tokens ?? 9 }
+            })
+    }
+  }
+  return { request, calls }
+}
+
+test("speed samples: a sample carries tps, source and a timestamp", () => {
+  const clock = speedClock()
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+
+  assert.equal(telemetryProbe.SPEED_SAMPLE_TTL_MS, TTL_MS)
+  assert.equal(telemetryProbe.BELOW_FLOOR_REPROBE_MS, REPROBE_MS)
+  assert.deepEqual(telemetryProbe.SPEED_SOURCES, ["measured", "probe", "unknown"])
+
+  const probed = samples.record({ modelId: "local-a", tps: 64.5, source: "probe", at: clock.now() })
+  assert.equal(probed.at, SPEED_START)
+  assert.equal(probed.tps, 64.5)
+  assert.equal(probed.source, "probe")
+  assert.equal(probed.error, null)
+
+  const measured = samples.record({ modelId: "local-b", tps: 51.2, source: "measured", at: clock.now() })
+  assert.equal(measured.source, "measured")
+
+  const unknown = samples.record({
+    modelId: "local-c",
+    tps: null,
+    source: "unknown",
+    error: { kind: "timeout", message: "probe timed out after 20000ms" },
+    at: clock.now()
+  })
+  assert.equal(unknown.tps, null)
+  assert.equal(unknown.error.kind, "timeout")
+
+  const view = samples.sampleFor("local-a")
+  assert.equal(view.modelId, "local-a")
+  assert.equal(view.tps, 64.5)
+  assert.equal(view.source, "probe")
+  assert.equal(view.ageMs, 0)
+  assert.equal(view.expired, false)
+  assert.equal(samples.latest("local-a").tps, 64.5)
+  assert.equal(samples.sampleFor("local-missing"), null)
+  assert.equal(samples.latest("local-missing"), null)
+})
+
+test("speed samples: an expired sample is unknown and cannot skip a model", () => {
+  const clock = speedClock()
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+  samples.record({ modelId: "local-a", tps: 64.5, source: "measured", at: clock.now() })
+
+  clock.advance(TTL_MS - 1)
+  const fresh = samples.sampleFor("local-a")
+  assert.equal(fresh.tps, 64.5)
+  assert.equal(fresh.source, "measured")
+  assert.equal(fresh.expired, false)
+
+  clock.advance(1)
+  const expired = samples.sampleFor("local-a")
+  assert.equal(expired.expired, true)
+  assert.equal(expired.tps, null, "an expired sample cannot be used to skip a model")
+  assert.equal(expired.source, "unknown")
+  // The raw reading stays available as evidence; only the gate view expires.
+  assert.equal(samples.latest("local-a").tps, 64.5)
+})
+
+test("speed samples: only a below-floor model is due for a ten minute re-probe", () => {
+  const clock = speedClock()
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+  samples.record({ modelId: "local-below", tps: 30, source: "measured", at: clock.now() })
+  samples.record({ modelId: "local-ok", tps: 70, source: "measured", at: clock.now() })
+  samples.record({
+    modelId: "local-unknown",
+    tps: null,
+    source: "unknown",
+    error: { kind: "network", message: "engine offline" },
+    at: clock.now()
+  })
+
+  const models = ["local-below", "local-ok", "local-unknown"]
+  clock.advance(REPROBE_MS - 1)
+  assert.deepEqual(samples.dueForBelowFloorReprobe(models, 50), [])
+
+  clock.advance(1)
+  assert.deepEqual(samples.dueForBelowFloorReprobe(models, 50), ["local-below"])
+  // A per-model floor is accepted, so a role floor can be passed through.
+  assert.deepEqual(samples.dueForBelowFloorReprobe(["local-ok"], () => 80), ["local-ok"])
+})
+
+test("speed probe: a tiny timed generation records measured tps with source probe", async () => {
+  const clock = speedClock()
+  const fixture = probeFixture({ clock, tokens: 9, completedMs: 500, text: "pong" })
+  const probe = telemetryProbe.createModelProbe({
+    baseUrl: BASE,
+    request: fixture.request,
+    now: clock.now
+  })
+
+  const result = await probe.probeModel("local-a")
+
+  assert.equal(result.ok, true)
+  assert.equal(result.sample.modelId, "local-a")
+  assert.equal(result.sample.source, "probe")
+  assert.equal(result.sample.tps, 18, "9 tokens over 0.5s is 18 tps")
+  assert.equal(result.sample.tokens, 9)
+  assert.equal(result.sample.at, "2026-12-04T10:00:00.500Z")
+  assert.equal(result.sample.error, null)
+
+  assert.equal(fixture.calls.length, 1)
+  const call = fixture.calls[0]
+  assert.equal(call.url, BASE + "/v1/chat/completions")
+  assert.equal(call.init.method, "POST")
+  assert.equal(call.init.headers["Content-Type"], "application/json")
+  const payload = JSON.parse(call.init.body)
+  assert.equal(payload.model, "local-a")
+  assert.equal(payload.max_tokens, telemetryProbe.PROBE_MAX_TOKENS)
+  assert.ok(payload.max_tokens > 0 && payload.max_tokens <= 16, "a probe is a tiny generation")
+  assert.equal(payload.stream, false)
+  assert.equal(payload.messages.length, 1)
+  assert.equal(typeof payload.messages[0].content, "string")
+})
+
+test("speed probe: the chat base tolerates a trailing /v1 or /admin and sends the api key", async () => {
+  const fixture = probeFixture({ tokens: 4, completedMs: 1000 })
+  const probe = telemetryProbe.createModelProbe({
+    baseUrl: BASE + "/admin/api",
+    apiKey: "sk-test",
+    request: fixture.request
+  })
+  await probe.probeModel("local-a")
+  assert.equal(fixture.calls[0].url, BASE + "/v1/chat/completions")
+  assert.equal(fixture.calls[0].init.headers.Authorization, "Bearer sk-test")
+
+  const v1Fixture = probeFixture({ tokens: 4, completedMs: 1000 })
+  const v1Probe = telemetryProbe.createModelProbe({
+    baseUrl: BASE + "/v1/",
+    request: v1Fixture.request
+  })
+  await v1Probe.probeModel("local-a")
+  assert.equal(v1Fixture.calls[0].url, BASE + "/v1/chat/completions")
+})
+
+test("speed probe: a probe is bounded and reports a typed timeout", async () => {
+  const fixture = probeFixture({ fail: "hang" })
+  const probe = telemetryProbe.createModelProbe({
+    baseUrl: BASE,
+    request: fixture.request,
+    timeoutMs: 10
+  })
+
+  const startedAt = Date.now()
+  const result = await probe.probeModel("local-a")
+  assert.equal(result.ok, false)
+  assert.equal(result.error.kind, "timeout")
+  assert.ok(Date.now() - startedAt < 1000)
+})
+
+test("speed probe: an HTTP failure or an unreadable body is a typed error", async () => {
+  const httpFixture = probeFixture({ status: 503, raw: "engine overloaded" })
+  const httpProbe = telemetryProbe.createModelProbe({
+    baseUrl: BASE,
+    request: httpFixture.request
+  })
+  const httpResult = await httpProbe.probeModel("local-a")
+  assert.equal(httpResult.ok, false)
+  assert.equal(httpResult.error.kind, "http")
+  assert.equal(httpResult.error.status, 503)
+
+  const parseFixture = probeFixture({ raw: "not-json" })
+  const parseProbe = telemetryProbe.createModelProbe({
+    baseUrl: BASE,
+    request: parseFixture.request
+  })
+  const parseResult = await parseProbe.probeModel("local-a")
+  assert.equal(parseResult.ok, false)
+  assert.equal(parseResult.error.kind, "parse")
+
+  const networkFixture = probeFixture({ fail: "network" })
+  const networkProbe = telemetryProbe.createModelProbe({
+    baseUrl: BASE,
+    request: networkFixture.request
+  })
+  const networkResult = await networkProbe.probeModel("local-a")
+  assert.equal(networkResult.ok, false)
+  assert.equal(networkResult.error.kind, "network")
+})
+
+test("speed prober: a catalogue sweep probes every local model without a sample, never a remote one", async () => {
+  const clock = speedClock()
+  const fixture = probeFixture({ clock, tokens: 9, completedMs: 500 })
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+  samples.record({ modelId: "local-b", tps: 70, source: "measured", at: clock.now() })
+  const speeds = telemetryProbe.createSpeedProber({
+    samples,
+    probe: { baseUrl: BASE, request: fixture.request, now: clock.now },
+    isLocalModel: (id) => id.startsWith("local-")
+  })
+
+  const boot = await speeds.sweep(["local-a", "local-b", "remote-x"])
+  assert.deepEqual(boot.probed, ["local-a"])
+  assert.equal(fixture.calls.length, 1)
+  assert.equal(speeds.sampleFor("local-a").source, "probe")
+  assert.equal(speeds.sampleFor("local-a").tps, 18)
+  assert.equal(speeds.sampleFor("local-b").source, "measured")
+  assert.equal(boot.skipped.find((entry) => entry.modelId === "remote-x").reason, "remote")
+  assert.equal(boot.skipped.find((entry) => entry.modelId === "local-b").reason, "has a sample")
+
+  // A catalogue change sweeps only the model that has no sample yet.
+  const changed = await speeds.sweep(["local-a", "local-c"])
+  assert.deepEqual(changed.probed, ["local-c"])
+  assert.equal(fixture.calls.length, 2)
+})
+
+test("speed prober: a failed probe records an unknown sample with the error and the sweep continues", async () => {
+  const clock = speedClock()
+  const fixture = probeFixture({ clock, fail: "network" })
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+  const speeds = telemetryProbe.createSpeedProber({
+    samples,
+    probe: { baseUrl: BASE, request: fixture.request, now: clock.now }
+  })
+
+  const result = await speeds.sweep(["local-a", "local-b"])
+  assert.deepEqual(result.probed, ["local-a", "local-b"], "one failed probe never stops the sweep")
+  assert.equal(fixture.calls.length, 2)
+  const failed = speeds.sampleFor("local-a")
+  assert.equal(failed.tps, null)
+  assert.equal(failed.source, "unknown")
+  assert.equal(failed.error.kind, "network")
+  assert.equal(speeds.sampleFor("local-b").source, "unknown")
+})
+
+test("speed prober: reading a sample never probes and a model that already has one is not probed again", async () => {
+  const clock = speedClock()
+  const fixture = probeFixture({ clock })
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+  samples.record({ modelId: "local-a", tps: 60, source: "measured", at: clock.now() })
+  const speeds = telemetryProbe.createSpeedProber({
+    samples,
+    probe: { baseUrl: BASE, request: fixture.request, now: clock.now }
+  })
+
+  assert.equal(speeds.sampleFor("local-a").tps, 60)
+  assert.equal(speeds.latest("local-a").source, "measured")
+  assert.equal(speeds.sampleFor("local-missing"), null)
+  assert.equal(fixture.calls.length, 0, "a decision read never waits on a probe")
+
+  await speeds.sweep(["local-a"])
+  assert.equal(fixture.calls.length, 0)
+})
+
+test("speed prober: a below-floor model is re-probed after ten minutes, and an expired sample is refreshed", async () => {
+  const clock = speedClock()
+  const fixture = probeFixture({ clock, tokens: 60, completedMs: 600 })
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+  samples.record({ modelId: "local-a", tps: 30, source: "measured", at: clock.now() })
+  const speeds = telemetryProbe.createSpeedProber({
+    samples,
+    probe: { baseUrl: BASE, request: fixture.request, now: clock.now }
+  })
+
+  clock.advance(5 * 60 * 1000)
+  const early = await speeds.reprobeBelowFloor(["local-a"], 50)
+  assert.deepEqual(early.probed, [])
+  assert.equal(fixture.calls.length, 0)
+
+  clock.advance(5 * 60 * 1000)
+  const due = await speeds.reprobeBelowFloor(["local-a"], 50)
+  assert.deepEqual(due.probed, ["local-a"])
+  assert.equal(fixture.calls.length, 1)
+  const refreshed = speeds.sampleFor("local-a")
+  assert.equal(refreshed.tps, 100, "60 tokens over 0.6s is 100 tps")
+  assert.equal(refreshed.source, "probe")
+
+  // The recovered model is preferred again, and an expired above-floor sample
+  // is unknown rather than silently re-probed.
+  clock.advance(TTL_MS + 60 * 1000)
+  const expired = speeds.sampleFor("local-a")
+  assert.equal(expired.expired, true)
+  assert.equal(expired.tps, null)
+  assert.equal(expired.source, "unknown")
+  const after = await speeds.reprobeBelowFloor(["local-a"], 50)
+  assert.deepEqual(after.probed, [])
+  assert.equal(fixture.calls.length, 1)
+})
+
+test("speed prober: probing is refused outside the local catalogue", async () => {
+  const fixture = probeFixture({ clock: speedClock() })
+  const speeds = telemetryProbe.createSpeedProber({
+    samples: telemetryProbe.createSpeedSamples({ now: speedClock().now }),
+    probe: { baseUrl: BASE, request: fixture.request },
+    isLocalModel: (id) => id.startsWith("local-")
+  })
+
+  const result = await speeds.sweep(["remote-a", "remote-b"])
+  assert.deepEqual(result.probed, [])
+  assert.deepEqual(
+    result.skipped.map((entry) => entry.reason),
+    ["remote", "remote"]
+  )
+  assert.equal(fixture.calls.length, 0)
+
+  const explicit = await speeds.sweep([{ id: "local-a", local: false }])
+  assert.deepEqual(explicit.probed, [])
+  assert.equal(fixture.calls.length, 0)
 })
