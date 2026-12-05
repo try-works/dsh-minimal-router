@@ -1479,6 +1479,29 @@ export function apply(ctx, config = {}) {
       }
       void refreshRecentSessions()
     }
+    // F-37-52 (Owner): a session row shows the session's TITLE, not its backend
+    // id. DSH keeps the generated title in its session projection cache
+    // (<storages>/session_projcache/sessions/<id>.json -> record.rows.title.val);
+    // the session header carries no title. Read it defensively and cache by
+    // mtime so the 5 s refresh does not re-parse unchanged files.
+    const titleCache = new Map()
+    const titleOfSession = (sessionId) => {
+      if (typeof sessionId !== "string" || sessionId.length === 0) return null
+      const file = path.join(path.dirname(dataDir), "session_projcache", "sessions", sessionId + ".json")
+      try {
+        const stat = fs.statSync(file)
+        const cached = titleCache.get(sessionId)
+        if (cached !== undefined && cached.mtimeMs === stat.mtimeMs) return cached.title
+        const doc = JSON.parse(fs.readFileSync(file, "utf8"))
+        const raw = doc?.record?.rows?.title?.val
+        const full = typeof raw === "string" ? raw.trim().replace(/\s+/gu, " ") : null
+        const title = full === null || full.length === 0 ? null : full.length > 72 ? full.slice(0, 72).trimEnd() + "…" : full
+        titleCache.set(sessionId, { mtimeMs: stat.mtimeMs, title: title !== null && title.length > 0 ? title : null })
+        return titleCache.get(sessionId).title
+      } catch {
+        return null
+      }
+    }
     const recentSessionRouting = async () => {
       const limit = 5
       const entries = []
@@ -1501,7 +1524,8 @@ export function apply(ctx, config = {}) {
           for (const record of Array.isArray(records) ? records : []) {
             const header = record?.header ?? {}
             const at = Number.isFinite(header.updatedAt) ? header.updatedAt : header.createdAt
-            push(header.id, header.title, at, record?.live === true)
+            const headerTitle = typeof header.title === "string" && header.title.length > 0 ? header.title : null
+            push(header.id, headerTitle ?? titleOfSession(header.id), at, record?.live === true)
             if (entries.length >= limit) break
           }
         }
@@ -1510,7 +1534,7 @@ export function apply(ctx, config = {}) {
         try {
           for (const row of ledgerRows()) {
             if (typeof row?.sessionId !== "string") continue
-            push(row.sessionId, null, Date.parse(row.at), false)
+            push(row.sessionId, titleOfSession(row.sessionId), Date.parse(row.at), false)
             if (entries.length >= limit) break
           }
         } catch {}
@@ -1532,7 +1556,10 @@ export function apply(ctx, config = {}) {
         // Owner toggle any of them. The toggle is the same store the model picker
         // writes, so the two cannot disagree.
         if (typeof sessionId !== "string" || sessionId.length === 0) {
-          respondJson(res, 200, { sessions: await recentSessionRouting() })
+          // Compute on read: the overview reads the cache, but the API is always
+          // current (F-37-52 - a title must not lag a boot by one timer tick).
+          recentSessionsCache = await recentSessionRouting()
+          respondJson(res, 200, { sessions: recentSessionsCache })
           return
         }
         const entry = sessionRouting.get(sessionId)

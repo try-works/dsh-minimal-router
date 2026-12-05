@@ -1,6 +1,6 @@
 {
   "name": "@try-works/dsh-minimal-router",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "DSH local router plugin: per-session auto-routing between a local engine and remote models, evidence pages, and a plugin-owned engine provider.",
   "type": "module",
   "license": "UNLICENSED",

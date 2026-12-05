@@ -563,7 +563,7 @@ test("evidence routes: a throwing payload builder answers 500 JSON", async () =>
   })
 })
 
-const toolContext = (agents = new Map()) => {
+const toolContext = (agents = new Map(), services = new Map()) => {
   const tools = []
   const injected = []
   const warnings = []
@@ -574,6 +574,7 @@ const toolContext = (agents = new Map()) => {
       }
     },
     agents: { get: (sessionId) => agents.get(sessionId) },
+    get: (name) => services.get(name),
     on: () => {},
     effect: () => {},
     logger: { warn: (message) => warnings.push(message) },
@@ -1230,4 +1231,35 @@ test("host plugin: GET /api/router/session-routing lists recent sessions with th
     assert.equal(typeof entry.id, "string")
     assert.equal(typeof entry.enabled, "boolean")
   }
+})
+
+// F-37-52 (Owner): the session list shows the session TITLE, not its backend id.
+// DSH keeps the generated title in its session projection cache beside the
+// router's data dir; the header carries none.
+test("host plugin: the session list resolves the title from the projection cache", async () => {
+  const dataDir = testDataDir()
+  const cacheDir = path.join(path.dirname(dataDir), "session_projcache", "sessions")
+  fs.mkdirSync(cacheDir, { recursive: true })
+  fs.writeFileSync(
+    path.join(cacheDir, "session-titled.json"),
+    JSON.stringify({ record: { rows: { title: { ver: 1, seq: 3, val: "Stateful Language Model Research" } } } })
+  )
+  fs.writeFileSync(path.join(cacheDir, "session-untitled.json"), JSON.stringify({ record: { rows: {} } }))
+  const sessionQuery = {
+    listSessions: async () => [
+      { header: { id: "session-titled", createdAt: 1796000000000, updatedAt: 1796000000000 }, live: true },
+      { header: { id: "session-untitled", createdAt: 1795900000000, updatedAt: 1795900000000 }, live: false }
+    ]
+  }
+  const { ctx, injected } = toolContext(new Map(), new Map([["sessionQuery", sessionQuery]]))
+  apply(ctx, { dataDir, telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const route = routes.find((candidate) => candidate.path === "/api/router/session-routing")
+  const body = JSON.parse((await invoke(route, { method: "GET", headers: {} })).body)
+  const titled = body.sessions.find((entry) => entry.id === "session-titled")
+  assert.equal(titled?.title, "Stateful Language Model Research", "the projection cache title is used")
+  assert.equal(titled?.live, true, "liveness still comes from the session record")
+  const untitled = body.sessions.find((entry) => entry.id === "session-untitled")
+  assert.equal(untitled?.title, null, "a session without a title stays null")
 })
