@@ -398,7 +398,12 @@
         "direct probe of /v1/chat/completions with max_tokens 8: 0.184s/0.114s/0.122s = 43.5/70.4/65.6 tps",
         "PROBE_MAX_TOKENS=8, non-stream, DEFAULT_PROBE_TIMEOUT_MS=20000, base normalised to /v1"
       ],
-      "fix": "RECOMMENDED: measure decode-only (stream and time first->last token) or raise PROBE_MAX_TOKENS (e.g. 32-64) and use best-of-N so a single slow request cannot set a 10-minute penalty; optionally shorten the below-floor re-probe."
+      "fix": "RECOMMENDED: measure decode-only (stream and time first->last token) or raise PROBE_MAX_TOKENS (e.g. 32-64) and use best-of-N so a single slow request cannot set a 10-minute penalty; optionally shorten the below-floor re-probe.",
+      "liveEvidence": [
+        "oMLX honours stream:true + stream_options.include_usage (live: [DONE] + usage present).",
+        "decode-only simulation against the live engine: 8 tokens, total 113-180ms, decode window (first generated delta -> finish) 62-63ms => tps 127.0 / 129.0 / 129.0, vs the 13.8 tps sample that was blocking local routing.",
+        "NOTE: the model emitted only reasoning_content within 8 tokens for the probe prompt (no content delta) - so a content-only window is null and falls back to total time (69 tps). This is why the repair (start the window on the first delta of ANY kind) matters."
+      ]
     }
   ]
 }
