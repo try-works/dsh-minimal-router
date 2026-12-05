@@ -288,6 +288,6 @@ test("overview: the sessions card lists each session's routing state", () => {
   ]
   assert.equal(OverviewSessionLabel(sessions[0]), "stateful language models", "the title wins when present")
   assert.equal(OverviewSessionLabel(sessions[1]), "s-2", "the id is the fallback, never an empty row")
-  assert.equal(OverviewSessionStateText(sessions[0]), "Routing off")
-  assert.equal(OverviewSessionStateText(sessions[1]), "Routing on")
+  assert.equal(OverviewSessionStateText(sessions[0]), "not routing")
+  assert.equal(OverviewSessionStateText(sessions[1]), "routing")
 })

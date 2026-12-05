@@ -65303,17 +65303,12 @@ var OverviewCss = [
   ".router-sessions { display: flex; flex-direction: column; gap: 0; width: 100%; }",
   ".router-sessions-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-4); padding-bottom: var(--spacing-2); }",
   ".router-sessions-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }",
-  ".router-sessions-count { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
+  ".router-session-hint { padding-top: var(--spacing-2); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); text-wrap: pretty; }",
   ".router-session-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); border-top: 1px solid var(--color-line-rule); padding: 10px 0; transition-property: background-color; transition-duration: 120ms; transition-timing-function: ease; }",
   ".router-session-row:hover { background: var(--color-subtle); }",
   ".router-session-row:focus-within { background: var(--color-subtle); }",
-  ".router-session-control { display: flex; align-items: center; gap: var(--spacing-3); flex: 1 1 auto; min-width: 0; cursor: pointer; padding-block: 4px; }",
-  ".router-session-control:focus-within .router-session-check { outline: 2px solid var(--color-ink); outline-offset: 2px; }",
-  ".router-session-check { width: 15px; height: 15px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: transparent; border: 1px solid var(--color-line-field); border-radius: var(--radius-chip); color: transparent; }",
-  '.router-session-check[aria-checked="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-bg); }',
-  ".router-session-tick { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); }",
   ".router-session-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-ink); }",
-  ".router-session-state { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-meta); flex-shrink: 0; }",
+  ".router-session-state { flex-shrink: 0; width: 72px; text-align: right; font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
   '.router-session-row[data-session-state="on"] .router-session-state { color: var(--color-ink); }',
   ".router-session-meta { flex-shrink: 0; font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
   ".router-session-empty { border-top: 1px solid var(--color-line-rule); padding: 8px 0; font-family: var(--font-ui); font-size: var(--text-meta); color: var(--color-meta); }",
@@ -65409,21 +65404,7 @@ var OverviewMessage = UiSchema_exports.TaggedEnum({
     field: Schema_exports.String,
     message: Schema_exports.String
   },
-  RetryRoleSave: {},
-  // F-37-51: the per-session routing toggle. It writes the same store the model
-  // picker writes, so the two can never disagree.
-  RequestedToggleSession: { sessionId: Schema_exports.String, enabled: Schema_exports.Boolean },
-  SessionRoutingChanged: {
-    sessions: Schema_exports.Array(
-      Schema_exports.Struct({
-        id: Schema_exports.String,
-        title: Schema_exports.NullOr(Schema_exports.String),
-        updatedAt: Schema_exports.NullOr(Schema_exports.String),
-        live: Schema_exports.Boolean,
-        enabled: Schema_exports.Boolean
-      })
-    )
-  }
+  RetryRoleSave: {}
 });
 var engineHost = (endpoint) => {
   if (endpoint === null) return "the configured engine";
@@ -65590,48 +65571,8 @@ var SaveSettings = Command_exports.make(
     )
   )
 );
-var ToggleSessionRouting = Command_exports.make(
-  "ToggleSessionRouting",
-  { args: { sessionId: Schema_exports.String, enabled: Schema_exports.Boolean } },
-  ({ sessionId, enabled }) => Effect_exports.gen(function* () {
-    const response = yield* Effect_exports.tryPromise({
-      try: () => fetch("/api/router/session-routing", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ sessionId, enabled })
-      }),
-      catch: () => "network"
-    }).pipe(Effect_exports.catch(() => Effect_exports.succeed(null)));
-    if (response === null || typeof response.json !== "function") {
-      return OverviewMessage.SessionRoutingChanged({ sessions: [] });
-    }
-    const settled2 = yield* Effect_exports.tryPromise({
-      try: () => response.json(),
-      catch: () => null
-    }).pipe(Effect_exports.catch(() => Effect_exports.succeed(null)));
-    const listed = yield* Effect_exports.tryPromise({
-      try: () => fetch("/api/router/session-routing", {
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: { accept: "application/json" }
-      }).then((res) => res.json()),
-      catch: () => null
-    }).pipe(Effect_exports.catch(() => Effect_exports.succeed(null)));
-    const rows = listed !== null && typeof listed === "object" && Array.isArray(listed.sessions) ? listed.sessions : [];
-    return OverviewMessage.SessionRoutingChanged({
-      sessions: rows.filter((row) => row !== null && typeof row === "object" && typeof row.id === "string").map((row) => ({
-        id: row.id,
-        title: typeof row.title === "string" ? row.title : null,
-        updatedAt: typeof row.updatedAt === "string" ? row.updatedAt : null,
-        live: row.live === true,
-        enabled: row.enabled === true
-      }))
-    });
-  })
-);
-var OverviewSessionLabel = (row) => row.title !== null && row.title.length > 0 ? row.title : OverviewSessionShortId(row.id);
 var OverviewSessionShortId = (id2) => id2.length <= 8 ? id2 : "\u2026" + id2.slice(-8);
+var OverviewSessionLabel = (row) => row.title !== null && row.title.length > 0 ? row.title : OverviewSessionShortId(row.id);
 var OverviewSessionMeta = (row) => {
   const at = row.updatedAt === null ? "" : row.updatedAt.slice(11, 16);
   const hasTitle = row.title !== null && row.title.length > 0;
@@ -65696,11 +65637,6 @@ var Overview = OverviewDef.make({
   // document; there is nothing to preserve in place (Run 20 R-20-01 retired the
   // editor that needed it).
   update: {
-    RequestedToggleSession: ($, { sessionId, enabled }) => {
-      const flipped = $.model.sessions.map((row) => row.id === sessionId ? { ...row, enabled } : row);
-      return $.evolve({ sessions: flipped }).run(ToggleSessionRouting.make({ sessionId, enabled }));
-    },
-    SessionRoutingChanged: ($, { sessions: sessions2 }) => $.model.sessions.length === 0 && sessions2.length === 0 ? $.model : $.evolve({ sessions: sessions2 }),
     RequestedOpenSelect: ($, { path }) => $.evolve({ selectOpen: path }),
     RequestedCloseSelect: ($, { path }) => $.model.selectOpen === path ? $.evolve({ selectOpen: null }) : $.model,
     PickedRoleSetting: ($, { path, value: value3 }) => {
@@ -65785,28 +65721,23 @@ var Overview = OverviewDef.make({
     const sessions2 = model.sessions;
     const onCount = sessions2.filter((row) => row.enabled).length;
     const sessionsCard = h3.div.class("router-sessions").attr("data-sessions-card", "").children(
-      h3.div.class("router-sessions-head").children(
-        h3.span.class("router-sessions-label").children("Sessions \xB7 routing"),
-        h3.span.class("router-sessions-count").children(
-          sessions2.length === 0 ? "none" : `${onCount} of ${sessions2.length} on`
+      h3.div.class("router-card-head").children(
+        h3.span.class("router-caps-label").children("Sessions \xB7 routing"),
+        h3.span.class("router-card-meta").children(
+          sessions2.length === 0 ? "none" : `${onCount} of ${sessions2.length} routing`
         )
       ),
-      ...sessions2.length === 0 ? [h3.p.class("router-session-empty").children("No recent sessions")] : sessions2.map(
+      ...sessions2.length === 0 ? [h3.div.class("router-session-empty").children("No recent sessions")] : sessions2.map(
         (row) => h3.div.class("router-session-row").attr("data-session-row", row.id).attr("data-session-state", row.enabled ? "on" : "off").children(
-          Checkbox(h3, {
-            key: "session-routing-" + row.id,
-            props: { checked: row.enabled, id: "session-routing-" + row.id },
-            onEmit: {
-              Toggled: ({ checked: checked2 }) => OverviewMessage.RequestedToggleSession({ sessionId: row.id, enabled: checked2 })
-            },
-            view: (checkbox) => h3.label.class("router-session-control").children(
-              checkbox.root(h3.button.class("router-session-check")).children(checkbox.indicator(h3.span.class("router-session-tick"))),
-              h3.span.class("router-session-title").children(OverviewSessionLabel(row)),
-              h3.span.class("router-session-state").children(row.enabled ? "on" : "off")
-            )
-          }),
-          h3.span.class("router-session-meta").children(OverviewSessionMeta(row))
+          h3.span.class("router-session-title").children(OverviewSessionLabel(row)),
+          h3.span.class("router-session-meta").children(OverviewSessionMeta(row)),
+          h3.span.class("router-session-state").children(
+            row.enabled ? "routing" : "not routing"
+          )
         )
+      ),
+      h3.p.class("router-session-hint").children(
+        "Routing is turned on per session in the model picker."
       )
     );
     const recent = model.overview === null ? [] : model.overview.recent;

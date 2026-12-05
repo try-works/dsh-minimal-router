@@ -248,19 +248,17 @@ test("scene: the overview shows loading then an error when the read fails", asyn
 
 // F-37-51 (Owner): the session list is a kit-checkbox list - a ticked box is
 // routing on for that session - and a row's id is shortened to its tail.
-test("scene: the sessions card renders one kit checkbox per session", async () => {
+// Owner review (2026-12-05): the per-session switch made no sense on a status
+// row. The card is a status table and points at the model picker for the control.
+test("scene: the sessions card is a status table, not a switch", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(Overview, props())
-    // Each session is one kit checkbox; the second row's enabled state is the tick.
-    assert.equal(s.all(HtmlLocator.role("checkbox")).length, 2, "one checkbox per session")
+    assert.equal(s.all(HtmlLocator.role("checkbox")).length, 0, "no per-session switch")
     assert.equal(s.all(Locator.attr("data-session-row")).length, 2)
     assert.equal(s.all(Locator.attr("data-session-state", "on")).length, 1)
     assert.equal(s.all(Locator.attr("data-session-state", "off")).length, 1)
-    assert.equal(s.all(Locator.text("stateful language models")).length, 1, "the title wins when present")
-    const idTail = "…" + "899bd8e2-8bff-468f-b264-6c136d32686d".slice(-8)
-    assert.equal(s.all(Locator.text(idTail)).length, 1, "a row without a title shows the id tail")
-    const firstMeta = "live · 11:52 · " + "…" + "ba97e375-3cb6-4d6d-8a76-abd58b08f012".slice(-8)
-    assert.equal(s.all(Locator.text(firstMeta)).length, 1, "meta: liveness, time, id tail when the label is a title")
+    assert.equal(s.all(Locator.text("not routing")).length, 1)
+    assert.equal(s.all(Locator.text("Routing is turned on per session in the model picker.")).length, 1)
   })))
 })
 
